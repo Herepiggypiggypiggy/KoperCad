@@ -29,7 +29,20 @@ impl NovoApp {
         id: &str,
         argument: Option<&str>,
     ) {
+        // An export's Save dialog opens in the project's chosen output folder
+        // while the command runs, and nothing else is moved.
+        if id.starts_with("export.") {
+            crate::dialogs::set_output_dir(self.chosen_output_folder());
+        }
+        self.run_command_inner(ctx, id, argument);
+        crate::dialogs::set_output_dir(None);
+    }
+
+    fn run_command_inner(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) {
         crate::diag::note_command(id);
+        if id.starts_with("export.") {
+            self.wb.exports.command = id.to_owned();
+        }
         self.learn_command(id);
         // The other Simulate commands open their own views: the live view
         // does not stay switched on behind them.
@@ -448,7 +461,8 @@ impl NovoApp {
             "export.reports" => {
                 self.export_all_reports();
             }
-            "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects" => {
+            "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects"
+            | "sim.cogs" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
                 if self.workspace() != Workspace::Schematic && self.is_open() {
@@ -466,6 +480,8 @@ impl NovoApp {
                     self.toggle_defects_panel();
                 } else if id == "sim.why" {
                     self.ask_why();
+                } else if id == "sim.cogs" {
+                    self.open_cogs();
                 } else {
                     self.open_plc_program();
                 }
@@ -500,6 +516,7 @@ impl NovoApp {
             "check.calculations" => self.toggle_calculations(),
             "check.electrical_inputs" => self.toggle_electrical(),
             "check.safety" => self.toggle_safety(),
+            "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
             "check.next_problem" => self.step_problem(true),
             "check.previous_problem" => self.step_problem(false),
@@ -542,9 +559,7 @@ impl NovoApp {
                 };
                 self.set_wiring_mode(mode, false);
             }
-            "export.pdf" => {
-                self.export_pdf();
-            }
+            "export.pdf" => self.export_pdf_command(),
             "export.print_preview" => self.open_print_preview(),
             "export.pdf_options" => self.open_pdf_options(),
             "export.change_report" => {

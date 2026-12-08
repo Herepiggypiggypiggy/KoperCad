@@ -287,7 +287,9 @@ impl NovoApp {
         };
         let canvas_rect = central
             .show(ui, |ui| {
-                if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
+                if self.centre_canvas(ui) {
+                    // A centre replaces the canvas area while it is open.
+                } else if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
                     self.cabinet_show(ui);
                 } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
                     self.view3d_show(ui);
@@ -349,6 +351,7 @@ impl NovoApp {
             self.live_view(&ctx, canvas_rect);
             self.emc_schematic(&ctx, canvas_rect);
             self.plc_window(&ctx);
+            self.cogs_window(&ctx);
             self.tour_watch(&ctx);
             self.walkthrough_card(&ctx, canvas_rect);
             self.changes_card(&ctx, canvas_rect);
@@ -401,7 +404,6 @@ impl NovoApp {
         self.describe_recipes_dialog(&ctx);
         self.project_settings_dialog(&ctx);
         self.crane_options_dialog(&ctx);
-        self.centre_window(&ctx);
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
@@ -437,6 +439,7 @@ impl NovoApp {
         self.calculations_window(&ctx);
         self.electrical_window(&ctx);
         self.safety_window(&ctx);
+        self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);

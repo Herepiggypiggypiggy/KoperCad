@@ -107,8 +107,6 @@ pub const RELOCATED: &[(&str, Home)] = &[
     ("view.terminals_drawer", Home::Rail),
     ("view.cables_drawer", Home::Rail),
     ("view.devices_drawer", Home::Rail),
-    ("edit.undo", Home::Rail),
-    ("edit.redo", Home::Rail),
     // 3D rail
     ("view.3d_move", Home::Rail),
     ("view.3d_place", Home::Rail),
@@ -322,6 +320,33 @@ pub fn census() -> Vec<(HomeKind, usize)> {
         .collect()
 }
 
+/// The information-architecture map as Markdown: every command, its home,
+/// its shortcut and its palette name. `docs/design/information-architecture.md`
+/// is this text; the test `the_map_document_is_current` fails on out-of-date rows.
+pub fn ia_map() -> String {
+    let keys = crate::keymap::Keymap::default();
+    let mut out = String::from(
+        "# Information architecture map\n\n\
+         Generated from the command registry (`cargo test -p novo-workflow ia_map` with \
+         `UPDATE_IA_MAP=1` rewrites it). Each command has one home; Undo, Redo and the \
+         schematic drawing tools keep a menu row beside their rail or top bar entry because \
+         the row names the key. Every command is also found with Ctrl K by its palette name.\n\n",
+    );
+    out.push_str("| Home | Count |\n| --- | --- |\n");
+    for (kind, n) in census() {
+        out.push_str(&format!("| {} | {n} |\n", kind.label()));
+    }
+    out.push_str("\n| Command | Palette name | Home | Shortcut |\n| --- | --- | --- | --- |\n");
+    let mut rows: Vec<_> = COMMANDS.iter().collect();
+    rows.sort_by_key(|c| (c.group, c.id));
+    for c in rows {
+        let home = crate::palette::where_it_lives(c);
+        let key = keys.shortcut_text(c.id).unwrap_or_default();
+        out.push_str(&format!("| `{}` | {} | {home} | {key} |\n", c.id, c.label));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -401,6 +426,70 @@ mod tests {
     }
 
     /// A command whose menu row moved must have another home to go to.
+    /// The map document may lag behind commands that other pull requests
+    /// add (it would make every merge fail), but it must never hold a row
+    /// that is out of date. `UPDATE_IA_MAP=1 cargo test -p novo-workflow
+    /// the_map_document` rewrites it.
+    #[test]
+    fn the_map_document_is_current() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/design/information-architecture.md"
+        );
+        let text = ia_map();
+        if std::env::var_os("UPDATE_IA_MAP").is_some() {
+            std::fs::write(path, &text).unwrap();
+        }
+        let on_disk = std::fs::read_to_string(path).unwrap_or_default();
+        let fresh: HashSet<&str> = text.lines().filter(|l| l.starts_with("| `")).collect();
+        let stale: Vec<&str> = on_disk
+            .lines()
+            .filter(|l| l.starts_with("| `") && !fresh.contains(l))
+            .collect();
+        assert!(
+            stale.is_empty(),
+            "docs/design/information-architecture.md has out-of-date rows; run \
+             `UPDATE_IA_MAP=1 cargo test -p novo-workflow the_map_document` and commit it: {stale:?}"
+        );
+    }
+
+    /// One home per command (readiness plan T3): a rail, centre, drawer or
+    /// panel entry replaces the menu row. The exceptions are the schematic
+    /// drawing tools, undo and redo and the Reports workspace rows: their menu row
+    /// names the key, and the rail or top bar is only a shortcut to it.
+    #[test]
+    fn no_command_has_a_menu_row_and_a_second_home() {
+        let allowed = [
+            "edit.undo",
+            "edit.redo",
+            "tool.place",
+            "tool.connect",
+            "tool.cable",
+            "draw.text",
+            "proposal.accept_all",
+            "draw.tidy",
+            "xref.link",
+            "wires.autopilot",
+            "check.problems",
+            "export.print_preview",
+            "report.add_page",
+            "view.bench",
+            "view.build",
+            "report.designer",
+        ];
+        let doubles: Vec<_> = COMMANDS
+            .iter()
+            .filter(|c| !allowed.contains(&c.id))
+            .filter(|c| {
+                let h = homes(c.id);
+                h.iter().any(|x| x.kind() == HomeKind::Menu)
+                    && h.iter().any(|x| !matches!(x.kind(), HomeKind::Menu))
+            })
+            .map(|c| c.id)
+            .collect();
+        assert!(doubles.is_empty(), "two homes: {doubles:?}");
+    }
+
     #[test]
     fn a_command_moved_out_of_the_menus_has_a_home_elsewhere() {
         for id in menus::MOVED {

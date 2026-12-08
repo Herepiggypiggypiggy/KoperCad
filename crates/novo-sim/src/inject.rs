@@ -239,6 +239,11 @@ impl Prepared {
         &self.netlist
     }
 
+    /// The coil, pole and potential faults this set puts into the solution.
+    pub fn faults(&self) -> &Faults {
+        &self.faults
+    }
+
     /// Whether any wire is cut (then the netlist is not the original's).
     pub fn cuts_wires(&self) -> bool {
         self.cut_project.is_some()

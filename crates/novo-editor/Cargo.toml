@@ -14,7 +14,7 @@ art = ["dep:novo-canvas"]
 # The interactive editor view: canvas widget, symbol artwork, insert search,
 # in-place rename and context menu. Without it the crate is the headless
 # editing logic only (what tests, scripts and the AI assistant drive).
-egui = ["art", "dep:egui", "novo-canvas/egui"]
+egui = ["art", "dep:egui", "dep:novo-theme", "novo-canvas/egui"]
 
 [dependencies]
 novo-core.workspace = true
@@ -26,6 +26,7 @@ novo-wiring.workspace = true
 # (the egui widget), which the `art` feature must not pull in.
 novo-canvas = { path = "../novo-canvas", default-features = false, features = ["model"], optional = true }
 egui = { workspace = true, optional = true }
+novo-theme = { workspace = true, optional = true }
 
 [lints]
 workspace = true

@@ -22,6 +22,9 @@ pub enum BasisKind {
     Planning,
     /// A simplified calculation method, a model of what the standard asks.
     Model,
+    /// Read in a licensed copy of the edition named on the set and found to
+    /// agree with the clause.
+    Checked,
 }
 
 impl BasisKind {
@@ -29,6 +32,7 @@ impl BasisKind {
         match self {
             BasisKind::Planning => "Planning value",
             BasisKind::Model => "Simplified model",
+            BasisKind::Checked => "Checked against the edition",
         }
     }
 }
@@ -47,32 +51,67 @@ pub struct BasisItem {
     pub used_by: &'static [&'static str],
 }
 
+const CHECKED_2018: &str =
+    "Read in NEN-EN-IEC 60204-1:2018 (Dutch edition) on 2026-12-07 and found to agree.";
+
 const NOT_LICENSED: &str = "Entered without the licensed text; compared by hand with independent recollection of the usual published values only. Not checked against the standard.";
 
 /// Every planning value and model the rules use.
 pub static BASIS: &[BasisItem] = &[
     BasisItem {
         id: "iec.pe-steps",
-        kind: BasisKind::Planning,
+        kind: BasisKind::Checked,
         set: StandardSet::Iec60204,
-        what: "Protective conductor size steps for copper: equal up to 16 mm2, then 16 mm2, then half above 35 mm2.",
-        checked: NOT_LICENSED,
+        what: "Protective conductor size steps for copper: equal up to 16 mm2, then 16 mm2, then half above 35 mm2 (Table 1).",
+        checked: CHECKED_2018,
         used_by: &["iec60204.pe-size"],
     },
     BasisItem {
-        id: "iec.colours",
+        id: "iec.min-sections",
+        kind: BasisKind::Checked,
+        set: StandardSet::Iec60204,
+        what: "Smallest copper cross-sections (12.2, Table 5): inside enclosures 0.75 mm2 main and 0.2 mm2 control; outside 1.0 mm2 main and 1.0 mm2 control for single conductors, 0.75 mm2 and 0.2 mm2 for cable cores.",
+        checked: CHECKED_2018,
+        used_by: &["iec60204.min-section"],
+    },
+    BasisItem {
+        id: "iec.drop-limit",
+        kind: BasisKind::Checked,
+        set: StandardSet::Iec60204,
+        what: "Voltage drop limit of the main-circuit cables (12.5): 5 % of nominal voltage from the supply to the load in normal operation.",
+        checked: CHECKED_2018,
+        used_by: &["iec60204.voltage-drop"],
+    },
+    BasisItem {
+        id: "iec.supply-marking",
         kind: BasisKind::Planning,
         set: StandardSet::Iec60204,
-        what: "Conductor colours by circuit type (power, ac control, dc control, live with supply off).",
-        checked: NOT_LICENSED,
+        what: "Letter codes of supply terminals (L1 L2 L3 N PE; L+, L- or M for dc) as IEC 60445 gives them. Clause 5.1 asking for the marking was read; the 60445 table was not.",
+        checked: "IEC 60445 is not on file; the codes are the usual ones. Not checked against the standard.",
+        used_by: &["iec60204.supply-terminal-marking"],
+    },
+    BasisItem {
+        id: "iec.documentation",
+        kind: BasisKind::Checked,
+        set: StandardSet::Iec60204,
+        what: "Content asked of the technical documentation (17.2: main document, supply data, system type, short-circuit current) and of the equipment marking (16.4).",
+        checked: "Clauses 16.4, 17.1 and 17.2 and Annex I read in NEN-EN-IEC 60204-1:2018 (Dutch edition) on 2026-12-07. The standards Annex I names for document structure (IEC 62023), parts lists (IEC 62027) and diagrams (IEC 61082-1) are not on file, so only the existence of the lists is judged, not their form.",
+        used_by: &["iec60204.installation-data", "iec60204.main-document"],
+    },
+    BasisItem {
+        id: "iec.colours",
+        kind: BasisKind::Checked,
+        set: StandardSet::Iec60204,
+        what: "Conductor colours by circuit type (power, ac control, dc control, live with supply off); recommendations in 13.2.4, cables may deviate.",
+        checked: CHECKED_2018,
         used_by: &["iec60204.conductor-colour"],
     },
     BasisItem {
         id: "iec.control-voltage",
-        kind: BasisKind::Planning,
+        kind: BasisKind::Checked,
         set: StandardSet::Iec60204,
-        what: "Control circuit voltage limits: 277 V ac and 250 V dc.",
-        checked: NOT_LICENSED,
+        what: "Preferred control circuit voltage limits (9.1.2): 230 V ac at 50 Hz, 277 V ac at 60 Hz, 220 V dc.",
+        checked: "Read in NEN-EN-IEC 60204-1:2018 (Dutch edition) on 2026-12-07. The earlier values (277 V ac, 250 V dc) did not match it and were replaced.",
         used_by: &["iec60204.control-voltage"],
     },
     BasisItem {

@@ -386,7 +386,10 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
             continue;
         }
         let role = novo_parts::device_role(project, device.id);
-        if !novo_parts::rating::is_rated(role) {
+        if !novo_parts::rating::is_rated(role)
+            && !novo_parts::rating::is_load(role)
+            && !novo_parts::rating::takes_input_voltage(role)
+        {
             continue;
         }
         for part in device.parts.iter().filter_map(|p| project.part(*p)) {
@@ -398,8 +401,17 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     ProblemKind::PartRating,
                     vec![device.id.into()],
                     format!(
-                        "{} has {} {}, too small: {how}",
-                        device.tag, part.manufacturer, part.order_number
+                        "{} has {} {}, {}: {how}",
+                        device.tag,
+                        part.manufacturer,
+                        part.order_number,
+                        // Too small is a current; a voltage or a breaking
+                        // capacity does not fit.
+                        if how.contains("voltage") || how.contains("break") {
+                            "does not fit"
+                        } else {
+                            "too small"
+                        }
                     ),
                 ));
             }

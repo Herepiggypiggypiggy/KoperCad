@@ -1,0 +1,32 @@
+@title Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding
+@area Reports
+@sizes 1366x768
+# Lane A norms rebase. With IEC 60204-1 ticked and no phase sequence monitor drawn, answering "yes" to "Wrong phase
+# sequence is a risk" in Electrical inputs raises a finding naming 7.8; answering "no" removes it. Needs the new rule: fails on main.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+click_text "Electrical inputs..." #1
+wait 10
+scroll 1100 640 -2500
+wait 6
+click 1165 621
+wait 4
+shot phase-dropdown
+click_text "yes" #1
+wait 10
+shot phase-risk-yes
+expect "no phase sequence monitor is drawn"
+click 1165 621
+wait 4
+click_text "no (risk assessment says so)" #1
+wait 10
+shot phase-risk-no
+expect_not "no phase sequence monitor is drawn"

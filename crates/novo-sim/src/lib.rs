@@ -15,6 +15,7 @@
 //! closed every pin of it conducts to every other.
 
 pub mod analog;
+pub mod cog;
 mod coupling;
 mod devices;
 pub mod explain;
@@ -155,6 +156,9 @@ pub struct Defects {
     /// A pin joined to a potential by a fault: the net then carries it too, so a net with a
     /// potential of its own becomes `Shorted`.
     pub leaks: Vec<(Endpoint, PotentialId)>,
+    /// Two pins joined by a closed contact the symbol does not draw as a pole (a contact of a
+    /// device model on a block symbol): potentials pass between their nets.
+    pub links: Vec<(Endpoint, Endpoint)>,
 }
 
 /// [`solve_driven`] with injected [`Defects`].
@@ -184,6 +188,15 @@ pub fn solve_with(
                         edges[a].push(b);
                     }
                 }
+            }
+        }
+    }
+    for &(a, b) in &defects.links {
+        if let (Some(a), Some(b)) = (netlist.net_of(a), netlist.net_of(b)) {
+            let (a, b) = (a.0 as usize, b.0 as usize);
+            if a != b {
+                edges[a].push(b);
+                edges[b].push(a);
             }
         }
     }

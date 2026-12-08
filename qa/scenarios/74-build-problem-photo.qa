@@ -1,5 +1,6 @@
 @title Build mode: a problem with a photo from the camera or gallery
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Build mode > Problem… > Add photos…: the picture is kept on the punch item that the problem raises.
 # The native file dialog is answered by the harness.
 open qa/fixtures/door-cutouts.novo

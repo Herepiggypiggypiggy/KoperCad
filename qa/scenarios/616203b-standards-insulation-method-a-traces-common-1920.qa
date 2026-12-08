@@ -1,0 +1,26 @@
+@title Control insulation method a) finds a common conductor that is not on protective earth
+@area Reports
+@sizes 1920x1080
+# With IEC 60204-1 ticked, choosing method a) in Electrical inputs makes the rule trace the control circuit of the example:
+# its 0 V conductor is not connected to protective earth, so the finding names it. Needs the traced method: fails on main.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+click_text "Electrical inputs..." #1
+wait 10
+scroll 1650 800 -2500
+wait 6
+click 1750 987
+wait 4
+shot method-dropdown
+click_text "a) earthed, transformer" #1
+wait 10
+shot method-a
+expect "is not connected to protective earth"

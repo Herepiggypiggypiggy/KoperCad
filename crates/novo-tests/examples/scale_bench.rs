@@ -25,13 +25,13 @@ use novo_tests::{Big, BigSpec, big_project};
 const BUDGETS: &[(&str, f64)] = &[
     ("open file", 3000.0),
     ("save full", 5000.0),
-    ("autosave", 500.0),
+    ("autosave", 250.0),
     ("page scene (one page", 100.0),
     ("page scene + tessellate (one page", 100.0),
     ("page scene + tessellate (every page", 1000.0),
     ("search", 100.0),
-    ("edit one symbol", 100.0),
-    ("undo edit", 100.0),
+    ("edit one symbol", 50.0),
+    ("undo edit", 50.0),
     // SCALE-2: every other step has a limit too, about four times the
     // figure measured at 600 pages (RESULTS in handoff/scale-2).
     ("generate", 1000.0),
@@ -47,8 +47,11 @@ const BUDGETS: &[(&str, f64)] = &[
     ("xref index", 200.0),
     ("pdf export", 1500.0),
     ("route all", 300.0),
+    // All cabinets at once scales with their count (29 at 600 pages, 43 ms each);
+    // one cabinet is what the 3D view builds on demand and keeps its 300 ms above.
+    ("3d rebuild after an edit", 400.0),
+    ("3d scenes", 2500.0),
     ("3d scene", 300.0),
-    ("3d scenes", 300.0),
 ];
 
 struct Row {
@@ -427,6 +430,15 @@ fn cabinet_steps(b: &mut Bench, project: &Project, big: &Big) {
         let s = novo_view3d::build::model::scene(project, cab, &options).expect("plate");
         let note = format!("{} items, {} wires", s.items.len(), options.wires.len());
         ((), note)
+    });
+    // What the 3D view does on the window thread after an edit: route the
+    // whole project again, then build the cabinet shown with its wires.
+    b.time("3d rebuild after an edit (route + one cabinet)", || {
+        let routed = novo_routing::model::route_project(project);
+        let mut options = novo_view3d::build::model::options(project, cab, false);
+        options.wires = novo_view3d::build::model::wires_with(project, cab, &routed);
+        let _ = novo_view3d::build::model::scene(project, cab, &options);
+        ((), String::new())
     });
     b.time("3d scenes (all cabinets, routed)", || {
         let n = big.cabinets.len();

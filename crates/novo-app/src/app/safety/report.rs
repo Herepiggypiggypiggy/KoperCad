@@ -13,6 +13,45 @@ use crate::app::commissioning::report_path_for;
 use crate::app::pdf::write_replacing;
 use crate::app::{Level, NovoApp, projects_dir};
 
+/// What a function states about stopping, one sentence; empty when it states
+/// nothing (kind other and no category).
+pub(in crate::app) fn stop_text(f: &novo_checks::safety::SafetyFunction) -> String {
+    if f.kind == "other" && f.stop_category.is_none() {
+        return String::new();
+    }
+    let kind = match f.kind.as_str() {
+        "estop" => "Emergency stop",
+        "protective" => "Protective stop",
+        _ => "Stop",
+    };
+    let category = f
+        .stop_category
+        .map_or("stop category not stated".to_owned(), |c| {
+            format!("stop category {c}")
+        });
+    let delay = f
+        .stop_delay_s
+        .map_or(String::new(), |d| format!(", delay {d} s"));
+    format!(
+        "{kind}, {category}{delay}, {} reset, {}{}",
+        if f.reset == "auto" {
+            "automatic"
+        } else {
+            "manual"
+        },
+        if f.latching {
+            "latching"
+        } else {
+            "not latching"
+        },
+        if f.restart_on_reset {
+            ", restarts on reset"
+        } else {
+            ""
+        }
+    )
+}
+
 /// The report input for the project's stored safety functions.
 pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyReportInput {
     let functions = functions(project)
@@ -21,9 +60,24 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
             let rating = rate(project, f);
             FunctionRow {
                 name: f.name.clone(),
-                required: rating.required.to_string(),
-                achieved: rating.total.as_ref().map(|t| t.pl.to_string()),
-                pfhd: rating.total.as_ref().map(|t| t.pfhd),
+                required: if rating.sil_route {
+                    rating.required_sil.to_string()
+                } else {
+                    rating.required.to_string()
+                },
+                achieved: if rating.sil_route {
+                    rating.sil_total.as_ref().map(|t| t.sil.to_string())
+                } else {
+                    rating.total.as_ref().map(|t| t.pl.to_string())
+                },
+                pfhd: if rating.sil_route {
+                    rating.sil_total.as_ref().map(|t| t.pfh)
+                } else {
+                    rating.total.as_ref().map(|t| t.pfhd)
+                },
+                sil_route: rating.sil_route,
+                stop: stop_text(f),
+                stop_notes: rating.stop.clone(),
                 met: rating.met(),
                 risk: format!("{} {} {}", f.severity, f.frequency, f.avoidance),
                 duty: format!(
@@ -37,7 +91,8 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                     .blocks
                     .iter()
                     .zip(&f.blocks)
-                    .map(|(b, block)| BlockRow {
+                    .enumerate()
+                    .map(|(i, (b, block))| BlockRow {
                         dc_percent: block.dc_percent,
                         ccf: block.ccf,
                         drawn_at: b
@@ -63,8 +118,24 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                             .collect(),
                         mttfd_years: b.result.as_ref().map(|r| r.mttfd_years),
                         dc: b.result.as_ref().map(|r| format!("{:?}", r.dc)),
-                        pfhd: b.result.as_ref().map(|r| r.pfhd),
-                        pl: b.result.as_ref().map(|r| r.pl.to_string()),
+                        pfhd: if rating.sil_route {
+                            rating
+                                .sil_blocks
+                                .get(i)
+                                .and_then(|r| r.as_ref())
+                                .map(|r| r.pfh)
+                        } else {
+                            b.result.as_ref().map(|r| r.pfhd)
+                        },
+                        pl: if rating.sil_route {
+                            rating
+                                .sil_blocks
+                                .get(i)
+                                .and_then(|r| r.as_ref())
+                                .map(|r| r.sil.to_string())
+                        } else {
+                            b.result.as_ref().map(|r| r.pl.to_string())
+                        },
                         notes: b.binding.clone(),
                     })
                     .collect(),

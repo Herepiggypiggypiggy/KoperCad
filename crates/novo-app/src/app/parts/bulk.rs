@@ -79,17 +79,7 @@ impl AutoAssignPreview {
 /// Opens a folder in the system file manager (per user, no elevation).
 pub(crate) fn open_folder(path: &Path) -> Result<(), String> {
     std::fs::create_dir_all(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let program = if cfg!(windows) {
-        "explorer"
-    } else if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    };
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    crate::app::system_open::open_path(path)
         .map_err(|e| format!("could not open {}: {e}", path.display()))
 }
 
@@ -668,7 +658,11 @@ impl NovoApp {
                                 } else {
                                     o.reason.clone()
                                 };
-                                ui.add(egui::Label::new(egui::RichText::new(why).weak()).wrap());
+                                // One line: a wrapped reason in the last column was squeezed to a
+                                // few letters wide and made every row a tall strip, which pushed
+                                // "Same for N" out of reach. The whole reason is on hover.
+                                ui.add(egui::Label::new(egui::RichText::new(&why).weak()).truncate())
+                                    .on_hover_text(why);
                                 ui.end_row();
                             }
                             if let Some(at) = copy_from {

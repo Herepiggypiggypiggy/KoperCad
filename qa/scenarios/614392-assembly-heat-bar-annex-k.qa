@@ -1,0 +1,23 @@
+@title Calculations: Assembly heat checks a bar against the annex K table current
+@area Calculations
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text Check
+wait 5
+click_text Calculations
+wait 20
+click_text "Assembly heat"
+wait 20
+click_text "Add busbars"
+wait 10
+click 436 467
+key ctrl+a
+text 300
+key Enter
+wait 20
+shot bar-annex-k
+expect "Bar current within the annex K value"
+expect "table 300 A"
+check_layout

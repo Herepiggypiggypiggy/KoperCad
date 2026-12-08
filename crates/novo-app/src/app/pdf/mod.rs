@@ -18,7 +18,8 @@ use std::path::{Path, PathBuf};
 
 use novo_checks::Summary;
 
-use super::{Level, NovoApp, projects_dir};
+use super::checks::BACKGROUND_FROM;
+use super::{Level, NovoApp};
 use crate::settings::PdfChoice;
 
 pub(in crate::app) mod options;
@@ -40,7 +41,7 @@ impl NovoApp {
         if let Some(dir) = self.wb.exports.pdf_dir.clone() {
             return Some((dir, stem));
         }
-        let Some(dir) = projects_dir() else {
+        let Some(dir) = self.default_output_dir() else {
             self.job_fail(
                 "export.pdf",
                 "PDF export failed",
@@ -216,6 +217,19 @@ impl NovoApp {
             }
             write_replacing(path, &bytes).map_err(novo_pdf::PdfError::from)
         });
+        self.finish_pdf_export(result, path, replaced, &summary, options.appendix.is_some())
+    }
+
+    /// The message and flag after a PDF write, the same for a write on this
+    /// thread and one that ran in the background.
+    fn finish_pdf_export(
+        &mut self,
+        result: Result<(), novo_pdf::PdfError>,
+        path: &Path,
+        replaced: bool,
+        summary: &Summary,
+        with_checks_page: bool,
+    ) -> Option<PathBuf> {
         match result {
             Ok(()) => {
                 let remaining = if summary.is_clean() {
@@ -225,7 +239,7 @@ impl NovoApp {
                 };
                 // Overwriting is never silent.
                 let verb = if replaced { "Replaced" } else { "Exported" };
-                let checks = if options.appendix.is_some() {
+                let checks = if with_checks_page {
                     ", with a Design checks page at the end"
                 } else {
                     ""
@@ -249,6 +263,142 @@ impl NovoApp {
             }
         }
     }
+
+    /// Whether the project is big enough that a PDF is written on a worker
+    /// thread (a 600-page PDF takes over half a second).
+    fn pdf_in_background(&self) -> bool {
+        self.backend.document().is_some_and(|d| {
+            let p = d.project();
+            p.symbols().count() + p.wires().count() > BACKGROUND_FROM
+        })
+    }
+
+    /// The File > Export PDF command. A big project is written on a worker
+    /// thread while the window keeps drawing; a small one is written right
+    /// here as always.
+    pub(super) fn export_pdf_command(&mut self) {
+        if !self.pdf_in_background() {
+            self.export_pdf();
+            return;
+        }
+        let Some(path) = self.pdf_path() else { return };
+        let options = self.pdf_options_for(novo_pdf::PageSet::All, &PdfChoice::default(), None);
+        self.start_pdf_export(path, options);
+    }
+
+    /// `export_pdf_choice_to` for the buttons: on a worker thread when the
+    /// project is big, and the answer arrives later as a message.
+    pub(super) fn export_pdf_choice_in_background(
+        &mut self,
+        path: &Path,
+        pages: novo_pdf::PageSet,
+        choice: &PdfChoice,
+    ) {
+        if !self.pdf_in_background() {
+            self.export_pdf_choice_to(path, pages, choice);
+            return;
+        }
+        let options = self.pdf_options_for(pages, choice, None);
+        self.start_pdf_export(path.to_owned(), options);
+    }
+
+    /// `export_options_to` for the buttons: the same on a worker thread when
+    /// the project is big.
+    pub(super) fn export_options_in_background(
+        &mut self,
+        path: &Path,
+        options: novo_pdf::PdfOptions,
+    ) {
+        if !self.pdf_in_background() {
+            self.export_options_to(path, &options);
+            return;
+        }
+        self.start_pdf_export(path.to_owned(), options);
+    }
+
+    /// Starts the worker that writes `options` to `path`.
+    fn start_pdf_export(&mut self, path: PathBuf, options: novo_pdf::PdfOptions) {
+        if self.wb.exports.pdf_job.is_some() {
+            self.message(Level::Info, "A PDF export is already running");
+            return;
+        }
+        let summary = Summary::of(self.problems());
+        let replaced = path.exists();
+        let Some(project) = self.machine().map(|m| (*m).clone()) else {
+            return;
+        };
+        let owner = self
+            .backend
+            .file()
+            .filter(|_| !self.backend.is_untitled())
+            .map(|f| owner_line(&f));
+        let library_art = self
+            .library()
+            .map(|lib| novo_editor::art::LibraryArt::new(lib, options.style.symbol));
+        let appendix = options.appendix.is_some();
+        let target = path.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let bytes = match &library_art {
+                    Some(art) => novo_pdf::export_pdf_with_art(&project, &options, art),
+                    None => novo_pdf::export_pdf_with_art(
+                        &project,
+                        &options,
+                        &novo_canvas::model::PlaceholderArt,
+                    ),
+                };
+                bytes.and_then(|mut bytes| {
+                    if let Some(line) = &owner {
+                        bytes.extend_from_slice(line);
+                    }
+                    write_replacing(&target, &bytes).map_err(novo_pdf::PdfError::from)
+                })
+            }))
+            .unwrap_or_else(|_| {
+                Err(novo_pdf::PdfError::Io(std::io::Error::other(
+                    "the export worker stopped unexpectedly",
+                )))
+            });
+            let _ = tx.send(result);
+        });
+        self.message(Level::Info, "Exporting the PDF in the background...");
+        self.wb.exports.pdf_job = Some(PdfJob {
+            rx,
+            path,
+            replaced,
+            summary,
+            appendix,
+        });
+    }
+
+    /// Picks up the answer of a background PDF export, once per frame.
+    pub(super) fn poll_pdf_export(&mut self, ctx: &eframe::egui::Context) {
+        let Some(job) = &self.wb.exports.pdf_job else {
+            return;
+        };
+        let result = match job.rx.try_recv() {
+            Ok(r) => r,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                return;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(novo_pdf::PdfError::Io(
+                std::io::Error::other("the export worker stopped without an answer"),
+            )),
+        };
+        let job = self.wb.exports.pdf_job.take().expect("checked above");
+        self.finish_pdf_export(result, &job.path, job.replaced, &job.summary, job.appendix);
+    }
+}
+
+/// A PDF export running on a worker thread.
+pub(in crate::app) struct PdfJob {
+    rx: std::sync::mpsc::Receiver<Result<(), novo_pdf::PdfError>>,
+    path: PathBuf,
+    replaced: bool,
+    summary: Summary,
+    appendix: bool,
 }
 
 /// Bytes KoperCAD puts in every PDF it writes, and the ones it wrote under

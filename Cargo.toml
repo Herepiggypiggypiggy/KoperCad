@@ -70,10 +70,10 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 toml = "1"
 thiserror = "2"
 egui-phosphor = "0.14"
-rusqlite = { version = "0.40", features = ["bundled", "backup"] }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 tempfile = "3"
-rust_xlsxwriter = { version = "0.99", default-features = false }
-calamine = { version = "0.36", default-features = false }
+rust_xlsxwriter = { version = "0.105", default-features = false }
+calamine = { version = "0.40", default-features = false }
 # Known-folder lookup for Documents (SHGetKnownFolderPath on Windows), so
 # redirected or OneDrive Documents folders resolve without our own unsafe.
 dirs = "6"
@@ -91,7 +91,7 @@ ureq = "3"
 # Hashes imported maker files for their source record (novo-parts).
 sha2 = "0.11"
 # Verifies the publisher signature of add-on packages (novo-addons); verify-only, no randomness needed.
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+ed25519-dalek = { version = "3", default-features = false }
 # The operating system's random numbers, for `kopercad-cli addons keygen` only (novo-cli); no unsafe in our code.
 getrandom = "0.3"
 # Decodes punch item photos for the viewer (novo-app): PNG and JPEG only.

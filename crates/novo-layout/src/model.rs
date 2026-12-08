@@ -326,6 +326,7 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             .collect();
     }
     (layout.openings, layout.opening_problems) = openings_of(project, id);
+    (layout.entries, layout.entry_plates, layout.entry_problems) = entries_of(project, id);
     let known = surface_names(project, id, layout.enclosure.as_ref(), &layout.plate);
     layout
         .opening_problems
@@ -366,6 +367,9 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             .iter()
             .map(|s| (s.name.clone(), (s.width, s.height)))
             .collect();
+    }
+    for p in &layout.entry_plates {
+        layout.surface_sizes.insert(p.sheet(), (p.w, p.h));
     }
     let door_ids = place_off_plate(project, id, &mut layout);
     layout.door_devices = layout
@@ -937,6 +941,30 @@ pub fn place_device(
     y: f64,
     rotated: bool,
 ) -> Result<()> {
+    // A device dropped past the end of a full rail makes the rail longer, in
+    // the same step (one undo).
+    if let Some((rail, length, offset)) = grown_rail(tx.project(), id, device, (x, y), rotated) {
+        let (width, height) = tx
+            .project()
+            .get::<ModelRail>(RailId::from(rail))
+            .map_or((0.0, 0.0), |r| (r.width, r.height));
+        tx.execute(Command::SetRailSize {
+            rail: RailId::from(rail),
+            length,
+            width,
+            height,
+        })?;
+        return tx
+            .execute(Command::PlaceDevice {
+                device: DeviceId::from(device),
+                structure: id,
+                x,
+                y,
+                rotated,
+                rail: Some((RailId::from(rail), offset)),
+            })
+            .map(|_| ());
+    }
     let rail = mount_of(tx.project(), id, device, (x, y), rotated)
         .map(|(rail, offset)| (RailId::from(rail), offset));
     tx.execute(Command::PlaceDevice {
@@ -948,6 +976,42 @@ pub fn place_device(
         rail,
     })
     .map(|_| ())
+}
+
+/// The rail that has to grow for a device standing at `at` to be mounted on
+/// it: `(rail, new length, offset of the device along it)`. `None` when no
+/// rail has to grow (the device fits, or is nowhere near the end of a rail).
+fn grown_rail(
+    project: &Project,
+    id: StructureId,
+    device: u64,
+    at: (f64, f64),
+    rotated: bool,
+) -> Option<(u64, f64, f64)> {
+    let dev = project.get::<Device>(DeviceId::from(device))?;
+    let layout = load(project, id)?;
+    let size = device_size(project, dev);
+    let size = if rotated {
+        (size.height, size.width)
+    } else {
+        (size.width, size.height)
+    };
+    let usable = layout.plate.usable();
+    let mount = crate::mount::snap_to_rail_extending(
+        &layout.rails,
+        &layout.placements,
+        device,
+        size,
+        at,
+        crate::mount::SNAP_GAP_MM,
+        Some((usable.x + usable.w, usable.y + usable.h)),
+    )?;
+    let length = mount.grow_to?;
+    ((mount.at.0 - at.0).abs() < 0.5 && (mount.at.1 - at.1).abs() < 0.5).then_some((
+        mount.rail,
+        length,
+        mount.offset,
+    ))
 }
 
 /// The rail a device standing at `at` on the plate of `id` is mounted on, and
@@ -1088,6 +1152,36 @@ pub fn openings_of(project: &Project, id: StructureId) -> (Vec<Opening>, Vec<Str
         })
         .collect();
     crate::openings::parse_all(&props)
+}
+
+/// The cable entries (`entry.<name>`) and gland plates (`entryplate.<name>`) stored on a
+/// structure, and the sentences for those that could not be read. The single-entry keys
+/// (`entry.x_mm` and friends) are not entries.
+pub fn entries_of(
+    project: &Project,
+    id: StructureId,
+) -> (
+    Vec<crate::entries::Entry>,
+    Vec<crate::entry_work::EntryPlate>,
+    Vec<String>,
+) {
+    let Some(s) = structure(project, id) else {
+        return Default::default();
+    };
+    let text = |v: &Value| match v {
+        Value::Text(t) => t.clone(),
+        _ => String::new(),
+    };
+    let of = |prefix: &str| -> Vec<(String, String)> {
+        s.properties
+            .iter()
+            .filter_map(|(k, v)| Some((k.strip_prefix(prefix)?.to_string(), text(v))))
+            .collect()
+    };
+    let (entries, mut problems) = crate::entries::parse_all(&of(crate::entries::ENTRY_PREFIX));
+    let (plates, more) = crate::entry_work::parse_plates(&of(crate::entry_work::PLATE_PREFIX));
+    problems.extend(more);
+    (entries, plates, problems)
 }
 
 /// Names of the surfaces of a structure: the main plate, the standard

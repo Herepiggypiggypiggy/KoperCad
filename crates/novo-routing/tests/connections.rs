@@ -136,3 +136,116 @@ fn route_project_routes_every_wire_between_placed_pins() {
     assert!(r.unrouted.is_empty());
     assert_eq!(r.plans[0].0, cab);
 }
+
+fn tx_page(p: &Project, pin: PinRef) -> novo_core::PageId {
+    p.symbol(pin.symbol).unwrap().page
+}
+
+#[test]
+fn pins_that_meet_at_a_junction_are_joined_as_a_chain() {
+    use novo_core::Endpoint;
+    let (mut p, _, pins) = project();
+    let p0 = p.clone();
+    let (ids, _) = p
+        .transact("junction", |tx| {
+            let page = tx_page(&p0, pins[0]);
+            let j = tx.add_junction(page, CorePoint::new(10.0, 10.0))?;
+            let a = tx.connect(pins[0], Endpoint::junction(j))?;
+            let b = tx.connect(pins[1], Endpoint::junction(j))?;
+            let c = tx.connect(pins[2], Endpoint::junction(j))?;
+            Ok((a, b, c))
+        })
+        .unwrap();
+    let list = novo_routing::model::wire_connections(&p);
+    // Three wires at a junction are two physical wires, in wire id order, each
+    // carrying the id of the wire that reaches its far pin.
+    assert_eq!(list.len(), 2, "{list:?}");
+    let first = list.iter().find(|c| c.id == ids.1.raw()).unwrap();
+    assert_eq!((first.from, first.to), (pins[0], pins[1]));
+    let second = list.iter().find(|c| c.id == ids.2.raw()).unwrap();
+    assert_eq!((second.from, second.to), (pins[1], pins[2]));
+    // The first wire's id is not used twice.
+    assert!(list.iter().all(|c| c.id != ids.0.raw()));
+}
+
+#[test]
+fn a_wire_to_a_junction_with_nothing_else_is_not_a_connection() {
+    use novo_core::Endpoint;
+    let (mut p, _, pins) = project();
+    let p0 = p.clone();
+    p.transact("lonely", |tx| {
+        let page = tx_page(&p0, pins[0]);
+        let j = tx.add_junction(page, CorePoint::new(10.0, 10.0))?;
+        tx.connect(pins[0], Endpoint::junction(j))?;
+        Ok(())
+    })
+    .unwrap();
+    assert!(novo_routing::model::wire_connections(&p).is_empty());
+}
+
+/// Three placed devices in a column: K1 at y 50, K2 at y 250, K3 at y 100.
+fn column() -> (Project, Vec<PinRef>) {
+    let mut p = Project::new("t");
+    let (pins, _) = p
+        .transact("setup", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "", true)?;
+            tx.set_plate(
+                cab,
+                Some(MountingPlate {
+                    width: 400.0,
+                    height: 400.0,
+                    margin: 10.0,
+                }),
+            )?;
+            let part = tx.add_part("ACME", "C1")?;
+            tx.set_property(part, "width_mm", Some(Value::Float(45.0)))?;
+            tx.set_property(part, "height_mm", Some(Value::Float(30.0)))?;
+            let page = tx.add_page("1")?;
+            let mut pins = Vec::new();
+            for (tag, y) in [
+                ("=A1+CAB1-K1", 50.0),
+                ("=A1+CAB1-K2", 250.0),
+                ("=A1+CAB1-K3", 100.0),
+            ] {
+                let d = tx.add_device(DeviceTag::parse(tag).unwrap(), "")?;
+                tx.assign_part(d, part)?;
+                tx.place_device(d, cab, CorePoint::new(50.0, y), false, None)?;
+                pins.push(pin(tx, page, d, Direction::Up));
+            }
+            Ok(pins)
+        })
+        .unwrap();
+    (p, pins)
+}
+
+#[test]
+fn a_junction_joins_placed_pins_as_the_shortest_tree() {
+    use novo_core::Endpoint;
+    let (mut p, pins) = column();
+    let p0 = p.clone();
+    let (ids, _) = p
+        .transact("junction", |tx| {
+            let page = tx_page(&p0, pins[0]);
+            let j = tx.add_junction(page, CorePoint::new(10.0, 10.0))?;
+            let a = tx.connect(pins[0], Endpoint::junction(j))?;
+            let b = tx.connect(pins[1], Endpoint::junction(j))?;
+            let c = tx.connect(pins[2], Endpoint::junction(j))?;
+            Ok((a, b, c))
+        })
+        .unwrap();
+    let list = novo_routing::model::wire_connections(&p);
+    assert_eq!(list.len(), 2, "{list:?}");
+    // K3 is 50 mm from K1 and K2 is 150 mm from K3: K1-K3 and K3-K2 (200 mm), not
+    // the id-order chain K1-K2, K2-K3 (350 mm).
+    let k3 = list.iter().find(|c| c.id == ids.2.raw()).unwrap();
+    assert_eq!((k3.from, k3.to), (pins[0], pins[2]));
+    let k2 = list.iter().find(|c| c.id == ids.1.raw()).unwrap();
+    assert_eq!((k2.from, k2.to), (pins[2], pins[1]));
+    let routed = novo_routing::model::route_project(&p);
+    let total: f64 = routed.routes.values().map(|r| r.length_mm).sum();
+    assert_eq!(routed.routes.len(), 2);
+    assert!(
+        total < 600.0,
+        "shortest tree is about 200 mm of straight run, got {total}"
+    );
+}

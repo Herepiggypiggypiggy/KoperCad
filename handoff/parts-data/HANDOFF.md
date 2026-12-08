@@ -1,0 +1,16 @@
+# parts-data: handoff
+Branch claude/project-thread-jvbm2n. PR: rating checks v2 (see PROGRESS.md for head).
+What changed: `novo-parts/src/rating.rs::sizing` now combines current, voltage rating (Mcb, Mpcb, FuseHolder, Contactor, Disconnector; device keys voltage_v / rated_voltage_v) and breaking capacity (Mcb, Mpcb; device key ik_ka; part keys breaking_capacity_ka, breaking_ka, icu_ka, icn_ka, ics_ka). A failing check rules the part out; a part silent where the device states a value is "not checked" and never Certain nor auto-assigned. Devices that state no voltage or ik_ka are unaffected.
+Audit: tests/catalog_ratings.rs fails when a built-in sized part has no rating, no readable voltage, or a breaker has no breaking capacity.
+Datasheet checks needed (all marked estimated, shown as "(estimated)" in the property sheet and "(estimate)" in the proposal reason): rated_voltage 690 V on 3RT2016-1BB41, 3RT2016-1AP01, 3RT2017-1BB41, LC1D09BD, LC1D09P7, 3RV2011-1EA10/1FA10/1JA10, GV2ME14, 3NW7033; 230/400 V on 5SY6106-7, 5SY6116-7, 5SY6316-7; breaking_capacity_ka 100 on 3RV2011-1EA10/1FA10/1JA10 and GV2ME14; breaking_capacity_ka 6 on GEN-MCB-2P-DC-6A..63A.
+Trap: starter.json values added (690 V, 100 kA, 32 A fuse holder) are from memory of maker data and marked "estimated" in sources; verify with datasheets. Do not add numeric `rated_voltage_v` to parts: `sized_for` would then require equality with the device's voltage_v.
+Resume: CARGO_TARGET_DIR=/tmp/kc-target cargo test -p novo-parts.
+
+## Loads (second PR, branch claude/parts-ratings-loads)
+`rating::load_check` for Motor, Fan, Lamp: device `voltage_v` must lie inside the part's supply range (rated_voltage_v, ue_v, rated_voltage, supply_voltage_v, coil_voltage text or number; 10 % tolerance, `230/400 V` covers both). Outside: ruled out. A device that states no voltage, power or current: "not checked", never Certain. The part-rating finding (Check > Issues) now covers loads too (`rating::is_load`). Audit test: every starter load states a readable supply voltage. Guard scenario 2543, fixture motor-voltage-too-low.kopercad. Still open: PSU and drive input voltage (the device key is ambiguous: voltage_v can mean the output), motor power against `power_w`, airflow for fans.
+
+## PSU and drive input voltage (PR from claude/parts-input-voltage)
+Device key `input_voltage_v` (explicit, set in the property sheet; `voltage_v` keeps its meaning and is never read as the input). `rating::input_check` compares it with the part's `input` text (also `input_voltage`, `rated_input_voltage`, `supply_voltage_v`) for power supplies, drives and soft starters. A device without the key is not checked, so nothing changes for existing projects. Audit: `catalog_ratings::every_supply_and_drive_states_a_readable_input_voltage`. Guard scenario 2571. No inspector row yet (would shift DEVICE_INPUTS and its scenarios): follow-up.
+
+## Kinds audit (third PR, branch claude/parts-letter-audit)
+`tests/catalog_roles.rs`: every starter part has a kind unless it is a terminal block, a cable or a fuse link. Diodes and capacitors got NAMED kinds. Open: fuse links (device `protection.fuse` is both a holder and a link in the library), cables and terminal blocks stay out of Assign parts on purpose. IEC 81346 letters cannot be checked: no licensed copy in the norms folder.

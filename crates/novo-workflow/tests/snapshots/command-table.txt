@@ -191,7 +191,7 @@ CommandInfo { id: "view.3d_align_vcentre", label: "Centre devices up and down in
 CommandInfo { id: "view.3d_align_bottom", label: "Align bottom in 3D", group: "View", keywords: ["align", "bottom", "edges"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_spread_h", label: "Spread devices across in 3D", group: "View", keywords: ["distribute", "spread", "equal space", "gaps"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_spread_v", label: "Spread devices down in 3D", group: "View", keywords: ["distribute", "spread", "equal space", "gaps"], verbs: [], arguments: [], needs: Project }
-CommandInfo { id: "view.emc_nets", label: "EMC net classes on the schematic: each wire in the colour of its cable class (indicative)", group: "View", keywords: ["emc", "net class", "cable class", "wire class", "segregation", "interference", "noise", "schematic"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.emc_nets", label: "EMC net classes on the schematic (indicative)", group: "View", keywords: ["emc", "net class", "cable class", "wire class", "segregation", "interference", "noise", "schematic"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.emc", label: "EMC view: cable classes, keep-clear zones and hot spots (indicative model)", group: "View", keywords: ["emc", "electromagnetic", "compatibility", "interference", "noise", "segregation", "cable class", "hot spot"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_wire_runs", label: "Show cable and wire runs in 3D: routed path, length, duct fill", group: "View", keywords: ["wire runs", "cable run", "cable runs", "run card", "wire lengths", "cut length", "route", "routes", "ducts", "cabinet entry"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_ssao", label: "Show or hide ambient occlusion in 3D", group: "View", keywords: ["occlusion", "ao", "ssao", "contact shadows", "corners"], verbs: [], arguments: [], needs: Project }
@@ -260,6 +260,7 @@ CommandInfo { id: "sim.controller", label: "Controller panel", group: "View", ke
 CommandInfo { id: "sim.defects", label: "Defects and walk-throughs", group: "View", keywords: ["defect", "fault", "inject", "weld", "welded", "open coil", "broken wire", "lost phase", "earth fault", "scenario", "walk-through", "walkthrough", "rehearsal", "what if", "failure"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.why", label: "Why is this lit or dead?", group: "View", keywords: ["explain", "why", "dead", "lit", "energized", "trace", "path"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View", keywords: ["plc", "ladder", "structured text", "run program", "simulate plc"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", keywords: ["cog", "cogs", "device model", "behaviour model", "behavior model", "safety relay", "timed relay", "pnoz", "phase monitor", "ats", "fault output", "assign model"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.faults", label: "Simulate fault scenarios", group: "View", keywords: ["short circuit", "fault", "trip", "breaker", "selectivity", "protection", "waveform", "timing", "overload"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist", label: "Simulate hoist run", group: "View", keywords: ["hoist", "crane", "hook", "lift", "brake", "limit switch", "two speed", "fine coarse", "pole change"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist3d", label: "Hoist in 3D", group: "View", keywords: ["hoist", "crane", "hook", "3d", "girder", "trolley", "rope", "lift"], verbs: [], arguments: [], needs: Project }
@@ -341,6 +342,7 @@ CommandInfo { id: "check.standards", label: "Standards check", group: "Check", k
 CommandInfo { id: "check.calculations", label: "Calculations", group: "Check", keywords: ["calculation sheet", "cable rating", "voltage drop", "short circuit", "disconnection", "starter sizing", "sccr", "smallest section", "ampacity"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.electrical_inputs", label: "Electrical inputs", group: "Check", keywords: ["supply", "transformer", "short circuit current", "ik", "system voltage", "voltage drop limit", "panel sccr", "machine data", "estop", "e-stop"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.safety", label: "Safety functions", group: "Check", keywords: ["iso 13849", "performance level", "pl", "mttfd", "diagnostic coverage", "category", "b10d"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "check.assembly", label: "Assembly (IEC 61439)", group: "Check", keywords: ["iec 61439", "61439", "rating plate", "design verification", "routine verification", "icu", "ics", "icw", "breaking capacity", "short-circuit rating", "switchgear", "schakelkast"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.next_problem", label: "Next problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.previous_problem", label: "Previous problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.dxf_page", label: "Export this page as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: ["export dxf"], arguments: [], needs: Page }
@@ -671,6 +673,7 @@ Aliases { command: "simulate.motor-start", verbs: [], words: ["motor starten", "
 Aliases { command: "view.changes", verbs: ["wijzigingen"], words: ["vergelijk", "verschil"] }
 Aliases { command: "view.commissioning", verbs: ["inbedrijfstelling"], words: ["uitvoeren", "afvinken", "restpunten"] }
 Aliases { command: "sim.live", verbs: [], words: ["simuleer live potentialen", "live potentialen tonen", "contacten sluiten", "spanning"] }
+Aliases { command: "sim.cogs", verbs: ["cogs: apparaatgedrag"], words: ["cog", "apparaatmodel", "gedragsmodel", "veiligheidsrelais", "tijdrelais", "faseguard", "storingsuitgang"] }
 Aliases { command: "sim.defects", verbs: ["storingen en scenario's"], words: ["storing", "fout", "defect", "verklevend contact", "draadbreuk", "fasebreuk", "aardsluiting", "scenario"] }
 Aliases { command: "sim.controller", verbs: ["bediening paneel"], words: ["afstandsbediening", "hangkast", "zender", "ontvanger", "kraanbediening"] }
 Aliases { command: "sim.why", verbs: ["waarom"], words: ["waarom brandt dit", "waarom dood", "uitleg", "pad volgen"] }
@@ -697,6 +700,7 @@ Aliases { command: "notes.next", verbs: [], words: ["volgende opmerking", "volge
 Aliases { command: "check.calculations", verbs: [], words: ["berekeningen", "kabelberekening", "spanningsval", "kortsluiting"] }
 Aliases { command: "check.electrical_inputs", verbs: [], words: ["elektrische gegevens", "voeding", "transformator", "kortsluitstroom"] }
 Aliases { command: "check.safety", verbs: [], words: ["veiligheidsfuncties", "performance level", "machineveiligheid"] }
+Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaatje", "ontwerpverificatie", "stuksverificatie", "schakel- en verdeelinrichting"] }
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }
 Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"] }
 Aliases { command: "file.import_dxf_background", verbs: ["importeer dxf"], words: ["achtergrond", "onderlegger", "tekening"] }

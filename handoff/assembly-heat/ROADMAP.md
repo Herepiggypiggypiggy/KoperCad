@@ -15,5 +15,11 @@ Next (in order)
 5. Maker ambient limit per device (key `max_ambient_c` is read already); terminal rise limit (70 K) needs maker data.
 
 Open questions
-- The conditions list (rating up to 1600 A, 80 % load share, even heat, free air, sized conductors, above 200 A layout) is from memory of the calculation route, not a read of the clause (our copy is a scan with a foreign licence stamp). Confirm each in a licensed copy.
-- The breaker fallback (0.12 V per pole) is a stand-in, not the circuit-breaker standard's table.
+- Conditions were checked against the IEC 61439-1:2020 copy by the norms thread (2026-12-07, OCR): general conditions are 10.10.4.1 a to g; 10.10.4.3 is the TR 60890 route up to 1600 A; 10.10.4.2 (single compartment) has its own 630 A limit and is not built. Our copy carries a foreign licence stamp: buy KoperVonk's own.
+- Not built: IEC TR 60890 curve route, single-compartment route 10.10.4.2 with the enclosure maker's loss capability, Annex H k4/kb current conversion, Annex K displacement factor and Table K.2, terminal 70 K check (needs maker data), adjusted limits above 35 C ambient (reported as open, not computed).
+- The breaker fallback (0.12 V per pole) is a stand-in, not the circuit-breaker standard's table; a fallback never counts as the maker data 10.10.4.1 b asks for.
+
+Round 2 (2026-12-07)
+- Built: annex H k1 (air) and k2 (grouping) factors and `annex_h_current_a`, ambient correction of the Table 6 limits (9.2.1, shown on the surface check), 10.10.3.6 re-rating `rerate_current_a`, annex K loss law with k3, K.2 k4 table (70 C and 90 C bar), orientation factor 0.8. Numbers read by the norms thread from the copy (own wording).
+- Not built: Table H.1 / K.1 rows (the I30 and k3 values are read from the licensed tables by the user; engine takes them as inputs), IEC TR 60890 route (the standard is NOT in the Normen folder: Tadjiro needs to obtain a copy before it can be built; no curves from memory), losses from real wires (next PR).
+- Round 2 review fix (Main B on #2533): the 35 to 50 C ambient check is Open, not Pass, because device and conductor re-rating at that ambient is not computed; `rerate_current_a` is an API only. The annex helpers are now used by checks: `conductor-current` (annex H k1, k2 with a typed I30) and `busbar-current` (annex K k4 and the orientation factor with a typed table current); k3 changes the bar loss. All table values (I30, k3, K.1 current) are typed by the user from their licensed copy; the UI has the fields.

@@ -22,7 +22,7 @@ shot routes-before
 click_text "Set entry"
 wait 20
 shot routes-entry-set
-double_click 1752 267
+double_click 1752 307
 wait 4
 key ctrl+a
 text 2000

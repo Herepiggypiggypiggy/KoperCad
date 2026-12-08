@@ -588,6 +588,42 @@ fn tab_cycles_the_pins_of_a_part_and_q_ends_the_wire_there() {
 }
 
 #[test]
+fn tab_then_enter_ends_the_wire_on_the_pin_tab_picked() {
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/protection/mcb_3p", None);
+    editor.click(&mut doc, page, p(40.0, 100.0), TOL);
+    editor.click(&mut doc, page, p(120.0, 100.0), TOL);
+    editor.leave_tool();
+    let a = symbol_at(&doc, page, p(40.0, 100.0));
+    let b = symbol_at(&doc, page, p(120.0, 100.0));
+    editor.begin_wire();
+    assert_eq!(
+        click_pin(&mut editor, &mut doc, page, a, "1"),
+        Clicked::Step
+    );
+    let body = doc.project().symbol(b).unwrap().placement.origin;
+    editor.hover(&doc, page, p(body.x + 4.0, body.y + 4.0), TOL);
+    // Enter with no pin picked and no corner finishes nothing.
+    let wires = doc.project().wires().count();
+    editor.key(&mut doc, EditorKey::Finish, &[]);
+    assert_eq!(doc.project().wires().count(), wires);
+    assert!(editor.is_wiring());
+    // Tab picks a pin, Enter ends the wire there: one wire, one undo step.
+    assert!(editor.key(&mut doc, EditorKey::NextPin, &[]));
+    let Some(novo_editor::geometry::Target::Endpoint(Endpoint::Pin { symbol, pin: aimed }, _)) =
+        editor.target()
+    else {
+        panic!("Tab aims at a pin");
+    };
+    assert_eq!(symbol, b);
+    let depth = doc.undo_depth();
+    assert!(editor.key(&mut doc, EditorKey::Finish, &[]));
+    assert_eq!(doc.undo_depth(), depth + 1);
+    assert_eq!(doc.project().wires().count(), wires + 1);
+    assert!(connected(&doc, pin(&doc, a, "1"), Endpoint::pin(b, aimed)));
+}
+
+#[test]
 fn a_cable_line_collects_the_wires_it_touches() {
     let (mut doc, page, mut editor) = setup();
     editor.begin_place("iec/protection/mcb_3p", None);

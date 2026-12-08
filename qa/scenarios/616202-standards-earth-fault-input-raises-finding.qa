@@ -1,0 +1,32 @@
+@title Wanting earth-fault protection raises the IEC 60204-1 earth-fault finding
+@area Reports
+@sizes 1366x768
+# With IEC 60204-1 ticked and no residual-current device drawn, answering "yes" to "Earth-fault protection wanted" in
+# Electrical inputs raises a finding naming 7.7; answering "no" removes it. The rule itself is already on main, so this is the app walk of it, not a guard.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+click_text "Electrical inputs..." #1
+wait 10
+scroll 1100 640 -2500
+wait 6
+click 1145 648
+wait 4
+shot earth-fault-dropdown
+click_text "yes" #1
+wait 10
+shot earth-fault-yes
+expect "no residual-current device is drawn"
+click 1145 648
+wait 4
+click_text "no" #1
+wait 10
+shot earth-fault-no
+expect_not "no residual-current device is drawn"

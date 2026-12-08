@@ -853,6 +853,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.live", d(&drawn::LIVE), "Simulate live potentials"),
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
+    row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
     row(
@@ -1024,6 +1025,11 @@ pub const TABLE: &[Presentation] = &[
         "Electrical inputs",
     ),
     row("check.safety", d(&drawn::ESTOP), "Safety functions"),
+    row(
+        "check.assembly",
+        p(icons::CLIPBOARD_TEXT),
+        "Assembly (IEC 61439)",
+    ),
     row("check.next_problem", p(icons::CARET_DOWN), "Next problem"),
     row(
         "check.previous_problem",

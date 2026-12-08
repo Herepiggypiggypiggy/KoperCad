@@ -174,6 +174,14 @@ impl SizingState {
         }
     }
 
+    /// Adds the starter sizes (generic steel, polyester and
+    /// stainless boxes, no maker data) to the list and saves it.
+    pub(super) fn add_starter(&mut self) {
+        let added = self.catalog.add_starter();
+        self.save();
+        self.notice = Some(format!("Added {}.", count(added, "starter size")));
+    }
+
     fn save(&mut self) {
         if let Some(path) = &self.path
             && let Err(e) = save_catalog(&self.catalog, path)
@@ -646,7 +654,12 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                 }
             });
             if state.catalog.items.is_empty() {
-                ui.weak("No enclosures yet. Add one, or import a CSV file.");
+                ui.weak("No enclosures yet");
+                if ui.button("Add starter sizes").on_hover_text(
+                    "Common steel, polyester and stainless sizes (generic, no maker data)",
+                ).clicked() {
+                    state.add_starter();
+                }
             }
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {

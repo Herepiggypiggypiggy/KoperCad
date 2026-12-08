@@ -350,7 +350,7 @@ impl NovoApp {
             state.set = None;
         }
         if wants.save_pdf {
-            self.save_preview_pdf(state);
+            self.save_preview_pdf(state, true);
         }
         if wants.export_all_sets {
             self.export_every_plot_set(state);
@@ -401,7 +401,9 @@ impl NovoApp {
     }
 
     /// Writes the ticked pages with the setup on screen.
-    fn save_preview_pdf(&mut self, state: &mut PrintPreview) -> Option<PathBuf> {
+    /// With `background` a big project is written on a worker thread and
+    /// the answer arrives later as a message (nothing is returned now).
+    fn save_preview_pdf(&mut self, state: &mut PrintPreview, background: bool) -> Option<PathBuf> {
         if state.pick.is_empty() {
             state.note = Some("Tick at least one page to print.".into());
             return None;
@@ -417,6 +419,10 @@ impl NovoApp {
         let path = self.own_pdf_path(&dir.join(format!("{} {tail}.pdf", file_part(&stem))));
         let options = self.print_options(state, &state.pick.clone());
         self.settings.pdf_choice.look = if state.colour { "colour" } else { "black" }.into();
+        if background {
+            self.export_options_in_background(&path, options);
+            return None;
+        }
         self.export_options_to(&path, &options)
     }
 
@@ -1221,7 +1227,7 @@ fn stroke_of(
     )
 }
 
-fn paint_primitive(
+pub(super) fn paint_primitive(
     painter: &egui::Painter,
     p: &novo_canvas::Primitive,
     map: &dyn Fn(Vec2) -> Pos2,
@@ -1291,7 +1297,7 @@ fn paint_primitive(
     }
 }
 
-fn paint_label(
+pub(super) fn paint_label(
     painter: &egui::Painter,
     l: &Label,
     map: &dyn Fn(Vec2) -> Pos2,
@@ -1503,7 +1509,7 @@ impl NovoApp {
     }
 
     pub(super) fn print_preview_save_pdf(&mut self) -> Option<PathBuf> {
-        self.with_preview(|app, s| app.save_preview_pdf(s))
+        self.with_preview(|app, s| app.save_preview_pdf(s, false))
             .flatten()
     }
 

@@ -183,10 +183,51 @@ enum Stated {
 }
 
 fn estop_of(project: &Project) -> Stated {
-    match project.info().properties.get(keys::ESTOP_REQUIRED) {
+    stated_of(project, keys::ESTOP_REQUIRED)
+}
+
+fn stated_of(project: &Project, key: &str) -> Stated {
+    match project.info().properties.get(key) {
         Some(Value::Bool(true)) => Stated::Yes,
         Some(Value::Bool(false)) => Stated::No,
         _ => Stated::Unknown,
+    }
+}
+
+fn stated_value(s: Stated) -> Option<Value> {
+    match s {
+        Stated::Unknown => None,
+        Stated::Yes => Some(Value::Bool(true)),
+        Stated::No => Some(Value::Bool(false)),
+    }
+}
+
+/// Project inputs of IEC 60204-1 (7.8, 7.7, 9.4.3.1) that are a statement,
+/// not a number.
+const PHASE_RISK: &str = "machine.phase_sequence_risk";
+const EARTH_FAULT: &str = "machine.earth_fault_protection";
+const INSULATION_METHOD: &str = "machine.control_insulation_method";
+
+/// The control circuit method of 9.4.3.1, as the project states it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Method {
+    Unknown,
+    A,
+    B,
+    C,
+    D,
+}
+
+fn method_of(project: &Project) -> Method {
+    match project.info().properties.get(INSULATION_METHOD) {
+        Some(Value::Text(t)) => match t.trim().to_ascii_lowercase().as_str() {
+            "a" => Method::A,
+            "b" => Method::B,
+            "c" => Method::C,
+            "d" => Method::D,
+            _ => Method::Unknown,
+        },
+        _ => Method::Unknown,
     }
 }
 
@@ -215,6 +256,12 @@ impl NovoApp {
         let mut text_commits: Vec<super::electrical_plant::TextCommit> = Vec::new();
         let mut estop = estop_of(&project);
         let estop_before = estop;
+        let mut phase_risk = stated_of(&project, PHASE_RISK);
+        let phase_risk_before = phase_risk;
+        let mut earth_fault = stated_of(&project, EARTH_FAULT);
+        let earth_fault_before = earth_fault;
+        let mut method = method_of(&project);
+        let method_before = method;
         let mut open = true;
         let mut to_calc = false;
         super::panel::dialog(ctx, "Electrical inputs", [560.0, 560.0])
@@ -260,8 +307,37 @@ impl NovoApp {
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_estop", &mut estop, &choices, 220.0);
                 });
-                ui.separator();
                 ui.horizontal(|ui| {
+                    ui.label("Wrong phase sequence is a risk");
+                    let choices = [
+                        (Stated::Unknown, "not stated"),
+                        (Stated::Yes, "yes"),
+                        (Stated::No, "no (risk assessment says so)"),
+                    ];
+                    novo_theme::kit::dropdown_of_sized(ui, "electrical_phase_risk", &mut phase_risk, &choices, 220.0);
+                });
+                ui.horizontal(|ui| {
+                    ui.label("Earth-fault protection wanted");
+                    let choices = [
+                        (Stated::Unknown, "not stated"),
+                        (Stated::Yes, "yes"),
+                        (Stated::No, "no"),
+                    ];
+                    novo_theme::kit::dropdown_of_sized(ui, "electrical_earth_fault", &mut earth_fault, &choices, 220.0);
+                });
+                ui.horizontal(|ui| {
+                    ui.label("Control circuit insulation fault method");
+                    let choices = [
+                        (Method::Unknown, "not stated"),
+                        (Method::A, "a) earthed, transformer"),
+                        (Method::B, "b) unearthed, insulation monitor"),
+                        (Method::C, "c) earthed centre tap"),
+                        (Method::D, "d) no transformer"),
+                    ];
+                    novo_theme::kit::dropdown_of_sized(ui, "electrical_insulation_method", &mut method, &choices, 220.0);
+                });
+                ui.separator();
+                ui.horizontal_wrapped(|ui| {
                     if ui.button("Open the calculations").clicked() {
                         to_calc = true;
                     }
@@ -284,6 +360,28 @@ impl NovoApp {
             };
             self.edit_project("Emergency stop requirement", |tx| {
                 standards::set_info_property(tx, keys::ESTOP_REQUIRED, value)
+            });
+        }
+        if phase_risk != phase_risk_before {
+            self.edit_project("Phase sequence risk", |tx| {
+                standards::set_info_property(tx, PHASE_RISK, stated_value(phase_risk))
+            });
+        }
+        if earth_fault != earth_fault_before {
+            self.edit_project("Earth-fault protection wanted", |tx| {
+                standards::set_info_property(tx, EARTH_FAULT, stated_value(earth_fault))
+            });
+        }
+        if method != method_before {
+            let value = match method {
+                Method::Unknown => None,
+                Method::A => Some(Value::Text("a".into())),
+                Method::B => Some(Value::Text("b".into())),
+                Method::C => Some(Value::Text("c".into())),
+                Method::D => Some(Value::Text("d".into())),
+            };
+            self.edit_project("Control circuit insulation method", |tx| {
+                standards::set_info_property(tx, INSULATION_METHOD, value)
             });
         }
         if to_calc {

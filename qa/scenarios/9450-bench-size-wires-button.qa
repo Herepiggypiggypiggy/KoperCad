@@ -1,5 +1,6 @@
 @title Bench output: one primary pack button and a Size N wires fix on the blocking line
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output shows "Print for the bench" as the one primary button, "More" for the single PDFs, "Calibrate printer" for the scale check, and a "Size" button next to the "Wires without size" chip that opens Autopilot.
 open_starter_example
 wait 20

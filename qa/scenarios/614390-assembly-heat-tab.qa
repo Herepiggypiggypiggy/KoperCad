@@ -1,6 +1,7 @@
 @title Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring)
 @area Calculations
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Check
@@ -13,7 +14,7 @@ shot assembly-heat-default
 expect "Assembly heat"
 expect "Total"
 expect "(estimate)"
-expect "Loss data for every source"
+expect "Loss data from the makers"
 expect "Enclosure surface within its limit"
 check_layout
 click_text "Heat evenly spread"

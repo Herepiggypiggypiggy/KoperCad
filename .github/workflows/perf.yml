@@ -1,0 +1,92 @@
+name: Performance
+
+# Speed budgets (T15). The scale benchmark builds a 600-page project and fails
+# when a step is over its budget (BUDGETS in crates/novo-tests/examples/
+# scale_bench.rs: open under 3 s, one edit under 50 ms, and so on). The soak
+# test runs mixed editing with crashes and recovery for ten minutes and checks
+# edit latency, the dirty flag and memory growth.
+#
+# Sized for the free Actions allowance: the benchmark runs on pull requests
+# that touch the engines it measures, the soak only at night and on demand.
+on:
+  pull_request:
+    paths:
+      - "crates/novo-core/**"
+      - "crates/novo-storage/**"
+      - "crates/novo-canvas/**"
+      - "crates/novo-checks/**"
+      - "crates/novo-reports/**"
+      - "crates/novo-numbering/**"
+      - "crates/novo-routing/**"
+      - "crates/novo-xref/**"
+      - "crates/novo-pdf/**"
+      - "crates/novo-scene3d/**"
+      - "crates/novo-tests/**"
+      - ".github/workflows/perf.yml"
+  schedule:
+    - cron: "43 3 * * *"
+  workflow_dispatch:
+    inputs:
+      soak_secs:
+        description: "Soak length in seconds"
+        default: "600"
+
+concurrency:
+  group: perf-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  budgets:
+    name: speed budgets
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-perf
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # Heat and CFD steps take minutes and have their own tests; every step
+      # a person waits for in the editor is measured.
+      - name: Scale benchmark with budgets (600 pages)
+        run: >
+          cargo run --release -p novo-tests --example scale_bench --
+          --size large --budget --out scale-bench.md
+          --only generate,save,open,search,page,edit,undo,autosave,number,design,report,autopilot,xref,pdf,route,3d,netlist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scale-bench
+          path: scale-bench.md
+
+  soak:
+    name: soak test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-perf
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Soak (mixed editing, crashes, recovery)
+        env:
+          KOPERCAD_SOAK_SECS: ${{ github.event.inputs.soak_secs || '600' }}
+          KOPERCAD_SOAK_FEEDERS: "100"
+          KOPERCAD_SOAK_REPORT: soak-report.md
+        run: cargo test --release -p novo-tests --test soak -- --ignored --nocapture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-report
+          path: soak-report.md

@@ -17,8 +17,10 @@ use std::collections::BTreeSet;
 
 use novo_core::{AnyId, DeviceId, DeviceTag, Project, Value};
 use novo_safety::{
-    Category, Combined, Component, Frequency, PerformanceLevel, Probability, Severity, Subsystem,
-    SubsystemResult, combine_series, mttfd_from_b10d, operations_per_year, required_pl,
+    Arch, Category, Combined, Component, Frequency, Kind, PerformanceLevel, Probability, Reset,
+    Severity, Sil, SilCombined, SilResult, SilSubsystem, StopCategory, StopFacts, Subsystem,
+    SubsystemResult, channel_mttfd, combine_series, combine_sil_series, lambda_d_from_mttfd,
+    mttfd_from_b10d, operations_per_year, required_pl, stop_findings,
 };
 use serde::{Deserialize, Serialize};
 
@@ -137,6 +139,44 @@ pub struct SafetyFunction {
     pub hours: f64,
     pub cycle_s: f64,
     pub blocks: Vec<Block>,
+    /// `pl` (ISO 13849-1, the default) or `sil` (IEC 62061).
+    #[serde(default = "default_route")]
+    pub route: String,
+    /// Required SIL 0 to 3 for the `sil` route; `None` takes it from the
+    /// required PL of the risk graph.
+    #[serde(default)]
+    pub required_sil: Option<u8>,
+    /// `estop`, `protective` or `other`.
+    #[serde(default = "default_kind")]
+    pub kind: String,
+    /// Stop category 0, 1 or 2 (IEC 60204-1, 9.2.2).
+    #[serde(default)]
+    pub stop_category: Option<u8>,
+    /// Stop delay or standstill monitoring time for category 1.
+    #[serde(default)]
+    pub stop_delay_s: Option<f64>,
+    /// `manual` or `auto`.
+    #[serde(default = "default_reset")]
+    pub reset: String,
+    /// Resetting restarts the machine by itself.
+    #[serde(default)]
+    pub restart_on_reset: bool,
+    /// The stop device stays stopped until reset by hand.
+    #[serde(default = "default_true")]
+    pub latching: bool,
+}
+
+fn default_route() -> String {
+    "pl".into()
+}
+fn default_kind() -> String {
+    "other".into()
+}
+fn default_reset() -> String {
+    "manual".into()
+}
+fn default_true() -> bool {
+    true
 }
 
 impl SafetyFunction {
@@ -155,6 +195,48 @@ impl SafetyFunction {
                 Block::new(Role::Logic, "Safety relay"),
                 Block::new(Role::Actuator, "Contactors"),
             ],
+            route: default_route(),
+            required_sil: None,
+            kind: "estop".into(),
+            stop_category: None,
+            stop_delay_s: None,
+            reset: default_reset(),
+            restart_on_reset: false,
+            latching: true,
+        }
+    }
+
+    /// Whether the IEC 62061 route is chosen.
+    pub fn sil_route(&self) -> bool {
+        self.route == "sil"
+    }
+
+    /// Required SIL: typed, else mapped from the required PL.
+    pub fn required_sil(&self) -> Sil {
+        self.required_sil
+            .and_then(Sil::from_number)
+            .unwrap_or_else(|| Sil::from_pl(self.required()))
+    }
+
+    /// The stop side of the function as the engine reads it.
+    pub fn stop_facts(&self) -> StopFacts {
+        StopFacts {
+            kind: match self.kind.as_str() {
+                "estop" => Kind::EmergencyStop,
+                "protective" => Kind::ProtectiveStop,
+                _ => Kind::Other,
+            },
+            category: self
+                .stop_category
+                .and_then(|n| StopCategory::from_number(n.into())),
+            delay_s: self.stop_delay_s,
+            reset: if self.reset == "auto" {
+                Reset::Automatic
+            } else {
+                Reset::Manual
+            },
+            restart_on_reset: self.restart_on_reset,
+            latching: self.latching,
         }
     }
 
@@ -182,6 +264,12 @@ impl SafetyFunction {
     /// method knows would otherwise be read as a default and rated.
     pub fn label_problems(&self) -> Vec<String> {
         let mut out = Vec::new();
+        if self.stop_category.is_some_and(|c| c > 2) {
+            out.push("stop category is not 0, 1 or 2".to_owned());
+        }
+        if self.required_sil.is_some_and(|n| n > 3) {
+            out.push("required SIL is not 0 to 3".to_owned());
+        }
         let mut check = |what: &str, value: &str, allowed: &[&str]| {
             if !allowed.contains(&value) {
                 out.push(format!(
@@ -193,6 +281,9 @@ impl SafetyFunction {
         check("severity", &self.severity, &["S1", "S2"]);
         check("frequency", &self.frequency, &["F1", "F2"]);
         check("avoidance", &self.avoidance, &["P1", "P2"]);
+        check("route", &self.route, &["pl", "sil"]);
+        check("kind", &self.kind, &["estop", "protective", "other"]);
+        check("reset", &self.reset, &["manual", "auto"]);
         for b in &self.blocks {
             check(
                 &format!("category of \"{}\"", b.name),
@@ -322,6 +413,8 @@ pub struct BlockRating {
     pub role: Role,
     /// `None` while a part has no data or a missing device.
     pub result: Option<SubsystemResult>,
+    /// The same block by the IEC 62061 route (estimate).
+    pub sil: Option<SilResult>,
     /// What stops the rating or needs a look, one sentence each.
     pub binding: Vec<String>,
     /// The devices bound in this block.
@@ -336,13 +429,54 @@ pub struct Rating {
     pub blocks: Vec<BlockRating>,
     /// Series total; `None` while a block cannot be rated or none exists.
     pub total: Option<Combined>,
+    /// The IEC 62061 route is chosen: `sil_blocks` and `sil_total` hold its
+    /// numbers and decide [`Rating::met`].
+    pub sil_route: bool,
+    pub required_sil: Sil,
+    /// One entry per block, `None` while the block cannot be rated.
+    pub sil_blocks: Vec<Option<SilResult>>,
+    pub sil_total: Option<SilCombined>,
+    /// Findings about the stop side (category, reset, restart).
+    pub stop: Vec<String>,
 }
 
 impl Rating {
     /// `Some(true)` met, `Some(false)` not met, `None` not rated yet.
     pub fn met(&self) -> Option<bool> {
-        self.total.as_ref().map(|t| t.pl >= self.required)
+        if self.sil_route {
+            self.sil_total.as_ref().map(|t| t.sil >= self.required_sil)
+        } else {
+            self.total.as_ref().map(|t| t.pl >= self.required)
+        }
     }
+}
+
+/// The architecture a block's category stands for in the IEC 62061 route:
+/// B and 1 are basic (A), 2 has a test channel (C), 3 is 1oo2 (B) or 1oo2D
+/// (D) when it has diagnostics, 4 is 1oo2D.
+fn arch_of(category: Category, dc_percent: f64) -> Arch {
+    match category {
+        Category::B | Category::C1 => Arch::A,
+        Category::C2 => Arch::C,
+        Category::C3 if dc_percent <= 0.0 => Arch::B,
+        Category::C3 | Category::C4 => Arch::D,
+    }
+}
+
+fn sil_block(block: &Block, c1: &[Component], c2: &[Component]) -> SilResult {
+    let lambda = |c: &[Component]| lambda_d_from_mttfd(channel_mttfd(c));
+    let l1 = lambda(c1);
+    let arch = arch_of(block.category(), block.dc_percent);
+    SilSubsystem {
+        arch,
+        lambda_d1: l1,
+        lambda_d2: (!c2.is_empty()).then(|| lambda(c2)),
+        dc1: block.dc_percent / 100.0,
+        dc2: block.dc_percent / 100.0,
+        ccf_score: block.ccf,
+        ..SilSubsystem::basic(block.name.clone(), l1)
+    }
+    .calculate()
 }
 
 fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
@@ -405,6 +539,7 @@ fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
             block.name
         ));
     }
+    let sil = (complete && sane).then(|| sil_block(block, &c1, &c2));
     let result = complete.then(|| {
         Subsystem {
             name: block.name.clone(),
@@ -420,6 +555,7 @@ fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
         name: block.name.clone(),
         role: block.role,
         result,
+        sil,
         binding,
         devices: devices.into_iter().collect(),
     }
@@ -439,9 +575,18 @@ pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
     let total = results
         .filter(|r| !r.is_empty() && f.label_problems().is_empty())
         .map(|r| combine_series(&r));
+    let sil_results: Option<Vec<SilResult>> = blocks.iter().map(|b| b.sil.clone()).collect();
+    let sil_total = sil_results
+        .filter(|r| !r.is_empty() && f.label_problems().is_empty())
+        .map(|r| combine_sil_series(&r));
     Rating {
         name: f.name.clone(),
         required: f.required(),
+        sil_route: f.sil_route(),
+        required_sil: f.required_sil(),
+        sil_blocks: blocks.iter().map(|b| b.sil.clone()).collect(),
+        sil_total,
+        stop: stop_findings(&f.stop_facts()),
         blocks,
         total,
     }
@@ -484,6 +629,35 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     ));
                 }
             }
+        }
+        for why in &rating.stop {
+            out.push(Problem::new(
+                ProblemKind::SafetyBinding,
+                devices.clone(),
+                format!("Safety function \"{}\": {why}", f.name),
+            ));
+        }
+        if rating.sil_route {
+            for (b, r) in rating.blocks.iter().zip(&rating.sil_blocks) {
+                for p in r.iter().flat_map(|r| &r.problems) {
+                    out.push(Problem::new(
+                        ProblemKind::SafetyBinding,
+                        b.devices.iter().map(|d| AnyId::from(*d)).collect(),
+                        format!("Safety function \"{}\", {}: {p}", f.name, b.name),
+                    ));
+                }
+            }
+            if let (Some(total), Some(false)) = (&rating.sil_total, rating.met()) {
+                out.push(Problem::new(
+                    ProblemKind::SafetyLevelNotMet,
+                    devices,
+                    format!(
+                        "Safety function \"{}\" achieves {} but requires {} (IEC 62061 route, PFH {:.2e} /h, estimate)",
+                        f.name, total.sil, rating.required_sil, total.pfh
+                    ),
+                ));
+            }
+            continue;
         }
         if let (Some(total), Some(false)) = (&rating.total, rating.met()) {
             out.push(Problem::new(

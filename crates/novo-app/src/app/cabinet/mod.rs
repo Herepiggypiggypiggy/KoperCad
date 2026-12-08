@@ -235,13 +235,15 @@ pub(super) fn rail_landing(
     size: (f64, f64),
     at: (f64, f64),
 ) -> (f64, f64) {
-    novo_layout::mount::snap_to_rail(
+    let usable = layout.plate.usable();
+    novo_layout::mount::snap_to_rail_extending(
         &layout.rails,
         &layout.placements,
         device,
         size,
         at,
         novo_layout::mount::SNAP_GAP_MM,
+        Some((usable.x + usable.w, usable.y + usable.h)),
     )
     .map_or(at, |m| m.at)
 }
@@ -688,6 +690,26 @@ impl NovoApp {
                 .and_then(|d| d.tag.device_code().map(str::to_owned))
                 .unwrap_or_default()
         };
+
+        // The cabinet's devices that live out on the machine (motors, valves,
+        // sensors): they take no room on the plate, so they are listed under
+        // Unplaced instead of waiting for a spot.
+        let mut field_list: Vec<String> = structure
+            .map(|s| {
+                novo_layout::model::in_the_field(project, s)
+                    .into_iter()
+                    // One put on the plate by hand is on the plate (the
+                    // inspector warns about it), not waiting in the field.
+                    .filter(|d| {
+                        !layout
+                            .as_ref()
+                            .is_some_and(|l| l.placements.iter().any(|p| p.id == d.id.raw()))
+                    })
+                    .filter_map(|d| d.tag.device_code().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        field_list.sort_by_key(|t| natural_key(t));
 
         // What is drawn: the stored layout, or the layout with the plan applied.
         // On the door or a wall the preview is that surface's part of the
@@ -1753,19 +1775,50 @@ impl NovoApp {
                                 );
                             });
                             ui.add_space(4.0);
-                            for (id, tag, size) in &unplaced_list {
-                                ui.dnd_drag_source(
-                                    egui::Id::new(("cabinet_device", *id)),
-                                    *id,
-                                    |ui| {
-                                        ui.label(tag.as_str());
-                                        ui.weak(size.as_str());
-                                    },
-                                );
-                                ui.add_space(2.0);
-                            }
+                            // The list scrolls, so the field section below it
+                            // stays on screen with 60 devices waiting.
+                            let reserve = if field_list.is_empty() {
+                                0.0
+                            } else {
+                                48.0 + 22.0 * field_list.len().min(4) as f32
+                            };
+                            egui::ScrollArea::vertical()
+                                .id_salt("cabinet_unplaced_scroll")
+                                .max_height((ui.available_height() - reserve).max(80.0))
+                                .auto_shrink([false, true])
+                                .show(ui, |ui| {
+                                    for (id, tag, size) in &unplaced_list {
+                                        ui.dnd_drag_source(
+                                            egui::Id::new(("cabinet_device", *id)),
+                                            *id,
+                                            |ui| {
+                                                ui.label(tag.as_str());
+                                                ui.weak(size.as_str());
+                                            },
+                                        );
+                                        ui.add_space(2.0);
+                                    }
+                                });
                             if unplaced_list.is_empty() {
                                 ui.weak("Every device is placed");
+                            }
+                            if !field_list.is_empty() {
+                                ui.add_space(8.0);
+                                egui::CollapsingHeader::new(format!(
+                                    "In the field ({})",
+                                    field_list.len()
+                                ))
+                                .id_salt("cabinet_field_list")
+                                .default_open(unplaced_list.is_empty())
+                                .show(ui, |ui| {
+                                    for tag in &field_list {
+                                        ui.weak(tag.as_str());
+                                    }
+                                })
+                                .header_response
+                                .on_hover_text(
+                                    "Out on the machine, not on the plate. Set Mounted in the inspector to change one.",
+                                );
                             }
                         })
                 };
@@ -3241,7 +3294,13 @@ impl NovoApp {
                 },
             ));
         }
-        (!parts.is_empty()).then(|| format!("Not placed: {}", parts.join("; ")))
+        // Devices that did not fit have a way out: a bigger box.
+        let hint = if plan.unplaced.is_empty() {
+            ""
+        } else {
+            ". Size enclosure picks a box that holds them"
+        };
+        (!parts.is_empty()).then(|| format!("Not placed: {}{hint}", parts.join("; ")))
     }
 
     /// The plate the Cabinet shows, with its stored layout and the devices

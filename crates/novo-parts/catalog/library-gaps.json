@@ -4421,11 +4421,13 @@
     "rated_voltage": "500 V DC",
     "power_loss_w": 2.1,
     "max_ambient_c": 55.0,
-    "mounting": "din_rail"
+    "mounting": "din_rail",
+    "breaking_capacity_ka": 6
    },
    "sources": {
     "power_loss_w": "estimated",
-    "max_ambient_c": "estimated"
+    "max_ambient_c": "estimated",
+    "breaking_capacity_ka": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -4459,11 +4461,13 @@
     "rated_voltage": "500 V DC",
     "power_loss_w": 3.5,
     "max_ambient_c": 55.0,
-    "mounting": "din_rail"
+    "mounting": "din_rail",
+    "breaking_capacity_ka": 6
    },
    "sources": {
     "power_loss_w": "estimated",
-    "max_ambient_c": "estimated"
+    "max_ambient_c": "estimated",
+    "breaking_capacity_ka": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -4497,11 +4501,13 @@
     "rated_voltage": "500 V DC",
     "power_loss_w": 5.6,
     "max_ambient_c": 55.0,
-    "mounting": "din_rail"
+    "mounting": "din_rail",
+    "breaking_capacity_ka": 6
    },
    "sources": {
     "power_loss_w": "estimated",
-    "max_ambient_c": "estimated"
+    "max_ambient_c": "estimated",
+    "breaking_capacity_ka": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -4535,11 +4541,13 @@
     "rated_voltage": "500 V DC",
     "power_loss_w": 11.2,
     "max_ambient_c": 55.0,
-    "mounting": "din_rail"
+    "mounting": "din_rail",
+    "breaking_capacity_ka": 6
    },
    "sources": {
     "power_loss_w": "estimated",
-    "max_ambient_c": "estimated"
+    "max_ambient_c": "estimated",
+    "breaking_capacity_ka": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -4573,11 +4581,13 @@
     "rated_voltage": "500 V DC",
     "power_loss_w": 22.0,
     "max_ambient_c": 55.0,
-    "mounting": "din_rail"
+    "mounting": "din_rail",
+    "breaking_capacity_ka": 6
    },
    "sources": {
     "power_loss_w": "estimated",
-    "max_ambient_c": "estimated"
+    "max_ambient_c": "estimated",
+    "breaking_capacity_ka": "estimated"
    },
    "provenance": {
     "source": "authored",

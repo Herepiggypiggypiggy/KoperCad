@@ -19,6 +19,8 @@ click 927 478 right
 wait 10
 shot menu
 expect "Connect from here"
+expect "Properties"
+expect "More"
 check_layout
 click_text "Connect from here"
 wait 10

@@ -8,7 +8,7 @@ text Standards check
 key enter
 wait 10
 # Standards check opens docked at the right edge: the ? next to "Ticked standards" opens the popup.
-click 1591 149
+click 1607 149
 wait 5
 shot standards-popup-open
 expect "Each standard you tick adds its findings"

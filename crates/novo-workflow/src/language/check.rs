@@ -51,6 +51,17 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "machineveiligheid",
         ],
     ),
+    nl(
+        "check.assembly",
+        &[],
+        &[
+            "kastbouwer",
+            "typeplaatje",
+            "ontwerpverificatie",
+            "stuksverificatie",
+            "schakel- en verdeelinrichting",
+        ],
+    ),
     nl("check.next_problem", &[], &["volgend probleem"]),
     nl("check.previous_problem", &[], &["vorig probleem"]),
     nl(

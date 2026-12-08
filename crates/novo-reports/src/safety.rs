@@ -19,6 +19,9 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 pub const REPORT_ID: &str = "safety";
 
 /// Printed in the notes section of every report.
+/// The disclaimer of a function rated by the IEC 62061 route.
+pub const SIL_DISCLAIMER: &str = "Calculation aid only, not a certification. PFH and SIL are estimates from closed-form formulas and tables to be confirmed in a licensed IEC 62061; this is not SISTEMA. Check functions that matter with SISTEMA or the standard and have them assessed by a competent person.";
+
 pub const DISCLAIMER: &str = "Calculation aid only, not a certification. PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1. Check functions that matter with SISTEMA or the standard and have them assessed by a competent person.";
 
 /// One block (subsystem) of a function.
@@ -63,6 +66,13 @@ pub struct FunctionRow {
     pub risk: String,
     /// Duty as entered, one sentence (`220 days, 16 h, cycle 600 s: 21 120 operations per year`).
     pub duty: String,
+    /// The IEC 62061 route was used: PFH and SIL instead of PFHd and PL.
+    pub sil_route: bool,
+    /// What the function states about stopping: kind, stop category, delay,
+    /// reset and latching, one sentence. Empty for other functions.
+    pub stop: String,
+    /// Findings about the stop side, printed as notes.
+    pub stop_notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -157,6 +167,12 @@ pub fn safety_report(input: &SafetyReportInput) -> ReportOutput {
         sections.push(blocks);
     }
     notes.push(vec!["Disclaimer".into(), DISCLAIMER.into()], Vec::new());
+    if input.functions.iter().any(|f| f.sil_route) {
+        notes.push(
+            vec!["Disclaimer (IEC 62061)".into(), SIL_DISCLAIMER.into()],
+            Vec::new(),
+        );
+    }
     sections.push(notes);
     ReportOutput {
         report: REPORT_ID.into(),
@@ -174,6 +190,13 @@ const ASSUMPTIONS: [&str; 3] = [
     "ESTIMATE, not a certification: the PFHd of categories 2 to 4 is a closed-form model, not ISO 13849-1 Table K.1.",
     "MTTFd, B10d, DCavg and CCF are the values entered or taken from the bound part or device; nothing was looked up from a datasheet.",
     "The required level comes from the risk graph choices above (ISO 13849-1 annex A); the machine's risk assessment is not part of this sheet.",
+];
+
+/// The notes of a sheet by the IEC 62061 route.
+const SIL_ASSUMPTIONS: [&str; 3] = [
+    "ESTIMATE, not a certification: PFH comes from closed-form formulas for architectures A to D and tables that are our own copies, to be confirmed in a licensed IEC 62061. It is not SISTEMA.",
+    "Failure rates follow from the entered B10d or MTTFd (lambda D = 1 / MTTFd); the safe failure fraction is derived from the DC assuming half of all failures are dangerous unless a maker value is stated.",
+    "The required SIL is typed or mapped from the ISO 13849-1 risk graph result; the machine's risk assessment is not part of this sheet.",
 ];
 
 fn sheet_row(item: &str, detail: String, drawn: String, note: String) -> Vec<Cell> {
@@ -287,6 +310,26 @@ pub fn safety_sheets(input: &SafetyReportInput) -> ReportOutput {
                 Vec::new(),
             );
         }
+        if f.sil_route {
+            s.push(
+                sheet_row(
+                    "Route",
+                    "IEC 62061 (SIL), estimate".into(),
+                    String::new(),
+                    String::new(),
+                ),
+                Vec::new(),
+            );
+        }
+        if !f.stop.is_empty() {
+            s.push(
+                sheet_row("Stop", f.stop.clone(), String::new(), String::new()),
+                Vec::new(),
+            );
+            for n in &f.stop_notes {
+                push_wrapped(&mut s, "", n, String::new(), "check".into(), Vec::new());
+            }
+        }
         if f.blocks.is_empty() {
             s.push(
                 sheet_row(
@@ -329,6 +372,7 @@ pub fn safety_sheets(input: &SafetyReportInput) -> ReportOutput {
             }
         }
         let result = match (&f.achieved, f.pfhd) {
+            (Some(pl), Some(p)) if f.sil_route => format!("{pl}, PFH {p:.2e} /h (estimate)"),
             (Some(pl), Some(p)) => format!("{pl}, PFHd {p:.2e} /h (estimate)"),
             _ => "Not rated yet".into(),
         };
@@ -336,7 +380,12 @@ pub fn safety_sheets(input: &SafetyReportInput) -> ReportOutput {
             sheet_row("Result", result, String::new(), result_text(f.met).into()),
             Vec::new(),
         );
-        for a in ASSUMPTIONS {
+        let assumptions: &[&str] = if f.sil_route {
+            &SIL_ASSUMPTIONS
+        } else {
+            &ASSUMPTIONS
+        };
+        for a in assumptions {
             push_wrapped(
                 &mut s,
                 "Assumed",
@@ -357,7 +406,11 @@ pub fn safety_sheets(input: &SafetyReportInput) -> ReportOutput {
         push_wrapped(
             &mut s,
             "Disclaimer",
-            DISCLAIMER,
+            if f.sil_route {
+                SIL_DISCLAIMER
+            } else {
+                DISCLAIMER
+            },
             String::new(),
             String::new(),
             Vec::new(),
@@ -424,6 +477,7 @@ mod tests {
                     }],
                     risk: "S2 F2 P1".into(),
                     duty: String::new(),
+                    ..FunctionRow::default()
                 },
                 FunctionRow {
                     name: "Guard door".into(),
@@ -540,5 +594,22 @@ mod tests {
                 assert!(rows[at + 1].iter().all(|c| c.is_empty()), "{who}");
             }
         }
+    }
+
+    #[test]
+    fn a_sil_function_prints_its_route_stop_line_and_own_assumptions() {
+        let mut i = input();
+        i.functions.truncate(1);
+        i.functions[0].sil_route = true;
+        i.functions[0].required = "SIL 2".into();
+        i.functions[0].achieved = Some("SIL 1".into());
+        i.functions[0].stop = "Emergency stop, stop category 2, manual reset, latching".into();
+        i.functions[0].stop_notes = vec!["an emergency stop works as stop category 0 or 1".into()];
+        let text = format!("{:?}", safety_sheets(&i));
+        assert!(text.contains("IEC 62061 (SIL), estimate"), "{text}");
+        assert!(text.contains("PFH 2.00e-6 /h (estimate)"), "{text}");
+        assert!(text.contains("stop category 2"), "{text}");
+        assert!(text.contains("not SISTEMA"), "{text}");
+        assert!(!text.contains("Table K.1"), "{text}");
     }
 }

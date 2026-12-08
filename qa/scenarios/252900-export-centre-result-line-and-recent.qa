@@ -1,0 +1,33 @@
+@title Export centre: result line, recent output and output folder after an export
+@area Layout
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# T12 output centre. An export is recorded with its file; File > Export... then shows the
+# output folder, the recent outputs and a result line with "Open folder".
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Export PDF
+wait 6
+key Enter
+wait 40
+expect_file ~/Documents/KoperCAD/*.pdf 2000
+click_text File #1
+wait 6
+click_text "Export..."
+wait 10
+shot centre-after-export
+expect "Output folder"
+expect "Recent output"
+expect "Open folder"
+check_layout
+click_text "Export PDF"
+wait 6
+shot centre-picked-last-output
+expect "Last output"
+expect "Open file"
+check_layout
+key Escape
+wait 6
+expect_not "Recent output"

@@ -98,6 +98,7 @@ mod labels;
 mod lengths;
 pub mod snapshot;
 pub use lengths::RunPath;
+pub mod assembly_doc;
 mod order;
 pub mod packet;
 mod page;

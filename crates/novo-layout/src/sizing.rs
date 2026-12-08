@@ -251,6 +251,78 @@ impl EnclosureKind {
     }
 }
 
+/// The starter sizes a fresh profile can add with one click: common
+/// steel wall and floor boxes plus a few polyester and stainless ones.
+/// Generic planning sizes with no maker names or article numbers; the plate
+/// is a usual mounting plate that fits inside, the wall the material's
+/// planning value. Type the real size and wall of the box you buy.
+pub fn starter_sizes() -> Vec<EnclosureSize> {
+    // Width, height, depth, plate width, plate height, material, IP.
+    const STEEL: [(f64, f64, f64, f64, f64); 10] = [
+        (400.0, 600.0, 200.0, 350.0, 500.0),
+        (600.0, 600.0, 250.0, 550.0, 500.0),
+        (600.0, 800.0, 250.0, 550.0, 700.0),
+        (600.0, 1000.0, 300.0, 550.0, 900.0),
+        (800.0, 1000.0, 300.0, 750.0, 900.0),
+        (800.0, 1200.0, 300.0, 750.0, 1100.0),
+        (1000.0, 1200.0, 300.0, 950.0, 1100.0),
+        (600.0, 1800.0, 400.0, 550.0, 1700.0),
+        (800.0, 1800.0, 400.0, 750.0, 1700.0),
+        (1200.0, 2000.0, 500.0, 1150.0, 1900.0),
+    ];
+    let mut out: Vec<EnclosureSize> = STEEL
+        .iter()
+        .map(|&(w, h, d, pw, ph)| EnclosureSize {
+            name: format!("Steel {w:.0} x {h:.0} x {d:.0}"),
+            width: w,
+            height: h,
+            depth: d,
+            plate_width: pw,
+            plate_height: ph,
+            margin: 10.0,
+            material: Material::Steel,
+            wall: 1.5,
+            ip: "IP55".to_owned(),
+        })
+        .collect();
+    for (w, h, d, pw, ph) in [
+        (300.0, 400.0, 200.0, 250.0, 350.0),
+        (400.0, 500.0, 200.0, 350.0, 450.0),
+        (500.0, 600.0, 250.0, 450.0, 550.0),
+    ] {
+        out.push(EnclosureSize {
+            name: format!("Polyester {w:.0} x {h:.0} x {d:.0}"),
+            width: w,
+            height: h,
+            depth: d,
+            plate_width: pw,
+            plate_height: ph,
+            margin: 10.0,
+            material: Material::Plastic,
+            wall: 4.0,
+            ip: "IP66".to_owned(),
+        });
+    }
+    for (w, h, d, pw, ph) in [
+        (600.0, 600.0, 250.0, 550.0, 500.0),
+        (600.0, 800.0, 250.0, 550.0, 700.0),
+    ] {
+        out.push(EnclosureSize {
+            name: format!("Stainless {w:.0} x {h:.0} x {d:.0}"),
+            width: w,
+            height: h,
+            depth: d,
+            plate_width: pw,
+            plate_height: ph,
+            margin: 10.0,
+            material: Material::Stainless,
+            wall: 1.5,
+            ip: "IP66".to_owned(),
+        });
+    }
+    out
+}
+
 /// A problem found while reading a CSV list, with the 1-based line number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CatalogError {
@@ -288,6 +360,22 @@ impl EnclosureCatalog {
             Some(slot) => *slot = item,
             None => self.items.push(item),
         }
+    }
+
+    /// Adds the [`starter_sizes`] that the list does not have yet (by name)
+    /// and returns how many were added.
+    pub fn add_starter(&mut self) -> usize {
+        let before = self.items.len();
+        for item in starter_sizes() {
+            if !self
+                .items
+                .iter()
+                .any(|i| i.name.eq_ignore_ascii_case(&item.name))
+            {
+                self.items.push(item);
+            }
+        }
+        self.items.len() - before
     }
 
     pub fn remove(&mut self, name: &str) -> bool {

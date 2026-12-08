@@ -201,3 +201,46 @@ fn every_enclosure_kind_makes_a_complete_entry() {
     assert_eq!(stainless.material, Material::Stainless);
     assert_eq!(stainless.name, "Stainless 2");
 }
+
+#[test]
+fn the_starter_sizes_are_sane_unique_and_survive_a_csv_round_trip() {
+    let sizes = starter_sizes();
+    assert!(sizes.len() >= 12);
+    for e in &sizes {
+        let (pw, ph) = e.plate_usable();
+        assert!(pw > 0.0 && ph > 0.0, "{} has no usable plate", e.name);
+        assert!(
+            e.plate_width < e.width && e.plate_height < e.height,
+            "{}: the plate is larger than the box",
+            e.name
+        );
+        assert!(
+            !e.ip.is_empty() && e.wall > 0.0,
+            "{} lacks IP or wall",
+            e.name
+        );
+    }
+    let mut names: Vec<_> = sizes.iter().map(|e| e.name.to_ascii_lowercase()).collect();
+    names.sort();
+    names.dedup();
+    assert_eq!(names.len(), sizes.len(), "names are unique");
+
+    let mut catalog = EnclosureCatalog::new();
+    assert_eq!(catalog.add_starter(), sizes.len());
+    assert_eq!(catalog.add_starter(), 0, "adding twice adds nothing");
+    let (back, errors) = EnclosureCatalog::from_csv(&catalog.to_csv());
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(back.items.len(), sizes.len());
+}
+
+#[test]
+fn a_starter_list_lets_the_recommendation_pick_a_box() {
+    let mut catalog = EnclosureCatalog::new();
+    catalog.add_starter();
+    let rec = recommend(
+        &[dev(100.0, 100.0, 5.0)],
+        &catalog,
+        &SizingRequest::default(),
+    );
+    assert!(rec.enclosure.is_some(), "a small load finds a starter box");
+}

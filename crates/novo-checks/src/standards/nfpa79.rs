@@ -32,6 +32,7 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         NFPA_SHORT_CIRCUIT_PROTECTION,
         NFPA_CONTROL_PROTECTION,
         NFPA_MOTOR_OVERLOAD,
+        None,
     );
     shared::motor_branch_size(e, s, NFPA_MOTOR_BRANCH_SIZE);
     shared::estop(

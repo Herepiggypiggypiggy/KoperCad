@@ -29,10 +29,12 @@ pub enum DockLabels {
     Never,
 }
 
-/// The menu words in the top bar until a person chooses. The design
-/// (docs/design/visual-redesign.md section 13) hides them; the default
-/// flips in lane V7, with the lessons and QA scenarios that name a menu.
-pub const MENU_NAMES_DEFAULT: bool = true;
+/// The menu words in the top bar until a person chooses: hidden, the app
+/// menu behind the mark is the one menu (docs/design/visual-redesign.md
+/// section 13, readiness plan T3). A choice in Preferences wins. The QA
+/// suite's `@env KOPERCAD_MENU_NAMES=1` shows them for the scenarios that
+/// click a menu word.
+pub const MENU_NAMES_DEFAULT: bool = false;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -155,6 +157,10 @@ pub struct Settings {
     /// project file's path (`pdf::owner_tag`), so two projects keep their
     /// own sets. Per user, not in the project file.
     pub plot_sets: BTreeMap<String, Vec<PlotSetChoice>>,
+    /// What the program wrote for each project and the output folder the
+    /// person chose (`app/outputs.rs`, the Export centre), by the same
+    /// project tag as `plot_sets`. Per user, not in the project file.
+    pub outputs: BTreeMap<String, novo_workflow::outputs::OutputLog>,
     /// A folder of the person's own symbols (`*.toml`, ids relative to the
     /// folder), offered beside the built-in pack. Per user, not in the
     /// project.
@@ -459,7 +465,9 @@ pub struct WorkspaceLayout {
 impl Settings {
     /// Whether the menu words are in the top bar (see [`MENU_NAMES_DEFAULT`]).
     pub fn show_menu_names(&self) -> bool {
-        self.menu_names.unwrap_or(MENU_NAMES_DEFAULT)
+        self.menu_names.unwrap_or_else(|| {
+            std::env::var_os("KOPERCAD_MENU_NAMES").is_some_and(|v| v == "1") || MENU_NAMES_DEFAULT
+        })
     }
 
     /// The theme the person chose; dark by default.

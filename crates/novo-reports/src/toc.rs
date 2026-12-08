@@ -149,6 +149,28 @@ impl Report for PanelContents {
     }
 }
 
+/// The title of a page that was given none. A generated page is called what
+/// its report is called ("Table of contents", "Table of contents +K1", "Bill of
+/// materials"), a page of a generator nobody knows by its generator id; only
+/// a drawn page with no title is "(untitled)".
+fn untitled_title(page: &Page, reports: Reports<'_>) -> String {
+    let PageKind::Generated { generator } = &page.kind else {
+        return "(untitled)".to_owned();
+    };
+    if generator == TableOfContents::ID {
+        return TableOfContents.title();
+    }
+    if let Some(list) = PanelContents::of_generator(generator) {
+        return list.title();
+    }
+    if let Some(output) = reports(generator)
+        && !output.title.is_empty()
+    {
+        return output.title.clone();
+    }
+    generator.clone()
+}
+
 /// The rows of a contents list: every page, or with a `scope` only the
 /// pages of that panel, each sheet of a generated page on its own row. The
 /// project's list also gets the panels table.
@@ -219,7 +241,7 @@ fn contents(
             vec![
                 Cell::number_or_text(page.name.clone()),
                 Cell::text(if page.title.is_empty() {
-                    "(untitled)".to_owned()
+                    untitled_title(page, reports)
                 } else {
                     page.title.clone()
                 }),
