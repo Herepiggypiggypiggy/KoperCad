@@ -99,3 +99,32 @@ fn every_load_starter_part_states_a_readable_supply_voltage() {
         "loads with no readable supply voltage: {silent:?}"
     );
 }
+
+#[test]
+fn every_supply_and_drive_states_a_readable_input_voltage() {
+    let catalog = Catalog::starter();
+    let mut silent = Vec::new();
+    for part in catalog.parts() {
+        if novo_parts::rating::takes_input_voltage(part_role(part)) {
+            let ok = [
+                "input",
+                "input_voltage",
+                "rated_input_voltage",
+                "supply_voltage_v",
+            ]
+            .iter()
+            .find_map(|k| part.data.get(*k))
+            .is_some_and(|v| match v {
+                novo_core::Value::Text(t) => novo_parts::rating::volt_range(t).is_some(),
+                _ => true,
+            });
+            if !ok {
+                silent.push(part.order_number.clone());
+            }
+        }
+    }
+    assert!(
+        silent.is_empty(),
+        "supplies and drives with no readable input voltage: {silent:?}"
+    );
+}
