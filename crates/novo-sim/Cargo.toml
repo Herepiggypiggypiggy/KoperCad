@@ -13,6 +13,7 @@ novo-machine.workspace = true
 novo-symbols.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+toml.workspace = true
 
 [lints]
 workspace = true

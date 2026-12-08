@@ -615,7 +615,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21077-scale-frames | 600-page project: frame times while panning and zooming | Scale | both | slow | 20 | - |
 | 21078-workshop-pack-files | Workshop pack: every file it writes is kept for inspection | Reports | both |  | 17 | - |
 | 21079-palette-cutout-search | Ctrl+K finds the drilling template and cut-out cards (door, cut-out, drill template) | Reports | both |  | 25 | - |
-| 2108-view-cabinet-route-all | View > Cabinet: Route all wires sits beside Place all | Cabinet | both |  | 9 | - |
+| 2108-view-cabinet-route-all | Cabinet: Route all sits beside Place all (View > Cabinet no longer repeats them, one home per command) | Cabinet | both |  | 8 | - |
 | 21080-workshop-cutout-cards | Workshop pack with door cut-outs: cut-out cards kept for inspection | Reports | both |  | 12 | - |
 | 21081-plate-drawing-files | Plate drawing with its drill table: PDF and DXF kept for inspection | Cabinet | both |  | 21 | - |
 | 21082-wire-test-sheet | Commissioning: Wire test tab lists wires in wiring order, a bad reading becomes a punch item | Commissioning | both |  | 27 | - |
@@ -860,6 +860,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2440-gallery-door | Example gallery: roller door (small) | Examples | both |  | 57 | - |
 | 2441-gallery-conveyor | Example gallery: conveyor line (medium) | Examples | both |  | 57 | - |
 | 2442-gallery-filling | Example gallery: bottle filling line (large) | Examples | both |  | 57 | - |
+| 2449-junction-wires-routed | Cabinet Routes: wires that end on junctions are routed (the starter's start button and hold-in circuit) | Cabinet | both |  | 19 | - |
 | 2450-door-wire-spec | Door wire lengths follow the enclosure spec | Reports | both |  | 80 | - |
 | 2451-spec-duct-routing | Wires follow the factory duct and cable entry of the enclosure spec | Reports | both |  | 36 | - |
 | 2460-cabinet-ctrl4-cables-drawer | Ctrl+3, Ctrl+4 and Ctrl+5 open the Terminals, Cables and Devices drawers in the Cabinet workspace too | Cables | 1366x768 |  | 16 | 18 |
@@ -869,6 +870,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 |  | 39 | - |
+| 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 |  | 35 | - |
+| 24802-cogs-pnoz-x3p-user-sample | Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output | Schematic | 1366x768 |  | 24 | - |
 | 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2486-docked-inspector-by-default-1366x768 | The Inspector opens docked in the right strip, its tag field at the top (1366x768) | Windows | 1366x768 |  | 17 | - |
@@ -910,11 +914,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
+| 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
+| 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
 | 2555-standards-list-fills-the-pane-1366 | Standards check: the rule list uses the height of the pane instead of a short strip (1366) | Check | 1366x768 |  | 16 | - |
 | 2555b-standards-list-fills-the-pane-1920 | Standards check: the rule list uses the height of the pane instead of a short strip (1920) | Check | 1920x1080 |  | 15 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both |  | 33 | 21 |
@@ -1096,6 +1103,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
 | 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
 | 62063-standards-estop-priority-rule-listed | Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact) | Check | both |  | 17 | - |
+| 62064-standards-estop-station-and-label-rules-listed | Standards check: IEC 60204-1 lists the emergency stop station and label rules | Check | both |  | 18 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |
 | 631-search-wire-numbers-runs-a-command | Command search: "wire numbers" runs a command, not the lesson of that name | Command search | both |  | 13 | - |
@@ -1198,6 +1206,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7440d-dock-stack-top-schematic-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (schematic, 1920x1080) | Windows | 1920x1080 |  | 28 | - |
 | 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | both |  | 112 | - |
 | 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both |  | 38 | - |
+| 7521-menu-rows-are-short-and-breadcrumb-names-the-workspace | The View menu has no row longer than a sentence fragment, and the Cabinet and 3D breadcrumbs show the workspace | Menus | both |  | 16 | - |
 | 76-about-dialog | About dialog, licence and support links | Start | both |  | 19 | - |
 | 760-gallery-mcc | Example gallery: motor control centre | Examples | both |  | 54 | - |
 | 7600-3d-flag-popover-1366x768 | 3D view: click on the problem triangle of -K1 opens Locate and Waive | 3D | 1366x768 |  | 14 | - |

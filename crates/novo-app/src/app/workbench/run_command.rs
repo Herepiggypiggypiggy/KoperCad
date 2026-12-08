@@ -461,7 +461,8 @@ impl NovoApp {
             "export.reports" => {
                 self.export_all_reports();
             }
-            "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects" => {
+            "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects"
+            | "sim.cogs" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
                 if self.workspace() != Workspace::Schematic && self.is_open() {
@@ -479,6 +480,8 @@ impl NovoApp {
                     self.toggle_defects_panel();
                 } else if id == "sim.why" {
                     self.ask_why();
+                } else if id == "sim.cogs" {
+                    self.open_cogs();
                 } else {
                     self.open_plc_program();
                 }

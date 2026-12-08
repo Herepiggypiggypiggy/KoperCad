@@ -136,3 +136,49 @@ fn route_project_routes_every_wire_between_placed_pins() {
     assert!(r.unrouted.is_empty());
     assert_eq!(r.plans[0].0, cab);
 }
+
+fn tx_page(p: &Project, pin: PinRef) -> novo_core::PageId {
+    p.symbol(pin.symbol).unwrap().page
+}
+
+#[test]
+fn pins_that_meet_at_a_junction_are_joined_as_a_chain() {
+    use novo_core::Endpoint;
+    let (mut p, _, pins) = project();
+    let p0 = p.clone();
+    let (ids, _) = p
+        .transact("junction", |tx| {
+            let page = tx_page(&p0, pins[0]);
+            let j = tx.add_junction(page, CorePoint::new(10.0, 10.0))?;
+            let a = tx.connect(pins[0], Endpoint::junction(j))?;
+            let b = tx.connect(pins[1], Endpoint::junction(j))?;
+            let c = tx.connect(pins[2], Endpoint::junction(j))?;
+            Ok((a, b, c))
+        })
+        .unwrap();
+    let list = novo_routing::model::wire_connections(&p);
+    // Three wires at a junction are two physical wires, in wire id order, each
+    // carrying the id of the wire that reaches its far pin.
+    assert_eq!(list.len(), 2, "{list:?}");
+    let first = list.iter().find(|c| c.id == ids.1.raw()).unwrap();
+    assert_eq!((first.from, first.to), (pins[0], pins[1]));
+    let second = list.iter().find(|c| c.id == ids.2.raw()).unwrap();
+    assert_eq!((second.from, second.to), (pins[1], pins[2]));
+    // The first wire's id is not used twice.
+    assert!(list.iter().all(|c| c.id != ids.0.raw()));
+}
+
+#[test]
+fn a_wire_to_a_junction_with_nothing_else_is_not_a_connection() {
+    use novo_core::Endpoint;
+    let (mut p, _, pins) = project();
+    let p0 = p.clone();
+    p.transact("lonely", |tx| {
+        let page = tx_page(&p0, pins[0]);
+        let j = tx.add_junction(page, CorePoint::new(10.0, 10.0))?;
+        tx.connect(pins[0], Endpoint::junction(j))?;
+        Ok(())
+    })
+    .unwrap();
+    assert!(novo_routing::model::wire_connections(&p).is_empty());
+}

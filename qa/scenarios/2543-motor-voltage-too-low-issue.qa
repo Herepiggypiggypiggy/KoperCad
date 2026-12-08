@@ -1,0 +1,14 @@
+@title Issues lists "Part too small" for a 400 V motor part on a 230 V motor
+@area Parts
+@sizes 1366x768 1920x1080
+# The fixture has motor -M1 on 230 V with the 400 V generic motor part. The supply voltage does not fit; before the load check nothing was flagged.
+open qa/fixtures/motor-voltage-too-low.kopercad
+wait 30
+key ctrl+k
+text "Issues"
+wait 10
+key Return
+wait 20
+expect "the voltage does not fit"
+shot issues-motor-voltage
+check_layout
