@@ -3,7 +3,7 @@
 @sizes 1366x768
 open_starter_example
 wait 30
-click 215 307
+click 202 293
 wait 40
 shot floating
 # The second arrow in the floating title bar docks the panel at the right edge.
@@ -18,7 +18,7 @@ wait 30
 expect "Siemens"
 shot docked-left
 check_layout
-click 293 74
+click 245 74
 wait 30
 shot docked-bottom
 check_layout

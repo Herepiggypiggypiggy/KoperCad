@@ -3,7 +3,7 @@
 @sizes 1920x1080
 open_starter_example
 wait 30
-click 544 393
+click 486 379
 wait 40
 shot contactor-ac3
 expect "AC-3 current"

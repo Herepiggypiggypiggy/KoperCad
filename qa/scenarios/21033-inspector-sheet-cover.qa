@@ -5,13 +5,13 @@
 open_starter_example
 wait 30
 shot before-select
-click 222 218
+click 208 210
 wait 40
 shot device-selected
 key Escape
 wait 40
 shot deselected
-click 222 218
+click 208 210
 wait 20
 click_text Edit
 wait 6
