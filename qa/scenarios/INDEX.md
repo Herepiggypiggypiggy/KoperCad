@@ -1285,8 +1285,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 765-gallery-plc | Example gallery: PLC cabinet | Examples | both |  | 63 | - |
 | 7650-wire-runs-count-1366x768 | 3D: the Wire runs list says how many wires are drawn and how long they are | 3D | 1366x768 |  | 14 | - |
 | 7651-wire-runs-count-1920x1080 | 3D: the Wire runs list says how many wires are drawn and how long they are | 3D | 1920x1080 |  | 14 | - |
-| 7660-rail-card-off-plate-1366x768 | A typed rail Left that leaves the plate is refused | 3D | 1366x768 |  | 15 | - |
-| 7661-rail-card-off-plate-1920x1080 | A typed duct Left that leaves the plate is refused | 3D | 1920x1080 |  | 15 | - |
+| 7660-rail-card-off-plate-1366x768 | A typed rail Left that leaves the plate is refused | 3D | 1366x768 |  | 17 | - |
+| 7661-rail-card-off-plate-1920x1080 | A typed duct Left that leaves the plate is refused | 3D | 1920x1080 |  | 17 | - |
 | 7670-spread-refused-1366x768 | 3D: a spread that would run the devices into each other is refused | 3D | 1366x768 |  | 19 | - |
 | 7671-spread-refused-1920x1080 | 3D: a spread that would run the devices into each other is refused | 3D | 1920x1080 |  | 19 | - |
 | 7672-cabinet-spread-three-1366x768 | Cabinet: Spread across moves the middle device, Spread down on rails is refused in words | Cabinet | 1366x768 |  | 25 | - |
