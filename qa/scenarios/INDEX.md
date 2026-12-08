@@ -61,6 +61,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1151-four-windows-docked-at-once | Four command windows open at once stack in the right strip and each pane keeps a usable height (1366x768) | Windows | 1366x768 |  | 28 | - |
 | 1152-save-changes-stays-modal | Save changes? is a question: it stays modal with no dock buttons (1366x768) | Windows | 1366x768 |  | 22 | - |
 | 1153-ask-claude-docks-1920 | Ask Claude opens docked in the right strip (1920x1080) | Windows | 1920x1080 |  | 19 | - |
+| 1154-outline-header-narrow | Outline header at the narrowest column: tabs, pin, dock and move buttons never overlap | Windows | both |  | 16 | - |
 | 11b-ask-claude-build-starter-1920 | (1920) Ask Claude builds a motor starter in a draft, shows plan and checks, Apply is one step | Assistant | 1920x1080 | env | 34 | - |
 | 12-journey-new-project | Journey: new project, place parts by keyboard, check, save, reopen | Journeys | both | env | 42 | 29 |
 | 120-drawing-standard-click-ticks | The Drawing standard lesson ticks on a real click of NFPA | Learn | both |  | 17 | 18 |
