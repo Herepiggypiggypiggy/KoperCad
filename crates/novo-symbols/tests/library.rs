@@ -684,7 +684,9 @@ fn coil_transformers_are_the_default_basic_transformer() {
             assert!(s.connections.iter().any(|c| c.id == pin), "{id} {pin}");
         }
     }
-    let taps = lib.get("iec/transformers/transformer_1ph_coil_taps").unwrap();
+    let taps = lib
+        .get("iec/transformers/transformer_1ph_coil_taps")
+        .unwrap();
     for pin in ["380", "1.2", "415", "115", "PE"] {
         assert!(taps.connections.iter().any(|c| c.id == pin), "{pin}");
     }
