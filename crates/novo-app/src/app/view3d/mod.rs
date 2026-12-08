@@ -85,6 +85,8 @@ pub(crate) struct View3dMode {
     pub(super) position: Fields,
     /// The list of unplaced devices and the one picked from it.
     pub(super) place: PlaceList,
+    /// A gland picked up to be moved to another place on its wall.
+    glands: entries::GlandMove,
     /// The landing box drawn last frame, to redraw the overlays when it changes.
     ghost_shown: Vec<([i64; 4], bool)>,
     /// The surface panes drawn, and what they were built for (enclosure,
@@ -259,6 +261,7 @@ impl Default for View3dMode {
             measure_shown: Vec::new(),
             position: Fields::default(),
             place: PlaceList::default(),
+            glands: Default::default(),
             ghost_shown: Vec::new(),
             surfaces_shown: None,
             surface_panes: Vec::new(),
@@ -884,6 +887,10 @@ impl NovoApp {
             .collect();
         let measure_key = mode.measure.key();
         let mut ghost_changed = mode.ghost_shown != ghost_key || mode.measure_shown != measure_key;
+        if mode.glands.shown != mode.glands.key() {
+            mode.glands.build(scene, project, id);
+            ghost_changed = true;
+        }
         mode.measure_shown = measure_key;
         mode.ghost_shown = ghost_key;
         // The surfaces as faint panes: rebuilt when the model, the picked
@@ -1298,6 +1305,7 @@ impl NovoApp {
             all.extend(mode.pin_marks.iter().cloned());
             all.extend(mode.vent_marks.iter().cloned());
             all.extend(mode.run_marks.iter().cloned());
+            all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
             all.extend(mode.emc.overlays().iter().cloned());
             all.extend(ghost.iter().cloned());
@@ -1311,6 +1319,7 @@ impl NovoApp {
             all.extend(mode.pin_marks.iter().cloned());
             all.extend(mode.vent_marks.iter().cloned());
             all.extend(mode.run_marks.iter().cloned());
+            all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
             all.extend(mode.emc.overlays().iter().cloned());
             all.extend(ghost.iter().cloned());
@@ -2226,6 +2235,17 @@ impl NovoApp {
             state.selection.extend(items.iter().copied());
         }
 
+        // A gland: click it to pick it up, click the plate edge to put it down.
+        let gland_ask = mode.glands.step(
+            project,
+            id,
+            out.plate_point,
+            out.clicked.is_some() && !mode.measure.on && mode.place.armed.is_none(),
+            ui.input(|i| i.key_pressed(egui::Key::Escape)),
+        );
+        if mode.glands.armed.is_some() || mode.glands.shown != mode.glands.key() {
+            ui.ctx().request_repaint();
+        }
         // Dragging a device, rail or duct moves it by the Cabinet's rules.
         let mut edits = Vec::new();
         edits.extend(
@@ -2443,6 +2463,9 @@ impl NovoApp {
             self.cabinet_ask(ask, Some(id), layout, &cands);
         }
 
+        if let Some(ask) = gland_ask {
+            self.cabinet_ask(ask, Some(id), None, &[]);
+        }
         if let Some(rail_ask) = rail_ask {
             self.cabinet_rail_ask(Some(id), rail_ask);
             // The scene is rebuilt on the next frame; nothing else asks for it.

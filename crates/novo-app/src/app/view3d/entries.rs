@@ -69,10 +69,19 @@ pub(in crate::app) fn overlays(
             } else {
                 CABLE
             };
-            lines.starts.push(lines.positions.len() as u32);
-            for p in [at, at + n * STUB_MM] {
-                lines.positions.push(p);
-                lines.colors.push(stub);
+            // The far end of a cable is not in this scene (a field device or another
+            // enclosure), so the stub only says which way it leaves: an arrow, not a length.
+            let tip = at + n * STUB_MM;
+            let side = n.cross(Vec3::Z).normalize_or_zero() * 8.0;
+            for path in [
+                vec![at, tip],
+                vec![tip - n * 14.0 + side, tip, tip - n * 14.0 - side],
+            ] {
+                lines.starts.push(lines.positions.len() as u32);
+                for p in path {
+                    lines.positions.push(p);
+                    lines.colors.push(stub);
+                }
             }
         }
     }
@@ -107,9 +116,164 @@ fn draw_gland(scene: &Scene, e: &Entry, colour: [u8; 4], lines: &mut OverlayLine
     }
 }
 
+/// Moving a gland in the 3D view: click a gland to pick it up, click the plate edge where it goes
+/// (it snaps to the nearest wall, like the Cabinet plate), Esc puts it back. One undo step.
+#[derive(Default)]
+pub(in crate::app) struct GlandMove {
+    /// The entry picked up.
+    pub(in crate::app) armed: Option<String>,
+    /// Where it would land, plate mm, from the pointer of the last frame.
+    pub(in crate::app) landing: Option<(Side, f64, f64)>,
+    /// The overlay for the picked-up gland, and the state it was built for.
+    pub(in crate::app) marks: Vec<Overlay>,
+    pub(in crate::app) shown: (Option<String>, Option<(i64, i64)>),
+}
+
+impl GlandMove {
+    /// What the overlay depends on.
+    pub(in crate::app) fn key(&self) -> (Option<String>, Option<(i64, i64)>) {
+        (
+            self.armed.clone(),
+            self.landing
+                .filter(|_| self.armed.is_some())
+                .map(|(_, x, y)| (x.round() as i64, y.round() as i64)),
+        )
+    }
+
+    /// One frame: the pointer on the plate and whether it was clicked. Returns the edit when a
+    /// picked-up gland is put down.
+    pub(in crate::app) fn step(
+        &mut self,
+        project: &Project,
+        structure: StructureId,
+        plate_point: Option<(f64, f64)>,
+        clicked: bool,
+        escape: bool,
+    ) -> Option<crate::app::cabinet::Ask> {
+        use crate::app::cabinet::entries::{EntriesView, edge_point, pick};
+        let data = EntriesView::light(project, structure);
+        let Some(data) = data else {
+            self.armed = None;
+            self.landing = None;
+            return None;
+        };
+        if escape && self.armed.take().is_some() {
+            self.landing = None;
+            return None;
+        }
+        // The picked-up entry may have been removed meanwhile.
+        if self
+            .armed
+            .as_ref()
+            .is_some_and(|n| data.entries.iter().all(|e| &e.name != n))
+        {
+            self.armed = None;
+        }
+        self.landing = plate_point.map(|(x, y)| edge_point(data.plate, x, y));
+        let (x, y) = plate_point?;
+        if !clicked {
+            return None;
+        }
+        match self.armed.take() {
+            Some(name) => {
+                let (side, ex, ey) = self.landing?;
+                let mut e = data.entries.iter().find(|e| e.name == name)?.clone();
+                if (side, ex.round(), ey.round()) == (e.side, e.x, e.y) {
+                    return None;
+                }
+                (e.side, e.x, e.y) = (side, ex.round(), ey.round());
+                Some(crate::app::cabinet::Ask::EntrySet(structure, e))
+            }
+            None => {
+                self.armed = pick(&data, x, y, 10.0);
+                None
+            }
+        }
+    }
+
+    /// The picked-up gland drawn at its landing, in white so it reads on any wall.
+    pub(in crate::app) fn build(&mut self, scene: &Scene, project: &Project, structure: StructureId) {
+        self.shown = self.key();
+        self.marks.clear();
+        let (Some(name), Some((side, x, y))) = (&self.armed, self.landing) else {
+            return;
+        };
+        let (list, _) = ep::read(project, structure);
+        let Some(e) = list.iter().find(|e| &e.name == name) else {
+            return;
+        };
+        let moved = Entry {
+            side,
+            x,
+            y,
+            ..e.clone()
+        };
+        let mut lines = OverlayLines {
+            width_px: 3.0,
+            order: 24,
+            ..OverlayLines::default()
+        };
+        draw_gland(scene, &moved, [255, 255, 255, 255], &mut lines);
+        self.marks.push(Overlay::Lines(lines));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use novo_core::{DeviceTag, MountingPlate};
+
+    fn project_with_gland() -> (Project, StructureId) {
+        let mut p = Project::new("t");
+        let (cab, _) = p
+            .transact("setup", |tx| {
+                let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "", true)?;
+                tx.set_plate(
+                    cab,
+                    Some(MountingPlate {
+                        width: 600.0,
+                        height: 800.0,
+                        margin: 10.0,
+                    }),
+                )?;
+                ep::set_entry(
+                    tx,
+                    cab,
+                    &Entry::parse("e1", "bottom 300 800 M25").unwrap(),
+                )?;
+                Ok(cab)
+            })
+            .unwrap();
+        (p, cab)
+    }
+
+    #[test]
+    fn click_a_gland_then_the_edge_moves_it_and_esc_puts_it_back() {
+        let (p, cab) = project_with_gland();
+        let mut g = GlandMove::default();
+        // A click away from any gland picks nothing up.
+        assert!(g.step(&p, cab, Some((100.0, 400.0)), true, false).is_none());
+        assert!(g.armed.is_none());
+        // A click on it picks it up; nothing is edited yet.
+        assert!(g.step(&p, cab, Some((303.0, 797.0)), true, false).is_none());
+        assert_eq!(g.armed.as_deref(), Some("e1"));
+        // Hovering shows where it would land: the nearest wall.
+        g.step(&p, cab, Some((8.0, 200.0)), false, false);
+        assert_eq!(g.landing.map(|l| l.0), Some(Side::Left));
+        // A click puts it down: the entry moves to the left wall.
+        let ask = g.step(&p, cab, Some((8.0, 200.0)), true, false);
+        let Some(crate::app::cabinet::Ask::EntrySet(s, e)) = ask else {
+            panic!("a click on the edge puts the gland down");
+        };
+        assert_eq!((s, e.side, e.x, e.y), (cab, Side::Left, 0.0, 200.0));
+        assert!(g.armed.is_none());
+        // Esc puts a picked-up gland back without an edit.
+        g.step(&p, cab, Some((300.0, 800.0)), true, false);
+        assert!(g.armed.is_some());
+        assert!(g.step(&p, cab, Some((50.0, 50.0)), false, true).is_none());
+        assert!(g.armed.is_none());
+    }
 
     #[test]
     fn each_wall_faces_its_own_way() {
