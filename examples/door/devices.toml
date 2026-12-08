@@ -1,0 +1,206 @@
+# Generic planning articles: the example has no maker data (illustration only).
+
+[[article]]
+id = "SD-3P-32A"
+description = "Switch-disconnector 3 pole, 32 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 5.0
+props = { "rated_current_a" = 32.0, "poles" = 3.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+props = { "rated_current_a" = 6.0, "poles" = 2.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "PSU-24V-5A"
+description = "Power supply 24 V DC, 5 A, 230 V AC input, DIN rail"
+size = [45.0, 125.0, 120.0]
+loss_w = 12.0
+props = { "rated_current_a" = 5.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MPCB-1.6-2.5A"
+description = "Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.0
+props = { "rated_current_a" = 2.5, "poles" = 3.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.5
+props = { "ac3_current_a" = 9.0, "rated_power_kw" = 4.0, "poles" = 3.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "RELAY-1CO-24VDC"
+description = "Interface relay 1 changeover, 24 V DC coil"
+size = [15.0, 78.0, 70.0]
+loss_w = 0.5
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "PB-22MM-GN-1NO"
+description = "Push button 22 mm, green, 1 NO"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "PB-22MM-RD-1NC"
+description = "Push button 22 mm, red, 1 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "LAMP-22MM-GN-24V"
+description = "Pilot light 22 mm, green, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MOTOR-0.75KW-4P-IE3"
+description = "Three phase induction motor 0.75 kW, 4 pole, IE3"
+size = [150.0, 130.0, 260.0]
+loss_w = 0.0
+props = { "rated_current_a" = 1.9, "rated_power_kw" = 0.75 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "LIMIT-1NC-ROLLER"
+description = "Position switch, roller lever, 1 NC"
+size = [30.0, 60.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "CABLE-5G2.5"
+description = "Power cable 5G2.5 mm²"
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "CABLE-4G1.5"
+description = "Motor cable 4G1.5 mm²"
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "CABLE-2X0.75"
+description = "Sensor cable 2x0.75 mm²"
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[device]]
+tag = "=DOR+CAB-Q0"
+article = "SD-3P-32A"
+
+[[device]]
+tag = "=DOR+CAB-Q10"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=DOR+CAB-G1"
+article = "PSU-24V-5A"
+
+[[device]]
+tag = "=DOR+CAB-Q1"
+article = "MPCB-1.6-2.5A"
+description = "Door motor protection"
+
+[[device]]
+tag = "=DOR+CAB-K1"
+article = "CONT-3P-9A-24VDC"
+description = "Door up contactor"
+
+[[device]]
+tag = "=DOR+CAB-K2"
+article = "CONT-3P-9A-24VDC"
+description = "Door down contactor"
+
+[[device]]
+tag = "=DOR+CAB-K3"
+article = "RELAY-1CO-24VDC"
+description = "Safety edge relay"
+
+[[device]]
+tag = "=DOR+CAB-S1"
+article = "PB-22MM-GN-1NO"
+description = "Door up"
+
+[[device]]
+tag = "=DOR+CAB-S2"
+article = "PB-22MM-GN-1NO"
+description = "Door down"
+
+[[device]]
+tag = "=DOR+CAB-S3"
+article = "PB-22MM-RD-1NC"
+description = "Door stop"
+
+[[device]]
+tag = "=DOR+CAB-H1"
+article = "LAMP-22MM-GN-24V"
+description = "Door moving"
+
+[[device]]
+tag = "=DOR+FLD-M1"
+article = "MOTOR-0.75KW-4P-IE3"
+description = "Door motor 0.75 kW"
+props = { "power_kw" = 0.75 }
+
+[[device]]
+tag = "=DOR+FLD-B1"
+article = "LIMIT-1NC-ROLLER"
+description = "Top limit switch"
+
+[[device]]
+tag = "=DOR+FLD-B2"
+article = "LIMIT-1NC-ROLLER"
+description = "Bottom limit switch"
+
+[[device]]
+tag = "=DOR+FLD-B3"
+article = "LIMIT-1NC-ROLLER"
+description = "Safety edge"
+
+[[cable_part]]
+tag = "=DOR-W0"
+article = "CABLE-5G2.5"
+
+[[cable_part]]
+tag = "=DOR-W1"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=DOR-W2"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=DOR-W3"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=DOR-W4"
+article = "CABLE-2X0.75"

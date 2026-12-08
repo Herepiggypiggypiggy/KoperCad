@@ -1,0 +1,248 @@
+
+[[wire]]
+page = "2"
+from = "ft0:1"
+to = "q1:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "ft1:1"
+to = "q1:3"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "ft2:1"
+to = "q1:5"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "q1:2"
+to = "k1:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "q1:4"
+to = "k1:3"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "q1:6"
+to = "k1:5"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "q1:2"
+to = "k2:5"
+mm2 = 1.5
+via = [[40.0, 70.0], [116.0, 70.0]]
+
+[[wire]]
+page = "2"
+from = "q1:4"
+to = "k2:3"
+mm2 = 1.5
+via = [[48.0, 74.0], [108.0, 74.0]]
+
+[[wire]]
+page = "2"
+from = "q1:6"
+to = "k2:1"
+mm2 = 1.5
+via = [[56.0, 78.0], [100.0, 78.0]]
+
+[[wire]]
+page = "2"
+from = "k1:2"
+to = "j0"
+
+[[wire]]
+page = "2"
+from = "k2:2"
+to = "j0"
+via = [[100.0, 104.0], [40.0, 104.0]]
+
+[[wire]]
+page = "2"
+from = "j0"
+to = "t0:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "k1:4"
+to = "j1"
+
+[[wire]]
+page = "2"
+from = "k2:4"
+to = "j1"
+via = [[108.0, 107.0], [48.0, 107.0]]
+
+[[wire]]
+page = "2"
+from = "j1"
+to = "t1:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "k1:6"
+to = "j2"
+
+[[wire]]
+page = "2"
+from = "k2:6"
+to = "j2"
+via = [[116.0, 110.0], [56.0, 110.0]]
+
+[[wire]]
+page = "2"
+from = "j2"
+to = "t2:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "fpe:1"
+to = "t3:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "t0:2"
+to = "m1:U1"
+mm2 = 1.5
+cable = "=DOR-W1"
+
+[[wire]]
+page = "2"
+from = "t1:2"
+to = "m1:V1"
+mm2 = 1.5
+cable = "=DOR-W1"
+
+[[wire]]
+page = "2"
+from = "t2:2"
+to = "m1:W1"
+mm2 = 1.5
+cable = "=DOR-W1"
+
+[[wire]]
+page = "2"
+from = "t3:2"
+to = "m1:PE"
+mm2 = 1.5
+cable = "=DOR-W1"
+
+[[wire]]
+page = "3"
+from = "fa0:1"
+to = "ta0:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "ta0:2"
+to = "s0:21"
+mm2 = 0.75
+cable = "=DOR-W2"
+
+[[wire]]
+page = "3"
+from = "s0:22"
+to = "tb0:1"
+mm2 = 0.75
+cable = "=DOR-W2"
+
+[[wire]]
+page = "3"
+from = "tb0:2"
+to = "fo0:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "fa1:1"
+to = "ta1:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "ta1:2"
+to = "s1:21"
+mm2 = 0.75
+cable = "=DOR-W3"
+
+[[wire]]
+page = "3"
+from = "s1:22"
+to = "tb1:1"
+mm2 = 0.75
+cable = "=DOR-W3"
+
+[[wire]]
+page = "3"
+from = "tb1:2"
+to = "fo1:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "fa2:1"
+to = "ta2:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "ta2:2"
+to = "s2:21"
+mm2 = 0.75
+cable = "=DOR-W4"
+
+[[wire]]
+page = "3"
+from = "s2:22"
+to = "tb2:1"
+mm2 = 0.75
+cable = "=DOR-W4"
+
+[[wire]]
+page = "3"
+from = "tb2:2"
+to = "fo2:1"
+mm2 = 0.75
+
+[[cable]]
+tag = "=DOR-W1"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 8.0
+description = "Door motor cable 4G1.5"
+
+[[cable]]
+tag = "=DOR-W2"
+cores = ["BN", "BU"]
+mm2 = 0.75
+length_m = 6.0
+description = "Top limit switch cable 2x0.75"
+
+[[cable]]
+tag = "=DOR-W3"
+cores = ["BN", "BU"]
+mm2 = 0.75
+length_m = 6.0
+description = "Bottom limit switch cable 2x0.75"
+
+[[cable]]
+tag = "=DOR-W4"
+cores = ["BN", "BU"]
+mm2 = 0.75
+length_m = 5.0
+description = "Safety edge cable 2x0.75"

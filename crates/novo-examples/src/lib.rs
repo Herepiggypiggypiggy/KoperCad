@@ -4,6 +4,8 @@
 //! `novo-tests` use the same builders.
 
 pub mod motor_starter;
+pub mod spec;
+pub mod spec_validate;
 
 pub use motor_starter::{
     IncomingSupply, MotorStarter, motor_starter, motor_starter_in, motor_starter_with_changes,

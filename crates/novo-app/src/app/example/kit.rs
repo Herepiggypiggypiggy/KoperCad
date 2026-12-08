@@ -381,21 +381,46 @@ impl Parts {
         tx: &mut Tx<'_>,
         article: &Article,
     ) -> ModelResult<novo_core::PartId> {
+        let props: Vec<(String, f64)> = article
+            .props
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), *v))
+            .collect();
+        self.generic_part_of(
+            tx,
+            article.order,
+            article.description,
+            article.size,
+            article.loss_w,
+            &props,
+        )
+    }
+
+    /// [`Parts::generic_part`] for an article given as owned data (a spec file).
+    pub fn generic_part_of(
+        &mut self,
+        tx: &mut Tx<'_>,
+        order: &str,
+        description: &str,
+        size: (f64, f64, f64),
+        loss_w: f64,
+        props: &[(String, f64)],
+    ) -> ModelResult<novo_core::PartId> {
         let fresh = !self
             .made
-            .contains_key(&("Generic".to_owned(), article.order.to_owned()));
-        let part = self.part(tx, "Generic", article.order)?;
+            .contains_key(&("Generic".to_owned(), order.to_owned()));
+        let part = self.part(tx, "Generic", order)?;
         if fresh {
             tx.update::<novo_core::Part>(part, |p| {
-                p.description = article.description.into();
-                p.type_number = article.order.into();
-                let (w, h, d) = article.size;
+                p.description = description.into();
+                p.type_number = order.into();
+                let (w, h, d) = size;
                 if w > 0.0 {
                     for (key, value) in [("width_mm", w), ("height_mm", h), ("depth_mm", d)] {
                         p.properties.insert(key.into(), Value::Float(value));
                     }
                     p.properties
-                        .insert("power_loss_w".into(), Value::Float(article.loss_w));
+                        .insert("power_loss_w".into(), Value::Float(loss_w));
                     // A planning limit for the heat result: the 60 C most
                     // control gear is rated for in a cabinet.
                     p.properties
@@ -405,8 +430,8 @@ impl Parts {
                         Value::Text("estimated".into()),
                     );
                 }
-                for (key, value) in article.props {
-                    p.properties.insert((*key).into(), Value::Float(*value));
+                for (key, value) in props {
+                    p.properties.insert(key.clone(), Value::Float(*value));
                 }
             })?;
         }
@@ -499,6 +524,21 @@ pub(in crate::app) struct Finish<'a> {
 /// copies catalog data into the parts, plans the cabinet (rails, ducts and
 /// places, the same as Place all) and states the supply.
 pub(in crate::app) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
+    settle(tx)?;
+    let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
+    super::plan_cabinet(tx, cab)?;
+    state_supply(
+        tx,
+        finish.name,
+        finish.description,
+        finish.supply_v,
+        finish.short_circuit_ka,
+    )
+}
+
+/// The steps of [`finish`] before the cabinet: files the pages, declares the sources, numbers the
+/// wires and gives the parts their catalog data.
+pub(in crate::app) fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     crate::app::outline::tree::auto_file(tx)?;
     // Sources the examples did not draw as feeds: PLC output channels carry their card's supply.
     let catalog = novo_editor::Catalog::builtin();
@@ -506,19 +546,27 @@ pub(in crate::app) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResul
     // A supply gives way to the +24V and 0V feeds the example drew on its outputs.
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
-    super::give_parts_their_data(tx)?;
-    let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
-    super::plan_cabinet(tx, cab)?;
+    super::give_parts_their_data(tx)
+}
+
+/// Names the project and states its supply.
+pub(in crate::app) fn state_supply(
+    tx: &mut Tx<'_>,
+    name: &str,
+    description: &str,
+    supply_v: f64,
+    short_circuit_ka: f64,
+) -> ModelResult<()> {
     tx.set_info(|info| {
-        info.name = finish.name.into();
-        info.description = finish.description.into();
+        info.name = name.into();
+        info.description = description.into();
         info.properties.insert(
             novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V.into(),
-            finish.supply_v.into(),
+            supply_v.into(),
         );
         info.properties.insert(
             novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA.into(),
-            finish.short_circuit_ka.into(),
+            short_circuit_ka.into(),
         );
     })
 }

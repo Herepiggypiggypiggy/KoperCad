@@ -15,6 +15,7 @@ pub(in crate::app) mod kit;
 pub(in crate::app) mod mcc;
 pub(in crate::app) mod plc;
 pub(in crate::app) mod pump;
+pub mod spec_build;
 
 use novo_core::{
     Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,

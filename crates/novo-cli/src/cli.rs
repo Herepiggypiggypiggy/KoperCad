@@ -122,6 +122,9 @@ pub(crate) enum Cmd {
     /// Bring edited data back into a project.
     #[command(subcommand)]
     Import(Import),
+    /// Example projects built from a spec folder (`examples/<id>/`).
+    #[command(subcommand)]
+    Example(Example),
     /// Convert a DWG to DXF with the free converter on this computer
     /// (LibreDWG's dwg2dxf or the ODA File Converter), ready for the DXF
     /// import. KoperCAD never bundles either one.
@@ -419,6 +422,28 @@ pub(crate) enum Export {
         /// when left out.
         #[arg(long = "page", value_name = "NAME")]
         pages: Vec<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum Example {
+    /// Write the skeleton of a new example spec to `<dir>/<id>/`.
+    New {
+        /// Lowercase id of the example (`pump-station`).
+        id: String,
+        /// Where the spec folders live.
+        #[arg(long, default_value = "examples")]
+        dir: PathBuf,
+    },
+    /// Check a spec folder and build it into a project. The same spec gives the same project.
+    /// With `--output` the project is written to a new file (never over an existing one).
+    /// Exits with 1 when the spec has problems.
+    Build {
+        /// The spec folder (`examples/door`).
+        folder: PathBuf,
+        /// Write the project to this new `.kopercad` file.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
     },
 }
 

@@ -334,13 +334,6 @@ pub(in crate::app) const LAMP_RD: Article = Article {
     loss_w: 0.1,
     props: &[],
 };
-pub(in crate::app) const LIMIT_SWITCH: Article = Article {
-    order: "LIMIT-1NC-ROLLER",
-    description: "Position switch, roller lever, 1 NC",
-    size: (30.0, 60.0, 40.0),
-    loss_w: 0.0,
-    props: &[],
-};
 pub(in crate::app) const PROX_NO: Article = Article {
     order: "PROX-M18-PNP-NO",
     description: "Inductive proximity sensor M18, PNP, 1 NO",
