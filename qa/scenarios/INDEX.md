@@ -927,6 +927,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2561-assign-diode-gets-diodes-certain | Assign parts to all devices offers diodes for a diode, as Certain | Parts | both |  | 20 | - |
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
+| 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | 1366x768 |  | 16 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
