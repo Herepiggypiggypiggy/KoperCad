@@ -13,7 +13,7 @@ Next, in order
 1. Rebase on #2621 (M1 specs) and #2592 (fit engine, fan pair); heat and cabinet cells depend on it (trial merge: heat margin 21.6 K).
 2. `kopercad-cli example baseline --update`, full app tests, clippy, QA evidence at the exact head.
 3. Real catalogue parts for the 48 V AC contactors, pole-changing motor, brake rectifier, radio blocks, drives (starter catalogue has none; needs cited maker data, a parts-lane task).
-4. Cogs in the crane: a phase monitoring relay and a two-channel safety relay for the emergency-stop chain. Blocked: `novo_sim::walkthrough::run` does not run cogs (`CogBench`), so a cog-gated circuit cannot be checked by the sim gate.
+4. Cogs in the crane: phase monitoring relay DONE (#2626 made walkthroughs run cogs; cog files are embedded as `cog:<file>` project properties in example.toml, device property `sim.cog`). Still to do: two-channel safety relay (iec/safety/relay + emergency_stop_2ch, monitored start) for the emergency-stop chain.
 5. Crane template as a spec route or numbered, warning-free pages (20 warnings, 39 open pins by design).
 
 Open questions: whether the template should carry parts at all (set to n/a for now).

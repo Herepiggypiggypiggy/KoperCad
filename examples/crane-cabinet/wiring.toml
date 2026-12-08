@@ -1447,6 +1447,48 @@ from = "s561:2"
 to = "s564:1"
 mm2 = 0.75
 
+[[wire]]
+page = "1"
+from = "pm1:1"
+to = "pmr:L1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pm2:1"
+to = "pmr:L2"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pm3:1"
+to = "pmr:L3"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmr:15"
+to = "pm4:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmr:18"
+to = "pmok:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmr:16"
+to = "pmlamp:X1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmlamp:X2"
+to = "pm5:1"
+mm2 = 1.5
+
 [[cable]]
 tag = "=CRN-W0"
 cores = ["L1", "L2", "L3", "PE"]

@@ -175,6 +175,43 @@ tag = "=CRN+CAB-X3"
 blocks = 6
 
 [properties]
+"cog:phase-monitor-relay.cog.toml" = '''
+# For the built-in "Phase monitoring relay": the changeover 15-18 / 15-16 follows the supply.
+# Healthy after both phase pairs were present for `settle` seconds; a phase failure drops it at once.
+[behavior]
+kind = "plc_program"
+program = "phase-monitor-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["L1", "L2"] }
+"%IX0.1" = { sense = "powered", terminals = ["L2", "L3"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["15", "18"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["15", "16"]], rest = "closed" }
+
+[behavior.params]
+settle = 1
+'''
+"cog:phase-monitor-relay.cog.toml:st" = '''
+(* Phase monitoring relay: healthy after all phases were present for `settle` seconds. *)
+PROGRAM PhaseMonitorRelay
+VAR
+    l1_l2   AT %IX0.0 : BOOL;
+    l2_l3   AT %IX0.1 : BOOL;
+    healthy AT %QX0.0 : BOOL;
+    fault   AT %QX0.1 : BOOL;
+    settle  : TIME := T#1s;
+    all_ok  : BOOL;
+    timer   : TON;
+END_VAR
+
+all_ok := l1_l2 AND l2_l3;
+timer(IN := all_ok, PT := settle);
+healthy := timer.Q;
+fault := NOT timer.Q;
+END_PROGRAM
+'''
 "crane3d.bridge_axis" = "=CRN+FLD-M21"
 "crane3d.bridge_m" = 3.0
 "crane3d.hook_start_m" = 3.0

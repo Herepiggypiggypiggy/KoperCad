@@ -776,11 +776,12 @@ at = [254.0, 148.0]
 pe = true
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "4"
 id = "s306"
-potential = "48V"
+name = "PH_OK"
 at = [30.0, 24.0]
+leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1794,3 +1795,63 @@ kind = "junction"
 page = "3"
 id = "jx5"
 at = [214.0, 206.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "pm1"
+potential = "L1"
+at = [160.0, 54.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "pm2"
+potential = "L2"
+at = [168.0, 54.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "pm3"
+potential = "L3"
+at = [176.0, 54.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "pmr"
+symbol = "iec/protection/phase_monitor_relay"
+at = [160.0, 70.0]
+tag = "=CRN+CAB-B1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "pm4"
+potential = "48V"
+at = [160.0, 102.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "pmok"
+name = "PH_OK"
+at = [176.0, 102.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "pmlamp"
+symbol = "iec/signalling/lamp_red"
+at = [168.0, 112.0]
+tag = "=CRN+CAB-H1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "pm5"
+potential = "0V48"
+at = [168.0, 136.0]
+down = true

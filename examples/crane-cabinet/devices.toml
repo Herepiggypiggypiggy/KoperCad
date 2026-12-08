@@ -1,4 +1,25 @@
 [[article]]
+id = "PMR-3PH-400V"
+description = "Phase monitoring relay, 3 x 400 V, changeover contact"
+size = [22.5, 90.0, 61.0]
+loss_w = 1.5
+generic = true
+reason = "phase monitoring relay: the starter catalogue has none; behaviour from the phase-monitor-relay cog"
+
+[article.props]
+max_ambient_c = 55.0
+
+[[article]]
+id = "LAMP-22-R-48VAC"
+description = "Indicator lamp 22 mm, red, LED, 48 V AC"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.5
+generic = true
+reason = "48 V AC lamp: the starter catalogue lamps are 24 V AC/DC"
+
+[article.props]
+
+[[article]]
 id = "BRAKE-SPRING-180VDC"
 description = "Spring-applied holding brake, coil 180 V DC"
 size = [150.0, 150.0, 80.0]
@@ -547,3 +568,16 @@ article = "CABLE-4G1.5-SH"
 [[cable_part]]
 tag = "=CRN-W22"
 article = "CABLE-4G1.5-SH"
+
+[[device]]
+tag = "=CRN+CAB-B1"
+description = "Phase monitoring relay: drops the main contactor on phase failure"
+article = "PMR-3PH-400V"
+
+[device.text_props]
+"sim.cog" = "phase-monitor-relay.cog.toml"
+
+[[device]]
+tag = "=CRN+CAB-H1"
+description = "Phase fault lamp"
+article = "LAMP-22-R-48VAC"
