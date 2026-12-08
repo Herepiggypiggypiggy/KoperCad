@@ -728,6 +728,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21403-shortcut-sheet-lists-the-favourite-digits | Shortcut sheet lists the favourite digits 1 to 9 and finds them by search | Shell | both |  | 13 | - |
 | 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 26 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21500-schematic-bottom-tool-bar | Schematic: the tools sit in a bar along the bottom edge, and move left and back | Schematic | both |  | 18 | - |
 | 21501-grid-dots-visible-at-scale-15 | Grid dots stay visible at display scale 1.5: minor dot 2 px, major 3 px wide | Schematic | both | env | 5 | - |
 | 21502-grid-dots-visible-at-scale-20 | Grid dots stay visible at display scale 2: minor dot 2 px, major 4 px wide | Schematic | both | env | 5 | - |
 | 21503-grid-dots-visible-at-scale-30 | Grid dots stay visible at display scale 3: minor dot 4 px, major 6 px wide | Schematic | both | env | 5 | - |
