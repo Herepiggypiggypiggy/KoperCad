@@ -121,7 +121,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 16171-terminals-drawer-resize-1920 | The Terminals drawer can be dragged taller | Terminals | 1920x1080 |  | 9 | - |
 | 16172-cabinet-long-tag | A 220 character device tag is cut on the plate and shown whole in the Inspector | Cabinet | 1366x768 |  | 12 | - |
 | 16173-cabinet-long-tag-1920 | A 220 character device tag is cut on the plate and shown whole in the Inspector | Cabinet | 1920x1080 |  | 12 | - |
-| 16174-place-all-no-room | Place all on a plate too small for every device names "no room", not "too large" | Cabinet | both |  | 18 | - |
+| 16174-place-all-no-room | Place all on a plate too small for every device names "no room", not "too large" | Cabinet | both |  | 19 | - |
 | 16175-enclosure-csv-over-5000 | Enclosure list import skips a size over 5000 mm and says so | Cabinet | both |  | 15 | - |
 | 16176-heat-refuses-20m-enclosure | Heat run refuses an enclosure over 20 m on a side | Heat | both |  | 13 | - |
 | 16180-new-cabinet-window-ctrl-k-opens-command-search | New cabinet window: Ctrl+K opens command search instead of typing into the name | Hostile | both |  | 17 | - |
@@ -914,10 +914,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both | env | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
+| 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
 | 2555-standards-list-fills-the-pane-1366 | Standards check: the rule list uses the height of the pane instead of a short strip (1366) | Check | 1366x768 |  | 16 | - |
 | 2555b-standards-list-fills-the-pane-1920 | Standards check: the rule list uses the height of the pane instead of a short strip (1920) | Check | 1920x1080 |  | 15 | - |
+| 2561-assign-diode-gets-diodes-certain | Assign parts to all devices offers diodes for a diode, as Certain | Parts | both |  | 20 | - |
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |

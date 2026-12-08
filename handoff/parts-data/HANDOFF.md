@@ -11,3 +11,6 @@ Resume: CARGO_TARGET_DIR=/tmp/kc-target cargo test -p novo-parts.
 
 ## PSU and drive input voltage (PR from claude/parts-input-voltage)
 Device key `input_voltage_v` (explicit, set in the property sheet; `voltage_v` keeps its meaning and is never read as the input). `rating::input_check` compares it with the part's `input` text (also `input_voltage`, `rated_input_voltage`, `supply_voltage_v`) for power supplies, drives and soft starters. A device without the key is not checked, so nothing changes for existing projects. Audit: `catalog_ratings::every_supply_and_drive_states_a_readable_input_voltage`. Guard scenario 2571. No inspector row yet (would shift DEVICE_INPUTS and its scenarios): follow-up.
+
+## Kinds audit (third PR, branch claude/parts-letter-audit)
+`tests/catalog_roles.rs`: every starter part has a kind unless it is a terminal block, a cable or a fuse link. Diodes and capacitors got NAMED kinds. Open: fuse links (device `protection.fuse` is both a holder and a link in the library), cables and terminal blocks stay out of Assign parts on purpose. IEC 81346 letters cannot be checked: no licensed copy in the norms folder.

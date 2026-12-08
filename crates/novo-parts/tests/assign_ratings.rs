@@ -464,4 +464,24 @@ fn a_supply_is_checked_against_its_explicit_input_voltage_only() {
     let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
     assert_eq!(get("S400"), None, "{found:?}");
     assert!(get("S230").is_some() && get("SWIDE").is_some(), "{found:?}");
+
+#[test]
+fn a_capacitor_gets_capacitors_and_a_diode_gets_diodes_certain() {
+    let (mut doc, gate) = project();
+    let c = add(&mut doc, gate.main_page, "-C9", "iec/passive/capacitor");
+    let d = add(&mut doc, gate.main_page, "-R9", "iec/passive/diode");
+    let catalog = Catalog::starter();
+    let caps = orders(&catalog, &doc, c);
+    assert!(!caps.is_empty());
+    assert!(
+        caps.iter().all(|(o, _)| o.starts_with("GEN-CAP-")),
+        "{caps:?}"
+    );
+    assert!(caps.iter().any(|(_, k)| *k == Confidence::Certain));
+    let diodes = orders(&catalog, &doc, d);
+    assert!(!diodes.is_empty());
+    assert!(
+        diodes.iter().all(|(o, _)| o.starts_with("GEN-DIODE-")),
+        "{diodes:?}"
+    );
 }
