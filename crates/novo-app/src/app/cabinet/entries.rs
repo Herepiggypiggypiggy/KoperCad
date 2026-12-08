@@ -352,31 +352,37 @@ fn entry_row(
                 if ui.selectable_label(on, egui::RichText::new(&e.name).strong()).clicked() {
                     state.selected = Some(e.name.clone());
                 }
-                egui::ComboBox::from_id_salt(("entry_wall", &e.name))
-                    .selected_text(wall_label(e.side))
-                    .width(70.0)
-                    .show_ui(ui, |ui| {
-                        for s in Side::ALL {
-                            ui.selectable_value(&mut edited.side, s, wall_label(s));
-                        }
-                    });
-                egui::ComboBox::from_id_salt(("entry_size", &e.name))
-                    .selected_text(ep::size_label(e.size))
-                    .width(70.0)
-                    .show_ui(ui, |ui| {
-                        for g in GLANDS {
-                            let label = format!("{}  {}-{} mm", g.name, g.min_od_mm, g.max_od_mm);
-                            if ui
-                                .selectable_label(
-                                    matches!(e.size, Size::Gland(c) if c.name == g.name),
-                                    label,
-                                )
-                                .clicked()
-                            {
-                                edited.size = Size::Gland(g);
-                            }
-                        }
-                    });
+                let walls: Vec<(Side, &str)> = Side::ALL.iter().map(|w| (*w, wall_label(*w))).collect();
+                novo_theme::kit::dropdown_of_sized(
+                    ui,
+                    ("entry_wall", &e.name),
+                    &mut edited.side,
+                    &walls,
+                    90.0,
+                );
+                let mut sizes: Vec<(String, String)> = GLANDS
+                    .iter()
+                    .map(|g| {
+                        (
+                            g.name.to_owned(),
+                            format!("{}  {}-{} mm", g.name, g.min_od_mm, g.max_od_mm),
+                        )
+                    })
+                    .collect();
+                let mut size_now = ep::size_label(e.size);
+                if matches!(e.size, Size::Hole { .. }) {
+                    sizes.insert(0, (size_now.clone(), size_now.clone()));
+                }
+                if novo_theme::kit::dropdown_of_sized(
+                    ui,
+                    ("entry_size", &e.name),
+                    &mut size_now,
+                    &sizes,
+                    120.0,
+                ) && let Some(g) = gland(&size_now)
+                {
+                    edited.size = Size::Gland(g);
+                }
                 ui.checkbox(&mut edited.shield, "EMC")
                     .on_hover_text("An EMC gland: 360 degree contact with the cable shield");
                 if novo_theme::widgets::icon_button(ui, novo_theme::icons::X, "Remove this entry")
@@ -389,16 +395,18 @@ fn entry_row(
                 for (axis, value, max) in [("x", e.x, data.plate.0), ("y", e.y, data.plate.1)] {
                     let id = egui::Id::new(("entry_pos", &e.name, axis));
                     let mut v = ui.data(|d| d.get_temp::<f64>(id)).unwrap_or(value);
+                    ui.label(axis);
                     let r = ui.add(
-                        egui::DragValue::new(&mut v)
+                        novo_theme::kit::NumberField::new(&mut v)
+                            .unit("mm")
                             .range(0.0..=max)
-                            .prefix(format!("{axis} "))
-                            .suffix(" mm"),
+                            .decimals(0)
+                            .width(80.0),
                     );
                     if r.changed() {
                         ui.data_mut(|d| d.insert_temp(id, v));
                     }
-                    if (r.drag_stopped() || r.lost_focus())
+                    if novo_theme::kit::number_committed(ui, &r)
                         && ui.data(|d| d.get_temp::<f64>(id)).is_some()
                     {
                         ui.data_mut(|d| d.remove_temp::<f64>(id));
@@ -465,24 +473,30 @@ fn cable_row(
             Some(a) => a.entry.clone(),
             None => "none".to_owned(),
         };
-        egui::ComboBox::from_id_salt(("entry_of_cable", &n.tag))
-            .selected_text(text)
-            .width(110.0)
-            .show_ui(ui, |ui| {
-                for e in &data.entries {
-                    let on = current.is_some_and(|a| a.entry == e.name && a.source == Source::Explicit);
-                    if ui.selectable_label(on, &e.name).clicked() {
-                        ask = Some(Ask::EntryMoveCable(
-                            structure,
-                            n.tag.clone(),
-                            Some(e.name.clone()),
-                        ));
-                    }
-                }
-                if ui.selectable_label(false, "Back to proposal").clicked() {
-                    ask = Some(Ask::EntryMoveCable(structure, n.tag.clone(), None));
-                }
-            });
+        let mut choices: Vec<(Option<String>, String)> = vec![(
+            None,
+            match current {
+                Some(a) if a.source == Source::Proposed => text.clone(),
+                _ => "Back to proposal".to_owned(),
+            },
+        )];
+        choices.extend(
+            data.entries
+                .iter()
+                .map(|e| (Some(e.name.clone()), e.name.clone())),
+        );
+        let mut chosen = current
+            .filter(|a| a.source == Source::Explicit)
+            .map(|a| a.entry.clone());
+        if novo_theme::kit::dropdown_of_sized(
+            ui,
+            ("entry_of_cable", &n.tag),
+            &mut chosen,
+            &choices,
+            130.0,
+        ) {
+            ask = Some(Ask::EntryMoveCable(structure, n.tag.clone(), chosen));
+        }
     });
     for p in data.assignment.problems.iter().filter(|p| p.cable == n.tag) {
         ui.colored_label(pal.warning, &p.text);
