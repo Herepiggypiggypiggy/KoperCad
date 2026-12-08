@@ -1194,8 +1194,6 @@ pub(super) fn title_buttons(
     let layer = egui::LayerId::new(order, id);
     let pal = crate::theme::ui_palette();
     let painter = ctx.layer_painter(layer);
-    let pointer = ctx.input(|i| i.pointer.hover_pos());
-    let clicked = ctx.input(|i| i.pointer.primary_clicked());
     let right = title.rect.right() - 4.0;
     let mut chosen = None;
     if let Some(help) = super::window_help::text(ctx, name) {
@@ -1213,21 +1211,29 @@ pub(super) fn title_buttons(
             ),
             egui::vec2(BUTTON, BUTTON),
         );
-        let hovered = pointer.is_some_and(|p| rect.contains(p))
-            && pointer.and_then(|p| ctx.layer_id_at(p)) == Some(layer);
+        // A real widget on the window's layer (not hand hit-testing), so it
+        // has an accessible name the QA harness and screen readers can use.
+        let ui = egui::Ui::new(
+            ctx.clone(),
+            id.with(("dock_ui", slot.code())),
+            egui::UiBuilder::new().layer_id(layer).max_rect(rect),
+        );
+        let response = ui
+            .interact(
+                rect,
+                id.with(("dock_button", slot.code())),
+                egui::Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(slot.tip());
+        response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, slot.tip()));
+        let hovered = response.hovered();
         if hovered {
             painter.rect_filled(rect, 4.0, pal.hover);
-            ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-            egui::Tooltip::always_open(
-                ctx.clone(),
-                layer,
-                id.with(("dock_button", slot.code())),
-                egui::PopupAnchor::Pointer,
-            )
-            .show(|ui| ui.label(slot.tip()));
-            if clicked {
-                chosen = Some(slot);
-            }
+        }
+        if response.clicked() {
+            chosen = Some(slot);
         }
         painter.text(
             rect.center(),
