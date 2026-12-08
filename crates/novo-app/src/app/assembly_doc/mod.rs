@@ -647,6 +647,7 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
                 "Ics (kA)",
                 "Ik max (kA)",
                 "Ik min (kA)",
+                "Ik earth min (kA)",
                 "Ik basis",
             ] {
                 ui.strong(h);
