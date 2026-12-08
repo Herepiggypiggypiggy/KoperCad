@@ -1,0 +1,24 @@
+@title Assign parts to all devices offers diodes for a diode, as Certain
+@sizes 1366x768 1920x1080
+@area Parts
+# Diodes and capacitors had no kind in the catalog, so a diode was only a "Likely" guess by letter code. Now the kind is known and the diode parts are Certain.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Diode"
+wait 10
+key Return
+wait 20
+click 700 300
+wait 10
+key Escape
+key ctrl+k
+text "Assign parts to all"
+wait 10
+key Return
+wait 20
+expect "GEN-DIODE"
+expect "(Certain)"
+shot diode-certain
+check_layout

@@ -253,6 +253,20 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.2.3.4.2 makes the emergency stop category 0 or 1, gives it priority, says resetting must not restart the machine and refers to ISO 13850 for the function. 10.7 is only placement and device type.",
     ),
     r(
+        "iec60204.estop-station",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "Source is ISO 13850 4.4.2 (2006 edition, a newer edition exists): a device at every operating position unless the risk assessment says it is not needed. The rule needs `station` on the operating devices; placement and reach are not judged. 9.2.3.4.2 is the 60204-1 clause for the emergency stop function.",
+    ),
+    r(
+        "iec60204.estop-label",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "Source is ISO 13850 4.4.6 (2006 edition, a newer edition exists): the label carries symbol IEC 60417-5638. The rule reads the property `label_symbol`; the printed label itself is not checked.",
+    ),
+    r(
         "iec60204.estop-priority",
         "9.2.3.4.2",
         &["10.7"],
@@ -335,6 +349,20 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         &["Table 5"],
         Checked,
         "Table 5 gives the copper floors by kind (single-core flexible or solid, multicore), use (main, control, data) and place (inside or outside an enclosure). Data circuits (0.08 mm²) are not judged.",
+    ),
+    r(
+        "iec60204.installation-data",
+        "17.2",
+        &["17.1"],
+        Checked,
+        "17.2 c) asks for the short-circuit current at each incoming supply, its voltage, phases, frequency, system type (TT, TN or IT) and full-load current. The voltage, phases, frequency and current are in iec60204.nameplate (16.4); the rule covers the other two. Extra supply requirements, space for servicing, environment and EMC limits are not judged.",
+    ),
+    r(
+        "iec60204.main-document",
+        "17.2",
+        &["Annex I"],
+        Checked,
+        "17.2 a) asks for a main document that lists the other documents when there are several. Annex I points to IEC 62023 for document structure; that standard is not on file, so only the existence of a contents page is checked.",
     ),
     r(
         "iec60204.voltage-drop",

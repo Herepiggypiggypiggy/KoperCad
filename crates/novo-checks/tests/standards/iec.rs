@@ -548,6 +548,31 @@ fn an_emergency_stop_latches_and_resets_by_hand() {
 }
 
 #[test]
+fn every_station_with_operating_devices_needs_an_emergency_stop() {
+    let mut g = golden();
+    let s1 = g.s1;
+    assert_passes(&g, &id("estop-station"));
+    g.clear(s1, "station");
+    assert_unknown(&g, &id("estop-station"), "without `station`");
+    g.prop(s1, "station", "Panel");
+    g.prop(s1, "station", "Pendant");
+    assert_fails(&g, &id("estop-station"), "Station Pendant");
+    g.project_prop("machine.estop_stations_exempt", Some("pendant".into()));
+    assert_passes(&g, &id("estop-station"));
+}
+
+#[test]
+fn an_emergency_stop_label_carries_symbol_5638() {
+    let mut g = golden();
+    let s0 = g.s0;
+    assert_passes(&g, &id("estop-label"));
+    g.clear(s0, "label_symbol");
+    assert_unknown(&g, &id("estop-label"), "without `label_symbol`");
+    g.prop(s0, "label_symbol", "none");
+    assert_fails(&g, &id("estop-label"), "5638");
+}
+
+#[test]
 fn an_emergency_stop_with_nothing_across_its_contact_has_priority() {
     let g = golden();
     assert_passes(&g, &id("estop-priority"));
@@ -689,6 +714,37 @@ fn the_nameplate_lists_what_is_missing() {
     g.project_prop("panel.sccr_ka", None);
     let r = g.result(&id("nameplate"));
     assert!(!r.open[0].message.contains("short-circuit"));
+}
+
+#[test]
+fn installation_data_needs_the_fault_current_and_the_system_type() {
+    let mut g = golden();
+    assert_passes(&g, &id("installation-data"));
+    g.project_prop("plant.earthing", None);
+    g.project_prop("supply.short_circuit_ka", None);
+    assert_fails(
+        &g,
+        &id("installation-data"),
+        "not stated: short-circuit current of the supply, system type",
+    );
+}
+
+#[test]
+fn a_project_with_several_pages_needs_a_contents_page() {
+    let mut g = golden();
+    // One page: no document list is needed.
+    assert_passes_or_na(&g, &id("main-document"));
+    g.edit(|tx, _| tx.add_page("2").map(|_| ()));
+    assert_fails(&g, &id("main-document"), "No contents page");
+    g.edit(|tx, _| {
+        let page = tx.add_page("3")?;
+        tx.update::<novo_core::Page>(page, |p| {
+            p.kind = novo_core::PageKind::Generated {
+                generator: novo_core::CONTENTS_GENERATOR.to_owned(),
+            }
+        })
+    });
+    assert_passes(&g, &id("main-document"));
 }
 
 #[test]

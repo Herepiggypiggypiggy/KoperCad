@@ -147,6 +147,16 @@ rules! {
         "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
         "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",
         None;
+    IEC_ESTOP_STATION = "iec60204.estop-station", Iec60204, "9.2.3.4.2",
+        "Emergency stop at every operating station", Error,
+        "Every operator station, pendant or control desk with operating devices has an emergency stop device, unless the risk assessment leaves it out (ISO 13850, 2006 edition, 4.4.2).",
+        "The device or part property `station` on operating devices, and the project property `machine.estop_stations_exempt` for stations left out.",
+        None;
+    IEC_ESTOP_LABEL = "iec60204.estop-label", Iec60204, "9.2.3.4.2",
+        "Emergency stop label symbol", Warning,
+        "The label of an emergency stop device carries the symbol IEC 60417-5638 (ISO 13850, 2006 edition, 4.4.6).",
+        "The device or part property `label_symbol`.",
+        None;
     IEC_ESTOP_PRIORITY = "iec60204.estop-priority", Iec60204, "9.2.3.4.2",
         "Emergency stop is not bypassed", Error,
         "An emergency stop takes precedence over every other function: no other contact, button or emergency stop device sits across its contact and so overrides it (ISO 13850, 2006 edition, 4.1.1).",
@@ -171,6 +181,17 @@ rules! {
         "Equipment marking data", Warning,
         "The data the equipment nameplate carries is stated: rated voltage, phases, frequency and full-load current.",
         "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`.",
+        None;
+
+    IEC_INSTALLATION_DATA = "iec60204.installation-data", Iec60204, "17.2",
+        "Installation information", Warning,
+        "The documentation states what the installer needs about each incoming supply: its available short-circuit current and the system type (TN-S, TN-C-S, TN-C, TT or IT), next to the voltage, phases, frequency and full-load current of the equipment marking.",
+        "The project properties `supply.short_circuit_ka` and `plant.earthing`, both in Check > Electrical inputs.",
+        None;
+    IEC_MAIN_DOCUMENT = "iec60204.main-document", Iec60204, "17.2",
+        "Main document", Warning,
+        "When the documentation has more than one document, a main document lists the others. KoperCAD's main document is the contents page.",
+        "A generated contents page when the project has two or more pages (Reports > Add generated page > Contents).",
         None;
 
     IEC_PHASE_SEQUENCE = "iec60204.phase-sequence", Iec60204, "7.8",

@@ -1,5 +1,6 @@
 @title Work cards: Export centre and command field
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # File > Export... lists "Export work cards (PDF)" among the workshop formats, also the command field ("export work cards"). Same file as the Build order strip button.
 open_starter_example
 wait 20

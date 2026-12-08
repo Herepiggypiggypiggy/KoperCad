@@ -1,0 +1,36 @@
+@title Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The device is a custom device with the sample's terminals; the cog is the sample TOML and
+# Structured Text unchanged. Rest: 41-42 closed (red lamp), 13-14 open, Y32 low.
+open qa/fixtures/cog-pnoz-x3p.novo
+wait 30
+key shift+l
+wait 30
+# The cog came with the project: the Cogs window asks before it runs.
+shot 0-asked
+expect "Came with this project"
+click_text Allow
+wait 30
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 30
+shot 1-rest
+expect "Cog: pnoz-x3p"
+expect "%QX0.0 0"
+expect "%QX0.1 1"
+expect "%QX0.2 0"
+expect "%IX0.4 1"
+# A first press arms nothing the relay has not seen: ready, armed and the press starts it.
+mouse_down 123 252
+wait 20
+shot 2-started
+expect "%QX0.0 1"
+expect "%QX0.1 0"
+expect "%QX0.2 1"
+expect "active = TRUE"
+mouse_up 123 252
+wait 20
+expect "%QX0.0 1"

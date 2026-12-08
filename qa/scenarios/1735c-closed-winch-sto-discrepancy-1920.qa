@@ -1,6 +1,7 @@
 @title Closed-loop winch: an open coil on one STO channel is found and trips the drive after the discrepancy time
 @area Simulate
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane L2c. Simulate > Defects and walk-throughs (which switches Live on) opens the coil of STO channel 1,
 # then Simulate > Drive run starts the winch. The two channels disagree, the drive latches the
 # discrepancy after its time (1 s) and the run lists it.

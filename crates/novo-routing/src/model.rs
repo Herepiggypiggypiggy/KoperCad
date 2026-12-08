@@ -266,24 +266,140 @@ pub fn wire_section_mm2(project: &Project, wire: &novo_core::Wire) -> Option<f64
     })
 }
 
-/// The connections of a project's wires: every wire with a pin at both ends
-/// (a wire ending on a junction or open is not a connection yet), the id
-/// being the raw wire id. The diameter comes from [`wire_diameter_mm`] of
-/// the wire's cross-section (its cable core's when the wire has none),
-/// `None` when it has no size. The Cabinet, the checks and the wire list
-/// route the same connections by using this.
+/// The connections of a project's wires: every wire with a pin at both ends,
+/// the id being the raw wire id, plus the connections behind junctions. The
+/// diameter comes from [`wire_diameter_mm`] of the wire's cross-section (its
+/// cable core's when the wire has none), `None` when it has no size. The
+/// Cabinet, the checks and the wire list route the same connections by using
+/// this.
+///
+/// A junction joins three or more wires; physically they are wires from pin
+/// to pin. The pins that meet at a junction (through any chain of junctions)
+/// are joined as the shortest spanning tree when their devices are placed (a
+/// chain in wire id order when they are not), and each link carries the id of
+/// the wire that reaches its far pin, so ids stay unique and map back to model
+/// wires. A wire that ends open, or between two junctions only, is not
+/// a connection.
 pub fn wire_connections(project: &Project) -> Vec<Connection> {
-    project
-        .wires()
-        .filter_map(|w| {
-            Some(Connection {
-                id: w.id.raw(),
-                from: w.from.as_pin()?,
-                to: w.to.as_pin()?,
-                diameter_mm: wire_diameter_mm(wire_section_mm2(project, w)),
-            })
-        })
-        .collect()
+    use novo_core::{Endpoint, JunctionId};
+    use std::collections::BTreeMap;
+
+    let diameter = |w: &novo_core::Wire| wire_diameter_mm(wire_section_mm2(project, w));
+    let mut out: Vec<Connection> = Vec::new();
+    // Junctions grouped by the wires between them; each group's pin ends.
+    let mut parent: BTreeMap<JunctionId, JunctionId> = BTreeMap::new();
+    fn find(parent: &mut BTreeMap<JunctionId, JunctionId>, j: JunctionId) -> JunctionId {
+        let p = *parent.entry(j).or_insert(j);
+        if p == j {
+            return j;
+        }
+        let root = find(parent, p);
+        parent.insert(j, root);
+        root
+    }
+    for w in project.wires() {
+        match (w.from, w.to) {
+            (Endpoint::Pin { .. }, Endpoint::Pin { .. }) => {
+                if let (Some(from), Some(to)) = (w.from.as_pin(), w.to.as_pin()) {
+                    out.push(Connection {
+                        id: w.id.raw(),
+                        from,
+                        to,
+                        diameter_mm: diameter(w),
+                    });
+                }
+            }
+            (Endpoint::Junction { junction: a }, Endpoint::Junction { junction: b }) => {
+                let (ra, rb) = (find(&mut parent, a), find(&mut parent, b));
+                if ra != rb {
+                    parent.insert(ra, rb);
+                }
+            }
+            (Endpoint::Junction { junction }, _) | (_, Endpoint::Junction { junction }) => {
+                find(&mut parent, junction);
+            }
+            _ => {}
+        }
+    }
+    // The pin ends per junction group, with the wire that reaches each.
+    let mut groups: BTreeMap<JunctionId, Vec<(u64, novo_core::PinRef, Option<f64>)>> =
+        BTreeMap::new();
+    for w in project.wires() {
+        let (pin, junction) = match (w.from, w.to) {
+            (Endpoint::Pin { .. }, Endpoint::Junction { junction }) => (w.from.as_pin(), junction),
+            (Endpoint::Junction { junction }, Endpoint::Pin { .. }) => (w.to.as_pin(), junction),
+            _ => continue,
+        };
+        if let Some(pin) = pin {
+            let root = find(&mut parent, junction);
+            groups
+                .entry(root)
+                .or_default()
+                .push((w.id.raw(), pin, diameter(w)));
+        }
+    }
+    let placements: HashMap<DeviceId, &CabinetPlacement> = project
+        .all::<CabinetPlacement>()
+        .map(|p| (p.device, p))
+        .collect();
+    for (_, mut pins) in groups {
+        pins.sort_by_key(|p| p.0);
+        // Where each pin sits on its plate; `None` when its device is not placed.
+        let at: Vec<Option<(StructureId, Point)>> = pins
+            .iter()
+            .map(|p| anchor_of(project, &placements, p.1).map(|(s, a)| (s, a.pos)))
+            .collect();
+        for (child, parent) in junction_tree(&at) {
+            out.push(Connection {
+                id: pins[child].0,
+                from: pins[parent].1,
+                to: pins[child].1,
+                diameter_mm: pins[child].2,
+            });
+        }
+    }
+    out.sort_by_key(|c| c.id);
+    out
+}
+
+/// The links that join the pins of one junction: `(child, parent)` indices into
+/// `at`, the pins in wire id order. Pins on one plate are joined as the shortest
+/// spanning tree by straight-line (Manhattan) distance, so a junction does not
+/// send a wire across the plate when a neighbour is close. A pin whose device
+/// is not placed, or sits on another plate, is as far from everything as any
+/// pair can be, so the tree then follows wire id order for those and the result
+/// is stable. The first pin is the root, and each other pin's link carries its
+/// own wire id, so ids stay unique.
+fn junction_tree(at: &[Option<(StructureId, Point)>]) -> Vec<(usize, usize)> {
+    const FAR: f64 = 1e12;
+    let dist = |a: usize, b: usize| match (at[a], at[b]) {
+        (Some((sa, pa)), Some((sb, pb))) if sa == sb => (pa.x - pb.x).abs() + (pa.y - pb.y).abs(),
+        _ => FAR,
+    };
+    let n = at.len();
+    let mut joined = vec![false; n];
+    let mut links = Vec::new();
+    if n == 0 {
+        return links;
+    }
+    joined[0] = true;
+    while links.len() + 1 < n {
+        // Cheapest link from the tree to a pin outside it; ties go to the lowest
+        // pin outside and, for it, the nearest earlier pin (the chain in id order).
+        let mut best: Option<(f64, usize, usize)> = None;
+        for c in (0..n).filter(|&c| !joined[c]) {
+            for p in (0..n).filter(|&p| joined[p]) {
+                let d = dist(c, p);
+                if best.is_none_or(|(bd, bc, bp)| (d, c, n - p) < (bd, bc, n - bp)) {
+                    best = Some((d, c, p));
+                }
+            }
+        }
+        let Some((_, c, p)) = best else { break };
+        joined[c] = true;
+        links.push((c, p));
+    }
+    links
 }
 
 /// Property on a wire: the ducts (ids, comma separated) it should stay out of
@@ -769,6 +885,12 @@ pub struct Routed {
     /// ends at the entry: the part outside is not in the length. The route
     /// carries the service loop at the placed terminal and one at the entry.
     pub entry_legs: BTreeMap<u64, StructureId>,
+    /// For the entry legs that end at a named entry (`entry.<name>`, see
+    /// `docs/design/cable-entries.md`): the entry's name, by connection id. A leg missing here
+    /// ends at the plate's single entry point.
+    pub entry_names: BTreeMap<u64, String>,
+    /// The cable-to-entry decisions per plate that has named entries, with their problems.
+    pub entry_assignments: BTreeMap<StructureId, novo_layout::entries::Assignment>,
     /// Connections whose two ends sit on the plates of two different
     /// enclosures that both have an entry point (value: the two plates, the
     /// `from` end's first). Each end is routed to its own plate's entry
@@ -866,14 +988,16 @@ fn surfaces_of(project: &Project, structure: StructureId) -> Surfaces {
 /// the ducts to the opening and the rest is added to its length (see
 /// [`SurfaceLeg`]).
 pub fn route_connections(project: &Project, connections: &[Connection], rules: &Rules) -> Routed {
-    let cx = Cx {
+    let mut cx = Cx {
         project,
         rules,
         placements: project
             .all::<CabinetPlacement>()
             .map(|p| (p.device, p))
             .collect(),
+        entries: HashMap::new(),
     };
+    cx.entries = entry_plans(&cx, connections);
     let mut st = Pending {
         jobs: BTreeMap::new(),
         surfaces: HashMap::new(),
@@ -901,6 +1025,9 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
         ..
     } = st;
     plan_structures(project, rules, jobs, (&avoid, &keep), &mut out);
+    for (plate, plan) in cx.entries {
+        out.entry_assignments.insert(plate, plan.assignment);
+    }
     settle(&mut out, extra);
     out
 }
@@ -916,6 +1043,16 @@ struct Cx<'a> {
     project: &'a Project,
     rules: &'a Rules,
     placements: HashMap<DeviceId, &'a CabinetPlacement>,
+    /// Per plate with named entries: where each wire's cable leaves (connection id to the
+    /// entry name and its point). Plates without named entries use their single entry point.
+    entries: HashMap<StructureId, EntryPlan>,
+}
+
+/// The named entries of one plate and the entry each outgoing wire uses.
+#[derive(Default)]
+struct EntryPlan {
+    wire: HashMap<u64, (String, Point)>,
+    assignment: novo_layout::entries::Assignment,
 }
 
 /// What the connections have asked for so far.
@@ -956,6 +1093,73 @@ fn route_connection(cx: &Cx<'_>, st: &mut Pending, c: &Connection) {
     same_structure(cx, st, c, (s1, from, to));
 }
 
+/// For each plate with named entries, the entry each outgoing wire uses: the cable of the wire
+/// is assigned an entry (the designer's own, else a proposal), and every wire of the cable
+/// ends there. Wires without a cable keep the plate's single entry point.
+fn entry_plans(cx: &Cx<'_>, connections: &[Connection]) -> HashMap<StructureId, EntryPlan> {
+    let project = cx.project;
+    let mut out: HashMap<StructureId, EntryPlan> = HashMap::new();
+    // Per plate: the cable of each outgoing connection and where it starts.
+    let mut wires: Option<HashMap<u64, novo_core::WireId>> = None;
+    let mut cables: HashMap<StructureId, Vec<(novo_core::CableId, Point, Vec<u64>)>> =
+        HashMap::new();
+    for c in connections {
+        let (a, b) = (
+            anchor_of(project, &cx.placements, c.from),
+            anchor_of(project, &cx.placements, c.to),
+        );
+        let (plate, inside, far) = match (a, b) {
+            (Some((plate, inside)), None) => (plate, inside, c.to),
+            (None, Some((plate, inside))) => (plate, inside, c.from),
+            _ => continue,
+        };
+        if !is_outside(project, plate, far) || !has_named_entries(project, plate) {
+            continue;
+        }
+        let ids =
+            wires.get_or_insert_with(|| project.wires().map(|w| (w.id.raw(), w.id)).collect());
+        let Some(cable) = ids.get(&c.id).and_then(|w| project.cable_of_wire(*w)) else {
+            continue;
+        };
+        let list = cables.entry(plate).or_default();
+        match list.iter_mut().find(|(k, _, _)| *k == cable) {
+            Some((_, _, conns)) => conns.push(c.id),
+            None => list.push((cable, inside.pos, vec![c.id])),
+        }
+    }
+    for (plate, list) in cables {
+        let (entries, _) = crate::entry::entries(project, plate);
+        let given: Vec<_> = list.iter().map(|(c, near, _)| (*c, *near)).collect();
+        let assignment = crate::entry::assignment(project, plate, &given);
+        let mut plan = EntryPlan::default();
+        for (cable, _, conns) in &list {
+            let Some(tag) = project
+                .get::<novo_core::Cable>(*cable)
+                .map(|c| c.tag.to_string())
+            else {
+                continue;
+            };
+            let Some(entry) = assignment
+                .entry_of(&tag)
+                .and_then(|a| entries.iter().find(|e| e.name == a.entry))
+            else {
+                continue;
+            };
+            for id in conns {
+                plan.wire
+                    .insert(*id, (entry.name.clone(), Point::new(entry.x, entry.y)));
+            }
+        }
+        plan.assignment = assignment;
+        out.insert(plate, plan);
+    }
+    out
+}
+
+fn has_named_entries(project: &Project, plate: StructureId) -> bool {
+    !crate::entry::entries(project, plate).0.is_empty()
+}
+
 /// One end on a plate with an entry point, the other outside the enclosure:
 /// route to the entry point. True when the connection is handled.
 fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)) -> bool {
@@ -970,8 +1174,16 @@ fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)
     };
     if let Some((plate, inside, far, inside_is_from)) = entry_leg
         && is_outside(project, plate, far)
-        && let Some(point) = crate::entry::entry_point(project, plate)
+        && let Some((name, point)) = cx
+            .entries
+            .get(&plate)
+            .and_then(|plan| plan.wire.get(&c.id))
+            .map(|(n, p)| (Some(n.clone()), *p))
+            .or_else(|| crate::entry::entry_point(project, plate).map(|p| (None, p)))
     {
+        if let Some(name) = name {
+            out.entry_names.insert(c.id, name);
+        }
         if inside.z_mm.is_none() {
             out.unknown_height.push(c.id);
         }

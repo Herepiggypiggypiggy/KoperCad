@@ -1,5 +1,6 @@
 @title Build mode: a device on the door says where it goes from the hinge edge and shows on the door
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # S0 and S1 are on the door in this fixture. Their steps give the position from the hinge edge, and Show on the door opens the door surface.
 open qa/fixtures/door-device.novo
 wait 20
