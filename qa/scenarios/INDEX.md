@@ -62,8 +62,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1152-save-changes-stays-modal | Save changes? is a question: it stays modal with no dock buttons (1366x768) | Windows | 1366x768 |  | 22 | - |
 | 1153-ask-claude-docks-1920 | Ask Claude opens docked in the right strip (1920x1080) | Windows | 1920x1080 |  | 19 | - |
 | 1154-outline-header-narrow | Outline header at the narrowest column: tabs, pin, dock and move buttons never overlap | Windows | both |  | 16 | - |
-| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 11 | - |
-| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 11 | - |
+| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 10 | - |
+| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 10 | - |
 | 11b-ask-claude-build-starter-1920 | (1920) Ask Claude builds a motor starter in a draft, shows plan and checks, Apply is one step | Assistant | 1920x1080 | env | 34 | - |
 | 12-journey-new-project | Journey: new project, place parts by keyboard, check, save, reopen | Journeys | both | env | 42 | 29 |
 | 120-drawing-standard-click-ticks | The Drawing standard lesson ticks on a real click of NFPA | Learn | both |  | 17 | 18 |
@@ -932,6 +932,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2561-assign-diode-gets-diodes-certain | Assign parts to all devices offers diodes for a diode, as Certain | Parts | both |  | 20 | - |
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
+| 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
+| 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
