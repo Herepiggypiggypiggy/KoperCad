@@ -12,13 +12,13 @@ wait 40
 expect "Check against"
 shot docked-open
 check_layout
-# The fold arrow is the first button in the pane header (left of the title; the right strip is wider than it was).
-click 1472 72
+# The fold arrow is the pane header button named Fold up (Unfold while folded).
+click_text "Fold up"
 wait 30
 expect_not "Check against"
 shot folded
 check_layout
-click 1472 72
+click_text Unfold
 wait 30
 expect "Check against"
 shot unfolded

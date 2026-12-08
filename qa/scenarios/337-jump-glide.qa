@@ -5,12 +5,19 @@
 # Polish: a jump (outline row, problem, cross reference) glides for 220 ms instead of cutting. The harness normally runs without ambient motion (KOPERCAD_MOTION unset), so this scenario turns it on. The page starts fitted; the jump zooms in on wire 1 and, after the glide, it sits at the centre of the drawing. Only the end state is a stable picture; the glide itself is covered by a canvas unit test (the jump starts where the view was and lands on time, any drag or wheel stops it).
 open_starter_example
 wait 20
+# The tree is long: scroll it to the Drawn wires group, open Page 1, then pick the wire 2 row.
+scroll 170 700 -2000 line
+wait 20
 click_text "Drawn wires"
-wait 6
-click_text "Page 1 (17)"
-wait 6
+wait 10
+scroll 170 700 -2000 line
+wait 20
+click_text "Page 1 ("
+wait 10
+scroll 170 700 -2000 line
+wait 20
 shot page-fitted
-click 120 592
+click_text "2  =A1+CAB-F1 to =A1+CAB-K1"
 wait_s 1
 shot after-the-jump
 check_layout
