@@ -721,7 +721,7 @@ fn commissioning_report_writes_pdf_csv_and_xlsx() {
     let nl = novo(&["commissioning-report", file, "--language", "nl"]);
     assert_eq!(nl.code, exit::OK, "{}", nl.err);
     assert!(nl.out.contains("Voortgang per kast"), "{}", nl.out);
-    assert!(nl.out.contains("Goedgekeurd,0"), "{}", nl.out);
+    assert!(nl.out.contains("Voldoet,0"), "{}", nl.out);
     assert!(!nl.out.contains("Progress per"), "{}", nl.out);
     assert!(!nl.out.contains("Pending"), "{}", nl.out);
 

@@ -7,27 +7,29 @@ wait 20
 key q
 text coil
 key Return
-click 650 228
+click_sheet 68 44
 wait 10
 key Escape
 wait 6
 key q
 text coil
 key Return
-click 650 407
+click_sheet 68 100
 wait 10
 key Escape
 wait 6
 key q
 text coil
 key Return
-click 650 586
+click_sheet 68 156
 wait 10
 key Escape
 wait 6
 key Escape
 wait 6
-drag 651 272 651 576
+click_sheet 200 40
+wait 4
+drag_sheet 68 60 68 156 8
 wait 10
 shot wire-round
 expect_scene "wire bends:"

@@ -26,16 +26,16 @@ motor-starter	11 Norms and checks	partial
 motor-starter	12 Outputs and teaching	partial
 roller-door	G-build	done
 roller-door	G-checks	done
-roller-door	G-wiring	missing
+roller-door	G-wiring	done
 roller-door	G-parts	done
 roller-door	G-cabinet	partial
 roller-door	G-heat	partial
 roller-door	G-sim	done
 roller-door	G-plc	n/a
-roller-door	G-golden	missing
+roller-door	G-golden	done
 roller-door	G-outputs	done
 roller-door	G-visual	partial
-roller-door	G-docs	partial
+roller-door	G-docs	done
 roller-door	1 Structure	done
 roller-door	2 Pages	partial
 roller-door	3 Symbols and devices	done
@@ -47,19 +47,19 @@ roller-door	8 Cabinet	partial
 roller-door	9 Heat and airflow	partial
 roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
-roller-door	12 Outputs and teaching	partial
+roller-door	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
-pump-station	G-wiring	missing
+pump-station	G-wiring	done
 pump-station	G-parts	done
 pump-station	G-cabinet	partial
 pump-station	G-heat	partial
-pump-station	G-sim	partial
+pump-station	G-sim	done
 pump-station	G-plc	n/a
-pump-station	G-golden	missing
-pump-station	G-outputs	partial
+pump-station	G-golden	done
+pump-station	G-outputs	done
 pump-station	G-visual	partial
-pump-station	G-docs	partial
+pump-station	G-docs	done
 pump-station	1 Structure	done
 pump-station	2 Pages	partial
 pump-station	3 Symbols and devices	done
@@ -69,9 +69,9 @@ pump-station	6 PLC and I/O	n/a
 pump-station	7 Parts	done
 pump-station	8 Cabinet	partial
 pump-station	9 Heat and airflow	partial
-pump-station	10 Simulation	partial
+pump-station	10 Simulation	done
 pump-station	11 Norms and checks	done
-pump-station	12 Outputs and teaching	partial
+pump-station	12 Outputs and teaching	done
 conveyor-line	G-build	done
 conveyor-line	G-checks	done
 conveyor-line	G-wiring	done

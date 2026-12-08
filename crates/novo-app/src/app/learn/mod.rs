@@ -1257,6 +1257,13 @@ impl NovoApp {
                 self.open_example();
                 return Ok(());
             }
+            Some(ProjectRef::Gallery(id)) => {
+                match id.as_str() {
+                    "roller-door" => self.open_door_example(),
+                    other => return Err(format!("no shipped example `{other}`")),
+                }
+                return Ok(());
+            }
             Some(ProjectRef::Blank) => self
                 .backend
                 .new_project(&title)

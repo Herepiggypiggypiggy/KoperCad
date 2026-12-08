@@ -37,7 +37,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    DeviceId, Endpoint, Netlist, Project, Properties, SymbolInstance, SymbolRole, Value,
+    DeviceId, Endpoint, Netlist, Project, Properties, SymbolId, SymbolInstance, SymbolRole, Value,
 };
 
 use super::coordination::{self, Finding, Node};
@@ -196,6 +196,10 @@ pub struct ProjectDevice {
     pub withstand: Option<Withstand>,
     /// Devices directly behind it (indices into [`Study::devices`]).
     pub downstream: Vec<usize>,
+    /// The cable to each device in `downstream` (same order).
+    pub feeds: Vec<super::feeder::Segment>,
+    /// The prospective current typed on the device (`ik_ka`), kA.
+    pub typed_ik_ka: Option<f64>,
     /// Contactors and other pass-through power parts directly behind it:
     /// `(tag, marked SCCR kA)`.
     pub passes: Vec<(String, Option<f64>)>,
@@ -230,6 +234,11 @@ pub struct Study {
     pub devices: Vec<ProjectDevice>,
     /// Prospective short-circuit current at the supply, kA.
     pub supply_ka: Option<f64>,
+    /// Smallest current the supply can deliver, kA, when stated
+    /// (`supply.min_short_circuit_ka`).
+    pub supply_min_ka: Option<f64>,
+    /// Nominal line-to-line voltage of the feeder, V.
+    pub voltage_v: f64,
     /// Disconnectors and main switches: not protective devices, but power
     /// components whose marked `sccr_ka` counts for the panel (tag, rating).
     pub switches: Vec<(String, Option<f64>)>,
@@ -363,6 +372,8 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
         let_through,
         withstand,
         downstream: Vec::new(),
+        feeds: Vec::new(),
+        typed_ik_ka: num("ik_ka").filter(|k| *k > 0.0),
         passes: Vec::new(),
     })
 }
@@ -404,8 +415,9 @@ impl Study {
             let Some(symbol) = symbol_of.get(&id) else {
                 continue;
             };
-            let (down, passes) = downstream_of(project, netlist, symbol, id, &index);
+            let (down, passes, feeds) = downstream_of(project, netlist, symbol, id, &index);
             entry.downstream = down;
+            entry.feeds = feeds;
             entry.passes = passes
                 .into_iter()
                 .map(|d| {
@@ -442,6 +454,12 @@ impl Study {
             switches,
             supply_ka: number(&project.info().properties, SUPPLY_SHORT_CIRCUIT_KA)
                 .filter(|k| *k > 0.0),
+            supply_min_ka: number(
+                &project.info().properties,
+                crate::calc_checks::SUPPLY_MIN_SHORT_CIRCUIT_KA,
+            )
+            .filter(|k| *k > 0.0),
+            voltage_v: crate::calc_checks::supply_voltage(project),
         }
     }
 
@@ -482,10 +500,11 @@ impl Study {
     }
 
     /// The chain analysis over every path, each finding once. The fault
-    /// current at every device is taken as the supply's: an upper bound,
-    /// since cable impedance along the way lowers it.
+    /// current at each device is the one of [`Study::points`]: the supply's
+    /// less the cable impedance on the way, the device's own typed `ik_ka`
+    /// where there is one.
     pub fn report(&self, tables: &MakerTables, settings: &Settings) -> StudyReport {
-        let ik = self.supply_ka.map_or(f64::NAN, |k| k * 1000.0);
+        let points = self.points();
         let mut merged = StudyReport::default();
         let mut seen_pairs: BTreeSet<(usize, usize)> = BTreeSet::new();
         let mut seen_findings: BTreeSet<(String, String)> = BTreeSet::new();
@@ -495,7 +514,7 @@ impl Study {
                 .map(|&i| Node {
                     label: self.devices[i].tag.clone(),
                     device: self.devices[i].device.clone(),
-                    ik_max_a: ik,
+                    ik_max_a: points[i].max_ka.map_or(f64::NAN, |k| k * 1000.0),
                     ik_min_a: None,
                     conductor: None,
                     max_disconnect_s: None,
@@ -602,24 +621,24 @@ fn downstream_of(
     symbol: &SymbolInstance,
     device: DeviceId,
     index: &BTreeMap<DeviceId, usize>,
-) -> (Vec<usize>, Vec<DeviceId>) {
-    let mut found: BTreeSet<usize> = BTreeSet::new();
+) -> (Vec<usize>, Vec<DeviceId>, Vec<super::feeder::Segment>) {
+    let mut found: BTreeMap<usize, Vec<Vec<super::feeder::Hop>>> = BTreeMap::new();
     let mut passes: BTreeSet<DeviceId> = BTreeSet::new();
     let mut seen_nets: BTreeSet<usize> = BTreeSet::new();
     // (symbol, pin) pairs to start from.
-    let mut work: Vec<Endpoint> = Vec::new();
+    let mut work: Vec<(Endpoint, SymbolId, Vec<super::feeder::Hop>)> = Vec::new();
     for pin in 0..symbol.pins.len() {
         if pin_number(symbol, pin).is_some_and(|n| n % 2 == 0)
             && let Ok(p) = u16::try_from(pin)
         {
-            work.push(Endpoint::pin(symbol.id, p));
+            work.push((Endpoint::pin(symbol.id, p), symbol.id, Vec::new()));
         }
     }
     let mut depth = 0;
     while !work.is_empty() && depth < 6 {
         depth += 1;
-        let mut next: Vec<Endpoint> = Vec::new();
-        for end in work {
+        let mut next: Vec<(Endpoint, SymbolId, Vec<super::feeder::Hop>)> = Vec::new();
+        for (end, here, hops) in work {
             let Some(net) = netlist.net_of(end) else {
                 continue;
             };
@@ -642,8 +661,10 @@ fn downstream_of(
                 let Some(n) = pin_number(other, pin as usize).filter(|n| n % 2 == 1) else {
                     continue;
                 };
+                let mut path = hops.clone();
+                path.push((net.0, here, s2));
                 if let Some(&i) = index.get(&d2) {
-                    found.insert(i);
+                    found.entry(i).or_default().push(path);
                 } else if device_type(other).is_none() {
                     // A pole: 1-2, 3-4, 5-6.
                     let mate = other
@@ -652,12 +673,18 @@ fn downstream_of(
                         .position(|p| p.name.trim() == (n + 1).to_string());
                     if let Some(m) = mate.and_then(|m| u16::try_from(m).ok()) {
                         passes.insert(d2);
-                        next.push(Endpoint::pin(s2, m));
+                        next.push((Endpoint::pin(s2, m), s2, path));
                     }
                 }
             }
         }
         work = next;
     }
-    (found.into_iter().collect(), passes.into_iter().collect())
+    let mut down = Vec::new();
+    let mut feeds = Vec::new();
+    for (i, paths) in found {
+        down.push(i);
+        feeds.push(super::feeder::segment(project, netlist, &paths));
+    }
+    (down, passes.into_iter().collect(), feeds)
 }
