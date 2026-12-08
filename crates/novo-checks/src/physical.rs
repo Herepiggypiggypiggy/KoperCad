@@ -61,6 +61,7 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
         &connections,
         &novo_routing::WireRules::of(project).routing,
     );
+    cable_entries(cx, &routed, out);
     let wires: std::collections::HashMap<u64, WireId> =
         project.wires().map(|w| (w.id.raw(), w.id)).collect();
     let wire = |job: u64| wires.get(&job).copied();
@@ -445,5 +446,49 @@ fn machining(
             problem.severity = crate::Severity::Error;
         }
         out.push(problem);
+    }
+}
+
+/// The cable entries of every enclosure (`docs/design/cable-entries.md`): an entry that cannot
+/// be read or lies off the plate, a cable that does not fit the entry it is in or fits no free
+/// entry, a shielded cable in a plain gland. Nothing is said for an enclosure with no named
+/// entries.
+fn cable_entries(cx: &Context<'_>, routed: &novo_routing::model::Routed, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for s in project.structures().filter(|s| s.enclosure) {
+        let (entries, unreadable) = novo_routing::entry::entries(project, s.id);
+        for text in unreadable {
+            out.push(Problem::new(
+                ProblemKind::CableEntry,
+                vec![AnyId::Structure(s.id)],
+                format!("{}: {text}", s.tag),
+            ));
+        }
+        if let Some(plate) = s.plate {
+            for e in &entries {
+                if !(0.0..=plate.width).contains(&e.x) || !(0.0..=plate.height).contains(&e.y) {
+                    out.push(Problem::new(
+                        ProblemKind::CableEntry,
+                        vec![AnyId::Structure(s.id)],
+                        format!(
+                            "Entry {} of {} is at {:.0}, {:.0} mm, outside the {:.0} x {:.0} mm plate",
+                            e.name, s.tag, e.x, e.y, plate.width, plate.height
+                        ),
+                    ));
+                }
+            }
+        }
+        let Some(assignment) = routed.entry_assignments.get(&s.id) else {
+            continue;
+        };
+        for p in &assignment.problems {
+            let mut at: Vec<AnyId> = project
+                .cables()
+                .filter(|c| c.tag.to_string() == p.cable)
+                .map(|c| AnyId::Cable(c.id))
+                .collect();
+            at.push(AnyId::Structure(s.id));
+            out.push(Problem::new(ProblemKind::CableEntry, at, p.text.clone()));
+        }
     }
 }

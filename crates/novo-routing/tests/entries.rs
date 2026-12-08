@@ -74,9 +74,9 @@ fn set_entry(p: &mut Project, cab: StructureId, name: &str, text: &str) {
 #[test]
 fn the_wires_of_a_cable_end_at_its_entry() {
     let (mut p, cab, wires) = project();
-    // The estimated cable (two cores of 1.5 mm2) is about 6 mm: M16 holds it.
-    set_entry(&mut p, cab, "left", "left 0 100 M16");
-    set_entry(&mut p, cab, "bottom", "bottom 300 400 M16");
+    // The estimated cable (two cores of 1.5 mm2) is about 9 mm: M20 holds it.
+    set_entry(&mut p, cab, "left", "left 0 100 M20");
+    set_entry(&mut p, cab, "bottom", "bottom 300 400 M20");
     let r = novo_routing::model::route_project(&p);
     for w in wires {
         assert_eq!(r.entry_legs.get(&w.raw()), Some(&cab));
@@ -99,8 +99,8 @@ fn the_wires_of_a_cable_end_at_its_entry() {
 #[test]
 fn a_designers_assignment_wins_over_the_nearest_entry() {
     let (mut p, cab, wires) = project();
-    set_entry(&mut p, cab, "left", "left 0 100 M16");
-    set_entry(&mut p, cab, "bottom", "bottom 300 400 M16 cables -W1");
+    set_entry(&mut p, cab, "left", "left 0 100 M20");
+    set_entry(&mut p, cab, "bottom", "bottom 300 400 M20 cables -W1");
     let r = novo_routing::model::route_project(&p);
     assert_eq!(
         r.entry_names.get(&wires[0].raw()).map(String::as_str),

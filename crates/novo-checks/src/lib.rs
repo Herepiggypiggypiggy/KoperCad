@@ -39,6 +39,7 @@
 //! | [`WireWithoutDuct`](ProblemKind::WireWithoutDuct) | warning | A wire between placed devices that no duct serves |
 //! | [`WireThroughDevice`](ProblemKind::WireThroughDevice) | warning | A wire whose way from a terminal to its duct crosses a device |
 //! | [`OverfullDuct`](ProblemKind::OverfullDuct) | warning | A duct filled beyond its limit |
+//! | [`CableEntry`](ProblemKind::CableEntry) | warning | A cable entry that cannot be read, lies off the plate, does not fit its cable, or a cable that fits no free entry (`docs/design/cable-entries.md`) |
 //! | [`UnsizedDuct`](ProblemKind::UnsizedDuct) | info | A duct with wires through it but no cross-section, so its fill cannot be checked |
 //! | [`GuessedWire`](ProblemKind::GuessedWire) | info | Wires with no cross-section, routed with a default size (one problem for all of them) |
 //! | [`AmbiguousInterruption`](ProblemKind::AmbiguousInterruption) | info | A name used by more than two interruption points: a branch, which EPLAN would read differently |
@@ -360,6 +361,10 @@ pub enum ProblemKind {
     WireThroughDevice,
     /// A duct carrying more wires than its fill limit (novo-routing).
     OverfullDuct,
+    /// A problem with the cable entries of an enclosure: an entry that cannot be read or lies
+    /// off the plate, a cable that does not fit the entry it is in, a shielded cable in a plain
+    /// gland, or a cable that fits no free entry (novo-routing, `docs/design/cable-entries.md`).
+    CableEntry,
     /// A duct that wires run through but that has no width and height, so
     /// its fill cannot be checked (novo-routing).
     UnsizedDuct,
@@ -425,7 +430,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 83] = [
+    pub const ALL: [ProblemKind; 84] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -453,6 +458,7 @@ impl ProblemKind {
         ProblemKind::WireWithoutDuct,
         ProblemKind::WireThroughDevice,
         ProblemKind::OverfullDuct,
+        ProblemKind::CableEntry,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
         ProblemKind::Standard,
@@ -544,6 +550,7 @@ impl ProblemKind {
             | ProblemKind::WireWithoutDuct
             | ProblemKind::WireThroughDevice
             | ProblemKind::OverfullDuct
+            | ProblemKind::CableEntry
             | ProblemKind::Standard
             | ProblemKind::DevicesTooClose
             | ProblemKind::RailOverflow
@@ -631,6 +638,7 @@ impl ProblemKind {
             ProblemKind::WireWithoutDuct => "Wire without duct",
             ProblemKind::WireThroughDevice => "Wire through device",
             ProblemKind::OverfullDuct => "Overfull duct",
+            ProblemKind::CableEntry => "Cable entry",
             ProblemKind::UnsizedDuct => "Duct without size",
             ProblemKind::GuessedWire => "Wire size guessed",
             ProblemKind::Standard => "Standards",
@@ -721,6 +729,7 @@ impl ProblemKind {
             ProblemKind::WireWithoutDuct => "check.wire_without_duct",
             ProblemKind::WireThroughDevice => "check.wire_through_device",
             ProblemKind::OverfullDuct => "check.overfull_duct",
+            ProblemKind::CableEntry => "check.cable_entry",
             ProblemKind::UnsizedDuct => "check.unsized_duct",
             ProblemKind::GuessedWire => "check.guessed_wire",
             ProblemKind::Standard => "check.standard",
