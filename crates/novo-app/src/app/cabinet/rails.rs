@@ -58,6 +58,8 @@ pub(in crate::app) enum RailAsk {
     Carries(u64, String),
     /// Put every DIN rail's line on the middle of its devices, which stay put.
     CentreRails,
+    /// A busbar property typed in its card; `None` removes it.
+    BusbarProp(u64, &'static str, Option<novo_core::Value>),
     /// The lesson chip: start or continue this lesson.
     Lesson(String),
 }
@@ -387,7 +389,11 @@ pub(in crate::app) fn new_rail_at(
     let round = |v: f64| (v / 5.0).round() * 5.0;
     let (width, height) = match kind {
         RailKind::Duct => (DUCT_WIDTH_MM, DUCT_HEIGHT_MM),
-        _ => (0.0, 0.0),
+        RailKind::Busbar => (
+            crate::app::heat::busbars::DEFAULT_WIDTH_MM,
+            crate::app::heat::busbars::DEFAULT_THICKNESS_MM,
+        ),
+        RailKind::DinRail => (0.0, 0.0),
     };
     let clear = |x: f64, y: f64, length: f64| -> Option<(f64, f64, f64)> {
         if kind != RailKind::Duct {
@@ -464,7 +470,10 @@ pub(in crate::app) fn new_rail_at(
             bottom = bottom.max(d.y + d.width / 2.0);
         }
     }
-    let half = if kind == RailKind::Duct { width } else { 35.0 } / 2.0;
+    let half = match kind {
+        RailKind::Duct | RailKind::Busbar => width.max(10.0),
+        RailKind::DinRail => 35.0,
+    } / 2.0;
     let preferred = round(bottom + 10.0 + half);
     let lowest = usable.y + usable.h - half;
     let mut tries: Vec<f64> = Vec::new();
@@ -475,6 +484,27 @@ pub(in crate::app) fn new_rail_at(
     while y <= lowest {
         tries.push(y);
         y += 5.0;
+    }
+    if kind == RailKind::Busbar {
+        // A bar is not full width: the first free place for a run of up to 400 mm or half the plate width,
+        // scanning the plate from the top left.
+        let length = (usable.w / 2.0).clamp(50.0, 400.0);
+        for y in tries {
+            let mut x = usable.x;
+            while x + length <= usable.right() + 1e-9 {
+                let rect = novo_layout::Rect {
+                    x,
+                    y: y - half,
+                    w: length,
+                    h: 2.0 * half,
+                };
+                if free(rect) {
+                    return Some((round(x), y, length, width, height));
+                }
+                x += 25.0;
+            }
+        }
+        return None;
     }
     for y in tries {
         if let Some((cx, cy, length)) = clear(usable.x, y.max(usable.y + half), usable.w) {
@@ -633,6 +663,16 @@ pub(in crate::app) fn show_window(
                         vertical: false,
                     });
                 }
+                if ui
+                    .button("Add busbar")
+                    .on_hover_text("A copper or aluminium bar; its losses go into Check > Calculations > Assembly heat")
+                    .clicked()
+                {
+                    ask = Some(RailAsk::Add {
+                        kind: RailKind::Busbar,
+                        vertical: false,
+                    });
+                }
                 if ui.button("Add duct").clicked() {
                     ask = Some(RailAsk::Add {
                         kind: RailKind::Duct,
@@ -673,6 +713,9 @@ pub(in crate::app) fn show_window(
             {
                 ask = Some(a);
             }
+            if let Some(a) = crate::app::cabinet::busbar_card::card(ui, project, state.selected) {
+                ask = Some(a);
+            }
             let mut rails: Vec<&Rail> = project
                 .all::<Rail>()
                 .filter(|r| r.structure == structure)
@@ -704,9 +747,16 @@ pub(in crate::app) fn show_window(
                             for r in rails {
                                 let id = r.id.raw();
                                 let duct = r.kind == RailKind::Duct;
+                                let busbar = r.kind == RailKind::Busbar;
                                 let label = format!(
                                     "{} {}{}",
-                                    if duct { "Duct" } else { "Rail" },
+                                    if duct {
+                                        "Duct"
+                                    } else if busbar {
+                                        "Busbar"
+                                    } else {
+                                        "Rail"
+                                    },
                                     id,
                                     if r.vertical { " |" } else { "" }
                                 );
@@ -803,6 +853,21 @@ pub(in crate::app) fn show_window(
                                     } else if !carries_box.has_focus() {
                                         state.carries_pending.remove(&id);
                                     }
+                                } else if busbar {
+                                    for (field, current) in
+                                        [(Field::Width, r.width), (Field::Height, r.height)]
+                                    {
+                                        if let Some(v) = value(ui, state, id, field, current, 1.0) {
+                                            changed = true;
+                                            if field == Field::Width {
+                                                edit.width = v;
+                                            } else {
+                                                edit.height = v;
+                                            }
+                                        }
+                                    }
+                                    ui.label("");
+                                    ui.label("");
                                 } else {
                                     ui.weak("35 mm");
                                     ui.label("");
@@ -898,10 +963,10 @@ impl crate::app::NovoApp {
                     );
                     return;
                 };
-                let label = if kind == RailKind::Duct {
-                    "Add duct"
-                } else {
-                    "Add DIN rail"
+                let label = match kind {
+                    RailKind::Duct => "Add duct",
+                    RailKind::Busbar => "Add busbar",
+                    RailKind::DinRail => "Add DIN rail",
                 };
                 let mut created = None;
                 self.cabinet_edit(label, |tx| {
@@ -1054,6 +1119,10 @@ impl crate::app::NovoApp {
                         }),
                     )
                 });
+            }
+            RailAsk::BusbarProp(id, key, value) => {
+                let rail = RailId::from(id);
+                self.cabinet_edit("Edit busbar", move |tx| tx.set_property(rail, key, value));
             }
             RailAsk::CentreRails => self.centre_cabinet_rails(structure),
             // Handled before the match.

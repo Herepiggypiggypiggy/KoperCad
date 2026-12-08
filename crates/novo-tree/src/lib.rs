@@ -287,7 +287,7 @@ fn cabinet_node(project: &Project, structure: StructureId, tag: &DeviceTag) -> N
             .filter(|r| r.structure == structure)
             .collect();
         rails.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
-        let (mut n_rail, mut n_duct) = (0, 0);
+        let (mut n_rail, mut n_duct, mut n_bar) = (0, 0, 0);
         let rail_nodes: Vec<Node> = rails
             .iter()
             .map(|r| {
@@ -295,6 +295,9 @@ fn cabinet_node(project: &Project, structure: StructureId, tag: &DeviceTag) -> N
                 let label = if duct {
                     n_duct += 1;
                     format!("Duct {n_duct}")
+                } else if r.kind == RailKind::Busbar {
+                    n_bar += 1;
+                    format!("Busbar {n_bar}")
                 } else {
                     n_rail += 1;
                     format!("Rail {n_rail}")
