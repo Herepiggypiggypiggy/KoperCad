@@ -1025,6 +1025,18 @@ impl NovoApp {
                 .as_ref()
                 .is_some_and(|ui| ui.ids().contains(&"heat.whatif.apply")),
         );
+        // The heat panel scrolls: a button the step points at comes into view.
+        self.cabinet.heat.reveal = target.ui.as_ref().and_then(|ui| {
+            let ids = ui.ids();
+            [
+                "heat.simulate",
+                "heat.cooling_advice",
+                "heat.cooling_whatif",
+                "heat.cooler_layout",
+            ]
+            .into_iter()
+            .find(|id| ids.contains(id))
+        });
         // The EMC panel is short beside the lesson card: its Apply button and
         // class chips scroll into view.
         self.cabinet.emc.reveal = target.ui.as_ref().and_then(|ui| {

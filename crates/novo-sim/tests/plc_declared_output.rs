@@ -130,3 +130,49 @@ fn a_running_program_drives_the_declared_output() {
     let off = "VAR q AT %QX0.0 : BOOL; END_VAR\nq := FALSE;";
     assert!(!run(&doc, coil, &map, off, 0.2), "program off");
 }
+
+fn why(
+    doc: &Document,
+    coil: SymbolId,
+    forced: &[SymbolId],
+) -> (novo_sim::explain::Verdict, String) {
+    let project = doc.project();
+    let netlist = project.netlist();
+    let forced: BTreeSet<SymbolId> = forced.iter().copied().collect();
+    let settled = settle_timed(
+        project,
+        &netlist,
+        &PoleState::all_open(),
+        &forced,
+        &BTreeSet::new(),
+        &mut Clock::new(),
+    );
+    let e = novo_sim::explain::explain_endpoint(
+        project,
+        &netlist,
+        &settled,
+        Endpoint::pin(coil, 0),
+        None,
+    )
+    .unwrap();
+    let text = e
+        .lines(project, &|s| format!("sym{}", s.raw()))
+        .into_iter()
+        .map(|l| l.text)
+        .collect::<Vec<_>>()
+        .join(" ");
+    (e.verdict, text)
+}
+
+#[test]
+fn why_never_says_an_off_output_carries_24v() {
+    use novo_sim::explain::Verdict;
+    let (doc, dq, coil, _) = plant();
+    let (verdict, text) = why(&doc, coil, &[]);
+    assert!(matches!(verdict, Verdict::OutputOff(..)), "{verdict:?}");
+    assert!(text.contains("which is off"), "{text}");
+    assert!(!text.contains("It carries"), "{text}");
+    let (verdict, text) = why(&doc, coil, &[dq]);
+    assert!(matches!(verdict, Verdict::Carries(_)), "{verdict:?}");
+    assert!(text.contains("It carries 24V"), "{text}");
+}
