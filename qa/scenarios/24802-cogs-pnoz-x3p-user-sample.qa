@@ -8,6 +8,11 @@ open qa/fixtures/cog-pnoz-x3p.novo
 wait 30
 key shift+l
 wait 30
+# The cog came with the project: the Cogs window asks before it runs.
+shot 0-asked
+expect "Came with this project"
+click_text Allow
+wait 30
 click_text Simulate
 wait 5
 click_text "Cogs: device behaviour"
