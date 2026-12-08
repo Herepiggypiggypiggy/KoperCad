@@ -33,7 +33,7 @@ pub fn section(p: &Project, s: StructureId) -> Value {
         "entries": list.iter().map(|e| json!({
             "name": e.name, "wall": e.side.key(), "x_mm": e.x, "y_mm": e.y,
             "size": ep::size_label(e.size), "hole_mm": e.size.hole_mm(),
-            "emc_gland": e.shield, "part": e.part,
+            "emc_gland": e.shield, "part": e.part, "depth_mm": e.depth_mm,
             "cables": a.assigned.iter().filter(|x| x.entry == e.name).map(|x| json!({
                 "cable": x.cable,
                 "by": if x.source == Source::Explicit { "designer" } else { "proposal, not stored" },
@@ -71,6 +71,7 @@ fn entry_of(old: Option<&Entry>, item: &Value) -> Result<Entry, String> {
         y: 0.0,
         size: Size::Gland(gland("M25").expect("M25 is in the table")),
         plate: None,
+        depth_mm: None,
         part: None,
         shield: false,
         cables: Vec::new(),
@@ -101,6 +102,17 @@ fn entry_of(old: Option<&Entry>, item: &Value) -> Result<Entry, String> {
                 format!("{sz} is not a gland size (M12 to M63, PG7 to PG48) or \"hole D\"")
             })?),
         };
+    }
+    if item["depth"].is_null() {
+    } else if let Some(d) = item["depth"]
+        .as_f64()
+        .filter(|d| d.is_finite() && *d >= 0.0)
+    {
+        e.depth_mm = Some(d);
+    } else {
+        return Err(format!(
+            "entry {name}: depth is a distance in mm from the back wall, 0 or more"
+        ));
     }
     if let Some(b) = item["emc_gland"].as_bool() {
         e.shield = b;
@@ -251,5 +263,16 @@ mod tests {
                 .unwrap_err()
                 .contains("no entries")
         );
+    }
+
+    #[test]
+    fn depth_is_read_and_checked() {
+        let ok = entry_of(
+            None,
+            &json!({"name": "e1", "wall": "left", "x": 0, "y": 100, "depth": 120}),
+        )
+        .unwrap();
+        assert_eq!(ok.depth_mm, Some(120.0));
+        assert!(entry_of(None, &json!({"name": "e1", "x": 0, "y": 1, "depth": -5})).is_err());
     }
 }

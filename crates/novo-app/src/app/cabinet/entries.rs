@@ -160,6 +160,7 @@ pub(in crate::app) fn new_entry(view: &EntriesView, x: f64, y: f64) -> Entry {
         y: y.round(),
         size,
         plate: None,
+        depth_mm: None,
         part: None,
         shield: false,
         cables: Vec::new(),
@@ -427,6 +428,29 @@ fn entry_row(
                         } else {
                             edited.y = v;
                         }
+                    }
+                }
+                if !matches!(e.side, Side::Bottom | Side::Top) {
+                    let id = egui::Id::new(("entry_depth", &e.name));
+                    let mut v = ui
+                        .data(|d| d.get_temp::<f64>(id))
+                        .unwrap_or(e.depth_mm.unwrap_or(data.plate.1 / 2.0));
+                    ui.label("depth");
+                    let r = ui.add(
+                        novo_theme::kit::NumberField::new(&mut v)
+                            .unit("mm")
+                            .range(0.0..=5000.0)
+                            .decimals(0)
+                            .width(80.0),
+                    );
+                    if r.changed() {
+                        ui.data_mut(|d| d.insert_temp(id, v));
+                    }
+                    if novo_theme::kit::number_committed(ui, &r)
+                        && ui.data(|d| d.get_temp::<f64>(id)).is_some()
+                    {
+                        ui.data_mut(|d| d.remove_temp::<f64>(id));
+                        edited.depth_mm = Some(v);
                     }
                 }
             });

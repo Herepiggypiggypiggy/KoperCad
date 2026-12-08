@@ -390,3 +390,76 @@ fn the_centres_are_the_centre_class_of_the_window_framework() {
     assert!(super::CLASS.esc_closes());
     assert!(!super::CLASS.movable());
 }
+
+// ---- Start centre: cards that scale and a real preview -----------------------
+
+#[test]
+fn start_cards_fill_the_list_at_every_window_size() {
+    use super::start_preview::{MAX_CARD, MIN_CARD, card_height, grid};
+    // Three templates and ten examples.
+    let groups = [3, 10];
+    let mut last_width = 0.0;
+    for (list, height) in [
+        (880.0, 560.0),
+        (1260.0, 820.0),
+        (1800.0, 1000.0),
+        (2200.0, 1300.0),
+    ] {
+        let (cols, w) = grid(list, height, &groups, 10.0);
+        assert!((2..=8).contains(&cols), "{list}: {cols} columns");
+        assert!((MIN_CARD..=MAX_CARD).contains(&w), "{list}: card {w}");
+        let used = cols as f32 * w + 10.0 * (cols as f32 - 1.0);
+        assert!(
+            used <= list + 0.5 && used >= list - 0.5,
+            "{list}: row {used}"
+        );
+        assert!(card_height(w) > 0.0);
+        last_width = w;
+    }
+    assert!(last_width > 0.0);
+    // A bigger window never makes the cards smaller than a much smaller one's.
+    let small = grid(880.0, 560.0, &groups, 10.0).1;
+    let large = grid(2200.0, 1300.0, &groups, 10.0).1;
+    assert!(large >= small, "{large} < {small}");
+}
+
+#[test]
+fn every_template_and_example_draws_a_first_page_with_facts() {
+    for id in Centre::Start.ids() {
+        let preview = super::start_preview::compute(id).unwrap_or_else(|| panic!("{id}"));
+        let sheet = preview
+            .sheet
+            .as_ref()
+            .unwrap_or_else(|| panic!("{id}: no sheet"));
+        assert!(sheet.ops.len() > 20, "{id}: {} ops", sheet.ops.len());
+        assert!(preview.pages >= 1, "{id}");
+        assert!(preview.devices >= 1, "{id}");
+    }
+}
+
+#[test]
+fn the_start_centre_lists_cards_and_previews_the_picked_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_project(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenExample);
+    for _ in 0..3 {
+        d.frame();
+    }
+    // The preview of the pump example is drawn (the worker runs on its own thread).
+    let want = "file.example_pump";
+    super::start_preview::request(&ctx, &[want], Some(want));
+    let start = std::time::Instant::now();
+    while super::start_preview::get(want).is_none() && start.elapsed().as_secs() < 60 {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert!(matches!(super::start_preview::get(want), Some(Some(_))));
+    d.app.wb.shell.centre.as_mut().unwrap().selected = Some(want);
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert!(
+        d.app.wb.shell.centre.is_some(),
+        "still open with a card picked"
+    );
+}

@@ -303,6 +303,7 @@ pub fn propose_entries(
             y: plate.height,
             size,
             plate: None,
+            depth_mm: None,
             part: None,
             shield: c.shielded,
             cables: vec![c.tag.clone()],

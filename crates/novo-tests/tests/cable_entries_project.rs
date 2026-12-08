@@ -103,6 +103,7 @@ fn entry(name: &str, x: f64, size: &str, shield: bool) -> Entry {
         y: 800.0,
         size: Size::Gland(gland(size).unwrap()),
         plate: None,
+        depth_mm: None,
         part: None,
         shield,
         cables: vec![],

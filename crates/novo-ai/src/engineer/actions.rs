@@ -709,6 +709,7 @@ pub fn catalogue() -> Vec<EditAction> {
                     "name": {"type": "string"}, "wall": {"type": "string"},
                     "x": {"type": "number"}, "y": {"type": "number"},
                     "size": {"type": "string"}, "emc_gland": {"type": "boolean"},
+                    "depth": {"type": "number"},
                     "part": {"type": "string"},
                     "cables": {"type": "array", "items": {"type": "string"}}},
                     "required": ["name"]}},
