@@ -17,7 +17,7 @@ wait 40
 shot live-open
 check_layout
 # Dock Live potentials under the Inspector, both open with content.
-click 285 90
+click 237 90
 wait 40
 shot both-docked
 check_layout

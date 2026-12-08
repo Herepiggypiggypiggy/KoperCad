@@ -3,10 +3,8 @@
 @sizes 1920x1080
 open_starter_example
 wait 30
-click 585 312
+click 588 326
 wait 40
-click 1863 112
-wait 30
 expect "Siemens"
 key ctrl+k
 wait 4
@@ -14,10 +12,7 @@ text live potentials
 wait 6
 key Enter
 wait 40
-wait 60
-move 450 365
-wait 10
-click 532 365
+click 485 90
 wait 40
 wait 40
 expect "Nothing is switched on yet."
