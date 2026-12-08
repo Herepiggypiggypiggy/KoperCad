@@ -32,6 +32,7 @@ impl NovoApp {
         let mut menu_names = self.settings.show_menu_names();
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
+        let mut tools_left = self.settings.tools_left;
         let mut large_buttons = self.settings.large_buttons;
         let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
@@ -123,6 +124,13 @@ impl NovoApp {
                             (crate::settings::DockLabels::Always, "Always"),
                             (crate::settings::DockLabels::Never, "Icons only"),
                         ],
+                    );
+                    choice(
+                        ui,
+                        "Schematic tools",
+                        "Bottom puts Select, Place, Connect and the rest in a bar under the drawing. Left puts them in a column beside it.",
+                        &mut tools_left,
+                        &[(false, "Bottom"), (true, "Left")],
                     );
                     choice(
                         ui,
@@ -331,6 +339,7 @@ impl NovoApp {
             self.settings.menu_names = Some(menu_names);
         }
         self.settings.hide_status_bar = !status_bar;
+        self.settings.tools_left = tools_left;
         self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.xref_hide_spare = !show_spare;

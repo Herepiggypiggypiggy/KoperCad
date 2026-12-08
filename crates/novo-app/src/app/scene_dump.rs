@@ -228,7 +228,12 @@ impl NovoApp {
             .iter()
             .filter(|k| s.properties.contains_key(**k))
             .count();
+            let (wires_drawn, wires_outside_ducts) =
+                crate::app::cabinet::routes::drawn_in_ducts(p, s.id);
             cabinets.push(json!({
+                "wires": format!(
+                    "drawn in ducts {wires_drawn}, outside ducts {wires_outside_ducts};"
+                ),
                 "location": s.tag.to_string(),
                 "enclosure": s.enclosure,
                 "plate_mm": [layout.plate.width, layout.plate.height],
