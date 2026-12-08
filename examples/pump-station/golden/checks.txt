@@ -1,0 +1,5 @@
+Info check.ambiguous_interruption: Interruption point LVL joins 3 points (pages 3, 4) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.unplaced_device: =PMP+CAB-H1 is not placed on a mounting plate
+Info check.unplaced_device: =PMP+CAB-H11 is not placed on a mounting plate
+Info check.unplaced_device: =PMP+CAB-H2 is not placed on a mounting plate
+Info check.unplaced_device: =PMP+CAB-H21 is not placed on a mounting plate
