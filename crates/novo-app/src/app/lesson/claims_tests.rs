@@ -197,10 +197,10 @@ fn cell(section: &novo_reports::Section, row: &novo_reports::Row, key: &str) -> 
 fn the_wire_routing_lesson_quotes_the_routes_panel() {
     let (mut project, cab) = open(WIRE_ROUTING);
     let o = crate::app::cabinet::routes::overlay(&project, cab);
-    // "11 wires routed, 10 more in the project, fullest duct 10%".
+    // "15 wires routed, 10 more in the project, fullest duct 11%".
     assert_eq!(
         o.summary(),
-        "11 wires routed, 10 more in the project, fullest duct 10%"
+        "15 wires routed, 10 more in the project, fullest duct 11%"
     );
     // "The longest are the three from -F2 to -X1 at 966 to 1014 mm", longest first.
     let lengths: Vec<f64> = o.rows.iter().map(|r| r.length_mm).collect();

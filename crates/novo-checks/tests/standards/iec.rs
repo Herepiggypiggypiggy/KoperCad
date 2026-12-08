@@ -548,6 +548,31 @@ fn an_emergency_stop_latches_and_resets_by_hand() {
 }
 
 #[test]
+fn every_station_with_operating_devices_needs_an_emergency_stop() {
+    let mut g = golden();
+    let s1 = g.s1;
+    assert_passes(&g, &id("estop-station"));
+    g.clear(s1, "station");
+    assert_unknown(&g, &id("estop-station"), "without `station`");
+    g.prop(s1, "station", "Panel");
+    g.prop(s1, "station", "Pendant");
+    assert_fails(&g, &id("estop-station"), "Station Pendant");
+    g.project_prop("machine.estop_stations_exempt", Some("pendant".into()));
+    assert_passes(&g, &id("estop-station"));
+}
+
+#[test]
+fn an_emergency_stop_label_carries_symbol_5638() {
+    let mut g = golden();
+    let s0 = g.s0;
+    assert_passes(&g, &id("estop-label"));
+    g.clear(s0, "label_symbol");
+    assert_unknown(&g, &id("estop-label"), "without `label_symbol`");
+    g.prop(s0, "label_symbol", "none");
+    assert_fails(&g, &id("estop-label"), "5638");
+}
+
+#[test]
 fn an_emergency_stop_with_nothing_across_its_contact_has_priority() {
     let g = golden();
     assert_passes(&g, &id("estop-priority"));
