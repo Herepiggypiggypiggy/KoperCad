@@ -72,7 +72,14 @@ fn main() {
     let mut doc = Document::default();
     doc.transact("Tap ratio", |tx| {
         let page = tx.add_page("1")?;
-        let live = feed(tx, page, (60.0, 20.0), "L", PotentialKind::Line, Some(400.0));
+        let live = feed(
+            tx,
+            page,
+            (60.0, 20.0),
+            "L",
+            PotentialKind::Line,
+            Some(400.0),
+        );
         let neutral = feed(tx, page, (100.0, 20.0), "N", PotentialKind::Neutral, None);
         let t1 = put(
             tx,

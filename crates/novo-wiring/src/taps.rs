@@ -690,11 +690,7 @@ pub fn apply(tx: &mut Tx<'_>, device: DeviceId, taps: &Taps) -> Result<Applied> 
                 .insert(TAG_PROPERTY.to_owned(), Value::from(tag.as_str()));
         })?;
         for (pot, key) in moved {
-            tx.set_property(
-                pot,
-                crate::sources::OWNER,
-                Some(Value::from(key.as_str())),
-            )?;
+            tx.set_property(pot, crate::sources::OWNER, Some(Value::from(key.as_str())))?;
         }
         let moves: Vec<(novo_core::WireId, Endpoint, Endpoint)> = tx
             .project()
