@@ -731,6 +731,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21403-shortcut-sheet-lists-the-favourite-digits | Shortcut sheet lists the favourite digits 1 to 9 and finds them by search | Shell | both |  | 13 | - |
 | 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 26 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21500-schematic-bottom-tool-bar | Schematic: the tools sit in a bar along the bottom edge, and move left and back | Schematic | both |  | 18 | - |
 | 21501-grid-dots-visible-at-scale-15 | Grid dots stay visible at display scale 1.5: minor dot 2 px, major 3 px wide | Schematic | both | env | 5 | - |
 | 21502-grid-dots-visible-at-scale-20 | Grid dots stay visible at display scale 2: minor dot 2 px, major 4 px wide | Schematic | both | env | 5 | - |
 | 21503-grid-dots-visible-at-scale-30 | Grid dots stay visible at display scale 3: minor dot 4 px, major 6 px wide | Schematic | both | env | 5 | - |
@@ -755,6 +756,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
 | 21621-interruption-menu-goes-to-partner | Right click on an interruption point offers Go to partner | Schematic | 1366x768 |  | 19 | - |
 | 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
+| 21631-click-on-a-wire-run-shows-1-wire-in-the-status-bar | Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1366x768 |  | 37 | - |
+| 21632-click-on-a-wire-run-shows-1-wire-in-the-status-bar-1920 | (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1920x1080 |  | 37 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -793,6 +796,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both | env | 51 | - |
 | 2252-3d-heat-held-scale-in-project | 3D heat: a held colour scale is kept in the project, so Undo takes it back to Auto | Heat | both | env | 37 | - |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both | env | 13 | - |
+| 2270-hoist-swapped-phase-wire-draws | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1366x768) | Schematic | 1366x768 | env | 32 | - |
+| 2270b-hoist-swapped-phase-wire-draws-1920 | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1920x1080) | Schematic | 1920x1080 | env | 28 | - |
+| 2271-two-phases-wire-note-offers-merge | Two defined phases on one wire: the note names both feeds and offers Merge (1366x768) | Schematic | 1366x768 | env | 33 | - |
+| 2271b-two-phases-wire-note-offers-merge-1920 | Two defined phases on one wire: the note names both feeds and offers Merge (1920x1080) | Schematic | 1920x1080 | env | 31 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
 | 230-3d-vents-grilles-add-up | 3D vents: several small grilles count together as the way out for the proposed fan | 3D | both | env | 21 | - |
 | 231-3d-vents-at-its-limit-wording | 3D vents: a device within half a kelvin of its limit says so on the label and in the panel line | 3D | both | env | 22 | - |
@@ -934,6 +941,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2590-contact-drag-one-device | Dragging four NC contacts places one device with four contacts | Schematic | 1366x768 |  | 22 | - |
 | 2590b-contact-drag-one-device-1920 | (1920) Dragging four NC contacts places one device with four contacts | Schematic | 1920x1080 |  | 22 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
+| 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
@@ -1103,6 +1111,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 | env | 16 | - |
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
+| 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 24 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |

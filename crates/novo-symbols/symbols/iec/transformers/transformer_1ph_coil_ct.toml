@@ -1,0 +1,41 @@
+format = 1
+id = "iec/transformers/transformer_1ph_coil_ct"
+name = "Single-phase transformer, centre tap"
+description = "Coil-style single-phase transformer with a centre-tapped secondary: L+, midpoint M and L-."
+standard = "IEC 60617"
+category = "transformers"
+function = "transformer.1ph"
+keywords = ["transformer", "control transformer", "coil", "windings", "isolation", "centre tap", "center tap", "split secondary", "dual rail", "1 phase"]
+aliases = ["tr1ct"]
+
+connections = [
+  { id = "1.1", at = [0, 0], dir = "up" },
+  { id = "1.2", at = [16, 0], dir = "up" },
+  { id = "L+", at = [0, 40], dir = "down" },
+  { id = "M", at = [8, 40], dir = "down" },
+  { id = "L-", at = [16, 40], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-3, 20], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 12] },
+  { kind = "line", from = [16, 0], to = [16, 12] },
+  { kind = "arc", center = [2, 12], r = 2, start = 180, end = 360 },
+  { kind = "arc", center = [6, 12], r = 2, start = 180, end = 360 },
+  { kind = "arc", center = [10, 12], r = 2, start = 180, end = 360 },
+  { kind = "arc", center = [14, 12], r = 2, start = 180, end = 360 },
+  { kind = "line", from = [0, 40], to = [0, 28] },
+  { kind = "line", from = [8, 40], to = [8, 28] },
+  { kind = "line", from = [16, 40], to = [16, 28] },
+  { kind = "arc", center = [2, 28], r = 2, start = 0, end = 180 },
+  { kind = "arc", center = [6, 28], r = 2, start = 0, end = 180 },
+  { kind = "arc", center = [10, 28], r = 2, start = 0, end = 180 },
+  { kind = "arc", center = [14, 28], r = 2, start = 0, end = 180 },
+]
+
+[behavior]
+kind = "transformer"
+ports = [["1.1", "1.2"], ["L+", "M", "L-"]]

@@ -28,6 +28,7 @@ impl Editor {
             paste_request: None,
             text_request: None,
             notice: None,
+            clash: None,
             wiring_note: None,
             dropped: None,
             link_hint: None,
@@ -105,6 +106,45 @@ impl Editor {
     /// The last message for the user (a refused edit and why).
     pub fn notice(&self) -> Option<&str> {
         self.notice.as_deref()
+    }
+
+    /// The potential clash behind the last refused wire, if that was the reason.
+    pub fn notice_clash(&self) -> Option<&crate::clash::PotentialClash> {
+        let notice = self.notice.as_deref()?;
+        self.clash
+            .as_ref()
+            .filter(|c| notice.ends_with(&c.message()))
+    }
+
+    /// Merges potential `from` into `into` as one undo step: the fix the
+    /// refusal offers. The change is buffered for [`Editor::take_changes`].
+    pub fn merge_potentials(
+        &mut self,
+        document: &mut Document,
+        from: novo_core::PotentialId,
+        into: novo_core::PotentialId,
+    ) -> bool {
+        let name = |id| {
+            document
+                .project()
+                .potential(id)
+                .map_or_else(|| "?".to_owned(), |p| p.name.clone())
+        };
+        let label = format!("Merge {} into {}", name(from), name(into));
+        self.clash = None;
+        match document.transact(label.clone(), |tx| {
+            crate::clash::merge_potential(tx, from, into)
+        }) {
+            Ok(((), changes)) => {
+                self.changes.merge(&changes);
+                self.notice = Some(format!("{label}: draw the wire again"));
+                true
+            }
+            Err(e) => {
+                self.notice = Some(e.to_string());
+                false
+            }
+        }
     }
 
     /// Whether the last message is a refusal. A few messages report a success ("Linked to -K1")

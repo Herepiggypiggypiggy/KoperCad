@@ -1,0 +1,14 @@
+crates/novo-app/src/app/frame.rs
+crates/novo-app/src/app/gate1_tests/mod.rs
+crates/novo-app/src/app/panel.rs
+crates/novo-app/src/app/preferences.rs
+crates/novo-app/src/app/rail/bar.rs
+crates/novo-app/src/app/rail/mod.rs
+crates/novo-app/src/app/rail/schematic.rs
+crates/novo-app/src/app/rail/tests/bottom_bar.rs
+crates/novo-app/src/settings.rs
+crates/novo-theme/src/icons.rs
+docs/design/visual-redesign.md
+handoff/bottom-tool-bar/HANDOFF.md
+handoff/bottom-tool-bar/PROGRESS.md
+handoff/bottom-tool-bar/ROADMAP.md

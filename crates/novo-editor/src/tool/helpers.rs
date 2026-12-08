@@ -242,7 +242,7 @@ pub(super) fn join_left_plan(
 }
 
 /// Starts of the notices that say an edit worked.
-pub(super) const SUCCESS_NOTICES: &[&str] = &["Linked to"];
+pub(super) const SUCCESS_NOTICES: &[&str] = &["Linked to", "Merge "];
 
 /// The reason shown when a line would lie over another wire.
 /// Why a wire between these two ends is refused: the two pins are already

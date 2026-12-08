@@ -35,7 +35,7 @@ impl NovoApp {
     ) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
         let project = self.backend.document()?.project();
-        let a = analyse(project, None);
+        let a = analyse(project);
         let mut names = store::routine_units(project);
         if names.is_empty() && !unit.trim().is_empty() {
             names.push(unit.trim().to_owned());
