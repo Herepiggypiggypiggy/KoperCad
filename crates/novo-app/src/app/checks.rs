@@ -811,7 +811,7 @@ impl NovoApp {
     /// "Convert to 3-pole" on a one-pole contact in a three-phase feed: the
     /// device's contacts become one 3-pole power contact symbol, tag and
     /// wires kept, as one undo step.
-    pub(super) fn convert_power_contacts(&mut self, index: usize) {
+    pub(super) fn convert_power_contacts(&mut self, index: usize, overload: bool) {
         let Some(problem) = self.shown_problems().get(index).cloned() else {
             return;
         };
@@ -833,9 +833,12 @@ impl NovoApp {
             return;
         };
         let contacts = novo_editor::edit::pole_candidates(project, device, page);
-        let Some(target) = library
-            .get(novo_editor::edit::power_contacts_id(&first.symbol.0))
-            .cloned()
+        let id = if overload {
+            novo_editor::edit::overload_relay_id(&first.symbol.0)
+        } else {
+            novo_editor::edit::power_contacts_id(&first.symbol.0)
+        };
+        let Some(target) = library.get(id).cloned()
         else {
             return;
         };
@@ -847,7 +850,11 @@ impl NovoApp {
         }) {
             Ok((_, changes)) => {
                 self.changed_outside_canvas(&changes);
-                self.message(Level::Info, "Converted to a 3-pole power contact");
+                self.message(Level::Info, if overload {
+                    "Converted to a 3-pole overload relay"
+                } else {
+                    "Converted to a 3-pole power contact"
+                });
             }
             Err(e) => self.message(Level::Error, format!("Could not convert: {e}")),
         }

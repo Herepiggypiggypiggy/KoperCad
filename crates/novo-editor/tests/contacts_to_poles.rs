@@ -86,3 +86,29 @@ fn an_emptied_tag_on_contacts_that_are_one_device_is_not_an_error() {
     assert_eq!(editor.rename(&mut doc, device, ""), Ok(()));
     assert_eq!(doc.project().devices().count(), 1);
 }
+
+#[test]
+fn three_contacts_can_become_a_three_pole_overload_relay() {
+    let (mut doc, page, editor) = three_contacts();
+    let device = doc.project().devices().next().unwrap().id;
+    let contacts = pole_candidates(doc.project(), device, page);
+    let target = editor
+        .catalog
+        .get(novo_editor::edit::overload_relay_id("iec/contacts/no"))
+        .unwrap()
+        .clone();
+    doc.transact("Convert", |tx| {
+        to_poles(tx, &contacts, &target, Numbering::default())
+    })
+    .unwrap();
+    let p = doc.project();
+    assert_eq!(p.symbols().count(), 1);
+    assert_eq!(p.devices().count(), 1, "the contacts' old device is gone");
+    assert_eq!(p.devices().next().unwrap().tag.to_string(), "-F1");
+    doc.undo().unwrap();
+    assert_eq!(doc.project().symbols().count(), 3);
+    assert_eq!(
+        doc.project().devices().next().unwrap().tag.to_string(),
+        "-K1"
+    );
+}
