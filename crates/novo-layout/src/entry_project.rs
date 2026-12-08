@@ -6,8 +6,8 @@
 use std::collections::BTreeSet;
 
 use novo_core::{
-    CableId, DeviceId, Endpoint, ModelError, Project, Result, Structure, StructureId, SymbolRole, Tx,
-    Value,
+    CableId, DeviceId, Endpoint, ModelError, Project, Result, Structure, StructureId, SymbolRole,
+    Tx, Value,
 };
 
 use crate::entries::{self, Assignment, CableNeed, ENTRY_PREFIX, Entry, Side, Size, Source, gland};

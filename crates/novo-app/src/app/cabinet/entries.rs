@@ -43,11 +43,21 @@ pub(in crate::app) struct EntriesView {
     pub(in crate::app) plate: (f64, f64),
 }
 
+/// The cables that leave the enclosure as assignment sees them (the same facts routing uses).
+pub(in crate::app) fn needs(project: &Project, structure: StructureId) -> Vec<CableNeed> {
+    ep::leaving(project, structure)
+        .into_iter()
+        .filter_map(|(id, (x, y))| {
+            novo_routing::entry::cable_need(project, id, novo_routing::Point::new(x, y))
+        })
+        .collect()
+}
+
 impl EntriesView {
     pub(in crate::app) fn of(project: &Project, structure: StructureId) -> Option<Self> {
         let plate = project.get::<Structure>(structure)?.plate?;
         let (entries, unreadable) = ep::read(project, structure);
-        let needs = ep::needs(project, structure);
+        let needs = needs(project, structure);
         let assignment = entries::assign(&entries, &needs);
         Some(Self {
             entries,
@@ -369,9 +379,7 @@ fn entry_row(
                     });
                 ui.checkbox(&mut edited.shield, "EMC")
                     .on_hover_text("An EMC gland: 360 degree contact with the cable shield");
-                if ui
-                    .small_button("\u{2715}")
-                    .on_hover_text("Remove this entry")
+                if novo_theme::widgets::icon_button(ui, novo_theme::icons::X, "Remove this entry")
                     .clicked()
                 {
                     ask = Some(Ask::EntryRemove(structure, e.name.clone()));

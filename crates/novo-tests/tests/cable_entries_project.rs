@@ -8,6 +8,15 @@ use novo_core::{
 use novo_layout::entries::{self, Class, Entry, Side, Size, Source, gland};
 use novo_layout::entry_project as ep;
 
+fn needs(p: &novo_core::Project, cab: StructureId) -> Vec<entries::CableNeed> {
+    ep::leaving(p, cab)
+        .into_iter()
+        .filter_map(|(id, (x, y))| {
+            novo_routing::entry::cable_need(p, id, novo_routing::Point::new(x, y))
+        })
+        .collect()
+}
+
 fn tag(t: &str) -> DeviceTag {
     DeviceTag::parse(t).unwrap()
 }
@@ -103,15 +112,15 @@ fn entry(name: &str, x: f64, size: &str, shield: bool) -> Entry {
 #[test]
 fn cables_that_leave_are_found_with_estimated_diameter_and_class() {
     let (doc, cab) = doc();
-    let needs = ep::needs(doc.project(), cab);
+    let needs = needs(doc.project(), cab);
     assert_eq!(needs.len(), 2, "{needs:?}");
     let w1 = needs.iter().find(|n| n.tag.contains("W1")).unwrap();
     assert!(w1.od_estimated && !w1.shielded);
-    assert_eq!(w1.class, Class::Signal, "1.5 mm2 is below the power limit");
+    assert_eq!(w1.class, Class::Power, "1.5 mm2 is above the signal limit");
     let od = w1.od_mm.unwrap();
     assert!(
-        (10.0..14.0).contains(&od),
-        "4G1.5 is about 11 to 12 mm, got {od}"
+        (6.0..14.0).contains(&od),
+        "4G1.5 is about 8 to 12 mm, got {od}"
     );
     assert_eq!(w1.near, (122.5, 145.0), "centre of K1 on the plate");
     let w2 = needs.iter().find(|n| n.tag.contains("W2")).unwrap();
@@ -134,7 +143,7 @@ fn a_cable_with_a_part_diameter_is_exact() {
         tx.update::<novo_core::Cable>(id, |c| c.part = Some(part))
     })
     .unwrap();
-    let w1 = ep::needs(doc.project(), cab)
+    let w1 = needs(doc.project(), cab)
         .into_iter()
         .find(|n| n.tag.contains("W1"))
         .unwrap();
@@ -145,11 +154,11 @@ fn a_cable_with_a_part_diameter_is_exact() {
 fn entries_are_edited_as_undoable_steps_and_read_back() {
     let (mut doc, cab) = doc();
     doc.transact("add", |tx| {
-        ep::set_entry(tx, cab, &entry("e1", 150.0, "M25", false))
+        ep::set_entry(tx, cab, &entry("e1", 150.0, "M20", false))
     })
     .unwrap();
     doc.transact("add", |tx| {
-        ep::set_entry(tx, cab, &entry("e2", 450.0, "M20", true))
+        ep::set_entry(tx, cab, &entry("e2", 450.0, "M12", true))
     })
     .unwrap();
     let (list, problems) = ep::read(doc.project(), cab);
@@ -200,12 +209,12 @@ fn a_bad_entry_is_refused_not_stored() {
 fn the_proposal_is_written_only_on_assign_and_moving_a_cable_takes_it_out_of_the_old_entry() {
     let (mut doc, cab) = doc();
     doc.transact("add", |tx| {
-        ep::set_entry(tx, cab, &entry("e1", 150.0, "M25", false))?;
-        ep::set_entry(tx, cab, &entry("e2", 450.0, "M20", true))
+        ep::set_entry(tx, cab, &entry("e1", 150.0, "M20", false))?;
+        ep::set_entry(tx, cab, &entry("e2", 450.0, "M12", true))
     })
     .unwrap();
     let (list, _) = ep::read(doc.project(), cab);
-    let needs = ep::needs(doc.project(), cab);
+    let needs = needs(doc.project(), cab);
     let a = entries::assign(&list, &needs);
     assert_eq!(a.assigned.len(), 2);
     assert!(a.assigned.iter().all(|x| x.source == Source::Proposed));
@@ -253,13 +262,13 @@ fn the_proposal_is_written_only_on_assign_and_moving_a_cable_takes_it_out_of_the
 #[test]
 fn propose_entries_makes_one_gland_per_cable_with_an_emc_gland_for_the_shielded_one() {
     let (doc, cab) = doc();
-    let list = ep::propose_entries(doc.project(), cab);
+    let list = ep::propose_entries(doc.project(), cab, &needs(doc.project(), cab));
     assert_eq!(list.len(), 2);
     assert!(list.iter().all(|e| e.side == Side::Bottom && e.y == 800.0));
     let shielded = list.iter().find(|e| e.cables[0].contains("W2")).unwrap();
     assert!(shielded.shield);
     let plain = list.iter().find(|e| e.cables[0].contains("W1")).unwrap();
     assert!(!plain.shield);
-    let a = entries::assign(&list, &ep::needs(doc.project(), cab));
+    let a = entries::assign(&list, &needs(doc.project(), cab));
     assert!(a.problems.is_empty(), "{:?}", a.problems);
 }

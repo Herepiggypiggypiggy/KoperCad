@@ -7,6 +7,7 @@ pub(in crate::app) mod build_order;
 pub(in crate::app) mod controls;
 pub(in crate::app) mod drag_gaps;
 pub(in crate::app) mod duct_fill;
+mod entries;
 pub(in crate::app) mod duplicate;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod ground;
@@ -1050,6 +1051,9 @@ impl NovoApp {
                 ),
                 _ => Vec::new(),
             };
+            // The glands stay drawn whatever the layers show: they are part of the cabinet.
+            mode.run_marks
+                .extend(entries::overlays(scene, project, id));
             mode.runs_shown = Some(runs_key);
             ghost_changed = true;
         }

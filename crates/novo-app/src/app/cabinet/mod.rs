@@ -3497,9 +3497,15 @@ impl NovoApp {
                 });
             }
             Ask::EntryPropose(s) => {
+                let needs = self
+                    .backend
+                    .document()
+                    .map(|d| self::entries::needs(d.project(), s))
+                    .unwrap_or_default();
                 let list = novo_layout::entry_project::propose_entries(
                     self.backend.document().map(|d| d.project()).unwrap_or(&Default::default()),
                     s,
+                    &needs,
                 );
                 if list.is_empty() {
                     self.message(
@@ -3522,7 +3528,7 @@ impl NovoApp {
                 let mut done = 0;
                 if self.cabinet_edit("Assign cables to entries", |tx| {
                     let (list, _) = novo_layout::entry_project::read(tx.project(), s);
-                    let needs = novo_layout::entry_project::needs(tx.project(), s);
+                    let needs = self::entries::needs(tx.project(), s);
                     let a = novo_layout::entries::assign(&list, &needs);
                     done = novo_layout::entry_project::write_assignment(tx, s, &a)?;
                     Ok(())
@@ -4209,6 +4215,7 @@ impl NovoApp {
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
+    mod entries;
     pub(in crate::app) mod cabinet;
     mod flags;
     mod group;
