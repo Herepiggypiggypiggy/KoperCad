@@ -16,10 +16,10 @@ section 1, how to read the output in `docs/testing/restructure-gates.md`). One s
 | G1 | `gates/g1-build-lint.sh` | fmt, clippy `-D warnings`, third-party notices, headless `novo-editor` checks: the CI `lint` job |
 | G2 | `gates/g2-tests.sh` | tests of the changed crates and their dependants, with a pass, fail and ignored count to compare before and after |
 | G3 | `gates/g3-public-items.sh` | the list of `pub` items is unchanged (runs `public-items.sh`, lane 7) |
-| G4 | `gates/g4-qa-gate.sh` | the QA restructure subset at 1366x768 and 1920x1080 (runs `qa-gate.sh` and `qa/gates/restructure.list`, lane 7; about 40 minutes) |
+| G4 | `gates/g4-qa-gate.sh` | the QA restructure subset (per change: `--select` runs only the touched areas plus the core, `docs/testing/selective-gate.md`; `qa-select.sh` picks, `qa-compare.sh` compares head and main) at 1366x768 and 1920x1080 (runs `qa-gate.sh` and `qa/gates/restructure.list`, lane 7; about 40 minutes) |
 | G5 | `gates/g5-golden-outputs.sh` | deterministic exports hash the same (runs `golden-outputs.sh`, lane 7) |
 
-`gates/test-gates.sh` proves the gates fail when they must (a failing `cargo metadata`, a changed golden hash, a missing baseline).
+`gates/test-select.sh` tests the selector and the path map (CI runs it). `gates/test-gates.sh` proves the gates fail when they must (a failing `cargo metadata`, a changed golden hash, a missing baseline).
 Every gate ends with `GATE Gn: PASS`, `FAIL` or `SKIPPED (reason)` and exits 0, 1 or 3.
 `--dry-run` prints the commands only. In CI: `.github/workflows/restructure-gate.yml` runs G3, G4 and G5 on a pull request with the label `restructure-gate`, or by hand from the Actions tab. `scripts/gate.sh all` runs G1, G2, G3 and G5.
 

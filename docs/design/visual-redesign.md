@@ -96,6 +96,8 @@ The "Show menu names in the top bar" setting (Preferences, default off) puts the
 
 The rail replaces the bottom dock and the text toolbars. It has three zones separated by hairlines: **tools** (what the cursor does), **assists** (things the program does for you) and **panels** (toggles for docked panels). Contents are data: a list of command ids per workspace, so a new feature adds one row.
 
+**Amendment 2026-12-08 (Schematic only):** the owner missed the bottom dock, so the Schematic workspace draws the same rows (tools, assists, panels) in a bottom **tool bar** above the status bar, and that is the default. Preferences > Schematic tools (or the last button of the bar, and the matching button in the rail's foot) moves them to the left rail. Only one of the two is drawn, so every command keeps one home. The bar shows a word beside each icon when the width allows (the Words setting decides), flyouts open upward, the copper mark of the tool in hand lies along the top edge. Code: `app/rail/bar.rs`.
+
 ![Rails per workspace, expanded](visual-redesign/images/rails-dark.png)
 
 | Workspace | Tools | Assists | Panels |

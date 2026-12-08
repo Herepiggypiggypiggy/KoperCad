@@ -1,0 +1,22 @@
+@title Cable entries: glands and the gland plate are in the hand drilling plan (cabinet with entries, 1366x768)
+@area Cabinet
+@sizes 1366x768
+# The fixture's cabinet has entry.* and entryplate.* properties (gland plate with two M25 glands, a PG21 on the left wall, a plain roof hole).
+open qa/fixtures/cabinet-cable-entries.novo
+wait 20
+key ctrl+k
+wait 4
+text Cabinet
+wait 6
+key Enter
+wait 30
+shot a-cabinet
+click 1221 86
+wait 6
+shot b-more-menu
+expect "Drill plan (hand, PDF)"
+click_text "Drill plan (hand, PDF)"
+wait 20
+shot c-exported
+expect "drill plan.pdf"
+check_layout

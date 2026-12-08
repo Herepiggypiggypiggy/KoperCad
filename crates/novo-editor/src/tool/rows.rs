@@ -89,6 +89,13 @@ impl Editor {
     /// Release: places the whole row as one undo step (a drag that never
     /// got past one pitch places the single symbol).
     pub fn end_row(&mut self, doc: &mut Document, page: PageId) -> Clicked {
+        self.end_row_as(doc, page, false)
+    }
+
+    /// Like [`Editor::end_row`]. A row of contacts (secondary functions) is
+    /// one device with that many contacts, named by the first one; with
+    /// `separate` (Alt held) each contact gets its own device instead.
+    pub fn end_row_as(&mut self, doc: &mut Document, page: PageId, separate: bool) -> Clicked {
         if let (Some(poles), Tool::Place(p)) = (self.pole_plan(), self.tool.clone()) {
             self.row = None;
             let multi = PlaceTool {
@@ -118,6 +125,7 @@ impl Editor {
             numbering: self.numbering,
             ..PlaceOptions::default()
         };
+        let joins = !separate && matches!(classify(&symbol), SymbolClass::Child { .. });
         let label = format!("Place {} x{}", symbol.name, at.len());
         let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(label, |tx| {
@@ -130,6 +138,16 @@ impl Editor {
                     mirrored: p.mirrored,
                 };
                 let id = edit::place(tx, page, &symbol, placement, &options)?;
+                // The contacts of one drag belong to the device the first
+                // one created: it takes the next free contact numbers.
+                if joins && options.parent.is_none() {
+                    options.parent = tx
+                        .project()
+                        .symbol(id)
+                        .and_then(|s| s.device())
+                        .and_then(|d| tx.project().device(d))
+                        .map(|d| d.tag.clone());
+                }
                 if let Some(defaults) = &defaults {
                     edit::apply_device_defaults(tx, id, defaults)?;
                 }

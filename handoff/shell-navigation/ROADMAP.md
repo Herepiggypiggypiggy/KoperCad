@@ -2,18 +2,14 @@
 
 Scope: information-architecture map, one home per command, truthful breadcrumb, open-project rule, palette ranking, consistent context menus, keyboard map review.
 
-Done
-- Audit 2026-12-07: breadcrumb per workspace, cabinet-only landing and palette ranking were already on main.
-- PR 1: one home per command (32 menu rows removed, rail Undo/Redo removed), invariant test, generated map docs/design/information-architecture.md.
+Done (all merged)
+- #2524 one home per command (32 duplicate menu rows, rail Undo/Redo), generated map docs/design/information-architecture.md with a test.
+- #2545 Cabinet and 3D breadcrumb name the workspace (from 900 pt), Vents and fans tooltip says it opens 3D, shorter EMC row, palette label-start rule and a fixed 20-query set.
+- #2557 menu words hidden by default (app menu is the one menu); QA scenarios that click a menu word set `@env KOPERCAD_MENU_NAMES=1`; scenario 7530 covers the default.
+- Already on main before this thread: per-workspace breadcrumb, cabinet-only landing (`land_on_cabinet_when_only_cabinet`), palette ranking, keymap no-conflicts test (`default_keymap_has_no_conflicts`).
+- Context menus audited 2026-12-08: the schematic menu (`crates/novo-editor/src/view/menus.rs`) uses one label per command id (checked by script, no id with two labels); the terminal, checks, outline and changes menus keep their own homes (`homes::PANEL_BUTTONS`).
 
-- PR 1 merged (#2524). PR 2: Cabinet/3D breadcrumb names the workspace (from 900 pt), Vents and fans tooltip names the 3D view, EMC net classes row shortened, palette label-start rule and fixed query set, guard 7521.
-
-- PR 2 merged (#2545). PR 3: menu words hidden by default (MENU_NAMES_DEFAULT=false); 247 scenarios that click a menu word carry @env KOPERCAD_MENU_NAMES=1; scenario 7530 covers the default.
-
-Next, in order
-1. Menu words off by default (settings::MENU_NAMES_DEFAULT is still true): needs the top bar to hold the app menu alone; check the lessons and QA scenarios that click menu names.
-2. Breadcrumb: show project / workspace / location in Cabinet and 3D (today it shows location / surface without the workspace word).
-3. Cabinet rail button "Vents and fans" switches to 3D silently: name the destination.
-4. Palette ranking: fixed query set test (exact, prefix, recent, fuzzy).
-5. Context menus: one list of what each right-click offers, same order and wording.
-6. Keyboard map review: no two chords for one command, none in conflict.
+Open
+1. New scenarios that click a menu word must carry `@env KOPERCAD_MENU_NAMES=1` (or click through the mark); INDEX conflicts recur after every merge.
+2. The Cabinet/3D breadcrumb shows no workspace word under 900 pt (the switcher names it).
+3. A test that fails when one command id has two labels in the context menu would keep point 'context menus' from drifting.

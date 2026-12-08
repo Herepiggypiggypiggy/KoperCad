@@ -13,7 +13,7 @@ use novo_emc::project as emc;
 use novo_emc::{Band, Fix, Level, Report, Severity, Status, Subject};
 
 pub(in crate::app) mod adapter;
-pub(in crate::app) mod demo;
+pub(in crate::app) use novo_examples::gallery::emc_demo as demo;
 pub(in crate::app) mod plate;
 pub(in crate::app) mod record;
 pub(in crate::app) mod schematic;

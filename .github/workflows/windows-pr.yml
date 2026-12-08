@@ -3,13 +3,15 @@ name: Windows build check
 # A Windows check for pull requests that touch the CI file, build inputs or any
 # crate source. It runs the same clippy as the Windows job in ci.yml (so a
 # Windows-only lint blocks the merge instead of turning main red) and compiles
-# and links every test binary, which is where Windows-only failures like the
+# and links every test binary (in two parallel shards), which is where Windows-only failures like the
 # LNK1104 on main 125412fa show up. It then runs the tests of the crates the
 # pull request changes (the whole workspace, minus novo-cfd, when it changes
 # anything outside crates/<name>/, such as Cargo.lock or a workflow; handoff/, docs/testing, docs/release-notes, docs/audit and top-level *.md files are ignored, no test reads them), so a
 # Windows-only test failure blocks the merge too. Doc tests and the other
 # crates' tests still run on main pushes, nightly and manual starts (ci.yml).
 # novo-cfd is left out as in ci.yml: its tests take over 35 minutes on Windows.
+# Clippy runs in its own job and the tests in two nextest shards, side by side; the job named
+# `windows clippy and tests of changed crates` at the end is the one result to look at.
 on:
   pull_request:
     paths:
@@ -32,25 +34,51 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
 
 jobs:
-  windows-build:
-    name: windows clippy and tests of changed crates
+  clippy:
+    name: windows clippy
     runs-on: windows-latest
     timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      # Same key as the Windows clippy job in ci.yml: a pull request starts from what main saved.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-clippy
+          save-if: false
+      # Same command as the Windows clippy job in ci.yml.
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  tests:
+    name: windows tests ${{ matrix.shard }}/2
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
           # The merge commit and its first parent (the base) give the changed files.
           fetch-depth: 2
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
+      # Same key as the Windows test jobs in ci.yml. Main saves it, pull requests only restore it
+      # (before, every pull request built from nothing and saved a 800 MB cache of its own).
       - uses: Swatinem/rust-cache@v2
-      # Same command as the Windows job in ci.yml.
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      # Same target selection as the Windows test step in ci.yml.
+        with:
+          shared-key: windows-test
+          save-if: false
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+      # Compiles and links every test binary of the workspace, as the Windows job in ci.yml does.
       - run: cargo test --workspace --exclude novo-cfd --lib --bins --tests --no-run
       - name: Run the tests of the changed crates
         shell: pwsh
@@ -66,16 +94,17 @@ jobs:
             if ($f -match '^crates/([^/]+)/') { $crates += $Matches[1] } else { $all = $true }
           }
           $crates = @($crates | Where-Object { $_ -ne 'novo-cfd' } | Sort-Object -Unique)
+          $part = '--partition', 'count:${{ matrix.shard }}/2'
           if ($all) {
             Write-Host 'Changes outside crates/<name>/: testing the whole workspace (without novo-cfd).'
-            cargo test --workspace --exclude novo-cfd --no-fail-fast --lib --bins --tests 2>&1 | Tee-Object -FilePath $log
+            cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
           } elseif ($crates.Count -eq 0) {
             Write-Host 'Only novo-cfd or notes changed: nothing to test here (novo-cfd tests run on Linux, ci.yml).'
             exit 0
           } else {
             Write-Host "Testing: $($crates -join ', ')"
             $pkgs = $crates | ForEach-Object { '-p'; $_ }
-            cargo test @pkgs --no-fail-fast --lib --bins --tests 2>&1 | Tee-Object -FilePath $log
+            cargo nextest run --no-tests=pass @pkgs --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # The Actions log tail is clipped, so a flaky test left no readable name: copy the failure
@@ -88,6 +117,18 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: windows-pr-test-logs
+          name: windows-pr-test-logs-${{ matrix.shard }}
           path: ${{ runner.temp }}/tests.log
           retention-days: 7
+
+  # The name the merge leads and branch protection know.
+  windows-build:
+    name: windows clippy and tests of changed crates
+    needs: [clippy, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "clippy: ${{ needs.clippy.result }}, tests: ${{ needs.tests.result }}"
+          [ "${{ needs.clippy.result }}" = success ] && [ "${{ needs.tests.result }}" = success ]

@@ -279,6 +279,10 @@ impl SchematicView {
                         }
                     }
                     if menu.interruptions > 0 {
+                        // The wire's other end on another page.
+                        if menu_row(ui, &self.shortcuts, "Go to partner", "nav.partner") {
+                            chosen = Some(MenuChoice::Command("nav.partner"));
+                        }
                         if menu_row(ui, &self.shortcuts, "Rename", "edit.rename") {
                             chosen = Some(MenuChoice::RenameLabel);
                         }

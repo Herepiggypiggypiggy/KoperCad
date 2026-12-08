@@ -573,17 +573,9 @@ fn cog_title(file: &str) -> &str {
     file.strip_suffix(".cog.toml").unwrap_or(file)
 }
 
+/// Opens the folder in the system's file manager.
 fn open_folder(path: &Path) -> std::io::Result<()> {
-    #[cfg(windows)]
-    let program = "explorer";
-    #[cfg(target_os = "macos")]
-    let program = "open";
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let program = "xdg-open";
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    super::system_open::open_path(path)
 }
 
 /// What every running cog senses and does, and what is wrong with it.

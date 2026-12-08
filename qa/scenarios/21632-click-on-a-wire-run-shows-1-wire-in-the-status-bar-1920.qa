@@ -1,0 +1,41 @@
+@title (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed)
+@area Schematic
+@sizes 1920x1080
+# Readiness plan T5: a click on the stroke picked a run for dragging but nothing showed as selected; the status bar now says "1 wire". The Inspector does not open for a picked wire.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 1441 676
+wait 10
+key Escape
+wait 6
+key q
+text contactor
+key Return
+click 1119 676
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+key w
+wait 6
+click 1447 673
+wait 8
+move 1119 700
+wait 8
+key Tab
+wait 8
+key Return
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+click 1280 664
+wait 10
+shot wire-clicked
+expect "1 wire"
+check_layout

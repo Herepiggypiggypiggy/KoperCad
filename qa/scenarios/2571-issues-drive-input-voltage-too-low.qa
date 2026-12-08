@@ -1,0 +1,14 @@
+@title Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V
+@area Parts
+@sizes 1366x768 1920x1080
+# The fixture has drive -T1 with input_voltage_v 230 and the 3 x 400 V generic drive part. The input voltage does not fit; before the input check nothing was flagged.
+open qa/fixtures/drive-input-voltage-too-low.kopercad
+wait 30
+key ctrl+k
+text "Issues"
+wait 10
+key Return
+wait 20
+expect "the voltage does not fit"
+shot issues-drive-input
+check_layout

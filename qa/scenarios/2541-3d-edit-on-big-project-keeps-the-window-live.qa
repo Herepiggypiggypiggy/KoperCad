@@ -1,12 +1,16 @@
 @title 3D view of a 600-page project: an edit builds on a worker and the old picture stays
 @area Scale
 @slow
+@env KOPERCAD_SCENE_JOB_MIN_MS=1500
 @sizes 1366x768 1920x1080
 # T15. Needs the generated project (not committed):
 #   mkdir -p target && scripts/scale-bench.sh --size large --only generate --save-project target/scale600.novo
 # The 3D scene is rebuilt on a worker once a build is slow (the label stays a second after it ends). After a change of what the 3D view shows the window must keep
 # answering with the old picture on screen, and say (label "Updating the 3D view") that a new one
 # is coming. On a build that rebuilds inside the frame there is no such label: that is the guard.
+# The dot is drawn after 150 ms of building. A fast box finishes sooner, so @env above makes a
+# worker build last at least 1.5 s (pacing only) and the picture taken while building must differ from the one
+# before it: the dot.
 # Timings are not judged here; real-GPU numbers come from the Windows runner.
 open target/scale600.novo
 wait 100
@@ -22,6 +26,7 @@ wait 6
 key Enter
 expect Updating the 3D view
 shot 3d-while-building
+expect_shots_differ 3d-before 3d-while-building 0.001
 check_blank 3d-while-building
 check_layout
 wait_s 40

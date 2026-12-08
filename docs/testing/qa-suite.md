@@ -35,6 +35,8 @@ same virtual screen on Linux (Xvfb, openbox, software Vulkan). Needs on Linux:
 prints the exact line when something is missing (exit 3); without `libxkbcommon-x11-0`
 the app cannot open a window.
 
+Which scenarios a pull request must run is decided by `scripts/qa-select.sh` (`docs/testing/selective-gate.md`).
+
 ## What a run writes
 
 ```

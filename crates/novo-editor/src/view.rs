@@ -1008,7 +1008,8 @@ impl SchematicView {
             }
         }
         if self.editor.row_active() && response.drag_stopped_by(egui::PointerButton::Primary) {
-            self.editor.end_row(document, page);
+            let separate = ui.input(|i| i.modifiers.alt);
+            self.editor.end_row_as(document, page, separate);
         }
         // Press on an object, drag: it is selected and moves with the
         // pointer, no M needed (DESIGN.md §4); Esc cancels, release drops.

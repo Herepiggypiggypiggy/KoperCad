@@ -75,20 +75,7 @@ fn file_url(path: &std::path::Path, anchor: &str) -> String {
 /// if it is lost the page still opens at the top.
 fn open_page(path: &std::path::Path, anchor: &str) -> Result<(), String> {
     let url = file_url(path, anchor);
-    let mut command = if cfg!(windows) {
-        let mut c = std::process::Command::new("rundll32");
-        c.arg("url.dll,FileProtocolHandler").arg(&url);
-        c
-    } else if cfg!(target_os = "macos") {
-        let mut c = std::process::Command::new("open");
-        c.arg(&url);
-        c
-    } else {
-        let mut c = std::process::Command::new("xdg-open");
-        c.arg(&url);
-        c
-    };
-    command.spawn().map(|_| ()).map_err(|e| format!("{e}"))
+    super::system_open::open_url(&url).map_err(|e| format!("{e}"))
 }
 
 /// The context-help topic of a workspace.

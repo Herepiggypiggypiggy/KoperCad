@@ -337,7 +337,7 @@ impl NovoApp {
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_insulation_method", &mut method, &choices, 220.0);
                 });
                 ui.separator();
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button("Open the calculations").clicked() {
                         to_calc = true;
                     }

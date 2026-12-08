@@ -17,14 +17,14 @@ click_text "Electrical inputs..." #1
 wait 10
 scroll 1650 800 -2500
 wait 6
-click 1700 976
+click 1700 960
 wait 4
 shot earth-fault-dropdown
 click_text "yes" #1
 wait 10
 shot earth-fault-yes
 expect "no residual-current device is drawn"
-click 1700 976
+click 1700 960
 wait 4
 click_text "no" #1
 wait 10

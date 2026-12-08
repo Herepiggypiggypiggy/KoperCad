@@ -32,29 +32,45 @@ pub(in crate::app) fn show(
     closable: bool,
 ) -> HeaderOut {
     let mut out = HeaderOut::default();
-    ui.allocate_ui_with_layout(
+    let (row, _) = ui.allocate_exact_size(
         egui::vec2(ui.available_width(), HEIGHT),
-        egui::Layout::left_to_right(egui::Align::Center),
-        |ui| {
-            if let Some(icon) = icon {
-                ui.label(icon);
-            }
-            ui.label(egui::RichText::new(title).strong());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if closable && ui.small_button("×").on_hover_text("Close").clicked() {
-                    out.close = true;
-                }
-                for (i, a) in actions.iter().enumerate().rev() {
-                    if ui.small_button(a.glyph).on_hover_text(a.tip).clicked() {
-                        out.action = Some(i);
-                    }
-                }
-                if !help.is_empty() {
-                    ui.small_button("?").on_hover_text(help);
-                }
-            });
-        },
+        egui::Sense::hover(),
     );
+    // The actions are laid out first, at the right; the title gets what is
+    // left and is cut with an ellipsis instead of running under them.
+    let mut right = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(row)
+            .layout(egui::Layout::right_to_left(egui::Align::Center)),
+    );
+    if closable && right.small_button("×").on_hover_text("Close").clicked() {
+        out.close = true;
+    }
+    for (i, a) in actions.iter().enumerate().rev() {
+        if right.small_button(a.glyph).on_hover_text(a.tip).clicked() {
+            out.action = Some(i);
+        }
+    }
+    if !help.is_empty() {
+        right.small_button("?").on_hover_text(help);
+    }
+    let left_rect = egui::Rect::from_min_max(
+        row.left_top(),
+        egui::pos2(
+            (right.min_rect().left() - 4.0).max(row.left()),
+            row.bottom(),
+        ),
+    );
+    let mut left = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(left_rect)
+            .layout(egui::Layout::left_to_right(egui::Align::Center)),
+    );
+    left.set_clip_rect(left_rect.intersect(ui.clip_rect()));
+    if let Some(icon) = icon {
+        left.label(icon);
+    }
+    left.add(egui::Label::new(egui::RichText::new(title).strong()).truncate());
     ui.separator();
     out
 }

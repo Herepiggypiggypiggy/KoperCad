@@ -885,6 +885,12 @@ pub struct Routed {
     /// ends at the entry: the part outside is not in the length. The route
     /// carries the service loop at the placed terminal and one at the entry.
     pub entry_legs: BTreeMap<u64, StructureId>,
+    /// For the entry legs that end at a named entry (`entry.<name>`, see
+    /// `docs/design/cable-entries.md`): the entry's name, by connection id. A leg missing here
+    /// ends at the plate's single entry point.
+    pub entry_names: BTreeMap<u64, String>,
+    /// The cable-to-entry decisions per plate that has named entries, with their problems.
+    pub entry_assignments: BTreeMap<StructureId, novo_layout::entries::Assignment>,
     /// Connections whose two ends sit on the plates of two different
     /// enclosures that both have an entry point (value: the two plates, the
     /// `from` end's first). Each end is routed to its own plate's entry
@@ -982,14 +988,16 @@ fn surfaces_of(project: &Project, structure: StructureId) -> Surfaces {
 /// the ducts to the opening and the rest is added to its length (see
 /// [`SurfaceLeg`]).
 pub fn route_connections(project: &Project, connections: &[Connection], rules: &Rules) -> Routed {
-    let cx = Cx {
+    let mut cx = Cx {
         project,
         rules,
         placements: project
             .all::<CabinetPlacement>()
             .map(|p| (p.device, p))
             .collect(),
+        entries: HashMap::new(),
     };
+    cx.entries = entry_plans(&cx, connections);
     let mut st = Pending {
         jobs: BTreeMap::new(),
         surfaces: HashMap::new(),
@@ -1017,6 +1025,9 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
         ..
     } = st;
     plan_structures(project, rules, jobs, (&avoid, &keep), &mut out);
+    for (plate, plan) in cx.entries {
+        out.entry_assignments.insert(plate, plan.assignment);
+    }
     settle(&mut out, extra);
     out
 }
@@ -1032,6 +1043,16 @@ struct Cx<'a> {
     project: &'a Project,
     rules: &'a Rules,
     placements: HashMap<DeviceId, &'a CabinetPlacement>,
+    /// Per plate with named entries: where each wire's cable leaves (connection id to the
+    /// entry name and its point). Plates without named entries use their single entry point.
+    entries: HashMap<StructureId, EntryPlan>,
+}
+
+/// The named entries of one plate and the entry each outgoing wire uses.
+#[derive(Default)]
+struct EntryPlan {
+    wire: HashMap<u64, (String, Point)>,
+    assignment: novo_layout::entries::Assignment,
 }
 
 /// What the connections have asked for so far.
@@ -1072,6 +1093,73 @@ fn route_connection(cx: &Cx<'_>, st: &mut Pending, c: &Connection) {
     same_structure(cx, st, c, (s1, from, to));
 }
 
+/// For each plate with named entries, the entry each outgoing wire uses: the cable of the wire
+/// is assigned an entry (the designer's own, else a proposal), and every wire of the cable
+/// ends there. Wires without a cable keep the plate's single entry point.
+fn entry_plans(cx: &Cx<'_>, connections: &[Connection]) -> HashMap<StructureId, EntryPlan> {
+    let project = cx.project;
+    let mut out: HashMap<StructureId, EntryPlan> = HashMap::new();
+    // Per plate: the cable of each outgoing connection and where it starts.
+    let mut wires: Option<HashMap<u64, novo_core::WireId>> = None;
+    let mut cables: HashMap<StructureId, Vec<(novo_core::CableId, Point, Vec<u64>)>> =
+        HashMap::new();
+    for c in connections {
+        let (a, b) = (
+            anchor_of(project, &cx.placements, c.from),
+            anchor_of(project, &cx.placements, c.to),
+        );
+        let (plate, inside, far) = match (a, b) {
+            (Some((plate, inside)), None) => (plate, inside, c.to),
+            (None, Some((plate, inside))) => (plate, inside, c.from),
+            _ => continue,
+        };
+        if !is_outside(project, plate, far) || !has_named_entries(project, plate) {
+            continue;
+        }
+        let ids =
+            wires.get_or_insert_with(|| project.wires().map(|w| (w.id.raw(), w.id)).collect());
+        let Some(cable) = ids.get(&c.id).and_then(|w| project.cable_of_wire(*w)) else {
+            continue;
+        };
+        let list = cables.entry(plate).or_default();
+        match list.iter_mut().find(|(k, _, _)| *k == cable) {
+            Some((_, _, conns)) => conns.push(c.id),
+            None => list.push((cable, inside.pos, vec![c.id])),
+        }
+    }
+    for (plate, list) in cables {
+        let (entries, _) = crate::entry::entries(project, plate);
+        let given: Vec<_> = list.iter().map(|(c, near, _)| (*c, *near)).collect();
+        let assignment = crate::entry::assignment(project, plate, &given);
+        let mut plan = EntryPlan::default();
+        for (cable, _, conns) in &list {
+            let Some(tag) = project
+                .get::<novo_core::Cable>(*cable)
+                .map(|c| c.tag.to_string())
+            else {
+                continue;
+            };
+            let Some(entry) = assignment
+                .entry_of(&tag)
+                .and_then(|a| entries.iter().find(|e| e.name == a.entry))
+            else {
+                continue;
+            };
+            for id in conns {
+                plan.wire
+                    .insert(*id, (entry.name.clone(), Point::new(entry.x, entry.y)));
+            }
+        }
+        plan.assignment = assignment;
+        out.insert(plate, plan);
+    }
+    out
+}
+
+fn has_named_entries(project: &Project, plate: StructureId) -> bool {
+    !crate::entry::entries(project, plate).0.is_empty()
+}
+
 /// One end on a plate with an entry point, the other outside the enclosure:
 /// route to the entry point. True when the connection is handled.
 fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)) -> bool {
@@ -1086,8 +1174,16 @@ fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)
     };
     if let Some((plate, inside, far, inside_is_from)) = entry_leg
         && is_outside(project, plate, far)
-        && let Some(point) = crate::entry::entry_point(project, plate)
+        && let Some((name, point)) = cx
+            .entries
+            .get(&plate)
+            .and_then(|plan| plan.wire.get(&c.id))
+            .map(|(n, p)| (Some(n.clone()), *p))
+            .or_else(|| crate::entry::entry_point(project, plate).map(|p| (None, p)))
     {
+        if let Some(name) = name {
+            out.entry_names.insert(c.id, name);
+        }
         if inside.z_mm.is_none() {
             out.unknown_height.push(c.id);
         }

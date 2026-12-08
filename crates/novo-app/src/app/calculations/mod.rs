@@ -29,6 +29,8 @@ pub(in crate::app) mod mechanical;
 
 #[cfg(test)]
 mod window_tests;
+#[cfg(test)]
+mod wrap_tests;
 
 /// What the window remembers between frames.
 #[derive(Debug, Default)]

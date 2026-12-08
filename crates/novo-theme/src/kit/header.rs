@@ -13,11 +13,25 @@ pub fn panel_header(ui: &mut Ui, title: &str, add_actions: impl FnOnce(&mut Ui))
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
     let inner = rect.shrink2(Vec2::new(space::M, 0.0));
-    let mut child = ui.new_child(
+    // The actions are laid out first, at the right; the title gets what is
+    // left, cut with an ellipsis, so a long title never runs under a button.
+    let mut actions = ui.new_child(
         egui::UiBuilder::new()
             .max_rect(inner)
+            .layout(Layout::right_to_left(Align::Center)),
+    );
+    add_actions(&mut actions);
+    let used = actions.min_rect();
+    let title_rect = egui::Rect::from_min_max(
+        inner.left_top(),
+        egui::pos2((used.left() - space::S).max(inner.left()), inner.bottom()),
+    );
+    let mut child = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(title_rect)
             .layout(Layout::left_to_right(Align::Center)),
     );
+    child.set_clip_rect(title_rect.intersect(ui.clip_rect()));
     child.add(
         egui::Label::new(
             RichText::new(title)
@@ -26,7 +40,6 @@ pub fn panel_header(ui: &mut Ui, title: &str, add_actions: impl FnOnce(&mut Ui))
         )
         .truncate(),
     );
-    child.with_layout(Layout::right_to_left(Align::Center), add_actions);
     ui.painter().hline(
         rect.x_range(),
         rect.bottom() - 0.5,

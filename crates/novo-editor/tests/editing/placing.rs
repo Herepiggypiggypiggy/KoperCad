@@ -365,8 +365,8 @@ fn a_row_drag_places_evenly_spaced_symbols_as_one_undo_step() {
     let pitch = xs[1] - xs[0];
     assert!(pitch > 0.0 && xs.windows(2).all(|w| (w[1] - w[0] - pitch).abs() < 1e-9));
     assert!(*xs.last().unwrap() <= 200.0);
-    // Auto tags in order, as if placed one by one.
-    assert_eq!(tags(&doc).len(), xs.len());
+    // Contacts of one drag are one device (-K1), not one device each.
+    assert_eq!(tags(&doc).len(), 1);
     doc.undo().unwrap();
     assert_eq!(doc.project().symbols().count(), 0);
     // The symbol is still on the pointer.

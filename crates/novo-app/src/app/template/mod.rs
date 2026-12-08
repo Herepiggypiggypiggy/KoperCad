@@ -2,9 +2,8 @@
 //! the motor control centre. Each has the template builder (`crane`, `plants`) and its options window
 //! (`crane_window`, `plants_window`).
 
-pub(super) mod crane;
+pub(super) use novo_examples::gallery::template::{crane, plants};
 mod crane_window;
-pub(super) mod plants;
 mod plants_window;
 
 #[cfg(test)]

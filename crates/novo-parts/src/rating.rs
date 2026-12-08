@@ -411,6 +411,59 @@ fn load_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
     }
 }
 
+/// Device key for the voltage a power supply or drive is fed with. It is its
+/// own key because `voltage_v` can mean the output of such a device (a 24 V
+/// supply on a 230 V feeder), so it is never read as the input.
+pub const INPUT_VOLTAGE_KEY: &str = "input_voltage_v";
+
+pub fn takes_input_voltage(role: Option<Role>) -> bool {
+    matches!(
+        role,
+        Some(Role::PowerSupply | Role::Drive | Role::SoftStarter)
+    )
+}
+
+/// A supply or drive fed from a mains voltage outside what its part accepts.
+/// Only the explicit `input_voltage_v` of the device is compared; a device
+/// without it is left alone (as before) rather than guessed from `voltage_v`.
+fn input_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
+    if !takes_input_voltage(role) {
+        return Sizing::Unchecked(String::new());
+    }
+    let Some(volts) = first_number(device, &[INPUT_VOLTAGE_KEY]) else {
+        return Sizing::Unchecked(String::new());
+    };
+    let range = [
+        "input",
+        "input_voltage",
+        "rated_input_voltage",
+        "supply_voltage_v",
+    ]
+    .iter()
+    .find_map(|k| {
+        let r = match part.data.get(*k)? {
+            Value::Text(t) => volt_range(t),
+            v => number(v).map(|n| (n, n)),
+        }?;
+        (r.1 > 0.0).then_some((r, estimate_tag(part, k)))
+    });
+    match range {
+        None => Sizing::Unchecked("the part states no input voltage, not checked".to_owned()),
+        Some(((lo, hi), est))
+            if volts >= lo / SUPPLY_TOLERANCE && volts <= hi * SUPPLY_TOLERANCE =>
+        {
+            Sizing::Fits(format!(
+                "input {}{est}, the feed is {volts} V",
+                span(lo, hi)
+            ))
+        }
+        Some(((lo, hi), est)) => Sizing::TooSmall(format!(
+            "input {}{est}, the feed is {volts} V: the voltage does not fit",
+            span(lo, hi)
+        )),
+    }
+}
+
 fn span(lo: f64, hi: f64) -> String {
     if (lo - hi).abs() < 1e-9 {
         format!("{hi} V")
@@ -429,6 +482,7 @@ pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
         voltage_check(part, device, role),
         breaking_check(part, device, role),
         load_check(part, device, role),
+        input_check(part, device, role),
     ];
     let mut fits = Vec::new();
     let mut unchecked = Vec::new();

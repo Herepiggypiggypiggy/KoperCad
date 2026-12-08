@@ -1088,6 +1088,46 @@ fn a_cabinet_item_row_opens_the_cabinet_on_that_surface() {
 }
 
 #[test]
+fn the_chevron_folds_the_cabinet_and_its_plate_and_the_row_still_opens_it() {
+    use crate::app::outline::tree::{CabinetItem, RowKind};
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.page_view = PageView::Location;
+    d.frame();
+    d.frame();
+    let foldable_item = |d: &Drive, want_cabinet: bool| {
+        d.app
+            .ol
+            .rows
+            .iter()
+            .find(|r| match &r.kind {
+                RowKind::Item { item, .. } => {
+                    r.foldable && (matches!(item, CabinetItem::Cabinet) == want_cabinet)
+                }
+                _ => false,
+            })
+            .map(|r| (r.key.clone(), r.depth))
+    };
+    for want_cabinet in [true, false] {
+        let (key, depth) = foldable_item(&d, want_cabinet).expect("a foldable item row");
+        let rect = d.app.ol.rects[&key];
+        let x0 = rect.left() + 4.0 + depth as f32 * super::super::INDENT;
+        let chevron = egui::pos2(x0 + 6.0, rect.center().y);
+        assert!(!d.app.ol.collapsed.contains(&key));
+        click(&mut d, chevron, egui::PointerButton::Primary);
+        assert!(d.app.ol.collapsed.contains(&key), "chevron folds {key}");
+        let rect = d.app.ol.rects[&key];
+        click(
+            &mut d,
+            egui::pos2(x0 + 6.0, rect.center().y),
+            egui::PointerButton::Primary,
+        );
+        assert!(!d.app.ol.collapsed.contains(&key), "chevron unfolds {key}");
+    }
+}
+
+#[test]
 fn a_project_with_only_a_cabinet_lands_in_cabinet_and_the_breadcrumb_follows() {
     use crate::app::outline::tree::{CabinetSpec, add_cabinet};
     use crate::app::workspace::Workspace;

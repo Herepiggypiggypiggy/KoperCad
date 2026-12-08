@@ -1,0 +1,298 @@
+# Selective QA gate: which app areas a changed file touches (scripts/qa-select.sh, docs/testing/selective-gate.md).
+#
+# One rule per line: a shell glob (* also matches /), then what it selects. The first matching rule wins,
+# so the specific rules come first. A file that matches no rule means the FULL gate (safe default);
+# `scripts/qa-select.sh --check` fails when a file under crates/novo-app/src has no rule, so add the line
+# in the same PR that adds the file.
+#
+#   AREA ...    the areas of the `@area` header of qa/scenarios/*.qa
+#   @group      a group defined below (`@group name = AREA ...`)
+#   none        no QA scenario can notice this file (docs, test-only files, scripts that are not QA)
+#   core        the file is part of the program but no area owns it (module lists): the core only
+#   refs        a fixture or replay file: the scenarios that name it, plus the Hostile ones
+#   full        everything can notice this file: run the whole gate (qa/gates/restructure.list)
+#
+# Per area the gate runs the scenarios of qa/gates/restructure.list with that @area, plus the extra
+# lines of qa/gates/areas.list, plus the core (qa/gates/core.list), plus every scenario file the change adds or edits.
+
+@group chrome = Windows Shell Menus Navigator Workspaces Schematic Terminals
+@group frame = Windows Shell Menus Navigator Workspaces Schematic Terminals Cabinet Display
+@group cabinet = Cabinet Layout Cables 3D
+@group check = Check Checks Calculations
+@group reports = Reports Export Files Revisions
+@group sim = Simulate Live Add-ons
+
+# ---- files the app embeds (include_str!): they ARE the program, so they select their window's scenarios ----
+docs/manual/*                  Help Search
+assets/whats-new.md            Start Help
+assets/lessons/*               Learn Learning Help
+assets/cogs/*                  @sim Schematic
+assets/eplan/*                 Import Fixtures Files
+assets/branding/*              @chrome Start Display
+
+# ---- nothing to run ----
+docs/*                         none
+handoff/*                      none
+plans/*                        none
+*.md                           none
+LICENSE*                       none
+qa/scenarios/INDEX.md          none
+qa/scenarios/numbers-alias.txt none
+crates/*/tests/*               none
+crates/*/src/*_tests.rs        none
+crates/*/src/*_tests/*         none
+crates/*/src/*/tests.rs        none
+crates/*/src/*/tests/*         none
+crates/novo-app/src/app/gate1_tests/*  none
+crates/novo-py/*               none
+crates/novo-tests/*            none
+
+# ---- everything can notice these ----
+Cargo.toml                     full
+Cargo.lock                     full
+rust-toolchain*                full
+.cargo/*                       full
+crates/novo-core/*             full
+crates/novo-canvas/*           full
+crates/novo-storage/*          full
+crates/novo-util/*             full
+crates/novo-cli/*              full
+crates/novo-theme/src/icons.rs @chrome Display Start
+crates/novo-theme/*            full
+qa/fixtures/*                  refs
+qa/replay/*                    refs
+qa/gates/*                     full
+scripts/qa*.sh                 full
+scripts/gates/*qa*             full
+scripts/gate.sh                full
+.github/workflows/*qa*         full
+.github/workflows/*gate*       full
+crates/novo-app/src/app.rs     full
+crates/novo-app/src/lib.rs     full
+crates/novo-app/src/main.rs    full
+crates/novo-app/src/gpu.rs     full
+crates/novo-app/src/backend.rs full
+crates/novo-app/src/control.rs full
+crates/novo-app/src/canvas.rs  full
+crates/novo-app/src/editor_canvas.rs full
+crates/novo-app/src/model_canvas.rs  full
+crates/novo-app/src/actions.rs full
+crates/novo-app/src/keys.rs    full
+crates/novo-app/src/theme.rs   full
+crates/novo-app/src/display.rs full
+crates/novo-app/src/app/modules.rs   core
+crates/novo-app/src/app/state.rs     full
+crates/novo-app/src/app/test_support.rs  none
+crates/novo-app/src/app/test_data/*  none
+crates/novo-app/src/app/test_wait.rs none
+crates/novo-app/Cargo.toml     full
+crates/novo-app/build.rs       full
+
+# ---- other things that are not the app ----
+scripts/*                      none
+tools/*                        none
+assets/*                       @chrome Display
+packaging/*                    Start
+installer/*                    Start
+.github/*                      none
+.gitignore                     none
+
+# ---- engine crates: the areas that show their results ----
+crates/novo-editor/*           Schematic Editor Macros Palette Search
+crates/novo-wiring/*           Schematic Editor Macros
+crates/novo-symbols/*          Schematic Palette Parts
+crates/novo-workflow/*         Search Palette Menus Shell Schematic
+crates/novo-xref/*             Schematic
+crates/novo-terminals/*        Terminals Schematic Cabinet
+crates/novo-cables/*           Cables Terminals Cabinet
+crates/novo-parts/*            Parts Fixtures Schematic
+crates/novo-pdf/*              Reports Journeys Export
+crates/novo-reports/*          Reports Journeys Export Files
+crates/novo-numbering/*        Schematic Reports
+crates/novo-tree/*             Navigator Workspaces Shell
+crates/novo-checks/*           @check
+crates/novo-flags/*            @check Schematic
+crates/novo-emc/*              @check Cabinet
+crates/novo-safety/*           @check
+crates/novo-commissioning/*    Commissioning Check
+crates/novo-layout/*           @cabinet Heat
+crates/novo-routing/*          @cabinet
+crates/novo-plc/*              Schematic Reports
+crates/novo-revisions/*        Revisions Reports
+crates/novo-interop/*          Import Fixtures Files Reports
+crates/novo-learn/*            Learn Learning Help
+crates/novo-view3d/*           3D Heat Cabinet
+crates/novo-scene3d/*          3D Heat Cabinet
+crates/novo-cfd/*              Heat 3D Cabinet
+crates/novo-thermal/*          Heat 3D Cabinet
+crates/novo-heatview/*         Heat 3D Cabinet
+crates/novo-sim/*              @sim Schematic
+crates/novo-drive/*            @sim
+crates/novo-machine/*          @sim
+crates/novo-controller/*       @sim
+crates/novo-addons/*           Add-ons Live
+crates/novo-ai/*               Assistant
+crates/novo-examples/*         Examples Start Journeys Fixtures
+
+# ---- novo-app: chrome, then each feature folder ----
+crates/novo-app/src/app/rail/cabinet.rs   @chrome @cabinet
+crates/novo-app/src/app/rail/three_d.rs   @chrome 3D Heat
+crates/novo-app/src/app/rail/reports.rs   @chrome @reports
+crates/novo-app/src/app/rail/*            @chrome Palette
+crates/novo-app/src/app/top_bar/*         @chrome Search Help
+crates/novo-app/src/app/menu_bar.rs       @chrome Search
+crates/novo-app/src/app/app_menu/*        @chrome Search Start
+crates/novo-app/src/app/centre/*          Windows Shell Navigator Reports Examples
+crates/novo-app/src/app/status_bar.rs     @chrome Live
+crates/novo-app/src/app/window_help.rs    @chrome
+crates/novo-app/src/app/window2/*         @chrome
+crates/novo-app/src/app/frame.rs          @frame
+crates/novo-app/src/app/panel.rs          @frame
+crates/novo-app/src/app/panel_dock.rs     @frame
+crates/novo-app/src/app/dock.rs           @frame
+crates/novo-app/src/app/dialog_ui.rs      @chrome Display Files
+crates/novo-app/src/app/chrome.rs         @frame
+crates/novo-app/src/app/drawers.rs        @frame
+crates/novo-app/src/app/background_panel.rs  @chrome
+crates/novo-app/src/app/appearance.rs     @chrome Appearance Display
+crates/novo-app/src/app/messages.rs       @chrome Search Check
+crates/novo-app/src/app/error_words/*     @chrome
+crates/novo-app/src/app/languages/*       @chrome
+crates/novo-app/src/app/userkeymap.rs     Shell Search Options
+crates/novo-app/src/app/wheel.rs          @chrome
+crates/novo-app/src/app/count_words.rs    @chrome
+crates/novo-app/src/app/icon_gallery/*    @chrome
+crates/novo-app/src/app/ui_kit_gallery/*  @chrome
+crates/novo-app/src/app/shortcuts_sheet/* @chrome Help
+crates/novo-app/src/app/preferences.rs    @chrome Options Preferences Display
+crates/novo-app/src/app/project_settings.rs  @chrome Reports
+crates/novo-app/src/app/layout_presets/*  @chrome
+crates/novo-app/src/app/workspace.rs      @frame
+crates/novo-app/src/app/workbench.rs      @chrome Cabinet
+crates/novo-app/src/app/workbench/*       @chrome Cabinet
+crates/novo-app/src/app/project_tree/*    Navigator Workspaces Shell Schematic
+crates/novo-app/src/app/start_screen.rs   Start Files Hostile
+crates/novo-app/src/app/lifecycle.rs      Start Files Hostile Project
+crates/novo-app/src/app/onboarding/*      Start Learn
+crates/novo-app/src/app/tips/*            Start Learn
+crates/novo-app/src/app/whats_new/*       Start Help
+crates/novo-app/src/app/manual.rs         Help
+crates/novo-app/src/app/example/*         Examples Start Journeys
+crates/novo-app/src/app/template/*        Examples Start Journeys
+crates/novo-app/src/app/learn/*           Learn Learning
+crates/novo-app/src/app/lesson/*          Learn Learning
+crates/novo-app/src/app/assistant/*       Assistant
+crates/novo-app/src/app/autopilot/*       Reports Check Journeys
+crates/novo-app/src/command_field.rs      Search Palette Menus
+crates/novo-app/src/dialogs.rs            @chrome Files
+crates/novo-app/src/diag.rs               Start Hostile
+crates/novo-app/src/font_pack.rs          Start
+crates/novo-app/src/migrate.rs            Start Files Hostile
+crates/novo-app/src/startup.rs            Start Files Hostile
+crates/novo-app/src/update_check.rs       Start
+crates/novo-app/src/settings.rs           @chrome Options Preferences Display Start
+crates/novo-app/src/place_palette.rs      Schematic Palette
+crates/novo-app/src/supplier_browser/*    Parts
+crates/novo-app/src/app/parts/*           Parts Fixtures Schematic
+crates/novo-app/src/app/part_picker.rs    Parts Schematic
+crates/novo-app/src/app/cabinet/*         @cabinet Heat Terminals
+crates/novo-app/src/app/build_mode/*      @cabinet Reports
+crates/novo-app/src/app/cable/*           Cables Cabinet Terminals
+crates/novo-app/src/app/terminals.rs      Terminals Schematic
+crates/novo-app/src/app/terminal_edit.rs  Terminals Schematic
+crates/novo-app/src/app/assembly/*        Cabinet Layout
+crates/novo-app/src/app/assembly_doc/*    Cabinet Layout Reports
+crates/novo-app/src/app/bench/*           Cabinet Reports Journeys
+crates/novo-app/src/app/kitting/*         Cabinet Reports
+crates/novo-app/src/app/workshop/*        Cabinet Reports Journeys
+crates/novo-app/src/app/workpack/*        Cabinet 3D Reports
+crates/novo-app/src/app/plate_export.rs   Cabinet Reports
+crates/novo-app/src/app/enclosure_pick.rs Cabinet Heat Check
+crates/novo-app/src/app/drill_cue.rs      Cabinet Layout
+crates/novo-app/src/app/sizing.rs         Cabinet Check
+crates/novo-app/src/app/supply_feeds.rs   Cabinet Check Schematic
+crates/novo-app/src/app/protection/*      @check Schematic
+crates/novo-app/src/app/heat/*            Heat Cabinet 3D
+crates/novo-app/src/app/view3d/*          3D Heat Cabinet
+crates/novo-app/src/app/hoist_3d.rs       3D Simulate Live
+crates/novo-app/src/app/preferences_3d.rs 3D Preferences
+crates/novo-app/src/app/scene_dump.rs     full
+crates/novo-app/src/app/emc/*             @check Cabinet
+crates/novo-app/src/app/calculations/*    @check
+crates/novo-app/src/app/calc_busbar.rs    @check
+crates/novo-app/src/app/checks.rs         @check
+crates/novo-app/src/app/defects_card/*    @check Schematic
+crates/novo-app/src/app/flags/*           @check Schematic
+crates/novo-app/src/app/census/*          @check
+crates/novo-app/src/app/safety/*          @check
+crates/novo-app/src/app/standards/*       @check Reports
+crates/novo-app/src/app/project_rules.rs  @check
+crates/novo-app/src/app/commissioning/*   Commissioning Check
+crates/novo-app/src/app/sim/*             @sim Schematic
+crates/novo-app/src/app/live/*            @sim
+crates/novo-app/src/app/hoist_run.rs      @sim
+crates/novo-app/src/app/drive_run.rs      @sim
+crates/novo-app/src/app/motor_freq.rs     @sim
+crates/novo-app/src/app/motion.rs         @sim
+crates/novo-app/src/app/crane/*           @sim 3D
+crates/novo-app/src/app/machine/*         @sim
+crates/novo-app/src/app/faults/*          @sim Check
+crates/novo-app/src/app/winch_scenarios.rs  @sim
+crates/novo-app/src/app/controller/*      @sim
+crates/novo-app/src/app/cogs/*            @sim Schematic
+crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
+crates/novo-app/src/app/input_devices.rs  @sim Options
+crates/novo-app/src/app/input_gilrs.rs    @sim Options
+crates/novo-app/src/app/addons/*          Add-ons Live
+crates/novo-app/src/app/plc/*             Schematic Reports
+crates/novo-app/src/app/reports/*         @reports
+crates/novo-app/src/app/pdf/*             @reports
+crates/novo-app/src/app/outputs/*         @reports
+crates/novo-app/src/app/outputs.rs        @reports
+crates/novo-app/src/app/handover/*        @reports
+crates/novo-app/src/app/print_preview.rs  @reports
+crates/novo-app/src/app/empty_export.rs   @reports Search
+crates/novo-app/src/app/change_report.rs  @reports
+crates/novo-app/src/app/compare/*         @reports
+crates/novo-app/src/app/changes/*         @reports
+crates/novo-app/src/app/revisions.rs      @reports
+crates/novo-app/src/app/title_revisions.rs  @reports
+crates/novo-app/src/app/interop.rs        Import Fixtures Files Reports
+crates/novo-app/src/app/dxf.rs            Import Fixtures Files
+crates/novo-app/src/app/eplan/*           Import Fixtures Files Reports
+crates/novo-app/src/app/sheet_import.rs   Import Fixtures Files
+crates/novo-app/src/app/wire/*            Schematic Editor Macros
+crates/novo-app/src/app/potentials.rs     Schematic Check
+crates/novo-app/src/app/net_trace.rs      Schematic
+crates/novo-app/src/app/pin_offer.rs      Schematic
+crates/novo-app/src/app/place_list.rs     Schematic Palette
+crates/novo-app/src/app/duplicate.rs      Schematic Editor
+crates/novo-app/src/app/snap_grid.rs      Schematic Editor
+crates/novo-app/src/app/clipboard/*       Schematic Editor Macros
+crates/novo-app/src/app/macros/*          Macros Palette Schematic
+crates/novo-app/src/app/symbol_folder.rs  Schematic Parts
+crates/novo-app/src/app/symbol_preview.rs Schematic Parts
+crates/novo-app/src/app/link.rs           Schematic
+crates/novo-app/src/app/xref/*            Schematic
+crates/novo-app/src/app/outline/*         Schematic Navigator
+crates/novo-app/src/app/tidy.rs           Schematic
+crates/novo-app/src/app/sheets.rs         Schematic Navigator
+crates/novo-app/src/app/pages.rs          Schematic Navigator
+crates/novo-app/src/app/review_notes/*    Schematic
+crates/novo-app/src/app/selection_sheet/* Schematic Windows
+crates/novo-app/src/app/inspector.rs      Schematic Cabinet Windows
+crates/novo-app/src/app/device_table.rs   Schematic Cabinet
+crates/novo-app/src/app/device_renumber.rs  Schematic
+crates/novo-app/src/app/numbering/*       Schematic Reports
+crates/novo-app/src/app/designer.rs       Schematic
+crates/novo-app/src/app/construct.rs      Schematic Cabinet
+crates/novo-app/src/app/queries.rs        full
+crates/novo-app/src/app/variants/*        Options Schematic
+crates/novo-app/src/app/electrical.rs     Schematic Check
+crates/novo-app/src/app/electrical_plant.rs  Schematic Check Simulate
+crates/novo-app/src/app/model_labels.rs   Schematic Cabinet
+crates/novo-app/src/app/probe.rs          Schematic Simulate
+crates/novo-app/src/app/diagnostics.rs    Start Hostile
+crates/novo-app/src/app/describe_recipes.rs  Assistant
+crates/novo-app/src/app/system_open.rs    Files
+crates/novo-app/src/app/single_line_view/*  Schematic Reports

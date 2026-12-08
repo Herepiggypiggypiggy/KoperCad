@@ -1,0 +1,48 @@
+@title Templates and examples: cards scale with the window and a click previews the first page
+@area Start
+# Tadjiro 2026-12-08: the cards were small chips in the top-left of a large empty screen and the
+# right bar stayed empty. Cards now fill the list at every size and a picked card shows its
+# first page and the key facts in the right bar.
+fresh
+wait 20
+click_text "Open example"
+wait 10
+shot start-cards-small
+check_layout
+# Nothing picked: no facts yet.
+expect_not "Wires"
+# Narrow the list so the card is on screen at every size, then pick it; its first page is drawn on
+# a worker thread.
+text pump
+wait 6
+click_text "Open pump example"
+wait_s 6
+shot start-preview-picked
+expect "Pages"
+expect "Devices"
+expect "Wires"
+expect "Cabinet"
+check_layout
+check_blank start-preview-picked
+expect_shots_differ start-cards-small start-preview-picked 2
+# A wide window with every card back in the list: bigger cards, wider bar.
+key ctrl+a Backspace
+wait 6
+resize 2560 1100
+wait 12
+shot start-preview-wide
+check_layout
+resize 1920 1080
+wait 12
+shot start-preview-1080
+check_layout
+resize 1366 768
+wait 12
+shot start-preview-1366
+check_layout
+# Double-click opens the project straight away.
+text "pump example"
+wait 6
+double_click 150 215
+wait 20
+expect "Incoming supply"

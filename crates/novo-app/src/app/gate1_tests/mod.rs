@@ -30,7 +30,12 @@ impl Drive {
         let app = NovoApp::with_settings(
             Box::new(StorageBackend::with_untitled_dir(untitled.to_owned())),
             Box::new(EditorCanvas::default()),
-            Settings::default(),
+            // The tests were written for the left rail; the bottom bar has
+            // tests of its own that switch it back.
+            Settings {
+                tools_left: true,
+                ..Settings::default()
+            },
         );
         let mut drive = Drive { ctx, app };
         drive.frame();

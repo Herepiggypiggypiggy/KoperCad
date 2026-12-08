@@ -1,0 +1,31 @@
+@title Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them
+@area Navigator
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The rows are painted, not in the widget tree: folds are checked by pictures of the list, and by
+# staying on the schematic page (the chevron must fold, not open the cabinet workspace).
+open_starter_example
+wait 20
+click_text Pages
+wait 20
+shot before
+click 111 398
+wait 10
+expect "1 Main circuit"
+shot plate-folded
+expect_shots_differ before plate-folded 0.3
+click 111 398
+wait 10
+expect "1 Main circuit"
+shot plate-unfolded
+expect_shots_differ plate-folded plate-unfolded 0.3
+click 97 369
+wait 10
+expect "1 Main circuit"
+shot cabinet-folded
+expect_shots_differ plate-unfolded cabinet-folded 0.3
+click 97 369
+wait 10
+expect "1 Main circuit"
+shot cabinet-unfolded
+expect_shots_differ cabinet-folded cabinet-unfolded 0.3

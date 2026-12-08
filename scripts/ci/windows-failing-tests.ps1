@@ -9,7 +9,7 @@ param(
   [Parameter(Mandatory = $true)][string[]]$Logs,
   [string]$Heading = ''
 )
-$pattern = '^test .* \.\.\. FAILED$|panicked at|error: test failed|error: could not compile|STATUS_|process didn''t exit successfully'
+$pattern = '^test .* \.\.\. FAILED$|panicked at|error: test failed|error: could not compile|STATUS_|process didn''t exit successfully|^\s*(FAIL|TIMEOUT|SIGSEGV|SIGABRT|LEAK-FAIL|FLAKY) \[|^\s*Summary \['
 foreach ($f in $Logs) {
   $path = Join-Path $env:RUNNER_TEMP $f
   if (-not (Test-Path $path)) { continue }

@@ -3,7 +3,7 @@ name: CI
 # Sized for the free Actions allowance (2000 minutes a month on a free
 # private repo; Windows minutes count double):
 # - Linux fmt, clippy and tests on every pull request and every push to main,
-#   as parallel jobs (lint, workspace tests, three novo-cfd test shards; the
+#   as parallel jobs (lint, workspace tests, four novo-cfd test shards; the
 #   shards are skipped on pull requests that cannot affect novo-cfd).
 # - Windows (the slow, double-priced one) only on main pushes, a nightly run
 #   and manual dispatch, never per pull request. The experimental build is
@@ -34,9 +34,12 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  # Line tables keep panic backtraces readable; full debuginfo only costs
-  # compile, link and cache time in CI.
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  # No debuginfo: panic messages keep their file and line (they come from the panic location, not
+  # from debuginfo), and linking 419 test binaries without it is much faster, most of all on Windows.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  # Incremental compilation never pays off on a fresh checkout and makes the cached target
+  # directory bigger.
+  CARGO_INCREMENTAL: 0
 
 jobs:
   # Formatting and lints. Fast on a warm cache, and it fails first so a
@@ -59,6 +62,9 @@ jobs:
       - run: cargo fmt --all --check
       # cargo fmt does not follow the module list included from app/modules.rs: format every file.
       - run: scripts/fmt.sh --check
+      # The selective QA gate's path map must know every file of the app, and its selector must behave
+      # (docs/testing/selective-gate.md). Plain bash, a second or two.
+      - run: scripts/gates/test-select.sh
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
       # list every crate in Cargo.lock (INS-294/295). Fix: python3 tools/third-party-notices.py
@@ -70,7 +76,7 @@ jobs:
       - run: cargo check -p novo-editor --all-targets --no-default-features --features art
 
   # Which pull request files matter to the slow novo-cfd physics runs (about
-  # 10 minutes per shard, three shards). On a pull request they run only when
+  # 10 minutes per shard with the old three shards, now four). On a pull request they run only when
   # the diff touches novo-cfd or a crate it builds on (cargo tree -p novo-cfd),
   # the lockfile, toolchain or this workflow; main and manual runs always run
   # them, so nothing escapes. Most PRs are UI work and skip 30 runner minutes.
@@ -106,44 +112,67 @@ jobs:
           echo "novo-cfd tests: $cfd, controller add-on: $addon" >> "$GITHUB_STEP_SUMMARY"
 
   # All tests except novo-cfd: unit and integration tests under nextest, doc
-  # tests under `cargo test --doc` (nextest does not run those).
+  # tests under `cargo test --doc` (nextest does not run those). The 9300 tests are cut in three
+  # shards by nextest (round robin over the sorted test list, so a new test is in exactly one
+  # shard). Each shard builds the workspace (about 7 minutes on 4 cores) and runs a third of the
+  # tests (about 4.5 minutes instead of 14). The repository is public, so extra runners cost
+  # no allowance. `test (workspace)` below is the one result to look at.
   test:
-    name: test (workspace)
+    name: test (workspace ${{ matrix.shard }}/3)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    # The nextest step alone takes 17 to 27 minutes depending on the runner; with disk
-    # cleanup and doc tests the job used to hit the old 30 minute limit and was
-    # cancelled in the cache save step although every test had passed.
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
       # project never uses before building; it frees about 25 GB.
-      - name: Free disk space
+      - name: Free disk space (in the background, while checkout and the cache restore run)
         run: |
           df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          sudo docker image prune --all --force || true
-          df -h /
+          nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost > /dev/null 2>&1 &
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-test
-          # Only main saves the cache: pull requests restore it, and saving a large
-          # cache on every PR push costs minutes at the end of the slowest job.
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          # Only main saves the cache (from shard 1; every shard builds the same thing):
+          # pull requests restore it, and saving a large cache on every PR push costs
+          # minutes at the end of the slowest job.
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
-      - run: cargo nextest run --workspace --exclude novo-cfd --no-fail-fast
-      - run: cargo test --workspace --exclude novo-cfd --doc
+      - name: Wait for the disk cleanup
+        run: |
+          while pgrep -x rm > /dev/null; do sleep 2; done
+          df -h /
+      - run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
+      - if: matrix.shard == 1
+        run: cargo test --workspace --exclude novo-cfd --doc
 
-  # novo-cfd holds the physics validation runs (minutes each), split in three
-  # shards cut by test (nextest partitions the list, so a new test is always
-  # in exactly one shard). Skipped on pull requests that cannot affect it.
+  # The name the merge leads and branch protection know: green when every shard passed.
+  test-all:
+    name: test (workspace)
+    needs: test
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "workspace test shards: ${{ needs.test.result }}"
+          [ "${{ needs.test.result }}" = success ]
+
+  # novo-cfd holds the physics validation runs (minutes each). Four shards by test binary (the two slowest tests, 7 and 10 minutes, get one each): the
+  # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
+  # 1 to 5 minutes each) and the last shard runs every other test, so a new test binary is
+  # always in exactly one shard. (A round-robin cut by test put four of them in one shard.)
+  # Skipped on pull requests that cannot affect novo-cfd.
   test-cfd:
-    name: test (cfd ${{ matrix.shard }}/3)
+    name: test (cfd ${{ matrix.name }})
     needs: changes
     if: needs.changes.outputs.cfd == 'true'
     runs-on: ubuntu-latest
@@ -151,7 +180,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        include:
+          - name: fan cabinet
+            filter: 'test(fan_cooled_cabinet_steady_agrees_with_the_march)'
+          - name: fan cabinet porous duct
+            filter: 'test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march)'
+          - name: validation runs
+            filter: '(binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan)) & not (test(fan_cooled_cabinet_steady_agrees_with_the_march) | test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march))'
+          - name: rest
+            filter: 'not (binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan) | test(fan_cooled_cabinet_steady_agrees_with_the_march) | test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march))'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -162,8 +199,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
-      - run: cargo nextest run -p novo-cfd --partition count:${{ matrix.shard }}/3 --no-fail-fast
-      - if: matrix.shard == 1
+      - run: cargo nextest run --no-tests=pass -p novo-cfd -E '${{ matrix.filter }}' --no-fail-fast
+      - if: matrix.name == 'rest'
         run: cargo test -p novo-cfd --doc
 
   # The controller add-on (lane C3): the engine is built to WebAssembly, packed with
@@ -248,14 +285,17 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
-  windows:
-    name: windows-latest
+  # Windows, in parallel jobs: clippy, and the tests in three nextest shards (one process per
+  # test, pipelined over all test binaries; `cargo test` ran the 419 binaries one after the
+  # other, 24 minutes in one job). `windows-latest` below is the one result to look at.
+  # novo-cfd's validation tests take over 35 minutes in a Windows debug build
+  # (run 39043670782 hit the timeout while passing); Linux runs them in
+  # shards, and the engine is pure Rust with no platform code.
+  windows-clippy:
+    name: windows clippy
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: windows-latest
-    # The tests alone took 30 to 36 minutes in runs 47072168378 and 47095428167; at 40
-    # the job was cancelled in the doc tests (main run 47095428167) and the cache was
-    # never saved. Same limit as the Linux workspace job.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -263,25 +303,48 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-clippy
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # Formatting is platform independent and already checked on Linux.
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      # novo-cfd's validation tests take over 35 minutes in a Windows debug build
-      # (run 39043670782 hit the timeout while passing); Linux runs them in
-      # three shards, and the engine is pure Rust with no platform code.
-      # --no-fail-fast: one run lists every failing test, not only the first binary's.
+
+  windows-test:
+    name: windows tests ${{ matrix.shard }}/3
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Same key as windows-pr.yml, so a pull request starts from the cache main saved.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-test
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
       # Not --all-targets: two example pairs share an output file name (demo in
       # novo-canvas and novo-thermal, gallery in novo-symbols and novo-theme), and
       # building both at once can fail with LNK1104 (main run 39508488067). Clippy
-      # above already compiles the examples; running them is not part of the tests.
+      # compiles the examples; running them is not part of the tests.
+      # --no-fail-fast: one run lists every failing test, not only the first binary's.
       # Both test steps keep their full output in a file and a final step copies the failure
       # lines (test names, panic messages, test binary) to the job summary: the Actions log tail
       # is clipped, so a flaky test used to leave no readable name (novo-app --lib, May-Oct 2026).
       - name: tests (lib, bins, integration)
         shell: pwsh
         run: |
-          cargo test --workspace --exclude novo-cfd --no-fail-fast --lib --bins --tests 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/tests.log"
+          cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --lib --bins --tests --no-fail-fast --color never --partition count:${{ matrix.shard }}/3 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/tests.log"
           exit $LASTEXITCODE
       - name: tests (doc)
+        if: matrix.shard == 1
         shell: pwsh
         run: |
           cargo test --workspace --exclude novo-cfd --no-fail-fast --doc 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/doctests.log"
@@ -294,6 +357,18 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: windows-test-logs
+          name: windows-test-logs-${{ matrix.shard }}
           path: ${{ runner.temp }}/*tests.log
           retention-days: 7
+
+  # The name the merge leads and branch protection know.
+  windows:
+    name: windows-latest
+    needs: [gate, windows-clippy, windows-test]
+    if: always() && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "clippy: ${{ needs.windows-clippy.result }}, tests: ${{ needs.windows-test.result }}"
+          [ "${{ needs.windows-clippy.result }}" = success ] && [ "${{ needs.windows-test.result }}" = success ]

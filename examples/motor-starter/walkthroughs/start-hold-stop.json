@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Start, hold and stop",
+  "description": "START pulls in the contactor, it seals itself in, the motor runs; STOP drops everything.",
+  "tail": 0.5,
+  "steps": [
+    {"t": 0.5, "do": "expect", "check": {"what": "motor", "device": "-M1", "is": "stopped"}, "note": "at rest"},
+    {"t": 1.0, "do": "operate", "device": "-S1", "operated": true},
+    {"t": 1.2, "do": "operate", "device": "-S1", "operated": false},
+    {"t": 1.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": true}, "note": "sealed in after START is released"},
+    {"t": 1.5, "do": "expect", "check": {"what": "motor", "device": "-M1", "is": "running"}},
+    {"t": 2.0, "do": "operate", "device": "-S0", "operated": true},
+    {"t": 2.2, "do": "operate", "device": "-S0", "operated": false},
+    {"t": 2.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}},
+    {"t": 2.5, "do": "expect", "check": {"what": "motor", "device": "-M1", "is": "stopped"}, "note": "STOP released and the motor stays off"}
+  ]
+}

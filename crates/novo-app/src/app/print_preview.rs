@@ -1227,7 +1227,7 @@ fn stroke_of(
     )
 }
 
-fn paint_primitive(
+pub(super) fn paint_primitive(
     painter: &egui::Painter,
     p: &novo_canvas::Primitive,
     map: &dyn Fn(Vec2) -> Pos2,
@@ -1297,7 +1297,7 @@ fn paint_primitive(
     }
 }
 
-fn paint_label(
+pub(super) fn paint_label(
     painter: &egui::Painter,
     l: &Label,
     map: &dyn Fn(Vec2) -> Pos2,
