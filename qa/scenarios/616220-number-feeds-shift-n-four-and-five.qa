@@ -26,6 +26,7 @@ wait 4
 key shift+n
 wait 10
 shot four-feeds-numbered
+check_layout
 expect_scene "feed L1"
 expect_scene "feed L2"
 expect_scene "feed L3"
