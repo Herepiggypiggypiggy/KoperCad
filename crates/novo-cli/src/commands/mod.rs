@@ -12,6 +12,7 @@ use crate::{Failure, exit};
 pub(crate) mod calc;
 pub(crate) mod check;
 pub(crate) mod commissioning;
+pub(crate) mod example;
 pub(crate) mod export;
 pub(crate) mod import;
 pub(crate) mod info;

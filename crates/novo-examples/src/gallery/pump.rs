@@ -11,7 +11,7 @@ use novo_core::{
 use super::kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
-pub(crate) const PUMP_EXAMPLE_NAME: &str = "Pump station (example)";
+pub const PUMP_EXAMPLE_NAME: &str = "Pump station (example)";
 
 const DESCRIPTION: &str = "Pump station: 32 A incoming switch, two 2.2 kW pumps on frequency \
     drives with screened motor cables, a pressure transmitter and a dry-run float switch, 24 V DC \
@@ -146,7 +146,7 @@ const CABLE_SENSOR: Article = Article {
 };
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_pump_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_pump_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {

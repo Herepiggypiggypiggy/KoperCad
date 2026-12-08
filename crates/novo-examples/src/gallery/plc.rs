@@ -16,7 +16,7 @@ use novo_symbols::{Library, Pack};
 use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
-pub(crate) const PLC_EXAMPLE_NAME: &str = "PLC cabinet (example)";
+pub const PLC_EXAMPLE_NAME: &str = "PLC cabinet (example)";
 
 const DESCRIPTION: &str = "PLC cabinet for a conveyor and mixing line: 230 V incoming, 24 V DC \
     supply with three protected branches, a CPU, a 16 input, an 8 output and a 4 analog input \
@@ -183,7 +183,7 @@ const CABLE_4: Article = Article {
 };
 
 /// A PLC card's catalog-like part: planning values and its channel layout.
-pub(in crate::app) fn card_part(
+pub fn card_part(
     tx: &mut Tx<'_>,
     order: &str,
     description: &str,
@@ -212,7 +212,7 @@ pub(in crate::app) fn card_part(
 }
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_plc_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_plc_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {
@@ -238,7 +238,7 @@ pub(crate) fn build_plc_example(doc: &mut Document) -> ModelResult<novo_core::Ch
 }
 
 /// Where a pin is on its page.
-pub(in crate::app) fn pin_at(kit: &Kit<'_, '_>, symbol: SymbolId, pin: u16) -> (f64, f64) {
+pub fn pin_at(kit: &Kit<'_, '_>, symbol: SymbolId, pin: u16) -> (f64, f64) {
     let at = kit
         .tx
         .project()
@@ -251,7 +251,7 @@ pub(in crate::app) fn pin_at(kit: &Kit<'_, '_>, symbol: SymbolId, pin: u16) -> (
 /// `pin` of `symbol` and wired to it. `origin` is where the channel symbol
 /// goes, `rotation` how it is turned.
 #[allow(clippy::too_many_arguments)]
-pub(in crate::app) fn to_channel(
+pub fn to_channel(
     kit: &mut Kit<'_, '_>,
     card: DeviceId,
     signal: (SymbolId, u16),
@@ -285,7 +285,7 @@ pub(in crate::app) fn to_channel(
 /// field, a terminal back and the DI channel under it. Returns the two wires
 /// that go out to the field (they run in a cable).
 #[allow(clippy::too_many_arguments)]
-pub(in crate::app) fn input_column(
+pub fn input_column(
     kit: &mut Kit<'_, '_>,
     card: DeviceId,
     strip: DeviceId,
