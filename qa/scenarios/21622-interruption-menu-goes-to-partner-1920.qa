@@ -1,0 +1,23 @@
+@title Right click on an interruption point offers Go to partner
+@area Schematic
+@sizes 1920x1080
+# T5 wiring: the jump to the wire's other page was only on the G key and the reference note.
+click_text "New project"
+wait 20
+key q
+text interruption
+key Return
+click 600 300
+wait 5
+key Escape
+wait 5
+key Escape
+wait 5
+click 600 308 right
+wait 10
+click_text "More"
+wait 10
+shot menu
+expect "Go to partner"
+expect "Rename"
+check_layout
