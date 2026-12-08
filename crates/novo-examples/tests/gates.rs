@@ -108,7 +108,10 @@ fn the_scorecard_is_not_worse_than_the_baseline() {
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let baseline = std::fs::read_to_string(repo.join("examples/baseline.txt"))
         .expect("examples/baseline.txt (kopercad-cli example baseline --update)");
-    let roots = Roots { repo };
+    let roots = Roots {
+        repo,
+        evidence: None,
+    };
     let reports: Vec<_> = novo_examples::registry()
         .iter()
         .map(|s| gates::run(s, &roots))
