@@ -8,7 +8,7 @@ use novo_core::{
     DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx,
 };
 
-use super::kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Article, Finish, Kit, Parts, add_page, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const PUMP_EXAMPLE_NAME: &str = "Pump station (example)";
@@ -154,15 +154,12 @@ pub(crate) fn build_pump_example(doc: &mut Document) -> ModelResult<novo_core::C
         }
         draw(tx)?;
         super::kit::fill_sections(tx, 0.75)?;
-        let (plate, enclosure) = enclosure((760.0, 960.0), (800.0, 1000.0, 300.0));
         super::kit::finish(
             tx,
             &Finish {
                 name: PUMP_EXAMPLE_NAME,
                 description: DESCRIPTION,
                 cabinet: "+CAB",
-                plate,
-                enclosure,
                 supply_v: 400.0,
                 short_circuit_ka: 10.0,
             },

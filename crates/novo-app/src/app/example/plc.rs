@@ -13,7 +13,7 @@ use novo_plc::ChannelType;
 use novo_plc::commands::{NewCardLayout, add_card, to_plc};
 use novo_symbols::{Library, Pack};
 
-use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Article, End, Finish, Kit, Parts, add_page, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const PLC_EXAMPLE_NAME: &str = "PLC cabinet (example)";
@@ -220,15 +220,12 @@ pub(crate) fn build_plc_example(doc: &mut Document) -> ModelResult<novo_core::Ch
         }
         draw(tx)?;
         super::kit::fill_sections(tx, 0.75)?;
-        let (plate, enclosure) = enclosure((600.0, 760.0), (600.0, 800.0, 250.0));
         super::kit::finish(
             tx,
             &Finish {
                 name: PLC_EXAMPLE_NAME,
                 description: DESCRIPTION,
                 cabinet: "+CAB",
-                plate,
-                enclosure,
                 supply_v: 230.0,
                 short_circuit_ka: 6.0,
             },

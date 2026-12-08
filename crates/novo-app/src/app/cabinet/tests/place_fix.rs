@@ -33,6 +33,23 @@ fn place_all_on_the_example_keeps_breakers_above_terminals() {
     let ids: Vec<u64> = layout.placements.iter().map(|p| p.id).collect();
     d.app.cabinet_ask(Ask::Remove(ids), Some(cab), None, &[]);
     d.frame();
+    // The example's ducts are cut to its rows: with the devices gone and the ducts taken away,
+    // Place all plans the rows again over the rails that stay.
+    let ducts: Vec<_> = novo_layout::model::load(project(&d), cab).unwrap().ducts;
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Remove ducts", |tx| {
+            for duct in ducts {
+                tx.execute(novo_core::Command::DeleteRail {
+                    rail: novo_core::RailId::from(duct.id),
+                })?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    d.frame();
     let layout = novo_layout::model::load(project(&d), cab);
     let cands = novo_layout::model::candidates(project(&d), cab);
     d.app.cabinet_ask(Ask::PlaceAll, Some(cab), layout, &cands);
@@ -49,8 +66,6 @@ fn place_all_on_the_example_keeps_breakers_above_terminals() {
             .raw();
         layout.placements.iter().find(|p| p.id == id).unwrap().y
     };
-    // The plate still has the example's ducts, which cut it into bands; the
-    // zones hold over the whole plate all the same.
     assert!(!layout.ducts.is_empty());
     assert!(y_of(&d, "-F1") < y_of(&d, "-K1"), "breakers above relays");
     assert!(y_of(&d, "-K1") < y_of(&d, "-X1"), "terminals at the bottom");

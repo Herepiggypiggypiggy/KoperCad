@@ -1561,15 +1561,32 @@ fn emit(
         // both ends (what the cut list would buy), not run the full width of
         // the plate for two devices. A device dropped past its end makes it
         // longer (`mount::snap_to_rail_extending`).
+        //
+        // It also starts where its first device does (less the end
+        // allowance), not at the plate edge: a row whose devices sit to the
+        // right would otherwise get a bar as long as the plate for one
+        // small device.
+        let first = row
+            .items
+            .iter()
+            .map(|(_, at)| *at)
+            .fold(f64::INFINITY, f64::min);
+        let start = if first.is_finite() {
+            (first - crate::stock::RAIL_END_MM).max(0.0)
+        } else {
+            0.0
+        };
         let used = row
             .items
             .iter()
             .map(|(i, at)| at + specs[*i].size.width)
             .fold(0.0, f64::max);
-        let length = crate::stock::round_up(used + 2.0 * crate::stock::RAIL_END_MM).min(usable.w);
+        let first = if first.is_finite() { first } else { 0.0 };
+        let length = crate::stock::round_up(used - first + 2.0 * crate::stock::RAIL_END_MM)
+            .min(usable.w - start);
         plan.rails.push(Rail {
             id: rail,
-            x: usable.x,
+            x: usable.x + start,
             y: *y + row.height / 2.0,
             length,
             vertical: false,
@@ -1603,10 +1620,23 @@ fn emit(
         if let Some((py, p)) = previous {
             // Ducts end against the trunk's side, a T junction: they never
             // run through it.
+            let left = |r: &Row| {
+                r.items
+                    .iter()
+                    .map(|(_, at)| usable.x + at)
+                    .fold(f64::INFINITY, f64::min)
+            };
             let duct_x = if trunk {
                 full.x + strip / 2.0 + rules.duct_width / 2.0
             } else {
-                usable.x
+                // From just left of the first device of the two rows it
+                // serves, not from the plate edge.
+                let first = left(row).min(left(p));
+                if first.is_finite() {
+                    (first - DUCT_END_MM).max(usable.x)
+                } else {
+                    usable.x
+                }
             };
             // The ducts reach as far as the devices of the two rows they
             // serve (and a little past), not to the far edge of the plate.

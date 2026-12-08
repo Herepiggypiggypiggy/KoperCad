@@ -455,7 +455,8 @@ pub(in crate::app) fn size_strip(
     })
 }
 
-/// A cabinet with a mounting plate and a right-hinged door.
+/// A cabinet with a mounting plate and a right-hinged door: the template of the door and the
+/// room in front; the sizes are replaced by [`novo_layout::fit::size_and_place`].
 pub(in crate::app) fn enclosure(
     plate: (f64, f64),
     outside: (f64, f64, f64),
@@ -488,8 +489,6 @@ pub(in crate::app) struct Finish<'a> {
     pub description: &'a str,
     /// The cabinet's location tag (`+CAB`).
     pub cabinet: &'a str,
-    pub plate: MountingPlate,
-    pub enclosure: Enclosure,
     pub supply_v: f64,
     pub short_circuit_ka: f64,
 }
@@ -507,7 +506,8 @@ pub(in crate::app) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResul
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
     super::give_parts_their_data(tx)?;
-    let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
+    let (plate, template) = enclosure((600.0, 800.0), (640.0, 840.0, 260.0));
+    let cab = super::prepare_cabinet(tx, finish.cabinet, plate, &template)?;
     super::plan_cabinet(tx, cab)?;
     tx.set_info(|info| {
         info.name = finish.name.into();

@@ -7,7 +7,7 @@ use novo_core::{Document, PotentialKind, Result as ModelResult, Tx};
 
 use super::blocks::{self as b, Pots, TERM};
 use super::kit::End;
-use super::kit::{Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Finish, Kit, Parts, add_page, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const DOOR_EXAMPLE_NAME: &str = "Roller door (example)";
@@ -30,15 +30,12 @@ pub(crate) fn build_door_example(doc: &mut Document) -> ModelResult<novo_core::C
         }
         draw(tx)?;
         super::kit::fill_sections(tx, 0.75)?;
-        let (plate, enclosure) = enclosure((500.0, 600.0), (540.0, 640.0, 250.0));
         super::kit::finish(
             tx,
             &Finish {
                 name: DOOR_EXAMPLE_NAME,
                 description: DESCRIPTION,
                 cabinet: "+CAB",
-                plate,
-                enclosure,
                 supply_v: 400.0,
                 short_circuit_ka: 10.0,
             },

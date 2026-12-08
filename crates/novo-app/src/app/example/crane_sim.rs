@@ -25,7 +25,7 @@ use novo_editor::catalog::{model_groups, model_pins};
 use novo_symbols::Library;
 
 use super::crane::{CAB, FLD};
-use super::kit::{Col, End, Finish, Kit, enclosure, tag};
+use super::kit::{Col, End, Finish, Kit, tag};
 
 /// What the project is called.
 pub(crate) const CRANE_SIM_EXAMPLE_NAME: &str = "Overhead crane simulation (example)";
@@ -509,15 +509,12 @@ pub(crate) fn build_crane_sim_example(doc: &mut Document) -> ModelResult<novo_co
         super::crane::draw(tx, true)?;
         super::kit::fill_sections(tx, 0.75)?;
         machine(tx)?;
-        let (plate, enclosure) = enclosure((960.0, 1360.0), (1000.0, 1400.0, 300.0));
         super::kit::finish(
             tx,
             &Finish {
                 name: CRANE_SIM_EXAMPLE_NAME,
                 description: DESCRIPTION,
                 cabinet: "+CAB",
-                plate,
-                enclosure,
                 supply_v: 400.0,
                 short_circuit_ka: 10.0,
             },

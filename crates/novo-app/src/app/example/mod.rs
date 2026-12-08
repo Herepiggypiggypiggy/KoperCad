@@ -21,7 +21,7 @@ use novo_core::{
     StructureId, Tx, Value,
 };
 use novo_layout::enclosure::Enclosure;
-use novo_layout::model::{apply_plan, load, set_enclosure, set_plate};
+use novo_layout::model::{load, set_enclosure, set_plate};
 use novo_layout::rules::RuleSet;
 use novo_parts::{Catalog, DataSource, PartKey};
 
@@ -159,7 +159,8 @@ pub(super) fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
     let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
-    enclosure.front_clearance = Some(400.0);
+    // Less room in front than the open door needs: the example shows that problem as a flag.
+    enclosure.front_clearance = Some(250.0);
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
     // single part to read its footprint from: its own size, the 4 blocks of
@@ -291,9 +292,47 @@ pub(super) fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()>
             )?;
         }
     }
+    // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
+    // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
+    // door and front room the cabinet was prepared with.
     let layout = load(tx.project(), cab).expect("the plate was just set");
-    let (plan, _) = super::cabinet::rules::plan(tx.project(), cab, &layout, &RuleSet::standard());
-    apply_plan(tx, cab, &plan)
+    let template = layout.enclosure.expect("the enclosure was just set");
+    let mut catalog = novo_layout::sizing::EnclosureCatalog::new();
+    catalog.items = novo_layout::sizing::starter_sizes();
+    // The box also has to pass the heat engine: no device over its limit at the highest ambient.
+    // A box that does not cool a hot example (a drive cabinet) is the next stock size up; when
+    // none does, the smallest stays and the heat tools say what it needs.
+    let mut cool_enough = |project: &novo_core::Project| {
+        use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
+        use novo_thermal::{Options, simulate_steady_with};
+        let Ok(bridge) = scenario_from_project(project, cab, &BridgeOptions::default()) else {
+            return true;
+        };
+        let Ok(result) = simulate_steady_with(
+            &bridge.scenario,
+            Options {
+                bands: false,
+                advice: false,
+            },
+        ) else {
+            return true;
+        };
+        result
+            .devices
+            .iter()
+            .filter_map(|d| d.margin_k)
+            .all(|m| m >= 0.0)
+    };
+    novo_layout::fit::size_and_place_where(
+        tx,
+        cab,
+        &catalog,
+        &novo_layout::sizing::SizingRequest::default(),
+        &RuleSet::standard(),
+        &template,
+        &mut cool_enough,
+    )
+    .map(|_| ())
 }
 
 impl NovoApp {
@@ -481,6 +520,7 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 #[cfg(test)]
 mod tests {
+    mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;
