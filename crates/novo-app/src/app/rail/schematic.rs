@@ -310,6 +310,7 @@ impl NovoApp {
                 flyout: Vec::new(),
                 note: None,
             });
+            crate::app::panel::reserve_tool_bar(&ctx, 0.0);
             self.rail_draw(ui, &rail)
         } else {
             let words = match self.settings.dock_labels() {
@@ -322,6 +323,7 @@ impl NovoApp {
             self.wb.rail_rect = None;
             self.wb.rail_parts = None;
             ctx.data_mut(|d| d.insert_temp(egui::Id::new("panel_rail_right"), 0.0_f32));
+            crate::app::panel::reserve_tool_bar(&ctx, crate::app::rail::bar::HEIGHT);
             shown
         };
         let mut spots = shown.spots;
