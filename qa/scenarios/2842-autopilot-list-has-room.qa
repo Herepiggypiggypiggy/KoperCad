@@ -1,6 +1,7 @@
 @title Autopilot: the group list gets the dock's height and its first row can be opened
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Where it is: Reports > Bench output > Autopilot. The list of groups sits under the Accept buttons.
 open_starter_example
 wait 20

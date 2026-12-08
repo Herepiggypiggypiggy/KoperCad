@@ -1,6 +1,7 @@
 @title Bench: the readiness sentences are yellow triangle chips with the sentence in a popover (1920x1080)
 @area Reports
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # T12: "Before you print" shows triangle chips (wires without size, lengths estimated) instead of sentences; a click opens the sentence; Escape closes it; the fix button stays.
 open_starter_example
 wait 20

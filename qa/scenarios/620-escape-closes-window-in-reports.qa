@@ -1,5 +1,6 @@
 @title Escape closes a floating window while the Reports workspace is shown
 @area Workspaces
+@env KOPERCAD_MENU_NAMES=1
 # Click test finding C-01: the Reports list took Escape even with nothing to clear, so Standards check,
 # Bench output and the like stayed open and piled up over the report list.
 open_starter_example

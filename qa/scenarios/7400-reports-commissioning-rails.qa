@@ -1,6 +1,7 @@
 @title Reports and Commissioning rails (left edge)
 @area Layout
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane V3d of the visual redesign (docs/design/visual-redesign.md section 3.2).
 # The rail of the Reports workspace and of the Commissioning workspace.
 open_starter_example

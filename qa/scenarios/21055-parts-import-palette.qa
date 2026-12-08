@@ -1,6 +1,7 @@
 @title Parts import from the palette: the table importer, and no old error over it
 @area Parts
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Round 21: "import parts from a table" opens the table importer (not the folder one), and an error toast from an earlier try is gone when the dialog opens.
 open_starter_example
 wait 20

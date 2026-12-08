@@ -1,6 +1,7 @@
 @title The Defects and walk-throughs card docks at the right edge, folds and unfolds (1366x768)
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 open qa/fixtures/closed-winch-walk.novo
 wait 20
 click_text Simulate

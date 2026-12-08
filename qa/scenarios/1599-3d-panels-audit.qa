@@ -1,6 +1,7 @@
 @title 3D: heat and EMC switch off from the toolbar and stay off, one switch each
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The 3D toolbar's Heat and EMC are the only switches of those views: Heat off takes the strip, a finished result with its overlay and legend, and both panels with it; EMC off takes its panel and legend; neither comes back by itself. The Layers list reads in full (docs/design/3d-panels-audit.md).
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

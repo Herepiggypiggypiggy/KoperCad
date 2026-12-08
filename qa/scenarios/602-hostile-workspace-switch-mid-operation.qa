@@ -1,5 +1,6 @@
 @title Hostile: switch workspaces while placing, wiring and with menus open
 @area Hostile
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 key q

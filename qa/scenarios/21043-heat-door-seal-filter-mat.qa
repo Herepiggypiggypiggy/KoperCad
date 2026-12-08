@@ -1,6 +1,7 @@
 @title 3D Heat: door seal leaks and a dusty filter mat on a grille
 @area 3D
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # H4 (1920x1080; scenario 1861 covers the narrow window, where a dropdown closes under the click while the solver repaints): Vents and fans panel. The Door seal row turns leaks on with an IP class; a grille gets a filter mat with a dust slider. Both are model values.
 open_starter_example
 wait 20
