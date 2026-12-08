@@ -7,7 +7,7 @@
 #                                                 require the run to FAIL (proves the gate bites)
 #   scripts/qa-gate.sh --with-pending ...         also run <name>-pending.list (known red on main, see that file)
 #   scripts/qa-gate.sh --list                     print the scenario files of the list
-#   scripts/qa-gate.sh --select [--base REF] ...  the SELECTIVE gate: only the scenarios of the areas the change touches
+#   scripts/qa-gate.sh --select [--base REF [--head REF]] ...  the SELECTIVE gate: only the scenarios of the areas the change touches
 #                                                 plus the core (scripts/qa-select.sh, docs/testing/selective-gate.md);
 #                                                 writes selected.list to DIR. A run with nothing selected passes.
 #   scripts/qa-gate.sh --list-file FILE ...       run exactly the scenarios of FILE (use DIR/selected.list of the head's run
@@ -19,7 +19,7 @@
 # KOPERCAD_BIN_DIR, a virtual screen on Linux, Git Bash on Windows, no admin rights.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-name=restructure; out=""; prove=0; list=0; pending=0; select=0; base=""; listfile=""
+name=restructure; out=""; prove=0; list=0; pending=0; select=0; base=""; head=""; listfile=""
 while [ $# -gt 0 ]; do
   case $1 in
     --out) out=$2; shift 2 ;;
@@ -28,6 +28,7 @@ while [ $# -gt 0 ]; do
     --with-pending) pending=1; shift ;;
     --select) select=1; shift ;;
     --base) base=$2; shift 2 ;;
+    --head) head=$2; shift 2 ;;
     --list-file) listfile=$2; shift 2 ;;
     -*) echo "qa-gate: unknown option $1" >&2; exit 2 ;;
     *) name=$1; shift ;;
@@ -39,6 +40,7 @@ if [ "$select" = 1 ]; then
   [ -z "$listfile" ] || { echo "qa-gate: --select and --list-file exclude each other" >&2; exit 2; }
   sel=()
   [ -z "$base" ] || sel+=(--base "$base")
+  [ -z "$head" ] || sel+=(--head "$head")
   mode=$(scripts/qa-select.sh "${sel[@]}" --mode)
   listfile=$(mktemp)
   explainf=$(mktemp)
@@ -55,7 +57,11 @@ lists=("$file")
 while IFS= read -r l; do
   l=${l%$'\r'}
   case $l in ''|'#'*) continue ;; esac
-  [ -f "qa/scenarios/$l" ] || { echo "qa-gate: $file names $l, which does not exist (renamed? see qa/scenarios/numbers-alias.txt)" >&2; exit 2; }
+  if [ ! -f "qa/scenarios/$l" ]; then
+    # A list file comes from the head's run: a scenario the change adds is not on clean main. Skip it there, say so.
+    if [ -n "$listfile" ] && [ "$mode" = list-file ]; then echo "qa-gate: $l is not in this checkout (added by the change?): skipped" >&2; continue; fi
+    echo "qa-gate: $file names $l, which does not exist (renamed? see qa/scenarios/numbers-alias.txt)" >&2; exit 2
+  fi
   files+=("qa/scenarios/$l")
 done < <(cat "${lists[@]}")
 if [ "$list" = 1 ]; then printf '%s\n' "${files[@]#qa/scenarios/}"; exit 0; fi

@@ -22,6 +22,14 @@
 @group reports = Reports Export Files Revisions
 @group sim = Simulate Live Add-ons
 
+# ---- files the app embeds (include_str!): they ARE the program, so they select their window's scenarios ----
+docs/manual/*                  Help Search
+assets/whats-new.md            Start Help
+assets/lessons/*               Learn Learning Help
+assets/cogs/*                  @sim Schematic
+assets/eplan/*                 Import Fixtures Files
+assets/branding/*              @chrome Start Display
+
 # ---- nothing to run ----
 docs/*                         none
 handoff/*                      none
@@ -83,7 +91,7 @@ crates/novo-app/build.rs       full
 # ---- other things that are not the app ----
 scripts/*                      none
 tools/*                        none
-assets/*                       @chrome
+assets/*                       @chrome Display
 packaging/*                    Start
 installer/*                    Start
 .github/*                      none

@@ -7,10 +7,14 @@ areas a change touches, plus a small core, and keeps the full gate as a safety n
 
 ## The rule for a pull request
 
+Run in a scratch folder (outside the repository and off the mount), compare there, and copy only the reports to
+the mount. `qa-compare.sh` needs `results.json`; the evidence on the mount must not contain `results.json`, logs or
+`app.log` (the evidence rule).
+
 1. Select and run on the head:
 
    ```
-   scripts/qa-gate.sh --select --out /mnt/project-files/qa/pr<N>-<sha8>/head
+   scripts/qa-gate.sh --select --out /tmp/qa-pr<N>/head
    ```
 
    `--select` takes the files changed since the merge base with `origin/main` (add `--base REF` to choose another
@@ -19,21 +23,22 @@ areas a change touches, plus a small core, and keeps the full gate as a safety n
    `gate.md`. The first line of `gate.md` says `Selective QA gate (selective)` or, when a shared file forced the
    whole list, `Restructure gate`.
 
-2. Run the same scenarios on clean main and compare:
+2. Run the same scenarios on clean main (a clean checkout of main) and compare:
 
    ```
-   scripts/qa-gate.sh --list-file /mnt/project-files/qa/pr<N>-<sha8>/head/selected.list \
-       --out /mnt/project-files/qa/pr<N>-<sha8>/main        # in a clean checkout of main
-   scripts/qa-compare.sh .../head .../main
+   scripts/qa-gate.sh --list-file /tmp/qa-pr<N>/head/selected.list --out /tmp/qa-pr<N>/main
+   scripts/qa-compare.sh /tmp/qa-pr<N>/head /tmp/qa-pr<N>/main | tee /tmp/qa-pr<N>/compare.txt
    ```
 
    `qa-compare.sh` lists findings and failed runs sorted, and says NEW, FIXED or SAME against main for the
    scenarios both ran. It exits 1 when the head has a failed run or an S1 to S3 finding that main does not have
    (S4 "may overlap" notes are listed, never blocking). Name the main sha in the report.
 
-3. Put the `gate.md` first line, the `qa-compare.sh` result and the sha of the head in the pull request. The rest of
-   the evidence rule is unchanged (`qa/pr<N>-<sha8>/` on the mount only, `HEAD.txt`, 1366x768 and 1920x1080,
-   `check_layout`, a guard scenario that fails on main for a bug fix).
+3. Copy to `/mnt/project-files/qa/pr<N>-<sha8>/` only: `head/` and `main/` with `report.md`, `gate.md`,
+   `selected.list`, `selection.txt`, `timings.tsv` and the screenshots under `shots/` (not `results.json`, `logs/`,
+   `app.log`), plus `compare.txt`, `HEAD.txt` and a `README.md` naming the head and main shas. Put the `gate.md`
+   first line, the `qa-compare.sh` result and the sha of the head in the pull request. The rest of the evidence rule
+   is unchanged (1366x768 and 1920x1080, `check_layout`, a guard scenario that fails on main for a bug fix).
 
 A change that no scenario can notice (docs, handoff, tests, scripts that are not QA) selects nothing:
 `--select` says so and passes, so say that in the pull request instead of showing a run.

@@ -32,6 +32,7 @@ out=$(scripts/qa-select.sh --files qa/gates/select-cases/pr2594-bottom-tool-bar.
 for c in 9202-terminals-toolbar-one-row.qa 2032-devices-drawer-tick-location-wide.qa; do
   grep -qx "$c" <<< "$out" && ok "PR 2594 change selects $c" || bad "PR 2594 change must select $c"
 done
+[ "$(sel docs/manual/anything.md | grep -c '^80-manual-help.qa$')" = 1 ] && ok "an embedded manual page selects the Help scenarios" || bad "docs/manual must select the Help scenarios"
 # a changed scenario always runs
 printf '%s\n' qa/scenarios/01-start-and-example.qa crates/novo-app/src/app/heat/mod.rs | scripts/qa-select.sh --files - | grep -qx 01-start-and-example.qa && ok "a changed scenario runs" || bad "a changed scenario must run"
 [ "$fails" = 0 ] && echo "select tests: ok" || { echo "select tests: $fails FAILED"; exit 1; }
