@@ -283,6 +283,8 @@ fn lint_links(
             None
         }
         Some(ProjectRef::Example) => example.cloned(),
+        // Built by the program from its spec; the replay gate plays it for real.
+        Some(ProjectRef::Gallery(_)) => None,
         Some(ProjectRef::Blank) => Some(Project::new("Blank")),
         Some(ProjectRef::File(path)) => match Project::from_json(&files[path]) {
             Ok(p) => Some(p),

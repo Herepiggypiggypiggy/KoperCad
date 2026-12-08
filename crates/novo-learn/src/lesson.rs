@@ -124,7 +124,8 @@ pub struct Lesson {
     pub needs: Vec<String>,
     #[serde(default)]
     pub next: Vec<String>,
-    /// `project.json`, a relative path, `@example` or `@blank`.
+    /// `project.json`, a relative path, `@example`, `@example:<id>` (a spec-built
+    /// shipped example, for instance `@example:roller-door`) or `@blank`.
     #[serde(default = "default_project")]
     pub project: String,
     /// The same drawing at the end of the lesson, for "Open finished
@@ -725,10 +726,15 @@ impl Lesson {
                 || path.contains(':')
                 || path.starts_with('@'))
         };
-        if self.project != "@example" && self.project != "@blank" && !plain_path(&self.project) {
+        let gallery = self.project.strip_prefix("@example:").is_some_and(is_id);
+        if self.project != "@example"
+            && self.project != "@blank"
+            && !gallery
+            && !plain_path(&self.project)
+        {
             return Err(invalid(
                 format!("lesson `{}`", self.id),
-                "project is a relative path, @example or @blank",
+                "project is a relative path, @example, @example:<id> or @blank",
             ));
         }
         if let Some(finished) = &self.finished

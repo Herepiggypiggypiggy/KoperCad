@@ -169,6 +169,8 @@ impl Term {
 pub enum ProjectRef {
     /// The built-in motor starter, as Open example builds it.
     Example,
+    /// A shipped example built from its spec (`@example:<id>`).
+    Gallery(String),
     /// A fresh project with one empty page.
     Blank,
     /// A JSON project among the files, by its path.
@@ -440,6 +442,9 @@ fn resolve_project(files: &Files, dir: &str, project: &str) -> Option<ProjectRef
     match project {
         "@example" => return Some(ProjectRef::Example),
         "@blank" => return Some(ProjectRef::Blank),
+        other if other.starts_with("@example:") => {
+            return Some(ProjectRef::Gallery(other["@example:".len()..].to_owned()));
+        }
         _ => {}
     }
     let mut parts: Vec<&str> = vec![dir];
