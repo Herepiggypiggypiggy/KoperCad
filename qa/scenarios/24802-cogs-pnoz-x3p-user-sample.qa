@@ -1,11 +1,17 @@
 @title Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output
 @area Schematic
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The device is a custom device with the sample's terminals; the cog is the sample TOML and
 # Structured Text unchanged. Rest: 41-42 closed (red lamp), 13-14 open, Y32 low.
 open qa/fixtures/cog-pnoz-x3p.novo
 wait 30
 key shift+l
+wait 30
+# The cog came with the project: the Cogs window asks before it runs.
+shot 0-asked
+expect "Came with this project"
+click_text Allow
 wait 30
 click_text Simulate
 wait 5

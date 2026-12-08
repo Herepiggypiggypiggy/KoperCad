@@ -1,6 +1,7 @@
 @title Tool dock: drag it by its background, it stays put; View > Reset panel layout brings it home
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The dock sits at the bottom of the canvas (Select at 413,716); its empty edge at (372,716) is the grip.
 open_starter_example
 wait 20

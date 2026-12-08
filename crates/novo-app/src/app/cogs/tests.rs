@@ -207,6 +207,7 @@ fn a_cog_runs_in_the_live_view_with_monitored_start() {
         .cogs
         .library
         .push((FILE.into(), Cog::from_texts(FILE, TOML, ST)));
+    d.app.wb.live.cogs.loaded = true;
     d.app.assign_cog(plant.relay, Some(FILE));
     rest(&mut d);
     assert!(!steps(&mut d, 10), "lamp off at rest");
@@ -379,8 +380,24 @@ fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file
     d.frame();
     d.frame();
     rest(&mut d);
-    assert!(!steps(&mut d, 10), "lamp off at rest");
     hold(&mut d, plant.start, true);
-    assert!(steps(&mut d, 10), "the embedded copy runs the device");
+    // A copy that came with the project does not run until the person allows it.
+    d.app.wb.live.cogs.window = false;
+    assert!(!steps(&mut d, 10), "an unknown embedded cog stays at rest");
+    assert_eq!(d.app.wb.live.cogs.pending.len(), 1);
+    assert!(d.app.wb.live.cogs.window, "the Cogs window opens to ask");
+    assert_eq!(d.app.wb.live.cogs.bench_mut().issues().len(), 1);
+    let id = d.app.wb.live.cogs.pending[0].1.clone();
+    d.app.wb.live.cogs.folder = None; // no trust file is written by the test
+    d.app.wb.live.cogs.allow(&id);
+    // Monitored start: a healthy scan with the start loop open comes first.
+    hold(&mut d, plant.start, false);
+    steps(&mut d, 5);
+    hold(&mut d, plant.start, true);
+    assert!(
+        steps(&mut d, 10),
+        "once allowed, the embedded copy runs the device"
+    );
+    assert!(d.app.wb.live.cogs.pending.is_empty());
     assert!(d.app.wb.live.cogs.bench_mut().issues().is_empty());
 }

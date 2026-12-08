@@ -80,6 +80,19 @@ fn embedded(project: &Project, file: &str) -> Option<Result<Cog, CogError>> {
     Some(Cog::from_texts(file, toml, st))
 }
 
+/// A copy runs when it is the one in the person's own cogs folder or they allowed it.
+fn trusted(
+    library: &[(String, Result<Cog, CogError>)],
+    allowed: &std::collections::BTreeSet<String>,
+    file: &str,
+    cog: &Cog,
+) -> bool {
+    allowed.contains(&trust_id(cog))
+        || library
+            .iter()
+            .any(|(n, r)| n == file && r.as_ref().is_ok_and(|c| trust_id(c) == trust_id(cog)))
+}
+
 /// What the live view keeps about cogs.
 #[derive(Default)]
 pub(crate) struct CogsLive {
@@ -94,6 +107,43 @@ pub(crate) struct CogsLive {
     copies: std::collections::BTreeMap<String, u64>,
     /// What the last import or example write said.
     note: String,
+    /// Digests of embedded copies the person has allowed (kept in `trusted.txt` of the cogs folder).
+    allowed: std::collections::BTreeSet<String>,
+    /// Cogs that came with the open project and have not been allowed yet: file, digest, summary.
+    pending: Vec<(String, String, String)>,
+}
+
+/// The file in the cogs folder that remembers which embedded copies were allowed.
+const TRUST_FILE: &str = "trusted.txt";
+
+fn read_allowed(folder: &std::path::Path) -> std::collections::BTreeSet<String> {
+    std::fs::read_to_string(folder.join(TRUST_FILE))
+        .unwrap_or_default()
+        .lines()
+        .take(4096)
+        .map(|l| l.trim().to_owned())
+        .filter(|l| l.len() == 64 && l.bytes().all(|b| b.is_ascii_hexdigit()))
+        .collect()
+}
+
+/// SHA-256 of the two texts: what "allowed" means, so a lookalike cannot borrow an allowance.
+fn trust_id(cog: &Cog) -> String {
+    use sha2::{Digest, Sha256};
+    let mut h = Sha256::new();
+    h.update(cog.toml.as_bytes());
+    h.update([0u8]);
+    h.update(cog.st.as_bytes());
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// One line for the confirmation row: what the cog binds and how big its program is.
+fn summary(cog: &Cog) -> String {
+    format!(
+        "{} in, {} out, program {} bytes",
+        cog.spec.inputs.len(),
+        cog.spec.outputs.len(),
+        cog.st.len()
+    )
 }
 
 impl CogsLive {
@@ -101,6 +151,7 @@ impl CogsLive {
     pub(super) fn reload(&mut self) {
         self.folder = cog_folder();
         self.library = self.folder.as_deref().map(list_cogs).unwrap_or_default();
+        self.allowed = self.folder.as_deref().map(read_allowed).unwrap_or_default();
         self.loaded = true;
         // Devices that name a library cog bind to the new text.
         self.synced = None;
@@ -114,17 +165,41 @@ impl CogsLive {
         }
         if self.synced != Some(project.revision()) {
             let library = &self.library;
-            self.bench
-                .sync(project, &|file| match embedded(project, file).or_else(|| {
-                    library
-                        .iter()
-                        .find(|(n, _)| n == file)
-                        .map(|(_, r)| r.clone())
-                }) {
-                    Some(Ok(cog)) => Ok(cog),
-                    Some(Err(e)) => Err(e.to_string()),
+            let allowed = &self.allowed;
+            let mut pending: Vec<(String, String, String)> = Vec::new();
+            self.bench.sync(project, &|file| {
+                if let Some(copy) = embedded(project, file) {
+                    return match copy {
+                        Ok(cog) if trusted(library, allowed, file, &cog) => Ok(cog),
+                        Ok(_) => Err("came with the project: allow it in Cogs first".into()),
+                        Err(e) => Err(e.to_string()),
+                    };
+                }
+                match library.iter().find(|(n, _)| n == file) {
+                    Some((_, Ok(cog))) => Ok(cog.clone()),
+                    Some((_, Err(e))) => Err(e.to_string()),
                     None => Err("not found in the project or the cogs folder".into()),
-                });
+                }
+            });
+            for device in project.devices() {
+                let Some(Value::Text(t)) = device.properties.get(COG_KEY) else {
+                    continue;
+                };
+                let file = t.trim().to_owned();
+                if let Some(Ok(cog)) = embedded(project, &file)
+                    && !trusted(library, allowed, &file, &cog)
+                    && !pending
+                        .iter()
+                        .any(|(f, d, _)| *f == file && *d == trust_id(&cog))
+                    && pending.len() < 16
+                {
+                    pending.push((file, trust_id(&cog), summary(&cog)));
+                }
+            }
+            if !pending.is_empty() && pending != self.pending {
+                self.window = true;
+            }
+            self.pending = pending;
             self.copies = self
                 .bench
                 .devices()
@@ -153,6 +228,17 @@ impl CogsLive {
             }
             _ => None,
         }
+    }
+
+    /// Allows one embedded copy to run, now and in later sessions.
+    pub(super) fn allow(&mut self, id: &str) {
+        self.allowed.insert(id.to_owned());
+        if let Some(folder) = &self.folder {
+            let _ = std::fs::create_dir_all(folder);
+            let text: String = self.allowed.iter().map(|d| format!("{d}\n")).collect();
+            let _ = std::fs::write(folder.join(TRUST_FILE), text);
+        }
+        self.synced = None;
     }
 
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
@@ -360,6 +446,7 @@ impl NovoApp {
         let mut do_folder = false;
         let mut do_live = false;
         let mut assign: Option<Option<String>> = None;
+        let mut allow: Option<String> = None;
         let cogs = &self.wb.live.cogs;
         let folder_text = cogs
             .folder
@@ -391,6 +478,17 @@ impl NovoApp {
                 ui.weak(&folder_text);
                 if !cogs.note.is_empty() {
                     ui.label(&cogs.note);
+                }
+                for (file, id, what) in &cogs.pending {
+                    ui.horizontal(|ui| {
+                        ui.colored_label(
+                            ui.visuals().warn_fg_color,
+                            format!("Came with this project: {} ({what})", cog_title(file)),
+                        );
+                        if ui.button("Allow").clicked() {
+                            allow = Some(id.clone());
+                        }
+                    });
                 }
                 ui.separator();
                 match (&tag_of, &current_of) {
@@ -447,6 +545,9 @@ impl NovoApp {
             });
         if !open {
             self.wb.live.cogs.window = false;
+        }
+        if let Some(id) = allow {
+            self.wb.live.cogs.allow(&id);
         }
         if do_examples {
             self.cogs_add_examples();

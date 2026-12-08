@@ -1,5 +1,6 @@
 @title Project rules: a tag letter change is one named Undo step
 @area Schematic
+@env KOPERCAD_MENU_NAMES=1
 click_text "New project"
 wait 20
 key ctrl+k

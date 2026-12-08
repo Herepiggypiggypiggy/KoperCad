@@ -717,6 +717,37 @@ fn the_nameplate_lists_what_is_missing() {
 }
 
 #[test]
+fn installation_data_needs_the_fault_current_and_the_system_type() {
+    let mut g = golden();
+    assert_passes(&g, &id("installation-data"));
+    g.project_prop("plant.earthing", None);
+    g.project_prop("supply.short_circuit_ka", None);
+    assert_fails(
+        &g,
+        &id("installation-data"),
+        "not stated: short-circuit current of the supply, system type",
+    );
+}
+
+#[test]
+fn a_project_with_several_pages_needs_a_contents_page() {
+    let mut g = golden();
+    // One page: no document list is needed.
+    assert_passes_or_na(&g, &id("main-document"));
+    g.edit(|tx, _| tx.add_page("2").map(|_| ()));
+    assert_fails(&g, &id("main-document"), "No contents page");
+    g.edit(|tx, _| {
+        let page = tx.add_page("3")?;
+        tx.update::<novo_core::Page>(page, |p| {
+            p.kind = novo_core::PageKind::Generated {
+                generator: novo_core::CONTENTS_GENERATOR.to_owned(),
+            }
+        })
+    });
+    assert_passes(&g, &id("main-document"));
+}
+
+#[test]
 fn phase_sequence_needs_a_monitor_or_a_stated_no_risk() {
     let mut g = golden();
     assert_passes_or_na(&g, &id("phase-sequence"));

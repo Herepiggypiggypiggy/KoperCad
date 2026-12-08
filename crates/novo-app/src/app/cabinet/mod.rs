@@ -3294,7 +3294,13 @@ impl NovoApp {
                 },
             ));
         }
-        (!parts.is_empty()).then(|| format!("Not placed: {}", parts.join("; ")))
+        // Devices that did not fit have a way out: a bigger box.
+        let hint = if plan.unplaced.is_empty() {
+            ""
+        } else {
+            ". Size enclosure picks a box that holds them"
+        };
+        (!parts.is_empty()).then(|| format!("Not placed: {}{hint}", parts.join("; ")))
     }
 
     /// The plate the Cabinet shows, with its stored layout and the devices

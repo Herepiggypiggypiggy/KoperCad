@@ -2,6 +2,7 @@
 @area 3D
 @sizes 2560x1440
 @slow
+@env KOPERCAD_MENU_NAMES=1
 # README hero picture of the CFD airflow: heat cloud and moving flow lines over a packed cabinet, seen from low down, no warning triangles. The pictures are the frames of the animation.
 open qa/fixtures/showcase-airflow-cabinet.novo
 wait 20

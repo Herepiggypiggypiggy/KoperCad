@@ -537,6 +537,67 @@ fn symbolic_links_are_refused() {
     let _ = std::fs::remove_dir_all(elsewhere);
 }
 
+#[cfg(unix)]
+#[test]
+fn hard_links_are_refused() {
+    let dir = temp("hard");
+    let elsewhere = temp("hard-target");
+    std::fs::write(elsewhere.join("secret.st"), TIMED_ST).unwrap();
+    std::fs::hard_link(elsewhere.join("secret.st"), dir.join("on-delay.st")).unwrap();
+    std::fs::write(dir.join("t.cog.toml"), TIMED_TOML).unwrap();
+    assert!(
+        load_cog(&dir, "t.cog.toml")
+            .unwrap_err()
+            .0
+            .contains("hard link")
+    );
+    // A model file that is a second name of another file too.
+    std::fs::write(elsewhere.join("x.cog.toml"), TIMED_TOML).unwrap();
+    std::fs::hard_link(elsewhere.join("x.cog.toml"), dir.join("h.cog.toml")).unwrap();
+    assert!(load_cog(&dir, "h.cog.toml").is_err());
+    // A plain file next to them still loads.
+    std::fs::remove_file(dir.join("on-delay.st")).unwrap();
+    std::fs::write(dir.join("on-delay.st"), TIMED_ST).unwrap();
+    assert!(load_cog(&dir, "t.cog.toml").is_ok());
+    let _ = std::fs::remove_dir_all(dir);
+    let _ = std::fs::remove_dir_all(elsewhere);
+}
+
+/// The Windows main thread has 1 MiB of stack and the app parses on it. The deepest legal nesting
+/// (everything a 64 KiB program can hold) must be answered with an error, not a stack overflow.
+#[test]
+fn deep_nesting_does_not_overflow_a_one_mib_stack() {
+    let run = |st: String| {
+        std::thread::Builder::new()
+            .stack_size(1 << 20)
+            .spawn(move || {
+                let _ = Cog::from_texts("t.cog.toml", TIMED_TOML, &st);
+            })
+            .unwrap()
+            .join()
+            .is_ok()
+    };
+    let n = 60_000;
+    assert!(run(format!(
+        "PROGRAM P\nx := {}1{};\nEND_PROGRAM",
+        "(".repeat(n),
+        ")".repeat(n)
+    )));
+    assert!(run(format!(
+        "PROGRAM P\nx := {}TRUE;\nEND_PROGRAM",
+        "NOT ".repeat(15_000)
+    )));
+    assert!(run(format!(
+        "PROGRAM P\n{}END_IF;\nEND_PROGRAM",
+        "IF TRUE THEN\n".repeat(4_000)
+    )));
+    assert!(run(format!(
+        "PROGRAM P\n{}END_FOR;\nEND_PROGRAM",
+        "FOR i := 1 TO 2 DO\n".repeat(3_000)
+    )));
+    assert!(run("(".repeat(60_000)));
+}
+
 // ---- findings of the security review ------------------------------------
 
 #[test]
