@@ -457,13 +457,6 @@ potential = "+24V"
 at = [40.0, 24.0]
 
 [[element]]
-kind = "feed"
-page = "3"
-id = "s175"
-potential = "0V"
-at = [56.0, 24.0]
-
-[[element]]
 kind = "terminal"
 page = "3"
 id = "s177"
@@ -473,19 +466,10 @@ symbol = "terminal"
 at = [40.0, 56.0]
 
 [[element]]
-kind = "terminal"
-page = "3"
-id = "s179"
-strip = "=CNV+CAB-X2"
-name = "B1-"
-symbol = "terminal"
-at = [56.0, 56.0]
-
-[[element]]
 kind = "symbol"
 page = "3"
 id = "s183"
-symbol = "iec/sensors/photoelectric_pnp"
+symbol = "iec/sensors/proximity_no"
 at = [40.0, 92.0]
 tag = "=CNV+FLD-B1"
 
@@ -499,12 +483,11 @@ symbol = "terminal"
 at = [48.0, 130.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s189"
-potential = "B1:OUT"
+name = "B1:OUT"
 at = [48.0, 166.0]
-down = true
 
 [[element]]
 kind = "feed"
@@ -512,13 +495,6 @@ page = "3"
 id = "s192"
 potential = "+24V"
 at = [110.0, 24.0]
-
-[[element]]
-kind = "feed"
-page = "3"
-id = "s193"
-potential = "0V"
-at = [126.0, 24.0]
 
 [[element]]
 kind = "terminal"
@@ -530,19 +506,10 @@ symbol = "terminal"
 at = [110.0, 56.0]
 
 [[element]]
-kind = "terminal"
-page = "3"
-id = "s197"
-strip = "=CNV+CAB-X2"
-name = "B2-"
-symbol = "terminal"
-at = [126.0, 56.0]
-
-[[element]]
 kind = "symbol"
 page = "3"
 id = "s201"
-symbol = "iec/sensors/photoelectric_pnp"
+symbol = "iec/sensors/proximity_no"
 at = [110.0, 92.0]
 tag = "=CNV+FLD-B2"
 
@@ -556,12 +523,11 @@ symbol = "terminal"
 at = [118.0, 130.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s207"
-potential = "B2:OUT"
+name = "B2:OUT"
 at = [118.0, 166.0]
-down = true
 
 [[element]]
 kind = "feed"
@@ -569,13 +535,6 @@ page = "3"
 id = "s210"
 potential = "+24V"
 at = [180.0, 24.0]
-
-[[element]]
-kind = "feed"
-page = "3"
-id = "s211"
-potential = "0V"
-at = [196.0, 24.0]
 
 [[element]]
 kind = "terminal"
@@ -587,19 +546,10 @@ symbol = "terminal"
 at = [180.0, 56.0]
 
 [[element]]
-kind = "terminal"
-page = "3"
-id = "s215"
-strip = "=CNV+CAB-X2"
-name = "B3-"
-symbol = "terminal"
-at = [196.0, 56.0]
-
-[[element]]
 kind = "symbol"
 page = "3"
 id = "s219"
-symbol = "iec/sensors/photoelectric_pnp"
+symbol = "iec/sensors/proximity_no"
 at = [180.0, 92.0]
 tag = "=CNV+FLD-B3"
 
@@ -613,12 +563,11 @@ symbol = "terminal"
 at = [188.0, 130.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s225"
-potential = "B3:OUT"
+name = "B3:OUT"
 at = [188.0, 166.0]
-down = true
 
 [[element]]
 kind = "feed"
@@ -899,11 +848,12 @@ potential = "0V"
 at = [30.0, 136.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "5"
 id = "s304"
-potential = "B1:OUT"
-at = [90.0, 24.0]
+name = "B1:OUT"
+at = [90.0, 32.0]
+leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -921,11 +871,12 @@ potential = "0V"
 at = [90.0, 64.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "5"
 id = "s309"
-potential = "B2:OUT"
-at = [130.0, 24.0]
+name = "B2:OUT"
+at = [130.0, 32.0]
+leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -943,11 +894,12 @@ potential = "0V"
 at = [130.0, 64.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "5"
 id = "s315"
-potential = "B3:OUT"
-at = [170.0, 24.0]
+name = "B3:OUT"
+at = [170.0, 32.0]
+leaves_down = true
 
 [[element]]
 kind = "symbol"

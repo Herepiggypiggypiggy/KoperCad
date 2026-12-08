@@ -397,27 +397,14 @@ mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "s175:1"
-to = "s179:1"
-mm2 = 0.75
-
-[[wire]]
-page = "3"
 from = "s177:2"
-to = "s183:1"
+to = "s183:13"
 mm2 = 0.75
 cable = "=CNV-W4"
 
 [[wire]]
 page = "3"
-from = "s179:2"
-to = "s183:3"
-mm2 = 0.75
-cable = "=CNV-W4"
-
-[[wire]]
-page = "3"
-from = "s183:4"
+from = "s183:14"
 to = "s185:1"
 mm2 = 0.75
 cable = "=CNV-W4"
@@ -436,27 +423,14 @@ mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "s193:1"
-to = "s197:1"
-mm2 = 0.75
-
-[[wire]]
-page = "3"
 from = "s195:2"
-to = "s201:1"
+to = "s201:13"
 mm2 = 0.75
 cable = "=CNV-W5"
 
 [[wire]]
 page = "3"
-from = "s197:2"
-to = "s201:3"
-mm2 = 0.75
-cable = "=CNV-W5"
-
-[[wire]]
-page = "3"
-from = "s201:4"
+from = "s201:14"
 to = "s203:1"
 mm2 = 0.75
 cable = "=CNV-W5"
@@ -475,27 +449,14 @@ mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "s211:1"
-to = "s215:1"
-mm2 = 0.75
-
-[[wire]]
-page = "3"
 from = "s213:2"
-to = "s219:1"
+to = "s219:13"
 mm2 = 0.75
 cable = "=CNV-W6"
 
 [[wire]]
 page = "3"
-from = "s215:2"
-to = "s219:3"
-mm2 = 0.75
-cable = "=CNV-W6"
-
-[[wire]]
-page = "3"
-from = "s219:4"
+from = "s219:14"
 to = "s221:1"
 mm2 = 0.75
 cable = "=CNV-W6"
@@ -865,21 +826,21 @@ description = "Belt 3 (discharge) motor cable 4G1.5"
 
 [[cable]]
 tag = "=CNV-W4"
-cores = ["BN", "BU", "BK"]
+cores = ["BN", "BK"]
 mm2 = 0.75
 length_m = 6.0
-description = "Belt 1 full sensor cable 3x0.75"
+description = "Belt 1 full sensor cable 2x0.75"
 
 [[cable]]
 tag = "=CNV-W5"
-cores = ["BN", "BU", "BK"]
+cores = ["BN", "BK"]
 mm2 = 0.75
 length_m = 7.0
-description = "Transfer occupied sensor cable 3x0.75"
+description = "Transfer occupied sensor cable 2x0.75"
 
 [[cable]]
 tag = "=CNV-W6"
-cores = ["BN", "BU", "BK"]
+cores = ["BN", "BK"]
 mm2 = 0.75
 length_m = 8.0
-description = "End of line full sensor cable 3x0.75"
+description = "End of line full sensor cable 2x0.75"
