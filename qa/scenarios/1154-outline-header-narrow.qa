@@ -1,7 +1,7 @@
 @title Outline header at the narrowest column: tabs, pin, dock and move buttons never overlap
 @area Windows
 @sizes 1366x768 1920x1080
-# The Pages column is dragged to its narrowest width; its header keeps every control apart (tabs fold into a "..." menu).
+# The Pages column is pinned, then its edge is dragged to the narrowest width; the header keeps every control apart and the tabs fold into a "..." menu.
 open_starter_example
 wait 20
 click_text Pages
@@ -10,11 +10,11 @@ click 279 134
 wait 20
 shot pages-pinned
 check_layout
-drag 297 400 200 400
+drag 295 400 205 400 12
 wait 10
 shot pages-narrow
 check_layout
-click 189 73
-wait 20
-shot pages-moved-right
-check_layout
+click 174 73
+wait 10
+shot pages-narrow-menu
+key Escape

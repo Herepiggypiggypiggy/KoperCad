@@ -327,7 +327,7 @@ impl NovoApp {
         let font = egui::FontId::proportional(13.0);
         let icon_w = |ui: &egui::Ui, text: String| {
             (ui.painter()
-                .layout_no_wrap(text, font.clone(), egui::Color32::WHITE)
+                .layout_no_wrap(text, font.clone(), crate::theme::ui_palette().text_primary)
                 .size()
                 .x
                 + 10.0)
