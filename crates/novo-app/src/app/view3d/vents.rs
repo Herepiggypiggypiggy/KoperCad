@@ -189,6 +189,7 @@ fn body(
         let role = crate::app::heat::openings::role_of(&spec, flow);
         let open = settings.selected == Some(i);
         ui.add_space(2.0);
+        let block_top = ui.cursor().top();
         ui.horizontal(|ui| {
             let c = role.rgb();
             ui.label(egui::RichText::new("●").color(egui::Color32::from_rgb(c[0], c[1], c[2])));
@@ -259,6 +260,33 @@ fn body(
             if edited != spec && remove.is_none() {
                 settings.begin_edit();
                 settings.vents[i] = edited;
+            }
+            // Just opened: bring the row and its form into view, the row at the top. The
+            // card above folds with an animation, so keep asking for a few frames.
+            let seen_id = egui::Id::new("vents_form_scrolled_to");
+            let (seen, frames): (usize, u8) = ui
+                .ctx()
+                .data(|d| d.get_temp(seen_id))
+                .filter(|(n, _)| *n == i)
+                .unwrap_or((i, 0));
+            if frames < 20 {
+                let r = egui::Rect::from_min_max(
+                    egui::pos2(ui.max_rect().left(), block_top),
+                    egui::pos2(ui.max_rect().right(), ui.cursor().top()),
+                );
+                ui.scroll_to_rect(r, Some(egui::Align::TOP));
+                ui.ctx()
+                    .data_mut(|d| d.insert_temp(seen_id, (seen, frames + 1)));
+                ui.ctx().request_repaint();
+            }
+        } else if settings.selected.is_none() {
+            let seen_id = egui::Id::new("vents_form_scrolled_to");
+            if ui
+                .ctx()
+                .data(|d| d.get_temp::<(usize, u8)>(seen_id))
+                .is_some()
+            {
+                ui.ctx().data_mut(|d| d.remove_temp::<(usize, u8)>(seen_id));
             }
         }
     }
