@@ -12,7 +12,7 @@ key Enter
 wait 10
 click_text "IEC 60204-1" #1
 wait 10
-scroll 1100 500 -1500
+scroll 1700 500 -1500
 wait 6
 shot standards-iec-17-2
 check_layout

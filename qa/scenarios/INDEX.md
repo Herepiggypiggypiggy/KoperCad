@@ -121,7 +121,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 16171-terminals-drawer-resize-1920 | The Terminals drawer can be dragged taller | Terminals | 1920x1080 |  | 9 | - |
 | 16172-cabinet-long-tag | A 220 character device tag is cut on the plate and shown whole in the Inspector | Cabinet | 1366x768 |  | 12 | - |
 | 16173-cabinet-long-tag-1920 | A 220 character device tag is cut on the plate and shown whole in the Inspector | Cabinet | 1920x1080 |  | 12 | - |
-| 16174-place-all-no-room | Place all on a plate too small for every device names "no room", not "too large" | Cabinet | both |  | 18 | - |
+| 16174-place-all-no-room | Place all on a plate too small for every device names "no room", not "too large" | Cabinet | both |  | 19 | - |
 | 16175-enclosure-csv-over-5000 | Enclosure list import skips a size over 5000 mm and says so | Cabinet | both |  | 15 | - |
 | 16176-heat-refuses-20m-enclosure | Heat run refuses an enclosure over 20 m on a side | Heat | both |  | 13 | - |
 | 16180-new-cabinet-window-ctrl-k-opens-command-search | New cabinet window: Ctrl+K opens command search instead of typing into the name | Hostile | both |  | 17 | - |
