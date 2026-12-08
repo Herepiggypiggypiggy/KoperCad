@@ -20,7 +20,7 @@ use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_st
 use super::plc::{card_part, input_column, pin_at, to_channel};
 
 /// What the project is called.
-pub(crate) const FILLING_EXAMPLE_NAME: &str = "Bottle filling line (example)";
+pub const FILLING_EXAMPLE_NAME: &str = "Bottle filling line (example)";
 
 const DESCRIPTION: &str = "Bottle filling line, the large example: infeed and outfeed belts, a \
     capper and a labeller on direct-on-line starters, the filler pump on a frequency drive with a \
@@ -35,7 +35,7 @@ const FLD: &str = "=FIL+FLD";
 const OP: &str = "=FIL+OP";
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_filling_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_filling_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {

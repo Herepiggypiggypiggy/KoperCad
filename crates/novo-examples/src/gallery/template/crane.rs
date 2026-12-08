@@ -17,7 +17,7 @@ use novo_parts::circuit_library;
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
 /// What a project from this template is called until it is renamed.
-pub(crate) const CRANE_TEMPLATE_NAME: &str = "New crane project";
+pub const CRANE_TEMPLATE_NAME: &str = "New crane project";
 
 const DESCRIPTION: &str =
     "Overhead crane: girder, hoist units, operator station and field devices.";
@@ -75,7 +75,7 @@ const TREE: &[Node] = &[
 
 /// How a motion is driven; picks the circuit its page carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) enum Drive {
+pub enum Drive {
     /// Pole-change motor on contactors, with a brake.
     #[default]
     TwoSpeed,
@@ -85,14 +85,14 @@ pub(crate) enum Drive {
 
 /// What the New crane project window asks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct CraneOptions {
+pub struct CraneOptions {
     /// Hoist units, 1 to [`MAX_HOIST_UNITS`].
     pub hoist_units: u8,
     pub hoist_drive: Drive,
     pub travel_drive: Drive,
 }
 
-pub(crate) const MAX_HOIST_UNITS: u8 = 4;
+pub const MAX_HOIST_UNITS: u8 = 4;
 
 impl Default for CraneOptions {
     fn default() -> Self {
@@ -140,7 +140,7 @@ fn tag(text: &str) -> DeviceTag {
 
 /// Builds the template into a project that has only its empty first page.
 /// `today` is the issue date the cover pages start with.
-pub(crate) fn build_crane_template_on(
+pub fn build_crane_template_on(
     doc: &mut Document,
     today: &str,
     options: CraneOptions,

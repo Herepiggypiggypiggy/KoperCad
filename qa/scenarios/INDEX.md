@@ -750,6 +750,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
 | 21618-wire-end-markers-keep-a-screen-size | Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1366x768 |  | 10 | - |
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
+| 21621-interruption-menu-goes-to-partner | Right click on an interruption point offers Go to partner | Schematic | 1366x768 |  | 19 | - |
+| 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -906,6 +908,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2507b-tree-schematic-only-project-1920 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1920x1080 |  | 7 | - |
 | 2508-tree-mixed-project-1366 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1366x768 |  | 14 | - |
 | 250801-start-cards-scale-and-preview | Templates and examples: cards scale with the window and a click previews the first page | Start | both |  | 38 | - |
+| 250802-start-preview-kept-on-disk | Templates and examples: a picked preview is kept in the per-user cache | Start | both |  | 12 | - |
 | 2508b-tree-mixed-project-1920 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1920x1080 |  | 12 | - |
 | 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |

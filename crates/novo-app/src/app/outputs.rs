@@ -114,17 +114,7 @@ impl NovoApp {
 /// Opens a file or folder with the system's own program (no elevation).
 #[cfg_attr(test, allow(dead_code))]
 pub(super) fn open_target(path: &Path) -> Result<(), String> {
-    let program = if cfg!(windows) {
-        "explorer"
-    } else if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    };
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    super::system_open::open_path(path)
         .map_err(|e| format!("could not open {}: {e}", path.display()))
 }
 
