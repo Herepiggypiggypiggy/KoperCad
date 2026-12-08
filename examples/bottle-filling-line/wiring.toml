@@ -626,7 +626,7 @@ cable = "=FIL-W5"
 [[wire]]
 page = "3"
 from = "s268:2"
-to = "s274:PE"
+to = "jpe"
 mm2 = 1.5
 via = [[88.0, 184.0], [64.0, 184.0]]
 cable = "=FIL-W5"
@@ -640,10 +640,16 @@ mm2 = 1.5
 [[wire]]
 page = "3"
 from = "s280:2"
-to = "s274:PE"
+to = "jpe"
 mm2 = 0.75
-via = [[104.0, 206.0], [64.0, 206.0]]
+via = [[104.0, 206.0]]
 cable = "=FIL-W5"
+
+[[wire]]
+page = "3"
+from = "jpe"
+to = "s274:PE"
+mm2 = 1.5
 
 [[wire]]
 page = "4"
