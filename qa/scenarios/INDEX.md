@@ -905,6 +905,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2507-tree-schematic-only-project-1366 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1366x768 |  | 9 | - |
 | 2507b-tree-schematic-only-project-1920 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1920x1080 |  | 7 | - |
 | 2508-tree-mixed-project-1366 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1366x768 |  | 14 | - |
+| 250801-start-cards-scale-and-preview | Templates and examples: cards scale with the window and a click previews the first page | Start | both |  | 38 | - |
 | 2508b-tree-mixed-project-1920 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1920x1080 |  | 12 | - |
 | 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
@@ -916,11 +917,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
 | 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
-| 2541-3d-edit-on-big-project-keeps-the-window-live | 3D view of a 600-page project: an edit builds on a worker and the old picture stays | Scale | both | slow | 29 | - |
+| 2541-3d-edit-on-big-project-keeps-the-window-live | 3D view of a 600-page project: an edit builds on a worker and the old picture stays | Scale | both | slow env | 30 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
 | 2555-standards-list-fills-the-pane-1366 | Standards check: the rule list uses the height of the pane instead of a short strip (1366) | Check | 1366x768 |  | 16 | - |
 | 2555b-standards-list-fills-the-pane-1920 | Standards check: the rule list uses the height of the pane instead of a short strip (1920) | Check | 1920x1080 |  | 15 | - |
 | 2561-assign-diode-gets-diodes-certain | Assign parts to all devices offers diodes for a diode, as Certain | Parts | both |  | 20 | - |
+| 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
@@ -1413,4 +1415,6 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9944-docked-macro-panes-reach-their-buttons | Docked Macros, Place from a list and Edit macro parameters reach their buttons | Windows | both |  | 65 | - |
 | 9945-cables-drawer-part-row-assigns | Cables drawer: a part row clicked in the picker assigns the part at 1366x768 | Cables | both |  | 14 | - |
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
+| 9950-navigator-cabinet-chevron-folds-1366 | Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1366x768 | env | 25 | - |
+| 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |

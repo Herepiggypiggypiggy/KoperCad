@@ -168,7 +168,16 @@ impl SceneJob {
         let spawned = std::thread::Builder::new()
             .name("scene-build".into())
             .spawn(move || {
+                let begun = Instant::now();
                 let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| build(&req)));
+                // Pacing for QA pictures: a build lasts at least this long, so the dot can be seen.
+                if let Some(ms) = std::env::var("KOPERCAD_SCENE_JOB_MIN_MS")
+                    .ok()
+                    .and_then(|v| v.parse::<u64>().ok())
+                {
+                    let min = std::time::Duration::from_millis(ms);
+                    std::thread::sleep(min.saturating_sub(begun.elapsed()));
+                }
                 let _ = tx.send(out);
                 wake.request_repaint();
             });
