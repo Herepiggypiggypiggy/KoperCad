@@ -962,8 +962,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26103-example-cabinet-right-sized | Example cabinets fit what is in them: starter and crane plates, rails cut to their devices | Cabinet | both |  | 28 | - |
 | 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
-| 26172-gallery-motor-control-centre | Example gate: Motor control centre (example) | Examples | both |  | 29 | - |
-| 26173-gallery-emc | Example gate: Drive and signals (EMC example) | Examples | both |  | 29 | - |
+| 26172-gallery-motor-control-centre | Example gate: Motor control centre (example) | Examples | both |  | 33 | - |
+| 26173-gallery-emc | Example gate: Drive and signals (EMC example) | Examples | both |  | 27 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |

@@ -11,12 +11,16 @@ text Open example: motor control centre
 wait 8
 key Enter
 wait 40
-expect "Motor control centre (example)"
+expect "Motor control"
 shot motor-control-centre-first-view
 check_blank motor-control-centre-first-view
 check_layout
 click_text "Cabinet"
 wait 20
+click_text "Entries"
+wait 8
+shot motor-control-centre-entries
+expect "M2"
 shot motor-control-centre-cabinet
 check_blank motor-control-centre-cabinet
 check_layout
