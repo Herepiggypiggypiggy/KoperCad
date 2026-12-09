@@ -1,4 +1,4 @@
-@title Example gate: Bottle filling line (example)
+@title Example gate: PLC cabinet (example)
 @area Examples
 # G-visual of docs/examples/PIPELINE.md: first page, cabinet, 3D and live view, layout checked at each stop.
 fresh
@@ -7,26 +7,26 @@ open_starter_example
 wait 20
 key ctrl+k
 wait 6
-text Open example: bottle filling line
+text Open example: PLC cabinet
 wait 8
 key Enter
 wait 40
-expect "Bottle filling line (example)"
-shot bottle-filling-line-first-view
-check_blank bottle-filling-line-first-view
+expect "PLC cabinet"
+shot plc-cabinet-first-view
+check_blank plc-cabinet-first-view
 check_layout
 click_text "Cabinet"
 wait 20
-shot bottle-filling-line-cabinet
-check_blank bottle-filling-line-cabinet
+shot plc-cabinet-cabinet
+check_blank plc-cabinet-cabinet
 check_layout
 click_text "3D"
 wait 30
-shot bottle-filling-line-3d
+shot plc-cabinet-3d
 check_layout
 click_text "Schematic"
 wait 15
 key shift+l
 wait 20
-shot bottle-filling-line-live
+shot plc-cabinet-live
 check_layout

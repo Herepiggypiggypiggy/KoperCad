@@ -8,7 +8,7 @@ Design: `docs/examples/PIPELINE.md`.
 - [x] Conveyor: sensors are switching contacts (a three-wire PNP load cannot be switched in the simulation), signals are interruption points, timer delays set, walkthrough
 - [x] Heat: terminal strips carry the maker's +110 C limit (Phoenix UT 2,5), so G-heat is done for every example
 - [x] Walkthroughs (conveyor start sequence, filling and PLC emergency stop relay), PLC programs `plc/program.st` run against the drawing (`tests/plc_programs.rs`)
-- [x] READMEs, goldens, QA scenarios 26171-26173, baseline updated
+- [x] READMEs, goldens, QA scenarios 26174-26176, baseline updated
 - [x] Cable entries: `entries = true` in cabinet.toml adds one gland per cable (supply cable included)
 - [ ] G-cabinet fill-low and oversized: the gate compares the plate with a different smallest-fit than the builder picks (cabinet-gate thread)
 - [ ] Real catalogue parts: starter catalogue has no 1.1 kW motor, 4-6.3 A MPCB, photoelectric sensor, PLC cards with channel layout; ask the parts lane or add cited catalogue entries

@@ -11,7 +11,7 @@ text Open example: conveyor line
 wait 8
 key Enter
 wait 40
-expect "Conveyor line (example)"
+expect "Conveyor line"
 shot conveyor-line-first-view
 check_blank conveyor-line-first-view
 check_layout
