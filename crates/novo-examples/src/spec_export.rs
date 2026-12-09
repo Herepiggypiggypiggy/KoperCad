@@ -17,9 +17,9 @@ use novo_core::{
 use novo_parts::{Catalog, PartKey};
 
 use crate::spec::{
-    ArticleSpec, CabinetFile, CablePartSpec, CableSpec, DeviceSpec, DevicesFile, DrawingFile,
-    Element, ExampleFile, PageSpec, PotentialKind as SpecKind, PotentialSpec, SCHEMA, StripSpec,
-    WireSpec, WiringFile,
+    ArticleSpec, CabinetFile, CablePartSpec, CableSpec, CardSpec, DeviceSpec, DevicesFile,
+    DrawingFile, Element, ExampleFile, PageSpec, PotentialKind as SpecKind, PotentialSpec, SCHEMA,
+    StripSpec, WireSpec, WiringFile,
 };
 
 /// The five spec files as text, and what could not be written.
@@ -116,6 +116,52 @@ pub fn export(project: &Project, id: &str) -> Exported {
         .map(|(tag, blocks)| StripSpec { tag, blocks })
         .collect();
 
+    // PLC cards: a Plc device whose part carries the channel layout.
+    let mut card_specs = Vec::new();
+    let mut card_tags: BTreeMap<novo_core::DeviceId, String> = BTreeMap::new();
+    for d in project.devices().filter(|d| d.kind == DeviceKind::Plc) {
+        let Some(part) = d
+            .parts
+            .first()
+            .and_then(|p| project.get::<novo_core::Part>(*p))
+        else {
+            continue;
+        };
+        let Some(channels) = part
+            .properties
+            .get(novo_plc::card::CHANNELS)
+            .and_then(|v| match v {
+                Value::Text(t) => Some(t.clone()),
+                _ => None,
+            })
+        else {
+            continue;
+        };
+        let station = match d.properties.get(novo_plc::card::STATION) {
+            Some(Value::Text(t)) => t.clone(),
+            _ => String::new(),
+        };
+        let slot = match d.properties.get(novo_plc::card::SLOT) {
+            Some(Value::Int(i)) => u16::try_from(*i).ok(),
+            _ => None,
+        };
+        card_tags.insert(d.id, d.tag.to_string());
+        card_specs.push(CardSpec {
+            tag: d.tag.to_string(),
+            description: d.description.clone(),
+            channels,
+            order: part.order_number.clone(),
+            part_description: part.description.clone(),
+            loss_w: part
+                .properties
+                .get("power_loss_w")
+                .and_then(num)
+                .unwrap_or(0.0),
+            station,
+            slot,
+        });
+    }
+
     // Elements.
     let key = |s: &SymbolInstance| s.symbol.0.clone();
     let mut elements = Vec::new();
@@ -186,6 +232,32 @@ pub fn export(project: &Project, id: &str) -> Exported {
                         name: name.clone(),
                         at: [o.x, o.y],
                         leaves_down: flipped,
+                    });
+                }
+                SymbolRole::Device { device, .. }
+                    if card_tags.contains_key(device)
+                        && s.properties.contains_key(novo_plc::card::CHANNEL) =>
+                {
+                    let channel = match s.properties.get(novo_plc::card::CHANNEL) {
+                        Some(Value::Text(t)) => t.clone(),
+                        _ => String::new(),
+                    };
+                    if s.placement.mirrored {
+                        notes.push(format!("channel {el_id} is mirrored: written unmirrored"));
+                    }
+                    elements.push(Element::Channel {
+                        page: page.clone(),
+                        id: el_id,
+                        card: card_tags[device].clone(),
+                        channel,
+                        symbol: key(s),
+                        at: [o.x, o.y],
+                        rotation: match s.placement.rotation {
+                            Rotation::R0 => 0,
+                            Rotation::R90 => 90,
+                            Rotation::R180 => 180,
+                            Rotation::R270 => 270,
+                        },
                     });
                 }
                 role => {
@@ -363,7 +435,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
     let mut tags_seen = BTreeSet::new();
     let mut all_devices: Vec<&Device> = project
         .devices()
-        .filter(|d| d.kind != DeviceKind::TerminalStrip)
+        .filter(|d| d.kind != DeviceKind::TerminalStrip && !card_tags.contains_key(&d.id))
         .collect();
     all_devices.sort_by_key(|d| d.id);
     for d in all_devices {
@@ -433,6 +505,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
             articles: articles.into_values().collect(),
             devices,
             cable_parts,
+            cards: card_specs,
         })),
         drawing: text(toml::to_string(&DrawingFile {
             elements,
@@ -457,6 +530,7 @@ fn tidy(text: &str) -> String {
         let empty_default = matches!(
             *line,
             "via = []"
+                | "auto_entries = false"
                 | "down = false"
                 | "pe = false"
                 | "leaves_down = false"

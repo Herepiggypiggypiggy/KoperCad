@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "name": "Emergency stop ok relay",
+ "description": "The emergency stop relay is on while the loop is closed.",
+ "tail": 0.5,
+ "steps": [
+  {
+   "t": 0.5,
+   "do": "expect",
+   "check": {
+    "what": "coil",
+    "device": "-K1",
+    "on": true
+   }
+  },
+  {
+   "t": 0.5,
+   "do": "expect",
+   "check": {
+    "what": "coil",
+    "device": "-K21",
+    "on": false
+   },
+   "note": "no program: the conveyor contactor is out"
+  }
+ ]
+}
