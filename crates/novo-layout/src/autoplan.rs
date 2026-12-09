@@ -92,6 +92,74 @@ pub fn surface_plans(
         .collect()
 }
 
+/// Share of a duct's cross-section the router lets wires take (the routing rules' default).
+const FILL_LIMIT: f64 = 0.5;
+/// Spare room kept in the trunk beyond the estimate, so the router's fill penalty (from 80 percent)
+/// does not push wires out of it.
+const HEADROOM: f64 = 1.2;
+/// Diameter of a wire without a size, mm (the router's default).
+const GUESSED_WIRE_MM: f64 = 3.0;
+/// Standard duct widths and the deepest standard duct, mm.
+const DUCT_WIDTHS_MM: [f64; 6] = [25.0, 40.0, 60.0, 80.0, 100.0, 120.0];
+const DUCT_DEEPEST_MM: f64 = 100.0;
+
+/// The cross-section (mm squared) the wires between the devices `ids` need at the duct fill
+/// limit: every wire with a pin on two of those devices, sized by its cross-section. Nearly every
+/// wire of a cabinet runs between rows, because the rows are sorted by kind, so all of them have
+/// to pass the trunk that joins the rows: this is the trunk's demand, an upper estimate.
+fn wire_demand_mm2(project: &Project, ids: &std::collections::BTreeSet<u64>) -> f64 {
+    let device_of = |e: &novo_core::Endpoint| {
+        let pin = e.as_pin()?;
+        let symbol = project.symbol(pin.symbol)?;
+        match &symbol.role {
+            novo_core::SymbolRole::Device { device, .. } => Some(device.raw()),
+            novo_core::SymbolRole::Terminal { .. } => Some(
+                project
+                    .terminal(symbol.terminal_of_pin(pin.pin)?)?
+                    .strip
+                    .raw(),
+            ),
+            _ => None,
+        }
+    };
+    let mut area = 0.0;
+    for w in project.wires() {
+        let (Some(a), Some(b)) = (device_of(&w.from), device_of(&w.to)) else {
+            continue;
+        };
+        if a == b || !ids.contains(&a) || !ids.contains(&b) {
+            continue;
+        }
+        let section = w.cross_section_mm2.or_else(|| {
+            let (cable, core) = project.core_of_wire(w.id)?;
+            project.cable(cable)?.cores.get(core)?.cross_section_mm2
+        });
+        let d = section
+            .filter(|s| s.is_finite() && *s > 0.0)
+            .map_or(GUESSED_WIRE_MM, |s| {
+                2.0 * (s / std::f64::consts::PI).sqrt() + 1.6
+            });
+        area += std::f64::consts::FRAC_PI_4 * d * d;
+    }
+    area / FILL_LIMIT * HEADROOM
+}
+
+/// The smallest standard cross-section (width, height) of at least `need` mm squared, as narrow
+/// as possible (depth costs no plate area), no deeper than [`DUCT_DEEPEST_MM`] and never smaller
+/// than `least`. The widest standard duct when nothing holds `need`.
+pub(crate) fn trunk_section(need: f64, least: (f64, f64)) -> (f64, f64) {
+    for width in DUCT_WIDTHS_MM {
+        if width < least.0 {
+            continue;
+        }
+        let height = ((need / width / 20.0).ceil() * 20.0).max(least.1);
+        if height <= DUCT_DEEPEST_MM {
+            return (width, height);
+        }
+    }
+    (DUCT_WIDTHS_MM[DUCT_WIDTHS_MM.len() - 1], DUCT_DEEPEST_MM)
+}
+
 /// The plan for the devices not yet placed, by the rules, below what is
 /// already on the plate; with the reason for every decision.
 pub fn plan(
@@ -101,6 +169,24 @@ pub fn plan(
     rules: &RuleSet,
 ) -> (Plan, Explanation) {
     let specs = surface_split(project, structure, layout).plate;
+    // The trunk is sized for the wires of the cabinet, not only for its devices: a hall of
+    // motor feeders puts hundreds of wires through it.
+    let ids: std::collections::BTreeSet<u64> = specs
+        .iter()
+        .map(|s| s.id)
+        .chain(layout.placements.iter().map(|p| p.id))
+        .collect();
+    let need = wire_demand_mm2(project, &ids);
+    let own = rules.duct_width * rules.duct_height;
+    let sized;
+    let rules = if need > own {
+        let mut r = rules.clone();
+        r.trunk = Some(trunk_section(need, (rules.duct_width, rules.duct_height)));
+        sized = r;
+        &sized
+    } else {
+        rules
+    };
     // Ducts and devices already on the plate are kept clear, not planned over:
     // what is left of the plate, wherever it is, takes the new devices.
     let blocked: Vec<_> = layout
@@ -130,4 +216,20 @@ pub fn plan(
         &specs,
     );
     (plan, why)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::trunk_section;
+
+    #[test]
+    fn the_trunk_grows_deeper_first_then_wider_and_stops_at_the_largest_standard_duct() {
+        assert_eq!(trunk_section(1000.0, (25.0, 60.0)), (25.0, 60.0));
+        assert_eq!(trunk_section(2300.0, (25.0, 60.0)), (25.0, 100.0));
+        assert_eq!(trunk_section(3000.0, (25.0, 60.0)), (40.0, 80.0));
+        assert_eq!(trunk_section(9000.0, (25.0, 60.0)), (100.0, 100.0));
+        assert_eq!(trunk_section(1.0e9, (25.0, 60.0)), (120.0, 100.0));
+        // A rule set with a wider duct is never narrowed.
+        assert_eq!(trunk_section(10.0, (40.0, 60.0)), (40.0, 60.0));
+    }
 }
