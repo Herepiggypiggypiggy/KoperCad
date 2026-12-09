@@ -1,0 +1,5 @@
+# Safety documentation pack: handoff
+Branch claude/project-thread-owgmzk (kopercad), PR 1 opened from it; see PROGRESS.md for the head.
+Code: novo-checks `safety_doc/{model,validation,pack,exchange}.rs`; novo-reports `safety_doc.rs` (sheet) + Dutch entries in `i18n/apply.rs` and `nl.json`; novo-app `app/safety/doc.rs` (window, export, import), button "Safety documentation" in Check > Safety functions, handover file `12 Safety documentation.pdf`.
+Traps: test titles and expectations are fixed program text (`validation::FIXED_TEXTS`), data goes in `detail`, otherwise Dutch printing misses it; new finding sentences need a pattern in FIXED_CELL_PATTERNS plus nl.json. Records carry a fingerprint of the function and its requirements; renaming a function orphans its record unless `SafetyDoc::rename_function` is called (the Safety functions window does not call it yet). Exchange CSV is KoperCAD's own layout, not SISTEMA's.
+Resume: `cargo test -p novo-checks --lib safety_doc -p novo-reports`, `cargo test -p novo-app --lib handover`.

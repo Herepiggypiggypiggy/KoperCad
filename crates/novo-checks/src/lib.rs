@@ -141,6 +141,7 @@ pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
 pub mod protection;
 pub mod safety;
+pub mod safety_doc;
 pub mod single_line;
 pub mod standards;
 pub mod terminal_range;

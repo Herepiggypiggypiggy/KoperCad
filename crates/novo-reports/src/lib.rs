@@ -106,6 +106,7 @@ mod plugs;
 pub mod query;
 mod report;
 pub mod safety;
+pub mod safety_doc;
 mod schedule;
 mod sheets;
 pub mod single_line;

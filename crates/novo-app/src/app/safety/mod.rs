@@ -20,6 +20,7 @@ use novo_theme::widgets;
 use super::{Level, NovoApp};
 
 pub(in crate::app) mod calc;
+pub(in crate::app) mod doc;
 mod functions;
 pub(in crate::app) mod report;
 
@@ -209,6 +210,7 @@ impl NovoApp {
         let mut open = true;
         let mut copy = None;
         let mut export = None;
+        let mut open_doc = false;
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -236,10 +238,20 @@ impl NovoApp {
                 );
                 ui.separator();
                 functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                if ui
+                    .button("Safety documentation")
+                    .on_hover_text("Risk assessment, requirements, validation records and the documentation pack")
+                    .clicked()
+                {
+                    open_doc = true;
+                }
                 ui.separator();
                 widgets::section_label(ui, "Calculator (not bound to devices)");
                 body(ui, &mut win, &mut copy);
             });
+        if open_doc {
+            self.open_safety_doc();
+        }
         if let Some(sheets) = export {
             // The report shows what is stored, so write any pending edit first.
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {

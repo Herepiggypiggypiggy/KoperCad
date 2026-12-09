@@ -76,6 +76,7 @@ fn the_package_fills_one_folder_and_says_what_it_left_out() {
         assert!(!folder.join(name).exists(), "{name}");
     }
     assert!(!folder.join("11 Assembly documents.pdf").exists());
+    assert!(!folder.join("12 Safety documentation.pdf").exists());
     // No plate and no wires: no workshop pack.
     assert!(!folder.join("Workshop").exists());
     let last = &d.app.messages().last().unwrap().text;
@@ -237,4 +238,24 @@ fn assembly_data_adds_the_assembly_documents_to_the_package() {
     let pages: Vec<u32> = pdf.get_pages().keys().copied().collect();
     let text = pdf.extract_text(&pages).unwrap();
     assert!(text.contains("11 Assembly documents.pdf"), "{text}");
+}
+
+#[test]
+fn a_safety_function_adds_the_safety_documentation_to_the_package() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    let list = vec![novo_checks::safety::SafetyFunction::new("Door")];
+    assert!(d.app.store_safety_functions(&list));
+    d.frame();
+    let folder = dir.path().join("Plant handover");
+    assert!(d.app.export_handover_to(&folder).is_some());
+    let sheet = folder.join("12 Safety documentation.pdf");
+    assert!(sheet.exists());
+    assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"), "a PDF");
 }

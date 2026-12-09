@@ -13,6 +13,7 @@
 //! | `9 Lists.xlsx` | parts, devices, wires, terminals and cables for Excel |
 //! | `10 Review notes.pdf` | the review notes, open and resolved, only when ticked in the question before writing |
 //! | `11 Assembly documents.pdf` | the IEC 61439 assembly documents (rating plate data, design and routine verification records), when any assembly data is entered |
+//! | `12 Safety documentation.pdf` | risk assessment, requirements, calculation summary and validation records of the safety functions (calculation aid, not a certification), when safety functions or a hazard register exist |
 //! | `Workshop/` | the workshop pack, when there is a mounting plate or a wire |
 //!
 //! Every file reuses the export that already exists for it. A file with
@@ -78,7 +79,7 @@ fn folder_name(stem: &str, date: &str) -> String {
 
 /// The fixed names of the package's own files. A rerun removes the ones it
 /// no longer writes, so an old file never contradicts the new contents page.
-const OWN_FILES: [&str; 12] = [
+const OWN_FILES: [&str; 13] = [
     "0 Contents.pdf",
     "1 Drawing set.pdf",
     "2 Revisions.pdf",
@@ -91,6 +92,7 @@ const OWN_FILES: [&str; 12] = [
     "9 Lists.xlsx",
     "10 Review notes.pdf",
     "11 Assembly documents.pdf",
+    "12 Safety documentation.pdf",
 ];
 
 fn is_own_file(name: &str) -> bool {
@@ -458,6 +460,25 @@ impl NovoApp {
             &mut files,
             "11 Assembly documents.pdf",
             "IEC 61439 assembly documents: rating plate data, verification records (calculation and record, not a declaration of conformity)",
+            r,
+        );
+
+        // 12. Safety documentation: when functions or a hazard register exist.
+        let has_safety_doc = {
+            let project = self.backend.document()?.project();
+            !novo_checks::safety_doc::pack::read_pack(project).is_empty()
+        };
+        let r = if has_safety_doc {
+            self.write_safety_doc(&folder.join("12 Safety documentation.pdf"))
+                .map(|_| ())
+                .ok_or_else(|| "the pack could not be written".to_owned())
+        } else {
+            Err("no safety functions or hazards".to_owned())
+        };
+        note(
+            &mut files,
+            "12 Safety documentation.pdf",
+            "Risk assessment, safety requirements, calculation summary and validation records (calculation aid and record, not a certification)",
             r,
         );
 
