@@ -117,6 +117,11 @@ pub(crate) struct View3dMode {
     scene_job_ended: Option<std::time::Instant>,
     /// Whether the last worker build had shown the dot when it ended.
     scene_job_dotted: bool,
+    /// Tests build on the window thread whatever the last build measured: a
+    /// slow CI machine would otherwise send a small cabinet to the worker and
+    /// the test would read the old scene. The worker tests turn this off.
+    #[cfg(test)]
+    pub(super) force_sync: bool,
     /// The enclosure and project revision the scene was built for.
     pub(super) built: Option<(StructureId, u64, Arc<Scene>)>,
     /// A standard view or a fit asked for by a command, run on the next frame
@@ -288,6 +293,8 @@ impl Default for View3dMode {
             scene_job: None,
             scene_job_ended: None,
             scene_job_dotted: false,
+            #[cfg(test)]
+            force_sync: true,
             built: None,
             pending: None,
             save_view: false,
@@ -592,6 +599,8 @@ impl NovoApp {
             let slow = mode.built.is_some()
                 && mode.stats.build.scene_ms + mode.stats.build.routing_ms.unwrap_or(0.0)
                     > scene_job::BACKGROUND_FROM_MS;
+            #[cfg(test)]
+            let sync_only = sync_only || mode.force_sync;
             if slow && !sync_only {
                 let owned = scene_job::Request {
                     project: std::borrow::Cow::Owned(project.clone()),

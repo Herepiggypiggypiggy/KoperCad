@@ -117,6 +117,12 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             Ok(exit::OK)
         }
         Example::Export { id, dir } => export_spec(&id, &dir, out),
+        Example::Defects {
+            id,
+            output,
+            grade,
+            reveal,
+        } => defects(&id, output, grade, reveal, out),
         Example::Scenario { id, number } => {
             let spec = find(&id)?;
             let label = spec.palette.ok_or_else(|| {
@@ -306,5 +312,95 @@ fn build_spec_folder(
             )
         })?;
     writeln!(out, "Wrote {}", output.display()).map_err(write_error)?;
+    Ok(exit::OK)
+}
+
+/// `example defects <id> [--output file | --grade findings.toml]`.
+fn defects(
+    id: &str,
+    output: Option<std::path::PathBuf>,
+    grade: Option<std::path::PathBuf>,
+    reveal: bool,
+    out: &mut dyn Write,
+) -> Result<i32, Failure> {
+    use novo_examples::defects as d;
+    let Some(list) = d::embedded(id) else {
+        return Err(Failure::new(
+            exit::USAGE,
+            format!(
+                "no defect project for \"{id}\"; the ids are: {}",
+                d::IDS.join(", ")
+            ),
+        ));
+    };
+    if let Some(path) = grade {
+        let text = std::fs::read_to_string(&path).map_err(|e| {
+            Failure::new(exit::READ, format!("cannot read {}: {e}", path.display()))
+        })?;
+        let findings = d::Findings::parse(&text)
+            .map_err(|e| Failure::new(exit::READ, format!("{}: {e}", path.display())))?;
+        let g = d::grade(&list, &findings);
+        writeln!(
+            out,
+            "found {} of {}, missed {}, false {}; score {}",
+            g.found.len(),
+            g.found.len() + g.missed.len(),
+            g.missed.len(),
+            g.false_findings.len(),
+            g.score()
+        )
+        .map_err(write_error)?;
+        for i in &g.false_findings {
+            writeln!(
+                out,
+                "  false: finding {i} names nothing that was planted (or repeats one)"
+            )
+            .map_err(write_error)?;
+        }
+        for (mid, kind) in &g.missed {
+            let line = match list.defects.iter().find(|x| &x.id == mid) {
+                Some(x) if reveal => format!("  missed {mid} ({}): {}", kind.word(), x.finding),
+                _ => format!("  missed {mid} ({})", kind.word()),
+            };
+            writeln!(out, "{line}").map_err(write_error)?;
+        }
+        return Ok(if g.clean_sweep() {
+            exit::OK
+        } else {
+            exit::PROBLEMS
+        });
+    }
+    let Some(output) = output else {
+        writeln!(out, "{id}: {} planted defects", list.defects.len()).map_err(write_error)?;
+        for (kind, n) in list.count_by_kind() {
+            writeln!(out, "  {:<14} {n}", kind.word()).map_err(write_error)?;
+        }
+        return Ok(exit::OK);
+    };
+    if output.exists() {
+        return Err(Failure::new(
+            exit::WRITE,
+            format!("{} already exists; it was not replaced", output.display()),
+        ));
+    }
+    let spec = find(id)?;
+    let mut doc = Document::new(Project::new(""));
+    (spec.build)(&mut doc).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
+    d::plant(&mut doc, &list).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
+    ProjectFile::create(&output, doc.project())
+        .and_then(ProjectFile::close)
+        .map_err(|e| {
+            Failure::new(
+                exit::WRITE,
+                format!("cannot write {}: {e}", output.display()),
+            )
+        })?;
+    writeln!(
+        out,
+        "wrote {} with {} planted defects; file your findings, then score them with --grade",
+        output.display(),
+        list.defects.len()
+    )
+    .map_err(write_error)?;
     Ok(exit::OK)
 }
