@@ -1052,98 +1052,98 @@ impl NovoApp {
                      and the end limits you bound open their contacts at their position.",
                 );
                 sim_section(ui, "drive_run", SimSection::Setup, true, |ui| {
-                if names.is_empty() {
-                    ui.weak("No axis, drive hoist or winch yet");
-                    super::window_help::add(
-                        ui.ctx(),
-                        "No travel axis, drive hoist or closed-loop winch yet. Select a motor and \
-                         enter its moving mass under Travel drive, or its hook load under Drive \
-                         hoist or Closed-loop winch, in the property sheet.",
-                    );
-                } else {
-                    ui.label(format!("In this project: {}", names.join(", ")));
-                }
-                if !live_on {
-                    ui.horizontal(|ui| {
-                        if ui.button("Switch on Live").clicked() {
-                            live_toggle = true;
-                        }
-                        ui.weak("Live is off");
-                        super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
-                    });
-                }
+                    if names.is_empty() {
+                        ui.weak("No axis, drive hoist or winch yet");
+                        super::window_help::add(
+                            ui.ctx(),
+                            "No travel axis, drive hoist or closed-loop winch yet. Select a motor and \
+                             enter its moving mass under Travel drive, or its hook load under Drive \
+                             hoist or Closed-loop winch, in the property sheet.",
+                        );
+                    } else {
+                        ui.label(format!("In this project: {}", names.join(", ")));
+                    }
+                    if !live_on {
+                        ui.horizontal(|ui| {
+                            if ui.button("Switch on Live").clicked() {
+                                live_toggle = true;
+                            }
+                            ui.weak("Live is off");
+                            super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
+                        });
+                    }
                 });
                 sim_section(ui, "drive_run", SimSection::Run, true, |ui| {
-                let state = if running {
-                    SimRunState::Continuous { caption: "Running" }
-                } else {
-                    SimRunState::Idle
-                };
-                let can = live_on && !names.is_empty();
-                ui.add_enabled_ui(running || can, |ui| {
-                    let out = sim_run_bar(ui, "Start", None, None, state);
-                    stop |= out.cancel;
-                    start |= out.run;
-                });
+                    let state = if running {
+                        SimRunState::Continuous { caption: "Running" }
+                    } else {
+                        SimRunState::Idle
+                    };
+                    let can = live_on && !names.is_empty();
+                    ui.add_enabled_ui(running || can, |ui| {
+                        let out = sim_run_bar(ui, "Start", None, None, state);
+                        stop |= out.cancel;
+                        start |= out.run;
+                    });
                 });
                 sim_section(ui, "drive_run", SimSection::Result, true, |ui| {
-                // Solid behind the notes: marks of the drawing must not run through them.
-                let palette = crate::theme::ui_palette();
-                let fit: Vec<&str> = notice
-                    .iter()
-                    .filter(|(l, _)| matches!(l, Level::Info))
-                    .map(|(_, t)| t.as_str())
-                    .collect();
-                egui::Frame::new().fill(palette.raised).show(ui, |ui| {
-                    if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
-                        flag_click = Some(c);
-                    }
-                    if !fit.is_empty() {
-                        let mut text = String::from("What the motor fit assumed:");
-                        for line in &fit {
-                            text.push_str(&format!("\n\u{2022} {line}"));
+                    // Solid behind the notes: marks of the drawing must not run through them.
+                    let palette = crate::theme::ui_palette();
+                    let fit: Vec<&str> = notice
+                        .iter()
+                        .filter(|(l, _)| matches!(l, Level::Info))
+                        .map(|(_, t)| t.as_str())
+                        .collect();
+                    egui::Frame::new().fill(palette.raised).show(ui, |ui| {
+                        if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
+                            flag_click = Some(c);
                         }
-                        super::window_help::add(ui.ctx(), text);
-                    }
-                });
-                if !rows.is_empty() {
-                    ui.separator();
-                    // Rows, not a Grid: a Grid column takes the width its text had last
-                    // frame, and these texts change every frame while the run goes, so a
-                    // wrapping value collapsed to a one-word-wide column.
-                    for (tag, text) in &rows {
-                        ui.horizontal_top(|ui| {
-                            ui.add_sized([ROW_TAG_WIDTH, 0.0], egui::Label::new(egui::RichText::new(tag).strong()));
-                            ui.vertical(|ui| {
-                                ui.label(text);
-                                if !hide_controller && let Some(list) = drivers.get(tag) {
-                                    ui.weak(format!(
-                                        "Controller: {}",
-                                        super::controller::machine::driver_line(list)
-                                    ));
-                                }
+                        if !fit.is_empty() {
+                            let mut text = String::from("What the motor fit assumed:");
+                            for line in &fit {
+                                text.push_str(&format!("\n\u{2022} {line}"));
+                            }
+                            super::window_help::add(ui.ctx(), text);
+                        }
+                    });
+                    if !rows.is_empty() {
+                        ui.separator();
+                        // Rows, not a Grid: a Grid column takes the width its text had last
+                        // frame, and these texts change every frame while the run goes, so a
+                        // wrapping value collapsed to a one-word-wide column.
+                        for (tag, text) in &rows {
+                            ui.horizontal_top(|ui| {
+                                ui.add_sized([ROW_TAG_WIDTH, 0.0], egui::Label::new(egui::RichText::new(tag).strong()));
+                                ui.vertical(|ui| {
+                                    ui.label(text);
+                                    if !hide_controller && let Some(list) = drivers.get(tag) {
+                                        ui.weak(format!(
+                                            "Controller: {}",
+                                            super::controller::machine::driver_line(list)
+                                        ));
+                                    }
+                                });
                             });
-                        });
+                        }
                     }
-                }
-                if !findings.is_empty() {
-                    ui.separator();
-                    ui.label(egui::RichText::new("What the run found").strong());
-                    for (when, text) in findings.iter().rev().take(12) {
-                        ui.horizontal_wrapped(|ui| {
-                            ui.weak(when);
-                            ui.label(text);
-                        });
+                    if !findings.is_empty() {
+                        ui.separator();
+                        ui.label(egui::RichText::new("What the run found").strong());
+                        for (when, text) in findings.iter().rev().take(12) {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.weak(when);
+                                ui.label(text);
+                            });
+                        }
                     }
-                }
-                if !hoist_props.is_empty() {
-                    ui.separator();
-                    egui::CollapsingHeader::new("Duty cycle: heat over time")
-                        .id_salt("duty_cycle")
-                        .show(ui, |ui| {
-                            duty_cycle_form(ui, &mut duty, &hoist_props);
-                        });
-                }
+                    if !hoist_props.is_empty() {
+                        ui.separator();
+                        egui::CollapsingHeader::new("Duty cycle: heat over time")
+                            .id_salt("duty_cycle")
+                            .show(ui, |ui| {
+                                duty_cycle_form(ui, &mut duty, &hoist_props);
+                            });
+                    }
                 });
                 sim_section(ui, "drive_run", SimSection::Display, true, |ui| {
                     let mut controller = !hide_controller;
