@@ -28,6 +28,11 @@ failed, 1 otherwise. Skipped checks say why in the table.
 | Full | Every non-slow scenario at both sizes (`-Slow` adds the sweeps) | hours, run overnight |
 | Soak | One GUI session of mixed work for `-SoakHours`, memory and handles of `kopercad.exe` sampled every minute, fails on over 25 % growth after minute 10 | the hours given |
 
+Install mode needs the installer: `-Installer <path to setup.exe>`, or the public copy
+`releases/download/experimental/KoperCAD-setup.exe`, which the "Windows installer" workflow publishes when it is
+started by hand on main (release candidate installers are drafts and cannot be downloaded without signing in).
+Without an installer every INS check is reported as skipped, never as passed.
+
 Install mode refuses when KoperCAD is already installed for the account (the installer shares one
 uninstall entry, so the test would replace your install). Use a fresh Windows account, or `-IAcceptReplace`.
 
