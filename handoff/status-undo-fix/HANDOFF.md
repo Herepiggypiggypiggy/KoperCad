@@ -5,7 +5,7 @@ Branch claude/project-thread-w11o3o in herepiggypiggypiggy/kopercad, one commit 
 raise_with found an older unexpired identical toast and renewed it in place, so after Undo the status still showed "Undone". It now removes the older twin and pushes it as the newest (count+1). Unit test: shell_tests::a_repeated_message_becomes_the_newest_one. User sees it: Cabinet > Rails and ducts > Centre rails on devices, Ctrl+Z, click again: status says Centred ... again.
 
 ## 135b-3d (scenario stale, not an app bug)
-Since #2536/#2634 the Cooler layout button is in the Heat panel Result section; Setup is open at start and pushes Result out of view, click_text then clicked outside the panel. Scenario now does click_text Setup first. Button works.
+Since #2536/#2634 the Cooler layout button is in the Heat panel Result section; Setup is open at start and pushes Result out of view, click_text then clicked outside the panel. Scenario scrolls the panel down (a user can; the panel has a scroll area). Button works.
 
 ## 21040 (left red on purpose, cause narrowed)
 - "No run" in Hoist in 3D belongs to the separate Hoist run, not the drive run. The status line "last stop 1.07 m from 0.79 m/s" does appear (1791b at 1920 passes, 21040 passes in most runs).
