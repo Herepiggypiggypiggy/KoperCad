@@ -1,6 +1,6 @@
 # Handoff: lesson lane P3
 
-Branch `claude/project-thread-ozw5sm` (repo kopercad). PR: see PROGRESS.md for the number and head.
+Branch `claude/project-thread-ozw5sm` (repo kopercad). PR 2687, head 2bfca47e (code), evidence on the mount qa/pr2687-2bfca47e.
 
 What exists
 - `kopercad-cli lesson qa <id> --number <n> [--dir assets/lessons] [--out qa/scenarios]` writes `<n>-lesson-<id>.qa`; prints `N of M steps by real input` and each gap.
