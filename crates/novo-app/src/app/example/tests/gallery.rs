@@ -190,9 +190,9 @@ fn example_gallery_pdf() {
 }
 
 /// The command palette opens an example by the text of its command. Its label and the action's
-/// label name the same example, so Ctrl+K "Open example: pump station" finds it (the pump's
-/// palette label once said "pump system", and its QA scenario typed the other name and saw
-/// "No match" while the starter stayed open).
+/// label name the same example, so the QA scenarios that type "Open example: pump system" find
+/// it (the action label said "pump station" while the command said "pump system", and the pump's
+/// scenario typed the first and saw "No match" while the starter stayed open).
 #[test]
 fn every_example_is_found_in_the_palette_by_its_name() {
     let stem = |s: &str| s.split(" (").next().unwrap_or(s).to_lowercase();
