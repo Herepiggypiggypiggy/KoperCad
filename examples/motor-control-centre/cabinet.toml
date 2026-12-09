@@ -11,7 +11,7 @@ front_clearance_mm = 1000.0
 name = "e1"
 wall = "bottom"
 along = 0.1
-size = "M32"
+size = "M40"
 
 [[entry]]
 name = "e2"
@@ -35,4 +35,4 @@ size = "M20"
 name = "e5"
 wall = "bottom"
 along = 0.8
-size = "M25"
+size = "M32"
