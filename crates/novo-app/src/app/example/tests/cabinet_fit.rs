@@ -72,9 +72,10 @@ fn every_example_cabinet_fits_its_contents() {
     );
 }
 
-/// A hot example gets cooling in a normal box instead of a stretched one: the crane's closed
-/// 800 x 1200 box leaves a device over its limit, so it carries a pair of
-/// openings (grilles or fans, as the heat sweep finds), and with them every device keeps the margin.
+/// A hot example gets cooling in a stock box instead of a stretched one: with the phone monitor
+/// and the safety relay the crane needs the 600 x 1800 stock floor box for its rows, and the
+/// closed box still leaves a device over its limit, so it carries a pair of openings (grilles or
+/// fans, as the heat sweep finds), and with them every device keeps the margin.
 #[test]
 fn the_crane_cabinet_is_cooled_by_a_fan_not_by_a_tall_box() {
     let mut doc = Document::default();
@@ -82,7 +83,10 @@ fn the_crane_cabinet_is_cooled_by_a_fan_not_by_a_tall_box() {
     let p = doc.project();
     let cab = p.structures().find(|s| s.plate.is_some()).unwrap().id;
     let plate = novo_layout::model::load(p, cab).unwrap().plate;
-    assert!(plate.height < 1400.0, "a normal box, not {plate:?}");
+    assert!(
+        plate.width <= 800.0 && plate.height <= 1800.0,
+        "a stock floor box, not {plate:?}"
+    );
     let scenario = crate::app::example::heat_scenario(p, cab).unwrap();
     assert!(!scenario.fans.is_empty(), "the crane has a fan");
     let margin = crate::app::example::worst_margin(&scenario).unwrap();
