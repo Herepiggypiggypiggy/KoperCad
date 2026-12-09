@@ -19,7 +19,6 @@ Traps
 - `examples/roller-door/*.toml` was generated from the old `door.rs`; edit the TOML now, not the Rust.
 - Door cabinet changed from 500x600 plate to the derived standard size (justified: sizes are derived).
 
-State: P1 is merged (PR 2590). Open follow-up: swap the builder's own step-up loop for the fit API of PR 2592
-(`size_and_place_where`, `candidates()`, `apply()`, `FitReport.accepted`) once it lands; the coordinator says when.
+State: P1 is merged (PR 2590). The fit-API swap was done inside PR 2592 (builder calls `gallery::plan_cabinet_with`, which uses `novo_layout::fit::size_and_place_where`); nothing open here.
 Known door gaps for other lanes: cabinet fill 25 % against the 35..60 % rule (G-cabinet partial), no cable entries,
 heat limits missing on 3 devices. Windows lesson-replay test is a known flake (own thread).
