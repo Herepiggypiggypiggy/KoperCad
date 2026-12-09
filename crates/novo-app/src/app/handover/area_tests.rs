@@ -259,3 +259,48 @@ fn a_safety_function_adds_the_safety_documentation_to_the_package() {
     assert!(sheet.exists());
     assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"), "a PDF");
 }
+
+#[test]
+fn the_safety_documentation_prints_in_the_project_language() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    assert!(
+        d.app
+            .store_safety_functions(&[novo_checks::safety::SafetyFunction::new("Door")])
+    );
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Language", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    novo_reports::i18n::LANGUAGE_KEY.into(),
+                    novo_core::Value::Text("nl".into()),
+                );
+            })
+        })
+        .unwrap();
+    d.frame();
+    let out = dir.path().join("pack.pdf");
+    assert!(d.app.write_safety_doc(&out).is_some());
+    let pdf = lopdf::Document::load_mem(&std::fs::read(&out).unwrap()).unwrap();
+    let pages: Vec<u32> = pdf.get_pages().keys().copied().collect();
+    let text = pdf.extract_text(&pages).unwrap();
+    assert!(text.contains("Geen certificering"), "{text}");
+    assert!(text.contains("Overzicht berekening"), "{text}");
+    // A hand-run sample for the evidence folder.
+    if let Some(keep) = std::env::var_os("KOPERCAD_SAMPLE_DIR") {
+        std::fs::copy(
+            &out,
+            std::path::Path::new(&keep).join("safety documentation nl.pdf"),
+        )
+        .unwrap();
+    }
+}
