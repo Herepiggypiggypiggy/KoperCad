@@ -320,8 +320,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 186911-pdf-3d-heat-picture | PDF 3D picture: the heat picture page after a heat run | Reports | both | env | 40 | - |
 | 1869b-wire-end-terminations-1920 | Wire ends: ring lug and sleeve text on a wire show in the Bench output crimp list | Schematic | 1920x1080 | env | 44 | - |
 | 187-workpack-hot-cabinet | Work cards: the hot cabinet fixture, build order strip and the cards | 3D | both |  | 19 | - |
-| 1870-step-health-line | Parts: Add CAD files shows the STEP model health line | Parts | 1366x768 |  | 36 | - |
-| 187001-import-panel-long-file-name-title | Import panel: a long file name is cut with an ellipsis in the title | Schematic | both |  | 11 | - |
+| 1870-step-health-line | Parts: Add CAD files shows the STEP model health line | Parts | 1366x768 | env | 36 | - |
+| 187001-import-panel-long-file-name-title | Import panel: a long file name is cut with an ellipsis in the title | Schematic | both | env | 11 | - |
 | 187002-parts-table-awg-conductor-sizes | Parts table import: AWG and kcmil conductor sizes are converted to mm² | Parts | both | env | 35 | - |
 | 187101-place-rules-text-partial-keeps-values | Place rules: Edit as text with partial or empty text keeps the other values, é keeps focus | Cabinet | both |  | 33 | - |
 | 187201-add-cad-files-refuses-an-exe | Parts: Add CAD files does not take an executable, even one named like an article | Parts | both |  | 16 | - |
@@ -684,9 +684,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21161-place-list-shows-broken-and-newer-macros | Place macro window shows an unreadable and a newer-version macro as rows | Windows | both |  | 13 | - |
 | 212-about-update-check-current | About: Check for updates says what it checked when nothing newer exists | Start | both | env | 15 | - |
 | 21211-symbols-stay-on-the-sheet | Symbols are refused off the sheet and on the title block, with the reason | Schematic | 1366x768 |  | 19 | - |
-| 21212-duplicate-and-shorting-wires-refused | A second wire between two pins and a wire across one lamp are refused | Schematic | 1366x768 |  | 30 | - |
+| 21212-duplicate-and-shorting-wires-refused | A second wire between two pins and a wire across one lamp are refused | Schematic | 1366x768 |  | 32 | - |
 | 21213-symbols-stay-on-the-sheet-1920 | Symbols are refused off the sheet and on the title block, with the reason, 1920 | Schematic | 1920x1080 |  | 19 | - |
-| 21214-duplicate-and-shorting-wires-refused-1920 | 1920: a second wire between two pins and a wire across one lamp are refused | Schematic | 1920x1080 |  | 30 | - |
+| 21214-duplicate-and-shorting-wires-refused-1920 | 1920: a second wire between two pins and a wire across one lamp are refused | Schematic | 1920x1080 |  | 32 | - |
 | 21215-macro-search-takes-typing | Place macro: typing goes into the search field, not the canvas shortcuts | Schematic | both |  | 14 | - |
 | 21216-inspector-tag-refusal-shows-reason | Inspector: a duplicate tag is refused with the reason under the field | Schematic | 1366x768 |  | 24 | - |
 | 21217-inspector-tag-refusal-shows-reason-1920 | 1920 Inspector: a duplicate tag is refused with the reason under the field | Schematic | 1920x1080 |  | 24 | - |
@@ -703,8 +703,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21252-ctrl-d-stays-on-the-sheet-1920 | Ctrl+D refuses a copy that would leave the sheet, with the reason, 1920 | Schematic | 1920x1080 |  | 24 | - |
 | 21253-rename-terminals-refuses-bad-names | Rename terminals refuses a name with a space, with the reason | Windows | 1366x768 |  | 34 | - |
 | 21254-rename-terminals-refuses-bad-names-1920 | Rename terminals refuses a name with a space, with the reason, 1920 | Windows | 1920x1080 |  | 34 | - |
-| 21257-wire-drag-released-off-the-canvas-ends | A wire drag released on the status bar is dropped, not left rubber-banding | Schematic | 1366x768 |  | 14 | - |
-| 21258-wire-drag-released-off-the-canvas-ends-1920 | A wire drag released on the status bar is dropped, not left rubber-banding, 1920 | Schematic | 1920x1080 |  | 14 | - |
+| 21257-wire-drag-released-off-the-canvas-ends | A wire drag released on the status bar is dropped, not left rubber-banding | Schematic | 1366x768 |  | 16 | - |
+| 21258-wire-drag-released-off-the-canvas-ends-1920 | A wire drag released on the status bar is dropped, not left rubber-banding, 1920 | Schematic | 1920x1080 |  | 16 | - |
 | 21260-place-all-reuses-empty-rail | Cabinet: Place all says why it could not use an empty rail | Cabinet | both |  | 15 | - |
 | 21261-place-all-reuses-empty-rail-fits | Cabinet: Place all moves the first row onto a hand-added empty rail | Cabinet | both |  | 39 | - |
 | 21262-rails-window-docked-trim-cut | Cabinet: the docked Rails and ducts window keeps Trim and Cut to length in view | Cabinet | both |  | 16 | - |
@@ -712,8 +712,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21264-plate-shows-wiring-openings-1920 | Cabinet: the plate draws its wiring openings and says the ring is a planning value | Cabinet | 1920x1080 |  | 10 | - |
 | 21271-plug-has-other-half-field | A plug from the palette shows the Other half field in the Inspector | Schematic | 1366x768 |  | 14 | - |
 | 21272-plug-has-other-half-field-1920 | A plug from the palette shows the Other half field in the Inspector (1920) | Schematic | 1920x1080 |  | 14 | - |
-| 21275-wire-goes-round-the-coil-between | A wire between two coils goes round a third coil between them | Schematic | 1366x768 |  | 31 | - |
-| 21276-wire-goes-round-the-coil-between-1920 | A wire between two coils goes round a third coil between them (1920) | Schematic | 1920x1080 |  | 31 | - |
+| 21275-wire-goes-round-the-coil-between | A wire between two coils goes round a third coil between them | Schematic | 1366x768 |  | 33 | - |
+| 21276-wire-goes-round-the-coil-between-1920 | A wire between two coils goes round a third coil between them (1920) | Schematic | 1920x1080 |  | 33 | - |
 | 21281-r-flips-the-elbow-out-of-a-pin | R makes the wire turn the other way out of a pin | Schematic | 1366x768 |  | 33 | - |
 | 21282-r-flips-the-elbow-out-of-a-pin-1920 | R makes the wire turn the other way out of a pin (1920) | Schematic | 1920x1080 |  | 33 | - |
 | 21290-company-macro-is-read-only | Company macro shows a read-only label, Rename, Move and Edit parameters are off, Copy to my macros is in view | Windows | both |  | 38 | - |
@@ -768,7 +768,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2175-designer-builtin-name-locked-and-wire-page | Report designer: a built-in template says Duplicate first; wire production page command | Reports | both |  | 23 | - |
 | 2176-length-header-in-full | Reports: the Length (m) header shows in full in the bill of materials, cable schedule and cable diagram | Reports | both |  | 29 | - |
 | 2177-report-typed-name-stays | My reports: a name the person typed stays when an example is picked | Reports | both |  | 21 | - |
-| 2178-generated-page-can-be-deleted | Pages: a generated page can be deleted, one undo brings it back | Reports | both |  | 27 | - |
+| 2178-generated-page-can-be-deleted | Pages: a generated page can be deleted, one undo brings it back | Reports | both |  | 29 | - |
 | 2179-labels-tables-all-rows | Reports > Labels: every table shows all its rows under one scroll bar | Reports | both | env | 14 | 14 |
 | 218-workcards-cores-run-cable | Work cards: cable cores read "run cable", tools row counts cut wires, outside strip size and header | 3D | both |  | 23 | - |
 | 2180-bench-output-one-help-mark | Bench output: one question mark for the window, size and fill-in counts agree | Reports | both | env | 14 | - |
@@ -781,7 +781,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 220-emc-fixit-preview-bonding | EMC fix-it: preview a painted-plate fix, see what it clears, apply it | Cabinet | both |  | 28 | - |
 | 221-emc-fixit-preview-light | EMC fix-it: the preview card in the Light theme, and Cancel leaves the project alone | Cabinet | both |  | 32 | - |
 | 222-emc-fixit-preview-pigtail | EMC fix-it: preview shortening shield pigtails | Cabinet | both |  | 26 | - |
-| 223-macro-on-generated-page-goes-to-drawing | Place macro from a generated page: it lands on the first drawing page, not on the contents table | Schematic | 1366x768 |  | 28 | - |
+| 223-macro-on-generated-page-goes-to-drawing | Place macro from a generated page: it lands on the first drawing page, not on the contents table | Schematic | 1366x768 |  | 26 | - |
 | 2230-3d-heat-faces-menu | 3D heat: Faces menu switches single surfaces and the inside or outside of the walls, walls get their own scale | Heat | both | env | 61 | - |
 | 2231-export-report-pdf-asks-which-report | Export report (PDF) with no report picked opens Reports and asks | Reports | both |  | 13 | - |
 | 2232-print-preview-from-report-ticks-its-pages | Print preview from a report ticks only that report's pages | Reports | both |  | 17 | - |
@@ -947,6 +947,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2591b-convert-contacts-to-3-pole-1920 | (1920) Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device | Schematic | 1920x1080 |  | 36 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
+| 260002-transformer-taps-edited-in-the-inspector | Transformers: a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1366x768 |  | 28 | - |
+| 260003-transformer-taps-edited-in-the-inspector-1920 | Transformers (1920x1080): a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1920x1080 |  | 28 | - |
+| 260004-transformer-follows-its-primary-tap | Live view: a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1366x768 |  | 7 | - |
+| 260005-transformer-follows-its-primary-tap-1920 | Live view (1920x1080): a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1920x1080 |  | 7 | - |
+| 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
 | 2607-contact-row-references-1366 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1366x768 |  | 8 | - |
@@ -954,10 +959,15 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26103-example-cabinet-right-sized | Example cabinets fit what is in them: starter and crane plates, rails cut to their devices | Cabinet | both |  | 28 | - |
 | 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
+| 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
+| 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
+| 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
+| 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
@@ -1013,7 +1023,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 334-polish-light-look | The quiet toast and the refusal mark in the Light look | Schematic | both |  | 27 | - |
 | 335-outline-wire-hover-preview | Hovering a wire row in the outline lights that wire on the drawing | Schematic | 1920x1080 |  | 13 | - |
 | 336-all-clear-line | Fixing the last warning says so once, quietly | Schematic | both |  | 15 | - |
-| 337-jump-glide | A jump from the outline glides to its target (motion on) | Schematic | 1920x1080 | env | 11 | - |
+| 337-jump-glide | A jump from the outline glides to its target (motion on) | Schematic | 1920x1080 | env | 17 | - |
 | 338-live-current-paths | Live current paths: thin dashes on the wires that carry a load current | Schematic | 1366x768 |  | 27 | - |
 | 339-live-current-paths-light | Live current paths in the Light look | Schematic | 1366x768 |  | 24 | - |
 | 34-duct-runs | Duct runs: pick a duct in 3D, read the runs in it (1366x768) | 3D | both |  | 12 | - |
@@ -1124,9 +1134,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 | env | 16 | - |
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
 | 614393-assembly-heat-project-wires | Calculations: Assembly heat can take the cabinet's power wires from the project | Calculations | both | env | 12 | - |
+| 614394-busbar-object-in-cabinet-and-heat | Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat | Cabinet | both | env | 21 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 62 | - |
 | 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 61442-assembly-heat-result-goes-stale | Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes | Check | both |  | 43 | - |
+| 61443-assembly-ik-per-device | Assembly (IEC 61439): the Short-circuit tab shows the prospective current per device, max and min, with how it was found | Check | both |  | 16 | - |
+| 61444-assembly-ik-earth-min | Assembly (IEC 61439): the Short-circuit tab also shows the smallest earth-fault current per device | Check | both |  | 14 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |
@@ -1214,8 +1227,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7373-parts-centre | Part tools centre: catalog, assign, describe and clean up as tiles | Layout | both | env | 25 | - |
 | 7374-terminal-right-click | Terminal rows: Draw no longer lists them, the terminal right-click menu does | Terminals | 1366x768 | env | 47 | - |
 | 7375-terminal-right-click-1920 | Terminal rows: Draw no longer lists them, the terminal right-click menu does | Terminals | 1920x1080 | env | 47 | - |
-| 7376-plc-rows | PLC rows: two Draw rows, the I/O list in the Import centre, Send to PLC on right-click | Layout | 1366x768 | env | 27 | - |
-| 7377-plc-rows-1920 | PLC rows: two Draw rows, the I/O list in the Import centre, Send to PLC on right-click | Layout | 1920x1080 | env | 27 | - |
+| 7376-plc-rows | PLC rows: two Draw rows, the I/O list in the Import centre, Send to PLC on right-click | Layout | 1366x768 | env | 30 | - |
+| 7377-plc-rows-1920 | PLC rows: two Draw rows, the I/O list in the Import centre, Send to PLC on right-click | Layout | 1920x1080 | env | 30 | - |
 | 7378-macro-rows | Macro rows: one File row opens the Macros window, which carries import, export pack and edit | Layout | both | env | 33 | - |
 | 7380-export-tile-titles | Export tile titles stay whole (1366x768 and 1920x1080) | Layout | both | env | 17 | - |
 | 7381-3d-refit-after-dock | 3D view stays framed when the Navigator opens | Layout | both |  | 9 | - |
@@ -1278,8 +1291,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 765-gallery-plc | Example gallery: PLC cabinet | Examples | both |  | 63 | - |
 | 7650-wire-runs-count-1366x768 | 3D: the Wire runs list says how many wires are drawn and how long they are | 3D | 1366x768 |  | 14 | - |
 | 7651-wire-runs-count-1920x1080 | 3D: the Wire runs list says how many wires are drawn and how long they are | 3D | 1920x1080 |  | 14 | - |
-| 7660-rail-card-off-plate-1366x768 | A typed rail Left that leaves the plate is refused | 3D | 1366x768 |  | 15 | - |
-| 7661-rail-card-off-plate-1920x1080 | A typed duct Left that leaves the plate is refused | 3D | 1920x1080 |  | 15 | - |
+| 7660-rail-card-off-plate-1366x768 | A typed rail Left that leaves the plate is refused | 3D | 1366x768 |  | 17 | - |
+| 7661-rail-card-off-plate-1920x1080 | A typed duct Left that leaves the plate is refused | 3D | 1920x1080 |  | 17 | - |
 | 7670-spread-refused-1366x768 | 3D: a spread that would run the devices into each other is refused | 3D | 1366x768 |  | 19 | - |
 | 7671-spread-refused-1920x1080 | 3D: a spread that would run the devices into each other is refused | 3D | 1920x1080 |  | 19 | - |
 | 7672-cabinet-spread-three-1366x768 | Cabinet: Spread across moves the middle device, Spread down on rails is refused in words | Cabinet | 1366x768 |  | 25 | - |
@@ -1339,8 +1352,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 93-lesson-narrow-window | Longest lesson step in a narrow window | Learn | 1024x600 |  | 26 | - |
 | 94-lesson-after-build-mode | A lesson started after one that left Build mode open | Learn | both |  | 32 | - |
 | 9400-triangles-red-pill-and-list | Errors: red triangle in the pill and the list, both sizes | Schematic | both |  | 9 | - |
-| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 40 | - |
-| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 40 | - |
+| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 38 | - |
+| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 38 | - |
 | 9410-cabinet-plate-triangle-1366x768 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1366x768) | Cabinet | 1366x768 |  | 23 | - |
 | 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1366x768 | env | 34 | - |
 | 94171b-ask-claude-apply-after-refused-step | (1920) Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1920x1080 | env | 34 | - |
@@ -1454,4 +1467,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9960-right-bar-resizes-with-live-potentials-1366 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1366x768) | Windows | 1366x768 |  | 29 | - |
 | 9961-right-bar-resizes-with-live-potentials-1920 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080) | Windows | 1920x1080 |  | 27 | - |
 | 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
+| 9970-lesson-read-an-example-opens-roller-door | Read a shipped example lesson: Start opens the roller door built from its spec | Learning | both |  | 14 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |

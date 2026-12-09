@@ -4,7 +4,6 @@
 
 use novo_core::{DeviceTag, Document, PageKind, StructureId};
 use novo_layout::model::load;
-use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
 use novo_thermal::{Options, simulate_steady_with};
 
 use crate::app::example::gallery::{Entry, GALLERY};
@@ -93,10 +92,11 @@ fn every_example_has_a_heat_result_inside_the_device_limits() {
     for entry in GALLERY {
         let doc = built(entry);
         let cab = cabinet(&doc, entry);
-        let bridge = scenario_from_project(doc.project(), cab, &BridgeOptions::default())
-            .unwrap_or_else(|e| panic!("{}: {e:?}", entry.name));
+        // The cabinet as stored, with the vents and fans it carries.
+        let scenario = crate::app::example::heat_scenario(doc.project(), cab)
+            .unwrap_or_else(|| panic!("{}: no heat scenario", entry.name));
         let result = simulate_steady_with(
-            &bridge.scenario,
+            &scenario,
             Options {
                 bands: false,
                 advice: false,

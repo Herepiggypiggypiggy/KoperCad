@@ -1,0 +1,12 @@
+@title Live view (1920x1080): a transformer's secondary follows the tap its supply is on (estimate)
+@area Simulate
+@sizes 1920x1080
+# 400 V on the 380 V tap of -T1: the 48 V secondary tap is 50.5 V and the live card counts the winding ratio as an assumption. Guard: fails on a program without the tap ratio.
+open qa/fixtures/transformer-ratio.kopercad
+wait 30
+key shift+l
+wait 30
+shot live
+# Each secondary potential that follows the winding ratio counts as an assumption: 2 on main (the load), 4 here (L+ and the 48 V tap).
+expect "4 value(s) assumed from typical data"
+check_layout

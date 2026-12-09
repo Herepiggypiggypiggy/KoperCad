@@ -17,7 +17,7 @@ title = "Draftsperson"
 title_nl = "Tekenaar"
 summary = "Draws the schematics: after the first hour, terminals, signals across pages, cables, wire numbers, checks, blocks."
 summary_nl = "Tekent de schema's: na het eerste uur klemmen, signalen over pagina's, kabels, draadnummers, controles, blokken."
-lessons = ["terminal-strips", "terminals-in-depth", "connection-screens", "interruption-points", "cables-and-shields", "wire-numbers", "autopilot-wires", "design-checks", "emc-net-classes", "drawing-standard", "blocks-and-macros"]
+lessons = ["read-an-example", "terminal-strips", "terminals-in-depth", "connection-screens", "interruption-points", "cables-and-shields", "wire-numbers", "autopilot-wires", "design-checks", "emc-net-classes", "drawing-standard", "blocks-and-macros"]
 
 [[path]]
 id = "panel-builder"

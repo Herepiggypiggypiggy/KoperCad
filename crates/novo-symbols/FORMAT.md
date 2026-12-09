@@ -106,7 +106,10 @@ keys in `[behavior]` (see below).
 `{ role, at, align }` places a text that belongs to the instance, not the
 artwork. The text is vertically centred on `at`; `align` is `left`, `center`
 or `right` (default `left`). Roles: `tag` (device tag, such as `-K1`),
-`function_text`, `address` (PLC address) and `part`.
+`function_text`, `address` (PLC address) and `part`. A symbol with a `part`
+anchor (the transformers) shows its device's part and rating text in a note
+under the tag (`novo-canvas` `part_text_lines`); its position is only a
+fallback.
 
 Texts stay readable under rotation: when an instance is rotated, the editor
 moves each anchor and each artwork text with the symbol but keeps the text
@@ -325,4 +328,6 @@ The pin ids are the functional ones (`1.1 1.2 L+ L-`), so output nets such as
 `-T1:L+` are named the same as with the circle drawing; an instance prints
 whatever terminal marks of the part it renames them to. The circle drawings stay
 as `transformer_1ph`, `_ct`, `_pe` (aliases `tr1c`, `tr1ctc`) and existing projects
-keep them untouched. Extra tap pins carry no potential and no simulated behaviour.
+keep them untouched. The library's tap pins are drawing and labelling only; a device
+whose taps were edited in the inspector (Taps) carries its own pins and drawing
+(`novo-wiring` `taps`), and every secondary tap there is a potential with its voltage.

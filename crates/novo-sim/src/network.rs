@@ -127,6 +127,11 @@ fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String>
 
 /// Trailing digit of a potential's name (`L2` is 2).
 fn phase_digit(name: &str) -> Option<u32> {
+    // A source output is named `<tag>:<pin>` (`-T1:115`): the digits are the
+    // device's number and a tap's name, never a phase.
+    if name.contains(':') {
+        return None;
+    }
     name.chars().rev().find_map(|c| c.to_digit(10))
 }
 
@@ -225,6 +230,87 @@ impl Builder<'_> {
     }
 }
 
+/// The tap list of a transformer device (`taps.primary`, written by the
+/// tap editor): pin name and the voltage that tap is rated for.
+fn primary_taps(project: &Project, device: novo_core::DeviceId) -> Vec<(String, Option<f64>)> {
+    let Some(Value::Text(t)) = project
+        .device(device)
+        .and_then(|d| d.properties.get("taps.primary"))
+    else {
+        return Vec::new();
+    };
+    t.split(',')
+        .filter_map(|item| {
+            let item = item.trim();
+            let (n, v) = item.split_once('=').unwrap_or((item, ""));
+            (!n.is_empty()).then(|| (n.trim().to_owned(), v.trim().parse::<f64>().ok()))
+        })
+        .collect()
+}
+
+/// The factor the secondary outputs of a single-phase transformer are scaled
+/// by: the voltage its primary gets (between `1.1` and the tap the supply is
+/// wired to, from the potentials on those nets) over the voltage that tap is
+/// rated for. The stated secondary voltage is what the transformer gives at
+/// its rated primary voltage, so the secondary follows the winding ratio: an
+/// ideal winding, no regulation, no load drop, no magnetising current. `None`
+/// (the stated voltage is used as it is) when the primary is not wired to one
+/// tap with a stated voltage and a known supply voltage.
+fn tap_ratio(b: &mut Builder<'_>, potential: &novo_core::Potential) -> Option<f64> {
+    let Some(Value::Text(owner)) = potential.properties.get("source.pin") else {
+        return None;
+    };
+    let (sid, _) = owner.split_once(':')?;
+    let sid: u64 = sid.parse().ok()?;
+    let symbol = b.project.symbols().find(|s| s.id.raw() == sid)?;
+    if !symbol.symbol.0.contains("/transformers/transformer_1ph") {
+        return None;
+    }
+    let device = symbol.device()?;
+    let taps = primary_taps(b.project, device);
+    if taps.is_empty() {
+        return None;
+    }
+    let net = |name: &str| {
+        let pin = symbol.pins.iter().position(|p| p.name == name)?;
+        b.netlist.net_of(Endpoint::pin(symbol.id, pin as u16))
+    };
+    let common = net("1.1")?;
+    let used: Vec<(&(String, Option<f64>), f64)> = taps
+        .iter()
+        .filter_map(|t| {
+            let n = net(&t.0)?;
+            let applied = b.nominal(common, n)?;
+            (applied > 0.0).then_some((t, applied))
+        })
+        .collect();
+    let [(tap, applied)] = used.as_slice() else {
+        if used.len() > 1 {
+            b.note(
+                NoteKind::Limit,
+                Some(symbol.id),
+                "more than one primary tap is supplied: the secondary voltage is the stated one",
+            );
+        }
+        return None;
+    };
+    let rated = tap.1.filter(|v| *v > 0.0)?;
+    let ratio = applied / rated;
+    if (ratio - 1.0).abs() > 1e-9 {
+        let tag = b.project.device(device).map(|d| d.tag.to_string());
+        b.note(
+            NoteKind::Assumed,
+            Some(symbol.id),
+            format!(
+                "{} secondary follows its primary: {applied:.0} V on tap {} ({rated:.0} V), ideal winding ratio {ratio:.3}",
+                tag.unwrap_or_default(),
+                tap.0
+            ),
+        );
+    }
+    Some(ratio)
+}
+
 /// Solves the drawing under the poles in `state`.
 pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analysis {
     let net_count = netlist.nets().len();
@@ -282,10 +368,13 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
             continue;
         };
         use PotentialKind::*;
+        // A transformer's secondary follows the voltage its primary gets.
+        let ratio = (p.kind == Line).then(|| tap_ratio(&mut b, p)).flatten();
+        let voltage = p.voltage.map(|v| v * ratio.unwrap_or(1.0));
         let wave = match p.kind {
             Neutral | ProtectiveEarth | Pen | DcNegative => Some(Wave::Dc(0.0)),
-            DcPositive | Signal => p.voltage.map(Wave::Dc),
-            Line => p.voltage.map(|v| {
+            DcPositive | Signal => voltage.map(Wave::Dc),
+            Line => voltage.map(|v| {
                 ac_present = true;
                 if three_phase {
                     let d = phase_digit(&p.name).unwrap_or(1);
@@ -314,7 +403,7 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
                 _ => None,
             });
         let node = b.node(net.id);
-        match (ik, p.kind, p.voltage) {
+        match (ik, p.kind, voltage) {
             (Some(ka), Line, Some(v)) if ka > 0.0 => {
                 impedance_known = true;
                 let vph = if three_phase { v / 3f64.sqrt() } else { v };

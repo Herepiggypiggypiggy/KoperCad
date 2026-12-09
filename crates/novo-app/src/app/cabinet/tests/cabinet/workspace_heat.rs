@@ -240,6 +240,34 @@ fn a_heat_run_reports_in_a_narrow_window_where_the_heat_toggle_is_in_more() {
 }
 
 #[test]
+fn heat_in_the_cabinet_is_one_panel_and_its_commands_stay_in_the_cabinet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::test_support::drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::ShowCabinet);
+    let narrow = eframe::egui::vec2(1366.0, 768.0);
+    d.frame_sized(narrow, Vec::new());
+    d.app.run_command(&ctx, "heat.toggle", None);
+    d.app.run_command(&ctx, "heat.vents", None);
+    for _ in 0..4 {
+        d.frame_sized(narrow, Vec::new());
+    }
+    assert_eq!(
+        d.app.workspace(),
+        Workspace::Cabinet,
+        "Vents and fans stays in the Cabinet"
+    );
+    let panel = ctx
+        .memory(|m| m.area_rect(crate::app::panel::id("cabinet_heat_panel")))
+        .expect("the heat panel is drawn over the plate");
+    let screen = eframe::egui::Rect::from_min_size(eframe::egui::Pos2::ZERO, narrow);
+    assert!(
+        screen.contains_rect(panel.shrink(1.0)),
+        "panel {panel:?} fits 1366x768"
+    );
+}
+
+#[test]
 fn a_cooler_layout_asked_before_the_plate_exists_is_dropped_not_kept() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));

@@ -11,10 +11,9 @@ use std::collections::BTreeMap;
 use crate::spec::{Block, Element, PotentialKind as SpecKind, RungItem, Spec};
 use crate::spec_validate::{split_end, validate};
 use novo_core::{
-    Document, MountingPlate, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx,
-    WireId,
+    Document, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx, WireId,
 };
-use novo_layout::model::{load, set_enclosure, set_plate};
+use novo_layout::model::load;
 use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
@@ -378,42 +377,28 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
             reason: "no standard enclosure holds the parts of this example".into(),
         });
     };
-    // The rules planner needs room for rails and ducts the area estimate only allows for, so a size
-    // that leaves a device unplaced gives way to the next standard size up.
-    let mut sizes: Vec<_> = catalog.items.iter().collect();
-    sizes.sort_by(|a, b| {
-        a.plate_area()
-            .total_cmp(&b.plate_area())
-            .then((a.width * a.height * a.depth).total_cmp(&(b.width * b.height * b.depth)))
-    });
-    let start = sizes.iter().position(|s| s.name == size.name).unwrap_or(0);
-    let mut used = None;
-    for candidate in &sizes[start..] {
-        let (plate, mut enc) = enclosure(
-            (candidate.plate_width, candidate.plate_height),
-            (candidate.width, candidate.height, candidate.depth),
-        );
-        let plate = MountingPlate {
-            margin: candidate.margin,
-            ..plate
-        };
-        enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
-        clear_plan(tx, cab)?;
-        set_plate(tx, cab, plate)?;
-        set_enclosure(tx, cab, &enc)?;
-        crate::gallery::plan_cabinet(tx, cab)?;
-        if unplaced(tx, cab) == 0 && routes_clean(tx) {
-            used = Some(candidate.name.clone());
-            break;
-        }
-    }
-    let Some(used) = used else {
+    // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
+    // standard size that routes clean (`gallery::plan_cabinet_with`).
+    clear_plan(tx, cab)?;
+    crate::gallery::plan_cabinet_with(tx, cab, &request)?;
+    if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean(tx.project()) {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
             reason: "the rules planner cannot place and route the parts in any standard enclosure"
                 .into(),
         });
-    };
+    }
+    let used = load(tx.project(), cab)
+        .and_then(|l| l.enclosure)
+        .and_then(|e| {
+            catalog
+                .items
+                .iter()
+                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
+                .map(|s| s.name.clone())
+        })
+        .unwrap_or_else(|| size.name.clone());
+    let sizes: Vec<_> = catalog.items.iter().collect();
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
@@ -449,21 +434,6 @@ fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
         .into_iter()
         .filter(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
         .count()
-}
-
-/// True when every wire between placed devices has a duct to run in and no duct is overfull or
-/// crosses a device: what Check reports as a wire without duct.
-fn routes_clean(tx: &Tx<'_>) -> bool {
-    use novo_routing::Problem as P;
-    let routed = novo_routing::model::route_project(tx.project());
-    routed.plans.iter().all(|(_, plan)| {
-        plan.problems.iter().all(|p| {
-            !matches!(
-                p,
-                P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-            )
-        })
-    })
 }
 
 /// Takes away the rails, ducts and placements of an earlier try, so the next size is planned from

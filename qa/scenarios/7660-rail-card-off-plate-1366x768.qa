@@ -5,7 +5,9 @@ open_starter_example
 wait 20
 click_text 3D #1
 wait 40
-click 655 368
+click 975 124
+wait 40
+click 528 148
 wait 30
 expect "DIN rail"
 click 153 134

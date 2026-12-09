@@ -1,6 +1,7 @@
 @title Import panel: a long file name is cut with an ellipsis in the title
 @sizes 1366x768 1920x1080
 @area Schematic
+@env KOPERCAD_MENU_NAMES=1
 click_text "New project"
 wait 20
 answer_dialog qa/fixtures/Devices-import-1867-plant-north-hall-line-3-revision-12-final-for-the-customer-approval.csv

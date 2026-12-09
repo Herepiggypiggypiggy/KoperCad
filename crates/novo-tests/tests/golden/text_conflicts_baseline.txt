@@ -14,7 +14,7 @@
 1	terminal name / terminal name (neighbour)
 1	terminal name / terminal name (neighbour) [tight]
 16	text inside symbol art / frame line (neighbour)
-894	text inside symbol art / symbol line (neighbour)
+895	text inside symbol art / symbol line (neighbour)
 29	text inside symbol art / text inside symbol art (neighbour)
 27	text inside symbol art / text inside symbol art (neighbour) [tight]
 5	wire number / wire (neighbour)

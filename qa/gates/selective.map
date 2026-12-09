@@ -281,6 +281,7 @@ crates/novo-app/src/app/pages.rs          Schematic Navigator
 crates/novo-app/src/app/review_notes/*    Schematic
 crates/novo-app/src/app/selection_sheet/* Schematic Windows
 crates/novo-app/src/app/inspector.rs      Schematic Cabinet Windows
+crates/novo-app/src/app/inspector_taps.rs Schematic Editor
 crates/novo-app/src/app/device_table.rs   Schematic Cabinet
 crates/novo-app/src/app/device_renumber.rs  Schematic
 crates/novo-app/src/app/numbering/*       Schematic Reports

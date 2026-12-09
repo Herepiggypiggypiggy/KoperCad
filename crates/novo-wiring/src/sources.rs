@@ -34,6 +34,7 @@ use novo_symbols::Symbol;
 
 use crate::catalog::{Catalog, model_groups};
 use crate::edit::find_or_add_potential;
+use crate::taps::{self, Taps};
 
 /// Key of the DC output voltage of a supply, on the device or its part.
 pub const OUTPUT_VOLTAGE_V: &str = "output_voltage_v";
@@ -45,7 +46,7 @@ pub const SECONDARY_VOLTAGE_V: &str = "secondary_voltage_v";
 /// tag or output voltage changes later.
 pub const OWNER: &str = "source.pin";
 
-fn owner_key(instance: SymbolId, pin: u16) -> String {
+pub(crate) fn owner_key(instance: SymbolId, pin: u16) -> String {
     format!("{}:{pin}", instance.raw())
 }
 
@@ -80,6 +81,18 @@ pub struct Output {
 /// tag (`-T1`, `+MCC-T1`), `voltage` what the device states for its output.
 /// With no tag the output is named by the pin alone.
 pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<Output> {
+    outputs_with(symbol, tag, voltage, None)
+}
+
+/// [`outputs`] for a transformer whose taps the user edited: every tap of the
+/// secondary is an output of its own, named `<tag>:<tap>`, with the voltage
+/// the tap states (to `L-`, or to `M` on a centre-tapped secondary).
+pub fn outputs_with(
+    symbol: &Symbol,
+    tag: Option<&str>,
+    voltage: Option<f64>,
+    taps: Option<&Taps>,
+) -> Vec<Output> {
     let b = &symbol.behavior;
     let ports = b.ports();
     let [_, output] = &ports[..] else {
@@ -137,6 +150,24 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
                 _ => Vec::new(),
             }
         }
+        "transformer" if taps.is_some() => {
+            let t = taps.expect("checked");
+            let half = voltage.map(|v| v / 2.0);
+            let mut out = Vec::new();
+            let mut add = |id: &str, kind, v| out.extend(self::out_pin(symbol, tag, id, kind, v));
+            if t.centre {
+                add("L+", PotentialKind::Line, half);
+                add("M", PotentialKind::Neutral, voltage.map(|_| 0.0));
+                add("L-", PotentialKind::Line, half);
+            } else {
+                add("L+", PotentialKind::Line, voltage);
+                add("L-", PotentialKind::Neutral, voltage.map(|_| 0.0));
+            }
+            for tap in t.secondary_outputs() {
+                add(&tap.name, PotentialKind::Line, tap.voltage);
+            }
+            out
+        }
         "transformer" => match output.as_slice() {
             [plus, mid, minus] if is_centre_tap(output) => [
                 out(plus, PotentialKind::Line, voltage.map(|v| v / 2.0)),
@@ -163,6 +194,26 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
         },
         _ => Vec::new(),
     }
+}
+
+fn out_pin(
+    symbol: &Symbol,
+    tag: Option<&str>,
+    id: &str,
+    kind: PotentialKind,
+    voltage: Option<f64>,
+) -> Option<Output> {
+    let pin = symbol
+        .connections
+        .iter()
+        .position(|c| c.id == id)
+        .and_then(|i| u16::try_from(i).ok())?;
+    Some(Output {
+        pin,
+        name: output_name(tag, id),
+        kind,
+        voltage,
+    })
 }
 
 /// The three output pins of a centre-tapped source, in this order.
@@ -224,6 +275,25 @@ pub fn voltage_of(project: &Project, device: DeviceId, symbol: &Symbol) -> Optio
     stated(project, d, key)
 }
 
+/// The outputs of one placed source: its library symbol with the pins the
+/// instance has, and the taps of its device when the user edited them.
+fn outputs_of(
+    project: &Project,
+    inst: &novo_core::SymbolInstance,
+    device: DeviceId,
+    base: &Symbol,
+    tag: Option<&str>,
+    voltage: Option<f64>,
+) -> Vec<Output> {
+    let symbol = taps::effective(base, inst);
+    let edited = base.function.starts_with("transformer.1ph")
+        && project.device(device).is_some_and(|d| {
+            d.properties.contains_key(taps::PRIMARY) || d.properties.contains_key(taps::SECONDARY)
+        });
+    let t = edited.then(|| Taps::of_device(project, device, &symbol));
+    outputs_with(&symbol, tag, voltage, t.as_ref())
+}
+
 /// The full tag of a device (`-T1`, `+MCC-T1`); `None` while it has none.
 pub fn tag_of(project: &Project, device: DeviceId) -> Option<String> {
     let tag = &project.device(device)?.tag;
@@ -246,7 +316,10 @@ pub fn declare(tx: &mut Tx<'_>, instance: SymbolId, symbol: &Symbol) -> Result<u
         voltage_of(tx.project(), device, symbol),
     );
     let mut set = 0;
-    for o in outputs(symbol, tag.as_deref(), voltage) {
+    let Some(inst) = tx.project().symbol(instance).cloned() else {
+        return Ok(0);
+    };
+    for o in outputs_of(tx.project(), &inst, device, symbol, tag.as_deref(), voltage) {
         let taken = tx
             .project()
             .symbol(instance)
@@ -316,7 +389,11 @@ pub fn declare_symbols(tx: &mut Tx<'_>, catalog: &Catalog, ids: &[SymbolId]) -> 
             tag_of(tx.project(), device),
             voltage_of(tx.project(), device, symbol),
         );
-        for o in outputs(symbol, tag.as_deref(), voltage) {
+        let Some(inst) = tx.project().symbol(id).cloned() else {
+            continue;
+        };
+        let outs = outputs_of(tx.project(), &inst, device, symbol, tag.as_deref(), voltage);
+        for o in outs {
             let taken = skip.contains(&o.pin)
                 || tx
                     .project()
@@ -441,7 +518,7 @@ pub fn pending(project: &Project, catalog: &Catalog) -> Pending {
         };
         let tag = tag_of(project, device);
         let voltage = voltage_of(project, device, symbol);
-        for o in outputs(symbol, tag.as_deref(), voltage) {
+        for o in outputs_of(project, inst, device, symbol, tag.as_deref(), voltage) {
             let Some(feed) = inst.feeds.iter().find(|f| f.pin == o.pin) else {
                 continue;
             };
