@@ -288,7 +288,7 @@ pub fn starter_sizes() -> Vec<EnclosureSize> {
     // Line-ups of 800 mm steel columns bolted side by side, for halls of motor feeders: one
     // plate across the whole row (a planning size; every column has its own plate in the
     // workshop, and the cut list shows the column joints).
-    for columns in [2.0, 3.0, 4.0, 6.0, 8.0, 12.0] {
+    for columns in [2.0, 3.0, 4.0, 6.0] {
         let w = 800.0 * columns;
         out.push(EnclosureSize {
             name: format!("Steel line-up {columns:.0} x 800 x 2000 x 500"),
