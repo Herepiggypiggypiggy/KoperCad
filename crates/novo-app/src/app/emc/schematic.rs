@@ -793,7 +793,11 @@ mod tests {
         d.app.emc_set_class(wire, None);
         d.frame();
         let back = data(&d).wires[&wire.raw()].clone();
-        assert_eq!((back.class, back.origin), (was.class, Origin::Guessed));
+        // Back to automatic: the class is the automatic one again and no longer declared. Any edit
+        // lets the supply output voltage be read from the power supply, so a guess may have become a
+        // reading by then (the example's supply is fully wired); the class itself does not change.
+        assert_eq!(back.class, was.class);
+        assert_ne!(back.origin, Origin::Declared);
     }
 
     #[test]
