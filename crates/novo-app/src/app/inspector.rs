@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 17] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 20] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -94,6 +94,9 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 17] = [
     ("rated_power_va", "Rated power", "VA", "160"),
     ("uk_percent", "Short-circuit voltage uk", "%", "6"),
     ("ukr_percent", "Resistive part ukr", "%", "3"),
+    ("vector_group", "Vector group", "Dyn11", "Dyn11"),
+    ("inrush_ratio", "Inrush ratio", "x I1n", "12"),
+    ("inrush_tau_s", "Inrush time constant", "s", "0.2"),
 ];
 
 /// Whether a calculation input makes sense for a device with this letter
@@ -117,7 +120,10 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "secondary_voltage_v"
         | "rated_power_va"
         | "uk_percent"
-        | "ukr_percent" => letter.starts_with('T'),
+        | "ukr_percent"
+        | "vector_group"
+        | "inrush_ratio"
+        | "inrush_tau_s" => letter.starts_with('T'),
         _ => true,
     }
 }
@@ -144,7 +150,7 @@ fn visible_inputs<'a>(
 /// it is not read as the device's value (audit C-49: "25" beside a 9 A
 /// contactor looked like a stored AC-3 current).
 fn input_hint(key: &str, typical: &str) -> String {
-    if key == "trip_curve" {
+    if key == "trip_curve" || key == "vector_group" {
         typical.to_owned()
     } else {
         format!("e.g. {typical}")
@@ -160,6 +166,14 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
     }
     if key == "network" {
         return Ok(Some(Value::Text(text.to_owned())));
+    }
+    if key == "vector_group" {
+        return match novo_sim::transformer::VectorGroup::parse(text) {
+            Some(g) => Ok(Some(Value::Text(g.label()))),
+            None => Err(format!(
+                "\"{text}\" is not a vector group: use for example Dyn11, YNyn0, Yzn5 or Dd0"
+            )),
+        };
     }
     if key == "trip_curve" {
         return match text.to_ascii_uppercase().as_str() {
