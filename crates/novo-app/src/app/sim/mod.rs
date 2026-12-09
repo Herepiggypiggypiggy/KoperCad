@@ -433,6 +433,7 @@ impl super::NovoApp {
                     let stale = state.run_key.as_ref() != Some(&key);
                     let out = sim_run_bar(
                         ui,
+                        "Run",
                         Some(&mut state.quality),
                         Some(&mut state.auto),
                         SimRunState::Idle,
