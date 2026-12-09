@@ -478,7 +478,12 @@ fn state_extras(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     if !ex.properties.is_empty() {
         tx.set_info(|info| {
             for (k, v) in &ex.properties {
-                info.properties.insert(k.clone(), v.clone());
+                // The same bytes in a Windows checkout with CRLF line ends (cog programs).
+                let v = match v {
+                    novo_core::Value::Text(t) => novo_core::Value::Text(t.replace("\r\n", "\n")),
+                    other => other.clone(),
+                };
+                info.properties.insert(k.clone(), v);
             }
         })?;
     }
@@ -488,7 +493,7 @@ fn state_extras(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             &b.block,
             novo_core::AddonBlock {
                 format: b.format,
-                text: b.text.clone(),
+                text: b.text.replace("\r\n", "\n"),
             },
         )?;
     }
