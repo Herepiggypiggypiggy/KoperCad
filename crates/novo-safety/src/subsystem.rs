@@ -16,9 +16,8 @@ const BETA_FAILED: f64 = 0.1;
 pub const CCF_REQUIRED: u32 = 65;
 /// MTTFd per channel is capped at 100 years (categories B to 3).
 const MTTFD_CAP: f64 = 100.0;
-/// Category 4 may use up to 2500 years per channel. Source: the safety research notes
-/// (IFA guidance); which edition of ISO 13849-1 introduced it (2015 or 2023) is not
-/// verified, we have no licensed copy to check.
+/// Category 4 may use up to 2500 years per channel: ISO 13849-1:2023 (confirm in a licensed copy;
+/// no clause number verified, the research notes only cite IFA guidance).
 const MTTFD_CAP_CAT4: f64 = 2500.0;
 /// Calibration of the two-channel closed form to the published worked examples of
 /// IFA Report 2/2017 (examples 17, 21 and 22): the plain
