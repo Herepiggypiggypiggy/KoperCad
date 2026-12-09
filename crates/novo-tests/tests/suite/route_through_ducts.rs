@@ -29,6 +29,11 @@ fn in_a_duct(rects: &[(f64, f64, f64, f64)], x: f64, y: f64) -> bool {
 fn device_bodies(project: &Project) -> Vec<(f64, f64, f64, f64)> {
     project
         .all::<novo_core::CabinetPlacement>()
+        // A device on the door (or another surface) has that surface's coordinates, not the plate's.
+        .filter(|p| {
+            !p.properties
+                .contains_key(novo_layout::surfaces::SURFACE_PROPERTY)
+        })
         .filter_map(|p| {
             let size = novo_layout::model::device_size(project, project.device(p.device)?);
             let (w, h) = if p.rotated {
