@@ -76,14 +76,14 @@ conveyor-line	G-build	done
 conveyor-line	G-checks	done
 conveyor-line	G-wiring	done
 conveyor-line	G-parts	done
-conveyor-line	G-cabinet	partial
+conveyor-line	G-cabinet	done
 conveyor-line	G-heat	done
-conveyor-line	G-sim	partial
+conveyor-line	G-sim	done
 conveyor-line	G-plc	n/a
-conveyor-line	G-golden	missing
-conveyor-line	G-outputs	partial
+conveyor-line	G-golden	done
+conveyor-line	G-outputs	done
 conveyor-line	G-visual	partial
-conveyor-line	G-docs	partial
+conveyor-line	G-docs	done
 conveyor-line	1 Structure	done
 conveyor-line	2 Pages	partial
 conveyor-line	3 Symbols and devices	done
@@ -91,23 +91,23 @@ conveyor-line	4 Wiring	done
 conveyor-line	5 Terminals and cables	done
 conveyor-line	6 PLC and I/O	n/a
 conveyor-line	7 Parts	done
-conveyor-line	8 Cabinet	partial
+conveyor-line	8 Cabinet	done
 conveyor-line	9 Heat and airflow	done
-conveyor-line	10 Simulation	partial
+conveyor-line	10 Simulation	done
 conveyor-line	11 Norms and checks	done
-conveyor-line	12 Outputs and teaching	partial
+conveyor-line	12 Outputs and teaching	done
 bottle-filling-line	G-build	done
 bottle-filling-line	G-checks	done
-bottle-filling-line	G-wiring	missing
+bottle-filling-line	G-wiring	done
 bottle-filling-line	G-parts	done
 bottle-filling-line	G-cabinet	partial
 bottle-filling-line	G-heat	done
-bottle-filling-line	G-sim	partial
+bottle-filling-line	G-sim	done
 bottle-filling-line	G-plc	done
-bottle-filling-line	G-golden	missing
-bottle-filling-line	G-outputs	partial
+bottle-filling-line	G-golden	done
+bottle-filling-line	G-outputs	done
 bottle-filling-line	G-visual	partial
-bottle-filling-line	G-docs	partial
+bottle-filling-line	G-docs	done
 bottle-filling-line	1 Structure	done
 bottle-filling-line	2 Pages	partial
 bottle-filling-line	3 Symbols and devices	done
@@ -117,21 +117,21 @@ bottle-filling-line	6 PLC and I/O	done
 bottle-filling-line	7 Parts	done
 bottle-filling-line	8 Cabinet	partial
 bottle-filling-line	9 Heat and airflow	done
-bottle-filling-line	10 Simulation	partial
+bottle-filling-line	10 Simulation	done
 bottle-filling-line	11 Norms and checks	done
-bottle-filling-line	12 Outputs and teaching	partial
+bottle-filling-line	12 Outputs and teaching	done
 plc-cabinet	G-build	done
 plc-cabinet	G-checks	done
 plc-cabinet	G-wiring	done
 plc-cabinet	G-parts	done
 plc-cabinet	G-cabinet	partial
 plc-cabinet	G-heat	done
-plc-cabinet	G-sim	partial
+plc-cabinet	G-sim	done
 plc-cabinet	G-plc	done
-plc-cabinet	G-golden	missing
-plc-cabinet	G-outputs	partial
+plc-cabinet	G-golden	done
+plc-cabinet	G-outputs	done
 plc-cabinet	G-visual	partial
-plc-cabinet	G-docs	partial
+plc-cabinet	G-docs	done
 plc-cabinet	1 Structure	done
 plc-cabinet	2 Pages	partial
 plc-cabinet	3 Symbols and devices	done
@@ -141,9 +141,9 @@ plc-cabinet	6 PLC and I/O	done
 plc-cabinet	7 Parts	done
 plc-cabinet	8 Cabinet	partial
 plc-cabinet	9 Heat and airflow	done
-plc-cabinet	10 Simulation	partial
+plc-cabinet	10 Simulation	done
 plc-cabinet	11 Norms and checks	done
-plc-cabinet	12 Outputs and teaching	partial
+plc-cabinet	12 Outputs and teaching	done
 motor-control-centre	G-build	done
 motor-control-centre	G-checks	done
 motor-control-centre	G-wiring	done

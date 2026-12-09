@@ -122,6 +122,7 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
 
     let mut ids = BTreeSet::new();
     let mut junctions = BTreeSet::new();
+    let mut seen_channels = BTreeSet::new();
     for e in &spec.drawing.elements {
         if !pages.contains(e.page()) {
             add(
@@ -146,6 +147,31 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
             ),
             Element::Junction { id, .. } => {
                 junctions.insert(id.as_str());
+            }
+            Element::Channel {
+                card,
+                channel,
+                rotation,
+                ..
+            } => {
+                if !spec.devices.cards.iter().any(|c| c.tag == *card) {
+                    add(
+                        "drawing.toml",
+                        format!("channel {channel} names unknown card {card}"),
+                    );
+                }
+                if !seen_channels.insert((card.as_str(), channel.as_str())) {
+                    add(
+                        "drawing.toml",
+                        format!("channel {channel} of card {card} is drawn twice"),
+                    );
+                }
+                if ![0, 90, 180, 270].contains(rotation) {
+                    add(
+                        "drawing.toml",
+                        format!("channel {channel}: rotation {rotation} is not 0, 90, 180 or 270"),
+                    );
+                }
             }
             _ => {}
         }
