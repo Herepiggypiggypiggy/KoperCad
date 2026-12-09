@@ -242,9 +242,10 @@ impl NovoApp {
                     },
                 );
                 ui.separator();
+                stopping::section(ui, &mut win.stopping, &mut copy);
+                ui.separator();
                 functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                 ui.separator();
-                stopping::section(ui, &mut win.stopping, &mut copy);
                 widgets::section_label(ui, "Calculator (not bound to devices)");
                 body(ui, &mut win, &mut copy);
             });
