@@ -1037,6 +1037,7 @@ pub const TABLE: &[Presentation] = &[
         "Electrical inputs",
     ),
     row("check.safety", d(&drawn::ESTOP), "Safety functions"),
+    row("check.risk", p(icons::WARNING), "Risk assessment"),
     row(
         "check.assembly",
         p(icons::CLIPBOARD_TEXT),

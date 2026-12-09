@@ -36,6 +36,21 @@ fn id_of_run(app: &crate::app::NovoApp) -> String {
         .unwrap_or_default()
 }
 
+/// The failure text, followed by the drift sentences that belong to the step: which device, pin or
+/// page it names that the example no longer has (`kopercad-cli lesson drift` prints the same).
+fn with_drift(why: String, step: &str, drifts: &[(String, novo_learn::drift::Drift)]) -> String {
+    let mine: Vec<String> = drifts
+        .iter()
+        .filter(|(_, d)| d.reference.step == step)
+        .map(|(lesson, d)| format!("drift: {}", d.sentence(lesson)))
+        .collect();
+    if mine.is_empty() {
+        why
+    } else {
+        format!("{why} [{}]", mine.join("; "))
+    }
+}
+
 /// Steps whose `solve` the editor cannot carry out today, each with the
 /// reason. A step that starts working must come off this list.
 const KNOWN_BROKEN: &[(&str, &str)] = &[];
@@ -317,6 +332,18 @@ impl Drive {
         Ok(())
     }
 
+    /// Names the running lesson's solve steps use that the open project does not have.
+    fn lesson_drift(&self) -> Vec<(String, novo_learn::drift::Drift)> {
+        let Some(run) = self.app.learn.run.as_ref() else {
+            return Vec::new();
+        };
+        let lesson = run.lesson();
+        novo_learn::drift::drift(lesson, self.doc().project())
+            .into_iter()
+            .map(|d| (lesson.id.clone(), d))
+            .collect()
+    }
+
     /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         // Windows an earlier lesson's solve left open would sit over the
@@ -336,6 +363,7 @@ impl Drive {
         self.app.wb.engineering.calculations = None;
         self.app.wb.engineering.electrical = None;
         self.app.wb.engineering.safety = None;
+        self.app.wb.engineering.risk = None;
         self.app.wb.modes.bench = None;
         self.app.wb.modes.build = None;
         self.app.wb.modes.autopilot = None;
@@ -360,6 +388,9 @@ impl Drive {
         self.app.start_lesson(id);
         self.frame();
         self.frame();
+        // What the lesson names that the project it opened no longer has, taken before any step
+        // changes the project; a failing step then says which name and which example.
+        let drifts = self.lesson_drift();
         let mut out = Vec::new();
         let mut guard = 0;
         let mut next = 0;
@@ -407,7 +438,10 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
-            let outcome = self.replay_step(&step);
+            let outcome = match self.replay_step(&step) {
+                Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
+                other => other,
+            };
             // Once a click was only simulated, or a step could not be played,
             // the panels after it are not where a learner's would be.
             if SYNTHETIC_CLICKS.with(std::cell::Cell::get) != synthetic
@@ -881,4 +915,25 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         "alone on a fresh app:\n{}",
         failed.join("\n")
     );
+}
+
+#[test]
+fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
+    let lesson = novo_learn::lesson::Lesson::parse(
+        "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+         [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = { command = \"x\" }\nsolve = [ { rename = { target = \"-K77\", to = \"-K78\" } } ]\n",
+    )
+    .unwrap();
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_tests::motor_starter(&mut doc).unwrap();
+    let drifts: Vec<_> = novo_learn::drift::drift(&lesson, doc.project())
+        .into_iter()
+        .map(|d| (lesson.id.clone(), d))
+        .collect();
+    let own = with_drift("nothing named `-K77`".into(), "one", &drifts);
+    assert!(
+        own.contains("drift: lesson `t`, step `one`") && own.contains("`-K77`"),
+        "{own}"
+    );
+    assert_eq!(with_drift("x".into(), "two", &drifts), "x");
 }
