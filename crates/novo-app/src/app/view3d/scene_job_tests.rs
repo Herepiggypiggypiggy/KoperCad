@@ -68,6 +68,7 @@ fn a_slow_build_keeps_the_old_scene_and_a_burst_is_one_job() {
     let ctx = d.ctx.clone();
     assert!(!d.app.view3d.built.as_ref().unwrap().2.wires.is_empty());
     // The last build was slow, so the next one goes to the worker.
+    d.app.view3d.force_sync = false;
     d.app.view3d.stats.build.scene_ms = 500.0;
     d.app.run_command(&ctx, "view.3d_wires", None);
     d.frame();
@@ -103,6 +104,7 @@ fn the_build_order_strip_waits_for_its_steps_instead_of_claiming_no_layout() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
     let ctx = d.ctx.clone();
+    d.app.view3d.force_sync = false;
     d.app.view3d.stats.build.scene_ms = 500.0;
     d.app.run_command(&ctx, "view.3d_assembly", None);
     d.frame();
