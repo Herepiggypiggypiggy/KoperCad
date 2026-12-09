@@ -115,3 +115,10 @@ Tracks L11 to L16 are justified, command by command, in `ADVANCED-MAP.md`. The l
 
 Open question for the onboarding thread: its welcome path should list lesson ids from here, not
 copy lesson text.
+
+## 7. Programmes
+
+The tracks above are grouped into four programmes, Tin (1xx), Aluminium (2xx), Gold (3xx) and Koper
+(4xx), with capstones and self-checks, in `CURRICULUM.md`. The rewrite and new-lesson threads work from
+the course codes there. The programme layer (`programmes.toml`, capstone and self-check lesson kinds) is
+one engine lane that comes first.
