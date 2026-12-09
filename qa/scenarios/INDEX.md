@@ -970,19 +970,22 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 54 | - |
 | 26172-gallery-motor-control-centre | Example gate: Motor control centre (example) | Examples | both |  | 33 | - |
 | 26173-gallery-emc | Example gate: Drive and signals (EMC example) | Examples | both |  | 27 | - |
+| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 30 | - |
+| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 30 | - |
+| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 30 | - |
 | 26177-gallery-emc-plc-card | Example gate: the EMC example has a PLC card (station R1, slot 2) | Examples | both |  | 22 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
-| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
-| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
-| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
+| 26240-gallery-ventilation-unit | Example gate: Ventilation unit (example) | Examples | both | env | 30 | - |
+| 26241-gallery-water-treatment-plant | Example gate: Water treatment plant (example) | Examples | both | env | 30 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
 | 2644-heat-panel-choices-are-segmented | Heat panel: Quality and Turbulence are pill tracks (segmented), not radio buttons, in the Cabinet and in 3D | Heat | both | env | 21 | - |
+| 26510-learn-programme-page | Learn: the Programme page shows the ladder, the courses with progress and the capstone, at both sizes | Learn | both |  | 13 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |

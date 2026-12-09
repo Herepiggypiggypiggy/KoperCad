@@ -57,6 +57,11 @@ pub struct Facts {
     /// Inside depth in mm of the enclosure stored for the cabinet shown, if
     /// one is stored (Inside and door, Apply).
     pub enclosure_depth: Option<f64>,
+    /// How the open project grades on each engine gate (`checks`, `safety`,
+    /// `cabinet`, `heat`, `calcs`; see [`crate::grade::GATES`]). The
+    /// application fills it only while a lesson that grades is open; a gate
+    /// that was not measured is absent and counts as not met.
+    pub gates: std::collections::BTreeMap<String, bool>,
 }
 
 /// A check, as written in a lesson file (`expect = { ... }`).
@@ -92,6 +97,9 @@ pub enum Check {
     Field(FieldCheck),
     Cable(CableCheck),
     ProblemFree(String),
+    /// The open project meets this engine gate (capstones and self-checks;
+    /// [`crate::grade::GATES`]).
+    Gate(String),
     All(Vec<Check>),
     Any(Vec<Check>),
     Not(Box<Check>),
@@ -293,6 +301,7 @@ impl Check {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
             Check::ProblemFree(id) => !cx.facts.problems.contains(id),
+            Check::Gate(name) => cx.facts.gates.get(name).copied().unwrap_or(false),
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
             Check::Not(c) => !c.eval(cx),
@@ -321,6 +330,10 @@ impl Check {
                 Err("a device check needs a tag, a symbol or both".to_owned())
             }
             Check::Device(d) if d.at_least == 0 => Err("at_least starts at 1".to_owned()),
+            Check::Gate(name) if !crate::grade::is_gate(name) => Err(format!(
+                "`{name}` is not a gate; the gates are {}",
+                crate::grade::GATES.join(", ")
+            )),
             Check::All(v) | Check::Any(v) => v.iter().try_for_each(Check::validate),
             Check::Not(c) => c.validate(),
             _ => Ok(()),
