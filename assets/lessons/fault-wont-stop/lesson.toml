@@ -1,0 +1,205 @@
+# Fault-finding lesson (P6): the fault is put into the live circuit when the step
+# opens (`plant`), not drawn into project.json. Base: the Gate 1 motor starter.
+format = 1
+id = "fault-wont-stop"
+version = 1
+status = "early"
+kind = "challenge"
+
+title = "Fault: stop does not stop"
+title_nl = "Fout: stop stopt niet"
+
+explain = "The stop button **-S0** had stuck closed: its break contact (pins 11 and 12) no longer opened, so pressing stop cut nothing off. A stuck stop button is a dangerous fault, because the machine looks healthy until the day it must stop. This is the live-circuit version of the older challenge *The motor will not stop*."
+explain_nl = "De stopknop **-S0** zat vast in gesloten stand: zijn verbreekcontact (pennen 11 en 12) opende niet meer, dus een druk op stop sneed niets af. Een vastzittende stopknop is een gevaarlijke fout, want de machine lijkt gezond tot de dag dat hij moet stoppen. Dit is de live-versie van de oudere opdracht *De motor gaat niet uit*."
+
+summary = "The pump keeps running when stop is pressed. A stuck button is somewhere in the circuit. Find it, name it and repair it."
+summary_nl = "De pomp blijft draaien als je op stop drukt. Ergens zit een vastzittende knop. Zoek hem, benoem hem en herstel hem."
+
+track = "fault-finding"
+order = 30
+level = "intermediate"
+minutes = 8
+topics = ["simulation", "live", "troubleshooting", "fault-finding"]
+needs = ["live-view"]
+next = ["fault-welded-contactor"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump runs. When the operator presses stop, it keeps running. There is one fault in the circuit, and you will not be told where.
+"""
+text_nl = """
+De pomp draait. Als de bediener op stop drukt, blijft hij draaien. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_welded", device = "-S0", pin = "11" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press start (**-S1**) so the pump runs, then press stop (**-S0**). Watch the coil **-K1**.
+"""
+text_nl = """
+Druk op start (**-S1**) zodat de pomp draait en druk dan op stop (**-S0**). Kijk naar de spoel **-K1**.
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits what you saw, before you look for the device.
+"""
+text_nl = """
+Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A button or contact is stuck closed",
+  "A wire is open at the coil",
+  "A contact does not close",
+  "A supply phase is gone",
+]
+options_nl = [
+  "Een knop of contact zit vast in gesloten stand",
+  "Een draad is onderbroken bij de spoel",
+  "Een contact sluit niet",
+  "Een voedingsfase is weg",
+]
+answer = 0
+why = "Stop is a break contact in series with the coil. If pressing it does not drop the coil, the contact is not opening: it is stuck closed (or bypassed)."
+why_nl = "Stop is een verbreekcontact in serie met de spoel. Als indrukken de spoel niet laat afvallen, opent het contact niet: het zit vast in gesloten stand (of is overbrugd)."
+
+[[step]]
+id = "find"
+title = "Find the device with the fault"
+title_nl = "Zoek het apparaat met de fout"
+text = """
+**Goal:** select the device whose contact should have opened when you pressed stop.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat waarvan het contact had moeten openen toen je op stop drukte.
+"""
+hints = [
+  "Which device in series with the coil is meant to open the circuit?",
+  "It is a pushbutton with a break contact. Look at the voltage on both sides of it while you press it.",
+  "The stop button -S0 does not open. Select -S0.",
+]
+hints_nl = [
+  "Welk apparaat in serie met de spoel moet het circuit openen?",
+  "Het is een drukknop met een verbreekcontact. Kijk naar de spanning aan beide kanten terwijl je hem indrukt.",
+  "De stopknop -S0 opent niet. Selecteer -S0.",
+]
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+expect = { selected = "-S0" }
+solve = [ { select = "-S0" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Press {key:sim.defects} to open the Defects card.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Druk op {key:sim.defects} om de Defects-kaart te openen.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. There is one fault.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. Er is een fout.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** start the pump once more. The contactor **-K1** pulls in.
+"""
+text_nl = """
+**Doel:** start de pomp nog eens. De contactor **-K1** trekt aan.
+"""
+how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
+how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
+hints = ["Press the button as an operator would: the badge on its symbol does it."]
+hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "verify-stop"
+title = "Prove it stops"
+title_nl = "Bewijs dat hij stopt"
+text = """
+**Goal:** now press stop (**-S0**). The contactor **-K1** must drop out this time.
+"""
+text_nl = """
+**Doel:** druk nu op stop (**-S0**). De contactor **-K1** moet nu afvallen.
+"""
+how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
+how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
+hints = ["Press the button as an operator would: the badge on its symbol does it."]
+hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+"""
+text_nl = """
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+"""

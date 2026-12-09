@@ -1,0 +1,205 @@
+# Fault-finding lesson (P6): the fault is put into the live circuit when the step
+# opens (`plant`), not drawn into project.json. Base: the Gate 1 motor starter.
+format = 1
+id = "fault-welded-contactor"
+version = 1
+status = "early"
+kind = "challenge"
+
+title = "Fault: the contactor will not let go"
+title_nl = "Fout: de contactor laat niet los"
+
+explain = "The main contacts of **-K1** had welded closed, for instance after switching a short circuit. The control circuit behaved: stop dropped the coil. But the motor was still fed through the welded power contacts. Only a look at the motor side (pins **U1**, **V1**, **W1** of **-M1**) shows it. A mirror contact on the contactor would have blocked the restart; see the safety lessons."
+explain_nl = "De hoofdcontacten van **-K1** waren vastgelast, bijvoorbeeld na het schakelen van een kortsluiting. De stuurstroom deed wat hij moest: stop liet de spoel afvallen. Maar de motor werd nog gevoed via de vastgelaste vermogenscontacten. Alleen een blik aan de motorzijde (pennen **U1**, **V1**, **W1** van **-M1**) laat het zien. Een spiegelcontact op de contactor had de herstart geblokkeerd; zie de veiligheidslessen."
+
+summary = "The coil drops out but the motor keeps running. A power contact has welded. Find it, name it and repair it."
+summary_nl = "De spoel valt af maar de motor blijft draaien. Een vermogenscontact is vastgelast. Zoek het, benoem het en herstel het."
+
+track = "fault-finding"
+order = 40
+level = "intermediate"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "fault-finding"]
+needs = ["live-view"]
+next = ["fault-lost-phase"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump was stopped and the contactor sounds released, but the motor is still turning. There is one fault in the circuit, and you will not be told where.
+"""
+text_nl = """
+De pomp is gestopt en de contactor klinkt als losgelaten, maar de motor draait nog. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press start (**-S1**), then stop (**-S0**). Watch the coil **-K1** and then the voltage on the motor **-M1**.
+"""
+text_nl = """
+Druk op start (**-S1**) en dan op stop (**-S0**). Kijk naar de spoel **-K1** en daarna naar de spanning op de motor **-M1**.
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits what you saw, before you look for the device.
+"""
+text_nl = """
+Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A power contact is welded closed",
+  "The stop button is stuck",
+  "A supply phase is gone",
+  "The overload relay has tripped",
+]
+options_nl = [
+  "Een vermogenscontact is vastgelast",
+  "De stopknop zit vast",
+  "Een voedingsfase is weg",
+  "Het overstroomrelais is uitgeschakeld",
+]
+answer = 0
+why = "The coil dropped out, so control and stop work. The motor still has voltage, so the path between supply and motor is closed with the coil off: a welded main contact."
+why_nl = "De spoel viel af, dus stuur en stop werken. De motor heeft nog spanning, dus het pad tussen voeding en motor is gesloten terwijl de spoel uit is: een vastgelast hoofdcontact."
+
+[[step]]
+id = "find"
+title = "Find the device with the fault"
+title_nl = "Zoek het apparaat met de fout"
+text = """
+**Goal:** select the device that should have disconnected the motor.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat dat de motor had moeten loskoppelen.
+"""
+hints = [
+  "The coil is off, yet the motor is live. What sits between the supply and the motor and is meant to open?",
+  "The contactor -K1 has three main contacts in the motor feeder.",
+  "The main contacts of -K1 are welded. Select -K1.",
+]
+hints_nl = [
+  "De spoel is uit en toch staat de motor onder spanning. Wat staat tussen voeding en motor en hoort te openen?",
+  "De contactor -K1 heeft drie hoofdcontacten in de motorgroep.",
+  "De hoofdcontacten van -K1 zijn vastgelast. Selecteer -K1.",
+]
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Press {key:sim.defects} to open the Defects card.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Druk op {key:sim.defects} om de Defects-kaart te openen.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. There is one fault.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. Er is een fout.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** start the pump once more. The contactor **-K1** must pull in.
+"""
+text_nl = """
+**Doel:** start de pomp nog eens. De contactor **-K1** moet aantrekken.
+"""
+how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
+how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
+hints = ["Press the button as an operator would: the badge on its symbol does it."]
+hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "verify-stop"
+title = "Prove it stops"
+title_nl = "Bewijs dat hij stopt"
+text = """
+**Goal:** now stop the pump. The coil drops out, and this time the motor **-M1** must have no voltage on **U1**.
+"""
+text_nl = """
+**Doel:** stop nu de pomp. De spoel valt af en nu moet de motor **-M1** geen spanning op **U1** hebben.
+"""
+how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
+how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
+hints = ["Press the button as an operator would: the badge on its symbol does it."]
+hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+"""
+text_nl = """
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+"""

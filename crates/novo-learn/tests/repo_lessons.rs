@@ -33,7 +33,8 @@ fn tracks_and_glossary_parse() {
             "outputs",
             "cabinet",
             "data",
-            "machines"
+            "machines",
+            "fault-finding"
         ]
     );
     assert!(catalog.glossary.contains_key("pin"));

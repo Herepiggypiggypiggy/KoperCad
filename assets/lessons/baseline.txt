@@ -24,6 +24,11 @@ emc-fix-it early missing done partial done done missing done partial
 emc-net-classes early missing partial partial done done missing done partial
 emc-on-the-plate early missing partial done done done missing done partial
 enclosure-door-and-depth ready missing partial done done done missing done done
+fault-lost-phase early done done done done done missing done partial
+fault-start-dead early done done done done done missing done partial
+fault-welded-contactor early done done done done done missing done partial
+fault-wont-hold early done done done done done missing done partial
+fault-wont-stop early done done done done done missing done partial
 generated-pages early missing done missing done done missing done partial
 handover-package early done partial done done done missing done partial
 heat-and-sizing ready missing missing done done done missing done done

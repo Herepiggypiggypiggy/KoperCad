@@ -142,7 +142,7 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | Programmes, courses, prerequisites, progress per programme, completion badge | Gap | design in `CURRICULUM.md`; engine and Learn-window UI not built (P5) |
 | Capstones graded by the engine | Gap | needs the `capstone` lesson kind and a grading list of gates (P5) |
 | Engine-graded self-checks and quizzes (including multiple choice questions) | Partial | challenge lessons and `predict` steps exist; no unhinted self-check set, no score page (P5) |
-| Fault injection in fault-finding lessons | Partial | challenge lessons plant faults in `project.json`; no lesson op injects a fault in the live simulation (`sim.add_fault` exists in the app); a `fault` solve op and check are needed (P6) |
+| Fault injection in fault-finding lessons | Built (P6) | a step's `plant` puts a fault into the live circuit when it opens, the `fault` and `repair` solve ops do it on request, the `fault` check waits for it to be repaired; the `fault-finding` track has five lessons on the motor starter (three re-express the "won't" challenges) |
 | Planted-defect projects for design reviews (Koper) | Gap | `defects.toml` beside an example spec (P7) |
 | Glossary, `needs`, learning paths, learner progress saved locally | Built | exists |
 | User-written lessons in `%APPDATA%` | Built | exists, no admin rights |

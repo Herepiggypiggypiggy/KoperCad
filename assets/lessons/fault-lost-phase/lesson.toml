@@ -1,0 +1,188 @@
+# Fault-finding lesson (P6): the fault is put into the live circuit when the step
+# opens (`plant`), not drawn into project.json. Base: the Gate 1 motor starter.
+format = 1
+id = "fault-lost-phase"
+version = 1
+status = "early"
+kind = "challenge"
+
+title = "Fault: the motor hums on two phases"
+title_nl = "Fout: de motor bromt op twee fasen"
+
+explain = "A fuse in the main circuit (**-F1**, the pole in line with **L2**) had blown. Contactor and coil were healthy and the motor got two phases only, so it hummed and drew too much current. A lost phase is found by reading the voltage at the motor terminals **U1**, **V1** and **W1** and walking back until the phase reappears."
+explain_nl = "Een smeltveiligheid in het hoofdcircuit (**-F1**, de pool in lijn met **L2**) was doorgebrand. Contactor en spoel waren gezond en de motor kreeg maar twee fasen, dus hij bromde en trok te veel stroom. Een verloren fase vind je door de spanning op de motorklemmen **U1**, **V1** en **W1** te lezen en terug te lopen tot de fase weer verschijnt."
+
+summary = "The motor starts badly and hums. One phase of the supply does not reach it. Find where the phase is lost, name the fault and repair it."
+summary_nl = "De motor start slecht en bromt. Een fase van de voeding bereikt hem niet. Zoek waar de fase verloren gaat, benoem de fout en herstel hem."
+
+track = "fault-finding"
+order = 50
+level = "intermediate"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "fault-finding"]
+needs = ["live-view"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump starts with a loud hum and trips the overload after a while. There is one fault in the circuit, and you will not be told where.
+"""
+text_nl = """
+De pomp start met een hard gebrom en schakelt na enige tijd het overstroomrelais uit. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "conductor_open", at = "-F1:4" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press start (**-S1**). The coil pulls in. Now look at the motor **-M1**: which of **U1**, **V1** and **W1** carry voltage?
+"""
+text_nl = """
+Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1**: welke van **U1**, **V1** en **W1** voeren spanning?
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits what you saw, before you look for the device.
+"""
+text_nl = """
+Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A phase is lost in the main circuit",
+  "The stop button is stuck",
+  "The coil is open",
+  "A contact is welded closed",
+]
+options_nl = [
+  "Een fase is verloren in het hoofdcircuit",
+  "De stopknop zit vast",
+  "De spoel is onderbroken",
+  "Een contact is vastgelast",
+]
+answer = 0
+why = "The coil pulled in, so control works. Only two of the three motor terminals carry voltage: a phase is lost somewhere between the supply and the motor."
+why_nl = "De spoel trok aan, dus de besturing werkt. Slechts twee van de drie motorklemmen voeren spanning: ergens tussen voeding en motor gaat een fase verloren."
+
+[[step]]
+id = "find"
+title = "Find the device that loses the phase"
+title_nl = "Zoek het apparaat dat de fase verliest"
+text = """
+**Goal:** select the device where the missing phase disappears: the last place that still has it.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat waar de ontbrekende fase verdwijnt: de laatste plek die hem nog heeft.
+"""
+hints = [
+  "Walk back from the motor on the phase that has no voltage, device by device, until it reappears.",
+  "The contactor -K1 and the overload relay -F2 pass all three phases. What comes before them?",
+  "The fuse block -F1 loses one phase. Select -F1.",
+]
+hints_nl = [
+  "Loop vanaf de motor terug over de fase zonder spanning, apparaat voor apparaat, tot hij weer verschijnt.",
+  "De contactor -K1 en het overstroomrelais -F2 laten alle drie fasen door. Wat staat daarvoor?",
+  "Het zekeringblok -F1 verliest een fase. Selecteer -F1.",
+]
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+expect = { selected = "-F1" }
+solve = [ { select = "-F1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Press {key:sim.defects} to open the Defects card.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Druk op {key:sim.defects} om de Defects-kaart te openen.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. There is one fault.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. Er is een fout.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** press start once more. With the phase back, all three motor terminals **U1**, **V1** and **W1** carry voltage.
+"""
+text_nl = """
+**Doel:** druk nog eens op start. Met de fase terug voeren alle drie motorklemmen **U1**, **V1** en **W1** spanning.
+"""
+how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
+how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
+hints = ["Press the button as an operator would: the badge on its symbol does it."]
+hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+expect = { all = [ { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" } ] }
+pause = true
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+"""
+text_nl = """
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+"""

@@ -39,3 +39,21 @@ assets/lessons/
 - Every string a person reads belongs in the file, so it can get a `_nl` twin (`title_nl`, `text_nl`).
 - A step you want checked needs an `expect`; a step with none is a reading step with a Next button.
 - Give every action step a `solve`, so the replay test and "Show me how" can run it.
+
+## Fault-finding lessons
+
+A fault is put into the live circuit, not drawn into `project.json`, so the same healthy example serves
+every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo_sim::inject::Defect`):
+
+- `plant = [ { defect = "conductor_open", at = "-K1:A1" } ]` on a step: the fault goes in when the step
+  opens, without the lesson text naming it. Once per opening: a fault the learner repaired stays repaired.
+- Solve ops `{ fault = { defect = ..., ... } }` and `{ repair = "-K1" }` (or `"*"`) do the same for
+  "Do it for me" and the replay.
+- Check `{ fault = "-K1" }` holds while a fault sits on that device, pin (`-K1:13`), wire number or supply;
+  `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
+- Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
+  `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
+  (`at`, `potential`). The lint refuses an unknown kind or a missing key.
+- Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
+  report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
+  (`fault` check), prove the repair, write the report.
