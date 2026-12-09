@@ -43,11 +43,16 @@ structure = "=VNT+CAB"
 
 [[page]]
 name = "2"
-title = "Power: feeders 11 to 12"
+title = "Power: feeders 11 to 11"
 structure = "=VNT+CAB"
 
 [[page]]
 name = "3"
+title = "Power: feeders 12 to 12"
+structure = "=VNT+CAB"
+
+[[page]]
+name = "4"
 title = "Control: feeders 11 to 12"
 structure = "=VNT+CAB"
 

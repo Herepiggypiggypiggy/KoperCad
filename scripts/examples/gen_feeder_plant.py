@@ -37,7 +37,7 @@ PRESETS = {
         "drive and an extract fan direct-on-line, one emergency stop, a laid-out cabinet with heat and parts list. Maker "
         "parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 10 kA supply, "
         "ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design.",
-        groups=[VFD22(1, "Supply fan", 18.0), DOL22(1, "Extract fan", 22.0)]),
+        groups=[VFD22(1, "Supply fan", 18.0), DOL22(1, "Extract fan", 22.0)], power_per_page=1),
     "water-treatment-plant": dict(
         name="Water treatment plant (example)", plant="=WTP", ik_ka=10.0, switch="SD-3P-63A", switch_a=63,
         supply_mm2=16.0, supply_cable="CABLE-5G16",
@@ -82,8 +82,9 @@ def main(preset, out):
     cabs = {"cable_4g15": ("catalog", F.CAT["cable_4g15"]), "cable_4g15s": ("article", "CABLE-4G1.5-SCREENED"),
             "cable_5g4s": ("article", "CABLE-4G6-SCREENED")}
 
-    for chunk in range(0, len(feeders), 3):  # power pages: three feeders each
-        group = feeders[chunk:chunk + 3]
+    per = p.get("power_per_page", 3)
+    for chunk in range(0, len(feeders), per):  # power pages
+        group = feeders[chunk:chunk + per]
         page = s.page(f"Power: feeders {chunk + 11} to {chunk + len(group) + 10}")
         for j, (kind, name, mp, kont, motor, cab, drive, mm2m, length) in enumerate(group):
             n = chunk + j + 11  # tags from 11: Q0, Q10 and G1 belong to the supply page
