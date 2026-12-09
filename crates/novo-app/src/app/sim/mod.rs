@@ -17,6 +17,9 @@ use novo_sim::analog::motor::{
 };
 use novo_sim::network::{Analysis, Note, NoteKind, Reading, analyse, motor_of};
 use novo_sim::transformer;
+use novo_theme::kit::{
+    PropertyRow, Provenance, SimQuality, SimRunState, SimSection, sim_run_bar, sim_section, switch,
+};
 use novo_theme::{tokens, widgets};
 
 pub(in crate::app) mod chip;
@@ -39,6 +42,13 @@ pub(super) struct SimState {
     ik_ka: f64,
     run: Option<Run>,
     run_key: Option<RunKey>,
+    /// Run section: how fine the time step is.
+    quality: SimQuality,
+    /// Run section: solve again whenever an input changes.
+    auto: bool,
+    /// Display section: the two curves.
+    hide_speed: bool,
+    hide_current: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -119,6 +129,16 @@ struct RunKey {
     load_percent: u32,
     load_inertia: u32,
     ik: u32,
+    quality: SimQuality,
+}
+
+/// The integration time step of a run at `quality`, seconds.
+fn time_step(quality: SimQuality) -> f64 {
+    match quality {
+        SimQuality::Quick => 0.005,
+        SimQuality::Balanced => 0.002,
+        SimQuality::Thorough => 0.001,
+    }
 }
 
 impl SimState {
@@ -126,6 +146,7 @@ impl SimState {
         SimState {
             load_percent: 100.0,
             load_inertia: 1.0,
+            auto: true,
             ..Default::default()
         }
     }
@@ -348,124 +369,172 @@ impl super::NovoApp {
                     );
                     return;
                 };
-                ui.horizontal(|ui| {
-                    ui.label("Motor");
-                    let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
-                    let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
-                    let mut at = motors.iter().position(|&m| m == motor_symbol).unwrap_or(0);
-                    if novo_theme::kit::dropdown(ui, "sim_motor", &mut at, &labels) {
-                        state.motor = Some(motors[at]);
+                sim_section(ui, "sim_motor_start", SimSection::Setup, true, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label("Motor");
+                        let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
+                        let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+                        let mut at = motors.iter().position(|&m| m == motor_symbol).unwrap_or(0);
+                        if novo_theme::kit::dropdown(ui, "sim_motor", &mut at, &labels) {
+                            state.motor = Some(motors[at]);
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label("Starter");
+                        let starters: Vec<(StarterChoice, &str)> =
+                            StarterChoice::ALL.iter().map(|s| (*s, s.label())).collect();
+                        novo_theme::kit::dropdown_of(
+                            ui,
+                            "sim_starter",
+                            &mut state.starter,
+                            &starters,
+                        );
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label("Load");
+                        let loads: Vec<(LoadChoice, &str)> =
+                            [LoadChoice::Constant, LoadChoice::Fan]
+                                .iter()
+                                .map(|l| (*l, l.label()))
+                                .collect();
+                        novo_theme::kit::dropdown_of(ui, "sim_load", &mut state.load, &loads);
+                        ui.add(
+                            novo_theme::kit::NumberField::new(&mut state.load_percent)
+                                .range(0.0..=200.0)
+                                .unit("% of rated torque"),
+                        );
+                    });
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            novo_theme::kit::NumberField::new(&mut state.load_inertia)
+                                .range(0.0..=50.0)
+                                .step(0.05)
+                                .unit("× motor inertia (load)"),
+                        );
+                        ui.add(
+                            novo_theme::kit::NumberField::new(&mut state.ik_ka)
+                                .range(0.0..=100.0)
+                                .step(0.1)
+                                .unit("kA supply, 0 = stiff"),
+                        );
+                    });
+                });
+                sim_section(ui, "sim_motor_start", SimSection::Run, true, |ui| {
+                    let key = RunKey {
+                        revision: project.revision(),
+                        motor: motor_symbol,
+                        starter: state.starter,
+                        load: state.load,
+                        load_percent: (state.load_percent * 10.0) as u32,
+                        load_inertia: (state.load_inertia * 100.0) as u32,
+                        ik: (state.ik_ka * 100.0) as u32,
+                        quality: state.quality,
+                    };
+                    let stale = state.run_key.as_ref() != Some(&key);
+                    let out = sim_run_bar(
+                        ui,
+                        Some(&mut state.quality),
+                        Some(&mut state.auto),
+                        SimRunState::Idle,
+                    );
+                    let key = RunKey {
+                        quality: state.quality,
+                        ..key
+                    };
+                    let stale = stale || state.run_key.as_ref() != Some(&key);
+                    if out.run || state.run_key.is_none() || (stale && state.auto) {
+                        let netlist = project.netlist();
+                        let mut refused = None;
+                        state.run = match motor_of(project, &netlist, motor_symbol) {
+                            Ok((motor, notes)) => {
+                                let v_ll = motor.rated_ll;
+                                let supply = if state.ik_ka > 0.0 {
+                                    let z = v_ll / 3f64.sqrt() / (state.ik_ka * 1000.0);
+                                    let r = z / 101f64.sqrt();
+                                    Supply {
+                                        v_ll,
+                                        source: Complex::new(r, 10.0 * r),
+                                    }
+                                } else {
+                                    Supply::stiff(v_ll)
+                                };
+                                let j = motor_inertia(&motor) * (1.0 + state.load_inertia);
+                                let result = start(
+                                    &motor,
+                                    supply,
+                                    state.starter.starter(),
+                                    load_for(state.load, &motor, state.load_percent),
+                                    j,
+                                    40.0,
+                                    time_step(state.quality),
+                                );
+                                Some(Run {
+                                    motor,
+                                    notes,
+                                    result,
+                                })
+                            }
+                            Err(why) => {
+                                refused = Some(why.to_string());
+                                None
+                            }
+                        };
+                        let tag = name(motor_symbol);
+                        let device = project
+                            .symbol(motor_symbol)
+                            .and_then(|s| s.device())
+                            .map(|d| d.raw().to_string());
+                        let drafts = match &state.run {
+                            Some(run) => flags::motor_start_draft(
+                                &tag,
+                                device,
+                                run.result.stalled,
+                                (run.result.start_time.is_none() && !run.result.stalled)
+                                    .then_some(40.0),
+                            )
+                            .into_iter()
+                            .collect(),
+                            None => vec![flags::motor_unmodelled_draft(
+                                &tag,
+                                device,
+                                refused.as_deref(),
+                            )],
+                        };
+                        flags::set_flags(flags_ui, flags::MOTOR_START, drafts);
+                        ui.ctx().request_repaint();
+                        state.run_key = Some(key);
+                    } else if stale {
+                        ui.label(
+                            egui::RichText::new("Out of date: press Run")
+                                .small()
+                                .color(crate::theme::ui_palette().text_secondary),
+                        );
                     }
                 });
-                ui.horizontal(|ui| {
-                    ui.label("Starter");
-                    let starters: Vec<(StarterChoice, &str)> =
-                        StarterChoice::ALL.iter().map(|s| (*s, s.label())).collect();
-                    novo_theme::kit::dropdown_of(ui, "sim_starter", &mut state.starter, &starters);
+                sim_section(ui, "sim_motor_start", SimSection::Result, true, |ui| {
+                    if let Some(c) = flags::strip(ui, &sim_flags) {
+                        flag_click = Some(c);
+                    }
+                    if let Some(run) = &state.run {
+                        show_result(ui, run);
+                    }
                 });
-                ui.horizontal(|ui| {
-                    ui.label("Load");
-                    let loads: Vec<(LoadChoice, &str)> = [LoadChoice::Constant, LoadChoice::Fan]
-                        .iter()
-                        .map(|l| (*l, l.label()))
-                        .collect();
-                    novo_theme::kit::dropdown_of(ui, "sim_load", &mut state.load, &loads);
-                    ui.add(
-                        novo_theme::kit::NumberField::new(&mut state.load_percent)
-                            .range(0.0..=200.0)
-                            .unit("% of rated torque"),
-                    );
+                sim_section(ui, "sim_motor_start", SimSection::Display, true, |ui| {
+                    let mut speed = !state.hide_speed;
+                    let mut current = !state.hide_current;
+                    switch(ui, &mut speed, "Speed curve");
+                    switch(ui, &mut current, "Line current curve");
+                    state.hide_speed = !speed;
+                    state.hide_current = !current;
                 });
-                ui.horizontal(|ui| {
-                    ui.add(
-                        novo_theme::kit::NumberField::new(&mut state.load_inertia)
-                            .range(0.0..=50.0)
-                            .step(0.05)
-                            .unit("× motor inertia (load)"),
-                    );
-                    ui.add(
-                        novo_theme::kit::NumberField::new(&mut state.ik_ka)
-                            .range(0.0..=100.0)
-                            .step(0.1)
-                            .unit("kA supply, 0 = stiff"),
-                    );
-                });
-                let key = RunKey {
-                    revision: project.revision(),
-                    motor: motor_symbol,
-                    starter: state.starter,
-                    load: state.load,
-                    load_percent: (state.load_percent * 10.0) as u32,
-                    load_inertia: (state.load_inertia * 100.0) as u32,
-                    ik: (state.ik_ka * 100.0) as u32,
-                };
-                if state.run_key.as_ref() != Some(&key) {
-                    let netlist = project.netlist();
-                    let mut refused = None;
-                    state.run = match motor_of(project, &netlist, motor_symbol) {
-                        Ok((motor, notes)) => {
-                            let v_ll = motor.rated_ll;
-                            let supply = if state.ik_ka > 0.0 {
-                                let z = v_ll / 3f64.sqrt() / (state.ik_ka * 1000.0);
-                                let r = z / 101f64.sqrt();
-                                Supply {
-                                    v_ll,
-                                    source: Complex::new(r, 10.0 * r),
-                                }
-                            } else {
-                                Supply::stiff(v_ll)
-                            };
-                            let j = motor_inertia(&motor) * (1.0 + state.load_inertia);
-                            let result = start(
-                                &motor,
-                                supply,
-                                state.starter.starter(),
-                                load_for(state.load, &motor, state.load_percent),
-                                j,
-                                40.0,
-                                0.002,
-                            );
-                            Some(Run {
-                                motor,
-                                notes,
-                                result,
-                            })
-                        }
-                        Err(why) => {
-                            refused = Some(why.to_string());
-                            None
-                        }
-                    };
-                    let tag = name(motor_symbol);
-                    let device = project
-                        .symbol(motor_symbol)
-                        .and_then(|s| s.device())
-                        .map(|d| d.raw().to_string());
-                    let drafts = match &state.run {
-                        Some(run) => flags::motor_start_draft(
-                            &tag,
-                            device,
-                            run.result.stalled,
-                            (run.result.start_time.is_none() && !run.result.stalled)
-                                .then_some(40.0),
-                        )
-                        .into_iter()
-                        .collect(),
-                        None => vec![flags::motor_unmodelled_draft(
-                            &tag,
-                            device,
-                            refused.as_deref(),
-                        )],
-                    };
-                    flags::set_flags(flags_ui, flags::MOTOR_START, drafts);
-                    ui.ctx().request_repaint();
-                    state.run_key = Some(key);
-                }
-                if let Some(c) = flags::strip(ui, &sim_flags) {
-                    flag_click = Some(c);
-                }
                 if let Some(run) = &state.run {
-                    show_run(ui, run);
+                    chart(
+                        ui,
+                        &run.result,
+                        &run.motor,
+                        !state.hide_speed,
+                        !state.hide_current,
+                    );
                 }
             });
         if flag_click.is_some() {
@@ -485,35 +554,51 @@ fn symbol_tag(project: &Project, id: SymbolId) -> String {
         .map_or_else(|| format!("Motor {}", id.0), |d| d.tag.to_string())
 }
 
-fn show_run(ui: &mut egui::Ui, run: &Run) {
+/// The key numbers of a run, one PropertyRow each (at most six), then the
+/// notes of the analysis.
+fn show_result(ui: &mut egui::Ui, run: &Run) {
     let r = &run.result;
     let m = &run.motor;
-    ui.add_space(6.0);
     let rated = m.rated_current();
-    if !r.stalled
-        && let Some(t) = r.start_time
-    {
-        ui.label(format!(
-            "Up to speed in {t:.1} s · final speed {:.0} rpm",
-            r.final_rpm
-        ));
-    }
-    ui.weak(format!(
-        "Peak line current {:.0} A ({:.1} × rated {:.1} A) · I²t {:.0} kA²s",
-        r.peak_line_current,
-        r.peak_line_current / rated,
-        rated,
-        r.i2t / 1e6
-    ));
     let (bd, _) = m.breakdown();
-    ui.weak(format!(
-        "Locked-rotor torque {:.1} × rated, breakdown {:.1} × rated (estimate)",
-        m.locked_rotor_torque() / m.rated_torque(),
-        bd / m.rated_torque()
-    ));
+    let from = "motor model fitted to the nameplate";
+    let row = |ui: &mut egui::Ui, label: &str, value: String| {
+        PropertyRow::new(label)
+            .label_width(150.0)
+            .pill(Provenance::Estimate, from)
+            .show(ui, |ui| ui.label(value));
+    };
+    let up = if r.stalled {
+        String::from("stalls")
+    } else {
+        r.start_time.map_or_else(
+            || String::from("not within 40 s"),
+            |t| format!("{t:.1} s, {:.0} rpm", r.final_rpm),
+        )
+    };
+    row(ui, "Up to speed", up);
+    row(
+        ui,
+        "Peak line current",
+        format!(
+            "{:.0} A ({:.1} × rated {:.1} A)",
+            r.peak_line_current,
+            r.peak_line_current / rated,
+            rated
+        ),
+    );
+    row(ui, "Let-through I²t", format!("{:.0} kA²s", r.i2t / 1e6));
+    row(
+        ui,
+        "Locked rotor torque",
+        format!("{:.1} × rated", m.locked_rotor_torque() / m.rated_torque()),
+    );
+    row(
+        ui,
+        "Breakdown torque",
+        format!("{:.1} × rated", bd / m.rated_torque()),
+    );
     super::window_help::note(ui, "Estimated from the motor's nameplate data.");
-    ui.add_space(4.0);
-    chart(ui, r, m);
     for n in &run.notes {
         super::window_help::note(ui, &n.text);
     }
@@ -522,7 +607,7 @@ fn show_run(ui: &mut egui::Ui, run: &Run) {
 }
 
 /// Speed (green) and line current (accent) against time.
-fn chart(ui: &mut egui::Ui, r: &StartResult, m: &Motor) {
+fn chart(ui: &mut egui::Ui, r: &StartResult, m: &Motor, show_speed: bool, show_current: bool) {
     // As tall as the dialog allows (less the notes under it), so the time
     // axis is not cut off on a small screen.
     let height = (ui.available_height() - 70.0).clamp(130.0, 220.0);
@@ -599,14 +684,18 @@ fn chart(ui: &mut egui::Ui, r: &StartResult, m: &Motor) {
         .clone()
         .map(|s| at(s.t, s.line_current / i_max))
         .collect();
-    p.add(egui::Shape::line(
-        speed,
-        egui::Stroke::new(2.0, crate::theme::ui_palette().success),
-    ));
-    p.add(egui::Shape::line(
-        current,
-        egui::Stroke::new(2.0, crate::theme::ui_palette().accent),
-    ));
+    if show_speed {
+        p.add(egui::Shape::line(
+            speed,
+            egui::Stroke::new(2.0, crate::theme::ui_palette().success),
+        ));
+    }
+    if show_current {
+        p.add(egui::Shape::line(
+            current,
+            egui::Stroke::new(2.0, crate::theme::ui_palette().accent),
+        ));
+    }
     // Where a two-stage starter changes over.
     if let Some(s) = r.samples.iter().find(|s| s.stage != Stage::First) {
         let x = at(s.t, 0.0).x;
