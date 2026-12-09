@@ -79,7 +79,7 @@ loses a topic.
 
 ## 6. Rewrite order and track prompts
 
-`kopercad-cli lesson queue` lists lessons worst first. One thread per track, like M1-M5 for
+`kopercad-cli lesson queue` lists lessons worst first. Ten tracks, one thread each, like M1-M5 for
 examples. Every track thread: read this document, `docs/design/learning-modules.md`,
 `assets/lessons/README.md` and `docs/examples/PIPELINE.md`; for each lesson in scope rebuild it on a
 spec-built base (`project = "@example:<id>"` or `@blank`), drive its row to done in every column,
@@ -96,10 +96,14 @@ lessons. If a lesson needs a feature the app lacks, mark it `early` with a GAP n
 | --- | --- | --- | --- |
 | L1 Start | placing-parts, wiring-modes, potentials, time-savers, drawing-standard, your-project-file, wire-it, tags-and-pages, autopilot-wires, build-mode | `@blank`, motor-starter | Current auto-wire default route, current Place tool and keymap; the first lesson must work in under 6 minutes from an empty page |
 | L2 Circuits | motor-starter, cross-references, live-view, blocks-and-macros, star-delta-starter, reversing-starter, safety-circuit, predict-the-starter, coil-wont-pull-in, motor-wont-hold, motor-wont-stop | motor-starter, roller-door | Keep the three fault lessons as challenges; Cogs for custom devices where it fits |
-| L3 Terminals, cables, PLC | terminal-strips, terminals-in-depth, connection-screens, interruption-points, cables-and-shields, wire-numbers, plc-io, plc-panel | pump-station, plc-cabinet | Cable entries (E1-E4) and the numbering scheme belong in cables and wire numbers |
+| L3 Terminals and cables | terminal-strips, terminals-in-depth, connection-screens, interruption-points, cables-and-shields, wire-numbers | pump-station | Cable entries (E1-E4) and the numbering scheme belong in cables and wire numbers |
 | L4 Outputs | design-checks, standards-check, generated-pages, wire-list-and-bom, revisions-and-compare, pdf-export, spreadsheets, handover-package, dxf-and-backgrounds, parts-library | motor-starter, pump-station | Output centre and current handover set; quote only numbers the claims tests back |
-| L5 Cabinet | cabinet-layout, rails-and-ducts, wire-routing, cut-lengths, panel-labels, panel-plate-drawing, enclosure-door-and-depth, heat-and-sizing, cooling-advice, cooling-what-if, cooler-layout, workshop-pack, work-cards, kitting | right-sized spec examples (`fit` engine) | Heat and airflow panel, right-sized enclosures, Place all; replaces the frozen wire-routing project that six lessons borrow |
-| L6 3D, EMC, machines | view-3d, editing-in-3d, build-order-3d, simulate-3d, emc-net-classes, emc-on-the-plate, emc-fix-it, crane-hoist, conveyor-line, commissioning, wire-test, safety-functions, read-an-example | crane, conveyor-line, motor-control-centre | Machine and 3D worker; keep read-an-example as the model for spec-based lessons |
+| L5 Cabinet | cabinet-layout, rails-and-ducts, wire-routing, cut-lengths, panel-labels, panel-plate-drawing, enclosure-door-and-depth, workshop-pack, work-cards, kitting | right-sized spec examples (`fit` engine) | Right-sized enclosures, Place all; replaces the frozen wire-routing project that six lessons borrow. Heat lessons are track L8 |
+| L6 3D and commissioning | view-3d, editing-in-3d, build-order-3d, commissioning, wire-test, read-an-example | roller-door, pump-station | 3D worker, edit in 3D; keep read-an-example as the model for spec-based lessons |
+| L7 PLC and I/O | plc-io, plc-panel, plus new: field signals to the I/O list, safety I/O and the PLC coil bug case | plc-cabinet, conveyor-line | Own track: cards, channels, addresses, `to plc`, I/O list gate; check that the PLC coil fix is taught right |
+| L8 Heat design | heat-and-sizing, cooling-advice, cooling-what-if, cooler-layout, plus new: reading the Heat and airflow panel, fan and vents, per-example margins | right-sized spec examples, crane | Heat and airflow panel, cooling in the Heat panel, 61439 heat records; every number backed by `lesson_claims_tests` |
+| L9 EMC | emc-net-classes, emc-on-the-plate, emc-fix-it, plus new: shield and bonding rules, EMC rule findings in Check | emc example, motor-control-centre | Rules EMC-01..20 built so far only; lesson text must match engine rules (a painted plate is a weak bond) |
+| L10 Machines and simulation | crane-hoist, conveyor-line, safety-functions, simulate-3d, live-view companion, plus new: Cogs custom devices, drive and motor, fault injection | crane, conveyor-line | Simulate menu, Cogs, controller; coordinate with the Cogs walkthroughs |
 
 Open question for the onboarding thread: its welcome path should list lesson ids from here, not
 copy lesson text.
