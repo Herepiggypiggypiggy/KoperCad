@@ -209,7 +209,7 @@ fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclus
 
 pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
     widgets::section_label(ui, "Safe distance and safe stop (estimate)");
-    (|ui: &mut egui::Ui| {
+    {
         ui.horizontal(|ui| {
             ui.label("Drive stop");
             let mut i = usize::from(s.function == Function::Ss1);
@@ -305,7 +305,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                     .join("\n"),
             );
         }
-    })(ui);
+    }
 }
 
 #[cfg(test)]
