@@ -1,6 +1,6 @@
 # Examples ladder: handoff
 
-Branch: claude/project-thread-q924ss. PR: see PROGRESS.md.
+Branch: claude/project-thread-q924ss. PR: 2662 (even: even lead, Main A). Code sha for evidence: aa634357.
 
 State: ventilation unit and water treatment plant are built from specs under `examples/`, registered in
 `crates/novo-examples/src/{spec,registry}.rs` and the app (actions, gallery, start preview, workflow commands
