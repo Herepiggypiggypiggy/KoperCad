@@ -135,7 +135,7 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | Replay of every step on the live app | Built | `every_shipped_lesson_replays_*` in `novo-app`; click-only steps listed with a reason |
 | Replay that fails when an example changes under a lesson | Built | the lesson replays on the rebuilt example; nothing yet lists *which* device vanished (follow-up P4) |
 | Screenshots at both sizes per step | Gap | 111 QA scenarios mention learning but only a few lessons are walked by real clicks; no generator from a lesson (P3) |
-| Claims tests for every quoted number | Partial | exist for about ten lessons; nothing finds a lesson that quotes a number without one (P2 adds a scorecard column `claims`) |
+| Claims tests for every quoted number | Partial | registered in `assets/lessons/claims.toml` for 19 lessons; scorecard column `claims` flags every lesson that quotes a number or app string without one (P2) |
 | Dutch text | Partial | `dutch` column measured and ratcheted; most lessons are missing it |
 | Scorecard, queue, baseline ratchet, retire, new | Built | PR 2665 |
 | `lesson lint` and `lesson preview` from the CLI | Gap | lint needs the app's command and anchor registry; CLI cannot run it yet (P1) |
