@@ -475,6 +475,9 @@
     "Icu (kA)": "Icu (kA)",
     "Ics (kA)": "Ics (kA)",
     "Ik (kA)": "Ik (kA)",
+    "Ik min (kA)": "Ik min (kA)",
+    "Ik earth (kA)": "Ik aardsluiting (kA)",
+    "Earth fault clears (s)": "Aardsluiting uit binnen (s)",
     "{v} measured is below {m} MΩ.": "{v} gemeten is lager dan {m} MΩ."
   }
 }
