@@ -981,6 +981,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
+| 26240-gallery-ventilation-unit | Example gate: Ventilation unit (example) | Examples | both | env | 30 | - |
+| 26241-gallery-water-treatment-plant | Example gate: Water treatment plant (example) | Examples | both | env | 30 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
