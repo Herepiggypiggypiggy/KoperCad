@@ -197,16 +197,25 @@ pub(super) fn spec_section(
                 }
             });
             changed |= text_row(ui, "Priority", &mut spec.priority);
-            for item in &found {
-                let p = crate::theme::ui_palette();
-                ui.colored_label(
-                    if item.weight == Weight::Conflict {
-                        p.error
-                    } else {
-                        p.warning
-                    },
-                    &item.text,
-                );
+            // Differences are flags on the section, not sentences.
+            for (weight, title) in [
+                (Weight::Conflict, "Differs from the design"),
+                (Weight::Missing, "Not written yet"),
+            ] {
+                let lines: Vec<&str> = found
+                    .iter()
+                    .filter(|i| i.weight == weight)
+                    .map(|i| i.text.as_str())
+                    .collect();
+                if !lines.is_empty() {
+                    let shown = format!("{title}: {}", lines.len());
+                    novo_theme::widgets::flag_chip(
+                        ui,
+                        weight == Weight::Conflict,
+                        &shown,
+                        &lines.join("\n"),
+                    );
+                }
             }
             ui.horizontal(|ui| {
                 if ui.button("Remove specification").clicked() {

@@ -17,5 +17,6 @@ expect "Trigger"
 expect "Reaction to a fault"
 expect "Restarts on reset"
 expect "Remove specification"
+expect "Not written yet"
 shot specification
 check_layout
