@@ -397,6 +397,10 @@ fn value_text(value: &Value) -> String {
 impl NovoApp {
     /// The inspector over the canvas, while the selection draws one device.
     pub(super) fn inspector(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        // The rectangle panels keep clear of is only published below for a selected device: a
+        // deselect (or a closed project) must not leave the old one behind, or an unmoved panel
+        // such as the Live card keeps stepping aside from a symbol that is no longer selected.
+        super::window2::selection::clear(ctx);
         if !self.is_open() {
             return;
         }
