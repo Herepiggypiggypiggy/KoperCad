@@ -1,12 +1,11 @@
-@title Start: a first run offers the motor starter in place of the examples list, footer clear of the status line
+@title Start: on a first run the examples tile says to start with the motor starter, footer clear of the status line
 @area Start
-# First run (no recent projects): the tile for the finished motor starter replaces the examples list tile, so the left column is not taller than before and the Ctrl K footer stays clear of the status line.
-expect "Open the motor starter"
-expect "A finished circuit to look through"
+# First run (no recent projects): the examples tile points at the motor starter, there is no extra tile, so the left column is no taller than before and the Ctrl K footer stays clear of the status line.
+expect "Start with the motor starter, a finished circuit"
 expect_not "Finished projects to look through"
 shot first-run-start
 check_layout
-click_text "Open the motor starter"
+open_starter_example
 wait 20
 expect "Main circuit"
 shot starter-opened

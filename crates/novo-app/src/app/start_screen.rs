@@ -494,23 +494,17 @@ impl NovoApp {
                 !first_run,
             ),
             (Action::OpenProject, icons::FOLDER_OPEN, "", false),
-            // First run: the one finished project to start with instead of a list
-            // of them; the list stays under Ctrl+K and Learn.
-            if first_run {
-                (
-                    Action::OpenStarterExample,
-                    icons::GRADUATION_CAP,
-                    "A finished circuit to look through",
-                    false,
-                )
-            } else {
-                (
-                    Action::OpenExample,
-                    icons::GRADUATION_CAP,
-                    "Finished projects to look through",
-                    false,
-                )
-            },
+            // First run: the same tile says where to start in it.
+            (
+                Action::OpenExample,
+                icons::GRADUATION_CAP,
+                if first_run {
+                    "Start with the motor starter, a finished circuit"
+                } else {
+                    "Finished projects to look through"
+                },
+                false,
+            ),
             (
                 Action::TryFastKeys,
                 icons::KEYBOARD,
@@ -521,11 +515,7 @@ impl NovoApp {
         for ((action, icon, caption, primary), key) in tiles.into_iter().zip(keys) {
             let spec = TileSpec {
                 icon,
-                title: if action == Action::OpenStarterExample {
-                    "Open the motor starter"
-                } else {
-                    action.label()
-                },
+                title: action.label(),
                 caption,
                 key,
                 primary,
