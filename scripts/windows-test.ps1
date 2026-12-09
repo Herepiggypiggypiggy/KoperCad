@@ -92,8 +92,12 @@ $screen = "{0}x{1}" -f [KC.Win]::GetSystemMetrics(0), [KC.Win]::GetSystemMetrics
 $os = Get-CimInstance Win32_OperatingSystem
 $free = [math]::Round((Get-PSDrive ($env:LOCALAPPDATA.Substring(0, 1))).Free / 1GB, 1)
 Record 'ENV-01' 'Machine' 'info' ("{0} build {1}; GPU: {2}; screen {3} at {4}% scale; {5} GB free; PowerShell {6}" -f $os.Caption, $os.BuildNumber, ($gpus -join ' | '), $screen, $scalePct, $free, $PSVersionTable.PSVersion)
-if ($isAdmin) { Record 'ENV-02' 'Runs as a standard user' 'fail' 'this PowerShell is elevated; run it as the normal user so the no-admin result means something' }
-else { Record 'ENV-02' 'Runs as a standard user' 'pass' '' }
+if ($isAdmin) {
+    Record 'ENV-02' 'Runs as a standard user' 'fail' 'this PowerShell is elevated; run it as the normal user so the no-admin result means something'
+    Write-Host 'Stopped: start PowerShell normally (not as administrator) and run the script again.'
+    exit 2
+}
+Record 'ENV-02' 'Runs as a standard user' 'pass' ''
 if ($free -lt 5) { Record 'ENV-03' 'Disk space' 'fail' "$free GB free, need about 5" }
 if ($gpus | Where-Object { $_ -match 'Basic Render|Remote Display|Hyper-V' }) { Record 'ENV-04' 'Real GPU present' 'fail' 'only a software or remote adapter is listed' }
 
@@ -162,7 +166,7 @@ function Stop-App($p) {
 
 # ---- 3. Modes -----------------------------------------------------------------------------------------------
 if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
-    Step 'CLI-01' 'kopercad-cli runs on Windows' { $v = & $Cli --help 2>&1 | Select-Object -First 1; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }; "$v" }
+    Step 'CLI-01' 'kopercad-cli runs on Windows' { $ErrorActionPreference = 'Continue'; $v = & $Cli --help 2>&1 | Select-Object -First 1; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }; "$v" }
     Step 'APP-01' 'Starts, names its graphics adapter, closes on request' {
         $prof = Join-Path $Work 'profile-start'
         $env:KOPERCAD_PROFILE_DIR = $prof
@@ -183,6 +187,7 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
         $line.Line.Trim()
     }
     Step 'CLI-02' 'Examples build and export (PDF, xlsx, CSV) on Windows paths' {
+        $ErrorActionPreference = 'Continue'  # native stderr must not become a terminating error in Windows PowerShell 5.1
         $dir = Join-Path $Work 'exports with spaces'; New-Item -ItemType Directory -Force -Path $dir | Out-Null
         $n = 0
         foreach ($id in 'motor-starter', 'pump-station', 'conveyor-line') {
@@ -217,6 +222,7 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
         "CSV $rows rows x $cols columns (first cell '$firstTag'), xlsx $sheets sheets"
     }
     Step 'FNT-01' 'Font pack installs per user (scripts\install-font-pack.ps1)' {
+        $ErrorActionPreference = 'Continue'
         $tmp = Join-Path $Work 'fontprofile'; $env:KOPERCAD_PROFILE_DIR = $tmp
         try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Src 'scripts\install-font-pack.ps1') -Pack Hebrew *>> $Log; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" } }
         finally { Remove-Item Env:KOPERCAD_PROFILE_DIR -ErrorAction SilentlyContinue }
@@ -265,7 +271,7 @@ if ($Mode -eq 'Soak') {
         if ($i % 10 -eq 0) { [void]$sc.AppendLine('check_layout') }
     }
     $scDir = Join-Path $Work 'soak'; New-Item -ItemType Directory -Force -Path $scDir | Out-Null
-    $scFile = Join-Path $scDir '99999-soak.qa'; Set-Content $scFile $sc.ToString() -Encoding UTF8
+    $scFile = Join-Path $scDir '99999-soak.qa'; [IO.File]::WriteAllText($scFile, $sc.ToString(), (New-Object Text.UTF8Encoding $false))  # no BOM: the scenario parser does not skip one
     $samples = Join-Path $Out 'soak-memory.csv'; 'time,minutes,workingset_mb,private_mb,handles' | Set-Content $samples
     $job = Start-Job -ScriptBlock {
         param($samples, $t0, $secs)
