@@ -12,7 +12,7 @@ text Open example: ventilation unit
 wait 8
 key Enter
 wait 40
-expect "Ventilation"
+expect "Ventilation u"
 expect_not "Motor starter (example)"
 shot ventilation-unit-first-view
 check_blank ventilation-unit-first-view
