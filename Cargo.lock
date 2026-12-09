@@ -3058,6 +3058,7 @@ dependencies = [
  "novo-examples",
  "novo-interop",
  "novo-layout",
+ "novo-learn",
  "novo-parts",
  "novo-pdf",
  "novo-plc",
