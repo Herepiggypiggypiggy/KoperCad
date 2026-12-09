@@ -517,7 +517,7 @@ fn tidy(text: &str) -> String {
         let empty_default = matches!(
             *line,
             "via = []"
-                | "entries = false"
+                | "auto_entries = false"
                 | "down = false"
                 | "pe = false"
                 | "leaves_down = false"

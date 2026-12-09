@@ -3,4 +3,4 @@ duct_allowance = 0.2
 ambient_max_c = 35.0
 inside_max_c = 40.0
 front_clearance_mm = 1000.0
-entries = true
+auto_entries = true

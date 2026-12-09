@@ -33,6 +33,7 @@ pub mod scenario;
 pub mod study;
 pub mod timing;
 pub mod trace;
+pub mod transformer;
 pub mod walkthrough;
 pub mod winch_check;
 

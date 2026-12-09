@@ -97,13 +97,13 @@ pub fn registry() -> Vec<ExampleSpec> {
         keyword,
         build,
     };
-    let tpl = |id, name, keyword, build| ExampleSpec {
+    let tpl = |id, name, command: &'static str, keyword, build| ExampleSpec {
         id,
         name,
         kind: Kind::Template,
         cabinet: None,
-        command: None,
-        palette: None,
+        command: Some(command),
+        palette: palette(command),
         keyword,
         build,
     };
@@ -191,18 +191,21 @@ pub fn registry() -> Vec<ExampleSpec> {
         tpl(
             "template-crane",
             CRANE_TEMPLATE_NAME,
+            "file.new_crane",
             "new crane project",
             crane_template,
         ),
         tpl(
             "template-pump-station",
             Plant::PumpStation.project_name(),
+            "file.new_pump",
             "new pump station",
             pump_template,
         ),
         tpl(
             "template-motor-control-centre",
             Plant::ControlCentre.project_name(),
+            "file.new_mcc",
             "new motor control centre",
             mcc_template,
         ),

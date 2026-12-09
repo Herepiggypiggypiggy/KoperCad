@@ -107,13 +107,15 @@ fn fits_in_words(query: &[char], text: &[char]) -> bool {
                 };
                 w += found + 1;
                 // A piece of a longer match starts its word; the one piece
-                // that is the whole query may start anywhere.
+                // that is the whole query may start anywhere. Only a lone
+                // initial may follow from an earlier word (`k == 1` below): `option` is not
+                // "op" of "Open" and "ion" read off the end of "station".
                 if k == query.len() {
                     return true;
                 }
                 if k >= 2 && word[0] == query[from] {
                     next_free[from + k] = true;
-                } else if found == 0 {
+                } else if k == 1 && found == 0 {
                     next_lone[from + k] = true;
                 }
             }
@@ -149,6 +151,16 @@ pub fn best_score<'a>(query: &str, texts: impl IntoIterator<Item = &'a str>) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_word_is_not_split_into_a_start_and_a_tail_picked_out_of_another_word() {
+        // `option` once matched "Open example: pump station": "op" of Open, "tion" of station.
+        assert_eq!(score("option", "Open example: pump station"), None);
+        // A typo inside one word, and pieces that each start a word, still match.
+        assert!(score("duplicte", "Duplicate").is_some());
+        assert!(score("zoom fit", "Zoom to fit").is_some());
+        assert!(score("wnum", "Wire numbering").is_some());
+    }
 
     #[test]
     fn exact_beats_prefix_beats_word_beats_scattered() {

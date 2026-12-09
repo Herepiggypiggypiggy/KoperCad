@@ -16,6 +16,7 @@ use novo_sim::analog::motor::{
     Changeover, Load, Motor, Stage, StartResult, Starter, Supply, start,
 };
 use novo_sim::network::{Analysis, Note, NoteKind, Reading, analyse, motor_of};
+use novo_sim::transformer;
 use novo_theme::{tokens, widgets};
 
 pub(in crate::app) mod chip;
@@ -167,6 +168,44 @@ pub(super) fn power_text(watts: f64) -> String {
     }
 }
 
+/// What a transformer gives under the present load: secondary voltage now
+/// against no load, how loaded it is, and the dip while coils pull in.
+fn transformer_rows(ui: &mut egui::Ui, analysis: &Analysis, name: &dyn Fn(SymbolId) -> String) {
+    for t in &analysis.transformers {
+        let estimate = if t.rating.basis.is_estimate() {
+            " (estimate)"
+        } else {
+            ""
+        };
+        ui.horizontal(|ui| {
+            ui.label(name(t.symbol));
+            ui.weak(format!(
+                "{:.1} V of {:.0} V · {:.0} % load{estimate}",
+                t.loaded_v, t.no_load_v, t.load_pct
+            ));
+        });
+        if t.current > 1e-6 && t.loaded_pct() < transformer::RUN_MIN_PCT {
+            ui.label(format!("Secondary at {:.1} %", t.loaded_pct()));
+        }
+        let mut short = format!("Ik at secondary {:.1} kA", t.secondary_ik_ka);
+        if let Some(g) = t.group {
+            short = format!("{} · {}", g.label(), short);
+            if let Some(k) = t.ik1_ka {
+                short = format!("{short} · to earth {k:.1} kA");
+            }
+        }
+        ui.weak(format!("{short}{estimate}"));
+        if let Some(p) = t.inrush_pct {
+            let text = format!("Pulling in coils: {p:.0} %{estimate}");
+            if p < transformer::COIL_MIN_PCT {
+                ui.label(text);
+            } else {
+                ui.weak(text);
+            }
+        }
+    }
+}
+
 /// The "Electrical" block of the live card: each load's current and power,
 /// what the supplies deliver, and how many numbers are assumptions.
 /// Returns the motor whose "Start..." button was clicked.
@@ -202,6 +241,7 @@ pub(super) fn values_block(
     if total > 1e-6 {
         ui.weak(format!("Supply delivers {total:.1} A over all conductors"));
     }
+    transformer_rows(ui, analysis, name);
     for m in motors {
         if ui
             .small_button(format!("Start {}…", name(m)))

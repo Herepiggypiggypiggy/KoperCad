@@ -24,11 +24,11 @@ id = "why"
 title = "Where does the heat go?"
 title_nl = "Waar blijft de warmte?"
 text = """
-In this cabinet one device runs hotter than it allows. The 2D Heat strip gives a quick estimate from the part losses alone.
+In this cabinet one device runs hotter than it allows. The 2D Heat map gives a quick estimate from the part losses alone.
 **Simulate** in the 3D view solves how air moves and how warm each device gets, in the real shape of the cabinet. It is a model, not a measurement.
 """
 text_nl = """
-In deze kast wordt één component warmer dan hij mag. De 2D Heat-strook geeft een snelle schatting uit alleen de verliezen van de onderdelen.
+In deze kast wordt één component warmer dan hij mag. De 2D Heat-kaart geeft een snelle schatting uit alleen de verliezen van de onderdelen.
 **Simulate** in de 3D-weergave rekent uit hoe lucht beweegt en hoe warm elk component wordt, in de echte vorm van de kast. Het is een model, geen meting.
 """
 
@@ -108,11 +108,11 @@ id = "labels"
 title = "See the heat on each device"
 title_nl = "Zie de warmte op elk component"
 text = """
-Every device carries a label with its temperature and the margin to its limit, for example "2 K under limit". The Heat strip above the 3D view turns layers on: Slice, Shell, Airflow, Cloud, Heat flow, Arrows, Devices, Labels, Probe, Hot spots and Scale.
+Every device carries a label with its temperature and the margin to its limit, for example "2 K under limit". The Heat panel beside the 3D view turns layers on: Slice, Shell, Airflow, Cloud, Heat flow, Arrows, Devices, Labels, Probe, Hot spots and Scale.
 Turn on **Airflow** to follow the air, and **Hot spots** to see where it is warmest. **Cloud** shows warm air as see-through layers on its own scale; its two sliders set how visible it is (hover them to see which is which).
 """
 text_nl = """
-Elk component draagt een label met zijn temperatuur en de marge tot zijn grens, bijvoorbeeld "2 K under limit". De Heat-strook boven de 3D-weergave schakelt lagen in: Slice, Shell, Airflow, Cloud, Heat flow, Arrows, Devices, Labels, Probe, Hot spots en Scale.
+Elk component draagt een label met zijn temperatuur en de marge tot zijn grens, bijvoorbeeld "2 K under limit". Het Heat-paneel naast de 3D-weergave schakelt lagen in: Slice, Shell, Airflow, Cloud, Heat flow, Arrows, Devices, Labels, Probe, Hot spots en Scale.
 Zet **Airflow** aan om de lucht te volgen en **Hot spots** om te zien waar het het warmst is. **Cloud** toont warme lucht als doorzichtige lagen op een eigen schaal; de twee schuifjes bepalen hoe zichtbaar (beweeg erover).
 """
 point = { ui = "workspace.view3d" }

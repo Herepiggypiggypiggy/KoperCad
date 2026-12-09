@@ -188,3 +188,24 @@ fn example_gallery_pdf() {
         .unwrap();
     }
 }
+
+/// The command palette opens an example by the text of its command. Its label and the action's
+/// label name the same example, so the QA scenarios that type "Open example: pump station" find
+/// it (the action label said "pump station" while the command said "pump system", and the pump's
+/// scenario typed the first and saw "No match" while the starter stayed open).
+#[test]
+fn every_example_is_found_in_the_palette_by_its_name() {
+    let stem = |s: &str| s.split(" (").next().unwrap_or(s).to_lowercase();
+    for entry in GALLERY {
+        let id = entry.action.id();
+        let command = novo_workflow::commands::COMMANDS
+            .iter()
+            .find(|c| c.id == id)
+            .unwrap_or_else(|| panic!("{id}: no palette command"));
+        assert_eq!(
+            stem(command.label),
+            stem(entry.action.label()),
+            "{id}: the palette label and the action label name different examples"
+        );
+    }
+}

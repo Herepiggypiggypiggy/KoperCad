@@ -3030,6 +3030,7 @@ dependencies = [
  "novo-plc",
  "novo-routing",
  "novo-safety",
+ "novo-sim",
  "novo-symbols",
  "novo-terminals",
  "novo-tests",
