@@ -11,12 +11,17 @@
 
 mod components;
 mod pl;
+mod risk;
 mod sil;
 mod stop;
 mod subsystem;
 
 pub use components::{Component, channel_mttfd, mttfd_from_b10d, operations_per_year};
 pub use pl::{Frequency, PerformanceLevel, Probability, Severity, required_pl};
+pub use risk::{
+    Estimate, RISK_DISCLAIMER, Requirement, RiskLevel, avoidance_label, exposure_label,
+    occurrence_label, severity_label,
+};
 pub use sil::{
     Arch, Sil, SilCombined, SilResult, SilSubsystem, beta_from_score, combine_sil_series,
     lambda_d_from_b10d, lambda_d_from_mttfd,

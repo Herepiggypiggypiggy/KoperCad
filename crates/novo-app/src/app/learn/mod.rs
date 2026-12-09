@@ -221,6 +221,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "handover.anyway",
     "protection.tab.curves",
     "protection.tab.selectivity",
+    "protection.tab.map",
     "protection.tab.rating",
     "protection.supply",
     "calc.tab.circuits",

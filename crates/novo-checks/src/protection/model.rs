@@ -213,6 +213,8 @@ pub struct ProjectDevice {
     /// Contactors and other pass-through power parts directly behind it:
     /// `(tag, marked SCCR kA)`.
     pub passes: Vec<(String, Option<f64>)>,
+    /// The same contactors as ids (same order as `passes`).
+    pub pass_ids: Vec<DeviceId>,
     /// Induction motors directly behind it (through contactors): they feed
     /// a fault back (IEC 60909-0 3.8).
     pub motors: Vec<MotorLoad>,
@@ -414,6 +416,7 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
         feeds: Vec::new(),
         typed_ik_ka: num("ik_ka").filter(|k| *k > 0.0),
         passes: Vec::new(),
+        pass_ids: Vec::new(),
         motors: Vec::new(),
     })
 }
@@ -459,6 +462,7 @@ impl Study {
             entry.downstream = down;
             entry.motors = motors.into_iter().map(|m| motor_load(project, m)).collect();
             entry.feeds = feeds;
+            entry.pass_ids = passes.clone();
             entry.passes = passes
                 .into_iter()
                 .map(|d| {
