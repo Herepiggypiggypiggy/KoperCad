@@ -72,7 +72,7 @@ impl Default for StopInputs {
             logic_ms: 20.0,
             output_ms: 60.0,
             wear_percent: 20.0,
-            installed_mm: 1500.0,
+            installed_mm: 2500.0,
             coding: Coding::High,
             lock: Lock::SpringLocked,
             unlock_delay_s: 2.0,
@@ -248,7 +248,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
-                num(ui, "Brake wear %", &mut s.wear_percent, 0.0..=200.0);
+                num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
                 num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
             });
             if s.device == Device::Guard {

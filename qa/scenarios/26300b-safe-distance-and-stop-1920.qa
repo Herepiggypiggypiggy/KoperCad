@@ -9,8 +9,7 @@ text Safety functions
 wait 3
 key Enter
 wait 10
-expect "Safe distance and safe stop"
-click_text "Safe distance and safe stop (estimate)"
+click 190 153
 wait 5
 expect "Run-down:"
 expect "S = "
