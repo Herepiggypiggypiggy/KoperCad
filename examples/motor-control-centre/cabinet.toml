@@ -1,0 +1,38 @@
+free_space = 0.2
+duct_allowance = 0.2
+ambient_max_c = 35.0
+inside_max_c = 40.0
+front_clearance_mm = 1000.0
+
+# Every cable that leaves the cabinet has its own gland on the bottom wall: supply, three motor
+# cables, the star-delta motor cable.
+
+[[entry]]
+name = "e1"
+wall = "bottom"
+along = 0.1
+size = "M32"
+
+[[entry]]
+name = "e2"
+wall = "bottom"
+along = 0.3
+size = "M20"
+
+[[entry]]
+name = "e3"
+wall = "bottom"
+along = 0.45
+size = "M20"
+
+[[entry]]
+name = "e4"
+wall = "bottom"
+along = 0.6
+size = "M20"
+
+[[entry]]
+name = "e5"
+wall = "bottom"
+along = 0.8
+size = "M25"

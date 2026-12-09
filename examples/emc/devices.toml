@@ -1,0 +1,136 @@
+[[article]]
+id = "CABLE-4G4"
+description = "Supply cable 4G4 mm\u00b2"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "CABLE-4G0.75-UNSCREENED"
+description = "Motor cable 4G0.75 mm\u00b2, unscreened (the EMC example's deliberate weak point)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+# Planning articles: the starter catalogue holds no drive or PLC; each says so.
+[[article]]
+id = "VFD-2K2-400V"
+description = "Frequency converter 2.2 kW, 400 V, built-in EMC filter class C3"
+size = [107.0, 245.0, 150.0]
+loss_w = 60.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no drive)"
+
+[article.props]
+rated_power_kw = 2.2
+rated_current_a = 5.8
+max_ambient_c = 55.0
+
+[[article]]
+id = "PLC-CPU-24VDC"
+description = "PLC CPU, 24 V DC supply, digital I/O on board"
+size = [90.0, 100.0, 75.0]
+loss_w = 8.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no PLC)"
+
+[article.props]
+max_ambient_c = 55.0
+
+[[article]]
+id = "PLC-AI-4CH"
+description = "PLC analog input module, 4 channels, 0 to 10 V / 4 to 20 mA"
+size = [45.0, 100.0, 75.0]
+loss_w = 2.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no PLC)"
+
+[article.props]
+max_ambient_c = 55.0
+
+
+[[device]]
+tag = "=A1+CAB-F1"
+description = "Main circuit fuses"
+catalog = ["Siemens", "3NW7033"]
+
+
+[[device]]
+tag = "=A1+CAB-K1"
+description = "Motor contactor"
+catalog = ["Siemens", "3RT2016-1AP01"]
+
+
+[[device]]
+tag = "=A1+CAB-F2"
+description = "Overload relay"
+catalog = ["Siemens", "3RU2116-1FB0"]
+
+
+[[device]]
+tag = "=A1+FLD-M1"
+description = "Pump motor 2.2 kW"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=A1+CAB-F3"
+description = "Control circuit breaker"
+catalog = ["Siemens", "5SY6106-7"]
+
+
+[[device]]
+tag = "=A1+CAB-S0"
+description = "Stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+
+[[device]]
+tag = "=A1+CAB-S1"
+description = "Start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+
+[[device]]
+tag = "=A1+CAB-U1"
+description = "Frequency converter"
+article = "VFD-2K2-400V"
+
+
+[[device]]
+tag = "=A1+CAB-G1"
+description = "Power supply, AC/DC"
+catalog = ["Phoenix Contact", "2904601"]
+
+
+[[device]]
+tag = "=A1+CAB-A1"
+description = "PLC CPU"
+article = "PLC-CPU-24VDC"
+
+
+[[device]]
+tag = "=A1+CAB-A2"
+description = "PLC analog input"
+article = "PLC-AI-4CH"
+
+
+[[cable_part]]
+tag = "=A1-W1"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=A1-W0"
+article = "CABLE-4G4"
+
+[[cable_part]]
+tag = "=A1-W1"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=A1+CAB-W2"
+article = "CABLE-4G0.75-UNSCREENED"

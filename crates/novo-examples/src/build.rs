@@ -378,6 +378,17 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         })
         .unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
+    if let Some(c) = sizes.iter().find(|s| s.name == used) {
+        for e in &spec.cabinet.entries {
+            tx.set_property(
+                cab,
+                novo_layout::entries::key(&e.name),
+                Some(novo_core::Value::Text(
+                    e.text(c.plate_width, c.plate_height),
+                )),
+            )?;
+        }
+    }
     state_supply(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(
@@ -446,7 +457,10 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     novo_editor::sources::declare_all(tx, &catalog)?;
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
-    crate::gallery::give_parts_their_data(tx)
+    crate::gallery::give_parts_their_data(tx)?;
+    // The parts' data can state what a source gives (a power supply's output voltage): read it now,
+    // so the example opens with the same derivation the app makes after its first edit.
+    novo_editor::sources::refresh(tx, &catalog).map(|_| ())
 }
 
 /// Names the project and states its supply.

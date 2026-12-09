@@ -1,0 +1,36 @@
+Info check.missing_part: =MCC+CTL-F1 has no part
+Info check.missing_part: =MCC+CTL-F2 has no part
+Info check.missing_part: =MCC+CTL-F3 has no part
+Info check.missing_part: =MCC+CTL-G1 has no part
+Info check.missing_part: =MCC+CTL-T1 has no part
+Info check.missing_part: =MCC+F1-K1 has no part
+Info check.missing_part: =MCC+F1-M1 has no part
+Info check.missing_part: =MCC+F1-Q1 has no part
+Info check.missing_part: =MCC+F2-K1 has no part
+Info check.missing_part: =MCC+F2-M1 has no part
+Info check.missing_part: =MCC+F2-Q1 has no part
+Info check.missing_part: =MCC+F3-K1 has no part
+Info check.missing_part: =MCC+F3-M1 has no part
+Info check.missing_part: =MCC+F3-Q1 has no part
+Info check.missing_part: =MCC+F4-K1 has no part
+Info check.missing_part: =MCC+F4-M1 has no part
+Info check.missing_part: =MCC+F4-Q1 has no part
+Info check.same_short_tag: -K1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
+Info check.same_short_tag: -M1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
+Info check.same_short_tag: -Q1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Warning check.unconnected_pin: =MCC+CTL-F1: 1, 3 not connected
+Warning check.unconnected_pin: =MCC+CTL-F3: 2 not connected
+Warning check.unconnected_pin: =MCC+CTL-G1: L- not connected
+Warning check.unconnected_pin: =MCC+F1-K1: A1, A2 not connected
+Warning check.unconnected_pin: =MCC+F1-Q1: 1, 3, 5 not connected
+Warning check.unconnected_pin: =MCC+F2-K1: A1, A2 not connected
+Warning check.unconnected_pin: =MCC+F2-Q1: 1, 3, 5 not connected
+Warning check.unconnected_pin: =MCC+F3-K1: A1, A2 not connected
+Warning check.unconnected_pin: =MCC+F3-Q1: 1, 3, 5 not connected
+Warning check.unconnected_pin: =MCC+F4-K1: A1, A2 not connected
+Warning check.unconnected_pin: =MCC+F4-Q1: 1, 3, 5 not connected
