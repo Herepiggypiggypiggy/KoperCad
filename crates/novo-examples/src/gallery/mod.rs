@@ -15,6 +15,8 @@ pub mod mcc;
 pub mod plc;
 pub mod pump;
 pub mod template;
+pub mod ventilation;
+pub mod water;
 
 use novo_core::{
     Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,
