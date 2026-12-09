@@ -24,6 +24,8 @@ pub(in crate::app) struct BoundFunctions {
     pub selected: usize,
     /// Edited and not yet written to the project.
     pub dirty: bool,
+    /// What the last "From drawing" assumed or could not follow.
+    pub notes: Vec<String>,
 }
 
 impl BoundFunctions {
@@ -176,7 +178,27 @@ pub(in crate::app) fn section(
             state.selected = state.list.len() - 1;
             state.dirty = true;
         }
+        if ui
+            .button("From drawing")
+            .on_hover_text(
+                "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
+            )
+            .clicked()
+        {
+            let found = novo_checks::safety_link::missing(project, &state.list);
+            if !found.is_empty() {
+                state.selected = state.list.len();
+                state.dirty = true;
+                state.notes = found.iter().flat_map(|p| p.notes.clone()).collect();
+                state.list.extend(found.into_iter().map(|p| p.function));
+            } else {
+                state.notes = vec!["No safety relay without a function found".to_owned()];
+            }
+        }
     });
+    for n in &state.notes {
+        crate::app::dialog_ui::hint(ui, n);
+    }
     let devices: Vec<String> = {
         let mut v: Vec<String> = project.devices().map(|d| d.tag.to_string()).collect();
         v.sort();
