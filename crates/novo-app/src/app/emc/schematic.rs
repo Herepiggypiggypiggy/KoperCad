@@ -772,6 +772,16 @@ mod tests {
     }
 
     #[test]
+    fn the_example_opens_with_its_source_nets_up_to_date() {
+        // A stale source net (the supply's output voltage) would change a wire's origin at the first
+        // edit, so the first view and the one after undo would differ.
+        let (_dir, d) = example();
+        let p = d.app.backend.document().unwrap().project();
+        let stale = novo_editor::sources::pending(p, &novo_editor::Catalog::builtin());
+        assert!(stale.stale.is_empty() && stale.yields.is_empty());
+    }
+
+    #[test]
     fn setting_a_class_is_one_undo_step_and_back_to_automatic_restores_the_guess() {
         let (_dir, mut d) = example();
         let (wire, was) = {
@@ -793,11 +803,8 @@ mod tests {
         d.app.emc_set_class(wire, None);
         d.frame();
         let back = data(&d).wires[&wire.raw()].clone();
-        // Back to automatic: the class is the automatic one again and no longer declared. Any edit
-        // lets the supply output voltage be read from the power supply, so a guess may have become a
-        // reading by then (the example's supply is fully wired); the class itself does not change.
-        assert_eq!(back.class, was.class);
-        assert_ne!(back.origin, Origin::Declared);
+        // Back to automatic: the same class and the same origin as on the first view.
+        assert_eq!((back.class, back.origin), (was.class, was.origin));
     }
 
     #[test]

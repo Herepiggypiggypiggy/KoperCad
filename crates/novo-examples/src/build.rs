@@ -457,7 +457,10 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     novo_editor::sources::declare_all(tx, &catalog)?;
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
-    crate::gallery::give_parts_their_data(tx)
+    crate::gallery::give_parts_their_data(tx)?;
+    // The parts' data can state what a source gives (a power supply's output voltage): read it now,
+    // so the example opens with the same derivation the app makes after its first edit.
+    novo_editor::sources::refresh(tx, &catalog).map(|_| ())
 }
 
 /// Names the project and states its supply.

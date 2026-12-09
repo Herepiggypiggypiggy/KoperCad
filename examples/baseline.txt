@@ -148,7 +148,7 @@ motor-control-centre	G-build	done
 motor-control-centre	G-checks	done
 motor-control-centre	G-wiring	done
 motor-control-centre	G-parts	done
-motor-control-centre	G-cabinet	partial
+motor-control-centre	G-cabinet	done
 motor-control-centre	G-heat	partial
 motor-control-centre	G-sim	done
 motor-control-centre	G-plc	n/a
@@ -163,7 +163,7 @@ motor-control-centre	4 Wiring	done
 motor-control-centre	5 Terminals and cables	done
 motor-control-centre	6 PLC and I/O	n/a
 motor-control-centre	7 Parts	done
-motor-control-centre	8 Cabinet	partial
+motor-control-centre	8 Cabinet	done
 motor-control-centre	9 Heat and airflow	partial
 motor-control-centre	10 Simulation	done
 motor-control-centre	11 Norms and checks	done
