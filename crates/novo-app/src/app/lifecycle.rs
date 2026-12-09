@@ -485,6 +485,7 @@ impl NovoApp {
         self.wb.engineering.calculations = None;
         self.wb.engineering.electrical = None;
         self.wb.engineering.safety = None;
+        self.wb.engineering.risk = None;
         self.protection.open = false;
         self.standards_open = false;
         self.emc = emc::EmcState::default();

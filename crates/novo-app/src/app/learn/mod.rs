@@ -220,6 +220,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "handover.anyway",
     "protection.tab.curves",
     "protection.tab.selectivity",
+    "protection.tab.map",
     "protection.tab.rating",
     "protection.supply",
     "calc.tab.circuits",
@@ -590,7 +591,6 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
     }
 }
 
-/// The built-in motor starter as a project, for the lint.
 /// What this build offers a lesson: its commands, anchors and signals. The
 /// CLI reads the same lists from `assets/lessons/registry.json`.
 pub fn build_registry() -> Registry {
@@ -609,6 +609,7 @@ pub fn build_registry() -> Registry {
     }
 }
 
+/// The built-in motor starter as a project, for the lint.
 fn example_project() -> Option<Project> {
     let mut doc = crate::backend::new_document("Example").ok()?;
     crate::app::example::build_example(&mut doc).ok()?;

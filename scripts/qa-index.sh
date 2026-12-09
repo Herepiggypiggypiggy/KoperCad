@@ -2,14 +2,32 @@
 # Writes qa/scenarios/INDEX.md: one row per scenario (number, title, area, sizes, flags, steps, last
 # measured seconds). Restructure lane 7. Plain bash and awk, no extra tools.
 #
-#   scripts/qa-index.sh            rewrite qa/scenarios/INDEX.md
-#   scripts/qa-index.sh --check    fail when INDEX.md is out of date (CI)
+#   scripts/qa-index.sh            write qa/scenarios/INDEX.md (generated, not committed)
+#   scripts/qa-index.sh --check    fail when a scenario breaks the index rules (CI, lint job)
+#
+# INDEX.md is not committed: it used to be, and every merge of a scenario or a timing made every
+# other open pull request conflict on it. The index is built on demand; --check keeps the rules
+# the committed file used to enforce: every scenario has an @title and an @area, @sizes is WxH or both, and the number in front of the file name is unique (renames: numbers-alias.txt).
 #
 # Seconds come from qa/gates/timings.tsv (file name, seconds at the slower size), written by
 # scripts/qa-gate.sh; a scenario never timed shows "-".
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=qa/scenarios/INDEX.md
+if [ "${1:-}" = "--check" ]; then
+  bad=0
+  for f in qa/scenarios/*.qa; do
+    grep -q '^@title .' "$f" || { echo "qa-index: $f has no @title" >&2; bad=1; }
+    grep -q '^@area .' "$f" || { echo "qa-index: $f has no @area" >&2; bad=1; }
+    sz=$(sed -n 's/^@sizes //p' "$f" | head -1)
+    for one in $sz; do
+      case "$one" in [0-9]*x[0-9]*|both) ;; *) echo "qa-index: $f has the size '$one', which is not WxH" >&2; bad=1 ;; esac
+    done
+  done
+  dup=$(ls qa/scenarios/*.qa | xargs -n1 basename | sed -E 's/^([0-9]+[a-z]?)-.*/\1/' | sort | uniq -d)
+  [ -z "$dup" ] || { echo "qa-index: scenario numbers used twice: $(echo $dup)" >&2; bad=1; }
+  [ "$bad" = 0 ] || exit 1
+fi
 tmp=$(mktemp)
 timings=qa/gates/timings.tsv
 [ -f "$timings" ] || timings=/dev/null
@@ -39,8 +57,7 @@ timings=qa/gates/timings.tsv
   done
 } > "$tmp"
 if [ "${1:-}" = "--check" ]; then
-  cmp -s "$tmp" "$out" && { rm -f "$tmp"; echo "qa-index: $out is current"; exit 0; }
-  rm -f "$tmp"; echo "qa-index: $out is out of date; run scripts/qa-index.sh" >&2; exit 1
+  rm -f "$tmp"; echo "qa-index: $(ls qa/scenarios/*.qa | wc -l) scenarios, headers and numbers are fine"; exit 0
 fi
 mv "$tmp" "$out"
 echo "qa-index: wrote $out ($(grep -c '^| [0-9]' "$out") scenarios)"
