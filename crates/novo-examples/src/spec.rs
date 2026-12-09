@@ -68,6 +68,24 @@ pub struct ExampleFile {
     /// safety window keeps them.
     #[serde(default, rename = "safety_function")]
     pub safety_functions: Vec<novo_checks::safety::SafetyFunction>,
+    /// Further project properties (the crane picture's `crane3d.*`), keyed as the project info keeps
+    /// them. The supply values and the safety functions have their own fields.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub properties: std::collections::BTreeMap<String, novo_core::Value>,
+    /// Add-on data kept in the project (the controllers and their bindings), as the add-on wrote it.
+    #[serde(default, rename = "addon_block")]
+    pub addon_blocks: Vec<AddonBlockSpec>,
+}
+
+/// One block of add-on data kept in the project.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AddonBlockSpec {
+    pub addon: String,
+    pub block: String,
+    #[serde(default)]
+    pub format: u32,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -214,6 +232,12 @@ pub struct DeviceSpec {
     pub description: String,
     #[serde(default)]
     pub props: std::collections::BTreeMap<String, f64>,
+    /// Text properties (`trav_in_fwd = "=CRN+CAB-K23"`: a machine model's links to other devices).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub text_props: std::collections::BTreeMap<String, String>,
+    /// Yes/no properties.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub flag_props: std::collections::BTreeMap<String, bool>,
     /// An article of this file.
     #[serde(default)]
     pub article: Option<String>,
@@ -250,6 +274,10 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         tag: String,
+        /// Pin names that replace the library's (a receiver module whose outputs are `M1`, `E1`).
+        /// When given, the symbol is a further, not the main, function of the device.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pins: Vec<String>,
         /// For a PLC channel symbol: the channel it draws, type and number (`AI 0`, `DI 3`).
         #[serde(default, skip_serializing_if = "String::is_empty")]
         channel: String,
@@ -703,6 +731,30 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/pump-station/cabinet.toml"),
         })
         .expect("the embedded pump station spec parses (checked by a test)")
+    }
+
+    /// The overhead crane cabinet example.
+    pub fn crane_cabinet() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/crane-cabinet/example.toml"),
+            devices: include_str!("../../../examples/crane-cabinet/devices.toml"),
+            drawing: include_str!("../../../examples/crane-cabinet/drawing.toml"),
+            wiring: include_str!("../../../examples/crane-cabinet/wiring.toml"),
+            cabinet: include_str!("../../../examples/crane-cabinet/cabinet.toml"),
+        })
+        .expect("the embedded overhead crane cabinet spec parses (checked by a test)")
+    }
+
+    /// The crane simulation example.
+    pub fn crane_simulation() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/crane-simulation/example.toml"),
+            devices: include_str!("../../../examples/crane-simulation/devices.toml"),
+            drawing: include_str!("../../../examples/crane-simulation/drawing.toml"),
+            wiring: include_str!("../../../examples/crane-simulation/wiring.toml"),
+            cabinet: include_str!("../../../examples/crane-simulation/cabinet.toml"),
+        })
+        .expect("the embedded crane simulation spec parses (checked by a test)")
     }
 
     /// The conveyor line example.
