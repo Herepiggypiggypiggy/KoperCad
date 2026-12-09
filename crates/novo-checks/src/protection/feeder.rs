@@ -14,19 +14,31 @@
 //! * Minimum current: the weakest source when `supply.min_short_circuit_ka`
 //!   is given (else the maximum, so the minimum is optimistic and says so),
 //!   `c_min`, conductors at their operating temperature, three-phase and
-//!   phase-to-phase, no motor contribution.
-//! * Segments: copper conductors of the wires between two devices (length,
-//!   section, insulation). Cores in parallel, busbars, terminals and
-//!   switchgear impedance are not in it; a pair with no usable wire keeps the
-//!   upstream value and is listed.
+//!   phase-to-phase, no motor contribution (IEC 60909-0 3.8: motors only
+//!   raise the maximum).
+//! * Motors: induction motors behind a device (through contactors and
+//!   terminals) feed back `c * ILR` each, added when their rated current is
+//!   over 1 % of Ik without motors. Rated current from the motor
+//!   (`rated_current_a`), ratio `starting_current_ratio` or
+//!   `locked_rotor_ratio` (7 when not stated). Motors on other branches below
+//!   a device count at that device with no cable between (high side).
+//! * Segments: copper or aluminium conductors (wire or cable property
+//!   `conductor_material`, `Cu` by default) of the wires between two devices
+//!   (length, section, insulation); parallel cables (`parallel`) and busbars
+//!   (`busbar_r_mohm`/`busbar_x_mohm` totals, or per-metre catalogue data and
+//!   `busbar_length_m`) are in it. Terminals and switchgear impedance are
+//!   not; a pair with no usable wire keeps the upstream value and is listed.
+//! * Disconnection: [`Study::disconnection`] takes the slow side of the
+//!   device's trip band at the smallest earth-fault current against the
+//!   time of IEC 60364-4-41 (Table 41.1 up to 32 A, 5 s above).
 //! * A device with a typed `ik_ka` keeps it, and the feeder below it starts
 //!   from it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{Endpoint, NetId, Netlist, Project, SymbolId, Wire};
 
-use crate::calc::network::{Branch, Network, NodeId, SourceModel};
+use crate::calc::network::{Branch, Motor, Network, NodeId, SourceModel};
 use crate::calc::short_circuit::Impedance;
 
 use super::model::Study;
@@ -99,6 +111,9 @@ pub struct Point {
     pub earth_min_ka: Option<f64>,
     /// Earth-fault loop impedance at the device (hot), ohm.
     pub loop_ohm: Option<f64>,
+    /// The part of `max_ka` that motors behind the device feed back, kA
+    /// (IEC 60909-0 3.8; counted only when it matters).
+    pub motor_ka: Option<f64>,
     pub origin: Origin,
 }
 
@@ -109,6 +124,7 @@ impl Point {
             min_ka: None,
             earth_min_ka: None,
             loop_ohm: None,
+            motor_ka: None,
             origin: Origin::Unknown,
         }
     }
@@ -149,7 +165,8 @@ fn wire_z(project: &Project, wire: &Wire) -> Option<Zw> {
         .filter(|p| *p >= 1.0)
         .map_or(1, |p| p as u32);
     let pe_mm2 = crate::calc_checks::protective_section(project, wire).unwrap_or(section);
-    let b = Branch::cable(
+    let b = Branch::cable_of(
+        crate::calc_checks::wire_conductor(project, wire),
         section,
         length,
         parallel,
@@ -256,7 +273,100 @@ pub(super) fn segment(project: &Project, netlist: &Netlist, paths: &[Vec<Hop>]) 
     }
 }
 
+/// The time a protective device needs to clear the smallest earth-fault
+/// current against the time the standard allows (IEC 60364-4-41 411.3.2).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Disconnection {
+    /// The earth-fault current, A.
+    pub ik_a: f64,
+    /// Fastest the device can clear it, s (the band's fast side).
+    pub fastest_s: f64,
+    /// Slowest the device is allowed to take, s; infinite when the device
+    /// is not guaranteed to trip at this current at all.
+    pub slowest_s: f64,
+    /// Longest disconnection time allowed, s.
+    pub limit_s: f64,
+    /// Whether the slow side of the band is within the limit.
+    pub ok: bool,
+    /// The lowest current that clears within the limit with certainty, A.
+    pub certain_a: Option<f64>,
+}
+
+/// The table is by nominal line-to-earth voltage: 231 V of a 400 V system
+/// is the 230 V row, 398 V of 690 V the 400 V row.
+fn nominal_u0(u0: f64) -> f64 {
+    [120.0, 230.0, 277.0, 400.0, 580.0]
+        .into_iter()
+        .find(|n| (u0 - n).abs() <= 0.05 * n)
+        .unwrap_or(u0)
+}
+
+/// The longest disconnection time in a TN system: circuits with a rated
+/// current up to 32 A by `u0` (IEC 60364-4-41 Table 41.1), 5 s above that
+/// (411.3.2.3, distribution circuits).
+pub fn disconnection_limit_s(rated_a: f64, voltage_ll: f64) -> f64 {
+    if rated_a <= 32.0 {
+        crate::calc::pe::max_disconnection_time(nominal_u0(voltage_ll / 3.0_f64.sqrt()))
+    } else {
+        5.0
+    }
+}
+
+impl Disconnection {
+    /// The finding text.
+    pub fn message(&self) -> String {
+        use crate::calc::num;
+        let took = if self.slowest_s.is_finite() {
+            format!("clears it within {} s", num(self.slowest_s))
+        } else if self.fastest_s.is_finite() {
+            "is not certain to clear it".to_owned()
+        } else {
+            "does not trip".to_owned()
+        };
+        let needs = self.certain_a.map_or(String::new(), |a| {
+            format!(
+                "; it clears within {} s from {} A",
+                num(self.limit_s),
+                num(a)
+            )
+        });
+        format!(
+            "the smallest earth-fault current at the end of the cable is {} A, where the device {took}, at most {} s allowed{needs} (estimate, from the device's trip band)",
+            num(self.ik_a),
+            num(self.limit_s)
+        )
+    }
+}
+
 impl Study {
+    /// Disconnection time of device `i` at the earth-fault current `ik_a`
+    /// (from its trip band). `None` when the device has no curve rating.
+    pub fn disconnection(&self, i: usize, ik_a: f64) -> Option<Disconnection> {
+        let d = self.devices.get(i)?;
+        // An overload relay does not clear a short circuit.
+        if d.kind == super::model::DeviceType::OverloadRelay {
+            return None;
+        }
+        let curve = &d.device.curve;
+        let limit = disconnection_limit_s(curve.rated_a, self.voltage_ll_for_limit());
+        let (fastest, slowest, ok) = match curve.trip_time_range(ik_a) {
+            None => (f64::INFINITY, f64::INFINITY, false),
+            Some((lo, hi)) => (lo, hi, hi <= limit),
+        };
+        Some(Disconnection {
+            ik_a,
+            fastest_s: fastest,
+            slowest_s: slowest,
+            limit_s: limit,
+            ok,
+            certain_a: curve.certain_current_for(limit),
+        })
+    }
+
+    fn voltage_ll_for_limit(&self) -> f64 {
+        self.voltage_v
+    }
+
     /// The prospective current at every device, in [`Study::devices`] order.
     ///
     /// A device behind several upstream devices takes the highest maximum
@@ -271,6 +381,7 @@ impl Study {
                     min_ka: None,
                     earth_min_ka: None,
                     loop_ohm: None,
+                    motor_ka: None,
                     origin: Origin::Typed,
                 };
             } else if supply.is_some() && !self.has_upstream(i) {
@@ -280,6 +391,7 @@ impl Study {
                     min_ka: self.supply_min_ka.or(supply),
                     earth_min_ka: None,
                     loop_ohm: None,
+                    motor_ka: None,
                     origin: Origin::Supply,
                 };
             }
@@ -294,8 +406,11 @@ impl Study {
         };
         let mut calc: BTreeMap<usize, Point> = BTreeMap::new();
         for path in self.chains() {
-            let mut net = Network::new(self.voltage_v, source.clone());
-            let mut at: NodeId = net.root();
+            // First pass: the network down the path (a typed device starts a
+            // new one), then the motors on it, then the faults.
+            let mut nets: Vec<Network> = vec![Network::new(self.voltage_v, source.clone())];
+            let mut at_of: Vec<(usize, NodeId)> = Vec::new();
+            let mut gaps_of: Vec<Vec<String>> = Vec::new();
             let mut gaps: Vec<String> = Vec::new();
             for (pos, &i) in path.iter().enumerate() {
                 if pos > 0 {
@@ -321,31 +436,85 @@ impl Study {
                             Branch::impedance(Impedance::default())
                         }
                     };
-                    at = net.add_node(at, &self.devices[i].tag, branch);
+                    let last = nets.len() - 1;
+                    let parent = at_of[pos - 1].1;
+                    let node = nets[last].add_node(parent, &self.devices[i].tag, branch);
+                    at_of.push((last, node));
+                } else {
+                    at_of.push((0, nets[0].root()));
                 }
-                let typed = self.devices[i].typed_ik_ka;
-                if let Some(k) = typed {
+                if let Some(k) = self.devices[i].typed_ik_ka {
                     // The user's figure here; the feeder below starts from it.
                     if let Some(s) = SourceModel::from_short_circuit(k, None, self.voltage_v) {
-                        net = Network::new(self.voltage_v, s);
-                        at = net.root();
+                        let net = Network::new(self.voltage_v, s);
+                        let root = net.root();
+                        nets.push(net);
+                        *at_of.last_mut().unwrap_or(&mut (0, root)) = (nets.len() - 1, root);
                         gaps.clear();
                     }
-                    continue;
                 }
-                if pos == 0 {
+                gaps_of.push(gaps.clone());
+            }
+            // Motors: each device's own at its node; those of devices on
+            // other branches at the deepest path node above them (their
+            // cable is not in the path, so no impedance is counted: the
+            // high side).
+            let mut attach: Vec<Vec<usize>> = path.iter().map(|&i| vec![i]).collect();
+            let below_root: BTreeSet<usize> = self.descendants(path[0]).into_iter().collect();
+            for d in below_root.into_iter().filter(|d| !path.contains(d)) {
+                let deepest = (0..path.len())
+                    .rev()
+                    .find(|&p| self.descendants(path[p]).contains(&d));
+                if let Some(p) = deepest {
+                    attach[p].push(d);
+                }
+            }
+            for (pos, group) in attach.iter().enumerate() {
+                let (ni, node) = at_of[pos];
+                for &d in group {
+                    for m in &self.devices[d].motors {
+                        if let Some(rated) = m.rated_a {
+                            nets[ni].add_motors(
+                                node,
+                                Motor {
+                                    rated_current_a: rated,
+                                    locked_rotor_ratio: m.ratio,
+                                    count: 1,
+                                },
+                            );
+                        }
+                    }
+                }
+            }
+            for (pos, &i) in path.iter().enumerate() {
+                let (ni, at) = at_of[pos];
+                let gaps = &gaps_of[pos];
+                let net = &nets[ni];
+                let typed = self.devices[i].typed_ik_ka;
+                if typed.is_some() {
                     continue;
                 }
                 let Some(f) = net.fault(at) else { continue };
+                let motor_ka = f.ik3_max_a * f.motor_share / 1000.0;
+                if pos == 0 {
+                    if motor_ka > 0.0
+                        && let Some(pt) = out.get_mut(i)
+                    {
+                        pt.max_ka = pt.max_ka.map(|m| m + motor_ka);
+                        pt.motor_ka = Some(motor_ka);
+                    }
+                    continue;
+                }
                 let p = Point {
                     max_ka: Some(if gaps.len() == pos {
-                        supply
+                        supply + motor_ka
                     } else {
                         f.ik3_max_a / 1000.0
                     }),
                     min_ka: Some(f.ik2_min_a / 1000.0),
                     earth_min_ka: f.ik1_min_a.map(|a| a / 1000.0),
                     loop_ohm: f.loop_min.map(|z| z.magnitude()),
+                    motor_ka: (motor_ka > 0.0).then_some(motor_ka),
                     origin: if gaps.len() == pos {
                         // No cable data on the way down: the supply value.
                         Origin::Supply
@@ -364,6 +533,10 @@ impl Study {
                         };
                         old.min_ka = match (old.min_ka, p.min_ka) {
                             (Some(a), Some(b)) => Some(a.min(b)),
+                            (a, b) => a.or(b),
+                        };
+                        old.motor_ka = match (old.motor_ka, p.motor_ka) {
+                            (Some(a), Some(b)) => Some(a.max(b)),
                             (a, b) => a.or(b),
                         };
                         // The loop of the weakest path counts.
@@ -390,6 +563,35 @@ impl Study {
         for (i, p) in calc {
             out[i] = p;
         }
+        out
+    }
+
+    /// Every device behind device `i`, at any depth.
+    pub fn descendants(&self, i: usize) -> Vec<usize> {
+        let mut seen: BTreeSet<usize> = BTreeSet::new();
+        let mut stack = vec![i];
+        while let Some(at) = stack.pop() {
+            for &d in &self.devices[at].downstream {
+                if d != i && seen.insert(d) {
+                    stack.push(d);
+                }
+            }
+        }
+        seen.into_iter().collect()
+    }
+
+    /// Motors behind a device that have no rated current (left out of the
+    /// fault current, listed so the user can enter it).
+    pub fn motors_without_current(&self) -> Vec<String> {
+        let mut out: Vec<String> = self
+            .devices
+            .iter()
+            .flat_map(|d| d.motors.iter())
+            .filter(|m| m.rated_a.is_none())
+            .map(|m| m.tag.clone())
+            .collect();
+        out.sort();
+        out.dedup();
         out
     }
 
