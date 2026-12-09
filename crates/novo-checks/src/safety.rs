@@ -164,6 +164,10 @@ pub struct SafetyFunction {
     /// The stop device stays stopped until reset by hand.
     #[serde(default = "default_true")]
     pub latching: bool,
+    /// The written requirements of the function, compared with the design
+    /// by [`crate::safety_spec::findings`]; `None` until one is started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec: Option<crate::safety_spec::Spec>,
 }
 
 fn default_route() -> String {
@@ -203,6 +207,7 @@ impl SafetyFunction {
             reset: default_reset(),
             restart_on_reset: false,
             latching: true,
+            spec: None,
         }
     }
 
@@ -636,6 +641,24 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 devices.clone(),
                 format!("Safety function \"{}\": {why}", f.name),
             ));
+        }
+        if let Some(found) = crate::safety_spec::findings(cx.project, &f, &rating) {
+            use crate::safety_spec::Weight;
+            for item in found {
+                let kind = if item.weight == Weight::Conflict && item.text.contains("achieves") {
+                    ProblemKind::SafetyLevelNotMet
+                } else {
+                    ProblemKind::SafetyBinding
+                };
+                out.push(Problem::new(
+                    kind,
+                    devices.clone(),
+                    format!(
+                        "Safety function \"{}\", specification: {}",
+                        f.name, item.text
+                    ),
+                ));
+            }
         }
         if rating.sil_route {
             for (b, r) in rating.blocks.iter().zip(&rating.sil_blocks) {

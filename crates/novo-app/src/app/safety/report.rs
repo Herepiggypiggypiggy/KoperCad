@@ -78,6 +78,16 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                 sil_route: rating.sil_route,
                 stop: stop_text(f),
                 stop_notes: rating.stop.clone(),
+                spec: f
+                    .spec
+                    .as_ref()
+                    .map(novo_checks::safety_spec::lines)
+                    .unwrap_or_default(),
+                spec_notes: novo_checks::safety_spec::findings(project, f, &rating)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|x| x.text)
+                    .collect(),
                 met: rating.met(),
                 risk: format!("{} {} {}", f.severity, f.frequency, f.avoidance),
                 duty: format!(
