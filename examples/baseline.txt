@@ -217,13 +217,13 @@ crane-simulation	10 Simulation	partial
 crane-simulation	11 Norms and checks	done
 crane-simulation	12 Outputs and teaching	partial
 emc	G-build	done
-emc	G-checks	partial
+emc	G-checks	done
 emc	G-wiring	done
 emc	G-parts	done
 emc	G-cabinet	partial
 emc	G-heat	done
 emc	G-sim	done
-emc	G-plc	n/a
+emc	G-plc	done
 emc	G-golden	done
 emc	G-outputs	done
 emc	G-visual	partial
@@ -233,20 +233,20 @@ emc	2 Pages	partial
 emc	3 Symbols and devices	done
 emc	4 Wiring	partial
 emc	5 Terminals and cables	done
-emc	6 PLC and I/O	n/a
+emc	6 PLC and I/O	done
 emc	7 Parts	done
 emc	8 Cabinet	partial
 emc	9 Heat and airflow	done
 emc	10 Simulation	done
-emc	11 Norms and checks	partial
+emc	11 Norms and checks	done
 emc	12 Outputs and teaching	done
 template-crane	G-build	done
-template-crane	G-checks	partial
-template-crane	G-wiring	missing
-template-crane	G-parts	missing
+template-crane	G-checks	done
+template-crane	G-wiring	done
+template-crane	G-parts	done
 template-crane	G-cabinet	n/a
 template-crane	G-heat	n/a
-template-crane	G-sim	partial
+template-crane	G-sim	done
 template-crane	G-plc	n/a
 template-crane	G-golden	done
 template-crane	G-outputs	done
@@ -258,19 +258,19 @@ template-crane	3 Symbols and devices	done
 template-crane	4 Wiring	partial
 template-crane	5 Terminals and cables	n/a
 template-crane	6 PLC and I/O	n/a
-template-crane	7 Parts	missing
+template-crane	7 Parts	done
 template-crane	8 Cabinet	n/a
 template-crane	9 Heat and airflow	n/a
-template-crane	10 Simulation	partial
-template-crane	11 Norms and checks	partial
+template-crane	10 Simulation	done
+template-crane	11 Norms and checks	done
 template-crane	12 Outputs and teaching	done
 template-pump-station	G-build	done
-template-pump-station	G-checks	partial
-template-pump-station	G-wiring	missing
-template-pump-station	G-parts	missing
+template-pump-station	G-checks	done
+template-pump-station	G-wiring	done
+template-pump-station	G-parts	done
 template-pump-station	G-cabinet	n/a
 template-pump-station	G-heat	n/a
-template-pump-station	G-sim	partial
+template-pump-station	G-sim	done
 template-pump-station	G-plc	n/a
 template-pump-station	G-golden	done
 template-pump-station	G-outputs	done
@@ -282,19 +282,19 @@ template-pump-station	3 Symbols and devices	done
 template-pump-station	4 Wiring	partial
 template-pump-station	5 Terminals and cables	n/a
 template-pump-station	6 PLC and I/O	n/a
-template-pump-station	7 Parts	missing
+template-pump-station	7 Parts	done
 template-pump-station	8 Cabinet	n/a
 template-pump-station	9 Heat and airflow	n/a
-template-pump-station	10 Simulation	partial
-template-pump-station	11 Norms and checks	partial
+template-pump-station	10 Simulation	done
+template-pump-station	11 Norms and checks	done
 template-pump-station	12 Outputs and teaching	done
 template-motor-control-centre	G-build	done
-template-motor-control-centre	G-checks	partial
-template-motor-control-centre	G-wiring	missing
-template-motor-control-centre	G-parts	missing
+template-motor-control-centre	G-checks	done
+template-motor-control-centre	G-wiring	done
+template-motor-control-centre	G-parts	done
 template-motor-control-centre	G-cabinet	n/a
 template-motor-control-centre	G-heat	n/a
-template-motor-control-centre	G-sim	partial
+template-motor-control-centre	G-sim	done
 template-motor-control-centre	G-plc	n/a
 template-motor-control-centre	G-golden	done
 template-motor-control-centre	G-outputs	done
@@ -306,9 +306,9 @@ template-motor-control-centre	3 Symbols and devices	done
 template-motor-control-centre	4 Wiring	partial
 template-motor-control-centre	5 Terminals and cables	n/a
 template-motor-control-centre	6 PLC and I/O	n/a
-template-motor-control-centre	7 Parts	missing
+template-motor-control-centre	7 Parts	done
 template-motor-control-centre	8 Cabinet	n/a
 template-motor-control-centre	9 Heat and airflow	n/a
-template-motor-control-centre	10 Simulation	partial
-template-motor-control-centre	11 Norms and checks	partial
+template-motor-control-centre	10 Simulation	done
+template-motor-control-centre	11 Norms and checks	done
 template-motor-control-centre	12 Outputs and teaching	done

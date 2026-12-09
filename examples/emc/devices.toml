@@ -42,6 +42,7 @@ max_ambient_c = 55.0
 [[article]]
 id = "PLC-AI-4CH"
 description = "PLC analog input module, 4 channels, 0 to 10 V / 4 to 20 mA"
+text_props = { "plc.channels" = "AI4" }
 size = [45.0, 100.0, 75.0]
 loss_w = 2.0
 generic = true
@@ -155,6 +156,12 @@ article = "PLC-CPU-24VDC"
 tag = "=A1+CAB-A2"
 description = "PLC analog input"
 article = "PLC-AI-4CH"
+
+# Rack 1, slot 2; its four channels start at input word 0.
+[device.plc]
+station = "R1"
+slot = 2
+start_i = 0
 
 
 [[cable_part]]

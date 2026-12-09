@@ -1,3 +1,2 @@
 Info check.guessed_wire: 26 wires between placed devices have no cross-section: routed with a default size, so duct fill is approximate
 Info check.unplaced_device: =A1+FLD-A4 is not placed on a mounting plate
-Warning check.plc: =A1+CAB-A2 draws a AI channel but is not a PLC card: it has no address (set its type to PLC card or assign a card part)

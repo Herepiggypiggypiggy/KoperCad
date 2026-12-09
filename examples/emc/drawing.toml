@@ -311,6 +311,8 @@ id = "s138"
 symbol = "iec/plc/analog_input"
 at = [200.0, 130.0]
 tag = "=A1+CAB-A2"
+channel = "AI 0"
+signal = "Process pressure"
 
 [[element]]
 kind = "terminal"

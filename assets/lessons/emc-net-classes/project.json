@@ -219,6 +219,7 @@
         "depth_mm": 75.0,
         "height_mm": 100.0,
         "max_ambient_c": 55.0,
+        "plc.channels": "AI4",
         "power_loss_source": "estimated",
         "power_loss_w": 2.0,
         "width_mm": 45.0
@@ -659,11 +660,15 @@
       "id": 114,
       "tag": "=A1+CAB-A2",
       "description": "PLC analog input",
-      "kind": "general",
+      "kind": "plc",
       "parts": [
         182
       ],
-      "properties": {}
+      "properties": {
+        "plc.slot": 2,
+        "plc.start.i": 0,
+        "plc.station": "R1"
+      }
     },
     {
       "id": 123,
@@ -2590,7 +2595,7 @@
       "role": {
         "type": "device",
         "device": 114,
-        "main": true
+        "main": false
       },
       "pins": [
         {
@@ -2603,7 +2608,10 @@
         }
       ],
       "bridges": [],
-      "properties": {}
+      "properties": {
+        "plc.channel": "AI 0",
+        "plc.signal": "Process pressure"
+      }
     },
     {
       "id": 117,

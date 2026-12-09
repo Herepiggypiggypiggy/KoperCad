@@ -1,3 +1,4 @@
+note = "The rules planner places these parts in the 600 x 1000 steel enclosure, the smallest standard size that holds them with room for the drive (107 x 245 mm) and six rails, so the devices fill 14 % of the plate, under the 20 % rule. The drive has 2.3 K of heat margin (a warning under 3 K, estimate): the example keeps the real part sizes and loss instead of shrinking the box."
 free_space = 0.2
 duct_allowance = 0.2
 ambient_max_c = 35.0
