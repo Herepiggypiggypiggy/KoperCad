@@ -29,6 +29,8 @@ handover-package early done partial done done done missing done partial
 heat-and-sizing ready missing missing done done done missing done done
 interruption-points early missing done partial done done done done partial
 kitting early missing partial done done done n/a done partial
+lead-capstone draft done missing n/a n/a n/a n/a done missing
+lead-selfcheck draft done missing n/a n/a n/a n/a done missing
 live-view early missing done partial partial partial missing done partial
 motor-starter early missing partial partial done done done done partial
 motor-wont-hold early missing partial missing done done done done partial
