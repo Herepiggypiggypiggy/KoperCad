@@ -43,13 +43,11 @@ const NO_HELP_NEEDED: &[(&str, &str)] = &[
 ];
 
 /// Windows whose "?" carries the model's statement of what is exact and what
-/// is left out (the honesty rule), or caveats written by an engine from the
-/// project's data (Autopilot's "left to you"), so it may be longer.
+/// is left out (the honesty rule), so it may be longer.
 const LONG_ALLOWED: &[&str] = &[
     "window:Hoist run",
     "window:Hoist in 3D",
     "window:Drive run",
-    "window:Autopilot",
 ];
 
 /// Commands that leave the project or the program; they say nothing about help.

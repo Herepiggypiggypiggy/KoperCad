@@ -292,7 +292,16 @@ fn body(
             |ui| {
                 super::window_help::add(
                     ui.ctx(),
-                    format!("Left to you:\n{}", state.plan.left_to_you.join("\n")),
+                    format!(
+                        "Left to you:\n{}",
+                        state
+                            .plan
+                            .left_to_you
+                            .iter()
+                            .map(|l| first_sentence(l))
+                            .collect::<Vec<_>>()
+                            .join("\n")
+                    ),
                 )
             },
         );
@@ -526,3 +535,12 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
 
 #[cfg(test)]
 mod tests;
+
+/// The first sentence of an engine caveat: the "?" says what is left to you,
+/// the full reason sits with the proposals.
+fn first_sentence(line: &str) -> String {
+    match line.find(". ") {
+        Some(at) => line[..=at].to_owned(),
+        None => line.to_owned(),
+    }
+}
