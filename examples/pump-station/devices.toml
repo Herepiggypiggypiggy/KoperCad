@@ -2,15 +2,6 @@
 # generic planning articles, each with its reason, for the rest.
 
 [[article]]
-id = "VFD-2K2-400V"
-description = "Frequency drive 2.2 kW, 400 V, built-in EMC filter, 24 V control inputs"
-size = [107.0, 245.0, 150.0]
-loss_w = 60.0
-props = { "rated_power_kw" = 2.2, "rated_current_a" = 5.8 }
-generic = true
-reason = "no maker part chosen; planning values only"
-
-[[article]]
 id = "MCB-2P-C6"
 description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
 size = [36.0, 90.0, 70.0]
@@ -104,7 +95,7 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 [[device]]
 tag = "=PMP+CAB-U1"
 description = "Pump 1 frequency drive 2.2 kW"
-article = "VFD-2K2-400V"
+catalog = ["Generic", "GEN-VFD-2K2"]
 
 [[device]]
 tag = "=PMP+FLD-M1"
@@ -125,7 +116,7 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 [[device]]
 tag = "=PMP+CAB-U2"
 description = "Pump 2 frequency drive 2.2 kW"
-article = "VFD-2K2-400V"
+catalog = ["Generic", "GEN-VFD-2K2"]
 
 [[device]]
 tag = "=PMP+FLD-M2"

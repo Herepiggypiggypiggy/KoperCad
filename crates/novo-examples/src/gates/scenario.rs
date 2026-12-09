@@ -15,12 +15,19 @@ pub fn scenario(spec: &ExampleSpec, label: &str) -> String {
     // The page bar shortens a long project name ("Pump station..."), so the check names the part
     // before the "(example)" suffix.
     let shown = spec.name.split(" (").next().unwrap_or(spec.name);
+    // The palette closes on Enter, so the name on screen is the opened project's. A command that
+    // matched nothing leaves the starter open, and the starter is what this line refuses.
+    let not_starter = if spec.id == "motor-starter" {
+        ""
+    } else {
+        "expect_not \"Motor starter (example)\"\n"
+    };
     let mut s = format!(
         "@title Example gate: {}\n@area Examples\n@env KOPERCAD_MENU_NAMES=1\n\
          # G-visual of docs/examples/PIPELINE.md: first page, cabinet, 3D and live view, layout checked at each stop.\n\
          fresh\nwait 10\nopen_starter_example\nwait 20\n\
          key ctrl+k\nwait 6\ntext {label}\nwait 8\nkey Enter\nwait 40\n\
-         expect \"{shown}\"\nshot {short}-first-view\ncheck_blank {short}-first-view\ncheck_layout\n",
+         expect \"{shown}\"\n{not_starter}shot {short}-first-view\ncheck_blank {short}-first-view\ncheck_layout\n",
         spec.name
     );
     if spec.cabinet.is_some() {
