@@ -22,6 +22,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
+mod stopping;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -103,6 +104,8 @@ pub(super) struct SafetyWindow {
     pub subsystems: Vec<SubsystemInput>,
     /// The functions bound to project devices, kept in the project.
     pub bound: functions::BoundFunctions,
+    /// Safe distance and safe stop section.
+    pub stopping: stopping::StopInputs,
 }
 
 impl Default for SafetyWindow {
@@ -120,6 +123,7 @@ impl Default for SafetyWindow {
                 SubsystemInput::new("Output (contactors)"),
             ],
             bound: Default::default(),
+            stopping: Default::default(),
         }
     }
 }
@@ -237,6 +241,7 @@ impl NovoApp {
                 ui.separator();
                 functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                 ui.separator();
+                stopping::section(ui, &mut win.stopping, &mut copy);
                 widgets::section_label(ui, "Calculator (not bound to devices)");
                 body(ui, &mut win, &mut copy);
             });
