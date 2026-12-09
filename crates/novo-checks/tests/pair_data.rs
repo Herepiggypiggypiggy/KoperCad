@@ -1,11 +1,11 @@
 //! Maker pair-table data on the parts of the project and in CSV.
 
 use novo_checks::protection::devices::{Limit, MakerTables};
-use novo_checks::protection::map::{SelectivityMap, StarterVerdict, starter_rows};
-use novo_checks::protection::model::{SUPPLY_SHORT_CIRCUIT_KA, Study};
+use novo_checks::protection::map::{starter_rows, SelectivityMap, StarterVerdict};
+use novo_checks::protection::model::{Study, SUPPLY_SHORT_CIRCUIT_KA};
 use novo_checks::protection::pairs::{parse_coordination, parse_limits, project_tables};
 use novo_checks::protection::selectivity::Settings;
-use novo_checks::{ProblemKind, check};
+use novo_checks::{check, ProblemKind};
 use novo_core::{Device, DeviceId, Document, Value};
 use novo_tests::motor_starter;
 
@@ -73,7 +73,10 @@ fn csv_reads_the_three_kinds_of_line_in_ka_and_t() {
     let row = t.row("nsx100", "ic60n c16").unwrap();
     assert_eq!(row.selectivity, Some(Limit::Amps(6000.0)));
     assert_eq!(row.backup, Some(Limit::Amps(25000.0)));
-    assert_eq!(t.row("NSX100", "iC60N C10").unwrap().selectivity, Some(Limit::Total));
+    assert_eq!(
+        t.row("NSX100", "iC60N C10").unwrap().selectivity,
+        Some(Limit::Total)
+    );
     let c = t.coordination("3rv2021", "3RT2025").unwrap();
     assert_eq!((c.kind, c.ka), (2, Some(50.0)));
     assert_eq!(t.coordination("3RV2021", "3RT2015").unwrap().ka, None);
@@ -94,7 +97,10 @@ fn a_later_table_wins_a_pair_it_shares() {
     let mut a = MakerTables::from_csv("selective,u,d,3\nselective,u,e,3\n").unwrap();
     a.merge(MakerTables::from_csv("selective,u,d,T\n").unwrap());
     assert_eq!(a.row("u", "d").unwrap().selectivity, Some(Limit::Total));
-    assert_eq!(a.row("u", "e").unwrap().selectivity, Some(Limit::Amps(3000.0)));
+    assert_eq!(
+        a.row("u", "e").unwrap().selectivity,
+        Some(Limit::Amps(3000.0))
+    );
 }
 
 #[test]
@@ -130,7 +136,11 @@ fn selectivity_on_the_downstream_part_turns_an_estimate_into_the_makers_word() {
 #[test]
 fn good_entries_next_to_a_bad_one_are_kept() {
     let (mut doc, ms) = starter();
-    set(&mut doc, ms.f2, &[("selectivity_pairs", "FUSE-X=T; broken")]);
+    set(
+        &mut doc,
+        ms.f2,
+        &[("selectivity_pairs", "FUSE-X=T; broken")],
+    );
     let (tables, notes) = project_tables(doc.project());
     assert_eq!(tables.rows.len(), 1);
     assert_eq!(notes.len(), 1, "{notes:?}");
@@ -177,7 +187,11 @@ fn a_row_of_type_1_or_too_low_a_current_is_a_problem() {
 #[test]
 fn a_contactor_listed_only_with_other_protective_devices_is_not_in_the_table() {
     let (mut doc, ms) = starter();
-    set(&mut doc, ms.k1, &[("coordination_pairs", "OTHER-FUSE=2@50")]);
+    set(
+        &mut doc,
+        ms.k1,
+        &[("coordination_pairs", "OTHER-FUSE=2@50")],
+    );
     let project = doc.project();
     let (tables, _) = project_tables(project);
     let study = Study::read(project, &project.netlist());
