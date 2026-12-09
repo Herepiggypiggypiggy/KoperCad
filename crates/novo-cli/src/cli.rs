@@ -311,6 +311,20 @@ pub(crate) enum Lesson {
         #[arg(long, default_value = "assets/lessons")]
         dir: PathBuf,
     },
+    /// Write a QA scenario that walks a lesson by real input (keys, clicks, a shot per step,
+    /// `check_layout`; never "Do it for me"). Steps real input cannot reach yet are listed.
+    Qa {
+        /// The lesson id.
+        id: String,
+        /// The scenario number (unique in `qa/scenarios`; 4000 to 4099 are for generated walks).
+        #[arg(long)]
+        number: u32,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// Where scenarios live.
+        #[arg(long, default_value = "qa/scenarios")]
+        out: PathBuf,
+    },
     /// Withdraw a lesson: status becomes `retired`, with the lesson that replaces it and why.
     Retire {
         id: String,

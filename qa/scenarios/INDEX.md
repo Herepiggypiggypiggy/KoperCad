@@ -970,15 +970,17 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 54 | - |
 | 26172-gallery-motor-control-centre | Example gate: Motor control centre (example) | Examples | both |  | 33 | - |
 | 26173-gallery-emc | Example gate: Drive and signals (EMC example) | Examples | both |  | 27 | - |
+| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 30 | - |
+| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 30 | - |
+| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 30 | - |
 | 26177-gallery-emc-plc-card | Example gate: the EMC example has a PLC card (station R1, slot 2) | Examples | both |  | 22 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
-| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
-| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
-| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
+| 26240-gallery-ventilation-unit | Example gate: Ventilation unit (example) | Examples | both | env | 30 | - |
+| 26241-gallery-water-treatment-plant | Example gate: Water treatment plant (example) | Examples | both | env | 30 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
@@ -1063,6 +1065,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 39b-entry-wall-stub-1920 | Cabinet entry wall: the way out is drawn in 3D (1920x1080) | 3D | both |  | 31 | - |
 | 40-3d-walk | 3D view: first-time walk (open, navigate, layers, dimensions, clearance, section, door, saved views) | 3D | both |  | 31 | - |
 | 400-3d-cooling-whatif | Cooling what-if: conditions, ranked fixes with a before and after table, 3D preview, apply | 3D | both |  | 48 | - |
+| 4001-lesson-placing-parts | Lesson walk by real input: Placing parts fast (placing-parts) | Learn | both |  | 122 | - |
+| 4002-lesson-wiring-modes | Lesson walk by real input: Corners and Lines (wiring-modes) | Learn | both |  | 74 | - |
+| 4003-lesson-tags-and-pages | Lesson walk by real input: Names that say where things are (tags-and-pages) | Learn | both |  | 72 | - |
+| 4004-lesson-time-savers | Lesson walk by real input: Three settings that save time every day (time-savers) | Learn | both |  | 94 | - |
+| 4005-lesson-potentials | Lesson walk by real input: Potentials and feeds (potentials) | Learn | both |  | 70 | - |
 | 401-3d-cooling-whatif-light | Cooling what-if in the Light look | 3D | 1366x768 |  | 36 | - |
 | 402-cabinet-whatif-button-leads-to-3d | Cooling what-if from the Cabinet Heat strip opens in 3D | Cabinet | 1366x768 |  | 19 | - |
 | 403-3d-cooling-whatif-layout-preview | Cooling what-if: a layout move previewed in 3D | 3D | 1366x768 |  | 30 | - |

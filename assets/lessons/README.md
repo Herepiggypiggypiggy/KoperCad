@@ -30,7 +30,14 @@ assets/lessons/
    lesson changes.
 4. `cargo test -p novo-learn` parses every lesson and resolves every file it names. The checks that
    need the running program's commands and anchors run in `novo-app`.
-5. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
+5. Walk it by real input: `kopercad-cli lesson qa <lesson-id> --number <n>` writes
+   `qa/scenarios/<n>-lesson-<lesson-id>.qa` (numbers 4000 to 4099 are for these walks), which opens the
+   lesson, does each step's `solve` as keys and clicks, takes a shot per step and runs `check_layout`.
+   Run it with `scripts/qa.sh run qa/scenarios/<n>-lesson-<lesson-id>.qa --out <folder>` and read the
+   pictures. The command lists the steps real input cannot do yet (a held key, a click on an anchored
+   control, a Cabinet edit); the scenario runs those with "Do it for me" (which is Skip) and says so in
+   a `note`. Regenerate the file when the lesson changes: a test fails on a stale one.
+6. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
 
 ## Rules that save a review
 

@@ -138,6 +138,54 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             .map_err(write_error)?;
             Ok(exit::OK)
         }
+        Lesson::Qa {
+            id,
+            number,
+            dir,
+            out: scenarios,
+        } => {
+            let cat = load(&dir)?;
+            let lesson = cat
+                .get(&id)
+                .ok_or_else(|| Failure::new(exit::USAGE, format!("no lesson \"{id}\"")))?;
+            let taken = std::fs::read_dir(&scenarios)
+                .map(|d| {
+                    d.flatten().any(|e| {
+                        let name = e.file_name().to_string_lossy().into_owned();
+                        let head = name.split('-').next().unwrap_or("");
+                        head.trim_end_matches(|c: char| c.is_ascii_lowercase())
+                            == number.to_string()
+                            && !name.ends_with(&format!("-lesson-{id}.qa"))
+                    })
+                })
+                .unwrap_or(false);
+            if taken {
+                return Err(Failure::new(
+                    exit::USAGE,
+                    format!("scenario number {number} is used by another scenario"),
+                ));
+            }
+            let walk = super::lesson_qa::walk(
+                &lesson.lesson,
+                novo_symbols::Library::shared(novo_symbols::Pack::Iec),
+            );
+            let path = scenarios.join(format!("{number}-lesson-{id}.qa"));
+            std::fs::write(&path, &walk.text).map_err(|e| {
+                Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+            })?;
+            writeln!(
+                out,
+                "wrote {}: {} of {} steps by real input",
+                path.display(),
+                walk.real,
+                lesson.lesson.steps.len()
+            )
+            .map_err(write_error)?;
+            for g in &walk.gaps {
+                writeln!(out, "  not by real input: {g}").map_err(write_error)?;
+            }
+            Ok(exit::OK)
+        }
         Lesson::Retire {
             id,
             by,
