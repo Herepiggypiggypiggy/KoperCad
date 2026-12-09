@@ -83,7 +83,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Complete",
     "Not met",
     "Finding",
-    "ISO 13849-1 (simplified method, 2015 edition), IEC 62061 (2005 edition), IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A",
+    "ISO 13849-1 (simplified method), IEC 62061, IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A; editions to be confirmed in the licensed copy",
     "Not a certification and not a declaration of conformity. Levels and PFHd are KoperCAD estimates (ISO 13849-1 simplified method, IEC 62061 closed-form); anything recorded by a person is that person's statement. Confirm the figures that matter in SISTEMA or a licensed copy of the standards and have the machine assessed by a competent person.",
     "Note",
     "N/A",

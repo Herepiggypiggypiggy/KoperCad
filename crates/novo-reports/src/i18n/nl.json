@@ -494,7 +494,7 @@
     "NOT met": "NIET gehaald",
     "Not rated": "Niet beoordeeld",
     "Finding": "Bevinding",
-    "ISO 13849-1 (simplified method, 2015 edition), IEC 62061 (2005 edition), IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A": "ISO 13849-1 (vereenvoudigde methode, editie 2015), IEC 62061 (editie 2005), IEC 60204-1, ISO 13850; risicograaf van ISO 13849-1 bijlage A",
+    "ISO 13849-1 (simplified method), IEC 62061, IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A; editions to be confirmed in the licensed copy": "ISO 13849-1 (vereenvoudigde methode), IEC 62061, IEC 60204-1, ISO 13850; risicograaf van ISO 13849-1 bijlage A; edities te bevestigen in het gelicentieerde exemplaar",
     "Not a certification and not a declaration of conformity. Levels and PFHd are KoperCAD estimates (ISO 13849-1 simplified method, IEC 62061 closed-form); anything recorded by a person is that person's statement. Confirm the figures that matter in SISTEMA or a licensed copy of the standards and have the machine assessed by a competent person.": "Geen certificering en geen conformiteitsverklaring. Niveaus en PFHd zijn schattingen van KoperCAD (vereenvoudigde methode ISO 13849-1, gesloten formules IEC 62061); wat een persoon heeft vastgelegd is diens verklaring. Controleer de cijfers die ertoe doen in SISTEMA of met een gelicentieerd exemplaar van de normen en laat de machine beoordelen door een bevoegd persoon.",
     "{name}: not rated yet": "{name}: nog niet beoordeeld"
   }

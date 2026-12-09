@@ -20,7 +20,7 @@ pub const DISCLAIMER: &str = "Not a certification and not a declaration of confo
 
 /// Standards the calculations follow, as a plain statement of what the
 /// program assumes (editions are the ones its tables were written from).
-pub const STANDARDS: &str = "ISO 13849-1 (simplified method, 2015 edition), IEC 62061 (2005 edition), IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A";
+pub const STANDARDS: &str = "ISO 13849-1 (simplified method), IEC 62061, IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A; editions to be confirmed in the licensed copy";
 
 fn text(s: &str) -> Cell {
     if s.trim().is_empty() {
