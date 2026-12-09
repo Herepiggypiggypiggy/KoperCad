@@ -20,6 +20,7 @@ use std::path::PathBuf;
 use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2};
 use novo_checks::Severity;
 use novo_checks::protection::devices::MakerTables;
+use novo_checks::protection::map::{SelectivityMap, StarterRow, starter_rows};
 use novo_checks::protection::model::{
     self, ProjectDevice, SUPPLY_SHORT_CIRCUIT_KA, Study, StudyReport,
 };
@@ -48,6 +49,7 @@ pub fn tables_path() -> Option<PathBuf> {
 pub(super) enum Tab {
     Curves,
     Selectivity,
+    Map,
     Rating,
 }
 
@@ -156,6 +158,10 @@ pub(super) struct Results {
     revision: u64,
     supply_ka: Option<f64>,
     pub(super) chain: StudyReport,
+    /// Every pair on every chain, with the fault current behind it.
+    pub(super) map: SelectivityMap,
+    /// The coordination row of each motor starter.
+    pub(super) starters: Vec<StarterRow>,
     pub(super) rating: sccr::Report,
     /// Cable damage curves, motor starts and the checks against them.
     pub(super) plot: CoordinationPlot,
@@ -260,6 +266,8 @@ impl NovoApp {
                 revision,
                 supply_ka: study.supply_ka,
                 chain: study.report(&state.tables, &Settings::default()),
+                map: SelectivityMap::build(&study, &state.tables, &Settings::default()),
+                starters: starter_rows(&study, project),
                 rating: study.sccr(&project.info().name),
                 plot: state
                     .line
@@ -330,6 +338,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
         for (tab, label, id) in [
             (Tab::Curves, "Curves", "protection.tab.curves"),
             (Tab::Selectivity, "Selectivity", "protection.tab.selectivity"),
+            (Tab::Map, "Map", "protection.tab.map"),
             (Tab::Rating, "Panel rating", "protection.tab.rating"),
         ] {
             let segment = novo_theme::widgets::segment(ui, label, state.tab == tab);
@@ -379,6 +388,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
     match state.tab {
         Tab::Curves => curves_tab(ui, state, study),
         Tab::Selectivity => selectivity_tab(ui, state, study),
+        Tab::Map => map_tab::map_tab(ui, state, study),
         Tab::Rating => rating_tab(ui, state, study, rows),
     }
 }
@@ -1152,5 +1162,6 @@ fn limiter_credit(
         });
 }
 
+mod map_tab;
 #[cfg(test)]
 mod tests;

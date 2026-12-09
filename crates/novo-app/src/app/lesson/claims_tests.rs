@@ -472,3 +472,72 @@ fn the_cabinet_layout_lessons_quote_the_unplaced_list_and_the_rails() {
         (f.w, f.h) == (54.0, 90.0)
     }));
 }
+
+#[test]
+fn the_rails_and_ducts_lesson_quotes_the_snap_the_grid_the_stock_and_the_rule_line() {
+    use novo_layout::mount::MOUNT_REACH_MM;
+    use novo_layout::rules::RuleSet;
+    use novo_layout::state::DEFAULT_GRID_MM;
+    use novo_layout::stock::{KERF_MM, STOCK_LENGTH_MM};
+    // "within 15 mm of the rail", "the 5 mm grid", "bars of 2000 mm stock with a 2 mm saw cut".
+    assert_eq!(MOUNT_REACH_MM, 15.0);
+    assert_eq!(DEFAULT_GRID_MM, 5.0);
+    assert_eq!((STOCK_LENGTH_MM, KERF_MM), (2000.0, 2.0));
+    // The Place rule line the inspector shows as an example.
+    let rules = RuleSet::parse("rule A K zone=middle rail=own class=signal\n").unwrap();
+    assert!(
+        rules
+            .to_text()
+            .contains("rule A K zone=middle rail=own class=signal")
+    );
+    // "The five rails of 535 mm and the six ducts (five of 545 mm and the trunk of 780 mm)".
+    let (project, cab) = open(CABINET_LAYOUT_FINISHED);
+    let layout = novo_layout::model::load(&project, cab).unwrap();
+    assert_eq!(layout.rails.len(), 5);
+    assert!(layout.rails.iter().all(|r| r.length == 535.0));
+    let mut ducts: Vec<f64> = novo_layout::model::ducts(&project, cab)
+        .iter()
+        .map(|d| d.length)
+        .collect();
+    ducts.sort_by(f64::total_cmp);
+    assert_eq!(ducts, [545.0, 545.0, 545.0, 545.0, 545.0, 780.0]);
+}
+
+#[test]
+fn the_view_3d_lesson_quotes_the_rail_and_the_depths_towards_the_door() {
+    // "a 35 mm top-hat rail"; "-K1 and -F2 at 90 mm, then -T1 at 85 mm".
+    assert_eq!(novo_layout::RAIL_BAND_MM, 35.0);
+    let (project, _) = open(WIRE_ROUTING);
+    let depth = |tag: &str| {
+        let d = project
+            .all::<Device>()
+            .find(|d| d.tag.to_string().ends_with(tag))
+            .unwrap_or_else(|| panic!("no device {tag}"));
+        novo_layout::model::device_depth(&project, d)
+    };
+    assert_eq!(depth("K1"), Some(90.0));
+    assert_eq!(depth("F2"), Some(90.0));
+    assert_eq!(depth("T1"), Some(85.0));
+}
+
+#[test]
+fn the_simulate_3d_lesson_quotes_the_panel_and_the_chip_words() {
+    use crate::app::heat::status::SimStatus;
+    use crate::app::view3d::heat_view::phase_line;
+    // "Simulating: the picture improves as each level finishes."
+    assert_eq!(
+        phase_line(true, false, false).0,
+        "Simulating: the picture improves as each level finishes."
+    );
+    // "Heat: out of date, simulate again"
+    assert_eq!(
+        SimStatus::OutOfDate.text(),
+        "Heat: out of date, simulate again"
+    );
+    // "Coarse 3D · not validated"
+    let done = SimStatus::Done {
+        label: "Coarse 3D · not validated".into(),
+        converged: true,
+    };
+    assert_eq!(done.text(), "Heat: Coarse 3D · not validated");
+}

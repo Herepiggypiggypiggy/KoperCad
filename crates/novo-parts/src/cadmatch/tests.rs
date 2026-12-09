@@ -419,9 +419,18 @@ fn a_family_file_against_a_large_catalog_is_matched_in_reasonable_time() {
     assert!(n >= 20_000);
     // The file names the family and, for one of its members, the number.
     let id = schneider();
-    let t = std::time::Instant::now();
-    let out = rank(&id, &c, &CadLinks::default(), 10_000);
-    let took = t.elapsed();
+    // Best of three: the guard is against an algorithm that got slower, not against a loaded
+    // CI machine that stalls one run (a noisy neighbour made a single run take 4 s on Windows).
+    let mut took = std::time::Duration::MAX;
+    let mut out = Vec::new();
+    for _ in 0..3 {
+        let t = std::time::Instant::now();
+        out = rank(&id, &c, &CadLinks::default(), 10_000);
+        took = took.min(t.elapsed());
+        if took.as_secs_f64() < 3.0 {
+            break;
+        }
+    }
     eprintln!("{} parts, {} candidates in {took:?}", c.len(), out.len());
     assert!(out.len() >= 2000, "{}", out.len());
     assert!(took.as_secs_f64() < 3.0, "{took:?}");
