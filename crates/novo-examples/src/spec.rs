@@ -849,4 +849,28 @@ pub mod embedded {
         })
         .expect("the embedded EMC spec parses (checked by a test)")
     }
+
+    /// The ventilation unit example.
+    pub fn ventilation_unit() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/ventilation-unit/example.toml"),
+            devices: include_str!("../../../examples/ventilation-unit/devices.toml"),
+            drawing: include_str!("../../../examples/ventilation-unit/drawing.toml"),
+            wiring: include_str!("../../../examples/ventilation-unit/wiring.toml"),
+            cabinet: include_str!("../../../examples/ventilation-unit/cabinet.toml"),
+        })
+        .expect("the embedded ventilation unit spec parses (checked by a test)")
+    }
+
+    /// The water treatment plant example.
+    pub fn water_treatment_plant() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/water-treatment-plant/example.toml"),
+            devices: include_str!("../../../examples/water-treatment-plant/devices.toml"),
+            drawing: include_str!("../../../examples/water-treatment-plant/drawing.toml"),
+            wiring: include_str!("../../../examples/water-treatment-plant/wiring.toml"),
+            cabinet: include_str!("../../../examples/water-treatment-plant/cabinet.toml"),
+        })
+        .expect("the embedded water treatment plant spec parses (checked by a test)")
+    }
 }

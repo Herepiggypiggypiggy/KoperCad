@@ -289,6 +289,16 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::PLC),
         "Open site cabinet example",
     ),
+    row(
+        "file.example_ventilation",
+        d(&drawn::MOTOR),
+        "Open ventilation example",
+    ),
+    row(
+        "file.example_water",
+        p(icons::DROP),
+        "Open water plant example",
+    ),
     row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(

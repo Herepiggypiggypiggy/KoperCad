@@ -50,6 +50,12 @@ fn conveyor(doc: &mut Document) -> Result<(), String> {
 fn filling(doc: &mut Document) -> Result<(), String> {
     plain(example::filling::build_filling_example(doc))
 }
+fn ventilation(doc: &mut Document) -> Result<(), String> {
+    plain(example::ventilation::build_ventilation_example(doc))
+}
+fn water(doc: &mut Document) -> Result<(), String> {
+    plain(example::water::build_water_example(doc))
+}
 fn crane_template(doc: &mut Document) -> Result<(), String> {
     plain(build_crane_template_on(
         doc,
@@ -85,6 +91,8 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
         "file.example_site" => "Open example: site cabinet",
+        "file.example_ventilation" => "Open example: ventilation unit",
+        "file.example_water" => "Open example: water treatment plant",
         _ => return None,
     })
 }
@@ -151,6 +159,22 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_filling"),
             "bottle filling",
             filling,
+        ),
+        ex(
+            "ventilation-unit",
+            example::ventilation::VENTILATION_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_ventilation"),
+            "ventilation unit",
+            ventilation,
+        ),
+        ex(
+            "water-treatment-plant",
+            example::water::WATER_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_water"),
+            "water treatment",
+            water,
         ),
         ex(
             "plc-cabinet",

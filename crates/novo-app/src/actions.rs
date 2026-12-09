@@ -22,6 +22,8 @@ pub enum Action {
     OpenConveyorExample,
     OpenFillingExample,
     OpenSiteExample,
+    OpenVentilationExample,
+    OpenWaterExample,
     NewCraneProject,
     NewPumpProject,
     NewMccProject,
@@ -68,6 +70,8 @@ impl Action {
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
         Action::OpenSiteExample,
+        Action::OpenVentilationExample,
+        Action::OpenWaterExample,
         Action::NewCraneProject,
         Action::NewPumpProject,
         Action::NewMccProject,
@@ -116,6 +120,8 @@ impl Action {
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenSiteExample => "file.example_site",
+            Action::OpenVentilationExample => "file.example_ventilation",
+            Action::OpenWaterExample => "file.example_water",
             Action::NewCraneProject => "file.new_crane",
             Action::NewPumpProject => "file.new_pump",
             Action::NewMccProject => "file.new_mcc",
@@ -169,6 +175,8 @@ impl Action {
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
+            Action::OpenVentilationExample => "Open example: ventilation unit (small)",
+            Action::OpenWaterExample => "Open example: water treatment plant (medium)",
             Action::NewCraneProject => "New from template: overhead crane",
             Action::NewPumpProject => "New from template: pump station",
             Action::NewMccProject => "New from template: motor control centre",
@@ -218,6 +226,8 @@ impl Action {
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
+            | Action::OpenVentilationExample
+            | Action::OpenWaterExample
             | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
@@ -280,6 +290,8 @@ impl Action {
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
+            | Action::OpenVentilationExample
+            | Action::OpenWaterExample
             | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
