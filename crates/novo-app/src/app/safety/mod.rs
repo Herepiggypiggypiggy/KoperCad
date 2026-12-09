@@ -23,6 +23,7 @@ pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
 mod stopping;
+pub(in crate::app) use stopping::STOPPING_KEY;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,6 +196,7 @@ impl NovoApp {
                 let mut win = SafetyWindow::default();
                 if let Some(d) = self.backend.document() {
                     calc::load(&mut win, d.project());
+                    win.stopping.load(d.project());
                 }
                 self.wb.engineering.safety = Some(win);
             }

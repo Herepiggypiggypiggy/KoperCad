@@ -9,6 +9,7 @@ use novo_safety::interlock::{self, Coding, InterlockFacts, Lock};
 use novo_safety::safestop::{self, Axis, DriveSafetyFacts, SafeStop};
 use novo_theme::kit::NumberField;
 use novo_theme::widgets;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Function {
@@ -34,13 +35,13 @@ pub(in crate::app) struct StopInputs {
     logic_ms: f64,
     output_ms: f64,
     wear_percent: f64,
-    installed_mm: f64,
+    pub(in crate::app) installed_mm: f64,
     coding: Coding,
     lock: Lock,
     unlock_delay_s: f64,
     standstill: bool,
     defeat_easy: bool,
-    series: u32,
+    pub(in crate::app) series: u32,
     inside: bool,
     restart: bool,
     two_channels: bool,
@@ -335,5 +336,226 @@ mod tests {
             lines.iter().any(|(_, l)| l.contains("add guard locking")),
             "{lines:?}"
         );
+    }
+}
+
+/// Project property holding the section's inputs (JSON text).
+pub(in crate::app) const STOPPING_KEY: &str = "safety.stopping";
+
+/// Stored form: plain numbers and short codes, so it stays readable when the
+/// engine types change. Unknown or unreadable values fall back to defaults.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+struct Stored {
+    function: String,
+    ramp_s: f64,
+    inertia: f64,
+    speed: f64,
+    friction: f64,
+    assist: f64,
+    brake: f64,
+    brake_delay: f64,
+    drive_brake: f64,
+    mm_per_rad: f64,
+    device: String,
+    capability_mm: f64,
+    sensor_ms: f64,
+    logic_ms: f64,
+    output_ms: f64,
+    wear_percent: f64,
+    installed_mm: f64,
+    coding: String,
+    lock: String,
+    unlock_delay_s: f64,
+    flags: Vec<String>,
+    series: u32,
+}
+
+impl Default for Stored {
+    fn default() -> Self {
+        StopInputs::default().to_stored()
+    }
+}
+
+impl StopInputs {
+    fn flags(&self) -> [(&'static str, bool); 9] {
+        [
+            ("standstill", self.standstill),
+            ("defeat_easy", self.defeat_easy),
+            ("inside", self.inside),
+            ("restart", self.restart),
+            ("two_channels", self.two_channels),
+            ("feedback", self.feedback),
+            ("gravity", self.gravity),
+            ("brake_on_safety", self.brake_on_safety),
+            ("high", self.high),
+        ]
+    }
+
+    fn to_stored(&self) -> Stored {
+        Stored {
+            function: if self.function == Function::Sto {
+                "sto"
+            } else {
+                "ss1"
+            }
+            .into(),
+            ramp_s: self.ramp_s,
+            inertia: self.axis.inertia_kg_m2,
+            speed: self.axis.speed_rad_s,
+            friction: self.axis.friction_nm,
+            assist: self.axis.assist_nm,
+            brake: self.axis.brake_nm,
+            brake_delay: self.axis.brake_delay_s,
+            drive_brake: self.axis.drive_brake_nm,
+            mm_per_rad: self.axis.mm_per_rad,
+            device: if self.device == Device::Guard {
+                "guard"
+            } else {
+                "curtain"
+            }
+            .into(),
+            capability_mm: self.capability_mm,
+            sensor_ms: self.sensor_ms,
+            logic_ms: self.logic_ms,
+            output_ms: self.output_ms,
+            wear_percent: self.wear_percent,
+            installed_mm: self.installed_mm,
+            coding: match self.coding {
+                Coding::Low => "low",
+                Coding::Medium => "medium",
+                Coding::High => "high",
+            }
+            .into(),
+            lock: match self.lock {
+                Lock::None => "none",
+                Lock::SpringLocked => "spring",
+                Lock::PowerLocked => "power",
+            }
+            .into(),
+            unlock_delay_s: self.unlock_delay_s,
+            flags: self
+                .flags()
+                .iter()
+                .filter(|(_, on)| *on)
+                .map(|(n, _)| (*n).to_owned())
+                .collect(),
+            series: self.series,
+        }
+    }
+
+    fn from_stored(s: &Stored) -> Self {
+        let on = |n: &str| s.flags.iter().any(|f| f == n);
+        let fin =
+            |v: f64, lo: f64, hi: f64, d: f64| if v.is_finite() { v.clamp(lo, hi) } else { d };
+        let d = StopInputs::default();
+        StopInputs {
+            function: if s.function == "sto" {
+                Function::Sto
+            } else {
+                Function::Ss1
+            },
+            ramp_s: fin(s.ramp_s, 0.05, 60.0, d.ramp_s),
+            axis: Axis {
+                inertia_kg_m2: fin(s.inertia, 1e-6, 1e5, d.axis.inertia_kg_m2),
+                speed_rad_s: fin(s.speed, 0.0, 1e4, d.axis.speed_rad_s),
+                friction_nm: fin(s.friction, 0.0, 1e5, d.axis.friction_nm),
+                assist_nm: fin(s.assist, -1e5, 1e5, d.axis.assist_nm),
+                brake_nm: fin(s.brake, 0.0, 1e5, d.axis.brake_nm),
+                brake_delay_s: fin(s.brake_delay, 0.0, 10.0, d.axis.brake_delay_s),
+                drive_brake_nm: fin(s.drive_brake, 0.0, 1e5, d.axis.drive_brake_nm),
+                mm_per_rad: fin(s.mm_per_rad, 0.0, 1e4, d.axis.mm_per_rad),
+            },
+            device: if s.device == "guard" {
+                Device::Guard
+            } else {
+                Device::Curtain
+            },
+            capability_mm: fin(s.capability_mm, 1.0, 500.0, d.capability_mm),
+            sensor_ms: fin(s.sensor_ms, 0.0, 5000.0, d.sensor_ms),
+            logic_ms: fin(s.logic_ms, 0.0, 5000.0, d.logic_ms),
+            output_ms: fin(s.output_ms, 0.0, 5000.0, d.output_ms),
+            wear_percent: fin(s.wear_percent, 0.0, 200.0, d.wear_percent),
+            installed_mm: fin(s.installed_mm, 0.0, 20_000.0, d.installed_mm),
+            coding: match s.coding.as_str() {
+                "low" => Coding::Low,
+                "medium" => Coding::Medium,
+                _ => Coding::High,
+            },
+            lock: match s.lock.as_str() {
+                "none" => Lock::None,
+                "power" => Lock::PowerLocked,
+                _ => Lock::SpringLocked,
+            },
+            unlock_delay_s: fin(s.unlock_delay_s, 0.0, 600.0, d.unlock_delay_s),
+            standstill: on("standstill"),
+            defeat_easy: on("defeat_easy"),
+            series: s.series.clamp(1, 64),
+            inside: on("inside"),
+            restart: on("restart"),
+            two_channels: on("two_channels"),
+            feedback: on("feedback"),
+            gravity: on("gravity"),
+            brake_on_safety: on("brake_on_safety"),
+            high: on("high"),
+        }
+    }
+
+    /// The stored form, or `None` while the inputs equal the defaults.
+    pub(super) fn encode(&self) -> Option<novo_core::Value> {
+        let now = self.to_stored();
+        if now == StopInputs::default().to_stored() {
+            return None;
+        }
+        serde_json::to_string(&now).ok().map(novo_core::Value::Text)
+    }
+
+    fn held(project: &novo_core::Project) -> Stored {
+        match project.info().properties.get(STOPPING_KEY) {
+            Some(novo_core::Value::Text(t)) => serde_json::from_str(t).unwrap_or_default(),
+            _ => Stored::default(),
+        }
+    }
+
+    /// Replaces the inputs with the ones stored in the project.
+    pub(super) fn load(&mut self, project: &novo_core::Project) {
+        *self = StopInputs::from_stored(&Self::held(project));
+    }
+
+    /// Whether the inputs differ from what the project holds.
+    pub(super) fn differs(&self, project: &novo_core::Project) -> bool {
+        self.to_stored() != Self::held(project)
+    }
+}
+
+#[cfg(test)]
+mod store_tests {
+    use super::*;
+
+    #[test]
+    fn inputs_survive_the_stored_form() {
+        let mut s = StopInputs::default();
+        s.function = Function::Sto;
+        s.device = Device::Guard;
+        s.lock = Lock::PowerLocked;
+        s.coding = Coding::Low;
+        s.axis.assist_nm = -4.0;
+        s.series = 3;
+        s.gravity = true;
+        s.high = false;
+        let back = StopInputs::from_stored(&s.to_stored());
+        assert_eq!(back.to_stored(), s.to_stored());
+        assert_eq!(back.function, Function::Sto);
+        assert!(back.gravity && !back.high);
+        assert!(StopInputs::default().encode().is_none());
+        assert!(s.encode().is_some());
+    }
+
+    #[test]
+    fn unreadable_values_fall_back_to_defaults() {
+        let bad: Stored = serde_json::from_str(r#"{"speed": 1e99, "coding": "x"}"#).unwrap();
+        let s = StopInputs::from_stored(&bad);
+        assert_eq!(s.axis.speed_rad_s, 1e4);
+        assert_eq!(s.coding, Coding::High);
     }
 }
