@@ -201,8 +201,10 @@ impl StopInputs {
 }
 
 fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclusive<f64>) {
-    ui.label(label);
-    ui.add(NumberField::new(v).range(range).decimals(4));
+    ui.horizontal(|ui| {
+        ui.label(label);
+        ui.add(NumberField::new(v).range(range).decimals(4));
+    });
 }
 
 pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
@@ -223,17 +225,22 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                     num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
                 }
             });
-            ui.horizontal_wrapped(|ui| {
+            // Short fixed rows: nothing wraps, so no label is parted from its field.
+            ui.horizontal(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
                 num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
                 num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
+            });
+            ui.horizontal(|ui| {
                 num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
                 num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
                 num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
+            });
+            ui.horizontal(|ui| {
                 num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
                 num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
             });
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 let mut i = usize::from(s.device == Device::Guard);
                 if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
                     s.device = if i == 1 {
@@ -245,14 +252,16 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                 if s.device == Device::Curtain {
                     num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
                 }
+                num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
+            });
+            ui.horizontal(|ui| {
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
                 num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
-                num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
             });
             if s.device == Device::Guard {
-                ui.horizontal_wrapped(|ui| {
+                ui.horizontal(|ui| {
                     let mut i = s.coding as usize;
                     if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
                         s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
@@ -266,18 +275,24 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                         s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
                     }
                     num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
+                });
+                ui.horizontal(|ui| {
                     ui.checkbox(&mut s.standstill, "Standstill release");
                     ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
                     ui.checkbox(&mut s.inside, "Person can stay inside");
+                });
+                ui.horizontal(|ui| {
                     ui.checkbox(&mut s.restart, "Close restarts");
                     ui.label("In series");
                     novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
                 });
             }
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 ui.checkbox(&mut s.two_channels, "Two channels");
                 ui.checkbox(&mut s.feedback, "STO feedback");
                 ui.checkbox(&mut s.gravity, "Load moves when off");
+            });
+            ui.horizontal(|ui| {
                 ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
                 ui.checkbox(&mut s.high, "PL d or better");
             });

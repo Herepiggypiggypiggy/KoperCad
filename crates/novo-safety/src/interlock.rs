@@ -216,7 +216,7 @@ pub fn check_interlock(f: &InterlockFacts) -> Vec<Finding> {
     if out.is_empty() {
         out.push(Finding {
             severity: Severity::Info,
-            message: "no findings".to_owned(),
+            message: "no findings in this model".to_owned(),
         });
     }
     out
