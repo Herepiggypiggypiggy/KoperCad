@@ -54,6 +54,9 @@ pub enum SimRunState<'a> {
     Idle,
     /// A run goes: `progress` is 0 to 1 and `caption` says what it is doing.
     Running { progress: f32, caption: &'a str },
+    /// A run with no end of its own (a live co-simulation): the bar shows Stop and what it is
+    /// doing, no progress.
+    Continuous { caption: &'a str },
     /// Cancel was pressed and the run is stopping.
     Stopping,
 }
@@ -72,9 +75,11 @@ pub struct SimRunOut {
 }
 
 /// Draws the Run section's content. `quality` and `auto` are `None` for a
-/// simulation that has no such choice; the rest of the bar keeps its place.
+/// simulation that has no such choice; the rest of the bar keeps its place. `run_label` is "Run"
+/// for a run that ends, "Start" for a continuous one.
 pub fn sim_run_bar(
     ui: &mut Ui,
+    run_label: &str,
     quality: Option<&mut SimQuality>,
     auto: Option<&mut bool>,
     state: SimRunState<'_>,
@@ -94,10 +99,18 @@ pub fn sim_run_bar(
     ui.horizontal(|ui| {
         match state {
             SimRunState::Idle => {
-                out.run = widgets::primary_button(ui, "Run").clicked();
+                out.run = widgets::primary_button(ui, run_label).clicked();
             }
             SimRunState::Running { .. } => {
                 out.cancel = ui.button("Cancel").clicked();
+            }
+            SimRunState::Continuous { caption } => {
+                out.cancel = ui.button("Stop").clicked();
+                ui.label(
+                    egui::RichText::new(caption)
+                        .small()
+                        .color(crate::Palette::of(ui).text_secondary),
+                );
             }
             SimRunState::Stopping => {
                 ui.add_enabled(false, egui::Button::new("Stopping…"));
@@ -135,14 +148,15 @@ mod tests {
                     progress: 0.4,
                     caption: "Solving",
                 },
+                SimRunState::Continuous { caption: "Live" },
                 SimRunState::Stopping,
             ] {
                 super::super::headless(theme, |ui| {
                     let mut q = SimQuality::Balanced;
                     let mut auto = true;
-                    let out = sim_run_bar(ui, Some(&mut q), Some(&mut auto), state);
+                    let out = sim_run_bar(ui, "Run", Some(&mut q), Some(&mut auto), state);
                     assert_eq!(out, SimRunOut::default());
-                    let none = sim_run_bar(ui, None, None, state);
+                    let none = sim_run_bar(ui, "Start", None, None, state);
                     assert!(!none.run && !none.cancel);
                 });
             }
