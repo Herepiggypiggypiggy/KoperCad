@@ -63,7 +63,7 @@ fn every_example_cabinet_is_laid_out_without_overlapping_ducts() {
         let layout = load(doc.project(), cab).expect("a plate");
         assert!(!layout.ducts.is_empty(), "{}: no ducts", entry.name);
         assert!(!layout.rails.is_empty(), "{}: no rails", entry.name);
-        let overlaps = novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.placements);
+        let overlaps = novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.on_plate());
         assert!(overlaps.is_empty(), "{}: {overlaps:?}", entry.name);
         // Every device of the cabinet has its place on the plate.
         let tag = DeviceTag::parse(entry.cabinet).unwrap();

@@ -133,6 +133,7 @@ crates/novo-controller/*       @sim
 crates/novo-addons/*           Add-ons Live
 crates/novo-ai/*               Assistant
 crates/novo-examples/*         Examples Start Journeys Fixtures
+examples/*                       Examples Start Journeys Fixtures
 
 # ---- novo-app: chrome, then each feature folder ----
 crates/novo-app/src/app/rail/cabinet.rs   @chrome @cabinet

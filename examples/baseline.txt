@@ -120,6 +120,54 @@ bottle-filling-line	9 Heat and airflow	done
 bottle-filling-line	10 Simulation	done
 bottle-filling-line	11 Norms and checks	done
 bottle-filling-line	12 Outputs and teaching	done
+ventilation-unit	G-build	done
+ventilation-unit	G-checks	done
+ventilation-unit	G-wiring	done
+ventilation-unit	G-parts	done
+ventilation-unit	G-cabinet	partial
+ventilation-unit	G-heat	done
+ventilation-unit	G-sim	done
+ventilation-unit	G-plc	n/a
+ventilation-unit	G-golden	done
+ventilation-unit	G-outputs	done
+ventilation-unit	G-visual	partial
+ventilation-unit	G-docs	done
+ventilation-unit	1 Structure	done
+ventilation-unit	2 Pages	partial
+ventilation-unit	3 Symbols and devices	done
+ventilation-unit	4 Wiring	done
+ventilation-unit	5 Terminals and cables	done
+ventilation-unit	6 PLC and I/O	n/a
+ventilation-unit	7 Parts	done
+ventilation-unit	8 Cabinet	partial
+ventilation-unit	9 Heat and airflow	done
+ventilation-unit	10 Simulation	done
+ventilation-unit	11 Norms and checks	done
+ventilation-unit	12 Outputs and teaching	done
+water-treatment-plant	G-build	done
+water-treatment-plant	G-checks	done
+water-treatment-plant	G-wiring	done
+water-treatment-plant	G-parts	done
+water-treatment-plant	G-cabinet	done
+water-treatment-plant	G-heat	done
+water-treatment-plant	G-sim	done
+water-treatment-plant	G-plc	n/a
+water-treatment-plant	G-golden	done
+water-treatment-plant	G-outputs	done
+water-treatment-plant	G-visual	partial
+water-treatment-plant	G-docs	done
+water-treatment-plant	1 Structure	done
+water-treatment-plant	2 Pages	partial
+water-treatment-plant	3 Symbols and devices	done
+water-treatment-plant	4 Wiring	done
+water-treatment-plant	5 Terminals and cables	done
+water-treatment-plant	6 PLC and I/O	n/a
+water-treatment-plant	7 Parts	done
+water-treatment-plant	8 Cabinet	done
+water-treatment-plant	9 Heat and airflow	done
+water-treatment-plant	10 Simulation	done
+water-treatment-plant	11 Norms and checks	done
+water-treatment-plant	12 Outputs and teaching	done
 plc-cabinet	G-build	done
 plc-cabinet	G-checks	done
 plc-cabinet	G-wiring	done
@@ -170,16 +218,16 @@ motor-control-centre	11 Norms and checks	done
 motor-control-centre	12 Outputs and teaching	done
 crane-cabinet	G-build	done
 crane-cabinet	G-checks	done
-crane-cabinet	G-wiring	missing
+crane-cabinet	G-wiring	done
 crane-cabinet	G-parts	done
 crane-cabinet	G-cabinet	partial
 crane-cabinet	G-heat	done
-crane-cabinet	G-sim	partial
+crane-cabinet	G-sim	done
 crane-cabinet	G-plc	n/a
-crane-cabinet	G-golden	missing
-crane-cabinet	G-outputs	partial
+crane-cabinet	G-golden	done
+crane-cabinet	G-outputs	done
 crane-cabinet	G-visual	partial
-crane-cabinet	G-docs	partial
+crane-cabinet	G-docs	done
 crane-cabinet	1 Structure	done
 crane-cabinet	2 Pages	partial
 crane-cabinet	3 Symbols and devices	done
@@ -189,21 +237,21 @@ crane-cabinet	6 PLC and I/O	n/a
 crane-cabinet	7 Parts	done
 crane-cabinet	8 Cabinet	partial
 crane-cabinet	9 Heat and airflow	done
-crane-cabinet	10 Simulation	partial
+crane-cabinet	10 Simulation	done
 crane-cabinet	11 Norms and checks	done
-crane-cabinet	12 Outputs and teaching	partial
+crane-cabinet	12 Outputs and teaching	done
 crane-simulation	G-build	done
 crane-simulation	G-checks	done
-crane-simulation	G-wiring	missing
+crane-simulation	G-wiring	done
 crane-simulation	G-parts	done
 crane-simulation	G-cabinet	partial
 crane-simulation	G-heat	done
-crane-simulation	G-sim	partial
+crane-simulation	G-sim	done
 crane-simulation	G-plc	n/a
-crane-simulation	G-golden	missing
-crane-simulation	G-outputs	partial
+crane-simulation	G-golden	done
+crane-simulation	G-outputs	done
 crane-simulation	G-visual	partial
-crane-simulation	G-docs	partial
+crane-simulation	G-docs	done
 crane-simulation	1 Structure	done
 crane-simulation	2 Pages	partial
 crane-simulation	3 Symbols and devices	done
@@ -213,9 +261,9 @@ crane-simulation	6 PLC and I/O	n/a
 crane-simulation	7 Parts	done
 crane-simulation	8 Cabinet	partial
 crane-simulation	9 Heat and airflow	done
-crane-simulation	10 Simulation	partial
+crane-simulation	10 Simulation	done
 crane-simulation	11 Norms and checks	done
-crane-simulation	12 Outputs and teaching	partial
+crane-simulation	12 Outputs and teaching	done
 emc	G-build	done
 emc	G-checks	done
 emc	G-wiring	done

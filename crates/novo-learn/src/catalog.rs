@@ -326,9 +326,9 @@ impl Catalog {
 
     /// The lessons to list: ready and early-access ones, drafts only when asked for.
     pub fn visible(&self, show_drafts: bool) -> impl Iterator<Item = &Entry> {
-        self.entries
-            .iter()
-            .filter(move |e| show_drafts || e.lesson.status != Status::Draft)
+        self.entries.iter().filter(move |e| {
+            e.lesson.status != Status::Retired && (show_drafts || e.lesson.status != Status::Draft)
+        })
     }
 
     /// The lesson to offer next: one under way, else the first lesson not
@@ -390,7 +390,10 @@ impl Catalog {
         path.lessons
             .iter()
             .filter_map(|id| self.get(id))
-            .filter(move |e| show_drafts || e.lesson.status != Status::Draft)
+            .filter(move |e| {
+                e.lesson.status != Status::Retired
+                    && (show_drafts || e.lesson.status != Status::Draft)
+            })
     }
 
     /// Lessons done, lessons in all and their minutes, for one path.

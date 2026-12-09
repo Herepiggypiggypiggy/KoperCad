@@ -41,6 +41,11 @@ pub(super) fn gate(gate: Gate, spec: &ExampleSpec, p: &Project, roots: &Roots) -
         Gate::Parts if template(spec) => template_parts(p),
         Gate::Checks => checks(p),
         Gate::Wiring => wiring(p),
+        // A template carries no parts: the parts the project picks decide its ratings.
+        Gate::Parts if spec.kind == super::Kind::Template => Cell::new(
+            Status::NotApplicable,
+            "a template carries no parts, the project's parts decide the ratings",
+        ),
         Gate::Parts => parts(p),
         Gate::Cabinet => cabinet(spec, p, roots),
         Gate::Heat => heat(spec, p),
@@ -99,9 +104,22 @@ fn wiring_counts(p: &Project) -> (usize, usize, usize, usize) {
     (wires, overlaps, numbered, clashes)
 }
 
+/// The unconnected pins of a project, less the spare points a symbol allows to stay free
+/// (`Pin::optional`), as in the design checks.
+fn open_pins(p: &Project) -> usize {
+    p.unconnected_pins()
+        .iter()
+        .filter(|r| {
+            !p.symbol(r.symbol)
+                .and_then(|s| s.pins.get(usize::from(r.pin)))
+                .is_some_and(|pin| pin.optional)
+        })
+        .count()
+}
+
 fn wiring(p: &Project) -> Cell {
     let (wires, overlaps, numbered, clashes) = wiring_counts(p);
-    let open = p.unconnected_pins().len();
+    let open = open_pins(p);
     let detail = format!(
         "{wires} wires, {overlaps} overlaps, {open} open pins, {numbered} numbered, {clashes} clashing numbers"
     );

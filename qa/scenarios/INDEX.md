@@ -883,6 +883,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
+| 247602-simulate-motor-start-panel-sections | Simulate motor start: Setup, Run, Result and Display sections with the shared Run bar | Simulate | both |  | 18 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
 | 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 | env | 43 | - |
 | 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 | env | 35 | - |
@@ -984,6 +985,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
 | 2644-heat-panel-choices-are-segmented | Heat panel: Quality and Turbulence are pill tracks (segmented), not radio buttons, in the Cabinet and in 3D | Heat | both | env | 21 | - |
+| 26620-example-door-lamps-placed-on-door | Pump station: its pilot lamps are placed on the door, every device of the panel is placed | Examples | both | env | 17 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
