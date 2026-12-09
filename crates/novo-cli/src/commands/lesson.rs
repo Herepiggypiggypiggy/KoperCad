@@ -197,7 +197,13 @@ fn base_project(
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
         ProjectRef::Gallery(id) => from_spec(id),
-        ProjectRef::Blank => Ok(Project::new("")),
+        // The app opens a blank lesson on one empty page named "1".
+        ProjectRef::Blank => {
+            let mut doc = Document::new(Project::new(""));
+            doc.transact("blank page", |tx| tx.add_page("1"))
+                .map_err(|e| format!("{e:?}"))?;
+            Ok(doc.project().clone())
+        }
         ProjectRef::File(path) => {
             let text = files
                 .get(path)
