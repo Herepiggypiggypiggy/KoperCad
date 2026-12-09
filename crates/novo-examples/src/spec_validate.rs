@@ -32,6 +32,12 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
     let mut out = Vec::new();
     let mut add = |file: &'static str, message: String| out.push(Problem { file, message });
 
+    for e in &spec.cabinet.entries {
+        if let Err(why) = novo_layout::entries::Entry::parse(&e.name, &e.text(400.0, 500.0)) {
+            add("cabinet.toml", why);
+        }
+    }
+
     let pages: BTreeSet<&str> = spec.example.pages.iter().map(|p| p.name.as_str()).collect();
     if pages.len() != spec.example.pages.len() {
         add("example.toml", "two pages have the same name".into());

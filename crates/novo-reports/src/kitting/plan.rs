@@ -248,7 +248,7 @@ fn rail_pieces(project: &Project, enclosure: &Structure) -> Vec<RailPiece> {
         .filter(|r| r.structure == enclosure.id)
         .collect();
     rails.sort_by(|a, b| position_cmp(a, b));
-    let (mut din, mut duct) = (0, 0);
+    let (mut din, mut duct, mut bar) = (0, 0, 0);
     let mut out = Vec::new();
     for rail in rails {
         if !(rail.length.is_finite() && rail.length > 0.0) {
@@ -278,6 +278,16 @@ fn rail_pieces(project: &Project, enclosure: &Structure) -> Vec<RailPiece> {
                     "duct".to_owned()
                 };
                 (format!("D{duct}"), key, name, true)
+            }
+            RailKind::Busbar => {
+                bar += 1;
+                let sized = rail.width > 0.0 && rail.height > 0.0;
+                let name = if sized {
+                    format!("Busbar {} x {}", num(rail.width), num(rail.height))
+                } else {
+                    "Busbar".to_owned()
+                };
+                (format!("B{bar}"), "busbar".into(), name, false)
             }
         };
         out.push(RailPiece {

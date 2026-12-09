@@ -883,6 +883,28 @@ impl Ctx<'_> {
         let a = |i: usize| words.get(i).map(String::as_str);
         let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
         let done: Result<(), String> = match words[0].as_str() {
+            "expect_one" => {
+                let want = need(1, "text")?.to_lowercase();
+                let count = self
+                    .tree()?
+                    .iter()
+                    .filter(|n| {
+                        n["label"]
+                            .as_str()
+                            .is_some_and(|l| l.to_lowercase().contains(&want))
+                    })
+                    .count();
+                if count != 1 {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{}` is on screen {count} times", words[1]),
+                        &format!("exactly one control or text containing `{}`", words[1]),
+                        format!("{count} found in the widget tree"),
+                    );
+                }
+                Ok(())
+            }
             "expect" | "expect_not" => {
                 let want = need(1, "text")?.to_lowercase();
                 let nodes = self.tree()?;

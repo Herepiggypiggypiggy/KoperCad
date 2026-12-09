@@ -1,0 +1,17 @@
+@title Assembly (IEC 61439): the Short-circuit tab also shows the smallest earth-fault current per device
+@area Check
+# The device table has an Ik earth min column next to Ik max and Ik min: the single-phase earth-fault current with the protective conductors on the way (estimate).
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Short-circuit"
+wait 6
+expect "BUILT-IN PROTECTIVE DEVICES"
+expect "Ik earth min (kA)"
+shot devices-ik-earth-min
+check_layout
+check_blank devices-ik-earth-min

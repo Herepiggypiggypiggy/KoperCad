@@ -4,9 +4,9 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 175 |
-| rail | 88 |
-| centre | 98 |
+| menu | 176 |
+| rail | 89 |
+| centre | 99 |
 | drawer toolbar | 15 |
 | panel | 22 |
 | palette only | 14 |
@@ -66,6 +66,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
 | `edit.undo` | Undo | Edit | Ctrl+Z |
+| `feeds.number` | Number feeds automatically | File › Numbering | Shift+N |
 | `interruption.renumber` | Number interruption points automatically | File › Numbering |  |
 | `macro.edit` | Edit macro parameters | Macros window |  |
 | `macro.place` | Place macro | Tool rail |  |
@@ -180,7 +181,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
-| `file.example_pump` | Open example: pump system | File › Templates and examples |  |
+| `file.example_pump` | Open example: pump station | File › Templates and examples |  |
 | `file.example_starter` | Open example: motor starter | File › Templates and examples |  |
 | `file.import_aml` | Import AutomationML | File › Import |  |
 | `file.import_centre` | Import... | File |  |
@@ -249,6 +250,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cabinet.door` | Inside size and door (Cabinet) | View › Cabinet |  |
 | `cabinet.emc` | EMC view on the plate (Cabinet) | Cabinet tools |  |
 | `cabinet.enclosures` | Enclosures | View › Cabinet |  |
+| `cabinet.entries` | Cable entries and glands (Cabinet) | Cabinet tools |  |
 | `cabinet.place-all` | Place all devices (Cabinet) | Cabinet tools | Ctrl+Shift+P |
 | `cabinet.plate` | Plate setup (Cabinet) | Cabinet tools |  |
 | `cabinet.rails` | Rails and ducts (Cabinet) | Cabinet tools | Ctrl+Shift+R |
@@ -306,6 +308,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.wirecut` | Wire production | Reports |  |
 | `report.wires` | Wire list | Reports |  |
 | `sim.add_fault` | Add fault to selection | Simulate |  |
+| `sim.cogs` | Cogs: device behaviour | Simulate |  |
 | `sim.controller` | Controller panel | Simulate |  |
 | `sim.defects` | Defects and walk-throughs | Simulate |  |
 | `sim.drive_run` | Simulate drive run | Simulate |  |

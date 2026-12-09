@@ -1,0 +1,62 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+
+Devices without parts
+Tag,Description,Kind
+"=""=CRN+GIR+DST-F1""",Primary fuses,Device
+"=""=CRN+GIR+DST-F2""",Secondary circuit breaker,Device
+"=""=CRN+GIR+DST-T1""","Control transformer 250 VA, 400 V to 48 V",Device
+"=""=CRN+GIR+MCC-B1""",Motor thermal contact,Device
+"=""=CRN+GIR+MCC-B2""",Forward end limit,Device
+"=""=CRN+GIR+MCC-B3""",Reverse end limit,Device
+"=""=CRN+GIR+MCC-B4""",Forward slow-down limit,Device
+"=""=CRN+GIR+MCC-B5""",Reverse slow-down limit,Device
+"=""=CRN+GIR+MCC-B6""",Motor thermal contact,Device
+"=""=CRN+GIR+MCC-B7""",Forward end limit,Device
+"=""=CRN+GIR+MCC-B8""",Reverse end limit,Device
+"=""=CRN+GIR+MCC-B9""",Forward slow-down limit,Device
+"=""=CRN+GIR+MCC-B10""",Reverse slow-down limit,Device
+"=""=CRN+GIR+MCC-F1""",Control circuit breaker,Device
+"=""=CRN+GIR+MCC-H1""",Mains on lamp,Device
+"=""=CRN+GIR+MCC-K1""",Main contactor,Device
+"=""=CRN+GIR+MCC-K2""",Line contactor,Device
+"=""=CRN+GIR+MCC-K3""",Brake supply contactor,Device
+"=""=CRN+GIR+MCC-K4""",Line contactor,Device
+"=""=CRN+GIR+MCC-K5""",Brake supply contactor,Device
+"=""=CRN+GIR+MCC-M1""",Travel motor 2.2 kW,Device
+"=""=CRN+GIR+MCC-M2""",Travel motor 2.2 kW,Device
+"=""=CRN+GIR+MCC-Q1""",Main switch,Device
+"=""=CRN+GIR+MCC-Q2""",Drive input breaker,Device
+"=""=CRN+GIR+MCC-Q3""",Drive input breaker,Device
+"=""=CRN+GIR+MCC-S1""","Emergency stop, station 1",Device
+"=""=CRN+GIR+MCC-S2""","Emergency stop, station 2",Device
+"=""=CRN+GIR+MCC-S3""",Start,Device
+"=""=CRN+GIR+MCC-S4""",Forward,Device
+"=""=CRN+GIR+MCC-S5""",Reverse,Device
+"=""=CRN+GIR+MCC-S6""",Fast speed step,Device
+"=""=CRN+GIR+MCC-S7""",Forward,Device
+"=""=CRN+GIR+MCC-S8""",Reverse,Device
+"=""=CRN+GIR+MCC-S9""",Fast speed step,Device
+"=""=CRN+GIR+MCC-T1""",Frequency converter 2.2 kW,Device
+"=""=CRN+GIR+MCC-T2""",Frequency converter 2.2 kW,Device
+"=""=CRN+GIR+MCC-V1""",Brake rectifier,Device
+"=""=CRN+GIR+MCC-V2""",Brake rectifier,Device
+"=""=CRN+GIR+MCC-Y1""","Travel brake, spring applied",Device
+"=""=CRN+GIR+MCC-Y2""","Travel brake, spring applied",Device
+"=""=CRN+HU1+CTL-B1""",Motor thermal contact,Device
+"=""=CRN+HU1+CTL-B2""",Upper end limit,Device
+"=""=CRN+HU1+CTL-B3""",Lower end limit,Device
+"=""=CRN+HU1+CTL-B4""",Upper slow-down limit,Device
+"=""=CRN+HU1+CTL-F1""",Control circuit breaker,Device
+"=""=CRN+HU1+CTL-K1""",Hoist up contactor,Device
+"=""=CRN+HU1+CTL-K2""",Hoist down contactor,Device
+"=""=CRN+HU1+CTL-K3""",Slow speed contactor,Device
+"=""=CRN+HU1+CTL-K4""",Fast speed contactor,Device
+"=""=CRN+HU1+CTL-M1""","Hoist motor 5.5 / 1.4 kW, two speeds",Device
+"=""=CRN+HU1+CTL-Q1""",Hoist motor protection breaker,Device
+"=""=CRN+HU1+CTL-S1""","Up, step 1 (slow)",Device
+"=""=CRN+HU1+CTL-S2""","Up, step 2 (fast)",Device
+"=""=CRN+HU1+CTL-S3""","Down, step 1 (slow)",Device
+"=""=CRN+HU1+CTL-S4""","Down, step 2 (fast)",Device
+"=""=CRN+HU1+CTL-V1""",Brake rectifier,Device
+"=""=CRN+HU1+CTL-Y1""","Hoist brake, spring applied",Device

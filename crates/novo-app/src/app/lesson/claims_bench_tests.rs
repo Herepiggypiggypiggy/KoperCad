@@ -66,7 +66,7 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         // Duct card: the planning rule for the fixings.
         "Top left corner: 20 mm from the left edge, 10 mm from the top edge",
         "Fixing (a planning rule, not a datasheet",
-        "25, 185, 345, 505 mm from the start",
+        "25, 215, 405 mm from the start",
         "These holes are not in the drilling list",
         // Wire cards and cut strips.
         "Wires Control",

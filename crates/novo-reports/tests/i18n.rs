@@ -698,3 +698,69 @@ fn a_language_file_with_a_byte_order_mark_loads_and_odd_codes_are_refused() {
     let odd = Catalog::from_json(r#"{"code":"de","decimal":"5","entries":{}}"#).unwrap();
     assert_eq!(odd.decimal_char(), None);
 }
+
+#[test]
+fn the_assembly_sheet_has_a_dutch_entry_for_every_fixed_text() {
+    use novo_checks::assembly::analysis::{analyse, routine_rows};
+    use novo_core::{Document, Value};
+    use novo_reports::assembly_doc::{UnitRoutine, assembly_report};
+
+    // A project that shows as many fixed lines as possible: a failing
+    // short-circuit rating, a recorded and a failed routine item, an
+    // incomplete and a below-minimum measurement.
+    let mut doc = Document::default();
+    doc.transact("info", |tx| {
+        tx.set_info(|i| {
+            for (k, v) in [
+                ("assembly.un", "400"),
+                ("assembly.ui", "300"),
+                ("assembly.icw", "4"),
+                ("supply.short_circuit_ka", "6"),
+                ("assembly.design.protection", "test|J|2026-12-07|rep|pass||"),
+                (
+                    "assembly.routine.7.dielectric",
+                    "|J|2026-12-07||pass|0.2 MΩ|",
+                ),
+                ("assembly.routine.7.function", "|J|2026-12-07||fail||x"),
+            ] {
+                i.properties.insert(k.into(), Value::Text(v.into()));
+            }
+        })
+    })
+    .unwrap();
+    let p = doc.project();
+    let a = analyse(p, None);
+    let units = vec![UnitRoutine {
+        unit: "7".into(),
+        rows: routine_rows(p, "7"),
+        un_v: a.ratings.number("un"),
+        ina_a: Some(630.0),
+        project_name: "t",
+    }];
+    let report = assembly_report(&a, &units);
+    let tr = nl();
+    assert_eq!(
+        missing(&tr, &strings_of_output(&report)),
+        Vec::<String>::new()
+    );
+    let dutch = i18n::translate_output(&report, &tr);
+    let titles: Vec<&str> = dutch.sections.iter().map(|s| s.title.as_str()).collect();
+    assert!(
+        titles.contains(&"Stukverificatie (artikel 11), eenheid 7"),
+        "{titles:?}"
+    );
+    assert!(titles.contains(&"Ontwerpverificatie (artikel 10)"));
+    let notes = dutch.section("notes").unwrap().text_rows();
+    assert!(
+        notes
+            .iter()
+            .any(|n| n[1].starts_with("Geen conformiteitsverklaring"))
+    );
+    let sc = dutch.section("short_circuit").unwrap().text_rows();
+    assert!(
+        sc.iter().any(
+            |r| r[1].starts_with("de verwachte kortsluitstroom op de ingaande klemmen is 6 kA")
+        ),
+        "{sc:?}"
+    );
+}

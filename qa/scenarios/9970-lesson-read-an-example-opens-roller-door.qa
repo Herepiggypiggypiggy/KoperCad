@@ -1,0 +1,17 @@
+@title Read a shipped example lesson: Start opens the roller door built from its spec
+@area Learning
+# The lesson project is @example:roller-door. The lesson card shows beside the door's first page.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+text Read a shipped example
+wait 8
+shot learn-list
+check_layout
+click_text Start #1
+wait 40
+expect "Incoming supply and 24 V"
+shot step1-door-open
+check_blank step1-door-open
+check_layout

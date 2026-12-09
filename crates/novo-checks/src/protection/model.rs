@@ -37,7 +37,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    DeviceId, Endpoint, Netlist, Project, Properties, SymbolInstance, SymbolRole, Value,
+    DeviceId, Endpoint, Netlist, Project, Properties, SymbolId, SymbolInstance, SymbolRole, Value,
 };
 
 use super::coordination::{self, Finding, Node};
@@ -50,6 +50,16 @@ use super::selectivity::{Backup, Selectivity, Settings};
 pub const SUPPLY_SHORT_CIRCUIT_KA: &str = "supply.short_circuit_ka";
 
 /// Device property: breaker is a listed current-limiting type.
+/// Device properties: series resistance and reactance in front of the device
+/// (busbar, reactor), milliohm.
+pub const BUSBAR_R_MOHM: &str = "busbar_r_mohm";
+pub const BUSBAR_X_MOHM: &str = "busbar_x_mohm";
+/// Catalogue data of a busbar system or trunking, milliohm per metre (on
+/// the part), and its length on the device (`busbar_length_m`): used when
+/// the totals above are not typed.
+pub const BUSBAR_R_MOHM_PER_M: &str = "busbar_r_mohm_per_m";
+pub const BUSBAR_X_MOHM_PER_M: &str = "busbar_x_mohm_per_m";
+pub const BUSBAR_LENGTH_M: &str = "busbar_length_m";
 pub const CURRENT_LIMITING: &str = "current_limiting";
 /// Device property: UL fuse class.
 pub const FUSE_CLASS: &str = "fuse_class";
@@ -196,9 +206,42 @@ pub struct ProjectDevice {
     pub withstand: Option<Withstand>,
     /// Devices directly behind it (indices into [`Study::devices`]).
     pub downstream: Vec<usize>,
+    /// The cable to each device in `downstream` (same order).
+    pub feeds: Vec<super::feeder::Segment>,
+    /// The prospective current typed on the device (`ik_ka`), kA.
+    pub typed_ik_ka: Option<f64>,
     /// Contactors and other pass-through power parts directly behind it:
     /// `(tag, marked SCCR kA)`.
     pub passes: Vec<(String, Option<f64>)>,
+    /// Induction motors directly behind it (through contactors): they feed
+    /// a fault back (IEC 60909-0 3.8).
+    pub motors: Vec<MotorLoad>,
+}
+
+/// An induction motor behind a protective device.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MotorLoad {
+    pub tag: String,
+    /// Rated current, A; `None` when the motor has none (it is then left
+    /// out and listed).
+    pub rated_a: Option<f64>,
+    /// Locked-rotor current over rated current.
+    pub ratio: f64,
+    /// `true` when the ratio is the typical value, not the motor's own.
+    pub ratio_assumed: bool,
+}
+
+fn motor_load(project: &Project, id: DeviceId) -> MotorLoad {
+    let num = |key: &str| lookup(project, id, |p| number(p, key)).filter(|v| *v > 0.0);
+    let ratio = num(super::plot::START_RATIO).or_else(|| num(super::plot::START_RATIO_ALT));
+    MotorLoad {
+        tag: project
+            .device(id)
+            .map_or_else(String::new, |d| d.tag.to_string()),
+        rated_a: project.rated_current_a(id).filter(|a| *a > 0.0),
+        ratio: ratio.unwrap_or(super::plot::TYPICAL_START_RATIO),
+        ratio_assumed: ratio.is_none(),
+    }
 }
 
 /// The analysis of a pair of neighbouring protective devices of the project.
@@ -230,6 +273,11 @@ pub struct Study {
     pub devices: Vec<ProjectDevice>,
     /// Prospective short-circuit current at the supply, kA.
     pub supply_ka: Option<f64>,
+    /// Smallest current the supply can deliver, kA, when stated
+    /// (`supply.min_short_circuit_ka`).
+    pub supply_min_ka: Option<f64>,
+    /// Nominal line-to-line voltage of the feeder, V.
+    pub voltage_v: f64,
     /// Disconnectors and main switches: not protective devices, but power
     /// components whose marked `sccr_ka` counts for the panel (tag, rating).
     pub switches: Vec<(String, Option<f64>)>,
@@ -363,7 +411,10 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
         let_through,
         withstand,
         downstream: Vec::new(),
+        feeds: Vec::new(),
+        typed_ik_ka: num("ik_ka").filter(|k| *k > 0.0),
         passes: Vec::new(),
+        motors: Vec::new(),
     })
 }
 
@@ -404,8 +455,10 @@ impl Study {
             let Some(symbol) = symbol_of.get(&id) else {
                 continue;
             };
-            let (down, passes) = downstream_of(project, netlist, symbol, id, &index);
+            let (down, passes, feeds, motors) = downstream_of(project, netlist, symbol, id, &index);
             entry.downstream = down;
+            entry.motors = motors.into_iter().map(|m| motor_load(project, m)).collect();
+            entry.feeds = feeds;
             entry.passes = passes
                 .into_iter()
                 .map(|d| {
@@ -415,6 +468,51 @@ impl Study {
                     (tag, lookup(project, d, |p| number(p, "sccr_ka")))
                 })
                 .collect();
+        }
+        // A motor belongs to the deepest protective device that feeds it
+        // (a net can reach it past a downstream device too).
+        let all: Vec<Vec<MotorLoad>> = sorted.iter().map(|d| d.motors.clone()).collect();
+        for u in 0..sorted.len() {
+            let mut below: BTreeSet<String> = BTreeSet::new();
+            let mut stack: Vec<usize> = sorted[u].downstream.clone();
+            let mut seen: BTreeSet<usize> = BTreeSet::new();
+            while let Some(d) = stack.pop() {
+                if d != u && seen.insert(d) {
+                    below.extend(all[d].iter().map(|m| m.tag.clone()));
+                    stack.extend(sorted[d].downstream.iter().copied());
+                }
+            }
+            sorted[u].motors.retain(|m| !below.contains(&m.tag));
+        }
+        // A busbar or reactor in front of a device (`busbar_r_mohm`,
+        // `busbar_x_mohm` on the device behind it) adds in series to the
+        // run that feeds it.
+        for u in 0..sorted.len() {
+            for k in 0..sorted[u].downstream.len() {
+                let d = sorted[u].downstream[k];
+                let id = sorted[d].id;
+                // Typed totals win; else the catalogue's per-metre values
+                // times the length stated on the device.
+                let length =
+                    lookup(project, id, |p| number(p, BUSBAR_LENGTH_M)).filter(|l| *l > 0.0);
+                let per_m = |total: &str, per: &str| {
+                    lookup(project, id, |p| number(p, total))
+                        .or_else(|| Some(lookup(project, id, |p| number(p, per))? * length?))
+                };
+                let (r, x) = (
+                    per_m(BUSBAR_R_MOHM, BUSBAR_R_MOHM_PER_M),
+                    per_m(BUSBAR_X_MOHM, BUSBAR_X_MOHM_PER_M),
+                );
+                if r.is_some() || x.is_some() {
+                    let z = crate::calc::short_circuit::Impedance::new(
+                        r.unwrap_or(0.0) / 1000.0,
+                        x.unwrap_or(0.0) / 1000.0,
+                    );
+                    if let Some(seg) = sorted[u].feeds.get_mut(k) {
+                        *seg = seg.with_series(z);
+                    }
+                }
+            }
         }
         let mut switches: Vec<(String, Option<f64>)> = Vec::new();
         let mut seen_switch: BTreeSet<DeviceId> = BTreeSet::new();
@@ -442,7 +540,83 @@ impl Study {
             switches,
             supply_ka: number(&project.info().properties, SUPPLY_SHORT_CIRCUIT_KA)
                 .filter(|k| *k > 0.0),
+            supply_min_ka: number(
+                &project.info().properties,
+                crate::calc_checks::SUPPLY_MIN_SHORT_CIRCUIT_KA,
+            )
+            .filter(|k| *k > 0.0),
+            voltage_v: crate::calc_checks::supply_voltage(project),
         }
+    }
+
+    /// The protective devices directly ahead of the primary of `symbol` (a
+    /// transformer): those whose load-side pole (even pin number) sits on a
+    /// net of a pin whose name starts with `1`, through switched poles
+    /// (contactors, switches) on the way. Indices into [`Study::devices`].
+    pub fn protecting(
+        &self,
+        project: &Project,
+        netlist: &Netlist,
+        symbol: &SymbolInstance,
+    ) -> Vec<usize> {
+        let index: BTreeMap<DeviceId, usize> = self
+            .devices
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.id, i))
+            .collect();
+        let mut found: BTreeSet<usize> = BTreeSet::new();
+        let mut seen: BTreeSet<usize> = BTreeSet::new();
+        let mut work: Vec<Endpoint> = symbol
+            .pins
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.name.starts_with('1'))
+            .filter_map(|(i, _)| u16::try_from(i).ok().map(|i| Endpoint::pin(symbol.id, i)))
+            .collect();
+        let mut depth = 0;
+        while !work.is_empty() && depth < 6 {
+            depth += 1;
+            let mut next = Vec::new();
+            for end in work {
+                let Some(net) = netlist.net_of(end) else {
+                    continue;
+                };
+                if !seen.insert(net.0 as usize) {
+                    continue;
+                }
+                for e in &netlist.net(net).endpoints {
+                    let Endpoint::Pin { symbol: s2, pin } = *e else {
+                        continue;
+                    };
+                    let Some(other) = project.symbol(s2) else {
+                        continue;
+                    };
+                    let SymbolRole::Device { device: d2, .. } = other.role else {
+                        continue;
+                    };
+                    if s2 == symbol.id {
+                        continue;
+                    }
+                    let Some(n) = pin_number(other, pin as usize).filter(|n| n % 2 == 0) else {
+                        continue;
+                    };
+                    if let Some(&i) = index.get(&d2) {
+                        found.insert(i);
+                    } else if device_type(other).is_none() {
+                        let mate = other
+                            .pins
+                            .iter()
+                            .position(|p| p.name.trim() == (n - 1).to_string());
+                        if let Some(m) = mate.and_then(|m| u16::try_from(m).ok()) {
+                            next.push(Endpoint::pin(s2, m));
+                        }
+                    }
+                }
+            }
+            work = next;
+        }
+        found.into_iter().collect()
     }
 
     /// Whether any device is upstream of device `i`.
@@ -482,10 +656,11 @@ impl Study {
     }
 
     /// The chain analysis over every path, each finding once. The fault
-    /// current at every device is taken as the supply's: an upper bound,
-    /// since cable impedance along the way lowers it.
+    /// current at each device is the one of [`Study::points`]: the supply's
+    /// less the cable impedance on the way, the device's own typed `ik_ka`
+    /// where there is one.
     pub fn report(&self, tables: &MakerTables, settings: &Settings) -> StudyReport {
-        let ik = self.supply_ka.map_or(f64::NAN, |k| k * 1000.0);
+        let points = self.points();
         let mut merged = StudyReport::default();
         let mut seen_pairs: BTreeSet<(usize, usize)> = BTreeSet::new();
         let mut seen_findings: BTreeSet<(String, String)> = BTreeSet::new();
@@ -495,7 +670,7 @@ impl Study {
                 .map(|&i| Node {
                     label: self.devices[i].tag.clone(),
                     device: self.devices[i].device.clone(),
-                    ik_max_a: ik,
+                    ik_max_a: points[i].max_ka.map_or(f64::NAN, |k| k * 1000.0),
                     ik_min_a: None,
                     conductor: None,
                     max_disconnect_s: None,
@@ -602,24 +777,30 @@ fn downstream_of(
     symbol: &SymbolInstance,
     device: DeviceId,
     index: &BTreeMap<DeviceId, usize>,
-) -> (Vec<usize>, Vec<DeviceId>) {
-    let mut found: BTreeSet<usize> = BTreeSet::new();
+) -> (
+    Vec<usize>,
+    Vec<DeviceId>,
+    Vec<super::feeder::Segment>,
+    Vec<DeviceId>,
+) {
+    let mut motors: BTreeSet<DeviceId> = BTreeSet::new();
+    let mut found: BTreeMap<usize, Vec<Vec<super::feeder::Hop>>> = BTreeMap::new();
     let mut passes: BTreeSet<DeviceId> = BTreeSet::new();
     let mut seen_nets: BTreeSet<usize> = BTreeSet::new();
     // (symbol, pin) pairs to start from.
-    let mut work: Vec<Endpoint> = Vec::new();
+    let mut work: Vec<(Endpoint, SymbolId, Vec<super::feeder::Hop>)> = Vec::new();
     for pin in 0..symbol.pins.len() {
         if pin_number(symbol, pin).is_some_and(|n| n % 2 == 0)
             && let Ok(p) = u16::try_from(pin)
         {
-            work.push(Endpoint::pin(symbol.id, p));
+            work.push((Endpoint::pin(symbol.id, p), symbol.id, Vec::new()));
         }
     }
     let mut depth = 0;
     while !work.is_empty() && depth < 6 {
         depth += 1;
-        let mut next: Vec<Endpoint> = Vec::new();
-        for end in work {
+        let mut next: Vec<(Endpoint, SymbolId, Vec<super::feeder::Hop>)> = Vec::new();
+        for (end, here, hops) in work {
             let Some(net) = netlist.net_of(end) else {
                 continue;
             };
@@ -639,11 +820,17 @@ fn downstream_of(
                 if d2 == device {
                     continue;
                 }
+                if is_induction_motor(other) {
+                    motors.insert(d2);
+                    continue;
+                }
                 let Some(n) = pin_number(other, pin as usize).filter(|n| n % 2 == 1) else {
                     continue;
                 };
+                let mut path = hops.clone();
+                path.push((net.0, here, s2));
                 if let Some(&i) = index.get(&d2) {
-                    found.insert(i);
+                    found.entry(i).or_default().push(path);
                 } else if device_type(other).is_none() {
                     // A pole: 1-2, 3-4, 5-6.
                     let mate = other
@@ -652,12 +839,33 @@ fn downstream_of(
                         .position(|p| p.name.trim() == (n + 1).to_string());
                     if let Some(m) = mate.and_then(|m| u16::try_from(m).ok()) {
                         passes.insert(d2);
-                        next.push(Endpoint::pin(s2, m));
+                        next.push((Endpoint::pin(s2, m), s2, path));
                     }
                 }
             }
         }
         work = next;
     }
-    (found.into_iter().collect(), passes.into_iter().collect())
+    let mut down = Vec::new();
+    let mut feeds = Vec::new();
+    for (i, paths) in found {
+        down.push(i);
+        feeds.push(super::feeder::segment(project, netlist, &paths));
+    }
+    (
+        down,
+        passes.into_iter().collect(),
+        feeds,
+        motors.into_iter().collect(),
+    )
+}
+
+/// A three-phase or single-phase induction motor symbol (not a DC machine
+/// or generator): it feeds a fault back for a short time.
+fn is_induction_motor(symbol: &SymbolInstance) -> bool {
+    let key = symbol.symbol.0.as_str();
+    let Some(name) = key.rsplit('/').next() else {
+        return false;
+    };
+    key.contains("/motors/") && name.starts_with("motor_") && !name.contains("dc")
 }

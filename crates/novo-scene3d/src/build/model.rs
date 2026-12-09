@@ -105,6 +105,17 @@ pub fn inputs(project: &Project, id: StructureId) -> Inputs {
         }
     }
     for r in project.all::<ModelRail>().filter(|r| r.structure == id) {
+        if r.kind == RailKind::Busbar {
+            inputs.busbars.push(DuctShape {
+                id: r.id.raw(),
+                x: r.x,
+                y: r.y,
+                length: r.length,
+                vertical: r.vertical,
+                width: r.width,
+                height: r.height,
+            });
+        }
         if r.kind == RailKind::Duct {
             inputs.ducts.push(DuctShape {
                 id: r.id.raw(),

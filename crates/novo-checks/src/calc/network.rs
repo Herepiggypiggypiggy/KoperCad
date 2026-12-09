@@ -28,8 +28,8 @@
 //! the peak factor, motor contributions added arithmetically (safe side),
 //! no arc resistance.
 
+use super::Conductor;
 use super::Insulation;
-use super::copper_resistivity;
 use super::drop::REACTANCE_OHM_PER_M;
 use super::short_circuit::{C_MAX, C_MIN, Impedance};
 
@@ -240,6 +240,26 @@ impl Branch {
         insulation: Insulation,
         pe_mm2: Option<f64>,
     ) -> Option<Branch> {
+        Branch::cable_of(
+            Conductor::Copper,
+            section_mm2,
+            length_m,
+            parallel,
+            insulation,
+            pe_mm2,
+        )
+    }
+
+    /// As [`Branch::cable`] for a conductor material; the protective
+    /// conductor is taken of the same material.
+    pub fn cable_of(
+        conductor: Conductor,
+        section_mm2: f64,
+        length_m: f64,
+        parallel: u32,
+        insulation: Insulation,
+        pe_mm2: Option<f64>,
+    ) -> Option<Branch> {
         let ok = |v: f64| v.is_finite() && v > 0.0;
         if !(ok(section_mm2) && length_m.is_finite() && length_m >= 0.0 && parallel >= 1) {
             return None;
@@ -251,7 +271,7 @@ impl Branch {
         let hot_t = insulation.max_temperature();
         let z = |mm2: f64, t: f64, per: f64| {
             Impedance::new(
-                copper_resistivity(t) * length_m / mm2 / per,
+                conductor.resistivity(t) * length_m / mm2 / per,
                 REACTANCE_OHM_PER_M * length_m / per,
             )
         };
@@ -516,6 +536,7 @@ impl Network {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::calc::copper_resistivity;
 
     fn near(a: f64, b: f64, rel: f64) {
         assert!((a - b).abs() <= rel * b.abs().max(1e-12), "{a} vs {b}");

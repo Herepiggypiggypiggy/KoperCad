@@ -691,3 +691,40 @@ fn coil_transformers_are_the_default_basic_transformer() {
         assert!(taps.connections.iter().any(|c| c.id == pin), "{pin}");
     }
 }
+
+#[test]
+fn three_phase_coil_and_nfpa_coil_transformers_exist() {
+    use novo_symbols::Pack;
+    let iec = novo_symbols::Library::builtin().expect("builtin");
+    let nfpa = novo_symbols::Library::builtin_pack(Pack::Nfpa).expect("nfpa");
+    assert_eq!(
+        iec.by_alias("tr3coil").map(|s| s.id.as_str()),
+        Some("iec/transformers/transformer_3ph_coil")
+    );
+    assert_eq!(
+        nfpa.by_alias("tr1").map(|s| s.id.as_str()),
+        Some("nfpa/transformers/transformer_1ph_coil")
+    );
+    assert_eq!(
+        nfpa.by_alias("tr1c").map(|s| s.id.as_str()),
+        Some("nfpa/transformers/transformer_1ph")
+    );
+    for id in [
+        "transformer_1ph_coil",
+        "transformer_1ph_coil_pe",
+        "transformer_1ph_coil_ct",
+        "transformer_1ph_coil_taps",
+        "transformer_3ph_coil",
+    ] {
+        for lib in [&iec, &nfpa] {
+            let pack = lib.pack().expect("pack").id();
+            let s = lib.get(&format!("{pack}/transformers/{id}")).expect(id);
+            assert_eq!(s.behavior.kind, "transformer", "{id}");
+            // The part and rating text hangs under the tag.
+            assert!(s.anchors.iter().any(|a| a.role == "part"), "{id}");
+        }
+    }
+    let three = iec.get("iec/transformers/transformer_3ph_coil").unwrap();
+    let ids: Vec<&str> = three.connections.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["1U", "1V", "1W", "2U", "2V", "2W"]);
+}

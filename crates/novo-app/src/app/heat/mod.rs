@@ -10,6 +10,7 @@
 //! from `novo-heatview`.
 
 pub(in crate::app) mod arrows;
+pub(in crate::app) mod busbars;
 pub(in crate::app) mod carry;
 pub(in crate::app) mod cloud;
 pub(in crate::app) mod compare;
@@ -206,6 +207,8 @@ pub(super) struct HeatState {
     pub(super) layout_apply: Option<(novo_core::StructureId, Vec<novo_thermal::placement::Move>)>,
     /// The cooling what-if wizard (`heat.cooling_whatif`).
     pub(super) whatif: crate::app::heat::whatif::Wizard,
+    /// A lesson step points at this button: scroll it into view once drawn.
+    pub(in crate::app) reveal: Option<&'static str>,
     /// Commands the panel asks the app to run (the panel has no file access).
     pub(super) app_commands: Vec<&'static str>,
 }
@@ -305,6 +308,7 @@ impl HeatState {
             layout: Default::default(),
             layout_apply: None,
             whatif: Default::default(),
+            reveal: None,
             app_commands: Vec::new(),
         }
     }
@@ -941,13 +945,6 @@ pub(super) fn toggle(ui: &mut egui::Ui, state: &mut HeatState) -> egui::Response
     r
 }
 
-/// The layer chips and simulate controls, in the strip under the bar while
-/// Heat is on.
-pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
-    display_controls(ui, state);
-    simulate_controls(ui, state);
-}
-
 /// The Display section: what the canvas draws (map, contours, flow lines,
 /// badges). The same chips in the Cabinet strip and the Heat panel.
 pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState) {
@@ -1122,23 +1119,11 @@ fn estimate_note(input: &Input) -> Option<String> {
     })
 }
 
-/// Simulate / Cancel, the fidelity badge and the last notice.
-pub(super) fn simulate_controls(ui: &mut egui::Ui, state: &mut HeatState) {
-    simulate_controls_with(ui, state, true);
-}
-
-/// [`simulate_controls`]; `chip` says whether to add the out of date line
-/// (the 3D panel has its own sentence for it).
-pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, chip: bool) {
-    controls_part(ui, state, chip, Part::All);
-}
-
 /// Which of the run controls a caller wants: the Heat panel keeps the bar
 /// (Simulate, Cancel, progress, Auto) with Run and puts the actions on a
 /// result (advice, what-if, heat-up, compare, ParaView) in Result.
 #[derive(Clone, Copy, PartialEq)]
 pub(in crate::app) enum Part {
-    All,
     Bar,
     Extras,
 }
@@ -1151,6 +1136,15 @@ pub(in crate::app) fn run_bar(ui: &mut egui::Ui, state: &mut HeatState) {
 /// The actions on a result, for the Result section.
 pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
     controls_part(ui, state, false, Part::Extras);
+}
+
+/// Scrolls a button a lesson points at into view, once, so the ring and the
+/// replayed click do not land on a control the panel's scroll area clips.
+fn reveal_when_pointed(state: &mut HeatState, id: &'static str, response: &egui::Response) {
+    if state.reveal == Some(id) {
+        state.reveal = None;
+        response.scroll_to_me(Some(egui::Align::Center));
+    }
 }
 
 fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Part) {
@@ -1247,6 +1241,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 .button("Simulate")
                 .on_hover_text("Simulate the heat and airflow of this cabinet");
             super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
+            reveal_when_pointed(state, "heat.simulate", &simulate);
             if simulate.clicked() {
                 state.request_run();
             }
@@ -1263,6 +1258,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling advice button",
                 &advice,
             );
+            reveal_when_pointed(state, "heat.cooling_advice", &advice);
             if advice.clicked() {
                 state.advice.request();
             }
@@ -1277,6 +1273,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooler layout button",
                 &cooler,
             );
+            reveal_when_pointed(state, "heat.cooler_layout", &cooler);
             if cooler.clicked() {
                 state.layout.request();
             }
@@ -1291,6 +1288,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling what-if button",
                 &whatif,
             );
+            reveal_when_pointed(state, "heat.cooling_whatif", &whatif);
             if whatif.clicked() {
                 state.advice.close();
                 state.whatif.request();
@@ -1588,7 +1586,7 @@ pub(super) fn paint_over(
         };
         crate::app::heat::compare::legend(ui.ctx(), rect, d, &tag);
     } else {
-        legend(ui.ctx(), rect, cache, input, stale, &mut state.cooling);
+        legend(ui.ctx(), rect, cache, input, stale);
     }
     if let Some(d) = state.side_diff(cache) {
         paint_side_a(&painter, cache, d, input, &to_screen);
@@ -2323,14 +2321,28 @@ pub(super) const ESTIMATE_TAG: &str = "(estimate)";
 
 const PREVIEW_NOTE: &str = "Preview, not a solver result";
 
-fn legend(
-    ctx: &egui::Context,
-    rect: Rect,
-    cache: &Cache,
-    input: &Input,
-    stale: bool,
-    cooling: &mut crate::app::heat::cooling::CoolingSettings,
-) {
+/// The one warning the legend shows: the lowest priority number wins, and the
+/// hover names the others, so the card never stacks several warning lines.
+fn one_warning(warns: &[(u8, String, String)]) -> Option<(String, String)> {
+    let first = warns.iter().map(|w| w.0).min()?;
+    let (_, text, hover) = warns.iter().find(|w| w.0 == first)?;
+    let others: Vec<&str> = warns
+        .iter()
+        .filter(|w| &w.1 != text)
+        .map(|w| w.1.as_str())
+        .collect();
+    let mut tip = hover.clone();
+    if !others.is_empty() {
+        if !tip.is_empty() {
+            tip.push_str("\n\n");
+        }
+        tip.push_str("Also: ");
+        tip.push_str(&others.join(" · "));
+    }
+    Some((text.clone(), tip))
+}
+
+fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: bool) {
     let shown = super::panel::Panel::new(
         "heat_legend",
         "Temperature",
@@ -2479,6 +2491,9 @@ fn legend(
              Simulate runs the solver.",
             );
         }
+        // One warning line at a time: the most important one shows, the others are
+        // named on its hover. (priority, text, hover)
+        let mut warns: Vec<(u8, String, String)> = Vec::new();
         let (total_w, with_data, unknown) = totals(input);
         if with_data > 0 {
             ui.label(small(
@@ -2504,9 +2519,10 @@ fn legend(
             } else {
                 ("devices", "have")
             };
-            ui.label(small(
-                &format!("{unknown} {noun} {verb} no loss data (shown dashed)"),
-                crate::theme::ui_palette().warning,
+            warns.push((
+                2,
+                format!("{unknown} {noun} {verb} no loss data (shown dashed)"),
+                String::new(),
             ));
             super::window_help::add(
                 ctx,
@@ -2517,13 +2533,8 @@ fn legend(
             Source::Synthetic => {}
             Source::Solved(sol) => {
                 let p = &sol.snapshot.progress;
-                let validated = sol.snapshot.accuracy.validated;
                 let conv = novo_cfd::large::convergence(&sol.snapshot);
-                ui.label(small(
-                    &status_label(p, validated),
-                    crate::theme::ui_palette().text_primary,
-                ))
-                .on_hover_text(conv.lines.join("\n"));
+                // The status line and the balance are the Heat panel's: not repeated here.
                 // A large cabinet runs as a reduced model: a fold-away line
                 // next to the level keeps the legend short.
                 if let Some(r) = novo_cfd::large::reduced_summary(&sol.snapshot) {
@@ -2543,9 +2554,10 @@ fn legend(
                     });
                 }
                 if stale {
-                    ui.label(small(
-                        "Out of date: the layout changed since this run.",
-                        crate::theme::ui_palette().warning,
+                    warns.push((
+                        0,
+                        "Out of date: the layout changed since this run.".to_owned(),
+                        String::new(),
                     ));
                 }
                 // Not converged, or "steady" with a poor heat balance or
@@ -2558,13 +2570,7 @@ fn legend(
                 } else if conv.verdict != novo_cfd::large::Verdict::Converged
                     || conv.lines.len() > 1
                 {
-                    ui.label(small(&conv.headline, crate::theme::ui_palette().warning))
-                        .on_hover_text(conv.lines.join("\n"));
-                } else if let Some(line) = balance_line(&sol.snapshot) {
-                    // A trusted result still shows how closely heat in and
-                    // heat out match, so the number is never hidden.
-                    ui.label(small(&line, crate::theme::ui_palette().text_secondary))
-                        .on_hover_text(conv.lines.join("\n"));
+                    warns.push((1, conv.headline.clone(), conv.lines.join("\n")));
                 }
                 let a = &sol.snapshot.accuracy;
                 // The status line above already names the level.
@@ -2578,10 +2584,9 @@ fn legend(
                     if is_enclosure_line(m) {
                         super::window_help::add(ctx, m.clone());
                     } else {
-                        ui.label(small(m, crate::theme::ui_palette().warning));
+                        warns.push((3, m.clone(), String::new()));
                     }
                 }
-                crate::app::heat::cooling::show(ui, sol, cooling, stale, false);
                 // The headline fits the narrow panel; what it rests on is
                 // on hover here and in full in the 3D Heat panel.
                 if let Some((head, basis)) = sol.wire_notes.split_first() {
@@ -2602,6 +2607,12 @@ fn legend(
                         }
                     });
                 }
+            }
+        }
+        if let Some((text, tip)) = one_warning(&warns) {
+            let label = ui.label(small(&text, crate::theme::ui_palette().warning));
+            if !tip.is_empty() {
+                label.on_hover_text(tip);
             }
         }
     });
@@ -2654,6 +2665,22 @@ mod wires_tests;
 mod tests {
     use super::too_big;
     use super::*;
+
+    #[test]
+    fn the_legend_shows_one_warning_and_names_the_others_on_hover() {
+        assert_eq!(one_warning(&[]), None);
+        let warns = vec![
+            (2, "2 devices have no loss data".to_owned(), String::new()),
+            (0, "Out of date".to_owned(), String::new()),
+            (1, "Not converged".to_owned(), "details".to_owned()),
+        ];
+        let (text, tip) = one_warning(&warns).unwrap();
+        assert_eq!(text, "Out of date");
+        assert!(tip.contains("Not converged") && tip.contains("no loss data"));
+        let (text, tip) = one_warning(&warns[..1]).unwrap();
+        assert_eq!(text, "2 devices have no loss data");
+        assert_eq!(tip, "");
+    }
 
     #[test]
     fn a_short_bar_drops_ticks_until_the_labels_are_apart() {
@@ -3333,14 +3360,7 @@ mod tests {
         let cache = build(&inp);
         for _ in 0..2 {
             let mut out = ctx.run_ui(raw.clone(), |ui| {
-                legend(
-                    ui.ctx(),
-                    canvas,
-                    &cache,
-                    &inp,
-                    true,
-                    &mut crate::app::heat::cooling::CoolingSettings::default(),
-                );
+                legend(ui.ctx(), canvas, &cache, &inp, true);
             });
             out.textures_delta.clear();
         }
