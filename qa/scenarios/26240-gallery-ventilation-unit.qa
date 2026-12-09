@@ -13,7 +13,7 @@ wait 8
 key Enter
 wait 40
 expect "Ventilation u"
-expect_not "Motor starter (example)"
+expect_not "Motor sta"
 shot ventilation-unit-first-view
 check_blank ventilation-unit-first-view
 check_layout
