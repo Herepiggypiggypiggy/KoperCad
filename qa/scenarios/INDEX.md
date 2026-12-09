@@ -1140,6 +1140,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614394-busbar-object-in-cabinet-and-heat | Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat | Cabinet | both | env | 21 | - |
 | 614395-busbar-in-3d-view | Cabinet: a busbar added on the plate is drawn in the 3D view | Cabinet | 1366x768 | env | 18 | - |
 | 614396-busbar-in-3d-view-1920 | Cabinet (1920): a busbar added on the plate is drawn in the 3D view | Cabinet | 1920x1080 | env | 18 | - |
+| 614397-place-all-around-busbar | Cabinet: Place all leaves a busbar and its keep-out free | Cabinet | 1366x768 |  | 19 | - |
+| 614398-place-all-around-busbar-1920 | (1920) Cabinet: Place all leaves a busbar and its keep-out free | Cabinet | 1920x1080 |  | 19 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 62 | - |
 | 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 61442-assembly-heat-result-goes-stale | Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes | Check | both |  | 43 | - |

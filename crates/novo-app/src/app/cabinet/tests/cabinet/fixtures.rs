@@ -154,3 +154,75 @@ fn the_overflow_fixture_does_not_fit_and_moves_to_a_new_cabinet() {
     let (_, tag, moved) = made.unwrap();
     assert_eq!((tag.location, moved), (vec!["CP1_2".to_owned()], ids.len()));
 }
+
+/// Rewrites the fixture: `cargo test -p novo-app write_busbar_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/cabinet-busbar.novo"]
+fn write_busbar_fixture() {
+    use crate::backend::ProjectBackend;
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Cabinet busbar (QA)").unwrap();
+    build_busbar_fixture(backend.document_mut().unwrap());
+    let path = plate_follow_fixture_path("cabinet-busbar.novo");
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}
+
+/// A 600 x 800 plate with a level busbar across its middle and eight devices to place.
+fn build_busbar_fixture(doc: &mut novo_core::Document) {
+    doc.transact("Busbar fixture", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CP1").unwrap(), "Cabinet", true)?;
+        let part = tx.add_part("ACME", "C1")?;
+        tx.set_property(part, "width_mm", Some(Value::Float(45.0)))?;
+        tx.set_property(part, "height_mm", Some(Value::Float(90.0)))?;
+        for n in 1..=8 {
+            let device = tx.add_device(DeviceTag::parse(&format!("-K{n}")).unwrap(), "")?;
+            tx.assign_part(device, part)?;
+        }
+        novo_layout::model::set_plate(
+            tx,
+            cab,
+            novo_core::MountingPlate {
+                width: 600.0,
+                height: 800.0,
+                margin: 10.0,
+            },
+        )?;
+        tx.execute(novo_core::Command::AddRail {
+            structure: cab,
+            x: 10.0,
+            y: 60.0,
+            length: 580.0,
+            kind: novo_core::RailKind::Busbar,
+            vertical: false,
+            width: 30.0,
+            height: 10.0,
+        })?;
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn the_committed_busbar_fixture_has_a_bar_and_eight_devices_and_place_all_clears_it() {
+    use crate::backend::ProjectBackend;
+    let path = plate_follow_fixture_path("cabinet-busbar.novo");
+    assert!(path.exists(), "run write_busbar_fixture");
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("fixture.novo");
+    std::fs::copy(&path, &copy).unwrap();
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.open(&copy).unwrap();
+    let project = backend.document().unwrap().project();
+    let cab = project.structures().find(|s| s.enclosure).unwrap().id;
+    assert_eq!(novo_layout::model::candidates(project, cab).len(), 8);
+    let layout = novo_layout::model::load(project, cab).unwrap();
+    assert_eq!(layout.busbars.len(), 1);
+    let (plan, _) = novo_layout::autoplan::plan(
+        project,
+        cab,
+        &layout,
+        &novo_layout::rules::RuleSet::default(),
+    );
+    assert!(plan.unplaced.is_empty());
+}

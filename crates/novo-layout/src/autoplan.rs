@@ -107,6 +107,12 @@ pub fn plan(
         .ducts
         .iter()
         .map(|d| d.planning_block(&layout.plate))
+        .chain(
+            layout
+                .busbars
+                .iter()
+                .map(|b| b.planning_block(&layout.plate)),
+        )
         .chain(layout.placements.iter().map(|p| p.footprint()))
         .collect();
     let (mut plan, mut why) = place_all_around(

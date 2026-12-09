@@ -1,0 +1,23 @@
+@title Cabinet: Place all leaves a busbar and its keep-out free
+@area Cabinet
+@sizes 1366x768
+# qa/fixtures/cabinet-busbar.novo (built by write_busbar_fixture): a 600 x 800 plate, a level busbar near its top, where the first row would start, eight contactors not placed yet. Place all puts every device above or below the bar, none over it or in its keep-out; the scene dump counts the devices over the bar: 0.
+open qa/fixtures/cabinet-busbar.novo
+wait 20
+click_text Cabinet #1
+wait 20
+shot busbar-before
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+shot busbar-preview
+check_layout
+key Enter
+wait 20
+shot busbar-placed
+check_layout
+expect_scene "busbars 1; devices over a busbar 0;"
+expect_scene_not "devices over a busbar 1;"

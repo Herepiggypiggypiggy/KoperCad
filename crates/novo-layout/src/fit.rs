@@ -56,6 +56,14 @@ pub struct FitReport {
     pub outside: usize,
     /// Ducts lying over a duct, a rail or a device.
     pub duct_overlaps: usize,
+    /// The busbars on the plate.
+    pub busbars: usize,
+    /// The busbars' area, mm2 (counted as occupied).
+    pub busbar_area: f64,
+    /// Devices over a busbar or inside its keep-out.
+    pub busbar_hits: usize,
+    /// Busbars not wholly inside the usable plate.
+    pub busbars_outside: usize,
     /// Rails longer than their devices need by more than a rail end and a device gap.
     pub overlong_rails: usize,
     /// Devices that belong on the plate and have no place on it.
@@ -72,7 +80,12 @@ impl FitReport {
     /// Problems that make a layout wrong rather than roomy: overlaps, devices off the plate,
     /// unplaced devices.
     pub fn defects(&self) -> usize {
-        self.collisions + self.outside + self.duct_overlaps + self.unplaced
+        self.collisions
+            + self.outside
+            + self.duct_overlaps
+            + self.busbar_hits
+            + self.busbars_outside
+            + self.unplaced
     }
 }
 
@@ -119,6 +132,7 @@ fn plan_in(
         margin: plate.margin,
     });
     layout.enclosure = Some(inside);
+    layout.busbars = crate::model::busbars(project, cab);
     crate::autoplan::plan(project, cab, &layout, rules)
 }
 
@@ -127,6 +141,8 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
     let usable = l.plate.usable().area();
     let device_area: f64 = l.placements.iter().map(|p| p.footprint().area()).sum();
     let duct_area: f64 = l.ducts.iter().map(|d| d.footprint().area()).sum();
+    let busbar_area: f64 = l.busbars.iter().map(|b| b.footprint().area()).sum();
+    let usable_rect = l.plate.usable();
     let rails: Vec<RailFit> = l
         .rails
         .iter()
@@ -145,7 +161,15 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
         device_area,
         duct_area,
         device_fill: ratio(device_area),
-        occupied: ratio(device_area + duct_area),
+        occupied: ratio(device_area + duct_area + busbar_area),
+        busbars: l.busbars.len(),
+        busbar_area,
+        busbar_hits: crate::busbar_hits(&l.busbars, &l.placements).len(),
+        busbars_outside: l
+            .busbars
+            .iter()
+            .filter(|b| !usable_rect.contains(&b.footprint()))
+            .count(),
         devices: l.placements.len(),
         overlong_rails: rails
             .iter()
@@ -204,9 +228,21 @@ pub fn candidates(
             .total_cmp(&b.plate_area())
             .then((a.width * a.height * a.depth).total_cmp(&(b.width * b.height * b.depth)))
     });
+    // A busbar is a fixed piece of the plate: its area comes on top of what the devices need,
+    // and a plate that does not hold it whole (keep-out included) is no candidate.
+    let bars = crate::model::busbars(project, cab);
+    let bar_area: f64 = bars.iter().map(|b| b.keep_out_rect().area()).sum();
     let holds_devices = |e: &EnclosureSize| {
         let (pw, ph) = e.plate_usable();
-        e.plate_area() >= rec.required_plate_area
+        let m = e.margin;
+        let usable = crate::Rect {
+            x: m,
+            y: m,
+            w: pw,
+            h: ph,
+        };
+        e.plate_area() >= rec.required_plate_area + bar_area
+            && bars.iter().all(|b| usable.contains(&b.footprint()))
             && devices
                 .iter()
                 .all(|d| (d.width <= pw && d.height <= ph) || (d.height <= pw && d.width <= ph))
