@@ -28,5 +28,6 @@ click_text "Schematic"
 wait 15
 key shift+l
 wait 20
+expect_not "lamps lit"
 shot bottle-filling-line-live
 check_layout
