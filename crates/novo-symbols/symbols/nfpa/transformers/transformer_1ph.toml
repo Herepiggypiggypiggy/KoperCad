@@ -6,7 +6,7 @@ standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph"
 keywords = ["transformer", "control transformer", "1 phase", "isolation", "nfpa", "ansi"]
-aliases = ["tr1"]
+aliases = ["tr1c"]
 
 connections = [
   { id = "1.1", at = [0, 0], dir = "up" },

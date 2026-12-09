@@ -646,6 +646,26 @@ pub fn apply(tx: &mut Tx<'_>, device: DeviceId, taps: &Taps) -> Result<Applied> 
             .iter()
             .map(|p| Pin::new(p.name.clone(), p.x, p.y).with_direction(p.dir))
             .collect();
+        // A source potential is owned by the pin it leaves on: when the pin
+        // moves, the owner key follows, so the potential keeps following its
+        // device.
+        let moved: Vec<(novo_core::PotentialId, String)> = inst
+            .feeds
+            .iter()
+            .filter_map(|f| {
+                let new = *map.get(&f.pin)?;
+                (new != f.pin).then(|| (f.potential, crate::sources::owner_key(id, new)))
+            })
+            .filter(|(pot, _)| {
+                tx.project().potential(*pot).is_some_and(|p| {
+                    matches!(
+                        p.properties.get(crate::sources::OWNER),
+                        Some(Value::Text(k)) if inst.feeds.iter().any(|f| f.potential == *pot
+                            && *k == crate::sources::owner_key(id, f.pin))
+                    )
+                })
+            })
+            .collect();
         let art = drawn::encode(&layout.graphics);
         let tag = format!("{} {} r", layout.tag[0], layout.tag[1]);
         // The feeds that survive follow their pins.
@@ -669,6 +689,9 @@ pub fn apply(tx: &mut Tx<'_>, device: DeviceId, taps: &Taps) -> Result<Applied> 
             s.properties
                 .insert(TAG_PROPERTY.to_owned(), Value::from(tag.as_str()));
         })?;
+        for (pot, key) in moved {
+            tx.set_property(pot, crate::sources::OWNER, Some(Value::from(key.as_str())))?;
+        }
         let moves: Vec<(novo_core::WireId, Endpoint, Endpoint)> = tx
             .project()
             .wires()

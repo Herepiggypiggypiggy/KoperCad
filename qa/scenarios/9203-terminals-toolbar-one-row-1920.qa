@@ -15,14 +15,14 @@ click 300 200
 key Home
 wait 20
 shot a-before
-click 560 640
-click 893 600 shift
+click 641 822
+click 641 926
 wait 10
 shot b-two-selected
 wait 20
 expect "Set location of 2 selected"
 
-click 570 786
+click 576 743
 text +FIELD
 key Enter
 wait 20
@@ -31,7 +31,7 @@ shot c-after-set-location
 check_layout
 # The field devices now sit across a location boundary: seven terminals are proposed. By default they
 # go on strips by kind, not all on one.
-click 341 748
+click 294 705
 wait 10
 expect "Accept 7 proposed"
 shot d-terminals-proposed
