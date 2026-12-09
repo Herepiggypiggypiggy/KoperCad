@@ -193,13 +193,13 @@ fn heat(spec: &ExampleSpec, p: &Project) -> Cell {
     if margins.is_empty() {
         Cell::new(
             Status::Partial,
-            format!("{total} devices, none has a temperature limit"),
+            format!("{total} devices, none has a temperature limit (estimate)"),
         )
     } else if tightest < 0.0 {
         Cell::new(
             Status::Missing,
             format!(
-                "tightest margin {tightest:.1} K over the limit ({} with limits)",
+                "tightest margin {tightest:.1} K over the limit ({} with limits) (estimate)",
                 margins.len()
             ),
         )
@@ -207,14 +207,14 @@ fn heat(spec: &ExampleSpec, p: &Project) -> Cell {
         Cell::new(
             Status::Partial,
             format!(
-                "tightest margin {tightest:.1} K; {} of {total} devices have a limit",
+                "tightest margin {tightest:.1} K (estimate); {} of {total} devices have a limit",
                 margins.len()
             ),
         )
     } else {
         Cell::new(
             Status::Done,
-            format!("tightest margin {tightest:.1} K over {total} devices"),
+            format!("tightest margin {tightest:.1} K over {total} devices (estimate)"),
         )
     }
 }
