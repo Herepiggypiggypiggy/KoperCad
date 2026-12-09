@@ -1139,6 +1139,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 61442-assembly-heat-result-goes-stale | Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes | Check | both |  | 43 | - |
 | 61443-assembly-ik-per-device | Assembly (IEC 61439): the Short-circuit tab shows the prospective current per device, max and min, with how it was found | Check | both |  | 16 | - |
 | 61444-assembly-ik-earth-min | Assembly (IEC 61439): the Short-circuit tab also shows the smallest earth-fault current per device | Check | both |  | 14 | - |
+| 61445-assembly-ik-clearing-time | Assembly (IEC 61439): the Short-circuit tab shows how fast each device clears an earth fault and the motor share of Ik | Check | both |  | 15 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |
