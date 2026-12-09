@@ -190,9 +190,9 @@ fn a_reversing_starter_net_that_only_carries_two_potentials_can_be_wired() {
     let wire = doc
         .project()
         .wires()
-        .find(|w| (w.from == q11 && w.to == k12) || (w.from == k12 && w.to == q11))
+        .find(|w| w.from == k12 || w.to == k12)
         .map(|w| w.id)
-        .expect("the example wires Q11 4 to K12 3");
+        .expect("the example wires K12 3 (through a junction of the Q11 4 net)");
     doc.transact("Delete", |tx| tx.remove(novo_core::AnyId::Wire(wire)))
         .unwrap();
     redraw(&mut doc, q11, k12).expect("a switched net is not a short");
@@ -203,10 +203,12 @@ fn two_defined_potentials_are_refused_with_both_sources_named_and_merge_fixes_it
     let mut doc = crane();
     let (l1, l2) = {
         let p = doc.project();
-        (pin_of(p, "-Q11", "1"), pin_of(p, "-Q11", "3"))
+        // The main breaker takes the two defined supply lines of page 1 (behind the main
+        // contactor the lines are only carried, through interruption points).
+        (pin_of(p, "-Q0", "1"), pin_of(p, "-Q0", "3"))
     };
     let err = redraw(&mut doc, l1, l2).unwrap_err().to_string();
-    assert!(err.contains("L1.1") && err.contains("L2.1"), "{err}");
+    assert!(err.contains("L1 (") && err.contains("L2 ("), "{err}");
     assert!(
         err.contains("feed") && err.contains("page"),
         "names where each comes from: {err}"
