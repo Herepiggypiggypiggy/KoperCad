@@ -1,0 +1,272 @@
+//! `kopercad-cli lesson list | scorecard | queue | baseline | new | retire`
+//! (docs/learning/PIPELINE.md).
+use std::io::Write;
+use std::path::Path;
+
+use novo_learn::catalog::{self, Catalog};
+use novo_learn::scorecard;
+
+use crate::cli::Lesson;
+use crate::{Failure, exit};
+
+fn write_error(e: std::io::Error) -> Failure {
+    Failure::new(exit::WRITE, format!("cannot write output: {e}"))
+}
+
+fn load(dir: &Path) -> Result<Catalog, Failure> {
+    let (files, notes) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    if let Some(n) = notes.first() {
+        return Err(Failure::new(exit::PROBLEMS, format!("skipped: {n}")));
+    }
+    let cat = Catalog::from_files(&files);
+    if let Some((path, e)) = cat.rejected.first() {
+        return Err(Failure::new(exit::PROBLEMS, format!("{path}: {e}")));
+    }
+    Ok(cat)
+}
+
+fn valid_id(id: &str) -> bool {
+    !id.is_empty()
+        && id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> {
+    match command {
+        Lesson::List { dir } => {
+            let rows = scorecard::scorecard(&load(&dir)?);
+            for r in rows {
+                writeln!(
+                    out,
+                    "{:<30} {:<8} {:>3} steps  grade {:>3}",
+                    r.id,
+                    format!("{:?}", r.status).to_lowercase(),
+                    r.steps,
+                    r.grade()
+                )
+                .map_err(write_error)?;
+            }
+            Ok(exit::OK)
+        }
+        Lesson::Scorecard { dir, output } => {
+            let text = scorecard::markdown(&scorecard::scorecard(&load(&dir)?));
+            match output {
+                Some(path) => std::fs::write(&path, text).map_err(|e| {
+                    Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+                })?,
+                None => write!(out, "{text}").map_err(write_error)?,
+            }
+            Ok(exit::OK)
+        }
+        Lesson::Queue { dir } => {
+            for (i, (id, grade, gaps)) in
+                scorecard::rewrite_queue(&scorecard::scorecard(&load(&dir)?))
+                    .iter()
+                    .enumerate()
+            {
+                writeln!(
+                    out,
+                    "{:>3}. {id:<30} {grade:>3}  {}",
+                    i + 1,
+                    gaps.join(", ")
+                )
+                .map_err(write_error)?;
+            }
+            Ok(exit::OK)
+        }
+        Lesson::Baseline { dir, update } => {
+            let rows = scorecard::scorecard(&load(&dir)?);
+            let path = dir.join("baseline.txt");
+            if update {
+                std::fs::write(&path, scorecard::baseline_text(&rows)).map_err(|e| {
+                    Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+                })?;
+                writeln!(out, "wrote {}", path.display()).map_err(write_error)?;
+                return Ok(exit::OK);
+            }
+            let old = std::fs::read_to_string(&path).unwrap_or_default();
+            let worse = scorecard::regressions(&old, &rows);
+            for line in &worse {
+                writeln!(out, "worse: {line}").map_err(write_error)?;
+            }
+            if worse.is_empty() {
+                writeln!(out, "no lesson is worse than the baseline").map_err(write_error)?;
+                Ok(exit::OK)
+            } else {
+                Ok(exit::PROBLEMS)
+            }
+        }
+        Lesson::New {
+            id,
+            track,
+            example,
+            dir,
+        } => {
+            if !valid_id(&id) {
+                return Err(Failure::new(
+                    exit::USAGE,
+                    "the id uses lowercase letters, digits and hyphens",
+                ));
+            }
+            let folder = dir.join(&id);
+            if folder.exists() {
+                return Err(Failure::new(
+                    exit::USAGE,
+                    format!("{} exists; nothing was written", folder.display()),
+                ));
+            }
+            std::fs::create_dir_all(&folder).map_err(|e| {
+                Failure::new(
+                    exit::WRITE,
+                    format!("cannot make {}: {e}", folder.display()),
+                )
+            })?;
+            let toml = skeleton(&id, &track, &example);
+            std::fs::write(folder.join("lesson.toml"), toml)
+                .map_err(|e| Failure::new(exit::WRITE, format!("cannot write lesson.toml: {e}")))?;
+            writeln!(
+                out,
+                "wrote {}/lesson.toml (status draft). Next: fill the steps, run `kopercad-cli lesson scorecard`, then `cargo test -p novo-app every_shipped_lesson_replays`",
+                folder.display()
+            )
+            .map_err(write_error)?;
+            Ok(exit::OK)
+        }
+        Lesson::Retire {
+            id,
+            by,
+            reason,
+            dir,
+        } => {
+            let cat = load(&dir)?;
+            if cat.get(&by).is_none() {
+                return Err(Failure::new(
+                    exit::USAGE,
+                    format!("no lesson \"{by}\" to replace it"),
+                ));
+            }
+            if cat.get(&id).is_none() {
+                return Err(Failure::new(exit::USAGE, format!("no lesson \"{id}\"")));
+            }
+            let path = dir.join(&id).join("lesson.toml");
+            let text = std::fs::read_to_string(&path).map_err(|e| {
+                Failure::new(exit::USAGE, format!("cannot read {}: {e}", path.display()))
+            })?;
+            let new = retire_text(&text, &by, &reason)
+                .ok_or_else(|| Failure::new(exit::PROBLEMS, "no `status = ...` line found"))?;
+            std::fs::write(&path, new).map_err(|e| {
+                Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+            })?;
+            writeln!(
+                out,
+                "{id} is retired, replaced by {by}. Run `lesson baseline --update`."
+            )
+            .map_err(write_error)?;
+            Ok(exit::OK)
+        }
+    }
+}
+
+fn skeleton(id: &str, track: &str, example: &str) -> String {
+    format!(
+        r#"format = 1
+id = "{id}"
+version = 1
+status = "draft"
+title = "TODO title"
+title_nl = "TODO titel"
+summary = "TODO one line: what the learner can do afterwards."
+summary_nl = "TODO"
+track = "{track}"
+order = 100
+level = "beginner"
+minutes = 10
+topics = []
+needs = []
+next = []
+# A spec-built example is rebuilt from its recipe, so the lesson never keeps old wiring or layout.
+project = "@example:{example}"
+finished = "finished.json"
+
+[[step]]
+id = "intro"
+title = "TODO what you will do"
+title_nl = "TODO"
+text = "TODO why this matters, two sentences at most."
+text_nl = "TODO"
+pause = true
+
+[[step]]
+id = "act"
+title = "TODO one action"
+title_nl = "TODO"
+text = "TODO."
+text_nl = "TODO"
+how = ["TODO press {{key:tool.place}} ..."]
+how_nl = ["TODO"]
+hints = ["TODO a nudge", "TODO the answer"]
+hints_nl = ["TODO", "TODO"]
+expect = {{ command = "tool.place" }}
+solve = []
+
+[[step]]
+id = "done"
+title = "TODO what you can do now"
+title_nl = "TODO"
+text = "TODO."
+text_nl = "TODO"
+pause = true
+"#
+    )
+}
+
+/// Rewrites `status = ...` to retired and adds the two lines after it.
+fn retire_text(text: &str, by: &str, reason: &str) -> Option<String> {
+    let mut out = String::new();
+    let mut done = false;
+    let reason = reason.replace('\\', "\\\\").replace('"', "\\\"");
+    for line in text.lines() {
+        if !done && line.trim_start().starts_with("status") && line.contains('=') {
+            out.push_str("status = \"retired\"\n");
+            out.push_str(&format!(
+                "replaced_by = \"{by}\"\nretired_reason = \"{reason}\"\n"
+            ));
+            done = true;
+        } else {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    done.then_some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn retiring_rewrites_the_status_line_once() {
+        let t = "id = \"a\"\nstatus = \"early\"   # GAP\ntitle = \"x\"\n";
+        let r = retire_text(t, "b", "old \"wiring\"").unwrap();
+        assert!(r.contains("status = \"retired\"\nreplaced_by = \"b\"\n"));
+        assert!(r.contains("retired_reason = \"old \\\"wiring\\\"\""));
+        assert!(!r.contains("early"));
+    }
+
+    #[test]
+    fn the_skeleton_is_a_draft_lesson_that_parses() {
+        let mut files = catalog::Files::new();
+        files.insert(
+            "x/lesson.toml".into(),
+            skeleton("x", "start", "motor-starter"),
+        );
+        let cat = Catalog::from_files(&files);
+        assert!(cat.rejected.is_empty(), "{:?}", cat.rejected);
+    }
+}
