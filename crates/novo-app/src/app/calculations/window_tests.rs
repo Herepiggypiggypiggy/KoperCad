@@ -549,3 +549,43 @@ fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
     );
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn safety_validation_records_edited_in_the_window_are_stored_and_survive_closing() {
+    use novo_checks::safety::SafetyFunction;
+    use novo_checks::validation::{Outcome, Record, Validation, validation_of};
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.list = vec![SafetyFunction::new("Guard")];
+        win.bound.dirty = true;
+        win.bound.validation.list = vec![Validation {
+            function: "Guard".into(),
+            start: None,
+            records: vec![Record {
+                id: "trigger".into(),
+                outcome: Outcome::Pass,
+                by: "TV".into(),
+                ..Record::default()
+            }],
+        }];
+        win.bound.validation.dirty = true;
+    }
+    d.frame();
+    d.frame();
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records.len(), 1);
+    // An edit not yet written when the window closes is kept.
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.validation.list[0].records[0].note = "just before closing".into();
+        win.bound.validation.dirty = true;
+    }
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    assert!(d.app.wb.engineering.safety.is_none());
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records[0].note, "just before closing");
+}

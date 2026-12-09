@@ -24,12 +24,15 @@ pub(in crate::app) struct BoundFunctions {
     pub selected: usize,
     /// Edited and not yet written to the project.
     pub dirty: bool,
+    /// Validation plans and records of the functions.
+    pub validation: super::validation_ui::ValidationState,
 }
 
 impl BoundFunctions {
     /// Takes the stored functions again when nothing is being edited, so
     /// undo and redo show up in the window.
     pub(in crate::app) fn sync(&mut self, project: &Project) {
+        self.validation.sync(project);
         if !self.dirty {
             let stored = functions(project);
             if stored != self.list {
@@ -441,6 +444,7 @@ pub(in crate::app) fn section(
             *export = Some(true);
         }
     });
+    super::validation_ui::section(ui, project, f, &mut state.validation, copy);
     if remove {
         let at = state.selected;
         state.list.remove(at);
@@ -594,6 +598,24 @@ impl NovoApp {
         let ok = self.store_safety_functions(&list);
         if let Some(win) = self.wb.engineering.safety.as_mut() {
             win.bound.dirty = !ok;
+        }
+    }
+
+    /// Writes edited validation records, once nothing is being typed.
+    pub(in crate::app) fn commit_safety_validation(&mut self, ctx: &egui::Context) {
+        let Some(win) = self.wb.engineering.safety.as_ref() else {
+            return;
+        };
+        if !win.bound.validation.dirty
+            || ctx.input(|i| i.pointer.any_down())
+            || ctx.memory(|m| m.focused()).is_some()
+        {
+            return;
+        }
+        let list = win.bound.validation.list.clone();
+        let ok = self.store_safety_validation(&list);
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.dirty = !ok;
         }
     }
 
