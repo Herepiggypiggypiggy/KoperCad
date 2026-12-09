@@ -157,6 +157,28 @@ pub struct CablePartSpec {
     pub catalog: Option<[String; 2]>,
 }
 
+/// Where a PLC card sits and where its addresses start. The channel layout comes from the card's
+/// article (`plc.channels` in its `text_props`) unless `channels` states one for this device.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlcCardSpec {
+    /// The rack or station the card is in (empty is the project's one unnamed station).
+    #[serde(default)]
+    pub station: String,
+    /// The slot in the rack.
+    #[serde(default)]
+    pub slot: Option<i64>,
+    /// First byte of the card in the input space (its I/O address).
+    #[serde(default)]
+    pub start_i: Option<i64>,
+    /// First byte of the card in the output space.
+    #[serde(default)]
+    pub start_q: Option<i64>,
+    /// Channel layout for this device, such as `AI4`.
+    #[serde(default)]
+    pub channels: Option<String>,
+}
+
 /// A generic article with planning values, used where no real catalogue part is named. The spec
 /// says so (`generic = true`) and the project marks the loss as estimated.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -172,6 +194,9 @@ pub struct ArticleSpec {
     pub loss_w: f64,
     #[serde(default)]
     pub props: std::collections::BTreeMap<String, f64>,
+    /// Text properties, such as a PLC card's channel layout (`plc.channels = "AI4"`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub text_props: std::collections::BTreeMap<String, String>,
     /// Must be true: a planning article is never mistaken for a maker part.
     #[serde(default)]
     pub generic: bool,
@@ -195,6 +220,9 @@ pub struct DeviceSpec {
     /// A starter-catalogue article: `[maker, order number]`.
     #[serde(default)]
     pub catalog: Option<[String; 2]>,
+    /// Makes the device a PLC card (its channel symbols get addresses).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plc: Option<PlcCardSpec>,
 }
 
 /// `drawing.toml`.
@@ -222,6 +250,12 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         tag: String,
+        /// For a PLC channel symbol: the channel it draws, type and number (`AI 0`, `DI 3`).
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        channel: String,
+        /// For a PLC channel symbol: the signal text.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        signal: String,
     },
     /// A potential feed. `down` draws it upside down (pin at the top); `pe` uses the earth feed.
     Feed {
@@ -415,6 +449,9 @@ pub struct CabinetFile {
     /// Distance in front of the cabinet kept free, mm.
     #[serde(default = "default_front")]
     pub front_clearance_mm: f64,
+    /// Why the cabinet gate's warnings stay: shown on the scorecard cell beside the numbers.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
     /// Give the enclosure one named entry per cable that leaves it, proposed from the cables'
     /// diameters and assigned (the Entries tab's Propose and Assign), when `entry` lists none.
     #[serde(default)]
@@ -497,6 +534,7 @@ impl Default for CabinetFile {
             ambient_max_c: default_ambient(),
             inside_max_c: default_inside(),
             front_clearance_mm: default_front(),
+            note: String::new(),
             auto_entries: false,
             entries: Vec::new(),
         }

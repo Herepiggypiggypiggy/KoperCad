@@ -973,6 +973,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 30 | - |
 | 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 30 | - |
 | 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 30 | - |
+| 26177-gallery-emc-plc-card | Example gate: the EMC example has a PLC card (station R1, slot 2) | Examples | both |  | 22 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
