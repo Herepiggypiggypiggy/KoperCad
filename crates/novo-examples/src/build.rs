@@ -186,8 +186,42 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         {
             let r = match e {
                 Element::Symbol {
-                    symbol, at, tag, ..
-                } => Ref::Symbol(kit.put(symbol, (at[0], at[1]), tag)),
+                    symbol,
+                    at,
+                    tag,
+                    channel,
+                    signal,
+                    ..
+                } => {
+                    let placed = kit.put(symbol, (at[0], at[1]), tag);
+                    if !channel.is_empty() {
+                        // A channel is drawn beside the card, never as its main symbol.
+                        kit.tx
+                            .update::<novo_core::SymbolInstance>(placed, |sym| {
+                                if let novo_core::SymbolRole::Device { main, .. } = &mut sym.role {
+                                    *main = false;
+                                }
+                            })
+                            .expect("a symbol takes an update");
+                        kit.tx
+                            .set_property(
+                                placed,
+                                novo_plc::card::CHANNEL,
+                                Some(channel.as_str().into()),
+                            )
+                            .expect("a symbol takes a property");
+                    }
+                    if !signal.is_empty() {
+                        kit.tx
+                            .set_property(
+                                placed,
+                                novo_plc::card::SIGNAL,
+                                Some(signal.as_str().into()),
+                            )
+                            .expect("a symbol takes a property");
+                    }
+                    Ref::Symbol(placed)
+                }
                 Element::Feed {
                     potential,
                     at,
@@ -295,23 +329,33 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     let mut parts = Parts::default();
-    let article_part = |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| {
-        let a = spec
-            .devices
-            .articles
-            .iter()
-            .find(|a| a.id == id)
-            .expect("validated");
-        let props: Vec<(String, f64)> = a.props.iter().map(|(k, v)| (k.clone(), *v)).collect();
-        parts.generic_part_of(
-            tx,
-            &a.id,
-            &a.description,
-            (a.size[0], a.size[1], a.size[2]),
-            a.loss_w,
-            &props,
-        )
-    };
+    let article_part =
+        |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| -> ModelResult<novo_core::PartId> {
+            let a = spec
+                .devices
+                .articles
+                .iter()
+                .find(|a| a.id == id)
+                .expect("validated");
+            let props: Vec<(String, f64)> = a.props.iter().map(|(k, v)| (k.clone(), *v)).collect();
+            let part = parts.generic_part_of(
+                tx,
+                &a.id,
+                &a.description,
+                (a.size[0], a.size[1], a.size[2]),
+                a.loss_w,
+                &props,
+            )?;
+            if !a.text_props.is_empty() {
+                tx.update::<novo_core::Part>(part, |p| {
+                    for (k, v) in &a.text_props {
+                        p.properties
+                            .insert(k.clone(), novo_core::Value::from(v.as_str()));
+                    }
+                })?;
+            }
+            Ok(part)
+        };
     for d in &spec.devices.devices {
         let id = kit.device(&d.tag);
         if !d.description.is_empty() {
@@ -326,6 +370,30 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             kit.tx.assign_part(id, part)?;
         } else if let Some([maker, order]) = &d.catalog {
             parts.catalog(kit.tx, id, maker, order)?;
+        }
+        if let Some(card) = &d.plc {
+            use novo_plc::card as c;
+            kit.tx.update::<novo_core::Device>(id, |dev| {
+                dev.kind = novo_core::DeviceKind::Plc;
+                let mut put = |k: &str, v: novo_core::Value| {
+                    dev.properties.insert(k.into(), v);
+                };
+                if !card.station.is_empty() {
+                    put(c::STATION, card.station.as_str().into());
+                }
+                for (key, n) in [
+                    (c::SLOT, card.slot),
+                    (c::START_INPUT, card.start_i),
+                    (c::START_OUTPUT, card.start_q),
+                ] {
+                    if let Some(n) = n {
+                        put(key, novo_core::Value::Int(n));
+                    }
+                }
+                if let Some(ch) = &card.channels {
+                    put(c::CHANNELS, ch.as_str().into());
+                }
+            })?;
         }
     }
     for s in &ex.strips {
@@ -537,7 +605,28 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     crate::gallery::give_parts_their_data(tx)?;
     // The parts' data can state what a source gives (a power supply's output voltage): read it now,
     // so the example opens with the same derivation the app makes after its first edit.
-    novo_editor::sources::refresh(tx, &catalog).map(|_| ())
+    novo_editor::sources::refresh(tx, &catalog)?;
+    give_strips_a_limit(tx)
+}
+
+/// Terminal blocks are rated for about 100 C around them (feed-through blocks list -40 to +110 C),
+/// so the heat result can judge a strip like any other device. A planning value, not a part's
+/// data sheet: a strip that states its own limit keeps it.
+fn give_strips_a_limit(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let strips: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        .filter(|d| !d.properties.contains_key("max_ambient_c"))
+        .map(|d| d.id)
+        .collect();
+    for id in strips {
+        tx.update::<novo_core::Device>(id, |d| {
+            d.properties
+                .insert("max_ambient_c".into(), novo_core::Value::Float(100.0));
+        })?;
+    }
+    Ok(())
 }
 
 /// Names the project and states its supply.

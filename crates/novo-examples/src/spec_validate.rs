@@ -38,6 +38,34 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
         }
     }
 
+    for el in &spec.drawing.elements {
+        if let crate::spec::Element::Symbol {
+            id, channel, tag, ..
+        } = el
+            && !channel.is_empty()
+        {
+            if novo_plc::index::parse_channel(channel).is_none() {
+                add(
+                    "drawing.toml",
+                    format!("symbol {id}: channel \"{channel}\" is not a channel such as \"AI 0\""),
+                );
+            }
+            let card = spec
+                .devices
+                .devices
+                .iter()
+                .any(|d| d.tag == *tag && d.plc.is_some());
+            if !card {
+                add(
+                    "drawing.toml",
+                    format!(
+                        "symbol {id}: channel on {tag}, which is not a PLC card (give the device a plc table)"
+                    ),
+                );
+            }
+        }
+    }
+
     let pages: BTreeSet<&str> = spec.example.pages.iter().map(|p| p.name.as_str()).collect();
     if pages.len() != spec.example.pages.len() {
         add("example.toml", "two pages have the same name".into());
