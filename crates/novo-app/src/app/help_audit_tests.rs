@@ -5,8 +5,8 @@
 
 use eframe::egui;
 
-use super::gate1_tests::Drive;
-use super::window_help;
+use super::super::gate1_tests::Drive;
+use super::super::window_help;
 use crate::actions::Action;
 
 const SIZE: egui::Vec2 = egui::vec2(1366.0, 768.0);

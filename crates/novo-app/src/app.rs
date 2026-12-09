@@ -10,8 +10,6 @@ include!("app/modules.rs");
 #[cfg(test)]
 mod fit_tests;
 #[cfg(test)]
-mod help_audit_tests;
-#[cfg(test)]
 mod shell_tests;
 
 use std::path::{Path, PathBuf};

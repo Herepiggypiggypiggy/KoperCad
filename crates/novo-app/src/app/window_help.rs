@@ -230,3 +230,7 @@ mod tests {
         assert_eq!(text(&ctx, "inner").as_deref(), Some("inner text"));
     }
 }
+
+#[cfg(test)]
+#[path = "help_audit_tests.rs"]
+mod help_audit_tests;
