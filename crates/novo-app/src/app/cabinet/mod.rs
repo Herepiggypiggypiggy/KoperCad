@@ -352,6 +352,21 @@ pub(super) enum Ask {
     CoolerLayout(StructureId, Vec<novo_thermal::placement::Move>),
 }
 
+/// A device that lies over a busbar is a collision (a bar is a solid piece
+/// on the plate; the free-place search never puts one on a device).
+fn mark_devices_on_busbars(view: &mut CabinetView) {
+    for b in &view.busbars {
+        let (min, max) = b.corners();
+        for d in &mut view.boxes {
+            let over =
+                d.x < max.x && d.x + d.width > min.x && d.y < max.y && d.y + d.height > min.y;
+            if over && d.state == BoxState::Ok {
+                d.state = BoxState::Collision;
+            }
+        }
+    }
+}
+
 /// The busbars of a cabinet as strips for the plate drawing.
 fn busbar_views(project: &novo_core::Project, structure: StructureId) -> Vec<DuctView> {
     project
@@ -1911,6 +1926,7 @@ impl NovoApp {
                 let mut view = cabinet_view(&shown, &tag_of);
                 if let (Some(doc), Some(structure)) = (self.backend.document(), structure) {
                     view.busbars = busbar_views(doc.project(), structure);
+                    mark_devices_on_busbars(&mut view);
                 }
                 self.cabinet.scene.set(&view);
                 if self.cabinet.fitted != location {
@@ -4251,6 +4267,7 @@ impl NovoApp {
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
+    mod busbar_collision;
     pub(in crate::app) mod cabinet;
     mod entries;
     mod flags;

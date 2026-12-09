@@ -71,7 +71,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 12b-ask-claude-question-1920 | (1920) Ask Claude asks a question instead of guessing, and the answer buttons work | Assistant | 1920x1080 | env | 31 | - |
 | 13-journey-cabinet | Journey: example project to placed, routed and cut-listed cabinet | Journeys | both |  | 44 | 42 |
 | 135-3d-cooler-layout-button | 3D Heat panel: Cooler layout opens its window in the 3D view and searches there | Heat | 1366x768 | env | 31 | - |
-| 135b-3d-cooler-layout-button-1920 | 3D Heat panel: Cooler layout opens its window in the 3D view and searches there | Heat | 1920x1080 | env | 31 | - |
+| 135b-3d-cooler-layout-button-1920 | 3D Heat panel: Cooler layout opens its window in the 3D view and searches there | Heat | 1920x1080 | env | 33 | - |
 | 136-cooler-layout-needs-plate | Cooler layout without a plate: the Cabinet says why and keeps saying it | Heat | both |  | 19 | - |
 | 13b-ask-claude-light-1920 | (1920) Ask Claude plan and change set cards in the light look | Assistant | 1920x1080 | env | 45 | - |
 | 14-cooler-layout | Cabinet heat: search for a cooler layout and apply it | Heat | both |  | 28 | - |
@@ -951,6 +951,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 260003-transformer-taps-edited-in-the-inspector-1920 | Transformers (1920x1080): a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1920x1080 |  | 28 | - |
 | 260004-transformer-follows-its-primary-tap | Live view: a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1366x768 |  | 7 | - |
 | 260005-transformer-follows-its-primary-tap-1920 | Live view (1920x1080): a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1920x1080 |  | 7 | - |
+| 260006-transformer-supply-off-its-primary-tap | Issues: a 400 V supply on the 380 V primary tap of a transformer is reported with the tap that fits | Checks | 1366x768 |  | 8 | - |
+| 260007-transformer-supply-off-its-primary-tap-1920 | Issues: a 400 V supply on the 380 V primary tap of a transformer is reported with the tap that fits (1920) | Checks | 1920x1080 |  | 8 | - |
+| 260008-transformer-regulation-under-load | Issues: a 63 VA control transformer that sags under its load and while its coil pulls in says so, as an estimate | Checks | 1366x768 |  | 9 | - |
+| 260009-transformer-regulation-under-load-1920 | Issues: a 63 VA control transformer that sags under its load and while its coil pulls in says so, as an estimate (1920) | Checks | 1920x1080 |  | 9 | - |
+| 260010-transformer-inrush-trips-breaker-ahead | Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate | Checks | 1366x768 |  | 9 | - |
+| 260011-transformer-inrush-trips-breaker-ahead-1920 | Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate (1920) | Checks | 1920x1080 |  | 9 | - |
 | 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
@@ -961,13 +967,15 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26103-example-cabinet-right-sized | Example cabinets fit what is in them: starter and crane plates, rails cut to their devices | Cabinet | both |  | 28 | - |
 | 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
-| 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
+| 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 54 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
+| 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
+| 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
@@ -1135,11 +1143,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
 | 614393-assembly-heat-project-wires | Calculations: Assembly heat can take the cabinet's power wires from the project | Calculations | both | env | 12 | - |
 | 614394-busbar-object-in-cabinet-and-heat | Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat | Cabinet | both | env | 21 | - |
+| 614395-busbar-in-3d-view | Cabinet: a busbar added on the plate is drawn in the 3D view | Cabinet | 1366x768 | env | 18 | - |
+| 614396-busbar-in-3d-view-1920 | Cabinet (1920): a busbar added on the plate is drawn in the 3D view | Cabinet | 1920x1080 | env | 18 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 62 | - |
 | 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 61442-assembly-heat-result-goes-stale | Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes | Check | both |  | 43 | - |
 | 61443-assembly-ik-per-device | Assembly (IEC 61439): the Short-circuit tab shows the prospective current per device, max and min, with how it was found | Check | both |  | 16 | - |
 | 61444-assembly-ik-earth-min | Assembly (IEC 61439): the Short-circuit tab also shows the smallest earth-fault current per device | Check | both |  | 14 | - |
+| 61445-assembly-ik-clearing-time | Assembly (IEC 61439): the Short-circuit tab shows how fast each device clears an earth fault and the motor share of Ik | Check | both |  | 15 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |

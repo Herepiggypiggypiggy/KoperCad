@@ -1,0 +1,24 @@
+@title Cabinet: a busbar added on the plate is drawn in the 3D view
+@area Cabinet
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Add busbar in Rails and ducts, then open 3D of the same cabinet: the copper bar is part of the scene.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click_text "Add busbar"
+wait 10
+shot busbar-on-plate
+check_layout
+click_text 3D #1
+wait 30
+shot busbar-in-3d
+check_layout
+# The pick is by pixel: the 3D scene has no named handle for an item.
+click 690 238
+wait 10
+shot busbar-picked
+expect "Busbar"

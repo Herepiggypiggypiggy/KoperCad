@@ -36,8 +36,8 @@ De **koel-wat-als** probeert die tegen elkaar en zet ze op volgorde. Het is een 
 id = "open-cabinet"
 title = "Open the cabinet"
 title_nl = "Open de kast"
-text = "Press {key:view.cabinet}. The plate shows the rails and the devices with their losses; the heat tools are in the Heat strip."
-text_nl = "Druk op {key:view.cabinet}. De plaat toont de rails en de componenten met hun verliezen; de warmtegereedschappen staan in de Heat-strook."
+text = "Press {key:view.cabinet}. The plate shows the rails and the devices with their losses; the heat tools are in the Heat panel."
+text_nl = "Druk op {key:view.cabinet}. De plaat toont de rails en de componenten met hun verliezen; de warmtegereedschappen staan in het Heat-paneel."
 how = ["Press {key:view.cabinet}."]
 how_nl = ["Druk op {key:view.cabinet}."]
 point = { ui = "switcher.cabinet" }
@@ -48,8 +48,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "heat-on"
 title = "Turn on Heat"
 title_nl = "Zet Heat aan"
-text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The Heat strip appears with the buttons Simulate, Cooling advice, Cooler layout and Cooling what-if."
-text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}; in een smal venster zit het onder {ui:cabinet.more}). De Heat-strook verschijnt met de knoppen Simulate, Cooling advice, Cooler layout en Cooling what-if."
+text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The Heat panel opens over the plate with Simulate, and Cooling advice, Cooler layout and Cooling what-if under Result."
+text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}; in een smal venster zit het onder {ui:cabinet.more}). Het Heat-paneel opent over de plaat met Simulate, en Cooling advice, Cooler layout en Cooling what-if onder Result."
 how = ["Click Heat in the View group of the Cabinet bar, or press {key:heat.toggle}."]
 how_nl = ["Klik op Heat in de groep View van de Cabinet-balk of druk op {key:heat.toggle}."]
 point = { ui = "cabinet.heat" }
@@ -68,8 +68,8 @@ text_nl = """
 **Cooling advice** probeert alleen een paar roosters of ventilatoren. **Cooler layout** probeert alleen componenten verplaatsen. {ui:heat.cooling_whatif} probeert alles, samen en afzonderlijk, en vraagt eerst naar de omstandigheden.
 De oplossingen worden in 3D getoond, dus de druk brengt je daarheen en opent het venster naast de kast.
 """
-how = ["Click Cooling what-if in the Heat strip."]
-how_nl = ["Klik op Cooling what-if in de Heat-strook."]
+how = ["Click Cooling what-if in the Heat panel."]
+how_nl = ["Klik op Cooling what-if in het Heat-paneel."]
 point = { ui = "heat.cooling_whatif" }
 expect = { clicked = "heat.cooling_whatif" }
 solve = [ { ui_click = "heat.cooling_whatif" } ]

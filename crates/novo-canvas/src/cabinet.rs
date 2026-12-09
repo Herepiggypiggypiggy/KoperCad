@@ -49,7 +49,7 @@ pub struct DuctView {
 impl DuctView {
     /// Corners of the strip. `(x, y)` is the start of the centre line, as
     /// for a rail; the strip is centred across the run.
-    fn corners(&self) -> (Vec2, Vec2) {
+    pub fn corners(&self) -> (Vec2, Vec2) {
         let half = self.width / 2.0;
         if self.vertical {
             (
