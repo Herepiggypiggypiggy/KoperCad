@@ -324,6 +324,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "check.risk",
+        "Risk assessment",
+        "Check",
+        &[
+            "iso 12100",
+            "hazard",
+            "risk",
+            "hazard register",
+            "life phase",
+            "residual risk",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "check.safety",
         "Safety functions",
         "Check",

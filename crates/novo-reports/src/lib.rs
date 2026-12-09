@@ -105,6 +105,7 @@ mod page;
 mod plugs;
 pub mod query;
 mod report;
+pub mod risk;
 pub mod safety;
 mod schedule;
 mod sheets;
