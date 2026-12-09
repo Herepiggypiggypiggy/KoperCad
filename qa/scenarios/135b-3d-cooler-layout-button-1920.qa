@@ -26,6 +26,9 @@ wait 10
 click_text Simulate #2
 wait_s 120
 shot panel-3d
+# Setup is open when the panel starts and pushes the Result section (with this button) below the panel; fold Setup first.
+click_text Setup
+wait 20
 click_text "Cooler layout"
 wait 3
 shot message
