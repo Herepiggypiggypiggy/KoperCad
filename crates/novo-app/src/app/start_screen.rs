@@ -494,12 +494,23 @@ impl NovoApp {
                 !first_run,
             ),
             (Action::OpenProject, icons::FOLDER_OPEN, "", false),
-            (
-                Action::OpenExample,
-                icons::GRADUATION_CAP,
-                "Finished projects to look through",
-                false,
-            ),
+            // First run: the one finished project to start with instead of a list
+            // of them; the list stays under Ctrl+K and Learn.
+            if first_run {
+                (
+                    Action::OpenStarterExample,
+                    icons::GRADUATION_CAP,
+                    "A finished circuit to look through",
+                    false,
+                )
+            } else {
+                (
+                    Action::OpenExample,
+                    icons::GRADUATION_CAP,
+                    "Finished projects to look through",
+                    false,
+                )
+            },
             (
                 Action::TryFastKeys,
                 icons::KEYBOARD,
@@ -507,26 +518,14 @@ impl NovoApp {
                 first_run,
             ),
         ];
-        // First run: the starter project is offered straight away, beside the
-        // guided first project, so nobody meets an empty program.
-        if first_run {
-            let spec = TileSpec {
-                icon: icons::GRADUATION_CAP,
-                title: Action::OpenStarterExample.label(),
-                caption: "A finished motor starter to look through",
-                key: None,
-                primary: false,
-                enabled: self.is_enabled(Action::OpenStarterExample),
-            };
-            if row_tile(ui, &spec).clicked() {
-                picked.push(Action::OpenStarterExample);
-            }
-            ui.add_space(8.0);
-        }
         for ((action, icon, caption, primary), key) in tiles.into_iter().zip(keys) {
             let spec = TileSpec {
                 icon,
-                title: action.label(),
+                title: if action == Action::OpenStarterExample {
+                    "Open the motor starter"
+                } else {
+                    action.label()
+                },
                 caption,
                 key,
                 primary,
