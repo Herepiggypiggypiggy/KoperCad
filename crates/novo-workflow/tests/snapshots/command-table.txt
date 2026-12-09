@@ -345,6 +345,7 @@ CommandInfo { id: "check.emc", label: "EMC check", group: "Check", keywords: ["e
 CommandInfo { id: "check.standards", label: "Standards check", group: "Check", keywords: ["standards", "iec", "60204", "nfpa", "79", "ul", "508a", "sccr", "compliance"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.calculations", label: "Calculations", group: "Check", keywords: ["calculation sheet", "cable rating", "voltage drop", "short circuit", "disconnection", "starter sizing", "sccr", "smallest section", "ampacity"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.electrical_inputs", label: "Electrical inputs", group: "Check", keywords: ["supply", "transformer", "short circuit current", "ik", "system voltage", "voltage drop limit", "panel sccr", "machine data", "estop", "e-stop"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "check.risk", label: "Risk assessment", group: "Check", keywords: ["iso 12100", "hazard", "risk", "hazard register", "life phase", "residual risk"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.safety", label: "Safety functions", group: "Check", keywords: ["iso 13849", "performance level", "pl", "mttfd", "diagnostic coverage", "category", "b10d"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.assembly", label: "Assembly (IEC 61439)", group: "Check", keywords: ["iec 61439", "61439", "rating plate", "design verification", "routine verification", "icu", "ics", "icw", "breaking capacity", "short-circuit rating", "switchgear", "schakelkast"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.next_problem", label: "Next problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
@@ -707,6 +708,7 @@ Aliases { command: "notes.add", verbs: ["opmerking toevoegen", "opmerking"], wor
 Aliases { command: "notes.next", verbs: [], words: ["volgende opmerking", "volgende open opmerking"] }
 Aliases { command: "check.calculations", verbs: [], words: ["berekeningen", "kabelberekening", "spanningsval", "kortsluiting"] }
 Aliases { command: "check.electrical_inputs", verbs: [], words: ["elektrische gegevens", "voeding", "transformator", "kortsluitstroom"] }
+Aliases { command: "check.risk", verbs: [], words: ["risicobeoordeling", "risicoanalyse", "gevaren"] }
 Aliases { command: "check.safety", verbs: [], words: ["veiligheidsfuncties", "performance level", "machineveiligheid"] }
 Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaatje", "ontwerpverificatie", "stuksverificatie", "schakel- en verdeelinrichting"] }
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }

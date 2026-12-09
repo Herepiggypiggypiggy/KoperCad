@@ -22,6 +22,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
+pub(in crate::app) mod risk;
 pub(in crate::app) mod validation_ui;
 
 /// How a part's reliability is given.

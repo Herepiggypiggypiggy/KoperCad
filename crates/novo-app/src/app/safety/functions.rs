@@ -26,6 +26,8 @@ pub(in crate::app) struct BoundFunctions {
     pub dirty: bool,
     /// Validation plans and records of the functions.
     pub validation: super::validation_ui::ValidationState,
+    /// What the last "From drawing" assumed or could not follow.
+    pub notes: Vec<String>,
 }
 
 impl BoundFunctions {
@@ -62,6 +64,9 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     }
     for why in &rating.stop {
         let _ = writeln!(out, "  Stop: {why}");
+    }
+    for why in &rating.limited_by {
+        let _ = writeln!(out, "  Limited by: {why}");
     }
     for (b, sil) in rating.blocks.iter().zip(&rating.sil_blocks) {
         if rating.sil_route {
@@ -179,7 +184,27 @@ pub(in crate::app) fn section(
             state.selected = state.list.len() - 1;
             state.dirty = true;
         }
+        if ui
+            .button("From drawing")
+            .on_hover_text(
+                "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
+            )
+            .clicked()
+        {
+            let found = novo_checks::safety_link::missing(project, &state.list);
+            if !found.is_empty() {
+                state.selected = state.list.len();
+                state.dirty = true;
+                state.notes = found.iter().flat_map(|p| p.notes.clone()).collect();
+                state.list.extend(found.into_iter().map(|p| p.function));
+            } else {
+                state.notes = vec!["No safety relay without a function found".to_owned()];
+            }
+        }
     });
+    for n in &state.notes {
+        crate::app::dialog_ui::hint(ui, n);
+    }
     let devices: Vec<String> = {
         let mut v: Vec<String> = project.devices().map(|d| d.tag.to_string()).collect();
         v.sort();
@@ -321,6 +346,57 @@ pub(in crate::app) fn section(
             )
             .changed();
     });
+    ui.horizontal(|ui| {
+        ui.label("Devices in series on one input pair");
+        changed |= novo_theme::kit::integer_field(ui, &mut f.series_devices, "", 0..=99).changed();
+        let mut fb = usize::from(f.feedback == Some(true)) + 2 * usize::from(f.feedback.is_none());
+        ui.label("Contactor feedback");
+        if widgets::segmented(ui, &mut fb, &["No", "Yes", "Not stated"]) {
+            f.feedback = [Some(false), Some(true), None][fb];
+            changed = true;
+        }
+        let mut days = f.test_interval_days.unwrap_or(0.0);
+        ui.label("Test interval, days");
+        if ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut days)
+                    .range(0.0..=3650.0)
+                    .decimals(4),
+            )
+            .changed()
+        {
+            f.test_interval_days = (days > 0.0).then_some(days);
+            changed = true;
+        }
+    });
+    let mut drop_exclusion = None;
+    for (i, x) in f.fault_exclusions.iter_mut().enumerate() {
+        ui.horizontal(|ui| {
+            ui.label("Fault exclusion");
+            changed |= ui
+                .add(egui::TextEdit::singleline(&mut x.what).desired_width(180.0))
+                .changed();
+            ui.label("Reason");
+            changed |= ui
+                .add(egui::TextEdit::singleline(&mut x.reason).desired_width(260.0))
+                .changed();
+            if ui.button("Remove").clicked() {
+                drop_exclusion = Some(i);
+            }
+        });
+    }
+    if let Some(i) = drop_exclusion {
+        f.fault_exclusions.remove(i);
+        changed = true;
+    }
+    if ui.button("Add fault exclusion").clicked() {
+        f.fault_exclusions
+            .push(novo_checks::safety::FaultExclusion {
+                what: String::new(),
+                reason: String::new(),
+            });
+        changed = true;
+    }
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -413,6 +489,9 @@ pub(in crate::app) fn section(
                 format!("Required {required}. Not rated until every part has a device and data."),
             );
         }
+    }
+    for why in &rating.limited_by {
+        ui.colored_label(warn, format!("Limited by: {why}"));
     }
     if rating.sil_route {
         crate::app::dialog_ui::explained(
