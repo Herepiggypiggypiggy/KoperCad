@@ -114,6 +114,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "notes.next",
     "check.problems",
     "check.calculations",
+    "help.design_review",
     "check.electrical_inputs",
     "check.safety",
     "check.assembly",

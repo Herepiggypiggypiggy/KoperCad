@@ -195,6 +195,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["leren", "les"],
         &["leren", "training", "cursus", "uitleg"],
     ),
+    nl(
+        "help.design_review",
+        &["ontwerpreview"],
+        &["ontwerpreview", "review", "fouten zoeken", "bevindingen"],
+    ),
     nl("learn.next", &[], &["les volgende stap", "les verder"]),
     nl("learn.back", &[], &["les vorige stap", "les terug"]),
     nl("learn.restart", &[], &["les opnieuw", "les herstarten"]),

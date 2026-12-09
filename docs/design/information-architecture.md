@@ -6,9 +6,9 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 176 |
 | rail | 89 |
-| centre | 99 |
+| centre | 101 |
 | drawer toolbar | 15 |
-| panel | 22 |
+| panel | 23 |
 | palette only | 14 |
 
 | Command | Palette name | Home | Shortcut |
@@ -179,12 +179,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
-| `file.example_ventilation` | Open example: ventilation unit (small, supply fan on a drive) | File › Templates and examples |  |
-| `file.example_water` | Open example: water treatment plant (medium, six motors, two drives) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
 | `file.example_pump` | Open example: pump station | File › Templates and examples |  |
 | `file.example_starter` | Open example: motor starter | File › Templates and examples |  |
+| `file.example_ventilation` | Open example: ventilation unit (small, supply fan on a drive) | File › Templates and examples |  |
+| `file.example_water` | Open example: water treatment plant (medium, six motors, two drives) | File › Templates and examples |  |
 | `file.import_aml` | Import AutomationML | File › Import |  |
 | `file.import_centre` | Import... | File |  |
 | `file.import_controller` | Controller profile from I/O table | File › Import |  |
@@ -274,6 +274,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `heat.vents` | Vents and fans | Tool rail |  |
 | `help.context` | Help for this panel | Help | F1 |
 | `help.copy_problem_report` | Copy problem report | Help |  |
+| `help.design_review` | Design review | Learn window |  |
 | `help.keymap_file` | Open keymap file | Help |  |
 | `help.learn` | Learn… | Help |  |
 | `help.manual` | User manual | Help |  |
