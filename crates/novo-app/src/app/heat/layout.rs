@@ -414,6 +414,7 @@ fn arrow(painter: &egui::Painter, from: Pos2, to: Pos2, stroke: Stroke) {
 }
 
 fn with_alpha(c: Color32, alpha: u8) -> Color32 {
+    // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
     Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), alpha)
 }
 

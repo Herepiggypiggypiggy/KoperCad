@@ -508,9 +508,11 @@ impl Wizard {
                 ui.end_row();
                 ui.label("Duty (share of the loss that is on)");
                 ui.add(
-                    egui::Slider::new(&mut duty, MIN_DUTY_PCT..=100.0)
-                        .suffix(" %")
-                        .integer(),
+                    novo_theme::kit::NumberField::new(&mut duty)
+                        .step(5.0)
+                        .decimals(0)
+                        .range(MIN_DUTY_PCT..=100.0)
+                        .unit("%"),
                 )
                 .on_hover_text(
                     "100 % is every device at the loss you entered. A cabinet that only runs part of the time or at part load is cooler.",
