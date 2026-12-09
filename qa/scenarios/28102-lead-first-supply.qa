@@ -1,0 +1,88 @@
+@title Lesson walk: first-supply
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text First supply
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-power-parts
+check_layout
+key q
+wait 12
+text mcb3
+wait 8
+key Enter
+wait 14
+click_sheet 80 52
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text km3
+wait 8
+key Enter
+wait 14
+click_sheet 80 84
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text m3
+wait 8
+key Enter
+wait 14
+click_sheet 80 116
+wait 14
+key Escape
+wait 14
+wait 20
+shot 03-feed-by-name
+check_layout
+key q
+wait 5
+text feed
+wait 3
+key Enter
+wait 8
+wait 20
+shot 04-row
+check_layout
+drag_sheet 80 36 96 36 12
+wait 8
+key Escape
+wait 20
+shot 05-earth
+check_layout
+key q
+wait 5
+text feed
+wait 3
+key Enter
+wait 8
+click_sheet 104 100
+wait 8
+key Escape
+wait 20
+shot 06-where-it-goes
+check_layout
+click_sheet 80 36 right
+wait 20
+click_text "Show where it goes"
+wait 25
+shot lit
+wait 20
+shot 07-done
+check_layout
+wait 25
+shot end
+check_layout

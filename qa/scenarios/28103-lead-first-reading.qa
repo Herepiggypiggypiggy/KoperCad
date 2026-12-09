@@ -1,0 +1,47 @@
+@title Lesson walk: first-reading
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Read a motor starter
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-select-k1
+check_layout
+click_sheet 40 76
+wait 15
+wait 20
+shot 03-to-coil
+check_layout
+key g
+wait 15
+wait 20
+shot 04-back
+check_layout
+key alt+Left
+wait 15
+wait 20
+shot 05-all-places
+check_layout
+key shift+g
+wait 15
+shot list
+key Escape
+wait 20
+shot 06-problems
+check_layout
+click_text "No issues"
+wait 15
+wait 20
+shot 07-done
+check_layout
+wait 25
+shot end
+check_layout

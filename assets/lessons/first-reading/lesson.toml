@@ -1,0 +1,152 @@
+format = 1
+id = "first-reading"
+version = 1
+status = "ready"
+title = "Read a motor starter: pages, contacts and checks"
+title_nl = "Lees een motorstarter: pagina's, contacten en controles"
+summary = "Open a finished starter, follow its coil to its contacts and back, and see that it opens with no problems."
+summary_nl = "Open een afgemaakte starter, volg zijn spoel naar zijn contacten en terug, en zie dat hij zonder problemen opent."
+track = "start"
+order = 14
+level = "beginner"
+minutes = 6
+topics = ["cross references", "contacts", "example", "lead"]
+needs = ["first-supply"]
+next = ["live-view"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Two pages, one machine"
+title_nl = "Twee pagina's, één machine"
+text = """
+A motor starter is two drawings. This page, **Main circuit**, is the power side: supply, fuses **-F1**, contactor **-K1**, overload **-F2** and motor **-M1**, top to bottom. The next page, **Control circuit**, decides when the contactor pulls in.
+"""
+text_nl = """
+Een motorstarter is twee tekeningen. Deze pagina, **Main circuit**, is de vermogenskant: voeding, zekeringen **-F1**, contactor **-K1**, overbelasting **-F2** en motor **-M1**, van boven naar beneden. De volgende pagina, **Control circuit**, bepaalt wanneer de contactor aantrekt.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 14, w = 40, h = 110 } }
+pause = true
+
+[[step]]
+id = "select-k1"
+title = "Select the contactor"
+title_nl = "Selecteer de contactor"
+text = """
+A contactor is one device in two places: its main contacts here and its coil on the control page. The tag **-K1** is what ties them together.
+"""
+text_nl = """
+Een contactor is één apparaat op twee plekken: zijn hoofdcontacten hier en zijn spoel op de stuurpagina. De tag **-K1** verbindt ze.
+"""
+how = [
+  "Click the contactor contacts **-K1**.",
+  "The inspector shows **-K1** and lists its other parts under Relations.",
+]
+how_nl = [
+  "Klik op de contactorcontacten **-K1**.",
+  "De inspecteur toont **-K1** en somt zijn andere delen op onder Relations.",
+]
+point = { at = { device = "-K1" } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "to-coil"
+title = "Jump to its coil"
+title_nl = "Spring naar zijn spoel"
+text = """
+No searching: one key takes you to the next part of the same device and selects it.
+"""
+text_nl = """
+Niet zoeken: één toets brengt je naar het volgende deel van hetzelfde apparaat en selecteert het.
+"""
+how = [
+  "With **-K1** selected, press {key:nav.partner}.",
+  "The view moves to the **Control circuit** page and stops on the coil.",
+]
+how_nl = [
+  "Druk met **-K1** geselecteerd op {key:nav.partner}.",
+  "Het beeld gaat naar de pagina **Control circuit** en stopt op de spoel.",
+]
+point = { ui = "dock.hint" }
+expect = { command = "nav.partner" }
+solve = [ { command = "nav.partner" } ]
+
+[[step]]
+id = "back"
+title = "Come back"
+title_nl = "Kom terug"
+text = """
+Every jump is remembered, so you can look at a partner and return to exactly where you were.
+"""
+text_nl = """
+Elke sprong wordt onthouden, dus je kunt naar een partner kijken en terugkeren naar precies waar je was.
+"""
+how = [
+  "Press {key:nav.back}. The view returns to the main circuit.",
+]
+how_nl = [
+  "Druk op {key:nav.back}. Het beeld keert terug naar het hoofdcircuit.",
+]
+hints = ["The jump is remembered: press the key in the How list and the view returns to where it left."]
+hints_nl = ["De sprong wordt onthouden: druk op de toets uit de lijst Hoe en het beeld keert terug naar waar het vandaan kwam."]
+expect = { command = "nav.back" }
+solve = [ { command = "nav.back" } ]
+
+[[step]]
+id = "all-places"
+title = "List every place at once"
+title_nl = "Toon alle plekken in één keer"
+text = """
+When a device has many parts, a list beats jumping one by one.
+"""
+text_nl = """
+Als een apparaat veel delen heeft, wint een lijst het van een voor een springen.
+"""
+how = [
+  "With **-K1** selected, press {key:nav.all_references}.",
+  "A list opens with every place **-K1** appears. Click a line to jump there.",
+]
+how_nl = [
+  "Druk met **-K1** geselecteerd op {key:nav.all_references}.",
+  "Er opent een lijst met elke plek waar **-K1** voorkomt. Klik op een regel om erheen te springen.",
+]
+hints = ["Select the contactor first (click it), then press the key in the How list."]
+hints_nl = ["Selecteer eerst de contactor (klik erop) en druk dan op de toets uit de lijst Hoe."]
+expect = { command = "nav.all_references" }
+solve = [ { select = "-K1" }, { command = "nav.all_references" } ]
+
+[[step]]
+id = "problems"
+title = "See that it opens clean"
+title_nl = "Zie dat hij schoon opent"
+text = """
+The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has none.
+"""
+text_nl = """
+De knop in de bovenbalk telt de problemen die KoperCAD vindt terwijl je werkt. Een afgemaakte starter heeft er geen.
+"""
+how = [
+  "Click the pill at the top right. The problem list opens and is empty.",
+]
+how_nl = [
+  "Klik op de knop rechtsboven. De probleemlijst opent en is leeg.",
+]
+point = { ui = "issue.pill" }
+expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open a starter, tell power from control, follow a device to its other parts and back, and read the problem pill. That is how you read any drawing in KoperCAD.
+Next: switch it on in the live view.
+"""
+text_nl = """
+Je kunt een starter openen, vermogen van besturing onderscheiden, een apparaat naar zijn andere delen volgen en terug, en de probleemknop lezen. Zo lees je elke tekening in KoperCAD.
+Hierna: zet hem aan in de live-weergave.
+"""
+pause = true

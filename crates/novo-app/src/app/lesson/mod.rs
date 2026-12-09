@@ -3,6 +3,7 @@
 //! Find the lessons in the app under Help, Learn.
 
 mod claims_bench_tests;
+mod claims_lead_tests;
 mod claims_tests;
 pub(in crate::app) mod verify_cables_tests;
 mod verify_outputs_tests;

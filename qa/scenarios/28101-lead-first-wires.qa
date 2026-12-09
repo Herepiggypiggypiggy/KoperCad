@@ -1,0 +1,99 @@
+@title Lesson walk: first-wires
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text First wires
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-spread
+check_layout
+key q
+wait 12
+text mcb
+wait 8
+key Enter
+wait 14
+click_sheet 60 48
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text pb
+wait 8
+key Enter
+wait 14
+click_sheet 96 72
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text pb
+wait 8
+key Enter
+wait 14
+click_sheet 132 96
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text coil
+wait 8
+key Enter
+wait 14
+click_sheet 168 128
+wait 14
+key Escape
+wait 14
+wait 20
+shot 03-pin-drag
+check_layout
+drag_sheet 60 64 96 72 12
+wait 8
+wait 20
+shot 04-corners-tool
+check_layout
+key w
+wait 8
+wait 20
+shot 05-corners-wire
+check_layout
+click_sheet 96 88
+wait 8
+click_sheet 132 92
+wait 8
+click_sheet 132 96
+wait 8
+wait 20
+shot 06-switch-mode
+check_layout
+key shift+w
+wait 8
+wait 20
+shot 07-lines-wire
+check_layout
+click_sheet 132 112
+wait 8
+click_sheet 132 120
+wait 8
+click_sheet 168 120
+wait 8
+click_sheet 168 128
+wait 8
+key Escape
+wait 20
+shot 08-compare
+check_layout
+wait 25
+shot end
+check_layout

@@ -979,6 +979,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
+| 26240-gallery-ventilation-unit | Example gate: Ventilation unit (example) | Examples | both | env | 30 | - |
+| 26241-gallery-water-treatment-plant | Example gate: Water treatment plant (example) | Examples | both | env | 30 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
@@ -987,6 +989,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
+| 28100-lead-first-parts | Lesson walk: first-parts | Learn | both |  | 85 | - |
+| 28101-lead-first-wires | Lesson walk: first-wires | Learn | both |  | 97 | - |
+| 28102-lead-first-supply | Lesson walk: first-supply | Learn | both |  | 86 | - |
+| 28103-lead-first-reading | Lesson walk: first-reading | Learn | both |  | 45 | - |
 | 282-learn-nav-finished-card | Finished lesson card: one cross, one All lessons button, Restart, no second Close | Learn | both |  | 26 | - |
 | 2823-macro-wires-numbered | A placed circuit has numbered wires | Schematic | both |  | 12 | - |
 | 2824-feed-menu-and-free-wire | Feed right-click has Rename and Number automatically; a free wire needs no pin | Schematic | both |  | 29 | - |
