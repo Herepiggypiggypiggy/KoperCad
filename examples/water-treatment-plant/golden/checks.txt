@@ -1,0 +1,6 @@
+Info check.unplaced_device: =WTP+CAB-H11 is not placed on a mounting plate
+Info check.unplaced_device: =WTP+CAB-H12 is not placed on a mounting plate
+Info check.unplaced_device: =WTP+CAB-H13 is not placed on a mounting plate
+Info check.unplaced_device: =WTP+CAB-H14 is not placed on a mounting plate
+Info check.unplaced_device: =WTP+CAB-H15 is not placed on a mounting plate
+Info check.unplaced_device: =WTP+CAB-H16 is not placed on a mounting plate
