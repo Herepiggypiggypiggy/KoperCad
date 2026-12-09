@@ -40,8 +40,14 @@ $Repo = 'Herepiggypiggypiggy/kopercad'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Docs = [Environment]::GetFolderPath('MyDocuments')
 if (-not $Out) {
+    # Documents can be a network share where the folder does not exist yet: create it, and say so when
+    # the share cannot be written and the results go to the local profile instead.
     $base = Join-Path $Docs 'KoperCAD-tests\results'
-    if (-not (Test-Path $base)) { $base = Join-Path $env:LOCALAPPDATA 'KoperCAD-tests\results' }
+    try { New-Item -ItemType Directory -Force -Path $base | Out-Null }
+    catch {
+        $base = Join-Path $env:LOCALAPPDATA 'KoperCAD-tests\results'
+        Write-Host "NOTE: $Docs is not writable here; results go to $base"
+    }
     $Out = Join-Path $base $Stamp
 }
 $Work = Join-Path $env:LOCALAPPDATA "KoperCAD-tests\work\$Stamp"
@@ -53,7 +59,7 @@ $script:AppRoot = $null; $script:Src = $null; $script:BuildInfo = ''
 function Say($text) {
     $line = "{0}  {1}" -f (Get-Date -Format 'HH:mm:ss'), $text
     Write-Host $line
-    Add-Content -Path $Log -Value $line
+    Add-Content -Path $Log -Value $line -Encoding UTF8
 }
 # status: pass, fail, skip (could not run, with the reason), info
 function Record($id, $title, $status, $detail) {
@@ -180,10 +186,11 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
         finally { Remove-Item Env:KOPERCAD_PROFILE_DIR -ErrorAction SilentlyContinue }
         $logs = Get-ChildItem $prof -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
         $line = $null
-        if ($logs) { $line = Select-String -Path $logs.FullName -Pattern 'graphics adapter' | Select-Object -First 1 }
+        if ($logs) { $line = Select-String -Path $logs.FullName -Pattern 'Using graphics adapter' | Select-Object -First 1 }
         if (-not $closed) { throw "did not close when asked (window title '$title')" }
-        if (-not $line) { throw "window title '$title', but no 'graphics adapter' line in a log under $prof" }
-        if ($line.Line -match 'Basic Render|llvmpipe|WARP|software') { throw "software adapter: $($line.Line.Trim())" }
+        if (-not $line) { throw "window title '$title', but no 'Using graphics adapter' line in a log under $prof" }
+        # Only the adapter the app selected counts: the log also lists every adapter it found, Microsoft Basic Render Driver included.
+        if ($line.Line -match 'Basic Render|llvmpipe|WARP|software|Microsoft Basic') { throw "software adapter: $($line.Line.Trim())" }
         $line.Line.Trim()
     }
     Step 'CLI-02' 'Examples build and export (PDF, xlsx, CSV) on Windows paths' {
@@ -192,13 +199,13 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
         $n = 0
         foreach ($id in 'motor-starter', 'pump-station', 'conveyor-line') {
             $proj = Join-Path $dir "$id.kopercad"
-            & $Cli example build $id -o $proj *>> $Log; if ($LASTEXITCODE -ne 0) { throw "example build $id exit $LASTEXITCODE" }
-            & $Cli export pdf $proj -o (Join-Path $dir "$id.pdf") *>> $Log; if ($LASTEXITCODE -ne 0) { throw "export pdf $id exit $LASTEXITCODE" }
-            & $Cli export reports $proj -o (Join-Path $dir "$id.xlsx") *>> $Log; if ($LASTEXITCODE -ne 0) { throw "export reports $id exit $LASTEXITCODE" }
+            & $Cli example build $id -o $proj *>&1 | Out-File -Append -Encoding utf8 -FilePath $Log; if ($LASTEXITCODE -ne 0) { throw "example build $id exit $LASTEXITCODE" }
+            & $Cli export pdf $proj -o (Join-Path $dir "$id.pdf") *>&1 | Out-File -Append -Encoding utf8 -FilePath $Log; if ($LASTEXITCODE -ne 0) { throw "export pdf $id exit $LASTEXITCODE" }
+            & $Cli export reports $proj -o (Join-Path $dir "$id.xlsx") *>&1 | Out-File -Append -Encoding utf8 -FilePath $Log; if ($LASTEXITCODE -ne 0) { throw "export reports $id exit $LASTEXITCODE" }
             foreach ($f in "$id.pdf", "$id.xlsx") { if ((Get-Item (Join-Path $dir $f)).Length -lt 1000) { throw "$f is empty" } }
             $n++
         }
-        & $Cli export devices (Join-Path $dir 'motor-starter.kopercad') -o (Join-Path $dir 'devices.csv') --delimiter ';' *>> $Log
+        & $Cli export devices (Join-Path $dir 'motor-starter.kopercad') -o (Join-Path $dir 'devices.csv') --delimiter ';' *>&1 | Out-File -Append -Encoding utf8 -FilePath $Log
         if ($LASTEXITCODE -ne 0) { throw "export devices exit $LASTEXITCODE" }
         Copy-Item $dir (Join-Path $Out 'exports') -Recurse -Force
         "$n examples built, each exported to PDF and xlsx; CSV written"
@@ -224,7 +231,7 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
     Step 'FNT-01' 'Font pack installs per user (scripts\install-font-pack.ps1)' {
         $ErrorActionPreference = 'Continue'
         $tmp = Join-Path $Work 'fontprofile'; $env:KOPERCAD_PROFILE_DIR = $tmp
-        try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Src 'scripts\install-font-pack.ps1') -Pack Hebrew *>> $Log; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" } }
+        try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Src 'scripts\install-font-pack.ps1') -Pack Hebrew *>&1 | Out-File -Append -Encoding utf8 -FilePath $Log; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" } }
         finally { Remove-Item Env:KOPERCAD_PROFILE_DIR -ErrorAction SilentlyContinue }
         $f = @(Get-ChildItem $tmp -Recurse -Include *.ttf, *.otf -ErrorAction SilentlyContinue)
         if ($f.Count -eq 0) { throw "no font file under $tmp" }

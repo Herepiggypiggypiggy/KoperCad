@@ -1,0 +1,64 @@
+# Planted defects for the design review course (KOP-401). `kopercad-cli example defects pump-station`
+# builds the flawed project; the clean example, its golden files and its gates do not change.
+schema = 1
+example = "pump-station"
+
+[[defect]]
+id = "D1"
+kind = "calculation"
+subject = "=PMP-W0"
+finding = "The incoming supply cable W0 has 2.5 mm2 cores behind a 25 A main switch; it needs 10 mm2"
+[[defect.edit]]
+op = "core_mm2"
+cable = "=PMP-W0"
+mm2 = 2.5
+
+[[defect]]
+id = "D2"
+kind = "safety"
+subject = "=PMP+FLD-M1"
+finding = "Pump 1 has no protective earth: the PE wire from drive U1 to the motor terminal is missing"
+[[defect.edit]]
+op = "remove_wire"
+from = "=PMP+CAB-U1:PE2"
+to = "=PMP+CAB-X1:1PE"
+
+[[defect]]
+id = "D3"
+kind = "emc"
+subject = "=PMP+CAB-U1"
+finding = "Drive U1 is not bonded to the mounting plate, so its filter and motor cable screen have no low impedance return"
+[[defect.edit]]
+op = "set_property"
+target = "=PMP+CAB-U1"
+key = "emc.bonded"
+value = false
+
+[[defect]]
+id = "D4"
+kind = "naming"
+subject = "=PMP+CAB-K7"
+finding = "The pump 2 running lamp is tagged K7; a lamp is an H device, K is a relay or contactor"
+[[defect.edit]]
+op = "set_tag"
+device = "=PMP+CAB-H2"
+tag = "=PMP+CAB-K7"
+
+[[defect]]
+id = "D5"
+kind = "layout"
+subject = "=PMP+CAB-K12"
+finding = "The drive 1 fault relay K12 is not placed on the mounting plate"
+[[defect.edit]]
+op = "unplace"
+device = "=PMP+CAB-K12"
+
+[[defect]]
+id = "D6"
+kind = "documentation"
+subject = "=PMP+FLD-M2"
+finding = "Pump 2 motor M2 has no description, so the device list shows a blank for it"
+[[defect.edit]]
+op = "set_description"
+device = "=PMP+FLD-M2"
+text = ""
