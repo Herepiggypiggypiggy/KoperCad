@@ -267,7 +267,7 @@ impl NovoApp {
         super::panel::dialog(ctx, "Electrical inputs", [560.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                crate::app::window_help::add(ui.ctx(), 
+                crate::app::window_help::add(ui.ctx(),
                     "The numbers the standards rules and the calculations read. A blank box is \
 unknown and is never guessed; results that need it say so.",
                 );

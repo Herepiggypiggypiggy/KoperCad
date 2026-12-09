@@ -273,7 +273,7 @@ impl NovoApp {
         super::panel::dialog(ctx, "Protection", [920.0, 600.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                crate::app::window_help::add(ui.ctx(), 
+                crate::app::window_help::add(ui.ctx(),
                     "Trip curves of the protective devices on one log-log plot, the selectivity \
 between each device and the one behind it, and the short-circuit rating of the panel. Everything is \
 read from the project; the fault current box writes the supply value back as one undo step. A \
