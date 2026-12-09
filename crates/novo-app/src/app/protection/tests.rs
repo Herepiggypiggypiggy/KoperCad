@@ -234,3 +234,58 @@ fn the_curves_tab_draws_cable_and_motor_curves_behind_the_devices() {
     d.app.protection.shown.clear();
     d.frame();
 }
+
+#[test]
+fn maker_data_on_the_parts_reaches_the_map_and_a_bad_entry_is_shown() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    let find = |d: &Drive, t: &str| {
+        d.doc()
+            .project()
+            .devices()
+            .find(|dev| dev.tag.to_string() == t)
+            .unwrap()
+            .id
+    };
+    let (f1, f2) = (find(&d, "=A1+CAB-F1"), find(&d, "=A1+CAB-F2"));
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Maker data", |tx| {
+            for (device, rated) in [(f1, 25.0), (f2, 6.3)] {
+                tx.update::<Device>(device, |dev| {
+                    dev.properties
+                        .insert("rated_current_a".into(), Value::Float(rated));
+                    dev.properties
+                        .insert("breaking_capacity_ka".into(), Value::Float(50.0));
+                })?;
+            }
+            tx.update::<Device>(f1, |dev| {
+                dev.properties
+                    .insert("type_designation".into(), Value::Text("FUSE-X".into()));
+            })?;
+            tx.update::<Device>(f2, |dev| {
+                dev.properties.insert(
+                    "selectivity_pairs".into(),
+                    Value::Text("FUSE-X=T; broken".into()),
+                );
+            })
+        })
+        .unwrap();
+    d.app.run(&ctx, Action::Protection);
+    d.app.protection.tab = super::Tab::Map;
+    d.frame();
+    d.frame();
+    let results = d.app.protection.results.as_ref().expect("analysed");
+    assert!(
+        results.map.cells.iter().any(|c| !c.is_estimate()),
+        "the part's table decides the pair"
+    );
+    assert_eq!(d.app.protection.project_notes.len(), 1);
+    assert!(
+        d.app.protection.parts_rows == 0 || d.app.protection.project_notes[0].contains("broken")
+    );
+}
