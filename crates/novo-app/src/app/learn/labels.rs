@@ -153,6 +153,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("handover.anyway", "Hand over anyway"),
     ("protection.tab.curves", "Curves tab"),
     ("protection.tab.selectivity", "Selectivity tab"),
+    ("protection.tab.map", "Map tab"),
     ("protection.tab.rating", "Panel rating tab"),
     ("protection.supply", "Fault current box"),
     ("calc.tab.circuits", "Circuits tab"),

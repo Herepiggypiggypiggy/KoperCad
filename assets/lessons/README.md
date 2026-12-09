@@ -32,6 +32,22 @@ assets/lessons/
    need the running program's commands and anchors run in `novo-app`.
 5. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
 
+## Claims: numbers and app strings
+
+A lesson that quotes a number with a unit ("600 mm", "34.5 W") or a "quoted app string" (a toast,
+a legend, a message) says something about the engines, and the engines can change. The scorecard
+column `claims` is `missing` until `claims.toml` lists a test that checks the quote:
+
+```toml
+[claims]
+my-lesson = ["crates/novo-app/src/app/lesson/claims_tests.rs::my_lesson_quotes_the_losses"]
+```
+
+Write the test next to the others in `crates/novo-app/src/app/lesson/claims*_tests.rs` (or any test that
+really asserts the quoted value), name it in `claims.toml` as `<path from the repo root>::<test>`, then
+run `kopercad-cli lesson baseline --update`. `cargo test -p novo-learn` fails when an entry names a
+lesson or test that does not exist. Bold names of buttons are not claims; the lint checks those anchors.
+
 ## Rules that save a review
 
 - Teach the key first: write `{key:command.id}`, never the key itself.
@@ -39,3 +55,13 @@ assets/lessons/
 - Every string a person reads belongs in the file, so it can get a `_nl` twin (`title_nl`, `text_nl`).
 - A step you want checked needs an `expect`; a step with none is a reading step with a Next button.
 - Give every action step a `solve`, so the replay test and "Show me how" can run it.
+
+## When an example changes under a lesson
+
+`kopercad-cli lesson drift [<lesson-id>]` builds the project each lesson opens (`@example`,
+`@example:<id>` from its spec, or its `project.json`) and checks every device, pin and page that a
+`solve` step names. It prints the step and the missing name with the tags the project has instead, and
+exits with 1 when something is gone. The same sentence is appended to a failing step in the replay test.
+Names after the first step that may create devices or pages (a `place`, `feed_row`, `tee`, `cable`, or a
+command outside `view.`/`tool.`/`nav.`/`select.`) are not checked, because the lesson may be drawing them.
+A test in `novo-cli` fails when a shipped lesson drifts. Fix the lesson, never the check.

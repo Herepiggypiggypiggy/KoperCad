@@ -25,6 +25,7 @@ pub(in crate::app) mod report;
 mod stopping;
 #[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
+pub(in crate::app) mod risk;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
