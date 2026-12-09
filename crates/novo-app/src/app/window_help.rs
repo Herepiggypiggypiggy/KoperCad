@@ -18,6 +18,10 @@ fn building_id(name: &str) -> egui::Id {
     egui::Id::new(("window_help_building", name))
 }
 
+fn scoped_id() -> egui::Id {
+    egui::Id::new("window_help_scoped")
+}
+
 fn shown_id(name: &str) -> egui::Id {
     egui::Id::new(("window_help_shown", name))
 }
@@ -26,6 +30,10 @@ fn shown_id(name: &str) -> egui::Id {
 pub(super) fn scope<R>(ctx: &egui::Context, name: &str, f: impl FnOnce() -> R) -> R {
     let previous: Option<String> = ctx.data(|d| d.get_temp(current_id()));
     ctx.data_mut(|d| {
+        let seen = d.get_temp_mut_or_default::<Vec<String>>(scoped_id());
+        if !seen.iter().any(|n| n == name) {
+            seen.push(name.to_owned());
+        }
         d.insert_temp(current_id(), name.to_owned());
         d.insert_temp(building_id(name), Vec::<String>::new());
     });
@@ -101,6 +109,20 @@ pub(super) fn note(ui: &mut egui::Ui, text: &str) {
 /// The help text of the window `name` as of its last frame.
 pub(super) fn text(ctx: &egui::Context, name: &str) -> Option<String> {
     ctx.data(|d| d.get_temp(shown_id(name)))
+}
+
+/// Every window that has been built so far, with the help text it showed on
+/// its last frame (`None` when it has no "?"). The help audit reads this.
+#[cfg(test)]
+pub(super) fn built(ctx: &egui::Context) -> Vec<(String, Option<String>)> {
+    let names: Vec<String> = ctx.data(|d| d.get_temp(scoped_id())).unwrap_or_default();
+    names
+        .into_iter()
+        .map(|n| {
+            let t = text(ctx, &n);
+            (n, t)
+        })
+        .collect()
 }
 
 /// A "?" with `text` in a popup, for a strip or card that has no header.

@@ -113,7 +113,10 @@ impl NovoApp {
             format!("Issue revision {}", draft.index)
         };
         let modal = super::panel::modal(ctx, "issue_revision", shown, [380.0, 0.0], |ui| {
-            ui.weak("Freezes the pages as they are now and keeps a copy to compare with.");
+            crate::app::window_help::add(
+                ui.ctx(),
+                "Freezes the pages as they are now and keeps a copy to compare with.",
+            );
             ui.add_space(8.0);
             ui.label("What changed");
             let text = ui.add(

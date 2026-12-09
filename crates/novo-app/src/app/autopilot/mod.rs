@@ -181,6 +181,12 @@ impl NovoApp {
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Shows what the program would fill in (sizes, colours, wire numbers), each \
+with the reason from the calculations. Accept row by row or all at once. Nothing is written until \
+you accept, and what is written is one undo step.",
+                );
                 rules_section(ui, &WireRules::of(project), &mut rule_edits);
                 body(ui, &mut state, &mut apply);
             });

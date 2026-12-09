@@ -212,6 +212,12 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(ui.ctx(), 
+                    "Pick the risk graph for the required performance level, describe each \
+subsystem (category, channel parts with MTTFd or B10d, DCavg, CCF) and read PFHd and the achieved \
+PL against the requirement. A calculation aid, not a certification. Copy as text puts the result \
+in the documentation.",
+                );
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound

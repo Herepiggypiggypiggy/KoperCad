@@ -61,6 +61,11 @@ impl NovoApp {
                     .min(ui.available_width())
                     .max(120.0);
                 ui.set_max_width(wrap_at);
+                crate::app::window_help::add(ui.ctx(), 
+                    "Choose the standards the project is built to and read the compliance \
+report. Save it as PDF or HTML for a customer. The rules are in our own words with clause pointers: \
+read the clauses in your own licensed copy.",
+                );
                 novo_theme::widgets::section_label(ui, "Check against");
                 ui.horizontal(|ui| {
                     for set in StandardSet::ALL {

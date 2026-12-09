@@ -682,6 +682,11 @@ impl NovoApp {
             .closable()
             .height(560.0)
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ui.ctx(),
+                    "Where the selected device is drawn, its part, and every other property. \
+Tag and description are edited in place, each edit one undo step.",
+                );
                 inspector_body(ui, info, candidates, state, tag_id, description_id, actions);
             });
         if super::panel::take_closed(ctx, "inspector") {
@@ -709,6 +714,11 @@ impl NovoApp {
         .dock_by_default()
         .fixed_open()
         .show(ctx, |ui| {
+            super::window_help::add(
+                ui.ctx(),
+                "With nothing selected the inspector shows the open page. Select a device \
+to see where it is drawn, its part and its properties.",
+            );
             ui.horizontal(|ui| {
                 let heading = match &page {
                     Some((name, _)) => format!("Page {name}"),

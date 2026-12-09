@@ -139,7 +139,8 @@ impl NovoApp {
             "Describe devices from parts",
             [760.0, 560.0],
             |ui| {
-                ui.weak(
+                crate::app::window_help::add(
+                    ui.ctx(),
                     "A recipe writes the description of one kind of device from its part data. \
                      [ ] marks a piece that is left out when its data is unknown; nothing is guessed.",
                 );
