@@ -1,0 +1,23 @@
+@title Simulate motor start: Setup, Run, Result and Display sections with the shared Run bar
+@area Simulate
+@sizes 1366x768 1920x1080
+# Simulation panel contract (readiness plan 5.2): the motor start window has the four sections, a Quick, Balanced,
+# Thorough choice, one Run button and an Auto switch, and the key numbers carry the "estimate" pill.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 20
+key ctrl+k
+wait 3
+text Simulate motor start
+wait 4
+key Enter
+wait 30
+expect "Setup"
+expect "Run"
+expect "Result"
+expect "Display"
+expect "Balanced"
+expect "Auto"
+expect "Up to speed"
+expect "estimate"
+shot motor-start-sections
+check_layout
