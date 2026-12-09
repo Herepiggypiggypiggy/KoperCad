@@ -76,6 +76,36 @@ impl Bench {
             .unwrap();
     }
 
+    fn feed(
+        &mut self,
+        name: &str,
+        kind: novo_core::PotentialKind,
+        volts: Option<f64>,
+        ik_ka: Option<f64>,
+    ) -> SymbolId {
+        let lib = novo_symbols::Library::builtin().unwrap();
+        let sym = lib
+            .get(novo_editor::potential::FEED_SYMBOL)
+            .unwrap()
+            .clone();
+        self.x += 200.0;
+        let (page, at) = (self.page, Point::new(self.x, 100.0));
+        self.doc
+            .transact("feed", |tx| {
+                let potential = edit::find_or_add_potential(tx, name, kind, volts)?;
+                if let Some(ik) = ik_ka {
+                    tx.set_property(potential, "short_circuit_ka", Some(ik.into()))?;
+                }
+                let options = PlaceOptions {
+                    potential: Some(potential),
+                    ..PlaceOptions::new()
+                };
+                edit::place(tx, page, &sym, Placement::at(at), &options)
+            })
+            .unwrap()
+            .0
+    }
+
     fn analyse(&self) -> Analysis {
         let p = self.doc.project();
         analyse(p, &p.netlist(), &PoleState::all_open())
@@ -248,5 +278,145 @@ fn issues_name_the_sagging_and_the_overloaded_transformer() {
         check(b.doc.project())
             .iter()
             .all(|p| p.kind != ProblemKind::TransformerRegulation)
+    );
+}
+
+#[test]
+fn the_supply_behind_the_primary_adds_to_the_drop() {
+    use novo_core::PotentialKind;
+    let mut b = Bench::new();
+    let t = transformer(&mut b, 1000.0, 230.0, Some((6.0, 3.0)));
+    let live = b.feed("L", PotentialKind::Line, Some(230.0), Some(1.0));
+    let neutral = b.feed("N", PotentialKind::Neutral, None, None);
+    b.wire((live, "1"), (t, "1.2"));
+    b.wire((neutral, "1"), (t, "1.1"));
+    lamp(&mut b, t, 800.0, 230.0);
+    // The supply: 230 V / 1 kA = 0.23 ohm, X/R 10, same voltage on both
+    // sides, so the factor is 1.
+    let z = 0.23f64;
+    let rs = z / (1.0f64 + 100.0).sqrt();
+    let (r, zr, zx) = (66.125f64, 1.5870 + rs, 2.7488 + 10.0 * rs);
+    let want = 230.0 * r / ((r + zr).powi(2) + zx * zx).sqrt();
+    let got = b.voltage(t, "L+");
+    assert!((got - want).abs() < 0.06, "{got} vs {want}");
+    let a = b.analyse();
+    let flow = &a.transformers[0];
+    assert_eq!(flow.upstream_ik_ka, Some(1.0));
+    assert!((flow.secondary_ik_ka - 230.0 / (zr.hypot(zx)) / 1000.0).abs() < 1e-4);
+    assert!(
+        a.notes
+            .iter()
+            .any(|n| n.text.contains("supply behind the primary"))
+    );
+}
+
+fn three_phase(b: &mut Bench, group: Option<&str>) -> SymbolId {
+    let t = b.put("iec/transformers/transformer_3ph_coil");
+    b.set(t, sources::SECONDARY_VOLTAGE_V, 400.0);
+    b.set(t, "rated_power_va", 400_000.0);
+    b.set(t, "uk_percent", 4.0);
+    b.set(t, "ukr_percent", 1.0);
+    if let Some(g) = group {
+        let device = b.device(t);
+        b.doc
+            .transact("group", |tx| {
+                tx.set_property(device, "vector_group", Some(g.into()))
+            })
+            .unwrap();
+    }
+    b.refresh();
+    t
+}
+
+#[test]
+fn the_vector_group_shifts_the_secondary_and_sets_the_earth_fault_current() {
+    let mut b = Bench::new();
+    let t = three_phase(&mut b, Some("Dyn11"));
+    let p = b.doc.project();
+    let netlist = p.netlist();
+    let a = analyse(p, &netlist, &PoleState::all_open());
+    let arg = |pin: &str| {
+        let i = p.symbol(t).unwrap().pin_index(pin).unwrap();
+        let net = netlist.net_of(Endpoint::pin(t, i)).unwrap();
+        a.net(net).ac.arg().to_degrees()
+    };
+    // Clock 11: the secondary lags 330 degrees, which is 30 ahead.
+    let wrap = |d: f64| (d + 540.0).rem_euclid(360.0) - 180.0;
+    assert!((wrap(arg("2U") - 30.0)).abs() < 0.5, "{}", arg("2U"));
+    assert!(
+        (wrap(arg("2V") - (30.0 - 120.0))).abs() < 0.5,
+        "{}",
+        arg("2V")
+    );
+    assert!(
+        (wrap(arg("2W") - (30.0 + 120.0))).abs() < 0.5,
+        "{}",
+        arg("2W")
+    );
+    // Ik3 at 400 V, uk 4 %: 14.43 kA; Dyn11 gives the same to earth.
+    let flow = &a.transformers[0];
+    assert!(
+        (flow.secondary_ik_ka - 14.434).abs() < 0.02,
+        "{}",
+        flow.secondary_ik_ka
+    );
+    assert!((flow.ik1_ka.unwrap() - 14.434).abs() < 0.03);
+    assert_eq!(flow.group.unwrap().clock, 11);
+    // A star-star group limits it: Z0 is ten times Z1.
+    let mut b = Bench::new();
+    three_phase(&mut b, Some("Yyn0"));
+    let a = b.analyse();
+    assert!(a.transformers[0].ik1_ka.unwrap() < 5.0);
+    // No group: said, and no shift.
+    let mut b = Bench::new();
+    three_phase(&mut b, None);
+    let a = b.analyse();
+    assert!(a.transformers[0].ik1_ka.is_none());
+    assert!(a.notes.iter().any(|n| n.text.contains("no vector group")));
+}
+
+/// A 1 kVA 230 V transformer behind a one-pole breaker of `amps` and curve
+/// `curve`, supplied 230 V.
+fn behind_breaker(amps: f64, curve: &str) -> Vec<String> {
+    use novo_checks::{ProblemKind, check};
+    use novo_core::PotentialKind;
+    let mut b = Bench::new();
+    let t = transformer(&mut b, 1000.0, 230.0, Some((6.0, 3.0)));
+    let q = b.put("iec/protection/mcb_1p");
+    b.set(q, "rated_current_a", amps);
+    let device = b.device(q);
+    b.doc
+        .transact("curve", |tx| {
+            tx.set_property(device, "trip_curve", Some(curve.into()))
+        })
+        .unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(230.0), None);
+    let neutral = b.feed("N", PotentialKind::Neutral, None, None);
+    b.wire((live, "1"), (q, "1"));
+    b.wire((q, "2"), (t, "1.2"));
+    b.wire((neutral, "1"), (t, "1.1"));
+    lamp(&mut b, t, 100.0, 230.0);
+    check(b.doc.project())
+        .into_iter()
+        .filter(|p| p.kind == ProblemKind::TransformerRegulation)
+        .map(|p| p.message)
+        .collect()
+}
+
+#[test]
+fn magnetising_inrush_is_judged_against_the_breaker_ahead() {
+    // 1 kVA at 230 V: 4.35 A rated, inrush 13 x = 56 A at first, decaying
+    // in 0.1 s. A 6 A B breaker (magnetic 18 to 30 A) trips on it; a 6 A D
+    // breaker (60 A or more) does not.
+    let b6 = behind_breaker(6.0, "B");
+    assert!(
+        b6.iter()
+            .any(|m| m.contains("magnetising inrush") && m.contains("will trip")),
+        "{b6:?}"
+    );
+    let d6 = behind_breaker(6.0, "D");
+    assert!(
+        !d6.iter().any(|m| m.contains("magnetising inrush")),
+        "{d6:?}"
     );
 }
