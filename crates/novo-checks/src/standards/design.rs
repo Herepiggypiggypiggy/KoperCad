@@ -108,6 +108,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::TransformerTap,
             ProblemKind::TransformerRegulation,
             ProblemKind::MotorStart,
+            ProblemKind::StarterCoordination,
         ],
         source: "Supply short-circuit current and impedance stated in Project settings, device ratings and breaking capacities from the devices and their parts, wire lengths from the drawing or routing, motor nameplate current.",
         assumptions: "Short-circuit currents follow a simplified method (supply, transformer and cable impedance, no motor contribution beyond what is stated). Protective device curves come from the part data; without a curve the check skips the device and says so. Selectivity and SCCR are models, see the Basis table.",
