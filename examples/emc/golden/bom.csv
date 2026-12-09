@@ -1,25 +1,31 @@
 Bill of materials
 Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
-1,1,Generic,CABLE-4G0.75-UNSCREENED,CABLE-4G0.75-UNSCREENED,"Motor cable 4G0.75 mm², unscreened (the EMC example's deliberate weak point)",0,"=""=A1+CAB-W2"""
-2,1,Generic,CABLE-4G4,CABLE-4G4,Supply cable 4G4 mm²,25,"=""=A1-W0"""
-3,1,Generic,PLC-AI-4CH,PLC-AI-4CH,"PLC analog input module, 4 channels, 0 to 10 V / 4 to 20 mA",,"=""=A1+CAB-A2"""
-4,1,Generic,PLC-CPU-24VDC,PLC-CPU-24VDC,"PLC CPU, 24 V DC supply, digital I/O on board",,"=""=A1+CAB-A1"""
-5,1,Generic,VFD-2K2-400V,VFD-2K2-400V,"Frequency converter 2.2 kW, 400 V, built-in EMC filter class C3",,"=""=A1+CAB-U1"""
-6,1,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",12,"=""=A1-W1"""
-7,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=A1+CAB-G1"""
-8,12,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=A1+CAB-X0:L, =A1+CAB-X0:L1, =A1+CAB-X0:L2, =A1+CAB-X0:L3, =A1+CAB-X0:N, =A1+CAB-X1:1, =A1+CAB-X1:2, =A1+CAB-X1:3, =A1+CAB-X2:1, =A1+CAB-X2:2, =A1+CAB-X2:3, =A1+CAB-X3:1"""
-9,3,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=A1+CAB-X0:PE, =A1+CAB-X1:PE, =A1+CAB-X2:PE"""
-10,1,Siemens,1LE1003-0EB42-2AA4,1LE1003,"Three phase induction motor SIMOTICS GP, 2.2 kW, 4 pole, IE3",,"=""=A1+FLD-M1"""
-11,1,Siemens,3NW7033,3NW7033,"Cylindrical fuse holder 10 x 38 mm, 3 pole",,"=""=A1+CAB-F1"""
-12,1,Siemens,3RT2016-1AP01,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO",,"=""=A1+CAB-K1"""
-13,1,Siemens,3RU2116-1FB0,3RU2116,"Thermal overload relay S00, 3.5 to 5 A, 1 NO + 1 NC",,"=""=A1+CAB-F2"""
-14,1,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"=""=A1+CAB-S0"""
-15,1,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=A1+CAB-S1"""
-16,1,Siemens,5SY6106-7,5SY6106-7,"Miniature circuit breaker 1 pole, C 6 A, 6 kA",,"=""=A1+CAB-F3"""
+1,1,Generic,BUS-NODE-RS485,BUS-NODE-RS485,Next RS-485 bus node (the far end of the fieldbus cable),,"=""=A1+FLD-A4"""
+2,1,Generic,CABLE-2X0.75-SCREENED,CABLE-2X0.75-SCREENED,"Signal cable 2x0.75 mm², screened",15,"=""=A1-W4"""
+3,2,Generic,CABLE-4G0.75-UNSCREENED,CABLE-4G0.75-UNSCREENED,"Motor cable 4G0.75 mm², unscreened (the EMC example's deliberate weak point)",8,"=""=A1-W3, =A1+CAB-W2"""
+4,1,Generic,CABLE-4G4,CABLE-4G4,Supply cable 4G4 mm²,25,"=""=A1-W0"""
+5,1,Generic,PLC-AI-4CH,PLC-AI-4CH,"PLC analog input module, 4 channels, 0 to 10 V / 4 to 20 mA",,"=""=A1+CAB-A2"""
+6,1,Generic,PLC-CPU-24VDC,PLC-CPU-24VDC,"PLC CPU, 24 V DC supply, digital I/O on board",,"=""=A1+CAB-A1"""
+7,1,Generic,PLC-RIO-24VDC,PLC-RIO-24VDC,"PLC remote I/O station, 24 V DC, PROFINET ring",,"=""=A1+CAB-A3"""
+8,1,Generic,VFD-2K2-400V,VFD-2K2-400V,"Frequency converter 2.2 kW, 400 V, built-in EMC filter class C3",,"=""=A1+CAB-U1"""
+9,1,Generic,XMTR-4-20MA,XMTR-4-20MA,"Pressure transmitter, 2-wire 4 to 20 mA, 24 V DC loop",,"=""=A1+FLD-B1"""
+10,1,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",12,"=""=A1-W1"""
+11,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=A1+CAB-G1"""
+12,13,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=A1+CAB-X0:L, =A1+CAB-X0:L1, =A1+CAB-X0:L2, =A1+CAB-X0:L3, =A1+CAB-X0:N, =A1+CAB-X1:1, =A1+CAB-X1:2, =A1+CAB-X1:3, =A1+CAB-X2:1, =A1+CAB-X2:2, =A1+CAB-X2:3, =A1+CAB-X3:1, =A1+CAB-X3:2"""
+13,3,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=A1+CAB-X0:PE, =A1+CAB-X1:PE, =A1+CAB-X2:PE"""
+14,2,Siemens,1LE1003-0EB42-2AA4,1LE1003,"Three phase induction motor SIMOTICS GP, 2.2 kW, 4 pole, IE3",,"=""=A1+FLD-M1, =A1+FLD-M2"""
+15,1,Siemens,3NW7033,3NW7033,"Cylindrical fuse holder 10 x 38 mm, 3 pole",,"=""=A1+CAB-F1"""
+16,1,Siemens,3RT2016-1AP01,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO",,"=""=A1+CAB-K1"""
+17,1,Siemens,3RU2116-1FB0,3RU2116,"Thermal overload relay S00, 3.5 to 5 A, 1 NO + 1 NC",,"=""=A1+CAB-F2"""
+18,1,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"=""=A1+CAB-S0"""
+19,1,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=A1+CAB-S1"""
+20,1,Siemens,5SY6106-7,5SY6106-7,"Miniature circuit breaker 1 pole, C 6 A, 6 kA",,"=""=A1+CAB-F3"""
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by
 "=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e1
 "=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e1
-"=""+CAB""",1,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,e2
-"=""+CAB""",1,,"Lock nut M20, 24 mm across flats",typical,e2
+"=""+CAB""",2,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3"
+"=""+CAB""",2,,"Lock nut M20, 24 mm across flats",typical,"e2, e3"
+"=""+CAB""",1,,"Cable gland EMC M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e4
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e4

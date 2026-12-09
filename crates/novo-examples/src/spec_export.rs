@@ -279,6 +279,8 @@ pub fn export(project: &Project, id: &str) -> Exported {
                         symbol: key(s),
                         at: [o.x, o.y],
                         tag,
+                        channel: symbol_text(project, s, novo_plc::card::CHANNEL),
+                        signal: symbol_text(project, s, novo_plc::card::SIGNAL),
                     });
                 }
             }
@@ -414,6 +416,15 @@ pub fn export(project: &Project, id: &str) -> Exported {
                     .filter(|(k, _)| !reserved.contains(&k.as_str()))
                     .filter_map(|(k, v)| num(v).map(|n| (k.clone(), n)))
                     .collect(),
+                text_props: p
+                    .properties
+                    .iter()
+                    .filter(|(k, _)| k.starts_with("plc."))
+                    .filter_map(|(k, v)| match v {
+                        novo_core::Value::Text(t) => Some((k.clone(), t.clone())),
+                        _ => None,
+                    })
+                    .collect(),
                 generic: true,
                 reason: "exported from a built project: replace with a catalogue part".into(),
             }
@@ -442,10 +453,12 @@ pub fn export(project: &Project, id: &str) -> Exported {
             props: d
                 .properties
                 .iter()
+                .filter(|(k, _)| !k.starts_with("plc."))
                 .filter_map(|(k, v)| num(v).map(|n| (k.clone(), n)))
                 .collect(),
             article: article.flatten(),
             catalog: catalog_part.flatten(),
+            plc: (d.kind == novo_core::DeviceKind::Plc).then(|| plc_card(&d.properties)),
         });
     }
     let mut cable_parts = Vec::new();
@@ -538,4 +551,33 @@ fn tidy(text: &str) -> String {
         }
     }
     out
+}
+
+/// A text property of a symbol, or empty.
+fn symbol_text(project: &Project, symbol: &SymbolInstance, key: &str) -> String {
+    let _ = project;
+    match symbol.properties.get(key) {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    }
+}
+
+/// The card data of a PLC device.
+fn plc_card(p: &novo_core::Properties) -> crate::spec::PlcCardSpec {
+    use novo_plc::card as c;
+    let int = |k: &str| match p.get(k) {
+        Some(novo_core::Value::Int(n)) => Some(*n),
+        _ => None,
+    };
+    let text = |k: &str| match p.get(k) {
+        Some(novo_core::Value::Text(t)) => Some(t.clone()),
+        _ => None,
+    };
+    crate::spec::PlcCardSpec {
+        station: text(c::STATION).unwrap_or_default(),
+        slot: int(c::SLOT),
+        start_i: int(c::START_INPUT),
+        start_q: int(c::START_OUTPUT),
+        channels: text(c::CHANNELS),
+    }
 }

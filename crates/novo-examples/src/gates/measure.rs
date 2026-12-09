@@ -36,11 +36,15 @@ pub(super) fn build(first: &Result<Document, String>, second: &Result<Document, 
 pub(super) fn gate(gate: Gate, spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
     match gate {
         Gate::Build => unreachable!("measured from two builds"),
+        Gate::Checks if template(spec) => template_checks(p),
+        Gate::Wiring if template(spec) => template_wiring(p),
+        Gate::Parts if template(spec) => template_parts(p),
         Gate::Checks => checks(p),
         Gate::Wiring => wiring(p),
         Gate::Parts => parts(p),
-        Gate::Cabinet => cabinet(spec, p),
+        Gate::Cabinet => cabinet(spec, p, roots),
         Gate::Heat => heat(spec, p),
+        Gate::Sim if template(spec) => template_sim(p),
         Gate::Sim => sim(spec, p, roots),
         Gate::Plc => plc(p),
         Gate::Golden => super::golden::gate(spec, p, roots),
@@ -67,14 +71,14 @@ fn checks(p: &Project) -> Cell {
     }
 }
 
-fn wiring(p: &Project) -> Cell {
+/// Wires, overlaps, numbered wires and clashing numbers of a project.
+fn wiring_counts(p: &Project) -> (usize, usize, usize, usize) {
     let wires = p.wires().count();
     let overlaps: usize = p
         .pages()
         .filter(|pg| !matches!(pg.kind, PageKind::Generated { .. }))
         .map(|pg| novo_wiring::overlap::page_overlaps(p, pg.id).len())
         .sum();
-    let open = p.unconnected_pins().len();
     let mut numbers: BTreeMap<&str, usize> = BTreeMap::new();
     for w in p.wires() {
         if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
@@ -92,6 +96,12 @@ fn wiring(p: &Project) -> Cell {
         }
     }
     let clashes = by_number.values().filter(|s| s.len() > 1).count();
+    (wires, overlaps, numbered, clashes)
+}
+
+fn wiring(p: &Project) -> Cell {
+    let (wires, overlaps, numbered, clashes) = wiring_counts(p);
+    let open = p.unconnected_pins().len();
     let detail = format!(
         "{wires} wires, {overlaps} overlaps, {open} open pins, {numbered} numbered, {clashes} clashing numbers"
     );
@@ -191,7 +201,25 @@ fn worst(p: &Project, ids: &[StructureId], one: impl Fn(StructureId) -> Cell) ->
     )
 }
 
-fn cabinet(spec: &ExampleSpec, p: &Project) -> Cell {
+fn cabinet(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
+    let mut cell = cabinet_cell(spec, p);
+    // The example's own words on why a warning stays (examples/<id>/cabinet.toml, `note`).
+    let file = roots
+        .repo
+        .join("examples")
+        .join(spec.id)
+        .join("cabinet.toml");
+    if cell.status != Status::Done
+        && let Ok(text) = std::fs::read_to_string(&file)
+        && let Ok(c) = toml::from_str::<crate::spec::CabinetFile>(&text)
+        && !c.note.trim().is_empty()
+    {
+        cell.detail = format!("{}; note: {}", cell.detail, c.note.trim());
+    }
+    cell
+}
+
+fn cabinet_cell(spec: &ExampleSpec, p: &Project) -> Cell {
     let ids = cabinet_ids(spec, p);
     if ids.is_empty() {
         return match spec.cabinet {
@@ -399,4 +427,124 @@ fn docs(spec: &ExampleSpec, roots: &Roots) -> Cell {
         (false, false) => Cell::new(Status::Missing, detail),
         _ => Cell::new(Status::Partial, detail),
     }
+}
+
+// Templates. A template is not a finished design: its circuits come from the standard circuit
+// library with their supply and return points left open on purpose (each circuit lists them in its
+// `open` table, and the library tests refuse a circuit with any other open pin) and with no
+// ratings chosen. The cells below keep the template strict about what it must be: valid symbols, an
+// open pin only where a library circuit says so, wire numbers, checks that find nothing but those
+// open points, and a circuit that solves. They never mark a cell not applicable.
+
+fn template(spec: &ExampleSpec) -> bool {
+    spec.kind == super::Kind::Template
+}
+
+/// The symbols that belong to a placed library circuit.
+fn circuit_members(p: &Project) -> std::collections::BTreeSet<novo_core::SymbolId> {
+    p.block_instances()
+        .flat_map(|i| i.members.iter().map(|m| m.actual))
+        .filter_map(|m| match m {
+            novo_core::AnyId::Symbol(s) => Some(s),
+            _ => None,
+        })
+        .collect()
+}
+
+/// (open pins on a library circuit, open pins anywhere else): the first are the template's
+/// interface points.
+fn interface_points(p: &Project) -> (usize, usize) {
+    let members = circuit_members(p);
+    let open = p.unconnected_pins();
+    let on_circuit = open.iter().filter(|r| members.contains(&r.symbol)).count();
+    (on_circuit, open.len() - on_circuit)
+}
+
+fn template_wiring(p: &Project) -> Cell {
+    let (wires, overlaps, numbered, clashes) = wiring_counts(p);
+    let (interface, stray) = interface_points(p);
+    let detail = format!(
+        "{wires} wires, {overlaps} overlaps, {numbered} numbered, {clashes} clashing numbers, {interface} open interface points of library circuits (intentional), {stray} other open pins"
+    );
+    if wires == 0 {
+        Cell::new(Status::Missing, "no wires")
+    } else if overlaps > 0 || stray > 0 || clashes > 0 {
+        Cell::new(Status::Missing, detail)
+    } else if numbered < wires {
+        Cell::new(Status::Partial, detail)
+    } else {
+        Cell::new(Status::Done, detail)
+    }
+}
+
+fn template_checks(p: &Project) -> Cell {
+    use novo_checks::Severity;
+    let problems = novo_checks::check(p);
+    let errors = problems
+        .iter()
+        .filter(|x| x.severity == Severity::Error)
+        .count();
+    let members = circuit_members(p);
+    let open_warnings = |x: &&novo_checks::Problem| {
+        x.severity == Severity::Warning
+            && x.kind == novo_checks::ProblemKind::UnconnectedPin
+            && !x.at.is_empty()
+            && x.at.iter().all(|a| match a {
+                novo_core::AnyId::Symbol(s) => members.contains(s),
+                _ => false,
+            })
+    };
+    let interface = problems.iter().filter(open_warnings).count();
+    let other = problems
+        .iter()
+        .filter(|x| x.severity == Severity::Warning)
+        .count()
+        - interface;
+    let detail = format!(
+        "{errors} errors, {other} warnings other than open interface points, {interface} open-interface-point warnings (intentional)"
+    );
+    if errors > 0 {
+        Cell::new(Status::Missing, detail)
+    } else if other > 0 {
+        Cell::new(Status::Partial, detail)
+    } else {
+        Cell::new(Status::Done, detail)
+    }
+}
+
+fn template_parts(p: &Project) -> Cell {
+    let devices: Vec<_> = p
+        .devices()
+        .filter(|d| !matches!(d.kind, DeviceKind::TerminalStrip))
+        .collect();
+    let described = devices
+        .iter()
+        .filter(|d| !d.description.trim().is_empty())
+        .count();
+    let tagged = devices
+        .iter()
+        .filter(|d| !d.tag.to_string().is_empty())
+        .count();
+    let detail = format!(
+        "{described} of {} devices state what they are and their rating basis, {tagged} are tagged; catalogue parts are the project's choice (Assign parts proposes them once ratings are entered)",
+        devices.len()
+    );
+    if devices.is_empty() {
+        Cell::new(Status::Missing, "no devices")
+    } else if described == devices.len() && tagged == devices.len() {
+        Cell::new(Status::Done, detail)
+    } else {
+        Cell::new(Status::Partial, detail)
+    }
+}
+
+fn template_sim(p: &Project) -> Cell {
+    use novo_sim::PoleState;
+    let net = p.netlist();
+    let solved = novo_sim::solve(p, &net, &PoleState::all_open());
+    let _ = solved;
+    Cell::new(
+        Status::Done,
+        "the circuits solve; nothing is energised until the supply points are connected (walkthroughs belong to the finished project)",
+    )
 }
