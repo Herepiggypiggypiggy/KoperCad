@@ -1,0 +1,392 @@
+[[wire]]
+page = "2"
+from = "f1:1"
+to = "s4:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f2:1"
+to = "s4:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f3:1"
+to = "s4:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s4:2"
+to = "s5:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s4:4"
+to = "s5:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s4:6"
+to = "s5:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s5:2"
+to = "s6:L1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s5:4"
+to = "s6:L2"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s5:6"
+to = "s6:L3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f7:1"
+to = "s6:PE"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s6:U"
+to = "t8:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s6:V"
+to = "t9:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s6:W"
+to = "t10:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s6:PE2"
+to = "t11:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "t8:2"
+to = "s14:U1"
+mm2 = 1.5
+cable = "=VNT-W11"
+
+[[wire]]
+page = "2"
+from = "t9:2"
+to = "s14:V1"
+mm2 = 1.5
+cable = "=VNT-W11"
+
+[[wire]]
+page = "2"
+from = "t10:2"
+to = "s14:W1"
+mm2 = 1.5
+cable = "=VNT-W11"
+
+[[wire]]
+page = "2"
+from = "t11:2"
+to = "s14:PE"
+mm2 = 1.5
+cable = "=VNT-W11"
+
+[[wire]]
+page = "2"
+from = "f13:1"
+to = "t12:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "t12:2"
+to = "s14:PE"
+mm2 = 1.5
+via = [[72.0, 224.0]]
+cable = "=VNT-W11"
+
+[[wire]]
+page = "3"
+from = "f15:1"
+to = "s18:1"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "f16:1"
+to = "s18:3"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "f17:1"
+to = "s18:5"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "s18:2"
+to = "s19:1"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "s18:4"
+to = "s19:3"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "s18:6"
+to = "s19:5"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "s19:2"
+to = "t21:1"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "s19:4"
+to = "t22:1"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "s19:6"
+to = "t23:1"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "f20:1"
+to = "t24:1"
+mm2 = 2.5
+
+[[wire]]
+page = "3"
+from = "t21:2"
+to = "s25:U1"
+mm2 = 1.5
+cable = "=VNT-W12"
+
+[[wire]]
+page = "3"
+from = "t22:2"
+to = "s25:V1"
+mm2 = 1.5
+cable = "=VNT-W12"
+
+[[wire]]
+page = "3"
+from = "t23:2"
+to = "s25:W1"
+mm2 = 1.5
+cable = "=VNT-W12"
+
+[[wire]]
+page = "3"
+from = "t24:2"
+to = "s25:PE"
+mm2 = 1.5
+cable = "=VNT-W12"
+
+[[wire]]
+page = "4"
+from = "f26:1"
+to = "s27:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s27:12"
+to = "s28:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s28:12"
+to = "j34"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j34"
+to = "s29:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j34"
+to = "s30:13"
+mm2 = 0.75
+via = [[56.0, 88.0]]
+
+[[wire]]
+page = "4"
+from = "s29:14"
+to = "j35"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s30:14"
+to = "j35"
+mm2 = 0.75
+via = [[56.0, 120.0]]
+
+[[wire]]
+page = "4"
+from = "j35"
+to = "s31:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s31:12"
+to = "s32:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s32:A2"
+to = "f33:1"
+mm2 = 0.75
+via = [[40.0, 172.0], [48.0, 172.0], [48.0, 188.0], [40.0, 188.0]]
+
+[[wire]]
+page = "4"
+from = "f36:1"
+to = "s37:23"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s37:24"
+to = "s38:X1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s38:X2"
+to = "f39:1"
+mm2 = 0.75
+via = [[88.0, 84.0], [96.0, 84.0], [96.0, 100.0], [88.0, 100.0]]
+
+[[wire]]
+page = "4"
+from = "f40:1"
+to = "s41:21"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s41:22"
+to = "s42:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s42:12"
+to = "j48"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j48"
+to = "s43:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j48"
+to = "s44:13"
+mm2 = 0.75
+via = [[166.0, 88.0]]
+
+[[wire]]
+page = "4"
+from = "s43:14"
+to = "j49"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s44:14"
+to = "j49"
+mm2 = 0.75
+via = [[166.0, 120.0]]
+
+[[wire]]
+page = "4"
+from = "j49"
+to = "s45:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s45:12"
+to = "s46:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s46:A2"
+to = "f47:1"
+mm2 = 0.75
+via = [[150.0, 172.0], [158.0, 172.0], [158.0, 188.0], [150.0, 188.0]]
+
+[[wire]]
+page = "4"
+from = "f50:1"
+to = "s51:23"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s51:24"
+to = "s52:X1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s52:X2"
+to = "f53:1"
+mm2 = 0.75
+via = [[198.0, 84.0], [206.0, 84.0], [206.0, 100.0], [198.0, 100.0]]
+
+[[cable]]
+tag = "=VNT-W11"
+cores = ["U", "V", "W", "GNYE", "SH"]
+mm2 = 1.5
+length_m = 18.0
+description = "Supply fan motor cable"
+shields = ["SH"]
+
+[[cable]]
+tag = "=VNT-W12"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 22.0
+description = "Extract fan motor cable"

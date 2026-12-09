@@ -165,6 +165,10 @@ pub(crate) enum Cmd {
     /// what it holds, print the scorecard (docs/examples/PIPELINE.md).
     #[command(subcommand)]
     Example(Example),
+    /// The lessons: list them, measure them, keep the scorecard from getting worse, start a new
+    /// one, retire a bad one (docs/learning/PIPELINE.md).
+    #[command(subcommand)]
+    Lesson(Lesson),
     /// Judge the circuits of a supply described in a JSON file: cable
     /// rating, voltage drop, breaking capacity, short-circuit withstand,
     /// disconnection and protective conductor, each Pass, Fail or Unknown.
@@ -262,6 +266,60 @@ pub(crate) enum Example {
         /// Write to this file instead of standard output.
         #[arg(short, long)]
         output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum Lesson {
+    /// List the lessons with status, steps and grade.
+    List {
+        /// The lessons folder.
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Every lesson against every quality column, as Markdown.
+    Scorecard {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// Write to this file instead of standard output.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// The rewrite queue: lessons worst first, with the columns to fix.
+    Queue {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Compare with `baseline.txt`; exits with 1 when a lesson got worse. `--update` records
+    /// the better state.
+    Baseline {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        #[arg(long)]
+        update: bool,
+    },
+    /// Write the skeleton of a new lesson to `<dir>/<id>/` (never over an existing folder).
+    New {
+        /// Lowercase id (`pump-station-tour`).
+        id: String,
+        /// The track from tracks.toml.
+        #[arg(long, default_value = "start")]
+        track: String,
+        /// The spec-built example the lesson starts from.
+        #[arg(long, default_value = "motor-starter")]
+        example: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Withdraw a lesson: status becomes `retired`, with the lesson that replaces it and why.
+    Retire {
+        id: String,
+        #[arg(long)]
+        by: String,
+        #[arg(long)]
+        reason: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
     },
 }
 
