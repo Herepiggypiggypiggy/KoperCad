@@ -534,15 +534,17 @@ mod store_tests {
 
     #[test]
     fn inputs_survive_the_stored_form() {
-        let mut s = StopInputs::default();
-        s.function = Function::Sto;
-        s.device = Device::Guard;
-        s.lock = Lock::PowerLocked;
-        s.coding = Coding::Low;
+        let mut s = StopInputs {
+            function: Function::Sto,
+            device: Device::Guard,
+            lock: Lock::PowerLocked,
+            coding: Coding::Low,
+            series: 3,
+            gravity: true,
+            high: false,
+            ..StopInputs::default()
+        };
         s.axis.assist_nm = -4.0;
-        s.series = 3;
-        s.gravity = true;
-        s.high = false;
         let back = StopInputs::from_stored(&s.to_stored());
         assert_eq!(back.to_stored(), s.to_stored());
         assert_eq!(back.function, Function::Sto);

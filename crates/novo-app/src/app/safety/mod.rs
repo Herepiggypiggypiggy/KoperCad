@@ -23,6 +23,7 @@ pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
 mod stopping;
+#[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 
 /// How a part's reliability is given.

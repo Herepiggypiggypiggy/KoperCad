@@ -185,13 +185,9 @@ pub fn check_interlock(f: &InterlockFacts) -> Vec<Finding> {
     if f.series_count > 1 {
         add(
             &mut out,
-            if f.high_integrity && f.series_count > 4 {
-                Severity::Error
-            } else {
-                Severity::Warning
-            },
+            Severity::Warning,
             format!(
-                "{} devices in series hide each other's faults: lower the diagnostic coverage in the calculation or monitor each one separately",
+                "{} devices in series hide each other's faults: the diagnostic coverage falls and can limit the level to PL d or c; wire each one on its own input or use devices with their own diagnostics",
                 f.series_count
             ),
         );
@@ -298,7 +294,7 @@ mod tests {
             ..Default::default()
         };
         let v = check_interlock(&f);
-        assert!(has(&v, "6 devices in series", Severity::Error));
+        assert!(has(&v, "6 devices in series", Severity::Warning));
         assert!(has(&v, "shut inside", Severity::Error));
     }
 
