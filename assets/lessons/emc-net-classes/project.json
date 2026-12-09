@@ -440,6 +440,7 @@
       "properties": {
         "depth_mm": 42.5,
         "height_mm": 47.5,
+        "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.7999999999999998,
         "terminal_part.feedthrough": 152,
@@ -457,6 +458,7 @@
       "properties": {
         "depth_mm": 42.5,
         "height_mm": 47.5,
+        "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.2,
         "terminal_part.feedthrough": 152,
@@ -474,6 +476,7 @@
       "properties": {
         "depth_mm": 42.5,
         "height_mm": 47.5,
+        "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.2,
         "terminal_part.feedthrough": 152,
@@ -491,6 +494,7 @@
       "properties": {
         "depth_mm": 42.5,
         "height_mm": 47.5,
+        "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 0.3,
         "terminal_part.feedthrough": 152,
