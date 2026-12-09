@@ -77,20 +77,29 @@ exist and not be retired); `retired_reason` is one line. Delete the folder one r
 A rewrite PR retires the old lesson and lands the new one together, so the Learn window never
 loses a topic.
 
-## 6. Rewrite order
+## 6. Rewrite order and track prompts
 
-`kopercad-cli lesson queue` lists lessons worst first. Tracks for the rewrite (one thread each,
-like M1-M5 for examples):
+`kopercad-cli lesson queue` lists lessons worst first. One thread per track, like M1-M5 for
+examples. Every track thread: read this document, `docs/design/learning-modules.md`,
+`assets/lessons/README.md` and `docs/examples/PIPELINE.md`; for each lesson in scope rebuild it on a
+spec-built base (`project = "@example:<id>"` or `@blank`), drive its row to done in every column,
+write Dutch twins, keep or extend the claims tests for any number or string it quotes, retire the
+old lesson with `lesson retire <old> --by <new>` in the same PR when the rewrite gets a new id (or
+rewrite in place when the topic and id stay), run `lesson baseline --update`, and attach QA
+evidence (scenarios in the 200-209 block, both sizes, clicking chip steps for real). Each PR names
+where the learner finds the lesson (Learn window, path, topic) and attaches the scorecard diff.
+Never edit a replay or claims test to hide a stale lesson; fix the lesson. Do not touch the
+welcome screen or help audit (onboarding thread owns them) and do not change other tracks'
+lessons. If a lesson needs a feature the app lacks, mark it `early` with a GAP note and report it.
 
-| Track | Lessons | Base example |
-| --- | --- | --- |
-| L1 Start | placing-parts, wiring-modes, potentials, time-savers, drawing-standard, your-project-file, wire-it, tags-and-pages | `@blank`, motor-starter |
-| L2 Circuits | motor-starter, cross-references, live-view, blocks-and-macros, star-delta-starter, reversing-starter, safety-circuit, predict-the-starter, the three "won't" fault lessons | motor-starter, roller-door |
-| L3 Terminals, cables, PLC | terminal-strips, terminals-in-depth, connection-screens, interruption-points, cables-and-shields, wire-numbers, plc-io, plc-panel | pump-station, plc-cabinet |
-| L4 Outputs | design-checks, standards-check, generated-pages, wire-list-and-bom, revisions-and-compare, pdf-export, spreadsheets, handover-package, dxf-and-backgrounds | motor-starter, pump-station |
-| L5 Cabinet | cabinet-layout, rails-and-ducts, wire-routing, cut-lengths, panel-labels, panel-plate-drawing, enclosure-door-and-depth, heat-and-sizing, cooling-*, cooler-layout, workshop-pack, work-cards, kitting | right-sized spec examples |
-| L6 3D, EMC, machines | view-3d, editing-in-3d, build-order-3d, simulate-3d, emc-*, crane-hoist, conveyor-line, commissioning, wire-test, safety-functions | crane, conveyor-line, motor-control-centre |
+| Track | Lessons to rewrite (retire the old text) | Build on | Notes |
+| --- | --- | --- | --- |
+| L1 Start | placing-parts, wiring-modes, potentials, time-savers, drawing-standard, your-project-file, wire-it, tags-and-pages, autopilot-wires, build-mode | `@blank`, motor-starter | Current auto-wire default route, current Place tool and keymap; the first lesson must work in under 6 minutes from an empty page |
+| L2 Circuits | motor-starter, cross-references, live-view, blocks-and-macros, star-delta-starter, reversing-starter, safety-circuit, predict-the-starter, coil-wont-pull-in, motor-wont-hold, motor-wont-stop | motor-starter, roller-door | Keep the three fault lessons as challenges; Cogs for custom devices where it fits |
+| L3 Terminals, cables, PLC | terminal-strips, terminals-in-depth, connection-screens, interruption-points, cables-and-shields, wire-numbers, plc-io, plc-panel | pump-station, plc-cabinet | Cable entries (E1-E4) and the numbering scheme belong in cables and wire numbers |
+| L4 Outputs | design-checks, standards-check, generated-pages, wire-list-and-bom, revisions-and-compare, pdf-export, spreadsheets, handover-package, dxf-and-backgrounds, parts-library | motor-starter, pump-station | Output centre and current handover set; quote only numbers the claims tests back |
+| L5 Cabinet | cabinet-layout, rails-and-ducts, wire-routing, cut-lengths, panel-labels, panel-plate-drawing, enclosure-door-and-depth, heat-and-sizing, cooling-advice, cooling-what-if, cooler-layout, workshop-pack, work-cards, kitting | right-sized spec examples (`fit` engine) | Heat and airflow panel, right-sized enclosures, Place all; replaces the frozen wire-routing project that six lessons borrow |
+| L6 3D, EMC, machines | view-3d, editing-in-3d, build-order-3d, simulate-3d, emc-net-classes, emc-on-the-plate, emc-fix-it, crane-hoist, conveyor-line, commissioning, wire-test, safety-functions, read-an-example | crane, conveyor-line, motor-control-centre | Machine and 3D worker; keep read-an-example as the model for spec-based lessons |
 
-Each track thread: rewrite on a spec base, retire the old lesson, raise the grade, bring Dutch to
-done. Open question for the onboarding thread: its welcome path should list lesson ids from here,
-not copy text.
+Open question for the onboarding thread: its welcome path should list lesson ids from here, not
+copy lesson text.
