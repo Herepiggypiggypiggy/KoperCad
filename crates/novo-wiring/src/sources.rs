@@ -46,7 +46,7 @@ pub const SECONDARY_VOLTAGE_V: &str = "secondary_voltage_v";
 /// tag or output voltage changes later.
 pub const OWNER: &str = "source.pin";
 
-fn owner_key(instance: SymbolId, pin: u16) -> String {
+pub(crate) fn owner_key(instance: SymbolId, pin: u16) -> String {
     format!("{}:{pin}", instance.raw())
 }
 

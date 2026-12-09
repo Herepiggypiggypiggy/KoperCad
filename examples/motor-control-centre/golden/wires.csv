@@ -37,7 +37,7 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 47,"=""=MCC+CAB-Q4:2""","=""=MCC+CAB-K4:1""",L1,,6,,"=""=MCC+CAB/3.1""",350,routed,4 (estimate),ok (estimate),
 47,"=""=MCC+CAB-K4:1""","=""=MCC+CAB-K6:1""",L1,,6,,"=""=MCC+CAB/3.1""",236,routed,4 (estimate),ok (estimate),
 48,"=""=MCC+CAB-K4:2""","=""=MCC+CAB-X2:U1""",L1,,6,,"=""=MCC+CAB/3.1""",786,"routed, no depth",10 (estimate),"undersized: 6 mm² carries 24.6 A here, 25 A needed (21.5 A load, 25 A protective device =MCC+CAB-Q4)",
-48,"=""=MCC+CAB-X2:U1""","=""=MCC+FLD-M4:U1""",L1,,6,"=""=MCC-W4 U1""","=""=MCC+CAB/3.1""",18000,cable length,4 (estimate),ok (estimate),
+48,"=""=MCC+CAB-X2:U1""","=""=MCC+FLD-M4:U1""",L1,,6,"=""=MCC-W4 U1""","=""=MCC+CAB/3.1""",18000,cable length,10 (estimate),"undersized: 6 mm² carries 24.6 A here, 25 A needed (21.5 A load, 25 A protective device =MCC+CAB-Q4)",
 50,"=""=MCC+CAB-Q4:4""","=""=MCC+CAB-K4:3""",L2,,6,,"=""=MCC+CAB/3.2""",359,routed,,,
 50,"=""=MCC+CAB-K4:3""","=""=MCC+CAB-K6:3""",L2,,6,,"=""=MCC+CAB/3.2""",240,routed,,,
 51,"=""=MCC+CAB-K4:4""","=""=MCC+CAB-X2:V1""",L2,,6,,"=""=MCC+CAB/3.2""",805,"routed, no depth",4 (estimate),ok (estimate),

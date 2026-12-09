@@ -18,7 +18,7 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 330,
+  "next_id": 184,
   "parts": [
     {
       "id": 141,
@@ -3817,19 +3817,19 @@
         "door_angle_deg": 110.0,
         "door_hinge": "right",
         "door_inner_mm": 0.0,
-        "entry.e1": "bottom 82 900 M25",
-        "entry.e2": "bottom 275 900 M20",
+        "entry.e1": "bottom 52 450 M25",
+        "entry.e2": "bottom 175 450 M20",
         "front_clearance_mm": 1000.0,
-        "interior_depth_mm": 300.0,
-        "interior_height_mm": 1000.0,
-        "interior_width_mm": 600.0,
+        "interior_depth_mm": 297.0,
+        "interior_height_mm": 997.0,
+        "interior_width_mm": 597.0,
         "plate_setback_mm": 20.0
       }
     }
   ],
   "rails": [
     {
-      "id": 304,
+      "id": 158,
       "structure": 157,
       "x": 55.0,
       "y": 75.0,
@@ -3838,16 +3838,16 @@
       "properties": {}
     },
     {
-      "id": 305,
+      "id": 159,
       "structure": 157,
-      "x": 55.0,
+      "x": 423.0,
       "y": 302.5,
-      "length": 485.0,
+      "length": 117.0,
       "kind": "din_rail",
       "properties": {}
     },
     {
-      "id": 306,
+      "id": 160,
       "structure": 157,
       "x": 55.0,
       "y": 515.0,
@@ -3856,7 +3856,7 @@
       "properties": {}
     },
     {
-      "id": 307,
+      "id": 161,
       "structure": 157,
       "x": 55.0,
       "y": 633.75,
@@ -3865,7 +3865,7 @@
       "properties": {}
     },
     {
-      "id": 308,
+      "id": 162,
       "structure": 157,
       "x": 55.0,
       "y": 720.0,
@@ -3874,7 +3874,7 @@
       "properties": {}
     },
     {
-      "id": 309,
+      "id": 163,
       "structure": 157,
       "x": 55.0,
       "y": 866.25,
@@ -3883,7 +3883,7 @@
       "properties": {}
     },
     {
-      "id": 310,
+      "id": 164,
       "structure": 157,
       "x": 45.0,
       "y": 160.0,
@@ -3896,7 +3896,7 @@
       }
     },
     {
-      "id": 311,
+      "id": 165,
       "structure": 157,
       "x": 45.0,
       "y": 445.0,
@@ -3909,7 +3909,7 @@
       }
     },
     {
-      "id": 312,
+      "id": 166,
       "structure": 157,
       "x": 45.0,
       "y": 585.0,
@@ -3922,7 +3922,7 @@
       }
     },
     {
-      "id": 313,
+      "id": 167,
       "structure": 157,
       "x": 45.0,
       "y": 682.5,
@@ -3935,7 +3935,7 @@
       }
     },
     {
-      "id": 314,
+      "id": 168,
       "structure": 157,
       "x": 45.0,
       "y": 790.0,
@@ -3948,7 +3948,7 @@
       }
     },
     {
-      "id": 315,
+      "id": 169,
       "structure": 157,
       "x": 32.5,
       "y": 10.0,
@@ -3964,142 +3964,142 @@
   ],
   "cabinet_placements": [
     {
-      "id": 316,
+      "id": 170,
       "device": 23,
       "structure": 157,
       "x": 55.0,
       "y": 34.5,
-      "rail": 304,
+      "rail": 158,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 317,
+      "id": 171,
       "device": 27,
       "structure": 157,
       "x": 119.0,
       "y": 37.0,
-      "rail": 304,
+      "rail": 158,
       "rail_offset": 64.0,
       "properties": {}
     },
     {
-      "id": 318,
+      "id": 172,
       "device": 69,
       "structure": 157,
       "x": 174.0,
       "y": 30.0,
-      "rail": 304,
+      "rail": 158,
       "rail_offset": 119.0,
       "properties": {}
     },
     {
-      "id": 319,
+      "id": 173,
       "device": 110,
       "structure": 157,
       "x": 202.0,
       "y": 10.0,
-      "rail": 304,
+      "rail": 158,
       "rail_offset": 147.0,
       "properties": {}
     },
     {
-      "id": 320,
+      "id": 174,
       "device": 100,
       "structure": 157,
       "x": 433.0,
       "y": 180.0,
-      "rail": 305,
-      "rail_offset": 378.0,
+      "rail": 159,
+      "rail_offset": 10.0,
       "properties": {}
     },
     {
-      "id": 321,
+      "id": 175,
       "device": 112,
       "structure": 157,
       "x": 55.0,
       "y": 465.0,
-      "rail": 306,
+      "rail": 160,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 322,
+      "id": 176,
       "device": 114,
       "structure": 157,
       "x": 455.0,
       "y": 465.0,
-      "rail": 306,
+      "rail": 160,
       "rail_offset": 400.0,
       "properties": {}
     },
     {
-      "id": 323,
+      "id": 177,
       "device": 25,
       "structure": 157,
       "x": 55.0,
       "y": 605.0,
-      "rail": 307,
+      "rail": 161,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 324,
+      "id": 178,
       "device": 71,
       "structure": 157,
       "x": 55.0,
       "y": 705.0,
-      "rail": 308,
+      "rail": 162,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 325,
+      "id": 179,
       "device": 73,
       "structure": 157,
       "x": 95.0,
       "y": 705.0,
-      "rail": 308,
+      "rail": 162,
       "rail_offset": 40.0,
       "properties": {}
     },
     {
-      "id": 326,
+      "id": 180,
       "device": 15,
       "structure": 157,
       "x": 55.0,
       "y": 842.5,
-      "rail": 309,
+      "rail": 163,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 327,
+      "id": 181,
       "device": 16,
       "structure": 157,
       "x": 100.6,
       "y": 842.5,
-      "rail": 309,
+      "rail": 163,
       "rail_offset": 45.599999999999994,
       "properties": {}
     },
     {
-      "id": 328,
+      "id": 182,
       "device": 17,
       "structure": 157,
       "x": 135.8,
       "y": 842.5,
-      "rail": 309,
+      "rail": 163,
       "rail_offset": 80.80000000000001,
       "properties": {}
     },
     {
-      "id": 329,
+      "id": 183,
       "device": 18,
       "structure": 157,
       "x": 171.0,
       "y": 842.5,
-      "rail": 309,
+      "rail": 163,
       "rail_offset": 116.0,
       "properties": {}
     }

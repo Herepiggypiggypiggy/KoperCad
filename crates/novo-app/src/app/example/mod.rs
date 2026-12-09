@@ -6,9 +6,33 @@ use novo_core::{Document, Result as ModelResult};
 
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
+#[cfg(test)]
+pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
     EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, mcc, plc, pump,
 };
+
+/// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
+#[cfg(test)]
+pub(in crate::app) fn heat_scenario(
+    project: &novo_core::Project,
+    cab: novo_core::StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    let mut scenario = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    )
+    .ok()?
+    .scenario;
+    let (vents, seal) = crate::app::heat::openings_store::parse(
+        &crate::app::heat::openings_store::stored_text(project, cab),
+    );
+    let mut settings = crate::app::heat::settings::HeatSettings::default();
+    settings.load(vents, seal);
+    settings.apply(&mut scenario);
+    Some(scenario)
+}
 #[cfg(test)]
 pub(in crate::app) mod gallery;
 
@@ -166,6 +190,7 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests {
+    mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;

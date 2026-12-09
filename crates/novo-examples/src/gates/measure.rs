@@ -170,12 +170,15 @@ fn heat(spec: &ExampleSpec, p: &Project) -> Cell {
     let Some(id) = cabinet_id(spec, p) else {
         return Cell::new(Status::NotApplicable, "no panel in this example");
     };
-    let bridge = match scenario_from_project(p, id, &BridgeOptions::default()) {
-        Ok(b) => b,
-        Err(e) => return Cell::new(Status::Missing, format!("no heat scenario: {e:?}")),
+    let scenario = match crate::gallery::cooled_scenario(p, id) {
+        Some(s) => s,
+        None => match scenario_from_project(p, id, &BridgeOptions::default()) {
+            Ok(b) => b.scenario,
+            Err(e) => return Cell::new(Status::Missing, format!("no heat scenario: {e:?}")),
+        },
     };
     let result = match simulate_steady_with(
-        &bridge.scenario,
+        &scenario,
         Options {
             bands: false,
             advice: false,

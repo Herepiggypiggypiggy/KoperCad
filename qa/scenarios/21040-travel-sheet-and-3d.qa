@@ -5,7 +5,7 @@
 # 1791 is the 1366x768 walk-through, 1791b the same at 1920x1080 (the motor and the Live card buttons sit elsewhere there).
 open qa/fixtures/travel-brake-wind.novo
 wait 20
-click 249 377
+click 287 362
 wait 20
 shot motor-selected
 scroll 1160 500 -450

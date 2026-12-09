@@ -228,15 +228,20 @@ pub(in crate::app) fn selected_card(
     let r = project.get::<Rail>(RailId::from(id))?;
     let layout = novo_layout::model::load(project, structure)?;
     let mut ask = None;
-    let duct = r.kind == novo_core::RailKind::Duct;
     ui.separator();
     ui.strong(format!(
         "{} {} - {:.0} mm",
-        if duct { "Duct" } else { "Rail" },
+        match r.kind {
+            novo_core::RailKind::Duct => "Duct",
+            novo_core::RailKind::Busbar => "Busbar",
+            novo_core::RailKind::DinRail => "Rail",
+        },
         id,
         r.length
     ));
-    ui.weak(bar_line(r.length));
+    if r.kind != novo_core::RailKind::Busbar {
+        ui.weak(bar_line(r.length));
+    }
     ui.horizontal_wrapped(|ui| {
         for (end, label, tip) in [
             (
