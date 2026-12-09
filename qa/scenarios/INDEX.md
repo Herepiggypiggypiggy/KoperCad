@@ -884,6 +884,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
 | 247602-simulate-motor-start-panel-sections | Simulate motor start: Setup, Run, Result and Display sections with the shared Run bar | Simulate | both |  | 18 | - |
+| 247603-simulate-drive-run-panel-sections | Simulate drive run: Setup, Run, Result and Display sections with the shared run bar | Simulate | both |  | 24 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
 | 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 | env | 43 | - |
 | 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 | env | 35 | - |
@@ -980,6 +981,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
+| 26240-gallery-ventilation-unit | Example gate: Ventilation unit (example) | Examples | both | env | 30 | - |
+| 26241-gallery-water-treatment-plant | Example gate: Water treatment plant (example) | Examples | both | env | 30 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |

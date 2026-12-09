@@ -40,6 +40,7 @@ use novo_sim::is_motor;
 use super::hoist_run::LiveCircuit;
 use super::live::LiveView;
 use super::{Level, NovoApp};
+use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section, switch};
 
 /// Most ticks run in one frame, so a slow frame cannot snowball.
 const MAX_TICKS: usize = 40;
@@ -50,6 +51,8 @@ pub(crate) struct DriveRun {
     pub(super) open: bool,
     active: Option<Active>,
     duty: DutyUi,
+    /// Display section: the controller's line under each row is hidden.
+    hide_controller: bool,
     /// Why the last start did not run, or what it found.
     notice: Vec<(Level, String)>,
 }
@@ -934,6 +937,7 @@ impl NovoApp {
         let live_on = self.wb.live.on;
         let hoist_props = hoist_properties(doc.project());
         let mut duty = std::mem::take(&mut self.wb.sim_windows.drive_run.duty);
+        let mut hide_controller = self.wb.sim_windows.drive_run.hide_controller;
         if let Some(job) = duty.job.as_ref() {
             match job.rx.try_recv() {
                 Ok(result) => {
@@ -1047,6 +1051,7 @@ impl NovoApp {
                      the drive ramps its frequency, the motor follows with its current fed back, \
                      and the end limits you bound open their contacts at their position.",
                 );
+                sim_section(ui, "drive_run", SimSection::Setup, true, |ui| {
                 if names.is_empty() {
                     ui.weak("No axis, drive hoist or winch yet");
                     super::window_help::add(
@@ -1058,23 +1063,30 @@ impl NovoApp {
                 } else {
                     ui.label(format!("In this project: {}", names.join(", ")));
                 }
-                ui.horizontal(|ui| {
-                    if !live_on && ui.button("Switch on Live").clicked() {
-                        live_toggle = true;
-                    }
-                    let can = live_on && !names.is_empty();
-                    if running {
-                        if ui.button("Stop").clicked() {
-                            stop = true;
+                if !live_on {
+                    ui.horizontal(|ui| {
+                        if ui.button("Switch on Live").clicked() {
+                            live_toggle = true;
                         }
-                    } else if ui.add_enabled(can, egui::Button::new("Start")).clicked() {
-                        start = true;
-                    }
-                    if !live_on {
                         ui.weak("Live is off");
                         super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
-                    }
+                    });
+                }
                 });
+                sim_section(ui, "drive_run", SimSection::Run, true, |ui| {
+                let state = if running {
+                    SimRunState::Continuous { caption: "Running" }
+                } else {
+                    SimRunState::Idle
+                };
+                let can = live_on && !names.is_empty();
+                ui.add_enabled_ui(running || can, |ui| {
+                    let out = sim_run_bar(ui, "Start", None, None, state);
+                    stop |= out.cancel;
+                    start |= out.run;
+                });
+                });
+                sim_section(ui, "drive_run", SimSection::Result, true, |ui| {
                 // Solid behind the notes: marks of the drawing must not run through them.
                 let palette = crate::theme::ui_palette();
                 let fit: Vec<&str> = notice
@@ -1104,7 +1116,7 @@ impl NovoApp {
                             ui.add_sized([ROW_TAG_WIDTH, 0.0], egui::Label::new(egui::RichText::new(tag).strong()));
                             ui.vertical(|ui| {
                                 ui.label(text);
-                                if let Some(list) = drivers.get(tag) {
+                                if !hide_controller && let Some(list) = drivers.get(tag) {
                                     ui.weak(format!(
                                         "Controller: {}",
                                         super::controller::machine::driver_line(list)
@@ -1132,6 +1144,12 @@ impl NovoApp {
                             duty_cycle_form(ui, &mut duty, &hoist_props);
                         });
                 }
+                });
+                sim_section(ui, "drive_run", SimSection::Display, true, |ui| {
+                    let mut controller = !hide_controller;
+                    switch(ui, &mut controller, "Controller line under each row");
+                    hide_controller = !controller;
+                });
                 ui.separator();
                 ui.label(egui::RichText::new("Model, not measurement. Not a safety function.").strong());
                 let mut model = String::from("Model, not measurement:");
@@ -1223,6 +1241,7 @@ impl NovoApp {
                 super::window_help::add(ui.ctx(), model);
             });
         self.wb.sim_windows.drive_run.duty = duty;
+        self.wb.sim_windows.drive_run.hide_controller = hide_controller;
         if flag_click.is_some() {
             self.wb.flags.open = flag_click;
         }
