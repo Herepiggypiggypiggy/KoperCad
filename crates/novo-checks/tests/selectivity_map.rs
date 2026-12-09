@@ -90,7 +90,10 @@ fn a_big_gap_in_ratings_is_selective_and_equal_ratings_are_not() {
         same.class
     );
     let ok = map.get(1, 2).unwrap();
-    assert_eq!(ok.class == CellClass::Selective, ok.limit_ka() >= 8.0 - 1e-9);
+    assert_eq!(
+        ok.class == CellClass::Selective,
+        ok.limit_ka() >= 8.0 - 1e-9
+    );
 }
 
 #[test]
@@ -178,7 +181,10 @@ fn type_1_against_a_type_2_need_is_a_problem_and_type_2_is_not() {
     set(&mut doc, ms.k1, &[("coordination_type", Value::Int(1))]);
     let p = problems(&doc);
     assert_eq!(p.len(), 1, "{p:?}");
-    assert!(p[0].contains("type 1") && p[0].contains("type 2 needed"), "{p:?}");
+    assert!(
+        p[0].contains("type 1") && p[0].contains("type 2 needed"),
+        "{p:?}"
+    );
     set(&mut doc, ms.k1, &[("coordination_type", Value::Int(2))]);
     assert!(problems(&doc).is_empty());
 }
@@ -196,7 +202,10 @@ fn a_type_tested_below_the_fault_current_is_a_problem() {
     );
     let p = problems(&doc);
     assert_eq!(p.len(), 1, "{p:?}");
-    assert!(p[0].contains("only up to 5 kA") && p[0].contains("10 kA"), "{p:?}");
+    assert!(
+        p[0].contains("only up to 5 kA") && p[0].contains("10 kA"),
+        "{p:?}"
+    );
     set(&mut doc, ms.k1, &[("coordination_ka", Value::Float(50.0))]);
     assert!(problems(&doc).is_empty());
 }

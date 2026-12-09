@@ -158,6 +158,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
 - `protection.tab.selectivity`: {ui:protection.tab.selectivity} shows **Selectivity tab**
+- `protection.tab.map`: {ui:protection.tab.map} shows **Map tab**
 - `protection.tab.rating`: {ui:protection.tab.rating} shows **Panel rating tab**
 - `protection.supply`: {ui:protection.supply} shows **Fault current box**
 - `calc.tab.circuits`: {ui:calc.tab.circuits} shows **Circuits tab**
