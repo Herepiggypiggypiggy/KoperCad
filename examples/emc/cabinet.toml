@@ -17,3 +17,16 @@ name = "e2"
 wall = "bottom"
 along = 0.5
 size = "M20"
+
+[[entry]]
+name = "e3"
+wall = "bottom"
+along = 0.75
+size = "M20"
+
+[[entry]]
+name = "e4"
+wall = "bottom"
+along = 0.9
+size = "M16"
+shield = true

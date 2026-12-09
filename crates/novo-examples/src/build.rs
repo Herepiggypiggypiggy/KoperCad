@@ -460,7 +460,28 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     crate::gallery::give_parts_their_data(tx)?;
     // The parts' data can state what a source gives (a power supply's output voltage): read it now,
     // so the example opens with the same derivation the app makes after its first edit.
-    novo_editor::sources::refresh(tx, &catalog).map(|_| ())
+    novo_editor::sources::refresh(tx, &catalog)?;
+    give_strips_a_limit(tx)
+}
+
+/// Terminal blocks are rated for about 100 C around them (feed-through blocks list -40 to +110 C),
+/// so the heat result can judge a strip like any other device. A planning value, not a part's
+/// data sheet: a strip that states its own limit keeps it.
+fn give_strips_a_limit(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let strips: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        .filter(|d| !d.properties.contains_key("max_ambient_c"))
+        .map(|d| d.id)
+        .collect();
+    for id in strips {
+        tx.update::<novo_core::Device>(id, |d| {
+            d.properties
+                .insert("max_ambient_c".into(), novo_core::Value::Float(100.0));
+        })?;
+    }
+    Ok(())
 }
 
 /// Names the project and states its supply.

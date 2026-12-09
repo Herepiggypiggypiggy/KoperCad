@@ -51,6 +51,44 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 55.0
 
 
+[[article]]
+id = "PLC-RIO-24VDC"
+description = "PLC remote I/O station, 24 V DC, PROFINET ring"
+size = [45.0, 100.0, 75.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no PLC)"
+
+[article.props]
+max_ambient_c = 55.0
+
+[[article]]
+id = "BUS-NODE-RS485"
+description = "Next RS-485 bus node (the far end of the fieldbus cable)"
+size = [35.0, 90.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+max_ambient_c = 55.0
+
+[[article]]
+id = "CABLE-2X0.75-SCREENED"
+description = "Signal cable 2x0.75 mm\u00b2, screened"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "XMTR-4-20MA"
+description = "Pressure transmitter, 2-wire 4 to 20 mA, 24 V DC loop"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
 [[device]]
 tag = "=A1+CAB-F1"
 description = "Main circuit fuses"
@@ -134,3 +172,34 @@ catalog = ["Lapp", "1119304"]
 [[cable_part]]
 tag = "=A1+CAB-W2"
 article = "CABLE-4G0.75-UNSCREENED"
+
+[[device]]
+tag = "=A1+CAB-A3"
+description = "PLC remote I/O"
+article = "PLC-RIO-24VDC"
+
+[[device]]
+tag = "=A1+FLD-A4"
+description = "RS-485 bus node"
+article = "BUS-NODE-RS485"
+
+[[device]]
+tag = "=A1+FLD-M2"
+description = "Drive motor 0.37 kW"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[device.props]
+power_kw = 0.37
+
+[[device]]
+tag = "=A1+FLD-B1"
+description = "Pressure transmitter"
+article = "XMTR-4-20MA"
+
+[[cable_part]]
+tag = "=A1-W3"
+article = "CABLE-4G0.75-UNSCREENED"
+
+[[cable_part]]
+tag = "=A1-W4"
+article = "CABLE-2X0.75-SCREENED"

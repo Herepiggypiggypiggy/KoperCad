@@ -309,7 +309,7 @@ kind = "symbol"
 page = "3"
 id = "s138"
 symbol = "iec/plc/analog_input"
-at = [200.0, 80.0]
+at = [200.0, 130.0]
 tag = "=A1+CAB-A2"
 
 [[element]]
@@ -317,9 +317,9 @@ kind = "terminal"
 page = "3"
 id = "s141"
 strip = "=A1+CAB-X3"
-name = "1"
+name = "2"
 symbol = "terminal"
-at = [120.0, 100.0]
+at = [128.0, 100.0]
 
 [[element]]
 kind = "feed"
@@ -355,3 +355,72 @@ page = "3"
 id = "s504"
 potential = "PE"
 at = [216.0, 20.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s140"
+symbol = "iec/plc/remote_io"
+at = [260.0, 40.0]
+tag = "=A1+CAB-A3"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s142"
+symbol = "iec/network/port_rs485"
+at = [200.0, 100.0]
+tag = "=A1+FLD-A4"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s505"
+potential = "=A1+CAB-G1:L+"
+at = [260.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s506"
+potential = "=A1+CAB-G1:L-"
+at = [268.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s507"
+potential = "PE"
+at = [276.0, 20.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s143"
+strip = "=A1+CAB-X3"
+name = "1"
+symbol = "terminal"
+at = [120.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s150"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 180.0]
+tag = "=A1+FLD-M2"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s152"
+symbol = "iec/sensors/transmitter"
+at = [120.0, 170.0]
+tag = "=A1+FLD-B1"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s508"
+potential = "=A1+CAB-G1:L+"
+at = [120.0, 80.0]
