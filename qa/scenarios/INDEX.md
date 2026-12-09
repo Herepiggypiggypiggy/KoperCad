@@ -71,7 +71,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 12b-ask-claude-question-1920 | (1920) Ask Claude asks a question instead of guessing, and the answer buttons work | Assistant | 1920x1080 | env | 31 | - |
 | 13-journey-cabinet | Journey: example project to placed, routed and cut-listed cabinet | Journeys | both |  | 44 | 42 |
 | 135-3d-cooler-layout-button | 3D Heat panel: Cooler layout opens its window in the 3D view and searches there | Heat | 1366x768 | env | 31 | - |
-| 135b-3d-cooler-layout-button-1920 | 3D Heat panel: Cooler layout opens its window in the 3D view and searches there | Heat | 1920x1080 | env | 31 | - |
+| 135b-3d-cooler-layout-button-1920 | 3D Heat panel: Cooler layout opens its window in the 3D view and searches there | Heat | 1920x1080 | env | 33 | - |
 | 136-cooler-layout-needs-plate | Cooler layout without a plate: the Cabinet says why and keeps saying it | Heat | both |  | 19 | - |
 | 13b-ask-claude-light-1920 | (1920) Ask Claude plan and change set cards in the light look | Assistant | 1920x1080 | env | 45 | - |
 | 14-cooler-layout | Cabinet heat: search for a cooler layout and apply it | Heat | both |  | 28 | - |
@@ -951,6 +951,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 260003-transformer-taps-edited-in-the-inspector-1920 | Transformers (1920x1080): a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1920x1080 |  | 28 | - |
 | 260004-transformer-follows-its-primary-tap | Live view: a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1366x768 |  | 7 | - |
 | 260005-transformer-follows-its-primary-tap-1920 | Live view (1920x1080): a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1920x1080 |  | 7 | - |
+| 260006-transformer-supply-off-its-primary-tap | Issues: a 400 V supply on the 380 V primary tap of a transformer is reported with the tap that fits | Checks | 1366x768 |  | 8 | - |
+| 260007-transformer-supply-off-its-primary-tap-1920 | Issues: a 400 V supply on the 380 V primary tap of a transformer is reported with the tap that fits (1920) | Checks | 1920x1080 |  | 8 | - |
 | 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |

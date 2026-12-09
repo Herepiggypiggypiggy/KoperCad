@@ -354,3 +354,82 @@ fn a_tap_added_on_the_primary_keeps_the_secondary_potentials_following_their_dev
     let w = b.wire((t, "L+"), (load, "L"));
     assert_eq!(b.potential_of(w), ("-T1:L+".to_owned(), Some(230.0)));
 }
+
+fn tap_findings(volts: f64, tap: &str) -> Vec<novo_checks::Problem> {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.primary
+        .iter_mut()
+        .find(|x| x.name == "1.2")
+        .unwrap()
+        .voltage = Some(400.0);
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    taps.primary.push(Tap::new("415", Some(415.0)));
+    b.set(t, &taps).unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(volts));
+    let neutral = b.feed("N", PotentialKind::Neutral, None);
+    b.wire((live, "1"), (t, tap));
+    b.wire((neutral, "1"), (t, "1.1"));
+    novo_checks::check(b.doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::TransformerTap)
+        .collect()
+}
+
+#[test]
+fn a_supply_on_the_wrong_primary_tap_is_reported_with_the_tap_that_fits() {
+    // 400 V on the 380 V tap is 5.3 % high; the 400 V end (1.2) fits.
+    let f = tap_findings(400.0, "380");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert_eq!(f[0].severity, novo_checks::Severity::Warning);
+    assert!(
+        f[0].message.contains("400 V on tap 380 (380 V)")
+            && f[0].message.contains("+5.3 %")
+            && f[0].message.contains("tap 1.2 (400 V) fits"),
+        "{}",
+        f[0].message
+    );
+    // 400 V is 3.6 % under the 415 V tap: inside the tolerance.
+    assert!(tap_findings(400.0, "415").is_empty());
+    assert!(tap_findings(400.0, "1.2").is_empty());
+    // 380 V on 415: 8.4 % low, and 380 fits.
+    let f = tap_findings(380.0, "415");
+    assert!(
+        f[0].message.contains("tap 380 (380 V) fits"),
+        "{}",
+        f[0].message
+    );
+}
+
+#[test]
+fn a_supply_on_two_primary_taps_and_an_unrated_tap_are_judged_as_they_are() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    let mut taps = b.taps(t);
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    b.set(t, &taps).unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(400.0));
+    let neutral = b.feed("N", PotentialKind::Neutral, None);
+    b.wire((live, "1"), (t, "380"));
+    b.wire((neutral, "1"), (t, "1.1"));
+    let kind = novo_checks::ProblemKind::TransformerTap;
+    let on = |b: &Bench| -> Vec<novo_checks::Problem> {
+        novo_checks::check(b.doc.project())
+            .into_iter()
+            .filter(|p| p.kind == kind)
+            .collect()
+    };
+    assert_eq!(on(&b).len(), 1);
+    // 1.2 has no stated voltage here, and it is wired too: two taps.
+    let live2 = b.feed("L", PotentialKind::Line, Some(400.0));
+    b.wire((live2, "1"), (t, "1.2"));
+    let f = on(&b);
+    assert_eq!(f.len(), 1);
+    assert!(
+        f[0].message.contains("more than one primary tap"),
+        "{}",
+        f[0].message
+    );
+}
