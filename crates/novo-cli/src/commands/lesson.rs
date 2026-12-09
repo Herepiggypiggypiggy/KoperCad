@@ -13,6 +13,11 @@ fn write_error(e: std::io::Error) -> Failure {
     Failure::new(exit::WRITE, format!("cannot write output: {e}"))
 }
 
+fn claims(dir: &Path) -> Result<scorecard::Claims, Failure> {
+    scorecard::Claims::from_dir(dir)
+        .map_err(|e| Failure::new(exit::PROBLEMS, format!("claims.toml: {e}")))
+}
+
 fn load(dir: &Path) -> Result<Catalog, Failure> {
     let (files, notes) = catalog::read_dir(dir).map_err(|e| {
         Failure::new(
@@ -40,7 +45,7 @@ fn valid_id(id: &str) -> bool {
 pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> {
     match command {
         Lesson::List { dir } => {
-            let rows = scorecard::scorecard(&load(&dir)?);
+            let rows = scorecard::scorecard(&load(&dir)?, &claims(&dir)?);
             for r in rows {
                 writeln!(
                     out,
@@ -55,7 +60,7 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             Ok(exit::OK)
         }
         Lesson::Scorecard { dir, output } => {
-            let text = scorecard::markdown(&scorecard::scorecard(&load(&dir)?));
+            let text = scorecard::markdown(&scorecard::scorecard(&load(&dir)?, &claims(&dir)?));
             match output {
                 Some(path) => std::fs::write(&path, text).map_err(|e| {
                     Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
@@ -66,7 +71,7 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
         }
         Lesson::Queue { dir } => {
             for (i, (id, grade, gaps)) in
-                scorecard::rewrite_queue(&scorecard::scorecard(&load(&dir)?))
+                scorecard::rewrite_queue(&scorecard::scorecard(&load(&dir)?, &claims(&dir)?))
                     .iter()
                     .enumerate()
             {
@@ -81,7 +86,7 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             Ok(exit::OK)
         }
         Lesson::Baseline { dir, update } => {
-            let rows = scorecard::scorecard(&load(&dir)?);
+            let rows = scorecard::scorecard(&load(&dir)?, &claims(&dir)?);
             let path = dir.join("baseline.txt");
             if update {
                 std::fs::write(&path, scorecard::baseline_text(&rows)).map_err(|e| {

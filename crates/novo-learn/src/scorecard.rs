@@ -56,7 +56,7 @@ impl Cell {
 }
 
 /// The quality dimensions, in column order. See PIPELINE.md section 3.
-pub const COLUMNS: [&str; 8] = [
+pub const COLUMNS: [&str; 9] = [
     "base",     // starts from a spec-built example or a project the build makes, not a frozen file
     "shape", // 5 to 14 steps, 12 minutes or less per ten steps, every step titled, last step reads
     "teaching", // each action step says how (`how`) and has a pointer, hints or a prediction
@@ -65,6 +65,7 @@ pub const COLUMNS: [&str; 8] = [
     "finished", // a finished version to compare against, where the lesson builds something
     "dutch", // every title, text and how line has a Dutch twin
     "current", // status is ready (not early, draft, retired)
+    "claims", // every quoted number with a unit or app string is backed by a claims test (claims.toml)
 ];
 
 /// One lesson's measured row.
@@ -73,7 +74,7 @@ pub struct Row {
     pub id: String,
     pub status: Status,
     pub steps: usize,
-    pub cells: [Cell; 8],
+    pub cells: [Cell; 9],
 }
 
 impl Row {
@@ -98,6 +99,130 @@ impl Row {
     }
 }
 
+/// `assets/lessons/claims.toml`: which tests back the numbers and app strings a lesson quotes.
+///
+/// ```toml
+/// [claims]
+/// heat-and-sizing = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_heat_lesson_losses"]
+/// ```
+///
+/// Each value is `<path from the repository root>::<test function>`. A test in
+/// `tests/repo_lessons.rs` fails when an entry names a lesson or test that does not exist.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Claims {
+    pub tests: BTreeMap<String, Vec<String>>,
+}
+
+impl Claims {
+    pub fn parse(text: &str) -> Result<Claims, String> {
+        #[derive(serde::Deserialize)]
+        struct File {
+            #[serde(default)]
+            claims: BTreeMap<String, Vec<String>>,
+        }
+        let file: File = toml::from_str(text).map_err(|e| e.to_string())?;
+        Ok(Claims { tests: file.claims })
+    }
+
+    /// Reads `claims.toml` in the lessons folder; a missing file is an empty registry.
+    pub fn from_dir(dir: &std::path::Path) -> Result<Claims, String> {
+        match std::fs::read_to_string(dir.join("claims.toml")) {
+            Ok(text) => Claims::parse(&text),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Claims::default()),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    pub fn backs(&self, lesson: &str) -> bool {
+        self.tests.get(lesson).is_some_and(|t| !t.is_empty())
+    }
+}
+
+/// Units that make a number a claim about the engines (`34.5 W`, `600 mm`, `40 °C`, `20 %`).
+const UNITS: [&str; 22] = [
+    "W", "kW", "mW", "V", "kV", "mV", "A", "kA", "mA", "mm", "mm²", "m", "cm", "°C", "°", "%", "Ω",
+    "Hz", "kHz", "VA", "kVA", "K",
+];
+
+/// The English text of a lesson that can carry a claim: step text, how lines, hints and the
+/// prediction's reason.
+fn claim_texts(lesson: &Lesson) -> Vec<&str> {
+    let mut out = Vec::new();
+    for s in &lesson.steps {
+        out.push(s.text.as_str());
+        out.extend(s.how.iter().map(String::as_str));
+        out.extend(s.hints.iter().map(String::as_str));
+        if let Some(p) = &s.predict {
+            out.push(p.why.as_str());
+        }
+    }
+    out
+}
+
+/// Every number-with-unit and every quoted app string in `text` (straight double quotes: the
+/// toasts, legend words and messages the app prints; bold names of buttons are anchors and are
+/// checked by the lint instead).
+pub fn quoted_claims(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let chars: Vec<char> = text.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '"' {
+            if let Some(end) = chars[i + 1..].iter().position(|&x| x == '"') {
+                let inner: String = chars[i + 1..i + 1 + end].iter().collect();
+                if inner.chars().count() >= 3 && inner.chars().any(|c| c.is_alphabetic()) {
+                    out.push(format!("\"{inner}\""));
+                }
+                i += end + 2;
+                continue;
+            }
+        } else if c.is_ascii_digit() && (i == 0 || !chars[i - 1].is_alphanumeric()) {
+            let mut j = i;
+            while j < chars.len() && (chars[j].is_ascii_digit() || chars[j] == '.') {
+                j += 1;
+            }
+            let number: String = chars[i..j].iter().collect();
+            let mut k = j;
+            while k < chars.len() && chars[k] == ' ' {
+                k += 1;
+            }
+            let mut m = k;
+            while m < chars.len() && (chars[m].is_alphabetic() || "°%Ω²".contains(chars[m])) {
+                m += 1;
+            }
+            let unit: String = chars[k..m].iter().collect();
+            let unit = unit.as_str();
+            // "5 %" and "40 °C" also appear without a letter run; "%" is not alphabetic.
+            let unit = if m == k && k < chars.len() && chars[k] == '%' {
+                "%"
+            } else {
+                unit
+            };
+            if !unit.is_empty() && UNITS.contains(&unit) {
+                out.push(format!("{number} {unit}"));
+            }
+            i = j.max(i + 1);
+            continue;
+        }
+        i += 1;
+    }
+    out
+}
+
+fn claims_cell(lesson: &Lesson, claims: &Claims) -> Cell {
+    if claim_texts(lesson)
+        .iter()
+        .all(|t| quoted_claims(t).is_empty())
+    {
+        Cell::NotApplicable
+    } else if claims.backs(&lesson.id) {
+        Cell::Done
+    } else {
+        Cell::Missing
+    }
+}
+
 fn is_action(step: &Step) -> bool {
     !step.how.is_empty() || !step.solve.is_empty() || step.predict.is_some()
 }
@@ -115,13 +240,13 @@ fn ratio(have: usize, of: usize) -> Cell {
 }
 
 /// Measures one lesson.
-pub fn measure(entry: &Entry) -> Row {
+pub fn measure(entry: &Entry, claims: &Claims) -> Row {
     let lesson = &*entry.lesson;
     let mut row = Row {
         id: lesson.id.clone(),
         status: lesson.status,
         steps: lesson.steps.len(),
-        cells: [Cell::NotApplicable; 8],
+        cells: [Cell::NotApplicable; 9],
     };
     if lesson.status == Status::Retired {
         return row;
@@ -161,6 +286,7 @@ pub fn measure(entry: &Entry) -> Row {
             Status::Early => Cell::Partial,
             _ => Cell::Missing,
         },
+        claims_cell(lesson, claims),
     ];
     row
 }
@@ -225,8 +351,8 @@ fn dutch(lesson: &Lesson) -> Cell {
 }
 
 /// The whole catalogue, in lesson order.
-pub fn scorecard(catalog: &Catalog) -> Vec<Row> {
-    let mut rows: Vec<Row> = catalog.entries.iter().map(measure).collect();
+pub fn scorecard(catalog: &Catalog, claims: &Claims) -> Vec<Row> {
+    let mut rows: Vec<Row> = catalog.entries.iter().map(|e| measure(e, claims)).collect();
     rows.sort_by(|a, b| a.id.cmp(&b.id));
     rows
 }
@@ -337,4 +463,29 @@ pub fn rewrite_queue(rows: &[Row]) -> Vec<(String, u32, Vec<&'static str>)> {
         .collect();
     q.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
     q
+}
+
+#[cfg(test)]
+mod claims_tests {
+    use super::*;
+
+    #[test]
+    fn numbers_with_units_and_quoted_strings_are_claims() {
+        assert_eq!(
+            quoted_claims("-T1 20 W, a room of 40 °C and 5% free; 2 pins"),
+            ["20 W", "40 °C", "5 %"]
+        );
+        assert_eq!(
+            quoted_claims("the legend says \"Preview, not a solver result\" at 600 mm"),
+            ["\"Preview, not a solver result\"", "600 mm"]
+        );
+        assert!(quoted_claims("Step 3 of 5, press **Next**, tag K12 and X1:3").is_empty());
+    }
+
+    #[test]
+    fn the_registry_parses() {
+        let c = Claims::parse("[claims]\nheat = [\"a.rs::t\"]\n").unwrap();
+        assert!(c.backs("heat") && !c.backs("other"));
+        assert!(Claims::parse("[claims\n").is_err());
+    }
 }

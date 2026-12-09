@@ -39,6 +39,22 @@ assets/lessons/
    a `note`. Regenerate the file when the lesson changes: a test fails on a stale one.
 6. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
 
+## Claims: numbers and app strings
+
+A lesson that quotes a number with a unit ("600 mm", "34.5 W") or a "quoted app string" (a toast,
+a legend, a message) says something about the engines, and the engines can change. The scorecard
+column `claims` is `missing` until `claims.toml` lists a test that checks the quote:
+
+```toml
+[claims]
+my-lesson = ["crates/novo-app/src/app/lesson/claims_tests.rs::my_lesson_quotes_the_losses"]
+```
+
+Write the test next to the others in `crates/novo-app/src/app/lesson/claims*_tests.rs` (or any test that
+really asserts the quoted value), name it in `claims.toml` as `<path from the repo root>::<test>`, then
+run `kopercad-cli lesson baseline --update`. `cargo test -p novo-learn` fails when an entry names a
+lesson or test that does not exist. Bold names of buttons are not claims; the lint checks those anchors.
+
 ## Rules that save a review
 
 - Teach the key first: write `{key:command.id}`, never the key itself.
