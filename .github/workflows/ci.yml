@@ -60,6 +60,8 @@ jobs:
           shared-key: linux-lint
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
+      # QA scenario headers and numbers (qa/scenarios/INDEX.md is generated, not committed).
+      - run: scripts/qa-index.sh --check
       # cargo fmt does not follow the module list included from app/modules.rs: format every file.
       - run: scripts/fmt.sh --check
       # The selective QA gate's path map must know every file of the app, and its selector must behave

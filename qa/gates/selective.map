@@ -36,7 +36,6 @@ handoff/*                      none
 plans/*                        none
 *.md                           none
 LICENSE*                       none
-qa/scenarios/INDEX.md          none
 qa/scenarios/numbers-alias.txt none
 crates/*/tests/*               none
 crates/*/src/*_tests.rs        none
