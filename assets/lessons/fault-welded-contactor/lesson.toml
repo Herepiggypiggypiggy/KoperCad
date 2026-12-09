@@ -56,10 +56,10 @@ id = "report"
 title = "The report"
 title_nl = "De melding"
 text = """
-The pump was stopped and the contactor sounds released, but the motor is still turning. There is one fault in the circuit, and you will not be told where.
+The pump was stopped and the contactor sounds released, but the motor is still turning. There is one fault in the circuit, and you will not be told where. The Defects card spells the fault out, so keep it closed until you have found it.
 """
 text_nl = """
-De pomp is gestopt en de contactor klinkt als losgelaten, maar de motor draait nog. In het schema zit een fout en je hoort niet waar.
+De pomp is gestopt en de contactor klinkt als losgelaten, maar de motor draait nog. In het schema zit een fout en je hoort niet waar. De Defects-kaart noemt de fout met naam, dus laat hem dicht tot je de fout hebt gevonden.
 """
 plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
 
@@ -87,6 +87,7 @@ Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
 how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
+pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
@@ -141,11 +142,11 @@ text_nl = """
 **Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
 """
 how = [
-  "Press {key:sim.defects} to open the Defects card.",
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
   "Press Repair on the fault you found.",
 ]
 how_nl = [
-  "Druk op {key:sim.defects} om de Defects-kaart te openen.",
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
   "Druk op Repair bij de fout die je vond.",
 ]
 hints = [

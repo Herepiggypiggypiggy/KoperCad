@@ -56,10 +56,10 @@ id = "report"
 title = "The report"
 title_nl = "De melding"
 text = """
-The pump does not start. A technician pressed start a few times and nothing happened. The circuit has one fault in it. You will not be told where: find it the way you would on site.
+The pump does not start. A technician pressed start a few times and nothing happened. The circuit has one fault in it. You will not be told where: find it the way you would on site. The Defects card spells the fault out, so keep it closed until you have found it.
 """
 text_nl = """
-De pomp start niet. Een monteur drukte een paar keer op start en er gebeurde niets. In het schema zit een fout. Je hoort niet waar: zoek hem zoals je dat ter plaatse zou doen.
+De pomp start niet. Een monteur drukte een paar keer op start en er gebeurde niets. In het schema zit een fout. Je hoort niet waar: zoek hem zoals je dat ter plaatse zou doen. De Defects-kaart noemt de fout met naam, dus laat hem dicht tot je de fout hebt gevonden.
 """
 plant = [ { defect = "conductor_open", at = "-K1:A1" } ]
 
@@ -87,6 +87,7 @@ Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
 how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
+pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
@@ -141,11 +142,11 @@ text_nl = """
 **Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
 """
 how = [
-  "Press {key:sim.defects} to open the Defects card.",
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
   "Press Repair on the fault you found.",
 ]
 how_nl = [
-  "Druk op {key:sim.defects} om de Defects-kaart te openen.",
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
   "Druk op Repair bij de fout die je vond.",
 ]
 hints = [
