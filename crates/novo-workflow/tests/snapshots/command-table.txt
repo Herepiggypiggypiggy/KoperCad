@@ -22,6 +22,8 @@ CommandInfo { id: "file.example_pump", label: "Open example: pump station", grou
 CommandInfo { id: "file.example_door", label: "Open example: roller door (small, complete with cabinet)", group: "Project", keywords: ["door", "gate", "reversing", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_crane", label: "New from template: overhead crane (structure tree, cover pages)", group: "Project", keywords: ["crane", "overhead", "template", "new project", "cover", "front matter", "structure", "girder", "hoist"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_pump", label: "New pump station template", group: "Project", keywords: ["pump", "pump station", "template", "new project", "water", "cover", "front matter", "structure", "feeder"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_mcc", label: "New motor control centre template", group: "Project", keywords: ["mcc", "motor control centre", "motor control center", "template", "new project", "cover", "front matter", "structure", "feeder", "starter"], verbs: [], arguments: [], needs: Nothing }
@@ -493,6 +495,8 @@ Aliases { command: "file.example_pump", verbs: [], words: ["pomp voorbeeld", "po
 Aliases { command: "file.example_door", verbs: [], words: ["deur voorbeeld", "rolpoort voorbeeld"] }
 Aliases { command: "file.example_conveyor", verbs: [], words: ["transportband voorbeeld", "band voorbeeld"] }
 Aliases { command: "file.example_filling", verbs: [], words: ["vullijn voorbeeld", "bottelarij voorbeeld"] }
+Aliases { command: "file.example_ventilation", verbs: [], words: ["ventilatie voorbeeld", "luchtbehandeling voorbeeld"] }
+Aliases { command: "file.example_water", verbs: [], words: ["waterzuivering voorbeeld", "water voorbeeld"] }
 Aliases { command: "file.new_crane", verbs: [], words: ["nieuw kraan", "kraan sjabloon", "kraanproject"] }
 Aliases { command: "file.new_pump", verbs: [], words: ["nieuw pomp", "pomp sjabloon", "pompproject"] }
 Aliases { command: "file.new_mcc", verbs: [], words: ["nieuw mcc", "motorverdeler sjabloon", "motorverdelerproject"] }

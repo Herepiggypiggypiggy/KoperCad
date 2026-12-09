@@ -1,0 +1,27 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,CABLE-4G1.5-SCREENED,CABLE-4G1.5-SCREENED,"Motor cable 4G1.5 mm², screened, for frequency drives",18,"=""=VNT-W11"""
+2,1,Generic,CABLE-5G10,CABLE-5G10,Power cable 5G10 mm²,12,"=""=VNT-W0"""
+3,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=VNT+CAB-S01"""
+4,2,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"=""=VNT+CAB-H11, =VNT+CAB-H12"""
+5,1,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=VNT+CAB-U11"""
+6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=VNT+CAB-Q10"""
+7,1,Generic,SD-3P-40A,SD-3P-40A,"Switch-disconnector 3 pole, 40 A, lockable handle",,"=""=VNT+CAB-Q0"""
+8,1,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",22,"=""=VNT-W12"""
+9,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=VNT+CAB-G1"""
+10,10,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=VNT+CAB-X0:L1, =VNT+CAB-X0:L2, =VNT+CAB-X0:L3, =VNT+CAB-X0:N, =VNT+CAB-X1:11U, =VNT+CAB-X1:11V, =VNT+CAB-X1:11W, =VNT+CAB-X1:12U, =VNT+CAB-X1:12V, =VNT+CAB-X1:12W"""
+11,4,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=VNT+CAB-X0:PE, =VNT+CAB-X1:11PE, =VNT+CAB-X1:11SH, =VNT+CAB-X1:12PE"""
+12,2,Siemens,1LE1003-0EB42-2AA4,1LE1003,"Three phase induction motor SIMOTICS GP, 2.2 kW, 4 pole, IE3",,"=""=VNT+FLD-M11, =VNT+FLD-M12"""
+13,2,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=VNT+CAB-K11, =VNT+CAB-K12"""
+14,2,Siemens,3RV2011-1FA10,3RV2011,"Motor protection circuit breaker S00, 3.5 to 5 A",,"=""=VNT+CAB-Q11, =VNT+CAB-Q12"""
+15,2,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"=""=VNT+CAB-S111, =VNT+CAB-S121"""
+16,2,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=VNT+CAB-S112, =VNT+CAB-S122"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e1
+"=""+CAB""",1,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,e2
+"=""+CAB""",1,,"Lock nut M20, 24 mm across flats",typical,e2
+"=""+CAB""",1,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e3
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e3

@@ -61,6 +61,8 @@ fn builder(id: &str) -> Option<Build> {
         "file.example_plc" => Box::new(example::plc::build_plc_example),
         "file.example_pump" => Box::new(example::pump::build_pump_example),
         "file.example_door" => Box::new(example::door::build_door_example),
+        "file.example_ventilation" => Box::new(example::ventilation::build_ventilation_example),
+        "file.example_water" => Box::new(example::water::build_water_example),
         "file.example_conveyor" => Box::new(example::conveyor::build_conveyor_example),
         "file.example_filling" => Box::new(example::filling::build_filling_example),
         "file.new_crane" => Box::new(|doc| {
