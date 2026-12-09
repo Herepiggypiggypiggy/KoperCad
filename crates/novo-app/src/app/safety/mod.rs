@@ -236,8 +236,6 @@ impl NovoApp {
                         "ISO 13849-1. Project safety functions are kept in the project; the free calculator below is kept in the project too."
                     },
                 );
-                ui.separator();
-                functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                 ui.horizontal_wrapped(|ui| {
                     for (i, (label, hint)) in [
                         ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file, in the project's report language. Also part of the handover package"),
@@ -253,6 +251,8 @@ impl NovoApp {
                         }
                     }
                 });
+                ui.separator();
+                functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                 ui.separator();
                 widgets::section_label(ui, "Calculator (not bound to devices)");
                 body(ui, &mut win, &mut copy);
