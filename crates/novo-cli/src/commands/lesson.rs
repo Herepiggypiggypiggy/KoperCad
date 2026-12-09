@@ -1,4 +1,4 @@
-//! `kopercad-cli lesson list | scorecard | queue | baseline | new | retire`
+//! `kopercad-cli lesson list | scorecard | queue | baseline | lint | steps | preview | new | retire`
 //! (docs/learning/PIPELINE.md).
 use std::io::Write;
 use std::path::Path;
@@ -102,6 +102,59 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
                 Ok(exit::PROBLEMS)
             }
         }
+        Lesson::Lint {
+            dir,
+            registry,
+            warnings,
+        } => lint(&dir, registry.as_deref(), warnings, out),
+        Lesson::Steps { id, dir } => {
+            let cat = load(&dir)?;
+            let entry = cat
+                .get(&id)
+                .ok_or_else(|| Failure::new(exit::USAGE, format!("no lesson \"{id}\"")))?;
+            for line in step_lines(&entry.lesson) {
+                writeln!(out, "{line}").map_err(write_error)?;
+            }
+            Ok(exit::OK)
+        }
+        Lesson::Preview {
+            id,
+            dir,
+            app,
+            dry_run,
+        } => {
+            let cat = load(&dir)?;
+            if cat.get(&id).is_none() {
+                return Err(Failure::new(exit::USAGE, format!("no lesson \"{id}\"")));
+            }
+            let dir = std::path::absolute(&dir).unwrap_or(dir);
+            let app = app.unwrap_or_else(default_app);
+            let mut command = preview_command(&app, &dir, &id);
+            if dry_run {
+                writeln!(
+                    out,
+                    "KOPERCAD_LESSONS={} {} --lesson {id}",
+                    dir.display(),
+                    app.display()
+                )
+                .map_err(write_error)?;
+                return Ok(exit::OK);
+            }
+            let status = command.status().map_err(|e| {
+                Failure::new(
+                    exit::USAGE,
+                    format!(
+                        "cannot start {}: {e} (build it with `cargo build -p novo-app`, or pass --app)",
+                        app.display()
+                    ),
+                )
+            })?;
+            Ok(if status.success() {
+                exit::OK
+            } else {
+                exit::PROBLEMS
+            })
+        }
         Lesson::New {
             id,
             track,
@@ -171,6 +224,132 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             Ok(exit::OK)
         }
     }
+}
+
+/// The lint of every lesson in `dir`, as the app's own test runs it, with the registry the app
+/// exported to a file so no window or GPU is needed.
+fn lint(
+    dir: &Path,
+    registry: Option<&Path>,
+    warnings: bool,
+    out: &mut dyn Write,
+) -> Result<i32, Failure> {
+    let (files, notes) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    let registry_path = registry.map_or_else(|| dir.join("registry.json"), Path::to_path_buf);
+    let text = std::fs::read_to_string(&registry_path).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!(
+                "cannot read the registry {}: {e}. Write it with `UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current` or `kopercad --dump-lesson-registry <file>`",
+                registry_path.display()
+            ),
+        )
+    })?;
+    let registry = novo_learn::Registry::from_json(&text).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("{} is not a registry: {e}", registry_path.display()),
+        )
+    })?;
+    let cat = Catalog::from_files(&files);
+    let example = example_project();
+    let mut report = novo_learn::lint(&cat, &files, &registry, example.as_ref());
+    for note in notes {
+        report.findings.push(novo_learn::Finding {
+            severity: novo_learn::Severity::Error,
+            lesson: "catalog".into(),
+            step: None,
+            message: format!("skipped: {note}"),
+        });
+    }
+    let errors = report.errors().count();
+    let warns = report.findings.len() - errors;
+    for f in &report.findings {
+        if warnings || f.severity == novo_learn::Severity::Error {
+            writeln!(out, "{f}").map_err(write_error)?;
+        }
+    }
+    writeln!(
+        out,
+        "{} lessons: {errors} errors, {warns} warnings, {} steps without Dutch text",
+        cat.entries.len(),
+        report.missing_nl
+    )
+    .map_err(write_error)?;
+    Ok(if errors == 0 {
+        exit::OK
+    } else {
+        exit::PROBLEMS
+    })
+}
+
+/// The built-in motor starter, which lessons with `project = "@example"` start from.
+fn example_project() -> Option<novo_core::Project> {
+    let mut project = novo_core::Project::new("Example");
+    project
+        .transact("New project", |tx| tx.add_page("1"))
+        .ok()?;
+    let mut doc = novo_core::Document::new(project);
+    novo_examples::gallery::build_example(&mut doc).ok()?;
+    Some(doc.into_project())
+}
+
+/// One line per step: `id  kind  check  scripted`.
+fn step_lines(lesson: &novo_learn::Lesson) -> Vec<String> {
+    lesson
+        .steps
+        .iter()
+        .map(|s| {
+            let kind = if s.predict.is_some() {
+                "predict"
+            } else if s.expect.is_some() {
+                "action"
+            } else {
+                "read"
+            };
+            let check = s
+                .expect
+                .as_ref()
+                .map_or_else(|| "-".to_owned(), |c| format!("{c:?}"));
+            let script = if !s.solve.is_empty() {
+                format!("solve x{}", s.solve.len())
+            } else if let Some(why) = &s.manual {
+                format!("manual: {why}")
+            } else if s.expect.is_some() {
+                "NOT SCRIPTED".to_owned()
+            } else {
+                "-".to_owned()
+            };
+            format!("{:<28} {kind:<8} {check:<40} {script}", s.id)
+        })
+        .collect()
+}
+
+/// `kopercad` beside this tool when it is there, else the name for the path to find.
+fn default_app() -> std::path::PathBuf {
+    let name = if cfg!(windows) {
+        "kopercad.exe"
+    } else {
+        "kopercad"
+    };
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|d| d.join(name)))
+        .filter(|p| p.is_file())
+        .unwrap_or_else(|| name.into())
+}
+
+/// The program started on lesson `id`, reading the lessons from `dir` (the folder being
+/// written wins over the lessons built into the program).
+fn preview_command(app: &Path, dir: &Path, id: &str) -> std::process::Command {
+    let mut command = std::process::Command::new(app);
+    command.env("KOPERCAD_LESSONS", dir).arg("--lesson").arg(id);
+    command
 }
 
 fn skeleton(id: &str, track: &str, example: &str) -> String {
@@ -257,6 +436,33 @@ mod tests {
         assert!(r.contains("status = \"retired\"\nreplaced_by = \"b\"\n"));
         assert!(r.contains("retired_reason = \"old \\\"wiring\\\"\""));
         assert!(!r.contains("early"));
+    }
+
+    #[test]
+    fn preview_starts_the_app_on_the_lesson_with_the_folder_named() {
+        let c = preview_command(Path::new("kopercad"), Path::new("/w/lessons"), "pump");
+        assert_eq!(c.get_program(), "kopercad");
+        let args: Vec<_> = c.get_args().collect();
+        assert_eq!(args, ["--lesson", "pump"]);
+        let env: Vec<_> = c.get_envs().collect();
+        assert_eq!(env.len(), 1);
+        assert_eq!(env[0].0, "KOPERCAD_LESSONS");
+        assert_eq!(env[0].1, Some(std::ffi::OsStr::new("/w/lessons")));
+    }
+
+    #[test]
+    fn steps_list_one_line_per_step_and_name_the_gaps() {
+        let mut files = catalog::Files::new();
+        files.insert(
+            "x/lesson.toml".into(),
+            skeleton("x", "start", "motor-starter"),
+        );
+        let cat = Catalog::from_files(&files);
+        let lines = step_lines(&cat.get("x").unwrap().lesson);
+        assert_eq!(lines.len(), 3);
+        assert!(lines[0].starts_with("intro"));
+        assert!(lines[1].contains("action") && !lines[1].contains("solve x"));
+        assert!(lines[1].contains("NOT SCRIPTED"));
     }
 
     #[test]

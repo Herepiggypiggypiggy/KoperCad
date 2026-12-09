@@ -447,19 +447,7 @@ impl LearnState {
 
     /// What this build offers a lesson: its commands, anchors and signals.
     pub(crate) fn lint_registry(&self) -> Registry {
-        Registry {
-            commands: COMMANDS.iter().map(|c| c.id.to_owned()).collect(),
-            anchors: ANCHORS
-                .iter()
-                .map(|a| (*a).to_owned())
-                .chain(
-                    crate::app::learn::labels::menu_anchors()
-                        .iter()
-                        .map(|m| m.id.clone()),
-                )
-                .collect(),
-            signals: SIGNALS.iter().map(|s| (*s).to_owned()).collect(),
-        }
+        build_registry()
     }
 
     /// What the lint says about the lessons against this build's commands,
@@ -603,6 +591,24 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
 }
 
 /// The built-in motor starter as a project, for the lint.
+/// What this build offers a lesson: its commands, anchors and signals. The
+/// CLI reads the same lists from `assets/lessons/registry.json`.
+pub fn build_registry() -> Registry {
+    Registry {
+        commands: COMMANDS.iter().map(|c| c.id.to_owned()).collect(),
+        anchors: ANCHORS
+            .iter()
+            .map(|a| (*a).to_owned())
+            .chain(
+                crate::app::learn::labels::menu_anchors()
+                    .iter()
+                    .map(|m| m.id.clone()),
+            )
+            .collect(),
+        signals: SIGNALS.iter().map(|s| (*s).to_owned()).collect(),
+    }
+}
+
 fn example_project() -> Option<Project> {
     let mut doc = crate::backend::new_document("Example").ok()?;
     crate::app::example::build_example(&mut doc).ok()?;

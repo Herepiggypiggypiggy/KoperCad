@@ -32,6 +32,29 @@ assets/lessons/
    need the running program's commands and anchors run in `novo-app`.
 5. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
 
+## The authoring loop
+
+```
+kopercad-cli lesson new my-lesson --track start --example motor-starter   # skeleton, status draft
+kopercad-cli lesson steps my-lesson      # one line per step: kind, what ticks it, solve or manual
+kopercad-cli lesson lint --warnings      # parse, reading order, every command, anchor and signal
+kopercad-cli lesson preview my-lesson    # starts KoperCAD on the lesson, reading this folder
+kopercad-cli lesson scorecard            # how the lesson grades against every quality column
+```
+
+`lint` needs no window: it reads the commands, anchors and signals this build offers from
+`assets/lessons/registry.json`. That file is written by the app's own list and checked by a test, so
+after adding a command or anchor refresh it with
+
+```
+UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current
+```
+
+(`kopercad --dump-lesson-registry <file>` writes the same list from a built program, without opening a
+window.) `preview` starts `kopercad` beside the CLI (or `--app <path>`) with `KOPERCAD_LESSONS` pointing at
+this folder, so a lesson you are editing replaces the built-in one of the same id; build the program with
+`cargo build -p novo-app` first. Then `cargo test -p novo-app every_shipped_lesson_replays` replays every step.
+
 ## Rules that save a review
 
 - Teach the key first: write `{key:command.id}`, never the key itself.
