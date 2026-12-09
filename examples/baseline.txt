@@ -120,6 +120,54 @@ bottle-filling-line	9 Heat and airflow	done
 bottle-filling-line	10 Simulation	done
 bottle-filling-line	11 Norms and checks	done
 bottle-filling-line	12 Outputs and teaching	done
+ventilation-unit	G-build	done
+ventilation-unit	G-checks	done
+ventilation-unit	G-wiring	done
+ventilation-unit	G-parts	done
+ventilation-unit	G-cabinet	partial
+ventilation-unit	G-heat	done
+ventilation-unit	G-sim	done
+ventilation-unit	G-plc	n/a
+ventilation-unit	G-golden	done
+ventilation-unit	G-outputs	done
+ventilation-unit	G-visual	partial
+ventilation-unit	G-docs	done
+ventilation-unit	1 Structure	done
+ventilation-unit	2 Pages	partial
+ventilation-unit	3 Symbols and devices	done
+ventilation-unit	4 Wiring	done
+ventilation-unit	5 Terminals and cables	done
+ventilation-unit	6 PLC and I/O	n/a
+ventilation-unit	7 Parts	done
+ventilation-unit	8 Cabinet	partial
+ventilation-unit	9 Heat and airflow	done
+ventilation-unit	10 Simulation	done
+ventilation-unit	11 Norms and checks	done
+ventilation-unit	12 Outputs and teaching	done
+water-treatment-plant	G-build	done
+water-treatment-plant	G-checks	done
+water-treatment-plant	G-wiring	done
+water-treatment-plant	G-parts	done
+water-treatment-plant	G-cabinet	done
+water-treatment-plant	G-heat	done
+water-treatment-plant	G-sim	done
+water-treatment-plant	G-plc	n/a
+water-treatment-plant	G-golden	done
+water-treatment-plant	G-outputs	done
+water-treatment-plant	G-visual	partial
+water-treatment-plant	G-docs	done
+water-treatment-plant	1 Structure	done
+water-treatment-plant	2 Pages	partial
+water-treatment-plant	3 Symbols and devices	done
+water-treatment-plant	4 Wiring	done
+water-treatment-plant	5 Terminals and cables	done
+water-treatment-plant	6 PLC and I/O	n/a
+water-treatment-plant	7 Parts	done
+water-treatment-plant	8 Cabinet	done
+water-treatment-plant	9 Heat and airflow	done
+water-treatment-plant	10 Simulation	done
+water-treatment-plant	11 Norms and checks	done
+water-treatment-plant	12 Outputs and teaching	done
 plc-cabinet	G-build	done
 plc-cabinet	G-checks	done
 plc-cabinet	G-wiring	done
