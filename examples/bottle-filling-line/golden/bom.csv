@@ -1,3 +1,4 @@
+Bill of materials
 Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 1,1,Generic,CABLE-2X0.75,CABLE-2X0.75,Sensor cable 2x0.75 mm²,12,"=""=FIL-W7"""
 2,4,Generic,CABLE-4G1.5,CABLE-4G1.5,Motor cable 4G1.5 mm²,44,"=""=FIL-W1, =FIL-W2, =FIL-W3, =FIL-W4"""
@@ -36,3 +37,15 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 35,1,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, built-in EMC filter, 24 V control inputs",,"=""=FIL+CAB-U5"""
 36,50,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=FIL+CAB-X0:L1, =FIL+CAB-X0:L2, =FIL+CAB-X0:L3, =FIL+CAB-X0:N, =FIL+CAB-X1:1U, =FIL+CAB-X1:1V, =FIL+CAB-X1:1W, =FIL+CAB-X1:2U, =FIL+CAB-X1:2V, =FIL+CAB-X1:2W, =FIL+CAB-X1:3U, =FIL+CAB-X1:3V, =FIL+CAB-X1:3W, =FIL+CAB-X1:4U, =FIL+CAB-X1:4V, =FIL+CAB-X1:4W, =FIL+CAB-X1:5U, =FIL+CAB-X1:5V, =FIL+CAB-X1:5W, =FIL+CAB-X2:B1.1, =FIL+CAB-X2:B1.2, =FIL+CAB-X2:B2.1, =FIL+CAB-X2:B2.2, =FIL+CAB-X2:B3.1, =FIL+CAB-X2:B3.2, =FIL+CAB-X2:B4.1, =FIL+CAB-X2:B4.2, =FIL+CAB-X2:B5.1, =FIL+CAB-X2:B5.2, =FIL+CAB-X2:Y1.1, =FIL+CAB-X2:Y1.2, =FIL+CAB-X3:B6+, =FIL+CAB-X3:B6-, =FIL+CAB-X3:B7+, =FIL+CAB-X3:B7-, =FIL+CAB-X4:A, =FIL+CAB-X4:B, =FIL+CAB-X4:SH, =FIL+CAB-X5:K9.1, =FIL+CAB-X5:K9.2, =FIL+CAB-X5:S1.1, =FIL+CAB-X5:S1.2, =FIL+CAB-X5:S2.1, =FIL+CAB-X5:S2.2, =FIL+CAB-X5:S3.1, =FIL+CAB-X5:S3.2, =FIL+CAB-X5:S4.1, =FIL+CAB-X5:S4.2, =FIL+CAB-X5:S5.1, =FIL+CAB-X5:S5.2"
 37,7,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=FIL+CAB-X0:PE, =FIL+CAB-X1:1PE, =FIL+CAB-X1:2PE, =FIL+CAB-X1:3PE, =FIL+CAB-X1:4PE, =FIL+CAB-X1:5PE, =FIL+CAB-X1:5SH"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e1
+"=""+CAB""",5,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3, e4, e5, e7"
+"=""+CAB""",6,,"Lock nut M20, 24 mm across flats",typical,"e2, e3, e4, e5, e6, e7"
+"=""+CAB""",1,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,e6
+"=""+CAB""",1,,"Cable gland M12, clamps 3 to 6.5 mm, pitch 1.5 mm",typical,e8
+"=""+CAB""",1,,"Lock nut M12, 15 mm across flats",typical,e8
+"=""+CAB""",1,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e9
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e9

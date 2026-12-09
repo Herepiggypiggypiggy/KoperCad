@@ -407,6 +407,9 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
                 .into(),
         });
     }
+    if spec.cabinet.entries {
+        add_entries(tx, cab)?;
+    }
     let used = load(tx.project(), cab)
         .and_then(|l| l.enclosure)
         .and_then(|e| {
@@ -434,6 +437,40 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
 }
 
 /// A catalog of one size, to read the plate fill of the size that was used.
+/// One named entry per cable that leaves the enclosure, then the cables assigned to them: what the
+/// Entries tab's Propose and Assign do.
+fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    use novo_layout::entry_project as ep;
+    // Cables that leave from a device inside, and the incoming supply cable (its outer end is
+    // not a device of the project, so it is not "leaving" but still needs a gland).
+    let leaving = ep::leaving(tx.project(), cab);
+    let plate = tx
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .and_then(|s| s.plate);
+    let bottom = plate.map_or((0.0, 0.0), |p| (p.width / 2.0, p.height));
+    let mut needs = Vec::new();
+    let all: Vec<_> = tx.project().cables().map(|c| c.id).collect();
+    for id in all {
+        let (x, y) = leaving
+            .iter()
+            .find(|(c, _)| *c == id)
+            .map_or(bottom, |(_, at)| *at);
+        if let Some(n) =
+            novo_routing::entry::cable_need(tx.project(), id, novo_routing::Point::new(x, y))
+        {
+            needs.push(n);
+        }
+    }
+    for e in ep::propose_entries(tx.project(), cab, &needs) {
+        ep::set_entry(tx, cab, &e)?;
+    }
+    let (list, _) = ep::read(tx.project(), cab);
+    let assignment = novo_layout::entries::assign(&list, &needs);
+    ep::write_assignment(tx, cab, &assignment)?;
+    Ok(())
+}
+
 fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
     let mut c = EnclosureCatalog::new();
     c.upsert(size.clone());

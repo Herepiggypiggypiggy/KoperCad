@@ -415,6 +415,10 @@ pub struct CabinetFile {
     /// Distance in front of the cabinet kept free, mm.
     #[serde(default = "default_front")]
     pub front_clearance_mm: f64,
+    /// Give the enclosure named cable entries: one gland per cable that leaves it, proposed from
+    /// the cables' diameters and assigned (the Entries tab's Propose and Assign).
+    #[serde(default)]
+    pub entries: bool,
 }
 
 fn default_free_space() -> f64 {
@@ -441,6 +445,7 @@ impl Default for CabinetFile {
             ambient_max_c: default_ambient(),
             inside_max_c: default_inside(),
             front_clearance_mm: default_front(),
+            entries: false,
         }
     }
 }

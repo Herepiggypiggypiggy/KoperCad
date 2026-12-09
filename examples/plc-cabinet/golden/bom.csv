@@ -1,3 +1,4 @@
+Bill of materials
 Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 1,1,Generic,CABLE-4G0.75-SCREENED,CABLE-4G0.75-SCREENED,"Signal cable 4x0.75 mm², screened",18,"=""=PLC-W4"""
 2,1,Generic,CABLE-8X0.75,CABLE-8X0.75,Control cable 8x0.75 mm²,20,"=""=PLC-W3"""
@@ -26,3 +27,12 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 25,2,Generic,VALVE-24VDC-2/2,VALVE-24VDC-2/2,"Solenoid valve 2/2 way, 24 V DC",,"=""=PLC+FLD-Y1, =PLC+FLD-Y2"""
 26,41,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=PLC+CAB-X0:L, =PLC+CAB-X0:N, =PLC+CAB-X1:B1.1, =PLC+CAB-X1:B1.2, =PLC+CAB-X1:B2.1, =PLC+CAB-X1:B2.2, =PLC+CAB-X1:B3.1, =PLC+CAB-X1:B3.2, =PLC+CAB-X1:B4.1, =PLC+CAB-X1:B4.2, =PLC+CAB-X1:B5.1, =PLC+CAB-X1:B5.2, =PLC+CAB-X1:B8.1, =PLC+CAB-X1:B8.2, =PLC+CAB-X1:K1.1, =PLC+CAB-X1:K1.2, =PLC+CAB-X1:S1.1, =PLC+CAB-X1:S1.2, =PLC+CAB-X1:S2.1, =PLC+CAB-X1:S2.2, =PLC+CAB-X1:S3.1, =PLC+CAB-X1:S3.2, =PLC+CAB-X1:S4.1, =PLC+CAB-X1:S4.2, =PLC+CAB-X1:S5.1, =PLC+CAB-X1:S5.2, =PLC+CAB-X2:H1.1, =PLC+CAB-X2:H1.2, =PLC+CAB-X2:H2.1, =PLC+CAB-X2:H2.2, =PLC+CAB-X2:Y1.1, =PLC+CAB-X2:Y1.2, =PLC+CAB-X2:Y2.1, =PLC+CAB-X2:Y2.2, =PLC+CAB-X3:B6+, =PLC+CAB-X3:B6-, =PLC+CAB-X3:B7+, =PLC+CAB-X3:B7-, =PLC+CAB-X4:A, =PLC+CAB-X4:B, =PLC+CAB-X4:SH"
 27,1,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=PLC+CAB-X0:PE"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",2,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e3"
+"=""+CAB""",2,,"Lock nut M20, 24 mm across flats",typical,"e1, e3"
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e2
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e2
+"=""+CAB""",1,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e4
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e4

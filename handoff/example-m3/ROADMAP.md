@@ -9,7 +9,8 @@ Design: `docs/examples/PIPELINE.md`.
 - [x] Heat: terminal strips carry the maker's +110 C limit (Phoenix UT 2,5), so G-heat is done for every example
 - [x] Walkthroughs (conveyor start sequence, filling and PLC emergency stop relay), PLC programs `plc/program.st` run against the drawing (`tests/plc_programs.rs`)
 - [x] READMEs, goldens, QA scenarios 26171-26173, baseline updated
-- [ ] G-cabinet: fill-low, oversized, rails (needs #2592 right-sizing) and no-entries (needs cable entries E2-E4)
+- [x] Cable entries: `entries = true` in cabinet.toml adds one gland per cable (supply cable included)
+- [ ] G-cabinet fill-low and oversized: the gate compares the plate with a different smallest-fit than the builder picks (cabinet-gate thread)
 - [ ] Real catalogue parts: starter catalogue has no 1.1 kW motor, 4-6.3 A MPCB, photoelectric sensor, PLC cards with channel layout; ask the parts lane or add cited catalogue entries
 - [ ] G-visual: evidence run at 1366x768 and 1920x1080 on the mount (`qa/pr<N>-<sha8>/`)
 - [x] PLC-driven coils stay off without a program (#2627); walkthroughs check them
