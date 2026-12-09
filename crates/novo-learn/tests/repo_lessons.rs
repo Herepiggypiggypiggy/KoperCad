@@ -134,7 +134,8 @@ fn every_ui_key_the_program_asks_for_has_words() {
 #[test]
 fn the_lesson_scorecard_is_not_worse_than_the_baseline() {
     let (catalog, _) = catalog();
-    let rows = novo_learn::scorecard::scorecard(&catalog);
+    let claims = novo_learn::scorecard::Claims::from_dir(&lessons_dir()).expect("claims.toml");
+    let rows = novo_learn::scorecard::scorecard(&catalog, &claims);
     let baseline = std::fs::read_to_string(lessons_dir().join("baseline.txt"))
         .expect("assets/lessons/baseline.txt: run `kopercad-cli lesson baseline --update`");
     let worse = novo_learn::scorecard::regressions(&baseline, &rows);
@@ -153,4 +154,37 @@ fn a_retired_lesson_names_its_replacement_and_is_never_listed() {
         assert!(catalog.get(by).is_some(), "{} -> {by}", e.lesson.id);
         assert!(catalog.visible(true).all(|v| v.lesson.id != e.lesson.id));
     }
+}
+
+/// `assets/lessons/claims.toml` names only lessons that exist and tests that exist
+/// (`<path from the repository root>::<test function>`).
+#[test]
+fn every_claims_entry_names_a_real_lesson_and_a_real_test() {
+    let (catalog, _) = catalog();
+    let claims = novo_learn::scorecard::Claims::from_dir(&lessons_dir()).expect("claims.toml");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut problems = Vec::new();
+    for (id, tests) in &claims.tests {
+        if catalog.get(id).is_none() {
+            problems.push(format!("{id}: no such lesson"));
+        }
+        if tests.is_empty() {
+            problems.push(format!("{id}: lists no test"));
+        }
+        for t in tests {
+            let Some((file, name)) = t.split_once("::") else {
+                problems.push(format!("{id}: `{t}` is not <file>::<test>"));
+                continue;
+            };
+            match std::fs::read_to_string(root.join(file)) {
+                Err(_) => problems.push(format!("{id}: no file {file}")),
+                Ok(text) => {
+                    if !text.contains(&format!("fn {name}(")) {
+                        problems.push(format!("{id}: no test `{name}` in {file}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
 }

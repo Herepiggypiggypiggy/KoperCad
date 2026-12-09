@@ -1,0 +1,17 @@
+@title Safety functions: "From drawing" proposes a function from the safety relay and its e-stop
+@area Check
+open qa/fixtures/cog-safety-relay.novo
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+expect "Project safety functions"
+click_text "From drawing"
+wait 5
+expect "Emergency stop via -K1"
+expect "No contactor or relay coil was found"
+shot from-drawing
+check_layout

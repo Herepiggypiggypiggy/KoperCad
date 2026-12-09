@@ -125,6 +125,16 @@ impl Block {
     }
 }
 
+/// A fault exclusion the claim leans on, with why it holds.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FaultExclusion {
+    /// What is excluded, for example "contact fails to open" or "short circuit between channels".
+    pub what: String,
+    /// Why the exclusion holds (routing, device type, mounting conditions).
+    #[serde(default)]
+    pub reason: String,
+}
+
 /// One safety function with its risk graph, duty and blocks.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SafetyFunction {
@@ -168,6 +178,24 @@ pub struct SafetyFunction {
     /// by [`crate::safety_spec::findings`]; `None` until one is started.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spec: Option<crate::safety_spec::Spec>,
+    /// Guard switches or other stop devices on the one input pair (series
+    /// connection); 0 or 1 is a device of its own.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub series_devices: u32,
+    /// The output contactors are read back (external device monitoring);
+    /// `None` is not stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feedback: Option<bool>,
+    /// Days between function tests of the outputs or guards.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_interval_days: Option<f64>,
+    /// Fault exclusions the claim leans on, each with its reason.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fault_exclusions: Vec<FaultExclusion>,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 fn default_route() -> String {
@@ -208,7 +236,74 @@ impl SafetyFunction {
             restart_on_reset: false,
             latching: true,
             spec: None,
+            series_devices: 0,
+            feedback: None,
+            test_interval_days: None,
+            fault_exclusions: Vec::new(),
         }
+    }
+
+    /// What caps or doubts the result beyond the numbers: the highest PL
+    /// the wiring allows, if any, and one sentence per reason. A relay's own
+    /// PL is only a ceiling; these are the things the drawing can lower.
+    pub fn limits(&self) -> (Option<PerformanceLevel>, Vec<String>) {
+        let mut cap: Option<PerformanceLevel> = None;
+        let mut why = Vec::new();
+        fn lower(
+            cap: &mut Option<PerformanceLevel>,
+            why: &mut Vec<String>,
+            level: PerformanceLevel,
+            text: String,
+        ) {
+            *cap = Some(cap.map_or(level, |c| c.min(level)));
+            why.push(text);
+        }
+        for x in &self.fault_exclusions {
+            if x.reason.trim().is_empty() {
+                why.push(format!(
+                    "fault exclusion \"{}\" has no reason written down",
+                    x.what
+                ));
+            }
+            let what = x.what.to_ascii_lowercase();
+            if what.contains("contact") && self.kind != "estop" {
+                lower(
+                    &mut cap,
+                    &mut why,
+                    PerformanceLevel::D,
+                    format!(
+                        "\"{}\" is a fault exclusion that holds up to PL d only; PL e needs a second independent switch",
+                        x.what
+                    ),
+                );
+            }
+        }
+        if self.series_devices >= 2 {
+            lower(
+                &mut cap,
+                &mut why,
+                PerformanceLevel::D,
+                format!(
+                    "{} devices in series on one input pair hide faults; PL e needs a read-back per device or devices with their own diagnostics",
+                    self.series_devices
+                ),
+            );
+        }
+        if self.feedback == Some(false) {
+            why.push(
+                "output contactors are not read back: one welded contactor goes unnoticed, so the output counts as one channel"
+                    .to_owned(),
+            );
+        }
+        if self.test_interval_days.is_some_and(|d| d > 31.0)
+            && self.blocks.iter().any(|b| b.category == "4")
+        {
+            why.push(
+                "category 4 outputs with contactors need a function test about monthly; the test interval is longer"
+                    .to_owned(),
+            );
+        }
+        (cap, why)
     }
 
     /// Whether the IEC 62061 route is chosen.
@@ -443,6 +538,10 @@ pub struct Rating {
     pub sil_total: Option<SilCombined>,
     /// Findings about the stop side (category, reset, restart).
     pub stop: Vec<String>,
+    /// The highest PL the wiring allows, from [`SafetyFunction::limits`].
+    pub pl_cap: Option<PerformanceLevel>,
+    /// "Limited by": one sentence per cap or doubt.
+    pub limited_by: Vec<String>,
 }
 
 impl Rating {
@@ -451,7 +550,9 @@ impl Rating {
         if self.sil_route {
             self.sil_total.as_ref().map(|t| t.sil >= self.required_sil)
         } else {
-            self.total.as_ref().map(|t| t.pl >= self.required)
+            self.total
+                .as_ref()
+                .map(|t| t.pl.min(self.pl_cap.unwrap_or(t.pl)) >= self.required)
         }
     }
 }
@@ -584,7 +685,10 @@ pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
     let sil_total = sil_results
         .filter(|r| !r.is_empty() && f.label_problems().is_empty())
         .map(|r| combine_sil_series(&r));
+    let (pl_cap, limited_by) = f.limits();
     Rating {
+        pl_cap,
+        limited_by,
         name: f.name.clone(),
         required: f.required(),
         sil_route: f.sil_route(),
@@ -634,6 +738,13 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     ));
                 }
             }
+        }
+        for why in &rating.limited_by {
+            out.push(Problem::new(
+                ProblemKind::SafetyBinding,
+                devices.clone(),
+                format!("Safety function \"{}\" is limited: {why}", f.name),
+            ));
         }
         for why in &rating.stop {
             out.push(Problem::new(
