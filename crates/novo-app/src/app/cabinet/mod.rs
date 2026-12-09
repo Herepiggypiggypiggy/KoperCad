@@ -392,6 +392,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
         .unwrap_or_default();
     let state = |id: u64| {
         if report.collisions.iter().any(|&(a, b)| a == id || b == id)
+            || report.busbar_hits.iter().any(|&(_, d)| d == id)
             || report.outside.contains(&id)
         {
             if report.outside.contains(&id) {

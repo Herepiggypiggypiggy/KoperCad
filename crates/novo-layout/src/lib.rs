@@ -1089,3 +1089,63 @@ mod tests {
         assert_eq!(rail_overflows(&[rail], &[a, b, c]), vec![(7, 30.0)]);
     }
 }
+
+/// Planning keep-out around a busbar, mm: the clearance to a neighbouring device plus room for a
+/// touch-protection cover. A planning figure, not a value of IEC 61439 (which sets clearances by
+/// the rated impulse voltage); a bar can carry its own in the `busbar.keepout_mm` property.
+pub const BUSBAR_KEEPOUT_MM: f64 = 20.0;
+
+/// A busbar on the plate: the bar itself (`bar`, centred on its run like a duct) and the keep-out
+/// around it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Busbar {
+    pub bar: Duct,
+    pub keep_out: f64,
+}
+
+impl Busbar {
+    /// The area of the bar.
+    pub fn footprint(&self) -> Rect {
+        self.bar.footprint()
+    }
+
+    /// The bar and its keep-out: what no device may touch.
+    pub fn keep_out_rect(&self) -> Rect {
+        let f = self.footprint();
+        Rect {
+            x: f.x - self.keep_out,
+            y: f.y - self.keep_out,
+            w: f.w + 2.0 * self.keep_out,
+            h: f.h + 2.0 * self.keep_out,
+        }
+    }
+
+    /// The area Place all keeps rows out of: like a duct, a level bar closes the whole width of
+    /// the usable plate (rows are level), an upright one is its own keep-out.
+    pub fn planning_block(&self, plate: &Plate) -> Rect {
+        let k = self.keep_out_rect();
+        if self.bar.vertical {
+            return k;
+        }
+        let usable = plate.usable();
+        Rect {
+            x: usable.x.min(k.x),
+            w: usable.right().max(k.right()) - usable.x.min(k.x),
+            ..k
+        }
+    }
+}
+
+/// Devices that lie over a busbar or inside its keep-out, as `(busbar id, device id)`.
+pub fn busbar_hits(busbars: &[Busbar], placements: &[Placement]) -> Vec<(u64, u64)> {
+    let mut out = Vec::new();
+    for b in busbars {
+        let zone = b.keep_out_rect();
+        for p in placements {
+            if zone.overlaps(&p.footprint()) {
+                out.push((b.bar.id, p.id));
+            }
+        }
+    }
+    out
+}

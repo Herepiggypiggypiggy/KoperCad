@@ -249,6 +249,18 @@ pub(crate) fn layout(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 ),
             ));
         }
+        for (bar, id) in report.busbar_hits {
+            let _ = bar;
+            out.push(Problem::new(
+                ProblemKind::DeviceCollision,
+                vec![AnyId::Device(DeviceId::from(id))],
+                format!(
+                    "{} lies over a busbar or inside its keep-out on the plate of {}",
+                    tag(id),
+                    structure.tag
+                ),
+            ));
+        }
         machining(project, &layout, out);
         for (a, b, gap) in report.too_close {
             out.push(Problem::new(

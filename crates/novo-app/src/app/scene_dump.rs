@@ -262,6 +262,8 @@ impl NovoApp {
                     "too_close": report.too_close.len(),
                     "rail_overflows": report.rail_overflows.len(),
                     "duct_overlaps": report.duct_overlaps.len(),
+                    "busbar_hits": report.busbar_hits.len(),
+                    "busbars": format!("busbars {}; devices over a busbar {};", layout.busbars.len(), report.busbar_hits.len()),
                     "off_rail_centre": report.off_centre.len(),
                     "guessed_size": report.guessed.iter().map(|&i| tag(i)).collect::<Vec<_>>(),
                 },
