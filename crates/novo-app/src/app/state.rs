@@ -122,6 +122,7 @@ pub(super) enum Leaving {
     DoorExample,
     ConveyorExample,
     FillingExample,
+    SiteExample,
     CraneTemplate,
     PumpTemplate,
     MccTemplate,

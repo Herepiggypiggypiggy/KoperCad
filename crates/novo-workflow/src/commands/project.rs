@@ -172,6 +172,15 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.example_site",
+        "Open example: site cabinet (largest, seven sections, 36 motors)",
+        "Project",
+        &[
+            "site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "file.new_crane",
         "New from template: overhead crane (structure tree, cover pages)",
         "Project",

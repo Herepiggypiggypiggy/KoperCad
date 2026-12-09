@@ -143,33 +143,76 @@ fn novo_reports_gaps(p: &Project) -> usize {
         .sum()
 }
 
-/// The cabinet structure: the one the spec names, or (templates) the first with a mounting plate.
-fn cabinet_id(spec: &ExampleSpec, p: &Project) -> Option<StructureId> {
-    match spec.cabinet {
-        Some(t) => {
-            let tag = DeviceTag::parse(t).ok()?;
-            p.structures().find(|s| s.tag == tag).map(|s| s.id)
-        }
+/// The cabinet structures: the one the spec names, or (templates) the first with a mounting plate,
+/// then every other section of a multi-section cabinet (a structure with a plate of its own).
+fn cabinet_ids(spec: &ExampleSpec, p: &Project) -> Vec<StructureId> {
+    let first = match spec.cabinet {
+        Some(t) => DeviceTag::parse(t)
+            .ok()
+            .and_then(|tag| p.structures().find(|s| s.tag == tag).map(|s| s.id)),
         None => p.structures().find(|s| s.plate.is_some()).map(|s| s.id),
+    };
+    let Some(first) = first else {
+        return Vec::new();
+    };
+    let mut out = vec![first];
+    if spec.cabinet.is_some() {
+        out.extend(
+            p.structures()
+                .filter(|s| s.id != first && s.enclosure && s.plate.is_some())
+                .map(|s| s.id),
+        );
     }
+    out
+}
+
+/// One cell for all sections: the worst status, and the detail of the section that sets it (with
+/// the section's location when there are several).
+fn worst(p: &Project, ids: &[StructureId], one: impl Fn(StructureId) -> Cell) -> Cell {
+    let rank = |s: Status| match s {
+        Status::Missing => 0,
+        Status::Partial => 1,
+        Status::Done => 2,
+        Status::NotApplicable => 3,
+    };
+    let cells: Vec<(StructureId, Cell)> = ids.iter().map(|id| (*id, one(*id))).collect();
+    let Some((id, cell)) = cells.iter().min_by_key(|(_, c)| rank(c.status)) else {
+        return Cell::new(Status::NotApplicable, "no panel in this example");
+    };
+    if cells.len() == 1 {
+        return cell.clone();
+    }
+    let place = p
+        .get::<novo_core::Structure>(*id)
+        .map_or(String::new(), |s| s.tag.to_string());
+    Cell::new(
+        cell.status,
+        format!("{} sections; {place}: {}", cells.len(), cell.detail),
+    )
 }
 
 fn cabinet(spec: &ExampleSpec, p: &Project) -> Cell {
-    let Some(id) = cabinet_id(spec, p) else {
+    let ids = cabinet_ids(spec, p);
+    if ids.is_empty() {
         return match spec.cabinet {
             Some(tag) => Cell::new(Status::Missing, format!("no structure {tag}")),
             None => Cell::new(Status::NotApplicable, "no mounting plate in this example"),
         };
-    };
-    super::cabinet::cell(p, id)
+    }
+    worst(p, &ids, |id| super::cabinet::cell(p, id))
 }
 
 fn heat(spec: &ExampleSpec, p: &Project) -> Cell {
+    let ids = cabinet_ids(spec, p);
+    if ids.is_empty() {
+        return Cell::new(Status::NotApplicable, "no panel in this example");
+    }
+    worst(p, &ids, |id| heat_of(p, id))
+}
+
+fn heat_of(p: &Project, id: StructureId) -> Cell {
     use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
     use novo_thermal::{Options, simulate_steady_with};
-    let Some(id) = cabinet_id(spec, p) else {
-        return Cell::new(Status::NotApplicable, "no panel in this example");
-    };
     let scenario = match crate::gallery::cooled_scenario(p, id) {
         Some(s) => s,
         None => match scenario_from_project(p, id, &BridgeOptions::default()) {

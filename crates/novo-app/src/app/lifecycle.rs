@@ -70,6 +70,7 @@ impl NovoApp {
             Leaving::DoorExample => self.open_door_example(),
             Leaving::ConveyorExample => self.open_conveyor_example(),
             Leaving::FillingExample => self.open_filling_example(),
+            Leaving::SiteExample => self.open_site_example(),
             Leaving::CraneTemplate => self.open_crane_options(),
             Leaving::PumpTemplate => self.open_plant_options(template::plants::Plant::PumpStation),
             Leaving::MccTemplate => self.open_plant_options(template::plants::Plant::ControlCentre),

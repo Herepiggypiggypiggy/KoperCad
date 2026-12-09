@@ -188,7 +188,7 @@ pub fn move_cable(
 }
 
 /// The device a pin belongs to: a device symbol's device, or a terminal's strip.
-fn owner(project: &Project, end: Endpoint) -> Option<DeviceId> {
+pub fn owner(project: &Project, end: Endpoint) -> Option<DeviceId> {
     let pin = end.as_pin()?;
     let symbol = project.symbol(pin.symbol)?;
     match &symbol.role {

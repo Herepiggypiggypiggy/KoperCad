@@ -1,0 +1,1260 @@
+card = []
+
+[[article]]
+id = "CABLE-4G1.5"
+description = "Motor cable 4G1.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G2.5"
+description = "Motor cable 4G2.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G6"
+description = "Motor cable 4G6 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G10"
+description = "Motor cable 4G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "CABLE-5G120"
+description = "Power cable 5G120 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "SELECTOR-22MM-2POS"
+description = "Selector switch 22 mm, 2 position, 1 NO"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "MCB-2P-C10"
+description = "Miniature circuit breaker 2 pole, C 10 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 4.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 10.0
+poles = 2.0
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.5
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+ac3_current_a = 9.0
+poles = 3.0
+
+[[article]]
+id = "MOTOR-2.2KW-4P-IE3"
+description = "Three phase induction motor 2.2 kW, 4 pole, IE3"
+size = [200.0, 160.0, 290.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 4.8
+rated_power_kw = 2.2
+
+[[article]]
+id = "MPCB-4-6.3A"
+description = "Motor protection circuit breaker, 4 to 6.3 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 5.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+poles = 3.0
+rated_current_a = 6.3
+
+[[article]]
+id = "MOTOR-4KW-4P-IE3"
+description = "Three phase induction motor 4 kW, 4 pole, IE3"
+size = [220.0, 170.0, 340.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 8.5
+rated_power_kw = 4
+
+[[article]]
+id = "MPCB-6.3-10A"
+description = "Motor protection circuit breaker, 6.3 to 10 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 7.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+poles = 3.0
+rated_current_a = 10.0
+
+[[article]]
+id = "CONT-3P-18A-24VDC"
+description = "Contactor 3 pole, AC-3 18 A, coil 24 V DC"
+size = [55.0, 100.0, 93.0]
+loss_w = 4.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+ac3_current_a = 18.0
+poles = 3.0
+
+[[article]]
+id = "MOTOR-7.5KW-4P-IE3"
+description = "Three phase induction motor 7.5 kW, 4 pole, IE3"
+size = [260.0, 200.0, 400.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 15.0
+rated_power_kw = 7.5
+
+[[article]]
+id = "MPCB-10-16A"
+description = "Motor protection circuit breaker, 10 to 16 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 9.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+poles = 3.0
+rated_current_a = 16.0
+
+[[article]]
+id = "CONT-3P-25A-24VDC"
+description = "Contactor 3 pole, AC-3 25 A, coil 24 V DC"
+size = [55.0, 100.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+ac3_current_a = 25.0
+poles = 3.0
+
+[[article]]
+id = "MOTOR-11KW-4P-IE3"
+description = "Three phase induction motor 11 kW, 4 pole, IE3"
+size = [290.0, 220.0, 450.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 21.0
+rated_power_kw = 11
+
+[[article]]
+id = "MPCB-17-23A"
+description = "Motor protection circuit breaker, 17 to 23 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 12.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+poles = 3.0
+rated_current_a = 23.0
+
+[[article]]
+id = "CONT-3P-32A-24VDC"
+description = "Contactor 3 pole, AC-3 32 A, coil 24 V DC"
+size = [55.0, 100.0, 93.0]
+loss_w = 7.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+ac3_current_a = 32.0
+poles = 3.0
+
+[[article]]
+id = "MOTOR-15KW-4P-IE3"
+description = "Three phase induction motor 15 kW, 4 pole, IE3"
+size = [320.0, 240.0, 500.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 28.0
+rated_power_kw = 15
+
+[[article]]
+id = "MPCB-24-32A"
+description = "Motor protection circuit breaker, 24 to 32 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 15.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+poles = 3.0
+rated_current_a = 32.0
+
+[[article]]
+id = "PSU-24V-10A"
+description = "Power supply 24 V DC, 10 A, 230 V AC input, DIN rail"
+size = [60.0, 125.0, 120.0]
+loss_w = 25.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+rated_current_a = 10.0
+output_voltage_v = 24.0
+
+[[article]]
+id = "SD-3P-250A"
+description = "Switch-disconnector 3 pole, 250 A, lockable handle"
+size = [140.0, 200.0, 110.0]
+loss_w = 60.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+poles = 3.0
+rated_current_a = 250.0
+
+[[device]]
+tag = "=SITE+CAB1-Q0"
+description = "Main switch"
+article = "SD-3P-250A"
+
+[[device]]
+tag = "=SITE+CAB1-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C10"
+
+[[device]]
+tag = "=SITE+CAB1-G1"
+description = "24 V DC power supply"
+article = "PSU-24V-10A"
+
+[device.props]
+output_voltage_v = 24.0
+
+[[device]]
+tag = "=SITE+CAB2-Q11"
+description = "Raw water pump 1 motor protection"
+article = "MPCB-24-32A"
+
+[[device]]
+tag = "=SITE+CAB2-K11"
+description = "Raw water pump 1 contactor"
+article = "CONT-3P-32A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB2-S11"
+description = "Raw water pump 1 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M11"
+description = "Raw water pump 1 15 kW"
+article = "MOTOR-15KW-4P-IE3"
+
+[device.props]
+power_kw = 15
+
+[[device]]
+tag = "=SITE+CAB2-Q12"
+description = "Raw water pump 2 motor protection"
+article = "MPCB-24-32A"
+
+[[device]]
+tag = "=SITE+CAB2-K12"
+description = "Raw water pump 2 contactor"
+article = "CONT-3P-32A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB2-S12"
+description = "Raw water pump 2 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M12"
+description = "Raw water pump 2 15 kW"
+article = "MOTOR-15KW-4P-IE3"
+
+[device.props]
+power_kw = 15
+
+[[device]]
+tag = "=SITE+CAB2-Q13"
+description = "Raw water pump 3 motor protection"
+article = "MPCB-24-32A"
+
+[[device]]
+tag = "=SITE+CAB2-K13"
+description = "Raw water pump 3 contactor"
+article = "CONT-3P-32A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB2-S13"
+description = "Raw water pump 3 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M13"
+description = "Raw water pump 3 15 kW"
+article = "MOTOR-15KW-4P-IE3"
+
+[device.props]
+power_kw = 15
+
+[[device]]
+tag = "=SITE+CAB2-Q14"
+description = "Raw water pump 4 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB2-K14"
+description = "Raw water pump 4 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB2-S14"
+description = "Raw water pump 4 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M14"
+description = "Raw water pump 4 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB2-Q15"
+description = "Raw water pump 5 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB2-K15"
+description = "Raw water pump 5 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB2-S15"
+description = "Raw water pump 5 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M15"
+description = "Raw water pump 5 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB2-Q16"
+description = "Raw water pump 6 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB2-K16"
+description = "Raw water pump 6 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB2-S16"
+description = "Raw water pump 6 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M16"
+description = "Raw water pump 6 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB3-Q17"
+description = "Process pump 7 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB3-K17"
+description = "Process pump 7 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB3-S17"
+description = "Process pump 7 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M17"
+description = "Process pump 7 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB3-Q18"
+description = "Process pump 8 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB3-K18"
+description = "Process pump 8 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB3-S18"
+description = "Process pump 8 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M18"
+description = "Process pump 8 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB3-Q19"
+description = "Process pump 9 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB3-K19"
+description = "Process pump 9 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB3-S19"
+description = "Process pump 9 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M19"
+description = "Process pump 9 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB3-Q20"
+description = "Process pump 10 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB3-K20"
+description = "Process pump 10 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB3-S20"
+description = "Process pump 10 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M20"
+description = "Process pump 10 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB3-Q21"
+description = "Process pump 11 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB3-K21"
+description = "Process pump 11 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB3-S21"
+description = "Process pump 11 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M21"
+description = "Process pump 11 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB3-Q22"
+description = "Process pump 12 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB3-K22"
+description = "Process pump 12 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB3-S22"
+description = "Process pump 12 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M22"
+description = "Process pump 12 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB4-Q23"
+description = "Mixer 13 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB4-K23"
+description = "Mixer 13 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB4-S23"
+description = "Mixer 13 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M23"
+description = "Mixer 13 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB4-Q24"
+description = "Mixer 14 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB4-K24"
+description = "Mixer 14 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB4-S24"
+description = "Mixer 14 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M24"
+description = "Mixer 14 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB4-Q25"
+description = "Mixer 15 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB4-K25"
+description = "Mixer 15 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB4-S25"
+description = "Mixer 15 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M25"
+description = "Mixer 15 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB4-Q26"
+description = "Mixer 16 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB4-K26"
+description = "Mixer 16 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB4-S26"
+description = "Mixer 16 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M26"
+description = "Mixer 16 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB4-Q27"
+description = "Mixer 17 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB4-K27"
+description = "Mixer 17 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB4-S27"
+description = "Mixer 17 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M27"
+description = "Mixer 17 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB4-Q28"
+description = "Mixer 18 motor protection"
+article = "MPCB-4-6.3A"
+
+[[device]]
+tag = "=SITE+CAB4-K28"
+description = "Mixer 18 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB4-S28"
+description = "Mixer 18 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M28"
+description = "Mixer 18 2.2 kW"
+article = "MOTOR-2.2KW-4P-IE3"
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=SITE+CAB5-Q29"
+description = "Belt 19 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB5-K29"
+description = "Belt 19 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB5-S29"
+description = "Belt 19 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M29"
+description = "Belt 19 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB5-Q30"
+description = "Belt 20 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB5-K30"
+description = "Belt 20 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB5-S30"
+description = "Belt 20 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M30"
+description = "Belt 20 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB5-Q31"
+description = "Belt 21 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB5-K31"
+description = "Belt 21 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB5-S31"
+description = "Belt 21 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M31"
+description = "Belt 21 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB5-Q32"
+description = "Belt 22 motor protection"
+article = "MPCB-4-6.3A"
+
+[[device]]
+tag = "=SITE+CAB5-K32"
+description = "Belt 22 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB5-S32"
+description = "Belt 22 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M32"
+description = "Belt 22 2.2 kW"
+article = "MOTOR-2.2KW-4P-IE3"
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=SITE+CAB5-Q33"
+description = "Belt 23 motor protection"
+article = "MPCB-4-6.3A"
+
+[[device]]
+tag = "=SITE+CAB5-K33"
+description = "Belt 23 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB5-S33"
+description = "Belt 23 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M33"
+description = "Belt 23 2.2 kW"
+article = "MOTOR-2.2KW-4P-IE3"
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=SITE+CAB5-Q34"
+description = "Belt 24 motor protection"
+article = "MPCB-4-6.3A"
+
+[[device]]
+tag = "=SITE+CAB5-K34"
+description = "Belt 24 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB5-S34"
+description = "Belt 24 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M34"
+description = "Belt 24 2.2 kW"
+article = "MOTOR-2.2KW-4P-IE3"
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=SITE+CAB6-Q35"
+description = "Fan 25 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB6-K35"
+description = "Fan 25 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB6-S35"
+description = "Fan 25 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M35"
+description = "Fan 25 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB6-Q36"
+description = "Fan 26 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB6-K36"
+description = "Fan 26 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB6-S36"
+description = "Fan 26 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M36"
+description = "Fan 26 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB6-Q37"
+description = "Fan 27 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB6-K37"
+description = "Fan 27 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB6-S37"
+description = "Fan 27 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M37"
+description = "Fan 27 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB6-Q38"
+description = "Fan 28 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB6-K38"
+description = "Fan 28 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB6-S38"
+description = "Fan 28 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M38"
+description = "Fan 28 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB6-Q39"
+description = "Fan 29 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB6-K39"
+description = "Fan 29 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB6-S39"
+description = "Fan 29 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M39"
+description = "Fan 29 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB6-Q40"
+description = "Fan 30 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB6-K40"
+description = "Fan 30 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB6-S40"
+description = "Fan 30 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M40"
+description = "Fan 30 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB7-Q41"
+description = "Utility drive 31 motor protection"
+article = "MPCB-24-32A"
+
+[[device]]
+tag = "=SITE+CAB7-K41"
+description = "Utility drive 31 contactor"
+article = "CONT-3P-32A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB7-S41"
+description = "Utility drive 31 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M41"
+description = "Utility drive 31 15 kW"
+article = "MOTOR-15KW-4P-IE3"
+
+[device.props]
+power_kw = 15
+
+[[device]]
+tag = "=SITE+CAB7-Q42"
+description = "Utility drive 32 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB7-K42"
+description = "Utility drive 32 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB7-S42"
+description = "Utility drive 32 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M42"
+description = "Utility drive 32 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB7-Q43"
+description = "Utility drive 33 motor protection"
+article = "MPCB-17-23A"
+
+[[device]]
+tag = "=SITE+CAB7-K43"
+description = "Utility drive 33 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB7-S43"
+description = "Utility drive 33 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M43"
+description = "Utility drive 33 11 kW"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11
+
+[[device]]
+tag = "=SITE+CAB7-Q44"
+description = "Utility drive 34 motor protection"
+article = "MPCB-10-16A"
+
+[[device]]
+tag = "=SITE+CAB7-K44"
+description = "Utility drive 34 contactor"
+article = "CONT-3P-18A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB7-S44"
+description = "Utility drive 34 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M44"
+description = "Utility drive 34 7.5 kW"
+article = "MOTOR-7.5KW-4P-IE3"
+
+[device.props]
+power_kw = 7.5
+
+[[device]]
+tag = "=SITE+CAB7-Q45"
+description = "Utility drive 35 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB7-K45"
+description = "Utility drive 35 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB7-S45"
+description = "Utility drive 35 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M45"
+description = "Utility drive 35 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[device]]
+tag = "=SITE+CAB7-Q46"
+description = "Utility drive 36 motor protection"
+article = "MPCB-6.3-10A"
+
+[[device]]
+tag = "=SITE+CAB7-K46"
+description = "Utility drive 36 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=SITE+CAB7-S46"
+description = "Utility drive 36 run"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+FLD-M46"
+description = "Utility drive 36 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4
+
+[[cable_part]]
+tag = "=SITE-W0"
+article = "CABLE-5G120"
+
+[[cable_part]]
+tag = "=SITE-W11"
+article = "CABLE-4G10"
+
+[[cable_part]]
+tag = "=SITE-W12"
+article = "CABLE-4G10"
+
+[[cable_part]]
+tag = "=SITE-W13"
+article = "CABLE-4G10"
+
+[[cable_part]]
+tag = "=SITE-W14"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W15"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W16"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W17"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W18"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W19"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W20"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W21"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W22"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W23"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W24"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W25"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W26"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W27"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W28"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W29"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W30"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W31"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W32"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W33"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W34"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W35"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W36"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W37"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W38"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W39"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W40"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W41"
+article = "CABLE-4G10"
+
+[[cable_part]]
+tag = "=SITE-W42"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W43"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=SITE-W44"
+article = "CABLE-4G2.5"
+
+[[cable_part]]
+tag = "=SITE-W45"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=SITE-W46"
+article = "CABLE-4G1.5"
+
