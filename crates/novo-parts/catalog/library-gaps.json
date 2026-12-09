@@ -1664,10 +1664,14 @@
     "poles": 5,
     "power_loss_w_per_m": 42,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.248,
+    "busbar_x_mohm_per_m": 0.12
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1700,10 +1704,14 @@
     "poles": 5,
     "power_loss_w_per_m": 108,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.155,
+    "busbar_x_mohm_per_m": 0.095
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1736,10 +1744,14 @@
     "poles": 5,
     "power_loss_w_per_m": 267,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.098,
+    "busbar_x_mohm_per_m": 0.076
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1772,10 +1784,14 @@
     "poles": 5,
     "power_loss_w_per_m": 672,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.062,
+    "busbar_x_mohm_per_m": 0.06
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1808,10 +1824,14 @@
     "poles": 5,
     "power_loss_w_per_m": 1720,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.039,
+    "busbar_x_mohm_per_m": 0.048
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",

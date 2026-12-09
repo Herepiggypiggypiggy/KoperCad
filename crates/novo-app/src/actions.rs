@@ -161,7 +161,7 @@ impl Action {
                 "Open example: crane simulation (hoist, bridge and crab run from the circuit)"
             }
             Action::OpenPlcExample => "Open example: PLC cabinet",
-            Action::OpenPumpExample => "Open example: pump station",
+            Action::OpenPumpExample => "Open example: pump system",
             Action::OpenDoorExample => "Open example: roller door (small)",
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",

@@ -37,8 +37,8 @@ Een component dat warmte maakt verwarmt wat erboven en ernaast staat. Soms is de
 id = "open-cabinet"
 title = "Open the cabinet"
 title_nl = "Open de kast"
-text = "Press {key:view.cabinet}. The plate shows the rails and the devices; the heat tools are in the Heat strip."
-text_nl = "Druk op {key:view.cabinet}. De plaat toont de rails en de componenten; de warmtegereedschappen staan in de Heat-strook."
+text = "Press {key:view.cabinet}. The plate shows the rails and the devices; the heat tools are in the Heat panel."
+text_nl = "Druk op {key:view.cabinet}. De plaat toont de rails en de componenten; de warmtegereedschappen staan in het Heat-paneel."
 how = ["Press {key:view.cabinet}."]
 how_nl = ["Druk op {key:view.cabinet}."]
 point = { ui = "switcher.cabinet" }
@@ -69,8 +69,8 @@ text_nl = """
 Klik op {ui:heat.cooler_layout}. Niets in te vullen: het venster opent en het model probeert indelingen, met een telling tot nu toe. Het duurt ongeveer een minuut.
 **Stop and keep the best so far** stopt eerder met wat klaar is. Wacht op het resultaat.
 """
-how = ["Click Cooler layout in the Heat strip."]
-how_nl = ["Klik op Cooler layout in de Heat-strook."]
+how = ["Click Cooler layout in the Heat panel."]
+how_nl = ["Klik op Cooler layout in het Heat-paneel."]
 point = { ui = "heat.cooler_layout" }
 expect = { clicked = "heat.cooler_layout" }
 manual = "starts a search of about a minute on a worker thread; QA 208 clicks it and waits"

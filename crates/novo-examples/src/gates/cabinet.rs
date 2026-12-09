@@ -9,6 +9,7 @@
 use std::collections::BTreeSet;
 
 use novo_core::{Project, StructureId};
+use novo_layout::rules::RuleSet;
 use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
@@ -19,17 +20,18 @@ use super::{Cell, Level, Report, Status};
 /// The planning rule the gate judges against.
 #[derive(Debug, Clone)]
 pub struct Rules {
-    /// Device footprints over the usable plate: lowest and highest accepted share. Below the band
-    /// the enclosure is oversized, above it there is no room to work.
+    /// Device footprints over the usable plate: lowest and highest accepted share. The fit engine
+    /// reserves 20 % for ducts and 20 % free room on top of the device gaps, so a right-sized plate
+    /// has its devices at roughly a quarter to a half of it; below the band the enclosure is
+    /// oversized, above it there is no room to work.
     pub fill_min: f64,
     pub fill_max: f64,
-    /// Share of the usable plate that must stay free after devices (with their gaps) and ducts.
+    /// Share of the usable plate that must stay free after devices and ducts (`1 - occupied` of
+    /// `novo_layout::fit::report`; gaps between devices count as free).
     pub spare_min: f64,
     /// How much larger than the smallest fitting standard enclosure the plate may be, as a share of
     /// plate area (a catalogue has steps; a plate one step up is fine).
     pub oversize_tolerance: f64,
-    /// A rail may keep this share of its length unused before it counts as not sized to its row.
-    pub rail_slack_max: f64,
     /// The enclosure list and the sizing request that answer "smallest that fits".
     pub catalog: EnclosureCatalog,
     pub request: SizingRequest,
@@ -40,11 +42,10 @@ impl Default for Rules {
         let mut catalog = EnclosureCatalog::new();
         catalog.add_starter();
         Rules {
-            fill_min: 0.35,
+            fill_min: 0.20,
             fill_max: 0.60,
             spare_min: 0.20,
             oversize_tolerance: 0.30,
-            rail_slack_max: 0.35,
             catalog,
             request: SizingRequest::default(),
         }
@@ -72,9 +73,11 @@ pub fn run(project: &Project, cab: StructureId, rules: &Rules) -> Report {
             .find(|d| d.id.raw() == id)
             .map_or_else(|| format!("#{id}"), |d| d.tag.to_string())
     };
-    fit(project, cab, &layout, rules, &tag, &mut r);
+    // The figures the right-sizing engine itself reports (the same ones its planner works to).
+    let fit = novo_layout::fit::report_of(&layout);
+    plate_fit(project, cab, &layout, &fit, rules, &tag, &mut r);
     overlaps(&layout, &tag, &mut r);
-    rails_and_ducts(&layout, rules, &mut r);
+    rails_and_ducts(&layout, &fit, &mut r);
     entries(project, cab, &layout.plate, &mut r);
     heat(project, cab, &mut r);
     r
@@ -82,10 +85,11 @@ pub fn run(project: &Project, cab: StructureId, rules: &Rules) -> Report {
 
 /// Enclosure and plate: every device placed, inside the plate, deep enough room, fill and spare,
 /// and the plate no larger than the smallest standard size that fits.
-fn fit(
+fn plate_fit(
     project: &Project,
     cab: StructureId,
     layout: &novo_layout::state::CabinetLayout,
+    fit: &novo_layout::fit::FitReport,
     rules: &Rules,
     tag: &dyn Fn(u64) -> String,
     r: &mut Report,
@@ -112,17 +116,7 @@ fn fit(
 
     let usable = layout.plate.usable();
     let plate_area = usable.area();
-    let device_area: f64 = layout.placements.iter().map(|p| p.footprint().area()).sum();
-    let duct_area: f64 = layout.ducts.iter().map(|d| d.footprint().area()).sum();
     let devices = sizing_devices(project, cab);
-    let gap = rules.request.gap;
-    let gapped: f64 = devices
-        .iter()
-        .map(|d| {
-            let g = d.clearance.unwrap_or(gap).max(gap);
-            (d.width + g) * (d.height + g)
-        })
-        .sum();
     r.metrics.push((
         "plate usable",
         format!("{:.0} x {:.0} mm", usable.w, usable.h),
@@ -135,11 +129,11 @@ fn fit(
         );
         return;
     }
-    let fill = device_area / plate_area;
-    let spare = 1.0 - (gapped + duct_area) / plate_area;
+    let fill = fit.device_fill;
+    let spare = 1.0 - fit.occupied;
     r.metrics.push(("fill (devices / plate)", pct(fill)));
     r.metrics
-        .push(("spare (after gaps and ducts)", pct(spare.max(0.0))));
+        .push(("spare (after devices and ducts)", pct(spare.max(0.0))));
     r.metrics.push((
         "rule",
         format!(
@@ -152,9 +146,9 @@ fn fit(
     if fill < rules.fill_min {
         r.add(
             "fill-low",
-            Level::Fail,
+            Level::Warn,
             format!(
-                "devices fill {} of the plate, below {}: the enclosure is oversized",
+                "devices fill {} of the plate, below {}: the nearest stock size is much larger than the devices",
                 pct(fill),
                 pct(rules.fill_min)
             ),
@@ -183,41 +177,53 @@ fn fit(
         );
     }
 
-    // The plate against the smallest standard size that holds the devices (the sizing engine's
-    // answer, not recomputed here).
+    // The plate against the smallest standard size in which the fit engine places every device
+    // (the engine's own candidates, not recomputed here).
     let rec = recommend(&devices, &rules.catalog, &rules.request);
-    match &rec.enclosure {
-        None => r.add(
-            "no-standard-size",
-            Level::Warn,
-            "no standard enclosure holds these devices, so the plate cannot be compared".into(),
-        ),
-        Some(e) => {
-            r.metrics.push((
-                "smallest standard enclosure",
-                format!("{} (plate {:.0} mm2)", e.name, e.plate_area()),
-            ));
-            if plate_area < rec.required_plate_area {
-                r.add(
-                    "plate-too-small",
-                    Level::Fail,
-                    format!(
-                        "the plate needs {:.0} mm2 with gaps, ducts and spare, it has {:.0} mm2",
-                        rec.required_plate_area, plate_area
-                    ),
-                );
-            }
-            if plate_area > e.plate_area() * (1.0 + rules.oversize_tolerance) {
-                r.add(
-                    "oversized",
-                    Level::Fail,
-                    format!(
-                        "the plate is {:.0} mm2, the smallest standard size that fits ({}) has {:.0} mm2",
-                        plate_area,
-                        e.name,
-                        e.plate_area()
-                    ),
-                );
+    if plate_area < rec.required_plate_area {
+        r.add(
+            "plate-too-small",
+            Level::Fail,
+            format!(
+                "the plate needs {:.0} mm2 with gaps, ducts and spare, it has {:.0} mm2",
+                rec.required_plate_area, plate_area
+            ),
+        );
+    }
+    if let Some(template) = novo_layout::model::enclosure_of(project, cab) {
+        let smallest = novo_layout::fit::candidates(
+            project,
+            cab,
+            &rules.catalog,
+            &rules.request,
+            &RuleSet::default(),
+            &template,
+        )
+        .into_iter()
+        .next();
+        match smallest {
+            None => r.add(
+                "no-standard-size",
+                Level::Warn,
+                "no standard enclosure takes every device, so the plate cannot be compared".into(),
+            ),
+            Some(c) => {
+                r.metrics.push((
+                    "smallest standard enclosure",
+                    format!("{} (plate {:.0} mm2)", c.size.name, c.size.plate_area()),
+                ));
+                if plate_area > c.size.plate_area() * (1.0 + rules.oversize_tolerance) {
+                    r.add(
+                        "oversized",
+                        Level::Fail,
+                        format!(
+                            "the plate is {:.0} mm2, the smallest standard size that takes every device ({}) has {:.0} mm2",
+                            plate_area,
+                            c.size.name,
+                            c.size.plate_area()
+                        ),
+                    );
+                }
             }
         }
     }
@@ -301,7 +307,11 @@ fn overlaps(
 }
 
 /// Rails hold their devices and are not much longer than their row; ducts exist where wires run.
-fn rails_and_ducts(layout: &novo_layout::state::CabinetLayout, rules: &Rules, r: &mut Report) {
+fn rails_and_ducts(
+    layout: &novo_layout::state::CabinetLayout,
+    fit: &novo_layout::fit::FitReport,
+    r: &mut Report,
+) {
     if layout.rails.is_empty() {
         r.add("no-rails", Level::Fail, "the plate has no rails".into());
     }
@@ -315,33 +325,25 @@ fn rails_and_ducts(layout: &novo_layout::state::CabinetLayout, rules: &Rules, r:
             format!("rail #{id} is {over:.0} mm too short for its row"),
         );
     }
-    let mut worst: f64 = 0.0;
-    for rail in &layout.rails {
-        let used = novo_layout::rail_used(rail, &layout.placements);
-        let on = layout
-            .placements
-            .iter()
-            .filter(|p| p.rail == Some(rail.id))
-            .count();
-        if on == 0 {
+    // The fit engine's rule: a rail is cut to its row (first to last device) plus a rail end and a
+    // device gap at each end and one cutting step.
+    let slack = 2.0 * novo_layout::stock::RAIL_END_MM
+        + 2.0 * novo_layout::DEFAULT_CLEARANCE_MM
+        + novo_layout::stock::CUT_STEP_MM;
+    for rail in &fit.rails {
+        if rail.devices == 0 {
             r.add(
                 "rail-empty",
                 Level::Warn,
                 format!("rail #{} carries no device", rail.id),
             );
-            continue;
-        }
-        let slack = ((rail.length - used) / rail.length).max(0.0);
-        worst = worst.max(slack);
-        if slack > rules.rail_slack_max {
+        } else if rail.length > rail.span + slack {
             r.add(
                 "rail-long",
                 Level::Fail,
                 format!(
-                    "rail #{} is {:.0} mm long for a row of {used:.0} mm ({} unused)",
-                    rail.id,
-                    rail.length,
-                    pct(slack)
+                    "rail #{} is {:.0} mm long for a row of {:.0} mm",
+                    rail.id, rail.length, rail.span
                 ),
             );
         }
@@ -350,7 +352,8 @@ fn rails_and_ducts(layout: &novo_layout::state::CabinetLayout, rules: &Rules, r:
         "rails / ducts",
         format!("{} / {}", layout.rails.len(), layout.ducts.len()),
     ));
-    r.metrics.push(("rail slack (worst)", pct(worst)));
+    r.metrics
+        .push(("layout defects (fit engine)", fit.defects().to_string()));
 }
 
 /// Cable entries: every cable that leaves the enclosure has an entry that fits it, and the

@@ -1586,7 +1586,7 @@ pub(super) fn paint_over(
         };
         crate::app::heat::compare::legend(ui.ctx(), rect, d, &tag);
     } else {
-        legend(ui.ctx(), rect, cache, input, stale, &mut state.cooling);
+        legend(ui.ctx(), rect, cache, input, stale);
     }
     if let Some(d) = state.side_diff(cache) {
         paint_side_a(&painter, cache, d, input, &to_screen);
@@ -2321,14 +2321,7 @@ pub(super) const ESTIMATE_TAG: &str = "(estimate)";
 
 const PREVIEW_NOTE: &str = "Preview, not a solver result";
 
-fn legend(
-    ctx: &egui::Context,
-    rect: Rect,
-    cache: &Cache,
-    input: &Input,
-    stale: bool,
-    cooling: &mut crate::app::heat::cooling::CoolingSettings,
-) {
+fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: bool) {
     let shown = super::panel::Panel::new(
         "heat_legend",
         "Temperature",
@@ -2579,7 +2572,6 @@ fn legend(
                         ui.label(small(m, crate::theme::ui_palette().warning));
                     }
                 }
-                crate::app::heat::cooling::show(ui, sol, cooling, stale, false);
                 // The headline fits the narrow panel; what it rests on is
                 // on hover here and in full in the 3D Heat panel.
                 if let Some((head, basis)) = sol.wire_notes.split_first() {
@@ -3331,14 +3323,7 @@ mod tests {
         let cache = build(&inp);
         for _ in 0..2 {
             let mut out = ctx.run_ui(raw.clone(), |ui| {
-                legend(
-                    ui.ctx(),
-                    canvas,
-                    &cache,
-                    &inp,
-                    true,
-                    &mut crate::app::heat::cooling::CoolingSettings::default(),
-                );
+                legend(ui.ctx(), canvas, &cache, &inp, true);
             });
             out.textures_delta.clear();
         }

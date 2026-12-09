@@ -36,7 +36,7 @@ fn codes(r: &Report) -> Vec<&'static str> {
 }
 
 #[test]
-fn the_gate_runs_on_every_registered_example_and_finds_no_physical_fault() {
+fn the_gate_runs_on_every_registered_example_and_passes_with_only_warnings() {
     for spec in novo_examples::registry::registry() {
         let Some(cab) = spec.cabinet else { continue };
         let mut doc = Document::default();
@@ -50,23 +50,14 @@ fn the_gate_runs_on_every_registered_example_and_finds_no_physical_fault() {
             .id;
         let r = run(doc.project(), id, &Rules::default());
         println!("== {}\n{}", spec.id, text(&r));
-        let hard: Vec<_> = r
+        let failed: Vec<_> = r
             .findings
             .iter()
-            .filter(|f| {
-                f.level == Level::Fail
-                    && matches!(
-                        f.code,
-                        "device-overlap"
-                            | "duct-overlap"
-                            | "unplaced"
-                            | "outside-plate"
-                            | "heat-over"
-                            | "rail-short"
-                    )
-            })
+            .filter(|f| f.level == Level::Fail)
             .collect();
-        assert!(hard.is_empty(), "{}: {hard:#?}", spec.id);
+        assert!(failed.is_empty(), "{}: {failed:#?}", spec.id);
+        let fit = novo_layout::fit::report(doc.project(), id).unwrap();
+        assert_eq!(fit.defects(), 0, "{}: {fit:?}", spec.id);
     }
 }
 
