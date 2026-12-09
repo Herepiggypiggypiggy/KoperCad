@@ -587,6 +587,9 @@ jobs:
           sha256sum KoperCAD-setup.exe > KoperCAD-setup.exe.sha256
           if ! gh release view experimental --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create experimental --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
-              --title "Experimental (latest, unverified)" --notes "Rolling build of main plus all open pull requests."
+              --title "Experimental (latest, unverified)" --notes "UNSIGNED, UNVERIFIED test builds."
           fi
-          gh release upload experimental --repo "$GITHUB_REPOSITORY" --clobber KoperCAD-setup.exe KoperCAD-setup.exe.sha256
+          # The experimental build rewrites the release notes and only uploads files by name (--clobber),
+          # so it never removes this asset; the asset label carries the warning with the file.
+          gh release upload experimental --repo "$GITHUB_REPOSITORY" --clobber \
+            "KoperCAD-setup.exe#KoperCAD installer: unsigned, unverified test build" KoperCAD-setup.exe.sha256

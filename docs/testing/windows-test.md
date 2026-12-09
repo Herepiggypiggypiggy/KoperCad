@@ -30,7 +30,7 @@ failed, 1 otherwise. Skipped checks say why in the table.
 
 Install mode needs the installer: `-Installer <path to setup.exe>`, or the public copy
 `releases/download/experimental/KoperCAD-setup.exe`, which the "Windows installer" workflow publishes when it is
-started by hand on main (release candidate installers are drafts and cannot be downloaded without signing in).
+started by hand on main; the asset is labelled "unsigned, unverified" and the experimental rebuild keeps it (release candidate installers are drafts and cannot be downloaded without signing in).
 Without an installer every INS check is reported as skipped, never as passed.
 
 Install mode refuses when KoperCAD is already installed for the account (the installer shares one
