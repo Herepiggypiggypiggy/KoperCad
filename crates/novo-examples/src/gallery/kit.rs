@@ -451,7 +451,7 @@ impl Parts {
 
 /// The footprint of a terminal strip: no single part, so its own size.
 /// `blocks` of `pitch` mm plus two end covers; 0.3 W a block at rated
-/// current and 110 °C ambient, the starter catalog's estimates for the UT 2,5 block it is made of
+/// current and 60 °C ambient, the starter catalog's estimates for the UT 2,5 block it is made of
 /// (a strip with a loss and no limit would never fail the heat result).
 pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -> ModelResult<()> {
     let n = blocks as f64;
@@ -461,7 +461,7 @@ pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -
             ("height_mm", 47.5),
             ("depth_mm", 42.5),
             ("power_loss_w", 0.3 * n),
-            ("max_ambient_c", 110.0),
+            ("max_ambient_c", 60.0),
         ] {
             d.properties.insert(key.into(), Value::Float(value));
         }
