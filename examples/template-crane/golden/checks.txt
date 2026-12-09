@@ -1,0 +1,102 @@
+Info check.missing_part: =CRN+GIR+DST-F1 has no part
+Info check.missing_part: =CRN+GIR+DST-F2 has no part
+Info check.missing_part: =CRN+GIR+DST-T1 has no part
+Info check.missing_part: =CRN+GIR+MCC-B1 has no part
+Info check.missing_part: =CRN+GIR+MCC-B10 has no part
+Info check.missing_part: =CRN+GIR+MCC-B2 has no part
+Info check.missing_part: =CRN+GIR+MCC-B3 has no part
+Info check.missing_part: =CRN+GIR+MCC-B4 has no part
+Info check.missing_part: =CRN+GIR+MCC-B5 has no part
+Info check.missing_part: =CRN+GIR+MCC-B6 has no part
+Info check.missing_part: =CRN+GIR+MCC-B7 has no part
+Info check.missing_part: =CRN+GIR+MCC-B8 has no part
+Info check.missing_part: =CRN+GIR+MCC-B9 has no part
+Info check.missing_part: =CRN+GIR+MCC-F1 has no part
+Info check.missing_part: =CRN+GIR+MCC-H1 has no part
+Info check.missing_part: =CRN+GIR+MCC-K1 has no part
+Info check.missing_part: =CRN+GIR+MCC-K2 has no part
+Info check.missing_part: =CRN+GIR+MCC-K3 has no part
+Info check.missing_part: =CRN+GIR+MCC-K4 has no part
+Info check.missing_part: =CRN+GIR+MCC-K5 has no part
+Info check.missing_part: =CRN+GIR+MCC-M1 has no part
+Info check.missing_part: =CRN+GIR+MCC-M2 has no part
+Info check.missing_part: =CRN+GIR+MCC-Q1 has no part
+Info check.missing_part: =CRN+GIR+MCC-Q2 has no part
+Info check.missing_part: =CRN+GIR+MCC-Q3 has no part
+Info check.missing_part: =CRN+GIR+MCC-S1 has no part
+Info check.missing_part: =CRN+GIR+MCC-S2 has no part
+Info check.missing_part: =CRN+GIR+MCC-S3 has no part
+Info check.missing_part: =CRN+GIR+MCC-S4 has no part
+Info check.missing_part: =CRN+GIR+MCC-S5 has no part
+Info check.missing_part: =CRN+GIR+MCC-S6 has no part
+Info check.missing_part: =CRN+GIR+MCC-S7 has no part
+Info check.missing_part: =CRN+GIR+MCC-S8 has no part
+Info check.missing_part: =CRN+GIR+MCC-S9 has no part
+Info check.missing_part: =CRN+GIR+MCC-T1 has no part
+Info check.missing_part: =CRN+GIR+MCC-T2 has no part
+Info check.missing_part: =CRN+GIR+MCC-V1 has no part
+Info check.missing_part: =CRN+GIR+MCC-V2 has no part
+Info check.missing_part: =CRN+GIR+MCC-Y1 has no part
+Info check.missing_part: =CRN+GIR+MCC-Y2 has no part
+Info check.missing_part: =CRN+HU1+CTL-B1 has no part
+Info check.missing_part: =CRN+HU1+CTL-B2 has no part
+Info check.missing_part: =CRN+HU1+CTL-B3 has no part
+Info check.missing_part: =CRN+HU1+CTL-B4 has no part
+Info check.missing_part: =CRN+HU1+CTL-F1 has no part
+Info check.missing_part: =CRN+HU1+CTL-K1 has no part
+Info check.missing_part: =CRN+HU1+CTL-K2 has no part
+Info check.missing_part: =CRN+HU1+CTL-K3 has no part
+Info check.missing_part: =CRN+HU1+CTL-K4 has no part
+Info check.missing_part: =CRN+HU1+CTL-M1 has no part
+Info check.missing_part: =CRN+HU1+CTL-Q1 has no part
+Info check.missing_part: =CRN+HU1+CTL-S1 has no part
+Info check.missing_part: =CRN+HU1+CTL-S2 has no part
+Info check.missing_part: =CRN+HU1+CTL-S3 has no part
+Info check.missing_part: =CRN+HU1+CTL-S4 has no part
+Info check.missing_part: =CRN+HU1+CTL-V1 has no part
+Info check.missing_part: =CRN+HU1+CTL-Y1 has no part
+Info check.power_converter_voltage: Power converter =CRN+GIR+MCC-V1 has no output voltage assigned
+Info check.power_converter_voltage: Power converter =CRN+GIR+MCC-V2 has no output voltage assigned
+Info check.power_converter_voltage: Power converter =CRN+HU1+CTL-V1 has no output voltage assigned
+Info check.same_short_tag: -B1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -B2 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -B3 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -B4 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -F1 is used under =CRN+GIR+DST, =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -K1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -K2 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -K3 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -K4 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -M1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -Q1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -S1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -S2 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -S3 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -S4 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -T1 is used under =CRN+GIR+DST, =CRN+GIR+MCC: separate devices
+Info check.same_short_tag: -V1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.same_short_tag: -Y1 is used under =CRN+GIR+MCC, =CRN+HU1+CTL: separate devices
+Info check.unconnected_pin: terminal N (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Info check.unconnected_pin: terminal PE (no tag): 1 is the free side of a wired terminal
+Warning check.unconnected_pin: =CRN+GIR+DST-F1: 1, 3 not connected
+Warning check.unconnected_pin: =CRN+GIR+DST-F2: 2 not connected
+Warning check.unconnected_pin: =CRN+GIR+DST-T1: L- not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-F1: 1 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-H1: X2 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K1: 2, 4, 6 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K1: A2 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K2: A1, A2 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K3: 1, 3 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K3: A2 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K4: A1, A2 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K5: 1, 3 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-K5: A2 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-Q1: 1, 3, 5 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-Q2: 1, 3, 5 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-Q3: 1, 3, 5 not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-T1: RA not connected
+Warning check.unconnected_pin: =CRN+GIR+MCC-T2: RA not connected
+Warning check.unconnected_pin: =CRN+HU1+CTL-F1: 1 not connected
+Warning check.unconnected_pin: =CRN+HU1+CTL-Q1: 1, 3, 5 not connected

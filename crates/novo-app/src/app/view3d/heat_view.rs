@@ -460,25 +460,33 @@ fn describe_question(
     q
 }
 
-/// The quality levels on one wrapped row under the Simulate buttons.
-fn quality_row(ui: &mut egui::Ui, state: &mut HeatState) {
+/// A labelled choice of two to four options in a pill track, each with its hint on hover.
+fn choice_row<T: PartialEq + Copy>(
+    ui: &mut egui::Ui,
+    label: &str,
+    current: &mut T,
+    options: &[(T, &str, &str)],
+) {
     ui.horizontal_wrapped(|ui| {
-        ui.label("Quality");
-        for (level, name, hint) in LEVELS {
-            ui.radio_value(&mut state.settings.top, level, name)
-                .on_hover_text(hint);
+        ui.label(label);
+        let names: Vec<&str> = options.iter().map(|o| o.1).collect();
+        let mut index = options.iter().position(|o| o.0 == *current).unwrap_or(0);
+        let (_, rects) = novo_theme::widgets::segmented_with_rects(ui, &mut index, &names);
+        for ((rect, _), option) in rects.iter().zip(options) {
+            ui.interact(*rect, ui.id().with((label, option.1)), egui::Sense::hover())
+                .on_hover_text(option.2);
         }
+        *current = options[index].0;
     });
 }
 
+/// The quality levels on one row under the Simulate buttons.
+fn quality_row(ui: &mut egui::Ui, state: &mut HeatState) {
+    choice_row(ui, "Quality", &mut state.settings.top, &LEVELS);
+}
+
 fn turbulence_row(ui: &mut egui::Ui, state: &mut HeatState) {
-    ui.horizontal_wrapped(|ui| {
-        ui.label("Turbulence");
-        for (model, name, hint) in MODELS {
-            ui.radio_value(&mut state.settings.turbulence, model, name)
-                .on_hover_text(hint);
-        }
-    });
+    choice_row(ui, "Turbulence", &mut state.settings.turbulence, &MODELS);
 }
 
 /// One section of the panel under the shared simulation header.

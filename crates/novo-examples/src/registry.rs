@@ -77,7 +77,7 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_crane" => "Open example: overhead crane cabinet",
         "file.example_crane_sim" => "Open example: crane simulation",
         "file.example_plc" => "Open example: PLC cabinet",
-        "file.example_pump" => "Open example: pump system",
+        "file.example_pump" => "Open example: pump station",
         "file.example_door" => "Open example: roller door",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
@@ -97,13 +97,13 @@ pub fn registry() -> Vec<ExampleSpec> {
         keyword,
         build,
     };
-    let tpl = |id, name, command: Option<&'static str>, keyword, build| ExampleSpec {
+    let tpl = |id, name, command: &'static str, keyword, build| ExampleSpec {
         id,
         name,
         kind: Kind::Template,
         cabinet: None,
-        command,
-        palette: command.and_then(palette),
+        command: Some(command),
+        palette: palette(command),
         keyword,
         build,
     };
@@ -191,21 +191,21 @@ pub fn registry() -> Vec<ExampleSpec> {
         tpl(
             "template-crane",
             CRANE_TEMPLATE_NAME,
-            Some("file.new_crane"),
+            "file.new_crane",
             "new crane project",
             crane_template,
         ),
         tpl(
             "template-pump-station",
             Plant::PumpStation.project_name(),
-            None,
+            "file.new_pump",
             "new pump station",
             pump_template,
         ),
         tpl(
             "template-motor-control-centre",
             Plant::ControlCentre.project_name(),
-            None,
+            "file.new_mcc",
             "new motor control centre",
             mcc_template,
         ),
