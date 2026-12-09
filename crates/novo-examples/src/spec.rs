@@ -788,4 +788,16 @@ pub mod embedded {
         })
         .expect("the embedded water treatment plant spec parses (checked by a test)")
     }
+
+    /// The production hall MCC example.
+    pub fn production_hall_mcc() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/production-hall-mcc/example.toml"),
+            devices: include_str!("../../../examples/production-hall-mcc/devices.toml"),
+            drawing: include_str!("../../../examples/production-hall-mcc/drawing.toml"),
+            wiring: include_str!("../../../examples/production-hall-mcc/wiring.toml"),
+            cabinet: include_str!("../../../examples/production-hall-mcc/cabinet.toml"),
+        })
+        .expect("the embedded production hall MCC spec parses (checked by a test)")
+    }
 }

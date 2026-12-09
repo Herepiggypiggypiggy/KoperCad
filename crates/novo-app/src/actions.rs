@@ -23,6 +23,7 @@ pub enum Action {
     OpenFillingExample,
     OpenVentilationExample,
     OpenWaterExample,
+    OpenHallExample,
     NewCraneProject,
     NewPumpProject,
     NewMccProject,
@@ -70,6 +71,7 @@ impl Action {
         Action::OpenFillingExample,
         Action::OpenVentilationExample,
         Action::OpenWaterExample,
+        Action::OpenHallExample,
         Action::NewCraneProject,
         Action::NewPumpProject,
         Action::NewMccProject,
@@ -119,6 +121,7 @@ impl Action {
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenVentilationExample => "file.example_ventilation",
             Action::OpenWaterExample => "file.example_water",
+            Action::OpenHallExample => "file.example_hall",
             Action::NewCraneProject => "file.new_crane",
             Action::NewPumpProject => "file.new_pump",
             Action::NewMccProject => "file.new_mcc",
@@ -173,6 +176,7 @@ impl Action {
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",
+            Action::OpenHallExample => "Open example: production hall MCC (large)",
             Action::NewCraneProject => "New from template: overhead crane",
             Action::NewPumpProject => "New from template: pump station",
             Action::NewMccProject => "New from template: motor control centre",
@@ -223,6 +227,7 @@ impl Action {
             | Action::OpenFillingExample
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
+            | Action::OpenHallExample
             | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
@@ -286,6 +291,7 @@ impl Action {
             | Action::OpenFillingExample
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
+            | Action::OpenHallExample
             | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject

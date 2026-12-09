@@ -1,2 +1,1 @@
-Info check.unplaced_device: =VNT+CAB-H11 is not placed on a mounting plate
-Info check.unplaced_device: =VNT+CAB-H12 is not placed on a mounting plate
+
