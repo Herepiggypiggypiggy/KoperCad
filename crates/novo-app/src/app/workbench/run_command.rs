@@ -521,6 +521,7 @@ impl NovoApp {
             "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
             "check.safety" => self.toggle_safety(),
+            "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
             "check.next_problem" => self.step_problem(true),

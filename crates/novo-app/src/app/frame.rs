@@ -440,6 +440,7 @@ impl NovoApp {
         self.design_review_window(&ctx);
         self.electrical_window(&ctx);
         self.safety_window(&ctx);
+        self.risk_window(&ctx);
         self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
         self.numbering_window(&ctx);

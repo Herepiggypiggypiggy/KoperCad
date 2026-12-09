@@ -328,6 +328,15 @@ pub(crate) enum Lesson {
         #[arg(long, default_value = "assets/lessons")]
         dir: PathBuf,
     },
+    /// Check every device, pin and page that a lesson's solve steps name against the project it
+    /// opens (`@example`, `@example:<id>` built from its spec, or its `project.json`), without the
+    /// app. Names the step and the device that is gone; exits with 1 when something drifted.
+    Drift {
+        /// One lesson id; every lesson when left out.
+        id: Option<String>,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
     /// Withdraw a lesson: status becomes `retired`, with the lesson that replaces it and why.
     Retire {
         id: String,
