@@ -66,6 +66,10 @@ pub enum Status {
     /// Hidden unless drafts are shown; may name commands or anchors this
     /// build does not have yet.
     Draft,
+    /// Withdrawn: never listed, never offered, never replayed. The folder stays
+    /// so progress on it is not lost and `replaced_by` can point at the new
+    /// lesson (docs/learning/PIPELINE.md, "Retiring a lesson").
+    Retired,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
@@ -114,6 +118,12 @@ pub struct Lesson {
     /// What was wrong and why, shown when a challenge ends.
     #[serde(default)]
     pub explain: String,
+    /// For a retired lesson: the lesson that took its place.
+    #[serde(default)]
+    pub replaced_by: Option<String>,
+    /// For a retired lesson: why it was withdrawn, one line, for the scorecard.
+    #[serde(default)]
+    pub retired_reason: Option<String>,
     #[serde(default)]
     pub explain_nl: Option<String>,
     #[serde(default)]
