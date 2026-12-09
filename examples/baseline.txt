@@ -29,7 +29,7 @@ roller-door	G-checks	done
 roller-door	G-wiring	done
 roller-door	G-parts	done
 roller-door	G-cabinet	partial
-roller-door	G-heat	partial
+roller-door	G-heat	done
 roller-door	G-sim	done
 roller-door	G-plc	n/a
 roller-door	G-golden	done
@@ -44,7 +44,7 @@ roller-door	5 Terminals and cables	done
 roller-door	6 PLC and I/O	n/a
 roller-door	7 Parts	done
 roller-door	8 Cabinet	partial
-roller-door	9 Heat and airflow	partial
+roller-door	9 Heat and airflow	done
 roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
 roller-door	12 Outputs and teaching	done
@@ -53,7 +53,7 @@ pump-station	G-checks	done
 pump-station	G-wiring	done
 pump-station	G-parts	done
 pump-station	G-cabinet	partial
-pump-station	G-heat	partial
+pump-station	G-heat	done
 pump-station	G-sim	done
 pump-station	G-plc	n/a
 pump-station	G-golden	done
@@ -68,7 +68,7 @@ pump-station	5 Terminals and cables	done
 pump-station	6 PLC and I/O	n/a
 pump-station	7 Parts	done
 pump-station	8 Cabinet	partial
-pump-station	9 Heat and airflow	partial
+pump-station	9 Heat and airflow	done
 pump-station	10 Simulation	done
 pump-station	11 Norms and checks	done
 pump-station	12 Outputs and teaching	done
@@ -77,7 +77,7 @@ conveyor-line	G-checks	done
 conveyor-line	G-wiring	done
 conveyor-line	G-parts	done
 conveyor-line	G-cabinet	partial
-conveyor-line	G-heat	partial
+conveyor-line	G-heat	done
 conveyor-line	G-sim	partial
 conveyor-line	G-plc	n/a
 conveyor-line	G-golden	missing
@@ -92,7 +92,7 @@ conveyor-line	5 Terminals and cables	done
 conveyor-line	6 PLC and I/O	n/a
 conveyor-line	7 Parts	done
 conveyor-line	8 Cabinet	partial
-conveyor-line	9 Heat and airflow	partial
+conveyor-line	9 Heat and airflow	done
 conveyor-line	10 Simulation	partial
 conveyor-line	11 Norms and checks	done
 conveyor-line	12 Outputs and teaching	partial
@@ -101,7 +101,7 @@ bottle-filling-line	G-checks	done
 bottle-filling-line	G-wiring	missing
 bottle-filling-line	G-parts	done
 bottle-filling-line	G-cabinet	partial
-bottle-filling-line	G-heat	partial
+bottle-filling-line	G-heat	done
 bottle-filling-line	G-sim	partial
 bottle-filling-line	G-plc	done
 bottle-filling-line	G-golden	missing
@@ -116,7 +116,7 @@ bottle-filling-line	5 Terminals and cables	done
 bottle-filling-line	6 PLC and I/O	done
 bottle-filling-line	7 Parts	done
 bottle-filling-line	8 Cabinet	partial
-bottle-filling-line	9 Heat and airflow	partial
+bottle-filling-line	9 Heat and airflow	done
 bottle-filling-line	10 Simulation	partial
 bottle-filling-line	11 Norms and checks	done
 bottle-filling-line	12 Outputs and teaching	partial
@@ -125,7 +125,7 @@ plc-cabinet	G-checks	done
 plc-cabinet	G-wiring	done
 plc-cabinet	G-parts	done
 plc-cabinet	G-cabinet	partial
-plc-cabinet	G-heat	partial
+plc-cabinet	G-heat	done
 plc-cabinet	G-sim	partial
 plc-cabinet	G-plc	done
 plc-cabinet	G-golden	missing
@@ -140,7 +140,7 @@ plc-cabinet	5 Terminals and cables	done
 plc-cabinet	6 PLC and I/O	done
 plc-cabinet	7 Parts	done
 plc-cabinet	8 Cabinet	partial
-plc-cabinet	9 Heat and airflow	partial
+plc-cabinet	9 Heat and airflow	done
 plc-cabinet	10 Simulation	partial
 plc-cabinet	11 Norms and checks	done
 plc-cabinet	12 Outputs and teaching	partial
@@ -149,7 +149,7 @@ motor-control-centre	G-checks	done
 motor-control-centre	G-wiring	done
 motor-control-centre	G-parts	done
 motor-control-centre	G-cabinet	done
-motor-control-centre	G-heat	partial
+motor-control-centre	G-heat	done
 motor-control-centre	G-sim	done
 motor-control-centre	G-plc	n/a
 motor-control-centre	G-golden	done
@@ -164,7 +164,7 @@ motor-control-centre	5 Terminals and cables	done
 motor-control-centre	6 PLC and I/O	n/a
 motor-control-centre	7 Parts	done
 motor-control-centre	8 Cabinet	done
-motor-control-centre	9 Heat and airflow	partial
+motor-control-centre	9 Heat and airflow	done
 motor-control-centre	10 Simulation	done
 motor-control-centre	11 Norms and checks	done
 motor-control-centre	12 Outputs and teaching	done
@@ -173,7 +173,7 @@ crane-cabinet	G-checks	done
 crane-cabinet	G-wiring	missing
 crane-cabinet	G-parts	done
 crane-cabinet	G-cabinet	partial
-crane-cabinet	G-heat	partial
+crane-cabinet	G-heat	done
 crane-cabinet	G-sim	partial
 crane-cabinet	G-plc	n/a
 crane-cabinet	G-golden	missing
@@ -188,7 +188,7 @@ crane-cabinet	5 Terminals and cables	done
 crane-cabinet	6 PLC and I/O	n/a
 crane-cabinet	7 Parts	done
 crane-cabinet	8 Cabinet	partial
-crane-cabinet	9 Heat and airflow	partial
+crane-cabinet	9 Heat and airflow	done
 crane-cabinet	10 Simulation	partial
 crane-cabinet	11 Norms and checks	done
 crane-cabinet	12 Outputs and teaching	partial
@@ -197,7 +197,7 @@ crane-simulation	G-checks	done
 crane-simulation	G-wiring	missing
 crane-simulation	G-parts	done
 crane-simulation	G-cabinet	partial
-crane-simulation	G-heat	partial
+crane-simulation	G-heat	done
 crane-simulation	G-sim	partial
 crane-simulation	G-plc	n/a
 crane-simulation	G-golden	missing
@@ -212,7 +212,7 @@ crane-simulation	5 Terminals and cables	done
 crane-simulation	6 PLC and I/O	n/a
 crane-simulation	7 Parts	done
 crane-simulation	8 Cabinet	partial
-crane-simulation	9 Heat and airflow	partial
+crane-simulation	9 Heat and airflow	done
 crane-simulation	10 Simulation	partial
 crane-simulation	11 Norms and checks	done
 crane-simulation	12 Outputs and teaching	partial
@@ -221,7 +221,7 @@ emc	G-checks	partial
 emc	G-wiring	missing
 emc	G-parts	done
 emc	G-cabinet	partial
-emc	G-heat	partial
+emc	G-heat	done
 emc	G-sim	done
 emc	G-plc	n/a
 emc	G-golden	done
@@ -236,7 +236,7 @@ emc	5 Terminals and cables	done
 emc	6 PLC and I/O	n/a
 emc	7 Parts	done
 emc	8 Cabinet	partial
-emc	9 Heat and airflow	partial
+emc	9 Heat and airflow	done
 emc	10 Simulation	done
 emc	11 Norms and checks	partial
 emc	12 Outputs and teaching	done
