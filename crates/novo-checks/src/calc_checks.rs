@@ -399,6 +399,9 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
     let project = cx.project;
     let source = supply_source(project);
     let voltage = supply_voltage(project);
+    // The feeder in front of each device (cable, busbars) from the same
+    // study the assembly table and the protection report use.
+    let study = crate::protection::model::Study::read(project, netlist);
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
@@ -454,7 +457,20 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
         let Some(trip) = trip else {
             continue;
         };
-        let network = Network::new(voltage, source);
+        // Behind the feeder when the device sits in a chain with cable data,
+        // else the supply is taken to sit at the device's line side.
+        let upstream = study
+            .devices
+            .iter()
+            .position(|d| d.id == device)
+            .filter(|i| study.has_upstream(*i))
+            .and_then(|i| study.network_at(i));
+        let from_feeder = upstream.is_some();
+        let (network, start) = upstream.unwrap_or_else(|| {
+            let n = Network::new(voltage, source);
+            let r = n.root();
+            (n, r)
+        });
         let mut worst: Option<(f64, WireId)> = None;
         for wire in wires.iter().filter_map(|id| project.wire(*id)) {
             let (Some(length), Some(section)) =
@@ -473,7 +489,7 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                 continue;
             };
             let mut net = network.clone();
-            let end = net.add_node(net.root(), "wire", branch);
+            let end = net.add_node(start, "wire", branch);
             let Some(ik) = net.fault(end).and_then(|f| f.ik1_min_a) else {
                 continue;
             };
@@ -484,13 +500,19 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
         if let Some((ik, wire)) = worst
             && let Some(mut finding) = check_disconnection(ik, rated, trip)
         {
-            // Limit: the supply is taken to sit at this device's line side;
-            // feeder cable upstream of it is not walked, so the real
-            // earth-fault current can be lower than this figure.
-            finding.message = format!(
-                "{tag}: {} (feeder impedance upstream of the device is not included)",
-                finding.message
-            );
+            // Without a feeder the supply is taken to sit at this device's
+            // line side: the real earth-fault current can be lower.
+            finding.message = if from_feeder {
+                format!(
+                    "{tag}: {} (estimate, includes the cable and busbars in front of the device)",
+                    finding.message
+                )
+            } else {
+                format!(
+                    "{tag}: {} (feeder impedance upstream of the device is not included)",
+                    finding.message
+                )
+            };
             let mut at = marks(cx, device);
             at.push(AnyId::Wire(wire));
             out.push(problem(ProblemKind::DisconnectionTime, finding, at));

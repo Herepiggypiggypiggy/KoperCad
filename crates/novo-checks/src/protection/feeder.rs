@@ -41,6 +41,9 @@ pub struct Segment {
     /// Phase impedance with the weakest wire at operating temperature (for
     /// the minimum current).
     pub hot: Option<Impedance>,
+    /// Protective conductor of the same run (cold, hot): the cable's PE core
+    /// when it has one, else a conductor of the phase section (said so).
+    pub pe: Option<(Impedance, Impedance)>,
 }
 
 impl Segment {
@@ -49,6 +52,16 @@ impl Segment {
         Segment {
             cold: Some(cold),
             hot: Some(hot),
+            pe: None,
+        }
+    }
+
+    /// Adds a series impedance (a busbar, a reactor) to the phase path.
+    pub fn with_series(self, z: Impedance) -> Segment {
+        Segment {
+            cold: Some(self.cold.unwrap_or_default() + z),
+            hot: Some(self.hot.unwrap_or_default() + z),
+            pe: self.pe,
         }
     }
 }
@@ -80,6 +93,12 @@ pub struct Point {
     pub max_ka: Option<f64>,
     /// Minimum current (phase to phase, weakest source, hot conductors), kA.
     pub min_ka: Option<f64>,
+    /// Smallest single-phase earth-fault current (weakest source, hot
+    /// conductors, protective conductors on the way), kA. `None` when a
+    /// run on the way has no protective-conductor data.
+    pub earth_min_ka: Option<f64>,
+    /// Earth-fault loop impedance at the device (hot), ohm.
+    pub loop_ohm: Option<f64>,
     pub origin: Origin,
 }
 
@@ -88,6 +107,8 @@ impl Point {
         Point {
             max_ka: None,
             min_ka: None,
+            earth_min_ka: None,
+            loop_ohm: None,
             origin: Origin::Unknown,
         }
     }
@@ -98,18 +119,48 @@ impl Point {
     }
 }
 
-/// The best wire touching `symbol` in the nets, as (cold, hot) impedance.
-fn wire_z(project: &Project, wire: &Wire) -> Option<(Impedance, Impedance)> {
+/// One wire's phase and protective impedance.
+#[derive(Debug, Clone, Copy)]
+struct Zw {
+    cold: Impedance,
+    hot: Impedance,
+    pe: Option<(Impedance, Impedance)>,
+}
+
+impl std::ops::Add for Zw {
+    type Output = Zw;
+    fn add(self, o: Zw) -> Zw {
+        Zw {
+            cold: self.cold + o.cold,
+            hot: self.hot + o.hot,
+            pe: self.pe.zip(o.pe).map(|(a, b)| (a.0 + b.0, a.1 + b.1)),
+        }
+    }
+}
+
+/// The wire's impedance. A wire property `parallel` (2 for a doubled cable)
+/// divides the phase impedance; the protective conductor is not doubled. The
+/// protective conductor is the cable's PE core when the wire is a core of a
+/// cable that has one, else as thick as the phase conductor.
+fn wire_z(project: &Project, wire: &Wire) -> Option<Zw> {
     let length = crate::calc_checks::wire_length(project, wire)?;
     let section = crate::calc_checks::wire_section(project, wire)?;
+    let parallel = super::model::number(&wire.properties, "parallel")
+        .filter(|p| *p >= 1.0)
+        .map_or(1, |p| p as u32);
+    let pe_mm2 = crate::calc_checks::protective_section(project, wire).unwrap_or(section);
     let b = Branch::cable(
         section,
         length,
-        1,
+        parallel,
         crate::calc_checks::wire_insulation(project, wire),
-        None,
+        Some(pe_mm2),
     )?;
-    Some((b.cold, b.hot))
+    Some(Zw {
+        cold: b.cold,
+        hot: b.hot,
+        pe: b.pe,
+    })
 }
 
 fn touches(wire: &Wire, symbol: SymbolId) -> bool {
@@ -122,34 +173,31 @@ fn touches(wire: &Wire, symbol: SymbolId) -> bool {
 /// device, a contactor or other pass-through part).
 pub(super) type Hop = (u32, SymbolId, SymbolId);
 
-/// The impedance of one hop: the wire at each end of the net (one wire when
-/// the same wire touches both; two in series when a terminal sits between).
-fn hop_z(
-    project: &Project,
-    netlist: &Netlist,
-    hop: Hop,
-) -> Option<((Impedance, Impedance), (Impedance, Impedance))> {
+/// The impedance of one hop as (strongest wire, weakest wire): the wire at
+/// each end of the net (one wire when the same wire touches both; two in
+/// series when a terminal sits between).
+fn hop_z(project: &Project, netlist: &Netlist, hop: Hop) -> Option<(Zw, Zw)> {
     let (n, from, to) = hop;
     let wires: Vec<&Wire> = project
         .wires()
         .filter(|w| netlist.net_of_wire(w) == Some(NetId(n)))
         .collect();
-    let data = |pred: &dyn Fn(&Wire) -> bool| -> Vec<(Impedance, Impedance)> {
+    let data = |pred: &dyn Fn(&Wire) -> bool| -> Vec<Zw> {
         wires
             .iter()
             .filter(|w| pred(w))
             .filter_map(|w| wire_z(project, w))
             .collect()
     };
-    let best = |v: &[(Impedance, Impedance)]| {
+    let best = |v: &[Zw]| {
         v.iter()
             .copied()
-            .min_by(|a, b| a.0.magnitude().total_cmp(&b.0.magnitude()))
+            .min_by(|a, b| a.cold.magnitude().total_cmp(&b.cold.magnitude()))
     };
-    let worst = |v: &[(Impedance, Impedance)]| {
+    let worst = |v: &[Zw]| {
         v.iter()
             .copied()
-            .max_by(|a, b| a.1.magnitude().total_cmp(&b.1.magnitude()))
+            .max_by(|a, b| a.hot.magnitude().total_cmp(&b.hot.magnitude()))
     };
     let direct = data(&|w| touches(w, from) && touches(w, to));
     if !direct.is_empty() {
@@ -160,12 +208,7 @@ fn hop_z(
         (true, true) => None,
         (false, true) => best(&u).zip(worst(&u)),
         (true, false) => best(&d).zip(worst(&d)),
-        (false, false) => {
-            let add = |a: (Impedance, Impedance), b: (Impedance, Impedance)| (a.0 + b.0, a.1 + b.1);
-            let lo = add(best(&u)?, best(&d)?);
-            let hi = add(worst(&u)?, worst(&d)?);
-            Some((lo, hi))
-        }
+        (false, false) => Some((best(&u)? + best(&d)?, worst(&u)? + worst(&d)?)),
     }
 }
 
@@ -175,15 +218,22 @@ fn hop_z(
 /// usable wire data counts as zero, a path with no data at all is no segment.
 pub(super) fn segment(project: &Project, netlist: &Netlist, paths: &[Vec<Hop>]) -> Segment {
     let mut cold: Option<Impedance> = None;
-    let mut hot: Option<Impedance> = None;
+    let mut hot: Option<(Impedance, Option<(Impedance, Impedance)>)> = None;
+    let mut pe_ok = true;
     for path in paths {
         let mut c = Impedance::default();
         let mut h = Impedance::default();
+        let mut pe = (Impedance::default(), Impedance::default());
+        let mut pe_known = true;
         let mut any = false;
         for &hop in path {
             if let Some((lo, hi)) = hop_z(project, netlist, hop) {
-                c = c + lo.0;
-                h = h + hi.1;
+                c = c + lo.cold;
+                h = h + hi.hot;
+                match hi.pe {
+                    Some(p) => pe = (pe.0 + p.0, pe.1 + p.1),
+                    None => pe_known = false,
+                }
                 any = true;
             }
         }
@@ -193,11 +243,17 @@ pub(super) fn segment(project: &Project, netlist: &Netlist, paths: &[Vec<Hop>]) 
         if cold.is_none_or(|k| c.magnitude() < k.magnitude()) {
             cold = Some(c);
         }
-        if hot.is_none_or(|k| h.magnitude() > k.magnitude()) {
-            hot = Some(h);
+        if hot.is_none_or(|(k, _)| h.magnitude() > k.magnitude()) {
+            hot = Some((h, pe_known.then_some(pe)));
         }
+        pe_ok &= pe_known;
     }
-    Segment { cold, hot }
+    let _ = pe_ok;
+    Segment {
+        cold,
+        hot: hot.map(|(h, _)| h),
+        pe: hot.and_then(|(_, p)| p),
+    }
 }
 
 impl Study {
@@ -213,6 +269,8 @@ impl Study {
                 out[i] = Point {
                     max_ka: Some(k),
                     min_ka: None,
+                    earth_min_ka: None,
+                    loop_ohm: None,
                     origin: Origin::Typed,
                 };
             } else if supply.is_some() && !self.has_upstream(i) {
@@ -220,6 +278,8 @@ impl Study {
                 out[i] = Point {
                     max_ka: supply,
                     min_ka: self.supply_min_ka.or(supply),
+                    earth_min_ka: None,
+                    loop_ohm: None,
                     origin: Origin::Supply,
                 };
             }
@@ -251,7 +311,7 @@ impl Study {
                         (Some(c), Some(h)) => Branch {
                             cold: c,
                             hot: h,
-                            pe: None,
+                            pe: seg.pe,
                         },
                         _ => {
                             gaps.push(format!(
@@ -284,6 +344,8 @@ impl Study {
                         f.ik3_max_a / 1000.0
                     }),
                     min_ka: Some(f.ik2_min_a / 1000.0),
+                    earth_min_ka: f.ik1_min_a.map(|a| a / 1000.0),
+                    loop_ohm: f.loop_min.map(|z| z.magnitude()),
                     origin: if gaps.len() == pos {
                         // No cable data on the way down: the supply value.
                         Origin::Supply
@@ -304,6 +366,16 @@ impl Study {
                             (Some(a), Some(b)) => Some(a.min(b)),
                             (a, b) => a.or(b),
                         };
+                        // The loop of the weakest path counts.
+                        if let (Some(a), Some(b)) = (old.earth_min_ka, p.earth_min_ka) {
+                            if b < a {
+                                old.earth_min_ka = Some(b);
+                                old.loop_ohm = p.loop_ohm;
+                            }
+                        } else {
+                            old.earth_min_ka = None;
+                            old.loop_ohm = None;
+                        }
                         if let (
                             Origin::Calculated { gaps: g, .. },
                             Origin::Calculated { gaps: n, .. },
@@ -319,5 +391,59 @@ impl Study {
             out[i] = p;
         }
         out
+    }
+
+    /// The feeder down to device `i` as a network and the node of the
+    /// device, for faults behind it (the circuit the device protects). With
+    /// several paths the one with the smallest earth-fault current. `None`
+    /// without a supply value. A typed `ik_ka` at an upstream device starts
+    /// the feeder below it, as in [`Study::points`].
+    pub fn network_at(&self, i: usize) -> Option<(Network, NodeId)> {
+        let supply = self.supply_ka?;
+        let source = SourceModel::from_short_circuit(supply, self.supply_min_ka, self.voltage_v)?;
+        let mut best: Option<(f64, Network, NodeId)> = None;
+        for path in self.chains() {
+            let Some(end) = path.iter().position(|&d| d == i) else {
+                continue;
+            };
+            let mut net = Network::new(self.voltage_v, source.clone());
+            let mut at = net.root();
+            for pos in 0..=end {
+                let d = path[pos];
+                if pos > 0 {
+                    let up = path[pos - 1];
+                    let seg = self.devices[up]
+                        .downstream
+                        .iter()
+                        .position(|&x| x == d)
+                        .and_then(|k| self.devices[up].feeds.get(k))
+                        .copied()
+                        .unwrap_or_default();
+                    let branch = match (seg.cold, seg.hot) {
+                        (Some(c), Some(h)) => Branch {
+                            cold: c,
+                            hot: h,
+                            pe: seg.pe,
+                        },
+                        _ => Branch::impedance(Impedance::default()),
+                    };
+                    at = net.add_node(at, &self.devices[d].tag, branch);
+                }
+                if let Some(k) = self.devices[d].typed_ik_ka
+                    && let Some(s) = SourceModel::from_short_circuit(k, None, self.voltage_v)
+                {
+                    net = Network::new(self.voltage_v, s);
+                    at = net.root();
+                }
+            }
+            let score = net
+                .fault(at)
+                .and_then(|f| f.ik1_min_a.or(Some(f.ik2_min_a)))
+                .unwrap_or(f64::MAX);
+            if best.as_ref().is_none_or(|(b, _, _)| score < *b) {
+                best = Some((score, net, at));
+            }
+        }
+        best.map(|(_, n, a)| (n, a))
     }
 }
