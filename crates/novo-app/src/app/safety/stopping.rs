@@ -208,110 +208,104 @@ fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclus
 }
 
 pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
-    widgets::collapsing_section(
-        ui,
-        "safe_stopping",
-        "Safe distance and safe stop (estimate)",
-        "",
-        false,
-        |ui| {
-            ui.horizontal(|ui| {
-                ui.label("Drive stop");
-                let mut i = usize::from(s.function == Function::Ss1);
-                if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
-                    s.function = if i == 1 { Function::Ss1 } else { Function::Sto };
-                }
-                if s.function == Function::Ss1 {
-                    num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
-                }
-            });
-            // Short fixed rows: nothing wraps, so no label is parted from its field.
-            ui.horizontal(|ui| {
-                num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
-                num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
-                num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
-            });
-            ui.horizontal(|ui| {
-                num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
-                num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
-                num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
-            });
-            ui.horizontal(|ui| {
-                num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
-                num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
-            });
-            ui.horizontal(|ui| {
-                let mut i = usize::from(s.device == Device::Guard);
-                if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
-                    s.device = if i == 1 {
-                        Device::Guard
-                    } else {
-                        Device::Curtain
-                    };
-                }
-                if s.device == Device::Curtain {
-                    num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
-                }
-                num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
-            });
-            ui.horizontal(|ui| {
-                num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
-                num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
-                num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
-                num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
-            });
-            if s.device == Device::Guard {
-                ui.horizontal(|ui| {
-                    let mut i = s.coding as usize;
-                    if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
-                        s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
-                    }
-                    let mut l = match s.lock {
-                        Lock::None => 0,
-                        Lock::SpringLocked => 1,
-                        Lock::PowerLocked => 2,
-                    };
-                    if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
-                        s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
-                    }
-                    num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
-                });
-                ui.horizontal(|ui| {
-                    ui.checkbox(&mut s.standstill, "Standstill release");
-                    ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
-                    ui.checkbox(&mut s.inside, "Person can stay inside");
-                });
-                ui.horizontal(|ui| {
-                    ui.checkbox(&mut s.restart, "Close restarts");
-                    ui.label("In series");
-                    novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
-                });
+    widgets::section_label(ui, "Safe distance and safe stop (estimate)");
+    (|ui: &mut egui::Ui| {
+        ui.horizontal(|ui| {
+            ui.label("Drive stop");
+            let mut i = usize::from(s.function == Function::Ss1);
+            if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
+                s.function = if i == 1 { Function::Ss1 } else { Function::Sto };
             }
+            if s.function == Function::Ss1 {
+                num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
+            }
+        });
+        // Short fixed rows: nothing wraps, so no label is parted from its field.
+        ui.horizontal(|ui| {
+            num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
+            num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
+            num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
+            num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
+            num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
+            num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
+        });
+        ui.horizontal(|ui| {
+            let mut i = usize::from(s.device == Device::Guard);
+            if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
+                s.device = if i == 1 {
+                    Device::Guard
+                } else {
+                    Device::Curtain
+                };
+            }
+            if s.device == Device::Curtain {
+                num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
+            }
+            num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
+            num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
+            num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
+            num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
+        });
+        if s.device == Device::Guard {
             ui.horizontal(|ui| {
-                ui.checkbox(&mut s.two_channels, "Two channels");
-                ui.checkbox(&mut s.feedback, "STO feedback");
-                ui.checkbox(&mut s.gravity, "Load moves when off");
+                let mut i = s.coding as usize;
+                if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
+                    s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
+                }
+                let mut l = match s.lock {
+                    Lock::None => 0,
+                    Lock::SpringLocked => 1,
+                    Lock::PowerLocked => 2,
+                };
+                if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
+                    s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
+                }
+                num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
             });
             ui.horizontal(|ui| {
-                ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
-                ui.checkbox(&mut s.high, "PL d or better");
+                ui.checkbox(&mut s.standstill, "Standstill release");
+                ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
+                ui.checkbox(&mut s.inside, "Person can stay inside");
             });
-            let palette = crate::theme::ui_palette();
-            for (ok, line) in s.lines() {
-                ui.colored_label(if ok { palette.success } else { palette.error }, line);
-            }
-            ui.weak("Planning values: confirm in licensed editions");
-            if ui.button("Copy as text").clicked() {
-                *copy = Some(
-                    s.lines()
-                        .into_iter()
-                        .map(|(_, l)| l)
-                        .collect::<Vec<_>>()
-                        .join("\n"),
-                );
-            }
-        },
-    );
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut s.restart, "Close restarts");
+                ui.label("In series");
+                novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
+            });
+        }
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut s.two_channels, "Two channels");
+            ui.checkbox(&mut s.feedback, "STO feedback");
+            ui.checkbox(&mut s.gravity, "Load moves when off");
+        });
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
+            ui.checkbox(&mut s.high, "PL d or better");
+        });
+        let palette = crate::theme::ui_palette();
+        for (ok, line) in s.lines() {
+            ui.colored_label(if ok { palette.success } else { palette.error }, line);
+        }
+        ui.weak("Planning values: confirm in licensed editions");
+        if ui.button("Copy as text").clicked() {
+            *copy = Some(
+                s.lines()
+                    .into_iter()
+                    .map(|(_, l)| l)
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            );
+        }
+    })(ui);
 }
 
 #[cfg(test)]

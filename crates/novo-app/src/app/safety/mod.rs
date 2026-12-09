@@ -108,6 +108,8 @@ pub(super) struct SafetyWindow {
     pub bound: functions::BoundFunctions,
     /// Safe distance and safe stop section.
     pub stopping: stopping::StopInputs,
+    /// 0: functions and calculator, 1: safe distance and stop.
+    pub view: usize,
 }
 
 impl Default for SafetyWindow {
@@ -126,6 +128,7 @@ impl Default for SafetyWindow {
             ],
             bound: Default::default(),
             stopping: Default::default(),
+            view: 0,
         }
     }
 }
@@ -242,12 +245,21 @@ impl NovoApp {
                     },
                 );
                 ui.separator();
-                stopping::section(ui, &mut win.stopping, &mut copy);
+                ui.add_space(12.0);
+                widgets::segmented(
+                    ui,
+                    &mut win.view,
+                    &["Functions and calculator", "Safe distance and stop"],
+                );
                 ui.separator();
-                functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
-                ui.separator();
-                widgets::section_label(ui, "Calculator (not bound to devices)");
-                body(ui, &mut win, &mut copy);
+                if win.view == 1 {
+                    stopping::section(ui, &mut win.stopping, &mut copy);
+                } else {
+                    functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                    ui.separator();
+                    widgets::section_label(ui, "Calculator (not bound to devices)");
+                    body(ui, &mut win, &mut copy);
+                }
             });
         if let Some(sheets) = export {
             // The report shows what is stored, so write any pending edit first.
