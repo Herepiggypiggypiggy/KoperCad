@@ -970,14 +970,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 54 | - |
 | 26172-gallery-motor-control-centre | Example gate: Motor control centre (example) | Examples | both |  | 33 | - |
 | 26173-gallery-emc | Example gate: Drive and signals (EMC example) | Examples | both |  | 27 | - |
+| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 30 | - |
+| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 30 | - |
+| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 30 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
-| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
-| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
-| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |
@@ -1485,4 +1485,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9961-right-bar-resizes-with-live-potentials-1920 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080) | Windows | 1920x1080 |  | 27 | - |
 | 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
 | 9970-lesson-read-an-example-opens-roller-door | Read a shipped example lesson: Start opens the roller door built from its spec | Learning | both |  | 14 | - |
+| 9971-autopilot-window-has-a-question-mark | Windows: the Autopilot window has a "?" that explains it | Windows | 1366x768 |  | 14 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
