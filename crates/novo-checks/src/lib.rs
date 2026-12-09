@@ -140,6 +140,7 @@ mod transformer_taps;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
 pub mod protection;
+pub mod risk;
 pub mod safety;
 pub mod single_line;
 pub mod standards;
