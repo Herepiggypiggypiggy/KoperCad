@@ -921,6 +921,7 @@ fn with_alpha(c: Color32, alpha: f32) -> Color32 {
 }
 
 fn rgb(c: [u8; 3], alpha: f32) -> Color32 {
+    // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
     Color32::from_rgba_unmultiplied(
         c[0],
         c[1],
@@ -1837,6 +1838,7 @@ fn paint_airflow(
         let share = (mean / scale_top).clamp(0.0, 1.0);
         let width = 1.6 + 2.8 * share;
         let [r, g, b] = crate::app::heat::flow::colour(mean, scale_top);
+        // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
         let line = Color32::from_rgb(r, g, b);
         painter.add(Shape::line(
             pts.clone(),
@@ -1906,6 +1908,7 @@ fn paint_arrows(
                 y + 0.5 * len * f64::from(d.1),
             );
             let [cr, cg, cb] = crate::app::heat::flow::colour(speed, top);
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             let colour = Color32::from_rgb(cr, cg, cb);
             let width = 1.6 + 2.0 * share;
             let dir = (tip - tail).normalized();
