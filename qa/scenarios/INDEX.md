@@ -725,6 +725,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21302-start-card-remove-menu | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1366x768 |  | 19 | - |
 | 21303-start-card-remove-menu-1920 | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1920x1080 |  | 19 | - |
 | 21304-unlock-page-never-locked-says-so | Unlock page on a page that was never locked says it is not locked | Revisions | both |  | 12 | - |
+| 21350-risk-assessment-register | Risk assessment (Check menu): add a hazard, estimate it before and after, the register and its findings show | Check | both |  | 17 | - |
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 21401-parts-window-opens-beside-the-tool-rail | Parts window opens beside the tool rail, not over its buttons | Parts | both |  | 11 | - |
 | 21402-top-bar-fit-follows-the-layout-class | Top bar at 1366 and 1920: the Search field and project name keep their fit | Shell | both |  | 4 | - |

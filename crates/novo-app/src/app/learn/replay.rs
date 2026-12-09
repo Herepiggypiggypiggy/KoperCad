@@ -336,6 +336,7 @@ impl Drive {
         self.app.wb.engineering.calculations = None;
         self.app.wb.engineering.electrical = None;
         self.app.wb.engineering.safety = None;
+        self.app.wb.engineering.risk = None;
         self.app.wb.modes.bench = None;
         self.app.wb.modes.build = None;
         self.app.wb.modes.autopilot = None;

@@ -549,3 +549,54 @@ fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
     );
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn the_risk_assessment_opens_from_the_check_menu_stores_and_feeds_a_function() {
+    use novo_checks::risk::{Hazard, Rating4, assessment};
+    use novo_checks::safety::{SafetyFunction, functions};
+    assert!(novo_workflow::commands::is_known("check.risk"));
+    assert!(crate::app::workbench::app_runs("check.risk"), "greyed");
+    assert!(
+        novo_workflow::menus::entries("Check")
+            .iter()
+            .any(|(info, _)| info.id == "check.risk")
+    );
+    let (_dir, mut d, _) = open();
+    assert!(
+        d.app
+            .store_safety_functions(&[SafetyFunction::new("Guard")])
+    );
+    d.app.wb.queued.push("check.risk");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.risk.as_mut().unwrap();
+        let mut h = Hazard::new("H1", "Pinch at the belt");
+        h.before = Rating4 {
+            severity: 4,
+            exposure: 4,
+            occurrence: 3,
+            avoidance: 5,
+        };
+        h.function = Some("Guard".into());
+        win.a.hazards.push(h);
+        win.dirty = true;
+    }
+    d.frame();
+    d.frame();
+    let stored = assessment(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.hazards.len(), 1);
+    // Typed just before closing is stored as well.
+    d.app.wb.engineering.risk.as_mut().unwrap().a.use_limits = "Packing line".into();
+    d.app.wb.engineering.risk.as_mut().unwrap().dirty = true;
+    d.app.wb.queued.push("check.risk");
+    d.frame();
+    assert!(d.app.wb.engineering.risk.is_none());
+    let project = d.app.backend.document().unwrap().project();
+    assert_eq!(assessment(project).use_limits, "Packing line");
+    // The hazard writes its required level into the function.
+    let funcs = functions(project);
+    let mut f = funcs[0].clone();
+    let text = novo_checks::risk::apply_to_function(&assessment(project).hazards[0], &mut f);
+    assert_eq!(text, "PL e");
+    assert_eq!(f.avoidance, "P2");
+}
