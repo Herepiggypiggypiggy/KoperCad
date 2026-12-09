@@ -4,6 +4,7 @@
 //! `novo-tests` use the same builders.
 
 pub mod build;
+pub mod defects;
 pub mod filing;
 pub mod gallery;
 pub mod gates;
