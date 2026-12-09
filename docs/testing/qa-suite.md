@@ -60,9 +60,11 @@ Every scenario number (the part before the first `-`, with an optional letter su
 for the 1920 twin) is used once; a test fails on a repeat, so take an unused number. The old
 shared numbers were renamed in December 2026: `qa/scenarios/numbers-alias.txt` maps every old
 file name to its new one, and `scripts/qa-alias.sh <old name or number>` looks one up. Old
-numbers in earlier PR notes and handoffs mean the renamed file. `qa/scenarios/INDEX.md` lists
-every scenario (title, area, sizes, steps); `scripts/qa-index.sh` regenerates it and
-`scripts/qa-index.sh --check` fails when it is stale.
+numbers in earlier PR notes and handoffs mean the renamed file. `scripts/qa-index.sh` builds
+`qa/scenarios/INDEX.md` (every scenario: title, area, sizes, steps). The file is generated, git-ignored
+and not committed (a committed copy made every merge conflict with every other open PR);
+`scripts/qa-index.sh --check` runs in the CI lint job and fails on a scenario without @title or @area,
+a size that is not WxH, or a number used twice.
 
 ```
 @title Every workspace of the example

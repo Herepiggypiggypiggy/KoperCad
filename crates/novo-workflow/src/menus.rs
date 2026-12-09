@@ -519,6 +519,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
                 "check.calculations",
                 "check.electrical_inputs",
                 "check.safety",
+                "check.risk",
             ],
             &["check.next_problem", "check.previous_problem"],
             &["notes.panel", "notes.add", "notes.next"],
@@ -924,7 +925,9 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             ("Draw", 14),
             ("View", 53),
-            ("Check", 11),
+            // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
+            // panel holds it.
+            ("Check", 12),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
             ("Reports", 18),
@@ -950,7 +953,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 176, "the menus hold {total} rows");
+        assert!(total <= 177, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

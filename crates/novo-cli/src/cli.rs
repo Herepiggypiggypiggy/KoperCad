@@ -249,6 +249,23 @@ pub(crate) enum Example {
         #[arg(long)]
         number: u32,
     },
+    /// The design-review defect project of an example (motor-starter, pump-station): build the
+    /// flawed project with `--output`, or score a findings file with `--grade`. With neither, list
+    /// how many defects of each kind are planted (not which). The clean example is not changed.
+    Defects {
+        /// An example id that has a defect project.
+        id: String,
+        /// Write the flawed project here (never over an existing file).
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+        /// A findings file (`[[finding]]` with `subject`, optional `kind` and `text`) to score:
+        /// found, missed and false. Exits with 1 unless every defect is found and nothing is false.
+        #[arg(long)]
+        grade: Option<PathBuf>,
+        /// With `--grade`: name what the missed defects were. Spoils the review; off by default.
+        #[arg(long)]
+        reveal: bool,
+    },
     /// Compare the scorecard with `examples/baseline.txt`: exits with 1 when any gate or component
     /// group is worse than recorded. With `--update` it records the current state instead.
     Baseline {
@@ -324,6 +341,15 @@ pub(crate) enum Lesson {
         /// Where scenarios live.
         #[arg(long, default_value = "qa/scenarios")]
         out: PathBuf,
+    },
+    /// Check every device, pin and page that a lesson's solve steps name against the project it
+    /// opens (`@example`, `@example:<id>` built from its spec, or its `project.json`), without the
+    /// app. Names the step and the device that is gone; exits with 1 when something drifted.
+    Drift {
+        /// One lesson id; every lesson when left out.
+        id: Option<String>,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
     },
     /// Withdraw a lesson: status becomes `retired`, with the lesson that replaces it and why.
     Retire {
