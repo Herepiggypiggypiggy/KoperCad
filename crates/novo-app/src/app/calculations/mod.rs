@@ -729,24 +729,48 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 ui.label(format!("{:.0} %", o.torque_pct));
                 if o.ok() {
                     let best = start.recommended.is_some_and(|m| m.key() == o.method.key());
-                    ui.colored_label(palette.success, if best { "Passes, simplest" } else { "Passes" });
+                    ui.colored_label(
+                        palette.success,
+                        if best {
+                            "\u{2713} Passes, simplest"
+                        } else {
+                            "\u{2713} Passes"
+                        },
+                    );
                 } else {
                     let why: Vec<&str> = o
                         .faults
                         .iter()
                         .map(|f| match f {
-                            novo_checks::calc::start::Fault::Dip => "dip",
-                            novo_checks::calc::start::Fault::BusLow => "busbar low",
-                            novo_checks::calc::start::Fault::Torque => "torque",
+                            novo_checks::calc::start::Fault::Dip => "Dip above limit",
+                            novo_checks::calc::start::Fault::BusLow => "Busbar below limit",
+                            novo_checks::calc::start::Fault::Torque => "Torque too low",
                         })
                         .collect();
-                    ui.colored_label(palette.warning, why.join(", "));
+                    ui.horizontal(|ui| {
+                        let tri = crate::app::flags::inline::triangle(
+                            ui,
+                            novo_flags::Severity::Yellow,
+                            false,
+                            &why.join(", "),
+                        );
+                        crate::app::flags::inline::detail_popup(&tri, &[]);
+                        ui.label(why.join(", "));
+                    });
                 }
                 ui.end_row();
             }
         });
     if start.recommended.is_none() {
-        ui.colored_label(palette.warning, "No method passes the limits");
+        ui.horizontal(|ui| {
+            crate::app::flags::inline::triangle(
+                ui,
+                novo_flags::Severity::Yellow,
+                false,
+                "No method passes the limits",
+            );
+            ui.label("No method passes the limits");
+        });
     }
     ui.weak(format!(
         "Limits: dip {:.0} %, busbar {:.0} %",
