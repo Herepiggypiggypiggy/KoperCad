@@ -564,6 +564,7 @@ fn show_result(ui: &mut egui::Ui, run: &Run) {
     let from = "motor model fitted to the nameplate";
     let row = |ui: &mut egui::Ui, label: &str, value: String| {
         PropertyRow::new(label)
+            .label_width(150.0)
             .pill(Provenance::Estimate, from)
             .show(ui, |ui| ui.label(value));
     };
@@ -589,7 +590,7 @@ fn show_result(ui: &mut egui::Ui, run: &Run) {
     row(ui, "Let-through I²t", format!("{:.0} kA²s", r.i2t / 1e6));
     row(
         ui,
-        "Locked-rotor torque",
+        "Locked rotor torque",
         format!("{:.1} × rated", m.locked_rotor_torque() / m.rated_torque()),
     );
     row(
