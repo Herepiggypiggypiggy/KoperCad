@@ -16,7 +16,7 @@ use novo_plc::ChannelType;
 use novo_plc::commands::{NewCardLayout, add_card};
 
 use super::blocks::{self as b, Dol, Pots, TERM};
-use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Article, End, Finish, Kit, Parts, add_page, style_strip, tag};
 use super::plc::{card_part, input_column, pin_at, to_channel};
 
 /// What the project is called.
@@ -43,15 +43,12 @@ pub fn build_filling_example(doc: &mut Document) -> ModelResult<novo_core::Chang
         }
         draw(tx)?;
         super::kit::fill_sections(tx, 0.75)?;
-        let (plate, enclosure) = enclosure((900.0, 1100.0), (940.0, 1140.0, 300.0));
         super::kit::finish(
             tx,
             &Finish {
                 name: FILLING_EXAMPLE_NAME,
                 description: DESCRIPTION,
                 cabinet: "+CAB",
-                plate,
-                enclosure,
                 supply_v: 400.0,
                 short_circuit_ka: 10.0,
             },

@@ -10,7 +10,7 @@ use novo_core::{
     DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx,
 };
 
-use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Article, End, Finish, Kit, Parts, add_page, style_strip, tag};
 
 /// What the project is called.
 pub const CRANE_EXAMPLE_NAME: &str = "Overhead crane cabinet (example)";
@@ -206,15 +206,12 @@ pub fn build_crane_example(doc: &mut Document) -> ModelResult<novo_core::ChangeS
         }
         draw(tx, false)?;
         super::kit::fill_sections(tx, 0.75)?;
-        let (plate, enclosure) = enclosure((960.0, 1360.0), (1000.0, 1400.0, 300.0));
         super::kit::finish(
             tx,
             &Finish {
                 name: CRANE_EXAMPLE_NAME,
                 description: DESCRIPTION,
                 cabinet: "+CAB",
-                plate,
-                enclosure,
                 supply_v: 400.0,
                 short_circuit_ka: 10.0,
             },
