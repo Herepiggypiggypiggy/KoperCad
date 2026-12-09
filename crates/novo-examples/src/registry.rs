@@ -77,7 +77,7 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_crane" => "Open example: overhead crane cabinet",
         "file.example_crane_sim" => "Open example: crane simulation",
         "file.example_plc" => "Open example: PLC cabinet",
-        "file.example_pump" => "Open example: pump system",
+        "file.example_pump" => "Open example: pump station",
         "file.example_door" => "Open example: roller door",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",

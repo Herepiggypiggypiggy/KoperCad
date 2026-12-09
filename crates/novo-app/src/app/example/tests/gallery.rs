@@ -190,7 +190,7 @@ fn example_gallery_pdf() {
 }
 
 /// The command palette opens an example by the text of its command. Its label and the action's
-/// label name the same example, so the QA scenarios that type "Open example: pump system" find
+/// label name the same example, so the QA scenarios that type "Open example: pump station" find
 /// it (the action label said "pump station" while the command said "pump system", and the pump's
 /// scenario typed the first and saw "No match" while the starter stayed open).
 #[test]
