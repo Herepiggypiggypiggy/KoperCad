@@ -298,10 +298,10 @@ description = "Control transformer 400 V / 48 V, 400 VA"
 size = [120.0, 120.0, 110.0]
 loss_w = 25.0
 generic = true
-reason = "control transformer: not in the starter catalogue"
+reason = "control transformer: not in the starter catalogue; 50 C is a planning value with derating above the 40 C of its rating"
 
 [article.props]
-max_ambient_c = 40.0
+max_ambient_c = 50.0
 rated_power_va = 400.0
 
 [[article]]
