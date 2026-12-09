@@ -97,7 +97,12 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 24] = [
     ("vector_group", "Vector group", "Dyn11", "Dyn11"),
     ("inrush_ratio", "Inrush ratio", "x I1n", "12"),
     ("inrush_tau_s", "Inrush time constant", "s", "0.2"),
-    ("start_method", "Starting method", "dol star-delta soft drive", "soft"),
+    (
+        "start_method",
+        "Starting method",
+        "dol star-delta soft drive",
+        "soft",
+    ),
     ("locked_current_ratio", "Locked-rotor current", "x In", "7"),
     ("locked_torque_ratio", "Locked-rotor torque", "x Mn", "2"),
     ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),

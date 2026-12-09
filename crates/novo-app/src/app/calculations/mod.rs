@@ -720,7 +720,11 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
             ui.end_row();
             for o in &start.compared {
                 let chosen = o.method.key() == start.chosen.method.key();
-                let label = format!("{}{}", if chosen { "\u{25b6} " } else { "" }, o.method.label());
+                let label = format!(
+                    "{}{}",
+                    if chosen { "\u{25b6} " } else { "" },
+                    o.method.label()
+                );
                 ui.label(label);
                 ui.label(format!("{:.1}x ({} A)", o.line_x_in, amount(o.line_a)));
                 ui.label(format!("{:.1} %", o.bus_pct));
