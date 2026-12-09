@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 20] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 24] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -97,6 +97,10 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 20] = [
     ("vector_group", "Vector group", "Dyn11", "Dyn11"),
     ("inrush_ratio", "Inrush ratio", "x I1n", "12"),
     ("inrush_tau_s", "Inrush time constant", "s", "0.2"),
+    ("start_method", "Starting method", "dol star-delta soft drive", "soft"),
+    ("locked_current_ratio", "Locked-rotor current", "x In", "7"),
+    ("locked_torque_ratio", "Locked-rotor torque", "x Mn", "2"),
+    ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
 ];
 
 /// Whether a calculation input makes sense for a device with this letter
@@ -124,6 +128,10 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "vector_group"
         | "inrush_ratio"
         | "inrush_tau_s" => letter.starts_with('T'),
+        // How a motor starts and what the start asks of the supply.
+        "start_method" | "locked_current_ratio" | "locked_torque_ratio" | "load_torque_ratio" => {
+            letter.starts_with('M')
+        }
         _ => true,
     }
 }
@@ -150,7 +158,7 @@ fn visible_inputs<'a>(
 /// it is not read as the device's value (audit C-49: "25" beside a 9 A
 /// contactor looked like a stored AC-3 current).
 fn input_hint(key: &str, typical: &str) -> String {
-    if key == "trip_curve" || key == "vector_group" {
+    if key == "trip_curve" || key == "vector_group" || key == "start_method" {
         typical.to_owned()
     } else {
         format!("e.g. {typical}")
@@ -172,6 +180,14 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             Some(g) => Ok(Some(Value::Text(g.label()))),
             None => Err(format!(
                 "\"{text}\" is not a vector group: use for example Dyn11, YNyn0, Yzn5 or Dd0"
+            )),
+        };
+    }
+    if key == "start_method" {
+        return match novo_checks::calc::start::Method::parse(text) {
+            Some(m) => Ok(Some(Value::Text(m.key().to_owned()))),
+            None => Err(format!(
+                "\"{text}\" is not a starting method: use dol, star-delta, autotransformer, soft or drive"
             )),
         };
     }
@@ -2193,6 +2209,32 @@ mod tests {
         assert_eq!(
             page_line(&at("=A2", 1), " Control "),
             "Page =A2/3 · Control · column 1"
+        );
+    }
+}
+
+#[cfg(test)]
+mod start_input_tests {
+    use super::*;
+
+    #[test]
+    fn a_motor_shows_its_starting_inputs_and_other_codes_do_not() {
+        for key in ["start_method", "locked_current_ratio", "load_torque_ratio"] {
+            assert!(input_applies(key, "M", false), "{key}");
+            assert!(!input_applies(key, "Q", true), "{key}");
+        }
+    }
+
+    #[test]
+    fn the_starting_method_is_read_by_name() {
+        assert_eq!(
+            parse_device_input("start_method", "Star Delta"),
+            Ok(Some(Value::Text("star-delta".into())))
+        );
+        assert!(parse_device_input("start_method", "nonsense").is_err());
+        assert_eq!(
+            parse_device_input("load_torque_ratio", "0,5"),
+            Ok(Some(Value::Float(0.5)))
         );
     }
 }
