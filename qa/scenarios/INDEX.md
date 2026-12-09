@@ -1487,5 +1487,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
 | 9970-lesson-read-an-example-opens-roller-door | Read a shipped example lesson: Start opens the roller door built from its spec | Learning | both |  | 14 | - |
 | 9971-autopilot-window-has-a-question-mark | Windows: the Autopilot window has a "?" that explains it | Windows | 1366x768 |  | 14 | - |
-| 9972-first-run-start-offers-the-starter | Start: on a first run the examples tile says to start with the motor starter (one line), footer clear of the status line | Start | both |  | 8 | - |
+| 9972-first-run-start-offers-the-starter | Start: on a first run the examples tile says to start with the motor starter (one line), footer clear of the status line | Start | both |  | 7 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
