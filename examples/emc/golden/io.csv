@@ -1,0 +1,7 @@
+Address,Type,Card,Ch.,Pin,Signal,Terminal,Connected to,Drawn at
+%IW0,AI,"=""=A1+CAB-A2""",0,1,Process pressure,"=""=A1+CAB-X3:2""","=""=A1+FLD-B1:-""","=""=A1+CAB/3.5"""
+%IW2,AI,"=""=A1+CAB-A2""",1,,Spare,,,
+%IW4,AI,"=""=A1+CAB-A2""",2,,Spare,,,
+%IW6,AI,"=""=A1+CAB-A2""",3,,Spare,,,
+
+PLC station R1
