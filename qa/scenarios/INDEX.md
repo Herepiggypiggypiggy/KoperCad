@@ -974,7 +974,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 30 | - |
 | 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 30 | - |
 | 26177-gallery-emc-plc-card | Example gate: the EMC example has a PLC card (station R1, slot 2) | Examples | both |  | 22 | - |
-| 26180-gallery-site-plant | Example gate: Site cabinet (example) | Examples | both | env | 30 | - |
+| 26180-gallery-site-plant | Example gate: Site cabinet (example) | Examples | both | env | 31 | - |
 | 26181-gallery-site-plant-sections | Site cabinet (1366x768): the Panel list names the sections and picking one opens its plate | Examples | 1366x768 | env | 23 | - |
 | 26181b-gallery-site-plant-sections-1920 | Site cabinet (1920x1080): the Panel list names the sections and picking one opens its plate | Examples | 1920x1080 | env | 23 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
