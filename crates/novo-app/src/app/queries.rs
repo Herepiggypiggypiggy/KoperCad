@@ -220,6 +220,8 @@ impl NovoApp {
             Action::OpenDoorExample => self.leave_then(ctx, Leaving::DoorExample),
             Action::OpenConveyorExample => self.leave_then(ctx, Leaving::ConveyorExample),
             Action::OpenFillingExample => self.leave_then(ctx, Leaving::FillingExample),
+            Action::OpenVentilationExample => self.leave_then(ctx, Leaving::VentilationExample),
+            Action::OpenWaterExample => self.leave_then(ctx, Leaving::WaterExample),
             Action::NewCraneProject => self.leave_then(ctx, Leaving::CraneTemplate),
             Action::NewPumpProject => self.leave_then(ctx, Leaving::PumpTemplate),
             Action::NewMccProject => self.leave_then(ctx, Leaving::MccTemplate),

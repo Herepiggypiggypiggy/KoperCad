@@ -14,6 +14,7 @@ pub mod lint;
 pub mod markup;
 pub mod progress;
 pub mod runner;
+pub mod scorecard;
 pub mod ui;
 
 pub use catalog::{Catalog, Entry, Files, LearningPath, ProjectRef, Track, TrackSummary};

@@ -124,8 +124,11 @@ fn plan_in(
 
 /// The report of a layout.
 pub fn report_of(l: &CabinetLayout) -> FitReport {
+    // Devices on the door or another surface are not on the plate: their coordinates belong to
+    // that surface and must not collide with the plate's.
+    let on_plate = l.on_plate();
     let usable = l.plate.usable().area();
-    let device_area: f64 = l.placements.iter().map(|p| p.footprint().area()).sum();
+    let device_area: f64 = on_plate.iter().map(|p| p.footprint().area()).sum();
     let duct_area: f64 = l.ducts.iter().map(|d| d.footprint().area()).sum();
     let rails: Vec<RailFit> = l
         .rails
@@ -133,9 +136,9 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
         .map(|r| RailFit {
             id: r.id,
             length: r.length,
-            used: crate::rail_used(r, &l.placements),
-            span: span_of(r, &l.placements),
-            devices: l.placements.iter().filter(|p| p.rail == Some(r.id)).count(),
+            used: crate::rail_used(r, &on_plate),
+            span: span_of(r, &on_plate),
+            devices: on_plate.iter().filter(|p| p.rail == Some(r.id)).count(),
         })
         .collect();
     let slack = 2.0 * crate::stock::RAIL_END_MM + 2.0 * crate::DEFAULT_CLEARANCE_MM;
@@ -146,15 +149,15 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
         duct_area,
         device_fill: ratio(device_area),
         occupied: ratio(device_area + duct_area),
-        devices: l.placements.len(),
+        devices: on_plate.len(),
         overlong_rails: rails
             .iter()
             .filter(|r| r.devices > 0 && r.length > r.span + slack + crate::stock::CUT_STEP_MM)
             .count(),
         ducts: l.ducts.len(),
-        collisions: crate::collisions(&l.placements).len(),
-        outside: crate::outside(&l.plate, &l.placements).len(),
-        duct_overlaps: duct_overlaps(&l.ducts, &l.rails, &l.placements).len(),
+        collisions: crate::collisions(&on_plate).len(),
+        outside: crate::outside(&l.plate, &on_plate).len(),
+        duct_overlaps: duct_overlaps(&l.ducts, &l.rails, &on_plate).len(),
         rails,
         ..FitReport::default()
     }
@@ -238,7 +241,10 @@ pub fn apply(
     let (plate, inside) = enclosure_of(&candidate.size, template);
     set_plate(tx, cab, plate)?;
     set_enclosure(tx, cab, &inside)?;
-    apply_plan(tx, cab, &candidate.plan)
+    apply_plan(tx, cab, &candidate.plan)?;
+    // Door parts (a catalogue lamp or button that says `door_cutout`) go on the door, as the
+    // Cabinet's Accept does.
+    crate::model::place_other_surfaces(tx, cab)
 }
 
 /// [`size_and_place_where`] with every candidate accepted: the smallest that places all.
