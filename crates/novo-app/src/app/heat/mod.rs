@@ -2321,6 +2321,27 @@ pub(super) const ESTIMATE_TAG: &str = "(estimate)";
 
 const PREVIEW_NOTE: &str = "Preview, not a solver result";
 
+/// The one warning the legend shows: the lowest priority number wins, and the
+/// hover names the others, so the card never stacks several warning lines.
+fn one_warning(warns: &[(u8, String, String)]) -> Option<(String, String)> {
+    let first = warns.iter().map(|w| w.0).min()?;
+    let (_, text, hover) = warns.iter().find(|w| w.0 == first)?;
+    let others: Vec<&str> = warns
+        .iter()
+        .filter(|w| &w.1 != text)
+        .map(|w| w.1.as_str())
+        .collect();
+    let mut tip = hover.clone();
+    if !others.is_empty() {
+        if !tip.is_empty() {
+            tip.push_str("\n\n");
+        }
+        tip.push_str("Also: ");
+        tip.push_str(&others.join(" · "));
+    }
+    Some((text.clone(), tip))
+}
+
 fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: bool) {
     let shown = super::panel::Panel::new(
         "heat_legend",
@@ -2470,6 +2491,9 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
              Simulate runs the solver.",
             );
         }
+        // One warning line at a time: the most important one shows, the others are
+        // named on its hover. (priority, text, hover)
+        let mut warns: Vec<(u8, String, String)> = Vec::new();
         let (total_w, with_data, unknown) = totals(input);
         if with_data > 0 {
             ui.label(small(
@@ -2495,9 +2519,10 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
             } else {
                 ("devices", "have")
             };
-            ui.label(small(
-                &format!("{unknown} {noun} {verb} no loss data (shown dashed)"),
-                crate::theme::ui_palette().warning,
+            warns.push((
+                2,
+                format!("{unknown} {noun} {verb} no loss data (shown dashed)"),
+                String::new(),
             ));
             super::window_help::add(
                 ctx,
@@ -2508,13 +2533,8 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
             Source::Synthetic => {}
             Source::Solved(sol) => {
                 let p = &sol.snapshot.progress;
-                let validated = sol.snapshot.accuracy.validated;
                 let conv = novo_cfd::large::convergence(&sol.snapshot);
-                ui.label(small(
-                    &status_label(p, validated),
-                    crate::theme::ui_palette().text_primary,
-                ))
-                .on_hover_text(conv.lines.join("\n"));
+                // The status line and the balance are the Heat panel's: not repeated here.
                 // A large cabinet runs as a reduced model: a fold-away line
                 // next to the level keeps the legend short.
                 if let Some(r) = novo_cfd::large::reduced_summary(&sol.snapshot) {
@@ -2534,9 +2554,10 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                     });
                 }
                 if stale {
-                    ui.label(small(
-                        "Out of date: the layout changed since this run.",
-                        crate::theme::ui_palette().warning,
+                    warns.push((
+                        0,
+                        "Out of date: the layout changed since this run.".to_owned(),
+                        String::new(),
                     ));
                 }
                 // Not converged, or "steady" with a poor heat balance or
@@ -2549,13 +2570,7 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                 } else if conv.verdict != novo_cfd::large::Verdict::Converged
                     || conv.lines.len() > 1
                 {
-                    ui.label(small(&conv.headline, crate::theme::ui_palette().warning))
-                        .on_hover_text(conv.lines.join("\n"));
-                } else if let Some(line) = balance_line(&sol.snapshot) {
-                    // A trusted result still shows how closely heat in and
-                    // heat out match, so the number is never hidden.
-                    ui.label(small(&line, crate::theme::ui_palette().text_secondary))
-                        .on_hover_text(conv.lines.join("\n"));
+                    warns.push((1, conv.headline.clone(), conv.lines.join("\n")));
                 }
                 let a = &sol.snapshot.accuracy;
                 // The status line above already names the level.
@@ -2569,7 +2584,7 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                     if is_enclosure_line(m) {
                         super::window_help::add(ctx, m.clone());
                     } else {
-                        ui.label(small(m, crate::theme::ui_palette().warning));
+                        warns.push((3, m.clone(), String::new()));
                     }
                 }
                 // The headline fits the narrow panel; what it rests on is
@@ -2592,6 +2607,12 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                         }
                     });
                 }
+            }
+        }
+        if let Some((text, tip)) = one_warning(&warns) {
+            let label = ui.label(small(&text, crate::theme::ui_palette().warning));
+            if !tip.is_empty() {
+                label.on_hover_text(tip);
             }
         }
     });
@@ -2644,6 +2665,22 @@ mod wires_tests;
 mod tests {
     use super::too_big;
     use super::*;
+
+    #[test]
+    fn the_legend_shows_one_warning_and_names_the_others_on_hover() {
+        assert_eq!(one_warning(&[]), None);
+        let warns = vec![
+            (2, "2 devices have no loss data".to_owned(), String::new()),
+            (0, "Out of date".to_owned(), String::new()),
+            (1, "Not converged".to_owned(), "details".to_owned()),
+        ];
+        let (text, tip) = one_warning(&warns).unwrap();
+        assert_eq!(text, "Out of date");
+        assert!(tip.contains("Not converged") && tip.contains("no loss data"));
+        let (text, tip) = one_warning(&warns[..1]).unwrap();
+        assert_eq!(text, "2 devices have no loss data");
+        assert_eq!(tip, "");
+    }
 
     #[test]
     fn a_short_bar_drops_ticks_until_the_labels_are_apart() {
