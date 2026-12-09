@@ -21,7 +21,7 @@ if [ "${1:-}" = "--check" ]; then
     grep -q '^@area .' "$f" || { echo "qa-index: $f has no @area" >&2; bad=1; }
     sz=$(sed -n 's/^@sizes //p' "$f" | head -1)
     for one in $sz; do
-      case "$one" in [0-9]*x[0-9]*|both) ;; *) echo "qa-index: $f has an size that is not WxH '$one'" >&2; bad=1 ;; esac
+      case "$one" in [0-9]*x[0-9]*|both) ;; *) echo "qa-index: $f has the size '$one', which is not WxH" >&2; bad=1 ;; esac
     done
   done
   dup=$(ls qa/scenarios/*.qa | xargs -n1 basename | sed -E 's/^([0-9]+[a-z]?)-.*/\1/' | sort | uniq -d)
