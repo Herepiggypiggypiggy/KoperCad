@@ -289,6 +289,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireRule,
         // Needs devices placed so close that no way round is free; see novo-routing tests/bodies_slots_rails.
         ProblemKind::WireThroughDevice,
+        // Needs named entries on the enclosure; see tests/cable_entries.
+        ProblemKind::CableEntry,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()

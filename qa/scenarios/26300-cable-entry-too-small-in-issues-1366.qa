@@ -1,0 +1,14 @@
+@title Cabinet: a cable that fits no entry is a "Cable entry" row in the Issues list (1366x768)
+@area Cabinet
+@sizes 1366x768
+# qa/fixtures/cabinet-cable-entry-issue.novo: cable -W1 (4G1.5, about 10 mm, an estimate) and one M12 entry (3 to 6.5 mm). The Issues list says the cable fits no free entry. On main there is no such check, so the row is missing.
+open qa/fixtures/cabinet-cable-entry-issue.novo
+wait 30
+click_text Cabinet #1
+wait 30
+shot plate
+click_text "warnings"
+wait 20
+expect "fits no free entry"
+shot issues
+check_layout
