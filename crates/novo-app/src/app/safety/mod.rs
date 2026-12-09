@@ -23,6 +23,7 @@ pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
 mod stopping;
+mod stopping_sim;
 #[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;

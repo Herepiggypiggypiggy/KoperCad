@@ -11,6 +11,8 @@ use novo_theme::kit::NumberField;
 use novo_theme::widgets;
 use serde::{Deserialize, Serialize};
 
+use super::stopping_sim::{self, HoistRun, Measured};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Function {
     Sto,
@@ -42,6 +44,11 @@ pub(in crate::app) struct StopInputs {
     standstill: bool,
     defeat_easy: bool,
     pub(in crate::app) series: u32,
+    /// Drive simulation: the hoist the stop time is measured on.
+    hoist: HoistInput,
+    /// Take the stop time from the last drive simulation run.
+    use_sim: bool,
+    measured: Option<Measured>,
     inside: bool,
     restart: bool,
     two_channels: bool,
@@ -49,6 +56,28 @@ pub(in crate::app) struct StopInputs {
     gravity: bool,
     brake_on_safety: bool,
     high: bool,
+}
+
+/// The user's numbers for the drive simulation run.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct HoistInput {
+    mass_kg: f64,
+    speed_rpm: f64,
+    lowering: bool,
+    brake_nm: f64,
+    brake_delay_s: f64,
+}
+
+impl Default for HoistInput {
+    fn default() -> Self {
+        HoistInput {
+            mass_kg: 2500.0,
+            speed_rpm: 600.0,
+            lowering: false,
+            brake_nm: 400.0,
+            brake_delay_s: 0.2,
+        }
+    }
 }
 
 impl Default for StopInputs {
@@ -79,6 +108,9 @@ impl Default for StopInputs {
             standstill: false,
             defeat_easy: false,
             series: 1,
+            hoist: HoistInput::default(),
+            use_sim: false,
+            measured: None,
             inside: false,
             restart: false,
             two_channels: true,
@@ -108,11 +140,11 @@ impl StopInputs {
             out.push((false, "the axis data is not usable".to_owned()));
             return out;
         };
-        let stop = run.stop_time_s.unwrap_or(60.0);
+        let model_stop = run.stop_time_s.unwrap_or(60.0);
         out.push((
             !run.runaway,
             format!(
-                "Run-down: {stop:.2} s, travel {:.0} mm{}",
+                "Run-down: {model_stop:.2} s, travel {:.0} mm{}",
                 run.travel_mm,
                 if run.runaway {
                     ", the load runs away"
@@ -124,6 +156,25 @@ impl StopInputs {
         for f in &run.findings {
             out.push((false, f.clone()));
         }
+        let stop = match (&self.measured, self.use_sim) {
+            (Some(m), true) => {
+                out.push((
+                    !m.runaway,
+                    format!(
+                        "Drive simulation: stop {:.2} s, hook travel {:.0} mm{} (used below)",
+                        m.stop_s,
+                        m.travel_mm,
+                        if m.runaway {
+                            ", the load runs away"
+                        } else {
+                            ""
+                        }
+                    ),
+                ));
+                m.stop_s
+            }
+            _ => model_stop,
+        };
         let times = ResponseTimes {
             sensor_s: self.sensor_ms / 1000.0,
             logic_s: self.logic_ms / 1000.0,
@@ -291,6 +342,36 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
             ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
             ui.checkbox(&mut s.high, "PL d or better");
         });
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label("Drive simulation (crane hoist)");
+            ui.checkbox(&mut s.hoist.lowering, "Lowering");
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
+            num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
+            num(ui, "Brake delay s", &mut s.hoist.brake_delay_s, 0.0..=10.0);
+        });
+        ui.horizontal(|ui| {
+            if ui.button("Run").clicked() {
+                s.measured = stopping_sim::measure(&HoistRun {
+                    mass_kg: s.hoist.mass_kg,
+                    speed_rpm: s.hoist.speed_rpm,
+                    lowering: s.hoist.lowering,
+                    brake_nm: s.hoist.brake_nm,
+                    brake_delay_s: s.hoist.brake_delay_s,
+                    sto: s.function == Function::Sto,
+                });
+                s.use_sim = s.measured.is_some();
+            }
+            ui.add_enabled(
+                s.measured.is_some(),
+                egui::Checkbox::new(&mut s.use_sim, "Use for the distance"),
+            );
+        });
         let palette = crate::theme::ui_palette();
         for (ok, line) in s.lines() {
             ui.colored_label(if ok { palette.success } else { palette.error }, line);
@@ -375,6 +456,13 @@ struct Stored {
     unlock_delay_s: f64,
     flags: Vec<String>,
     series: u32,
+    hoist_mass: f64,
+    hoist_rpm: f64,
+    hoist_lowering: bool,
+    hoist_brake: f64,
+    hoist_delay: f64,
+    use_sim: bool,
+    measured: Option<(f64, f64, bool)>,
 }
 
 impl Default for Stored {
@@ -447,6 +535,16 @@ impl StopInputs {
                 .map(|(n, _)| (*n).to_owned())
                 .collect(),
             series: self.series,
+            hoist_mass: self.hoist.mass_kg,
+            hoist_rpm: self.hoist.speed_rpm,
+            hoist_lowering: self.hoist.lowering,
+            hoist_brake: self.hoist.brake_nm,
+            hoist_delay: self.hoist.brake_delay_s,
+            use_sim: self.use_sim,
+            measured: self
+                .measured
+                .as_ref()
+                .map(|m| (m.stop_s, m.travel_mm, m.runaway)),
         }
     }
 
@@ -497,6 +595,21 @@ impl StopInputs {
             standstill: on("standstill"),
             defeat_easy: on("defeat_easy"),
             series: s.series.clamp(1, 64),
+            hoist: HoistInput {
+                mass_kg: fin(s.hoist_mass, 1.0, 1e6, d.hoist.mass_kg),
+                speed_rpm: fin(s.hoist_rpm, 1.0, 1400.0, d.hoist.speed_rpm),
+                lowering: s.hoist_lowering,
+                brake_nm: fin(s.hoist_brake, 0.0, 1e6, d.hoist.brake_nm),
+                brake_delay_s: fin(s.hoist_delay, 0.0, 10.0, d.hoist.brake_delay_s),
+            },
+            use_sim: s.use_sim,
+            measured: s.measured.and_then(|(t, d, r)| {
+                (t.is_finite() && d.is_finite() && t >= 0.0).then_some(Measured {
+                    stop_s: t,
+                    travel_mm: d,
+                    runaway: r,
+                })
+            }),
             inside: on("inside"),
             restart: on("restart"),
             two_channels: on("two_channels"),
@@ -565,5 +678,45 @@ mod store_tests {
         let s = StopInputs::from_stored(&bad);
         assert_eq!(s.axis.speed_rad_s, 1e4);
         assert_eq!(s.coding, Coding::High);
+    }
+
+    #[test]
+    fn a_drive_simulation_stop_time_replaces_the_model_and_is_kept() {
+        let mut s = StopInputs::default();
+        let model_line = s
+            .lines()
+            .into_iter()
+            .find(|(_, l)| l.starts_with("S = "))
+            .unwrap()
+            .1;
+        s.measured = Some(Measured {
+            stop_s: 3.0,
+            travel_mm: 900.0,
+            runaway: false,
+        });
+        s.use_sim = true;
+        let lines = s.lines();
+        assert!(
+            lines
+                .iter()
+                .any(|(_, l)| l.starts_with("Drive simulation: stop 3.00 s")),
+            "{lines:?}"
+        );
+        let sim_line = lines
+            .iter()
+            .find(|(_, l)| l.starts_with("S = "))
+            .unwrap()
+            .1
+            .clone();
+        assert_ne!(model_line, sim_line);
+        let back = StopInputs::from_stored(&s.to_stored());
+        assert_eq!(back.measured, s.measured);
+        assert!(back.use_sim);
+        s.use_sim = false;
+        assert!(
+            !s.lines()
+                .iter()
+                .any(|(_, l)| l.starts_with("Drive simulation"))
+        );
     }
 }

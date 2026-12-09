@@ -1,3 +1,5 @@
 # Handoff: safe stop
-Branch claude/project-thread-m0cnkg (kopercad). Engine: crates/novo-safety/src/{distance,interlock,safestop}.rs, UI: crates/novo-app/src/app/safety/stopping.rs (inputs are not yet stored in the project).
-Resume: `cargo test -p novo-safety`; `cargo test -p novo-app --lib safety`; run scripts/fmt.sh. Coordinate with the safety-circuit patterns thread. Own words only, no norm text.
+PR 2668 (merged state: see PROGRESS): safe distance, interlock checks, STO/SS1 model, section "Safe distance and safe stop (estimate)" in Check > Safety functions, inputs kept in the project (`safety.stopping`). Evidence qa/pr2668-5447d743 (mount).
+Follow-up branch claude/safe-stop-drive-link (based on the 2668 head, NOT pushed until 2668 merges, then `git rebase --onto origin/main <2668 head>` and open a PR from main): `safety/stopping_sim.rs` runs the novo-drive closed-loop winch (STO or fast stop) and gives stop time and hook travel; "Run" and "Use for the distance" in the section; result kept in the project.
+Resume: `cargo test -p novo-safety`; `cargo test -p novo-app --lib safe`; scripts/fmt.sh; scenario 26300/26300b (header is not in the widget tree: click by coordinates). New follow-up scenario number needed (take an unused one).
+Traps: QA header text is uppercased and not in the tree; the Safety window is long, keep the section at the top. Constants cross-checked with handoff/research/safety-knowledge-base.md; interlock/distance values still need licensed editions.
