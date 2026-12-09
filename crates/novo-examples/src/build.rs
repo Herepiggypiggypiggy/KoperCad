@@ -126,6 +126,30 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     for s in &ex.strips {
         strips.insert(s.tag.as_str(), tx.add_terminal_strip(tag(&s.tag))?);
     }
+    // PLC cards come first so their channels can be drawn on the pages.
+    let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
+    for c in &spec.devices.cards {
+        let part = crate::gallery::plc::card_part(
+            tx,
+            &c.order,
+            if c.part_description.is_empty() {
+                &c.description
+            } else {
+                &c.part_description
+            },
+            &c.channels,
+            c.loss_w,
+        )?;
+        let device = novo_plc::commands::add_card(
+            tx,
+            tag(&c.tag),
+            &c.description,
+            novo_plc::commands::NewCardLayout::Part(part),
+            &c.station,
+            c.slot,
+        )?;
+        cards.insert(&c.tag, device);
+    }
     let first = ex
         .pages
         .first()
@@ -206,6 +230,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     leaves_down,
                     ..
                 } => Ref::Symbol(kit.ip(name, (at[0], at[1]), *leaves_down)),
+                Element::Channel {
+                    card,
+                    channel,
+                    symbol,
+                    at,
+                    rotation,
+                    ..
+                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
+                    kit.tx,
+                    pages[page.name.as_str()],
+                    cards[card.as_str()],
+                    channel,
+                    symbol,
+                    (at[0], at[1]),
+                    *rotation,
+                )?),
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);
@@ -388,6 +428,9 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
                 .into(),
         });
     }
+    if spec.cabinet.auto_entries && spec.cabinet.entries.is_empty() {
+        add_entries(tx, cab)?;
+    }
     let used = load(tx.project(), cab)
         .and_then(|l| l.enclosure)
         .and_then(|e| {
@@ -427,6 +470,40 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
 }
 
 /// A catalog of one size, to read the plate fill of the size that was used.
+/// One named entry per cable that leaves the enclosure, then the cables assigned to them: what the
+/// Entries tab's Propose and Assign do.
+fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    use novo_layout::entry_project as ep;
+    // Cables that leave from a device inside, and the incoming supply cable (its outer end is
+    // not a device of the project, so it is not "leaving" but still needs a gland).
+    let leaving = ep::leaving(tx.project(), cab);
+    let plate = tx
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .and_then(|s| s.plate);
+    let bottom = plate.map_or((0.0, 0.0), |p| (p.width / 2.0, p.height));
+    let mut needs = Vec::new();
+    let all: Vec<_> = tx.project().cables().map(|c| c.id).collect();
+    for id in all {
+        let (x, y) = leaving
+            .iter()
+            .find(|(c, _)| *c == id)
+            .map_or(bottom, |(_, at)| *at);
+        if let Some(n) =
+            novo_routing::entry::cable_need(tx.project(), id, novo_routing::Point::new(x, y))
+        {
+            needs.push(n);
+        }
+    }
+    for e in ep::propose_entries(tx.project(), cab, &needs) {
+        ep::set_entry(tx, cab, &e)?;
+    }
+    let (list, _) = ep::read(tx.project(), cab);
+    let assignment = novo_layout::entries::assign(&list, &needs);
+    ep::write_assignment(tx, cab, &assignment)?;
+    Ok(())
+}
+
 fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
     let mut c = EnclosureCatalog::new();
     c.upsert(size.clone());

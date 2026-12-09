@@ -1,0 +1,1179 @@
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s27"
+strip = "=PLC+CAB-X0"
+name = "L"
+symbol = "terminal"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s29"
+strip = "=PLC+CAB-X0"
+name = "N"
+symbol = "terminal_n"
+at = [56.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s31"
+strip = "=PLC+CAB-X0"
+name = "PE"
+symbol = "terminal_pe"
+at = [72.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s32"
+potential = "L"
+at = [40.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s34"
+potential = "N"
+at = [56.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s36"
+potential = "PE"
+at = [72.0, 12.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s38"
+potential = "PE"
+at = [72.0, 56.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s41"
+symbol = "iec/protection/mcb_2p"
+at = [40.0, 70.0]
+tag = "=PLC+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s45"
+symbol = "iec/supplies/power_supply_dc"
+at = [40.0, 116.0]
+tag = "=PLC+CAB-G1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s50"
+potential = "PE"
+at = [56.0, 92.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s52"
+potential = "+24V"
+at = [40.0, 148.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s53"
+potential = "0V"
+at = [48.0, 148.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s56"
+potential = "+24V"
+at = [140.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s58"
+symbol = "iec/protection/mcb_1p"
+at = [140.0, 52.0]
+tag = "=PLC+CAB-Q11"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s60"
+potential = "+24V.PLC"
+at = [140.0, 92.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s62"
+potential = "+24V"
+at = [164.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s64"
+symbol = "iec/protection/mcb_1p"
+at = [164.0, 52.0]
+tag = "=PLC+CAB-Q12"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s66"
+potential = "+24V.IN"
+at = [164.0, 92.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s68"
+potential = "+24V"
+at = [188.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s70"
+symbol = "iec/protection/mcb_1p"
+at = [188.0, 52.0]
+tag = "=PLC+CAB-Q13"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s72"
+potential = "+24V.OUT"
+at = [188.0, 92.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s74"
+potential = "+24V.PLC"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s75"
+potential = "0V"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s76"
+potential = "PE"
+at = [56.0, 24.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s78"
+symbol = "iec/plc/cpu"
+at = [40.0, 60.0]
+tag = "=PLC+CAB-A1"
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s83"
+strip = "=PLC+CAB-X4"
+name = "A"
+symbol = "terminal"
+at = [40.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s86"
+potential = "BUS.A"
+at = [40.0, 140.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s89"
+strip = "=PLC+CAB-X4"
+name = "B"
+symbol = "terminal"
+at = [48.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s92"
+potential = "BUS.B"
+at = [48.0, 140.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s95"
+strip = "=PLC+CAB-X4"
+name = "SH"
+symbol = "terminal"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s98"
+potential = "BUS.SH"
+at = [56.0, 140.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s101"
+potential = "ETH1"
+at = [96.0, 60.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s104"
+potential = "ETH2"
+at = [96.0, 72.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s106"
+potential = "+24V.IN"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s107"
+potential = "0V"
+at = [158.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s108"
+symbol = "iec/plc/power_supply"
+at = [150.0, 56.0]
+tag = "=PLC+CAB-A2"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s111"
+potential = "+24V.OUT"
+at = [190.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s112"
+potential = "0V"
+at = [198.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s113"
+symbol = "iec/plc/power_supply"
+at = [190.0, 56.0]
+tag = "=PLC+CAB-A3"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s116"
+potential = "+24V.IN"
+at = [230.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s117"
+potential = "0V"
+at = [238.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s118"
+symbol = "iec/plc/power_supply"
+at = [230.0, 56.0]
+tag = "=PLC+CAB-A4"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s121"
+potential = "+24V.IN"
+at = [290.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s123"
+symbol = "iec/coils/contactor"
+at = [290.0, 40.0]
+tag = "=PLC+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s125"
+potential = "0V"
+at = [290.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s127"
+potential = "+24V.IN"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s129"
+strip = "=PLC+CAB-X1"
+name = "S1.1"
+symbol = "terminal"
+at = [40.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s132"
+symbol = "iec/operators/pushbutton_no"
+at = [40.0, 72.0]
+tag = "=PLC+OP-S1"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s135"
+strip = "=PLC+CAB-X1"
+name = "S1.2"
+symbol = "terminal"
+at = [40.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "3"
+id = "s137"
+card = "=PLC+CAB-A2"
+channel = "DI 0"
+symbol = "iec/plc/digital_input"
+at = [40.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s139"
+potential = "+24V.IN"
+at = [76.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s141"
+strip = "=PLC+CAB-X1"
+name = "S2.1"
+symbol = "terminal"
+at = [76.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s144"
+symbol = "iec/operators/pushbutton_nc"
+at = [76.0, 72.0]
+tag = "=PLC+OP-S2"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s147"
+strip = "=PLC+CAB-X1"
+name = "S2.2"
+symbol = "terminal"
+at = [76.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "3"
+id = "s149"
+card = "=PLC+CAB-A2"
+channel = "DI 1"
+symbol = "iec/plc/digital_input"
+at = [76.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s151"
+potential = "+24V.IN"
+at = [112.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s153"
+strip = "=PLC+CAB-X1"
+name = "S3.1"
+symbol = "terminal"
+at = [112.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s156"
+symbol = "iec/operators/pushbutton_no"
+at = [112.0, 72.0]
+tag = "=PLC+OP-S3"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s159"
+strip = "=PLC+CAB-X1"
+name = "S3.2"
+symbol = "terminal"
+at = [112.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "3"
+id = "s161"
+card = "=PLC+CAB-A2"
+channel = "DI 2"
+symbol = "iec/plc/digital_input"
+at = [112.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s163"
+potential = "+24V.IN"
+at = [148.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s165"
+strip = "=PLC+CAB-X1"
+name = "S4.1"
+symbol = "terminal"
+at = [148.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s168"
+symbol = "iec/operators/selector_no"
+at = [148.0, 72.0]
+tag = "=PLC+OP-S4"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s171"
+strip = "=PLC+CAB-X1"
+name = "S4.2"
+symbol = "terminal"
+at = [148.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "3"
+id = "s173"
+card = "=PLC+CAB-A2"
+channel = "DI 3"
+symbol = "iec/plc/digital_input"
+at = [148.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s175"
+potential = "+24V.IN"
+at = [184.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s177"
+strip = "=PLC+CAB-X1"
+name = "S5.1"
+symbol = "terminal"
+at = [184.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s180"
+symbol = "iec/operators/keyswitch_no"
+at = [184.0, 72.0]
+tag = "=PLC+OP-S5"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s183"
+strip = "=PLC+CAB-X1"
+name = "S5.2"
+symbol = "terminal"
+at = [184.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "3"
+id = "s185"
+card = "=PLC+CAB-A2"
+channel = "DI 4"
+symbol = "iec/plc/digital_input"
+at = [184.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s187"
+potential = "+24V.IN"
+at = [220.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s189"
+strip = "=PLC+CAB-X1"
+name = "K1.1"
+symbol = "terminal"
+at = [220.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s191"
+symbol = "iec/contacts/no"
+at = [220.0, 72.0]
+tag = "=PLC+CAB-K1"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s194"
+strip = "=PLC+CAB-X1"
+name = "K1.2"
+symbol = "terminal"
+at = [220.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "3"
+id = "s196"
+card = "=PLC+CAB-A2"
+channel = "DI 5"
+symbol = "iec/plc/digital_input"
+at = [220.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s199"
+potential = "+24V.IN"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s201"
+strip = "=PLC+CAB-X1"
+name = "B1.1"
+symbol = "terminal"
+at = [40.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s204"
+symbol = "iec/sensors/proximity_no"
+at = [40.0, 72.0]
+tag = "=PLC+FLD-B1"
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s207"
+strip = "=PLC+CAB-X1"
+name = "B1.2"
+symbol = "terminal"
+at = [40.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "4"
+id = "s209"
+card = "=PLC+CAB-A2"
+channel = "DI 6"
+symbol = "iec/plc/digital_input"
+at = [40.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s211"
+potential = "+24V.IN"
+at = [76.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s213"
+strip = "=PLC+CAB-X1"
+name = "B2.1"
+symbol = "terminal"
+at = [76.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s216"
+symbol = "iec/sensors/proximity_no"
+at = [76.0, 72.0]
+tag = "=PLC+FLD-B2"
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s219"
+strip = "=PLC+CAB-X1"
+name = "B2.2"
+symbol = "terminal"
+at = [76.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "4"
+id = "s221"
+card = "=PLC+CAB-A2"
+channel = "DI 7"
+symbol = "iec/plc/digital_input"
+at = [76.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s223"
+potential = "+24V.IN"
+at = [112.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s225"
+strip = "=PLC+CAB-X1"
+name = "B3.1"
+symbol = "terminal"
+at = [112.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s228"
+symbol = "iec/sensors/flow_no"
+at = [112.0, 72.0]
+tag = "=PLC+FLD-B3"
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s231"
+strip = "=PLC+CAB-X1"
+name = "B3.2"
+symbol = "terminal"
+at = [112.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "4"
+id = "s233"
+card = "=PLC+CAB-A2"
+channel = "DI 8"
+symbol = "iec/plc/digital_input"
+at = [112.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s235"
+potential = "+24V.IN"
+at = [148.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s237"
+strip = "=PLC+CAB-X1"
+name = "B4.1"
+symbol = "terminal"
+at = [148.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s240"
+symbol = "iec/sensors/float_nc"
+at = [148.0, 72.0]
+tag = "=PLC+FLD-B4"
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s243"
+strip = "=PLC+CAB-X1"
+name = "B4.2"
+symbol = "terminal"
+at = [148.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "4"
+id = "s245"
+card = "=PLC+CAB-A2"
+channel = "DI 9"
+symbol = "iec/plc/digital_input"
+at = [148.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s247"
+potential = "+24V.IN"
+at = [184.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s249"
+strip = "=PLC+CAB-X1"
+name = "B5.1"
+symbol = "terminal"
+at = [184.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s252"
+symbol = "iec/sensors/pressure_nc"
+at = [184.0, 72.0]
+tag = "=PLC+FLD-B5"
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s255"
+strip = "=PLC+CAB-X1"
+name = "B5.2"
+symbol = "terminal"
+at = [184.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "4"
+id = "s257"
+card = "=PLC+CAB-A2"
+channel = "DI 10"
+symbol = "iec/plc/digital_input"
+at = [184.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s259"
+potential = "+24V.IN"
+at = [220.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s261"
+strip = "=PLC+CAB-X1"
+name = "B8.1"
+symbol = "terminal"
+at = [220.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s264"
+symbol = "iec/sensors/temperature_nc"
+at = [220.0, 72.0]
+tag = "=PLC+FLD-B8"
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "s267"
+strip = "=PLC+CAB-X1"
+name = "B8.2"
+symbol = "terminal"
+at = [220.0, 108.0]
+
+[[element]]
+kind = "channel"
+page = "4"
+id = "s269"
+card = "=PLC+CAB-A2"
+channel = "DI 11"
+symbol = "iec/plc/digital_input"
+at = [220.0, 132.0]
+rotation = 0
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s273"
+symbol = "iec/coils/contactor"
+at = [40.0, 64.0]
+tag = "=PLC+CAB-K21"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s274"
+potential = "0V"
+at = [40.0, 100.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "5"
+id = "s276"
+card = "=PLC+CAB-A3"
+channel = "DQ 0"
+symbol = "iec/plc/digital_output"
+at = [40.0, 40.0]
+rotation = 0
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s279"
+symbol = "iec/coils/contactor"
+at = [76.0, 64.0]
+tag = "=PLC+CAB-K22"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s280"
+potential = "0V"
+at = [76.0, 100.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "5"
+id = "s282"
+card = "=PLC+CAB-A3"
+channel = "DQ 1"
+symbol = "iec/plc/digital_output"
+at = [76.0, 40.0]
+rotation = 0
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s285"
+strip = "=PLC+CAB-X2"
+name = "Y1.1"
+symbol = "terminal"
+at = [112.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s287"
+symbol = "iec/coils/solenoid_valve"
+at = [112.0, 92.0]
+tag = "=PLC+FLD-Y1"
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s290"
+strip = "=PLC+CAB-X2"
+name = "Y1.2"
+symbol = "terminal"
+at = [112.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s292"
+potential = "0V"
+at = [112.0, 156.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "5"
+id = "s294"
+card = "=PLC+CAB-A3"
+channel = "DQ 2"
+symbol = "iec/plc/digital_output"
+at = [112.0, 40.0]
+rotation = 0
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s297"
+strip = "=PLC+CAB-X2"
+name = "Y2.1"
+symbol = "terminal"
+at = [148.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s299"
+symbol = "iec/coils/solenoid_valve"
+at = [148.0, 92.0]
+tag = "=PLC+FLD-Y2"
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s302"
+strip = "=PLC+CAB-X2"
+name = "Y2.2"
+symbol = "terminal"
+at = [148.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s304"
+potential = "0V"
+at = [148.0, 156.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "5"
+id = "s306"
+card = "=PLC+CAB-A3"
+channel = "DQ 3"
+symbol = "iec/plc/digital_output"
+at = [148.0, 40.0]
+rotation = 0
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s309"
+strip = "=PLC+CAB-X2"
+name = "H1.1"
+symbol = "terminal"
+at = [184.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s311"
+symbol = "iec/signalling/lamp_green"
+at = [184.0, 92.0]
+tag = "=PLC+OP-H1"
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s314"
+strip = "=PLC+CAB-X2"
+name = "H1.2"
+symbol = "terminal"
+at = [184.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s316"
+potential = "0V"
+at = [184.0, 156.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "5"
+id = "s318"
+card = "=PLC+CAB-A3"
+channel = "DQ 4"
+symbol = "iec/plc/digital_output"
+at = [184.0, 40.0]
+rotation = 0
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s321"
+strip = "=PLC+CAB-X2"
+name = "H2.1"
+symbol = "terminal"
+at = [220.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s323"
+symbol = "iec/signalling/lamp_red"
+at = [220.0, 92.0]
+tag = "=PLC+OP-H2"
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s326"
+strip = "=PLC+CAB-X2"
+name = "H2.2"
+symbol = "terminal"
+at = [220.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s328"
+potential = "0V"
+at = [220.0, 156.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "5"
+id = "s330"
+card = "=PLC+CAB-A3"
+channel = "DQ 5"
+symbol = "iec/plc/digital_output"
+at = [220.0, 40.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "s333"
+potential = "+24V.IN"
+at = [60.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "s335"
+strip = "=PLC+CAB-X3"
+name = "B6+"
+symbol = "terminal"
+at = [60.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s338"
+symbol = "iec/sensors/transmitter"
+at = [60.0, 76.0]
+tag = "=PLC+FLD-B6"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "s341"
+strip = "=PLC+CAB-X3"
+name = "B6-"
+symbol = "terminal"
+at = [84.0, 100.0]
+
+[[element]]
+kind = "channel"
+page = "6"
+id = "s343"
+card = "=PLC+CAB-A4"
+channel = "AI 0"
+symbol = "iec/plc/analog_input"
+at = [84.0, 124.0]
+rotation = 0
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "s345"
+potential = "+24V.IN"
+at = [140.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "s347"
+strip = "=PLC+CAB-X3"
+name = "B7+"
+symbol = "terminal"
+at = [140.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s350"
+symbol = "iec/sensors/transmitter"
+at = [140.0, 76.0]
+tag = "=PLC+FLD-B7"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "s353"
+strip = "=PLC+CAB-X3"
+name = "B7-"
+symbol = "terminal"
+at = [164.0, 100.0]
+
+[[element]]
+kind = "channel"
+page = "6"
+id = "s355"
+card = "=PLC+CAB-A4"
+channel = "AI 1"
+symbol = "iec/plc/analog_input"
+at = [164.0, 124.0]
+rotation = 0
