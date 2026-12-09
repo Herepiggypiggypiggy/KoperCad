@@ -147,3 +147,27 @@ fn a_function_already_bound_to_the_relay_is_not_proposed_again() {
 fn a_project_without_a_safety_relay_proposes_nothing() {
     assert!(propose(&Project::default()).is_empty());
 }
+
+#[test]
+fn caps_say_what_limits_the_level() {
+    use novo_checks::safety::{FaultExclusion, SafetyFunction};
+    use novo_safety::PerformanceLevel;
+    let mut f = SafetyFunction::new("Door");
+    f.kind = "protective".into();
+    f.fault_exclusions.push(FaultExclusion {
+        what: "contact fails to open".into(),
+        reason: String::new(),
+    });
+    f.series_devices = 3;
+    f.feedback = Some(false);
+    let (cap, why) = f.limits();
+    assert_eq!(cap, Some(PerformanceLevel::D));
+    assert_eq!(why.len(), 4, "{why:?}");
+    assert!(why.iter().any(|t| t.contains("no reason")));
+    // An e-stop may exclude the contact failure.
+    f.kind = "estop".into();
+    f.series_devices = 0;
+    f.fault_exclusions[0].reason = "direct opening contacts".into();
+    f.feedback = None;
+    assert_eq!(f.limits(), (None, Vec::new()));
+}

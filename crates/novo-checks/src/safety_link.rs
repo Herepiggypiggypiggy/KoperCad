@@ -348,6 +348,10 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
         }
         .into();
         f.blocks = vec![sensor, logic, actuator];
+        if !coils.is_empty() {
+            f.feedback = Some(monitored);
+        }
+        f.series_devices = u32::try_from(channels[0].len().max(channels[1].len())).unwrap_or(0);
         out.push(Proposal {
             function: f,
             relay: relay_tag,
