@@ -242,16 +242,16 @@ site-plant	11 Norms and checks	done
 site-plant	12 Outputs and teaching	done
 crane-cabinet	G-build	done
 crane-cabinet	G-checks	done
-crane-cabinet	G-wiring	missing
+crane-cabinet	G-wiring	done
 crane-cabinet	G-parts	done
 crane-cabinet	G-cabinet	partial
 crane-cabinet	G-heat	done
-crane-cabinet	G-sim	partial
+crane-cabinet	G-sim	done
 crane-cabinet	G-plc	n/a
-crane-cabinet	G-golden	missing
-crane-cabinet	G-outputs	partial
+crane-cabinet	G-golden	done
+crane-cabinet	G-outputs	done
 crane-cabinet	G-visual	partial
-crane-cabinet	G-docs	partial
+crane-cabinet	G-docs	done
 crane-cabinet	1 Structure	done
 crane-cabinet	2 Pages	partial
 crane-cabinet	3 Symbols and devices	done
@@ -261,21 +261,21 @@ crane-cabinet	6 PLC and I/O	n/a
 crane-cabinet	7 Parts	done
 crane-cabinet	8 Cabinet	partial
 crane-cabinet	9 Heat and airflow	done
-crane-cabinet	10 Simulation	partial
+crane-cabinet	10 Simulation	done
 crane-cabinet	11 Norms and checks	done
-crane-cabinet	12 Outputs and teaching	partial
+crane-cabinet	12 Outputs and teaching	done
 crane-simulation	G-build	done
 crane-simulation	G-checks	done
-crane-simulation	G-wiring	missing
+crane-simulation	G-wiring	done
 crane-simulation	G-parts	done
 crane-simulation	G-cabinet	partial
 crane-simulation	G-heat	done
-crane-simulation	G-sim	partial
+crane-simulation	G-sim	done
 crane-simulation	G-plc	n/a
-crane-simulation	G-golden	missing
-crane-simulation	G-outputs	partial
+crane-simulation	G-golden	done
+crane-simulation	G-outputs	done
 crane-simulation	G-visual	partial
-crane-simulation	G-docs	partial
+crane-simulation	G-docs	done
 crane-simulation	1 Structure	done
 crane-simulation	2 Pages	partial
 crane-simulation	3 Symbols and devices	done
@@ -285,9 +285,9 @@ crane-simulation	6 PLC and I/O	n/a
 crane-simulation	7 Parts	done
 crane-simulation	8 Cabinet	partial
 crane-simulation	9 Heat and airflow	done
-crane-simulation	10 Simulation	partial
+crane-simulation	10 Simulation	done
 crane-simulation	11 Norms and checks	done
-crane-simulation	12 Outputs and teaching	partial
+crane-simulation	12 Outputs and teaching	done
 emc	G-build	done
 emc	G-checks	done
 emc	G-wiring	done

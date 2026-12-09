@@ -242,6 +242,16 @@ impl CogsLive {
         self.synced = None;
     }
 
+    /// Test helper: allows every embedded cog that waits for it, without writing a trust file.
+    #[cfg(test)]
+    pub(crate) fn allow_pending_for_test(&mut self) {
+        self.folder = None;
+        let ids: Vec<String> = self.pending.iter().map(|p| p.1.clone()).collect();
+        for id in ids {
+            self.allow(&id);
+        }
+    }
+
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
         &mut self.bench
     }

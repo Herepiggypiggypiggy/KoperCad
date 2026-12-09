@@ -240,8 +240,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1800-defects-card-opens-and-injects | Defects and walk-throughs opens from Simulate, injects a welded contact and shows the banner | Live | both | env | 42 | - |
 | 18080-3d-layers-rail | 3D rail: Layers and Hide flyouts, 3D view pane, Section controls | Layout | 1366x768 |  | 29 | - |
 | 18080b-3d-layers-rail-1920 | 3D rail: Layers and Hide flyouts, slim strip, Section controls | Layout | 1920x1080 |  | 29 | - |
-| 1809-crane-sim-example | Crane simulation example: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1366x768 | env | 104 | - |
-| 1809b-crane-sim-example-1920 | Crane simulation example at 1920x1080: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1920x1080 | env | 104 | - |
+| 1809-crane-sim-example | Crane simulation example: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1366x768 | env | 112 | - |
+| 1809b-crane-sim-example-1920 | Crane simulation example at 1920x1080: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1920x1080 | env | 112 | - |
 | 181-legend-with-tall-card | Heat legend under a lesson card: the scale lies flat, ticks are readable, the notes scroll | Cabinet | both |  | 29 | - |
 | 1810-3d-heat-cloud-same-from-every-angle | 3D Heat: the cloud keeps its density from every angle and 100 C+ air is white-hot | 3D | both | env | 47 | - |
 | 18110-status-bar-heat-chip | Simulation status is a status bar slot in Cabinet and 3D, no floating chip | Heat | both |  | 32 | - |
@@ -883,6 +883,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
+| 247602-simulate-motor-start-panel-sections | Simulate motor start: Setup, Run, Result and Display sections with the shared Run bar | Simulate | both |  | 18 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
 | 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 | env | 43 | - |
 | 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 | env | 35 | - |
