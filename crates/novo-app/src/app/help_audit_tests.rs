@@ -44,11 +44,7 @@ const NO_HELP_NEEDED: &[(&str, &str)] = &[
 
 /// Windows whose "?" carries the model's statement of what is exact and what
 /// is left out (the honesty rule), so it may be longer.
-const LONG_ALLOWED: &[&str] = &[
-    "window:Hoist run",
-    "window:Hoist in 3D",
-    "window:Drive run",
-];
+const LONG_ALLOWED: &[&str] = &["window:Hoist run", "window:Hoist in 3D", "window:Drive run"];
 
 /// Commands that leave the project or the program; they say nothing about help.
 fn skipped(id: &str) -> bool {
