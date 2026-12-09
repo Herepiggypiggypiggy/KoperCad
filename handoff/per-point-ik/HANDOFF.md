@@ -5,3 +5,7 @@ Rules: typed device `ik_ka` wins and restarts the feeder below it; a path with n
 Where: File > Project settings > Assembly (IEC 61439) > Short-circuit tab (Ik max, Ik min, Ik basis); Protection study findings use the device's own current.
 Limits: copper only, one core per phase, no busbars/terminals/switch impedance, no motors, no earth-fault loop.
 Resume: `cargo test -p novo-checks --test feeder_ik`; QA `scripts/qa.sh` scenario 61443.
+
+## Follow-up (PR after 2629)
+Added: earth-fault current per device (`Point.earth_min_ka`, `loop_ohm`; PE = cable PE core when the wire is a core of a cable that has one, else as thick as the phase conductor), parallel cables (wire property `parallel`, divides the phase impedance, PE not doubled), busbar/reactor in front of a device (device properties `busbar_r_mohm`, `busbar_x_mohm`, added in series to the run feeding it), and `Study::network_at(i)` so the disconnection check in `calc_checks::protected_wires_checks` sees the feeder in front of the device (message says "estimate, includes the cable and busbars in front of the device"). Assembly table has an "Ik earth min (kA)" column. Tests in `tests/feeder_ik.rs` (hand loops). QA scenario 61444.
+Still open: time-based disconnection (curve time at the earth-fault current, 0.4 s / 5 s limits), motor contribution, busbar impedance from catalogue data, aluminium conductors, PDF sheet columns.

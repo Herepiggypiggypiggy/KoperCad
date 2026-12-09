@@ -959,6 +959,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26103-example-cabinet-right-sized | Example cabinets fit what is in them: starter and crane plates, rails cut to their devices | Cabinet | both |  | 28 | - |
 | 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
@@ -1138,6 +1139,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 61442-assembly-heat-result-goes-stale | Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes | Check | both |  | 43 | - |
 | 61443-assembly-ik-per-device | Assembly (IEC 61439): the Short-circuit tab shows the prospective current per device, max and min, with how it was found | Check | both |  | 16 | - |
+| 61444-assembly-ik-earth-min | Assembly (IEC 61439): the Short-circuit tab also shows the smallest earth-fault current per device | Check | both |  | 14 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |

@@ -83,6 +83,9 @@ pub struct Row {
     /// Smallest prospective current at the device, kA (phase to phase,
     /// weakest source, hot conductors), when calculated.
     pub ik_min_ka: Option<f64>,
+    /// Smallest single-phase earth-fault current at the device, kA, when the
+    /// protective conductors on the way are known.
+    pub ik_earth_min_ka: Option<f64>,
     /// How the value was found: `typed`, `supply`, `calculated` or empty.
     pub ik_how: String,
     /// Pairs of devices on the way without cable data.
@@ -296,6 +299,7 @@ pub fn rows(
                 ik_ka: pt.max_ka,
                 ik_at_supply: pt.at_supply(),
                 ik_min_ka: pt.min_ka,
+                ik_earth_min_ka: pt.earth_min_ka,
                 ik_how: match &pt.origin {
                     Origin::Typed => "typed",
                     Origin::Supply => "supply",

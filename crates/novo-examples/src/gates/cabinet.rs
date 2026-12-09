@@ -442,8 +442,10 @@ fn heat(project: &Project, cab: StructureId, r: &mut Report) {
             return;
         }
     };
+    // The box as it ships: with the cooling pair the fit stored for it, when it needed one.
+    let scenario = crate::gallery::cooled_scenario(project, cab).unwrap_or(bridge.scenario);
     let result = simulate_steady_with(
-        &bridge.scenario,
+        &scenario,
         Options {
             bands: false,
             advice: false,
