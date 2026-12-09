@@ -72,6 +72,8 @@ pub(crate) const GALLERY: &[Entry] = &[
         name: super::site::SITE_EXAMPLE_NAME,
         cabinet: "+CAB1",
         build: super::site::build_site_example,
+    },
+    Entry {
         action: Action::OpenVentilationExample,
         name: super::ventilation::VENTILATION_EXAMPLE_NAME,
         cabinet: "+CAB",
