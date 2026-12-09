@@ -22,6 +22,7 @@ use novo_core::{
 
 use crate::analog::motor::{Connection, Motor, Nameplate};
 use crate::analog::{self, Circuit, Complex, GROUND, Node, Wave};
+use crate::transformer::{self, Rating, Stated};
 use crate::{PoleState, is_coil, is_lamp, is_load, is_motor};
 
 /// What a net carries: the DC voltage and the AC RMS phasor, both relative
@@ -85,6 +86,39 @@ pub struct Analysis {
     pub supplies: Vec<SupplyFlow>,
     pub notes: Vec<Note>,
     pub hz: f64,
+    /// What each transformer with a known rating gives under the present load.
+    pub transformers: Vec<TransformerFlow>,
+}
+
+/// A transformer's secondary under load (see [`crate::transformer`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct TransformerFlow {
+    pub symbol: SymbolId,
+    pub rating: Rating,
+    /// What the secondary gives with nothing connected, V (follows the tap
+    /// ratio of the primary).
+    pub no_load_v: f64,
+    /// What it gives now, V.
+    pub loaded_v: f64,
+    /// Secondary current now, A.
+    pub current: f64,
+    /// Apparent power now, percent of rated.
+    pub load_pct: f64,
+    /// Secondary voltage, percent of no-load, while the coils on the drawing
+    /// pull in (worst case, all closed coils at once). `None` without an AC
+    /// coil on the net.
+    pub inrush_pct: Option<f64>,
+}
+
+impl TransformerFlow {
+    /// Loaded voltage in percent of the no-load voltage.
+    pub fn loaded_pct(&self) -> f64 {
+        if self.no_load_v > 0.0 {
+            self.loaded_v / self.no_load_v * 100.0
+        } else {
+            100.0
+        }
+    }
 }
 
 impl Analysis {
@@ -171,6 +205,8 @@ struct Builder<'a> {
     hz: f64,
     notes: Vec<Note>,
     three_phase: bool,
+    /// Solve the moment the coils pull in (see [`analyse`]).
+    inrush: bool,
 }
 
 impl Builder<'_> {
@@ -311,8 +347,116 @@ fn tap_ratio(b: &mut Builder<'_>, potential: &novo_core::Potential) -> Option<f6
     Some(ratio)
 }
 
-/// Solves the drawing under the poles in `state`.
+/// The rating of a transformer from its device data (or part).
+fn rating_of(b: &Builder<'_>, symbol: &SymbolInstance, u2_default: f64) -> Option<Rating> {
+    let s_va = number(b.project, symbol, &["rated_power_va", "power_va"]).or_else(|| {
+        number(b.project, symbol, &["rated_power_kva", "power_kva"]).map(|k| k * 1000.0)
+    })?;
+    let u2 = number(b.project, symbol, &["secondary_voltage_v"]).unwrap_or(u2_default);
+    let phases = if symbol.symbol.0.contains("transformer_3ph") {
+        3
+    } else {
+        1
+    };
+    Rating::new(
+        s_va,
+        u2,
+        phases,
+        Stated {
+            uk: number(b.project, symbol, &["uk_percent", "uk"]),
+            ukr: number(b.project, symbol, &["ukr_percent", "ukr"]),
+            regulation: number(b.project, symbol, &["regulation_percent"]),
+        },
+    )
+}
+
+/// The rating of the transformer that owns `potential` as an output, with a
+/// note (once per transformer) about what is estimated or missing.
+fn transformer_rating(
+    b: &mut Builder<'_>,
+    potential: &novo_core::Potential,
+    noted: &mut Vec<SymbolId>,
+) -> Option<(SymbolId, Rating)> {
+    let Some(Value::Text(owner)) = potential.properties.get("source.pin") else {
+        return None;
+    };
+    let sid: u64 = owner.split_once(':')?.0.parse().ok()?;
+    let symbol = b.project.symbols().find(|s| s.id.raw() == sid)?;
+    if !symbol.symbol.0.contains("/transformers/transformer_") || symbol.device().is_none() {
+        return None;
+    }
+    let tag = b
+        .project
+        .device(symbol.device()?)
+        .map(|d| d.tag.to_string())
+        .unwrap_or_default();
+    let first = !noted.contains(&symbol.id);
+    let Some(rating) = rating_of(b, symbol, potential.voltage.unwrap_or(0.0)) else {
+        if first {
+            noted.push(symbol.id);
+            b.note(
+                NoteKind::Limit,
+                Some(symbol.id),
+                format!("{tag} has no rated power (power_va): its load regulation is not shown"),
+            );
+        }
+        return None;
+    };
+    if first {
+        noted.push(symbol.id);
+        if rating.basis.is_estimate() {
+            b.note(
+                NoteKind::Assumed,
+                Some(symbol.id),
+                format!(
+                    "{tag} regulation: uk {:.1} %, ukr {:.1} % ({})",
+                    rating.uk,
+                    rating.ukr,
+                    match rating.basis {
+                        transformer::Basis::Estimated => "typical for its size",
+                        transformer::Basis::PartlyStated => "ukr typical for its size",
+                        _ => "from the stated regulation",
+                    }
+                ),
+            );
+        }
+    }
+    Some((symbol.id, rating))
+}
+
+/// Solves the drawing under the poles in `state`. A transformer whose rated
+/// power is known is an ideal winding behind its short-circuit impedance, so
+/// the voltages after it are the loaded ones; while AC coils are closed the
+/// moment they pull in is solved too and reported per transformer.
 pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analysis {
+    let mut out = solve(project, netlist, state, false);
+    let coils = out.loads.iter().any(|l| {
+        l.current > 1e-6
+            && project
+                .symbol(l.symbol)
+                .is_some_and(|s| is_coil(s) && !is_motor(s) && !is_transformer(s))
+    });
+    if out.transformers.is_empty() || !coils {
+        return out;
+    }
+    let pulled = solve(project, netlist, state, true);
+    for t in &mut out.transformers {
+        t.inrush_pct = pulled
+            .transformers
+            .iter()
+            .find(|p| p.symbol == t.symbol)
+            .map(|p| {
+                if t.no_load_v > 0.0 {
+                    p.loaded_v / t.no_load_v * 100.0
+                } else {
+                    100.0
+                }
+            });
+    }
+    out
+}
+
+fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) -> Analysis {
     let net_count = netlist.nets().len();
     let mut circuit = Circuit::new();
     for _ in 0..net_count {
@@ -348,11 +492,16 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
         hz,
         notes: Vec::new(),
         three_phase,
+        inrush,
     };
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
     let mut ac_present = false;
     let mut impedance_known = false;
+    // Transformers with a known rating: (symbol, rating, net, no-load line
+    // voltage, source element) of their highest output.
+    let mut xformers: Vec<(SymbolId, Rating, NetId, f64, usize)> = Vec::new();
+    let mut noted: Vec<SymbolId> = Vec::new();
     for net in netlist.nets() {
         let Some(&id) = net.defined.first() else {
             continue;
@@ -403,6 +552,11 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
                 _ => None,
             });
         let node = b.node(net.id);
+        let xf = if ik.is_none() && p.kind == Line {
+            transformer_rating(&mut b, p, &mut noted)
+        } else {
+            None
+        };
         match (ik, p.kind, voltage) {
             (Some(ka), Line, Some(v)) if ka > 0.0 => {
                 impedance_known = true;
@@ -414,6 +568,32 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
                 let e = b.circuit.voltage(src, GROUND, wave);
                 b.impedance(src, node, Complex::new(r, 10.0 * r));
                 source_elements.push((id, e));
+            }
+            (None, Line, Some(v)) if xf.is_some() => {
+                let (sid, rating) = xf.expect("checked");
+                // The impedance is referred to the full secondary; a tap at
+                // a lower voltage has fewer turns, so it scales with the
+                // square of the voltage ratio.
+                let stated = p.voltage.unwrap_or(v);
+                let scale = if rating.phases == 1 {
+                    (stated / rating.u2).powi(2)
+                } else {
+                    1.0
+                };
+                let src = b.circuit.node();
+                let e = b.circuit.voltage(src, GROUND, wave);
+                b.impedance(
+                    src,
+                    node,
+                    Complex::new(rating.r() * scale, rating.x() * scale),
+                );
+                source_elements.push((id, e));
+                let known = xformers.iter_mut().find(|t| t.0 == sid);
+                match known {
+                    Some(t) if t.3 >= v => {}
+                    Some(t) => *t = (sid, rating, net.id, v, e),
+                    None => xformers.push((sid, rating, net.id, v, e)),
+                }
             }
             _ => {
                 let e = b.circuit.voltage(node, GROUND, wave);
@@ -457,6 +637,7 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
                 loads.push((symbol.id, elements));
             }
         } else if (is_load(symbol) || is_coil(symbol))
+            && !is_transformer(symbol)
             && let Some(elements) = resistive_load(&mut b, symbol)
         {
             loads.push((symbol.id, elements));
@@ -507,6 +688,20 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
             current,
             power_w: p,
             reactive_var: q,
+        });
+    }
+    for (symbol, rating, net, no_load, e) in xformers {
+        let phase = if rating.phases == 3 { 3f64.sqrt() } else { 1.0 };
+        let current = ac.current(e).abs();
+        let loaded_v = ac.voltage(net.0 as usize + 1).abs() * phase;
+        out.transformers.push(TransformerFlow {
+            symbol,
+            rating,
+            no_load_v: no_load,
+            loaded_v,
+            current,
+            load_pct: current / rating.i2() * 100.0,
+            inrush_pct: None,
         });
     }
     for (potential, e) in source_elements {
@@ -638,6 +833,7 @@ pub fn motor_of(
         hz,
         notes: Vec::new(),
         three_phase: true,
+        inrush: false,
     };
     match motor_model(&mut b, symbol) {
         Some(m) => Ok((m, b.notes)),
@@ -722,7 +918,42 @@ fn resistive_load(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Vec<Br
         w
     });
     let id = b.circuit.elements().len();
-    b.circuit
-        .resistor(b.node(na), b.node(nb), volts * volts / watts.max(1e-6));
+    if b.inrush && is_coil(symbol) && ac_coil(b, na, nb) {
+        // Pulling in: an open magnetic circuit draws several times the
+        // sealed apparent power at a low power factor.
+        let coil = transformer::CoilVa::new(
+            watts,
+            number(b.project, symbol, &["coil_inrush_va", "inrush_va"]),
+            number(b.project, symbol, &["coil_inrush_cos", "inrush_cos"]),
+        );
+        let z = volts * volts / coil.pull_in_va.max(1e-6);
+        let (r, x) = (
+            z * coil.pull_in_cos,
+            z * (1.0 - coil.pull_in_cos.powi(2)).sqrt(),
+        );
+        b.impedance(b.node(na), b.node(nb), Complex::new(r, x));
+    } else {
+        b.circuit
+            .resistor(b.node(na), b.node(nb), volts * volts / watts.max(1e-6));
+    }
     Some(vec![(b.node(na), b.node(nb), id)])
+}
+
+/// Whether a coil sits on an AC supply: one of its nets carries a line
+/// potential.
+fn ac_coil(b: &Builder<'_>, na: NetId, nb: NetId) -> bool {
+    [na, nb].into_iter().any(|n| {
+        let net = b.netlist.net(n);
+        net.potentials.iter().chain(net.reachable.iter()).any(|&p| {
+            b.project
+                .potential(p)
+                .is_some_and(|p| p.kind == PotentialKind::Line)
+        })
+    })
+}
+
+/// A transformer drawn in the coil style has "coil" in its library name but
+/// is a source, not a coil to energise.
+fn is_transformer(symbol: &SymbolInstance) -> bool {
+    symbol.symbol.0.contains("/transformers/transformer_")
 }

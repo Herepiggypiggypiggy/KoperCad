@@ -277,6 +277,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PowerConverterVoltage,
         // Own fixture; see novo-tests transformer_taps.
         ProblemKind::TransformerTap,
+        // Own fixture; see novo-tests transformer_regulation.
+        ProblemKind::TransformerRegulation,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.
