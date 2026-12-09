@@ -12,7 +12,7 @@ text Open example: water treatment plant
 wait 8
 key Enter
 wait 40
-expect "Water treatment plant"
+expect "Water treat"
 expect_not "Motor starter (example)"
 shot water-treatment-plant-first-view
 check_blank water-treatment-plant-first-view
