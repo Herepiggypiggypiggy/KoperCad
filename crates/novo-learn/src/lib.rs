@@ -9,6 +9,7 @@
 pub mod catalog;
 pub mod check;
 pub mod demo;
+pub mod drift;
 pub mod lesson;
 pub mod lint;
 pub mod markup;

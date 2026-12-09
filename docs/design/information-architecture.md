@@ -20,6 +20,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `check.next_problem` | Next problem | Check | F8 |
 | `check.previous_problem` | Previous problem | Check | Shift+F8 |
 | `check.problems` | Problems | Check |  |
+| `check.risk` | Risk assessment | Check |  |
 | `check.safety` | Safety functions | Check |  |
 | `check.standards` | Standards check | Check |  |
 | `notes.add` | Add review note | Check |  |
