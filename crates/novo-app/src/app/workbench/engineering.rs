@@ -10,7 +10,6 @@ pub(crate) struct EngineeringWindows {
     /// The Safety functions window, while it is open.
     pub(in crate::app) safety: Option<crate::app::safety::SafetyWindow>,
     /// The Assembly (IEC 61439) window, while it is open.
-    pub(in crate::app) safety_doc: Option<crate::app::safety::doc::SafetyDocWindow>,
     pub(in crate::app) assembly_doc: Option<crate::app::assembly_doc::AssemblyDocWindow>,
     /// The Wire numbering window, while it is open.
     pub(in crate::app) numbering: Option<crate::app::numbering::NumberingWindow>,
