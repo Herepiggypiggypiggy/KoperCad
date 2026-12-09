@@ -127,3 +127,30 @@ fn every_ui_key_the_program_asks_for_has_words() {
     assert!(missing.is_empty(), "ui keys without words: {missing:#?}");
     assert_eq!(ui.get("learn_menu", Lang::En), "Learn…");
 }
+
+/// The scorecard ratchet (docs/learning/PIPELINE.md): no lesson may get worse than
+/// `assets/lessons/baseline.txt`, and a new lesson must be recorded in it. Improve a
+/// lesson, then run `kopercad-cli lesson baseline --update` to keep the better state.
+#[test]
+fn the_lesson_scorecard_is_not_worse_than_the_baseline() {
+    let (catalog, _) = catalog();
+    let rows = novo_learn::scorecard::scorecard(&catalog);
+    let baseline = std::fs::read_to_string(lessons_dir().join("baseline.txt"))
+        .expect("assets/lessons/baseline.txt: run `kopercad-cli lesson baseline --update`");
+    let worse = novo_learn::scorecard::regressions(&baseline, &rows);
+    assert!(worse.is_empty(), "{worse:#?}");
+}
+
+#[test]
+fn a_retired_lesson_names_its_replacement_and_is_never_listed() {
+    let (catalog, _) = catalog();
+    for e in catalog
+        .entries
+        .iter()
+        .filter(|e| e.lesson.status == novo_learn::Status::Retired)
+    {
+        let by = e.lesson.replaced_by.as_deref().expect("replaced_by");
+        assert!(catalog.get(by).is_some(), "{} -> {by}", e.lesson.id);
+        assert!(catalog.visible(true).all(|v| v.lesson.id != e.lesson.id));
+    }
+}
