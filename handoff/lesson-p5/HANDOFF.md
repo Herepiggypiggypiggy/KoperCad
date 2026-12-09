@@ -13,6 +13,7 @@ Code:
 - `learn/suite/programme.rs`: Programme page; `suite.rs` rail section "Programmes", chips, `Section::Programme`.
 - `assets/lessons/programmes.toml`, `lead-capstone`, `lead-selfcheck` (drafts), strings in `ui.toml`.
 
+Status: PR 2684 un-drafted, waiting for reviewer and the Tadjiro OK for the engine change.
 Resume: `CARGO_TARGET_DIR=/tmp/tgt cargo test -p novo-learn -p novo-app --lib learn`.
 Traps: graded steps use `manual = "..."` (the replay cannot solve a whole project). Gate probes live in the app
 because they need novo-checks, novo-thermal and novo-examples; novo-learn stays pure.
