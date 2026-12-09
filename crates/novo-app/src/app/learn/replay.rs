@@ -332,7 +332,6 @@ impl Drive {
         Ok(())
     }
 
-    /// Plays every step of a lesson; one outcome per step, in order.
     /// Names the running lesson's solve steps use that the open project does not have.
     fn lesson_drift(&self) -> Vec<(String, novo_learn::drift::Drift)> {
         let Some(run) = self.app.learn.run.as_ref() else {
@@ -345,6 +344,7 @@ impl Drive {
             .collect()
     }
 
+    /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
