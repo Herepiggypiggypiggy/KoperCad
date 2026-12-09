@@ -34,7 +34,10 @@ fn catalogue_supply_and_door_lamp_leave_no_physical_problem() {
         .find(|d| d.tag.to_string().ends_with("-H1"))
         .unwrap();
     assert!(
-        layout.off_plate.get(&lamp.id.raw()).is_some_and(|s| s == "door"),
+        layout
+            .off_plate
+            .get(&lamp.id.raw())
+            .is_some_and(|s| s == "door"),
         "the lamp is placed on the door"
     );
     let report = novo_layout::fit::report(project, cab).expect("a cabinet with a plate");
