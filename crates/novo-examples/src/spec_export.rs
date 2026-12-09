@@ -51,6 +51,7 @@ fn num(v: &Value) -> Option<f64> {
 /// Writes `project` as spec files with the given example id.
 pub fn export(project: &Project, id: &str) -> Exported {
     let mut notes = Vec::new();
+    let library = novo_symbols::Library::builtin().expect("the built-in library loads");
     let info = project.info();
     let first_structure = project
         .pages()
@@ -104,12 +105,34 @@ pub fn export(project: &Project, id: &str) -> Exported {
         .filter(|d| d.kind == DeviceKind::TerminalStrip)
     {
         strip_tags.insert(d.id, d.tag.to_string());
-        strip_blocks.insert(d.tag.to_string(), 0);
+        // Spare blocks count too: the strip is as wide as the example made it.
+        let spare = d
+            .properties
+            .get("width_mm")
+            .and_then(num)
+            .map_or(0, |w| ((w - 4.4) / 5.2).round().max(0.0) as usize);
+        strip_blocks.insert(d.tag.to_string(), spare);
     }
     for t in project.terminals() {
         if let Some(tag) = strip_tags.get(&t.strip) {
             *strip_blocks.entry(tag.clone()).or_default() += 1;
         }
+    }
+    // The terminals were added on top of the width-derived count: take the larger of the two.
+    for d in project
+        .devices()
+        .filter(|d| d.kind == DeviceKind::TerminalStrip)
+    {
+        let n = project
+            .terminals()
+            .filter(|t| strip_tags.get(&t.strip) == Some(&d.tag.to_string()))
+            .count();
+        let spare = d
+            .properties
+            .get("width_mm")
+            .and_then(num)
+            .map_or(0, |w| ((w - 4.4) / 5.2).round().max(0.0) as usize);
+        strip_blocks.insert(d.tag.to_string(), if spare > 0 { spare } else { n });
     }
     let strips: Vec<StripSpec> = strip_blocks
         .into_iter()
@@ -273,12 +296,26 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             .map_or_else(String::new, |d| d.tag.to_string()),
                         _ => String::new(),
                     };
+                    // A further function of a device whose library symbol would be a main function:
+                    // written with its pin names, so the builder places it the same way.
+                    let further = matches!(role, SymbolRole::Device { main: false, .. })
+                        && library.get(&key(s)).is_some_and(|sym| {
+                            matches!(
+                                novo_wiring::catalog::classify(sym),
+                                novo_wiring::catalog::SymbolClass::Main { .. }
+                            )
+                        });
                     elements.push(Element::Symbol {
                         page: page.clone(),
                         id: el_id,
                         symbol: key(s),
                         at: [o.x, o.y],
                         tag,
+                        pins: if further {
+                            s.pins.iter().map(|p| p.name.clone()).collect()
+                        } else {
+                            Vec::new()
+                        },
                         channel: symbol_text(project, s, novo_plc::card::CHANNEL),
                         signal: symbol_text(project, s, novo_plc::card::SIGNAL),
                     });
@@ -456,6 +493,22 @@ pub fn export(project: &Project, id: &str) -> Exported {
                 .filter(|(k, _)| !k.starts_with("plc."))
                 .filter_map(|(k, v)| num(v).map(|n| (k.clone(), n)))
                 .collect(),
+            text_props: d
+                .properties
+                .iter()
+                .filter_map(|(k, v)| match v {
+                    novo_core::Value::Text(t) => Some((k.clone(), t.clone())),
+                    _ => None,
+                })
+                .collect(),
+            flag_props: d
+                .properties
+                .iter()
+                .filter_map(|(k, v)| match v {
+                    novo_core::Value::Bool(b) => Some((k.clone(), *b)),
+                    _ => None,
+                })
+                .collect(),
             article: article.flatten(),
             catalog: catalog_part.flatten(),
             plc: (d.kind == novo_core::DeviceKind::Plc).then(|| plc_card(&d.properties)),
@@ -496,6 +549,33 @@ pub fn export(project: &Project, id: &str) -> Exported {
         pages,
         strips,
         safety_functions: novo_checks::safety::functions(project),
+        properties: info
+            .properties
+            .iter()
+            .filter(|(k, _)| {
+                ![
+                    novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V,
+                    novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA,
+                    novo_checks::safety::FUNCTIONS_KEY,
+                ]
+                .contains(&k.as_str())
+            })
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
+        addon_blocks: info
+            .addon_data
+            .addons()
+            .flat_map(|a| {
+                info.addon_data
+                    .blocks(a)
+                    .map(|(b, blk)| crate::spec::AddonBlockSpec {
+                        addon: a.to_owned(),
+                        block: b.to_owned(),
+                        format: blk.format,
+                        text: blk.text.clone(),
+                    })
+            })
+            .collect(),
     };
     let text =
         |r: Result<String, toml::ser::Error>| tidy(&r.unwrap_or_else(|e| format!("# {e}\n")));

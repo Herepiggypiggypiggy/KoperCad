@@ -10,6 +10,7 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
     EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, mcc, plc, pump,
+    ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -102,6 +103,22 @@ impl NovoApp {
         self.open_built_example(
             self::conveyor::CONVEYOR_EXAMPLE_NAME,
             self::conveyor::build_conveyor_example,
+        );
+    }
+
+    /// The ventilation unit example (small): supply fan on a drive, extract fan, cabinet.
+    pub(super) fn open_ventilation_example(&mut self) {
+        self.open_built_example(
+            self::ventilation::VENTILATION_EXAMPLE_NAME,
+            self::ventilation::build_ventilation_example,
+        );
+    }
+
+    /// The water treatment plant example (medium): six motor feeders, two on drives, cabinet.
+    pub(super) fn open_water_example(&mut self) {
+        self.open_built_example(
+            self::water::WATER_EXAMPLE_NAME,
+            self::water::build_water_example,
         );
     }
 
