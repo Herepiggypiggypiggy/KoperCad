@@ -71,11 +71,13 @@ fn protection_reads_the_devices_and_draws_every_tab() {
     assert_eq!(d.app.protection.shown.len(), 3);
     let results = d.app.protection.results.as_ref().expect("analysed");
     assert_eq!(results.chain.pairs.len(), 2);
+    // The map holds every pair of the chains, the starters their rows.
+    assert!(results.map.cells.len() >= results.chain.pairs.len());
     // Fuse holder default 10 kA, relay and breaker defaults 5 kA: below
     // the 10 kA available.
     assert_eq!(results.rating.verdict, Verdict::Insufficient);
     // Every tab draws without panicking.
-    for tab in [super::Tab::Selectivity, super::Tab::Rating] {
+    for tab in [super::Tab::Selectivity, super::Tab::Map, super::Tab::Rating] {
         d.app.protection.tab = tab;
         d.frame();
     }
