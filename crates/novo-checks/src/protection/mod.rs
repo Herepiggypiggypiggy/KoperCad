@@ -11,6 +11,7 @@
 //! | [`curves`] | How fast does this device trip at this current? The one time-current model shared with the simulation |
 //! | [`devices`] | A protective device: curve, breaking capacity, let-through, maker tables (user data) |
 //! | [`coordination`] | A chain of devices from supply to load: breaking capacity, back-up, selectivity, disconnection time, conductor withstand |
+//! | [`map`] | The selectivity map of every pair on a chain with the fault current there, cascading versus gap, and the type 1/2 coordination row of each motor starter |
 //! | [`model`] | Reading the project: protective devices, their data and which sits behind which |
 //! | [`plot`] | Cable damage and motor start curves for the coordination plot, and whether each device lies between them |
 //! | [`sccr`] | Short-circuit current rating of a panel (UL 508A Supplement SB method): weakest component, combinations, current limiting, transformers |
@@ -30,6 +31,8 @@
 pub mod coordination;
 pub mod curves;
 pub mod devices;
+pub mod feeder;
+pub mod map;
 pub mod model;
 pub mod plot;
 pub mod sccr;

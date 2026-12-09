@@ -646,6 +646,26 @@ pub fn apply(tx: &mut Tx<'_>, device: DeviceId, taps: &Taps) -> Result<Applied> 
             .iter()
             .map(|p| Pin::new(p.name.clone(), p.x, p.y).with_direction(p.dir))
             .collect();
+        // A source potential is owned by the pin it leaves on: when the pin
+        // moves, the owner key follows, so the potential keeps following its
+        // device.
+        let moved: Vec<(novo_core::PotentialId, String)> = inst
+            .feeds
+            .iter()
+            .filter_map(|f| {
+                let new = *map.get(&f.pin)?;
+                (new != f.pin).then(|| (f.potential, crate::sources::owner_key(id, new)))
+            })
+            .filter(|(pot, _)| {
+                tx.project().potential(*pot).is_some_and(|p| {
+                    matches!(
+                        p.properties.get(crate::sources::OWNER),
+                        Some(Value::Text(k)) if inst.feeds.iter().any(|f| f.potential == *pot
+                            && *k == crate::sources::owner_key(id, f.pin))
+                    )
+                })
+            })
+            .collect();
         let art = drawn::encode(&layout.graphics);
         let tag = format!("{} {} r", layout.tag[0], layout.tag[1]);
         // The feeds that survive follow their pins.
@@ -669,6 +689,9 @@ pub fn apply(tx: &mut Tx<'_>, device: DeviceId, taps: &Taps) -> Result<Applied> 
             s.properties
                 .insert(TAG_PROPERTY.to_owned(), Value::from(tag.as_str()));
         })?;
+        for (pot, key) in moved {
+            tx.set_property(pot, crate::sources::OWNER, Some(Value::from(key.as_str())))?;
+        }
         let moves: Vec<(novo_core::WireId, Endpoint, Endpoint)> = tx
             .project()
             .wires()
@@ -714,6 +737,91 @@ pub fn apply(tx: &mut Tx<'_>, device: DeviceId, taps: &Taps) -> Result<Applied> 
     set(tx, SCREEN, taps.screen.then(|| Value::from(true)))?;
     set(tx, PE, taps.pe.then(|| Value::from(true)))?;
     Ok(Applied { symbols: done })
+}
+
+/// A primary tap the supply is wired to.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Fed {
+    /// The pin name of the tap (`1.2`, `380`).
+    pub tap: String,
+    /// The voltage the tap is rated for, when stated.
+    pub rated: Option<f64>,
+    /// The nominal voltage between `1.1` and the tap, from the potentials
+    /// on those nets.
+    pub applied: f64,
+}
+
+/// A name that ends in a digit reads as a phase (`L1`, `L3`); a source output
+/// (`-T1:115`) never does.
+fn phase_named(name: &str) -> bool {
+    !name.contains(':') && name.chars().any(|c| c.is_ascii_digit())
+}
+
+/// The nominal voltage between two nets from the potentials they carry:
+/// line to line for two lines, line to neutral for a line and a neutral or
+/// earth (the line voltage over root three in a three-phase system), the
+/// supply voltage for DC. `None` while a net carries no potential with a
+/// voltage.
+pub fn nominal_between(
+    project: &Project,
+    netlist: &novo_core::Netlist,
+    a: novo_core::NetId,
+    b: novo_core::NetId,
+) -> Option<f64> {
+    use novo_core::PotentialKind::Line;
+    let pot = |n: novo_core::NetId| {
+        let net = netlist.net(n);
+        net.potentials
+            .iter()
+            .chain(net.reachable.iter())
+            .find_map(|&p| project.potential(p).map(|p| (p.kind, p.voltage)))
+    };
+    let three_phase = project
+        .potentials()
+        .filter(|p| p.kind == Line && phase_named(&p.name))
+        .count()
+        >= 2;
+    let ((ka, va), (kb, vb)) = (pot(a)?, pot(b)?);
+    let to_neutral = |v: Option<f64>| v.map(|v| if three_phase { v / 3f64.sqrt() } else { v });
+    match (ka, kb) {
+        (Line, Line) => va.or(vb),
+        (Line, _) => to_neutral(va),
+        (_, Line) => to_neutral(vb),
+        _ => va.or(vb),
+    }
+}
+
+/// The primary taps of a single-phase transformer symbol that the supply is
+/// wired to: those whose net carries a voltage against the net of `1.1`.
+pub fn fed_taps(
+    project: &Project,
+    netlist: &novo_core::Netlist,
+    inst: &SymbolInstance,
+) -> Vec<Fed> {
+    let Some(device) = inst.device() else {
+        return Vec::new();
+    };
+    let Some(taps) = Taps::of_placed(project, device) else {
+        return Vec::new();
+    };
+    let net = |name: &str| {
+        let pin = inst.pins.iter().position(|p| p.name == name)?;
+        netlist.net_of(Endpoint::pin(inst.id, u16::try_from(pin).ok()?))
+    };
+    let Some(common) = net(COMMON) else {
+        return Vec::new();
+    };
+    taps.primary
+        .iter()
+        .filter_map(|t| {
+            let applied = nominal_between(project, netlist, common, net(&t.name)?)?;
+            (applied > 0.0).then(|| Fed {
+                tap: t.name.clone(),
+                rated: t.voltage,
+                applied,
+            })
+        })
+        .collect()
 }
 
 /// Where the tag of an instance with its own drawing goes.

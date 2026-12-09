@@ -87,6 +87,12 @@ pub trait SymbolArt {
     fn tag_anchor(&self, _symbol: &SymbolInstance) -> Option<(Vec2, Anchor)> {
         None
     }
+
+    /// Whether the symbol shows its device's part and rating text under the
+    /// tag (a transformer: type, voltages, power), see [`part_text_lines`].
+    fn shows_part_text(&self, _symbol: &SymbolInstance) -> bool {
+        false
+    }
 }
 
 /// A cached symbol drawing in symbol coordinates.

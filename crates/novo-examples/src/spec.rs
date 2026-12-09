@@ -68,6 +68,24 @@ pub struct ExampleFile {
     /// safety window keeps them.
     #[serde(default, rename = "safety_function")]
     pub safety_functions: Vec<novo_checks::safety::SafetyFunction>,
+    /// Further project properties (the crane picture's `crane3d.*`), keyed as the project info keeps
+    /// them. The supply values and the safety functions have their own fields.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub properties: std::collections::BTreeMap<String, novo_core::Value>,
+    /// Add-on data kept in the project (the controllers and their bindings), as the add-on wrote it.
+    #[serde(default, rename = "addon_block")]
+    pub addon_blocks: Vec<AddonBlockSpec>,
+}
+
+/// One block of add-on data kept in the project.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AddonBlockSpec {
+    pub addon: String,
+    pub block: String,
+    #[serde(default)]
+    pub format: u32,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +136,31 @@ pub struct DevicesFile {
     /// The article of a cable, by cable tag (also the cables a block draws).
     #[serde(default, rename = "cable_part")]
     pub cable_parts: Vec<CablePartSpec>,
+    /// PLC cards (`[[card]]`): each is a device of kind PLC with its station, slot and addresses
+    /// from the card layout; its channels are `kind = "channel"` elements of `drawing.toml`.
+    #[serde(default, rename = "card")]
+    pub cards: Vec<CardSpec>,
+}
+
+/// A PLC card of the example. The part is a planning article (`Generic`), made here because the
+/// channel layout (`plc.channels`) is part data the editor reads.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CardSpec {
+    pub tag: String,
+    pub description: String,
+    /// The channel layout (`DI16`, `DQ8`, `AI4`, or a mix such as `DI8 DQ8`).
+    pub channels: String,
+    /// The order number of the card's part.
+    pub order: String,
+    #[serde(default)]
+    pub part_description: String,
+    #[serde(default)]
+    pub loss_w: f64,
+    #[serde(default)]
+    pub station: String,
+    #[serde(default)]
+    pub slot: Option<u16>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -130,6 +173,28 @@ pub struct CablePartSpec {
     /// A starter-catalogue article: `[maker, order number]`.
     #[serde(default)]
     pub catalog: Option<[String; 2]>,
+}
+
+/// Where a PLC card sits and where its addresses start. The channel layout comes from the card's
+/// article (`plc.channels` in its `text_props`) unless `channels` states one for this device.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlcCardSpec {
+    /// The rack or station the card is in (empty is the project's one unnamed station).
+    #[serde(default)]
+    pub station: String,
+    /// The slot in the rack.
+    #[serde(default)]
+    pub slot: Option<i64>,
+    /// First byte of the card in the input space (its I/O address).
+    #[serde(default)]
+    pub start_i: Option<i64>,
+    /// First byte of the card in the output space.
+    #[serde(default)]
+    pub start_q: Option<i64>,
+    /// Channel layout for this device, such as `AI4`.
+    #[serde(default)]
+    pub channels: Option<String>,
 }
 
 /// A generic article with planning values, used where no real catalogue part is named. The spec
@@ -147,6 +212,9 @@ pub struct ArticleSpec {
     pub loss_w: f64,
     #[serde(default)]
     pub props: std::collections::BTreeMap<String, f64>,
+    /// Text properties, such as a PLC card's channel layout (`plc.channels = "AI4"`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub text_props: std::collections::BTreeMap<String, String>,
     /// Must be true: a planning article is never mistaken for a maker part.
     #[serde(default)]
     pub generic: bool,
@@ -164,12 +232,21 @@ pub struct DeviceSpec {
     pub description: String,
     #[serde(default)]
     pub props: std::collections::BTreeMap<String, f64>,
+    /// Text properties (`trav_in_fwd = "=CRN+CAB-K23"`: a machine model's links to other devices).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub text_props: std::collections::BTreeMap<String, String>,
+    /// Yes/no properties.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub flag_props: std::collections::BTreeMap<String, bool>,
     /// An article of this file.
     #[serde(default)]
     pub article: Option<String>,
     /// A starter-catalogue article: `[maker, order number]`.
     #[serde(default)]
     pub catalog: Option<[String; 2]>,
+    /// Makes the device a PLC card (its channel symbols get addresses).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plc: Option<PlcCardSpec>,
 }
 
 /// `drawing.toml`.
@@ -197,6 +274,16 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         tag: String,
+        /// Pin names that replace the library's (a receiver module whose outputs are `M1`, `E1`).
+        /// When given, the symbol is a further, not the main, function of the device.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pins: Vec<String>,
+        /// For a PLC channel symbol: the channel it draws, type and number (`AI 0`, `DI 3`).
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        channel: String,
+        /// For a PLC channel symbol: the signal text.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        signal: String,
     },
     /// A potential feed. `down` draws it upside down (pin at the top); `pe` uses the earth feed.
     Feed {
@@ -239,6 +326,19 @@ pub enum Element {
         #[serde(default)]
         leaves_down: bool,
     },
+    /// A channel symbol of the PLC card `card` (`DI 3`): the pin 0 is at `at`, turned by
+    /// `rotation` degrees. The wire to the signal is an ordinary wire of `wiring.toml`.
+    Channel {
+        page: String,
+        #[serde(default)]
+        id: String,
+        card: String,
+        channel: String,
+        symbol: String,
+        at: [f64; 2],
+        #[serde(default)]
+        rotation: u16,
+    },
 }
 
 fn default_terminal() -> String {
@@ -252,7 +352,8 @@ impl Element {
             | Element::Feed { page, .. }
             | Element::Terminal { page, .. }
             | Element::Junction { page, .. }
-            | Element::Interruption { page, .. } => page,
+            | Element::Interruption { page, .. }
+            | Element::Channel { page, .. } => page,
         }
     }
 
@@ -262,7 +363,8 @@ impl Element {
             | Element::Feed { id, .. }
             | Element::Terminal { id, .. }
             | Element::Junction { id, .. }
-            | Element::Interruption { id, .. } => id,
+            | Element::Interruption { id, .. }
+            | Element::Channel { id, .. } => id,
         }
     }
 }
@@ -375,6 +477,65 @@ pub struct CabinetFile {
     /// Distance in front of the cabinet kept free, mm.
     #[serde(default = "default_front")]
     pub front_clearance_mm: f64,
+    /// Why the cabinet gate's warnings stay: shown on the scorecard cell beside the numbers.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
+    /// Give the enclosure one named entry per cable that leaves it, proposed from the cables'
+    /// diameters and assigned (the Entries tab's Propose and Assign), when `entry` lists none.
+    #[serde(default)]
+    pub auto_entries: bool,
+    /// Named cable entries (glands and holes), placed on the plate edge once the size is derived.
+    #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
+    pub entries: Vec<EntrySpec>,
+}
+
+/// One cable entry of the enclosure. Its position is a share along the wall, so it follows the
+/// derived plate size.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EntrySpec {
+    /// The entry's name (`e1`); stored as the structure property `entry.<name>`.
+    pub name: String,
+    /// bottom, top, left, right, roof or floor.
+    pub wall: String,
+    /// Position along the wall, 0.0 (left or top end) to 1.0.
+    pub along: f64,
+    /// A gland name (`M32`) or `hole D` for a plain hole of D mm.
+    pub size: String,
+    /// Order number of the gland, for the parts list.
+    #[serde(default)]
+    pub part: Option<String>,
+    /// An EMC gland with 360 degree contact to the cable screen.
+    #[serde(default)]
+    pub shield: bool,
+    /// Cable tags this entry takes; empty lets the assignment choose.
+    #[serde(default)]
+    pub cables: Vec<String>,
+}
+
+impl EntrySpec {
+    /// The property text of the entry for a plate of `width` x `height` mm (the form
+    /// `novo_layout::entries::Entry::parse` reads).
+    pub fn text(&self, width: f64, height: f64) -> String {
+        let a = self.along.clamp(0.0, 1.0);
+        let (x, y) = match self.wall.as_str() {
+            "top" | "roof" => (a * width, 0.0),
+            "left" => (0.0, a * height),
+            "right" => (width, a * height),
+            _ => (a * width, height),
+        };
+        let mut t = format!("{} {:.0} {:.0} {}", self.wall, x, y, self.size);
+        if let Some(p) = &self.part {
+            t += &format!(" part {p}");
+        }
+        if self.shield {
+            t += " shield";
+        }
+        if !self.cables.is_empty() {
+            t += &format!(" cables {}", self.cables.join(","));
+        }
+        t
+    }
 }
 
 fn default_free_space() -> f64 {
@@ -401,6 +562,9 @@ impl Default for CabinetFile {
             ambient_max_c: default_ambient(),
             inside_max_c: default_inside(),
             front_clearance_mm: default_front(),
+            note: String::new(),
+            auto_entries: false,
+            entries: Vec::new(),
         }
     }
 }
@@ -567,5 +731,113 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/pump-station/cabinet.toml"),
         })
         .expect("the embedded pump station spec parses (checked by a test)")
+    }
+
+    /// The overhead crane cabinet example.
+    pub fn crane_cabinet() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/crane-cabinet/example.toml"),
+            devices: include_str!("../../../examples/crane-cabinet/devices.toml"),
+            drawing: include_str!("../../../examples/crane-cabinet/drawing.toml"),
+            wiring: include_str!("../../../examples/crane-cabinet/wiring.toml"),
+            cabinet: include_str!("../../../examples/crane-cabinet/cabinet.toml"),
+        })
+        .expect("the embedded overhead crane cabinet spec parses (checked by a test)")
+    }
+
+    /// The crane simulation example.
+    pub fn crane_simulation() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/crane-simulation/example.toml"),
+            devices: include_str!("../../../examples/crane-simulation/devices.toml"),
+            drawing: include_str!("../../../examples/crane-simulation/drawing.toml"),
+            wiring: include_str!("../../../examples/crane-simulation/wiring.toml"),
+            cabinet: include_str!("../../../examples/crane-simulation/cabinet.toml"),
+        })
+        .expect("the embedded crane simulation spec parses (checked by a test)")
+    }
+
+    /// The conveyor line example.
+    pub fn conveyor_line() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/conveyor-line/example.toml"),
+            devices: include_str!("../../../examples/conveyor-line/devices.toml"),
+            drawing: include_str!("../../../examples/conveyor-line/drawing.toml"),
+            wiring: include_str!("../../../examples/conveyor-line/wiring.toml"),
+            cabinet: include_str!("../../../examples/conveyor-line/cabinet.toml"),
+        })
+        .expect("the embedded conveyor line spec parses (checked by a test)")
+    }
+
+    /// The bottle filling line example.
+    pub fn bottle_filling_line() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/bottle-filling-line/example.toml"),
+            devices: include_str!("../../../examples/bottle-filling-line/devices.toml"),
+            drawing: include_str!("../../../examples/bottle-filling-line/drawing.toml"),
+            wiring: include_str!("../../../examples/bottle-filling-line/wiring.toml"),
+            cabinet: include_str!("../../../examples/bottle-filling-line/cabinet.toml"),
+        })
+        .expect("the embedded bottle filling line spec parses (checked by a test)")
+    }
+
+    /// The PLC cabinet example.
+    pub fn plc_cabinet() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/plc-cabinet/example.toml"),
+            devices: include_str!("../../../examples/plc-cabinet/devices.toml"),
+            drawing: include_str!("../../../examples/plc-cabinet/drawing.toml"),
+            wiring: include_str!("../../../examples/plc-cabinet/wiring.toml"),
+            cabinet: include_str!("../../../examples/plc-cabinet/cabinet.toml"),
+        })
+        .expect("the embedded PLC cabinet spec parses (checked by a test)")
+    }
+
+    /// The motor control centre example.
+    pub fn motor_control_centre() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/motor-control-centre/example.toml"),
+            devices: include_str!("../../../examples/motor-control-centre/devices.toml"),
+            drawing: include_str!("../../../examples/motor-control-centre/drawing.toml"),
+            wiring: include_str!("../../../examples/motor-control-centre/wiring.toml"),
+            cabinet: include_str!("../../../examples/motor-control-centre/cabinet.toml"),
+        })
+        .expect("the embedded motor control centre spec parses (checked by a test)")
+    }
+
+    /// The EMC example.
+    pub fn emc() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/emc/example.toml"),
+            devices: include_str!("../../../examples/emc/devices.toml"),
+            drawing: include_str!("../../../examples/emc/drawing.toml"),
+            wiring: include_str!("../../../examples/emc/wiring.toml"),
+            cabinet: include_str!("../../../examples/emc/cabinet.toml"),
+        })
+        .expect("the embedded EMC spec parses (checked by a test)")
+    }
+
+    /// The ventilation unit example.
+    pub fn ventilation_unit() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/ventilation-unit/example.toml"),
+            devices: include_str!("../../../examples/ventilation-unit/devices.toml"),
+            drawing: include_str!("../../../examples/ventilation-unit/drawing.toml"),
+            wiring: include_str!("../../../examples/ventilation-unit/wiring.toml"),
+            cabinet: include_str!("../../../examples/ventilation-unit/cabinet.toml"),
+        })
+        .expect("the embedded ventilation unit spec parses (checked by a test)")
+    }
+
+    /// The water treatment plant example.
+    pub fn water_treatment_plant() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/water-treatment-plant/example.toml"),
+            devices: include_str!("../../../examples/water-treatment-plant/devices.toml"),
+            drawing: include_str!("../../../examples/water-treatment-plant/drawing.toml"),
+            wiring: include_str!("../../../examples/water-treatment-plant/wiring.toml"),
+            cabinet: include_str!("../../../examples/water-treatment-plant/cabinet.toml"),
+        })
+        .expect("the embedded water treatment plant spec parses (checked by a test)")
     }
 }

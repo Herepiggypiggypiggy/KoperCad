@@ -316,6 +316,8 @@ impl Circuits {
         let catalog = novo_editor::Catalog::builtin();
         novo_editor::sources::declare_symbols(tx, &catalog, &symbols)?;
         novo_editor::sources::refresh(tx, &catalog)?;
+        // The circuit's wires carry numbers from the project's scheme, like wires drawn by hand.
+        novo_numbering::number_new_wires(tx)?;
         Ok(())
     }
 }

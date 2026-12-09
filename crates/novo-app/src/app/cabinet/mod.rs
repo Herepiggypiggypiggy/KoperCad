@@ -28,10 +28,12 @@ use crate::theme;
 
 pub(in crate::app) mod arrange;
 pub(in crate::app) mod bar;
+pub(in crate::app) mod busbar_card;
 pub(in crate::app) mod door;
 pub(in crate::app) mod entries;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod group;
+pub(in crate::app) mod heat_panel;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
@@ -151,6 +153,8 @@ pub(super) struct CabinetState {
     pub(super) rules: cabinet_rules::RulesState,
     /// The Heat view over the plate.
     pub(super) heat: super::heat::HeatState,
+    /// What the Heat panel over the plate keeps between frames.
+    heat_panel: self::heat_panel::Cache,
     /// The list for adding, moving, resizing and deleting rails and ducts.
     pub(super) rails: self::rails::RailsState,
     /// The Entries tab of the right panel is open, and what it holds between frames.
@@ -221,6 +225,7 @@ impl CabinetState {
             emc: Default::default(),
             rules: cabinet_rules::RulesState::new(),
             heat: super::heat::HeatState::new(),
+            heat_panel: Default::default(),
             rails: Default::default(),
             entries_open: false,
             entries: Default::default(),
@@ -347,6 +352,37 @@ pub(super) enum Ask {
     CoolerLayout(StructureId, Vec<novo_thermal::placement::Move>),
 }
 
+/// A device that lies over a busbar is a collision (a bar is a solid piece
+/// on the plate; the free-place search never puts one on a device).
+fn mark_devices_on_busbars(view: &mut CabinetView) {
+    for b in &view.busbars {
+        let (min, max) = b.corners();
+        for d in &mut view.boxes {
+            let over =
+                d.x < max.x && d.x + d.width > min.x && d.y < max.y && d.y + d.height > min.y;
+            if over && d.state == BoxState::Ok {
+                d.state = BoxState::Collision;
+            }
+        }
+    }
+}
+
+/// The busbars of a cabinet as strips for the plate drawing.
+fn busbar_views(project: &novo_core::Project, structure: StructureId) -> Vec<DuctView> {
+    project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == structure && r.kind == novo_core::RailKind::Busbar)
+        .map(|r| DuctView {
+            id: r.id.raw(),
+            x: r.x as f32,
+            y: r.y as f32,
+            length: r.length as f32,
+            width: r.width as f32,
+            vertical: r.vertical,
+        })
+        .collect()
+}
+
 /// The Cabinet drawing of a layout, with the layout's problems as box states.
 pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> String) -> CabinetView {
     let report = layout.report();
@@ -400,6 +436,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
                 vertical: d.vertical,
             })
             .collect(),
+        busbars: Vec::new(),
         boxes: layout
             .placements
             .iter()
@@ -1423,16 +1460,6 @@ impl NovoApp {
                     }
                 });
             });
-        if layout.is_some() && plate_face && self.cabinet.heat.on && !has_plan {
-            // The Heat strip is a second row of its own while Heat is on: the
-            // bar above and the counts below keep their place, and a long
-            // strip wraps instead of running off the pane.
-            ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
-                ui.label(egui::RichText::new("Heat").strong());
-                super::heat::strip(ui, &mut self.cabinet.heat);
-            });
-        }
         if has_plan {
             let arranging = self
                 .cabinet
@@ -1896,7 +1923,11 @@ impl NovoApp {
                     _ => None,
                 };
 
-                let view = cabinet_view(&shown, &tag_of);
+                let mut view = cabinet_view(&shown, &tag_of);
+                if let (Some(doc), Some(structure)) = (self.backend.document(), structure) {
+                    view.busbars = busbar_views(doc.project(), structure);
+                    mark_devices_on_busbars(&mut view);
+                }
                 self.cabinet.scene.set(&view);
                 if self.cabinet.fitted != location {
                     self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);
@@ -2077,6 +2108,20 @@ impl NovoApp {
                     })
                     .inner;
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
+                if self.cabinet.heat.on
+                    && !has_plan
+                    && !on_surface
+                    && let Some(s) = structure
+                {
+                    self::heat_panel::show(
+                        ui.ctx(),
+                        &mut self.cabinet.heat_panel,
+                        &mut self.cabinet.heat,
+                        heat_project,
+                        s,
+                        out.response.rect,
+                    );
+                }
                 self.cabinet.heat.layout.paint(
                     &ui.painter_at(out.response.rect),
                     out.response.rect,
@@ -4222,6 +4267,7 @@ impl NovoApp {
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
+    mod busbar_collision;
     pub(in crate::app) mod cabinet;
     mod entries;
     mod flags;

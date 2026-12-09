@@ -15,13 +15,15 @@ pub mod mcc;
 pub mod plc;
 pub mod pump;
 pub mod template;
+pub mod ventilation;
+pub mod water;
 
 use novo_core::{
     Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,
     StructureId, Tx, Value,
 };
 use novo_layout::enclosure::Enclosure;
-use novo_layout::model::{apply_plan, load, set_enclosure, set_plate};
+use novo_layout::model::{load, set_enclosure, set_plate};
 use novo_layout::rules::RuleSet;
 use novo_parts::{Catalog, DataSource, PartKey};
 
@@ -157,7 +159,8 @@ pub fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
     let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
-    enclosure.front_clearance = Some(400.0);
+    // Less room in front than the open door needs: the example shows that problem as a flag.
+    enclosure.front_clearance = Some(250.0);
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
     // single part to read its footprint from: its own size, the 4 blocks of
@@ -259,6 +262,15 @@ pub fn prepare_cabinet(
 /// Lets the rules planner propose rails, ducts and device places for the
 /// devices of the cabinet (what Place all does).
 pub fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
+    plan_cabinet_with(tx, cab, &novo_layout::sizing::SizingRequest::default())
+}
+
+/// [`plan_cabinet`] with the sizing request of a spec (free space, duct allowance, temperatures).
+pub fn plan_cabinet_with(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+) -> ModelResult<()> {
     // Pilot devices (buttons, lamps) would go to the door, which needs a
     // wiring opening before their wires can be routed; the examples draw
     // every wire, so they stay on the plate.
@@ -289,9 +301,169 @@ pub fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
             )?;
         }
     }
+    // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
+    // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
+    // door and front room the cabinet was prepared with.
     let layout = load(tx.project(), cab).expect("the plate was just set");
-    let (plan, _) = novo_layout::autoplan::plan(tx.project(), cab, &layout, &RuleSet::standard());
-    apply_plan(tx, cab, &plan)
+    let template = layout.enclosure.expect("the enclosure was just set");
+    let mut catalog = novo_layout::sizing::EnclosureCatalog::new();
+    catalog.items = novo_layout::sizing::starter_sizes();
+    // Size for fit first. A box that leaves a device close to its limit gets real cooling
+    // instead of a bigger box: the Cooling what-if sweep (the one in the 3D Heat panel) finds a
+    // fan pair that keeps every device inside its limit, and it is stored as the cabinet's vents
+    // and fans. When no stock size can be cooled the smallest stays and the heat tools say what
+    // it needs.
+    let mut pair: Option<Vec<HeatOpening>> = None;
+    let mut cooled = |project: &novo_core::Project| {
+        routes_clean(project)
+            && match cooling_for(project, cab) {
+                Cooled::Not => true,
+                Cooled::Pair(openings, _) => {
+                    pair = Some(openings);
+                    true
+                }
+                Cooled::Impossible => false,
+            }
+    };
+    novo_layout::fit::size_and_place_where(
+        tx,
+        cab,
+        &catalog,
+        request,
+        &RuleSet::standard(),
+        &template,
+        &mut cooled,
+    )?;
+    if let Some(openings) = pair {
+        let mut setup = tx
+            .project()
+            .get::<Structure>(cab)
+            .map(|s| novo_core::HeatSetup::from_legacy(&s.properties).unwrap_or_default())
+            .unwrap_or_default();
+        setup.openings = openings;
+        tx.set_heat_setup(cab, setup)?;
+    }
+    Ok(())
+}
+
+use novo_core::Opening as HeatOpening;
+
+/// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
+/// pair of cooling openings.
+const MIN_MARGIN_K: f64 = 2.0;
+
+/// What the heat engine says an example cabinet needs.
+enum Cooled {
+    /// Every device keeps the margin in the closed box.
+    Not,
+    /// Every device keeps the margin with these openings (a fan pair).
+    Pair(Vec<HeatOpening>, Box<novo_thermal::model::Scenario>),
+    /// The sweep found nothing that gives every device the margin.
+    Impossible,
+}
+
+/// The smallest margin to a device limit in the scenario, K (`None`: no device has a limit).
+pub fn worst_margin(scenario: &novo_thermal::model::Scenario) -> Option<f64> {
+    let result = novo_thermal::simulate_steady_with(
+        scenario,
+        novo_thermal::Options {
+            bands: false,
+            advice: false,
+        },
+    )
+    .ok()?;
+    result
+        .devices
+        .iter()
+        .filter_map(|d| d.margin_k)
+        .reduce(f64::min)
+}
+
+/// The heat scenario of an example cabinet as it ships: the bare box, or the box with the cooling
+/// pair that `plan_cabinet` stored for it (what the Heat panel shows once it loads the vents).
+pub fn cooled_scenario(
+    project: &novo_core::Project,
+    cab: StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    match cooling_for(project, cab) {
+        Cooled::Pair(_, scenario) => Some(*scenario),
+        _ => novo_thermal::bridge::scenario_from_project(
+            project,
+            cab,
+            &novo_thermal::bridge::BridgeOptions::default(),
+        )
+        .ok()
+        .map(|b| b.scenario),
+    }
+}
+
+fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
+    use novo_thermal::sweep::{Control, Pairing, Settings, sweep_with};
+    let Ok(bridge) = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    ) else {
+        return Cooled::Not;
+    };
+    let bare = bridge.scenario;
+    if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+        return Cooled::Not;
+    }
+    let Ok(found) = sweep_with(&bare, &Settings::quick(), &Control::default()) else {
+        return Cooled::Impossible;
+    };
+    // A fan pair is preferred over two passive grilles: a crane hall is dusty, and a filter fan
+    // keeps the box closed to dust where a grille opens it.
+    let mut ranked: Vec<_> = found.best.iter().collect();
+    ranked.sort_by_key(|o| o.candidate.pairing == Pairing::VentPair);
+    for outcome in ranked {
+        // Checked again on the default grid, the one the Heat panel and the gallery test use.
+        if worst_margin(&outcome.candidate.apply(&bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
+            let c = &outcome.candidate;
+            return Cooled::Pair(
+                vec![heat_opening(&c.inlet, true), heat_opening(&c.outlet, false)],
+                Box::new(c.apply(&bare)),
+            );
+        }
+    }
+    Cooled::Impossible
+}
+
+/// The stored opening for one piece of a sweep candidate (the same entry the Heat panel's
+/// "Add" makes): an inlet fan is a filter fan, an outlet fan an exhaust fan, no fan a grille.
+fn heat_opening(piece: &novo_thermal::sweep::Piece, inlet: bool) -> HeatOpening {
+    use novo_core::{HeatWall, OpeningKind};
+    use novo_thermal::model::Placement;
+    let o = &piece.opening;
+    let (wall, u, v) = match o.placement {
+        Placement::Top { x_mm } => (HeatWall::Top, x_mm, 0.0),
+        Placement::Bottom { x_mm } => (HeatWall::Bottom, x_mm, 0.0),
+        Placement::Left { y_mm } => (HeatWall::Left, y_mm, 0.0),
+        Placement::Right { y_mm } => (HeatWall::Right, y_mm, 0.0),
+        Placement::Front { x_mm, y_mm } => (HeatWall::Door, x_mm, y_mm),
+    };
+    let mut out = HeatOpening {
+        wall,
+        u_mm: u,
+        v_mm: v,
+        width_mm: o.width_mm,
+        height_mm: o.height_mm,
+        ..HeatOpening::default()
+    };
+    match piece.fan_flow_m3h {
+        Some(flow) => {
+            out.kind = if inlet {
+                OpeningKind::FilterFan
+            } else {
+                OpeningKind::Fan
+            };
+            out.exhaust = !inlet;
+            out.flow_m3h = flow;
+        }
+        None => out.kind = OpeningKind::Grille,
+    }
+    out
 }
 
 /// One illustrative safety function so Check > Safety functions and the
@@ -325,4 +497,19 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         },
     ];
     novo_checks::standards::set_info_property(tx, novo_checks::safety::FUNCTIONS_KEY, encode(&[f]))
+}
+
+/// True when every wire between placed devices has a duct to run in and no duct is overfull or
+/// crosses a device: what Check reports as a wire without duct.
+pub(crate) fn routes_clean(project: &novo_core::Project) -> bool {
+    use novo_routing::Problem as P;
+    let routed = novo_routing::model::route_project(project);
+    routed.plans.iter().all(|(_, plan)| {
+        plan.problems.iter().all(|p| {
+            !matches!(
+                p,
+                P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
+            )
+        })
+    })
 }

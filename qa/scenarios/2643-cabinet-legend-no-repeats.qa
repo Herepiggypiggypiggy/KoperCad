@@ -1,0 +1,25 @@
+@title Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows
+@area Heat
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Guard for heat panel follow-up 2 (quiet legend): after a finished run the Heat balance line is on screen once, in the Heat panel. On main the Temperature card repeats it (and the status line).
+open qa/fixtures/cabinet-wire-heat.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key shift+h
+wait 40
+try click_text Cancel
+wait 10
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 200
+expect_not "Preliminary"
+wait 10
+shot once
+expect "Heat balance"
+expect_one "Heat balance"
+check_layout

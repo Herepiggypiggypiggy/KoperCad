@@ -1664,10 +1664,14 @@
     "poles": 5,
     "power_loss_w_per_m": 42,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.248,
+    "busbar_x_mohm_per_m": 0.12
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1700,10 +1704,14 @@
     "poles": 5,
     "power_loss_w_per_m": 108,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.155,
+    "busbar_x_mohm_per_m": 0.095
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1736,10 +1744,14 @@
     "poles": 5,
     "power_loss_w_per_m": 267,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.098,
+    "busbar_x_mohm_per_m": 0.076
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1772,10 +1784,14 @@
     "poles": 5,
     "power_loss_w_per_m": 672,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.062,
+    "busbar_x_mohm_per_m": 0.06
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -1808,10 +1824,14 @@
     "poles": 5,
     "power_loss_w_per_m": 1720,
     "unit": "per metre",
-    "mounting": "wall"
+    "mounting": "wall",
+    "busbar_r_mohm_per_m": 0.039,
+    "busbar_x_mohm_per_m": 0.048
    },
    "sources": {
-    "power_loss_w_per_m": "estimated"
+    "power_loss_w_per_m": "estimated",
+    "busbar_r_mohm_per_m": "estimated",
+    "busbar_x_mohm_per_m": "estimated"
    },
    "provenance": {
     "source": "authored",
@@ -2066,8 +2086,10 @@
     "connections": 8,
     "rated_current_a": 250,
     "power_loss_w": 0.0,
-    "mounting": "plate"
+    "mounting": "plate",
+    "max_ambient_c": 70.0
    },
+   "sources": {"max_ambient_c": "estimated"},
    "provenance": {
     "source": "authored",
     "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
@@ -5618,9 +5640,10 @@
     "secondary_voltage_v": 16,
     "rated_current_a": 1.0,
     "power_loss_w": 1.9,
-    "mounting": "plate"
+    "mounting": "plate",
+    "max_ambient_c": 40.0
    },
-   "sources": {
+   "sources": { "max_ambient_c": "estimated",
     "power_loss_w": "estimated"
    },
    "provenance": {
@@ -5655,9 +5678,10 @@
     "secondary_voltage_v": 16,
     "rated_current_a": 3.12,
     "power_loss_w": 6.0,
-    "mounting": "plate"
+    "mounting": "plate",
+    "max_ambient_c": 40.0
    },
-   "sources": {
+   "sources": { "max_ambient_c": "estimated",
     "power_loss_w": "estimated"
    },
    "provenance": {
@@ -5692,9 +5716,10 @@
     "secondary_voltage_v": 16,
     "rated_current_a": 6.25,
     "power_loss_w": 12.0,
-    "mounting": "plate"
+    "mounting": "plate",
+    "max_ambient_c": 40.0
    },
-   "sources": {
+   "sources": { "max_ambient_c": "estimated",
     "power_loss_w": "estimated"
    },
    "provenance": {
@@ -5908,9 +5933,10 @@
     "rated_current_a": 100,
     "rated_voltage": "32 V DC",
     "power_loss_w": 1.0,
-    "mounting": "plate"
+    "mounting": "plate",
+    "max_ambient_c": 55.0
    },
-   "sources": {
+   "sources": { "max_ambient_c": "estimated",
     "power_loss_w": "estimated"
    },
    "provenance": {

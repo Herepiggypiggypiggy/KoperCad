@@ -165,6 +165,10 @@ pub(crate) enum Cmd {
     /// what it holds, print the scorecard (docs/examples/PIPELINE.md).
     #[command(subcommand)]
     Example(Example),
+    /// The lessons: list them, measure them, keep the scorecard from getting worse, start a new
+    /// one, retire a bad one (docs/learning/PIPELINE.md).
+    #[command(subcommand)]
+    Lesson(Lesson),
     /// Judge the circuits of a supply described in a JSON file: cable
     /// rating, voltage drop, breaking capacity, short-circuit withstand,
     /// disconnection and protective conductor, each Pass, Fail or Unknown.
@@ -245,6 +249,23 @@ pub(crate) enum Example {
         #[arg(long)]
         number: u32,
     },
+    /// The design-review defect project of an example (motor-starter, pump-station): build the
+    /// flawed project with `--output`, or score a findings file with `--grade`. With neither, list
+    /// how many defects of each kind are planted (not which). The clean example is not changed.
+    Defects {
+        /// An example id that has a defect project.
+        id: String,
+        /// Write the flawed project here (never over an existing file).
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+        /// A findings file (`[[finding]]` with `subject`, optional `kind` and `text`) to score:
+        /// found, missed and false. Exits with 1 unless every defect is found and nothing is false.
+        #[arg(long)]
+        grade: Option<PathBuf>,
+        /// With `--grade`: name what the missed defects were. Spoils the review; off by default.
+        #[arg(long)]
+        reveal: bool,
+    },
     /// Compare the scorecard with `examples/baseline.txt`: exits with 1 when any gate or component
     /// group is worse than recorded. With `--update` it records the current state instead.
     Baseline {
@@ -262,6 +283,69 @@ pub(crate) enum Example {
         /// Write to this file instead of standard output.
         #[arg(short, long)]
         output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum Lesson {
+    /// List the lessons with status, steps and grade.
+    List {
+        /// The lessons folder.
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Every lesson against every quality column, as Markdown.
+    Scorecard {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// Write to this file instead of standard output.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// The rewrite queue: lessons worst first, with the columns to fix.
+    Queue {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Compare with `baseline.txt`; exits with 1 when a lesson got worse. `--update` records
+    /// the better state.
+    Baseline {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        #[arg(long)]
+        update: bool,
+    },
+    /// Write the skeleton of a new lesson to `<dir>/<id>/` (never over an existing folder).
+    New {
+        /// Lowercase id (`pump-station-tour`).
+        id: String,
+        /// The track from tracks.toml.
+        #[arg(long, default_value = "start")]
+        track: String,
+        /// The spec-built example the lesson starts from.
+        #[arg(long, default_value = "motor-starter")]
+        example: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Check every device, pin and page that a lesson's solve steps name against the project it
+    /// opens (`@example`, `@example:<id>` built from its spec, or its `project.json`), without the
+    /// app. Names the step and the device that is gone; exits with 1 when something drifted.
+    Drift {
+        /// One lesson id; every lesson when left out.
+        id: Option<String>,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Withdraw a lesson: status becomes `retired`, with the lesson that replaces it and why.
+    Retire {
+        id: String,
+        #[arg(long)]
+        by: String,
+        #[arg(long)]
+        reason: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
     },
 }
 

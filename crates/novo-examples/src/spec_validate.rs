@@ -32,6 +32,40 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
     let mut out = Vec::new();
     let mut add = |file: &'static str, message: String| out.push(Problem { file, message });
 
+    for e in &spec.cabinet.entries {
+        if let Err(why) = novo_layout::entries::Entry::parse(&e.name, &e.text(400.0, 500.0)) {
+            add("cabinet.toml", why);
+        }
+    }
+
+    for el in &spec.drawing.elements {
+        if let crate::spec::Element::Symbol {
+            id, channel, tag, ..
+        } = el
+            && !channel.is_empty()
+        {
+            if novo_plc::index::parse_channel(channel).is_none() {
+                add(
+                    "drawing.toml",
+                    format!("symbol {id}: channel \"{channel}\" is not a channel such as \"AI 0\""),
+                );
+            }
+            let card = spec
+                .devices
+                .devices
+                .iter()
+                .any(|d| d.tag == *tag && d.plc.is_some());
+            if !card {
+                add(
+                    "drawing.toml",
+                    format!(
+                        "symbol {id}: channel on {tag}, which is not a PLC card (give the device a plc table)"
+                    ),
+                );
+            }
+        }
+    }
+
     let pages: BTreeSet<&str> = spec.example.pages.iter().map(|p| p.name.as_str()).collect();
     if pages.len() != spec.example.pages.len() {
         add("example.toml", "two pages have the same name".into());
@@ -116,6 +150,7 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
 
     let mut ids = BTreeSet::new();
     let mut junctions = BTreeSet::new();
+    let mut seen_channels = BTreeSet::new();
     for e in &spec.drawing.elements {
         if !pages.contains(e.page()) {
             add(
@@ -140,6 +175,31 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
             ),
             Element::Junction { id, .. } => {
                 junctions.insert(id.as_str());
+            }
+            Element::Channel {
+                card,
+                channel,
+                rotation,
+                ..
+            } => {
+                if !spec.devices.cards.iter().any(|c| c.tag == *card) {
+                    add(
+                        "drawing.toml",
+                        format!("channel {channel} names unknown card {card}"),
+                    );
+                }
+                if !seen_channels.insert((card.as_str(), channel.as_str())) {
+                    add(
+                        "drawing.toml",
+                        format!("channel {channel} of card {card} is drawn twice"),
+                    );
+                }
+                if ![0, 90, 180, 270].contains(rotation) {
+                    add(
+                        "drawing.toml",
+                        format!("channel {channel}: rotation {rotation} is not 0, 90, 180 or 270"),
+                    );
+                }
             }
             _ => {}
         }

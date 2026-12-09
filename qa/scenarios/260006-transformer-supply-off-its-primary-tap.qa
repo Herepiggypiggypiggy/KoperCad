@@ -1,0 +1,12 @@
+@title Issues: a 400 V supply on the 380 V primary tap of a transformer is reported with the tap that fits
+@area Checks
+@sizes 1366x768
+# The ratio fixture has -T1 with taps 380 V and 230 V, supplied with 400 V on the 380 V tap (5.3 % over). Issues names the tap, the percentage and says the secondary follows. Guard: fails on a program without the transformer tap check.
+open qa/fixtures/transformer-ratio.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "Transformer -T1"
+expect "is +5.3 % from its rating, the secondary follows"
+check_layout

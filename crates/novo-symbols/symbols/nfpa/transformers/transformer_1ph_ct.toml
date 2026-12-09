@@ -6,7 +6,7 @@ standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph.ct"
 keywords = ["transformer", "centre tap", "center tap", "split secondary", "dual rail", "1 phase"]
-aliases = ["tr1ct"]
+aliases = ["tr1ctc"]
 
 connections = [
   { id = "1.1", at = [0, 0], dir = "up" },

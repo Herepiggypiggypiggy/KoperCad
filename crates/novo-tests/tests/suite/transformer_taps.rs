@@ -52,6 +52,27 @@ impl Bench {
             .0
     }
 
+    fn feed(&mut self, name: &str, kind: PotentialKind, volts: Option<f64>) -> SymbolId {
+        let lib = novo_symbols::Library::builtin().unwrap();
+        let sym = lib
+            .get(novo_editor::potential::FEED_SYMBOL)
+            .unwrap()
+            .clone();
+        self.x += 200.0;
+        let (page, at) = (self.page, Point::new(self.x, 100.0));
+        self.doc
+            .transact("feed", |tx| {
+                let potential = edit::find_or_add_potential(tx, name, kind, volts)?;
+                let options = PlaceOptions {
+                    potential: Some(potential),
+                    ..PlaceOptions::new()
+                };
+                edit::place(tx, page, &sym, Placement::at(at), &options)
+            })
+            .unwrap()
+            .0
+    }
+
     fn device(&self, sym: SymbolId) -> novo_core::DeviceId {
         match self.doc.project().symbol(sym).unwrap().role {
             novo_core::SymbolRole::Device { device, .. } => device,
@@ -238,5 +259,177 @@ fn many_taps_do_not_turn_a_single_phase_system_into_three_phase() {
         (a.net(net).magnitude() - 115.0).abs() < 1e-6,
         "{:?}",
         a.net(net)
+    );
+}
+
+/// A transformer rated 380 or 400 V on the primary, 230 V with a 48 V tap on
+/// the secondary, supplied `volts` on its `380` tap.
+fn supplied(volts: f64, tap: &str) -> (f64, Vec<String>) {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.primary.retain(|x| x.name == "1.2");
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    taps.primary
+        .iter_mut()
+        .find(|x| x.name == "1.2")
+        .unwrap()
+        .voltage = Some(400.0);
+    taps.secondary.push(Tap::new("48", Some(48.0)));
+    b.set(t, &taps).unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(volts));
+    let neutral = b.feed("N", PotentialKind::Neutral, None);
+    b.wire((live, "1"), (t, tap));
+    b.wire((neutral, "1"), (t, "1.1"));
+    let load = b.put("iec/loads/load_1ph");
+    b.wire((t, "48"), (load, "L"));
+    b.wire((t, "L-"), (load, "N"));
+    let p = b.doc.project();
+    let netlist = p.netlist();
+    let a = analyse(p, &netlist, &PoleState::all_open());
+    let i = p.symbol(t).unwrap().pin_index("48").unwrap();
+    let net = netlist.net_of(Endpoint::pin(t, i)).unwrap();
+    (
+        a.net(net).magnitude(),
+        a.notes.iter().map(|n| n.text.clone()).collect(),
+    )
+}
+
+#[test]
+fn the_secondary_follows_the_winding_ratio_of_the_tap_the_supply_is_on() {
+    // 380 V on the 380 V tap: the stated voltages.
+    let (v, _) = supplied(380.0, "380");
+    assert!((v - 48.0).abs() < 1e-6, "{v}");
+    // 400 V on the 380 V tap: 5.3 % high on every secondary tap.
+    let (v, notes) = supplied(400.0, "380");
+    assert!((v - 48.0 * 400.0 / 380.0).abs() < 1e-6, "{v}");
+    assert!(
+        notes.iter().any(|n| n.contains("ideal winding ratio")),
+        "{notes:?}"
+    );
+    // 400 V on the 400 V end (1.2): the stated voltages again.
+    let (v, _) = supplied(400.0, "1.2");
+    assert!((v - 48.0).abs() < 1e-6, "{v}");
+    // 380 V on 1.2: 5 % low.
+    let (v, _) = supplied(380.0, "1.2");
+    assert!((v - 48.0 * 380.0 / 400.0).abs() < 1e-6, "{v}");
+}
+
+#[test]
+fn an_unwired_or_unrated_primary_leaves_the_stated_voltages() {
+    // No voltage stated on the tap the supply is on: nothing to scale by.
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.secondary.push(Tap::new("48", Some(48.0)));
+    b.set(t, &taps).unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(400.0));
+    let neutral = b.feed("N", PotentialKind::Neutral, None);
+    b.wire((live, "1"), (t, "1.2"));
+    b.wire((neutral, "1"), (t, "1.1"));
+    let p = b.doc.project();
+    let netlist = p.netlist();
+    let a = analyse(p, &netlist, &PoleState::all_open());
+    let i = p.symbol(t).unwrap().pin_index("48").unwrap();
+    let net = netlist.net_of(Endpoint::pin(t, i)).unwrap();
+    assert!((a.net(net).magnitude() - 48.0).abs() < 1e-6);
+}
+
+#[test]
+fn a_tap_added_on_the_primary_keeps_the_secondary_potentials_following_their_device() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    // The outputs were declared when the symbol was placed; L+ moves from pin
+    // 2 to pin 3 when a primary tap comes in, and still takes the voltage.
+    let mut taps = b.taps(t);
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    b.set(t, &taps).unwrap();
+    typed(&mut b, t, 230.0);
+    b.doc
+        .transact("refresh", |tx| sources::refresh(tx, &Catalog::builtin()))
+        .unwrap();
+    let load = b.put("iec/loads/load_1ph");
+    let w = b.wire((t, "L+"), (load, "L"));
+    assert_eq!(b.potential_of(w), ("-T1:L+".to_owned(), Some(230.0)));
+}
+
+fn tap_findings(volts: f64, tap: &str) -> Vec<novo_checks::Problem> {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.primary
+        .iter_mut()
+        .find(|x| x.name == "1.2")
+        .unwrap()
+        .voltage = Some(400.0);
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    taps.primary.push(Tap::new("415", Some(415.0)));
+    b.set(t, &taps).unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(volts));
+    let neutral = b.feed("N", PotentialKind::Neutral, None);
+    b.wire((live, "1"), (t, tap));
+    b.wire((neutral, "1"), (t, "1.1"));
+    novo_checks::check(b.doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::TransformerTap)
+        .collect()
+}
+
+#[test]
+fn a_supply_on_the_wrong_primary_tap_is_reported_with_the_tap_that_fits() {
+    // 400 V on the 380 V tap is 5.3 % high; the 400 V end (1.2) fits.
+    let f = tap_findings(400.0, "380");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert_eq!(f[0].severity, novo_checks::Severity::Warning);
+    assert!(
+        f[0].message.contains("400 V on tap 380 (380 V)")
+            && f[0].message.contains("+5.3 %")
+            && f[0].message.contains("tap 1.2 (400 V) fits"),
+        "{}",
+        f[0].message
+    );
+    // 400 V is 3.6 % under the 415 V tap: inside the tolerance.
+    assert!(tap_findings(400.0, "415").is_empty());
+    assert!(tap_findings(400.0, "1.2").is_empty());
+    // 380 V on 415: 8.4 % low, and 380 fits.
+    let f = tap_findings(380.0, "415");
+    assert!(
+        f[0].message.contains("tap 380 (380 V) fits"),
+        "{}",
+        f[0].message
+    );
+}
+
+#[test]
+fn a_supply_on_two_primary_taps_and_an_unrated_tap_are_judged_as_they_are() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    let mut taps = b.taps(t);
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    b.set(t, &taps).unwrap();
+    let live = b.feed("L", PotentialKind::Line, Some(400.0));
+    let neutral = b.feed("N", PotentialKind::Neutral, None);
+    b.wire((live, "1"), (t, "380"));
+    b.wire((neutral, "1"), (t, "1.1"));
+    let kind = novo_checks::ProblemKind::TransformerTap;
+    let on = |b: &Bench| -> Vec<novo_checks::Problem> {
+        novo_checks::check(b.doc.project())
+            .into_iter()
+            .filter(|p| p.kind == kind)
+            .collect()
+    };
+    assert_eq!(on(&b).len(), 1);
+    // 1.2 has no stated voltage here, and it is wired too: two taps.
+    let live2 = b.feed("L", PotentialKind::Line, Some(400.0));
+    b.wire((live2, "1"), (t, "1.2"));
+    let f = on(&b);
+    assert_eq!(f.len(), 1);
+    assert!(
+        f[0].message.contains("more than one primary tap"),
+        "{}",
+        f[0].message
     );
 }

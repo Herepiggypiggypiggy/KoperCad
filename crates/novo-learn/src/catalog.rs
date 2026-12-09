@@ -169,6 +169,8 @@ impl Term {
 pub enum ProjectRef {
     /// The built-in motor starter, as Open example builds it.
     Example,
+    /// A shipped example built from its spec (`@example:<id>`).
+    Gallery(String),
     /// A fresh project with one empty page.
     Blank,
     /// A JSON project among the files, by its path.
@@ -324,9 +326,9 @@ impl Catalog {
 
     /// The lessons to list: ready and early-access ones, drafts only when asked for.
     pub fn visible(&self, show_drafts: bool) -> impl Iterator<Item = &Entry> {
-        self.entries
-            .iter()
-            .filter(move |e| show_drafts || e.lesson.status != Status::Draft)
+        self.entries.iter().filter(move |e| {
+            e.lesson.status != Status::Retired && (show_drafts || e.lesson.status != Status::Draft)
+        })
     }
 
     /// The lesson to offer next: one under way, else the first lesson not
@@ -388,7 +390,10 @@ impl Catalog {
         path.lessons
             .iter()
             .filter_map(|id| self.get(id))
-            .filter(move |e| show_drafts || e.lesson.status != Status::Draft)
+            .filter(move |e| {
+                e.lesson.status != Status::Retired
+                    && (show_drafts || e.lesson.status != Status::Draft)
+            })
     }
 
     /// Lessons done, lessons in all and their minutes, for one path.
@@ -440,6 +445,9 @@ fn resolve_project(files: &Files, dir: &str, project: &str) -> Option<ProjectRef
     match project {
         "@example" => return Some(ProjectRef::Example),
         "@blank" => return Some(ProjectRef::Blank),
+        other if other.starts_with("@example:") => {
+            return Some(ProjectRef::Gallery(other["@example:".len()..].to_owned()));
+        }
         _ => {}
     }
     let mut parts: Vec<&str> = vec![dir];

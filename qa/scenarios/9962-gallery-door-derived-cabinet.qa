@@ -1,7 +1,7 @@
 @title Roller door spec: cabinet size is derived from the parts
 @area Examples
 @env KOPERCAD_MENU_NAMES=1
-# The roller door is built from examples/roller-door/ and its enclosure is the smallest standard size that holds the parts, not a typed 500 x 600 plate.
+# The roller door is built from examples/roller-door/ and its enclosure is the smallest standard size that holds the parts, not a typed 500 x 600 plate (350 x 450 plate in a 400 x 500 box with the shared fit, since the contactors and push buttons are catalogue parts).
 fresh
 wait 10
 open_starter_example
@@ -17,6 +17,6 @@ click_text "Cabinet"
 wait 20
 click_text "Plate setup"
 wait 12
-expect "400 mm"
+expect "392 mm"
 shot door-plate-setup
 check_layout

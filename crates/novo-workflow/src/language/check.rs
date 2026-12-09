@@ -43,6 +43,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "check.risk",
+        &[],
+        &["risicobeoordeling", "risicoanalyse", "gevaren"],
+    ),
+    nl(
         "check.safety",
         &[],
         &[

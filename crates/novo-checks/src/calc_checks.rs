@@ -43,9 +43,7 @@ use crate::calc::drop::{Run, Supply, check_drop};
 use crate::calc::motor::{ShortCircuitDevice, Starter, check_starter};
 use crate::calc::network::{Branch, Network, SourceModel, Transformer};
 use crate::calc::pe::{check_continuity, check_pe_section, path_resistance};
-use crate::calc::short_circuit::{
-    Trip, check_breaking_capacity, check_disconnection, check_withstand,
-};
+use crate::calc::short_circuit::{Trip, check_breaking_capacity, check_disconnection};
 use crate::calc::{Finding, Insulation};
 use crate::checks::protects_against_overload;
 use crate::{Context, Problem, ProblemKind};
@@ -73,6 +71,8 @@ pub const SUPPLY_NETWORK_SK_MVA_MAX: &str = "supply.network_sk_mva_max";
 pub const SUPPLY_NETWORK_SK_MVA_MIN: &str = "supply.network_sk_mva_min";
 pub const SUPPLY_SHORT_CIRCUIT_KA: &str = "supply.short_circuit_ka";
 pub const SUPPLY_VOLTAGE_V: &str = "supply.voltage_v";
+/// Wire or cable property: `Cu` (default) or `Al`.
+pub const CONDUCTOR_MATERIAL: &str = "conductor_material";
 pub const VOLTAGE_DROP_PCT: &str = "check.voltage_drop_pct";
 pub const PE_RESISTANCE_OHM: &str = "check.pe_resistance_ohm";
 
@@ -144,6 +144,18 @@ pub(crate) fn wire_section(project: &Project, wire: &Wire) -> Option<f64> {
             project.cable(cable)?.cores.get(core)?.cross_section_mm2
         })
         .filter(|s| *s > 0.0)
+}
+
+/// The conductor material of a wire: its own `conductor_material`, else the
+/// cable's, else copper.
+pub(crate) fn wire_conductor(project: &Project, wire: &Wire) -> crate::calc::Conductor {
+    text(&wire.properties, CONDUCTOR_MATERIAL)
+        .or_else(|| {
+            let (cable, _) = project.core_of_wire(wire.id)?;
+            text(&project.cable(cable)?.properties, CONDUCTOR_MATERIAL)
+        })
+        .and_then(crate::calc::Conductor::parse)
+        .unwrap_or_default()
 }
 
 pub(crate) fn wire_insulation(project: &Project, wire: &Wire) -> Insulation {
@@ -399,6 +411,9 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
     let project = cx.project;
     let source = supply_source(project);
     let voltage = supply_voltage(project);
+    // The feeder in front of each device (cable, busbars) from the same
+    // study the assembly table and the protection report use.
+    let study = crate::protection::model::Study::read(project, netlist);
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
@@ -427,8 +442,12 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                 .filter_map(|w| Some((w, wire_section(project, w)?)))
                 .min_by(|a, b| a.1.total_cmp(&b.1));
             if let Some((wire, section)) = thinnest
-                && let Some(mut finding) =
-                    check_withstand(section, wire_insulation(project, wire), i2t)
+                && let Some(mut finding) = crate::calc::short_circuit::check_withstand_of(
+                    wire_conductor(project, wire),
+                    section,
+                    wire_insulation(project, wire),
+                    i2t,
+                )
             {
                 finding.message = format!("{tag}: {}", finding.message);
                 let mut at = marks(cx, device);
@@ -451,10 +470,27 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                     .filter(|f| *f > 0.0)
                     .map(Trip::Factor)
             });
-        let Some(trip) = trip else {
+        let in_study = study.devices.iter().any(|d| {
+            d.id == device && d.kind != crate::protection::model::DeviceType::OverloadRelay
+        });
+        if trip.is_none() && !in_study {
             continue;
-        };
-        let network = Network::new(voltage, source);
+        }
+        // Behind the feeder when the device sits in a chain with cable data,
+        // else the supply is taken to sit at the device's line side.
+        let upstream = study
+            .devices
+            .iter()
+            .position(|d| d.id == device)
+            .filter(|i| study.has_upstream(*i))
+            .and_then(|i| study.network_at(i));
+        let from_feeder = upstream.is_some();
+        let device_index = study.devices.iter().position(|d| d.id == device);
+        let (network, start) = upstream.unwrap_or_else(|| {
+            let n = Network::new(voltage, source);
+            let r = n.root();
+            (n, r)
+        });
         let mut worst: Option<(f64, WireId)> = None;
         for wire in wires.iter().filter_map(|id| project.wire(*id)) {
             let (Some(length), Some(section)) =
@@ -463,7 +499,8 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                 continue;
             };
             let pe_section = protective_section(project, wire).unwrap_or(section);
-            let Some(branch) = Branch::cable(
+            let Some(branch) = Branch::cable_of(
+                wire_conductor(project, wire),
                 section,
                 length,
                 1,
@@ -473,7 +510,7 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                 continue;
             };
             let mut net = network.clone();
-            let end = net.add_node(net.root(), "wire", branch);
+            let end = net.add_node(start, "wire", branch);
             let Some(ik) = net.fault(end).and_then(|f| f.ik1_min_a) else {
                 continue;
             };
@@ -481,16 +518,34 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                 worst = Some((ik, wire.id));
             }
         }
-        if let Some((ik, wire)) = worst
-            && let Some(mut finding) = check_disconnection(ik, rated, trip)
+        // The device's own trip band (IEC 60898-1, 60947-2 curves) when the
+        // protection study knows the device: the time the device needs at the
+        // smallest earth-fault current against the time IEC 60364-4-41
+        // allows. Else the instantaneous-trip multiple.
+        let timed = device_index.and_then(|i| study.disconnection(i, worst.map(|w| w.0)?));
+        let verdict = match (&worst, timed) {
+            (Some((_, _)), Some(t)) => (!t.ok).then(|| {
+                crate::calc::Finding::error(crate::calc::Rule::DisconnectionTime, t.message())
+            }),
+            (Some((ik, _)), None) => trip.and_then(|t| check_disconnection(*ik, rated, t)),
+            (None, _) => None,
+        };
+        if let Some((_, wire)) = worst
+            && let Some(mut finding) = verdict
         {
-            // Limit: the supply is taken to sit at this device's line side;
-            // feeder cable upstream of it is not walked, so the real
-            // earth-fault current can be lower than this figure.
-            finding.message = format!(
-                "{tag}: {} (feeder impedance upstream of the device is not included)",
-                finding.message
-            );
+            // Without a feeder the supply is taken to sit at this device's
+            // line side: the real earth-fault current can be lower.
+            finding.message = if from_feeder {
+                format!(
+                    "{tag}: {} (estimate, includes the cable and busbars in front of the device)",
+                    finding.message
+                )
+            } else {
+                format!(
+                    "{tag}: {} (feeder impedance upstream of the device is not included)",
+                    finding.message
+                )
+            };
             let mut at = marks(cx, device);
             at.push(AnyId::Wire(wire));
             out.push(problem(ProblemKind::DisconnectionTime, finding, at));

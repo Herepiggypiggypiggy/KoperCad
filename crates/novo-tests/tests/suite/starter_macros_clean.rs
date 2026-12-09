@@ -105,12 +105,7 @@ const ENTRIES: &[(&str, &[&str])] = &[
     ),
     (
         "Emergency stop with safety relay",
-        &[
-            "-K1: A1, A2, 13, 23, 33, 34, 41, 42",
-            "-K2: A2",
-            "-K3: A2",
-            "-S2: 13",
-        ],
+        &["-K1: A1, A2, 13, 41, 42", "-K2: A2", "-K3: A2", "-S2: 13"],
     ),
     (
         "PLC network with switch",

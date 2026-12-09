@@ -413,6 +413,7 @@ pub(in crate::app) fn strip(ui: &mut egui::Ui, tl: &mut TimeLine) {
     let mut at = tl.at;
     let total = tl.frames[last].time_s;
     let slider = ui.add(
+        // ui-lint: allow raw-slider (time position)
         egui::Slider::new(&mut at, 0..=last)
             .show_value(false)
             .text(""),

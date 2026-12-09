@@ -11,10 +11,9 @@ use std::collections::BTreeMap;
 use crate::spec::{Block, Element, PotentialKind as SpecKind, RungItem, Spec};
 use crate::spec_validate::{split_end, validate};
 use novo_core::{
-    Document, MountingPlate, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx,
-    WireId,
+    Document, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx, WireId,
 };
-use novo_layout::model::{load, set_enclosure, set_plate};
+use novo_layout::model::load;
 use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
@@ -127,6 +126,30 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     for s in &ex.strips {
         strips.insert(s.tag.as_str(), tx.add_terminal_strip(tag(&s.tag))?);
     }
+    // PLC cards come first so their channels can be drawn on the pages.
+    let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
+    for c in &spec.devices.cards {
+        let part = crate::gallery::plc::card_part(
+            tx,
+            &c.order,
+            if c.part_description.is_empty() {
+                &c.description
+            } else {
+                &c.part_description
+            },
+            &c.channels,
+            c.loss_w,
+        )?;
+        let device = novo_plc::commands::add_card(
+            tx,
+            tag(&c.tag),
+            &c.description,
+            novo_plc::commands::NewCardLayout::Part(part),
+            &c.station,
+            c.slot,
+        )?;
+        cards.insert(&c.tag, device);
+    }
     let first = ex
         .pages
         .first()
@@ -163,8 +186,51 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         {
             let r = match e {
                 Element::Symbol {
-                    symbol, at, tag, ..
-                } => Ref::Symbol(kit.put(symbol, (at[0], at[1]), tag)),
+                    symbol,
+                    at,
+                    tag,
+                    pins,
+                    ..
+                } if !pins.is_empty() => {
+                    Ref::Symbol(kit.put_child(symbol, (at[0], at[1]), tag, pins))
+                }
+                Element::Symbol {
+                    symbol,
+                    at,
+                    tag,
+                    channel,
+                    signal,
+                    ..
+                } => {
+                    let placed = kit.put(symbol, (at[0], at[1]), tag);
+                    if !channel.is_empty() {
+                        // A channel is drawn beside the card, never as its main symbol.
+                        kit.tx
+                            .update::<novo_core::SymbolInstance>(placed, |sym| {
+                                if let novo_core::SymbolRole::Device { main, .. } = &mut sym.role {
+                                    *main = false;
+                                }
+                            })
+                            .expect("a symbol takes an update");
+                        kit.tx
+                            .set_property(
+                                placed,
+                                novo_plc::card::CHANNEL,
+                                Some(channel.as_str().into()),
+                            )
+                            .expect("a symbol takes a property");
+                    }
+                    if !signal.is_empty() {
+                        kit.tx
+                            .set_property(
+                                placed,
+                                novo_plc::card::SIGNAL,
+                                Some(signal.as_str().into()),
+                            )
+                            .expect("a symbol takes a property");
+                    }
+                    Ref::Symbol(placed)
+                }
                 Element::Feed {
                     potential,
                     at,
@@ -198,6 +264,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     leaves_down,
                     ..
                 } => Ref::Symbol(kit.ip(name, (at[0], at[1]), *leaves_down)),
+                Element::Channel {
+                    card,
+                    channel,
+                    symbol,
+                    at,
+                    rotation,
+                    ..
+                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
+                    kit.tx,
+                    pages[page.name.as_str()],
+                    cards[card.as_str()],
+                    channel,
+                    symbol,
+                    (at[0], at[1]),
+                    *rotation,
+                )?),
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);
@@ -256,23 +338,33 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     let mut parts = Parts::default();
-    let article_part = |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| {
-        let a = spec
-            .devices
-            .articles
-            .iter()
-            .find(|a| a.id == id)
-            .expect("validated");
-        let props: Vec<(String, f64)> = a.props.iter().map(|(k, v)| (k.clone(), *v)).collect();
-        parts.generic_part_of(
-            tx,
-            &a.id,
-            &a.description,
-            (a.size[0], a.size[1], a.size[2]),
-            a.loss_w,
-            &props,
-        )
-    };
+    let article_part =
+        |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| -> ModelResult<novo_core::PartId> {
+            let a = spec
+                .devices
+                .articles
+                .iter()
+                .find(|a| a.id == id)
+                .expect("validated");
+            let props: Vec<(String, f64)> = a.props.iter().map(|(k, v)| (k.clone(), *v)).collect();
+            let part = parts.generic_part_of(
+                tx,
+                &a.id,
+                &a.description,
+                (a.size[0], a.size[1], a.size[2]),
+                a.loss_w,
+                &props,
+            )?;
+            if !a.text_props.is_empty() {
+                tx.update::<novo_core::Part>(part, |p| {
+                    for (k, v) in &a.text_props {
+                        p.properties
+                            .insert(k.clone(), novo_core::Value::from(v.as_str()));
+                    }
+                })?;
+            }
+            Ok(part)
+        };
     for d in &spec.devices.devices {
         let id = kit.device(&d.tag);
         if !d.description.is_empty() {
@@ -282,11 +374,47 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         if !props.is_empty() {
             kit.props(&d.tag, &props);
         }
+        if !d.text_props.is_empty() || !d.flag_props.is_empty() {
+            let device = kit.device(&d.tag);
+            kit.tx.update::<novo_core::Device>(device, |dev| {
+                for (k, v) in &d.text_props {
+                    dev.properties
+                        .insert(k.clone(), novo_core::Value::Text(v.clone()));
+                }
+                for (k, v) in &d.flag_props {
+                    dev.properties.insert(k.clone(), novo_core::Value::Bool(*v));
+                }
+            })?;
+        }
         if let Some(a) = &d.article {
             let part = article_part(kit.tx, &mut parts, a)?;
             kit.tx.assign_part(id, part)?;
         } else if let Some([maker, order]) = &d.catalog {
             parts.catalog(kit.tx, id, maker, order)?;
+        }
+        if let Some(card) = &d.plc {
+            use novo_plc::card as c;
+            kit.tx.update::<novo_core::Device>(id, |dev| {
+                dev.kind = novo_core::DeviceKind::Plc;
+                let mut put = |k: &str, v: novo_core::Value| {
+                    dev.properties.insert(k.into(), v);
+                };
+                if !card.station.is_empty() {
+                    put(c::STATION, card.station.as_str().into());
+                }
+                for (key, n) in [
+                    (c::SLOT, card.slot),
+                    (c::START_INPUT, card.start_i),
+                    (c::START_OUTPUT, card.start_q),
+                ] {
+                    if let Some(n) = n {
+                        put(key, novo_core::Value::Int(n));
+                    }
+                }
+                if let Some(ch) = &card.channels {
+                    put(c::CHANNELS, ch.as_str().into());
+                }
+            })?;
         }
     }
     for s in &ex.strips {
@@ -357,43 +485,44 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
             reason: "no standard enclosure holds the parts of this example".into(),
         });
     };
-    // The rules planner needs room for rails and ducts the area estimate only allows for, so a size
-    // that leaves a device unplaced gives way to the next standard size up.
-    let mut sizes: Vec<_> = catalog.items.iter().collect();
-    sizes.sort_by(|a, b| {
-        a.plate_area()
-            .total_cmp(&b.plate_area())
-            .then((a.width * a.height * a.depth).total_cmp(&(b.width * b.height * b.depth)))
-    });
-    let start = sizes.iter().position(|s| s.name == size.name).unwrap_or(0);
-    let mut used = None;
-    for candidate in &sizes[start..] {
-        let (plate, mut enc) = enclosure(
-            (candidate.plate_width, candidate.plate_height),
-            (candidate.width, candidate.height, candidate.depth),
-        );
-        let plate = MountingPlate {
-            margin: candidate.margin,
-            ..plate
-        };
-        enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
-        clear_plan(tx, cab)?;
-        set_plate(tx, cab, plate)?;
-        set_enclosure(tx, cab, &enc)?;
-        crate::gallery::plan_cabinet(tx, cab)?;
-        if unplaced(tx, cab) == 0 && routes_clean(tx) {
-            used = Some(candidate.name.clone());
-            break;
-        }
-    }
-    let Some(used) = used else {
+    // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
+    // standard size that routes clean (`gallery::plan_cabinet_with`).
+    clear_plan(tx, cab)?;
+    crate::gallery::plan_cabinet_with(tx, cab, &request)?;
+    if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean(tx.project()) {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
             reason: "the rules planner cannot place and route the parts in any standard enclosure"
                 .into(),
         });
-    };
+    }
+    if spec.cabinet.auto_entries && spec.cabinet.entries.is_empty() {
+        add_entries(tx, cab)?;
+    }
+    let used = load(tx.project(), cab)
+        .and_then(|l| l.enclosure)
+        .and_then(|e| {
+            catalog
+                .items
+                .iter()
+                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
+                .map(|s| s.name.clone())
+        })
+        .unwrap_or_else(|| size.name.clone());
+    let sizes: Vec<_> = catalog.items.iter().collect();
+    if let Some(c) = sizes.iter().find(|s| s.name == used) {
+        for e in &spec.cabinet.entries {
+            tx.set_property(
+                cab,
+                novo_layout::entries::key(&e.name),
+                Some(novo_core::Value::Text(
+                    e.text(c.plate_width, c.plate_height),
+                )),
+            )?;
+        }
+    }
     state_supply(tx, spec)?;
+    state_extras(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(
             tx,
@@ -409,6 +538,40 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
 }
 
 /// A catalog of one size, to read the plate fill of the size that was used.
+/// One named entry per cable that leaves the enclosure, then the cables assigned to them: what the
+/// Entries tab's Propose and Assign do.
+fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    use novo_layout::entry_project as ep;
+    // Cables that leave from a device inside, and the incoming supply cable (its outer end is
+    // not a device of the project, so it is not "leaving" but still needs a gland).
+    let leaving = ep::leaving(tx.project(), cab);
+    let plate = tx
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .and_then(|s| s.plate);
+    let bottom = plate.map_or((0.0, 0.0), |p| (p.width / 2.0, p.height));
+    let mut needs = Vec::new();
+    let all: Vec<_> = tx.project().cables().map(|c| c.id).collect();
+    for id in all {
+        let (x, y) = leaving
+            .iter()
+            .find(|(c, _)| *c == id)
+            .map_or(bottom, |(_, at)| *at);
+        if let Some(n) =
+            novo_routing::entry::cable_need(tx.project(), id, novo_routing::Point::new(x, y))
+        {
+            needs.push(n);
+        }
+    }
+    for e in ep::propose_entries(tx.project(), cab, &needs) {
+        ep::set_entry(tx, cab, &e)?;
+    }
+    let (list, _) = ep::read(tx.project(), cab);
+    let assignment = novo_layout::entries::assign(&list, &needs);
+    ep::write_assignment(tx, cab, &assignment)?;
+    Ok(())
+}
+
 fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
     let mut c = EnclosureCatalog::new();
     c.upsert(size.clone());
@@ -427,21 +590,6 @@ fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
         .into_iter()
         .filter(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
         .count()
-}
-
-/// True when every wire between placed devices has a duct to run in and no duct is overfull or
-/// crosses a device: what Check reports as a wire without duct.
-fn routes_clean(tx: &Tx<'_>) -> bool {
-    use novo_routing::Problem as P;
-    let routed = novo_routing::model::route_project(tx.project());
-    routed.plans.iter().all(|(_, plan)| {
-        plan.problems.iter().all(|p| {
-            !matches!(
-                p,
-                P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-            )
-        })
-    })
 }
 
 /// Takes away the rails, ducts and placements of an earlier try, so the next size is planned from
@@ -476,10 +624,62 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     novo_editor::sources::declare_all(tx, &catalog)?;
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
-    crate::gallery::give_parts_their_data(tx)
+    crate::gallery::give_parts_their_data(tx)?;
+    // The parts' data can state what a source gives (a power supply's output voltage): read it now,
+    // so the example opens with the same derivation the app makes after its first edit.
+    novo_editor::sources::refresh(tx, &catalog)?;
+    give_strips_a_limit(tx)
+}
+
+/// Terminal blocks are rated for about 100 C around them (feed-through blocks list -40 to +110 C),
+/// so the heat result can judge a strip like any other device. A planning value, not a part's
+/// data sheet: a strip that states its own limit keeps it.
+fn give_strips_a_limit(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let strips: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        .filter(|d| !d.properties.contains_key("max_ambient_c"))
+        .map(|d| d.id)
+        .collect();
+    for id in strips {
+        tx.update::<novo_core::Device>(id, |d| {
+            d.properties
+                .insert("max_ambient_c".into(), novo_core::Value::Float(100.0));
+        })?;
+    }
+    Ok(())
 }
 
 /// Names the project and states its supply.
+/// The further project properties and the add-on blocks of the spec.
+fn state_extras(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ex = &spec.example;
+    if !ex.properties.is_empty() {
+        tx.set_info(|info| {
+            for (k, v) in &ex.properties {
+                // The same bytes in a Windows checkout with CRLF line ends (cog programs).
+                let v = match v {
+                    novo_core::Value::Text(t) => novo_core::Value::Text(t.replace("\r\n", "\n")),
+                    other => other.clone(),
+                };
+                info.properties.insert(k.clone(), v);
+            }
+        })?;
+    }
+    for b in &ex.addon_blocks {
+        tx.set_addon_block(
+            &b.addon,
+            &b.block,
+            novo_core::AddonBlock {
+                format: b.format,
+                text: b.text.replace("\r\n", "\n"),
+            },
+        )?;
+    }
+    Ok(())
+}
+
 fn state_supply(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     let ex = &spec.example;
     tx.set_info(|info| {

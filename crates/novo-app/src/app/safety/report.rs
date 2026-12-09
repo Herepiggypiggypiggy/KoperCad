@@ -77,7 +77,12 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                 },
                 sil_route: rating.sil_route,
                 stop: stop_text(f),
-                stop_notes: rating.stop.clone(),
+                stop_notes: rating
+                    .stop
+                    .iter()
+                    .cloned()
+                    .chain(rating.limited_by.iter().map(|t| format!("Limited by: {t}")))
+                    .collect(),
                 met: rating.met(),
                 risk: format!("{} {} {}", f.severity, f.frequency, f.avoidance),
                 duty: format!(

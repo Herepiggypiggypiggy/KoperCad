@@ -47,6 +47,12 @@ fn conveyor(doc: &mut Document) -> Result<(), String> {
 fn filling(doc: &mut Document) -> Result<(), String> {
     plain(example::filling::build_filling_example(doc))
 }
+fn ventilation(doc: &mut Document) -> Result<(), String> {
+    plain(example::ventilation::build_ventilation_example(doc))
+}
+fn water(doc: &mut Document) -> Result<(), String> {
+    plain(example::water::build_water_example(doc))
+}
 fn crane_template(doc: &mut Document) -> Result<(), String> {
     plain(build_crane_template_on(
         doc,
@@ -81,6 +87,8 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_door" => "Open example: roller door",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
+        "file.example_ventilation" => "Open example: ventilation unit",
+        "file.example_water" => "Open example: water treatment plant",
         _ => return None,
     })
 }
@@ -97,13 +105,13 @@ pub fn registry() -> Vec<ExampleSpec> {
         keyword,
         build,
     };
-    let tpl = |id, name, keyword, build| ExampleSpec {
+    let tpl = |id, name, command: &'static str, keyword, build| ExampleSpec {
         id,
         name,
         kind: Kind::Template,
         cabinet: None,
-        command: None,
-        palette: None,
+        command: Some(command),
+        palette: palette(command),
         keyword,
         build,
     };
@@ -149,6 +157,22 @@ pub fn registry() -> Vec<ExampleSpec> {
             filling,
         ),
         ex(
+            "ventilation-unit",
+            example::ventilation::VENTILATION_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_ventilation"),
+            "ventilation unit",
+            ventilation,
+        ),
+        ex(
+            "water-treatment-plant",
+            example::water::WATER_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_water"),
+            "water treatment",
+            water,
+        ),
+        ex(
             "plc-cabinet",
             example::plc::PLC_EXAMPLE_NAME,
             Some("+CAB"),
@@ -191,18 +215,21 @@ pub fn registry() -> Vec<ExampleSpec> {
         tpl(
             "template-crane",
             CRANE_TEMPLATE_NAME,
+            "file.new_crane",
             "new crane project",
             crane_template,
         ),
         tpl(
             "template-pump-station",
             Plant::PumpStation.project_name(),
+            "file.new_pump",
             "new pump station",
             pump_template,
         ),
         tpl(
             "template-motor-control-centre",
             Plant::ControlCentre.project_name(),
+            "file.new_mcc",
             "new motor control centre",
             mcc_template,
         ),

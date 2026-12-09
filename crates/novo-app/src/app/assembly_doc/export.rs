@@ -52,9 +52,10 @@ impl NovoApp {
             })
             .collect();
         let report = assembly_report(&a, &units);
+        let language = self.report_translator();
         let options = ReportPdfOptions {
-            title: format!("{name}, IEC 61439 assembly documents"),
-            language: self.report_translator(),
+            title: format!("{name}, {}", language.tr("IEC 61439 assembly documents")),
+            language,
             ..ReportPdfOptions::default()
         };
         let result = novo_pdf::report_bytes(&report, ReportFileFormat::Pdf, &options)

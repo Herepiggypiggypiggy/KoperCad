@@ -1,0 +1,6 @@
+free_space = 0.2
+duct_allowance = 0.2
+ambient_max_c = 35.0
+inside_max_c = 40.0
+front_clearance_mm = 1000.0
+auto_entries = true

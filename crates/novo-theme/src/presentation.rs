@@ -284,6 +284,16 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::PLC),
         "Open filling line example",
     ),
+    row(
+        "file.example_ventilation",
+        d(&drawn::MOTOR),
+        "Open ventilation example",
+    ),
+    row(
+        "file.example_water",
+        p(icons::DROP),
+        "Open water plant example",
+    ),
     row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(
@@ -1027,6 +1037,7 @@ pub const TABLE: &[Presentation] = &[
         "Electrical inputs",
     ),
     row("check.safety", d(&drawn::ESTOP), "Safety functions"),
+    row("check.risk", p(icons::WARNING), "Risk assessment"),
     row(
         "check.assembly",
         p(icons::CLIPBOARD_TEXT),

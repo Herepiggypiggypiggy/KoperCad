@@ -13,13 +13,13 @@ text wire runs
 wait 4
 key Enter
 wait 40
-click 1670 320
+click 1350 330
 wait 60
 shot card-top
-click 1850 108
+click 1528 123
 wait 40
 shot front-view
-scroll 1750 580 -600
+scroll 1440 580 -600
 wait 10
 shot card-foot
 expect "Bend radius (model)"

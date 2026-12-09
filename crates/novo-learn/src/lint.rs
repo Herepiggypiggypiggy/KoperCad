@@ -223,6 +223,32 @@ fn lint_lesson(
 ) {
     let lesson = &*entry.lesson;
     let mut sink = Sink { lesson, out };
+    if lesson.status == Status::Retired {
+        match lesson.replaced_by.as_deref() {
+            Some(id) if !lesson_ids.contains(id) => {
+                sink.error(None, format!("replaced_by `{id}` is not a lesson"));
+            }
+            Some(id)
+                if catalog
+                    .get(id)
+                    .is_some_and(|e| e.lesson.status == Status::Retired) =>
+            {
+                sink.error(None, format!("replaced_by `{id}` is retired too"));
+            }
+            None => sink.warn(None, "retired without `replaced_by`".to_owned()),
+            _ => {}
+        }
+        if lesson.retired_reason.is_none() {
+            sink.warn(None, "retired without `retired_reason`".to_owned());
+        }
+        return;
+    }
+    if lesson.replaced_by.is_some() {
+        sink.error(
+            None,
+            "`replaced_by` is only for a retired lesson".to_owned(),
+        );
+    }
     let project = lint_links(entry, (catalog, files), example, lesson_ids, &mut sink);
     let project = project.as_ref();
     if let (Some(page), Some(project)) = (&lesson.page, project)
@@ -283,6 +309,8 @@ fn lint_links(
             None
         }
         Some(ProjectRef::Example) => example.cloned(),
+        // Built by the program from its spec; the replay gate plays it for real.
+        Some(ProjectRef::Gallery(_)) => None,
         Some(ProjectRef::Blank) => Some(Project::new("Blank")),
         Some(ProjectRef::File(path)) => match Project::from_json(&files[path]) {
             Ok(p) => Some(p),

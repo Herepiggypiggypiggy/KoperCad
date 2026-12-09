@@ -104,6 +104,34 @@ fn ducts_come_from_the_model() {
 }
 
 #[test]
+fn a_busbar_is_a_solid_copper_bar_with_its_section() {
+    let (mut p, cab, _) = project();
+    p.transact("bar", |tx| {
+        tx.execute(novo_core::Command::AddRail {
+            structure: cab,
+            x: 20.0,
+            y: 200.0,
+            length: 300.0,
+            kind: RailKind::Busbar,
+            vertical: false,
+            width: 30.0,
+            height: 10.0,
+        })
+        .map(|_| ())
+    })
+    .unwrap();
+    let s = model::scene(&p, cab, &Options::default()).unwrap();
+    let bar = s
+        .items
+        .iter()
+        .find(|i| i.label.as_deref() == Some("Busbar"))
+        .expect("the bar is in the scene");
+    assert_eq!(bar.size.to_array(), [300.0, 30.0, 10.0]);
+    assert_eq!(bar.tint, Some(novo_scene3d::build::BUSBAR_TINT));
+    assert!(s.items.iter().all(|i| i.id.kind != ItemKind::Duct));
+}
+
+#[test]
 fn no_plate_no_scene() {
     let mut p = Project::new("t");
     let (s, _) = p

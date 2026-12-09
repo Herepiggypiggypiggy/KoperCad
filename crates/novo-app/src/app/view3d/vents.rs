@@ -199,6 +199,7 @@ fn body(
         let block_top = ui.cursor().top();
         ui.horizontal_wrapped(|ui| {
             let c = role.rgb();
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             ui.label(egui::RichText::new("●").color(egui::Color32::from_rgb(c[0], c[1], c[2])));
             let title = format!(
                 "{}  {}, {}",
