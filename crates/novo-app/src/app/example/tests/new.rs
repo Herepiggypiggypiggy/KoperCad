@@ -190,9 +190,16 @@ impl Nets {
         for w in p.wires() {
             nets.union(node(&w.from), node(&w.to));
         }
+        let mut points: std::collections::BTreeMap<String, u64> = Default::default();
         for s in p.symbols() {
             if let SymbolRole::PotentialFeed { potential } = s.role {
                 nets.union((0, s.id.raw(), 0), (2, potential.raw(), 0));
+            }
+            // Every interruption point of one name is one node.
+            if let SymbolRole::Interruption { name } = &s.role {
+                let next = u64::try_from(points.len()).expect("few names");
+                let index = *points.entry(name.clone()).or_insert(next);
+                nets.union((0, s.id.raw(), 0), (3, index, 0));
             }
         }
         nets
