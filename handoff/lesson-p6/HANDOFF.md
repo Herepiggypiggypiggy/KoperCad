@@ -1,6 +1,6 @@
 # P6 fault lessons: handoff
 
-Branch `claude/project-thread-y1flzx` of Herepiggypiggypiggy/KoperCad, one PR (see PROGRESS.md for the number and head).
+Branch `claude/project-thread-y1flzx` of Herepiggypiggypiggy/KoperCad, PR 2683 (draft until the evidence is on the mount, then ready for the even/odd reviewer per the coordinator).
 
 Where: `crates/novo-learn/src/lesson.rs` (`FaultSpec`, `FAULT_KINDS`, `Step::plant`, `SolveOp::Fault/Repair`),
 `check.rs` (`Check::Fault`, `Facts::faults`), `lint.rs`; app side `crates/novo-app/src/app/learn/{mod,solve,replay}.rs`
@@ -18,3 +18,5 @@ Traps
 - A step skipped before a frame sees it still plants (`learn_plant` plants every step up to the open one, once).
 - verify steps open the Control circuit page first: selecting -K1 or -F1 jumps to the main page.
 - Evidence goes on the mount only (`qa/pr<N>-<sha8>/`).
+- QA: scenario 26830 walks fault-start-dead by real input; scenario numbers are unique (26700 belongs to PR 2673).
+- Evidence: mount qa/pr2683-<sha8>/ (head, main, main-guard, compare.txt).
