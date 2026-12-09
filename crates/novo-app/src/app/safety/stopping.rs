@@ -285,10 +285,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
             for (ok, line) in s.lines() {
                 ui.colored_label(if ok { palette.success } else { palette.error }, line);
             }
-            ui.weak(format!(
-                "Coefficients and rules are planning values, confirm them in licensed editions. {}",
-                novo_safety::DISCLAIMER
-            ));
+            ui.weak("Planning values: confirm in licensed editions");
             if ui.button("Copy as text").clicked() {
                 *copy = Some(
                     s.lines()
