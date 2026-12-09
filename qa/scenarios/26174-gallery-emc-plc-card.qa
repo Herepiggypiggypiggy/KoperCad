@@ -1,6 +1,6 @@
-@title Example gate: the EMC example has a PLC card with a drawn channel and an address
+@title Example gate: the EMC example has a PLC card (station R1, slot 2)
 @area Examples
-# The analog input of the EMC example is a real PLC card (spec plc table), so the PLC overview lists its channel with its address.
+# The analog input of the EMC example is a real PLC card (spec plc table), so the PLC overview lists it with its station, layout and slot.
 fresh
 wait 10
 open_starter_example
@@ -20,6 +20,6 @@ key Enter
 wait 20
 shot emc-plc-overview
 expect "Renumber I/O"
-expect "A2"
-expect "AI 0"
+expect "Station R1"
+expect "slot 2"
 check_layout
