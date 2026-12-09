@@ -160,4 +160,79 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | P6 Fault lessons | a `fault` solve op and check using the simulator's fault injection; the fault-finding track |
 | P7 Defect projects | `defects.toml` per example spec, the review grader, the Koper design-review courses |
 
+### Common brief for every lane
+
+Repository `Herepiggypiggypiggy/KoperCad`, branch from latest `main`, one PR. Read `CLAUDE.md`,
+`handoff/README.md`, this file (sections 1 to 9), `docs/learning/CURRICULUM.md`,
+`docs/design/learning-modules.md` and `assets/lessons/README.md`. The lesson engine is `crates/novo-learn`
+(pure); the app side is `crates/novo-app/src/app/learn/`; the CLI is `crates/novo-cli/src/commands/lesson.rs`.
+No new crate. Everything works without admin rights, offline. Keep your handoff folder
+`handoff/<lane>/` (ROADMAP, HANDOFF, PROGRESS) current. Each PR says where a maintainer or learner finds
+the feature, attaches `kopercad-cli lesson scorecard` before and after, runs `cargo test -p novo-learn`,
+the `novo-app` learn tests and clippy with warnings denied, and puts QA evidence on the project mount only
+(`qa/pr<N>-<sha8>/`, both screen sizes, `check_layout`). Never edit a replay, claims or ratchet test to
+hide a stale lesson. Do not message people outside the project.
+
+### Lane prompts
+
+**P1 Authoring in the CLI.** Add `kopercad-cli lesson lint` (parse, `path_notes`, the full `novo_learn::lint`
+with the app's command, anchor and signal registry), `lesson steps <id>` (one line per step: id, kind,
+check, solve or manual reason) and `lesson preview <id>` (starts the app on the lesson). The registry lives
+in `NovoApp::lint_registry` (`crates/novo-app/src/app/learn/mod.rs`); export it to a JSON file written by a
+test or an app flag (`--dump-lesson-registry`) so the CLI needs no GPU stack, and document how it is
+refreshed. Done when: lint on the repo lessons gives the same findings as the app's lint test, the three
+commands have tests, and `assets/lessons/README.md` describes the authoring loop.
+
+**P2 Claims coverage.** Add scorecard column `claims` to `novo-learn::scorecard`: a lesson whose English
+text quotes a number with a unit or an app string (toast, legend, button) is `done` only if a claims test
+names the lesson id (`crates/novo-app/src/app/lesson/claims*_tests.rs`, `heat.rs`,
+`terminal_edit.rs`). Keep a plain registry file `assets/lessons/claims.toml` mapping lesson id to the test
+that backs it; a test fails if an entry names a test that does not exist. Append the column at the end of
+`COLUMNS` (the baseline reader tolerates it), run `lesson baseline --update`. Then write the missing claims
+tests for the five lessons with the most quoted numbers. Done when the ratchet covers claims and the five
+tests pass.
+
+**P3 Visual capture per step.** Add `kopercad-cli lesson qa <id>` that writes a QA scenario
+(`qa/scenarios/<number>-lesson-<id>.qa`, number unique, `@sizes` both) walking every step by real input:
+click chip steps by text, never use "Do it for me" (it is Skip), a screenshot after each action step,
+`check_layout` at the end. Learn the traps in `docs/design/lesson-plan.md` and the QA notes in
+`qa/README.md` (card region eats clicks, a ticked step auto-advances so a following Next skips one). Generate and
+run the scenarios for the five lessons of the Lead start track as proof. Done when a generated scenario
+passes at 1366x768 and 1920x1080 and shows each step's result.
+
+**P4 Drift report.** When a lesson replay fails (`replay.rs` in the app learn module), print why in plain
+words: which device tag, pin, page, command or anchor the step names that is gone, and which example
+(spec-built `@example:<id>`) changed. Add the same output to a new `kopercad-cli lesson drift <id>` that
+rebuilds the base example and checks every `at`, `device` and `page` target of the lesson against it
+without the app. Done when deleting a device from a test example makes `lesson drift` name the step and the
+device, with a test.
+
+**P5 Programme layer.** In `novo-learn`: `assets/lessons/programmes.toml` (programme Lead, Tin, Aluminium,
+Koper; courses as ordered learning paths; entry and exit text; capstone lesson id), lesson kinds
+`capstone` and `selfcheck`, progress per course and per programme, and a completion record
+(local only). A capstone lists the gates that must be green (Check clean, safety functions met, cabinet
+fit, heat inside limits, calculations passing) and the engine grades the open project against them; a
+self-check is a set of challenge lessons without hints scored as a plain list of gates met. In `novo-app`:
+a Programme page in the Learn window (ladder, per-course progress, next course, a completion badge), all
+strings in `assets/lessons/ui.toml` with Dutch twins, and a Programme row in the Learn window's rail.
+Design source: `docs/learning/CURRICULUM.md` sections 1 and 2. Needs the coordinator's OK for the engine
+change before starting. Done when a test project with a stub capstone passes and fails the grading
+correctly, the page shows both, and QA evidence shows the page at both sizes.
+
+**P6 Fault lessons.** Add a solve op and a check for fault injection using the simulator's existing
+faults (`sim.faults`, `sim.add_fault`; see `crates/novo-sim` and the app's simulate code): a lesson step can
+inject a named fault (open wire, welded contact, stuck button, lost phase) and a check can wait for the
+learner to find it (select the faulty device, or say which with a choice). Build the `fault-finding`
+course skeleton (`assets/lessons/fault-*` lessons, base `@example:<id>`): five lessons, each with a
+planted fault, three hints and an explanation, replacing nothing yet. Done when the replay gate runs a
+fault lesson from its own solve and the three existing "won't" challenges are re-expressed as faults.
+
+**P7 Defect projects.** Add `defects.toml` beside an example spec (`examples/<id>/`): a list of planted
+defects, each with a kind (calculation, safety, naming, layout, heat, EMC, documentation), the edit that
+plants it through the spec builder and the finding the learner should report. A review grader scores a
+learner's findings list against it (found, missed, false). Build two defect projects (motor starter and
+pump station, six defects each) and a `kopercad-cli example defects <id>` that builds the flawed project.
+Design source: `docs/learning/CURRICULUM.md` KOP-401. Done when the goldens for the clean example do not
+change and a test grades a sample findings list.
+
 Course writing lanes (Lead, Tin, Aluminium, Koper) follow `CURRICULUM.md` and the track list in section 6.
