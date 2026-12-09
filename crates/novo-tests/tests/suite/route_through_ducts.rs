@@ -35,6 +35,11 @@ fn device_bodies(
     project
         .all::<novo_core::CabinetPlacement>()
         .filter(|p| only.is_none_or(|s| p.structure == s))
+        // A device on the door (or another surface) has that surface's coordinates, not the plate's.
+        .filter(|p| {
+            !p.properties
+                .contains_key(novo_layout::surfaces::SURFACE_PROPERTY)
+        })
         .filter_map(|p| {
             let size = novo_layout::model::device_size(project, project.device(p.device)?);
             let (w, h) = if p.rotated {
