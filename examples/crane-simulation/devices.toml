@@ -18,6 +18,7 @@ generic = true
 reason = "reset button: the starter catalogue buttons are coloured green and red"
 
 [article.props]
+max_ambient_c = 60.0
 
 [[article]]
 id = "PMR-3PH-400V"
@@ -39,6 +40,7 @@ generic = true
 reason = "48 V AC lamp: the starter catalogue lamps are 24 V AC/DC"
 
 [article.props]
+max_ambient_c = 55.0
 
 [[article]]
 id = "BRAKE-SPRING-180VDC"
@@ -49,6 +51,7 @@ generic = true
 reason = "spring brake of the pole-changing hoist motor: the starter catalogue has no brake motor or brake data"
 
 [article.props]
+max_ambient_c = 40.0
 
 [[article]]
 id = "CABLE-2X1.5"
@@ -154,6 +157,7 @@ generic = true
 reason = "emergency stop with two NC contacts: not in the starter catalogue"
 
 [article.props]
+max_ambient_c = 60.0
 
 [[article]]
 id = "LIMIT-ROT-1NC"
@@ -164,6 +168,7 @@ generic = true
 reason = "rotary limit switch: not in the starter catalogue"
 
 [article.props]
+max_ambient_c = 70.0
 
 [[article]]
 id = "MCB-2P-C6"
@@ -187,6 +192,7 @@ generic = true
 reason = "pole-changing motor with brake: not in the starter catalogue"
 
 [article.props]
+max_ambient_c = 40.0
 rated_current_a = 12.0
 rated_power_kw = 5.5
 
@@ -199,6 +205,7 @@ generic = true
 reason = "3 kW motor: the starter catalogue has 0.75, 1.5, 2.2, 4 and 7.5 kW sizes only"
 
 [article.props]
+max_ambient_c = 40.0
 rated_current_a = 6.4
 rated_power_kw = 3.0
 

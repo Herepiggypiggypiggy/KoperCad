@@ -707,6 +707,8 @@ fn the_spare_contacts_of_the_safety_relay_are_optional() {
     // The NFPA counterpart agrees (checked by `counterparts_agree_on_everything_but_artwork`).
     let nfpa = include_str!("../symbols/nfpa/safety/relay.toml");
     assert_eq!(nfpa.matches("optional = true").count(), 4);
+}
+
 #[test]
 fn three_phase_coil_and_nfpa_coil_transformers_exist() {
     use novo_symbols::Pack;
