@@ -79,7 +79,7 @@ loses a topic.
 
 ## 6. Rewrite order and track prompts
 
-`kopercad-cli lesson queue` lists lessons worst first. Ten tracks, one thread each, like M1-M5 for
+`kopercad-cli lesson queue` lists lessons worst first. Sixteen tracks, one thread each, like M1-M5 for
 examples. Every track thread: read this document, `docs/design/learning-modules.md`,
 `assets/lessons/README.md` and `docs/examples/PIPELINE.md`; for each lesson in scope rebuild it on a
 spec-built base (`project = "@example:<id>"` or `@blank`), drive its row to done in every column,
@@ -104,6 +104,14 @@ lessons. If a lesson needs a feature the app lacks, mark it `early` with a GAP n
 | L8 Heat design | heat-and-sizing, cooling-advice, cooling-what-if, cooler-layout, plus new: reading the Heat and airflow panel, fan and vents, per-example margins | right-sized spec examples, crane | Heat and airflow panel, cooling in the Heat panel, 61439 heat records; every number backed by `lesson_claims_tests` |
 | L9 EMC | emc-net-classes, emc-on-the-plate, emc-fix-it, plus new: shield and bonding rules, EMC rule findings in Check | emc example, motor-control-centre | Rules EMC-01..20 built so far only; lesson text must match engine rules (a painted plate is a weak bond) |
 | L10 Machines and simulation | crane-hoist, conveyor-line, safety-functions, simulate-3d, live-view companion, plus new: Cogs custom devices, drive and motor, fault injection | crane, conveyor-line | Simulate menu, Cogs, controller; coordinate with the Cogs walkthroughs |
+| L11 Safety design | New. safety-circuit and safety-functions move here from L2 and L10 | filling line, crane, motor starter | Machine safety method: risk, required level, architecture, PFHd; e-stop and guard patterns; safety relay vs safety PLC; validation. Plan details come from the safety research threads (see `ADVANCED-MAP.md`) |
+| L12 Power and protection | New. protection-and-single-line moves here | motor-control-centre, pump-station | Calculations, per-device Ik, selectivity, transformers, busbars, 61439 assembly, wire sizing |
+| L13 Drives and motion | New. crane-hoist moves here from L10 | crane, crane simulation | Drive, motor at frequency, brake, hoist and winch runs; star-delta and reversing stay in L2 |
+| L14 Advanced control | New | crane simulation, conveyor-line, filling line | Controller panel, interlocks, PLC program simulation, Cogs, fault injection, why-dead |
+| L15 Variants and automation | New. blocks-and-macros and spreadsheets stay in L2 and L4 | motor-control-centre | Options and variants, spec sheet generation, parametric macros, report designer, CLI and Python |
+| L16 Interchange and add-ons | New. parts-library and dxf-and-backgrounds stay in L4 | any | Import and export, parts import, STEP, AutomationML, add-ons, Ask Claude |
+
+Tracks L11 to L16 are justified, command by command, in `ADVANCED-MAP.md`. The lesson-by-lesson plans for L11, L12 and L14, merged from the research notes with what ships on today's engine and what waits on which build lane, are in `ADVANCED-PLANS.md`; the track threads start from that file.
 
 Open question for the onboarding thread: its welcome path should list lesson ids from here, not
 copy lesson text.
