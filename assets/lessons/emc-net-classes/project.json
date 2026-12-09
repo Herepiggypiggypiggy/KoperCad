@@ -18,10 +18,10 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 184,
+  "next_id": 220,
   "parts": [
     {
-      "id": 141,
+      "id": 172,
       "manufacturer": "Siemens",
       "order_number": "3NW7033",
       "type_number": "3NW7033",
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": 142,
+      "id": 173,
       "manufacturer": "Siemens",
       "order_number": "3RT2016-1AP01",
       "type_number": "3RT2016",
@@ -65,7 +65,7 @@
       }
     },
     {
-      "id": 143,
+      "id": 174,
       "manufacturer": "Siemens",
       "order_number": "3RU2116-1FB0",
       "type_number": "3RU2116",
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": 144,
+      "id": 175,
       "manufacturer": "Siemens",
       "order_number": "1LE1003-0EB42-2AA4",
       "type_number": "1LE1003",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "id": 145,
+      "id": 176,
       "manufacturer": "Siemens",
       "order_number": "5SY6106-7",
       "type_number": "5SY6106-7",
@@ -120,7 +120,7 @@
       }
     },
     {
-      "id": 146,
+      "id": 177,
       "manufacturer": "Siemens",
       "order_number": "3SU1100-0AB20-1CA0",
       "type_number": "3SU1100",
@@ -139,7 +139,7 @@
       }
     },
     {
-      "id": 147,
+      "id": 178,
       "manufacturer": "Siemens",
       "order_number": "3SU1100-0AB40-1BA0",
       "type_number": "3SU1100",
@@ -158,7 +158,7 @@
       }
     },
     {
-      "id": 148,
+      "id": 179,
       "manufacturer": "Generic",
       "order_number": "VFD-2K2-400V",
       "type_number": "VFD-2K2-400V",
@@ -175,7 +175,7 @@
       }
     },
     {
-      "id": 149,
+      "id": 180,
       "manufacturer": "Phoenix Contact",
       "order_number": "2904601",
       "type_number": "QUINT4-PS/1AC/24DC/5",
@@ -195,7 +195,7 @@
       }
     },
     {
-      "id": 150,
+      "id": 181,
       "manufacturer": "Generic",
       "order_number": "PLC-CPU-24VDC",
       "type_number": "PLC-CPU-24VDC",
@@ -210,7 +210,7 @@
       }
     },
     {
-      "id": 151,
+      "id": 182,
       "manufacturer": "Generic",
       "order_number": "PLC-AI-4CH",
       "type_number": "PLC-AI-4CH",
@@ -219,13 +219,52 @@
         "depth_mm": 75.0,
         "height_mm": 100.0,
         "max_ambient_c": 55.0,
+        "plc.channels": "AI4",
         "power_loss_source": "estimated",
         "power_loss_w": 2.0,
         "width_mm": 45.0
       }
     },
     {
-      "id": 152,
+      "id": 183,
+      "manufacturer": "Generic",
+      "order_number": "PLC-RIO-24VDC",
+      "type_number": "PLC-RIO-24VDC",
+      "description": "PLC remote I/O station, 24 V DC, PROFINET ring",
+      "properties": {
+        "depth_mm": 75.0,
+        "height_mm": 100.0,
+        "max_ambient_c": 55.0,
+        "power_loss_source": "estimated",
+        "power_loss_w": 3.0,
+        "width_mm": 45.0
+      }
+    },
+    {
+      "id": 184,
+      "manufacturer": "Generic",
+      "order_number": "BUS-NODE-RS485",
+      "type_number": "BUS-NODE-RS485",
+      "description": "Next RS-485 bus node (the far end of the fieldbus cable)",
+      "properties": {
+        "depth_mm": 60.0,
+        "height_mm": 90.0,
+        "max_ambient_c": 55.0,
+        "power_loss_source": "estimated",
+        "power_loss_w": 0.0,
+        "width_mm": 35.0
+      }
+    },
+    {
+      "id": 185,
+      "manufacturer": "Generic",
+      "order_number": "XMTR-4-20MA",
+      "type_number": "XMTR-4-20MA",
+      "description": "Pressure transmitter, 2-wire 4 to 20 mA, 24 V DC loop",
+      "properties": {}
+    },
+    {
+      "id": 186,
       "manufacturer": "Phoenix Contact",
       "order_number": "3044076",
       "type_number": "UT 2,5",
@@ -245,7 +284,7 @@
       }
     },
     {
-      "id": 153,
+      "id": 187,
       "manufacturer": "Phoenix Contact",
       "order_number": "3044089",
       "type_number": "UT 2,5-PE",
@@ -265,7 +304,7 @@
       }
     },
     {
-      "id": 154,
+      "id": 188,
       "manufacturer": "Lapp",
       "order_number": "1119304",
       "type_number": "ÖLFLEX CLASSIC 110 4G1,5",
@@ -278,7 +317,7 @@
       }
     },
     {
-      "id": 155,
+      "id": 189,
       "manufacturer": "Generic",
       "order_number": "CABLE-4G4",
       "type_number": "CABLE-4G4",
@@ -286,11 +325,19 @@
       "properties": {}
     },
     {
-      "id": 156,
+      "id": 190,
       "manufacturer": "Generic",
       "order_number": "CABLE-4G0.75-UNSCREENED",
       "type_number": "CABLE-4G0.75-UNSCREENED",
       "description": "Motor cable 4G0.75 mm², unscreened (the EMC example's deliberate weak point)",
+      "properties": {}
+    },
+    {
+      "id": 191,
+      "manufacturer": "Generic",
+      "order_number": "CABLE-2X0.75-SCREENED",
+      "type_number": "CABLE-2X0.75-SCREENED",
+      "description": "Signal cable 2x0.75 mm², screened",
       "properties": {}
     }
   ],
@@ -443,9 +490,9 @@
         "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.7999999999999998,
-        "terminal_part.feedthrough": 152,
-        "terminal_part.neutral": 152,
-        "terminal_part.protective_earth": 153,
+        "terminal_part.feedthrough": 186,
+        "terminal_part.neutral": 186,
+        "terminal_part.protective_earth": 187,
         "width_mm": 35.6
       }
     },
@@ -461,9 +508,9 @@
         "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.2,
-        "terminal_part.feedthrough": 152,
-        "terminal_part.neutral": 152,
-        "terminal_part.protective_earth": 153,
+        "terminal_part.feedthrough": 186,
+        "terminal_part.neutral": 186,
+        "terminal_part.protective_earth": 187,
         "width_mm": 25.200000000000003
       }
     },
@@ -479,9 +526,9 @@
         "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.2,
-        "terminal_part.feedthrough": 152,
-        "terminal_part.neutral": 152,
-        "terminal_part.protective_earth": 153,
+        "terminal_part.feedthrough": 186,
+        "terminal_part.neutral": 186,
+        "terminal_part.protective_earth": 187,
         "width_mm": 25.200000000000003
       }
     },
@@ -496,11 +543,11 @@
         "height_mm": 47.5,
         "max_ambient_c": 60.0,
         "power_loss_source": "estimated",
-        "power_loss_w": 0.3,
-        "terminal_part.feedthrough": 152,
-        "terminal_part.neutral": 152,
-        "terminal_part.protective_earth": 153,
-        "width_mm": 9.600000000000001
+        "power_loss_w": 0.6,
+        "terminal_part.feedthrough": 186,
+        "terminal_part.neutral": 186,
+        "terminal_part.protective_earth": 187,
+        "width_mm": 14.8
       }
     },
     {
@@ -509,7 +556,7 @@
       "description": "Main circuit fuses",
       "kind": "general",
       "parts": [
-        141
+        172
       ],
       "properties": {}
     },
@@ -519,7 +566,7 @@
       "description": "Motor contactor",
       "kind": "general",
       "parts": [
-        142
+        173
       ],
       "properties": {}
     },
@@ -529,7 +576,7 @@
       "description": "Overload relay",
       "kind": "general",
       "parts": [
-        143
+        174
       ],
       "properties": {}
     },
@@ -539,7 +586,7 @@
       "description": "Pump motor 2.2 kW",
       "kind": "general",
       "parts": [
-        144
+        175
       ],
       "properties": {
         "power_kw": 2.2
@@ -551,7 +598,7 @@
       "description": "Control circuit breaker",
       "kind": "general",
       "parts": [
-        145
+        176
       ],
       "properties": {}
     },
@@ -561,7 +608,7 @@
       "description": "Stop",
       "kind": "general",
       "parts": [
-        146
+        177
       ],
       "properties": {
         "mounting_site": "plate"
@@ -573,7 +620,7 @@
       "description": "Start",
       "kind": "general",
       "parts": [
-        147
+        178
       ],
       "properties": {
         "mounting_site": "plate"
@@ -585,7 +632,7 @@
       "description": "Frequency converter",
       "kind": "general",
       "parts": [
-        148
+        179
       ],
       "properties": {}
     },
@@ -595,7 +642,7 @@
       "description": "Power supply, AC/DC",
       "kind": "general",
       "parts": [
-        149
+        180
       ],
       "properties": {}
     },
@@ -605,7 +652,7 @@
       "description": "PLC CPU",
       "kind": "general",
       "parts": [
-        150
+        181
       ],
       "properties": {}
     },
@@ -613,9 +660,55 @@
       "id": 114,
       "tag": "=A1+CAB-A2",
       "description": "PLC analog input",
+      "kind": "plc",
+      "parts": [
+        182
+      ],
+      "properties": {
+        "plc.slot": 2,
+        "plc.start.i": 0,
+        "plc.station": "R1"
+      }
+    },
+    {
+      "id": 123,
+      "tag": "=A1+CAB-A3",
+      "description": "PLC remote I/O",
       "kind": "general",
       "parts": [
-        151
+        183
+      ],
+      "properties": {}
+    },
+    {
+      "id": 125,
+      "tag": "=A1+FLD-A4",
+      "description": "RS-485 bus node",
+      "kind": "general",
+      "parts": [
+        184
+      ],
+      "properties": {}
+    },
+    {
+      "id": 132,
+      "tag": "=A1+FLD-M2",
+      "description": "Drive motor 0.37 kW",
+      "kind": "general",
+      "parts": [
+        175
+      ],
+      "properties": {
+        "power_kw": 0.37
+      }
+    },
+    {
+      "id": 134,
+      "tag": "=A1+FLD-B1",
+      "description": "Pressure transmitter",
+      "kind": "general",
+      "parts": [
+        185
       ],
       "properties": {}
     }
@@ -763,6 +856,16 @@
     },
     {
       "id": 116,
+      "strip": 18,
+      "name": "2",
+      "kind": "feedthrough",
+      "level": 1,
+      "order": 0,
+      "jumper": null,
+      "properties": {}
+    },
+    {
+      "id": 130,
       "strip": 18,
       "name": "1",
       "kind": "feedthrough",
@@ -2484,7 +2587,7 @@
       "placement": {
         "origin": {
           "x": 200.0,
-          "y": 80.0
+          "y": 130.0
         },
         "rotation": "0",
         "mirrored": false
@@ -2492,7 +2595,7 @@
       "role": {
         "type": "device",
         "device": 114,
-        "main": true
+        "main": false
       },
       "pins": [
         {
@@ -2505,7 +2608,10 @@
         }
       ],
       "bridges": [],
-      "properties": {}
+      "properties": {
+        "plc.channel": "AI 0",
+        "plc.signal": "Process pressure"
+      }
     },
     {
       "id": 117,
@@ -2513,7 +2619,7 @@
       "symbol": "iec/terminals/terminal",
       "placement": {
         "origin": {
-          "x": 120.0,
+          "x": 128.0,
           "y": 100.0
         },
         "rotation": "0",
@@ -2682,6 +2788,366 @@
       "role": {
         "type": "potential_feed",
         "potential": 4
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 8.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 124,
+      "page": 14,
+      "symbol": "iec/plc/remote_io",
+      "placement": {
+        "origin": {
+          "x": 260.0,
+          "y": 40.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 123,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "L+",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "M",
+          "offset": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "PE",
+          "offset": {
+            "x": 16.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "P1",
+          "offset": {
+            "x": 32.0,
+            "y": 12.0
+          },
+          "direction": "right"
+        },
+        {
+          "name": "P2",
+          "offset": {
+            "x": 32.0,
+            "y": 20.0
+          },
+          "direction": "right"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 126,
+      "page": 14,
+      "symbol": "iec/network/port_rs485",
+      "placement": {
+        "origin": {
+          "x": 200.0,
+          "y": 100.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 125,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "A",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "B",
+          "offset": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "SH",
+          "offset": {
+            "x": 16.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 127,
+      "page": 14,
+      "symbol": "iec/connectivity/potential_feed",
+      "placement": {
+        "origin": {
+          "x": 260.0,
+          "y": 20.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "potential_feed",
+        "potential": 10
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 8.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 128,
+      "page": 14,
+      "symbol": "iec/connectivity/potential_feed",
+      "placement": {
+        "origin": {
+          "x": 268.0,
+          "y": 20.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "potential_feed",
+        "potential": 11
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 8.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 129,
+      "page": 14,
+      "symbol": "iec/connectivity/potential_feed",
+      "placement": {
+        "origin": {
+          "x": 276.0,
+          "y": 20.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "potential_feed",
+        "potential": 4
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 8.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 131,
+      "page": 14,
+      "symbol": "iec/terminals/terminal",
+      "placement": {
+        "origin": {
+          "x": 120.0,
+          "y": 100.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "terminal",
+        "terminals": [
+          130
+        ]
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "2",
+          "offset": {
+            "x": 0.0,
+            "y": 8.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "properties": {}
+    },
+    {
+      "id": 133,
+      "page": 14,
+      "symbol": "iec/motors/motor_3ph",
+      "placement": {
+        "origin": {
+          "x": 40.0,
+          "y": 180.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 132,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "U1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "V1",
+          "offset": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "W1",
+          "offset": {
+            "x": 16.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "PE",
+          "offset": {
+            "x": 24.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 135,
+      "page": 14,
+      "symbol": "iec/sensors/transmitter",
+      "placement": {
+        "origin": {
+          "x": 120.0,
+          "y": 170.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 134,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "+",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "-",
+          "offset": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 136,
+      "page": 14,
+      "symbol": "iec/connectivity/potential_feed",
+      "placement": {
+        "origin": {
+          "x": 120.0,
+          "y": 80.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "potential_feed",
+        "potential": 10
       },
       "pins": [
         {
@@ -3374,7 +3840,7 @@
       "properties": {}
     },
     {
-      "id": 123,
+      "id": 137,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3393,7 +3859,7 @@
       "properties": {}
     },
     {
-      "id": 124,
+      "id": 138,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3412,7 +3878,7 @@
       "properties": {}
     },
     {
-      "id": 125,
+      "id": 139,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3431,7 +3897,7 @@
       "properties": {}
     },
     {
-      "id": 126,
+      "id": 140,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3450,7 +3916,7 @@
       "properties": {}
     },
     {
-      "id": 127,
+      "id": 141,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3469,7 +3935,7 @@
       "properties": {}
     },
     {
-      "id": 128,
+      "id": 142,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3488,7 +3954,7 @@
       "properties": {}
     },
     {
-      "id": 129,
+      "id": 143,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3507,7 +3973,7 @@
       "properties": {}
     },
     {
-      "id": 130,
+      "id": 144,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3537,13 +4003,13 @@
           "y": 36.0
         }
       ],
-      "number": "31",
+      "number": "33",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 131,
+      "id": 145,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3573,13 +4039,13 @@
           "y": 32.0
         }
       ],
-      "number": "33",
+      "number": "35",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 132,
+      "id": 146,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3594,20 +4060,28 @@
       "route": [
         {
           "x": 200.0,
-          "y": 76.0
+          "y": 126.0
         },
         {
-          "x": 120.0,
-          "y": 76.0
+          "x": 136.0,
+          "y": 126.0
+        },
+        {
+          "x": 136.0,
+          "y": 90.0
+        },
+        {
+          "x": 128.0,
+          "y": 90.0
         }
       ],
-      "number": "32",
+      "number": "29",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 133,
+      "id": 147,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3620,13 +4094,13 @@
         "pin": 0
       },
       "route": [],
-      "number": "28",
+      "number": "30",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 134,
+      "id": 148,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3639,13 +4113,13 @@
         "pin": 1
       },
       "route": [],
-      "number": "29",
+      "number": "31",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 135,
+      "id": 149,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3658,13 +4132,13 @@
         "pin": 2
       },
       "route": [],
-      "number": "30",
+      "number": "32",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 136,
+      "id": 150,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3683,7 +4157,7 @@
       "properties": {}
     },
     {
-      "id": 137,
+      "id": 151,
       "page": 14,
       "from": {
         "type": "pin",
@@ -3696,7 +4170,326 @@
         "pin": 2
       },
       "route": [],
+      "number": "37",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 152,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 127,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 124,
+        "pin": 0
+      },
+      "route": [],
+      "number": "41",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 153,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 128,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 124,
+        "pin": 1
+      },
+      "route": [],
+      "number": "42",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 154,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 129,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 124,
+        "pin": 2
+      },
+      "route": [],
+      "number": "43",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 155,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 113,
+        "pin": 3
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 124,
+        "pin": 3
+      },
+      "route": [
+        {
+          "x": 240.0,
+          "y": 52.0
+        },
+        {
+          "x": 240.0,
+          "y": 90.0
+        },
+        {
+          "x": 300.0,
+          "y": 90.0
+        },
+        {
+          "x": 300.0,
+          "y": 52.0
+        }
+      ],
+      "number": "39",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 156,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 124,
+        "pin": 4
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 113,
+        "pin": 4
+      },
+      "route": [
+        {
+          "x": 306.0,
+          "y": 60.0
+        },
+        {
+          "x": 306.0,
+          "y": 96.0
+        },
+        {
+          "x": 246.0,
+          "y": 96.0
+        },
+        {
+          "x": 246.0,
+          "y": 60.0
+        }
+      ],
+      "number": "40",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 157,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 113,
+        "pin": 5
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 126,
+        "pin": 0
+      },
+      "route": [],
       "number": "34",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 158,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 113,
+        "pin": 6
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 126,
+        "pin": 1
+      },
+      "route": [],
+      "number": "36",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 159,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 113,
+        "pin": 7
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 126,
+        "pin": 2
+      },
+      "route": [],
+      "number": "38",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 160,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 103,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 133,
+        "pin": 0
+      },
+      "route": [],
+      "number": "21",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 161,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 105,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 133,
+        "pin": 1
+      },
+      "route": [],
+      "number": "23",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 162,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 107,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 133,
+        "pin": 2
+      },
+      "route": [],
+      "number": "25",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 163,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 109,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 133,
+        "pin": 3
+      },
+      "route": [],
+      "number": "27",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 164,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 136,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 131,
+        "pin": 0
+      },
+      "route": [],
+      "number": "28",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 165,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 131,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 135,
+        "pin": 0
+      },
+      "route": [],
+      "number": "28",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 166,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 117,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 135,
+        "pin": 1
+      },
+      "route": [],
+      "number": "29",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
@@ -3704,10 +4497,10 @@
   ],
   "cables": [
     {
-      "id": 138,
+      "id": 167,
       "tag": "=A1-W1",
       "description": "Motor cable 4G1.5",
-      "part": 154,
+      "part": 188,
       "cores": [
         {
           "name": "BK",
@@ -3738,10 +4531,10 @@
       "properties": {}
     },
     {
-      "id": 139,
+      "id": 168,
       "tag": "=A1-W0",
       "description": "Supply cable 4G4",
-      "part": 155,
+      "part": 189,
       "cores": [
         {
           "name": "BN",
@@ -3772,43 +4565,99 @@
       "properties": {}
     },
     {
-      "id": 140,
+      "id": 169,
       "tag": "=A1+CAB-W2",
       "description": "",
-      "part": 156,
+      "part": 190,
       "cores": [
         {
           "name": "U",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 126
+          "wire": 140
         },
         {
           "name": "V",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 127
+          "wire": 141
         },
         {
           "name": "W",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 128
+          "wire": 142
         },
         {
           "name": "PE",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 129
+          "wire": 143
         }
       ],
       "length_m": 0.0,
+      "properties": {}
+    },
+    {
+      "id": 170,
+      "tag": "=A1-W3",
+      "description": "Drive motor cable 4G0.75, unscreened",
+      "part": 190,
+      "cores": [
+        {
+          "name": "U",
+          "cross_section_mm2": 0.75,
+          "shield": false,
+          "wire": 160
+        },
+        {
+          "name": "V",
+          "cross_section_mm2": 0.75,
+          "shield": false,
+          "wire": 161
+        },
+        {
+          "name": "W",
+          "cross_section_mm2": 0.75,
+          "shield": false,
+          "wire": 162
+        },
+        {
+          "name": "PE",
+          "cross_section_mm2": 0.75,
+          "shield": false,
+          "wire": 163
+        }
+      ],
+      "length_m": 8.0,
+      "properties": {}
+    },
+    {
+      "id": 171,
+      "tag": "=A1-W4",
+      "description": "Transmitter cable 2x0.75, screened",
+      "part": 191,
+      "cores": [
+        {
+          "name": "BN",
+          "cross_section_mm2": 0.75,
+          "shield": false,
+          "wire": 165
+        },
+        {
+          "name": "WH",
+          "cross_section_mm2": 0.75,
+          "shield": false,
+          "wire": 166
+        }
+      ],
+      "length_m": 15.0,
       "properties": {}
     }
   ],
   "structures": [
     {
-      "id": 157,
+      "id": 192,
       "tag": "+CAB",
       "description": "Control cabinet",
       "enclosure": true,
@@ -3823,6 +4672,8 @@
         "door_inner_mm": 0.0,
         "entry.e1": "bottom 52 450 M25",
         "entry.e2": "bottom 175 450 M20",
+        "entry.e3": "bottom 262 450 M20",
+        "entry.e4": "bottom 315 450 M16 shield",
         "front_clearance_mm": 1000.0,
         "interior_depth_mm": 297.0,
         "interior_height_mm": 997.0,
@@ -3833,8 +4684,8 @@
   ],
   "rails": [
     {
-      "id": 158,
-      "structure": 157,
+      "id": 193,
+      "structure": 192,
       "x": 55.0,
       "y": 75.0,
       "length": 205.0,
@@ -3842,8 +4693,8 @@
       "properties": {}
     },
     {
-      "id": 159,
-      "structure": 157,
+      "id": 194,
+      "structure": 192,
       "x": 423.0,
       "y": 302.5,
       "length": 117.0,
@@ -3851,17 +4702,17 @@
       "properties": {}
     },
     {
-      "id": 160,
-      "structure": 157,
+      "id": 195,
+      "structure": 192,
       "x": 55.0,
       "y": 515.0,
-      "length": 465.0,
+      "length": 340.0,
       "kind": "din_rail",
       "properties": {}
     },
     {
-      "id": 161,
-      "structure": 157,
+      "id": 196,
+      "structure": 192,
       "x": 55.0,
       "y": 633.75,
       "length": 65.0,
@@ -3869,8 +4720,8 @@
       "properties": {}
     },
     {
-      "id": 162,
-      "structure": 157,
+      "id": 197,
+      "structure": 192,
       "x": 55.0,
       "y": 720.0,
       "length": 90.0,
@@ -3878,17 +4729,17 @@
       "properties": {}
     },
     {
-      "id": 163,
-      "structure": 157,
+      "id": 198,
+      "structure": 192,
       "x": 55.0,
       "y": 866.25,
-      "length": 150.0,
+      "length": 155.0,
       "kind": "din_rail",
       "properties": {}
     },
     {
-      "id": 164,
-      "structure": 157,
+      "id": 199,
+      "structure": 192,
       "x": 45.0,
       "y": 160.0,
       "length": 495.0,
@@ -3900,8 +4751,8 @@
       }
     },
     {
-      "id": 165,
-      "structure": 157,
+      "id": 200,
+      "structure": 192,
       "x": 45.0,
       "y": 445.0,
       "length": 495.0,
@@ -3913,11 +4764,11 @@
       }
     },
     {
-      "id": 166,
-      "structure": 157,
+      "id": 201,
+      "structure": 192,
       "x": 45.0,
       "y": 585.0,
-      "length": 475.0,
+      "length": 350.0,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -3926,8 +4777,8 @@
       }
     },
     {
-      "id": 167,
-      "structure": 157,
+      "id": 202,
+      "structure": 192,
       "x": 45.0,
       "y": 682.5,
       "length": 100.0,
@@ -3939,11 +4790,11 @@
       }
     },
     {
-      "id": 168,
-      "structure": 157,
+      "id": 203,
+      "structure": 192,
       "x": 45.0,
       "y": 790.0,
-      "length": 155.6,
+      "length": 160.8,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -3952,8 +4803,8 @@
       }
     },
     {
-      "id": 169,
-      "structure": 157,
+      "id": 204,
+      "structure": 192,
       "x": 32.5,
       "y": 10.0,
       "length": 880.0,
@@ -3968,142 +4819,152 @@
   ],
   "cabinet_placements": [
     {
-      "id": 170,
+      "id": 205,
       "device": 23,
-      "structure": 157,
+      "structure": 192,
       "x": 55.0,
       "y": 34.5,
-      "rail": 158,
+      "rail": 193,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 171,
+      "id": 206,
       "device": 27,
-      "structure": 157,
+      "structure": 192,
       "x": 119.0,
       "y": 37.0,
-      "rail": 158,
+      "rail": 193,
       "rail_offset": 64.0,
       "properties": {}
     },
     {
-      "id": 172,
+      "id": 207,
       "device": 69,
-      "structure": 157,
+      "structure": 192,
       "x": 174.0,
       "y": 30.0,
-      "rail": 158,
+      "rail": 193,
       "rail_offset": 119.0,
       "properties": {}
     },
     {
-      "id": 173,
+      "id": 208,
       "device": 110,
-      "structure": 157,
+      "structure": 192,
       "x": 202.0,
       "y": 10.0,
-      "rail": 158,
+      "rail": 193,
       "rail_offset": 147.0,
       "properties": {}
     },
     {
-      "id": 174,
+      "id": 209,
       "device": 100,
-      "structure": 157,
+      "structure": 192,
       "x": 433.0,
       "y": 180.0,
-      "rail": 159,
+      "rail": 194,
       "rail_offset": 10.0,
       "properties": {}
     },
     {
-      "id": 175,
+      "id": 210,
       "device": 112,
-      "structure": 157,
+      "structure": 192,
       "x": 55.0,
       "y": 465.0,
-      "rail": 160,
+      "rail": 195,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 176,
+      "id": 211,
       "device": 114,
-      "structure": 157,
-      "x": 455.0,
+      "structure": 192,
+      "x": 275.0,
       "y": 465.0,
-      "rail": 160,
-      "rail_offset": 400.0,
+      "rail": 195,
+      "rail_offset": 220.0,
       "properties": {}
     },
     {
-      "id": 177,
+      "id": 212,
+      "device": 123,
+      "structure": 192,
+      "x": 330.0,
+      "y": 465.0,
+      "rail": 195,
+      "rail_offset": 275.0,
+      "properties": {}
+    },
+    {
+      "id": 213,
       "device": 25,
-      "structure": 157,
+      "structure": 192,
       "x": 55.0,
       "y": 605.0,
-      "rail": 161,
+      "rail": 196,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 178,
+      "id": 214,
       "device": 71,
-      "structure": 157,
+      "structure": 192,
       "x": 55.0,
       "y": 705.0,
-      "rail": 162,
+      "rail": 197,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 179,
+      "id": 215,
       "device": 73,
-      "structure": 157,
+      "structure": 192,
       "x": 95.0,
       "y": 705.0,
-      "rail": 162,
+      "rail": 197,
       "rail_offset": 40.0,
       "properties": {}
     },
     {
-      "id": 180,
+      "id": 216,
       "device": 15,
-      "structure": 157,
+      "structure": 192,
       "x": 55.0,
       "y": 842.5,
-      "rail": 163,
+      "rail": 198,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
-      "id": 181,
+      "id": 217,
       "device": 16,
-      "structure": 157,
+      "structure": 192,
       "x": 100.6,
       "y": 842.5,
-      "rail": 163,
+      "rail": 198,
       "rail_offset": 45.599999999999994,
       "properties": {}
     },
     {
-      "id": 182,
+      "id": 218,
       "device": 17,
-      "structure": 157,
+      "structure": 192,
       "x": 135.8,
       "y": 842.5,
-      "rail": 163,
+      "rail": 198,
       "rail_offset": 80.80000000000001,
       "properties": {}
     },
     {
-      "id": 183,
+      "id": 219,
       "device": 18,
-      "structure": 157,
+      "structure": 192,
       "x": 171.0,
       "y": 842.5,
-      "rail": 163,
+      "rail": 198,
       "rail_offset": 116.0,
       "properties": {}
     }
