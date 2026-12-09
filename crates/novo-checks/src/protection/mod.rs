@@ -30,6 +30,7 @@
 pub mod coordination;
 pub mod curves;
 pub mod devices;
+pub mod feeder;
 pub mod model;
 pub mod plot;
 pub mod sccr;

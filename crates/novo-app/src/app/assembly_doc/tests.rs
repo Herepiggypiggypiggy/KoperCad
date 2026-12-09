@@ -209,8 +209,13 @@ mod stale {
     fn the_kept_form_survives_the_text_round_trip() {
         let f = AssemblyForm {
             ambient_c: 41.5,
-            stated: [true, false, true, false],
+            stated: [true, false, true, false, true],
             with_bars: true,
+            project_wires: false,
+            incoming_a: 160.0,
+            busbar_group_a: 125.0,
+            cap_loss_w: 90.0,
+            cap_rise_k: 25.0,
             bar_derate: true,
             wire_grouping: Grouping::Touching,
             installation: 1,
@@ -218,5 +223,60 @@ mod stale {
             ..AssemblyForm::default()
         };
         assert_eq!(AssemblyForm::from_text(&f.to_text()), f);
+    }
+
+    #[test]
+    fn text_kept_by_an_older_version_with_four_flags_still_loads() {
+        let f = AssemblyForm::from_text("ambient=40;stated=1011;wires=0");
+        assert_eq!(f.stated, [true, false, true, true, false]);
+        assert_eq!(f.ambient_c, 40.0);
+        // The partitions flag is the fifth character.
+        let g = AssemblyForm::from_text("stated=00001");
+        assert_eq!(g.stated, [false, false, false, false, true]);
+    }
+}
+
+#[test]
+fn the_sheet_exports_in_dutch_when_the_project_prints_dutch() {
+    let (dir, mut d) = drive();
+    // A study with as many fixed lines as possible: failing short-circuit and
+    // dielectric ratings, a recorded design item, routine records of a unit.
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("study", |tx| {
+            tx.set_info(|i| {
+                for (k, v) in [
+                    ("assembly.un", "400"),
+                    ("assembly.ui", "300"),
+                    ("assembly.icw", "4"),
+                    ("assembly.maker", "KoperVonk"),
+                    (
+                        "assembly.design.protection",
+                        "test|J. Jansen|2026-12-08|IP rapport 3|pass||",
+                    ),
+                    (
+                        "assembly.routine.0001.dielectric",
+                        "|J. Jansen|2026-12-08||pass|0.2 MΩ|",
+                    ),
+                    (
+                        "assembly.routine.0001.function",
+                        "|J. Jansen|2026-12-08||pass||",
+                    ),
+                    ("assembly.routine.0001.ip", "|J. Jansen|2026-12-08||fail||x"),
+                ] {
+                    i.properties.insert(k.into(), Value::Text(v.into()));
+                }
+            })
+        })
+        .unwrap();
+    d.app.set_report_language("nl");
+    let out = dir.path().join("assembly-nl.pdf");
+    let written = d.app.write_assembly_doc(&out, "0001").expect("exported");
+    assert!(std::fs::read(written).unwrap().starts_with(b"%PDF"));
+    // Keep a copy for a person to read when asked (the test dir is removed).
+    if let Ok(keep) = std::env::var("KOPERCAD_KEEP_ASSEMBLY_NL") {
+        std::fs::copy(&out, keep).unwrap();
     }
 }

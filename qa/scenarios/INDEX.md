@@ -949,6 +949,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
 | 260002-transformer-taps-edited-in-the-inspector | Transformers: a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1366x768 |  | 28 | - |
 | 260003-transformer-taps-edited-in-the-inspector-1920 | Transformers (1920x1080): a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1920x1080 |  | 28 | - |
+| 260004-transformer-follows-its-primary-tap | Live view: a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1366x768 |  | 7 | - |
+| 260005-transformer-follows-its-primary-tap-1920 | Live view (1920x1080): a transformer's secondary follows the tap its supply is on (estimate) | Simulate | 1920x1080 |  | 7 | - |
+| 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
 | 2607-contact-row-references-1366 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1366x768 |  | 8 | - |
@@ -956,14 +959,18 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26103-example-cabinet-right-sized | Example cabinets fit what is in them: starter and crane plates, rails cut to their devices | Cabinet | both |  | 28 | - |
 | 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
+| 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
+| 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
 | 26171-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
 | 26172-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
 | 26173-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
+| 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
@@ -1130,9 +1137,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 | env | 16 | - |
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
 | 614393-assembly-heat-project-wires | Calculations: Assembly heat can take the cabinet's power wires from the project | Calculations | both | env | 12 | - |
+| 614394-busbar-object-in-cabinet-and-heat | Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat | Cabinet | both | env | 21 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 62 | - |
 | 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 61442-assembly-heat-result-goes-stale | Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes | Check | both |  | 43 | - |
+| 61443-assembly-ik-per-device | Assembly (IEC 61439): the Short-circuit tab shows the prospective current per device, max and min, with how it was found | Check | both |  | 16 | - |
+| 61444-assembly-ik-earth-min | Assembly (IEC 61439): the Short-circuit tab also shows the smallest earth-fault current per device | Check | both |  | 14 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |
@@ -1284,8 +1294,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 765-gallery-plc | Example gallery: PLC cabinet | Examples | both |  | 63 | - |
 | 7650-wire-runs-count-1366x768 | 3D: the Wire runs list says how many wires are drawn and how long they are | 3D | 1366x768 |  | 14 | - |
 | 7651-wire-runs-count-1920x1080 | 3D: the Wire runs list says how many wires are drawn and how long they are | 3D | 1920x1080 |  | 14 | - |
-| 7660-rail-card-off-plate-1366x768 | A typed rail Left that leaves the plate is refused | 3D | 1366x768 |  | 15 | - |
-| 7661-rail-card-off-plate-1920x1080 | A typed duct Left that leaves the plate is refused | 3D | 1920x1080 |  | 15 | - |
+| 7660-rail-card-off-plate-1366x768 | A typed rail Left that leaves the plate is refused | 3D | 1366x768 |  | 17 | - |
+| 7661-rail-card-off-plate-1920x1080 | A typed duct Left that leaves the plate is refused | 3D | 1920x1080 |  | 17 | - |
 | 7670-spread-refused-1366x768 | 3D: a spread that would run the devices into each other is refused | 3D | 1366x768 |  | 19 | - |
 | 7671-spread-refused-1920x1080 | 3D: a spread that would run the devices into each other is refused | 3D | 1920x1080 |  | 19 | - |
 | 7672-cabinet-spread-three-1366x768 | Cabinet: Spread across moves the middle device, Spread down on rails is refused in words | Cabinet | 1366x768 |  | 25 | - |

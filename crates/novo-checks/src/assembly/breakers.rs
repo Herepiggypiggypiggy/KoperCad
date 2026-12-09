@@ -17,6 +17,7 @@
 //! * The utilisation category not stated.
 
 use crate::Severity;
+use crate::protection::feeder::Origin;
 use crate::protection::model::{self, ProjectDevice, Study};
 use novo_core::Project;
 
@@ -79,6 +80,16 @@ pub struct Row {
     /// `true` when `ik_ka` is the value at the supply used for every device
     /// (the greatest in the system, so a safe side value).
     pub ik_at_supply: bool,
+    /// Smallest prospective current at the device, kA (phase to phase,
+    /// weakest source, hot conductors), when calculated.
+    pub ik_min_ka: Option<f64>,
+    /// Smallest single-phase earth-fault current at the device, kA, when the
+    /// protective conductors on the way are known.
+    pub ik_earth_min_ka: Option<f64>,
+    /// How the value was found: `typed`, `supply`, `calculated` or empty.
+    pub ik_how: String,
+    /// Pairs of devices on the way without cable data.
+    pub ik_gaps: Vec<String>,
     /// Whether this is a breaker (Ics, Icm, categories apply), not a fuse.
     pub breaker: bool,
     /// Carried verdict of the Icu check with back-up protection.
@@ -108,6 +119,8 @@ pub fn check(rows: &[Row]) -> Vec<Finding> {
         };
         let where_ = if r.ik_at_supply {
             "the prospective current at the supply"
+        } else if r.ik_how == "calculated" {
+            "the prospective current at the device (estimate, from the supply and the cable)"
         } else {
             "the prospective current at the device"
         };
@@ -260,11 +273,12 @@ pub fn rows(
     study: &Study,
     icu_ok: &dyn Fn(&ProjectDevice) -> Option<bool>,
 ) -> Vec<Row> {
+    let points = study.points();
     study
         .devices
         .iter()
-        .map(|d| {
-            let at = num_prop(project, d, "ik_ka");
+        .zip(points)
+        .map(|(d, pt)| {
             let breaker = matches!(
                 d.kind,
                 model::DeviceType::Mcb | model::DeviceType::MotorBreaker
@@ -282,8 +296,21 @@ pub fn rows(
                 delayed: icw.is_some()
                     || text_prop(project, d, "utilisation_category")
                         .is_some_and(|t| t.trim().eq_ignore_ascii_case("B")),
-                ik_ka: at.or(study.supply_ka),
-                ik_at_supply: at.is_none(),
+                ik_ka: pt.max_ka,
+                ik_at_supply: pt.at_supply(),
+                ik_min_ka: pt.min_ka,
+                ik_earth_min_ka: pt.earth_min_ka,
+                ik_how: match &pt.origin {
+                    Origin::Typed => "typed",
+                    Origin::Supply => "supply",
+                    Origin::Calculated { .. } => "calculated",
+                    Origin::Unknown => "",
+                }
+                .to_string(),
+                ik_gaps: match pt.origin {
+                    Origin::Calculated { gaps, .. } => gaps,
+                    _ => Vec::new(),
+                },
                 breaker,
                 icu_ok: icu_ok(d),
             }

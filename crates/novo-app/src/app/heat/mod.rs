@@ -10,6 +10,7 @@
 //! from `novo-heatview`.
 
 pub(in crate::app) mod arrows;
+pub(in crate::app) mod busbars;
 pub(in crate::app) mod carry;
 pub(in crate::app) mod cloud;
 pub(in crate::app) mod compare;
@@ -206,6 +207,8 @@ pub(super) struct HeatState {
     pub(super) layout_apply: Option<(novo_core::StructureId, Vec<novo_thermal::placement::Move>)>,
     /// The cooling what-if wizard (`heat.cooling_whatif`).
     pub(super) whatif: crate::app::heat::whatif::Wizard,
+    /// A lesson step points at this button: scroll it into view once drawn.
+    pub(in crate::app) reveal: Option<&'static str>,
     /// Commands the panel asks the app to run (the panel has no file access).
     pub(super) app_commands: Vec<&'static str>,
 }
@@ -305,6 +308,7 @@ impl HeatState {
             layout: Default::default(),
             layout_apply: None,
             whatif: Default::default(),
+            reveal: None,
             app_commands: Vec::new(),
         }
     }
@@ -941,13 +945,6 @@ pub(super) fn toggle(ui: &mut egui::Ui, state: &mut HeatState) -> egui::Response
     r
 }
 
-/// The layer chips and simulate controls, in the strip under the bar while
-/// Heat is on.
-pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
-    display_controls(ui, state);
-    simulate_controls(ui, state);
-}
-
 /// The Display section: what the canvas draws (map, contours, flow lines,
 /// badges). The same chips in the Cabinet strip and the Heat panel.
 pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState) {
@@ -1122,23 +1119,11 @@ fn estimate_note(input: &Input) -> Option<String> {
     })
 }
 
-/// Simulate / Cancel, the fidelity badge and the last notice.
-pub(super) fn simulate_controls(ui: &mut egui::Ui, state: &mut HeatState) {
-    simulate_controls_with(ui, state, true);
-}
-
-/// [`simulate_controls`]; `chip` says whether to add the out of date line
-/// (the 3D panel has its own sentence for it).
-pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, chip: bool) {
-    controls_part(ui, state, chip, Part::All);
-}
-
 /// Which of the run controls a caller wants: the Heat panel keeps the bar
 /// (Simulate, Cancel, progress, Auto) with Run and puts the actions on a
 /// result (advice, what-if, heat-up, compare, ParaView) in Result.
 #[derive(Clone, Copy, PartialEq)]
 pub(in crate::app) enum Part {
-    All,
     Bar,
     Extras,
 }
@@ -1151,6 +1136,15 @@ pub(in crate::app) fn run_bar(ui: &mut egui::Ui, state: &mut HeatState) {
 /// The actions on a result, for the Result section.
 pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
     controls_part(ui, state, false, Part::Extras);
+}
+
+/// Scrolls a button a lesson points at into view, once, so the ring and the
+/// replayed click do not land on a control the panel's scroll area clips.
+fn reveal_when_pointed(state: &mut HeatState, id: &'static str, response: &egui::Response) {
+    if state.reveal == Some(id) {
+        state.reveal = None;
+        response.scroll_to_me(Some(egui::Align::Center));
+    }
 }
 
 fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Part) {
@@ -1247,6 +1241,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 .button("Simulate")
                 .on_hover_text("Simulate the heat and airflow of this cabinet");
             super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
+            reveal_when_pointed(state, "heat.simulate", &simulate);
             if simulate.clicked() {
                 state.request_run();
             }
@@ -1263,6 +1258,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling advice button",
                 &advice,
             );
+            reveal_when_pointed(state, "heat.cooling_advice", &advice);
             if advice.clicked() {
                 state.advice.request();
             }
@@ -1277,6 +1273,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooler layout button",
                 &cooler,
             );
+            reveal_when_pointed(state, "heat.cooler_layout", &cooler);
             if cooler.clicked() {
                 state.layout.request();
             }
@@ -1291,6 +1288,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling what-if button",
                 &whatif,
             );
+            reveal_when_pointed(state, "heat.cooling_whatif", &whatif);
             if whatif.clicked() {
                 state.advice.close();
                 state.whatif.request();

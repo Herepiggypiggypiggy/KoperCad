@@ -166,3 +166,41 @@ fn the_verification_gets_every_power_wire_whole_with_its_30_c_current() {
         .sum();
     assert!(whole >= in_ducts * 0.5, "{whole} vs {in_ducts}");
 }
+
+#[test]
+fn a_busbar_object_becomes_a_bar_run_with_its_size_material_and_table_values() {
+    use crate::app::heat::busbars as bus;
+    use novo_core::{RailKind, Value};
+    let (p, cab) = example(2.5);
+    assert!(bus::cabinet_busbar_runs(&p, cab).0.is_empty());
+    let mut doc = crate::backend::new_document("Bars").unwrap();
+    crate::app::example::build_example(&mut doc).unwrap();
+    let cab = doc
+        .project()
+        .all::<novo_core::Rail>()
+        .map(|r| r.structure)
+        .next()
+        .unwrap_or(cab);
+    doc.transact("Add busbar", |tx| {
+        let id = tx.add_rail(cab, 50.0, 40.0, 800.0, RailKind::Busbar)?;
+        tx.set_rail_size(id, 800.0, 30.0, 10.0)?;
+        tx.set_property(id, bus::CURRENT_A, Some(Value::Float(250.0)))?;
+        tx.set_property(id, bus::K3, Some(Value::Float(1.0)))?;
+        tx.set_property(id, bus::MATERIAL, Some(Value::Text("aluminium".into())))
+    })
+    .unwrap();
+    let p = doc.project();
+    let (runs, skipped) = bus::cabinet_busbar_runs(p, cab);
+    assert_eq!((runs.len(), skipped), (1, 0));
+    let r = &runs[0];
+    assert!((r.bar.width_m - 0.030).abs() < 1e-9 && (r.bar.thickness_m - 0.010).abs() < 1e-9);
+    assert!((r.bar.length_m - 0.8).abs() < 1e-9);
+    assert_eq!((r.bars, r.current_a, r.displacement_k3), (3, 250.0, None));
+    assert!(r.bar.material == novo_thermal::busbar::Material::ALUMINIUM);
+    // The table value is for copper only; aluminium loses more than copper in the same bar.
+    let mut copper = r.clone();
+    copper.bar.material = novo_thermal::busbar::Material::COPPER;
+    assert!(
+        novo_thermal::assembly::busbar_loss_w(r) > novo_thermal::assembly::busbar_loss_w(&copper)
+    );
+}

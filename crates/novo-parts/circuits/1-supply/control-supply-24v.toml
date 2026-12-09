@@ -15,7 +15,7 @@ open = ["f1s.1,3", "pe1.1", "f3s.2", "g1s.L-"]
 
 device = [
   { id = "f1", tag = "-F1", description = "Primary fuses", mount = { kind = "din", size = [36, 90, 70], at = [15, 45], rail = "r1" } },
-  { id = "t1", tag = "-T1", description = "Control transformer {power} VA, 400 V to 48 V", props = { power_va = "{power}", secondary_voltage_v = 48 }, mount = { kind = "plate", size = [120, 105, 105], at = [15, 145] } },
+  { id = "t1", tag = "-T1", description = "Control transformer {power} VA, 400 V to 48 V", props = { power_va = "{power}", primary_voltage_v = 400, secondary_voltage_v = 48 }, mount = { kind = "plate", size = [120, 105, 105], at = [15, 145] } },
   { id = "f2", tag = "-F2", description = "48 V circuit breaker", mount = { kind = "din", size = [18, 90, 70], at = [60, 45], rail = "r1" } },
   { id = "g1", tag = "-G1", description = "Power supply 48 V AC to 24 V DC, {dc_current} A", props = { rated_current_a = "{dc_current}", output_voltage_v = 24 }, mount = { kind = "din", size = [45, 125, 115], at = [15, 260], rail = "r2" } },
   { id = "f3", tag = "-F3", description = "24 V DC circuit breaker", mount = { kind = "din", size = [18, 90, 70], at = [65, 260], rail = "r2" } },
