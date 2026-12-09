@@ -171,3 +171,20 @@ fn caps_say_what_limits_the_level() {
     f.feedback = None;
     assert_eq!(f.limits(), (None, Vec::new()));
 }
+
+#[test]
+fn locking_unit_and_mirror_contacts_limit_the_claim() {
+    use novo_checks::safety::SafetyFunction;
+    use novo_safety::PerformanceLevel;
+    let mut f = SafetyFunction::new("Door with lock");
+    f.single_locking_unit = true;
+    f.feedback = Some(true);
+    f.mirror_contacts = Some(false);
+    let (cap, why) = f.limits();
+    assert_eq!(cap, Some(PerformanceLevel::D));
+    assert!(why.iter().any(|t| t.contains("locking monitor")));
+    assert!(why.iter().any(|t| t.contains("not mirror")));
+    f.single_locking_unit = false;
+    f.mirror_contacts = Some(true);
+    assert_eq!(f.limits(), (None, Vec::new()));
+}
