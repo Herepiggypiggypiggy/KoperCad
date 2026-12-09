@@ -193,3 +193,21 @@ fn a_removed_cell_or_example_is_flagged() {
     let one = gates::baseline::regressions(&extra, &reports);
     assert_eq!(one.len(), 1, "{one:?}");
 }
+
+/// The heat result rests on catalogue limits that are estimates, so the scorecard says so wherever
+/// it reports one: the cell reads "(estimate)" next to its margin, whatever the status.
+#[test]
+fn the_heat_cell_says_estimate() {
+    let pump = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "pump-station")
+        .expect("the pump station");
+    let dir = std::env::temp_dir().join("novo-examples-heat-estimate");
+    let report = gates::run(&pump, &roots(&dir));
+    let cell = report.gate(Gate::Heat);
+    assert!(
+        cell.detail.contains("(estimate)"),
+        "G-heat says no estimate: {}",
+        cell.detail
+    );
+}

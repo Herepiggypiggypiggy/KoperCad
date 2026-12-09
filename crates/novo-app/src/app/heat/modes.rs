@@ -302,6 +302,7 @@ fn share_bar(painter: &egui::Painter, rect: egui::Rect, r: &PathRow) {
             painter.rect_filled(
                 egui::Rect::from_min_size(egui::pos2(x, rect.min.y), egui::vec2(w, rect.height())),
                 0.0,
+                // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
                 egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]),
             );
             x += w;
@@ -391,6 +392,7 @@ pub(crate) fn paths_table(ui: &mut egui::Ui, rows: &[PathRow], tag_of: &dyn Fn(u
         for (name, rgb) in ["air", "plate", "radiation"].iter().zip(PATH_RGB) {
             let (dot, _) = ui.allocate_exact_size(egui::vec2(9.0, 9.0), egui::Sense::hover());
             ui.painter()
+                // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
                 .rect_filled(dot, 2.0, egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]));
             ui.label(egui::RichText::new(*name).small());
         }
