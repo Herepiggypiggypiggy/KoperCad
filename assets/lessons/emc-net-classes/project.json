@@ -368,7 +368,7 @@
       "id": 10,
       "name": "=A1+CAB-G1:L+",
       "kind": "dc_positive",
-      "voltage": null,
+      "voltage": 24.0,
       "properties": {
         "source.pin": "111:3"
       }
