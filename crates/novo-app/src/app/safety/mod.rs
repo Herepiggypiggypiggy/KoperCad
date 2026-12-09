@@ -23,6 +23,7 @@ pub(in crate::app) mod calc;
 pub(in crate::app) mod doc;
 mod functions;
 pub(in crate::app) mod report;
+pub(in crate::app) mod risk;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

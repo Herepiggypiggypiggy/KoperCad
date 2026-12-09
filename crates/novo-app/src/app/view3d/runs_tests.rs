@@ -241,6 +241,7 @@ fn the_cores_of_a_cable_share_the_cable_and_one_click_picks_them_all() {
     })
     .unwrap();
     // Force the slow path: on a slow CI machine the rebuild goes to the worker.
+    d.app.view3d.force_sync = false;
     d.app.view3d.stats.build.scene_ms = 500.0;
     d.frame();
     pick(&mut d, &ids[..1]);

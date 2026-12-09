@@ -240,8 +240,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1800-defects-card-opens-and-injects | Defects and walk-throughs opens from Simulate, injects a welded contact and shows the banner | Live | both | env | 42 | - |
 | 18080-3d-layers-rail | 3D rail: Layers and Hide flyouts, 3D view pane, Section controls | Layout | 1366x768 |  | 29 | - |
 | 18080b-3d-layers-rail-1920 | 3D rail: Layers and Hide flyouts, slim strip, Section controls | Layout | 1920x1080 |  | 29 | - |
-| 1809-crane-sim-example | Crane simulation example: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1366x768 | env | 104 | - |
-| 1809b-crane-sim-example-1920 | Crane simulation example at 1920x1080: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1920x1080 | env | 104 | - |
+| 1809-crane-sim-example | Crane simulation example: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1366x768 | env | 112 | - |
+| 1809b-crane-sim-example-1920 | Crane simulation example at 1920x1080: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1920x1080 | env | 112 | - |
 | 181-legend-with-tall-card | Heat legend under a lesson card: the scale lies flat, ticks are readable, the notes scroll | Cabinet | both |  | 29 | - |
 | 1810-3d-heat-cloud-same-from-every-angle | 3D Heat: the cloud keeps its density from every angle and 100 C+ air is white-hot | 3D | both | env | 47 | - |
 | 18110-status-bar-heat-chip | Simulation status is a status bar slot in Cabinet and 3D, no floating chip | Heat | both |  | 32 | - |
@@ -725,6 +725,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21302-start-card-remove-menu | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1366x768 |  | 19 | - |
 | 21303-start-card-remove-menu-1920 | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1920x1080 |  | 19 | - |
 | 21304-unlock-page-never-locked-says-so | Unlock page on a page that was never locked says it is not locked | Revisions | both |  | 12 | - |
+| 21350-risk-assessment-register | Risk assessment (Check menu): add a hazard, estimate it before and after, the register and its findings show | Check | both |  | 17 | - |
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 21401-parts-window-opens-beside-the-tool-rail | Parts window opens beside the tool rail, not over its buttons | Parts | both |  | 11 | - |
 | 21402-top-bar-fit-follows-the-layout-class | Top bar at 1366 and 1920: the Search field and project name keep their fit | Shell | both |  | 4 | - |
@@ -883,6 +884,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
+| 247602-simulate-motor-start-panel-sections | Simulate motor start: Setup, Run, Result and Display sections with the shared Run bar | Simulate | both |  | 18 | - |
+| 247603-simulate-drive-run-panel-sections | Simulate drive run: Setup, Run, Result and Display sections with the shared run bar | Simulate | both |  | 24 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
 | 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 | env | 43 | - |
 | 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 | env | 35 | - |
@@ -977,6 +980,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
+| 26190-safety-function-from-drawing | Safety functions: "From drawing" proposes a function from the safety relay and its e-stop | Check | both |  | 15 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
 | 26240-gallery-ventilation-unit | Example gate: Ventilation unit (example) | Examples | both | env | 30 | - |
@@ -988,6 +992,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26620-example-door-lamps-placed-on-door | Pump station: its pilot lamps are placed on the door, every device of the panel is placed | Examples | both | env | 17 | - |
 | 267200-safety-doc-pack-buttons | Safety functions: the documentation pack and exchange buttons are there and write their files | Check | both |  | 22 | - |
 | 267201-safety-doc-handover-file-12 | Handover package: file 12, the safety documentation, is written when safety functions exist | Reports | both |  | 15 | - |
+| 26770-protection-map-tab | Protection > Map: every pair of a chain with its limit against the fault current, and the starters | Check | both |  | 15 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
