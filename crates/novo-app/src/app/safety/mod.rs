@@ -22,6 +22,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
+mod spec_ui;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
