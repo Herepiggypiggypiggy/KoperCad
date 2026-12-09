@@ -1,0 +1,36 @@
+# Which tests back the numbers and app strings a lesson quotes (docs/learning/PIPELINE.md, lane P2).
+# A lesson that quotes a number with a unit or a "quoted app string" is `claims: done` on the
+# scorecard only if it is listed here. Each entry is `<path from the repo root>::<test function>`;
+# a test in crates/novo-learn/tests/repo_lessons.rs fails when an entry names a lesson or a test
+# that does not exist. Add the entry in the same change that adds the claims test.
+
+[claims]
+heat-and-sizing = [
+  "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_losses_and_the_hottest_place_the_preview_shows",
+  "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_sizing_window",
+]
+plc-panel = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_plc_panel_lesson_names_the_drive_as_the_hot_spot"]
+cooling-what-if = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cooling_lessons_start_from_a_cabinet_with_a_device_over_its_limit"]
+cooler-layout = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cooling_lessons_start_from_a_cabinet_with_a_device_over_its_limit"]
+wire-routing = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_wire_routing_lesson_quotes_the_routes_panel"]
+cut-lengths = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cut_lengths_lesson_quotes_the_wire_list_and_the_cut_list"]
+panel-labels = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_panel_labels_lesson_quotes_the_label_counts"]
+panel-plate-drawing = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_plate_lessons_quote_the_drill_table_and_the_rails"]
+enclosure-door-and-depth = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_door_and_depth_lessons_quote_the_checks"]
+cabinet-layout = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cabinet_layout_lessons_quote_the_unplaced_list_and_the_rails"]
+work-cards = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_work_cards_say_what_the_work_cards_lesson_quotes"]
+workshop-pack = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_workshop_pack_holds_the_files_the_workshop_lessons_name"]
+kitting = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_kitting_list_of_the_lesson_cabinet_reads_as_the_kitting_lesson_says"]
+wire-numbers = ["crates/novo-app/src/app/lesson/verify_cables_tests.rs::wire_numbers_each_instruction_works_in_the_app"]
+protection-and-single-line = ["crates/novo-app/src/app/protection/tests.rs::the_fault_current_typed_in_the_window_is_saved_with_the_project"]
+rails-and-ducts = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_rails_and_ducts_lesson_quotes_the_snap_the_grid_the_stock_and_the_rule_line"]
+view-3d = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_view_3d_lesson_quotes_the_rail_and_the_depths_towards_the_door"]
+simulate-3d = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_simulate_3d_lesson_quotes_the_panel_and_the_chip_words"]
+wire-test = [
+  "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
+  "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
+]
+first-parts = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_parts_gives_f1_s1_k1_and_two_wires"]
+first-wires = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_wires_leaves_four_parts_and_three_wires"]
+first-supply = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_supply_names_l1_l2_l3_and_pe"]
+first-reading = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_reading_names_pages_and_devices_the_example_has"]
