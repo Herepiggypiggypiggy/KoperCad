@@ -958,6 +958,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 260010-transformer-inrush-trips-breaker-ahead | Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate | Checks | 1366x768 |  | 9 | - |
 | 260011-transformer-inrush-trips-breaker-ahead-1920 | Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate (1920) | Checks | 1920x1080 |  | 9 | - |
 | 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
+| 260030-motor-start-dip-flagged | Motor start: a 30 kW motor started direct on a weak supply is flagged with the dip, and Calculations compares the methods | Checks | 1366x768 |  | 21 | - |
+| 260031-motor-start-dip-flagged-1920 | Motor start: a 30 kW motor started direct on a weak supply is flagged with the dip, and Calculations compares the methods (1920) | Checks | 1920x1080 |  | 21 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
 | 2607-contact-row-references-1366 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1366x768 |  | 8 | - |
@@ -970,15 +972,15 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 54 | - |
 | 26172-gallery-motor-control-centre | Example gate: Motor control centre (example) | Examples | both |  | 33 | - |
 | 26173-gallery-emc | Example gate: Drive and signals (EMC example) | Examples | both |  | 27 | - |
+| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 30 | - |
+| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 30 | - |
+| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 30 | - |
 | 26177-gallery-emc-plc-card | Example gate: the EMC example has a PLC card (station R1, slot 2) | Examples | both |  | 22 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
 | 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
 | 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
-| 26174-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
-| 26175-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
-| 26176-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2635-cabinet-cooling-selection-once | Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card | Heat | both | env | 19 | - |
 | 2643-cabinet-legend-no-repeats | Cabinet heat: the Temperature card does not repeat the Heat balance line the panel shows | Heat | both | env | 20 | - |

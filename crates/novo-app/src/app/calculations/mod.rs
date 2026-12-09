@@ -651,6 +651,11 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
         .id_salt(("calc_starter", s.motor))
         .default_open(true)
         .show(ui, |ui| {
+            if let Some(start) = &s.starting {
+                starting(ui, start);
+                ui.add_space(4.0);
+                ui.strong("Starter");
+            }
             match &s.result {
                 Some(Ok(p)) => {
                     ui.label(format!("Motor current Ie: {} A", amount(p.motor_current_a)));
@@ -688,9 +693,6 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
             }
             for m in &s.missing {
                 ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
-            }
-            if let Some(start) = &s.starting {
-                starting(ui, start);
             }
         });
 }
@@ -747,7 +749,7 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
         ui.colored_label(palette.warning, "No method passes the limits");
     }
     ui.weak(format!(
-        "Limits: dip {:.0} %, busbar {:.0} %. Set start_method on the motor.",
+        "Limits: dip {:.0} %, busbar {:.0} %",
         start.limits.max_dip_pct, start.limits.min_bus_pct
     ));
     for n in &start.notes {
