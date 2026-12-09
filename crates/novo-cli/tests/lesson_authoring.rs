@@ -68,11 +68,20 @@ fn a_missing_registry_says_how_to_make_one() {
 #[test]
 fn steps_lists_each_step_and_flags_the_unscripted_one() {
     let dir = scratch();
-    let (code, out, err) = novo(&["lesson", "steps", "x", "--dir", dir.path().to_str().unwrap()]);
+    let (code, out, err) = novo(&[
+        "lesson",
+        "steps",
+        "x",
+        "--dir",
+        dir.path().to_str().unwrap(),
+    ]);
     assert_eq!(code, 0, "{err}");
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines.len(), 3, "{out}");
-    assert!(lines[1].starts_with("act") && lines[1].contains("NOT SCRIPTED"), "{out}");
+    assert!(
+        lines[1].starts_with("act") && lines[1].contains("NOT SCRIPTED"),
+        "{out}"
+    );
 }
 
 #[test]
@@ -89,7 +98,17 @@ fn preview_names_the_lesson_and_the_folder_it_starts_from() {
         "--dry-run",
     ]);
     assert_eq!(code, 0);
-    assert!(out.contains("KOPERCAD_LESSONS=") && out.ends_with("kopercad-test --lesson x\n"), "{out}");
-    let (code, _, err) = novo(&["lesson", "preview", "nope", "--dir", dir.path().to_str().unwrap(), "--dry-run"]);
+    assert!(
+        out.contains("KOPERCAD_LESSONS=") && out.ends_with("kopercad-test --lesson x\n"),
+        "{out}"
+    );
+    let (code, _, err) = novo(&[
+        "lesson",
+        "preview",
+        "nope",
+        "--dir",
+        dir.path().to_str().unwrap(),
+        "--dry-run",
+    ]);
     assert_eq!(code, 2, "{err}");
 }
