@@ -191,7 +191,7 @@ fn build_busbar_fixture(doc: &mut novo_core::Document) {
         tx.execute(novo_core::Command::AddRail {
             structure: cab,
             x: 10.0,
-            y: 400.0,
+            y: 60.0,
             length: 580.0,
             kind: novo_core::RailKind::Busbar,
             vertical: false,
