@@ -499,7 +499,7 @@ impl NovoApp {
                 Action::OpenExample,
                 icons::GRADUATION_CAP,
                 if first_run {
-                    "Start with the motor starter, a finished circuit"
+                    "Start with the motor starter"
                 } else {
                     "Finished projects to look through"
                 },
