@@ -188,3 +188,38 @@ fn locking_unit_and_mirror_contacts_limit_the_claim() {
     f.mirror_contacts = Some(true);
     assert_eq!(f.limits(), (None, Vec::new()));
 }
+
+#[test]
+fn a_cascaded_relay_and_a_plc_input_on_a_safety_contact_are_said() {
+    let mut project = Project::default();
+    project
+        .transact("build", |tx| {
+            let page = tx.add_page("1")?;
+            let k10 = tx.add_device(tag("-K10"), "")?;
+            let k11 = tx.add_device(tag("-K11"), "")?;
+            let a1 = tx.add_device(tag("-A1"), "")?;
+            let k1 = tx.add_device(tag("-K1"), "")?;
+            let pins = ["A1", "A2", "S11", "S12", "S21", "S22", "S34", "13", "14"];
+            let r10 = sym(tx, page, "iec/safety/relay", 0.0, &pins, k10);
+            let r11 = sym(tx, page, "iec/safety/relay", 200.0, &["13", "14"], k11);
+            wire(tx, (r10, 2), (r11, 0));
+            let c = sym(tx, page, "iec/coils/contactor", 300.0, &["A1", "A2"], k1);
+            wire(tx, (r10, 7), (c, 0));
+            let di = sym(tx, page, "iec/plc/di", 400.0, &["1", "2"], a1);
+            wire(tx, (r10, 7), (di, 0));
+            Ok(())
+        })
+        .unwrap();
+    let found = propose(&project);
+    let k10 = found.iter().find(|p| p.relay == "-K10").unwrap();
+    assert!(
+        k10.notes.iter().any(|n| n.contains("cascaded")),
+        "{:?}",
+        k10.notes
+    );
+    assert!(
+        k10.notes.iter().any(|n| n.contains("standard PLC input")),
+        "{:?}",
+        k10.notes
+    );
+}
