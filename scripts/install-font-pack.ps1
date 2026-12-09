@@ -48,7 +48,16 @@ foreach ($f in $files) {
     $target = Join-Path $dir $f.Name
     $tmp = "$target.part"
     Write-Host "Downloading $($f.Url)"
-    Invoke-WebRequest -Uri $f.Url -OutFile $tmp -UseBasicParsing
+    # A dropped connection ("closed unexpectedly") is common on company networks: retry with backoff.
+    for ($try = 1; $try -le 4; $try++) {
+        try { Invoke-WebRequest -Uri $f.Url -OutFile $tmp -UseBasicParsing; break }
+        catch {
+            if ($try -eq 4) { throw "Could not download $($f.Url) after 4 tries: $($_.Exception.Message)" }
+            $wait = 2 * $try * $try
+            Write-Host "  failed ($($_.Exception.Message)); trying again in $wait s"
+            Start-Sleep -Seconds $wait
+        }
+    }
     $len = (Get-Item $tmp).Length
     if ($len -lt $f.MinBytes) { Remove-Item $tmp; throw "$($f.Name) is only $len bytes; not a font. Nothing installed for it." }
     if ($f.Name.EndsWith(".otf") -or $f.Name.EndsWith(".ttf")) {
