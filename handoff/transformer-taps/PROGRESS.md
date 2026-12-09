@@ -4,3 +4,4 @@
 ## 2026-12-09 primary tap vs supply check
 Branch claude/transformer-tap-check-1 from main f8676f659. New problem kind `TransformerTap` (Warning, family protection, Model reliance): `novo-checks/src/transformer_taps.rs` using `taps::fed_taps` (nominal voltage between the potentials on the tap and the reference, line-to-neutral divided by root three in a three-phase system). Reports a supply more than 5 % from the tap rating (names the tap that fits) and a supply on several primary taps. Unrated taps and unknown supply voltage are skipped, nothing assumed. QA 260006 (1366) and 260007 (1920) reuse qa/fixtures/transformer-ratio.kopercad (400 V on a 380 V tap). Not done: regulation and load drop.
 2026-12-09 03:40 UTC regulation under load built and tested on claude/transformer-regulation-1; PR next
+2026-12-09 05:40 UTC upstream impedance, vector groups, magnetising inrush built on claude/transformer-regulation-2

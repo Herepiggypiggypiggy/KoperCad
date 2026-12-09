@@ -955,6 +955,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 260007-transformer-supply-off-its-primary-tap-1920 | Issues: a 400 V supply on the 380 V primary tap of a transformer is reported with the tap that fits (1920) | Checks | 1920x1080 |  | 8 | - |
 | 260008-transformer-regulation-under-load | Issues: a 63 VA control transformer that sags under its load and while its coil pulls in says so, as an estimate | Checks | 1366x768 |  | 9 | - |
 | 260009-transformer-regulation-under-load-1920 | Issues: a 63 VA control transformer that sags under its load and while its coil pulls in says so, as an estimate (1920) | Checks | 1920x1080 |  | 9 | - |
+| 260010-transformer-inrush-trips-breaker-ahead | Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate | Checks | 1366x768 |  | 9 | - |
+| 260011-transformer-inrush-trips-breaker-ahead-1920 | Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate (1920) | Checks | 1920x1080 |  | 9 | - |
 | 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |

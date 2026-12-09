@@ -187,6 +187,14 @@ fn transformer_rows(ui: &mut egui::Ui, analysis: &Analysis, name: &dyn Fn(Symbol
         if t.current > 1e-6 && t.loaded_pct() < transformer::RUN_MIN_PCT {
             ui.label(format!("Secondary at {:.1} %", t.loaded_pct()));
         }
+        let mut short = format!("Ik at secondary {:.1} kA", t.secondary_ik_ka);
+        if let Some(g) = t.group {
+            short = format!("{} · {}", g.label(), short);
+            if let Some(k) = t.ik1_ka {
+                short = format!("{short} · to earth {k:.1} kA");
+            }
+        }
+        ui.weak(format!("{short}{estimate}"));
         if let Some(p) = t.inrush_pct {
             let text = format!("Pulling in coils: {p:.0} %{estimate}");
             if p < transformer::COIL_MIN_PCT {

@@ -22,7 +22,7 @@ use novo_core::{
 
 use crate::analog::motor::{Connection, Motor, Nameplate};
 use crate::analog::{self, Circuit, Complex, GROUND, Node, Wave};
-use crate::transformer::{self, Rating, Stated};
+use crate::transformer::{self, Rating, Stated, VectorGroup};
 use crate::{PoleState, is_coil, is_lamp, is_load, is_motor};
 
 /// What a net carries: the DC voltage and the AC RMS phasor, both relative
@@ -108,6 +108,24 @@ pub struct TransformerFlow {
     /// pull in (worst case, all closed coils at once). `None` without an AC
     /// coil on the net.
     pub inrush_pct: Option<f64>,
+    /// Short-circuit current of the supply at the primary, kA, when stated
+    /// (`short_circuit_ka` on its potential or system, else the project's
+    /// `supply.short_circuit_ka`).
+    pub upstream_ik_ka: Option<f64>,
+    /// Voltage on the primary, V (line-to-line for three phase), when a line
+    /// potential is wired to it.
+    pub primary_v: Option<f64>,
+    /// Prospective short-circuit current at the secondary terminals, kA:
+    /// the transformer's impedance plus the supply's.
+    pub secondary_ik_ka: f64,
+    /// Vector group (`vector_group`), three-phase only.
+    pub group: Option<VectorGroup>,
+    /// Single-phase-to-earth current at the secondary, kA, from the group's
+    /// zero-sequence behaviour; `None` without a secondary star point.
+    pub ik1_ka: Option<f64>,
+    /// Energising inrush (keys `inrush_ratio`, `inrush_tau_s`, else typical
+    /// for the rated power).
+    pub magnetising: transformer::MagnetisingInrush,
 }
 
 impl TransformerFlow {
@@ -370,13 +388,82 @@ fn rating_of(b: &Builder<'_>, symbol: &SymbolInstance, u2_default: f64) -> Optio
     )
 }
 
+/// A transformer found behind a source potential, with what the simulator
+/// takes from its drawing besides the rating.
+#[derive(Debug, Clone, Copy)]
+struct Xf {
+    sid: SymbolId,
+    rating: Rating,
+    /// Series impedance of the supply behind it, referred to the secondary.
+    upstream: Option<(f64, f64)>,
+    upstream_ik_ka: Option<f64>,
+    /// Voltage on the primary, V (line-to-line for three phase).
+    primary_v: Option<f64>,
+    group: Option<VectorGroup>,
+    magnetising: transformer::MagnetisingInrush,
+    /// Which phase output (0, 1, 2) the potential is, for a three-phase unit.
+    ordinal: Option<usize>,
+}
+
+/// A short-circuit current stated on a potential or its system, kA.
+fn stated_ik(project: &Project, id: PotentialId) -> Option<f64> {
+    let system = project
+        .potential_systems()
+        .find(|s| s.members.contains(&id));
+    [
+        project.potential(id).map(|p| &p.properties),
+        system.map(|s| &s.properties),
+    ]
+    .into_iter()
+    .flatten()
+    .find_map(|props| match props.get("short_circuit_ka")? {
+        Value::Float(f) => Some(*f),
+        Value::Int(i) => Some(*i as f64),
+        _ => None,
+    })
+    .filter(|k| *k > 0.0)
+}
+
+/// The supply behind a transformer's primary: its short-circuit current (on
+/// the line potential at a primary pin, else the project's) and the voltage
+/// it carries.
+fn primary_supply(b: &Builder<'_>, symbol: &SymbolInstance) -> Option<(Option<f64>, f64)> {
+    let project_ik = match b.project.info().properties.get("supply.short_circuit_ka") {
+        Some(Value::Float(f)) => Some(*f),
+        Some(Value::Int(i)) => Some(*i as f64),
+        _ => None,
+    }
+    .filter(|k| *k > 0.0);
+    for (i, pin) in symbol.pins.iter().enumerate() {
+        if !pin.name.starts_with('1') {
+            continue;
+        }
+        let Some(net) = b.netlist.net_of(Endpoint::pin(symbol.id, i as u16)) else {
+            continue;
+        };
+        let n = b.netlist.net(net);
+        for &pid in n.potentials.iter().chain(n.reachable.iter()) {
+            let Some(p) = b.project.potential(pid) else {
+                continue;
+            };
+            if p.kind != PotentialKind::Line {
+                continue;
+            }
+            if let Some(v) = p.voltage {
+                return Some((stated_ik(b.project, pid).or(project_ik), v));
+            }
+        }
+    }
+    None
+}
+
 /// The rating of the transformer that owns `potential` as an output, with a
 /// note (once per transformer) about what is estimated or missing.
 fn transformer_rating(
     b: &mut Builder<'_>,
     potential: &novo_core::Potential,
     noted: &mut Vec<SymbolId>,
-) -> Option<(SymbolId, Rating)> {
+) -> Option<Xf> {
     let Some(Value::Text(owner)) = potential.properties.get("source.pin") else {
         return None;
     };
@@ -421,7 +508,64 @@ fn transformer_rating(
             );
         }
     }
-    Some((symbol.id, rating))
+    let supply = primary_supply(b, symbol);
+    let upstream_ik = supply.and_then(|(ik, u1)| Some((ik?, u1)));
+    let upstream = upstream_ik
+        .and_then(|(ik, u1)| transformer::upstream_on_secondary(ik, u1, rating.u2, rating.phases));
+    if first && let Some((ik, u1)) = upstream_ik {
+        b.note(
+            NoteKind::Assumed,
+            Some(symbol.id),
+            format!(
+                "{tag}: supply behind the primary {ik:.1} kA at {u1:.0} V, added to the transformer's impedance (X/R {})",
+                transformer::SUPPLY_X_OVER_R
+            ),
+        );
+    }
+    let group = raw_text(b.project, symbol, "vector_group").and_then(|t| VectorGroup::parse(&t));
+    if first && rating.phases == 3 && group.is_none() {
+        b.note(
+            NoteKind::Missing,
+            Some(symbol.id),
+            format!("{tag} has no vector group (vector_group, e.g. Dyn11): phase shift and zero sequence not modelled"),
+        );
+    }
+    let owner_pin: usize = owner.split_once(':')?.1.parse().ok()?;
+    let ordinal = symbol
+        .pins
+        .get(owner_pin)
+        .and_then(|p| p.name.chars().last())
+        .and_then(|c| "UVW".find(c.to_ascii_uppercase()));
+    Some(Xf {
+        sid: symbol.id,
+        rating,
+        upstream,
+        upstream_ik_ka: upstream_ik.map(|(ik, _)| ik),
+        primary_v: supply.map(|(_, u1)| u1),
+        group,
+        magnetising: transformer::MagnetisingInrush::new(
+            rating.s_va,
+            number(b.project, symbol, &["inrush_ratio"]),
+            number(b.project, symbol, &["inrush_tau_s"]),
+        ),
+        ordinal,
+    })
+}
+
+/// A text property of the device as typed (case kept).
+fn raw_text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String> {
+    let device = project.device(symbol.device()?)?;
+    let read = |p: &novo_core::Properties| match p.get(key)? {
+        Value::Text(t) if !t.trim().is_empty() => Some(t.trim().to_owned()),
+        _ => None,
+    };
+    read(&device.properties).or_else(|| {
+        device
+            .parts
+            .iter()
+            .filter_map(|p| project.part(*p))
+            .find_map(|p| read(&p.properties))
+    })
 }
 
 /// Solves the drawing under the poles in `state`. A transformer whose rated
@@ -466,9 +610,19 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
         .potentials()
         .filter(|p| p.kind == PotentialKind::Line)
         .collect();
+    let owned_by_3ph = |p: &novo_core::Potential| {
+        let Some(Value::Text(owner)) = p.properties.get("source.pin") else {
+            return false;
+        };
+        owner
+            .split_once(':')
+            .and_then(|(sid, _)| sid.parse::<u64>().ok())
+            .and_then(|sid| project.symbols().find(|s| s.id.raw() == sid))
+            .is_some_and(|s| s.symbol.0.contains("/transformers/transformer_3ph"))
+    };
     let three_phase = lines
         .iter()
-        .filter(|p| phase_digit(&p.name).is_some())
+        .filter(|p| phase_digit(&p.name).is_some() || owned_by_3ph(p))
         .count()
         >= 2;
     let system_of = |id: PotentialId| {
@@ -500,7 +654,7 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
     let mut impedance_known = false;
     // Transformers with a known rating: (symbol, rating, net, no-load line
     // voltage, source element) of their highest output.
-    let mut xformers: Vec<(SymbolId, Rating, NetId, f64, usize)> = Vec::new();
+    let mut xformers: Vec<(Xf, NetId, f64, usize)> = Vec::new();
     let mut noted: Vec<SymbolId> = Vec::new();
     for net in netlist.nets() {
         let Some(&id) = net.defined.first() else {
@@ -520,27 +674,6 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
         // A transformer's secondary follows the voltage its primary gets.
         let ratio = (p.kind == Line).then(|| tap_ratio(&mut b, p)).flatten();
         let voltage = p.voltage.map(|v| v * ratio.unwrap_or(1.0));
-        let wave = match p.kind {
-            Neutral | ProtectiveEarth | Pen | DcNegative => Some(Wave::Dc(0.0)),
-            DcPositive | Signal => voltage.map(Wave::Dc),
-            Line => voltage.map(|v| {
-                ac_present = true;
-                if three_phase {
-                    let d = phase_digit(&p.name).unwrap_or(1);
-                    Wave::rms(v / 3f64.sqrt(), hz, -120.0 * f64::from(d.saturating_sub(1)))
-                } else {
-                    Wave::rms(v, hz, 0.0)
-                }
-            }),
-        };
-        let Some(wave) = wave else {
-            b.note(
-                NoteKind::Missing,
-                None,
-                format!("potential {} has no voltage: not simulated", p.name),
-            );
-            continue;
-        };
         // Source impedance from the short-circuit current, when the supply
         // states one.
         let ik = [Some(&p.properties), system_of(id).map(|s| &s.properties)]
@@ -557,6 +690,43 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
         } else {
             None
         };
+        let wave = match p.kind {
+            Neutral | ProtectiveEarth | Pen | DcNegative => Some(Wave::Dc(0.0)),
+            DcPositive | Signal => voltage.map(Wave::Dc),
+            Line => voltage.map(|v| {
+                ac_present = true;
+                if three_phase {
+                    // A three-phase transformer's outputs are U, V, W in
+                    // order, shifted by the clock number of its vector group.
+                    let (d, shift) = match xf {
+                        Some(Xf {
+                            ordinal: Some(o),
+                            group,
+                            rating,
+                            ..
+                        }) if rating.phases == 3 => {
+                            (o as u32 + 1, group.map_or(0.0, |g| g.shift_deg()))
+                        }
+                        _ => (phase_digit(&p.name).unwrap_or(1), 0.0),
+                    };
+                    Wave::rms(
+                        v / 3f64.sqrt(),
+                        hz,
+                        -120.0 * f64::from(d.saturating_sub(1)) + shift,
+                    )
+                } else {
+                    Wave::rms(v, hz, 0.0)
+                }
+            }),
+        };
+        let Some(wave) = wave else {
+            b.note(
+                NoteKind::Missing,
+                None,
+                format!("potential {} has no voltage: not simulated", p.name),
+            );
+            continue;
+        };
         match (ik, p.kind, voltage) {
             (Some(ka), Line, Some(v)) if ka > 0.0 => {
                 impedance_known = true;
@@ -570,7 +740,8 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
                 source_elements.push((id, e));
             }
             (None, Line, Some(v)) if xf.is_some() => {
-                let (sid, rating) = xf.expect("checked");
+                let x = xf.expect("checked");
+                let rating = x.rating;
                 // The impedance is referred to the full secondary; a tap at
                 // a lower voltage has fewer turns, so it scales with the
                 // square of the voltage ratio.
@@ -580,19 +751,20 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
                 } else {
                     1.0
                 };
+                let (ur, ux) = x.upstream.unwrap_or((0.0, 0.0));
                 let src = b.circuit.node();
                 let e = b.circuit.voltage(src, GROUND, wave);
                 b.impedance(
                     src,
                     node,
-                    Complex::new(rating.r() * scale, rating.x() * scale),
+                    Complex::new((rating.r() + ur) * scale, (rating.x() + ux) * scale),
                 );
                 source_elements.push((id, e));
-                let known = xformers.iter_mut().find(|t| t.0 == sid);
-                match known {
-                    Some(t) if t.3 >= v => {}
-                    Some(t) => *t = (sid, rating, net.id, v, e),
-                    None => xformers.push((sid, rating, net.id, v, e)),
+                let entry = (x, net.id, v, e);
+                match xformers.iter_mut().find(|t| t.0.sid == x.sid) {
+                    Some(t) if t.2 >= v => {}
+                    Some(t) => *t = entry,
+                    None => xformers.push(entry),
                 }
             }
             _ => {
@@ -690,18 +862,27 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
             reactive_var: q,
         });
     }
-    for (symbol, rating, net, no_load, e) in xformers {
+    for (x, net, no_load, e) in xformers {
+        let rating = x.rating;
         let phase = if rating.phases == 3 { 3f64.sqrt() } else { 1.0 };
         let current = ac.current(e).abs();
         let loaded_v = ac.voltage(net.0 as usize + 1).abs() * phase;
         out.transformers.push(TransformerFlow {
-            symbol,
+            symbol: x.sid,
             rating,
             no_load_v: no_load,
             loaded_v,
             current,
             load_pct: current / rating.i2() * 100.0,
             inrush_pct: None,
+            upstream_ik_ka: x.upstream_ik_ka,
+            primary_v: x.primary_v,
+            secondary_ik_ka: rating.secondary_ik_ka(x.upstream),
+            group: x.group,
+            magnetising: x.magnetising,
+            ik1_ka: x
+                .group
+                .and_then(|g| transformer::secondary_ik1_ka(&rating, &g, x.upstream)),
         });
     }
     for (potential, e) in source_elements {

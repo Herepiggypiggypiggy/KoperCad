@@ -549,6 +549,76 @@ impl Study {
         }
     }
 
+    /// The protective devices directly ahead of the primary of `symbol` (a
+    /// transformer): those whose load-side pole (even pin number) sits on a
+    /// net of a pin whose name starts with `1`, through switched poles
+    /// (contactors, switches) on the way. Indices into [`Study::devices`].
+    pub fn protecting(
+        &self,
+        project: &Project,
+        netlist: &Netlist,
+        symbol: &SymbolInstance,
+    ) -> Vec<usize> {
+        let index: BTreeMap<DeviceId, usize> = self
+            .devices
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.id, i))
+            .collect();
+        let mut found: BTreeSet<usize> = BTreeSet::new();
+        let mut seen: BTreeSet<usize> = BTreeSet::new();
+        let mut work: Vec<Endpoint> = symbol
+            .pins
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.name.starts_with('1'))
+            .filter_map(|(i, _)| u16::try_from(i).ok().map(|i| Endpoint::pin(symbol.id, i)))
+            .collect();
+        let mut depth = 0;
+        while !work.is_empty() && depth < 6 {
+            depth += 1;
+            let mut next = Vec::new();
+            for end in work {
+                let Some(net) = netlist.net_of(end) else {
+                    continue;
+                };
+                if !seen.insert(net.0 as usize) {
+                    continue;
+                }
+                for e in &netlist.net(net).endpoints {
+                    let Endpoint::Pin { symbol: s2, pin } = *e else {
+                        continue;
+                    };
+                    let Some(other) = project.symbol(s2) else {
+                        continue;
+                    };
+                    let SymbolRole::Device { device: d2, .. } = other.role else {
+                        continue;
+                    };
+                    if s2 == symbol.id {
+                        continue;
+                    }
+                    let Some(n) = pin_number(other, pin as usize).filter(|n| n % 2 == 0) else {
+                        continue;
+                    };
+                    if let Some(&i) = index.get(&d2) {
+                        found.insert(i);
+                    } else if device_type(other).is_none() {
+                        let mate = other
+                            .pins
+                            .iter()
+                            .position(|p| p.name.trim() == (n - 1).to_string());
+                        if let Some(m) = mate.and_then(|m| u16::try_from(m).ok()) {
+                            next.push(Endpoint::pin(s2, m));
+                        }
+                    }
+                }
+            }
+            work = next;
+        }
+        found.into_iter().collect()
+    }
+
     /// Whether any device is upstream of device `i`.
     pub fn has_upstream(&self, i: usize) -> bool {
         self.devices.iter().any(|d| d.downstream.contains(&i))

@@ -298,6 +298,262 @@ pub const COIL_MIN_PCT: f64 = 85.0;
 /// (a drop beyond 5 % under load is flagged).
 pub const RUN_MIN_PCT: f64 = 95.0;
 
+// --- Upstream impedance -------------------------------------------------
+
+/// X/R of the upstream supply when only its short-circuit current is known
+/// (the figure the simulator uses for every source, low-voltage network).
+pub const SUPPLY_X_OVER_R: f64 = 10.0;
+
+/// The impedance of a supply at the transformer's primary, referred to the
+/// secondary: `Z = c·U1 / (√3·Ik)` per phase at the primary (single phase:
+/// `U1/Ik`), times `(U2/U1)²`. `c` is 1 here: the supply voltage is the
+/// applied one. Returns `(R, X)` in ohm on the secondary side, with the usual
+/// X/R of [`SUPPLY_X_OVER_R`].
+pub fn upstream_on_secondary(ik_ka: f64, u1: f64, u2: f64, phases: u8) -> Option<(f64, f64)> {
+    if !(ik_ka > 0.0 && u1 > 0.0 && u2 > 0.0) {
+        return None;
+    }
+    let per_phase = if phases == 3 { u1 / 3f64.sqrt() } else { u1 };
+    let z1 = per_phase / (ik_ka * 1000.0);
+    let k = (u2 / u1).powi(2);
+    // The per-phase impedance at u1 maps to the per-phase impedance at u2
+    // by the squared voltage ratio in both the star-equivalent and the
+    // single-phase case.
+    let z = z1 * k;
+    let r = z / (1.0 + SUPPLY_X_OVER_R * SUPPLY_X_OVER_R).sqrt();
+    Some((r, SUPPLY_X_OVER_R * r))
+}
+
+impl Rating {
+    /// Prospective three-phase (or single-phase) short-circuit current at
+    /// the secondary terminals, kA, with an extra series `(R, X)` of the
+    /// supply behind the transformer (`None`: an infinite supply).
+    pub fn secondary_ik_ka(&self, upstream: Option<(f64, f64)>) -> f64 {
+        let (ur, ux) = upstream.unwrap_or((0.0, 0.0));
+        let z = (self.r() + ur).hypot(self.x() + ux);
+        let v = match self.phases {
+            3 => self.u2 / 3f64.sqrt(),
+            _ => self.u2,
+        };
+        v / z / 1000.0
+    }
+}
+
+// --- Vector group -------------------------------------------------------
+
+/// How a winding is connected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Winding {
+    Delta,
+    Star,
+    Zigzag,
+}
+
+/// A transformer's vector group, `Dyn11`, `YNyn0`, `Yzn5`, `Dd0` (IEC 60076-1
+/// Annex D): primary and secondary connection, whether each star point is
+/// brought out, and the clock number of the secondary (each hour is 30°,
+/// the secondary lagging the primary).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VectorGroup {
+    pub primary: Winding,
+    pub primary_neutral: bool,
+    pub secondary: Winding,
+    pub secondary_neutral: bool,
+    /// 0 to 11.
+    pub clock: u8,
+}
+
+impl VectorGroup {
+    /// Parses `Dyn11`, `YNyn0`, `Yzn5`, `Dd0` (case of the first letters tells
+    /// primary from secondary: capitals primary, small letters secondary).
+    pub fn parse(text: &str) -> Option<VectorGroup> {
+        let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+        let digits_at = t.find(|c: char| c.is_ascii_digit())?;
+        let (letters, num) = t.split_at(digits_at);
+        let clock: u8 = num.parse().ok().filter(|c| *c <= 11)?;
+        let mut chars = letters.chars().peekable();
+        let first = chars.next()?;
+        let primary = match first {
+            'D' => Winding::Delta,
+            'Y' => Winding::Star,
+            'Z' => Winding::Zigzag,
+            _ => return None,
+        };
+        let mut primary_neutral = false;
+        if chars.peek() == Some(&'N') {
+            primary_neutral = true;
+            chars.next();
+        }
+        let second = chars.next()?;
+        let secondary = match second {
+            'd' => Winding::Delta,
+            'y' => Winding::Star,
+            'z' => Winding::Zigzag,
+            _ => return None,
+        };
+        let secondary_neutral = chars.next() == Some('n');
+        if chars.next().is_some() {
+            return None;
+        }
+        // Same connections shift by even hours only (star-star, delta-delta),
+        // unlike connections by odd ones.
+        let unlike = (primary == Winding::Delta) != (secondary == Winding::Delta)
+            && (primary == Winding::Delta || secondary == Winding::Delta);
+        let zigzag = primary == Winding::Zigzag || secondary == Winding::Zigzag;
+        if !zigzag && unlike != (clock % 2 == 1) {
+            return None;
+        }
+        Some(VectorGroup {
+            primary,
+            primary_neutral,
+            secondary,
+            secondary_neutral,
+            clock,
+        })
+    }
+
+    /// The group as written.
+    pub fn label(&self) -> String {
+        let w = |w: Winding, upper: bool| {
+            let c = match w {
+                Winding::Delta => 'd',
+                Winding::Star => 'y',
+                Winding::Zigzag => 'z',
+            };
+            if upper { c.to_ascii_uppercase() } else { c }
+        };
+        format!(
+            "{}{}{}{}{}",
+            w(self.primary, true),
+            if self.primary_neutral { "N" } else { "" },
+            w(self.secondary, false),
+            if self.secondary_neutral { "n" } else { "" },
+            self.clock
+        )
+    }
+
+    /// Phase shift of the secondary against the primary, degrees (lagging,
+    /// so negative).
+    pub fn shift_deg(&self) -> f64 {
+        -30.0 * f64::from(self.clock)
+    }
+
+    /// Zero-sequence impedance over the positive-sequence one, seen from the
+    /// secondary, for a three-limb core transformer: a delta or zigzag
+    /// winding that closes the zero-sequence flux gives about 1, a star-star
+    /// group with the primary star point not connected gives a high value (an
+    /// estimate for a core with no delta tertiary; measure it on the part).
+    pub fn z0_ratio(&self) -> f64 {
+        use Winding::*;
+        match (self.primary, self.primary_neutral, self.secondary) {
+            (_, _, Zigzag) => 0.1,
+            (Delta, _, Star) => 1.0,
+            (Star, true, Star) => 3.0,
+            (Star, false, Star) => 10.0,
+            (Zigzag, _, _) => 1.0,
+            (_, _, Delta) => f64::INFINITY,
+        }
+    }
+
+    /// Whether the secondary has a star point to load unbalanced current.
+    pub fn secondary_has_neutral(&self) -> bool {
+        self.secondary_neutral && matches!(self.secondary, Winding::Star | Winding::Zigzag)
+    }
+
+    /// Whether this transformer can run in parallel with `other` on the same
+    /// secondary: the same clock number (IEC 60076-1 Annex D).
+    pub fn parallel_with(&self, other: &VectorGroup) -> bool {
+        self.clock == other.clock
+    }
+}
+
+/// Single-phase-to-earth short-circuit current at the secondary, kA, from
+/// the positive-sequence impedance of the transformer plus upstream, and the
+/// group's zero-sequence ratio: `Ik1 = √3·U / (2 Z1 + Z0)` with `U` line-to-line. `None` when the
+/// group has no secondary star point to fault to.
+pub fn secondary_ik1_ka(
+    rating: &Rating,
+    group: &VectorGroup,
+    upstream: Option<(f64, f64)>,
+) -> Option<f64> {
+    if rating.phases != 3 || !group.secondary_has_neutral() {
+        return None;
+    }
+    let (ur, ux) = upstream.unwrap_or((0.0, 0.0));
+    let z1 = (rating.r() + ur).hypot(rating.x() + ux);
+    // The upstream supply does not stand behind the transformer's zero
+    // sequence if its primary is a delta or an unearthed star.
+    let z0 = rating.r().hypot(rating.x()) * group.z0_ratio();
+    if !z0.is_finite() {
+        return None;
+    }
+    Some(3f64.sqrt() * rating.u2 / (2.0 * z1 + z0) / 1000.0)
+}
+
+// --- Magnetising inrush ------------------------------------------------
+
+/// Energising inrush of a transformer: the first peak over the rated primary
+/// peak (`ratio = Î / (√2·I1n)`, I1n RMS) and the time constant of its decay.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MagnetisingInrush {
+    pub ratio: f64,
+    pub tau_s: f64,
+    /// Both from the nameplate or the part (`inrush_ratio`, `inrush_tau_s`).
+    pub stated: bool,
+}
+
+/// Typical `(ratio, tau)` by rated power (IEC 60076 does not state them; the
+/// figures follow the ranges makers publish: 10 to 15 times for small
+/// dry-type units, 8 to 12 for distribution, time constants from tens of
+/// milliseconds to a second). A planning figure.
+pub fn typical_inrush(s_va: f64) -> (f64, f64) {
+    const TABLE: [(f64, f64, f64); 7] = [
+        (100.0, 15.0, 0.05),
+        (1_000.0, 13.0, 0.1),
+        (10_000.0, 12.0, 0.2),
+        (100_000.0, 11.0, 0.3),
+        (630_000.0, 10.0, 0.5),
+        (1_600_000.0, 9.0, 0.7),
+        (5_000_000.0, 8.0, 1.0),
+    ];
+    let s = s_va.clamp(TABLE[0].0, TABLE[TABLE.len() - 1].0);
+    let i = TABLE
+        .iter()
+        .position(|r| r.0 >= s)
+        .unwrap_or(TABLE.len() - 1)
+        .max(1);
+    let (a, b) = (TABLE[i - 1], TABLE[i]);
+    let f = ((s / a.0).ln() / (b.0 / a.0).ln()).clamp(0.0, 1.0);
+    (a.1 + f * (b.1 - a.1), a.2 + f * (b.2 - a.2))
+}
+
+impl MagnetisingInrush {
+    /// The inrush of a transformer of `s_va`, with `ratio` and `tau_s` where
+    /// stated.
+    pub fn new(s_va: f64, ratio: Option<f64>, tau_s: Option<f64>) -> MagnetisingInrush {
+        let (tr, tt) = typical_inrush(s_va);
+        let ratio = ratio.filter(|r| *r > 1.0);
+        let tau = tau_s.filter(|t| *t > 0.0);
+        MagnetisingInrush {
+            ratio: ratio.unwrap_or(tr),
+            tau_s: tau.unwrap_or(tt),
+            stated: ratio.is_some() && tau.is_some(),
+        }
+    }
+
+    /// First peak, amperes, for a rated primary current `i1n` (RMS).
+    pub fn peak_a(&self, i1n: f64) -> f64 {
+        self.ratio * i1n * 2f64.sqrt()
+    }
+
+    /// RMS-equivalent envelope `t` seconds after switching on, amperes: the
+    /// peak decays exponentially, and a breaker's magnetic release sees the
+    /// RMS equivalent of the first peaks.
+    pub fn rms_at(&self, i1n: f64, t: f64) -> f64 {
+        self.ratio * i1n * (-t / self.tau_s).exp()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -437,5 +693,87 @@ mod tests {
             100.0 - t.regulation_pct(beta, 1.0, true),
             0.15,
         );
+    }
+
+    #[test]
+    fn vector_groups_parse_and_shift() {
+        let g = VectorGroup::parse("Dyn11").unwrap();
+        assert_eq!(
+            (g.primary, g.secondary, g.clock),
+            (Winding::Delta, Winding::Star, 11)
+        );
+        assert!(g.secondary_has_neutral() && !g.primary_neutral);
+        assert_eq!(g.shift_deg(), -330.0);
+        assert_eq!(g.label(), "Dyn11");
+        let g = VectorGroup::parse("YNyn0").unwrap();
+        assert!(g.primary_neutral && g.secondary_neutral);
+        assert_eq!(VectorGroup::parse("Dd0").unwrap().label(), "Dd0");
+        assert_eq!(
+            VectorGroup::parse("Yzn5").unwrap().secondary,
+            Winding::Zigzag
+        );
+        // Like connections give even clocks, unlike ones odd: Dy0 is no group.
+        assert!(VectorGroup::parse("Dy0").is_none());
+        assert!(VectorGroup::parse("Yy1").is_none());
+        assert!(VectorGroup::parse("Dyn12").is_none());
+        assert!(VectorGroup::parse("nonsense").is_none());
+        assert!(
+            VectorGroup::parse("Dyn11")
+                .unwrap()
+                .parallel_with(&VectorGroup::parse("Dyn11").unwrap())
+        );
+        assert!(
+            !VectorGroup::parse("Dyn11")
+                .unwrap()
+                .parallel_with(&VectorGroup::parse("Dyn5").unwrap())
+        );
+    }
+
+    /// 400 kVA, 400 V, uk 4 %, ukr 1 %, Dyn11 against Yyn0 with the same
+    /// data: Ik3 = 400/(sqrt3 * 0.04 * 0.4) = 14.43 kA; Dyn11 gives
+    /// Ik1 = Ik3 (Z0 = Z1), Yyn0 (Z0 = 10 Z1 estimate) gives 3/12 of it.
+    #[test]
+    fn earth_fault_current_follows_the_vector_group() {
+        let t = Rating::new(
+            400_000.0,
+            400.0,
+            3,
+            Stated {
+                uk: Some(4.0),
+                ukr: Some(1.0),
+                regulation: None,
+            },
+        )
+        .unwrap();
+        near(t.secondary_ik_ka(None), 14.434, 0.01);
+        let dyn11 = secondary_ik1_ka(&t, &VectorGroup::parse("Dyn11").unwrap(), None).unwrap();
+        // Z0 = Z1: the single-phase fault current equals the three-phase one.
+        near(dyn11, 14.434, 0.02);
+        let yyn = secondary_ik1_ka(&t, &VectorGroup::parse("Yyn0").unwrap(), None).unwrap();
+        assert!(yyn < dyn11 / 3.0, "{yyn} vs {dyn11}");
+        // No secondary star point, nothing to fault to.
+        assert!(secondary_ik1_ka(&t, &VectorGroup::parse("Dd0").unwrap(), None).is_none());
+    }
+
+    #[test]
+    fn upstream_impedance_adds_to_the_transformer() {
+        // 10 kA at 400 V, behind a 400/24 V unit: Z1 = 23.1 mohm at the
+        // primary, 0.0831 mohm at 24 V.
+        let (r, x) = upstream_on_secondary(10.0, 400.0, 24.0, 3).unwrap();
+        near(r.hypot(x) * 1e3, 0.0831, 0.001);
+        let t = Rating::new(63_000.0, 24.0, 3, Stated::default()).unwrap();
+        assert!(t.secondary_ik_ka(Some((r, x))) < t.secondary_ik_ka(None));
+        assert!(upstream_on_secondary(0.0, 400.0, 24.0, 3).is_none());
+    }
+
+    #[test]
+    fn magnetising_inrush_decays_and_scales() {
+        let small = MagnetisingInrush::new(160.0, None, None);
+        let big = MagnetisingInrush::new(630_000.0, None, None);
+        assert!(small.ratio > big.ratio && small.tau_s < big.tau_s);
+        let own = MagnetisingInrush::new(160.0, Some(20.0), Some(0.08));
+        assert!(own.stated);
+        near(own.peak_a(1.0), 20.0 * 2f64.sqrt(), 1e-9);
+        near(own.rms_at(1.0, 0.08), 20.0 / std::f64::consts::E, 1e-9);
     }
 }
