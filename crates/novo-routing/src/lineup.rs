@@ -313,3 +313,78 @@ pub fn passage_fills(
     }
     out
 }
+
+/// Structure rail property: the stated current of a busbar, A (`busbar.current_a`).
+const BUSBAR_CURRENT: &str = "busbar.current_a";
+
+/// The busbar of a section: its stated current in A (`None`: a bar with no stated current).
+/// `None` for the outer option when the section has no busbar. With several bars the largest.
+pub fn busbar_of(project: &Project, structure: StructureId) -> Option<Option<f64>> {
+    let mut found: Option<Option<f64>> = None;
+    for r in project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == structure && r.kind == novo_core::RailKind::Busbar)
+    {
+        let a = match r.properties.get(BUSBAR_CURRENT) {
+            Some(Value::Float(a)) if a.is_finite() && *a > 0.0 => Some(*a),
+            Some(Value::Int(a)) if *a > 0 => Some(*a as f64),
+            _ => None,
+        };
+        found = Some(match (found.flatten(), a) {
+            (Some(x), Some(y)) => Some(x.max(y)),
+            (x, y) => x.or(y),
+        });
+    }
+    found
+}
+
+/// What is wrong with the busbar that runs through a row.
+#[derive(Debug, Clone, PartialEq)]
+pub enum BusbarFinding {
+    /// A section between two sections that carry the bar has none: the bar is not continuous.
+    Gap { row: String, section: StructureId },
+    /// Two neighbouring sections carry bars of different stated currents: the run is limited to
+    /// the lower one.
+    Mismatch {
+        row: String,
+        sections: [StructureId; 2],
+        amps: [f64; 2],
+    },
+}
+
+/// The busbar findings of every row: a gap where the bar stops and starts again, and neighbours
+/// whose stated currents differ. A row without a bar, or with the bar in one section, has none.
+pub fn busbar_findings(project: &Project) -> Vec<BusbarFinding> {
+    let mut out = Vec::new();
+    for (name, sections) in rows(project) {
+        let bars: Vec<Option<Option<f64>>> = sections
+            .iter()
+            .map(|(_, s)| busbar_of(project, *s))
+            .collect();
+        let first = bars.iter().position(Option::is_some);
+        let last = bars.iter().rposition(Option::is_some);
+        let (Some(first), Some(last)) = (first, last) else {
+            continue;
+        };
+        for i in first..=last {
+            if bars[i].is_none() {
+                out.push(BusbarFinding::Gap {
+                    row: name.clone(),
+                    section: sections[i].1,
+                });
+            }
+        }
+        for i in first..last {
+            if let (Some(Some(a)), Some(Some(b))) = (bars[i], bars[i + 1])
+                && (a - b).abs() > 1e-6
+            {
+                out.push(BusbarFinding::Mismatch {
+                    row: name.clone(),
+                    sections: [sections[i].1, sections[i + 1].1],
+                    amps: [a, b],
+                });
+            }
+        }
+    }
+    out
+}

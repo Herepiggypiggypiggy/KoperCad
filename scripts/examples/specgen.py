@@ -37,6 +37,7 @@ class Spec:
         self.rungs = []
         self.n = 0
         self.cab = plant + cabinet
+        self.cur = self.cab  # the section whose tags, pages and strips are being drawn
         for pot, kind in [("L1", "line"), ("L2", "line"), ("L3", "line"), ("N", "neutral"),
                           ("PE", "protective_earth"), ("+24V", "dc_positive"), ("0V", "dc_negative")]:
             self.potentials.append((pot, kind))
@@ -47,16 +48,16 @@ class Spec:
         return f"{prefix}{self.n}"
 
     def tag(self, letter_number):
-        return f"{self.cab}-{letter_number}"
+        return f"{self.cur}-{letter_number}"
 
     # -- structure ----------------------------------------------------------------------------
     def page(self, title):
         name = str(len(self.pages) + 1)
-        self.pages.append((name, title))
+        self.pages.append((name, title, self.cur))
         return name
 
     def strip(self, number):
-        tag = f"{self.cab}-X{number}"
+        tag = f"{self.cur}-X{number}"
         self.strips.setdefault(tag, 0)
         return tag
 
@@ -119,9 +120,9 @@ class Spec:
                f"short_circuit_ka = {num(self.ik_ka)}", f"default_mm2 = {num(self.default_mm2)}", ""]
         for name, kind in self.potentials:
             out += ["[[potential]]", f"name = {q(name)}", f"kind = {q(kind)}", ""]
-        for name, title in self.pages:
+        for name, title, where in self.pages:
             out += ["[[page]]", f"name = {q(name)}", f"title = {q(title)}",
-                    f"structure = {q(self.cab)}", ""]
+                    f"structure = {q(where)}", ""]
         for tag, blocks in self.strips.items():
             out += ["[[strip]]", f"tag = {q(tag)}", f"blocks = {blocks}", ""]
         w("example.toml", "\n".join(out))
