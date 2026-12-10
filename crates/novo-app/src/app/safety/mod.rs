@@ -13,7 +13,8 @@ use std::fmt::Write as _;
 use eframe::egui;
 use novo_safety::{
     Category, Combined, Component, DISCLAIMER, Frequency, PerformanceLevel, Probability, Severity,
-    Subsystem, SubsystemResult, combine_series, mttfd_from_b10d, operations_per_year, required_pl,
+    Subsystem, SubsystemResult, combine_series, mttfd_from_b10d, operations_per_year,
+    replace_after_years, required_pl, wear_out_years,
 };
 use novo_theme::widgets;
 
@@ -161,6 +162,11 @@ impl SafetyWindow {
                 r.pfhd,
                 r.pl
             );
+            for p in s.channel1.iter().chain(&s.channel2) {
+                if p.basis == PartBasis::B10d {
+                    let _ = writeln!(out, "    {}: {}", p.name, wear_text(p.value, self.nop()));
+                }
+            }
             for p in &r.problems {
                 let _ = writeln!(out, "    Problem: {}", p.message);
             }
@@ -170,6 +176,20 @@ impl SafetyWindow {
         }
         let _ = writeln!(out, "{DISCLAIMER}");
         out
+    }
+}
+
+/// Wear-out line of a part given by B10d: when to replace it.
+fn wear_text(b10d: f64, nop: f64) -> String {
+    let t10d = wear_out_years(b10d, nop);
+    if t10d >= 1.0e6 {
+        return "no wear-out limit (replace at 20 y)".to_owned();
+    }
+    let replace = replace_after_years(b10d, nop);
+    if t10d < 20.0 {
+        format!("wear-out {t10d:.1} y: replace after {replace:.1} y")
+    } else {
+        format!("wear-out {t10d:.0} y: replace at 20 y")
     }
 }
 
@@ -368,7 +388,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
     });
 }
 
-fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>) {
+fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f64) {
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
         ui.horizontal(|ui| {
@@ -387,6 +407,9 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>) {
                     .step(1.0)
                     .decimals(4),
             );
+            if p.basis == PartBasis::B10d {
+                ui.weak(wear_text(p.value, nop));
+            }
             if ui.button("Remove").clicked() {
                 remove = Some(i);
             }
@@ -450,9 +473,9 @@ fn subsystem(
                 novo_theme::kit::integer_field(ui, &mut s.ccf, "", 0..=100);
             });
             ui.label("Channel 1");
-            parts(ui, ("c1", index), &mut s.channel1);
+            parts(ui, ("c1", index), &mut s.channel1, nop);
             ui.label("Channel 2 (blank: same as channel 1)");
-            parts(ui, ("c2", index), &mut s.channel2);
+            parts(ui, ("c2", index), &mut s.channel2, nop);
             ui.label(format!(
                 "MTTFd {:.1} years, DCavg {:?}, PFHd {:.2e} /h, {}",
                 result.mttfd_years,
@@ -469,6 +492,23 @@ fn subsystem(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_worn_out_part_says_when_to_replace_it() {
+        assert_eq!(
+            wear_text(1e5, 21_120.0),
+            "wear-out 4.7 y: replace after 4.7 y"
+        );
+        assert_eq!(wear_text(1.37e6, 52.0), "wear-out 26346 y: replace at 20 y");
+        assert_eq!(wear_text(1e5, 0.0), "no wear-out limit (replace at 20 y)");
+        let mut w = SafetyWindow::default();
+        w.subsystems[0].channel1[0].basis = PartBasis::B10d;
+        w.subsystems[0].channel1[0].value = 1e5;
+        w.days = 220.0;
+        w.hours = 16.0;
+        w.cycle_s = 600.0;
+        assert!(w.text().contains("replace after 4.7 y"), "{}", w.text());
+    }
 
     #[test]
     fn the_risk_graph_gives_the_required_level() {

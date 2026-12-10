@@ -174,3 +174,29 @@ fn an_mttfd_of_zero_is_capped_in_the_two_channel_categories_too() {
         assert!(!r.problems.is_empty(), "{cat:?}");
     }
 }
+
+// Wear-out and test interval (IFA Report 2/2017 examples 17 and 18; Siemens contactor case).
+#[test]
+fn wear_out_matches_the_ifa_examples() {
+    // Example 17: make contact B10d 1e5 at 21,120 operations a year: 4.7 y, replace.
+    let t = wear_out_years(1e5, 21_120.0);
+    assert!((t - 4.7).abs() < 0.05, "got {t}");
+    assert!((replace_after_years(1e5, 21_120.0) - t).abs() < 1e-12);
+    // Example 18: B10d 1e5 at 5,840 operations a year: 17.1 y.
+    assert!((wear_out_years(1e5, 5_840.0) - 17.1).abs() < 0.05);
+}
+
+#[test]
+fn replacement_is_never_later_than_the_20_year_mission() {
+    // Siemens case: B10d 1.37e6, 52 operations a year: wear-out 26,300 y, replace at 20 y.
+    assert!(wear_out_years(1.37e6, 52.0) > 26_000.0);
+    assert_eq!(replace_after_years(1.37e6, 52.0), 20.0);
+    assert_eq!(replace_after_years(1e5, 0.0), 20.0);
+}
+
+#[test]
+fn category_2_test_rate_is_100_times_the_demand_rate() {
+    // One demand an hour: test at least every 36 s.
+    assert!((cat2_max_test_interval_hours(1.0) - 0.01).abs() < 1e-12);
+    assert!(cat2_max_test_interval_hours(0.0).is_infinite());
+}
