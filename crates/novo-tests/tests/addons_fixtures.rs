@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 
 use novo_addons::pack::pack_dir;
 
-const FIXTURES: [(&str, &str); 4] = [
+const FIXTURES: [(&str, &str); 5] = [
+    ("kit-content", "kit-content-0.1.0.kcaddon"),
     ("demo-tools", "demo-tools-0.1.0.kcaddon"),
     ("demo-tools-2", "demo-tools-0.2.0.kcaddon"),
     ("future-addon", "future-addon-1.0.0.kcaddon"),

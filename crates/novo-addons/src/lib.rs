@@ -12,6 +12,7 @@
 //! base owns: commands, panels, data files for kinds the base reads, icons.
 
 pub mod catalogue;
+pub mod content;
 pub mod error;
 pub mod extensions;
 pub mod host;
@@ -27,6 +28,7 @@ pub mod trust;
 pub mod version;
 pub mod worker;
 
+pub use content::{Content, ContentFile, ContentItem};
 pub use error::{AddonError, Result};
 
 /// The folder add-ons live in, under the per-user local data folder
