@@ -628,7 +628,7 @@ fn parts_ui(
     let mut changed = false;
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             changed |= ui
                 .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                 .changed();
@@ -702,6 +702,9 @@ fn parts_ui(
             {
                 p.response_ms = (ms > 0.0).then_some(ms);
                 changed = true;
+            }
+            if p.response_ms.is_none() {
+                crate::app::dialog_ui::hint(ui, "response from device");
             }
             if ui.button("Remove").clicked() {
                 remove = Some(i);
