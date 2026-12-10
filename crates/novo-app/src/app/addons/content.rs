@@ -379,15 +379,7 @@ fn field_row(ui: &mut egui::Ui, ctx: &egui::Context, f: &FieldDecl, answers: &mu
                     *value = json!(f.options[at].value);
                 }
             } else {
-                let mut changed = false;
-                egui::ComboBox::from_id_salt(("wizard_choice", &f.id))
-                    .selected_text(labels[at])
-                    .show_ui(ui, |ui| {
-                        for (i, l) in labels.iter().enumerate() {
-                            changed |= ui.selectable_value(&mut at, i, *l).changed();
-                        }
-                    });
-                if changed {
+                if novo_theme::kit::dropdown(ui, ("wizard_choice", &f.id), &mut at, &labels) {
                     *value = json!(f.options[at].value);
                 }
             }
@@ -421,13 +413,13 @@ fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         }
         return;
     }
-    let mut drag = egui::DragValue::new(&mut x)
+    let mut field = novo_theme::kit::NumberField::new(&mut x)
         .range(lo..=hi)
-        .speed(f.step.unwrap_or(1.0));
+        .step(f.step.unwrap_or(1.0));
     if whole {
-        drag = drag.fixed_decimals(0);
+        field = field.decimals(0);
     }
-    if ui.add(drag).changed() {
+    if ui.add(field).changed() {
         *value = if whole {
             json!(x.round() as i64)
         } else {
@@ -458,7 +450,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         let mut x = v.as_f64().unwrap_or(0.0);
                         let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
                         if ui
-                            .add(egui::DragValue::new(&mut x).range(lo..=hi))
+                            .add(novo_theme::kit::NumberField::new(&mut x).range(lo..=hi))
                             .changed()
                         {
                             *v = json!(x);
