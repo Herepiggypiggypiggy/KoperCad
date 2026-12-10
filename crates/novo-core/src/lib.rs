@@ -73,6 +73,7 @@ mod project;
 mod record;
 mod search;
 mod tag;
+mod terminal_block;
 mod text;
 mod tx;
 mod xref;
@@ -109,6 +110,10 @@ pub use project::{
 pub use record::{ChangeSet, Entity, Op, Record, Transaction};
 pub use search::{Match, SearchHit};
 pub use tag::{Aspect, DeviceTag, TagError, split_code};
+pub use terminal_block::{
+    BLOCK_DEFS_KEY, BlockLevel, BlockShape, MAX_LEVELS, MAX_OUTPUTS, TerminalBlockDef,
+    TerminalBlockId,
+};
 pub use tx::Tx;
 pub use xref::{CrossReference, Location};
 

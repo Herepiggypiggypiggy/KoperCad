@@ -290,6 +290,11 @@ pub const TABLE: &[Presentation] = &[
         "Open site cabinet example",
     ),
     row(
+        "file.example_process_site",
+        d(&drawn::PLC),
+        "Open process site example",
+    ),
+    row(
         "file.example_ventilation",
         d(&drawn::MOTOR),
         "Open ventilation example",

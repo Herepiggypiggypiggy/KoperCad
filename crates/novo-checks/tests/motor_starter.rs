@@ -210,6 +210,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::UnplacedDevice,
         ProblemKind::WireWithoutDuct,
         ProblemKind::OverfullDuct,
+        // Needs a row of cabinet sections; see novo-reports tests/section_wiring.
+        ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
         // Only reported once a standard is selected; see tests/standards.

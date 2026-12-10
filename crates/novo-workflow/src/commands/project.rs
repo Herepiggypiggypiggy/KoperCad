@@ -181,6 +181,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.example_process_site",
+        "Open example: process site (very large, eight sections, 48 motors, drives)",
+        "Project",
+        &[
+            "process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large",
+            "demo", "example",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "file.example_ventilation",
         "Open example: ventilation unit (small, supply fan on a drive)",
         "Project",
