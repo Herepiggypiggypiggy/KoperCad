@@ -88,6 +88,9 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                     ),
                                 };
                                 let sub = match (cell.is_estimate(), cell.by_delay) {
+                                    _ if cell.table_below_v.is_some() => {
+                                        "table below this voltage (estimate)"
+                                    }
                                     (true, true) => "by time delay (estimate)",
                                     (true, false) => "(estimate)",
                                     (false, _) => "maker table",
@@ -96,7 +99,7 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                     .color(color)
                                     .size(tokens::FONT_SMALL);
                                 let hover = format!(
-                                    "{} behind {}: {}. Fault current {}{}. Back-up: {}.{}",
+                                    "{} behind {}: {}. Fault current {}{}. Back-up: {}.{}{}",
                                     study.devices[c].tag,
                                     study.devices[r].tag,
                                     class_word(cell.class),
@@ -111,6 +114,13 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                         Backup::NotNeeded => "not needed".to_owned(),
                                         Backup::Covered(_) => "covered".to_owned(),
                                         Backup::NotCovered(why) => format!("not covered, {why}"),
+                                    },
+                                    match cell.table_below_v {
+                                        Some(v) => format!(
+                                            " The maker's table is tested at {v:.0} V at most, the feeder is {:.0} V: it does not apply.",
+                                            study.voltage_v
+                                        ),
+                                        None => String::new(),
                                     },
                                     match (cell.by_delay, cell.icw_ka) {
                                         (false, _) => String::new(),

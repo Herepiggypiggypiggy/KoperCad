@@ -14,6 +14,8 @@
 //! | Motor | `locked_current_ratio`, `locked_torque_ratio`, `locked_cos_phi` | plate data; typical values otherwise |
 //! | Motor | `load_torque_ratio` | breakaway load torque over rated torque; torque is judged only when stated |
 //! | Motor | `power_kw`, `rated_current_a` | size |
+//! | Motor | `load_inertia_kgm2`, `load_type` (`constant`, `fan`), `rated_speed_rpm`, `breakdown_torque_ratio`, `locked_withstand_s` | start time and rotor heat; judged only when the load inertia or the load torque is stated |
+//! | Motor | `changeover_speed_pct`, `changeover_ms` | star-delta changeover speed (85 %) and time off the supply (80 ms) |
 
 use novo_core::{DeviceId, Endpoint, Project, WireId};
 
@@ -22,6 +24,7 @@ use crate::calc::Insulation;
 use crate::calc::network::{Branch, SourceModel};
 use crate::calc::short_circuit::{C_MAX, C_MIN, Impedance};
 use crate::calc::start::{self, Limits, Method, MotorData, Outcome, Supply};
+use crate::calc::start_time::{self, Dynamics, LoadKind};
 use crate::calc::starter::{MotorSpec, motor_current};
 use crate::calc_checks::{
     device_number, device_text, number, supply_source, supply_voltage, wire_insulation,
@@ -41,6 +44,13 @@ pub const LOCKED_CURRENT_RATIO: &str = "locked_current_ratio";
 pub const LOCKED_TORQUE_RATIO: &str = "locked_torque_ratio";
 pub const LOCKED_COS_PHI: &str = "locked_cos_phi";
 pub const LOAD_TORQUE_RATIO: &str = "load_torque_ratio";
+pub const LOAD_INERTIA: &str = "load_inertia_kgm2";
+pub const LOAD_TYPE: &str = "load_type";
+pub const RATED_SPEED_RPM: &str = "rated_speed_rpm";
+pub const BREAKDOWN_TORQUE_RATIO: &str = "breakdown_torque_ratio";
+pub const LOCKED_WITHSTAND_S: &str = "locked_withstand_s";
+pub const CHANGEOVER_SPEED_PCT: &str = "changeover_speed_pct";
+pub const CHANGEOVER_MS: &str = "changeover_ms";
 
 /// The starting study of one motor.
 #[derive(Debug, Clone)]
@@ -312,14 +322,96 @@ pub(crate) fn motor_start(
         },
         m => m,
     };
+    // The mechanics of the start: judged only when the load is stated.
+    let mut dynamics = Dynamics::typical(power_kw);
+    let num = |key: &str| device_number(project, device, key).filter(|v| *v > 0.0);
+    let inertia = num(LOAD_INERTIA);
+    dynamics.judged = inertia.is_some() || data.load_torque_ratio.is_some();
+    if let Some(rpm) = num(RATED_SPEED_RPM).filter(|r| *r < 3600.0) {
+        dynamics.rated_rpm = rpm;
+        // The nearest synchronous speed above the plate speed on 50 Hz.
+        dynamics.sync_rpm = [3000.0, 1500.0, 1000.0, 750.0, 600.0]
+            .into_iter()
+            .filter(|s| *s > rpm)
+            .fold(f64::MAX, f64::min);
+    }
+    let motor_j = Dynamics::typical_inertia(power_kw);
+    dynamics.inertia_kgm2 = motor_j + inertia.unwrap_or(motor_j);
+    if let Some(b) = data.load_torque_ratio {
+        dynamics.breakaway = b;
+    }
+    if let Some(v) = num(BREAKDOWN_TORQUE_RATIO) {
+        dynamics.breakdown_ratio = v;
+    }
+    if let Some(v) = num(LOCKED_WITHSTAND_S) {
+        dynamics.withstand_s = v;
+    }
+    if let Some(v) = num(CHANGEOVER_SPEED_PCT).filter(|v| *v < 100.0) {
+        dynamics.changeover_pct = v;
+    }
+    if let Some(v) = device_number(project, device, CHANGEOVER_MS).filter(|v| *v >= 0.0) {
+        dynamics.open_ms = v;
+    }
+    if let Some(kind) = device_text(project, device, LOAD_TYPE)
+        .as_deref()
+        .and_then(LoadKind::parse)
+    {
+        dynamics.load = kind;
+    }
+    if !dynamics.judged {
+        notes.push(format!(
+            "start time shown for the motor with a load of its own inertia (estimate): state {LOAD_INERTIA} or {LOAD_TORQUE_RATIO} to have it judged"
+        ));
+    } else {
+        if inertia.is_none() {
+            notes.push(format!(
+                "load inertia not stated ({LOAD_INERTIA}): taken equal to the motor's (estimate)"
+            ));
+        }
+        if data.load_torque_ratio.is_none() {
+            notes.push(format!(
+                "load torque not stated ({LOAD_TORQUE_RATIO}): {:.0} % of rated taken as the load (estimate)",
+                dynamics.breakaway * 100.0
+            ));
+        }
+    }
+    notes.push(
+        "start time and rotor heat from a simple torque curve (estimate); rotor slip loss only, stator copper and cooling left out"
+            .to_owned(),
+    );
     if matches!(chosen, Method::StarDelta) {
-        notes.push("the star-delta changeover spike is not modelled".to_owned());
+        notes.push(
+            "star-delta changeover spike: worst phase of an open transition, no closed transition or direct-current offset (estimate)"
+                .to_owned(),
+        );
     }
     if matches!(chosen, Method::Drive { .. }) {
         notes.push("drive: start torque taken as 150 % of rated (estimate); line current as stated or 1.1x".to_owned());
     }
     let chosen_outcome = start::evaluate(&supply, &data, chosen, &limits)?;
     let compared = start::compare(&supply, &data, &limits);
+    // The run and the changeover spike of every method, with the faults they add.
+    let with_run = |mut o: Outcome| -> Outcome {
+        if let Some(run) = start_time::simulate(&supply, &data, &dynamics, o.method, &limits) {
+            o.faults.extend(start_time::faults(&run, &dynamics));
+            if matches!(o.method, Method::StarDelta)
+                && let Some(spike) = start_time::changeover_spike(
+                    &supply,
+                    &data,
+                    &limits,
+                    run.changeover_pct.unwrap_or(dynamics.changeover_pct),
+                    dynamics.open_ms,
+                )
+            {
+                o.faults.extend(spike.faults(&limits));
+                o.spike = Some(spike);
+            }
+            o.run = Some(run);
+        }
+        o
+    };
+    let chosen_outcome = with_run(chosen_outcome);
+    let compared: Vec<Outcome> = compared.into_iter().map(with_run).collect();
     let tag = tag_of_motor;
     let branches_of = |o: &Outcome| -> Vec<BranchDip> {
         let mut branches = Vec::new();

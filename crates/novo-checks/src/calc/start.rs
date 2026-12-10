@@ -187,6 +187,12 @@ pub enum Fault {
     Torque,
     /// Another branch of the distribution falls below the contactor level.
     Branch,
+    /// The motor does not get up to speed with this method and this load.
+    Stall,
+    /// The start heats the rotor beyond the share of the locked-rotor withstand time.
+    Heat,
+    /// The star-delta changeover spike pulls the busbar down too far.
+    Spike,
 }
 
 /// One method judged.
@@ -215,6 +221,10 @@ pub struct Outcome {
     pub bus_v: (f64, f64),
     pub before_v: (f64, f64),
     pub current_a: (f64, f64),
+    /// The run from standstill to speed ([`super::start_time`]), filled in by the reader.
+    pub run: Option<super::start_time::Run>,
+    /// The star-delta changeover spike, filled in by the reader.
+    pub spike: Option<super::start_time::Spike>,
 }
 
 /// A point behind the busbar: its voltage while the motor starts.
@@ -399,6 +409,8 @@ pub fn evaluate(
         bus_v: (bus.re, bus.im),
         before_v: (before.re, before.im),
         current_a: (current.re, current.im),
+        run: None,
+        spike: None,
     })
 }
 

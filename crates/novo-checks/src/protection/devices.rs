@@ -191,6 +191,12 @@ pub struct PairRow {
     pub selectivity: Option<Limit>,
     /// Back-up (cascading) limit, if the table gives one.
     pub backup: Option<Limit>,
+    /// The line-to-line voltage the table was tested at, V. `None`: the
+    /// table does not say, it counts for any voltage. A maker prints one
+    /// table per voltage (230/240, 400/415, 440, 690 V); a row tested at a
+    /// lower voltage than the circuit's does not apply to it.
+    #[serde(default)]
+    pub volts: Option<f64>,
 }
 
 /// One row of a maker's starter coordination table (IEC 60947-4-1): the
@@ -205,6 +211,9 @@ pub struct CoordRow {
     pub kind: u8,
     /// Tested up to this prospective current, kA, when the table says.
     pub ka: Option<f64>,
+    /// Tested at this line-to-line voltage, V, when the table says.
+    #[serde(default)]
+    pub volts: Option<f64>,
 }
 
 /// Maker coordination tables, as user-supplied data (e.g. loaded from a
@@ -239,7 +248,148 @@ pub fn parse_limit(text: &str) -> Result<Limit, String> {
     }
 }
 
+/// Reads a tested voltage written `400V` or `400` (line to line, volts).
+pub fn parse_volts(text: &str) -> Result<f64, String> {
+    let t = text.trim().trim_end_matches(['V', 'v']).trim();
+    match t.replace(',', ".").parse::<f64>() {
+        Ok(v) if v.is_finite() && (12.0..=100_000.0).contains(&v) => Ok(v),
+        _ => Err(format!(
+            "\"{}\" is not a voltage: volts, for example 400V",
+            text.trim()
+        )),
+    }
+}
+
+/// Among rows for the same pair, the one that applies at `volts`: the
+/// lowest tested voltage that is at least the circuit's, else a row with
+/// no voltage. `rows` are the candidates already filtered to the pair.
+fn pick_at<T>(rows: Vec<&T>, volts_of: impl Fn(&T) -> Option<f64>, v: f64) -> Option<&T> {
+    let mut best: Option<&T> = None;
+    for r in rows {
+        match volts_of(r) {
+            Some(tv) if tv + 1e-9 >= v => {
+                if best.is_none_or(|b| volts_of(b).is_none_or(|bv| tv < bv)) {
+                    best = Some(r);
+                }
+            }
+            Some(_) => {}
+            None => {
+                if best.is_none() {
+                    best = Some(r);
+                }
+            }
+        }
+    }
+    best
+}
+
 impl MakerTables {
+    /// The tables as they apply to a circuit of `volts` (line to line): per
+    /// pair, the row tested at the lowest voltage that is not below the
+    /// circuit's (a table for 440 V holds on a 400 V circuit, not the other
+    /// way round), else the row that states no voltage. A pair whose rows
+    /// are all tested lower is left out, so the analysis falls back to its
+    /// estimate (see [`tested_below`](MakerTables::tested_below)). Starter
+    /// rows keep their lower voltage when nothing else exists, so the
+    /// starter check can say it is tested below the circuit.
+    pub fn at_voltage(&self, volts: f64) -> MakerTables {
+        if !(volts.is_finite() && volts > 0.0) {
+            return self.clone();
+        }
+        let mut out = MakerTables::default();
+        let mut done: Vec<(String, String)> = Vec::new();
+        for r in &self.rows {
+            let key = (
+                r.upstream.trim().to_lowercase(),
+                r.downstream.trim().to_lowercase(),
+            );
+            if done.contains(&key) {
+                continue;
+            }
+            done.push(key);
+            let same_pair: Vec<&PairRow> = self
+                .rows
+                .iter()
+                .filter(|x| same(&x.upstream, &r.upstream) && same(&x.downstream, &r.downstream))
+                .collect();
+            let sel = pick_at(
+                same_pair
+                    .iter()
+                    .copied()
+                    .filter(|x| x.selectivity.is_some())
+                    .collect(),
+                |x| x.volts,
+                volts,
+            );
+            let bak = pick_at(
+                same_pair
+                    .iter()
+                    .copied()
+                    .filter(|x| x.backup.is_some())
+                    .collect(),
+                |x| x.volts,
+                volts,
+            );
+            if sel.is_some() || bak.is_some() {
+                out.rows.push(PairRow {
+                    upstream: r.upstream.clone(),
+                    downstream: r.downstream.clone(),
+                    selectivity: sel.and_then(|x| x.selectivity),
+                    backup: bak.and_then(|x| x.backup),
+                    volts: sel.or(bak).and_then(|x| x.volts),
+                });
+            }
+        }
+        let mut done: Vec<(String, String)> = Vec::new();
+        for r in &self.coordination {
+            let key = (
+                r.scpd.trim().to_lowercase(),
+                r.contactor.trim().to_lowercase(),
+            );
+            if done.contains(&key) {
+                continue;
+            }
+            done.push(key);
+            let same_pair: Vec<&CoordRow> = self
+                .coordination
+                .iter()
+                .filter(|x| same(&x.scpd, &r.scpd) && same(&x.contactor, &r.contactor))
+                .collect();
+            let best = pick_at(same_pair.clone(), |x| x.volts, volts).or_else(|| {
+                // Nothing reaches the circuit voltage: keep the highest
+                // tested one, the starter check reports it as too low.
+                same_pair
+                    .iter()
+                    .copied()
+                    .max_by(|a, b| a.volts.unwrap_or(0.0).total_cmp(&b.volts.unwrap_or(0.0)))
+            });
+            if let Some(b) = best {
+                out.coordination.push(b.clone());
+            }
+        }
+        out
+    }
+
+    /// The highest voltage the tables are tested at for this pair when every
+    /// row for it is tested below `volts` (so none applies), else `None`.
+    pub fn tested_below(&self, upstream: &str, downstream: &str, volts: f64) -> Option<f64> {
+        let rows: Vec<&PairRow> = self
+            .rows
+            .iter()
+            .filter(|r| same(&r.upstream, upstream) && same(&r.downstream, downstream))
+            .collect();
+        if rows.is_empty()
+            || rows
+                .iter()
+                .any(|r| r.volts.is_none_or(|v| v + 1e-9 >= volts))
+        {
+            return None;
+        }
+        rows.iter()
+            .filter_map(|r| r.volts)
+            .fold(None, |a: Option<f64>, v| Some(a.map_or(v, |x| x.max(v))))
+    }
+
     /// The row for a pair, matched on the type designations (case and
     /// surrounding spaces ignored).
     pub fn row(&self, upstream: &str, downstream: &str) -> Option<&PairRow> {
@@ -268,13 +418,16 @@ impl MakerTables {
     pub fn merge(&mut self, other: MakerTables) {
         for r in other.rows {
             self.rows.retain(|x| {
-                !(same(&x.upstream, &r.upstream) && same(&x.downstream, &r.downstream))
+                !(same(&x.upstream, &r.upstream)
+                    && same(&x.downstream, &r.downstream)
+                    && x.volts == r.volts)
             });
             self.rows.push(r);
         }
         for r in other.coordination {
-            self.coordination
-                .retain(|x| !(same(&x.scpd, &r.scpd) && same(&x.contactor, &r.contactor)));
+            self.coordination.retain(|x| {
+                !(same(&x.scpd, &r.scpd) && same(&x.contactor, &r.contactor) && x.volts == r.volts)
+            });
             self.coordination.push(r);
         }
     }
@@ -283,7 +436,7 @@ impl MakerTables {
     /// --pairs` reads (limits in kA or `T`):
     /// `selective,<upstream>,<downstream>,<kA|T>`,
     /// `backup,<upstream>,<downstream>,<kA|T>` and
-    /// `coordination,<scpd>,<contactor>,<1|2>[,<kA>]`. `#` starts a comment.
+    /// `coordination,<scpd>,<contactor>,<1|2>[,<kA>[,<V>]]`; every line may end with the tested voltage (`400V`, line to line). `#` starts a comment.
     /// The first bad line is named.
     pub fn from_csv(csv: &str) -> Result<MakerTables, String> {
         let mut t = MakerTables::default();
@@ -295,15 +448,17 @@ impl MakerTables {
             let err = |what: String| format!("line {}: {what}", n + 1);
             let f: Vec<&str> = line.split(',').map(str::trim).collect();
             match f.as_slice() {
-                [kind @ ("selective" | "backup"), up, down, limit]
-                    if !up.is_empty() && !down.is_empty() =>
+                [kind @ ("selective" | "backup"), up, down, limit, rest @ ..]
+                    if !up.is_empty() && !down.is_empty() && rest.len() <= 1 =>
                 {
                     let limit = parse_limit(limit).map_err(&err)?;
-                    let i = match t
-                        .rows
-                        .iter()
-                        .position(|r| same(&r.upstream, up) && same(&r.downstream, down))
-                    {
+                    let volts = match rest.first() {
+                        Some(v) => Some(parse_volts(v).map_err(&err)?),
+                        None => None,
+                    };
+                    let i = match t.rows.iter().position(|r| {
+                        same(&r.upstream, up) && same(&r.downstream, down) && r.volts == volts
+                    }) {
                         Some(i) => i,
                         None => {
                             t.rows.push(PairRow {
@@ -311,6 +466,7 @@ impl MakerTables {
                                 downstream: (*down).to_owned(),
                                 selectivity: None,
                                 backup: None,
+                                volts,
                             });
                             t.rows.len() - 1
                         }
@@ -325,14 +481,14 @@ impl MakerTables {
                     if !scpd.is_empty()
                         && !contactor.is_empty()
                         && !rest.is_empty()
-                        && rest.len() <= 2 =>
+                        && rest.len() <= 3 =>
                 {
                     let kind: u8 = rest[0]
                         .parse()
                         .ok()
                         .filter(|k| (1..=2).contains(k))
                         .ok_or_else(|| err("coordination type is 1 or 2".to_owned()))?;
-                    let ka = match rest.get(1) {
+                    let ka = match rest.get(1).filter(|k| !k.is_empty()) {
                         Some(k) => Some(
                             k.replace(',', ".")
                                 .parse::<f64>()
@@ -344,13 +500,19 @@ impl MakerTables {
                         ),
                         None => None,
                     };
-                    t.coordination
-                        .retain(|r| !(same(&r.scpd, scpd) && same(&r.contactor, contactor)));
+                    let volts = match rest.get(2) {
+                        Some(v) => Some(parse_volts(v).map_err(&err)?),
+                        None => None,
+                    };
+                    t.coordination.retain(|r| {
+                        !(same(&r.scpd, scpd) && same(&r.contactor, contactor) && r.volts == volts)
+                    });
                     t.coordination.push(CoordRow {
                         scpd: (*scpd).to_owned(),
                         contactor: (*contactor).to_owned(),
                         kind,
                         ka,
+                        volts,
                     });
                 }
                 _ => {
@@ -425,6 +587,7 @@ mod tests {
                 downstream: " iC60N C16 ".into(),
                 selectivity: Some(Limit::Amps(6000.0)),
                 backup: Some(Limit::Total),
+                volts: None,
             }],
             ..Default::default()
         };

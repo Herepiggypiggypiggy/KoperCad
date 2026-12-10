@@ -107,10 +107,10 @@ fn a_later_table_wins_a_pair_it_shares() {
 fn part_entries_parse_and_bad_ones_say_which() {
     let l = parse_limits("NSX100=T; NG125=6,5\niC60N=3").unwrap();
     assert_eq!(l.len(), 3);
-    assert_eq!(l[1], ("NG125".to_owned(), Limit::Amps(6500.0)));
+    assert_eq!(l[1], ("NG125".to_owned(), Limit::Amps(6500.0), None));
     assert!(parse_limits("NSX100").unwrap_err().contains("TYPE=kA"));
     let c = parse_coordination("3RV2021=2@50; NSX100=1").unwrap();
-    assert_eq!(c[0], ("3RV2021".to_owned(), 2, Some(50.0)));
+    assert_eq!(c[0], ("3RV2021".to_owned(), 2, Some(50.0), None));
     assert_eq!(c[1].2, None);
     assert!(parse_coordination("x=3").unwrap_err().contains("1 or 2"));
 }

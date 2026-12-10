@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 34] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -106,6 +106,8 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 34] = [
     ("locked_current_ratio", "Locked-rotor current", "x In", "7"),
     ("locked_torque_ratio", "Locked-rotor torque", "x Mn", "2"),
     ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
+    ("load_inertia_kgm2", "Load inertia", "kg m2", "0.5"),
+    ("changeover_ms", "Star-delta changeover time", "ms", "80"),
     // The maker's pair tables and the settings of an electronic trip unit
     // (Check > Protection > Map reads them).
     ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
@@ -160,9 +162,12 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "inrush_ratio"
         | "inrush_tau_s" => letter.starts_with('T'),
         // How a motor starts and what the start asks of the supply.
-        "start_method" | "locked_current_ratio" | "locked_torque_ratio" | "load_torque_ratio" => {
-            letter.starts_with('M')
-        }
+        "start_method"
+        | "locked_current_ratio"
+        | "locked_torque_ratio"
+        | "load_torque_ratio"
+        | "load_inertia_kgm2"
+        | "changeover_ms" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -2350,7 +2355,13 @@ mod start_input_tests {
 
     #[test]
     fn a_motor_shows_its_starting_inputs_and_other_codes_do_not() {
-        for key in ["start_method", "locked_current_ratio", "load_torque_ratio"] {
+        for key in [
+            "start_method",
+            "locked_current_ratio",
+            "load_torque_ratio",
+            "load_inertia_kgm2",
+            "changeover_ms",
+        ] {
             assert!(input_applies(key, "M", false), "{key}");
             assert!(!input_applies(key, "Q", true), "{key}");
         }
