@@ -408,6 +408,13 @@ pub struct FaultSpec {
     pub number: Option<String>,
     #[serde(default)]
     pub potential: Option<String>,
+    /// For `safety_test`: the name of the safety function (Check > Safety functions).
+    #[serde(default)]
+    pub function: Option<String>,
+    /// For `safety_test`: the id of one fault test of that function's validation plan
+    /// (`fault:weld:-K1`, `fault:open:-S0`, ...).
+    #[serde(default)]
+    pub test: Option<String>,
     /// A welded make contact keeps the device's break contacts open (mirror contacts).
     #[serde(default)]
     pub mirror: bool,
@@ -425,6 +432,11 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("phase_lost", &["potential"]),
     ("earth_fault", &["at"]),
     ("short_to", &["at", "potential"]),
+    ("safety_test", &["function", "test"]),
+    ("plc_output_dead", &["at"]),
+    ("plc_output_stuck_on", &["at"]),
+    ("plc_input_dead", &["at"]),
+    ("plc_input_stuck_on", &["at"]),
 ];
 
 impl FaultSpec {
@@ -443,6 +455,8 @@ impl FaultSpec {
                 "device" => &self.device,
                 "at" => &self.at,
                 "number" => &self.number,
+                "function" => &self.function,
+                "test" => &self.test,
                 _ => &self.potential,
             };
             if have.as_deref().is_none_or(|v| v.trim().is_empty()) {
@@ -1134,6 +1148,41 @@ mod tests {
                 .is_some_and(|p| p.contains("needs `device`"))
         );
         assert!(Lesson::parse(&text.replace("at = ", "where = ")).is_err());
+    }
+
+    #[test]
+    fn a_safety_test_fault_names_the_function_and_the_test() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"safety_test\", function = \"Stop\", test = \"fault:weld:-K1\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        assert!(lesson.steps.last().unwrap().plant[0].problem().is_none());
+        let bad = text.replace(", test = \"fault:weld:-K1\"", "");
+        assert!(
+            Lesson::parse(&bad).unwrap().steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `test`"))
+        );
+    }
+
+    #[test]
+    fn plc_channel_faults_are_planted_by_the_pin_of_the_channel() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"plc_input_dead\", at = \"-A1:I0.1\" }}, \
+             {{ defect = \"plc_output_stuck_on\", at = \"-A1:Q0.0\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let plant = &lesson.steps.last().unwrap().plant;
+        assert!(plant.iter().all(|f| f.problem().is_none()));
+        assert_eq!(plant[0].names(), ["-A1:I0.1", "-A1"]);
+        let bad = text.replace("at = \"-A1:I0.1\"", "device = \"-A1\"");
+        assert!(
+            Lesson::parse(&bad).unwrap().steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `at`"))
+        );
     }
 
     #[test]

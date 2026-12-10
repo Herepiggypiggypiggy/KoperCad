@@ -114,6 +114,25 @@ impl DefectsLive {
         }
     }
 
+    /// The defect set resolved against this drawing (made when it is not yet), `None` when
+    /// nothing is injected. For a PLC program that is scanning: it needs the faulted drawing
+    /// and the faults, not a settled circuit.
+    pub(super) fn prepare(&mut self, project: &Project) -> Option<&Prepared> {
+        if self.set.is_empty() {
+            return None;
+        }
+        let fresh = matches!(&self.prepared, Some((rev, generation, _))
+            if *rev == project.revision() && *generation == self.generation);
+        if !fresh {
+            self.prepared = Some((
+                project.revision(),
+                self.generation,
+                self.set.prepare(project),
+            ));
+        }
+        self.prepared.as_ref().map(|(_, _, p)| p)
+    }
+
     /// The names (device tags, pins, wire numbers, supplies) the injected defects sit on:
     /// what a lesson's `fault` check looks at.
     pub(super) fn fault_names(&self) -> BTreeSet<String> {
@@ -126,26 +145,12 @@ impl DefectsLive {
     }
 
     /// Puts a lesson's fault into the plant (once; planting it again changes nothing).
-    pub(super) fn plant(&mut self, spec: &novo_learn::lesson::FaultSpec) -> Result<(), String> {
-        if let Some(why) = spec.problem() {
-            return Err(why);
-        }
-        let mut object = serde_json::Map::new();
-        object.insert("defect".into(), spec.defect.clone().into());
-        for (key, value) in [
-            ("device", &spec.device),
-            ("pin", &spec.pin),
-            ("at", &spec.at),
-            ("number", &spec.number),
-            ("potential", &spec.potential),
-        ] {
-            if let Some(v) = value {
-                object.insert(key.into(), v.clone().into());
-            }
-        }
-        object.insert("mirror".into(), spec.mirror.into());
-        let defect: Defect = serde_json::from_value(object.into())
-            .map_err(|e| format!("fault `{}`: {e}", spec.defect))?;
+    pub(super) fn plant(
+        &mut self,
+        project: &Project,
+        spec: &novo_learn::lesson::FaultSpec,
+    ) -> Result<(), String> {
+        let defect = defect_for(project, spec)?;
         let before = self.set.defects().len();
         if !self.masked.contains(&defect) {
             self.masked.push(defect.clone());
@@ -387,6 +392,49 @@ impl DefectsLive {
         }
         rec.last_poles = Some(poles.clone());
     }
+}
+
+/// The defect a lesson's fault stands for. `safety_test` takes the fault of one test of a
+/// safety function's validation plan (Check > Safety functions), so a lesson injects exactly
+/// what the validation pre-test injects and follows the plan when the plan changes.
+fn defect_for(project: &Project, spec: &novo_learn::lesson::FaultSpec) -> Result<Defect, String> {
+    if let Some(why) = spec.problem() {
+        return Err(why);
+    }
+    if spec.defect == "safety_test" {
+        let (name, test) = (
+            spec.function.as_deref().unwrap_or_default(),
+            spec.test.as_deref().unwrap_or_default(),
+        );
+        let function = novo_checks::safety::functions(project)
+            .into_iter()
+            .find(|f| f.name == name)
+            .ok_or_else(|| format!("no safety function `{name}` in this project"))?;
+        let tests = novo_checks::validation::plan(project, &function);
+        let found = tests.iter().find(|t| t.id == test).ok_or_else(|| {
+            let ids: Vec<&str> = tests.iter().map(|t| t.id.as_str()).collect();
+            format!("`{name}` has no test `{test}` (it has {})", ids.join(", "))
+        })?;
+        return found
+            .defect
+            .clone()
+            .ok_or_else(|| format!("test `{test}` of `{name}` injects no fault"));
+    }
+    let mut object = serde_json::Map::new();
+    object.insert("defect".into(), spec.defect.clone().into());
+    for (key, value) in [
+        ("device", &spec.device),
+        ("pin", &spec.pin),
+        ("at", &spec.at),
+        ("number", &spec.number),
+        ("potential", &spec.potential),
+    ] {
+        if let Some(v) = value {
+            object.insert(key.into(), v.clone().into());
+        }
+    }
+    object.insert("mirror".into(), spec.mirror.into());
+    serde_json::from_value(object.into()).map_err(|e| format!("fault `{}`: {e}", spec.defect))
 }
 
 /// A defect as the lesson format writes it.

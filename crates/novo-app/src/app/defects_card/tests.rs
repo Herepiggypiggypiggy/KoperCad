@@ -264,6 +264,23 @@ fn an_injected_defect_is_a_status_bar_chip() {
     assert_eq!(chip.command, "sim.defects");
 }
 
+#[test]
+fn every_fault_kind_a_lesson_can_name_is_a_defect_the_simulator_knows() {
+    use novo_learn::lesson::{FAULT_KINDS, FaultSpec};
+    for (kind, needs) in FAULT_KINDS.iter().filter(|(k, _)| *k != "safety_test") {
+        let mut object = serde_json::Map::new();
+        object.insert("defect".into(), (*kind).into());
+        for key in *needs {
+            object.insert((*key).into(), "x:1".into());
+        }
+        let spec: FaultSpec = serde_json::from_value(object.into()).unwrap();
+        let mut live = super::DefectsLive::default();
+        live.plant(Document::default().project(), &spec)
+            .unwrap_or_else(|e| panic!("{kind} is a lesson kind but not a defect: {e}"));
+        assert_eq!(live.set.defects().len(), 1, "{kind}");
+    }
+}
+
 fn lesson_fault() -> novo_learn::lesson::FaultSpec {
     novo_learn::lesson::FaultSpec {
         defect: "conductor_open".into(),
@@ -272,6 +289,8 @@ fn lesson_fault() -> novo_learn::lesson::FaultSpec {
         at: Some("-K1:A1".into()),
         number: None,
         potential: None,
+        function: None,
+        test: None,
         mirror: false,
     }
 }
@@ -279,7 +298,8 @@ fn lesson_fault() -> novo_learn::lesson::FaultSpec {
 #[test]
 fn a_fault_a_lesson_planted_is_not_named_until_it_is_repaired() {
     let mut d = super::DefectsLive::default();
-    d.plant(&lesson_fault()).unwrap();
+    d.plant(&Document::default().project().clone(), &lesson_fault())
+        .unwrap();
     let (count, label) = d.summary().expect("one defect");
     assert_eq!(count, 1);
     assert_eq!(label, "hidden fault", "the status strip does not name it");
@@ -293,7 +313,8 @@ fn a_fault_a_lesson_planted_is_not_named_until_it_is_repaired() {
     assert!(was.contains("-K1:A1"), "{was}");
 
     // Ending the lesson (repair everything) leaves no note behind.
-    d.plant(&lesson_fault()).unwrap();
+    d.plant(&Document::default().project().clone(), &lesson_fault())
+        .unwrap();
     d.repair_all();
     assert!(d.revealed.is_none() && d.masked.is_empty());
 }
@@ -307,4 +328,63 @@ fn a_defect_the_user_injects_is_named_as_before() {
     assert!(!d.any_masked());
     let (_, label) = d.summary().unwrap();
     assert!(label.contains("-K1"), "{label}");
+}
+
+#[test]
+fn a_lesson_can_plant_the_fault_a_safety_validation_test_injects() {
+    use novo_checks::safety::{Basis, Block, PartRef, Role, SafetyFunction};
+    use novo_learn::lesson::FaultSpec;
+    let (mut doc, mut live) = starter();
+    let part = |d: &str| PartRef {
+        name: d.into(),
+        device: Some(d.into()),
+        basis: Basis::B10d,
+        value: Some(1.0e6),
+        response_ms: None,
+    };
+    let mut f = SafetyFunction::new("Stop");
+    f.kind = "other".into();
+    f.blocks = vec![
+        Block {
+            channel1: vec![part("-S0")],
+            ..Block::new(Role::Sensor, "Stop")
+        },
+        Block {
+            channel1: vec![part("-K1")],
+            ..Block::new(Role::Actuator, "Contactor")
+        },
+    ];
+    doc.transact("Safety functions", |tx| {
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            novo_checks::safety::encode(&[f.clone()]),
+        )
+    })
+    .unwrap();
+    let spec = |test: &str| -> FaultSpec {
+        serde_json::from_value(serde_json::json!({
+            "defect": "safety_test", "function": "Stop", "test": test
+        }))
+        .unwrap()
+    };
+    live.defects
+        .plant(doc.project(), &spec("fault:weld:-K1"))
+        .unwrap();
+    assert!(
+        live.defects.fault_names().contains("-K1"),
+        "the plan's welded contactor"
+    );
+    let err = live
+        .defects
+        .plant(doc.project(), &spec("fault:nothing"))
+        .unwrap_err();
+    assert!(
+        err.contains("has no test") && err.contains("fault:weld:-K1"),
+        "{err}"
+    );
+    let mut other = spec("trigger");
+    other.function = Some("Missing".into());
+    let err = live.defects.plant(doc.project(), &other).unwrap_err();
+    assert!(err.contains("no safety function"), "{err}");
 }
