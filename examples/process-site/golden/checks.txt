@@ -1,1 +1,1 @@
-Info check.same_short_tag: -X1 is used under =PRS+CAB2, =PRS+CAB3, =PRS+CAB4, =PRS+CAB5, =PRS+CAB6, =PRS+CAB7: separate devices
+Info check.same_short_tag: -X1 is used under =PRS+CAB2, =PRS+CAB3, =PRS+CAB4, =PRS+CAB5, =PRS+CAB6, =PRS+CAB7, =PRS+CAB8: separate devices

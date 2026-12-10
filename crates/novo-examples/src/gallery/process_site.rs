@@ -1,4 +1,4 @@
-//! The process site example: a whole small site in one cabinet lineup of seven sections of up to eight motors. Its source is
+//! The process site example: a whole small site in one cabinet lineup of eight sections of up to eight motors. Its source is
 //! the spec folder `examples/process-site/` (made by `scripts/examples/gen_feeder_plant.py`), built by the generic
 //! builder; every section's enclosure is derived from its parts.
 //! Illustrative: sizes and ratings are planning values, not a verified design.

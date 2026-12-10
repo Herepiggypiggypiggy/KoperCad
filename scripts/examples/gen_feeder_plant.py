@@ -63,19 +63,20 @@ PRESETS = {
         name="Process site (example)", plant="=PRS", ik_ka=50.0, switch="SD-3P-400A", switch_a=400,
         supply_mm2=120.0, supply_cable="CABLE-5G120",
         description="A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V "
-        "supply, and six feeder sections of eight motors each, 48 motors in all (raw water and process pumps and blowers on "
+        "supply, and seven feeder sections of eight motors (four in each blower hall), 48 motors in all (raw water and process pumps and blowers on "
         "frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own "
-        "enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries and busbar; one "
+        "enclosure (+CAB1 to +CAB8), sized from its parts, heat-checked and given its own cable entries and busbar; one "
         "emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter "
         "catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths "
         "are planning values to replace with your own. Illustration only, not a verified design.",
         psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
         sections=[("+CAB2", "Raw water pumps", [VFD22(8, "Raw water pump", 48.0)]),
                   ("+CAB3", "Process pumps", [VFD22(8, "Process pump", 36.0)]),
-                  ("+CAB4", "Blowers", [VFD75(8, "Blower", 28.0)]),
-                  ("+CAB5", "Mixers and scrapers", [DOL4(8, "Mixer", 40.0)]),
-                  ("+CAB6", "Conveyors", [DOL22(8, "Conveyor", 52.0)]),
-                  ("+CAB7", "Fans and utilities", [DOL4(4, "Extraction fan", 32.0), DOL22(4, "Utility drive", 24.0)])]),
+                  ("+CAB4", "Blowers hall A", [VFD75(4, "Blower", 28.0)]),
+                  ("+CAB5", "Blowers hall B", [VFD75(4, "Blower", 28.0)]),
+                  ("+CAB6", "Mixers and scrapers", [DOL4(8, "Mixer", 40.0)]),
+                  ("+CAB7", "Conveyors", [DOL22(8, "Conveyor", 52.0)]),
+                  ("+CAB8", "Fans and utilities", [DOL4(4, "Extraction fan", 32.0), DOL22(4, "Utility drive", 24.0)])]),
 }
 
 

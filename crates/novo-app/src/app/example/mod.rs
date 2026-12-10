@@ -146,7 +146,7 @@ impl NovoApp {
         );
     }
 
-    /// The process site example (very large): a cabinet lineup of seven sections, 48 motors, 24 on drives.
+    /// The process site example (very large): a cabinet lineup of eight sections, 48 motors, 24 on drives.
     pub(super) fn open_process_site_example(&mut self) {
         self.open_built_example(
             self::process_site::PROCESS_SITE_EXAMPLE_NAME,

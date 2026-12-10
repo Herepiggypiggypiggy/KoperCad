@@ -19,24 +19,30 @@ busbar_a = 250.0
 
 [[section]]
 location = "+CAB4"
-description = "Blowers"
+description = "Blowers hall A"
 auto_entries = true
 busbar_a = 250.0
 
 [[section]]
 location = "+CAB5"
-description = "Mixers and scrapers"
+description = "Blowers hall B"
 auto_entries = true
 busbar_a = 250.0
 
 [[section]]
 location = "+CAB6"
-description = "Conveyors"
+description = "Mixers and scrapers"
 auto_entries = true
 busbar_a = 250.0
 
 [[section]]
 location = "+CAB7"
+description = "Conveyors"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB8"
 description = "Fans and utilities"
 auto_entries = true
 busbar_a = 250.0

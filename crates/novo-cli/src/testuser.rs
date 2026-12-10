@@ -582,7 +582,7 @@ impl Server {
             ) {
                 format!(
                     "app gone: no answer within {} s (one frame, or a command, took that long): {e}",
-                    READ_TIMEOUT.as_secs()
+                    read_timeout().as_secs()
                 )
             } else {
                 format!("app gone: {e}")
@@ -618,7 +618,7 @@ impl Server {
         let stream = TcpStream::connect(("127.0.0.1", port))
             .map_err(|e| format!("cannot connect to the app on port {port}: {e}"))?;
         stream
-            .set_read_timeout(Some(READ_TIMEOUT))
+            .set_read_timeout(Some(self.opts.set_read_timeout_from_env()))
             .map_err(|e| e.to_string())?;
         let mut reader = BufReader::new(stream.try_clone().map_err(|e| e.to_string())?);
         let mut hello = stream.try_clone().map_err(|e| e.to_string())?;
@@ -1116,6 +1116,30 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// How long one reply from the app may take before the control socket gives up.
 const READ_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// The longest the app may stay silent for one command, in whole seconds. A scenario that opens a
+/// very large example on the UI thread raises it with `@env KOPERCAD_QA_READ_TIMEOUT_S=240`.
+static READ_TIMEOUT_S: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(60);
+
+fn read_timeout() -> Duration {
+    Duration::from_secs(READ_TIMEOUT_S.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+impl TestUser {
+    /// Reads the scenario's `KOPERCAD_QA_READ_TIMEOUT_S` (never below the default) and returns the timeout.
+    fn set_read_timeout_from_env(&self) -> Duration {
+        let secs = self
+            .env
+            .iter()
+            .find(|(k, _)| k == "KOPERCAD_QA_READ_TIMEOUT_S")
+            .and_then(|(_, v)| v.parse::<u64>().ok())
+            .map_or(READ_TIMEOUT.as_secs(), |s| {
+                s.clamp(READ_TIMEOUT.as_secs(), 600)
+            });
+        READ_TIMEOUT_S.store(secs, std::sync::atomic::Ordering::Relaxed);
+        read_timeout()
+    }
+}
 
 /// Most frames asked of the app in one `wait` request.
 const WAIT_CHUNK: u32 = 50;

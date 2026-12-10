@@ -1,6 +1,7 @@
 @title Example gate: Process site (example)
 @area Examples
 @env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_QA_READ_TIMEOUT_S=300
 # G-visual of docs/examples/PIPELINE.md: first page, cabinet, 3D and live view, layout checked at each stop.
 fresh
 wait 10
