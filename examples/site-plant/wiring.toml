@@ -1,1 +1,217 @@
-# Every wire of this example is drawn by a block (supply, feeders).
+# The feeders are drawn by blocks; the wires below are the 24 V control link between sections.
+
+[[wire]]
+page = "14"
+from = "lf00:1"
+to = "ls00:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls00:2"
+to = "lr00:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr00:2"
+to = "lg00:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf01:1"
+to = "ls01:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls01:2"
+to = "lr01:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr01:2"
+to = "lg01:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf10:1"
+to = "ls10:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls10:2"
+to = "lr10:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr10:2"
+to = "lg10:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf11:1"
+to = "ls11:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls11:2"
+to = "lr11:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr11:2"
+to = "lg11:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf20:1"
+to = "ls20:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls20:2"
+to = "lr20:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr20:2"
+to = "lg20:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf21:1"
+to = "ls21:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls21:2"
+to = "lr21:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr21:2"
+to = "lg21:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf30:1"
+to = "ls30:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls30:2"
+to = "lr30:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr30:2"
+to = "lg30:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf31:1"
+to = "ls31:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls31:2"
+to = "lr31:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr31:2"
+to = "lg31:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf40:1"
+to = "ls40:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls40:2"
+to = "lr40:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr40:2"
+to = "lg40:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf41:1"
+to = "ls41:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls41:2"
+to = "lr41:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr41:2"
+to = "lg41:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf50:1"
+to = "ls50:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls50:2"
+to = "lr50:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr50:2"
+to = "lg50:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lf51:1"
+to = "ls51:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "ls51:2"
+to = "lr51:1"
+mm2 = 1.5
+
+[[wire]]
+page = "14"
+from = "lr51:2"
+to = "lg51:1"
+mm2 = 1.5

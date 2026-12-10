@@ -883,6 +883,8 @@ impl NovoApp {
 }
 
 #[cfg(test)]
+mod perf_tests;
+#[cfg(test)]
 mod tests;
 
 #[cfg(test)]
