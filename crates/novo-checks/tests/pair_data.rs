@@ -1,11 +1,11 @@
 //! Maker pair-table data on the parts of the project and in CSV.
 
 use novo_checks::protection::devices::{Limit, MakerTables};
-use novo_checks::protection::map::{starter_rows, SelectivityMap, StarterVerdict};
-use novo_checks::protection::model::{Study, SUPPLY_SHORT_CIRCUIT_KA};
+use novo_checks::protection::map::{SelectivityMap, StarterVerdict, starter_rows};
+use novo_checks::protection::model::{SUPPLY_SHORT_CIRCUIT_KA, Study};
 use novo_checks::protection::pairs::{parse_coordination, parse_limits, project_tables};
 use novo_checks::protection::selectivity::Settings;
-use novo_checks::{check, ProblemKind};
+use novo_checks::{ProblemKind, check};
 use novo_core::{Device, DeviceId, Document, Value};
 use novo_tests::motor_starter;
 
