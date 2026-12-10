@@ -121,7 +121,7 @@ struct Words {
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if !self.learn.card_on() {
+        if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
             return;

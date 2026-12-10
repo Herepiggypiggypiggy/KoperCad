@@ -37,28 +37,34 @@ fn count(names: &[String], label: &str) -> usize {
 
 fn open_window(lv: &mut Lv, path: Option<String>, track: Option<String>) {
     lv.d.app.learn.window = true;
+    lv.d.app.learn.all_lessons = false;
     lv.d.app.learn.only_path = path;
     lv.d.app.learn.only_track = track;
 }
 
 #[test]
-fn the_learn_window_has_one_way_home_on_every_page() {
+fn the_learn_space_has_one_way_home_on_the_lists_and_none_on_the_tiles() {
     let mut lv = Lv::start("placing-parts");
     let path = lv.d.app.learn.catalog.paths[0].id.clone();
     let track = lv.d.app.learn.catalog.tracks[0].id.clone();
-    for (path, track) in [(None, None), (Some(path), None), (None, Some(track))] {
-        open_window(&mut lv, path.clone(), track.clone());
-        let n = names(&mut lv);
-        assert_eq!(
-            count(&n, "home"),
-            1,
-            "one Home on {path:?} {track:?}: {n:?}"
-        );
-        assert!(
-            !n.iter().any(|l| l.contains("back to home")),
-            "no second way home: {n:?}"
-        );
+    // The home page is the four tiles; the course page goes up with its back
+    // button; the topic list has the rail's Home, once.
+    open_window(&mut lv, None, None);
+    let n = names(&mut lv);
+    assert_eq!(count(&n, "home"), 0, "the tiles are home: {n:?}");
+    for t in ["lead", "tin", "aluminium", "koper"] {
+        assert_eq!(count(&n, t), 1, "one tile for {t}: {n:?}");
     }
+    open_window(&mut lv, Some(path), None);
+    let n = names(&mut lv);
+    assert_eq!(count(&n, "home"), 0, "{n:?}");
+    open_window(&mut lv, None, Some(track));
+    let n = names(&mut lv);
+    assert_eq!(count(&n, "home"), 1, "{n:?}");
+    assert!(
+        !n.iter().any(|l| l.contains("back to home")),
+        "no second way home: {n:?}"
+    );
 }
 
 #[test]
@@ -116,23 +122,35 @@ fn a_finished_card_ends_in_one_close_and_one_list() {
 }
 
 #[test]
-fn the_rail_lists_the_four_programmes_and_each_page_draws_its_courses() {
+fn the_home_has_four_level_tiles_and_a_level_page_draws_its_courses() {
     let mut lv = Lv::start("placing-parts");
     open_window(&mut lv, None, None);
     let n = names(&mut lv);
     for programme in ["lead", "tin", "aluminium", "koper"] {
-        assert!(
-            n.iter().any(|l| l.starts_with(programme)),
-            "{programme}: {n:?}"
-        );
+        assert!(n.iter().any(|l| l == programme), "{programme}: {n:?}");
     }
+    assert!(n.iter().any(|l| l == "all lessons"), "{n:?}");
+    assert!(n.iter().any(|l| l == "continue"), "{n:?}");
     click(&mut lv, "koper");
     assert_eq!(lv.d.app.learn.programme.as_deref(), Some("koper"));
     let n = names(&mut lv);
-    // The page draws its ladder, one rung per programme.
-    for rung in ["lead 1xx", "tin 2xx", "aluminium 3xx", "koper 4xx"] {
-        assert!(n.iter().any(|l| l == rung), "{rung}: {n:?}");
-    }
+    // The page draws its courses on the path, first one by name.
+    assert!(n.iter().any(|l| l == "design review"), "{n:?}");
+    // The metal of the level, not a ladder of rungs.
+    assert!(!n.iter().any(|l| l == "lead 1xx"), "{n:?}");
+}
+
+#[test]
+fn all_lessons_opens_the_lists_and_home_returns_to_the_tiles() {
+    let mut lv = Lv::start("placing-parts");
+    open_window(&mut lv, None, None);
+    click(&mut lv, "all lessons");
+    assert!(lv.d.app.learn.all_lessons);
+    let n = names(&mut lv);
+    assert_eq!(count(&n, "home"), 1, "{n:?}");
+    click(&mut lv, "home");
+    assert!(!lv.d.app.learn.all_lessons);
+    assert!(lv.d.app.learn.window);
 }
 
 #[test]

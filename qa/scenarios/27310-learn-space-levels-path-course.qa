@@ -1,0 +1,37 @@
+@title Learn space: four levels, the path, a course and all lessons
+@area Learn
+@env KOPERCAD_MENU_NAMES=1
+# Learn is a place of its own (a tab beside the workspaces), not a popup.
+# Guard: on a build without the Learn tab the first click fails.
+shot start-screen
+check_layout
+click_text Learn
+wait 20
+shot home
+expect "Koper"
+expect "All lessons"
+expect "Continue"
+check_layout
+click_text Koper
+wait 20
+shot koper-level
+check_layout
+key Escape
+wait 10
+click_text Lead
+wait 20
+shot lead-level
+check_layout
+click_text "Open course"
+wait 20
+shot first-hour-course
+check_layout
+key Escape
+wait 10
+click_text "All lessons"
+wait 20
+shot all-lessons
+check_layout
+click_text Home
+wait 10
+shot home-again

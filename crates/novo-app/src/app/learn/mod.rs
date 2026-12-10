@@ -157,6 +157,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "switcher.view3d",
     "switcher.reports",
     "switcher.commissioning",
+    "switcher.learn",
     "outline.pages",
     "outline.toggle",
     "page.switcher",
@@ -256,6 +257,15 @@ pub(crate) struct LearnState {
     pub(in crate::app) hidden: bool,
     /// The Learn window is open.
     pub(in crate::app) window: bool,
+    /// The Learn space shows the All lessons page.
+    pub(in crate::app) all_lessons: bool,
+    /// The course picked on the level page (index in its programme).
+    pub(in crate::app) space_sel: Option<usize>,
+    /// The lesson picked on the course page.
+    pub(in crate::app) space_lesson: Option<String>,
+    /// What the Learn space asked for this frame: a lesson to start (and
+    /// whether it is a resume), Reload, Reset progress.
+    pub(in crate::app) space_pending: (Option<(String, bool)>, bool, bool),
     pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
     pub(in crate::app) only_track: Option<String>,
@@ -339,6 +349,10 @@ impl LearnState {
             run: None,
             hidden: false,
             window: false,
+            all_lessons: false,
+            space_sel: None,
+            space_lesson: None,
+            space_pending: (None, false, false),
             filter: String::new(),
             only_track: None,
             only_path: None,

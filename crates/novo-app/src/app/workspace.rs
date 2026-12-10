@@ -244,15 +244,22 @@ impl NovoApp {
         let mut right = start.x;
         ui.spacing_mut().item_spacing.x = 2.0;
         ui.add_space(2.0);
-        for workspace in Workspace::ALL {
-            let reason = self.workspace_unavailable(workspace);
-            let current = workspace == self.workspace;
+        // The five workspaces, then Learn: a place of its own that takes the
+        // whole window but is not one of the workspaces (it has no panels).
+        let chips = Workspace::ALL.map(Some).into_iter().chain([None]);
+        for chip in chips {
+            let reason = chip.and_then(|w| self.workspace_unavailable(w));
+            let current = match chip {
+                Some(w) => w == self.workspace && !self.learn.window,
+                None => self.learn.window,
+            };
             let show_name = match names {
                 SegmentNames::All => true,
                 SegmentNames::Current => current,
                 SegmentNames::None => false,
             };
-            let label = workspace.label();
+            let label_text = chip.map_or_else(|| self.learn.say("learn"), |w| w.label().to_owned());
+            let label = label_text.as_str();
             let font = egui::FontId::proportional(11.5);
             let color = if reason.is_some() {
                 pal.text_tertiary
@@ -307,7 +314,11 @@ impl NovoApp {
                     egui::StrokeKind::Inside,
                 );
             }
-            workspace.glyph().paint(
+            chip.map_or(
+                novo_theme::presentation::Glyph::Phosphor(novo_theme::icons::GRADUATION_CAP),
+                |w| w.glyph(),
+            )
+            .paint(
                 ui.painter(),
                 egui::Rect::from_center_size(
                     egui::pos2(
@@ -330,14 +341,30 @@ impl NovoApp {
             }
             right = rect.right();
             if response.clicked() {
-                picked = Some(workspace);
+                match chip {
+                    Some(w) => {
+                        // Leaving Learn for a workspace.
+                        if self.learn.window {
+                            self.close_learn_space();
+                        }
+                        picked = Some(w);
+                    }
+                    None => {
+                        if self.learn.window {
+                            self.close_learn_space();
+                        } else {
+                            self.learn.window = true;
+                        }
+                    }
+                }
             }
-            let (anchor, name) = match workspace {
-                Workspace::Schematic => ("switcher.schematic", "Schematic chip"),
-                Workspace::Cabinet => ("switcher.cabinet", "Cabinet chip"),
-                Workspace::View3d => ("switcher.view3d", "3D chip"),
-                Workspace::Reports => ("switcher.reports", "Reports chip"),
-                Workspace::Commissioning => ("switcher.commissioning", "Commissioning chip"),
+            let (anchor, name) = match chip {
+                Some(Workspace::Schematic) => ("switcher.schematic", "Schematic chip"),
+                Some(Workspace::Cabinet) => ("switcher.cabinet", "Cabinet chip"),
+                Some(Workspace::View3d) => ("switcher.view3d", "3D chip"),
+                Some(Workspace::Reports) => ("switcher.reports", "Reports chip"),
+                Some(Workspace::Commissioning) => ("switcher.commissioning", "Commissioning chip"),
+                None => ("switcher.learn", "Learn chip"),
             };
             self.anchor(anchor, response.rect, name);
             if let Some(reason) = reason {

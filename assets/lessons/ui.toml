@@ -479,3 +479,77 @@ text_nl = "Warmte binnen grenzen (schatting)"
 [gate_calcs]
 text = "Calculations pass"
 text_nl = "Berekeningen kloppen"
+
+# The Learn space (full-screen Learn: levels, path, course).
+
+[space_all_lessons]
+text = "All lessons"
+text_nl = "Alle lessen"
+
+[space_back_home]
+text = "Learn"
+text_nl = "Leren"
+
+[space_open]
+text = "Open"
+text_nl = "Openen"
+
+[space_open_course]
+text = "Open course"
+text_nl = "Cursus openen"
+
+[space_sub_lead]
+text = "Foundations"
+text_nl = "Basis"
+
+[space_sub_tin]
+text = "Practitioner"
+text_nl = "Vakman"
+
+[space_sub_aluminium]
+text = "Professional"
+text_nl = "Professional"
+
+[space_sub_koper]
+text = "Mastery"
+text_nl = "Meesterschap"
+
+[space_level_n]
+text = "Level {n}"
+text_nl = "Niveau {n}"
+
+[space_courses_n]
+text = "{n} courses"
+text_nl = "{n} cursussen"
+
+[space_lessons_done]
+text = "{done} of {total} lessons"
+text_nl = "{done} van {total} lessen"
+
+[space_course_of]
+text = "COURSE {n} OF {total}"
+text_nl = "CURSUS {n} VAN {total}"
+
+[space_course_size]
+text = "{n} lessons · about {min} min"
+text_nl = "{n} lessen · ca. {min} min"
+
+[space_minutes]
+text = "{n} min"
+text_nl = "{n} min"
+
+[space_next_lesson]
+text = "NEXT · LESSON {n}"
+text_nl = "VOLGENDE · LES {n}"
+
+[space_lesson_n]
+text = "LESSON {n}"
+text_nl = "LES {n}"
+
+[space_again]
+text = "Again"
+text_nl = "Opnieuw"
+
+[space_help]
+text = "Pick a level to see its courses. The path splits where two courses can be taken in either order; a double click opens a course. All lessons lists every lesson by topic and level, and Continue picks up where you stopped."
+text_nl = "Kies een niveau om de cursussen te zien. Het pad splitst waar twee cursussen in willekeurige volgorde kunnen; dubbelklikken opent een cursus. Alle lessen toont elke les per onderwerp en niveau, en Doorgaan gaat verder waar je gebleven was."
