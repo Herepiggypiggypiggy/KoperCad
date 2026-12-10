@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use novo_core::{DeviceId, Endpoint, NetId, Netlist, Project, SymbolInstance};
 
-use crate::safety::{Basis, Block, PartRef, Role, SafetyFunction};
+use crate::safety::{Basis, Block, PartRef, Role, SafetyFunction, device_number};
 use crate::standards::symbols::{Class, class_of, is_break_contact};
 
 /// DCavg for inputs wired on two separate relay inputs: the cautious value.
@@ -30,6 +30,13 @@ pub const DC_TWO_CHANNEL_INPUT: f64 = 60.0;
 /// into the relay's reset path (ISO 13849-1 table E.1, monitoring of
 /// contactors by a break contact).
 pub const DC_MONITORED_OUTPUT: f64 = 99.0;
+
+/// Relay part or device property: DCavg in percent that the relay's own input
+/// diagnostics reach (cross-circuit detection, pulsed outputs), from its data sheet.
+pub const RELAY_DC_INPUT: &str = "dc_input_percent";
+/// Relay part or device property: the largest fuse in amperes the data sheet
+/// allows in front of the safety contacts (welding protection).
+pub const RELAY_MAX_FUSE_A: &str = "max_fuse_a";
 
 /// One proposed safety function and what it is based on.
 #[derive(Debug, Clone, PartialEq)]
@@ -303,6 +310,14 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                 "Only one input channel is wired: one channel, category 1, no diagnostics".into(),
             );
         }
+        if two_channel
+            && let Some(dc) = device_number(project, relay, RELAY_DC_INPUT).filter(|d| *d <= 99.9)
+        {
+            sensor.dc_percent = dc;
+            notes.push(format!(
+                "DCavg of the inputs is {dc} % from the data of {relay_tag}"
+            ));
+        }
         let mut logic = Block::new(Role::Logic, "Safety relay");
         logic.channel1 = vec![part(project, relay)];
         logic.category = sensor.category.clone();
@@ -315,6 +330,30 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                         tag_of(project, device)
                     ));
                 }
+            }
+        }
+        if let Some(max) = device_number(project, relay, RELAY_MAX_FUSE_A) {
+            let mut guards: Vec<f64> = Vec::new();
+            let mut found = false;
+            for net in &outputs {
+                for (device, other) in devices_on(project, &netlist, *net, relay) {
+                    if matches!(
+                        class_of(&other),
+                        Class::Fuse | Class::FuseSwitch | Class::Breaker
+                    ) {
+                        found = true;
+                        guards.extend(project.rated_current_a(device));
+                    }
+                }
+            }
+            if !found {
+                notes.push(format!(
+                    "No fuse or breaker is drawn on the safety contacts of {relay_tag}; its data sheet allows at most {max} A"
+                ));
+            } else if let Some(big) = guards.iter().copied().find(|a| *a > max) {
+                notes.push(format!(
+                    "A {big} A protective device on the safety contacts of {relay_tag} is above the {max} A its data sheet allows"
+                ));
             }
         }
         let coils: Vec<DeviceId> = coils_from(project, &netlist, relay, &outputs, 3)

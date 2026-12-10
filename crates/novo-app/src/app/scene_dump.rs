@@ -458,6 +458,19 @@ impl NovoApp {
                 "scale": vp.zoom,
             });
         }
+        // Where the controls a lesson points at (`ui_click` anchors) are drawn now, as window
+        // points, for `click_anchor` of the QA harness: id -> [x, y] of the middle. A control
+        // folded away is listed under the control that opens it (the lesson's own fallback).
+        let mut anchors = serde_json::Map::new();
+        for id in self.learn_anchor_ids() {
+            if let Some(r) = self.learn_anchor(&id) {
+                let c = r.center();
+                anchors.insert(id, json!([c.x, c.y]));
+            }
+        }
+        if !anchors.is_empty() {
+            dump["learn_anchors"] = serde_json::Value::Object(anchors);
+        }
         dump
     }
 }

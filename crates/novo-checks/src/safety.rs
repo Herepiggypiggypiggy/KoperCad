@@ -485,16 +485,8 @@ pub fn find_device(project: &Project, tag: &str) -> Option<DeviceId> {
     }
 }
 
-/// B10d or MTTFd from a device or, failing that, its parts.
-fn device_data(project: &Project, device: DeviceId, basis: Basis) -> Option<f64> {
-    let key = match basis {
-        Basis::B10d => B10D_CYCLES,
-        Basis::Mttfd => MTTFD_YEARS,
-    };
-    device_number(project, device, key)
-}
-
-/// A positive number property from a device or, failing that, its parts.
+/// A number stored under `key` on a device or, failing that, on one of its
+/// parts. Text with a decimal comma is read too; zero or less is no value.
 pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let dev = project.device(device)?;
     let num = |v: &Value| match v {
@@ -513,6 +505,15 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
                 .find_map(|p| p.properties.get(key).and_then(num))
         })
         .filter(|v| *v > 0.0)
+}
+
+/// B10d or MTTFd from a device or, failing that, its parts.
+fn device_data(project: &Project, device: DeviceId, basis: Basis) -> Option<f64> {
+    let key = match basis {
+        Basis::B10d => B10D_CYCLES,
+        Basis::Mttfd => MTTFD_YEARS,
+    };
+    device_number(project, device, key)
 }
 
 /// What a part resolves to.

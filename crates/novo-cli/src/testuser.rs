@@ -251,6 +251,7 @@ impl Server {
                         "to",
                         "steps",
                         "keys",
+                        "phase",
                         "text",
                         "frames",
                         "w",
@@ -1014,8 +1015,8 @@ fn tools() -> Value {
         ),
         tool(
             "key",
-            "Press keys: \"Enter\", \"Escape\", \"ctrl+s\", \"ctrl+shift+k\", \"F2\"; several chords separated by spaces.",
-            json!({"keys": {"type": "string"}}),
+            "Press keys: \"Enter\", \"Escape\", \"ctrl+s\", \"ctrl+shift+k\", \"F2\"; several chords separated by spaces. With phase down or up the key is held or released instead of tapped.",
+            json!({"keys": {"type": "string"}, "phase": {"type": "string", "enum": ["down", "up"]}}),
             json!(["keys"])
         ),
         tool(
