@@ -18,7 +18,8 @@ use crate::lesson::{At, Lesson, SolveOp, Status, Step, Target};
 use crate::markup::{self, Span};
 
 /// What this build offers, supplied by the application.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Registry {
     /// Every command id the command palette knows.
     pub commands: BTreeSet<String>,
@@ -26,6 +27,38 @@ pub struct Registry {
     pub anchors: BTreeSet<String>,
     /// Every signal name the shell raises (`wheel_opened`, ...).
     pub signals: BTreeSet<String>,
+}
+
+impl Registry {
+    /// The registry as the JSON file `assets/lessons/registry.json` holds it
+    /// (sorted, one entry per line, so a change is a readable diff).
+    pub fn to_json(&self) -> String {
+        let mut out = String::from("{\n");
+        let lists = [
+            ("commands", &self.commands),
+            ("anchors", &self.anchors),
+            ("signals", &self.signals),
+        ];
+        for (i, (name, set)) in lists.iter().enumerate() {
+            out.push_str(&format!("  \"{name}\": [\n"));
+            for (j, id) in set.iter().enumerate() {
+                let comma = if j + 1 < set.len() { "," } else { "" };
+                out.push_str(&format!("    {}{comma}\n", serde_json::json!(id)));
+            }
+            out.push_str(if i + 1 < lists.len() {
+                "  ],\n"
+            } else {
+                "  ]\n"
+            });
+        }
+        out.push_str("}\n");
+        out
+    }
+
+    /// Reads the file [`Registry::to_json`] writes.
+    pub fn from_json(text: &str) -> Result<Registry, String> {
+        serde_json::from_str(text).map_err(|e| e.to_string())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

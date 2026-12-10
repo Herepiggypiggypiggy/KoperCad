@@ -188,6 +188,17 @@ pub struct SafetyFunction {
     /// Fault exclusions the claim leans on, each with its reason.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fault_exclusions: Vec<FaultExclusion>,
+    /// Contacts of the input devices: `NC+NC`, `NC+NO` (diverse) or `NC`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contact_set: Option<String>,
+    /// The read-back contacts are mechanically linked (mirror or positively
+    /// driven) with the load contacts; `None` is not stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mirror_contacts: Option<bool>,
+    /// The guard is held by one guard-locking unit with one locking monitor
+    /// and no separate position switch for the door.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub single_locking_unit: bool,
 }
 
 fn is_zero(n: &u32) -> bool {
@@ -235,6 +246,9 @@ impl SafetyFunction {
             feedback: None,
             test_interval_days: None,
             fault_exclusions: Vec::new(),
+            contact_set: None,
+            mirror_contacts: None,
+            single_locking_unit: false,
         }
     }
 
@@ -282,6 +296,27 @@ impl SafetyFunction {
                     "{} devices in series on one input pair hide faults; PL e needs a read-back per device or devices with their own diagnostics",
                     self.series_devices
                 ),
+            );
+        }
+        if self.single_locking_unit {
+            lower(
+                &mut cap,
+                &mut why,
+                PerformanceLevel::D,
+                "one guard-locking unit has one locking monitor: PL d at most; PL e needs a separate position switch on the door"
+                    .to_owned(),
+            );
+        }
+        if self.feedback == Some(true) && self.mirror_contacts == Some(false) {
+            why.push(
+                "the read-back contacts are not mirror or positively driven contacts, so a welded contactor may not be seen: the feedback does not count"
+                    .to_owned(),
+            );
+        }
+        if self.contact_set.as_deref() == Some("NC") && self.series_devices < 2 {
+            why.push(
+                "one break contact per input device: one channel, a contact that fails shut is not seen"
+                    .to_owned(),
             );
         }
         if self.feedback == Some(false) {

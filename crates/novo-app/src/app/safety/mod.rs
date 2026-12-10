@@ -223,6 +223,13 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ctx,
+                    "PFHd of categories 2 to 4 is a model (estimate). The two-channel formula is \
+                     calibrated to three worked examples of IFA Report 2/2017 (17, 21, 22), not to \
+                     the table of ISO 13849-1; values can differ from SISTEMA. Check functions that \
+                     matter with SISTEMA or the standard.",
+                );
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound

@@ -134,7 +134,7 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | Lessons on spec-built examples | Partial | 14 of 67 lessons use `@example`/`@blank`; 53 use a frozen `project.json` (scorecard column `base`) |
 | Replay of every step on the live app | Built | `every_shipped_lesson_replays_*` in `novo-app`; click-only steps listed with a reason |
 | Replay that fails when an example changes under a lesson | Built | the lesson replays on the rebuilt example; a failing step names the device, pin or page it uses that the example lacks, and `kopercad-cli lesson drift` checks every lesson without the app (P4, built) |
-| Screenshots at both sizes per step | Gap | 111 QA scenarios mention learning but only a few lessons are walked by real clicks; no generator from a lesson (P3) |
+| Screenshots at both sizes per step | Built (P3) | `kopercad-cli lesson qa <id> --number <n>` generates the walk; five Start-here lessons walked at both sizes (4001 to 4005); steps real input cannot do yet are listed (docs/testing/qa-suite.md, "Lesson walks") |
 | Claims tests for every quoted number | Partial | registered in `assets/lessons/claims.toml` for 19 lessons; scorecard column `claims` flags every lesson that quotes a number or app string without one (P2) |
 | Dutch text | Partial | `dutch` column measured and ratcheted; most lessons are missing it |
 | Scorecard, queue, baseline ratchet, retire, new | Built | PR 2665 |

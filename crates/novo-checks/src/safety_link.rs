@@ -224,6 +224,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
     let mut out = Vec::new();
     for (relay, symbols) in by_relay {
         let mut notes = Vec::new();
+        let relay_tag = tag_of(project, relay);
         let mut channels: [Vec<PartRef>; 2] = [Vec::new(), Vec::new()];
         let mut outputs: BTreeSet<NetId> = BTreeSet::new();
         let mut reset_nets: BTreeSet<NetId> = BTreeSet::new();
@@ -238,6 +239,19 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                     PinGroup::Channel(c) => {
                         for (device, other) in devices_on(project, &netlist, net, relay) {
                             let class = class_of(&other);
+                            if is_relay(&other) {
+                                notes.push(format!(
+                                    "{} feeds an input of {relay_tag}: cascaded relays, the function stops when {} drops out; the cascade is one input device here",
+                                    tag_of(project, device),
+                                    tag_of(project, device)
+                                ));
+                                push_unique(
+                                    &mut channels[usize::from(c) - 1],
+                                    part(project, device),
+                                );
+                                protective = true;
+                                continue;
+                            }
                             if !is_sensor(class, &other) {
                                 notes.push(format!(
                                     "{} on {} is wired to the input but is not a stop device, so it is not taken as an input",
@@ -264,7 +278,6 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
             }
         }
         let reset_nets = loop_nets(project, &netlist, relay, &reset_nets);
-        let relay_tag = tag_of(project, relay);
         if channels.iter().all(Vec::is_empty) {
             continue;
         }
@@ -293,6 +306,16 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
         logic.channel1 = vec![part(project, relay)];
         logic.category = sensor.category.clone();
         logic.dc_percent = sensor.dc_percent.max(60.0);
+        for net in &outputs {
+            for (device, other) in devices_on(project, &netlist, *net, relay) {
+                if class_of(&other) == Class::PlcIo {
+                    notes.push(format!(
+                        "A safety contact of {relay_tag} also feeds {}: a standard PLC input is not a safety input; use a separate auxiliary contact for status",
+                        tag_of(project, device)
+                    ));
+                }
+            }
+        }
         let coils: Vec<DeviceId> = coils_from(project, &netlist, relay, &outputs, 3)
             .into_iter()
             .collect();
@@ -351,6 +374,8 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
         if !coils.is_empty() {
             f.feedback = Some(monitored);
         }
+        f.contact_set = Some(if two_channel { "NC+NC" } else { "NC" }.into());
+        f.single_locking_unit = false;
         f.series_devices = u32::try_from(channels[0].len().max(channels[1].len())).unwrap_or(0);
         out.push(Proposal {
             function: f,
