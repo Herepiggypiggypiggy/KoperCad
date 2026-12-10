@@ -49,6 +49,17 @@ fn grading_files_the_score_for_lessons_and_a_change_clears_it() {
     d.app.wb.engineering.design_review = Some(win);
     let facts = d.app.learn_facts();
     assert_eq!(facts.reviews.get("motor-starter"), Some(&score));
+
+    // Reopening the project clears the findings and with them the score.
+    let mut win = d.app.wb.engineering.design_review.take().expect("window");
+    d.app.open_flawed_project(&mut win);
+    assert!(win.rows.is_empty());
+    let facts = d.app.learn_facts();
+    assert_eq!(
+        facts.reviews.get("motor-starter"),
+        None,
+        "a reopened review has no score"
+    );
 }
 
 #[test]

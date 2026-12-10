@@ -332,6 +332,12 @@ impl NovoApp {
             );
             return;
         }
+        // The findings are cleared, so a score filed for them goes too (a lesson step must not tick
+        // on a review nobody has filed). That covers the project left behind as well as this one.
+        if let Some(old) = win.reviewing {
+            self.wb.engineering.review_scores.remove(old);
+        }
+        self.wb.engineering.review_scores.remove(id);
         win.reviewing = Some(id);
         win.rows.clear();
         win.grade = None;
