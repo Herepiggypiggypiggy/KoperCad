@@ -33,6 +33,8 @@ pub const FUNCTIONS_KEY: &str = "safety.functions";
 pub const B10D_CYCLES: &str = "b10d_cycles";
 /// Device or part property: MTTFd in years.
 pub const MTTFD_YEARS: &str = "mttfd_years";
+/// Device or part property: response time in milliseconds.
+pub const RESPONSE_MS: &str = "response_ms";
 
 /// The role of a block in the chain from detection to action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -75,6 +77,11 @@ pub struct PartRef {
     /// less means an own value was chosen and is not typed yet.
     #[serde(default)]
     pub value: Option<f64>,
+    /// Own response time in ms; `None` takes it from the bound device
+    /// (property [`RESPONSE_MS`]). Summed along the chain by
+    /// [`crate::safety_response::sum`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub response_ms: Option<f64>,
 }
 
 impl PartRef {
@@ -84,6 +91,7 @@ impl PartRef {
             device: None,
             basis: Basis::B10d,
             value: None,
+            response_ms: None,
         }
     }
 }
@@ -483,6 +491,11 @@ fn device_data(project: &Project, device: DeviceId, basis: Basis) -> Option<f64>
         Basis::B10d => B10D_CYCLES,
         Basis::Mttfd => MTTFD_YEARS,
     };
+    device_number(project, device, key)
+}
+
+/// A positive number property from a device or, failing that, its parts.
+pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let dev = project.device(device)?;
     let num = |v: &Value| match v {
         Value::Float(f) => Some(*f),

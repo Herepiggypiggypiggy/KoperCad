@@ -688,6 +688,27 @@ fn parts_ui(
             } else {
                 crate::app::dialog_ui::hint(ui, "from device");
             }
+            let mut ms = p.response_ms.unwrap_or(0.0);
+            if ui
+                .add(
+                    egui::DragValue::new(&mut ms)
+                        .range(0.0..=1.0e6)
+                        .speed(1.0)
+                        .suffix(" ms")
+                        .custom_formatter(|n, _| {
+                            if n > 0.0 {
+                                format!("{n}")
+                            } else {
+                                "response from device".to_owned()
+                            }
+                        })
+                        .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+                )
+                .changed()
+            {
+                p.response_ms = (ms > 0.0).then_some(ms);
+                changed = true;
+            }
             if ui.button("Remove").clicked() {
                 remove = Some(i);
             }

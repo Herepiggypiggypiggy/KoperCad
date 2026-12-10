@@ -1,0 +1,23 @@
+@title Safety functions: the response time is summed from the parts
+@area Check
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+expect "Write specification"
+click_text "Write specification"
+wait 5
+expect "Specification"
+expect "Response time from the parts"
+expect "Hazard"
+expect "Trigger"
+expect "Reaction to a fault"
+expect "Restarts on reset"
+expect "Remove specification"
+expect "Not written yet"
+shot response-sum
+check_layout

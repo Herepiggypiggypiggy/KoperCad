@@ -86,7 +86,18 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                 spec: f
                     .spec
                     .as_ref()
-                    .map(novo_checks::safety_spec::lines)
+                    .map(|spec| {
+                        let mut lines = novo_checks::safety_spec::lines(spec);
+                        let sum = novo_checks::safety_response::sum(project, f);
+                        lines.push((
+                            "Response time from parts".to_owned(),
+                            match sum.total_ms {
+                                Some(t) => format!("{t:.0} ms (estimate, makers' data)"),
+                                None => format!("not complete, {:.0} ms known", sum.known_ms),
+                            },
+                        ));
+                        lines
+                    })
                     .unwrap_or_default(),
                 spec_notes: novo_checks::safety_spec::findings(project, f, &rating)
                     .unwrap_or_default()
