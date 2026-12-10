@@ -22,7 +22,5 @@ scroll 1180 520 -2000
 wait 10
 expect "Close EMC view"
 shot plate-emc-card-end
-click_text "Exposure map" #1
-wait 15
 shot plate-emc-exposure
 check_layout
