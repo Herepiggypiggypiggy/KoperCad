@@ -347,7 +347,20 @@ fn the_safety_documentation_prints_in_the_project_language() {
             basis: validation::fingerprint(&door),
         }],
     }];
-    assert!(d.app.store_safety_functions(&[door]));
+    // A second function with a thin, partly wrong specification: its findings print too.
+    let mut rear = SafetyFunction::new("Rear guard");
+    rear.stop_category = Some(1);
+    rear.stop_delay_s = Some(2.5);
+    rear.spec = Some(Spec {
+        trigger: "The rear guard opens".into(),
+        required_pl: "z".into(),
+        stop_category: Some(3),
+        stop_time_s: Some(1.5),
+        reset: "auto".into(),
+        modes: vec!["night".into()],
+        ..Spec::default()
+    });
+    assert!(d.app.store_safety_functions(&[door, rear]));
     d.app
         .backend
         .document_mut()

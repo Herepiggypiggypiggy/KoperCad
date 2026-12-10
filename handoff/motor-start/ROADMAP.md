@@ -8,8 +8,9 @@ Done (PR 2, per-branch dip): `Outcome.voltage_behind`, `motor_start.rs` reads th
 
 Done (PR 3, spike and start time): `calc/start_time.rs` steps the speed up with a piecewise torque and current curve through the supply solve (start time, stall, rotor slip heat against the locked-rotor withstand time), and `changeover_spike` for the star-delta reclosing; `Fault::Stall/Heat/Spike`; Starting table columns Start time and Rotor heat and a changeover line; inspector rows for motor load inertia and changeover time.
 
+Done (PR 4, macros and interlock): starter macros `Drive with bypass` and `Autotransformer starter` (`novo-parts/src/macros/starter/more.rs`, both set the motor's `start_method`), and the `source_interlock` check.
+
 Next:
 - Repeated starts per hour and stator heating; closed-transition star-delta.
 - Generator source (lane F); the supply still comes from the project's supply keys.
 - Tie the numbers to the motor start simulation (T9, shared panel thread).
-- Macros: drive with bypass, autotransformer start.

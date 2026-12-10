@@ -1,0 +1,16 @@
+@title Safety functions: a bound part row shows its response time field and where the value comes from
+@area Check
+open qa/fixtures/chk-safety-binding.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+scroll 480 450 -450
+wait 5
+expect "Channel 1"
+expect "response from device"
+shot part-row
+check_layout

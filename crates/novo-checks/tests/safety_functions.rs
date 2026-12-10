@@ -37,6 +37,7 @@ fn bound(f: &mut SafetyFunction, role: Role, tag: &str) {
         device: Some(tag.into()),
         basis: Basis::B10d,
         value: None,
+        response_ms: None,
     }];
 }
 
@@ -105,6 +106,7 @@ fn a_weak_function_fails_its_requirement_and_marks_the_bound_devices() {
         device: None,
         basis: Basis::Mttfd,
         value: Some(10.0),
+        response_ms: None,
     }];
     store(&mut doc, &[f.clone()]);
     let rating = rate(doc.project(), &f);
@@ -137,6 +139,7 @@ fn a_strong_function_meets_a_modest_requirement() {
         device: None,
         basis: Basis::Mttfd,
         value: Some(100.0),
+        response_ms: None,
     }];
     store(&mut doc, &[f.clone()]);
     assert_eq!(rate(doc.project(), &f).met(), Some(true));
@@ -156,6 +159,7 @@ fn an_own_value_not_typed_yet_is_unrated_not_the_best_class() {
         device: None,
         basis: Basis::Mttfd,
         value: Some(100.0),
+        response_ms: None,
     }];
     store(&mut doc, &[f.clone()]);
     let rating = rate(doc.project(), &f);
