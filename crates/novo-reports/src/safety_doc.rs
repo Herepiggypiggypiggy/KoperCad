@@ -82,8 +82,8 @@ pub fn safety_doc_report(project_name: &str, pack: &Pack) -> ReportOutput {
         "risk",
         "Risk assessment",
         vec![
-            Column::new("id", "No", 5.0),
-            Column::new("hazard", "Hazard", 16.0),
+            Column::new("id", "No.", 6.0),
+            Column::new("hazard", "Hazard", 15.0),
             Column::new("phase", "Life phase", 9.0),
             Column::new("task", "Task", 9.0),
             Column::new("before", "Risk before", 8.0),
@@ -119,7 +119,7 @@ pub fn safety_doc_report(project_name: &str, pack: &Pack) -> ReportOutput {
         "Safety requirements",
         vec![
             Column::new("function", "Safety function", 14.0),
-            Column::new("hazard", "Hazard", 14.0),
+            Column::new("hazard", "Hazard", 15.0),
             Column::new("trigger", "Trigger", 14.0),
             Column::new("inputs", "Inputs", 10.0),
             Column::new("outputs", "Outputs", 10.0),
@@ -228,8 +228,8 @@ pub fn safety_doc_report(project_name: &str, pack: &Pack) -> ReportOutput {
         vec![
             Column::new("function", "Safety function", 11.0),
             Column::new("kind", "Test", 8.0),
-            Column::new("title", "Detail", 20.0),
-            Column::new("expected", "Expected", 20.0),
+            Column::new("title", "Detail", 17.0),
+            Column::new("expected", "Expected", 32.0),
             Column::new("result", "Result", 9.0),
             Column::new("by", "By", 7.0),
             Column::new("date", "Date", 8.0),

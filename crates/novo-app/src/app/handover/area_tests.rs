@@ -270,10 +270,84 @@ fn the_safety_documentation_prints_in_the_project_language() {
     let file = dir.path().join("Plant.novo");
     assert!(d.app.save_to(&file));
     d.frame();
-    assert!(
-        d.app
-            .store_safety_functions(&[novo_checks::safety::SafetyFunction::new("Door")])
-    );
+    use novo_checks::safety::{Block, Role, SafetyFunction};
+    use novo_checks::{risk, safety_spec::Spec, validation};
+    let mut door = SafetyFunction::new("Front guard");
+    door.blocks = vec![
+        Block::new(Role::Sensor, "Guard switch"),
+        Block::new(Role::Logic, "Safety relay"),
+        Block::new(Role::Actuator, "Contactors"),
+    ];
+    door.severity = "S2".into();
+    door.frequency = "F1".into();
+    door.avoidance = "P2".into();
+    for (b, v) in door.blocks.iter_mut().zip([2_000_000.0, 60.0, 1_000_000.0]) {
+        if b.role == Role::Logic {
+            b.channel1[0].basis = novo_checks::safety::Basis::Mttfd;
+        }
+        b.channel1[0].value = Some(v);
+        b.channel2 = b.channel1.clone();
+    }
+    door.stop_category = Some(0);
+    door.spec = Some(Spec {
+        hazard: "Crushing by the press ram".into(),
+        trigger: "The front guard opens".into(),
+        inputs: vec!["Guard switch".into()],
+        outputs: vec!["Contactors".into()],
+        reaction: "The press drive is switched off".into(),
+        fault_reaction: "A discrepancy blocks the restart".into(),
+        required_pl: "d".into(),
+        stop_category: Some(0),
+        response_ms: Some(150.0),
+        stop_time_s: Some(1.5),
+        reset: "manual".into(),
+        modes: vec!["automatic".into()],
+        ..Spec::default()
+    });
+    let mut hazard = risk::Hazard::new("H1", "Crushing at the press ram");
+    hazard.phase = "Operation".into();
+    hazard.task = "Loading".into();
+    hazard.measures = vec![
+        risk::Measure {
+            kind: risk::MeasureKind::Safeguard,
+            text: "Interlocked front guard".into(),
+        },
+        risk::Measure {
+            kind: risk::MeasureKind::Information,
+            text: "Warning sign at the ram".into(),
+        },
+    ];
+    hazard.after = risk::Rating4 {
+        severity: 3,
+        exposure: 1,
+        occurrence: 1,
+        avoidance: 1,
+    };
+    hazard.function = Some("Front guard".into());
+    let assessment = risk::RiskAssessment {
+        use_limits: "Forming sheet steel by one trained operator".into(),
+        space_limits: "Press cell of 3 x 4 m".into(),
+        time_limits: "20 years, proof test every 12 months".into(),
+        hazards: vec![hazard],
+    };
+    let first = validation::plan(d.app.backend.document().unwrap().project(), &door)
+        .first()
+        .map(|c| c.id.clone())
+        .unwrap();
+    let records = vec![validation::Validation {
+        function: "Front guard".into(),
+        start: None,
+        records: vec![validation::Record {
+            id: first,
+            outcome: validation::Outcome::Pass,
+            by: "J. Jansen".into(),
+            date: "2026-12-10".into(),
+            measured: "112 ms".into(),
+            note: "Press stopped".into(),
+            basis: validation::fingerprint(&door),
+        }],
+    }];
+    assert!(d.app.store_safety_functions(&[door]));
     d.app
         .backend
         .document_mut()
@@ -284,6 +358,12 @@ fn the_safety_documentation_prints_in_the_project_language() {
                     novo_reports::i18n::LANGUAGE_KEY.into(),
                     novo_core::Value::Text("nl".into()),
                 );
+                if let Some(v) = risk::encode(&assessment) {
+                    i.properties.insert(risk::RISK_KEY.into(), v);
+                }
+                if let Some(v) = validation::encode(&records) {
+                    i.properties.insert(validation::VALIDATION_KEY.into(), v);
+                }
             })
         })
         .unwrap();
@@ -295,6 +375,8 @@ fn the_safety_documentation_prints_in_the_project_language() {
     let text = pdf.extract_text(&pages).unwrap();
     assert!(text.contains("Geen certificering"), "{text}");
     assert!(text.contains("Overzicht berekening"), "{text}");
+    assert!(text.contains("Crushing at the press ram"), "{text}");
+    assert!(text.contains("112 ms"), "{text}");
     // A hand-run sample for the evidence folder.
     if let Some(keep) = std::env::var_os("KOPERCAD_SAMPLE_DIR") {
         std::fs::copy(
