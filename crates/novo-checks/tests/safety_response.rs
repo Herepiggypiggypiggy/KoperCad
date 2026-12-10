@@ -1,8 +1,6 @@
 //! The response time of a function, summed from its parts.
 
-use novo_checks::safety::{
-    B10D_CYCLES, Basis, PartRef, RESPONSE_MS, Role, SafetyFunction, rate,
-};
+use novo_checks::safety::{B10D_CYCLES, Basis, PartRef, RESPONSE_MS, Role, SafetyFunction, rate};
 use novo_checks::safety_response::sum;
 use novo_checks::safety_spec::{Spec, findings};
 use novo_core::*;
@@ -11,7 +9,12 @@ fn doc() -> Document {
     let mut doc = Document::default();
     doc.transact("Devices", |tx| {
         let tag = |t: &str| DeviceTag::parse(t).unwrap();
-        for (t, ms) in [("-S1", Some(10.0)), ("-K1", Some(30.0)), ("-K2", Some(20.0)), ("-K3", None)] {
+        for (t, ms) in [
+            ("-S1", Some(10.0)),
+            ("-K1", Some(30.0)),
+            ("-K2", Some(20.0)),
+            ("-K3", None),
+        ] {
             let d = tx.add_device(tag(t), "Device")?;
             tx.set_property(d, B10D_CYCLES, Some(Value::Float(2.0e6)))?;
             if let Some(ms) = ms {
@@ -48,7 +51,10 @@ fn the_blocks_add_up_from_the_device_properties() {
     let r = sum(d.project(), &function());
     assert_eq!(r.total_ms, Some(60.0));
     assert!(r.missing.is_empty());
-    assert_eq!(r.blocks.iter().map(|b| b.ms).collect::<Vec<_>>(), vec![Some(10.0), Some(20.0), Some(30.0)]);
+    assert_eq!(
+        r.blocks.iter().map(|b| b.ms).collect::<Vec<_>>(),
+        vec![Some(10.0), Some(20.0), Some(30.0)]
+    );
 }
 
 #[test]
@@ -102,7 +108,11 @@ fn the_spec_budget_is_checked_against_the_sum() {
             .collect::<Vec<_>>()
             .join("|")
     };
-    assert!(text(&f).contains("add up to 60 ms, over the 50 ms"), "{}", text(&f));
+    assert!(
+        text(&f).contains("add up to 60 ms, over the 50 ms"),
+        "{}",
+        text(&f)
+    );
     f.spec.as_mut().unwrap().response_ms = Some(60.0);
     assert!(!text(&f).contains("add up"));
     f.blocks[1].channel1 = vec![part("-K3")];
