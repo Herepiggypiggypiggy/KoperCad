@@ -1,0 +1,2 @@
+# Dock fill (2026-12-10)
+Every dockable panel opens docked right (>= 1100 wide) and the last open pane of a side slot fills it; self-scrolling panels (Heat) ask for the whole slot. See `app/panel_dock.rs` `stack_layout`, `app/panel.rs` `dockable`. Guard: QA 27100/27100b (`docks` entry of the scene dump, `gap 0`). Left: nothing known; analysis windows that use `modal` forms dock by their own rule (already right).

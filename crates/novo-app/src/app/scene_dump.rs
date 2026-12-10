@@ -62,7 +62,7 @@ impl NovoApp {
         })
     }
 
-    pub(crate) fn scene_json(&self) -> Value {
+    pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
             return json!({"project": null, "workspace": format!("{:?}", self.workspace)});
         };
@@ -360,6 +360,7 @@ impl NovoApp {
         );
         let mut dump = json!({
             "tool": tool,
+            "docks": super::panel_dock::dump(ctx),
             "pin_feedback": self.canvas.schematic_ref().map(|v| {
                 let (ring, landing) = v.pin_feedback();
                 format!(
