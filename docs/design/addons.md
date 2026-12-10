@@ -45,7 +45,7 @@ version = "0.1.0"
 publisher = "KoperVonk"
 description = "Virtual operator controllers for the live view."
 requires_app = ">=0.1.0, <0.3"      # the program versions it works with
-api_version = 2                     # add-on API generation (this program speaks 1 to 2)
+api_version = 2                     # add-on API generation (this program speaks 1 to 3)
 permissions = ["menu", "floating-panel"]
 
 [[command]]                         # one command per row it adds
@@ -114,7 +114,7 @@ Every control sends an ordinary button id, the same op as a `button` (`{"panel",
 
 Limits, all checked at install with a plain message: 200 widgets in a panel (nested ones count), nesting of 2 (a row in a row, or a row in a tab, but not deeper), 200 characters of text, ids of 1 to 32 characters (`a-z`, `0-9`, hyphen), each id once, 128 KiB per file, unknown fields (a colour, a URL) refused.
 
-**Versions.** The kinds marked API 2 need `api_version = 2` in the manifest; a layout that uses one under `api_version = 1` is refused ("a rocker needs add-on API 2, but this add-on declares API 1"). This program speaks API 1 to 2. A program that only speaks API 1 refuses an API 2 add-on whole ("built for add-on API 2; this KoperCAD speaks API ..., update KoperCAD"), and an unknown kind is refused at install, so an older program never shows half a panel.
+**Versions.** The kinds marked API 2 need `api_version = 2` in the manifest; a layout that uses one under `api_version = 1` is refused ("a rocker needs add-on API 2, but this add-on declares API 1"). This program speaks API 1 to 3. API 3 adds the content kinds `example`, `template`, `lesson-pack`, `cogs-library`, `parts`, `wizard`, `safety-function-set` and `simulation` (a scene and its simulation model, run by the program's engines) for `[[contribute]]` (each file has a required name suffix, see `manifest::CONTENT_KINDS`; the folder of the listed file comes along; design in [crane-kit.md](crane-kit.md)). A program that does not read a kind yet ignores it; the manifest check already refuses a kind under API below 3. A program that only speaks API 1 refuses an API 2 add-on whole ("built for add-on API 2; this KoperCAD speaks API ..., update KoperCAD"), and an unknown kind is refused at install, so an older program never shows half a panel.
 
 ### Icons
 
@@ -165,7 +165,7 @@ Request `{"api":1,"op":"<name>","data":{...}}`, reply `{"ok":true,"data":{...}}`
 - **Same version, same content**: "already installed". **Same version, other content**: refused (raise the version). **Older than installed**: refused (roll back or remove first). **Installed copy broken**: the same file repairs it.
 - **Remove** deletes every version. Projects keep any data they stored for the add-on, untouched.
 - **At every start** each installed add-on is checked again: manifest fingerprint, the hash of every file, the signature against the current keys, the icon and panel data, compatibility. One that fails shows as *Failed* with the reason and does not load; the others are unaffected. A damaged `registry.toml` is set aside as `registry.toml.damaged` and the program starts with none.
-- **Compatibility**: `requires_app` and `api_version` (this program accepts API 1 and 2; a newer API is refused with the version named). An add-on the program has outgrown stays installed and shows "Needs another version", off.
+- **Compatibility**: `requires_app` and `api_version` (this program accepts API 1 to 3; a newer API is refused with the version named). An add-on the program has outgrown stays installed and shows "Needs another version", off.
 
 ## For code that adds features
 
