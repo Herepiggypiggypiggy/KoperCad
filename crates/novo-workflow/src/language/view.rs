@@ -108,6 +108,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["klem omlaag", "volgorde", "klemmenstrook"],
     ),
     nl(
+        "terminal.order_potential",
+        &[],
+        &["klemmen op potentiaal", "volgorde", "klemmenstrook"],
+    ),
+    nl(
+        "terminal.order_wire",
+        &[],
+        &["klemmen op draadnummer", "volgorde", "klemmenstrook"],
+    ),
+    nl(
         "terminal.style",
         &[],
         &["klemmenstrook stijl", "symbool", "uiterlijk"],

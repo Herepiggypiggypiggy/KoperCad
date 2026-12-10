@@ -229,6 +229,31 @@ impl NovoApp {
                                         symbol: Some(o.symbol),
                                     }));
                                 }
+                                // Left and Right nudge the ticked terminals one
+                                // place, while the pointer is over the table and
+                                // no text field has the keyboard.
+                                if !ticked.is_empty()
+                                    && ui.ui_contains_pointer()
+                                    && !ui.ctx().egui_wants_keyboard_input()
+                                {
+                                    let (left, right) = ui.input_mut(|i| {
+                                        (
+                                            i.consume_key(
+                                                egui::Modifiers::NONE,
+                                                egui::Key::ArrowLeft,
+                                            ),
+                                            i.consume_key(
+                                                egui::Modifiers::NONE,
+                                                egui::Key::ArrowRight,
+                                            ),
+                                        )
+                                    });
+                                    if left {
+                                        toolbar.push(ToolbarAction::Command("terminal.order_up"));
+                                    } else if right {
+                                        toolbar.push(ToolbarAction::Command("terminal.order_down"));
+                                    }
+                                }
                                 self.wb.terminal_edit.rows = ticked;
                             }
                             None => {

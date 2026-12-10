@@ -85,7 +85,9 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.disconnect` | Disconnect terminals | Terminal right-click menu |  |
 | `terminal.join_duplicates` | Join duplicate terminals | Terminals drawer |  |
 | `terminal.order_down` | Move terminal down in strip | Terminals drawer |  |
+| `terminal.order_potential` | Order terminals by potential | Terminals drawer |  |
 | `terminal.order_up` | Move terminal up in strip | Terminals drawer |  |
+| `terminal.order_wire` | Order terminals by wire number | Terminals drawer |  |
 | `terminal.rename` | Rename terminals (find and replace) | Terminals drawer |  |
 | `terminal.renumber` | Renumber terminals | Terminals drawer |  |
 | `terminal.reset_pe` | Reset PE override | Terminal right-click menu |  |
