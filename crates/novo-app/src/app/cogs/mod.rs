@@ -64,7 +64,24 @@ pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
 }
 
-/// A copy runs when it is the one in the person's own cogs folder or they allowed it.
+/// True when the copy is byte for byte one of the cogs that ship with the program (the shipped
+/// examples carry these), so it needs no allowance. Any other text, however similar, does.
+fn is_shipped(cog: &Cog) -> bool {
+    let id = trust_id(cog);
+    let norm = |s: &str| s.replace("\r\n", "\n");
+    EXAMPLES.iter().any(|(_, _, toml, st)| {
+        use sha2::{Digest, Sha256};
+        let mut h = Sha256::new();
+        h.update(norm(toml).as_bytes());
+        h.update([0u8]);
+        h.update(norm(st).as_bytes());
+        let shipped: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+        shipped == id
+    })
+}
+
+/// A copy runs when it is the one in the person's own cogs folder, it ships with the program,
+/// or they allowed it.
 fn trusted(
     library: &[(String, Result<Cog, CogError>)],
     allowed: &std::collections::BTreeSet<String>,
@@ -72,6 +89,7 @@ fn trusted(
     cog: &Cog,
 ) -> bool {
     allowed.contains(&trust_id(cog))
+        || is_shipped(cog)
         || library
             .iter()
             .any(|(n, r)| n == file && r.as_ref().is_ok_and(|c| trust_id(c) == trust_id(cog)))

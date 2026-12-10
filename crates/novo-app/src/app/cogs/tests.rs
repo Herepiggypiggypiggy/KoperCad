@@ -256,6 +256,17 @@ fn a_missing_cog_is_reported_and_the_device_stays_at_rest() {
 }
 
 #[test]
+fn a_cog_that_ships_with_the_program_needs_no_allowance_but_an_edited_copy_does() {
+    let none = std::collections::BTreeSet::new();
+    for (file, _, toml, st) in super::EXAMPLES {
+        let shipped = Cog::from_texts(file, toml, st).unwrap();
+        assert!(super::trusted(&[], &none, file, &shipped), "{file}");
+        let edited = Cog::from_texts(file, toml, &format!("{st}\n(* edited *)")).unwrap();
+        assert!(!super::trusted(&[], &none, file, &edited), "{file} edited");
+    }
+}
+
+#[test]
 fn every_example_cog_loads() {
     for (file, _, toml, st) in super::EXAMPLES {
         Cog::from_texts(file, toml, st).unwrap_or_else(|e| panic!("{file}: {e}"));
@@ -366,7 +377,7 @@ fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file
         .live
         .cogs
         .library
-        .push((FILE.into(), Cog::from_texts(FILE, TOML, ST)));
+        .push((FILE.into(), Cog::from_texts(FILE, TOML, &format!("{ST}\n(* edited *)"))));
     d.app.assign_cog(plant.relay, Some(FILE));
     // The library is gone (a project opened on another computer) and holds a hostile file.
     let hostile = Cog::from_texts("evil.cog.toml", "program = \"../../x.st\"", "");
