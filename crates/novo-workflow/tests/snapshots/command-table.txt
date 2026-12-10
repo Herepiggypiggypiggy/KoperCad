@@ -295,6 +295,7 @@ CommandInfo { id: "view.reset_panels", label: "Reset panel layout", group: "View
 CommandInfo { id: "help.walkthrough", label: "Fast keys card on this project", group: "View", keywords: ["tour", "tutorial", "walkthrough", "help"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.next_lesson", label: "Next lesson", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "continue", "continue lesson", "resume", "resume lesson", "continue learning", "next"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.learn", label: "Learn…", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach", "course", "learning paths", "paths"], verbs: ["learn", "lesson"], arguments: [], needs: Nothing }
+CommandInfo { id: "help.design_review", label: "Design review", group: "View", keywords: ["review", "design review", "planted defects", "flawed project", "find the faults", "findings", "grade", "koper", "practice review"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "learn.next", label: "Lesson: next step", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "learn.back", label: "Lesson: previous step", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "learn.restart", label: "Lesson: start over", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach"], verbs: [], arguments: [], needs: Nothing }
@@ -523,6 +524,7 @@ Aliases { command: "help.numbers", verbs: [], words: ["over de getallen", "schat
 Aliases { command: "view.icon_gallery", verbs: [], words: ["pictogrammen", "iconen", "icoonbibliotheek"] }
 Aliases { command: "view.ui_kit_gallery", verbs: [], words: ["bedieningselementen", "componenten", "invoervelden", "ontwerp"] }
 Aliases { command: "help.learn", verbs: ["leren", "les"], words: ["leren", "training", "cursus", "uitleg"] }
+Aliases { command: "help.design_review", verbs: ["ontwerpreview"], words: ["ontwerpreview", "review", "fouten zoeken", "bevindingen"] }
 Aliases { command: "learn.next", verbs: [], words: ["les volgende stap", "les verder"] }
 Aliases { command: "learn.back", verbs: [], words: ["les vorige stap", "les terug"] }
 Aliases { command: "learn.restart", verbs: [], words: ["les opnieuw", "les herstarten"] }

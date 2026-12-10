@@ -49,3 +49,28 @@ Each with a source tag; unknown stays unknown.
 - Ampacity tables: `ampacity,<PVC|XLPE>,<B1|B2|C>,<2|3>,<mm²>,<A>`; `ambient,<PVC|XLPE>,<°C>,<k>`; `grouping,<n>,<k>`.
 - Pair tables: `selective,<up>,<down>,<kA|total>`; `backup,<up>,<down>,<kA>`; `coordination,<scpd>,<contactor>,<1|2>`.
 - SCCR defaults: `<kind>,<kA>`.
+
+## Maker pair data on the parts and in files
+
+A maker prints selectivity and back-up per downstream breaker against upstream breakers, and coordination per
+protective device and contactor. KoperCAD keeps that data where the type lives, on the parts, and matches by the
+device's type designation (`type_designation`, else the order number of its first part, else the tag):
+
+| Key | On | Example |
+| --- | --- | --- |
+| `selectivity_pairs` | downstream device or part | `NSX100=T; NG125=6.0` (upstream type = kA, or `T` total) |
+| `backup_pairs` | downstream device or part | `NSX100=25` |
+| `coordination_pairs` | contactor or starter | `3RV2021=2@50; NSX100=1` (protective device = type `@` tested kA) |
+
+A bad entry is shown in the Protection window ("Not read: ...") and never guessed; the good entries next to it are kept.
+The Map tab and the starter rows use the parts' data first, then the person's files in the KoperCAD folder under
+`%APPDATA%`: `protection-tables.json` and `protection-tables.csv` (lines `selective,<up>,<down>,<kA|T>`,
+`backup,<up>,<down>,<kA|T>`, `coordination,<scpd>,<contactor>,<1|2>[,<kA>]`; the first bad line is named). The Issues
+list (Starter coordination) reads the parts only, because a file next to the program travels with nobody.
+A contactor the table lists, but not with this protective device, is **not coordinated** as far as the maker says.
+
+## Selectivity by time delay (electronic trip units)
+
+A breaker symbol (`mcb_*`) becomes a breaker with an electronic trip unit when the device or its part states `trip_unit` = `electronic` (or `lsi`), or any of `tr_s`, `isd`, `tsd_s`, `ii`. Keys, all on the device or its first part: `setting_a` (Ir), `tr_s` (long-time delay at 6 Ir, default 12 s), `isd` (short-time pickup, multiple of Ir; absent means no short-time zone), `tsd_s` (short-time delay, default 0.1 s when `isd` is set), `i2t_ramp`, `ii` (instantaneous pickup, multiple of Ir; absent means off), `opening_s` (default 0.02 s), `icw_ka` (short-time withstand). The band uses typical tolerances (long-time 0.8 to 1.2 tr, pickups 0.9 to 1.1) and says so under "assumed"; the maker's curve replaces it.
+
+With a short-time delay the upstream unit waits `tsd_s` above the pickup, so a pair is selective by time up to `icw_ka`; above it the delay cannot be relied on and the pair is not selective. The Map cell then reads "by time delay (estimate)" and its hover names the withstand. Without `icw_ka` the delay is trusted at every current and the missing value is listed, never invented.

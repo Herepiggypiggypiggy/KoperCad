@@ -83,6 +83,16 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                     .cloned()
                     .chain(rating.limited_by.iter().map(|t| format!("Limited by: {t}")))
                     .collect(),
+                spec: f
+                    .spec
+                    .as_ref()
+                    .map(novo_checks::safety_spec::lines)
+                    .unwrap_or_default(),
+                spec_notes: novo_checks::safety_spec::findings(project, f, &rating)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|x| x.text)
+                    .collect(),
                 met: rating.met(),
                 risk: format!("{} {} {}", f.severity, f.frequency, f.avoidance),
                 duty: format!(

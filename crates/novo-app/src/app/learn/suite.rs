@@ -305,6 +305,19 @@ impl NovoApp {
             }
             let drafts_label = self.learn.say("show_drafts");
             ui.checkbox(&mut self.learn.show_drafts, drafts_label);
+            if ui
+                .small_button(format!(
+                    "{} {}",
+                    icons::MAGNIFYING_GLASS,
+                    self.learn.say("design_review")
+                ))
+                .clicked()
+            {
+                self.wb.queued.push("help.design_review");
+                // The review is a practice window of its own: the lessons window steps aside.
+                self.learn.window = false;
+                self.learn.window_drawn = false;
+            }
         });
     }
 

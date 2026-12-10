@@ -163,13 +163,19 @@ pub(in crate::app) fn section(
                 .map(|(_, _, r)| r.clone());
             let pre: Option<&[PreTest]> = pre_owned.as_deref();
             if let Some(results) = pre {
-                let problems = results.iter().filter(|r| r.is_problem()).count();
-                if problems > 0 {
-                    ui.colored_label(
-                        crate::theme::ui_palette().error,
-                        format!(
-                            "{problems} test(s) would fail: the category claims a single fault is tolerated and the drawing loses the function."
-                        ),
+                let failing: Vec<String> = results
+                    .iter()
+                    .zip(&tests)
+                    .filter(|(r, _)| r.is_problem())
+                    .map(|(r, t)| format!("{}: {}", t.title, r.text()))
+                    .collect();
+                if !failing.is_empty() {
+                    crate::app::flags::inline::note_row(
+                        ui,
+                        novo_flags::Severity::Red,
+                        false,
+                        &format!("{} pre-test(s) would fail", failing.len()),
+                        &failing,
                     );
                 }
             }

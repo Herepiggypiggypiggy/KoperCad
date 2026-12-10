@@ -73,6 +73,10 @@ pub struct FunctionRow {
     pub stop: String,
     /// Findings about the stop side, printed as notes.
     pub stop_notes: Vec<String>,
+    /// The written specification as label and value pairs; empty when none.
+    pub spec: Vec<(String, String)>,
+    /// What the specification and the design disagree on.
+    pub spec_notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -330,6 +334,12 @@ pub fn safety_sheets(input: &SafetyReportInput) -> ReportOutput {
                 push_wrapped(&mut s, "", n, String::new(), "check".into(), Vec::new());
             }
         }
+        for (k, v) in &f.spec {
+            push_wrapped(&mut s, k, v, String::new(), "spec".into(), Vec::new());
+        }
+        for n in &f.spec_notes {
+            push_wrapped(&mut s, "", n, String::new(), "differs".into(), Vec::new());
+        }
         if f.blocks.is_empty() {
             s.push(
                 sheet_row(
@@ -493,6 +503,15 @@ mod tests {
                 },
             ],
         }
+    }
+
+    #[test]
+    fn the_sheet_prints_the_specification() {
+        let mut i = input();
+        i.functions[0].spec = vec![("Trigger".into(), "Door opened".into())];
+        i.functions[0].spec_notes = vec!["the spec says manual reset".into()];
+        let text = format!("{:?}", safety_sheets(&i));
+        assert!(text.contains("Door opened") && text.contains("manual reset"));
     }
 
     #[test]

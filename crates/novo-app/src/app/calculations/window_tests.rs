@@ -436,6 +436,45 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
 }
 
 #[test]
+fn the_safe_stop_inputs_survive_save_close_and_reopen() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.stopping.installed_mm = 2345.0;
+        win.stopping.series = 4;
+    }
+    d.frame();
+    d.frame();
+    assert!(
+        d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::STOPPING_KEY)
+    );
+    let path = dir.path().join("plant.novo");
+    assert!(d.app.save_to(&path));
+    d.app.run(&ctx, Action::CloseProject);
+    d.frame();
+    d.app.open_path_as(&path, false);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    let win = d.app.wb.engineering.safety.as_ref().unwrap();
+    assert_eq!(win.stopping.installed_mm, 2345.0);
+    assert_eq!(win.stopping.series, 4);
+}
+
+#[test]
 fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
     let (_dir, mut d, _) = open();
     d.app.wb.queued.push("check.safety");
@@ -452,6 +491,16 @@ fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
             .info()
             .properties
             .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
+    );
+    assert!(
+        !d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::STOPPING_KEY)
     );
 }
 

@@ -1,0 +1,22 @@
+@title Motor start: a branch behind the cable the motor's start current crosses falls below the contactor level, and Calculations lists the branches
+@area Checks
+@sizes 1366x768
+# The fixture is the distribution board with Q3 behind Q2 and a long thin Q1 to Q2 cable; M1 (5.5 kW) starts direct on line. Issues names the branch at -Q3; Calculations > Motor starters lists the branches while it starts. Guard: fails on a program without the per-branch dip.
+open qa/fixtures/motor-start-branches.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "the branch at"
+expect "-Q3"
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+click_text "Motor starters"
+wait 10
+shot branches
+expect "Other branches while it starts"
+check_layout

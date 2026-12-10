@@ -87,16 +87,16 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                         cell.ik_ka.map_or("?".into(), |k| fmt_current(k * 1000.0))
                                     ),
                                 };
-                                let sub = if cell.is_estimate() {
-                                    "(estimate)"
-                                } else {
-                                    "maker table"
+                                let sub = match (cell.is_estimate(), cell.by_delay) {
+                                    (true, true) => "by time delay (estimate)",
+                                    (true, false) => "(estimate)",
+                                    (false, _) => "maker table",
                                 };
                                 let text = egui::RichText::new(format!("{head}\n{sub}"))
                                     .color(color)
                                     .size(tokens::FONT_SMALL);
                                 let hover = format!(
-                                    "{} behind {}: {}. Fault current {}{}. Back-up: {}.",
+                                    "{} behind {}: {}. Fault current {}{}. Back-up: {}.{}",
                                     study.devices[c].tag,
                                     study.devices[r].tag,
                                     class_word(cell.class),
@@ -111,6 +111,18 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                         Backup::NotNeeded => "not needed".to_owned(),
                                         Backup::Covered(_) => "covered".to_owned(),
                                         Backup::NotCovered(why) => format!("not covered, {why}"),
+                                    },
+                                    match (cell.by_delay, cell.icw_ka) {
+                                        (false, _) => String::new(),
+                                        (true, Some(k)) => format!(
+                                            " {} waits on a short-time delay, relied on up to its withstand of {}.",
+                                            study.devices[r].tag,
+                                            fmt_current(k * 1000.0)
+                                        ),
+                                        (true, None) => format!(
+                                            " {} waits on a short-time delay; its withstand (icw_ka) is not entered, so the delay is trusted at every current.",
+                                            study.devices[r].tag
+                                        ),
                                     },
                                 );
                                 if ui
@@ -174,6 +186,9 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                 }
                                 StarterVerdict::BelowVoltage => {
                                     ui.colored_label(p.warning, "Tested at lower voltage")
+                                }
+                                StarterVerdict::NotInTable => {
+                                    ui.colored_label(p.warning, "Not in maker table")
                                 }
                                 StarterVerdict::NoData => ui.weak("No maker data"),
                             }

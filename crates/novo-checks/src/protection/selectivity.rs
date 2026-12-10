@@ -653,6 +653,7 @@ mod tests {
                 selectivity: None,
                 backup: Some(Limit::Amps(25_000.0)),
             }],
+            ..Default::default()
         };
         assert_eq!(
             backup(&up, &down, 10_000.0, &tables),

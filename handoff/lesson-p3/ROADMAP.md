@@ -10,7 +10,7 @@ Done
 - Test: generated walks in the repo are current.
 
 Next (in order)
-1. Real input for the ops listed as gaps: a held key (the place wheel; needs the harness to keep a held key under Xvfb, egui drops it a frame later), `ui_click` (anchor to widget label), `list_row`, `rename`, `set_potential`, Cabinet ops, `tee`, `page`, `cable`.
+1. Real input for the ops still listed as gaps (counts over all 67 lessons): live badge clicks 27, page jump 17, Cabinet edits 10 plus Place all 4, cable 4, contact image 3, type_text 2, wire select 2, issue revision 2, tee 2, rename 2, list_row 2. Done in the follow-up PR: held key (cause was the dropped `phase` argument in `testuser.rs`) and `ui_click` (`click_anchor`).
 2. Walk the other Lead lessons (numbers 4006 to 4099) as the rewrite lanes land them; a rewritten lesson regenerates its walk.
 3. Reading steps that carry a gesture only in `how` (right-click Show where it goes) get a `solve` in the lesson so the walk can do them.
 
