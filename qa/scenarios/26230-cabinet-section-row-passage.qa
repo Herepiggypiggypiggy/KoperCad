@@ -1,0 +1,22 @@
+@title Site cabinet (1366x768): the Routes panel of a section shows its row and the side-wall passage
+@area Examples
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: site cabinet
+wait 8
+key Enter
+wait 40
+expect "Site cabinet"
+click_text "Cabinet"
+wait 20
+click_text "Route all"
+wait 30
+expect "Wall passage at"
+shot site-section-row-1366x768
+check_layout
