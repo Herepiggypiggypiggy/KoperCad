@@ -436,6 +436,45 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
 }
 
 #[test]
+fn the_safe_stop_inputs_survive_save_close_and_reopen() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.stopping.installed_mm = 2345.0;
+        win.stopping.series = 4;
+    }
+    d.frame();
+    d.frame();
+    assert!(
+        d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::STOPPING_KEY)
+    );
+    let path = dir.path().join("plant.novo");
+    assert!(d.app.save_to(&path));
+    d.app.run(&ctx, Action::CloseProject);
+    d.frame();
+    d.app.open_path_as(&path, false);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    let win = d.app.wb.engineering.safety.as_ref().unwrap();
+    assert_eq!(win.stopping.installed_mm, 2345.0);
+    assert_eq!(win.stopping.series, 4);
+}
+
+#[test]
 fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
     let (_dir, mut d, _) = open();
     d.app.wb.queued.push("check.safety");
@@ -452,6 +491,16 @@ fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
             .info()
             .properties
             .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
+    );
+    assert!(
+        !d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::STOPPING_KEY)
     );
 }
 
@@ -548,6 +597,46 @@ fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
             .contains("cannot read")
     );
     std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn safety_validation_records_edited_in_the_window_are_stored_and_survive_closing() {
+    use novo_checks::safety::SafetyFunction;
+    use novo_checks::validation::{Outcome, Record, Validation, validation_of};
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.list = vec![SafetyFunction::new("Guard")];
+        win.bound.dirty = true;
+        win.bound.validation.list = vec![Validation {
+            function: "Guard".into(),
+            start: None,
+            records: vec![Record {
+                id: "trigger".into(),
+                outcome: Outcome::Pass,
+                by: "TV".into(),
+                ..Record::default()
+            }],
+        }];
+        win.bound.validation.dirty = true;
+    }
+    d.frame();
+    d.frame();
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records.len(), 1);
+    // An edit not yet written when the window closes is kept.
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.validation.list[0].records[0].note = "just before closing".into();
+        win.bound.validation.dirty = true;
+    }
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    assert!(d.app.wb.engineering.safety.is_none());
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records[0].note, "just before closing");
 }
 
 #[test]

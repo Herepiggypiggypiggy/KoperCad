@@ -1,15 +1,4 @@
 [[article]]
-id = "SAFETY-RELAY-2CH-48VAC"
-description = "Safety relay, two channels, monitored start, 3 safety contacts and 1 monitoring contact, 48 V supply"
-size = [22.5, 100.0, 120.0]
-loss_w = 2.0
-generic = true
-reason = "safety relay: the starter catalogue has none; behaviour from the safety-relay-2ch cog, a simulation aid and not a safety function"
-
-[article.props]
-max_ambient_c = 55.0
-
-[[article]]
 id = "PB-22MM-1NO"
 description = "Push button 22 mm, black, momentary, 1 NO (reset)"
 size = [30.0, 30.0, 50.0]
@@ -19,17 +8,6 @@ reason = "reset button: the starter catalogue buttons are coloured green and red
 
 [article.props]
 max_ambient_c = 60.0
-
-[[article]]
-id = "PMR-3PH-400V"
-description = "Phase monitoring relay, 3 x 400 V, changeover contact"
-size = [22.5, 90.0, 61.0]
-loss_w = 1.5
-generic = true
-reason = "phase monitoring relay: the starter catalogue has none; behaviour from the phase-monitor-relay cog"
-
-[article.props]
-max_ambient_c = 55.0
 
 [[article]]
 id = "LAMP-22-R-48VAC"
@@ -519,7 +497,7 @@ article = "CABLE-4G1.5-SH"
 [[device]]
 tag = "=CRN+CAB-B1"
 description = "Phase monitoring relay: drops the main contactor on phase failure"
-article = "PMR-3PH-400V"
+catalog = ["Siemens", "3UG4513-1BR20"]
 
 [device.text_props]
 "sim.cog" = "phase-monitor-relay.cog.toml"
@@ -532,7 +510,7 @@ article = "LAMP-22-R-48VAC"
 [[device]]
 tag = "=CRN+CAB-K1"
 description = "Safety relay for the emergency stop, monitored reset"
-article = "SAFETY-RELAY-2CH-48VAC"
+catalog = ["Pilz", "777313"]
 
 [device.text_props]
 "sim.cog" = "safety-relay-2ch.cog.toml"
