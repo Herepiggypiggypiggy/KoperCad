@@ -72,6 +72,17 @@ fn paint(fill: bool, stroke: Stroke) -> String {
 /// Renders `symbol` as an SVG document. Colours use `currentColor` so the
 /// embedding page decides them.
 pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
+    to_svg_tinted(symbol, options, &[])
+}
+
+/// Like [`to_svg`], with some runs of the artwork drawn in a colour: each
+/// tint is a range of indices into `symbol.graphics` and an `[r, g, b]`
+/// colour. Used for the colour-coded levels of a stacked terminal block.
+pub fn to_svg_tinted(
+    symbol: &Symbol,
+    options: &SvgOptions,
+    tints: &[(std::ops::Range<usize>, [u8; 3])],
+) -> String {
     let (mut min, mut max) = symbol.bounds();
     if options.show_anchors {
         for a in &symbol.anchors {
@@ -110,7 +121,14 @@ pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
         "<g stroke=\"currentColor\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\">",
         n(options.stroke_width)
     );
-    for g in &symbol.graphics {
+    for (index, g) in symbol.graphics.iter().enumerate() {
+        if let Some((_, c)) = tints.iter().find(|(r, _)| r.start == index) {
+            let _ = writeln!(
+                s,
+                "<g color=\"#{:02x}{:02x}{:02x}\" stroke=\"currentColor\">",
+                c[0], c[1], c[2]
+            );
+        }
         let _ = match g {
             Graphic::Line { from, to, stroke } => writeln!(
                 s,
@@ -228,6 +246,9 @@ pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
                 escape(text)
             ),
         };
+        if tints.iter().any(|(r, _)| r.end == index + 1) {
+            s.push_str("</g>\n");
+        }
     }
     s.push_str("</g>\n");
 

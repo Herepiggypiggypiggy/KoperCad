@@ -84,6 +84,11 @@ fn every_connection_lies_on_a_wire_axis_through_its_direction() {
     // sit on the first grid step of that path, or the wire would overlap
     // the artwork.
     for symbol in builtin().iter() {
+        // The chain and stack blocks put their pins on the clamps of a line;
+        // the wire leaves across the line, which the bounding box cannot tell.
+        if symbol.function == "terminal.block.chain" || symbol.function == "terminal.block.stack" {
+            continue;
+        }
         let (min, max) = symbol.bounds();
         for c in &symbol.connections {
             let v = c.dir.vector();
@@ -501,7 +506,11 @@ fn aliases_are_checked_and_unique_per_library() {
 fn terminal_clamps_share_one_drawing() {
     use novo_symbols::Graphic;
     let lib = builtin();
-    let terminals: Vec<_> = lib.by_function("terminal").collect();
+    // The multi-position blocks have their own drawing rules (terminal_block tests).
+    let terminals: Vec<_> = lib
+        .by_function("terminal")
+        .filter(|s| !s.function.starts_with("terminal.block"))
+        .collect();
     assert!(terminals.len() >= 6);
     for symbol in terminals {
         let clamps: Vec<_> = symbol
@@ -744,4 +753,22 @@ fn three_phase_coil_and_nfpa_coil_transformers_exist() {
     let three = iec.get("iec/transformers/transformer_3ph_coil").unwrap();
     let ids: Vec<&str> = three.connections.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(ids, ["1U", "1V", "1W", "2U", "2V", "2W"]);
+}
+
+#[test]
+fn terminal_block_presets_match_the_generator() {
+    use novo_symbols::terminal_block::preset_blocks;
+    let lib = builtin();
+    let blocks = preset_blocks();
+    assert_eq!(blocks.len(), 8);
+    for block in blocks {
+        let shipped = lib
+            .get(&block.symbol.id)
+            .unwrap_or_else(|| panic!("{} is not in the library", block.symbol.id));
+        assert_eq!(
+            shipped, &block.symbol,
+            "{} differs from the generator; run `cargo run -p novo-symbols --example terminal_blocks`",
+            block.symbol.id
+        );
+    }
 }
