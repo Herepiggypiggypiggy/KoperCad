@@ -113,7 +113,7 @@ Wave 2 (needs K1 to K3, K6): K9 move the three examples into the kit (spec folde
 Wave 3: K13 safety function set and wiring checks for cranes, K14 further examples (double girder VFD, jib, gantry, monorail, two cranes), K15 lessons (several threads by track), K16 reports and checklists, K17 retrofit helper C, K18 runway and 3D scene editor D, K19 QA evidence and walkthrough per example (cabinet fit, heat, 3D).
 Order: K1..K5 any order, then K6, K7, K8, then K9, K10 after the others in wave 1, K11/K12 after K2, K13 after K3. No stacked PRs: each from main.
 
-## 8. Open questions
+## 8. Decisions and open questions
+- Decided (coordinator, 2026-12-10): the 3D hoist view becomes a general machine view in core (new thread in wave 0, K20); the kit supplies scenes through the `simulation` kind.
+- Class tables (FEM / ISO 4301, mechanism class) are editable tables tagged `unverified` until Tadjiro supplies licensed copies of EN 13001, EN 15011 and ISO 4301. Only formulas in our own words go into the repo, never norm text.
 - Which crane makers and part families first (Siemens/Pilz rows exist; drives and radios still generic).
-- Crane standards copies for data (EN 13001, EN 15011, ISO 4301) are needed for the class tables; only calculation formulas and own words go into the repo, never norm text.
-- Whether the 3D hoist view moves wholly into core as a general machine view (proposed: yes).
