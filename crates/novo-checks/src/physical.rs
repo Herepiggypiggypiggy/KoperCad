@@ -133,6 +133,45 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
             }
         }
     }
+    // Wires from one section of a cabinet line-up to another, through the side walls.
+    let dia: std::collections::HashMap<u64, Option<f64>> =
+        connections.iter().map(|c| (c.id, c.diameter_mm)).collect();
+    let rules = novo_routing::WireRules::of(project);
+    for fill in novo_routing::lineup::passage_fills(
+        project,
+        &routed.transits,
+        &|id| dia.get(&id).copied().flatten(),
+        rules.routing.fill_limit,
+    ) {
+        if fill.ratio <= 1.0 {
+            continue;
+        }
+        let mut at: Vec<AnyId> = fill
+            .wires
+            .iter()
+            .filter_map(|j| wire(*j))
+            .map(AnyId::Wire)
+            .collect();
+        at.sort();
+        let tag = |s: novo_core::StructureId| {
+            project
+                .get::<novo_core::Structure>(s)
+                .map_or_else(|| "a section".to_owned(), |s| s.tag.to_string())
+        };
+        at.extend(fill.sections.iter().map(|s| AnyId::Structure(*s)));
+        out.push(Problem::new(
+            ProblemKind::OverfullDuct,
+            at,
+            format!(
+                "The wall between {} and {} carries {}% of the fill limit of its {} mm2 opening ({} wires): widen the opening (lineup.passage_mm2) or move wires to a busbar",
+                tag(fill.sections[0]),
+                tag(fill.sections[1]),
+                (fill.ratio * 100.0).round(),
+                fill.area_mm2.round(),
+                fill.wires.len()
+            ),
+        ));
+    }
     for (page, mut wires) in free_air {
         wires.sort();
         wires.dedup();
