@@ -83,7 +83,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     breaking_capacity(cx, out);
     protected_wires_checks(cx, netlist, out);
     motor_starters(cx, netlist, out);
-    motor_start_dip(cx, out);
+    motor_start_dip(cx, netlist, out);
     protective_conductors(cx, out);
     cable_rating(cx, netlist, out);
 }
@@ -924,9 +924,10 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
 
 /// A motor whose starting method drags the busbar down too far, or leaves too little torque.
 /// Uses the weakest supply the project states; see [`crate::motor_start`] for the inputs.
-fn motor_start_dip(cx: &Context<'_>, out: &mut Vec<Problem>) {
+fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     use crate::calc::start::Fault;
     let project = cx.project;
+    let mut study: Option<crate::protection::model::Study> = None;
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
     for motor in project.symbols().filter(|s| is_motor(s)) {
         let SymbolRole::Device { device, .. } = motor.role else {
@@ -935,16 +936,24 @@ fn motor_start_dip(cx: &Context<'_>, out: &mut Vec<Problem>) {
         if !seen.insert(device) {
             continue;
         }
-        let Some(entry) = crate::motor_start::motor_start(cx, device) else {
+        // The cable tree is read once, and only when a supply is stated.
+        if study.is_none() && supply_source(project).is_some() {
+            study = Some(crate::protection::model::Study::read(project, netlist));
+        }
+        let Some(entry) = crate::motor_start::motor_start(cx, study.as_ref(), device) else {
             continue;
         };
         let o = &entry.chosen;
-        if o.ok() {
+        let weak: Vec<&crate::motor_start::BranchDip> =
+            entry.branches.iter().filter(|b| !b.ok).collect();
+        if o.ok() && weak.is_empty() {
             continue;
         }
         let mut why = Vec::new();
         for f in &o.faults {
             why.push(match f {
+                // Said below, with the branch's name.
+                Fault::Branch => continue,
                 Fault::Dip => format!(
                     "the busbar voltage steps down {:.1} % (limit {:.0} %)",
                     o.dip_pct, entry.limits.max_dip_pct
@@ -960,6 +969,19 @@ fn motor_start_dip(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     entry.limits.torque_margin
                 ),
             });
+        }
+        if let Some(b) = weak.first() {
+            why.push(format!(
+                "the branch at {} falls to {:.0} % ({}; contactors need {:.0} %)",
+                b.tag,
+                b.pct,
+                if weak.len() > 1 {
+                    format!("{} branches below the level", weak.len())
+                } else {
+                    "the only one".to_owned()
+                },
+                entry.limits.min_bus_pct
+            ));
         }
         let hint = match entry.recommended {
             Some(m) if m != o.method => format!("; {} passes", m.label().to_lowercase()),
