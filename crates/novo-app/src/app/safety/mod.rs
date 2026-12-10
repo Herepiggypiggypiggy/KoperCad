@@ -23,6 +23,7 @@ pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
 pub(in crate::app) mod risk;
+pub(in crate::app) mod validation_ui;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -184,6 +185,9 @@ impl NovoApp {
                 if win.bound.dirty {
                     self.store_safety_functions(&win.bound.list);
                 }
+                if win.bound.validation.dirty {
+                    self.store_safety_validation(&win.bound.validation.list);
+                }
                 self.wb.engineering.safety = Some(win);
                 self.store_safety_calculator();
                 self.wb.engineering.safety = None;
@@ -266,10 +270,14 @@ impl NovoApp {
         if open {
             self.wb.engineering.safety = Some(win);
             self.commit_safety_functions(ctx);
+            self.commit_safety_validation(ctx);
             self.commit_safety_calculator(ctx);
         } else {
             if win.bound.dirty {
                 self.store_safety_functions(&win.bound.list);
+            }
+            if win.bound.validation.dirty {
+                self.store_safety_validation(&win.bound.validation.list);
             }
             self.wb.engineering.safety = Some(win);
             self.store_safety_calculator();

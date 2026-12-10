@@ -651,6 +651,11 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
         .id_salt(("calc_starter", s.motor))
         .default_open(true)
         .show(ui, |ui| {
+            if let Some(start) = &s.starting {
+                starting(ui, start);
+                ui.add_space(4.0);
+                ui.strong("Starter");
+            }
             match &s.result {
                 Some(Ok(p)) => {
                     ui.label(format!("Motor current Ie: {} A", amount(p.motor_current_a)));
@@ -690,6 +695,94 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
                 ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
             }
         });
+}
+
+/// The starting methods side by side with the voltage dip each causes (estimate).
+fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
+    let palette = crate::theme::ui_palette();
+    ui.add_space(4.0);
+    ui.strong("Starting (estimate)");
+    egui::Grid::new(("calc_starting", start.motor))
+        .striped(true)
+        .num_columns(7)
+        .show(ui, |ui| {
+            for h in [
+                "Method",
+                "Line current",
+                "Busbar",
+                "Dip",
+                "Motor V",
+                "Torque",
+                "Result",
+            ] {
+                ui.weak(h);
+            }
+            ui.end_row();
+            for o in &start.compared {
+                let chosen = o.method.key() == start.chosen.method.key();
+                let label = format!(
+                    "{}{}",
+                    if chosen { "\u{25b6} " } else { "" },
+                    o.method.label()
+                );
+                ui.label(label);
+                ui.label(format!("{:.1}x ({} A)", o.line_x_in, amount(o.line_a)));
+                ui.label(format!("{:.1} %", o.bus_pct));
+                ui.label(format!("{:.1} %", o.dip_pct));
+                ui.label(format!("{:.0} %", o.motor_pct));
+                ui.label(format!("{:.0} %", o.torque_pct));
+                if o.ok() {
+                    let best = start.recommended.is_some_and(|m| m.key() == o.method.key());
+                    ui.colored_label(
+                        palette.success,
+                        if best {
+                            "\u{2713} Passes, simplest"
+                        } else {
+                            "\u{2713} Passes"
+                        },
+                    );
+                } else {
+                    let why: Vec<&str> = o
+                        .faults
+                        .iter()
+                        .map(|f| match f {
+                            novo_checks::calc::start::Fault::Dip => "Dip above limit",
+                            novo_checks::calc::start::Fault::BusLow => "Busbar below limit",
+                            novo_checks::calc::start::Fault::Torque => "Torque too low",
+                        })
+                        .collect();
+                    ui.horizontal(|ui| {
+                        let tri = crate::app::flags::inline::triangle(
+                            ui,
+                            novo_flags::Severity::Yellow,
+                            false,
+                            &why.join(", "),
+                        );
+                        crate::app::flags::inline::detail_popup(&tri, &[]);
+                        ui.label(why.join(", "));
+                    });
+                }
+                ui.end_row();
+            }
+        });
+    if start.recommended.is_none() {
+        ui.horizontal(|ui| {
+            crate::app::flags::inline::triangle(
+                ui,
+                novo_flags::Severity::Yellow,
+                false,
+                "No method passes the limits",
+            );
+            ui.label("No method passes the limits");
+        });
+    }
+    ui.weak(format!(
+        "Limits: dip {:.0} %, busbar {:.0} %",
+        start.limits.max_dip_pct, start.limits.min_bus_pct
+    ));
+    for n in &start.notes {
+        ui.weak(format!("- {n}"));
+    }
 }
 
 fn panel(ui: &mut egui::Ui, sheet: &CalcSheet) {
