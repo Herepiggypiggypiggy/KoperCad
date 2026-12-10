@@ -464,8 +464,7 @@ impl NovoApp {
             && let Some(page) = page
         {
             let mut badges = Vec::new();
-            let tag =
-                |id: novo_core::SymbolId| p.symbols().find(|s| s.id == id).and_then(&tag_of);
+            let tag = |id: novo_core::SymbolId| p.symbols().find(|s| s.id == id).and_then(&tag_of);
             for b in super::live::pole_badges(p, page, &self.wb.live.poles) {
                 badges.push(
                     json!({"tag": tag(b.symbol), "kind": "pole", "group": b.group,
