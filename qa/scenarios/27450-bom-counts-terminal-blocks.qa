@@ -1,0 +1,15 @@
+@title PR2745: parts list counts a bridged 3 position terminal as one block
+@area Reports
+@sizes 1366x768 1920x1080
+# Fixture: -X1 has eight clamps of one 3 position article; 1-3 and 4-6 are bridged, 7 and 8 loose. The parts list uses four blocks, named by first and last clamp. On main it lists eight clamps (-X1:1, -X1:2, ...).
+open qa/fixtures/terminal-blocks.novo
+wait 20
+key ctrl+k
+text Bill of materials
+key enter
+wait 15
+shot bom-blocks
+expect "-X1:1-3"
+expect "-X1:4-6"
+expect_not "-X1:2"
+check_layout

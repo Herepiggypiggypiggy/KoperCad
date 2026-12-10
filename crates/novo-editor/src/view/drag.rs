@@ -162,7 +162,7 @@ pub(super) fn label_drag_at(
 ) -> Option<LabelDrag> {
     let project = document.project();
     let found = scene.label_hit(project, hit)?;
-    if found.kind == LabelKind::Fixed {
+    if matches!(found.kind, LabelKind::Fixed | LabelKind::StripTag) {
         return None;
     }
     let label = scene.scene().get(hit.id)?.labels.get(hit.label?)?.clone();

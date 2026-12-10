@@ -125,8 +125,11 @@ impl Panel {
     /// dragged (see `panel_dock`). A card that fits its content floats at its
     /// own size and fills its strip once docked. Not for cards that have no
     /// title bar.
+    /// A dockable panel opens docked in the right strip until the person floats it:
+    /// the default belongs to the dock, not to each panel.
     pub(super) fn dockable(mut self) -> Self {
         self.dockable = true;
+        self.dock_by_default = true;
         self
     }
 
@@ -262,6 +265,11 @@ impl Panel {
         }
         // Docked: a pane of its slot, not a window.
         if dockable && let Some(slot) = super::panel_dock::slot_of(ctx, self.id) {
+            // A body that scrolls itself cannot tell the pane how tall it wants to be:
+            // it asks for the slot, and the stack shares the room.
+            if self.own_scroll {
+                super::panel_dock::open_tall(ctx, self.id);
+            }
             return super::panel_dock::show_docked(
                 ctx,
                 id,
@@ -271,7 +279,7 @@ impl Panel {
                 super::panel_dock::PaneOptions {
                     closable: self.closable,
                     float_tip: "Float this panel",
-                    scrolls: true,
+                    scrolls: !self.own_scroll,
                 },
                 add,
             );

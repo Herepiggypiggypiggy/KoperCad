@@ -1,0 +1,37 @@
+@title Terminals drawer: rename the terminal strip, its location and function follow
+@area Terminals
+@sizes 1366x768 1920x1080
+# Carries thetooth's PR 2515 (rename a strip from its tag). The canvas double click is covered by the editor
+# test; this scenario drives the command from the drawer.
+open qa/fixtures/cabinet-pe-strips.novo
+wait 30
+key ctrl+k
+wait 3
+text terminals
+wait 4
+key Enter
+wait 20
+click_text "Terminals" Button
+wait 10
+shot a-terminals-drawer
+click_text "Order and style" Button
+wait 5
+expect "Rename terminal strip"
+shot b-menu
+check_layout
+click_text "Rename terminal strip"
+wait 10
+expect "Rename strip"
+shot c-rename-window
+check_layout
+key ctrl+a
+text =A2+CAB1-X1
+click_text "Rename strip" Button
+wait 20
+expect_scene "=A2+CAB1-X1"
+shot d-renamed
+check_layout
+key ctrl+z
+wait 10
+expect_scene_not "=A2+CAB1-X1"
+shot e-undone
