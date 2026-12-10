@@ -103,10 +103,7 @@ pub fn blocks(project: &Project, strip: DeviceId) -> Vec<Block> {
         let part = crate::terminal_part(project, t.id).or_else(|| def.and_then(|d| d.part));
         let shape = def.map(|d| d.shape);
         // Bars with several positions, combs and stacks are one device each.
-        let standalone = match (shape, t.positions) {
-            (Some(BlockShape::Chain) | None, 1) => false,
-            _ => true,
-        };
+        let standalone = !(matches!(shape, Some(BlockShape::Chain) | None) && t.positions == 1);
         if standalone {
             out.push(Block {
                 strip,
