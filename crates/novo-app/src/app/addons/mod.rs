@@ -52,6 +52,10 @@ pub(super) struct AddonsState {
     /// The wizard that is open.
     pub(super) wizard: Option<content::WizardWindow>,
     pub(super) manager: Option<Manager>,
+    /// The examples running add-ons carry (kind `example`, add-on API 3), and why others could not
+    /// be read.
+    pub(super) examples: Vec<novo_examples::external::ExternalExample>,
+    pub(super) example_errors: Vec<novo_examples::external::ExternalError>,
     /// Floating panels the person opened, by `addon.<id>.<panel>`.
     pub(super) open_panels: BTreeSet<String>,
     /// Live view cards the person closed this run.
@@ -118,6 +122,19 @@ pub(crate) fn addons_dir() -> Option<PathBuf> {
     novo_storage::profile::data_local_dir().map(|d| d.join(crate::DATA_DIR_NAME).join("addons"))
 }
 
+/// The palette id of an example an add-on carries. It cannot clash with a command id, which starts
+/// with `addon.`.
+pub(in crate::app) fn addon_example_id(addon: &str, example: &str) -> String {
+    format!("addon-example:{addon}:{example}")
+}
+
+/// The add-on id and example id of a palette id made by [`addon_example_id`].
+pub(in crate::app) fn addon_example_key(id: &str) -> Option<(String, String)> {
+    let rest = id.strip_prefix("addon-example:")?;
+    let (addon, example) = rest.split_once(':')?;
+    Some((addon.to_owned(), example.to_owned()))
+}
+
 /// The program as add-ons see it.
 fn app_info() -> AppInfo {
     AppInfo {
@@ -136,6 +153,19 @@ impl AddonsState {
             label: c.label.clone(),
             description: c.description.clone(),
             words: c.keywords.join(" ").to_lowercase(),
+        }));
+        rows.extend(self.examples.iter().map(|e| {
+            AddonEntry {
+                id: addon_example_id(&e.addon, &e.id),
+                addon: self
+                    .set
+                    .get(&e.addon)
+                    .and_then(|a| a.manifest.as_ref())
+                    .map_or_else(|| e.addon.clone(), |m| m.addon.name.clone()),
+                label: format!("Open example: {}", e.name),
+                description: e.description.clone(),
+                words: format!("example open {} {}", e.id, e.name).to_lowercase(),
+            }
         }));
         rows
     }
@@ -186,6 +216,20 @@ impl NovoApp {
             log::warn!("add-ons: {note}");
         }
         self.wb.addons.content = content;
+        let (examples, example_errors) =
+            novo_examples::external::load_all(&set.contributions("example"), &|addon, path| {
+                set.read_file(addon, path)
+                    .map_err(|e| e.to_string())
+                    .and_then(|b| String::from_utf8(b).map_err(|e| e.to_string()))
+            });
+        for e in &example_errors {
+            log::warn!("add-ons: example {e}");
+        }
+        let (mut examples, mut example_errors) = (examples, example_errors);
+        examples.retain(|e| !stopped.contains_key(&e.addon));
+        example_errors.retain(|e| !stopped.contains_key(&e.addon));
+        self.wb.addons.examples = examples;
+        self.wb.addons.example_errors = example_errors;
         self.wb.addons.set = set;
         self.wb.addons.ext = ext;
         // Engines start again, from the files as they are now, the next time they are needed.
@@ -426,6 +470,35 @@ impl NovoApp {
             selected,
             ..Manager::default()
         });
+    }
+
+    /// Opens an example an add-on carries as a new project, built like the shipped ones.
+    pub(in crate::app) fn open_addon_example(&mut self, addon: &str, id: &str) {
+        let Some(example) = self
+            .wb
+            .addons
+            .examples
+            .iter()
+            .find(|e| e.addon == addon && e.id == id)
+            .cloned()
+        else {
+            self.message(Level::Info, "That example is not available any more");
+            return;
+        };
+        let name = example.name.clone();
+        self.open_built(
+            &name,
+            move |doc| {
+                novo_examples::build::build_spec(doc, &example.spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Add-on example".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "This is an example. Edit freely; Ctrl+S keeps your own copy.",
+            true,
+        );
     }
 
     /// Runs a command an add-on added: opens its panel, or hands it to the add-on's engine.
@@ -1754,6 +1827,7 @@ pub(super) fn widget_ui(ui: &mut egui::Ui, w: &Widget, env: &PanelEnv, clicked: 
 #[cfg(test)]
 mod tests {
     mod content;
+    mod examples;
     mod look;
     mod manager;
     mod trust;

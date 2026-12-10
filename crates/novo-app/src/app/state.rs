@@ -127,6 +127,8 @@ pub(super) enum Leaving {
     VentilationExample,
     WaterExample,
     HallExample,
+    /// An example an add-on carries: add-on id, example id.
+    AddonExample(String, String),
     CraneTemplate,
     PumpTemplate,
     MccTemplate,
