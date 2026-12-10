@@ -69,6 +69,16 @@ pub enum Defect {
     EarthFault { at: String },
     /// The pin touches this potential (insulation breakdown between two conductors).
     ShortTo { at: String, potential: String },
+    /// A PLC output channel that never drives its pin, whatever the program or the hand says
+    /// (a burnt driver stage, a blown output fuse).
+    PlcOutputDead { at: String },
+    /// A PLC output channel that drives its pin all the time (a shorted driver, a welded relay
+    /// output).
+    PlcOutputStuckOn { at: String },
+    /// A PLC input channel that reads off whatever its pin carries (a dead input stage).
+    PlcInputDead { at: String },
+    /// A PLC input channel that reads on whatever its pin carries (a leaking input stage).
+    PlcInputStuckOn { at: String },
 }
 
 impl Defect {
@@ -86,6 +96,10 @@ impl Defect {
             Defect::CoilStuckOn { device } => format!("Coil stuck on {device}"),
             Defect::ConductorOpen { at } => format!("Conductor open at {at}"),
             Defect::WireBroken { number } => format!("Wire {number} broken"),
+            Defect::PlcOutputDead { at } => format!("PLC output dead {at}"),
+            Defect::PlcOutputStuckOn { at } => format!("PLC output stuck on {at}"),
+            Defect::PlcInputDead { at } => format!("PLC input dead {at}"),
+            Defect::PlcInputStuckOn { at } => format!("PLC input stuck on {at}"),
             Defect::PhaseLost { potential } => format!("Supply {potential} lost"),
             Defect::EarthFault { at } => format!("Earth fault at {at}"),
             Defect::ShortTo { at, potential } => format!("{at} shorted to {potential}"),
@@ -121,6 +135,18 @@ impl Defect {
             }
             Defect::EarthFault { at } => format!("{at} touches protective earth."),
             Defect::ShortTo { at, potential } => format!("{at} touches {potential}."),
+            Defect::PlcOutputDead { at } => {
+                format!("{at} never switches its pin on, whatever the program says.")
+            }
+            Defect::PlcOutputStuckOn { at } => {
+                format!("{at} drives its pin all the time, whatever the program says.")
+            }
+            Defect::PlcInputDead { at } => {
+                format!("{at} reads off, whatever its pin carries.")
+            }
+            Defect::PlcInputStuckOn { at } => {
+                format!("{at} reads on, whatever its pin carries.")
+            }
         }
     }
 
@@ -349,6 +375,14 @@ fn resolve(
                 }
             }
         }
+        Defect::PlcOutputDead { at } => faults.plc_out_dead.extend(channels_of(project, at, true)?),
+        Defect::PlcOutputStuckOn { at } => faults
+            .plc_out_stuck_on
+            .extend(channels_of(project, at, true)?),
+        Defect::PlcInputDead { at } => faults.plc_in_dead.extend(channels_of(project, at, false)?),
+        Defect::PlcInputStuckOn { at } => faults
+            .plc_in_stuck_on
+            .extend(channels_of(project, at, false)?),
         Defect::CoilOpen { device } => faults.coil_open.extend(coils_of(project, device)?),
         Defect::CoilStuckOn { device } => faults.coil_stuck_on.extend(coils_of(project, device)?),
         Defect::ConductorOpen { at } => {
@@ -430,6 +464,33 @@ fn contact_poles(
     }
 }
 
+/// The PLC output (`output`) or input channel symbols at the pin `tag:pin`.
+fn channels_of(project: &Project, at: &str, output: bool) -> Result<Vec<SymbolId>, String> {
+    let mut found: Vec<SymbolId> = Vec::new();
+    for end in pin_endpoints(project, at)? {
+        let Some(s) = end.as_pin().and_then(|p| project.symbol(p.symbol)) else {
+            continue;
+        };
+        let right = if output {
+            crate::is_plc_output(s)
+        } else {
+            crate::is_plc_input(s)
+        };
+        if right && !found.contains(&s.id) {
+            found.push(s.id);
+        }
+    }
+    if found.is_empty() {
+        Err(format!(
+            "{} is not a PLC {} channel",
+            at.trim(),
+            if output { "output" } else { "input" }
+        ))
+    } else {
+        Ok(found)
+    }
+}
+
 /// The coil symbols of the device with this tag.
 fn coils_of(project: &Project, device: &str) -> Result<Vec<SymbolId>, String> {
     let id = device_by_text(project, device).map_err(problem)?;
@@ -488,6 +549,10 @@ pub enum DefectKind {
     PhaseLost,
     EarthFault,
     ShortTo,
+    PlcOutputDead,
+    PlcOutputStuckOn,
+    PlcInputDead,
+    PlcInputStuckOn,
 }
 
 /// What a [`DefectKind`] needs to be pointed at.
@@ -508,7 +573,7 @@ pub enum Target {
 }
 
 impl DefectKind {
-    pub const ALL: [DefectKind; 10] = [
+    pub const ALL: [DefectKind; 14] = [
         DefectKind::ContactWelded,
         DefectKind::ContactStuckOpen,
         DefectKind::Tripped,
@@ -519,6 +584,10 @@ impl DefectKind {
         DefectKind::PhaseLost,
         DefectKind::EarthFault,
         DefectKind::ShortTo,
+        DefectKind::PlcOutputDead,
+        DefectKind::PlcOutputStuckOn,
+        DefectKind::PlcInputDead,
+        DefectKind::PlcInputStuckOn,
     ];
 
     pub fn label(self) -> &'static str {
@@ -533,6 +602,10 @@ impl DefectKind {
             DefectKind::PhaseLost => "Supply lost (phase, fuse)",
             DefectKind::EarthFault => "Earth fault at a pin",
             DefectKind::ShortTo => "Pin shorted to a potential",
+            DefectKind::PlcOutputDead => "PLC output dead (never drives)",
+            DefectKind::PlcOutputStuckOn => "PLC output stuck on",
+            DefectKind::PlcInputDead => "PLC input dead (reads off)",
+            DefectKind::PlcInputStuckOn => "PLC input stuck on",
         }
     }
 
@@ -546,6 +619,10 @@ impl DefectKind {
             DefectKind::WireBroken => Target::Wire,
             DefectKind::PhaseLost => Target::Potential,
             DefectKind::ShortTo => Target::PinAndPotential,
+            DefectKind::PlcOutputDead
+            | DefectKind::PlcOutputStuckOn
+            | DefectKind::PlcInputDead
+            | DefectKind::PlcInputStuckOn => Target::Pin,
         }
     }
 
@@ -574,6 +651,10 @@ impl DefectKind {
                 at: t,
                 potential: p,
             },
+            DefectKind::PlcOutputDead => Defect::PlcOutputDead { at: t },
+            DefectKind::PlcOutputStuckOn => Defect::PlcOutputStuckOn { at: t },
+            DefectKind::PlcInputDead => Defect::PlcInputDead { at: t },
+            DefectKind::PlcInputStuckOn => Defect::PlcInputStuckOn { at: t },
         }
     }
 }
