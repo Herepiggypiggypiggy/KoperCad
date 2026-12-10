@@ -44,6 +44,12 @@ impl BoundFunctions {
     }
 }
 
+/// Test interval line of a category 2 block.
+pub(in crate::app) fn test_text(b: &novo_checks::safety::BlockRating) -> Option<String> {
+    b.test_interval_s
+        .map(|t| format!("test channel: test at least every {t:.1} s (100 times the demand rate)"))
+}
+
 /// Text of one rating for "Copy as text".
 pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     use std::fmt::Write as _;
@@ -105,6 +111,14 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
             }
         }
         for text in &b.binding {
+            let _ = writeln!(out, "    {text}");
+        }
+        for text in b
+            .wear_out
+            .iter()
+            .map(String::as_str)
+            .chain(test_text(b).as_deref())
+        {
             let _ = writeln!(out, "    {text}");
         }
     }
@@ -442,6 +456,9 @@ pub(in crate::app) fn section(
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
+                    }
+                    for text in b.wear_out.iter().cloned().chain(test_text(b)) {
+                        ui.weak(text);
                     }
                 }
             });
