@@ -126,7 +126,6 @@ pub fn is_level(id: &str) -> bool {
     METALS.iter().any(|m| m.id == id)
 }
 
-
 /// Pale face of the Aluminium tile.
 pub const ALUMINIUM_FACE: egui::Color32 = egui::Color32::from_rgb(0xE4, 0xEC, 0xF1);
 /// Brighter top of the Aluminium tile's sheen.
