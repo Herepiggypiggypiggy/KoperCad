@@ -640,3 +640,35 @@ fn the_risk_assessment_opens_from_the_check_menu_stores_and_feeds_a_function() {
     assert_eq!(text, "PL e");
     assert_eq!(f.avoidance, "P2");
 }
+
+#[test]
+fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
+    use novo_checks::safety::SafetyFunction;
+    use novo_checks::validation::{Outcome, Record, Validation, fingerprint};
+    let (_dir, mut d, _) = open();
+    // Without a safety function nothing is written.
+    assert!(d.app.export_safety_validation().is_none());
+    let f = SafetyFunction::new("Guard");
+    assert!(d.app.store_safety_functions(std::slice::from_ref(&f)));
+    assert!(d.app.store_safety_validation(&[Validation {
+        function: "Guard".into(),
+        start: None,
+        records: vec![Record {
+            id: "trigger".into(),
+            outcome: Outcome::Pass,
+            by: "TV".into(),
+            date: "2026-12-10".into(),
+            measured: "38 ms".into(),
+            note: String::new(),
+            basis: fingerprint(&f),
+        }],
+    }]));
+    let project = d.app.backend.document().unwrap().project();
+    let input = crate::app::safety::validation_ui::report_input(project, "T", None);
+    let tests = &input.functions[0].tests;
+    assert_eq!(tests[0].status, "Passed");
+    assert_eq!(tests[0].by, "TV");
+    assert!(tests[1..].iter().all(|t| t.status == "Open"));
+    let path = d.app.export_safety_validation().expect("written");
+    assert!(std::fs::metadata(path).unwrap().len() > 500);
+}

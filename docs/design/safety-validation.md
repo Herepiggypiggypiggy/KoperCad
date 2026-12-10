@@ -54,4 +54,12 @@ the technical file.
 - Records are keyed by the function name; renaming a function leaves its records under the old name.
 - Pre-test safe state is "every motor stopped"; drives with STO or brakes (hoist, winch) and the PLC
   path are not judged yet. Stop category 1 timing is not checked.
-- Not in the PDF sheets yet; the validation report should join the safety document pack (G9).
+- The validation record is a PDF of its own (below), not yet part of the handover pack (G9).
+
+## Validation record (PDF)
+
+Check > Safety functions > Validation plan > "Export validation record (PDF)" writes
+`<project> validation.pdf` next to the project file: one page per safety function with the tests, steps,
+expected result, the simulated pre-test of the last run (only while the function is unchanged since),
+what was recorded (status, by, date, measured, note), the honest pre-test note and sign-off lines.
+Code: `novo_reports::validation`, input built in `app/safety/validation_ui.rs`.

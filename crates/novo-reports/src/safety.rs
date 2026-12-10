@@ -209,7 +209,7 @@ const DETAIL_CHARS: usize = 80;
 const DRAWN_CHARS: usize = 24;
 
 /// `text` broken at spaces into lines of at most `max` characters.
-fn wrap(text: &str, max: usize) -> Vec<String> {
+pub(crate) fn wrap(text: &str, max: usize) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         match lines.last_mut() {

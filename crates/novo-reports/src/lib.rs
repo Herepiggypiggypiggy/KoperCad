@@ -114,6 +114,7 @@ mod strip_diagram;
 mod table;
 mod termination;
 mod toc;
+pub mod validation;
 mod wire_defaults;
 pub mod wire_rules;
 mod wirecut;
