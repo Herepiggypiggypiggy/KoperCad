@@ -305,6 +305,7 @@ impl NovoApp {
             | "terminal.set_jumper"
             | "terminal.order_up"
             | "terminal.order_down"
+            | "terminal.rename_strip"
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
