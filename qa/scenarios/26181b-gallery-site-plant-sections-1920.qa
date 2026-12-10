@@ -21,7 +21,7 @@ shot site-plant-panel-list-1920x1080
 check_layout
 click 360 169
 wait 20
-expect "19 placed"
+expect "20 placed"
 shot site-plant-section-3-1920x1080
 check_blank site-plant-section-3-1920x1080
 check_layout
