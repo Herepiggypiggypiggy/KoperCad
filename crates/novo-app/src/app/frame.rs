@@ -427,6 +427,7 @@ impl NovoApp {
         self.controller_import_dialog(&ctx);
         self.addons_windows(&ctx);
         self.poll_dwg(&ctx);
+        self.example_job_overlay(&ctx);
         self.protection_window(&ctx);
         self.faults_window(&ctx);
         self.hoist_window(&ctx);
