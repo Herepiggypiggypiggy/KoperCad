@@ -1,0 +1,27 @@
+@title Safety functions: safe distance and safe stop section gives a run-down, a distance and interlock findings
+@area Check
+@sizes 1366x768
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "Safe distance and stop"
+wait 5
+expect "Run-down:"
+expect "S = "
+expect "to spare"
+shot curtain
+click_text "Guard door"
+wait 5
+expect "Interlock:"
+click_text "STO"
+wait 5
+click_text "No lock"
+wait 5
+expect "Interlock:"
+shot guard
+check_layout
