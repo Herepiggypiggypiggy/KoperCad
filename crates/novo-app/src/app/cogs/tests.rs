@@ -372,12 +372,10 @@ fn importing_never_replaces_a_file_or_borrows_another_cogs_program() {
 fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file_is_a_row() {
     let (_dir, mut d) = drive();
     let plant = draw(&mut d);
-    d.app
-        .wb
-        .live
-        .cogs
-        .library
-        .push((FILE.into(), Cog::from_texts(FILE, TOML, &format!("{ST}\n(* edited *)"))));
+    d.app.wb.live.cogs.library.push((
+        FILE.into(),
+        Cog::from_texts(FILE, TOML, &format!("{ST}\n(* edited *)")),
+    ));
     d.app.assign_cog(plant.relay, Some(FILE));
     // The library is gone (a project opened on another computer) and holds a hostile file.
     let hostile = Cog::from_texts("evil.cog.toml", "program = \"../../x.st\"", "");
