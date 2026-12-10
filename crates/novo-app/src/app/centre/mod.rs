@@ -648,7 +648,11 @@ impl NovoApp {
     ) {
         let groups = visible(state.kind, &state.query);
         if groups.is_empty() {
-            self.centre_tiles(ui, state, run);
+            // Add-on templates that match are shown on their own; else the usual empty note.
+            let shown = self.start_addon_cards(ui, &state.query, ui.available_width() - 10.0);
+            if shown == 0 {
+                self.centre_tiles(ui, state, run);
+            }
             return;
         }
         if let Some(picked) = state.selected {
@@ -673,6 +677,8 @@ impl NovoApp {
                 ui.add_space(gap);
             }
         }
+        // Templates of running add-ons come after the program's own, one section per add-on.
+        self.start_addon_cards(ui, &state.query, width);
     }
 
     fn start_card(

@@ -1,0 +1,20 @@
+format = 1
+[wizard]
+id = "configure"
+title = "New crane project"
+generator = "generate.crane_project"
+[[field]]
+id = "units"
+label = "Hoist units"
+kind = "number"
+param = "hoist_units"
+min = 1
+max = 4
+default = 1
+section = "Hoists"
+[[field]]
+id = "hoist"
+label = "Hoist drive"
+kind = "choice"
+param = "hoist_drive"
+options = [{ value = "two_speed", label = "Two-speed" }, { value = "frequency", label = "Frequency drive" }]

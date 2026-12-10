@@ -12,6 +12,7 @@
 //! base owns: commands, panels, data files for kinds the base reads, icons.
 
 pub mod catalogue;
+pub mod content;
 pub mod error;
 pub mod extensions;
 pub mod host;
@@ -34,6 +35,7 @@ pub use error::{AddonError, Result};
 pub fn default_root(local_data: &std::path::Path) -> std::path::PathBuf {
     local_data.join("KoperCAD").join("addons")
 }
+pub use content::{Content, TemplateEntry, Wizard, WizardEntry};
 pub use extensions::{ExtCommand, ExtPanel, Extensions, Home};
 pub use host::{CallError, EngineHost, HostLimits, budget_note};
 pub use manifest::{API_VERSION, CONTENT_KINDS, Manifest, Permission};

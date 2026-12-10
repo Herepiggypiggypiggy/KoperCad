@@ -32,6 +32,7 @@ use serde_json::{Value, json};
 use super::{Level, NovoApp};
 
 mod catalogue_net;
+mod content;
 pub(in crate::app) mod look;
 mod panel_widgets;
 
@@ -44,6 +45,12 @@ pub(super) struct AddonsState {
     pub(super) set: AddonSet,
     /// What the running add-ons add to the program's tables.
     pub(super) ext: Extensions,
+    /// The templates, wizards and parts files of the running add-ons.
+    pub(super) content: novo_addons::Content,
+    /// A template somebody asked for (a card or Ctrl K); opened on the next frame.
+    pub(super) pending_template: Option<String>,
+    /// The wizard that is open.
+    pub(super) wizard: Option<content::WizardWindow>,
     pub(super) manager: Option<Manager>,
     /// Floating panels the person opened, by `addon.<id>.<panel>`.
     pub(super) open_panels: BTreeSet<String>,
@@ -122,7 +129,8 @@ fn app_info() -> AppInfo {
 impl AddonsState {
     /// Palette rows for the running add-ons' commands.
     pub(super) fn palette_entries(&self) -> Vec<AddonEntry> {
-        self.ext
+        let mut rows = self.template_palette_entries();
+        rows.extend(self.ext
             .commands
             .iter()
             .map(|c| AddonEntry {
@@ -131,8 +139,8 @@ impl AddonsState {
                 label: c.label.clone(),
                 description: c.description.clone(),
                 words: c.keywords.join(" ").to_lowercase(),
-            })
-            .collect()
+            }));
+        rows
     }
 }
 
@@ -167,6 +175,16 @@ impl NovoApp {
         for warning in &set.warnings {
             log::warn!("add-ons: {warning}");
         }
+        let mut content = novo_addons::Content::load(&set);
+        // An add-on whose engine stopped contributes nothing, content included.
+        content.templates.retain(|t| !stopped.contains_key(&t.addon_id));
+        content.wizards.retain(|w| !stopped.contains_key(&w.addon_id));
+        content.parts.retain(|p| !stopped.contains_key(&p.addon_id));
+        content.problems.extend(content::apply_parts(&content));
+        for note in &content.problems {
+            log::warn!("add-ons: {note}");
+        }
+        self.wb.addons.content = content;
         self.wb.addons.set = set;
         self.wb.addons.ext = ext;
         // Engines start again, from the files as they are now, the next time they are needed.
@@ -411,6 +429,10 @@ impl NovoApp {
 
     /// Runs a command an add-on added: opens its panel, or hands it to the add-on's engine.
     pub(super) fn run_addon_command(&mut self, id: &str) {
+        if self.wb.addons.content.template(id).is_some() {
+            self.wb.addons.pending_template = Some(id.to_owned());
+            return;
+        }
         let Some(cmd) = self.wb.addons.ext.command(id).cloned() else {
             self.message(Level::Info, "That add-on command is not available any more");
             return;
@@ -510,6 +532,7 @@ impl NovoApp {
         self.wb.addons.wake.get_or_insert_with(|| ctx.clone());
         self.poll_engines();
         self.addon_panels(ctx);
+        self.addon_content_windows(ctx);
         if self.wb.addons.manager.is_none() {
             return;
         }
@@ -1729,6 +1752,7 @@ pub(super) fn widget_ui(ui: &mut egui::Ui, w: &Widget, env: &PanelEnv, clicked: 
 
 #[cfg(test)]
 mod tests {
+    mod content;
     mod look;
     mod manager;
     mod trust;
