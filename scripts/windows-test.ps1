@@ -362,7 +362,10 @@ if ($Mode -eq 'Install') {
         Step 'INS-05' 'Installed copy starts; safe-graphics entry starts' {
             $out = @()
             foreach ($flags in @(@(), @("--safe-graphics"))) {
-                $p = Start-Process (Join-Path $dir 'kopercad.exe') -ArgumentList $flags -PassThru
+                $exe = Join-Path $dir 'kopercad.exe'
+                # Start-Process throws on an empty -ArgumentList in PowerShell 5.1.
+                if ($flags.Count -gt 0) { $p = Start-Process $exe -ArgumentList $flags -PassThru }
+                else { $p = Start-Process $exe -PassThru }
                 Start-Sleep -Seconds 12
                 if ($p.HasExited) { throw "exited with $($p.ExitCode) (arguments: $($flags -join ' '))" }
                 $out += "'" + $p.MainWindowTitle + "'"

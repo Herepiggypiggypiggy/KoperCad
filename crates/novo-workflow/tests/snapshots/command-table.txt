@@ -23,6 +23,7 @@ CommandInfo { id: "file.example_door", label: "Open example: roller door (small,
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_site", label: "Open example: site cabinet (largest, seven sections, 36 motors)", group: "Project", keywords: ["site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, eight sections, 48 motors, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC (large, 21 motors, drives)", group: "Project", keywords: ["hall", "production", "mcc", "motor", "feeders", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
@@ -147,6 +148,7 @@ CommandInfo { id: "terminal.set_level", label: "Set terminal level", group: "Edi
 CommandInfo { id: "terminal.set_jumper", label: "Set terminal jumper number", group: "Edit", keywords: ["strip", "bridge", "jumper", "link"], verbs: [], arguments: ["next", "none"], needs: Project }
 CommandInfo { id: "terminal.order_up", label: "Move terminal up in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "terminal.rename_strip", label: "Rename terminal strip", group: "Edit", keywords: ["strip", "tag", "location", "function", "move", "designation"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.style", label: "Terminal strip style", group: "Edit", keywords: ["strip", "symbol", "terminal look", "override"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.restore_declined", label: "Restore declined terminal proposals", group: "Edit", keywords: ["undo decline", "proposal", "terminals", "declined"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "interruption.renumber", label: "Number interruption points automatically", group: "Edit", keywords: ["jump", "renumber", "continuation", "off page"], verbs: [], arguments: [], needs: Project }
@@ -500,6 +502,7 @@ Aliases { command: "file.example_door", verbs: [], words: ["deur voorbeeld", "ro
 Aliases { command: "file.example_conveyor", verbs: [], words: ["transportband voorbeeld", "band voorbeeld"] }
 Aliases { command: "file.example_filling", verbs: [], words: ["vullijn voorbeeld", "bottelarij voorbeeld"] }
 Aliases { command: "file.example_site", verbs: [], words: ["installatie voorbeeld", "kastenrij voorbeeld"] }
+Aliases { command: "file.example_process_site", verbs: [], words: ["procesinstallatie voorbeeld", "procesinstallatie"] }
 Aliases { command: "file.example_ventilation", verbs: [], words: ["ventilatie voorbeeld", "luchtbehandeling voorbeeld"] }
 Aliases { command: "file.example_water", verbs: [], words: ["waterzuivering voorbeeld", "water voorbeeld"] }
 Aliases { command: "file.example_hall", verbs: [], words: ["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"] }
@@ -655,6 +658,7 @@ Aliases { command: "terminal.set_level", verbs: [], words: ["klemniveau", "nivea
 Aliases { command: "terminal.set_jumper", verbs: [], words: ["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"] }
 Aliases { command: "terminal.order_up", verbs: [], words: ["klem omhoog", "volgorde", "klemmenstrook"] }
 Aliases { command: "terminal.order_down", verbs: [], words: ["klem omlaag", "volgorde", "klemmenstrook"] }
+Aliases { command: "terminal.rename_strip", verbs: [], words: ["klemmenstrook hernoemen", "klemmenstrook tag", "locatie wijzigen"] }
 Aliases { command: "terminal.style", verbs: [], words: ["klemmenstrook stijl", "symbool", "uiterlijk"] }
 Aliases { command: "terminal.restore_declined", verbs: [], words: ["geweigerde voorstellen", "afgewezen klemmen", "herstellen"] }
 Aliases { command: "view.terminals_drawer", verbs: [], words: ["klemmen", "klemmenstroken"] }
