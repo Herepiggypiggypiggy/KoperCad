@@ -725,7 +725,7 @@ fn starting(
     ui.horizontal(|ui| {
         ui.strong("Starting (estimate)");
         if ui
-            .small_button("Simulate")
+            .small_button("Simulate start")
             .on_hover_text("Run this motor starting in the simulation")
             .clicked()
         {

@@ -12,7 +12,7 @@ key Enter
 wait 15
 click_text "Motor starters"
 wait 10
-click_text "Simulate"
+click_text "Simulate start"
 wait 20
 shot both-windows
 expect "Calculations"
