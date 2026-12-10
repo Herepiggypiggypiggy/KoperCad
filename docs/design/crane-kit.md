@@ -59,6 +59,6 @@ A kit that is not installed leaves no trace in the UI. A project made with the k
 
 ## Open questions
 
-- Is the wizard declarative only, or may the kit ship wasm that proposes edits (host API 1 already runs sandboxed engines)? Proposal: declarative plus core generators first.
+- Decided (2026-12-10): the wizard is declarative and calls core generators. The wizard manifest has an optional `engine` field reserved for a later sandboxed wasm step (host API 1 already runs sandboxed engines), so adding code later does not break kits written now.
 - Which API number (3) and whether old `requires_app` ranges stay valid.
 - Signing: the real KoperVonk key is still not made (see addons-signing.md); the kit ships unsigned until then.
