@@ -1,4 +1,4 @@
-//! The Design review window (Help > Design review, command `help.design_review`), the in-app side
+//! The Design review window (Learn window footer, or Ctrl K; command `help.design_review`), the in-app side
 //! of the planted-defect projects (`novo_examples::defects`, course KOP-401).
 //!
 //! "Open flawed project" builds a clean example, plants its defects and opens the result as an
@@ -226,7 +226,7 @@ fn draw(ui: &mut egui::Ui, w: &mut ReviewWindow, todo: &mut Vec<Do>) {
 }
 
 impl NovoApp {
-    /// Help > Design review.
+    /// The Learn window's Design review button, or Ctrl K "Design review".
     pub(in crate::app) fn toggle_design_review(&mut self) {
         let eng = &mut self.wb.engineering;
         if eng.design_review.take().is_none() {

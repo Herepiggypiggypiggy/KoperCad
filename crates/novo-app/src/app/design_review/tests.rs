@@ -41,7 +41,7 @@ fn the_window_opens_a_flawed_project_and_grades_findings_against_it() {
         .engineering
         .design_review
         .take()
-        .expect("Help > Design review opens the window");
+        .expect("the Design review command opens the window");
     win.pick = 0;
     d.app.open_flawed_project(&mut win);
     assert_eq!(win.reviewing, Some("motor-starter"));
