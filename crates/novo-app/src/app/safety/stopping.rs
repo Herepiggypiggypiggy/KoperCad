@@ -342,20 +342,15 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
             ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
             ui.checkbox(&mut s.high, "PL d or better");
         });
-        ui.separator();
-        ui.horizontal(|ui| {
-            ui.label("Drive simulation (crane hoist)");
-            ui.checkbox(&mut s.hoist.lowering, "Lowering");
-        });
+        ui.weak("Drive simulation (crane hoist)");
         ui.horizontal(|ui| {
             num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
             num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
-        });
-        ui.horizontal(|ui| {
             num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
-            num(ui, "Brake delay s", &mut s.hoist.brake_delay_s, 0.0..=10.0);
         });
         ui.horizontal(|ui| {
+            num(ui, "Brake delay s", &mut s.hoist.brake_delay_s, 0.0..=10.0);
+            ui.checkbox(&mut s.hoist.lowering, "Lowering");
             if ui.button("Run").clicked() {
                 s.measured = stopping_sim::measure(&HoistRun {
                     mass_kg: s.hoist.mass_kg,
