@@ -354,7 +354,12 @@ impl NovoApp {
         }
     }
 
-    fn set_block(&mut self, targets: &[TerminalId], block: Option<novo_core::TerminalBlockId>, positions: u8) {
+    fn set_block(
+        &mut self,
+        targets: &[TerminalId],
+        block: Option<novo_core::TerminalBlockId>,
+        positions: u8,
+    ) {
         if targets.is_empty() {
             self.refuse_titled(
                 Level::Warning,
@@ -670,10 +675,8 @@ one undo step.",
                             let mut labels = vec!["Ordinary terminal".to_owned()];
                             labels.extend(defs.iter().map(|d| d.name.clone()));
                             let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
-                            let mut at = defs
-                                .iter()
-                                .position(|d| d.id.0 == *id)
-                                .map_or(0, |i| i + 1);
+                            let mut at =
+                                defs.iter().position(|d| d.id.0 == *id).map_or(0, |i| i + 1);
                             let (_, changed) = novo_theme::kit::dropdown_sized(
                                 ui,
                                 "terminal_block_picker",
@@ -1408,7 +1411,8 @@ mod tests {
             .unwrap();
         let ids = terminal_ids(&d, x1);
         d.app.wb.terminal_edit.rows = vec![ids[1]];
-        d.app.terminal_edit_command("terminal.set_block", Some("comb 8"));
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("comb 8"));
         let blocks = |d: &Drive| -> Vec<bool> {
             novo_terminals::strip_view(d.app.backend.document().unwrap().project(), x1)
                 .rows
@@ -1420,10 +1424,13 @@ mod tests {
         undo(&mut d);
         assert_eq!(blocks(&d), [false, false, false]);
         // An unknown name changes nothing.
-        d.app.terminal_edit_command("terminal.set_block", Some("Nope"));
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("Nope"));
         assert_eq!(blocks(&d), [false, false, false]);
-        d.app.terminal_edit_command("terminal.set_block", Some("Comb 8"));
-        d.app.terminal_edit_command("terminal.set_block", Some("none"));
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("Comb 8"));
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("none"));
         assert_eq!(blocks(&d), [false, false, false]);
         d.app.terminal_edit_command("terminal.set_block", None);
         assert!(matches!(
