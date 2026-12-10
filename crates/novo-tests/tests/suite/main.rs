@@ -39,6 +39,7 @@ mod robustness;
 mod route_through_ducts;
 mod scale_budget;
 mod short_checks;
+mod source_interlock;
 mod starter_macros_clean;
 mod text_baseline;
 mod text_conflicts;

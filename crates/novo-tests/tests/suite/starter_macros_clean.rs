@@ -70,6 +70,22 @@ const ENTRIES: &[(&str, &[&str])] = &[
         &["-F1: 1, 3, 5", "terminal_pe: 1"],
     ),
     (
+        "Drive with bypass",
+        &[
+            "-F1: 1, 3, 5",
+            "-K1: A2",
+            "-K2: 21",
+            "-K2: A2",
+            "-K3: 21",
+            "-K3: A2",
+            "terminal_pe: 1",
+        ],
+    ),
+    (
+        "Autotransformer starter",
+        &["-F1: 1, 3, 5", "-F3: 1", "terminal_pe: 1"],
+    ),
+    (
         "Soft starter with bypass",
         &["-F1: 1, 3, 5", "-K1: A1, A2", "terminal_pe: 1"],
     ),
