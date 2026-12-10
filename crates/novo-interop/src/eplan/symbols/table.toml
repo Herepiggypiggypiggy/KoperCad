@@ -925,6 +925,45 @@ letters = ["X"]
 names = ["three level terminal", "triple level terminal", "3 level terminal", "driedeksklem", "drieetagenklem", "3 etages klem", "dreistockklemme"]
 
 [[entry]]
+symbol = "terminals/block_bar_2"
+letters = ["X"]
+names = ["terminal block bar 2 pins", "bar terminal 2 outputs", "klemmenblok balk 2 pinnen", "balkklem 2 uitgangen", "klemmenblock sammelschiene 2 anschluesse"]
+
+[[entry]]
+symbol = "terminals/block_bar_3"
+letters = ["X"]
+names = ["terminal block bar 3 pins", "bar terminal 3 outputs", "klemmenblok balk 3 pinnen", "balkklem 3 uitgangen", "klemmenblock sammelschiene 3 anschluesse"]
+
+[[entry]]
+symbol = "terminals/block_bar_4"
+letters = ["X"]
+names = ["terminal block bar 4 pins", "bar terminal 4 outputs", "klemmenblok balk 4 pinnen", "balkklem 4 uitgangen", "klemmenblock sammelschiene 4 anschluesse"]
+
+[[entry]]
+symbol = "terminals/block_chain_2"
+letters = ["X"]
+names = ["terminal block chain of 2", "chained terminals 2 clamps", "klemmenketting 2 klemmen", "doorverbonden klemmenrij 2 klemmen", "klemmenkette 2 klemmen"]
+
+[[entry]]
+symbol = "terminals/block_chain_3"
+letters = ["X"]
+names = ["terminal block chain of 3", "chained terminals 3 clamps", "klemmenketting 3 klemmen", "doorverbonden klemmenrij 3 klemmen", "klemmenkette 3 klemmen"]
+
+[[entry]]
+symbol = "terminals/block_chain_4"
+letters = ["X"]
+names = ["terminal block chain of 4", "chained terminals 4 clamps", "klemmenketting 4 klemmen", "doorverbonden klemmenrij 4 klemmen", "klemmenkette 4 klemmen"]
+
+[[entry]]
+symbol = "terminals/block_comb_7"
+letters = ["X"]
+names = ["distribution comb 7 outputs", "terminal comb 7 outputs", "verdeelkam 7 uitgangen", "verteilerkamm 7 abgaenge"]
+
+[[entry]]
+symbol = "terminals/block_stack_l1x3_l2x3_l3x3_nx3_pex3"
+letters = ["X"]
+names = ["potential stack l1 l2 l3 n pe", "potential distribution block 5 levels", "potentiaalblok l1 l2 l3 n pe", "potentialverteilerblock l1 l2 l3 n pe"]
+[[entry]]
 symbol = "terminals/terminal_tap"
 letters = ["X"]
 names = ["terminal general 3 connection points", "terminal 3 connection points", "terminal with tap", "terminal tap", "klem 3 aansluitpunten", "klem met aftakking", "klemme 3 anschlusspunkte", "klemme mit abgriff"]
