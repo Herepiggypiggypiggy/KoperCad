@@ -622,6 +622,11 @@ pub const TABLE: &[Presentation] = &[
         "Order by wire number",
     ),
     row(
+        "terminal.rename_strip",
+        p(icons::PENCIL_SIMPLE),
+        "Rename strip",
+    ),
+    row(
         "terminal.style",
         d(&drawn::TERMINAL_STRIP),
         "Terminal strip style",

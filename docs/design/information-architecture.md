@@ -89,6 +89,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.order_up` | Move terminal up in strip | Terminals drawer |  |
 | `terminal.order_wire` | Order terminals by wire number | Terminals drawer |  |
 | `terminal.rename` | Rename terminals (find and replace) | Terminals drawer |  |
+| `terminal.rename_strip` | Rename terminal strip | Terminals drawer |  |
 | `terminal.renumber` | Renumber terminals | Terminals drawer |  |
 | `terminal.reset_pe` | Reset PE override | Terminal right-click menu |  |
 | `terminal.restore_declined` | Restore declined terminal proposals | Terminals drawer |  |

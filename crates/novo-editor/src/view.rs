@@ -1311,9 +1311,11 @@ impl SchematicView {
         {
             let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
             let start = match (label.kind, label.owner) {
-                (LabelKind::DeviceTag, owner) => device_of(document.project(), owner)
-                    .and_then(|d| document.project().device(d))
-                    .map(|d| (RenameTarget::Device(d.id), d.tag.to_string())),
+                (LabelKind::DeviceTag | LabelKind::StripTag, owner) => {
+                    device_of(document.project(), owner)
+                        .and_then(|d| document.project().device(d))
+                        .map(|d| (RenameTarget::Device(d.id), d.tag.to_string()))
+                }
                 (
                     LabelKind::TerminalName | LabelKind::InterruptionName | LabelKind::Potential,
                     AnyId::Symbol(s),

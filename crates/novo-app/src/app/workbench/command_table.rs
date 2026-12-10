@@ -374,6 +374,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "terminal.order_down",
     "terminal.order_potential",
     "terminal.order_wire",
+    "terminal.rename_strip",
     "terminal.style",
     "terminal.restore_declined",
 ];
