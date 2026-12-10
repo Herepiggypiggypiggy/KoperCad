@@ -113,8 +113,8 @@ Rules:
 
 ## Experimental builds
 
-Every two hours, when main or an open pull request has changed (and on manual
-dispatch), the `experimental` pre-release is rebuilt: main plus all open pull
+When started by hand (Actions > Experimental build > Run workflow; there is no
+schedule), the `experimental` pre-release is rebuilt: main plus all open pull
 requests merged in PR order (conflicting or non-compiling PRs are skipped).
 It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
 Linux on every PR and main push; Windows only on main pushes and nightly. The
