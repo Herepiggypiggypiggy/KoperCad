@@ -3003,6 +3003,9 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
             .small(),
         );
         ui.horizontal(|ui| {
+            crate::app::heat::colours_control(ui);
+        });
+        ui.horizontal(|ui| {
             if ui
                 .add_enabled(h.scale.is_none(), egui::Button::new("Hold this range"))
                 .on_hover_text(

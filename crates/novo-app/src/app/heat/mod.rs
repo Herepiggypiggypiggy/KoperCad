@@ -972,7 +972,7 @@ pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState)
 
 /// The Colours choice: the map the temperature and air speed scales are
 /// painted with. Per user (`Settings::heat_colours`); the numbers never change.
-fn colours_control(ui: &mut egui::Ui) -> egui::Rect {
+pub(crate) fn colours_control(ui: &mut egui::Ui) -> egui::Rect {
     let scope = ui.scope(|ui| {
         ui.label("Colours");
         let labels: Vec<&str> = heat::HeatMap::ALL.iter().map(|m| m.label()).collect();
@@ -980,11 +980,13 @@ fn colours_control(ui: &mut egui::Ui) -> egui::Rect {
             .iter()
             .position(|m| *m == heat::map())
             .unwrap_or(0);
-        let (response, changed) =
-            novo_theme::kit::dropdown_sized(ui, "heat_colour_map", &mut index, &labels, 90.0);
-        response.on_hover_text(
-            "Colours of the temperature and air speed scales; only the painting changes, never a number",
-        );
+        let (changed, rects) = novo_theme::widgets::segmented_with_rects(ui, &mut index, &labels);
+        for (rect, _) in &rects {
+            ui.interact(*rect, ui.id().with("heat_colours_tip"), egui::Sense::hover())
+                .on_hover_text(
+                    "Colours of the temperature and air speed scales; only the painting changes, never a number",
+                );
+        }
         if changed {
             heat::set_map(heat::HeatMap::ALL[index]);
         }
