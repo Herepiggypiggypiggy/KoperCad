@@ -749,6 +749,7 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                             novo_checks::calc::start::Fault::Dip => "Dip above limit",
                             novo_checks::calc::start::Fault::BusLow => "Busbar below limit",
                             novo_checks::calc::start::Fault::Torque => "Torque too low",
+                            novo_checks::calc::start::Fault::Branch => "Branch below limit",
                         })
                         .collect();
                     ui.horizontal(|ui| {
@@ -765,6 +766,31 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 ui.end_row();
             }
         });
+    if !start.branches.is_empty() {
+        ui.add_space(2.0);
+        ui.weak("Other branches while it starts");
+        egui::Grid::new(("calc_start_branches", start.motor))
+            .num_columns(4)
+            .show(ui, |ui| {
+                for b in start.branches.iter().take(4) {
+                    ui.label(&b.tag);
+                    ui.label(format!("{:.1} %", b.pct));
+                    ui.label(format!("dip {:.1} %", b.dip_pct));
+                    if b.ok {
+                        ui.label("");
+                    } else {
+                        let tri = crate::app::flags::inline::triangle(
+                            ui,
+                            novo_flags::Severity::Yellow,
+                            false,
+                            "Below the contactor level",
+                        );
+                        crate::app::flags::inline::detail_popup(&tri, &[]);
+                    }
+                    ui.end_row();
+                }
+            });
+    }
     if start.recommended.is_none() {
         ui.horizontal(|ui| {
             crate::app::flags::inline::triangle(

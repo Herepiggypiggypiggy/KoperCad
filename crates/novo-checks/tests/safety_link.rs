@@ -223,3 +223,33 @@ fn a_cascaded_relay_and_a_plc_input_on_a_safety_contact_are_said() {
         k10.notes
     );
 }
+
+#[test]
+fn relay_data_sets_the_input_coverage_and_the_fuse_note() {
+    let mut p = project(true, true);
+    let k10 = p
+        .devices()
+        .find(|d| d.tag.to_string() == "-K10")
+        .unwrap()
+        .id;
+    p.transact("relay data", |tx| {
+        tx.set_property(k10, "dc_input_percent", Some(Value::Float(99.0)))?;
+        tx.set_property(k10, "max_fuse_a", Some(Value::Float(6.0)))?;
+        Ok(())
+    })
+    .unwrap();
+    let found = propose(&p);
+    assert_eq!(found[0].function.blocks[0].dc_percent, 99.0);
+    assert!(
+        found[0]
+            .notes
+            .iter()
+            .any(|n| n.contains("from the data of -K10"))
+    );
+    assert!(
+        found[0]
+            .notes
+            .iter()
+            .any(|n| n.contains("No fuse or breaker"))
+    );
+}

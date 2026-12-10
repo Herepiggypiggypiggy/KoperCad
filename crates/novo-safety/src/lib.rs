@@ -11,13 +11,19 @@
 //! assessed by a competent person.
 
 mod components;
+pub mod distance;
+pub mod interlock;
 mod pl;
 mod risk;
+pub mod safestop;
 mod sil;
 mod stop;
 mod subsystem;
 
-pub use components::{Component, channel_mttfd, mttfd_from_b10d, operations_per_year};
+pub use components::{
+    Component, MISSION_YEARS, cat2_max_test_interval_hours, channel_mttfd, mttfd_from_b10d,
+    operations_per_year, replace_after_years, wear_out_years,
+};
 pub use pl::{Frequency, PerformanceLevel, Probability, Severity, required_pl};
 pub use risk::{
     Estimate, RISK_DISCLAIMER, Requirement, RiskLevel, avoidance_label, exposure_label,

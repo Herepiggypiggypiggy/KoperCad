@@ -109,3 +109,102 @@ fn the_sheet_compares_all_methods_and_says_what_is_estimated() {
     let drive = &entry.compared[4];
     assert!(dol.line_a > 4.0 * drive.line_a);
 }
+
+/// The distribution board with Q3 moved behind Q2, a long thin cable from Q1 to Q2, and the
+/// 12 A motor M1 behind Q2 starting direct on line.
+fn sub_board() -> (Document, novo_tests::Board) {
+    let mut doc = Document::default();
+    let board = novo_tests::distribution_board(&mut doc).unwrap();
+    let q2_sym = doc
+        .project()
+        .symbols()
+        .find(|s| matches!(s.role, SymbolRole::Device { device, .. } if device == board.q2))
+        .map(|s| s.id)
+        .unwrap();
+    doc.transact("Q3 behind Q2, long Q1 to Q2", |tx| {
+        for (i, w) in board.wires["q3"].iter().enumerate() {
+            let load = [1u16, 3, 5][i];
+            tx.update::<Wire>(*w, |w| w.from = Endpoint::pin(q2_sym, load))?;
+        }
+        for w in board.wires["q2"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(4.0))?;
+            tx.set_property(w, "length_m", Some(300.0.into()))?;
+        }
+        tx.set_property(board.m1, "power_kw", Some(5.5.into()))?;
+        tx.set_property(board.m1, "locked_current_ratio", Some(7.0.into()))
+    })
+    .unwrap();
+    (doc, board)
+}
+
+fn start_of(doc: &Document, motor: DeviceId) -> novo_checks::motor_start::StartEntry {
+    let sheet = calc_sheet(
+        doc.project(),
+        &doc.project().netlist(),
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    sheet
+        .starters
+        .into_iter()
+        .find(|s| s.motor == motor)
+        .and_then(|s| s.starting)
+        .expect("starting study")
+}
+
+#[test]
+fn a_branch_behind_a_long_shared_cable_dips_more_than_the_busbar() {
+    let (doc, board) = sub_board();
+    let entry = start_of(&doc, board.m1);
+    let tag = |d: DeviceId| doc.project().device(d).unwrap().tag.to_string();
+    let get = |d: DeviceId| {
+        entry
+            .branches
+            .iter()
+            .find(|b| b.tag == tag(d))
+            .unwrap_or_else(|| panic!("{} in {:#?}", tag(d), entry.branches))
+    };
+    let bus = entry.chosen.bus_pct;
+    // Q4 hangs at Q1 beside Q2: it shares only the supply, so it sees the busbar voltage.
+    assert!(
+        (get(board.q4).pct - bus).abs() < 0.5,
+        "{:?}",
+        entry.branches
+    );
+    // Q3 hangs behind Q2, so the start current drops across the long Q1-Q2 cable first.
+    assert!(get(board.q3).pct < bus - 5.0, "{:?}", entry.branches);
+    assert!(!get(board.q3).ok);
+    // Lowest first, and the motor's own device is not listed.
+    assert_eq!(entry.branches[0].tag, tag(board.q3));
+    assert!(entry.branches.iter().all(|b| b.tag != tag(board.q2)));
+}
+
+#[test]
+fn the_issue_names_the_branch_that_falls_below_the_contactor_level() {
+    let (doc, _) = sub_board();
+    let found = starts(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].message.contains("the branch at") && found[0].message.contains("-Q3"),
+        "{}",
+        found[0].message
+    );
+}
+
+#[test]
+fn a_method_that_leaves_a_branch_under_the_level_does_not_pass_and_a_gentler_one_is_recommended() {
+    let (doc, board) = sub_board();
+    let entry = start_of(&doc, board.m1);
+    // Direct start passes at the busbar but not at -Q3, so it fails as a whole.
+    let dol = &entry.compared[0];
+    assert!(dol.dip_pct < entry.limits.max_dip_pct);
+    assert!(
+        dol.faults
+            .contains(&novo_checks::calc::start::Fault::Branch)
+    );
+    assert_ne!(
+        entry.recommended,
+        Some(novo_checks::calc::start::Method::Dol)
+    );
+    assert!(entry.recommended.is_some(), "{:?}", entry.compared);
+}
