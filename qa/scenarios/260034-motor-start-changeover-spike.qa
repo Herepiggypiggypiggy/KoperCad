@@ -1,0 +1,22 @@
+@title Motor start: a star-delta changeover spike that steps the busbar down is flagged, and Calculations shows start time, rotor heat and the spike
+@area Checks
+@sizes 1366x768
+# The fixture is the Gate 1 starter on a 3 kA supply, 30 kW motor starting star-delta against 1.5 kg m2. Issues names the changeover spike; Calculations > Motor starters shows the start time and rotor heat columns and the changeover line. Guard: fails on a program without the spike model.
+open qa/fixtures/motor-start-spike.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "changeover spike"
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+click_text "Motor starters"
+wait 10
+shot starting
+expect "Start time"
+expect "Changeover to delta"
+check_layout

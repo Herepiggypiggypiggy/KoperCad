@@ -968,6 +968,20 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
                     o.torque_margin.unwrap_or(0.0),
                     entry.limits.torque_margin
                 ),
+                Fault::Stall => match o.run.as_ref().and_then(|r| r.stall_pct) {
+                    Some(at) => format!("the motor stalls at {at:.0} % of speed"),
+                    None => "the star step runs out of torque before the changeover".to_owned(),
+                },
+                Fault::Heat => format!(
+                    "the start heats the rotor to {:.0} % of the allowed share of the locked-rotor withstand time",
+                    o.run.as_ref().and_then(|r| r.heat_ratio).unwrap_or(0.0) * 100.0
+                ),
+                Fault::Spike => format!(
+                    "the star-delta changeover spike reaches {:.1}x rated and steps the busbar down {:.1} % (limit {:.0} %)",
+                    o.spike.as_ref().map_or(0.0, |s| s.line_x_in),
+                    o.spike.as_ref().map_or(0.0, |s| s.dip_pct),
+                    entry.limits.max_dip_pct
+                ),
             });
         }
         if let Some(b) = weak.first() {

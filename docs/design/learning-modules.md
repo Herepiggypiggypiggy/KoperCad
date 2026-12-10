@@ -221,6 +221,7 @@ now has X".
 | `{ field = { device = "-M1", name = "part", is_set = true } }` | a property is set or equals a value |
 | `{ cable = { name = "-W1", cores_at_least = 4 } }` | a cable exists |
 | `{ problem_free = "wire.overlap" }` | the named design check reports nothing (the shell passes the ids that report something in `Facts`, so the engine needs no `novo-checks`) |
+| `{ review = { example = "motor-starter", score = 100 } }` | the findings filed in the Design review window score at least that much on that defect project (found percent less 10 per false finding; the score is dropped when the findings change; Skip cannot pass it) |
 | `{ potential = { wire = "-F1:2", is = "L1" } }` | the net of that pin carries that potential |
 | `{ potential_kind = { kind = "protective_earth", page = "Motor feeder" } }` | some wire (on that page) is on a net with a potential of that kind |
 | `{ wiring_mode = "lines" }` | the wiring mode setting |
