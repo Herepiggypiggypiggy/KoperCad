@@ -4,6 +4,8 @@
 
 # KoperCAD
 
+Website and downloads: [kopercad.com](https://kopercad.com)
+
 KoperCAD is an electrical CAD program for people who design control cabinets and machines. One project
 carries the design from the first schematic to the workshop:
 
