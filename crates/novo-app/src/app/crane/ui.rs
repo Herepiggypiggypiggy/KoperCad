@@ -104,91 +104,103 @@ impl NovoApp {
         let mut reset = false;
         let mut hover: Option<usize> = None;
         let mut open = true;
+        let mut show_hover = true;
         // Floats beside the picture: a pane docked in the right strip would fold the list away.
         crate::app::panel::dialog(ctx, "Crane model parts", [510.0, 440.0])
             .floating()
             .default_pos([ctx.content_rect().min.x + 60.0, 110.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label("Up");
-                    novo_theme::kit::dropdown_of_sized(
-                        ui,
-                        "crane_model_up",
-                        &mut orientation.up,
-                        &[(UpAxis::Z, "Z"), (UpAxis::Y, "Y")],
-                        56.0,
-                    );
-                    ui.label("Turn");
-                    let turns: Vec<(u8, &str)> =
-                        TURNS.iter().enumerate().map(|(t, l)| (t as u8, *l)).collect();
-                    orientation.turns %= 4;
-                    novo_theme::kit::dropdown_of_sized(ui, "crane_model_turn", &mut orientation.turns, &turns, 100.0);
-                    let changed = rows.iter().any(|r| r.role != r.guessed);
-                    if ui
-                        .add_enabled(changed, egui::Button::new("Guess from names"))
-                        .clicked()
-                    {
-                        reset = true;
-                    }
+                novo_theme::kit::sim_section(ui, "crane_model", novo_theme::kit::SimSection::Setup, true, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("Up");
+                        novo_theme::kit::dropdown_of_sized(
+                            ui,
+                            "crane_model_up",
+                            &mut orientation.up,
+                            &[(UpAxis::Z, "Z"), (UpAxis::Y, "Y")],
+                            56.0,
+                        );
+                        ui.label("Turn");
+                        let turns: Vec<(u8, &str)> =
+                            TURNS.iter().enumerate().map(|(t, l)| (t as u8, *l)).collect();
+                        orientation.turns %= 4;
+                        novo_theme::kit::dropdown_of_sized(ui, "crane_model_turn", &mut orientation.turns, &turns, 100.0);
+                        let changed = rows.iter().any(|r| r.role != r.guessed);
+                        if ui
+                            .add_enabled(changed, egui::Button::new("Guess from names"))
+                            .clicked()
+                        {
+                            reset = true;
+                        }
+                    });
                 });
-                ui.weak(format!("{parts} parts \u{b7} {triangles} triangles"));
-                let height = ui.text_style_height(&egui::TextStyle::Body) + 8.0;
-                egui::ScrollArea::vertical().auto_shrink([false; 2]).show_rows(
-                    ui,
-                    height,
-                    rows.len(),
-                    |ui, range| {
-                        egui::Grid::new("crane_model_rows")
-                            .striped(true)
-                            .num_columns(4)
-                            .show(ui, |ui| {
-                                for n in range {
-                                    let r = &rows[n];
-                                    let name = ui.allocate_ui_with_layout(
-                                        egui::vec2(210.0, height - 4.0),
-                                        egui::Layout::left_to_right(egui::Align::Center),
-                                        |ui| {
-                                            ui.add(egui::Label::new(&r.name).truncate());
-                                        },
-                                    );
-                                    if ui.rect_contains_pointer(name.response.rect) {
-                                        hover = Some(n);
+                novo_theme::kit::sim_section(ui, "crane_model", novo_theme::kit::SimSection::Result, true, |ui| {
+                    ui.weak(format!("{parts} parts \u{b7} {triangles} triangles"));
+                    let height = ui.text_style_height(&egui::TextStyle::Body) + 8.0;
+                    egui::ScrollArea::vertical().auto_shrink([false; 2]).show_rows(
+                        ui,
+                        height,
+                        rows.len(),
+                        |ui, range| {
+                            egui::Grid::new("crane_model_rows")
+                                .striped(true)
+                                .num_columns(4)
+                                .show(ui, |ui| {
+                                    for n in range {
+                                        let r = &rows[n];
+                                        let name = ui.allocate_ui_with_layout(
+                                            egui::vec2(210.0, height - 4.0),
+                                            egui::Layout::left_to_right(egui::Align::Center),
+                                            |ui| {
+                                                ui.add(egui::Label::new(&r.name).truncate());
+                                            },
+                                        );
+                                        if ui.rect_contains_pointer(name.response.rect) {
+                                            hover = Some(n);
+                                        }
+                                        let mut role = r.role;
+                                        let roles: Vec<(PartRole, &str)> =
+                                            PartRole::ALL.iter().map(|c| (*c, c.label())).collect();
+                                        let names: Vec<&str> = roles.iter().map(|c| c.1).collect();
+                                        let mut at = roles.iter().position(|c| c.0 == role).unwrap_or(0);
+                                        let (combo, picked) = novo_theme::kit::dropdown_sized(
+                                            ui,
+                                            ("crane_model_role", n),
+                                            &mut at,
+                                            &names,
+                                            96.0,
+                                        );
+                                        if picked {
+                                            role = roles[at].0;
+                                        }
+                                        let combo = combo
+                                            .on_hover_text(format!(
+                                                "Guessed from the name: {}",
+                                                r.guessed.label()
+                                            ));
+                                        if combo.hovered() {
+                                            hover = Some(n);
+                                        }
+                                        if role != r.role {
+                                            set_role = Some((n, role));
+                                        }
+                                        ui.weak(r.moves_with.label());
+                                        let [x, y, z] = r.size_mm;
+                                        ui.weak(format!("{x:.0} \u{d7} {y:.0} \u{d7} {z:.0}"));
+                                        ui.end_row();
                                     }
-                                    let mut role = r.role;
-                                    let roles: Vec<(PartRole, &str)> =
-                                        PartRole::ALL.iter().map(|c| (*c, c.label())).collect();
-                                    let names: Vec<&str> = roles.iter().map(|c| c.1).collect();
-                                    let mut at = roles.iter().position(|c| c.0 == role).unwrap_or(0);
-                                    let (combo, picked) = novo_theme::kit::dropdown_sized(
-                                        ui,
-                                        ("crane_model_role", n),
-                                        &mut at,
-                                        &names,
-                                        96.0,
-                                    );
-                                    if picked {
-                                        role = roles[at].0;
-                                    }
-                                    let combo = combo
-                                        .on_hover_text(format!(
-                                            "Guessed from the name: {}",
-                                            r.guessed.label()
-                                        ));
-                                    if combo.hovered() {
-                                        hover = Some(n);
-                                    }
-                                    if role != r.role {
-                                        set_role = Some((n, role));
-                                    }
-                                    ui.weak(r.moves_with.label());
-                                    let [x, y, z] = r.size_mm;
-                                    ui.weak(format!("{x:.0} \u{d7} {y:.0} \u{d7} {z:.0}"));
-                                    ui.end_row();
-                                }
-                            });
-                    },
-                );
+                                });
+                        },
+                    );
+                });
+                novo_theme::kit::sim_section(ui, "crane_model", novo_theme::kit::SimSection::Display, true, |ui| {
+                    let id = egui::Id::new("crane_model_hover_highlight");
+                    let mut on = ui.data_mut(|d| *d.get_persisted_mut_or(id, true));
+                    novo_theme::kit::switch(ui, &mut on, "Show solid on hover");
+                    ui.data_mut(|d| d.insert_persisted(id, on));
+                    show_hover = on;
+                });
                 crate::app::window_help::add(
                     ui.ctx(),
                     "Point at a row to see its solid in the picture. A solid's role is a guess from its name. Change it here: the colour follows the role, and in the moving picture so does the motion (wheels turn, the drum turns, the hook block and hook follow the rope). \
@@ -196,7 +208,7 @@ impl NovoApp {
                 );
             });
         let slot = &mut self.wb.sim_windows.hoist.three_d.model;
-        slot.set_highlight(if open { hover } else { None });
+        slot.set_highlight(if open && show_hover { hover } else { None });
         if !open {
             slot.parts_open = false;
         }
