@@ -14,8 +14,16 @@ const BETA: f64 = 0.02;
 const BETA_FAILED: f64 = 0.1;
 /// Required CCF score for categories 2, 3 and 4.
 pub const CCF_REQUIRED: u32 = 65;
-/// MTTFd per channel is capped at 100 years.
+/// MTTFd per channel is capped at 100 years (categories B to 3).
 const MTTFD_CAP: f64 = 100.0;
+/// Category 4 may use up to 2500 years per channel: ISO 13849-1:2023 (confirm in a licensed copy;
+/// no clause number verified, the research notes only cite IFA guidance).
+const MTTFD_CAP_CAT4: f64 = 2500.0;
+/// Calibration of the two-channel closed form to the published worked examples of
+/// IFA Report 2/2017 (examples 17, 21 and 22): the plain
+/// common-cause form is about 1.27 times too small, the previous form was about
+/// 1.5 times too large at low diagnostic coverage.
+const UNDETECTED_K: f64 = 1.27;
 
 /// Designated architecture category.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,8 +51,10 @@ impl Category {
         match self {
             Self::B => PerformanceLevel::B,
             Self::C1 => PerformanceLevel::C,
-            Self::C2 | Self::C3 => PerformanceLevel::D,
-            Self::C4 => PerformanceLevel::E,
+            Self::C2 => PerformanceLevel::D,
+            // Category 3 reaches PL e only with high MTTFd and high DCavg
+            // (IFA Report 2/2017 example 21); see [`Subsystem::calculate`].
+            Self::C3 | Self::C4 => PerformanceLevel::E,
         }
     }
 }
@@ -148,7 +158,15 @@ impl Subsystem {
             channel_mttfd(&self.channel2)
         };
         // Symmetrisation for two unequal channels (ISO 13849-1 annex D.2).
-        let mut m = match self.category {
+        // Each channel is capped first, then the two are symmetrised (IFA Report
+        // 2/2017 examples 17 and 18 give 68.9 and 70 years, not 100).
+        let cap = if self.category == Category::C4 {
+            MTTFD_CAP_CAT4
+        } else {
+            MTTFD_CAP
+        };
+        let (m1, m2) = (m1.min(cap), m2.min(cap));
+        let m = match self.category {
             Category::C3 | Category::C4 => {
                 if (m1 - m2).abs() < f64::EPSILON {
                     m1
@@ -158,9 +176,6 @@ impl Subsystem {
             }
             _ => m1,
         };
-        if m > MTTFD_CAP {
-            m = MTTFD_CAP;
-        }
         let level = Mttfd::from_years(m);
         let dc = Dc::from_percent(self.dc_avg_percent);
         if level.is_none() {
@@ -210,6 +225,12 @@ impl Subsystem {
         .min(1.0);
         let pl_from_pfhd = PerformanceLevel::from_pfhd(pfhd);
         let mut pl = pl_from_pfhd.min(self.category.max_pl());
+        if self.category == Category::C3
+            && pl == PerformanceLevel::E
+            && !(level == Some(Mttfd::High) && dc == Dc::High)
+        {
+            pl = PerformanceLevel::D;
+        }
         if !problems.is_empty() {
             pl = PerformanceLevel::None;
         }
@@ -237,13 +258,9 @@ fn pfhd_model(cat: Category, mttfd_years: f64, dc: f64, ccf_ok: bool) -> f64 {
         Category::C2 => lambda_d * (1.0 - dc),
         Category::C3 | Category::C4 => {
             let beta = if ccf_ok { BETA } else { BETA_FAILED };
-            let ldd = dc * lambda_d;
-            let ldu = (1.0 - dc) * lambda_d;
             // Mean time a channel stays dangerous before it is noticed or repaired.
-            let t_ce = (ldu / lambda_d) * (MISSION_H / 2.0 + MTTR_H) + (ldd / lambda_d) * MTTR_H;
-            let a = (1.0 - beta / 2.0) * ldd + (1.0 - beta) * ldu;
-            let b = (1.0 - beta) * lambda_d;
-            2.0 * a * b * t_ce + beta * lambda_d
+            let t_ce = (1.0 - dc) * (MISSION_H / 2.0 + MTTR_H) + dc * MTTR_H;
+            UNDETECTED_K * (1.0 - beta).powi(2) * lambda_d * lambda_d * t_ce + beta * lambda_d
         }
     }
 }

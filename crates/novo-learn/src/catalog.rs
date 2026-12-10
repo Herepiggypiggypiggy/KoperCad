@@ -222,6 +222,8 @@ pub struct TrackSummary {
 pub struct Catalog {
     pub tracks: Vec<Track>,
     pub paths: Vec<LearningPath>,
+    /// The ladder (`programmes.toml`).
+    pub programmes: Vec<crate::programme::Programme>,
     pub glossary: BTreeMap<String, Term>,
     pub entries: Vec<Entry>,
     /// Files that were refused: path and why.
@@ -244,6 +246,12 @@ impl Catalog {
             match toml::from_str::<PathsFile>(text) {
                 Ok(p) => catalog.paths = p.path,
                 Err(e) => catalog.notes.push(format!("paths.toml: {e}")),
+            }
+        }
+        if let Some(text) = files.get("programmes.toml") {
+            match toml::from_str::<crate::programme::ProgrammesFile>(text) {
+                Ok(p) => catalog.programmes = p.programme,
+                Err(e) => catalog.notes.push(format!("programmes.toml: {e}")),
             }
         }
         if let Some(text) = files.get("glossary.toml") {
@@ -317,6 +325,8 @@ impl Catalog {
             })
             .collect();
         catalog.notes.extend(unknown);
+        let notes = catalog.programme_notes();
+        catalog.notes.extend(notes);
         catalog
     }
 

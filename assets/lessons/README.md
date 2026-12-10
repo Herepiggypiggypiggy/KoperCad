@@ -30,7 +30,37 @@ assets/lessons/
    lesson changes.
 4. `cargo test -p novo-learn` parses every lesson and resolves every file it names. The checks that
    need the running program's commands and anchors run in `novo-app`.
-5. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
+5. Walk it by real input: `kopercad-cli lesson qa <lesson-id> --number <n>` writes
+   `qa/scenarios/<n>-lesson-<lesson-id>.qa` (numbers 4000 to 4099 are for these walks), which opens the
+   lesson, does each step's `solve` as keys and clicks, takes a shot per step and runs `check_layout`.
+   Run it with `scripts/qa.sh run qa/scenarios/<n>-lesson-<lesson-id>.qa --out <folder>` and read the
+   pictures. The command lists the steps real input cannot do yet (a held key, a click on an anchored
+   control, a Cabinet edit); the scenario runs those with "Do it for me" (which is Skip) and says so in
+   a `note`. Regenerate the file when the lesson changes: a test fails on a stale one.
+6. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
+
+## The authoring loop
+
+```
+kopercad-cli lesson new my-lesson --track start --example motor-starter   # skeleton, status draft
+kopercad-cli lesson steps my-lesson      # one line per step: kind, what ticks it, solve or manual
+kopercad-cli lesson lint --warnings      # parse, reading order, every command, anchor and signal
+kopercad-cli lesson preview my-lesson    # starts KoperCAD on the lesson, reading this folder
+kopercad-cli lesson scorecard            # how the lesson grades against every quality column
+```
+
+`lint` needs no window: it reads the commands, anchors and signals this build offers from
+`assets/lessons/registry.json`. That file is written by the app's own list and checked by a test, so
+after adding a command or anchor refresh it with
+
+```
+UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current
+```
+
+(`kopercad --dump-lesson-registry <file>` writes the same list from a built program, without opening a
+window.) `preview` starts `kopercad` beside the CLI (or `--app <path>`) with `KOPERCAD_LESSONS` pointing at
+this folder, so a lesson you are editing replaces the built-in one of the same id; build the program with
+`cargo build -p novo-app` first. Then `cargo test -p novo-app every_shipped_lesson_replays` replays every step.
 
 ## Claims: numbers and app strings
 

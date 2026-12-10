@@ -10,6 +10,7 @@
 //! its own sample project as an untitled project and only reads it.
 
 pub(in crate::app) mod demo;
+pub(in crate::app) mod gates;
 pub(in crate::app) mod labels;
 pub(in crate::app) mod solve;
 pub(in crate::app) mod suite;
@@ -317,6 +318,11 @@ pub(crate) struct LearnState {
     opening: bool,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
+    /// The gates of the open graded lesson, measured at this project
+    /// revision: lesson id, revision, gate to met.
+    gates: Option<(String, u64, BTreeMap<String, bool>)>,
+    /// The programme the Programme page shows.
+    pub(in crate::app) programme: Option<String>,
 }
 
 impl LearnState {
@@ -366,6 +372,8 @@ impl LearnState {
             card_pos: None,
             opening: false,
             advance_after: TICK_SHOWN,
+            gates: None,
+            programme: None,
         };
         state.reload();
         state
@@ -455,19 +463,7 @@ impl LearnState {
 
     /// What this build offers a lesson: its commands, anchors and signals.
     pub(crate) fn lint_registry(&self) -> Registry {
-        Registry {
-            commands: COMMANDS.iter().map(|c| c.id.to_owned()).collect(),
-            anchors: ANCHORS
-                .iter()
-                .map(|a| (*a).to_owned())
-                .chain(
-                    crate::app::learn::labels::menu_anchors()
-                        .iter()
-                        .map(|m| m.id.clone()),
-                )
-                .collect(),
-            signals: SIGNALS.iter().map(|s| (*s).to_owned()).collect(),
-        }
+        build_registry()
     }
 
     /// What the lint says about the lessons against this build's commands,
@@ -498,10 +494,43 @@ impl LearnState {
         }
     }
 
+    /// The engine gates of an open capstone or self-check, measured again
+    /// only when the project changed (the heat estimate is not cheap).
+    fn gates_for(&mut self, project: &Project) -> BTreeMap<String, bool> {
+        let Some(run) = self.run.as_ref().filter(|r| r.lesson().kind.is_graded()) else {
+            return BTreeMap::new();
+        };
+        let (id, wanted) = (run.lesson().id.clone(), run.lesson().grade.clone());
+        let revision = project.revision();
+        if let Some((cached, rev, gates)) = &self.gates
+            && *cached == id
+            && *rev == revision
+        {
+            return gates.clone();
+        }
+        let gates = gates::measure(project, &wanted);
+        self.gates = Some((id, revision, gates.clone()));
+        gates
+    }
+
     /// Records where the run is, and saves.
     fn record(&mut self) {
         if let Some(run) = &self.run {
             self.progress.record(run, &today());
+            let lesson = run.lesson();
+            if lesson.kind.is_graded()
+                && let Some((id, _, gates)) = &self.gates
+                && *id == lesson.id
+            {
+                let facts = Facts {
+                    gates: gates.clone(),
+                    ..Facts::default()
+                };
+                let grade = novo_learn::grade(lesson, &facts);
+                self.progress
+                    .record_grade(&lesson.id, grade.record(&today()));
+            }
+            self.progress.award(&self.catalog, &today());
             self.save();
         }
     }
@@ -592,7 +621,11 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
                 match key.split_once('/') {
                     None if matches!(
                         key.as_str(),
-                        "tracks.toml" | "glossary.toml" | "paths.toml" | "ui.toml"
+                        "tracks.toml"
+                            | "glossary.toml"
+                            | "paths.toml"
+                            | "programmes.toml"
+                            | "ui.toml"
                     ) => {}
                     None => notes.push(format!("{key}: ignored, lessons live in folders")),
                     Some((folder, _)) if shipped.contains(folder) => {
@@ -607,6 +640,24 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
             }
         }
         Err(e) => notes.push(format!("{}: {e}", dir.display())),
+    }
+}
+
+/// What this build offers a lesson: its commands, anchors and signals. The
+/// CLI reads the same lists from `assets/lessons/registry.json`.
+pub fn build_registry() -> Registry {
+    Registry {
+        commands: COMMANDS.iter().map(|c| c.id.to_owned()).collect(),
+        anchors: ANCHORS
+            .iter()
+            .map(|a| (*a).to_owned())
+            .chain(
+                crate::app::learn::labels::menu_anchors()
+                    .iter()
+                    .map(|m| m.id.clone()),
+            )
+            .collect(),
+        signals: SIGNALS.iter().map(|s| (*s).to_owned()).collect(),
     }
 }
 
@@ -864,6 +915,7 @@ impl NovoApp {
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
+        facts.gates = self.learn.gates_for(project);
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;

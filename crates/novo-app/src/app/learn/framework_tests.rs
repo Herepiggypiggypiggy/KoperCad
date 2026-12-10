@@ -465,6 +465,31 @@ fn anchors_doc_is_current() {
 }
 
 #[test]
+fn the_lesson_registry_file_is_current() {
+    // `kopercad-cli lesson lint` reads this file instead of the running program, so it must
+    // list exactly what this build offers. Rewrite it with `UPDATE_LESSON_REGISTRY=1`.
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons/registry.json");
+    let want = crate::app::lesson_registry();
+    if std::env::var_os("UPDATE_LESSON_REGISTRY").is_some() {
+        std::fs::write(&path, want.to_json()).unwrap();
+    }
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_default()
+        .replace("\r\n", "\n");
+    let have = novo_learn::Registry::from_json(&text).unwrap_or_default();
+    assert_eq!(
+        have, want,
+        "assets/lessons/registry.json is out of date: run `UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current`"
+    );
+    assert_eq!(
+        text,
+        want.to_json(),
+        "registry.json is not in the written form"
+    );
+}
+
+#[test]
 fn the_shipped_lessons_lint_without_errors_against_this_build() {
     // Ready lessons may only name commands, anchors and signals this build
     // has; drafts may be ahead of it and only warn.
@@ -474,6 +499,37 @@ fn the_shipped_lessons_lint_without_errors_against_this_build() {
     let report = d.app.learn.lint_report();
     let errors: Vec<String> = report.errors().map(ToString::to_string).collect();
     assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
+
+#[test]
+fn the_cli_lint_finds_what_the_apps_lint_finds() {
+    // `kopercad-cli lesson lint` reads the registry file; with that file the lint must say
+    // the same as the running program's own.
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let text = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons/registry.json"),
+    )
+    .unwrap();
+    let registry = novo_learn::Registry::from_json(&text).unwrap();
+    let app = d.app.learn.lint_report();
+    let cli = novo_learn::lint(&d.app.learn.catalog, &d.app.learn.files, &registry, None);
+    // The CLI builds the same example; compare the findings that do not read it.
+    let strip = |r: &novo_learn::Report| -> Vec<String> {
+        r.findings.iter().map(ToString::to_string).collect()
+    };
+    let (a, c) = (strip(&app), strip(&cli));
+    assert!(
+        c.iter().all(|f| a.contains(f)),
+        "the file's lint found what the app did not:\n{}",
+        c.iter()
+            .filter(|f| !a.contains(f))
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert_eq!(app.errors().count(), 0);
 }
 
 #[test]

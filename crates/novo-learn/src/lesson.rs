@@ -91,6 +91,20 @@ pub enum Kind {
     /// A planted fault and a goal: each step names what must be true, and
     /// its `hints` help in three levels instead of telling the way.
     Challenge,
+    /// The last lesson of a programme: the learner builds or repairs a whole
+    /// project and the engine grades it against the gates in `grade`. Passed
+    /// only when every step ticks by its own check; Skip never passes it.
+    Capstone,
+    /// An unhinted challenge scored as a plain list of the gates in `grade`
+    /// that are met. No hints; Skip never passes it.
+    Selfcheck,
+}
+
+impl Kind {
+    /// Capstones and self-checks are graded by the engine.
+    pub fn is_graded(self) -> bool {
+        matches!(self, Kind::Capstone | Kind::Selfcheck)
+    }
 }
 
 /// One lesson.
@@ -151,6 +165,10 @@ pub struct Lesson {
     /// to a learner as if they were theirs.
     #[serde(default)]
     pub show_problems: bool,
+    /// For a capstone or a self-check: the engine gates the project is graded
+    /// by ([`crate::grade::GATES`]).
+    #[serde(default)]
+    pub grade: Vec<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
 }
@@ -864,6 +882,33 @@ impl Lesson {
                 format!("lesson `{}`", self.id),
                 "finished is a relative path",
             ));
+        }
+        if self.kind.is_graded() {
+            if self.grade.is_empty() {
+                return Err(invalid(
+                    format!("lesson `{}`", self.id),
+                    "a capstone or self-check lists the gates it grades in `grade`",
+                ));
+            }
+            if let Some(bad) = self.grade.iter().find(|g| !crate::grade::is_gate(g)) {
+                return Err(invalid(
+                    format!("lesson `{}`", self.id),
+                    format!(
+                        "`{bad}` is not a gate; the gates are {}",
+                        crate::grade::GATES.join(", ")
+                    ),
+                ));
+            }
+        } else if !self.grade.is_empty() {
+            return Err(invalid(
+                format!("lesson `{}`", self.id),
+                "`grade` is only for capstones and self-checks",
+            ));
+        }
+        if self.kind == Kind::Selfcheck
+            && let Some(step) = self.steps.iter().find(|s| !s.hints.is_empty())
+        {
+            return Err(invalid(at(&step.id), "a self-check gives no hints"));
         }
         let mut seen = BTreeSet::new();
         for step in &self.steps {
