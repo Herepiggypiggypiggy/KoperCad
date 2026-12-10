@@ -198,8 +198,8 @@ fn replacement_is_never_later_than_the_20_year_mission() {
 fn category_2_test_rate_is_100_times_the_demand_rate() {
     // One demand an hour: test at least every 36 s.
     assert!((cat2_max_test_interval_hours(1.0) - 0.01).abs() < 1e-12);
+    assert!(cat2_max_test_interval_hours(0.0).is_infinite());
 }
-assert!(cat2_max_test_interval_hours(0.0).is_infinite());
 
 // Worked examples of IFA Report 2/2017 (chapter 8), own inputs and wording.
 fn two_channel(cat: Category, c1: &[f64], c2: &[f64], dc: f64, ccf: u32) -> Subsystem {
