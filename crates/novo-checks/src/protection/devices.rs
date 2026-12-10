@@ -193,12 +193,50 @@ pub struct PairRow {
     pub backup: Option<Limit>,
 }
 
+/// One row of a maker's starter coordination table (IEC 60947-4-1): the
+/// type reached by this short-circuit protective device with this contactor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CoordRow {
+    /// Type designation of the short-circuit protective device.
+    pub scpd: String,
+    /// Type designation of the contactor (or starter).
+    pub contactor: String,
+    /// Coordination type reached, 1 or 2.
+    pub kind: u8,
+    /// Tested up to this prospective current, kA, when the table says.
+    pub ka: Option<f64>,
+}
+
 /// Maker coordination tables, as user-supplied data (e.g. loaded from a
-/// file the user typed or exported from a maker's tool).
+/// file the user typed or exported from a maker's tool) or read from the
+/// parts of the project.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MakerTables {
     /// All rows.
     pub rows: Vec<PairRow>,
+    /// Starter coordination rows (type 1 or 2 per protective device and
+    /// contactor).
+    #[serde(default)]
+    pub coordination: Vec<CoordRow>,
+}
+
+fn same(a: &str, b: &str) -> bool {
+    a.trim().eq_ignore_ascii_case(b.trim())
+}
+
+/// Reads a limit written `T` or `total` (up to the breaking capacity of the
+/// downstream device) or a number in kA.
+pub fn parse_limit(text: &str) -> Result<Limit, String> {
+    let t = text.trim();
+    if t.eq_ignore_ascii_case("t") || t.eq_ignore_ascii_case("total") {
+        return Ok(Limit::Total);
+    }
+    match t.replace(',', ".").parse::<f64>() {
+        Ok(k) if k.is_finite() && k > 0.0 && k <= 1000.0 => Ok(Limit::Amps(k * 1000.0)),
+        _ => Err(format!(
+            "\"{t}\" is not a limit: kA (above 0, at most 1000) or T"
+        )),
+    }
 }
 
 impl MakerTables {
@@ -209,6 +247,120 @@ impl MakerTables {
         self.rows
             .iter()
             .find(|r| key(&r.upstream) == key(upstream) && key(&r.downstream) == key(downstream))
+    }
+
+    /// The starter coordination row for a protective device and contactor.
+    pub fn coordination(&self, scpd: &str, contactor: &str) -> Option<&CoordRow> {
+        self.coordination
+            .iter()
+            .find(|r| same(&r.scpd, scpd) && same(&r.contactor, contactor))
+    }
+
+    /// Whether the tables say anything about this contactor.
+    pub fn knows_contactor(&self, contactor: &str) -> bool {
+        self.coordination
+            .iter()
+            .any(|r| same(&r.contactor, contactor))
+    }
+
+    /// Adds the rows of `other`; a pair `other` also has is taken from
+    /// `other` (the later source wins).
+    pub fn merge(&mut self, other: MakerTables) {
+        for r in other.rows {
+            self.rows.retain(|x| {
+                !(same(&x.upstream, &r.upstream) && same(&x.downstream, &r.downstream))
+            });
+            self.rows.push(r);
+        }
+        for r in other.coordination {
+            self.coordination
+                .retain(|x| !(same(&x.scpd, &r.scpd) && same(&x.contactor, &r.contactor)));
+            self.coordination.push(r);
+        }
+    }
+
+    /// Reads a maker's table from CSV, the same lines `kopercad-cli calc
+    /// --pairs` reads (limits in kA or `T`):
+    /// `selective,<upstream>,<downstream>,<kA|T>`,
+    /// `backup,<upstream>,<downstream>,<kA|T>` and
+    /// `coordination,<scpd>,<contactor>,<1|2>[,<kA>]`. `#` starts a comment.
+    /// The first bad line is named.
+    pub fn from_csv(csv: &str) -> Result<MakerTables, String> {
+        let mut t = MakerTables::default();
+        for (n, raw) in csv.lines().enumerate() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let err = |what: String| format!("line {}: {what}", n + 1);
+            let f: Vec<&str> = line.split(',').map(str::trim).collect();
+            match f.as_slice() {
+                [kind @ ("selective" | "backup"), up, down, limit]
+                    if !up.is_empty() && !down.is_empty() =>
+                {
+                    let limit = parse_limit(limit).map_err(&err)?;
+                    let i = match t
+                        .rows
+                        .iter()
+                        .position(|r| same(&r.upstream, up) && same(&r.downstream, down))
+                    {
+                        Some(i) => i,
+                        None => {
+                            t.rows.push(PairRow {
+                                upstream: (*up).to_owned(),
+                                downstream: (*down).to_owned(),
+                                selectivity: None,
+                                backup: None,
+                            });
+                            t.rows.len() - 1
+                        }
+                    };
+                    if *kind == "selective" {
+                        t.rows[i].selectivity = Some(limit);
+                    } else {
+                        t.rows[i].backup = Some(limit);
+                    }
+                }
+                ["coordination", scpd, contactor, rest @ ..]
+                    if !scpd.is_empty()
+                        && !contactor.is_empty()
+                        && !rest.is_empty()
+                        && rest.len() <= 2 =>
+                {
+                    let kind: u8 = rest[0]
+                        .parse()
+                        .ok()
+                        .filter(|k| (1..=2).contains(k))
+                        .ok_or_else(|| err("coordination type is 1 or 2".to_owned()))?;
+                    let ka = match rest.get(1) {
+                        Some(k) => Some(
+                            k.replace(',', ".")
+                                .parse::<f64>()
+                                .ok()
+                                .filter(|k| k.is_finite() && *k > 0.0 && *k <= 1000.0)
+                                .ok_or_else(|| {
+                                    err("tested current is kA (above 0, at most 1000)".to_owned())
+                                })?,
+                        ),
+                        None => None,
+                    };
+                    t.coordination
+                        .retain(|r| !(same(&r.scpd, scpd) && same(&r.contactor, contactor)));
+                    t.coordination.push(CoordRow {
+                        scpd: (*scpd).to_owned(),
+                        contactor: (*contactor).to_owned(),
+                        kind,
+                        ka,
+                    });
+                }
+                _ => {
+                    return Err(err(
+                        "expected selective,<up>,<down>,<kA|T>  backup,<up>,<down>,<kA|T>  or  coordination,<scpd>,<contactor>,<1|2>[,<kA>]".to_owned(),
+                    ));
+                }
+            }
+        }
+        Ok(t)
     }
 
     /// Reads tables from JSON text.
@@ -274,6 +426,7 @@ mod tests {
                 selectivity: Some(Limit::Amps(6000.0)),
                 backup: Some(Limit::Total),
             }],
+            ..Default::default()
         };
         assert!(t.row("nsx100", "IC60N C16").is_some());
         assert!(t.row("nsx100", "iC60N C10").is_none());

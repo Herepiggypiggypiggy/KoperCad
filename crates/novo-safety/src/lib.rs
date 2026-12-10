@@ -4,14 +4,18 @@
 //! **Calculation aid, not a certification.** Results follow the simplified
 //! method of ISO 13849-1 (MTTFd, DCavg, CCF, category) but the PFHd of
 //! categories 2, 3 and 4 comes from a closed-form model, not from the
-//! standard's Table K.1 (Markov models). It is validated against the anchor
+//! standard's Table K.1 (Markov models); the two-channel form is calibrated to
+//! IFA Report 2/2017 examples 17, 21 and 22. It is validated against the anchor
 //! values listed in `tests/`, not against the full table. Check safety
 //! functions that matter with SISTEMA or the standard itself, and have them
 //! assessed by a competent person.
 
 mod components;
+pub mod distance;
+pub mod interlock;
 mod pl;
 mod risk;
+pub mod safestop;
 mod sil;
 mod stop;
 mod subsystem;

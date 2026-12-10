@@ -107,6 +107,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::PartRating,
             ProblemKind::TransformerTap,
             ProblemKind::TransformerRegulation,
+            ProblemKind::MotorStart,
             ProblemKind::StarterCoordination,
         ],
         source: "Supply short-circuit current and impedance stated in Project settings, device ratings and breaking capacities from the devices and their parts, wire lengths from the drawing or routing, motor nameplate current.",

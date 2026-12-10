@@ -36,3 +36,6 @@ qa/fixtures/addons/*.kcaddon binary
 # Example specs and goldens: the goldens compare byte for byte with what the build produces,
 # and the specs carry cog programs in multi-line strings.
 examples/** text eol=lf
+
+# Generated lesson walks (kopercad-cli lesson qa); a test compares them with the generator output.
+qa/scenarios/*-lesson-*.qa text eol=lf
