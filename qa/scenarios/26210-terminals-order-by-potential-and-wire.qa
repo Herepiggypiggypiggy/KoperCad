@@ -1,0 +1,41 @@
+@title Terminals drawer: order the strip by potential and by wire number
+@area Terminals
+@sizes 1366x768 1920x1080
+# Issue 2667 (terminal block QoL). A project that already has terminal strips; the two commands are in the
+# drawer's "Order and style" menu and in the command search.
+open qa/fixtures/cabinet-pe-strips.novo
+wait 30
+key ctrl+k
+wait 3
+text terminals
+wait 4
+key Enter
+wait 20
+click_text "Terminals" Button
+wait 10
+shot a-terminals-drawer
+check_layout
+click_text "Order and style" Button
+wait 5
+expect "Order terminals by potential"
+expect "Order terminals by wire number"
+shot b-order-menu
+check_layout
+click_text "Order terminals by potential"
+wait 20
+shot c-ordered-by-potential
+check_layout
+click_text "Order and style" Button
+wait 5
+click_text "Order terminals by wire number"
+wait 20
+shot d-ordered-by-wire-number
+check_layout
+key ctrl+k
+wait 3
+text order terminals by pot
+wait 4
+expect "Order terminals by potential"
+shot e-command-search
+key Escape
+wait 5
