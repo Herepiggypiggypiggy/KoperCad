@@ -1,0 +1,120 @@
+//! Multi-position terminals are counted as physical blocks (issue 2667):
+//! a 3 or 4 position terminal is one article in the bill of materials.
+
+use novo_core::{DeviceId, DeviceTag, Project, TerminalId, Value};
+use novo_reports::{BillOfMaterials, Cell, Report};
+use novo_terminals::{POSITIONS_KEY, blocks, set_jumper, set_strip_style, strip_style};
+
+struct Fix {
+    p: Project,
+    strip: DeviceId,
+    t: Vec<TerminalId>,
+}
+
+/// A strip of `n` clamps, article with `positions` positions.
+fn fixture(n: usize, positions: Option<i64>) -> Fix {
+    let mut p = Project::new("t");
+    let ((strip, t), _) = p
+        .transact("strip", |tx| {
+            let strip = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
+            let part = tx.add_part("Phoenix", "3044076")?;
+            if let Some(n) = positions {
+                tx.set_property(part, POSITIONS_KEY, Some(Value::Int(n)))?;
+            }
+            let mut style = strip_style(tx.project(), strip, Default::default());
+            style.part = Some(part);
+            set_strip_style(tx, strip, Default::default(), &style)?;
+            let mut t = Vec::new();
+            for i in 0..n {
+                t.push(tx.add_terminal(strip, (i + 1).to_string())?);
+            }
+            Ok((strip, t))
+        })
+        .unwrap();
+    Fix { p, strip, t }
+}
+
+fn bridge(f: &mut Fix, range: std::ops::Range<usize>, group: u32) {
+    let ids: Vec<_> = f.t[range].to_vec();
+    f.p.transact("bridge", |tx| set_jumper(tx, &ids, Some(group)))
+        .unwrap();
+}
+
+fn bom_qty(p: &Project) -> Vec<i64> {
+    let out = BillOfMaterials.generate(p);
+    let parts = out.sections.iter().find(|s| s.key == "parts").unwrap();
+    parts
+        .rows
+        .iter()
+        .filter_map(|r| match r.cells[1] {
+            Cell::Int(n) => Some(n),
+            _ => None,
+        })
+        .collect()
+}
+
+fn sizes(f: &Fix) -> Vec<usize> {
+    blocks(&f.p, f.strip)
+        .iter()
+        .map(|b| b.terminals.len())
+        .collect()
+}
+
+#[test]
+fn one_position_article_counts_every_clamp() {
+    let f = fixture(5, None);
+    assert_eq!(bom_qty(&f.p), vec![5]);
+    assert_eq!(sizes(&f), vec![1; 5]);
+}
+
+#[test]
+fn bridged_clamps_of_a_three_position_article_are_one_block() {
+    let mut f = fixture(3, Some(3));
+    bridge(&mut f, 0..3, 1);
+    assert_eq!(sizes(&f), vec![3]);
+    assert_eq!(bom_qty(&f.p), vec![1]);
+    assert!(!blocks(&f.p, f.strip)[0].partial);
+}
+
+#[test]
+fn a_remainder_rounds_up_and_is_flagged() {
+    let mut f = fixture(5, Some(3));
+    bridge(&mut f, 0..5, 1);
+    assert_eq!(sizes(&f), vec![3, 2]);
+    assert_eq!(bom_qty(&f.p), vec![2]);
+    let b = blocks(&f.p, f.strip);
+    assert!(!b[0].partial && b[1].partial);
+}
+
+#[test]
+fn unbridged_clamps_stay_separate_blocks() {
+    let f = fixture(4, Some(4));
+    assert_eq!(sizes(&f), vec![1; 4]);
+    assert_eq!(bom_qty(&f.p), vec![4]);
+}
+
+#[test]
+fn two_groups_next_to_each_other_do_not_merge() {
+    let mut f = fixture(6, Some(3));
+    bridge(&mut f, 0..3, 1);
+    bridge(&mut f, 3..6, 2);
+    assert_eq!(sizes(&f), vec![3, 3]);
+    assert_eq!(bom_qty(&f.p), vec![2]);
+}
+
+#[test]
+fn designation_names_first_and_last_clamp() {
+    let mut f = fixture(4, Some(4));
+    bridge(&mut f, 0..4, 1);
+    let b = &blocks(&f.p, f.strip)[0];
+    assert_eq!(b.designation(&f.p), "1-4");
+}
+
+#[test]
+fn nonsense_positions_read_as_one() {
+    for v in [0, -3, 500] {
+        let mut f = fixture(3, Some(v));
+        bridge(&mut f, 0..3, 1);
+        assert_eq!(sizes(&f), vec![1; 3], "positions {v}");
+    }
+}
