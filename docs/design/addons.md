@@ -12,6 +12,7 @@ Some features are not part of the base program. They are **add-ons**: a file end
 | --- | --- |
 | File > Add-ons... | The Manage add-ons window (a resizable centre window, 960 by 640). Lane V2b moves the entry to the app-menu footer; the command id `addons.manage` stays |
 | Ctrl+K "Add-ons" (also "plugin", "extension", "install") | The same window |
+| Available, Refresh, Install in the window | The catalogue ([addons-catalogue.md](addons-catalogue.md)): Refresh reads the index, Install downloads, checks the checksum and shows the install prompt |
 | Install from file... in the window, or drop a `.kcaddon` on the window | The install prompt: publisher, permissions asked for, fingerprint, and the "I trust this file" tick for a file no trusted publisher signed |
 | The foot of a menu area, under the label "Add-ons" | Rows an enabled add-on put there (at most 4 per area) |
 | Ctrl+K | Commands of enabled add-ons, with "Add-on: <name>" after the label |
