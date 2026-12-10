@@ -121,6 +121,7 @@ pub const RELOCATED: &[(&str, Home)] = &[
     ("view.3d_slotted_ducts", Home::Rail),
     ("view.3d_surfaces", Home::Rail),
     ("view.3d_duct_fill", Home::Rail),
+    ("view.3d_lineup", Home::Rail),
     ("view.3d_pins", Home::Rail),
     ("view.3d_ground_grid", Home::Rail),
     ("view.3d_flag_markers", Home::Rail),

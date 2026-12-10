@@ -3461,6 +3461,7 @@ dependencies = [
  "novo-py",
  "novo-reports",
  "novo-routing",
+ "novo-scene3d",
  "novo-sim",
  "novo-storage",
  "novo-symbols",

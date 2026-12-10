@@ -1148,6 +1148,11 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::NET),
         "Export wiring plan as DXF",
     ),
+    row(
+        "export.lineup_dxf",
+        p(icons::COLUMNS),
+        "Lineup front as DXF",
+    ),
     row("view.bench", d(&drawn::BENCH), "Bench output"),
     row("view.build", p(icons::HAMMER), "Build mode"),
     row("report.designer", p(icons::PEN_NIB), "Report designer"),
@@ -1243,6 +1248,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("view.3d_surfaces", p(icons::SQUARES_FOUR), "Surfaces in 3D"),
     row("view.3d_duct_fill", d(&drawn::DUCT), "Duct fill in 3D"),
+    row("view.3d_lineup", p(icons::COLUMNS), "Lineup in 3D"),
     row(
         "view.3d_pins",
         p(icons::DOT_OUTLINE),

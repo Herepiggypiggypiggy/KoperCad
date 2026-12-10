@@ -1,0 +1,23 @@
+@title Site cabinet: the lineup front view is written as a DXF file
+@area Export
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: site cabinet
+wait 8
+key Enter
+wait 40
+expect "Site cabinet"
+key ctrl+k
+wait 6
+text Export cabinet lineup front view as DXF
+wait 8
+key Enter
+wait 20
+expect_file ~/Documents/KoperCAD/*lineup front*.dxf 500
+shot lineup-front-exported
+check_layout
