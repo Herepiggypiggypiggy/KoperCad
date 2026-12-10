@@ -174,3 +174,50 @@ fn a_full_wall_is_a_finding() {
         problems.iter().map(|p| &p.message).collect::<Vec<_>>()
     );
 }
+
+fn busbar(doc: &mut Document, s: StructureId, amps: f64) {
+    doc.transact("Busbar", |tx| {
+        let id = tx.add_rail(s, 20.0, 20.0, 300.0, RailKind::Busbar)?;
+        tx.update::<novo_core::Rail>(id, |r| {
+            r.properties
+                .insert("busbar.current_a".into(), novo_core::Value::Float(amps));
+        })
+    })
+    .unwrap();
+}
+
+fn busbar_findings(doc: &Document) -> Vec<String> {
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::SectionBusbar)
+        .map(|p| p.message)
+        .collect()
+}
+
+#[test]
+fn a_busbar_that_skips_a_section_is_a_gap() {
+    let (mut doc, _h, cab, fld, mid) = row(true);
+    assert!(busbar_findings(&doc).is_empty(), "no bar, no finding");
+    busbar(&mut doc, cab, 400.0);
+    assert!(
+        busbar_findings(&doc).is_empty(),
+        "a bar in one section only"
+    );
+    busbar(&mut doc, fld, 400.0);
+    let found = busbar_findings(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("+MID") && found[0].contains("not continuous"));
+    busbar(&mut doc, mid.unwrap(), 400.0);
+    assert!(busbar_findings(&doc).is_empty());
+}
+
+#[test]
+fn neighbours_with_different_currents_say_which_limits_the_run() {
+    let (mut doc, _h, cab, fld, mid) = row(true);
+    busbar(&mut doc, cab, 630.0);
+    busbar(&mut doc, mid.unwrap(), 400.0);
+    busbar(&mut doc, fld, 400.0);
+    let found = busbar_findings(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("limited to 400 A"), "{}", found[0]);
+}

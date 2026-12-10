@@ -248,6 +248,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WireWithoutDuct,
             ProblemKind::WireThroughDevice,
             ProblemKind::OverfullDuct,
+            ProblemKind::SectionBusbar,
             ProblemKind::UnsizedDuct,
             ProblemKind::DepthUnknown,
             ProblemKind::UnplacedDevice,
