@@ -26,6 +26,7 @@ mod crane;
 mod custom_device;
 mod defects_card;
 mod describe_recipes;
+mod design_review;
 mod designer;
 mod device_renumber;
 mod device_table;
@@ -56,6 +57,7 @@ mod input_devices;
 #[cfg(windows)]
 mod input_gilrs;
 mod inspector;
+mod inspector_taps;
 mod interop;
 mod kitting;
 mod languages;
@@ -122,6 +124,7 @@ mod strip_grouping_tests;
 mod supply_feeds;
 mod symbol_folder;
 mod symbol_preview;
+mod system_open;
 mod template;
 mod terminal_edit;
 mod terminals;
@@ -178,6 +181,8 @@ mod open_clean_tests;
 mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
+#[cfg(test)]
+mod panel_header_guard_tests;
 #[cfg(test)]
 mod potential_audit_tests;
 #[cfg(test)]

@@ -1,0 +1,19 @@
+@title Safety functions: a crane hoist stop run in the drive simulation feeds the safe distance
+@area Check
+@sizes 1366x768
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "Safe distance and stop"
+wait 5
+click_text "Run"
+wait 10
+expect "Drive simulation: stop"
+expect "used below"
+shot hoist-run
+check_layout

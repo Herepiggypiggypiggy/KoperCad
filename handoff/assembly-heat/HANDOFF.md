@@ -10,3 +10,12 @@ Honest status: MODEL / estimate. Exact in tests: conductor and busbar loss hand 
 Clause numbers in the UI follow the norms thread's check of the copy. Verdict label is "Within limits by calculation (estimate)", never reached until every statement (even heat, free air, sized conductors, >200 A layout) is ticked and every loss figure is maker data (fallbacks and planning figures keep 10.10.4.1 b open).
 
 Traps: the project's `load_factor` is a share of the LOSS, so the current share is its square root (done in the tab). A device without load or loss data is "open", never passing. Lane C owns the verification record; this lane exposes `assembly::Report`, `report_text` and `Verdict`.
+
+## Status 2026-12-08
+Merged: #2516, #2521, #2533, #2546. The tab reads the project's wires by default (untick "Wires from the project" for typed totals). Devices take `tested_rise_k` for 10.10.3.6 re-rating. Lane C stores the verdict. Blocked on user input: TR 60890:2014 copy, licensed Table H.1/K.1 rows. QA gate tip: run it detached with setsid and check that a clean-main build really succeeded.
+
+## Round 4: busbar in 3D, collision, DXF (follow-up to #2622)
+- novo-scene3d: `Inputs.busbars`, `BUSBAR_TINT`; a busbar is a solid copper box with its bar section (label "Busbar").
+- Cabinet plate: a device lying over a busbar is marked as a collision (`mark_devices_on_busbars`).
+- novo-interop wiring DXF: explicit `RailKind::Busbar` arm, layer BUSBARS only when the plate has a busbar.
+- Scenario 614395. Still open: busbar in the Layout engine's own collision check (only the plate view marks it), TR 60890 route.

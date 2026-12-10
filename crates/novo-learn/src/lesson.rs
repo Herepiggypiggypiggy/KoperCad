@@ -66,6 +66,10 @@ pub enum Status {
     /// Hidden unless drafts are shown; may name commands or anchors this
     /// build does not have yet.
     Draft,
+    /// Withdrawn: never listed, never offered, never replayed. The folder stays
+    /// so progress on it is not lost and `replaced_by` can point at the new
+    /// lesson (docs/learning/PIPELINE.md, "Retiring a lesson").
+    Retired,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
@@ -87,6 +91,20 @@ pub enum Kind {
     /// A planted fault and a goal: each step names what must be true, and
     /// its `hints` help in three levels instead of telling the way.
     Challenge,
+    /// The last lesson of a programme: the learner builds or repairs a whole
+    /// project and the engine grades it against the gates in `grade`. Passed
+    /// only when every step ticks by its own check; Skip never passes it.
+    Capstone,
+    /// An unhinted challenge scored as a plain list of the gates in `grade`
+    /// that are met. No hints; Skip never passes it.
+    Selfcheck,
+}
+
+impl Kind {
+    /// Capstones and self-checks are graded by the engine.
+    pub fn is_graded(self) -> bool {
+        matches!(self, Kind::Capstone | Kind::Selfcheck)
+    }
 }
 
 /// One lesson.
@@ -114,6 +132,12 @@ pub struct Lesson {
     /// What was wrong and why, shown when a challenge ends.
     #[serde(default)]
     pub explain: String,
+    /// For a retired lesson: the lesson that took its place.
+    #[serde(default)]
+    pub replaced_by: Option<String>,
+    /// For a retired lesson: why it was withdrawn, one line, for the scorecard.
+    #[serde(default)]
+    pub retired_reason: Option<String>,
     #[serde(default)]
     pub explain_nl: Option<String>,
     #[serde(default)]
@@ -124,7 +148,8 @@ pub struct Lesson {
     pub needs: Vec<String>,
     #[serde(default)]
     pub next: Vec<String>,
-    /// `project.json`, a relative path, `@example` or `@blank`.
+    /// `project.json`, a relative path, `@example`, `@example:<id>` (a spec-built
+    /// shipped example, for instance `@example:roller-door`) or `@blank`.
     #[serde(default = "default_project")]
     pub project: String,
     /// The same drawing at the end of the lesson, for "Open finished
@@ -140,6 +165,10 @@ pub struct Lesson {
     /// to a learner as if they were theirs.
     #[serde(default)]
     pub show_problems: bool,
+    /// For a capstone or a self-check: the engine gates the project is graded
+    /// by ([`crate::grade::GATES`]).
+    #[serde(default)]
+    pub grade: Vec<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
 }
@@ -204,6 +233,10 @@ pub struct Step {
     /// that gives none gets one derived from its check, `solve` and `point`.
     #[serde(default)]
     pub demo: Vec<DemoOp>,
+    /// Faults put into the live circuit when the step opens, without saying which
+    /// (fault-finding lessons). Planting the same fault again changes nothing.
+    #[serde(default)]
+    pub plant: Vec<FaultSpec>,
 }
 
 /// The options of a prediction step, and which one is right.
@@ -349,6 +382,112 @@ pub enum SolveOp {
     CabinetRotate(CabinetRotateOp),
     CabinetRemove(CabinetRemoveOp),
     Cabinet(CabinetOp),
+    Fault(FaultOp),
+    Repair(RepairOp),
+}
+
+/// A fault put into the live circuit (fault-finding lessons): what is wrong, in
+/// the words of the simulator's defect list (`novo_sim::inject::Defect`), by the
+/// printed names of the drawing. Nothing is stored in the project; the live view
+/// solves the circuit with the fault in it, and leaving the live view repairs it.
+///
+/// `defect` is one of [`FAULT_KINDS`]; the other keys are the ones that kind
+/// needs (`device` and optional `pin` for the contact and coil kinds, `at` for a
+/// conductor or pin, `number` for a wire number, `potential` for a supply).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FaultSpec {
+    pub defect: String,
+    #[serde(default)]
+    pub device: Option<String>,
+    #[serde(default)]
+    pub pin: Option<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+    #[serde(default)]
+    pub number: Option<String>,
+    #[serde(default)]
+    pub potential: Option<String>,
+    /// A welded make contact keeps the device's break contacts open (mirror contacts).
+    #[serde(default)]
+    pub mirror: bool,
+}
+
+/// The fault kinds a lesson can plant, with the keys each one needs.
+pub const FAULT_KINDS: &[(&str, &[&str])] = &[
+    ("contact_welded", &["device"]),
+    ("contact_stuck_open", &["device"]),
+    ("tripped", &["device"]),
+    ("coil_open", &["device"]),
+    ("coil_stuck_on", &["device"]),
+    ("conductor_open", &["at"]),
+    ("wire_broken", &["number"]),
+    ("phase_lost", &["potential"]),
+    ("earth_fault", &["at"]),
+    ("short_to", &["at", "potential"]),
+];
+
+impl FaultSpec {
+    /// What is missing or wrong in this fault, if anything.
+    pub fn problem(&self) -> Option<String> {
+        let Some((_, needs)) = FAULT_KINDS.iter().find(|(k, _)| *k == self.defect) else {
+            let all: Vec<&str> = FAULT_KINDS.iter().map(|(k, _)| *k).collect();
+            return Some(format!(
+                "no fault kind `{}` (one of {})",
+                self.defect,
+                all.join(", ")
+            ));
+        };
+        for key in *needs {
+            let have = match *key {
+                "device" => &self.device,
+                "at" => &self.at,
+                "number" => &self.number,
+                _ => &self.potential,
+            };
+            if have.as_deref().is_none_or(|v| v.trim().is_empty()) {
+                return Some(format!("fault `{}` needs `{key}`", self.defect));
+            }
+        }
+        None
+    }
+
+    /// The names of the drawing this fault sits on: device tags, pins (`-K1:13`), wire
+    /// numbers and supplies. What a `fault` check matches against.
+    pub fn names(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(d) = &self.device {
+            out.push(d.clone());
+            if let Some(p) = &self.pin {
+                out.push(format!("{d}:{p}"));
+            }
+        }
+        for v in [&self.at, &self.number, &self.potential]
+            .into_iter()
+            .flatten()
+        {
+            out.push(v.clone());
+            if let Some((tag, _)) = v.rsplit_once(':') {
+                out.push(tag.to_owned());
+            }
+        }
+        out
+    }
+}
+
+/// Puts a fault into the live circuit.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FaultOp {
+    pub fault: FaultSpec,
+}
+
+/// Repairs the faults on a device, pin, wire number or supply (what the Repair button of
+/// the Defects card does), or every fault with `"*"`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepairOp {
+    pub repair: String,
 }
 
 /// A pointer click on the middle of an anchored control, as a person's
@@ -725,10 +864,15 @@ impl Lesson {
                 || path.contains(':')
                 || path.starts_with('@'))
         };
-        if self.project != "@example" && self.project != "@blank" && !plain_path(&self.project) {
+        let gallery = self.project.strip_prefix("@example:").is_some_and(is_id);
+        if self.project != "@example"
+            && self.project != "@blank"
+            && !gallery
+            && !plain_path(&self.project)
+        {
             return Err(invalid(
                 format!("lesson `{}`", self.id),
-                "project is a relative path, @example or @blank",
+                "project is a relative path, @example, @example:<id> or @blank",
             ));
         }
         if let Some(finished) = &self.finished
@@ -738,6 +882,33 @@ impl Lesson {
                 format!("lesson `{}`", self.id),
                 "finished is a relative path",
             ));
+        }
+        if self.kind.is_graded() {
+            if self.grade.is_empty() {
+                return Err(invalid(
+                    format!("lesson `{}`", self.id),
+                    "a capstone or self-check lists the gates it grades in `grade`",
+                ));
+            }
+            if let Some(bad) = self.grade.iter().find(|g| !crate::grade::is_gate(g)) {
+                return Err(invalid(
+                    format!("lesson `{}`", self.id),
+                    format!(
+                        "`{bad}` is not a gate; the gates are {}",
+                        crate::grade::GATES.join(", ")
+                    ),
+                ));
+            }
+        } else if !self.grade.is_empty() {
+            return Err(invalid(
+                format!("lesson `{}`", self.id),
+                "`grade` is only for capstones and self-checks",
+            ));
+        }
+        if self.kind == Kind::Selfcheck
+            && let Some(step) = self.steps.iter().find(|s| !s.hints.is_empty())
+        {
+            return Err(invalid(at(&step.id), "a self-check gives no hints"));
         }
         let mut seen = BTreeSet::new();
         for step in &self.steps {
@@ -931,6 +1102,38 @@ mod tests {
         assert!(matches!(&solve[4], SolveOp::Cabinet(c) if c.cabinet == CabinetStep::Accept));
         let bad = text.replace("place_all", "everything");
         assert!(Lesson::parse(&bad).is_err());
+    }
+
+    #[test]
+    fn fault_ops_and_plants_parse_and_name_what_is_wrong_with_a_bad_one() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"conductor_open\", at = \"-K1:A1\" }} ]\n\
+             expect = {{ not = {{ fault = \"*\" }} }}\n\
+             solve = [ {{ fault = {{ defect = \"contact_welded\", device = \"-K1\", pin = \"1\" }} }}, \
+             {{ repair = \"-K1\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert_eq!(step.plant.len(), 1);
+        assert!(step.plant[0].problem().is_none());
+        assert_eq!(step.plant[0].names(), ["-K1:A1", "-K1"]);
+        assert!(
+            matches!(&step.solve[0], SolveOp::Fault(f) if f.fault.names().contains(&"-K1:1".to_owned()))
+        );
+        assert!(matches!(&step.solve[1], SolveOp::Repair(r) if r.repair == "-K1"));
+        let fault = |t: &str| Lesson::parse(&text.replace("conductor_open", t)).unwrap();
+        assert!(
+            fault("gremlins").steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("no fault kind"))
+        );
+        assert!(
+            fault("contact_welded").steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `device`"))
+        );
+        assert!(Lesson::parse(&text.replace("at = ", "where = ")).is_err());
     }
 
     #[test]

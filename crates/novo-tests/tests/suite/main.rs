@@ -42,6 +42,8 @@ mod short_checks;
 mod starter_macros_clean;
 mod text_baseline;
 mod text_conflicts;
+mod transformer_regulation;
+mod transformer_taps;
 mod travel_fixture;
 mod undo_across_save;
 mod walkthrough_fault_injection;

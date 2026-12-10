@@ -10,9 +10,12 @@ wait 6
 key Enter
 wait 10
 expect "Added page"
-click_text "Pages"
-wait 6
-click 200 630
+# The switcher list scrolls; its search box narrows it to the page.
+click_text "Switch page"
+wait 10
+text 60a
+wait 10
+click_text "60a  Wire production"
 wait 8
 shot generated-page-open
 key ctrl+k

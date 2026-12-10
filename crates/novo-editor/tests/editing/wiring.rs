@@ -715,3 +715,46 @@ fn joining_a_wire_never_glides_along_it_off_the_grid() {
         p(52.4, 88.0)
     );
 }
+
+#[test]
+fn two_wires_drawn_open_to_one_point_join_there_with_no_loose_end() {
+    for lines in [false, true] {
+        let (mut doc, page, mut editor, _) = three_contacts();
+        if lines {
+            editor.toggle_wire_mode();
+        }
+        editor.begin_wire();
+        let (s, corner, e) = (p(200.0, 200.0), p(240.0, 200.0), p(240.0, 240.0));
+        let (corner2, back) = (p(200.0, 240.0), p(200.0, 200.0));
+        // Half a square: a double click starts, a corner, a double click ends.
+        editor.hover(&doc, page, s, TOL);
+        editor.click(&mut doc, page, s, TOL);
+        assert!(editor.key(&mut doc, EditorKey::StartFree, &[]));
+        editor.hover(&doc, page, corner, TOL);
+        editor.click(&mut doc, page, corner, TOL);
+        editor.hover(&doc, page, e, TOL);
+        editor.click(&mut doc, page, e, TOL);
+        assert!(editor.key(&mut doc, EditorKey::FinishOpen, &[]));
+        // The other half starts at that end and runs back to the first start.
+        editor.hover(&doc, page, e, TOL);
+        editor.click(&mut doc, page, e, TOL);
+        // The click on the open end starts the wire from that exact point; the double
+        // click's second half has nothing more to start.
+        editor.key(&mut doc, EditorKey::StartFree, &[]);
+        editor.hover(&doc, page, corner2, TOL);
+        editor.click(&mut doc, page, corner2, TOL);
+        editor.hover(&doc, page, back, TOL);
+        editor.click(&mut doc, page, back, TOL);
+        // The click on the first start's open end already ended the wire there.
+        editor.key(&mut doc, EditorKey::FinishOpen, &[]);
+        let wires: Vec<_> = doc.project().wires().map(|w| (w.from, w.to)).collect();
+        assert_eq!(wires.len(), 2, "{wires:?}");
+        assert!(
+            wires
+                .iter()
+                .all(|(f, t)| !matches!(f, Endpoint::Free { .. })
+                    && !matches!(t, Endpoint::Free { .. })),
+            "a loose end is left: {wires:?}"
+        );
+    }
+}

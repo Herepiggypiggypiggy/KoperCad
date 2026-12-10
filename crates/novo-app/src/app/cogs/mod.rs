@@ -18,9 +18,12 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use novo_core::{DeviceId, Project, Value};
-use novo_sim::cog::{COG_KEY, Cog, CogBench, CogError, clean, list_cogs, load_cog};
+use novo_sim::cog::{
+    COG_KEY, Cog, CogBench, CogError, clean, embedded, list_cogs, load_cog, st_key, toml_key,
+};
 
 use super::{Level, NovoApp};
+use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section, switch};
 
 /// The cogs that ship with the program, as `(file, program file, texts)`.
 const EXAMPLES: [(&str, &str, &str, &str); 5] = [
@@ -61,25 +64,6 @@ pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
 }
 
-fn toml_key(file: &str) -> String {
-    format!("cog:{file}")
-}
-
-fn st_key(file: &str) -> String {
-    format!("cog:{file}:st")
-}
-
-/// A cog the project carries a copy of.
-fn embedded(project: &Project, file: &str) -> Option<Result<Cog, CogError>> {
-    let props = &project.info().properties;
-    let (Some(Value::Text(toml)), Some(Value::Text(st))) =
-        (props.get(&toml_key(file)), props.get(&st_key(file)))
-    else {
-        return None;
-    };
-    Some(Cog::from_texts(file, toml, st))
-}
-
 /// A copy runs when it is the one in the person's own cogs folder or they allowed it.
 fn trusted(
     library: &[(String, Result<Cog, CogError>)],
@@ -91,6 +75,36 @@ fn trusted(
         || library
             .iter()
             .any(|(n, r)| n == file && r.as_ref().is_ok_and(|c| trust_id(c) == trust_id(cog)))
+}
+
+/// Finds the cog a device names: the project's own copy when it is allowed, else the cogs folder.
+fn resolve(
+    library: &[(String, Result<Cog, CogError>)],
+    allowed: &std::collections::BTreeSet<String>,
+    project: &Project,
+    file: &str,
+) -> Result<Cog, String> {
+    if let Some(copy) = embedded(project, file) {
+        return match copy {
+            Ok(cog) if trusted(library, allowed, file, &cog) => Ok(cog),
+            Ok(_) => Err("came with the project: allow it in Cogs first".into()),
+            Err(e) => Err(e.to_string()),
+        };
+    }
+    match library.iter().find(|(n, _)| n == file) {
+        Some((_, Ok(cog))) => Ok(cog.clone()),
+        Some((_, Err(e))) => Err(e.to_string()),
+        None => Err("not found in the project or the cogs folder".into()),
+    }
+}
+
+/// The cogs a walkthrough run may use: the same rule as the live view (the project's copy runs
+/// only when allowed or identical to the one in the cogs folder), read from disk now.
+pub(crate) fn walkthrough_cogs(project: &Project) -> impl Fn(&str) -> Result<Cog, String> + '_ {
+    let folder = cog_folder();
+    let library = folder.as_deref().map(list_cogs).unwrap_or_default();
+    let allowed = folder.as_deref().map(read_allowed).unwrap_or_default();
+    move |file| resolve(&library, &allowed, project, file)
 }
 
 /// What the live view keeps about cogs.
@@ -111,6 +125,8 @@ pub(crate) struct CogsLive {
     allowed: std::collections::BTreeSet<String>,
     /// Cogs that came with the open project and have not been allowed yet: file, digest, summary.
     pending: Vec<(String, String, String)>,
+    /// Display section: hide the variables line under each running cog.
+    hide_variables: bool,
 }
 
 /// The file in the cogs folder that remembers which embedded copies were allowed.
@@ -167,20 +183,8 @@ impl CogsLive {
             let library = &self.library;
             let allowed = &self.allowed;
             let mut pending: Vec<(String, String, String)> = Vec::new();
-            self.bench.sync(project, &|file| {
-                if let Some(copy) = embedded(project, file) {
-                    return match copy {
-                        Ok(cog) if trusted(library, allowed, file, &cog) => Ok(cog),
-                        Ok(_) => Err("came with the project: allow it in Cogs first".into()),
-                        Err(e) => Err(e.to_string()),
-                    };
-                }
-                match library.iter().find(|(n, _)| n == file) {
-                    Some((_, Ok(cog))) => Ok(cog.clone()),
-                    Some((_, Err(e))) => Err(e.to_string()),
-                    None => Err("not found in the project or the cogs folder".into()),
-                }
-            });
+            self.bench
+                .sync(project, &|file| resolve(library, allowed, project, file));
             for device in project.devices() {
                 let Some(Value::Text(t)) = device.properties.get(COG_KEY) else {
                     continue;
@@ -239,6 +243,16 @@ impl CogsLive {
             let _ = std::fs::write(folder.join(TRUST_FILE), text);
         }
         self.synced = None;
+    }
+
+    /// Test helper: allows every embedded cog that waits for it, without writing a trust file.
+    #[cfg(test)]
+    pub(crate) fn allow_pending_for_test(&mut self) {
+        self.folder = None;
+        let ids: Vec<String> = self.pending.iter().map(|p| p.1.clone()).collect();
+        for id in ids {
+            self.allow(&id);
+        }
     }
 
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
@@ -447,6 +461,7 @@ impl NovoApp {
         let mut do_live = false;
         let mut assign: Option<Option<String>> = None;
         let mut allow: Option<String> = None;
+        let mut hide_variables = self.wb.live.cogs.hide_variables;
         let cogs = &self.wb.live.cogs;
         let folder_text = cogs
             .folder
@@ -461,88 +476,122 @@ impl NovoApp {
                     ui.ctx(),
                     "A cog says how a device behaves in the live view: a .cog.toml file binds its terminals to a Structured Text program. Devices that share behaviour share one file. Select a device, press Use on a cog, then run live.",
                 );
-                ui.horizontal(|ui| {
-                    if ui.button("Import…").clicked() {
-                        do_import = true;
-                    }
-                    if ui.button("Add examples").clicked() {
-                        do_examples = true;
-                    }
-                    if ui.button("Open folder").clicked() {
-                        do_folder = true;
-                    }
-                    if !live_on && ui.button("Run live").clicked() {
-                        do_live = true;
-                    }
-                });
-                ui.weak(&folder_text);
-                if !cogs.note.is_empty() {
-                    ui.label(&cogs.note);
-                }
-                for (file, id, what) in &cogs.pending {
+                // While live runs, Setup starts folded (its own fold state) so the monitor in Result is in
+                // view in the docked window; it can be opened by hand.
+                let fold = if live_on { "cogs_live" } else { "cogs" };
+                sim_section(ui, fold, SimSection::Setup, !live_on, |ui| {
                     ui.horizontal(|ui| {
-                        ui.colored_label(
-                            ui.visuals().warn_fg_color,
-                            format!("Came with this project: {} ({what})", cog_title(file)),
-                        );
-                        if ui.button("Allow").clicked() {
-                            allow = Some(id.clone());
+                        if ui.button("Import…").clicked() {
+                            do_import = true;
+                        }
+                        if ui.button("Add examples").clicked() {
+                            do_examples = true;
+                        }
+                        if ui
+                            .button("Open folder")
+                            .on_hover_text(&folder_text)
+                            .clicked()
+                        {
+                            do_folder = true;
                         }
                     });
-                }
-                ui.separator();
-                match (&tag_of, &current_of) {
-                    (Some(tag), Some(file)) => {
+                    if !cogs.note.is_empty() {
+                        ui.label(&cogs.note);
+                    }
+                    for (file, id, what) in &cogs.pending {
                         ui.horizontal(|ui| {
-                            ui.label(format!("{tag}: Cog: {}", cog_title(file)));
-                            if ui.button("Remove").clicked() {
-                                assign = Some(None);
+                            ui.colored_label(
+                                ui.visuals().warn_fg_color,
+                                format!("Came with this project: {} ({what})", cog_title(file)),
+                            );
+                            if ui.button("Allow").clicked() {
+                                allow = Some(id.clone());
                             }
                         });
-                        if let Some(warning) = cogs.provenance(file) {
-                            ui.colored_label(ui.visuals().warn_fg_color, warning);
-                        }
                     }
-                    (Some(tag), None) => {
-                        ui.label(format!("{tag}: no cog"));
-                    }
-                    _ => {
-                        ui.weak("Select a device");
-                    }
-                }
-                ui.add_space(4.0);
-                egui::ScrollArea::vertical()
-                    .id_salt("cogs_library")
-                    .max_height(170.0)
-                    .show(ui, |ui| {
-                        if cogs.library.is_empty() {
-                            ui.weak("No cogs yet: Add examples or Import");
-                        }
-                        for (file, result) in &cogs.library {
+                    ui.separator();
+                    match (&tag_of, &current_of) {
+                        (Some(tag), Some(file)) => {
                             ui.horizontal(|ui| {
-                                ui.label(cog_title(file));
-                                match result {
-                                    Ok(_) => {
-                                        if ui
-                                            .add_enabled(
-                                                selected.is_some(),
-                                                egui::Button::new("Use"),
-                                            )
-                                            .clicked()
-                                        {
-                                            assign = Some(Some(file.clone()));
-                                        }
-                                    }
-                                    Err(e) => {
-                                        ui.colored_label(ui.visuals().error_fg_color, e.to_string());
-                                    }
+                                ui.label(format!("{tag}: Cog: {}", cog_title(file)));
+                                if ui.button("Remove").clicked() {
+                                    assign = Some(None);
                                 }
                             });
+                            if let Some(warning) = cogs.provenance(file) {
+                                ui.colored_label(ui.visuals().warn_fg_color, warning);
+                            }
                         }
-                    });
-                ui.separator();
-                monitor(ui, cogs, &tags);
+                        (Some(tag), None) => {
+                            ui.label(format!("{tag}: no cog"));
+                        }
+                        _ => {
+                            ui.weak("Select a device");
+                        }
+                    }
+                    ui.add_space(4.0);
+                    // Open while the selected device has no cog (the next step is to pick one),
+                    // folded once it has, so Run stays in reach in a docked window.
+                    let assigned = current_of.is_some();
+                    let mut list = |ui: &mut egui::Ui| {
+                        egui::ScrollArea::vertical()
+                            .id_salt("cogs_library")
+                            .max_height(170.0)
+                            .show(ui, |ui| {
+                                if cogs.library.is_empty() {
+                                    ui.weak("No cogs yet: Add examples or Import");
+                                }
+                                for (file, result) in &cogs.library {
+                                    ui.horizontal(|ui| {
+                                        ui.label(cog_title(file));
+                                        match result {
+                                            Ok(_) => {
+                                                if ui
+                                                    .add_enabled(
+                                                        selected.is_some(),
+                                                        egui::Button::new("Use"),
+                                                    )
+                                                    .clicked()
+                                                {
+                                                    assign = Some(Some(file.clone()));
+                                                }
+                                            }
+                                            Err(e) => {
+                                                ui.colored_label(ui.visuals().error_fg_color, e.to_string());
+                                            }
+                                        }
+                                    });
+                                }
+                            });
+                    };
+                    if assigned {
+                        egui::CollapsingHeader::new("Library")
+                            .id_salt(("cogs_library_fold", fold))
+                            .default_open(false)
+                            .show(ui, list);
+                    } else {
+                        list(ui);
+                    }
+                });
+                sim_section(ui, fold, SimSection::Run, true, |ui| {
+                    let state = if live_on {
+                        SimRunState::Continuous { caption: "Live is on" }
+                    } else {
+                        SimRunState::Idle
+                    };
+                    let out = sim_run_bar(ui, "Run live", None, None, state);
+                    do_live |= out.run || out.cancel;
+                });
+                sim_section(ui, fold, SimSection::Result, true, |ui| {
+                    monitor(ui, cogs, &tags, hide_variables);
+                });
+                sim_section(ui, fold, SimSection::Display, true, |ui| {
+                    let mut variables = !hide_variables;
+                    switch(ui, &mut variables, "Variables under each cog");
+                    hide_variables = !variables;
+                });
             });
+        self.wb.live.cogs.hide_variables = hide_variables;
         if !open {
             self.wb.live.cogs.window = false;
         }
@@ -559,7 +608,7 @@ impl NovoApp {
             let _ = std::fs::create_dir_all(&folder);
             let _ = open_folder(&folder);
         }
-        if do_live && !self.wb.live.on {
+        if do_live {
             self.toggle_live();
         }
         if let (Some(change), Some(device)) = (assign, selected) {
@@ -573,31 +622,9 @@ fn cog_title(file: &str) -> &str {
     file.strip_suffix(".cog.toml").unwrap_or(file)
 }
 
-/// Opens the folder in the system's file manager. The helper is started and then waited for on a
-/// small thread, so the finished child is reaped instead of left behind as a zombie (Unix).
+/// Opens the folder in the system's file manager.
 fn open_folder(path: &Path) -> std::io::Result<()> {
-    #[cfg(windows)]
-    let program = std::path::PathBuf::from(
-        std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()),
-    )
-    .join("explorer.exe");
-    #[cfg(target_os = "macos")]
-    let program = "open";
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let program = "xdg-open";
-    let mut command = std::process::Command::new(program);
-    command.arg(path);
-    spawn_reaped(command).map(|_| ())
-}
-
-/// Starts `command` and waits for it on a thread of its own; the handle ends when the child did.
-fn spawn_reaped(
-    mut command: std::process::Command,
-) -> std::io::Result<std::thread::JoinHandle<()>> {
-    let mut child = command.spawn()?;
-    Ok(std::thread::spawn(move || {
-        let _ = child.wait();
-    }))
+    super::system_open::open_path(path)
 }
 
 /// What every running cog senses and does, and what is wrong with it.
@@ -605,6 +632,7 @@ fn monitor(
     ui: &mut egui::Ui,
     cogs: &CogsLive,
     tags: &std::collections::BTreeMap<DeviceId, String>,
+    hide_variables: bool,
 ) {
     let bench = &cogs.bench;
     let issues = bench.issues();
@@ -639,7 +667,7 @@ fn monitor(
                 };
                 ui.label(format!("in   {}", bits(&m.inputs)));
                 ui.label(format!("out  {}", bits(&m.outputs)));
-                if !m.variables.is_empty() {
+                if !hide_variables && !m.variables.is_empty() {
                     ui.weak(
                         m.variables
                             .iter()

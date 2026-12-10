@@ -235,6 +235,11 @@ impl NovoApp {
             _ => [String::new(), String::new()],
         };
         let modal = crate::app::panel::modal(ctx, "plc_card", "Add PLC card", [420.0, 0.0], |ui| {
+            crate::app::window_help::add(
+                ui.ctx(),
+                "Pick how many channels of each kind the card has. The addresses start at \
+the next free one, shown in the box.",
+            );
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 ui.label("Start from");
@@ -425,6 +430,11 @@ impl NovoApp {
             .default_pos(egui::pos2(16.0, 56.0))
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Every PLC card of the project with its channels and addresses. Add a card \
+here or renumber the addresses.",
+                );
                 if rows.is_empty() {
                     ui.label("The project has no PLC cards yet.");
                 }

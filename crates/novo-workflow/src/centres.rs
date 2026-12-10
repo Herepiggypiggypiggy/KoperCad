@@ -162,6 +162,10 @@ pub const START_SECTIONS: &[Section] = &[
             "file.example_door",
             "file.example_conveyor",
             "file.example_filling",
+            "file.example_site",
+            "file.example_ventilation",
+            "file.example_water",
+            "file.example_hall",
             "file.example_emc",
         ],
     },
@@ -216,8 +220,13 @@ pub const NUMBERING_SECTIONS: &[Section] = &[
     },
     Section {
         name: "Devices and points",
-        about: "Tags of devices, interruption points and PLC I/O.",
-        ids: &["edit.renumber", "interruption.renumber", "plc.renumber_io"],
+        about: "Tags of devices, feeds, interruption points and PLC I/O.",
+        ids: &[
+            "edit.renumber",
+            "interruption.renumber",
+            "feeds.number",
+            "plc.renumber_io",
+        ],
     },
 ];
 
@@ -460,6 +469,14 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_filling" => {
             "Large: filling line with PLC. Illustration, not a safety design."
         }
+        "file.example_site" => "Largest: seven cabinet sections, 36 motors. Illustration only.",
+        "file.example_ventilation" => {
+            "Small: air handling unit, fan on a drive. Illustration only."
+        }
+        "file.example_water" => {
+            "Medium: water treatment, six motors, two drives. Illustration only."
+        }
+        "file.example_hall" => "Large: 21 motors in one cabinet, drives. Illustration only.",
         "file.example_emc" => "A drive with a motor cable and signal wires, for the EMC checks.",
         "project.standard" => "The drawing standard: sheet, title block, tag and wire style.",
         "project.rules" => "The rules for wire numbers, tags and numbering of this project.",
@@ -482,6 +499,7 @@ pub fn describe(id: &str) -> &'static str {
         "wires.unlock_number" => "Lets numbering runs change the selected wire's number again.",
         "edit.renumber" => "Gives the devices new tags in order, page by page.",
         "interruption.renumber" => "Numbers the interruption points of the wires automatically.",
+        "feeds.number" => "Names the selected feeds L1, L2, L3, PE and N by how many there are.",
         "plc.renumber_io" => "Gives the PLC inputs and outputs new addresses in order.",
         "project.generate" => "Pages and devices made from an Excel or CSV spec sheet.",
         _ => "",
@@ -553,7 +571,7 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 13);
+        assert_eq!(seen.len(), 17);
         // Only the small example keeps its row (the Open submenu); the rest live here.
         assert!(replaces_menu_row("file.new_crane") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));
@@ -579,7 +597,7 @@ mod tests {
     }
 
     #[test]
-    fn the_numbering_centre_lists_the_nine_numbering_commands_once() {
+    fn the_numbering_centre_lists_the_ten_numbering_commands_once() {
         let mut seen = HashSet::new();
         for id in Centre::Numbering.ids() {
             assert!(get(id).is_some(), "{id} is not a command");
@@ -587,7 +605,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Numbering), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 9);
+        assert_eq!(seen.len(), 10);
         assert_eq!(Centre::Numbering.button("wires.renumber"), "Open");
         assert_eq!(Centre::Numbering.button("wires.number"), "Run");
     }

@@ -17,6 +17,7 @@
 //! * The utilisation category not stated.
 
 use crate::Severity;
+use crate::protection::feeder::Origin;
 use crate::protection::model::{self, ProjectDevice, Study};
 use novo_core::Project;
 
@@ -31,6 +32,7 @@ pub enum Rule {
     Icm,
     Icw,
     Category,
+    Disconnection,
 }
 
 impl Rule {
@@ -42,6 +44,7 @@ impl Rule {
             Rule::Icm => "assembly.breaker_icm",
             Rule::Icw => "assembly.breaker_icw",
             Rule::Category => "assembly.breaker_category",
+            Rule::Disconnection => "assembly.breaker_disconnection",
         }
     }
 }
@@ -79,6 +82,23 @@ pub struct Row {
     /// `true` when `ik_ka` is the value at the supply used for every device
     /// (the greatest in the system, so a safe side value).
     pub ik_at_supply: bool,
+    /// Smallest prospective current at the device, kA (phase to phase,
+    /// weakest source, hot conductors), when calculated.
+    pub ik_min_ka: Option<f64>,
+    /// Smallest single-phase earth-fault current at the device, kA, when the
+    /// protective conductors on the way are known.
+    pub ik_earth_min_ka: Option<f64>,
+    /// Part of `ik_ka` fed back by motors behind the device, kA.
+    pub motor_ka: Option<f64>,
+    /// Slowest time the device takes to clear an earth fault at its own
+    /// terminals, s (from its trip band; infinite when it may not trip).
+    pub clear_s: Option<f64>,
+    /// Longest disconnection time allowed there (IEC 60364-4-41), s.
+    pub clear_limit_s: Option<f64>,
+    /// How the value was found: `typed`, `supply`, `calculated` or empty.
+    pub ik_how: String,
+    /// Pairs of devices on the way without cable data.
+    pub ik_gaps: Vec<String>,
     /// Whether this is a breaker (Ics, Icm, categories apply), not a fuse.
     pub breaker: bool,
     /// Carried verdict of the Icu check with back-up protection.
@@ -108,6 +128,8 @@ pub fn check(rows: &[Row]) -> Vec<Finding> {
         };
         let where_ = if r.ik_at_supply {
             "the prospective current at the supply"
+        } else if r.ik_how == "calculated" {
+            "the prospective current at the device (estimate, from the supply and the cable)"
         } else {
             "the prospective current at the device"
         };
@@ -228,6 +250,26 @@ pub fn check(rows: &[Row]) -> Vec<Finding> {
                 );
             }
         }
+        if let (Some(t), Some(limit)) = (r.clear_s, r.clear_limit_s)
+            && t > limit
+        {
+            add(
+                Rule::Disconnection,
+                Severity::Warning,
+                if t.is_finite() {
+                    format!(
+                        "an earth fault at the device's own terminals is cleared within {} s, above the {} s allowed (TN system assumed, estimate from the trip band); a fault further out is slower",
+                        super::num(t),
+                        super::num(limit)
+                    )
+                } else {
+                    format!(
+                        "the device is not certain to clear an earth fault at its own terminals within the {} s allowed (TN system assumed, estimate from the trip band)",
+                        super::num(limit)
+                    )
+                },
+            );
+        }
         if let (Some(false), Some(ik), Some(icu)) = (r.icu_ok, ik, r.icu_ka) {
             add(
                 Rule::Icu,
@@ -260,11 +302,16 @@ pub fn rows(
     study: &Study,
     icu_ok: &dyn Fn(&ProjectDevice) -> Option<bool>,
 ) -> Vec<Row> {
+    let points = study.points();
     study
         .devices
         .iter()
-        .map(|d| {
-            let at = num_prop(project, d, "ik_ka");
+        .zip(points)
+        .enumerate()
+        .map(|(i, (d, pt))| {
+            let timed = pt
+                .earth_min_ka
+                .and_then(|k| study.disconnection(i, k * 1000.0));
             let breaker = matches!(
                 d.kind,
                 model::DeviceType::Mcb | model::DeviceType::MotorBreaker
@@ -282,8 +329,24 @@ pub fn rows(
                 delayed: icw.is_some()
                     || text_prop(project, d, "utilisation_category")
                         .is_some_and(|t| t.trim().eq_ignore_ascii_case("B")),
-                ik_ka: at.or(study.supply_ka),
-                ik_at_supply: at.is_none(),
+                ik_ka: pt.max_ka,
+                ik_at_supply: pt.at_supply(),
+                ik_min_ka: pt.min_ka,
+                ik_earth_min_ka: pt.earth_min_ka,
+                motor_ka: pt.motor_ka,
+                clear_s: timed.map(|t| t.slowest_s),
+                clear_limit_s: timed.map(|t| t.limit_s),
+                ik_how: match &pt.origin {
+                    Origin::Typed => "typed",
+                    Origin::Supply => "supply",
+                    Origin::Calculated { .. } => "calculated",
+                    Origin::Unknown => "",
+                }
+                .to_string(),
+                ik_gaps: match pt.origin {
+                    Origin::Calculated { gaps, .. } => gaps,
+                    _ => Vec::new(),
+                },
                 breaker,
                 icu_ok: icu_ok(d),
             }

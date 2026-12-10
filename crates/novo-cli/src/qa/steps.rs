@@ -390,9 +390,132 @@ impl Ctx<'_> {
         })
     }
 
+    /// Where a pin (`-F1:2`) or a device (`-S1`) of the open page is, in sheet millimetres, read
+    /// from the scene dump. A device is its pins' middle, which lies on its body.
+    fn find_on_sheet(&mut self, name: &str) -> Result<[f64; 2], String> {
+        let r = self.srv.send(json!({"cmd": "scene"}))?;
+        let pin = name.rsplit_once(':');
+        let ends = |tag: &str, want: &str| tag == want || tag.ends_with(want);
+        for sym in r["scene"]["page_symbols"].as_array().into_iter().flatten() {
+            let names = sym["pin_names"].as_array().cloned().unwrap_or_default();
+            let at = sym["pins_mm"].as_array().cloned().unwrap_or_default();
+            if let Some((want_tag, want_pin)) = pin {
+                for (n, p) in names.iter().zip(&at) {
+                    let Some((tag, pin)) = n.as_str().and_then(|n| n.rsplit_once(':')) else {
+                        continue;
+                    };
+                    if pin == want_pin
+                        && ends(tag, want_tag)
+                        && let (Some(x), Some(y)) = (p[0].as_f64(), p[1].as_f64())
+                    {
+                        return Ok([x, y]);
+                    }
+                }
+            } else if sym["tag"].as_str().is_some_and(|t| ends(t, name)) {
+                let pts: Vec<[f64; 2]> = at
+                    .iter()
+                    .filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?]))
+                    .collect();
+                if pts.is_empty() {
+                    let o = &sym["at_mm"];
+                    return Ok([o[0].as_f64().unwrap_or(0.0), o[1].as_f64().unwrap_or(0.0)]);
+                }
+                let n = pts.len() as f64;
+                return Ok([
+                    pts.iter().map(|p| p[0]).sum::<f64>() / n,
+                    pts.iter().map(|p| p[1]).sum::<f64>() / n,
+                ]);
+            }
+        }
+        Err(format!("nothing named {name} on the open page"))
+    }
+
+    /// `click_pin`, `drag_pin` and `click_device`: the sheet steps with a name for the point.
+    fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
+        let name = words
+            .get(1)
+            .ok_or_else(|| format!("{} needs a pin or device name", words[0]))?;
+        let [x, y] = self.find_on_sheet(name)?;
+        let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
+        if words[0] == "drag_pin" {
+            let to = words
+                .get(2)
+                .ok_or("drag_pin needs a second pin".to_owned())?;
+            let [x2, y2] = self.find_on_sheet(to)?;
+            out.push(format!("{x2:.2}"));
+            out.push(format!("{y2:.2}"));
+            out[0] = "drag_sheet".into();
+            // The steps count; the rest are modifiers.
+            out.extend(words.iter().skip(3).cloned());
+            // Starting on a pin needs eight or more moves.
+            if out.len() < 6 || out[5].parse::<u32>().is_err() {
+                out.insert(5, "10".into());
+            }
+        } else {
+            out[0] = "click_sheet".into();
+            out.extend(words.iter().skip(2).cloned());
+        }
+        self.step(&out)
+    }
+
     /// Runs one step. `Err` stops the scenario (the app is gone or the step
     /// cannot go on); findings are recorded and the run continues.
     pub(crate) fn step(&mut self, words: &[String]) -> Result<(), String> {
+        // `click_pin -F1:2 [right|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`,
+        // `click_device -S1`: the sheet steps aimed at a pin or a device by name, so a lesson walk
+        // does not hard-code where the example puts things.
+        if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
+            return self.step_by_name(words);
+        }
+        // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
+        // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.
+        if words[0] == "click_anchor" {
+            let id = words.get(1).ok_or("click_anchor needs an anchor id")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let at = &r["scene"]["learn_anchors"][id.as_str()];
+            let (Some(x), Some(y)) = (at[0].as_f64(), at[1].as_f64()) else {
+                return Err(format!("click_anchor: the control `{id}` is not on screen"));
+            };
+            return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
+        // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
+        // millimetres for the points, turned into window points from where the sheet is now.
+        if let Some(base) = words[0].strip_suffix("_sheet") {
+            let pairs = if base == "drag" { 2 } else { 1 };
+            // The view can still be gliding (a fit after a save, a window opening): read it until
+            // two reads, a few frames apart, agree.
+            let mut last: Option<[f64; 3]> = None;
+            let mut now = [0.0; 3];
+            for _ in 0..40 {
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                let v = &r["scene"]["sheet_view"];
+                let (Some(x0), Some(y0), Some(s)) =
+                    (v["x0"].as_f64(), v["y0"].as_f64(), v["scale"].as_f64())
+                else {
+                    return Err(format!("{}: no sheet is on screen", words[0]));
+                };
+                now = [x0, y0, s];
+                if last.is_some_and(|l| l.iter().zip(&now).all(|(a, b)| (a - b).abs() < 0.05)) {
+                    break;
+                }
+                last = Some(now);
+                self.srv.send(json!({"cmd": "wait", "frames": 4}))?;
+            }
+            let [x0, y0, s] = now;
+            let mut out = words.to_vec();
+            out[0] = base.to_owned();
+            for p in 0..pairs {
+                for (axis, at) in [(0, x0), (1, y0)] {
+                    let i = 1 + p * 2 + axis;
+                    let mm: f64 = words
+                        .get(i)
+                        .and_then(|w| w.parse().ok())
+                        .ok_or_else(|| format!("{} needs {} numbers", words[0], pairs * 2))?;
+                    out[i] = format!("{:.1}", at + mm * s);
+                }
+            }
+            return self.step(&out);
+        }
         for step in [
             Self::steps_setup,
             Self::steps_capture,
@@ -845,6 +968,28 @@ impl Ctx<'_> {
         let a = |i: usize| words.get(i).map(String::as_str);
         let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
         let done: Result<(), String> = match words[0].as_str() {
+            "expect_one" => {
+                let want = need(1, "text")?.to_lowercase();
+                let count = self
+                    .tree()?
+                    .iter()
+                    .filter(|n| {
+                        n["label"]
+                            .as_str()
+                            .is_some_and(|l| l.to_lowercase().contains(&want))
+                    })
+                    .count();
+                if count != 1 {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{}` is on screen {count} times", words[1]),
+                        &format!("exactly one control or text containing `{}`", words[1]),
+                        format!("{count} found in the widget tree"),
+                    );
+                }
+                Ok(())
+            }
             "expect" | "expect_not" => {
                 let want = need(1, "text")?.to_lowercase();
                 let nodes = self.tree()?;
@@ -915,6 +1060,39 @@ impl Ctx<'_> {
                         &format!("`{}` is {exp}", words[1]),
                         format!("the widget tree says {saw}"),
                     );
+                }
+                Ok(())
+            }
+            // `where TAG`: an author's aid that prints where a symbol of the open page is, in sheet
+            // millimetres (origin and pins) and in window points, for `click_sheet` and `drag_sheet`.
+            "where" => {
+                let tag = need(1, "a tag")?;
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                let v = &r["scene"]["sheet_view"];
+                let (x0, y0, k) = (
+                    v["x0"].as_f64().unwrap_or(0.0),
+                    v["y0"].as_f64().unwrap_or(0.0),
+                    v["scale"].as_f64().unwrap_or(1.0),
+                );
+                println!("  where: sheet view x0 {x0:.1} y0 {y0:.1} scale {k:.3} px per mm");
+                let mut found = false;
+                for sym in r["scene"]["page_symbols"].as_array().into_iter().flatten() {
+                    if !sym["tag"].as_str().is_some_and(|t| t.contains(tag)) {
+                        continue;
+                    }
+                    found = true;
+                    let at = &sym["at_mm"];
+                    let (mx, my) = (at[0].as_f64().unwrap_or(0.0), at[1].as_f64().unwrap_or(0.0));
+                    println!(
+                        "  where: {tag} {} at {mx:.1},{my:.1} mm = window {:.0},{:.0}; pins mm {}",
+                        sym["symbol"].as_str().unwrap_or(""),
+                        x0 + mx * k,
+                        y0 + my * k,
+                        sym["pins_mm"]
+                    );
+                }
+                if !found {
+                    println!("  where: no symbol tagged {tag} on the open page");
                 }
                 Ok(())
             }

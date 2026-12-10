@@ -16,13 +16,13 @@ open = ["f1s.1,3", "f2s.2", "t1s.L-"]
 
 device = [
   { id = "f1", tag = "-F1", description = "Primary fuses", mount = { kind = "din", size = [36, 90, 70], at = [15, 45], rail = "r1" } },
-  { id = "t1", tag = "-T1", description = "Control transformer {power} VA, {primary} V to {secondary} V", props = { power_va = "{power}", secondary_voltage_v = "{secondary}" }, mount = { kind = "plate", size = [120, 105, 105], at = [15, 145] } },
+  { id = "t1", tag = "-T1", description = "Control transformer {power} VA, {primary} V to {secondary} V", props = { power_va = "{power}", primary_voltage_v = "{primary}", secondary_voltage_v = "{secondary}" }, mount = { kind = "plate", size = [120, 105, 105], at = [15, 145] } },
   { id = "f2", tag = "-F2", description = "Secondary circuit breaker", mount = { kind = "din", size = [18, 90, 70], at = [60, 45], rail = "r1" } },
 ]
 
 symbol = [
   { id = "f1s", key = "iec/protection/fuse_2p", at = [40, 40], device = "f1" },
-  { id = "t1s", key = "iec/transformers/transformer_1ph", at = [40, 72], device = "t1" },
+  { id = "t1s", key = "iec/transformers/transformer_1ph_coil", at = [40, 72], device = "t1" },
   { id = "f2s", key = "iec/protection/mcb_1p", at = [40, 120], device = "f2" },
 ]
 

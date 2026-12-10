@@ -24,12 +24,17 @@ pub(in crate::app) struct BoundFunctions {
     pub selected: usize,
     /// Edited and not yet written to the project.
     pub dirty: bool,
+    /// Validation plans and records of the functions.
+    pub validation: super::validation_ui::ValidationState,
+    /// What the last "From drawing" assumed or could not follow.
+    pub notes: Vec<String>,
 }
 
 impl BoundFunctions {
     /// Takes the stored functions again when nothing is being edited, so
     /// undo and redo show up in the window.
     pub(in crate::app) fn sync(&mut self, project: &Project) {
+        self.validation.sync(project);
         if !self.dirty {
             let stored = functions(project);
             if stored != self.list {
@@ -40,6 +45,13 @@ impl BoundFunctions {
             self.selected = self.list.len().saturating_sub(1);
         }
     }
+}
+
+/// Test interval line of a category 2 block.
+pub(in crate::app) fn test_text(b: &novo_checks::safety::BlockRating) -> Option<String> {
+    b.test_interval_s.map(|t| {
+        format!("test channel: test at least every {t:.1} s (100 times the demand rate, estimate)")
+    })
 }
 
 /// Text of one rating for "Copy as text".
@@ -59,6 +71,9 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     }
     for why in &rating.stop {
         let _ = writeln!(out, "  Stop: {why}");
+    }
+    for why in &rating.limited_by {
+        let _ = writeln!(out, "  Limited by: {why}");
     }
     for (b, sil) in rating.blocks.iter().zip(&rating.sil_blocks) {
         if rating.sil_route {
@@ -100,6 +115,14 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
             }
         }
         for text in &b.binding {
+            let _ = writeln!(out, "    {text}");
+        }
+        for text in b
+            .wear_out
+            .iter()
+            .map(String::as_str)
+            .chain(test_text(b).as_deref())
+        {
             let _ = writeln!(out, "    {text}");
         }
     }
@@ -176,7 +199,27 @@ pub(in crate::app) fn section(
             state.selected = state.list.len() - 1;
             state.dirty = true;
         }
+        if ui
+            .button("From drawing")
+            .on_hover_text(
+                "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
+            )
+            .clicked()
+        {
+            let found = novo_checks::safety_link::missing(project, &state.list);
+            if !found.is_empty() {
+                state.selected = state.list.len();
+                state.dirty = true;
+                state.notes = found.iter().flat_map(|p| p.notes.clone()).collect();
+                state.list.extend(found.into_iter().map(|p| p.function));
+            } else {
+                state.notes = vec!["No safety relay without a function found".to_owned()];
+            }
+        }
     });
+    for n in &state.notes {
+        crate::app::dialog_ui::hint(ui, n);
+    }
     let devices: Vec<String> = {
         let mut v: Vec<String> = project.devices().map(|d| d.tag.to_string()).collect();
         v.sort();
@@ -292,6 +335,7 @@ pub(in crate::app) fn section(
                 .changed();
         });
     }
+    changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
         ui.label("Days per year");
         changed |= ui
@@ -318,6 +362,79 @@ pub(in crate::app) fn section(
             )
             .changed();
     });
+    ui.horizontal(|ui| {
+        ui.label("Devices in series on one input pair");
+        changed |= novo_theme::kit::integer_field(ui, &mut f.series_devices, "", 0..=99).changed();
+        let mut fb = usize::from(f.feedback == Some(true)) + 2 * usize::from(f.feedback.is_none());
+        ui.label("Contactor feedback");
+        if widgets::segmented(ui, &mut fb, &["No", "Yes", "Not stated"]) {
+            f.feedback = [Some(false), Some(true), None][fb];
+            changed = true;
+        }
+        let mut days = f.test_interval_days.unwrap_or(0.0);
+        ui.label("Test interval, days");
+        if ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut days)
+                    .range(0.0..=3650.0)
+                    .decimals(4),
+            )
+            .changed()
+        {
+            f.test_interval_days = (days > 0.0).then_some(days);
+            changed = true;
+        }
+    });
+    ui.horizontal(|ui| {
+        let sets = ["Not stated", "NC", "NC+NC", "NC+NO"];
+        let mut at = sets
+            .iter()
+            .position(|t| f.contact_set.as_deref() == Some(*t))
+            .unwrap_or(0);
+        ui.label("Input contacts");
+        if widgets::segmented(ui, &mut at, &sets) {
+            f.contact_set = (at > 0).then(|| sets[at].to_owned());
+            changed = true;
+        }
+        let mut mirror = usize::from(f.mirror_contacts == Some(true))
+            + 2 * usize::from(f.mirror_contacts.is_none());
+        ui.label("Mirror contacts");
+        if widgets::segmented(ui, &mut mirror, &["No", "Yes", "Not stated"]) {
+            f.mirror_contacts = [Some(false), Some(true), None][mirror];
+            changed = true;
+        }
+        changed |= ui
+            .checkbox(&mut f.single_locking_unit, "One guard-locking unit")
+            .changed();
+    });
+    let mut drop_exclusion = None;
+    for (i, x) in f.fault_exclusions.iter_mut().enumerate() {
+        ui.horizontal(|ui| {
+            ui.label("Fault exclusion");
+            changed |= ui
+                .add(egui::TextEdit::singleline(&mut x.what).desired_width(180.0))
+                .changed();
+            ui.label("Reason");
+            changed |= ui
+                .add(egui::TextEdit::singleline(&mut x.reason).desired_width(260.0))
+                .changed();
+            if ui.button("Remove").clicked() {
+                drop_exclusion = Some(i);
+            }
+        });
+    }
+    if let Some(i) = drop_exclusion {
+        f.fault_exclusions.remove(i);
+        changed = true;
+    }
+    if ui.button("Add fault exclusion").clicked() {
+        f.fault_exclusions
+            .push(novo_checks::safety::FaultExclusion {
+                what: String::new(),
+                reason: String::new(),
+            });
+        changed = true;
+    }
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -344,6 +461,9 @@ pub(in crate::app) fn section(
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
+                    }
+                    for text in b.wear_out.iter().cloned().chain(test_text(b)) {
+                        ui.weak(text);
                     }
                 }
             });
@@ -411,6 +531,9 @@ pub(in crate::app) fn section(
             );
         }
     }
+    for why in &rating.limited_by {
+        ui.colored_label(warn, format!("Limited by: {why}"));
+    }
     if rating.sil_route {
         crate::app::dialog_ui::explained(
             ui,
@@ -422,7 +545,11 @@ pub(in crate::app) fn section(
     }
     ui.horizontal(|ui| {
         if ui.button("Copy function as text").clicked() {
-            *copy = Some(rating_text(&rating));
+            *copy = Some(format!(
+                "{}{}",
+                rating_text(&rating),
+                super::spec_ui::spec_text(project, f, &rating)
+            ));
         }
         if ui
             .button("Export summary (PDF)")
@@ -441,6 +568,7 @@ pub(in crate::app) fn section(
             *export = Some(true);
         }
     });
+    super::validation_ui::section(ui, project, f, &mut state.validation, copy);
     if remove {
         let at = state.selected;
         state.list.remove(at);
@@ -450,7 +578,7 @@ pub(in crate::app) fn section(
 }
 
 /// A choice among a few short values, as a segmented control.
-fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
+pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
     if !label.is_empty() {
         ui.label(label);
     }
@@ -594,6 +722,24 @@ impl NovoApp {
         let ok = self.store_safety_functions(&list);
         if let Some(win) = self.wb.engineering.safety.as_mut() {
             win.bound.dirty = !ok;
+        }
+    }
+
+    /// Writes edited validation records, once nothing is being typed.
+    pub(in crate::app) fn commit_safety_validation(&mut self, ctx: &egui::Context) {
+        let Some(win) = self.wb.engineering.safety.as_ref() else {
+            return;
+        };
+        if !win.bound.validation.dirty
+            || ctx.input(|i| i.pointer.any_down())
+            || ctx.memory(|m| m.focused()).is_some()
+        {
+            return;
+        }
+        let list = win.bound.validation.list.clone();
+        let ok = self.store_safety_validation(&list);
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.dirty = !ok;
         }
     }
 

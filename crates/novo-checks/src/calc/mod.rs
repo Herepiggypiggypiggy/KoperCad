@@ -43,6 +43,8 @@ pub mod sccr;
 pub mod selectivity;
 pub mod short_circuit;
 pub mod spec;
+pub mod start;
+pub mod start_time;
 pub mod starter;
 pub mod tables;
 
@@ -170,6 +172,57 @@ impl Insulation {
     }
 }
 
+/// Conductor material of a cable or wire. Copper is the default; aluminium
+/// is read from the property `conductor_material` (`Al`, `aluminium`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Conductor {
+    #[default]
+    Copper,
+    Aluminium,
+}
+
+impl Conductor {
+    /// Reads `Cu`, `copper`, `Al`, `alu`, `aluminium`, `aluminum`, any case.
+    pub fn parse(text: &str) -> Option<Conductor> {
+        match text.trim().to_ascii_lowercase().as_str() {
+            "cu" | "copper" | "koper" => Some(Conductor::Copper),
+            "al" | "alu" | "aluminium" | "aluminum" | "aluminium (al)" => {
+                Some(Conductor::Aluminium)
+            }
+            _ => None,
+        }
+    }
+
+    /// Resistivity at `celsius`, ohm·mm²/m. Copper 0.017241 at 20 °C with
+    /// 0.393 %/K, aluminium 0.028264 at 20 °C with 0.403 %/K (IEC 60228
+    /// maximum resistivities; temperature coefficients from IEC 60287-1-1).
+    pub fn resistivity(self, celsius: f64) -> f64 {
+        match self {
+            Conductor::Copper => copper_resistivity(celsius),
+            Conductor::Aluminium => 0.028_264 * (1.0 + 0.004_03 * (celsius - 20.0)),
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Conductor::Copper => "copper",
+            Conductor::Aluminium => "aluminium",
+        }
+    }
+}
+
+impl Insulation {
+    /// Factor `k` of `I²t ≤ k²S²` for the conductor (IEC 60364-4-43
+    /// Table 43.1: copper 115/143, aluminium 76/94).
+    pub fn k(self, conductor: Conductor) -> f64 {
+        match (conductor, self) {
+            (Conductor::Copper, _) => self.k_copper(),
+            (Conductor::Aluminium, Insulation::Pvc) => 76.0,
+            (Conductor::Aluminium, Insulation::Xlpe) => 94.0,
+        }
+    }
+}
+
 /// Resistivity of copper at `celsius`, in ohm·mm²/m: 0.017241 at 20 °C
 /// (IEC 60228), rising 0.393 % per kelvin.
 pub fn copper_resistivity(celsius: f64) -> f64 {
@@ -196,6 +249,19 @@ mod tests {
         assert!((copper_resistivity(20.0) - 0.017_241).abs() < 1e-9);
         // 70 °C: about 0.0206 (0.0225 is the rounded-up figure used in practice).
         assert!((copper_resistivity(70.0) - 0.0206).abs() < 0.0005);
+    }
+
+    #[test]
+    fn aluminium_values() {
+        let al = Conductor::Aluminium;
+        assert!((al.resistivity(20.0) - 0.028_264).abs() < 1e-9);
+        // About 1.64 times copper, the textbook ratio of 35 to 57 S·m/mm².
+        assert!((al.resistivity(20.0) / copper_resistivity(20.0) - 1.64).abs() < 0.01);
+        assert_eq!(Conductor::parse(" Alu "), Some(Conductor::Aluminium));
+        assert_eq!(Conductor::parse("Cu"), Some(Conductor::Copper));
+        assert_eq!(Conductor::parse("steel"), None);
+        assert_eq!(Insulation::Xlpe.k(al), 94.0);
+        assert_eq!(Insulation::Pvc.k(al), 76.0);
     }
 
     #[test]

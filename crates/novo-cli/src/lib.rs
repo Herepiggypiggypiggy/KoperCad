@@ -26,7 +26,9 @@ mod testuser;
 
 use cli::{Cli, Cmd, Export, Import, Revisions};
 use commands::export::{interchange, pdf, plate, reports};
-use commands::{calc, check, commissioning, import, info, manual, query, revisions};
+use commands::{
+    calc, check, commissioning, example, import, info, lesson, manual, query, revisions,
+};
 
 /// Process exit codes.
 pub mod exit {
@@ -203,6 +205,8 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             json,
         } => calc::calc(&file, tables.as_deref(), pairs.as_deref(), json, out),
         Cmd::Check { file, json } => check::check(file, json, out),
+        Cmd::Example(command) => example::run(command, out),
+        Cmd::Lesson(command) => lesson::run(command, out),
     }
 }
 

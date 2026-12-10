@@ -42,6 +42,9 @@ fn rig() -> Rig {
     live.reset_poles(project);
     // The first frame reads the controllers from the project.
     live.solved(project, 0.0);
+    // The cogs of the example came with the project: the person allows them once.
+    live.cogs.allow_pending_for_test();
+    live.solved(project, 0.0);
     Rig {
         hoist: HoistRun::for_test(lp),
         drive: DriveRun::for_test(axes, Vec::new()),
@@ -70,7 +73,22 @@ impl Rig {
         }
     }
 
+    /// The monitored reset of the safety relay: the reset button is pressed and let go once.
+    fn reset(&mut self) {
+        let symbol = {
+            let project = self.doc.project();
+            let tag = novo_core::DeviceTag::parse("=CRN+CAB-S1").unwrap();
+            let device = project.devices_by_tag(&tag)[0];
+            project.symbols_of_device(device)[0].id
+        };
+        self.live.press(self.doc.project(), symbol, 0);
+        self.run(0.4);
+        self.live.release(self.doc.project());
+        self.run(0.4);
+    }
+
     fn start(&mut self) {
+        self.reset();
         self.act(Action::Press {
             control: "start".into(),
         });
@@ -237,4 +255,27 @@ fn the_hook_stays_where_it_stopped_while_the_bridge_travels() {
         "{at_rest} -> {}",
         r.hoist.height_m(0)
     );
+}
+
+/// The example writes the crane picture's setup (`crane3d.*`) itself, since the builders are
+/// headless and do not link the picture's code; the keys and numbers must stay what the app's
+/// own `CraneSetup` writes for the same setup.
+#[test]
+fn the_crane_picture_setup_matches_what_the_app_writes() {
+    use crate::app::crane::setup::CraneSetup;
+    let mut doc = Document::default();
+    build_crane_sim_example(&mut doc).unwrap();
+    let mut setup = CraneSetup::default();
+    setup.layout.runway_m = 24.0;
+    setup.layout.span_m = 12.0;
+    setup.bridge_m = 3.0;
+    setup.trolley_m = 6.0;
+    setup.bridge_axis = Some("=CRN+FLD-M21".into());
+    setup.trolley_axis = Some("=CRN+FLD-M22".into());
+    let mut expected = novo_core::Properties::default();
+    setup.write_properties(&mut expected);
+    let info = doc.project().info();
+    for (k, v) in expected.iter() {
+        assert_eq!(info.properties.get(k), Some(v), "{k}");
+    }
 }

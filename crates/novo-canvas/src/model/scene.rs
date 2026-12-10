@@ -507,10 +507,34 @@ impl PageScene {
             .primitives
             .iter()
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+        // A cross reference wins; a transformer otherwise shows its part and
+        // rating under the tag.
+        let part_note = || {
+            let SymbolRole::Device { device, .. } = &sym.role else {
+                return None;
+            };
+            let lines = part_text_lines(project, *device);
+            (!lines.is_empty() && art.shows_part_text(sym)).then(|| SymbolNote {
+                symbol: id,
+                lines,
+                warning: false,
+                anchor: NoteAnchor::Part,
+                rows: Vec::new(),
+                density: NoteDensity::default(),
+                fade: NoteFade::Clear,
+            })
+        };
         let slot = self
             .notes
             .get(&id)
-            .and_then(|note| self.add_note(id, &mut item, tag.as_ref(), note, sym));
+            .cloned()
+            .or_else(part_note)
+            .and_then(|note| {
+                // Poles in a row keep their notes at the same place by their
+                // own ink, not under the one tag the row shows.
+                let tag = tag.as_ref().filter(|_| !in_pole_row(project, sym));
+                self.add_note(id, &mut item, tag, &note, sym)
+            });
         match slot {
             Some(slot) => self.note_slots.insert(id, slot),
             None => self.note_slots.remove(&id),

@@ -326,6 +326,7 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             .collect();
     }
     (layout.openings, layout.opening_problems) = openings_of(project, id);
+    (layout.entries, layout.entry_plates, layout.entry_problems) = entries_of(project, id);
     let known = surface_names(project, id, layout.enclosure.as_ref(), &layout.plate);
     layout
         .opening_problems
@@ -366,6 +367,9 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             .iter()
             .map(|s| (s.name.clone(), (s.width, s.height)))
             .collect();
+    }
+    for p in &layout.entry_plates {
+        layout.surface_sizes.insert(p.sheet(), (p.w, p.h));
     }
     let door_ids = place_off_plate(project, id, &mut layout);
     layout.door_devices = layout
@@ -751,6 +755,46 @@ pub fn move_to_new_cabinet(
         moved += 1;
     }
     Ok(Some((new_id, tag, moved)))
+}
+
+/// Writes the surface of `device`'s placement in `structure`; the plate clears the property.
+/// Errors name what is missing.
+pub fn set_surface(
+    tx: &mut Tx<'_>,
+    structure: StructureId,
+    device: u64,
+    surface: &str,
+) -> Result<()> {
+    let id = tx
+        .project()
+        .all::<CabinetPlacement>()
+        .find(|p| p.structure == structure && p.device == DeviceId::from(device))
+        .map(|p| p.id)
+        .ok_or_else(|| novo_core::ModelError::Format("that device is not placed".into()))?;
+    let value = (surface != MAIN_PLATE).then(|| Value::Text(surface.to_owned()));
+    tx.set_property(
+        novo_core::AnyId::CabinetPlacement(id),
+        SURFACE_PROPERTY,
+        value,
+    )
+}
+
+/// The plans for the devices the surface rules send to the door or another surface, applied the
+/// way the Cabinet's Accept does (each plan, then the surface of its devices). A surface the
+/// enclosure does not have gets none.
+pub fn place_other_surfaces(tx: &mut Tx<'_>, id: StructureId) -> Result<()> {
+    let Some(layout) = load(tx.project(), id) else {
+        return Ok(());
+    };
+    let split = crate::autoplan::surface_split(tx.project(), id, &layout);
+    let plans = crate::autoplan::surface_plans(tx.project(), id, &layout, &split);
+    for (surface, plan) in &plans {
+        apply_plan(tx, id, plan)?;
+        for p in &plan.placements {
+            set_surface(tx, id, p.id, surface)?;
+        }
+    }
+    Ok(())
 }
 
 /// Applies a plan inside one edit, so `place all` is one undo step: adds the
@@ -1148,6 +1192,36 @@ pub fn openings_of(project: &Project, id: StructureId) -> (Vec<Opening>, Vec<Str
         })
         .collect();
     crate::openings::parse_all(&props)
+}
+
+/// The cable entries (`entry.<name>`) and gland plates (`entryplate.<name>`) stored on a
+/// structure, and the sentences for those that could not be read. The single-entry keys
+/// (`entry.x_mm` and friends) are not entries.
+pub fn entries_of(
+    project: &Project,
+    id: StructureId,
+) -> (
+    Vec<crate::entries::Entry>,
+    Vec<crate::entry_work::EntryPlate>,
+    Vec<String>,
+) {
+    let Some(s) = structure(project, id) else {
+        return Default::default();
+    };
+    let text = |v: &Value| match v {
+        Value::Text(t) => t.clone(),
+        _ => String::new(),
+    };
+    let of = |prefix: &str| -> Vec<(String, String)> {
+        s.properties
+            .iter()
+            .filter_map(|(k, v)| Some((k.strip_prefix(prefix)?.to_string(), text(v))))
+            .collect()
+    };
+    let (entries, mut problems) = crate::entries::parse_all(&of(crate::entries::ENTRY_PREFIX));
+    let (plates, more) = crate::entry_work::parse_plates(&of(crate::entry_work::PLATE_PREFIX));
+    problems.extend(more);
+    (entries, plates, problems)
 }
 
 /// Names of the surfaces of a structure: the main plate, the standard

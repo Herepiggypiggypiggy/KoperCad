@@ -5,10 +5,14 @@
 pub(crate) struct EngineeringWindows {
     /// The Calculations window, while it is open.
     pub(in crate::app) calculations: Option<crate::app::calculations::CalcWindow>,
+    /// The Design review window (`help.design_review`), while it is open.
+    pub(in crate::app) design_review: Option<crate::app::design_review::ReviewWindow>,
     /// The Electrical inputs window, while it is open.
     pub(in crate::app) electrical: Option<crate::app::electrical::ElectricalWindow>,
     /// The Safety functions window, while it is open.
     pub(in crate::app) safety: Option<crate::app::safety::SafetyWindow>,
+    /// The Risk assessment window, while it is open.
+    pub(in crate::app) risk: Option<crate::app::safety::risk::RiskWindow>,
     /// The Assembly (IEC 61439) window, while it is open.
     pub(in crate::app) assembly_doc: Option<crate::app::assembly_doc::AssemblyDocWindow>,
     /// The Wire numbering window, while it is open.

@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Writes a feeder-based example (ventilation unit, water treatment plant) into examples/<id>/.
+
+Usage: python3 scripts/examples/gen_feeder_plant.py <preset> [out-dir]
+
+The output is ordinary spec data (see docs/examples/BUILDING.md); the folder is what ships, this script
+only saves typing. Edit the generated files by hand if you prefer, but regenerate before changing a preset.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import feeders as F
+from specgen import Spec
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+CABINET = """free_space = 0.2
+duct_allowance = 0.2
+ambient_max_c = 35.0
+inside_max_c = 40.0
+front_clearance_mm = 1000.0
+auto_entries = true
+"""
+
+# Group: (count, kind, name, mpcb, contactor, motor, cable, drive, motor mm2, cable length m)
+DOL22 = lambda n, name, l: (n, "dol", name, "mpcb_5", "k_4kw", "m_22", "cable_4g15", None, 1.5, l)
+DOL4 = lambda n, name, l: (n, "dol", name, "mpcb_10", "k_4kw", "m_4", "cable_4g15", None, 1.5, l)
+VFD22 = lambda n, name, l: (n, "vfd", name, "mpcb_5", "k_4kw", "m_22", "cable_4g15s", "vfd_22", 1.5, l)
+VFD75 = lambda n, name, l: (n, "vfd", name, "mpcb25", "k25", "m_75", "cable_5g4s", "vfd_75", 6.0, l)
+
+PRESETS = {
+    "ventilation-unit": dict(
+        name="Ventilation unit (example)", plant="=VNT", ik_ka=10.0, switch="SD-3P-40A", switch_a=40,
+        supply_mm2=10.0, supply_cable="CABLE-5G10",
+        description="Air handling unit for a workshop: 40 A incoming switch, 24 V DC control, a supply fan on a frequency "
+        "drive and an extract fan direct-on-line, one emergency stop, a laid-out cabinet with heat and parts list. Maker "
+        "parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 10 kA supply, "
+        "ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design.",
+        groups=[VFD22(1, "Supply fan", 18.0), DOL22(1, "Extract fan", 22.0)], power_per_page=1),
+    "water-treatment-plant": dict(
+        name="Water treatment plant (example)", plant="=WTP", ik_ka=10.0, switch="SD-3P-63A", switch_a=63,
+        supply_mm2=16.0, supply_cable="CABLE-5G16",
+        description="Water treatment plant: 63 A incoming switch, 24 V DC control, six motor feeders (two direct-on-line "
+        "transfer pumps, one direct-on-line dosing mixer, two process pumps and one blower on frequency drives with screened "
+        "motor cables), one emergency stop per bay of three feeders, a laid-out cabinet with heat and parts list. Maker parts "
+        "are from the starter catalogue; parts marked generic have planning values only. The 400 V / 10 kA supply, ratings "
+        "and cable lengths are planning values to replace with your own. Illustration only, not a verified design.",
+        groups=[DOL22(2, "Transfer pump", 30.0), DOL4(1, "Dosing mixer", 20.0), VFD22(2, "Process pump", 35.0),
+                VFD75(1, "Blower", 45.0)]),
+    "production-hall-mcc": dict(
+        name="Production hall MCC (example)", plant="=PHM", ik_ka=25.0, switch="SD-3P-125A", switch_a=125,
+        supply_mm2=35.0, supply_cable="CABLE-5G35",
+        description="Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor "
+        "feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three "
+        "feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from "
+        "the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable "
+        "lengths are planning values to replace with your own. Illustration only, not a verified design.",
+        psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
+        groups=[DOL22(7, "Conveyor", 30.0), DOL4(4, "Extraction fan", 40.0), VFD22(6, "Process pump", 35.0),
+                VFD75(4, "Blower", 45.0)]),
+}
+
+
+def main(preset, out):
+    p = PRESETS[preset]
+    s = Spec(preset, p["name"], p["description"], p["plant"], ik_ka=p["ik_ka"])
+    s.article("SD-3P-40A", "Switch-disconnector 3 pole, 40 A, lockable handle", (54, 90, 70), 6.0,
+              {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 40.0})
+    s.article("SD-3P-63A", "Switch-disconnector 3 pole, 63 A, lockable handle", (54, 90, 70), 9.0,
+              {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 63.0})
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+              {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
+    s.article("SD-3P-125A", "Switch-disconnector 3 pole, 125 A, lockable handle", (90, 150, 100), 25.0,
+              {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 125.0})
+    s.article("CABLE-5G35", "Power cable 5G35 mm\u00b2", (0, 0, 0), 0.0)
+    s.article("CABLE-5G10", "Power cable 5G10 mm²", (0, 0, 0), 0.0)
+    s.article("CABLE-5G16", "Power cable 5G16 mm²", (0, 0, 0), 0.0)
+    F.planning_articles(s)
+
+    x0s = s.strip(0)
+    s.strips[x0s] = 5
+    x1 = s.strip(1)
+    page = s.page("Incoming supply and 24 V")
+    s.blocks.append(dict(kind="supply", page=page, strip=x0s, mm2=p["supply_mm2"]))
+    s.device(s.tag("Q0"), f"Main switch {p['switch_a']} A", article=p["switch"])
+    s.device(s.tag("Q10"), "Control supply breaker", article="MCB-2P-C6")
+    s.device(s.tag("G1"), "24 V DC power supply", catalog=p.get("psu", ("Phoenix Contact", "2904601")))
+    s.cable_parts.append((f"{s.plant}-W0", p["supply_cable"], None))  # the supply block draws the cable itself
+
+    feeders = []
+    for count, kind, name, mp, kont, motor, cab, drive, mm2m, length in p["groups"]:
+        for i in range(count):
+            feeders.append((kind, f"{name} {i + 1}" if count > 1 else name, mp, kont, motor, cab, drive, mm2m,
+                            length))
+    cabs = {"cable_4g15": ("catalog", F.CAT["cable_4g15"]), "cable_4g15s": ("article", "CABLE-4G1.5-SCREENED"),
+            "cable_5g4s": ("article", "CABLE-4G6-SCREENED")}
+
+    per = p.get("power_per_page", 3)
+    for chunk in range(0, len(feeders), per):  # power pages
+        group = feeders[chunk:chunk + per]
+        page = s.page(f"Power: feeders {chunk + 11} to {chunk + len(group) + 10}")
+        for j, (kind, name, mp, kont, motor, cab, drive, mm2m, length) in enumerate(group):
+            n = chunk + j + 11  # tags from 11: Q0, Q10 and G1 belong to the supply page
+            mm2_in = 2.5 if mm2m < 4 else 6.0
+            cable, cores, shields = F._pe_and_power(s, page, 40.0 + 110.0 * j, n, x1, kind, mm2_in, mm2m, None)
+            ck, cv = cabs[cab]
+            s.cable(cable, cores, mm2m, length, f"{name} motor cable", article=cv if ck == "article" else None,
+                    catalog=cv if ck == "catalog" else None, shields=shields)
+            if mp == "mpcb25":
+                s.device(s.tag(f"Q{n}"), f"{name} motor protection", article="MPCB-20-25A")
+                s.device(s.tag(f"K{n}"), f"{name} contactor", article="CONT-3P-25A-24VDC")
+                if drive:
+                    s.device(s.tag(f"U{n}"), f"{name} frequency drive", catalog=F.CAT[drive])
+                s.device(f"{s.plant}+FLD-M{n}", name, catalog=F.CAT[motor])
+                for t, d, key in ((f"S{n}1", "stop", "stop"), (f"S{n}2", "start", "start"),
+                                  (f"H{n}", "running", "lamp")):
+                    s.device(s.tag(t), f"{name} {d}", catalog=F.CAT[key])
+            else:
+                F.feeder_devices(s, n, kind, mp, kont, motor, cab, drive, name)
+
+    for chunk in range(0, len(feeders), 3):  # control pages: one emergency stop per page
+        group = feeders[chunk:chunk + 3]
+        page = s.page(f"Control: feeders {chunk + 11} to {chunk + len(group) + 10}")
+        zone = f"S0{chunk // 3 + 1}"
+        s.device(s.tag(zone), f"Emergency stop bay {chunk // 3 + 1}", article="ESTOP-22MM-2NC")
+        for j, f in enumerate(group):
+            n = chunk + j + 11
+            c = F.control_column(s, page, 40.0 + 110.0 * j, n, j == 0, zone, f[1])
+            F.wire_control(s, page, c, ("11", "12") if j == 0 else (f"{j + 1}1", f"{j + 1}2"))
+
+    cab = CABINET
+    for k, v in p.get("cabinet", {}).items():
+        cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
+    s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
+    write_walkthrough(out, feeders)
+
+
+def write_walkthrough(out, feeders):
+    """A walk-through the example gate runs in the simulation: start, seal-in, stop and bay emergency stop."""
+    import json
+    first, second = 11, 12  # both in bay 1
+    chk = lambda t, what, dev, key, val, note=None: dict(
+        t=t, do="expect", check={"what": what, "device": dev, key: val}, **({"note": note} if note else {}))
+    op = lambda t, dev, on, note=None: dict(t=t, do="operate", device=dev, operated=on, **({"note": note} if note else {}))
+    steps = [
+        chk(0.5, "coil", f"-K{first}", "on", False, "everything is off at rest"),
+        op(1.0, f"-S{first}2", True, f"{feeders[0][1]} START"), op(1.2, f"-S{first}2", False),
+        chk(1.5, "coil", f"-K{first}", "on", True, "sealed in after the button is released"),
+        chk(1.5, "lamp", f"-H{first}", "lit", True),
+        chk(1.5, "coil", f"-K{second}", "on", False, "the other feeder stays off"),
+        op(2.0, f"-S{second}2", True, f"{feeders[1][1]} START"), op(2.2, f"-S{second}2", False),
+        chk(2.5, "coil", f"-K{second}", "on", True),
+        op(3.0, f"-S{first}1", True, f"{feeders[0][1]} STOP"), op(3.2, f"-S{first}1", False),
+        chk(3.5, "coil", f"-K{first}", "on", False),
+        chk(3.5, "lamp", f"-H{first}", "lit", False),
+        chk(3.5, "coil", f"-K{second}", "on", True, "the other feeder keeps running"),
+        op(4.0, "-S01", True, "emergency stop of bay 1"),
+        chk(4.5, "coil", f"-K{second}", "on", False, "the emergency stop drops the bay"),
+        chk(4.5, "lamp", f"-H{second}", "lit", False),
+    ]
+    doc = dict(format=1, name="Start, stop and emergency stop",
+               description="A feeder starts on its START button, seals in and stops on its STOP button; the bay emergency "
+                           "stop drops every feeder of the bay.", tail=0.5, steps=steps)
+    os.makedirs(os.path.join(out, "walkthroughs"), exist_ok=True)
+    with open(os.path.join(out, "walkthroughs", "start-stop.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    preset = sys.argv[1]
+    main(preset, sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "..", "examples", preset))

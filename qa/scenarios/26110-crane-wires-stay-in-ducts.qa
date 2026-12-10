@@ -1,0 +1,24 @@
+@title Cabinet: wires run inside the ducts, none is drawn beside them
+@area Cabinet
+# Crane example, Cabinet, Route all wires. The wires of a crowded duct lie in it (lanes shrink and overlap) instead of fanning out across the plate and past its edge. The scene dump counts the drawn wires that leave their ducts: 0.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Open example: overhead crane cabinet
+wait 6
+key Enter
+wait 60
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+expect_scene "outside ducts 0;"
+expect_scene_not "drawn in ducts 0,"
+shot crane-routed
+check_layout
+check_blank crane-routed

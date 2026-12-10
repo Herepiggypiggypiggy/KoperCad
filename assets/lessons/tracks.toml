@@ -52,3 +52,10 @@ title = "Machines"
 title_nl = "Machines"
 summary = "Real machine circuits, one step harder each time: reversing, star-delta, safety, a crane hoist, then a whole machine. Each one is a circuit you trace, break and repair."
 summary_nl = "Echte machineschema's, steeds een stap moeilijker: omkeren, ster-driehoek, veiligheid, een kraanlier en dan een hele machine. Elk is een schema dat je volgt, stuk maakt en repareert."
+
+[[track]]
+id = "fault-finding"
+title = "Fault finding"
+title_nl = "Storingzoeken"
+summary = "A fault is hidden in a live circuit and you are not told where. Try it, decide what kind of fault it is, find the device, repair it and prove the repair."
+summary_nl = "In een live schema zit een verborgen fout en je hoort niet waar. Probeer het, bepaal wat voor fout het is, zoek het apparaat, herstel het en bewijs het herstel."

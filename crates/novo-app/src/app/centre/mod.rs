@@ -21,6 +21,7 @@ use novo_workflow::commands::{self, CommandInfo};
 
 use super::NovoApp;
 
+mod preview_cache;
 pub(super) mod start_preview;
 
 /// The window class of every centre (window framework v2): it replaces the

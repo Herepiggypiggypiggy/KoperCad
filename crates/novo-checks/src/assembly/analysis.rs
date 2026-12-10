@@ -4,6 +4,7 @@
 use novo_core::{Project, Value};
 
 use super::breakers::{self, Finding as BreakerFinding};
+use super::heat::{self, Verdict as HeatVerdict};
 use super::plate::{self, Plate};
 use super::ratings::Ratings;
 use super::routine;
@@ -12,21 +13,8 @@ use super::store;
 use super::verification::{self, Evidence, Record, Row};
 use crate::Severity;
 use crate::protection::coordination::Rule as ProtRule;
-use crate::protection::devices::MakerTables;
 use crate::protection::model::{self, Study};
 use crate::protection::selectivity::Settings;
-
-/// What another lane can hand in: the computed temperature rise of the
-/// assembly (lane F, heat), when it exists.
-#[derive(Debug, Clone, PartialEq)]
-pub struct TempRise {
-    /// Highest rise of any accessible or limited part, K.
-    pub rise_k: f64,
-    /// The limit it is compared with, K.
-    pub limit_k: f64,
-    /// Where it comes from, in words.
-    pub source: String,
-}
 
 /// The result.
 #[derive(Debug, Clone)]
@@ -52,10 +40,15 @@ pub fn device_loss_w(project: &Project) -> f64 {
 }
 
 /// Studies the project.
-pub fn analyse(project: &Project, temp: Option<&TempRise>) -> Analysis {
+///
+/// `heat_now` is the fingerprint of the heat calculation input as it stands
+/// now (see [`heat::HeatResult::stale`]); the app computes it, this crate does
+/// not know the heat engine.
+pub fn analyse(project: &Project, heat_now: Option<&str>) -> Analysis {
     let ratings = store::read_ratings(project);
     let study = Study::read(project, &project.netlist());
-    let report = study.report(&MakerTables::default(), &Settings::default());
+    let (tables, _) = crate::protection::pairs::project_tables(project);
+    let report = study.report(&tables, &Settings::default());
     let icu_fail = |tag: &str| {
         report.findings.iter().any(|f| {
             f.rule == ProtRule::BreakingCapacity
@@ -154,19 +147,31 @@ pub fn analyse(project: &Project, temp: Option<&TempRise>) -> Analysis {
                 ))),
                 false => Some(Evidence::fail("Ui is below Un")),
             },
-            "temperature" => match temp {
-                Some(t) if t.rise_k <= t.limit_k => Some(Evidence::ok(format!(
-                    "rise {} K against {} K ({})",
-                    super::num(t.rise_k),
-                    super::num(t.limit_k),
-                    t.source
-                ))),
-                Some(t) => Some(Evidence::fail(format!(
-                    "rise {} K above the {} K limit ({})",
-                    super::num(t.rise_k),
-                    super::num(t.limit_k),
-                    t.source
-                ))),
+            "temperature" => match heat::read(project) {
+                Some(h) => {
+                    let numbers = format!(
+                        "{} W, air rise at the top {} K, shell rise {} K",
+                        super::num(h.total_w),
+                        super::num(h.rise_top_k),
+                        super::num(h.surface_rise_k)
+                    );
+                    if h.stale(heat_now) {
+                        return Some(Evidence::warn(format!(
+                            "heat result is out of date, an input changed, recalculate ({numbers}, estimate)"
+                        )));
+                    }
+                    match h.verdict {
+                        HeatVerdict::Within => Some(Evidence::ok(format!(
+                            "within limits by calculation ({numbers}, estimate)"
+                        ))),
+                        HeatVerdict::Fails => Some(Evidence::fail(format!(
+                            "a heat check fails ({numbers}, estimate)"
+                        ))),
+                        HeatVerdict::Incomplete => Some(Evidence::warn(
+                            "heat calculation incomplete: data or statements missing (state them in Check > Calculations > Assembly heat)",
+                        )),
+                    }
+                }
                 None if loss_w > 0.0 => Some(Evidence::warn(format!(
                     "device losses {} W are known; no temperature rise result yet",
                     super::num(loss_w)

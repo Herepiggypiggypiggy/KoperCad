@@ -105,6 +105,17 @@ pub fn inputs(project: &Project, id: StructureId) -> Inputs {
         }
     }
     for r in project.all::<ModelRail>().filter(|r| r.structure == id) {
+        if r.kind == RailKind::Busbar {
+            inputs.busbars.push(DuctShape {
+                id: r.id.raw(),
+                x: r.x,
+                y: r.y,
+                length: r.length,
+                vertical: r.vertical,
+                width: r.width,
+                height: r.height,
+            });
+        }
         if r.kind == RailKind::Duct {
             inputs.ducts.push(DuctShape {
                 id: r.id.raw(),
@@ -325,7 +336,11 @@ pub fn wires_with(
             .flatten()
             .unwrap_or(super::WIRE_DIAMETER_MM)
     };
-    let shifts = novo_routing::look::lane_shifts(&ducted, &width);
+    let shifts = novo_routing::look::lane_shifts_in(
+        &ducted,
+        &width,
+        &novo_routing::model::duct_bands(project, id),
+    );
     plan.routes
         .iter()
         .map(|r| WireInput {

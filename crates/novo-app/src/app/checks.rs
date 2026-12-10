@@ -808,6 +808,60 @@ impl NovoApp {
         }
     }
 
+    /// "Convert to 3-pole" on a one-pole contact in a three-phase feed: the
+    /// device's contacts become one 3-pole power contact symbol, tag and
+    /// wires kept, as one undo step.
+    pub(super) fn convert_power_contacts(&mut self, index: usize, overload: bool) {
+        let Some(problem) = self.shown_problems().get(index).cloned() else {
+            return;
+        };
+        let Some(library) = self.library() else {
+            return;
+        };
+        let numbering = novo_editor::naming::Numbering::default();
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let Some(first) = problem.at.iter().find_map(|id| match id {
+            AnyId::Symbol(s) => project.symbol(*s),
+            _ => None,
+        }) else {
+            return;
+        };
+        let (Some(device), page) = (first.device(), first.page) else {
+            return;
+        };
+        let contacts = novo_editor::edit::pole_candidates(project, device, page);
+        let id = if overload {
+            novo_editor::edit::overload_relay_id(&first.symbol.0)
+        } else {
+            novo_editor::edit::power_contacts_id(&first.symbol.0)
+        };
+        let Some(target) = library.get(id).cloned() else {
+            return;
+        };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Convert to 3-pole contacts", |tx| {
+            novo_editor::edit::to_poles(tx, &contacts, &target, numbering)
+        }) {
+            Ok((_, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    if overload {
+                        "Converted to a 3-pole overload relay"
+                    } else {
+                        "Converted to a 3-pole power contact"
+                    },
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not convert: {e}")),
+        }
+    }
+
     /// Sends problem `index` to Ask Claude (when the assistant is on).
     pub(super) fn explain_problem(&mut self, index: usize) {
         if let Some(p) = self.shown_problems().get(index).cloned() {

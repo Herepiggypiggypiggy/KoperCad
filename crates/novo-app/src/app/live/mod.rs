@@ -155,6 +155,23 @@ pub(super) struct Solved {
 }
 
 impl LiveView {
+    /// What the last solve found energised, for the scene dump: `live coil on <tag>` for each
+    /// coil, empty while Live is off or nothing has been solved.
+    pub(super) fn energized_tags(&self, project: &Project) -> Vec<String> {
+        let (true, Some(solved)) = (self.on, self.solved.as_ref()) else {
+            return Vec::new();
+        };
+        solved
+            .settled
+            .energized
+            .iter()
+            .filter_map(|id| project.symbol(*id))
+            .filter_map(|s| s.device())
+            .filter_map(|d| project.device(d))
+            .map(|d| format!("live coil on {}", d.tag))
+            .collect()
+    }
+
     /// The solution for `project` under the current poles, solved again only
     /// when the drawing or the poles changed.
     pub(super) fn solved(&mut self, project: &Project, dt: f64) -> &Solved {
@@ -2201,6 +2218,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod dock_resize;
     mod hold;
 
     #[test]

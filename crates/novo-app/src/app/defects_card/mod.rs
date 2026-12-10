@@ -18,7 +18,7 @@ use novo_sim::inject::{
     wire_numbers,
 };
 use novo_sim::walkthrough::{
-    Action, Recorder, Report, Verdict, Walkthrough, differences_of, run, run_with_machinery,
+    Action, Recorder, Report, Verdict, Walkthrough, differences_of, run_with_machinery,
 };
 use novo_sim::{Clock, PoleState, Settled, rest_state, settle_timed};
 
@@ -89,6 +89,67 @@ impl DefectsLive {
             }
             _ => None,
         }
+    }
+
+    /// The names (device tags, pins, wire numbers, supplies) the injected defects sit on:
+    /// what a lesson's `fault` check looks at.
+    pub(super) fn fault_names(&self) -> BTreeSet<String> {
+        self.set
+            .defects()
+            .iter()
+            .filter_map(as_spec)
+            .flat_map(|f| f.names())
+            .collect()
+    }
+
+    /// Puts a lesson's fault into the plant (once; planting it again changes nothing).
+    pub(super) fn plant(&mut self, spec: &novo_learn::lesson::FaultSpec) -> Result<(), String> {
+        if let Some(why) = spec.problem() {
+            return Err(why);
+        }
+        let mut object = serde_json::Map::new();
+        object.insert("defect".into(), spec.defect.clone().into());
+        for (key, value) in [
+            ("device", &spec.device),
+            ("pin", &spec.pin),
+            ("at", &spec.at),
+            ("number", &spec.number),
+            ("potential", &spec.potential),
+        ] {
+            if let Some(v) = value {
+                object.insert(key.into(), v.clone().into());
+            }
+        }
+        object.insert("mirror".into(), spec.mirror.into());
+        let defect: Defect = serde_json::from_value(object.into())
+            .map_err(|e| format!("fault `{}`: {e}", spec.defect))?;
+        let before = self.set.defects().len();
+        self.set.inject(defect);
+        // A bump when it was there already would only solve the circuit again for nothing.
+        if self.set.defects().len() != before {
+            self.bump();
+        }
+        Ok(())
+    }
+
+    /// Repairs every defect that sits on `name` (a tag, pin, wire number or supply), or all
+    /// of them for `*`. Returns how many were repaired.
+    pub(super) fn repair_named(&mut self, name: &str) -> usize {
+        let hits: Vec<Defect> = self
+            .set
+            .defects()
+            .iter()
+            .filter(|d| {
+                name == "*"
+                    || as_spec(d)
+                        .is_some_and(|f| f.names().iter().any(|n| n.eq_ignore_ascii_case(name)))
+            })
+            .cloned()
+            .collect();
+        for d in &hits {
+            self.repair(d);
+        }
+        hits.len()
     }
 
     /// Whether any defect is injected.
@@ -294,6 +355,15 @@ impl DefectsLive {
         }
         rec.last_poles = Some(poles.clone());
     }
+}
+
+/// A defect as the lesson format writes it.
+fn as_spec(defect: &Defect) -> Option<novo_learn::lesson::FaultSpec> {
+    let json = serde_json::to_value(defect).ok()?;
+    let mut spec: std::collections::BTreeMap<String, serde_json::Value> =
+        serde_json::from_value(json).ok()?;
+    spec.retain(|_, v| !v.is_null());
+    serde_json::from_value(serde_json::to_value(spec).ok()?).ok()
 }
 
 fn stored(project: &Project) -> &str {
@@ -845,8 +915,16 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
         !super::drive_run::closed_winches_of(project).0.is_empty(),
         !super::drive_run::closed_pairs_of(project).0.is_empty(),
     );
+    let cogs = super::cogs::walkthrough_cogs(project);
     if !(has_hoists || has_winches || has_pairs) {
-        return run(project, w);
+        return run_with_machinery(
+            project,
+            w,
+            &Machinery {
+                cogs: Some(&cogs),
+                ..Machinery::default()
+            },
+        );
     }
     let make_hoists = || {
         let mut lp = HoistLoop::new(StepConfig::default()).expect("the default step is valid");
@@ -870,6 +948,7 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
             hoists: has_hoists.then_some(&make_hoists),
             winches: has_winches.then_some(&make_winches),
             pairs: has_pairs.then_some(&make_pairs),
+            cogs: Some(&cogs),
         },
     )
 }

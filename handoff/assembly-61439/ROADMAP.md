@@ -8,7 +8,7 @@ Scope: assembly documentation and design verification records for IEC 61439-1/-2
 - App: File > Project settings > Assembly (IEC 61439) and Ctrl+K, command `check.assembly`, tabs Ratings, Design, Routine, Devices, Export PDF.
 
 ## Next
-1. Lane F (assembly heat): feed `analysis::TempRise` into `analyse` from the heat result so 10.10 gets calculated evidence (hook exists, app passes `None`).
+1. DONE (follow-up PR): 10.10 keeps the Assembly heat verdict (`assembly.heat`, `assembly/heat.rs`), button on the 10.10 item; stale when device losses change.
 2. Per-point prospective current: the protection study uses the supply value for every device; a device property `ik_ka` overrides it. Better: compute it down the feeder with `calc::network`.
 3. Handover folder entry ("7 Assembly documents.pdf") and the Dutch UI strings.
 4. Busbar short-circuit (Annex K/ 10.11 busbar data), Annex H conductor loss, RDF check against loads (5.4, Annex E).
@@ -16,3 +16,7 @@ Scope: assembly documentation and design verification records for IEC 61439-1/-2
 
 ## Open questions
 - Unit serial numbers are free text; whether units should be objects in the model (WS-02) is open.
+
+2. DONE (follow-up 2): staleness covers every heat input (fingerprint), test per input.
+
+3. DONE (follow-up 3): Dutch print of the assembly sheet. Open: handover folder entry (7 Assembly documents.pdf), per-point Ik (see PER-POINT-IK.md).

@@ -35,6 +35,8 @@ same virtual screen on Linux (Xvfb, openbox, software Vulkan). Needs on Linux:
 prints the exact line when something is missing (exit 3); without `libxkbcommon-x11-0`
 the app cannot open a window.
 
+Which scenarios a pull request must run is decided by `scripts/qa-select.sh` (`docs/testing/selective-gate.md`).
+
 ## What a run writes
 
 ```
@@ -58,9 +60,11 @@ Every scenario number (the part before the first `-`, with an optional letter su
 for the 1920 twin) is used once; a test fails on a repeat, so take an unused number. The old
 shared numbers were renamed in December 2026: `qa/scenarios/numbers-alias.txt` maps every old
 file name to its new one, and `scripts/qa-alias.sh <old name or number>` looks one up. Old
-numbers in earlier PR notes and handoffs mean the renamed file. `qa/scenarios/INDEX.md` lists
-every scenario (title, area, sizes, steps); `scripts/qa-index.sh` regenerates it and
-`scripts/qa-index.sh --check` fails when it is stale.
+numbers in earlier PR notes and handoffs mean the renamed file. `scripts/qa-index.sh` builds
+`qa/scenarios/INDEX.md` (every scenario: title, area, sizes, steps). The file is generated, git-ignored
+and not committed (a committed copy made every merge conflict with every other open PR);
+`scripts/qa-index.sh --check` runs in the CI lint job and fails on a scenario without @title or @area,
+a size that is not WxH, or a number used twice.
 
 ```
 @title Every workspace of the example
@@ -89,7 +93,11 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `drag X1 Y1 X2 Y2 [STEPS] [right\|middle] [ctrl\|shift\|alt]` | drag with that button and held keys (default: left, no keys); `STEPS` is the number of pointer moves |
 | `scroll X Y DY [line\|page] [ctrl\|shift\|alt]` | wheel at a point; `line` is a real wheel, the default is a trackpad (points) |
 | `mouse_down X Y [right\|middle] [ctrl\|shift\|alt]`, `mouse_up ...` | same words as `drag` |
-| `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap |
+| `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap. |
+| `click_sheet X Y [right\|middle\|double] [ctrl] [shift]`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2 [STEPS] ...` | the same steps with sheet millimetres (0,0 is the top left corner of the sheet) for the points, turned into window points from where the open sheet is at that moment (the step waits until the view stops gliding). Scenarios that aim at the drawing use these so a moved pane, toolbar or window does not break them; millimetres past the sheet edge reach the status bar. Fails when no sheet is on screen. Give `drag_sheet` a `STEPS` of 8 or more when it starts on a pin |
+| `where TAG` | an author's aid: prints where the symbols whose tag contains `TAG` are, in sheet millimetres (origin and pins) and in window points, with the sheet view in use (`scene` has `sheet_view` and `pins_mm` for the same) |
+| `click_pin -F1:2 [right\|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`, `click_device -S1` | the sheet steps aimed at a pin (by designation, `-K1:A1`) or a device (by tag, the middle of its pins) of the open page, found in the scene dump at that moment, so a scenario does not hard-code where an example puts things. `drag_pin` uses 10 moves unless given a number. Fails when nothing of that name is on the open page |
+| `click_anchor build_order.next` | a click on the middle of the control a lesson names by its anchor id (`ui_click` in a lesson), read from `learn_anchors` in the scene dump (controls drawn in this or the last frame; a folded-away control is listed under the control that opens it). Fails when the control is not on screen |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
 | `key ctrl+k Escape`, `text some words` | keyboard |
@@ -101,9 +109,10 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `frame_stats [pan\|zoom\|none] [frames]` | run frames (default 120) while the page pans, zooms or stands still, and report UI pass and whole-frame times (mean, median, p95, worst, in ms); they appear under "Measurements" in `report.md`. On a box without a GPU the whole-frame time includes software rasterising: read the UI pass as the program's own cost |
 | `expect_popups_stable [frames]` | with a menu or popup open, run frames (default 60) and fail if it was not open, or if any popup layer closed, reopened, moved, resized or changed place in the stack: the flashing and twitching of a menu that is rebuilt every frame. Use it with a simulation running (Live, heat, drive run) |
 | `shot label` | labelled screenshot |
+| `expect_one "text"` | exactly one label contains the text (catches a section drawn twice); any other count is a finding (S3) |
 | `expect "text"`, `expect_not "text"` | a label or value containing the text is (not) in the widget tree; a miss is a finding (S3) |
 | `expect_enabled "Label"`, `expect_disabled "Label"` | the control with this label (icon glyphs ignored) is enabled / disabled; a miss is a finding |
-| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress`. With Heat on in the Cabinet view the dump also has a `heat` entry whose `summary` reads `heat preview: hottest <tag> first card <tag> total <N> W peak <N> C` (`solver` instead of `preview` after a run); `peak` is the hottest device's drawn temperature in whole degrees, e.g. `expect_scene "peak 12"` (120 to 129 C). The preview's air rise comes from a background solve, so wait a few seconds after switching Heat on. |
+| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress`. With Live on the dump has `live_coils`: `live coil on <tag>` for each energised coil (e.g. `expect_scene_not "live coil on =FIL+CAB-K2"`; a tag that is the start of another matches both). With Heat on in the Cabinet view the dump also has a `heat` entry whose `summary` reads `heat preview: hottest <tag> first card <tag> total <N> W peak <N> C` (`solver` instead of `preview` after a run); `peak` is the hottest device's drawn temperature in whole degrees, e.g. `expect_scene "peak 12"` (120 to 129 C). The preview's air rise comes from a background solve, so wait a few seconds after switching Heat on. |
 | `expect_dialog "text"` | a native file dialog request since the last `expect_dialog` contains the text (title, `filter .ext`, suggested name); the lines are printed so the run log keeps them |
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |
@@ -324,3 +333,15 @@ stops at the "I trust this file" step although the trust flow is fine.
 `target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
 `scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
 `--force` rewrites them). The commands it runs are in the headers of the two scenarios.
+
+## Lesson walks (`kopercad-cli lesson qa`)
+
+`kopercad-cli lesson qa <lesson-id> --number <n>` writes the scenario that walks one lesson by real
+input (`qa/scenarios/<n>-lesson-<id>.qa`, numbers 4000 to 4099 reserved for them): the lesson is opened from
+the command field, each step's `solve` becomes the keys and clicks a person makes (the command's key,
+the place tool with the symbol's short name and a click at the step's sheet millimetres, `click_pin`,
+`drag_pin` and `click_device` for wires and selections), a `shot` is taken before and after every step,
+`check_layout` follows each step, and `Next` is clicked only for a reading or paused step (a ticked step
+moves on by itself, so a following `Next` would skip one). "Do it for me" is Skip and is only used for
+a step real input cannot do yet; the scenario marks it `NOT BY REAL INPUT` and the command prints it.
+The five Start-here walks (4001 to 4005) run at both sizes in the PR that added the generator.

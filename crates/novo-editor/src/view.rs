@@ -203,6 +203,11 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// The last click that landed on a text label: when (egui time) and where.
+    /// A card that opens between the two clicks of a double click (the
+    /// Inspector docking on the first) can take the second press from the
+    /// canvas, so egui never reports the pair; this makes the pair count anyway.
+    text_click: Option<(f64, egui::Pos2)>,
     /// The Corners/Lines switch on the wire guide, as drawn last frame, and
     /// whether a press began on it.
     guide_pill: Option<egui::Rect>,
@@ -272,6 +277,21 @@ struct RefusalMark {
     at: Vec2,
     reason: String,
     since: Instant,
+    /// Two potentials behind the refusal: the note then stays, wraps, and
+    /// offers the fixes.
+    clash: Option<crate::clash::PotentialClash>,
+}
+
+/// How long a note with fixes stays (a click elsewhere or Escape ends it).
+const CLASH_SHOWN: Duration = Duration::from_secs(20);
+
+/// A fix chosen on the note of a potential clash.
+enum ClashFix {
+    Merge {
+        from: novo_core::PotentialId,
+        into: novo_core::PotentialId,
+    },
+    Show(AnyId),
 }
 
 /// Opacity of the refusal mark `age` after the refusal: full, then a short
@@ -357,6 +377,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            text_click: None,
             guide_pill: None,
             guide_pill_down: false,
             drag_move: false,
@@ -1008,7 +1029,8 @@ impl SchematicView {
             }
         }
         if self.editor.row_active() && response.drag_stopped_by(egui::PointerButton::Primary) {
-            self.editor.end_row(document, page);
+            let separate = ui.input(|i| i.modifiers.alt);
+            self.editor.end_row_as(document, page, separate);
         }
         // Press on an object, drag: it is selected and moves with the
         // pointer, no M needed (DESIGN.md §4); Esc cancels, release drops.
@@ -1178,12 +1200,21 @@ impl SchematicView {
                         at: w,
                         reason: reason.to_string(),
                         since: Instant::now(),
+                        clash: self.editor.notice_clash().cloned(),
                     })
                 }
                 _ => None,
             };
         }
-        self.paint_refusal(ui);
+        if let Some(fix) = self.paint_refusal(ui) {
+            self.refusal = None;
+            match fix {
+                ClashFix::Merge { from, into } => {
+                    self.editor.merge_potentials(document, from, into);
+                }
+                ClashFix::Show(id) => self.select_ids(&[id]),
+            }
+        }
         self.paint_snap_label(ui);
         self.paint_connect_flash(ui);
         self.paint_wire_guide(ui);
@@ -1245,7 +1276,33 @@ impl SchematicView {
 
         // Double click on text renames it: a device tag in place, a wire
         // number in place. Other text and bare devices fall through.
-        if response.double_clicked_by(egui::PointerButton::Primary)
+        let release = ctx.input(|i| {
+            i.events.iter().find_map(|e| match e {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } => Some(*pos),
+                _ => None,
+            })
+        });
+        let now = ctx.input(|i| i.time);
+        let mut double = response.double_clicked_by(egui::PointerButton::Primary);
+        if double {
+            self.text_click = None;
+        } else if response.clicked_by(egui::PointerButton::Primary) {
+            self.text_click = on_text.then(|| (now, release.unwrap_or(rect.center())));
+        } else if let (Some((at, pos)), Some(up)) = (self.text_click, release)
+            && response.hovered()
+            && now - at < 0.6
+            && pos.distance(up) < 6.0
+        {
+            // The second press of the pair never reached the canvas.
+            double = true;
+            self.text_click = None;
+        }
+        if double
             && !followed
             && !self.editor.tool_active()
             && !self.popup_open()

@@ -150,6 +150,7 @@ pub(in crate::app) fn legend(
             for s in 0..=steps {
                 let f = s as f32 / steps as f32;
                 let c = heat::diverging(f);
+                // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
                 let c = egui::Color32::from_rgb(c[0], c[1], c[2]);
                 let y = bar.bottom() - f * height;
                 mesh.colored_vertex(Pos2::new(bar.left(), y), c);

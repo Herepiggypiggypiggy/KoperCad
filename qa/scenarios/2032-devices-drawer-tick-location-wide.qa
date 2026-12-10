@@ -17,7 +17,7 @@ wait 10
 expect_not "Set location of"
 click_text "Tick all"
 wait 10
-click 570 786
+click 570 743
 text FIELD
 key Enter
 wait 20

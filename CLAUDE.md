@@ -82,7 +82,7 @@ coordinator in its own small PR first.
 | `novo-wiring` | Restructure lane 2 follow-up | Wiring editor core: routes, overlap, naming, catalog, potentials and the edits, headless (pure move out of `novo-editor`, which re-exports it) |
 | `novo-tree` | Project tree | The unified project tree: locations, function groups, pages and cabinet items, filters, breadcrumb and landing (pure, depends on novo-core and novo-layout; handoff `project-tree`) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
-| `novo-examples` | Restructure lane 2 | Shipped example projects; novo-core only (internal, not user-visible) |
+| `novo-examples` | Restructure lane 2, example pipeline P2 | Shipped example projects and templates (headless builders in `gallery`), page filing, and the example gate runner and scorecard (`gates`); engine crates only, never the app or a UI crate (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |
 
 Rules:

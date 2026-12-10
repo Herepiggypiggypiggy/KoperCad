@@ -19,8 +19,9 @@ use novo_core::{AnyId, DeviceId, DeviceTag, Project, Value};
 use novo_safety::{
     Arch, Category, Combined, Component, Frequency, Kind, PerformanceLevel, Probability, Reset,
     Severity, Sil, SilCombined, SilResult, SilSubsystem, StopCategory, StopFacts, Subsystem,
-    SubsystemResult, channel_mttfd, combine_series, combine_sil_series, lambda_d_from_mttfd,
-    mttfd_from_b10d, operations_per_year, required_pl, stop_findings,
+    SubsystemResult, cat2_max_test_interval_hours, channel_mttfd, combine_series,
+    combine_sil_series, lambda_d_from_mttfd, mttfd_from_b10d, operations_per_year,
+    replace_after_years, required_pl, stop_findings, wear_out_years,
 };
 use serde::{Deserialize, Serialize};
 
@@ -125,6 +126,16 @@ impl Block {
     }
 }
 
+/// A fault exclusion the claim leans on, with why it holds.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FaultExclusion {
+    /// What is excluded, for example "contact fails to open" or "short circuit between channels".
+    pub what: String,
+    /// Why the exclusion holds (routing, device type, mounting conditions).
+    #[serde(default)]
+    pub reason: String,
+}
+
 /// One safety function with its risk graph, duty and blocks.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SafetyFunction {
@@ -164,6 +175,39 @@ pub struct SafetyFunction {
     /// The stop device stays stopped until reset by hand.
     #[serde(default = "default_true")]
     pub latching: bool,
+    /// The written requirements of the function, compared with the design
+    /// by [`crate::safety_spec::findings`]; `None` until one is started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec: Option<crate::safety_spec::Spec>,
+    /// Guard switches or other stop devices on the one input pair (series
+    /// connection); 0 or 1 is a device of its own.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub series_devices: u32,
+    /// The output contactors are read back (external device monitoring);
+    /// `None` is not stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feedback: Option<bool>,
+    /// Days between function tests of the outputs or guards.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_interval_days: Option<f64>,
+    /// Fault exclusions the claim leans on, each with its reason.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fault_exclusions: Vec<FaultExclusion>,
+    /// Contacts of the input devices: `NC+NC`, `NC+NO` (diverse) or `NC`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contact_set: Option<String>,
+    /// The read-back contacts are mechanically linked (mirror or positively
+    /// driven) with the load contacts; `None` is not stated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mirror_contacts: Option<bool>,
+    /// The guard is held by one guard-locking unit with one locking monitor
+    /// and no separate position switch for the door.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub single_locking_unit: bool,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 fn default_route() -> String {
@@ -203,7 +247,99 @@ impl SafetyFunction {
             reset: default_reset(),
             restart_on_reset: false,
             latching: true,
+            spec: None,
+            series_devices: 0,
+            feedback: None,
+            test_interval_days: None,
+            fault_exclusions: Vec::new(),
+            contact_set: None,
+            mirror_contacts: None,
+            single_locking_unit: false,
         }
+    }
+
+    /// What caps or doubts the result beyond the numbers: the highest PL
+    /// the wiring allows, if any, and one sentence per reason. A relay's own
+    /// PL is only a ceiling; these are the things the drawing can lower.
+    pub fn limits(&self) -> (Option<PerformanceLevel>, Vec<String>) {
+        let mut cap: Option<PerformanceLevel> = None;
+        let mut why = Vec::new();
+        fn lower(
+            cap: &mut Option<PerformanceLevel>,
+            why: &mut Vec<String>,
+            level: PerformanceLevel,
+            text: String,
+        ) {
+            *cap = Some(cap.map_or(level, |c| c.min(level)));
+            why.push(text);
+        }
+        for x in &self.fault_exclusions {
+            if x.reason.trim().is_empty() {
+                why.push(format!(
+                    "fault exclusion \"{}\" has no reason written down",
+                    x.what
+                ));
+            }
+            let what = x.what.to_ascii_lowercase();
+            if what.contains("contact") && self.kind != "estop" {
+                lower(
+                    &mut cap,
+                    &mut why,
+                    PerformanceLevel::D,
+                    format!(
+                        "\"{}\" is a fault exclusion that holds up to PL d only; PL e needs a second independent switch",
+                        x.what
+                    ),
+                );
+            }
+        }
+        if self.series_devices >= 2 {
+            lower(
+                &mut cap,
+                &mut why,
+                PerformanceLevel::D,
+                format!(
+                    "{} devices in series on one input pair hide faults; PL e needs a read-back per device or devices with their own diagnostics",
+                    self.series_devices
+                ),
+            );
+        }
+        if self.single_locking_unit {
+            lower(
+                &mut cap,
+                &mut why,
+                PerformanceLevel::D,
+                "one guard-locking unit has one locking monitor: PL d at most; PL e needs a separate position switch on the door"
+                    .to_owned(),
+            );
+        }
+        if self.feedback == Some(true) && self.mirror_contacts == Some(false) {
+            why.push(
+                "the read-back contacts are not mirror or positively driven contacts, so a welded contactor may not be seen: the feedback does not count"
+                    .to_owned(),
+            );
+        }
+        if self.contact_set.as_deref() == Some("NC") && self.series_devices < 2 {
+            why.push(
+                "one break contact per input device: one channel, a contact that fails shut is not seen"
+                    .to_owned(),
+            );
+        }
+        if self.feedback == Some(false) {
+            why.push(
+                "output contactors are not read back: one welded contactor goes unnoticed, so the output counts as one channel"
+                    .to_owned(),
+            );
+        }
+        if self.test_interval_days.is_some_and(|d| d > 31.0)
+            && self.blocks.iter().any(|b| b.category == "4")
+        {
+            why.push(
+                "category 4 outputs with contactors need a function test about monthly; the test interval is longer"
+                    .to_owned(),
+            );
+        }
+        (cap, why)
     }
 
     /// Whether the IEC 62061 route is chosen.
@@ -341,12 +477,9 @@ pub fn find_device(project: &Project, tag: &str) -> Option<DeviceId> {
     }
 }
 
-/// B10d or MTTFd from a device or, failing that, its parts.
-fn device_data(project: &Project, device: DeviceId, basis: Basis) -> Option<f64> {
-    let key = match basis {
-        Basis::B10d => B10D_CYCLES,
-        Basis::Mttfd => MTTFD_YEARS,
-    };
+/// A number stored under `key` on a device or, failing that, on one of its
+/// parts. Text with a decimal comma is read too; zero or less is no value.
+pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let dev = project.device(device)?;
     let num = |v: &Value| match v {
         Value::Float(f) => Some(*f),
@@ -364,6 +497,15 @@ fn device_data(project: &Project, device: DeviceId, basis: Basis) -> Option<f64>
                 .find_map(|p| p.properties.get(key).and_then(num))
         })
         .filter(|v| *v > 0.0)
+}
+
+/// B10d or MTTFd from a device or, failing that, its parts.
+fn device_data(project: &Project, device: DeviceId, basis: Basis) -> Option<f64> {
+    let key = match basis {
+        Basis::B10d => B10D_CYCLES,
+        Basis::Mttfd => MTTFD_YEARS,
+    };
+    device_number(project, device, key)
 }
 
 /// What a part resolves to.
@@ -419,6 +561,10 @@ pub struct BlockRating {
     pub binding: Vec<String>,
     /// The devices bound in this block.
     pub devices: Vec<DeviceId>,
+    /// Wear-out of each part given by B10d: when to replace it.
+    pub wear_out: Vec<String>,
+    /// Category 2: the longest time between two tests of the test channel, in seconds.
+    pub test_interval_s: Option<f64>,
 }
 
 /// The rating of one function.
@@ -438,6 +584,10 @@ pub struct Rating {
     pub sil_total: Option<SilCombined>,
     /// Findings about the stop side (category, reset, restart).
     pub stop: Vec<String>,
+    /// The highest PL the wiring allows, from [`SafetyFunction::limits`].
+    pub pl_cap: Option<PerformanceLevel>,
+    /// "Limited by": one sentence per cap or doubt.
+    pub limited_by: Vec<String>,
 }
 
 impl Rating {
@@ -446,7 +596,9 @@ impl Rating {
         if self.sil_route {
             self.sil_total.as_ref().map(|t| t.sil >= self.required_sil)
         } else {
-            self.total.as_ref().map(|t| t.pl >= self.required)
+            self.total
+                .as_ref()
+                .map(|t| t.pl.min(self.pl_cap.unwrap_or(t.pl)) >= self.required)
         }
     }
 }
@@ -479,8 +631,9 @@ fn sil_block(block: &Block, c1: &[Component], c2: &[Component]) -> SilResult {
     .calculate()
 }
 
-fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
+fn rate_block(project: &Project, block: &Block, nop: f64, demands_per_hour: f64) -> BlockRating {
     let mut binding = Vec::new();
+    let mut wear_out = Vec::new();
     let mut devices = BTreeSet::new();
     let sane = nop.is_finite()
         && nop > 0.0
@@ -500,7 +653,25 @@ fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
                 devices.insert(d);
             }
             match resolve(project, p, nop) {
-                Resolved::Component(c) => out.push(c),
+                Resolved::Component(c) => {
+                    if p.basis == Basis::B10d {
+                        // B10d in cycles follows from MTTFd = B10d / (0.1 nop).
+                        let t10d = wear_out_years(c.mttfd_years * 0.1 * nop, nop);
+                        let replace = replace_after_years(c.mttfd_years * 0.1 * nop, nop);
+                        wear_out.push(if t10d < 20.0 {
+                            format!(
+                                "{}: wear-out {t10d:.1} y, replace after {replace:.1} y (estimate)",
+                                p.name
+                            )
+                        } else {
+                            format!(
+                                "{}: wear-out {t10d:.0} y, replace at 20 y (estimate)",
+                                p.name
+                            )
+                        });
+                    }
+                    out.push(c);
+                }
                 Resolved::NoDevice(tag, 0) => binding.push(format!(
                     "{} part \"{}\" is bound to {tag}, which is not a device in the project",
                     block.role.label(),
@@ -558,16 +729,25 @@ fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
         sil,
         binding,
         devices: devices.into_iter().collect(),
+        wear_out,
+        test_interval_s: (block.category() == Category::C2)
+            .then(|| cat2_max_test_interval_hours(demands_per_hour) * 3600.0)
+            .filter(|t| t.is_finite()),
     }
 }
 
 /// Rates one function against the project.
 pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
     let nop = f.nop();
+    let demands_per_hour = if f.cycle_s > 0.0 {
+        3600.0 / f.cycle_s
+    } else {
+        0.0
+    };
     let blocks: Vec<BlockRating> = f
         .blocks
         .iter()
-        .map(|b| rate_block(project, b, nop))
+        .map(|b| rate_block(project, b, nop, demands_per_hour))
         .collect();
     let results: Option<Vec<SubsystemResult>> = blocks.iter().map(|b| b.result.clone()).collect();
     // A label the method does not know is not read as a default: nothing is
@@ -579,7 +759,10 @@ pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
     let sil_total = sil_results
         .filter(|r| !r.is_empty() && f.label_problems().is_empty())
         .map(|r| combine_sil_series(&r));
+    let (pl_cap, limited_by) = f.limits();
     Rating {
+        pl_cap,
+        limited_by,
         name: f.name.clone(),
         required: f.required(),
         sil_route: f.sil_route(),
@@ -630,12 +813,37 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 }
             }
         }
+        for why in &rating.limited_by {
+            out.push(Problem::new(
+                ProblemKind::SafetyBinding,
+                devices.clone(),
+                format!("Safety function \"{}\" is limited: {why}", f.name),
+            ));
+        }
         for why in &rating.stop {
             out.push(Problem::new(
                 ProblemKind::SafetyBinding,
                 devices.clone(),
                 format!("Safety function \"{}\": {why}", f.name),
             ));
+        }
+        if let Some(found) = crate::safety_spec::findings(cx.project, &f, &rating) {
+            use crate::safety_spec::Weight;
+            for item in found {
+                let kind = if item.weight == Weight::Conflict && item.text.contains("achieves") {
+                    ProblemKind::SafetyLevelNotMet
+                } else {
+                    ProblemKind::SafetyBinding
+                };
+                out.push(Problem::new(
+                    kind,
+                    devices.clone(),
+                    format!(
+                        "Safety function \"{}\", specification: {}",
+                        f.name, item.text
+                    ),
+                ));
+            }
         }
         if rating.sil_route {
             for (b, r) in rating.blocks.iter().zip(&rating.sil_blocks) {

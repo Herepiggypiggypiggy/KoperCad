@@ -52,9 +52,11 @@ Rules:
 
 - **Recipe, not coordinates.** Devices are placed by a column/row grid per page with the page layout
   helper; absolute millimetres only where the drawing needs it. Wiring uses pin names, never ids.
-- **Sizes are derived.** The enclosure is chosen from the placed parts (fill ratio target 35-60 %,
-  headroom for 20 % spare), not typed. The right-sizing thread owns that algorithm; the pipeline
-  calls it and gates on the result.
+- **Sizes are derived.** The enclosure is chosen from the placed parts (device fill 20-60 % of the
+  usable plate, at least 20 % spare), not typed. The band follows the fit engine (`novo_layout::fit`):
+  it reserves 20 % for ducts plus 20 % free space on top of the device gaps, so a right-sized plate
+  has its devices at about a quarter to a half of it. The right-sizing thread owns that algorithm;
+  the pipeline calls it and gates on the result.
 - **Parts are real.** Every device names a catalogue key. A part without maker data fails the
   `parts` gate unless the spec marks it `generic = true` with a reason.
 - **Illustrative stays labelled.** Supply values and ratings the spec invents are marked as
@@ -80,7 +82,7 @@ the list complete, per example, and reports it.
 | G-checks | Zero errors and zero warnings in Check; Standards check without findings the spec has not explained |
 | G-wiring | No wire overlaps, no unconnected pins that are not declared spare, wire numbers unique, every net named |
 | G-parts | Every device has a catalogue part; BOM has no gaps; ratings pass the parts rating checks |
-| G-cabinet | No device or duct overlaps; clearances kept; fill ratio inside target band; enclosure is the smallest standard size that fits with headroom; entries and glands exist for every cable |
+| G-cabinet | No device or duct overlaps; clearances kept; device fill inside the 20-60 % band (warning below it: stock sizes come in steps); plate is the smallest standard size in which `fit::candidates` places every device (this check fails); entries and glands exist for every cable |
 | G-heat | Steady result inside each device's limit; spare margin reported; vents/fan present when needed |
 | G-sim | Where the spec has `sim.toml`: scenarios run, reach the stated end state and keep the stated invariants |
 | G-plc | I/O list complete and unique addresses; every card channel used or spare |
@@ -89,8 +91,15 @@ the list complete, per example, and reports it.
 | G-visual | QA scenario screenshots at 1366x768 and 1920x1080 for each page group, cabinet, 3D and heat; `check_layout` clean; evidence on the mount at `qa/pr<N>-<sha8>/` |
 | G-docs | `README.md` present, says where the user finds it; gallery card and Start centre entry exist |
 
-CLI (planned): `kopercad-cli example list | build <id> | verify <id> | inventory <id> | scorecard |
-update-golden <id>`. `scorecard` prints the section 1 table per example and is what a PR attaches.
+CLI (built, PR 2585): `kopercad-cli example list | build <id> | verify <id> | inventory <id> |
+scorecard | update-golden <id> | scenario <id> --number N | baseline [--update]`. `scorecard` prints
+the section 1 table per example and is what a PR attaches.
+
+**Baseline ratchet.** `examples/baseline.txt` records the status of every gate and component group
+of every example. The test `the_scorecard_is_not_worse_than_the_baseline` in `novo-examples` (run by
+the normal CI test job) fails a change that makes any cell worse; a change that improves cells passes,
+and should run `kopercad-cli example baseline --update` so the better state is kept. A new example
+is not checked until it is in the baseline.
 
 ## 4. The recipe for a new example
 

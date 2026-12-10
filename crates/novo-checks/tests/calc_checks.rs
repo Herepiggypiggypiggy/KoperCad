@@ -352,3 +352,37 @@ fn a_24_v_dc_wire_gets_the_control_limit_unless_the_project_states_one() {
         found[0].message
     );
 }
+
+#[test]
+fn disconnection_time_follows_the_device_band_not_only_the_instant_trip() {
+    // A 16 A gG fuse needs about 5 s at 3 times its rating: the instant
+    // multiple of a breaker curve cannot say that. Message carries the time.
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f1_sym, 1))
+        .next()
+        .unwrap();
+    doc.transact("Numbers", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.short_circuit_ka".into(), 10.0.into());
+        })?;
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        tx.set_property(wire, "length_m", Some(150.0.into()))?;
+        tx.set_property(ms.f1, "rated_current_a", Some(16.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::DisconnectionTime);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].message.contains("s allowed"),
+        "{}",
+        found[0].message
+    );
+    assert!(
+        found[0].message.contains("estimate"),
+        "{}",
+        found[0].message
+    );
+}

@@ -3030,6 +3030,7 @@ dependencies = [
  "novo-plc",
  "novo-routing",
  "novo-safety",
+ "novo-sim",
  "novo-symbols",
  "novo-terminals",
  "novo-tests",
@@ -3054,8 +3055,10 @@ dependencies = [
  "novo-commissioning",
  "novo-core",
  "novo-editor",
+ "novo-examples",
  "novo-interop",
  "novo-layout",
+ "novo-learn",
  "novo-parts",
  "novo-pdf",
  "novo-plc",
@@ -3141,7 +3144,25 @@ dependencies = [
 name = "novo-examples"
 version = "0.1.0"
 dependencies = [
+ "novo-checks",
+ "novo-controller",
  "novo-core",
+ "novo-editor",
+ "novo-layout",
+ "novo-numbering",
+ "novo-parts",
+ "novo-pdf",
+ "novo-plc",
+ "novo-reports",
+ "novo-routing",
+ "novo-sim",
+ "novo-symbols",
+ "novo-terminals",
+ "novo-thermal",
+ "novo-wiring",
+ "serde",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]

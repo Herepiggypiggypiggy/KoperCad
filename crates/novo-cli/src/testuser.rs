@@ -251,6 +251,7 @@ impl Server {
                         "to",
                         "steps",
                         "keys",
+                        "phase",
                         "text",
                         "frames",
                         "w",
@@ -658,7 +659,14 @@ impl Server {
         let app = self.opts.app.clone().unwrap_or_else(default_app);
         let work = std::env::temp_dir().join(format!("kopercad-test-user-{}", std::process::id()));
         if !self.keep_profile {
-            let _ = std::fs::remove_dir_all(&work);
+            // Windows refuses to delete files of an app that is still closing: try again, so
+            // one scenario's state never carries into the next.
+            for _ in 0..10 {
+                if std::fs::remove_dir_all(&work).is_ok() || !work.exists() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(300));
+            }
         }
         let _ = std::fs::remove_file(work.join("port"));
         std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
@@ -697,10 +705,16 @@ impl Server {
                 .env("XDG_CONFIG_HOME", home.join("config"))
                 .env("APPDATA", home.join("AppData"))
                 .env("LOCALAPPDATA", home.join("Local"));
+            // Windows finds Roaming, Local and Documents through known folders, which the
+            // variables above do not change: without this the scenarios ran on the real profile
+            // and one scenario's open project came back in the next (first Windows run).
+            if cfg!(windows) {
+                cmd.env(novo_storage::profile::ENV, home.join("profile"));
+            }
             if let Some(seed) = &self.opts.library_seed {
                 // Where the app looks (`novo_parts::default_library_root`).
                 let to = if cfg!(windows) {
-                    home.join("AppData/KoperCAD/library")
+                    home.join("profile/roaming/KoperCAD/library")
                 } else {
                     home.join("data/novoelectric/library")
                 };
@@ -716,7 +730,7 @@ impl Server {
             // Where the app looks (`novo_parts::user_catalog_path`).
             let home = work.join("home");
             let to = if cfg!(windows) {
-                home.join("AppData/KoperCAD/parts.json")
+                home.join("profile/roaming/KoperCAD/parts.json")
             } else {
                 home.join("data/novoelectric/parts.json")
             };
@@ -734,7 +748,7 @@ impl Server {
             // Where the app looks (`novo_parts::user_macros_dir`).
             let home = work.join("home");
             let to = if cfg!(windows) {
-                home.join("AppData/KoperCAD/Macros")
+                home.join("profile/roaming/KoperCAD/Macros")
             } else {
                 home.join("data/novoelectric/macros")
             };
@@ -749,7 +763,7 @@ impl Server {
             // Where the app looks (`novo_parts::supplier_site::browser_root`).
             let home = work.join("home");
             let to = if cfg!(windows) {
-                home.join("Local/KoperCAD/browser/suppliers.json")
+                home.join("profile/local/KoperCAD/browser/suppliers.json")
             } else {
                 home.join("data/KoperCAD/browser/suppliers.json")
             };
@@ -1001,8 +1015,8 @@ fn tools() -> Value {
         ),
         tool(
             "key",
-            "Press keys: \"Enter\", \"Escape\", \"ctrl+s\", \"ctrl+shift+k\", \"F2\"; several chords separated by spaces.",
-            json!({"keys": {"type": "string"}}),
+            "Press keys: \"Enter\", \"Escape\", \"ctrl+s\", \"ctrl+shift+k\", \"F2\"; several chords separated by spaces. With phase down or up the key is held or released instead of tapped.",
+            json!({"keys": {"type": "string"}, "phase": {"type": "string", "enum": ["down", "up"]}}),
             json!(["keys"])
         ),
         tool(

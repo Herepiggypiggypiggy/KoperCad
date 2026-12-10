@@ -10,13 +10,13 @@ use std::sync::{Arc, Mutex, OnceLock};
 use eframe::egui::{self, Pos2, Rect, Stroke, vec2};
 use novo_canvas::Vec2;
 use novo_core::{ChangeSet, Document, Result as ModelResult};
-use novo_pdf::{DrawOp, DrawnSheet, PageSet, PdfOptions};
+use novo_pdf::{DrawOp, PageSet, PdfOptions};
 
 /// What the right bar and the cards show about one template or example.
 #[derive(Debug)]
 pub(crate) struct Preview {
     /// The first page, drawn as the PDF export draws it.
-    pub sheet: Option<DrawnSheet>,
+    pub sheet: Option<PreviewSheet>,
     pub pages: usize,
     pub devices: usize,
     pub wires: usize,
@@ -39,6 +39,13 @@ impl Preview {
     }
 }
 
+/// What of a drawn sheet the preview needs: its size and what is on it.
+#[derive(Debug, Clone)]
+pub(crate) struct PreviewSheet {
+    pub size_mm: (f32, f32),
+    pub ops: Vec<DrawOp>,
+}
+
 type Build = Box<dyn FnOnce(&mut Document) -> ModelResult<ChangeSet>>;
 
 /// How the project behind a Start centre command is built, or `None` for a
@@ -54,8 +61,12 @@ fn builder(id: &str) -> Option<Build> {
         "file.example_plc" => Box::new(example::plc::build_plc_example),
         "file.example_pump" => Box::new(example::pump::build_pump_example),
         "file.example_door" => Box::new(example::door::build_door_example),
+        "file.example_ventilation" => Box::new(example::ventilation::build_ventilation_example),
+        "file.example_water" => Box::new(example::water::build_water_example),
+        "file.example_hall" => Box::new(example::hall::build_hall_example),
         "file.example_conveyor" => Box::new(example::conveyor::build_conveyor_example),
         "file.example_filling" => Box::new(example::filling::build_filling_example),
+        "file.example_site" => Box::new(example::site::build_site_example),
         "file.new_crane" => Box::new(|doc| {
             template::crane::build_crane_template_on(
                 doc,
@@ -102,6 +113,10 @@ pub(crate) fn compute(id: &str) -> Option<Preview> {
             .ok()?
             .into_iter()
             .next()
+            .map(|s| PreviewSheet {
+                size_mm: s.size_mm,
+                ops: s.ops,
+            })
     });
     let cabinet = project
         .all::<novo_core::Structure>()
@@ -162,7 +177,7 @@ pub(crate) fn request(ctx: &egui::Context, ids: &[&str], urgent: Option<&str>) {
                     }
                 }
             };
-            let result = compute(&next).map(Arc::new);
+            let result = super::preview_cache::load_or_compute(&next).map(Arc::new);
             store()
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
@@ -186,7 +201,7 @@ pub(crate) fn get(id: &str) -> Option<Option<Arc<Preview>>> {
 
 /// Paints `sheet` as a paper that fits `area` (centred, aspect kept), with
 /// every line and, when they are big enough to read, every label.
-pub(crate) fn paint_sheet(painter: &egui::Painter, area: Rect, sheet: &DrawnSheet) {
+pub(crate) fn paint_sheet(painter: &egui::Painter, area: Rect, sheet: &PreviewSheet) {
     let (w, h) = sheet.size_mm;
     if w <= 0.0 || h <= 0.0 || area.width() < 4.0 || area.height() < 4.0 {
         return;

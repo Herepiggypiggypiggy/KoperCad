@@ -102,6 +102,22 @@ fn a_wire_no_duct_reaches_is_on_its_own_layer() {
 }
 
 #[test]
+fn a_busbar_is_a_section_rectangle_on_its_own_layer_only_when_present() {
+    let (mut p, cab) = cabinet(false);
+    let d = wiring_dxf(&p, cab).unwrap();
+    assert!(!d.layers.iter().any(|l| l.name == "BUSBARS"));
+    p.transact("bar", |tx| {
+        let b = tx.add_rail(cab, 100.0, 300.0, 120.0, RailKind::Busbar)?;
+        tx.set_rail_size(b, 120.0, 30.0, 10.0)
+    })
+    .unwrap();
+    let d = wiring_dxf(&p, cab).unwrap();
+    assert!(d.layers.iter().any(|l| l.name == "BUSBARS"));
+    assert_eq!(on(&d, "BUSBARS").len(), 1);
+    assert!(on(&d, "DUCTS").is_empty() && on(&d, "RAILS").is_empty());
+}
+
+#[test]
 fn a_panel_without_a_plate_has_no_plan() {
     let mut p = Project::new("t");
     let (cab, _) = p

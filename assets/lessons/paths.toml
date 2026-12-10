@@ -17,7 +17,7 @@ title = "Draftsperson"
 title_nl = "Tekenaar"
 summary = "Draws the schematics: after the first hour, terminals, signals across pages, cables, wire numbers, checks, blocks."
 summary_nl = "Tekent de schema's: na het eerste uur klemmen, signalen over pagina's, kabels, draadnummers, controles, blokken."
-lessons = ["terminal-strips", "terminals-in-depth", "connection-screens", "interruption-points", "cables-and-shields", "wire-numbers", "autopilot-wires", "design-checks", "emc-net-classes", "drawing-standard", "blocks-and-macros"]
+lessons = ["read-an-example", "terminal-strips", "terminals-in-depth", "connection-screens", "interruption-points", "cables-and-shields", "wire-numbers", "autopilot-wires", "design-checks", "emc-net-classes", "drawing-standard", "blocks-and-macros"]
 
 [[path]]
 id = "panel-builder"
@@ -42,3 +42,11 @@ title_nl = "Van lus tot machine"
 summary = "After the first hour: real machine circuits, one step harder each time, each one a circuit you trace, break and repair."
 summary_nl = "Na het eerste uur: echte machineschema's, steeds een stap moeilijker, elk een schema dat je volgt, stuk maakt en repareert."
 lessons = ["reversing-starter", "star-delta-starter", "safety-circuit", "crane-hoist", "conveyor-line"]
+
+[[path]]
+id = "fault-finding"
+title = "Fault finding"
+title_nl = "Storingzoeken"
+summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
+summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
+lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]

@@ -99,11 +99,69 @@ fn command_line(
             profile = Some(std::path::PathBuf::from(dir));
         } else if arg == SAFE_GRAPHICS_FLAG {
             // Read by `apply_profile_flag`; not a project file.
+        } else if arg == LESSON_FLAG || arg == DUMP_LESSON_REGISTRY_FLAG {
+            // Their value is read by `lesson_flag` and `dump_lesson_registry_if_requested`.
+            args.next();
+        } else if arg.to_str().is_some_and(|a| {
+            a.starts_with(&format!("{LESSON_FLAG}="))
+                || a.starts_with(&format!("{DUMP_LESSON_REGISTRY_FLAG}="))
+        }) {
+            // The same flags written `--lesson=<id>`.
         } else if !control::is_control_arg(&arg) && file.is_none() {
             file = Some(std::path::PathBuf::from(arg));
         }
     }
     (profile.filter(|p| !p.as_os_str().is_empty()), file)
+}
+
+/// `--lesson <id>`: start on that lesson (`kopercad-cli lesson preview` uses it, with
+/// `KOPERCAD_LESSONS` naming the folder being written).
+const LESSON_FLAG: &str = "--lesson";
+
+/// `--dump-lesson-registry <file>`: write the commands, anchors and signals lessons may name to
+/// a JSON file and exit, without opening a window (`kopercad-cli lesson lint` reads it).
+const DUMP_LESSON_REGISTRY_FLAG: &str = "--dump-lesson-registry";
+
+fn flag_value(
+    args: impl Iterator<Item = std::ffi::OsString>,
+    flag: &str,
+) -> Option<std::ffi::OsString> {
+    let mut args = args;
+    while let Some(arg) = args.next() {
+        if arg == flag {
+            return args.next().filter(|v| !v.is_empty());
+        }
+        if let Some(v) = arg
+            .to_str()
+            .and_then(|a| a.strip_prefix(&format!("{flag}=")))
+        {
+            return Some(v.into()).filter(|v: &std::ffi::OsString| !v.is_empty());
+        }
+    }
+    None
+}
+
+/// The lesson `--lesson` names, if any.
+pub fn lesson_flag() -> Option<String> {
+    flag_value(std::env::args_os().skip(1), LESSON_FLAG).and_then(|v| v.into_string().ok())
+}
+
+/// With `--dump-lesson-registry <file>` writes the lesson registry and returns the exit code the
+/// program ends with; `None` when the flag is absent. `main` calls it first.
+pub fn dump_lesson_registry_if_requested() -> Option<i32> {
+    let path = flag_value(std::env::args_os().skip(1), DUMP_LESSON_REGISTRY_FLAG)?;
+    Some(
+        match std::fs::write(&path, app::lesson_registry().to_json()) {
+            Ok(()) => 0,
+            Err(e) => {
+                eprintln!(
+                    "cannot write {}: {e}",
+                    std::path::Path::new(&path).display()
+                );
+                1
+            }
+        },
+    )
 }
 
 /// Start with the software renderer, for a PC whose graphics driver fails.
@@ -232,6 +290,9 @@ pub fn run() -> eframe::Result {
             if let Some(path) = startup_file {
                 app.open_on_start(path);
             }
+            if let Some(id) = lesson_flag() {
+                app.start_lesson_on_start(id);
+            }
             diag::startup_done();
             // From here the driver draws the first frames.
             startup::stage(startup::STAGE_FRAMES);
@@ -286,6 +347,13 @@ fn recovery_dir() -> Option<std::path::PathBuf> {
     Some(base.join(DATA_DIR_NAME).join("recovery"))
 }
 
+/// The per-user folder for things the app can draw again, such as the previews of
+/// the Templates and examples screen: `%LOCALAPPDATA%\KoperCAD\cache` on Windows.
+/// Per user, never a system location. Everything in it may be deleted.
+fn cache_dir() -> Option<std::path::PathBuf> {
+    recovery_dir().and_then(|dir| dir.parent().map(|p| p.join("cache")))
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -317,6 +385,24 @@ mod command_line_tests {
         );
         assert_eq!(parse(&["plant.novo"]), (None, Some("plant.novo".into())));
         assert_eq!(parse(&["--profile-dir="]), (None, None));
+    }
+
+    #[test]
+    fn the_lesson_flags_take_their_value_and_are_not_a_project_file() {
+        assert_eq!(parse(&["--lesson", "wiring-basics"]), (None, None));
+        assert_eq!(parse(&["--lesson=wiring-basics"]), (None, None));
+        assert_eq!(
+            parse(&["--dump-lesson-registry", "r.json", "plant.novo"]),
+            (None, Some("plant.novo".into()))
+        );
+        let value = |args: &[&str], flag| {
+            super::flag_value(args.iter().map(OsString::from), flag)
+                .map(|v| v.to_string_lossy().into_owned())
+        };
+        assert_eq!(value(&["--lesson", "a"], "--lesson").as_deref(), Some("a"));
+        assert_eq!(value(&["--lesson=b"], "--lesson").as_deref(), Some("b"));
+        assert_eq!(value(&["--lesson"], "--lesson"), None);
+        assert_eq!(value(&["plant.novo"], "--lesson"), None);
     }
 
     #[test]

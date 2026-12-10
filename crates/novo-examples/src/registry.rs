@@ -1,0 +1,261 @@
+//! Every shipped example and template as a gate-runner spec (`gates`), so
+//! `kopercad-cli example verify | inventory | scorecard` builds them exactly as the app does.
+//!
+//! The command ids are the ones File > Templates and examples and the command palette use.
+
+use crate::gates::{ExampleSpec, Kind};
+use novo_core::Document;
+
+use crate::gallery::template::crane::{CRANE_TEMPLATE_NAME, CraneOptions, build_crane_template_on};
+use crate::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
+use crate::gallery::{self as example, EXAMPLE_NAME};
+
+/// A fixed issue date, so the template cover pages (and so the project JSON) do not depend on today.
+const ISSUE_DATE: &str = "2026-01-01";
+
+fn plain<T>(r: novo_core::Result<T>) -> Result<(), String> {
+    r.map(|_| ()).map_err(|e| e.to_string())
+}
+
+fn starter(doc: &mut Document) -> Result<(), String> {
+    plain(example::build_example(doc))
+}
+fn emc(doc: &mut Document) -> Result<(), String> {
+    plain(crate::gallery::emc_demo::build_emc_example(doc))
+}
+fn mcc(doc: &mut Document) -> Result<(), String> {
+    plain(example::mcc::build_mcc_example(doc))
+}
+fn crane(doc: &mut Document) -> Result<(), String> {
+    plain(example::crane::build_crane_example(doc))
+}
+fn crane_sim(doc: &mut Document) -> Result<(), String> {
+    plain(example::crane_sim::build_crane_sim_example(doc))
+}
+fn plc(doc: &mut Document) -> Result<(), String> {
+    plain(example::plc::build_plc_example(doc))
+}
+fn pump(doc: &mut Document) -> Result<(), String> {
+    plain(example::pump::build_pump_example(doc))
+}
+fn site(doc: &mut Document) -> Result<(), String> {
+    plain(example::site::build_site_example(doc))
+}
+fn door(doc: &mut Document) -> Result<(), String> {
+    plain(example::door::build_door_example(doc))
+}
+fn conveyor(doc: &mut Document) -> Result<(), String> {
+    plain(example::conveyor::build_conveyor_example(doc))
+}
+fn filling(doc: &mut Document) -> Result<(), String> {
+    plain(example::filling::build_filling_example(doc))
+}
+fn ventilation(doc: &mut Document) -> Result<(), String> {
+    plain(example::ventilation::build_ventilation_example(doc))
+}
+fn water(doc: &mut Document) -> Result<(), String> {
+    plain(example::water::build_water_example(doc))
+}
+fn hall(doc: &mut Document) -> Result<(), String> {
+    plain(example::hall::build_hall_example(doc))
+}
+fn crane_template(doc: &mut Document) -> Result<(), String> {
+    plain(build_crane_template_on(
+        doc,
+        ISSUE_DATE,
+        CraneOptions::default(),
+    ))
+}
+fn pump_template(doc: &mut Document) -> Result<(), String> {
+    plain(build_plant_template_on(
+        doc,
+        ISSUE_DATE,
+        PlantOptions::new(Plant::PumpStation),
+    ))
+}
+fn mcc_template(doc: &mut Document) -> Result<(), String> {
+    plain(build_plant_template_on(
+        doc,
+        ISSUE_DATE,
+        PlantOptions::new(Plant::ControlCentre),
+    ))
+}
+
+fn palette(command: &str) -> Option<&'static str> {
+    Some(match command {
+        "file.example_starter" => "Open example: motor starter",
+        "file.example_emc" => "Open EMC example",
+        "file.example_mcc" => "Open example: motor control centre",
+        "file.example_crane" => "Open example: overhead crane cabinet",
+        "file.example_crane_sim" => "Open example: crane simulation",
+        "file.example_plc" => "Open example: PLC cabinet",
+        "file.example_pump" => "Open example: pump station",
+        "file.example_door" => "Open example: roller door",
+        "file.example_conveyor" => "Open example: conveyor line",
+        "file.example_filling" => "Open example: bottle filling line",
+        "file.example_site" => "Open example: site cabinet",
+        "file.example_ventilation" => "Open example: ventilation unit",
+        "file.example_water" => "Open example: water treatment plant",
+        "file.example_hall" => "Open example: production hall MCC",
+        _ => return None,
+    })
+}
+
+/// The twelve examples and three templates, in the Start centre's order, motor starter first.
+pub fn registry() -> Vec<ExampleSpec> {
+    let ex = |id, name, cabinet, command: Option<&'static str>, keyword, build| ExampleSpec {
+        id,
+        name,
+        kind: Kind::Example,
+        cabinet,
+        command,
+        palette: command.and_then(palette),
+        keyword,
+        build,
+    };
+    let tpl = |id, name, command: &'static str, keyword, build| ExampleSpec {
+        id,
+        name,
+        kind: Kind::Template,
+        cabinet: None,
+        command: Some(command),
+        palette: palette(command),
+        keyword,
+        build,
+    };
+    vec![
+        ex(
+            "motor-starter",
+            EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_starter"),
+            "motor starter",
+            starter as fn(&mut Document) -> Result<(), String>,
+        ),
+        ex(
+            "roller-door",
+            example::door::DOOR_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_door"),
+            "roller door",
+            door,
+        ),
+        ex(
+            "pump-station",
+            example::pump::PUMP_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_pump"),
+            "pump station",
+            pump,
+        ),
+        ex(
+            "conveyor-line",
+            example::conveyor::CONVEYOR_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_conveyor"),
+            "conveyor",
+            conveyor,
+        ),
+        ex(
+            "bottle-filling-line",
+            example::filling::FILLING_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_filling"),
+            "bottle filling",
+            filling,
+        ),
+        ex(
+            "ventilation-unit",
+            example::ventilation::VENTILATION_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_ventilation"),
+            "ventilation unit",
+            ventilation,
+        ),
+        ex(
+            "water-treatment-plant",
+            example::water::WATER_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_water"),
+            "water treatment",
+            water,
+        ),
+        ex(
+            "production-hall-mcc",
+            example::hall::HALL_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_hall"),
+            "production hall",
+            hall,
+        ),
+        ex(
+            "plc-cabinet",
+            example::plc::PLC_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_plc"),
+            "plc cabinet",
+            plc,
+        ),
+        ex(
+            "motor-control-centre",
+            example::mcc::MCC_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_mcc"),
+            "motor control centre",
+            mcc,
+        ),
+        ex(
+            "site-plant",
+            example::site::SITE_EXAMPLE_NAME,
+            Some("+CAB1"),
+            Some("file.example_site"),
+            "site cabinet",
+            site,
+        ),
+        ex(
+            "crane-cabinet",
+            example::crane::CRANE_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_crane"),
+            "crane cabinet",
+            crane,
+        ),
+        ex(
+            "crane-simulation",
+            example::crane_sim::CRANE_SIM_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_crane_sim"),
+            "crane simulation",
+            crane_sim,
+        ),
+        ex(
+            "emc",
+            crate::gallery::emc_demo::EMC_EXAMPLE_NAME,
+            None,
+            Some("file.example_emc"),
+            "emc example",
+            emc,
+        ),
+        tpl(
+            "template-crane",
+            CRANE_TEMPLATE_NAME,
+            "file.new_crane",
+            "new crane project",
+            crane_template,
+        ),
+        tpl(
+            "template-pump-station",
+            Plant::PumpStation.project_name(),
+            "file.new_pump",
+            "new pump station",
+            pump_template,
+        ),
+        tpl(
+            "template-motor-control-centre",
+            Plant::ControlCentre.project_name(),
+            "file.new_mcc",
+            "new motor control centre",
+            mcc_template,
+        ),
+    ]
+}

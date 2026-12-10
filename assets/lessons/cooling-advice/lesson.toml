@@ -36,8 +36,8 @@ In deze kast wordt één component warmer dan hij mag. Een paar openingen, één
 id = "open-cabinet"
 title = "Open the cabinet"
 title_nl = "Open de kast"
-text = "Press {key:view.cabinet}. The plate shows the rails and the devices; the heat tools are in the Heat strip."
-text_nl = "Druk op {key:view.cabinet}. De plaat toont de rails en de componenten; de warmtegereedschappen staan in de Heat-strook."
+text = "Press {key:view.cabinet}. The plate shows the rails and the devices; the heat tools are in the Heat panel."
+text_nl = "Druk op {key:view.cabinet}. De plaat toont de rails en de componenten; de warmtegereedschappen staan in het Heat-paneel."
 how = ["Press {key:view.cabinet}."]
 how_nl = ["Druk op {key:view.cabinet}."]
 point = { ui = "switcher.cabinet" }
@@ -48,8 +48,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "heat-on"
 title = "Turn on Heat"
 title_nl = "Zet Heat aan"
-text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The Heat strip appears with Simulate, Cooling advice, Cooler layout and Cooling what-if."
-text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}; in een smal venster zit het onder {ui:cabinet.more}). De Heat-strook verschijnt met Simulate, Cooling advice, Cooler layout en Cooling what-if."
+text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The Heat panel opens over the plate with Simulate, and Cooling advice, Cooler layout and Cooling what-if under Result."
+text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}; in een smal venster zit het onder {ui:cabinet.more}). Het Heat-paneel opent over de plaat met Simulate, en Cooling advice, Cooler layout en Cooling what-if onder Result."
 how = ["Click Heat in the View group of the Cabinet bar, or press {key:heat.toggle}."]
 how_nl = ["Klik op Heat in de groep View van de Cabinet-balk of druk op {key:heat.toggle}."]
 point = { ui = "cabinet.heat" }
@@ -68,8 +68,8 @@ text_nl = """
 Klik op {ui:heat.cooling_advice}. Er valt niets in te vullen: het venster opent en de zoektocht begint, met een telling van de runs tot nu toe. Het duurt ongeveer een minuut.
 **Stop and keep the best so far** stopt eerder met wat klaar is. Wacht op de lijst.
 """
-how = ["Click Cooling advice in the Heat strip."]
-how_nl = ["Klik op Cooling advice in de Heat-strook."]
+how = ["Click Cooling advice in the Heat panel."]
+how_nl = ["Klik op Cooling advice in het Heat-paneel."]
 point = { ui = "heat.cooling_advice" }
 expect = { clicked = "heat.cooling_advice" }
 manual = "starts a sweep of about a minute on a worker thread; QA 207 clicks it and waits"

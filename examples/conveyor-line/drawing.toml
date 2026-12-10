@@ -1,0 +1,1068 @@
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s22"
+strip = "=CNV+CAB-X0"
+name = "L1"
+symbol = "terminal"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s24"
+strip = "=CNV+CAB-X0"
+name = "L2"
+symbol = "terminal"
+at = [56.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s26"
+strip = "=CNV+CAB-X0"
+name = "L3"
+symbol = "terminal"
+at = [72.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s28"
+strip = "=CNV+CAB-X0"
+name = "N"
+symbol = "terminal_n"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s30"
+strip = "=CNV+CAB-X0"
+name = "PE"
+symbol = "terminal_pe"
+at = [104.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s31"
+potential = "L1"
+at = [40.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s33"
+potential = "L2"
+at = [56.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s35"
+potential = "L3"
+at = [72.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s37"
+potential = "N"
+at = [88.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s39"
+potential = "PE"
+at = [104.0, 12.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s41"
+potential = "N"
+at = [88.0, 56.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s43"
+potential = "PE"
+at = [104.0, 56.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s46"
+symbol = "iec/switches/switch_disconnector_3p"
+at = [40.0, 66.0]
+tag = "=CNV+CAB-Q0"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s50"
+potential = "L1"
+at = [40.0, 94.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s52"
+potential = "L2"
+at = [48.0, 94.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s54"
+potential = "L3"
+at = [56.0, 94.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s56"
+potential = "L1"
+at = [120.0, 56.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s57"
+potential = "N"
+at = [128.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s59"
+symbol = "iec/protection/mcb_2p"
+at = [120.0, 76.0]
+tag = "=CNV+CAB-Q10"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s63"
+symbol = "iec/supplies/power_supply_dc"
+at = [120.0, 116.0]
+tag = "=CNV+CAB-G1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s68"
+potential = "PE"
+at = [136.0, 92.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s70"
+potential = "+24V"
+at = [120.0, 148.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s71"
+potential = "0V"
+at = [128.0, 148.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s75"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s76"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s77"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s79"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=CNV+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s81"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=CNV+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s88"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s90"
+strip = "=CNV+CAB-X1"
+name = "1U"
+symbol = "terminal"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s92"
+strip = "=CNV+CAB-X1"
+name = "1V"
+symbol = "terminal"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s94"
+strip = "=CNV+CAB-X1"
+name = "1W"
+symbol = "terminal"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s96"
+strip = "=CNV+CAB-X1"
+name = "1PE"
+symbol = "terminal_pe"
+at = [64.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s102"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 160.0]
+tag = "=CNV+FLD-M1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s108"
+potential = "L1"
+at = [120.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s109"
+potential = "L2"
+at = [128.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s110"
+potential = "L3"
+at = [136.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s112"
+symbol = "iec/protection/motor_protection_breaker"
+at = [120.0, 48.0]
+tag = "=CNV+CAB-Q2"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s114"
+symbol = "iec/contactors/main_3p"
+at = [120.0, 84.0]
+tag = "=CNV+CAB-K2"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s121"
+potential = "PE"
+at = [144.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s123"
+strip = "=CNV+CAB-X1"
+name = "2U"
+symbol = "terminal"
+at = [120.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s125"
+strip = "=CNV+CAB-X1"
+name = "2V"
+symbol = "terminal"
+at = [128.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s127"
+strip = "=CNV+CAB-X1"
+name = "2W"
+symbol = "terminal"
+at = [136.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s129"
+strip = "=CNV+CAB-X1"
+name = "2PE"
+symbol = "terminal_pe"
+at = [144.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s135"
+symbol = "iec/motors/motor_3ph"
+at = [120.0, 160.0]
+tag = "=CNV+FLD-M2"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s141"
+potential = "L1"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s142"
+potential = "L2"
+at = [208.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s143"
+potential = "L3"
+at = [216.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s145"
+symbol = "iec/protection/motor_protection_breaker"
+at = [200.0, 48.0]
+tag = "=CNV+CAB-Q3"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s147"
+symbol = "iec/contactors/main_3p"
+at = [200.0, 84.0]
+tag = "=CNV+CAB-K3"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s154"
+potential = "PE"
+at = [224.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s156"
+strip = "=CNV+CAB-X1"
+name = "3U"
+symbol = "terminal"
+at = [200.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s158"
+strip = "=CNV+CAB-X1"
+name = "3V"
+symbol = "terminal"
+at = [208.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s160"
+strip = "=CNV+CAB-X1"
+name = "3W"
+symbol = "terminal"
+at = [216.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s162"
+strip = "=CNV+CAB-X1"
+name = "3PE"
+symbol = "terminal_pe"
+at = [224.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s168"
+symbol = "iec/motors/motor_3ph"
+at = [200.0, 160.0]
+tag = "=CNV+FLD-M3"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s174"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s177"
+strip = "=CNV+CAB-X2"
+name = "B1+"
+symbol = "terminal"
+at = [40.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s183"
+symbol = "iec/sensors/proximity_no"
+at = [40.0, 92.0]
+tag = "=CNV+FLD-B1"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s185"
+strip = "=CNV+CAB-X2"
+name = "B1S"
+symbol = "terminal"
+at = [48.0, 130.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "s189"
+name = "B1:OUT"
+at = [48.0, 166.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s192"
+potential = "+24V"
+at = [110.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s195"
+strip = "=CNV+CAB-X2"
+name = "B2+"
+symbol = "terminal"
+at = [110.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s201"
+symbol = "iec/sensors/proximity_no"
+at = [110.0, 92.0]
+tag = "=CNV+FLD-B2"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s203"
+strip = "=CNV+CAB-X2"
+name = "B2S"
+symbol = "terminal"
+at = [118.0, 130.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "s207"
+name = "B2:OUT"
+at = [118.0, 166.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s210"
+potential = "+24V"
+at = [180.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s213"
+strip = "=CNV+CAB-X2"
+name = "B3+"
+symbol = "terminal"
+at = [180.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s219"
+symbol = "iec/sensors/proximity_no"
+at = [180.0, 92.0]
+tag = "=CNV+FLD-B3"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s221"
+strip = "=CNV+CAB-X2"
+name = "B3S"
+symbol = "terminal"
+at = [188.0, 130.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "s225"
+name = "B3:OUT"
+at = [188.0, 166.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s228"
+potential = "+24V"
+at = [30.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s230"
+symbol = "iec/operators/emergency_stop"
+at = [30.0, 40.0]
+tag = "=CNV+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s233"
+symbol = "iec/operators/pushbutton_nc"
+at = [30.0, 64.0]
+tag = "=CNV+CAB-S1"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s236"
+symbol = "iec/contacts/no"
+at = [30.0, 88.0]
+tag = "=CNV+CAB-K14"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s241"
+symbol = "iec/operators/pushbutton_no"
+at = [30.0, 120.0]
+tag = "=CNV+CAB-S2"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s243"
+symbol = "iec/contacts/no"
+at = [46.0, 120.0]
+tag = "=CNV+CAB-K10"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s249"
+symbol = "iec/coils/relay"
+at = [30.0, 152.0]
+tag = "=CNV+CAB-K10"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s251"
+potential = "0V"
+at = [30.0, 176.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s253"
+potential = "+24V"
+at = [100.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s254"
+symbol = "iec/contacts/no"
+at = [100.0, 40.0]
+tag = "=CNV+CAB-K10"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s256"
+symbol = "iec/coils/contactor"
+at = [100.0, 64.0]
+tag = "=CNV+CAB-K3"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s258"
+potential = "0V"
+at = [100.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s260"
+potential = "+24V"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s261"
+symbol = "iec/contacts/no"
+at = [150.0, 40.0]
+tag = "=CNV+CAB-K3"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s264"
+symbol = "iec/coils/timer_on_delay"
+at = [150.0, 64.0]
+tag = "=CNV+CAB-K11"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s266"
+potential = "0V"
+at = [150.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s268"
+potential = "+24V"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s269"
+symbol = "iec/contacts/no_delay_on"
+at = [200.0, 40.0]
+tag = "=CNV+CAB-K11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s271"
+symbol = "iec/coils/contactor"
+at = [200.0, 64.0]
+tag = "=CNV+CAB-K2"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s273"
+potential = "0V"
+at = [200.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s275"
+potential = "+24V"
+at = [250.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s276"
+symbol = "iec/contacts/no"
+at = [250.0, 40.0]
+tag = "=CNV+CAB-K2"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s279"
+symbol = "iec/coils/timer_on_delay"
+at = [250.0, 64.0]
+tag = "=CNV+CAB-K12"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s281"
+potential = "0V"
+at = [250.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s283"
+potential = "+24V"
+at = [300.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s284"
+symbol = "iec/contacts/no_delay_on"
+at = [300.0, 40.0]
+tag = "=CNV+CAB-K12"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s287"
+symbol = "iec/contacts/nc"
+at = [300.0, 64.0]
+tag = "=CNV+CAB-K13"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s289"
+symbol = "iec/coils/contactor"
+at = [300.0, 88.0]
+tag = "=CNV+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s291"
+potential = "0V"
+at = [300.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j238"
+at = [30.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j246"
+at = [30.0, 144.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s293"
+potential = "+24V"
+at = [30.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s294"
+symbol = "iec/contacts/nc"
+at = [30.0, 40.0]
+tag = "=CNV+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s296"
+symbol = "iec/contacts/nc"
+at = [30.0, 64.0]
+tag = "=CNV+CAB-Q2"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s298"
+symbol = "iec/contacts/nc"
+at = [30.0, 88.0]
+tag = "=CNV+CAB-Q3"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s300"
+symbol = "iec/coils/relay"
+at = [30.0, 112.0]
+tag = "=CNV+CAB-K14"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s302"
+potential = "0V"
+at = [30.0, 136.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "s304"
+name = "B1:OUT"
+at = [90.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s305"
+symbol = "iec/coils/relay"
+at = [90.0, 40.0]
+tag = "=CNV+CAB-K13"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s307"
+potential = "0V"
+at = [90.0, 64.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "s309"
+name = "B2:OUT"
+at = [130.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s311"
+symbol = "iec/coils/relay"
+at = [130.0, 40.0]
+tag = "=CNV+CAB-K15"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s313"
+potential = "0V"
+at = [130.0, 64.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "s315"
+name = "B3:OUT"
+at = [170.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s317"
+symbol = "iec/coils/relay"
+at = [170.0, 40.0]
+tag = "=CNV+CAB-K16"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s319"
+potential = "0V"
+at = [170.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s321"
+potential = "+24V"
+at = [230.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s322"
+symbol = "iec/contacts/no"
+at = [230.0, 40.0]
+tag = "=CNV+CAB-K10"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s325"
+symbol = "iec/signalling/lamp_green"
+at = [230.0, 64.0]
+tag = "=CNV+CAB-H1"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s327"
+potential = "0V"
+at = [230.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s329"
+potential = "+24V"
+at = [270.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s330"
+symbol = "iec/contacts/no"
+at = [270.0, 40.0]
+tag = "=CNV+CAB-K13"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s333"
+symbol = "iec/signalling/lamp_amber"
+at = [270.0, 64.0]
+tag = "=CNV+CAB-H2"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s335"
+potential = "0V"
+at = [270.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s337"
+potential = "+24V"
+at = [310.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s338"
+symbol = "iec/contacts/nc"
+at = [310.0, 40.0]
+tag = "=CNV+CAB-K14"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s341"
+symbol = "iec/signalling/lamp_red"
+at = [310.0, 64.0]
+tag = "=CNV+CAB-H3"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s343"
+potential = "0V"
+at = [310.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s345"
+potential = "+24V"
+at = [350.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s346"
+symbol = "iec/contacts/no"
+at = [350.0, 40.0]
+tag = "=CNV+CAB-K15"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s349"
+symbol = "iec/signalling/lamp_amber"
+at = [350.0, 64.0]
+tag = "=CNV+CAB-H4"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s351"
+potential = "0V"
+at = [350.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s353"
+potential = "+24V"
+at = [390.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s354"
+symbol = "iec/contacts/no"
+at = [390.0, 40.0]
+tag = "=CNV+CAB-K16"
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "s357"
+strip = "=CNV+CAB-X3"
+name = "FULL"
+symbol = "terminal"
+at = [390.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s359"
+potential = "FULL.OUT"
+at = [390.0, 88.0]

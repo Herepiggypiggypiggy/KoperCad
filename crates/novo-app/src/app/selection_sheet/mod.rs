@@ -294,7 +294,10 @@ impl NovoApp {
         .height(560.0)
         .dockable()
         .show(ctx, |ui| {
-            ui.weak("Typing a value sets it on all of them");
+            super::window_help::add(
+                ui.ctx(),
+                "Typing a value sets it on every selected device. Each change is one undo step.",
+            );
             sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions)
         });
         self.wb.engineering.selection_sheet = state;

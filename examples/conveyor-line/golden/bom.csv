@@ -1,0 +1,31 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,3,Generic,CABLE-2X0.75,CABLE-2X0.75,Sensor cable 2x0.75 mm²,21,"=""=CNV-W4, =CNV-W5, =CNV-W6"""
+2,3,Generic,CABLE-4G1.5,CABLE-4G1.5,Motor cable 4G1.5 mm²,34,"=""=CNV-W1, =CNV-W2, =CNV-W3"""
+3,1,Generic,CABLE-5G2.5,CABLE-5G2.5,Power cable 5G2.5 mm²,12,"=""=CNV-W0"""
+4,3,Generic,CONT-3P-9A-24VDC,CONT-3P-9A-24VDC,"Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC",,"=""=CNV+CAB-K1, =CNV+CAB-K2, =CNV+CAB-K3"""
+5,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=CNV+CAB-S0"""
+6,2,Generic,LAMP-22MM-AM-24V,LAMP-22MM-AM-24V,"Pilot light 22 mm, amber, LED, 24 V",,"=""=CNV+CAB-H2, =CNV+CAB-H4"""
+7,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=CNV+CAB-H1"""
+8,1,Generic,LAMP-22MM-RD-24V,LAMP-22MM-RD-24V,"Pilot light 22 mm, red, LED, 24 V",,"=""=CNV+CAB-H3"""
+9,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=CNV+CAB-Q10"""
+10,2,Generic,MOTOR-1.1KW-4P-IE3,MOTOR-1.1KW-4P-IE3,"Three phase induction motor 1.1 kW, 4 pole, IE3, geared",,"=""=CNV+FLD-M1, =CNV+FLD-M2"""
+11,1,Generic,MOTOR-2.2KW-4P-IE3,MOTOR-2.2KW-4P-IE3,"Three phase induction motor 2.2 kW, 4 pole, IE3",,"=""=CNV+FLD-M3"""
+12,2,Generic,MPCB-2.5-4A,MPCB-2.5-4A,"Motor protection circuit breaker, 2.5 to 4 A, with trip contact",,"=""=CNV+CAB-Q1, =CNV+CAB-Q2"""
+13,1,Generic,MPCB-4-6.3A,MPCB-4-6.3A,"Motor protection circuit breaker, 4 to 6.3 A, with trip contact",,"=""=CNV+CAB-Q3"""
+14,1,Generic,PB-22MM-GN-1NO,PB-22MM-GN-1NO,"Push button 22 mm, green, 1 NO",,"=""=CNV+CAB-S2"""
+15,1,Generic,PB-22MM-RD-1NC,PB-22MM-RD-1NC,"Push button 22 mm, red, 1 NC",,"=""=CNV+CAB-S1"""
+16,3,Generic,PHOTO-RET-NO,PHOTO-RET-NO,"Photoelectric sensor, retro-reflective, 2-wire DC switching output, NO, 5 m",,"=""=CNV+FLD-B1, =CNV+FLD-B2, =CNV+FLD-B3"""
+17,1,Generic,PSU-24V-5A,PSU-24V-5A,"Power supply 24 V DC, 5 A, 230 V AC input, DIN rail",,"=""=CNV+CAB-G1"""
+18,5,Generic,RELAY-1CO-24VDC,RELAY-1CO-24VDC,"Interface relay 1 changeover, 24 V DC coil",,"=""=CNV+CAB-K10, =CNV+CAB-K13, =CNV+CAB-K14, =CNV+CAB-K15, =CNV+CAB-K16"""
+19,1,Generic,SD-3P-32A,SD-3P-32A,"Switch-disconnector 3 pole, 32 A, lockable handle",,"=""=CNV+CAB-Q0"""
+20,2,Generic,TIMER-ON-24VDC,TIMER-ON-24VDC,"Timing relay, on-delay 0.1 to 30 s, 24 V DC",,"=""=CNV+CAB-K11, =CNV+CAB-K12"""
+21,20,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=CNV+CAB-X0:L1, =CNV+CAB-X0:L2, =CNV+CAB-X0:L3, =CNV+CAB-X0:N, =CNV+CAB-X1:1U, =CNV+CAB-X1:1V, =CNV+CAB-X1:1W, =CNV+CAB-X1:2U, =CNV+CAB-X1:2V, =CNV+CAB-X1:2W, =CNV+CAB-X1:3U, =CNV+CAB-X1:3V, =CNV+CAB-X1:3W, =CNV+CAB-X2:B1+, =CNV+CAB-X2:B1S, =CNV+CAB-X2:B2+, =CNV+CAB-X2:B2S, =CNV+CAB-X2:B3+, =CNV+CAB-X2:B3S, =CNV+CAB-X3:FULL"
+22,4,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=CNV+CAB-X0:PE, =CNV+CAB-X1:1PE, =CNV+CAB-X1:2PE, =CNV+CAB-X1:3PE"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",4,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4"
+"=""+CAB""",4,,"Lock nut M20, 24 mm across flats",typical,"e1, e2, e3, e4"
+"=""+CAB""",3,,"Cable gland M12, clamps 3 to 6.5 mm, pitch 1.5 mm",typical,"e5, e6, e7"
+"=""+CAB""",3,,"Lock nut M12, 15 mm across flats",typical,"e5, e6, e7"
