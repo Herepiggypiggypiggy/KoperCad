@@ -1,0 +1,39 @@
+@title Heat panel: the Colours choice repaints the scale, no violet by default
+@area 3D
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# After a Quick run the temperature key is blue to yellow (Cividis, the default, no violet). Scale > Colours offers Ember (the earlier violet to cream ramp) and Grey; the choice repaints the key at once and is kept per user.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+wait 30
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 45
+shot colours-cividis
+check_layout
+click_text Scale
+wait 10
+expect "Colours"
+click_text Ember
+wait 20
+shot colours-ember
+check_layout
+click_text Grey
+wait 20
+shot colours-grey
+check_layout

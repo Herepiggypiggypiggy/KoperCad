@@ -7,6 +7,8 @@ use super::*;
 pub enum LabelKind {
     /// The tag of a device's symbol.
     DeviceTag,
+    /// The strip tag drawn beside the first terminal in a run.
+    StripTag,
     /// The name of a terminal on a strip (`1`, `PE`).
     TerminalName,
     /// The name of an interruption point.
@@ -16,8 +18,7 @@ pub enum LabelKind {
     Potential,
     Literal,
     Property,
-    /// Text the canvas adds itself (a symbol's art text, the strip name):
-    /// shown, not edited by double click.
+    /// Fixed text from a symbol's artwork.
     Fixed,
     /// A cross-reference note next to a symbol (text or a contact table's
     /// text): not edited by double click, but dragged by hand
@@ -204,6 +205,16 @@ impl PageScene {
             // draws it; everything after is the canvas's own text.
             AnyId::Symbol(s) => {
                 let sym = project.symbol(s)?;
+                if self.strip_tag_slots.get(&s) == Some(&index)
+                    && let SymbolRole::Terminal { terminals } = &sym.role
+                    && let Some(terminal) = terminals.first().and_then(|t| project.terminal(*t))
+                {
+                    return Some(LabelHit {
+                        owner: AnyId::Device(terminal.strip),
+                        text: None,
+                        kind: LabelKind::StripTag,
+                    });
+                }
                 let has_record = project.texts_of(s).into_iter().any(|t| {
                     project
                         .text(t)

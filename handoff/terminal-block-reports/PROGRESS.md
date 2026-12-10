@@ -1,0 +1,1 @@
+- 2026-12-10: blocks engine, BOM count, query column, 7 tests (crates/novo-reports/tests/terminal_blocks.rs).
