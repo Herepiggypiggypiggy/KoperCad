@@ -1,0 +1,18 @@
+@title Protection > Map: a breaker with a short-time delay upstream is selective by time
+@area Check
+# The main breaker has an electronic trip unit (short-time delay 0.3 s, withstand 20 kA): its cell on the Map says "by time delay (estimate)".
+open qa/fixtures/time-selectivity.kopercad
+wait 20
+key ctrl+k
+wait 4
+text "Protection: curves"
+wait 6
+key Enter
+wait 20
+click_text "Map"
+wait 8
+shot protection-map-time-delay
+expect "by time delay"
+expect "Selective"
+check_layout
+check_blank protection-map-time-delay

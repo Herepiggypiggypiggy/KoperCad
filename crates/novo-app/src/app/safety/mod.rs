@@ -24,6 +24,7 @@ pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
 mod stopping;
+mod stopping_sim;
 #[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
@@ -248,6 +249,13 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Pick the risk graph for the required performance level, describe each \
+subsystem (category, channel parts with MTTFd or B10d, DCavg, CCF) and read PFHd and the achieved \
+PL against the requirement. A calculation aid, not a certification. Copy as text puts the result \
+in the documentation.",
+                );
                 super::window_help::add(
                     ctx,
                     "PFHd of categories 2 to 4 is a model (estimate). The two-channel formula is \

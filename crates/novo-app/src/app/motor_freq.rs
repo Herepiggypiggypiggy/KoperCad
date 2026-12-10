@@ -221,6 +221,12 @@ impl super::NovoApp {
         super::panel::dialog(ctx, "Motor at variable frequency", [620.0, 600.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Torque-speed curves of a motor of the drawing on a V/f drive, with the \
+breakdown torque, the torque within a current limit and the field weakening region. The motor \
+circuit is fitted to the nameplate, so it is an estimate, not a measurement.",
+                );
                 let Some(symbol) = state.motor else {
                     ui.weak("The project has no motor. Place one and give it a power (kW).");
                     return;

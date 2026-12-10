@@ -1,0 +1,10 @@
+@title Start: on a first run the examples tile says to start with the motor starter (one line), footer clear of the status line
+@area Start
+# First run (no recent projects): the examples tile says "Start with the motor starter" under its title, there is no extra tile, so the left column is no taller than before and the Ctrl K footer stays clear of the status line. The caption is painted by hand and is not in the text tree: the shot shows it, check_layout checks the fit.
+expect "Open example"
+shot first-run-start
+check_layout
+open_starter_example
+wait 20
+expect "Main circuit"
+shot starter-opened

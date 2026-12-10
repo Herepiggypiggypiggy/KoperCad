@@ -72,6 +72,11 @@ pub struct Cell {
     /// The limit the maker's table states for the pair, kA (not for `T`).
     pub table_limit_ka: Option<f64>,
     pub class: CellClass,
+    /// The upstream device has a short-time delay: where the pair is
+    /// selective it is by time, up to the upstream `Icw`.
+    pub by_delay: bool,
+    /// That `Icw` of the upstream device, kA, when entered.
+    pub icw_ka: Option<f64>,
 }
 
 impl Cell {
@@ -205,6 +210,8 @@ fn cell(
                 _ => None,
             }),
         class,
+        by_delay: study.devices[up].short_time,
+        icw_ka: u.icw_a.map(|a| a / 1000.0),
     }
 }
 

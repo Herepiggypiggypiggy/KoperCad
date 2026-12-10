@@ -66,6 +66,7 @@ fn builder(id: &str) -> Option<Build> {
         "file.example_hall" => Box::new(example::hall::build_hall_example),
         "file.example_conveyor" => Box::new(example::conveyor::build_conveyor_example),
         "file.example_filling" => Box::new(example::filling::build_filling_example),
+        "file.example_site" => Box::new(example::site::build_site_example),
         "file.new_crane" => Box::new(|doc| {
             template::crane::build_crane_template_on(
                 doc,

@@ -57,6 +57,8 @@ pub struct Built {
     pub enclosure: String,
     /// Plate fill with that enclosure, 0..1.
     pub fill: Option<f64>,
+    /// Every section, the first one included.
+    pub sections: Vec<SectionBuilt>,
 }
 
 enum Ref {
@@ -99,11 +101,12 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
         })
         .map_err(BuildError::Model)?;
     let () = result;
-    let (enclosure, fill) = chosen.expect("the closure ran")?;
+    let sections = chosen.expect("the closure ran")?;
     Ok(Built {
         changes,
-        enclosure,
-        fill,
+        enclosure: sections[0].enclosure.clone(),
+        fill: sections[0].fill,
+        sections,
     })
 }
 
@@ -161,22 +164,68 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
 
     for page in &ex.pages {
         kit.on(pages[page.name.as_str()]);
-        for block in spec.drawing.blocks.iter().filter(|bl| {
-            let Block::Supply { page: p, .. } = bl;
-            *p == page.name
-        }) {
-            let Block::Supply { strip, mm2, .. } = block;
+        for block in spec
+            .drawing
+            .blocks
+            .iter()
+            .filter(|bl| bl.page() == page.name)
+        {
             let named = |n: &str| pots.get(n).copied();
             let p = Pots {
-                l1: named("L1").expect("a supply block needs L1"),
-                l2: named("L2").expect("a supply block needs L2"),
-                l3: named("L3").expect("a supply block needs L3"),
-                n: named("N").expect("a supply block needs N"),
-                pe: named("PE").expect("a supply block needs PE"),
-                p24: named("+24V").expect("a supply block needs +24V"),
-                p0: named("0V").expect("a supply block needs 0V"),
+                l1: named("L1").expect("a block needs L1"),
+                l2: named("L2").expect("a block needs L2"),
+                l3: named("L3").expect("a block needs L3"),
+                n: named("N").expect("a block needs N"),
+                pe: named("PE").expect("a block needs PE"),
+                p24: named("+24V").expect("a block needs +24V"),
+                p0: named("0V").expect("a block needs 0V"),
             };
-            b::supply_page(&mut kit, &p, &cab, &ex.plant, strips[strip.as_str()], *mm2)?;
+            let at = |l: &Option<String>| match l {
+                Some(l) => format!("{}{l}", ex.plant),
+                None => cab.clone(),
+            };
+            match block {
+                Block::Supply {
+                    strip,
+                    mm2,
+                    location,
+                    ..
+                } => b::supply_page(
+                    &mut kit,
+                    &p,
+                    &at(location),
+                    &ex.plant,
+                    strips[strip.as_str()],
+                    *mm2,
+                )?,
+                Block::Dol {
+                    strip,
+                    n,
+                    x,
+                    what,
+                    kw,
+                    cable_m,
+                    mm2,
+                    location,
+                    field,
+                    ..
+                } => b::dol_feeder(
+                    &mut kit,
+                    &p,
+                    &at(location),
+                    &format!("{}{}", ex.plant, field.as_deref().unwrap_or("+FLD")),
+                    &ex.plant,
+                    strips[strip.as_str()],
+                    &b::Dol {
+                        n: *n,
+                        x: *x,
+                        what,
+                        kw: *kw,
+                        cable_m: *cable_m,
+                        mm2: mm2.unwrap_or(1.5),
+                    },
+                )?,
+            }
         }
         for e in spec
             .drawing
@@ -459,44 +508,126 @@ fn wire_end<'a>(refs: &BTreeMap<&str, Ref>, text: &'a str) -> End<'a> {
     }
 }
 
-/// The part of the finish that differs from the hand-written examples: the enclosure is the
-/// smallest standard size that holds the parts. Returns its name and the plate fill.
-fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f64>)> {
-    settle(tx)?;
-    // A generous plate to place on while the real size is worked out.
-    let (plate, mut enc) = enclosure((1100.0, 1100.0), (1200.0, 1200.0, 400.0));
-    enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
-    let cab = crate::gallery::prepare_cabinet(tx, &spec.example.cabinet, plate, &enc)?;
+/// One section of the cabinet as it was built.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SectionBuilt {
+    /// The section's location (`+CAB2`).
+    pub location: String,
+    /// Name of the standard enclosure chosen for it.
+    pub enclosure: String,
+    /// Plate fill with that enclosure, 0..1.
+    pub fill: Option<f64>,
+    /// Devices that belong to the section.
+    pub devices: usize,
+}
 
+/// The settings one section is derived with.
+struct Section<'a> {
+    location: &'a str,
+    description: &'a str,
+    free_space: f64,
+    auto_entries: bool,
+    entries: &'a [crate::spec::EntrySpec],
+    busbar_a: Option<f64>,
+}
+
+/// The sections of the cabinet in order: the example's own cabinet, then `[[section]]`.
+fn sections(spec: &Spec) -> Vec<Section<'_>> {
+    let first = Section {
+        location: &spec.example.cabinet,
+        description: "Control cabinet",
+        free_space: spec.cabinet.free_space,
+        auto_entries: spec.cabinet.auto_entries && spec.cabinet.entries.is_empty(),
+        entries: &spec.cabinet.entries,
+        busbar_a: None,
+    };
+    let more = spec.cabinet.sections.iter().map(|s| Section {
+        location: &s.location,
+        description: if s.description.is_empty() {
+            "Control cabinet section"
+        } else {
+            &s.description
+        },
+        free_space: s.free_space.unwrap_or(spec.cabinet.free_space),
+        auto_entries: s.auto_entries && s.entries.is_empty(),
+        entries: &s.entries,
+        busbar_a: s.busbar_a,
+    });
+    std::iter::once(first).chain(more).collect()
+}
+
+/// The part of the finish that differs from the hand-written examples: every section's enclosure
+/// is the smallest standard size that holds its parts. Returns what was chosen per section.
+fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>> {
+    settle(tx)?;
+    let mut built = Vec::new();
+    let all = sections(spec);
+    // Every section gets its structure and a generous plate first, so devices of a section that is
+    // not planned yet are not read as being in the field.
+    let mut ids = Vec::new();
+    for sec in &all {
+        let (plate, mut enc) = enclosure((1100.0, 1100.0), (1200.0, 1200.0, 400.0));
+        enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
+        let id = crate::gallery::prepare_cabinet(tx, sec.location, plate, &enc)?;
+        tx.update::<novo_core::Structure>(id, |s| s.description = sec.description.into())?;
+        ids.push(id);
+    }
+    for (sec, cab) in all.iter().zip(ids) {
+        built.push(finish_section(tx, spec, sec, cab)?);
+    }
+    state_supply(tx, spec)?;
+    state_extras(tx, spec)?;
+    if !spec.example.safety_functions.is_empty() {
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            novo_checks::safety::encode(&spec.example.safety_functions),
+        )?;
+    }
+    Ok(built)
+}
+
+fn finish_section(
+    tx: &mut Tx<'_>,
+    spec: &Spec,
+    sec: &Section<'_>,
+    cab: novo_core::StructureId,
+) -> ModelResult<SectionBuilt> {
     let mut catalog = EnclosureCatalog::new();
     catalog.add_starter();
     let request = SizingRequest {
-        free_space: spec.cabinet.free_space,
+        free_space: sec.free_space,
         duct_allowance: spec.cabinet.duct_allowance,
         ambient_max: spec.cabinet.ambient_max_c,
         inside_max: spec.cabinet.inside_max_c,
         ..SizingRequest::default()
     };
     let devices = sizing_devices(tx.project(), cab);
+    let device_count = devices.len();
     let rec = recommend(&devices, &catalog, &request);
     let Some(size) = rec.enclosure else {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
-            reason: "no standard enclosure holds the parts of this example".into(),
+            reason: format!(
+                "no standard enclosure holds the parts of section {}; split it in two sections",
+                sec.location
+            ),
         });
     };
     // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
     // standard size that routes clean (`gallery::plan_cabinet_with`).
     clear_plan(tx, cab)?;
     crate::gallery::plan_cabinet_with(tx, cab, &request)?;
-    if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean(tx.project()) {
+    if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean_for(tx.project(), cab) {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
-            reason: "the rules planner cannot place and route the parts in any standard enclosure"
-                .into(),
+            reason: format!(
+                "the rules planner cannot place and route the parts of section {} in any standard enclosure",
+                sec.location
+            ),
         });
     }
-    if spec.cabinet.auto_entries && spec.cabinet.entries.is_empty() {
+    if sec.auto_entries {
         add_entries(tx, cab)?;
     }
     let used = load(tx.project(), cab)
@@ -511,7 +642,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         .unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
-        for e in &spec.cabinet.entries {
+        for e in sec.entries {
             tx.set_property(
                 cab,
                 novo_layout::entries::key(&e.name),
@@ -520,21 +651,89 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
                 )),
             )?;
         }
-    }
-    state_supply(tx, spec)?;
-    state_extras(tx, spec)?;
-    if !spec.example.safety_functions.is_empty() {
-        novo_checks::standards::set_info_property(
-            tx,
-            novo_checks::safety::FUNCTIONS_KEY,
-            novo_checks::safety::encode(&spec.example.safety_functions),
-        )?;
+        if let Some(amps) = sec.busbar_a {
+            add_busbar(tx, cab, amps)?;
+        }
     }
     let fill = sizes
         .iter()
         .find(|s| s.name == used)
         .and_then(|s| recommend(&devices, &one(s), &request).fill);
-    Ok((used, fill))
+    Ok(SectionBuilt {
+        location: sec.location.to_string(),
+        enclosure: used,
+        fill,
+        devices: device_count,
+    })
+}
+
+/// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
+/// place of the plate (the place the Cabinet workspace's Add busbar picks). Sections that all carry
+/// one are the inter-section busbar: the same potentials run through every one of them.
+fn add_busbar(tx: &mut Tx<'_>, cab: novo_core::StructureId, amps: f64) -> ModelResult<()> {
+    use novo_core::{RailKind, Value};
+    let Some(layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let usable = layout.plate.usable();
+    let (width, thickness) = (30.0, 10.0);
+    let half = width / 2.0;
+    let on_plate = layout.on_plate();
+    let band = novo_layout::RAIL_BAND_MM / 2.0;
+    let free = |r: novo_layout::Rect| {
+        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+            && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
+            && !layout.rails.iter().any(|x| {
+                let b = if x.vertical {
+                    novo_layout::Rect {
+                        x: x.x - band,
+                        y: x.y,
+                        w: 2.0 * band,
+                        h: x.length,
+                    }
+                } else {
+                    novo_layout::Rect {
+                        x: x.x,
+                        y: x.y - band,
+                        w: x.length,
+                        h: 2.0 * band,
+                    }
+                };
+                b.overlaps(&r)
+            })
+    };
+    let length = (usable.w / 2.0).clamp(50.0, 400.0);
+    let mut y = usable.y + half;
+    while y <= usable.y + usable.h - half {
+        let mut x = usable.x;
+        while x + length <= usable.right() + 1e-9 {
+            let rect = novo_layout::Rect {
+                x,
+                y: y - half,
+                w: length,
+                h: 2.0 * half,
+            };
+            if free(rect) {
+                let id = tx.add_rail(cab, x, y, length, RailKind::Busbar)?;
+                tx.update::<novo_core::Rail>(id, |r| {
+                    r.width = width;
+                    r.height = thickness;
+                    r.properties
+                        .insert("busbar.material".into(), Value::Text("copper".into()));
+                    r.properties.insert("busbar.bars".into(), Value::Int(3));
+                    r.properties
+                        .insert("busbar.current_a".into(), Value::Float(amps));
+                })?;
+                return Ok(());
+            }
+            x += 25.0;
+        }
+        y += 5.0;
+    }
+    Err(novo_core::ModelError::Refused {
+        what: "Busbar".into(),
+        reason: "no free place on the plate for the busbar".into(),
+    })
 }
 
 /// A catalog of one size, to read the plate fill of the size that was used.
@@ -551,7 +750,26 @@ fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> 
         .and_then(|s| s.plate);
     let bottom = plate.map_or((0.0, 0.0), |p| (p.width / 2.0, p.height));
     let mut needs = Vec::new();
-    let all: Vec<_> = tx.project().cables().map(|c| c.id).collect();
+    // The cables that reach this section: one end is a part of it.
+    let mine = novo_layout::model::belonging(tx.project(), cab)
+        .iter()
+        .map(|d| d.id)
+        .collect::<std::collections::BTreeSet<_>>();
+    let all: Vec<_> = tx
+        .project()
+        .cables()
+        .filter(|c| {
+            c.cores.iter().filter_map(|k| k.wire).any(|w| {
+                tx.project().wire(w).is_some_and(|w| {
+                    [w.from, w.to].into_iter().any(|e| {
+                        novo_layout::entry_project::owner(tx.project(), e)
+                            .is_some_and(|d| mine.contains(&d))
+                    })
+                })
+            })
+        })
+        .map(|c| c.id)
+        .collect();
     for id in all {
         let (x, y) = leaving
             .iter()

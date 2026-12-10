@@ -297,6 +297,22 @@ fn build_spec_folder(
         )),
     )
     .map_err(write_error)?;
+    if built.sections.len() > 1 {
+        for sec in &built.sections {
+            writeln!(
+                out,
+                "  section {}: {} devices, enclosure {}{}",
+                sec.location,
+                sec.devices,
+                sec.enclosure,
+                sec.fill.map_or(String::new(), |f| format!(
+                    ", plate fill {:.0} %",
+                    f.max(0.0) * 100.0
+                )),
+            )
+            .map_err(write_error)?;
+        }
+    }
     if output.exists() {
         return Err(Failure::new(
             exit::WRITE,
