@@ -14,8 +14,8 @@ click_text "Motor starters"
 wait 10
 click_text "Simulate"
 wait 20
-shot window
-expect "Simulate motor start"
+shot both-windows
 expect "Calculations"
-expect "Peak line current"
+expect "Simulation"
+expect "Line current curve"
 check_layout
