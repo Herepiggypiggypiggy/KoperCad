@@ -163,6 +163,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::LoneInterruption,
             ProblemKind::AmbiguousInterruption,
             ProblemKind::PotentialConflict,
+            ProblemKind::SourceInterlock,
             ProblemKind::ZeroLengthWire,
             ProblemKind::WireOverlap,
             ProblemKind::OpenWire,
