@@ -56,8 +56,9 @@ pub(super) enum EditWindow {
     /// The jumper group to give the targets.
     Jumper(u32),
     Style,
-    /// The strip's tag as typed, e.g. `=G1+CAB1-X1`.
-    StripTag(String),
+    /// The strip's tag as typed, e.g. `=G1+CAB1-X1`, and whether the field
+    /// still has to take the keyboard (the first frame).
+    StripTag(String, bool),
 }
 
 /// State of the strip editor in the Terminals drawer.
@@ -241,7 +242,7 @@ impl NovoApp {
                     .document()
                     .and_then(|d| d.project().device(strip).map(|d| d.tag.to_string()))
                     .unwrap_or_default();
-                self.wb.terminal_edit.window = Some(EditWindow::StripTag(tag));
+                self.wb.terminal_edit.window = Some(EditWindow::StripTag(tag, true));
             }
             "terminal.style" => self.wb.terminal_edit.window = Some(EditWindow::Style),
             "terminal.restore_declined" => {
@@ -478,7 +479,7 @@ impl NovoApp {
                 EditWindow::Level(_) => ("Terminal level", "terminal_level"),
                 EditWindow::Jumper(_) => ("Terminal jumper", "terminal_jumper"),
                 EditWindow::Style => ("Strip style", "terminal_style"),
-                EditWindow::StripTag(_) => ("Rename strip", "terminal_strip_tag"),
+                EditWindow::StripTag(..) => ("Rename strip", "terminal_strip_tag"),
             };
             super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
@@ -654,7 +655,7 @@ one undo step.",
                                 }
                             });
                         }
-                        EditWindow::StripTag(text) => {
+                        EditWindow::StripTag(text, focus) => {
                             super::window_help::add(
                                 ui.ctx(),
                                 "Location and function follow the new tag; terminals and wires stay",
@@ -662,6 +663,15 @@ one undo step.",
                             ui.horizontal_wrapped(|ui| {
                                 ui.label("Tag");
                                 let field = ui.text_edit_singleline(text);
+                                // Ask for the keyboard until the field has it (the
+                                // dock can move the window on its first frames).
+                                if *focus {
+                                    if field.has_focus() {
+                                        *focus = false;
+                                    } else {
+                                        field.request_focus();
+                                    }
+                                }
                                 let enter = field.lost_focus()
                                     && ui.input(|i| i.key_pressed(egui::Key::Enter));
                                 if novo_theme::widgets::primary_button(ui, "Rename strip").clicked()
@@ -1160,7 +1170,7 @@ mod tests {
         d.app.wb.queued.push("terminal.rename_strip");
         d.frame();
         assert!(
-            matches!(&d.app.wb.terminal_edit.window, Some(EditWindow::StripTag(t)) if *t == old)
+            matches!(&d.app.wb.terminal_edit.window, Some(EditWindow::StripTag(t, _)) if *t == old)
         );
         let before = d.app.backend.document().unwrap().undo_depth();
         let ok = d.app.rename_strip(x1, "-X9");
