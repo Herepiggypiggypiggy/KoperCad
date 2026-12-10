@@ -144,3 +144,31 @@ fn the_star_delta_and_soft_starter_macros_are_not_pairs() {
         assert!(interlock_problems(&placed(name)).is_empty(), "{name}");
     }
 }
+
+#[test]
+fn the_autotransformer_starter_is_a_pair_through_its_winding_and_needs_its_interlock() {
+    // -K2 feeds the winding, -K3 runs straight to the motor: both are fed from
+    // the line contactor, so they meet the load only through the autotransformer.
+    let mut doc = placed("Autotransformer starter");
+    assert!(interlock_problems(&doc).is_empty());
+    remove_break_contact(&mut doc, "-K2");
+    let found = interlock_problems(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("-K3") && found[0].contains("-K2"),
+        "{}",
+        found[0]
+    );
+    remove_break_contact(&mut doc, "-K3");
+    assert!(interlock_problems(&doc)[0].contains("neither"));
+}
+
+#[test]
+fn the_autotransformer_symbol_is_a_three_phase_transformer_for_the_simulation() {
+    let lib = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let s = lib
+        .get("iec/transformers/autotransformer_3ph")
+        .expect("symbol");
+    let ids: Vec<&str> = s.connections.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["1U", "1V", "1W", "2U", "2V", "2W"]);
+}
