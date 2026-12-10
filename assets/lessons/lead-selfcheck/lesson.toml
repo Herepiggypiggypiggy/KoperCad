@@ -1,0 +1,29 @@
+# Lead self-check (stub): unhinted, scored as a plain list of gates met.
+format = 1
+id = "lead-selfcheck"
+version = 1
+status = "draft"
+kind = "selfcheck"
+grade = ["checks"]
+title = "Lead self-check"
+title_nl = "Zelftoets Lead"
+summary = "No hints: repair the drawing until the engine's gates are met."
+summary_nl = "Zonder hints: herstel de tekening tot de poorten van de engine gehaald zijn."
+track = "start"
+order = 910
+level = "beginner"
+minutes = 15
+project = "@example"
+
+[[step]]
+id = "checks-clean"
+title = "Design checks clean"
+title_nl = "Ontwerpcontroles schoon"
+text = """
+Open the design checks and fix what they report. No hints are given; the engine scores the gates met.
+"""
+text_nl = """
+Open de ontwerpcontroles en herstel wat ze melden. Er zijn geen hints; de engine telt de gehaalde poorten.
+"""
+expect = { gate = "checks" }
+manual = "graded by the engine on the learner's own project"

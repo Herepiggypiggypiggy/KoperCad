@@ -92,6 +92,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["waterzuivering voorbeeld", "water voorbeeld"],
     ),
     nl(
+        "file.example_hall",
+        &[],
+        &["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"],
+    ),
+    nl(
         "file.new_crane",
         &[],
         &["nieuw kraan", "kraan sjabloon", "kraanproject"],
@@ -194,6 +199,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "help.learn",
         &["leren", "les"],
         &["leren", "training", "cursus", "uitleg"],
+    ),
+    nl(
+        "help.design_review",
+        &["ontwerpreview"],
+        &["ontwerpreview", "review", "fouten zoeken", "bevindingen"],
     ),
     nl("learn.next", &[], &["les volgende stap", "les verder"]),
     nl("learn.back", &[], &["les vorige stap", "les terug"]),

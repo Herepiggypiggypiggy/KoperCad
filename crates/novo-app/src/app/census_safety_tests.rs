@@ -14,6 +14,7 @@ const FILES: &[&str] = &[
     "safety/mod",
     "safety/calc",
     "safety/functions",
+    "safety/spec_ui",
     "safety/report",
     "protection/mod",
     "calculations/mod",

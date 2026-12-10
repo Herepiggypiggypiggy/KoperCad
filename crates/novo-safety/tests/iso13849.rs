@@ -174,3 +174,97 @@ fn an_mttfd_of_zero_is_capped_in_the_two_channel_categories_too() {
         assert!(!r.problems.is_empty(), "{cat:?}");
     }
 }
+
+// Wear-out and test interval (IFA Report 2/2017 examples 17 and 18; Siemens contactor case).
+#[test]
+fn wear_out_matches_the_ifa_examples() {
+    // Example 17: make contact B10d 1e5 at 21,120 operations a year: 4.7 y, replace.
+    let t = wear_out_years(1e5, 21_120.0);
+    assert!((t - 4.7).abs() < 0.05, "got {t}");
+    assert!((replace_after_years(1e5, 21_120.0) - t).abs() < 1e-12);
+    // Example 18: B10d 1e5 at 5,840 operations a year: 17.1 y.
+    assert!((wear_out_years(1e5, 5_840.0) - 17.1).abs() < 0.05);
+}
+
+#[test]
+fn replacement_is_never_later_than_the_20_year_mission() {
+    // Siemens case: B10d 1.37e6, 52 operations a year: wear-out 26,300 y, replace at 20 y.
+    assert!(wear_out_years(1.37e6, 52.0) > 26_000.0);
+    assert_eq!(replace_after_years(1.37e6, 52.0), 20.0);
+    assert_eq!(replace_after_years(1e5, 0.0), 20.0);
+}
+
+#[test]
+fn category_2_test_rate_is_100_times_the_demand_rate() {
+    // One demand an hour: test at least every 36 s.
+    assert!((cat2_max_test_interval_hours(1.0) - 0.01).abs() < 1e-12);
+    assert!(cat2_max_test_interval_hours(0.0).is_infinite());
+}
+
+// Worked examples of IFA Report 2/2017 (chapter 8), own inputs and wording.
+fn two_channel(cat: Category, c1: &[f64], c2: &[f64], dc: f64, ccf: u32) -> Subsystem {
+    let parts = |v: &[f64]| v.iter().map(|y| Component::new("p", *y)).collect();
+    Subsystem {
+        name: "ifa".into(),
+        category: cat,
+        channel1: parts(c1),
+        channel2: parts(c2),
+        dc_avg_percent: dc,
+        ccf_score: ccf,
+    }
+}
+
+#[test]
+fn ifa_example_17_caps_each_channel_before_symmetrising() {
+    // Unequal channels as in example 17 (one capped at 100 y, the other 34.5 y).
+    let r = two_channel(
+        Category::C3,
+        &[473.0, 40.0],
+        &[3000.0, 100.0, 140.0],
+        62.0,
+        65,
+    )
+    .calculate();
+    assert!(r.mttfd_years < 70.0, "got {}", r.mttfd_years);
+    let r = two_channel(Category::C3, &[3940.0], &[25.4], 66.2, 65).calculate();
+    // Example 18: 3,940 y caps to 100 first; symmetrised value is 70 y.
+    assert!((r.mttfd_years - 70.0).abs() < 0.5, "got {}", r.mttfd_years);
+    assert_eq!(r.pl, PerformanceLevel::D);
+    // Whole function PFHd 1.6e-7 in the report.
+    assert!(rel(r.pfhd, 1.6e-7) < 0.25, "got {}", r.pfhd);
+}
+
+#[test]
+fn ifa_example_17_low_dc_pfhd_is_not_pessimistic() {
+    // Subsystem with MTTFd 68.9 y, DC 60 %, CCF 65: report about 1.5e-7.
+    let r = sub(Category::C3, 68.9, 60.0, 65).calculate();
+    assert!(rel(r.pfhd, 1.5e-7) < 0.12, "got {}", r.pfhd);
+    assert_eq!(r.pl, PerformanceLevel::D);
+}
+
+#[test]
+fn ifa_example_21_category_3_reaches_pl_e() {
+    // MTTFd 84 y, DC 99 %, CCF 70: sensor and actuator PFHd 3.0e-8.
+    let r = sub(Category::C3, 84.0, 99.0, 70).calculate();
+    assert!(rel(r.pfhd, 3.0e-8) < 0.15, "got {}", r.pfhd);
+    assert_eq!(r.pl, PerformanceLevel::E);
+    // Not with medium diagnostics: PL e stays out of reach.
+    assert!(sub(Category::C3, 84.0, 90.0, 70).calculate().pl <= PerformanceLevel::D);
+}
+
+#[test]
+fn ifa_example_22_muting_is_pl_d() {
+    let r = sub(Category::C3, 35.0, 60.0, 65).calculate();
+    assert!(rel(r.pfhd, 5.2e-7) < 0.15, "got {}", r.pfhd);
+    assert_eq!(r.pl, PerformanceLevel::D);
+}
+
+#[test]
+fn category_4_allows_2500_years_per_channel() {
+    let r = sub(Category::C4, 1000.0, 99.0, 70).calculate();
+    assert_eq!(r.mttfd_years, 1000.0);
+    let r = sub(Category::C4, 9000.0, 99.0, 70).calculate();
+    assert_eq!(r.mttfd_years, 2500.0);
+    let r = sub(Category::C3, 9000.0, 99.0, 70).calculate();
+    assert_eq!(r.mttfd_years, 100.0);
+}

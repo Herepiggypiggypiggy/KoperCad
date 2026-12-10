@@ -294,6 +294,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::DROP),
         "Open water plant example",
     ),
+    row(
+        "file.example_hall",
+        d(&drawn::MOTOR),
+        "Open hall MCC example",
+    ),
     row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(
@@ -918,6 +923,11 @@ pub const TABLE: &[Presentation] = &[
     row("help.walkthrough", p(icons::KEYBOARD), "Fast keys card"),
     row("help.next_lesson", p(icons::GRADUATION_CAP), "Next lesson"),
     row("help.learn", p(icons::GRADUATION_CAP), "Learn"),
+    row(
+        "help.design_review",
+        p(icons::MAGNIFYING_GLASS),
+        "Design review",
+    ),
     row("learn.next", p(icons::CARET_RIGHT), "Lesson: next step"),
     row("learn.back", p(icons::CARET_LEFT), "Lesson: previous step"),
     row(

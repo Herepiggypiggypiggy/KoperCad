@@ -13,7 +13,8 @@ use std::fmt::Write as _;
 use eframe::egui;
 use novo_safety::{
     Category, Combined, Component, DISCLAIMER, Frequency, PerformanceLevel, Probability, Severity,
-    Subsystem, SubsystemResult, combine_series, mttfd_from_b10d, operations_per_year, required_pl,
+    Subsystem, SubsystemResult, combine_series, mttfd_from_b10d, operations_per_year,
+    replace_after_years, required_pl, wear_out_years,
 };
 use novo_theme::widgets;
 
@@ -23,7 +24,12 @@ pub(in crate::app) mod calc;
 pub(in crate::app) mod doc;
 mod functions;
 pub(in crate::app) mod report;
+mod stopping;
+#[cfg(test)]
+pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
+mod spec_ui;
+pub(in crate::app) mod validation_ui;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,6 +111,10 @@ pub(super) struct SafetyWindow {
     pub subsystems: Vec<SubsystemInput>,
     /// The functions bound to project devices, kept in the project.
     pub bound: functions::BoundFunctions,
+    /// Safe distance and safe stop section.
+    pub stopping: stopping::StopInputs,
+    /// 0: functions and calculator, 1: safe distance and stop.
+    pub view: usize,
 }
 
 impl Default for SafetyWindow {
@@ -122,6 +132,8 @@ impl Default for SafetyWindow {
                 SubsystemInput::new("Output (contactors)"),
             ],
             bound: Default::default(),
+            stopping: Default::default(),
+            view: 0,
         }
     }
 }
@@ -162,6 +174,11 @@ impl SafetyWindow {
                 r.pfhd,
                 r.pl
             );
+            for p in s.channel1.iter().chain(&s.channel2) {
+                if p.basis == PartBasis::B10d {
+                    let _ = writeln!(out, "    {}: {}", p.name, wear_text(p.value, self.nop()));
+                }
+            }
             for p in &r.problems {
                 let _ = writeln!(out, "    Problem: {}", p.message);
             }
@@ -171,6 +188,20 @@ impl SafetyWindow {
         }
         let _ = writeln!(out, "{DISCLAIMER}");
         out
+    }
+}
+
+/// Wear-out line of a part given by B10d: when to replace it.
+fn wear_text(b10d: f64, nop: f64) -> String {
+    let t10d = wear_out_years(b10d, nop);
+    if t10d >= 1.0e6 {
+        return "no wear-out limit (replace at 20 y, estimate)".to_owned();
+    }
+    let replace = replace_after_years(b10d, nop);
+    if t10d < 20.0 {
+        format!("wear-out {t10d:.1} y: replace after {replace:.1} y (estimate)")
+    } else {
+        format!("wear-out {t10d:.0} y: replace at 20 y (estimate)")
     }
 }
 
@@ -185,6 +216,9 @@ impl NovoApp {
                 if win.bound.dirty {
                     self.store_safety_functions(&win.bound.list);
                 }
+                if win.bound.validation.dirty {
+                    self.store_safety_validation(&win.bound.validation.list);
+                }
                 self.wb.engineering.safety = Some(win);
                 self.store_safety_calculator();
                 self.wb.engineering.safety = None;
@@ -193,6 +227,7 @@ impl NovoApp {
                 let mut win = SafetyWindow::default();
                 if let Some(d) = self.backend.document() {
                     calc::load(&mut win, d.project());
+                    win.stopping.load(d.project());
                 }
                 self.wb.engineering.safety = Some(win);
             }
@@ -215,6 +250,13 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ctx,
+                    "PFHd of categories 2 to 4 is a model (estimate). The two-channel formula is \
+                     calibrated to three worked examples of IFA Report 2/2017 (17, 21, 22), not to \
+                     the table of ISO 13849-1; values can differ from SISTEMA. Check functions that \
+                     matter with SISTEMA or the standard.",
+                );
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound
@@ -253,10 +295,21 @@ impl NovoApp {
                     }
                 });
                 ui.separator();
-                functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                ui.add_space(12.0);
+                widgets::segmented(
+                    ui,
+                    &mut win.view,
+                    &["Functions and calculator", "Safe distance and stop"],
+                );
                 ui.separator();
-                widgets::section_label(ui, "Calculator (not bound to devices)");
-                body(ui, &mut win, &mut copy);
+                if win.view == 1 {
+                    stopping::section(ui, &mut win.stopping, &mut copy);
+                } else {
+                    functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                    ui.separator();
+                    widgets::section_label(ui, "Calculator (not bound to devices)");
+                    body(ui, &mut win, &mut copy);
+                }
             });
         if let Some(i) = doc_action {
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {
@@ -291,10 +344,14 @@ impl NovoApp {
         if open {
             self.wb.engineering.safety = Some(win);
             self.commit_safety_functions(ctx);
+            self.commit_safety_validation(ctx);
             self.commit_safety_calculator(ctx);
         } else {
             if win.bound.dirty {
                 self.store_safety_functions(&win.bound.list);
+            }
+            if win.bound.validation.dirty {
+                self.store_safety_validation(&win.bound.validation.list);
             }
             self.wb.engineering.safety = Some(win);
             self.store_safety_calculator();
@@ -400,7 +457,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
     });
 }
 
-fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>) {
+fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f64) {
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
         ui.horizontal(|ui| {
@@ -419,6 +476,9 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>) {
                     .step(1.0)
                     .decimals(4),
             );
+            if p.basis == PartBasis::B10d {
+                ui.weak(wear_text(p.value, nop));
+            }
             if ui.button("Remove").clicked() {
                 remove = Some(i);
             }
@@ -482,9 +542,9 @@ fn subsystem(
                 novo_theme::kit::integer_field(ui, &mut s.ccf, "", 0..=100);
             });
             ui.label("Channel 1");
-            parts(ui, ("c1", index), &mut s.channel1);
+            parts(ui, ("c1", index), &mut s.channel1, nop);
             ui.label("Channel 2 (blank: same as channel 1)");
-            parts(ui, ("c2", index), &mut s.channel2);
+            parts(ui, ("c2", index), &mut s.channel2, nop);
             ui.label(format!(
                 "MTTFd {:.1} years, DCavg {:?}, PFHd {:.2e} /h, {}",
                 result.mttfd_years,
@@ -501,6 +561,29 @@ fn subsystem(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_worn_out_part_says_when_to_replace_it() {
+        assert_eq!(
+            wear_text(1e5, 21_120.0),
+            "wear-out 4.7 y: replace after 4.7 y (estimate)"
+        );
+        assert_eq!(
+            wear_text(1.37e6, 52.0),
+            "wear-out 26346 y: replace at 20 y (estimate)"
+        );
+        assert_eq!(
+            wear_text(1e5, 0.0),
+            "no wear-out limit (replace at 20 y, estimate)"
+        );
+        let mut w = SafetyWindow::default();
+        w.subsystems[0].channel1[0].basis = PartBasis::B10d;
+        w.subsystems[0].channel1[0].value = 1e5;
+        w.days = 220.0;
+        w.hours = 16.0;
+        w.cycle_s = 600.0;
+        assert!(w.text().contains("replace after 4.7 y"), "{}", w.text());
+    }
 
     #[test]
     fn the_risk_graph_gives_the_required_level() {

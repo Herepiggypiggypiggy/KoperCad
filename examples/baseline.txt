@@ -168,6 +168,30 @@ water-treatment-plant	9 Heat and airflow	done
 water-treatment-plant	10 Simulation	done
 water-treatment-plant	11 Norms and checks	done
 water-treatment-plant	12 Outputs and teaching	done
+production-hall-mcc	G-build	done
+production-hall-mcc	G-checks	done
+production-hall-mcc	G-wiring	done
+production-hall-mcc	G-parts	done
+production-hall-mcc	G-cabinet	done
+production-hall-mcc	G-heat	done
+production-hall-mcc	G-sim	done
+production-hall-mcc	G-plc	n/a
+production-hall-mcc	G-golden	done
+production-hall-mcc	G-outputs	done
+production-hall-mcc	G-visual	partial
+production-hall-mcc	G-docs	done
+production-hall-mcc	1 Structure	done
+production-hall-mcc	2 Pages	partial
+production-hall-mcc	3 Symbols and devices	done
+production-hall-mcc	4 Wiring	done
+production-hall-mcc	5 Terminals and cables	done
+production-hall-mcc	6 PLC and I/O	n/a
+production-hall-mcc	7 Parts	done
+production-hall-mcc	8 Cabinet	done
+production-hall-mcc	9 Heat and airflow	done
+production-hall-mcc	10 Simulation	done
+production-hall-mcc	11 Norms and checks	done
+production-hall-mcc	12 Outputs and teaching	done
 plc-cabinet	G-build	done
 plc-cabinet	G-checks	done
 plc-cabinet	G-wiring	done

@@ -36,6 +36,7 @@ use crate::canvas::{CanvasView, OpenPage};
 use crate::settings::Settings;
 use crate::{APP_NAME, PROJECT_EXTENSION, PROJECT_EXTENSIONS};
 pub(crate) use input_devices::control_fake as control_pad;
+pub(crate) use learn::build_registry as lesson_registry;
 use novo_theme::widgets::primary_button;
 pub(crate) use revisions::index_rule;
 use state::{
