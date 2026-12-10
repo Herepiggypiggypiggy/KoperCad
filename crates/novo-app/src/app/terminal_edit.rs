@@ -11,7 +11,7 @@ use novo_terminals::{RenameProblem, Style};
 use super::{Level, NovoApp};
 
 /// The commands the drawer toolbar and the row menu offer, in order.
-pub(super) const EDIT_COMMANDS: [&str; 11] = [
+pub(super) const EDIT_COMMANDS: [&str; 12] = [
     "terminal.add_spares",
     "terminal.rename",
     "terminal.renumber",
@@ -21,12 +21,18 @@ pub(super) const EDIT_COMMANDS: [&str; 11] = [
     "terminal.set_jumper",
     "terminal.order_up",
     "terminal.order_down",
+    "terminal.rename_strip",
     "terminal.style",
     "terminal.restore_declined",
 ];
 
 /// The edit commands the toolbar keeps behind its "Order and style" menu.
-const TOOLBAR_MORE: [&str; 3] = ["terminal.order_up", "terminal.order_down", "terminal.style"];
+const TOOLBAR_MORE: [&str; 4] = [
+    "terminal.order_up",
+    "terminal.order_down",
+    "terminal.rename_strip",
+    "terminal.style",
+];
 
 /// Every terminal kind, in the order the pickers list them.
 pub(super) const KINDS: [TerminalKind; 5] = [
@@ -50,6 +56,8 @@ pub(super) enum EditWindow {
     /// The jumper group to give the targets.
     Jumper(u32),
     Style,
+    /// The strip's tag as typed, e.g. `=G1+CAB1-X1`.
+    StripTag(String),
 }
 
 /// State of the strip editor in the Terminals drawer.
@@ -227,6 +235,14 @@ impl NovoApp {
             "terminal.order_up" | "terminal.order_down" => {
                 self.move_in_strip(strip, &targets, id == "terminal.order_up");
             }
+            "terminal.rename_strip" => {
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().device(strip).map(|d| d.tag.to_string()))
+                    .unwrap_or_default();
+                self.wb.terminal_edit.window = Some(EditWindow::StripTag(tag));
+            }
             "terminal.style" => self.wb.terminal_edit.window = Some(EditWindow::Style),
             "terminal.restore_declined" => {
                 let wires = self.declined_wires();
@@ -336,6 +352,18 @@ impl NovoApp {
         self.edit_strip("Set terminal jumper", |tx| {
             novo_terminals::set_jumper(tx, targets, jumper).map(|_| ())
         });
+    }
+
+    /// Renames the strip's tag like a device tag: one undo step, a tag in
+    /// use or a malformed one is refused with the reason.
+    fn rename_strip(&mut self, strip: DeviceId, text: &str) -> bool {
+        match self.with_editor(|editor, doc| editor.rename(doc, strip, text)) {
+            Some(Err(reason)) => {
+                self.refuse_titled(Level::Warning, "Strip not renamed", &reason);
+                false
+            }
+            _ => true,
+        }
     }
 
     fn move_in_strip(&mut self, strip: DeviceId, targets: &[TerminalId], up: bool) {
@@ -450,6 +478,7 @@ impl NovoApp {
                 EditWindow::Level(_) => ("Terminal level", "terminal_level"),
                 EditWindow::Jumper(_) => ("Terminal jumper", "terminal_jumper"),
                 EditWindow::Style => ("Strip style", "terminal_style"),
+                EditWindow::StripTag(_) => ("Rename strip", "terminal_strip_tag"),
             };
             super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
@@ -625,6 +654,23 @@ one undo step.",
                                 }
                             });
                         }
+                        EditWindow::StripTag(text) => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Location and function follow the new tag; terminals and wires stay",
+                            );
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label("Tag");
+                                let field = ui.text_edit_singleline(text);
+                                let enter = field.lost_focus()
+                                    && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                                if novo_theme::widgets::primary_button(ui, "Rename strip").clicked()
+                                    || enter
+                                {
+                                    apply = Some(Apply::StripTag(text.clone()));
+                                }
+                            });
+                        }
                         EditWindow::Style => {
                             super::window_help::add(
                                 ui.ctx(),
@@ -716,6 +762,7 @@ one undo step.",
                 Apply::Style(kind, style) => self.edit_strip("Change strip style", |tx| {
                     novo_terminals::set_strip_style(tx, strip, kind, &style)
                 }),
+                Apply::StripTag(text) => self.rename_strip(strip, &text),
                 Apply::ClearOverride(t) => self.edit_strip("Clear terminal override", |tx| {
                     novo_terminals::clear_override(tx, t)
                 }),
@@ -748,6 +795,7 @@ enum Apply {
     Level(u8),
     Jumper(Option<u32>),
     Style(TerminalKind, Style),
+    StripTag(String),
     ClearOverride(TerminalId),
 }
 
@@ -1092,6 +1140,35 @@ mod tests {
         assert_eq!(ids(&d), first);
         undo(&mut d);
         assert_eq!(ids(&d), [first[0], first[2], first[1]]);
+    }
+
+    #[test]
+    fn rename_strip_opens_with_the_tag_and_renames_in_one_undo_step() {
+        let (_dir, mut d, x1, _) = drive_with_strip();
+        let tag = |d: &Drive| {
+            d.app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .device(x1)
+                .unwrap()
+                .tag
+                .to_string()
+        };
+        let old = tag(&d);
+        d.app.wb.queued.push("terminal.rename_strip");
+        d.frame();
+        assert!(
+            matches!(&d.app.wb.terminal_edit.window, Some(EditWindow::StripTag(t)) if *t == old)
+        );
+        let before = d.app.backend.document().unwrap().undo_depth();
+        let ok = d.app.rename_strip(x1, "-X9");
+        assert!(ok);
+        assert_eq!(tag(&d), "-X9");
+        assert_eq!(d.app.backend.document().unwrap().undo_depth(), before + 1);
+        undo(&mut d);
+        assert_eq!(tag(&d), old);
     }
 
     #[test]
