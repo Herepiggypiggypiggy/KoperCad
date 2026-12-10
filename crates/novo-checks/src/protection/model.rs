@@ -365,7 +365,9 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
         }
     };
     let tag = d.tag.to_string();
-    let mut device = Device::new(tag.clone(), curve, icu_ka.unwrap_or(f64::INFINITY));
+    // Maker tables name a device by its type, not its tag.
+    let name = super::pairs::designation(project, id).unwrap_or_else(|| tag.clone());
+    let mut device = Device::new(name, curve, icu_ka.unwrap_or(f64::INFINITY));
     if icu_ka.is_none() {
         device.icu_a = f64::INFINITY;
     }

@@ -49,3 +49,22 @@ Each with a source tag; unknown stays unknown.
 - Ampacity tables: `ampacity,<PVC|XLPE>,<B1|B2|C>,<2|3>,<mm²>,<A>`; `ambient,<PVC|XLPE>,<°C>,<k>`; `grouping,<n>,<k>`.
 - Pair tables: `selective,<up>,<down>,<kA|total>`; `backup,<up>,<down>,<kA>`; `coordination,<scpd>,<contactor>,<1|2>`.
 - SCCR defaults: `<kind>,<kA>`.
+
+## Maker pair data on the parts and in files
+
+A maker prints selectivity and back-up per downstream breaker against upstream breakers, and coordination per
+protective device and contactor. KoperCAD keeps that data where the type lives, on the parts, and matches by the
+device's type designation (`type_designation`, else the order number of its first part, else the tag):
+
+| Key | On | Example |
+| --- | --- | --- |
+| `selectivity_pairs` | downstream device or part | `NSX100=T; NG125=6.0` (upstream type = kA, or `T` total) |
+| `backup_pairs` | downstream device or part | `NSX100=25` |
+| `coordination_pairs` | contactor or starter | `3RV2021=2@50; NSX100=1` (protective device = type `@` tested kA) |
+
+A bad entry is shown in the Protection window ("Not read: ...") and never guessed; the good entries next to it are kept.
+The Map tab and the starter rows use the parts' data first, then the person's files in the KoperCAD folder under
+`%APPDATA%`: `protection-tables.json` and `protection-tables.csv` (lines `selective,<up>,<down>,<kA|T>`,
+`backup,<up>,<down>,<kA|T>`, `coordination,<scpd>,<contactor>,<1|2>[,<kA>]`; the first bad line is named). The Issues
+list (Starter coordination) reads the parts only, because a file next to the program travels with nobody.
+A contactor the table lists, but not with this protective device, is **not coordinated** as far as the maker says.
