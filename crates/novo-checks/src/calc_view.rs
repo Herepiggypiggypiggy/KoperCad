@@ -97,6 +97,9 @@ pub struct StarterEntry {
     /// Defaults used for the cable route, one line each.
     pub notes: Vec<String>,
     pub result: Option<Result<Proposal, NoProposal>>,
+    /// The starting method, line current, voltage dip and torque; `None` while the supply or the
+    /// motor size is missing.
+    pub starting: Option<crate::motor_start::StartEntry>,
 }
 
 /// The panel's short-circuit current rating.
@@ -614,6 +617,7 @@ fn motor_starters(
             missing,
             notes,
             result,
+            starting: crate::motor_start::motor_start(cx, device),
         });
     }
     out.sort_by(|a, b| a.tag.cmp(&b.tag));
