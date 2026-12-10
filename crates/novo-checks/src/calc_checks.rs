@@ -83,6 +83,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     breaking_capacity(cx, out);
     protected_wires_checks(cx, netlist, out);
     motor_starters(cx, netlist, out);
+    motor_start_dip(cx, out);
     protective_conductors(cx, out);
     cable_rating(cx, netlist, out);
 }
@@ -918,5 +919,68 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             let at: Vec<AnyId> = chain.iter().flat_map(|d| marks(cx, *d)).collect();
             out.push(problem(ProblemKind::MotorStarter, finding, at));
         }
+    }
+}
+
+/// A motor whose starting method drags the busbar down too far, or leaves too little torque.
+/// Uses the weakest supply the project states; see [`crate::motor_start`] for the inputs.
+fn motor_start_dip(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    use crate::calc::start::Fault;
+    let project = cx.project;
+    let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
+    for motor in project.symbols().filter(|s| is_motor(s)) {
+        let SymbolRole::Device { device, .. } = motor.role else {
+            continue;
+        };
+        if !seen.insert(device) {
+            continue;
+        }
+        let Some(entry) = crate::motor_start::motor_start(cx, device) else {
+            continue;
+        };
+        let o = &entry.chosen;
+        if o.ok() {
+            continue;
+        }
+        let mut why = Vec::new();
+        for f in &o.faults {
+            why.push(match f {
+                Fault::Dip => format!(
+                    "the busbar voltage steps down {:.1} % (limit {:.0} %)",
+                    o.dip_pct, entry.limits.max_dip_pct
+                ),
+                Fault::BusLow => format!(
+                    "the busbar falls to {:.0} % of nominal (contactors need {:.0} %)",
+                    o.bus_pct, entry.limits.min_bus_pct
+                ),
+                Fault::Torque => format!(
+                    "the start torque is {:.0} % of rated, {:.2} times the load (needs {:.1})",
+                    o.torque_pct,
+                    o.torque_margin.unwrap_or(0.0),
+                    entry.limits.torque_margin
+                ),
+            });
+        }
+        let hint = match entry.recommended {
+            Some(m) if m != o.method => format!("; {} passes", m.label().to_lowercase()),
+            Some(_) => String::new(),
+            None => "; no starting method passes".to_owned(),
+        };
+        out.push(Problem::new(
+            ProblemKind::MotorStart,
+            marks(cx, device),
+            format!(
+                "Motor {} started {} draws {:.1}x its rated current: {} (estimate{}){hint}",
+                entry.tag,
+                o.method.label().to_lowercase(),
+                o.line_x_in,
+                why.join(", "),
+                if entry.notes.iter().any(|n| n.contains("typical values")) {
+                    ", locked-rotor data typical"
+                } else {
+                    ""
+                }
+            ),
+        ));
     }
 }
