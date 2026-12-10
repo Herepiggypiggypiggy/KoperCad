@@ -133,7 +133,7 @@ iterating, and run `scripts/free-disk.sh` when disk runs low.
 **Using it without building:** the installer (`KoperCAD-0.1.0-setup.exe`, per user, no admin prompt) or
 the portable zip are on the Releases page; check them against `SHA256SUMS`. The binaries are not
 code-signed, so Windows SmartScreen warns on first start ("More info", "Run anyway"). An `experimental`
-pre-release is rebuilt every two hours when main or an open pull request has changed (main plus all open
+pre-release is rebuilt when someone starts the build by hand (main plus all open
 pull requests merged in order); `scripts/setup-new-pc.ps1` sets up a "KoperCAD (latest)" shortcut that
 follows it. Building on your own PC: [`docs/LOCAL-BUILDS.md`](docs/LOCAL-BUILDS.md).
 

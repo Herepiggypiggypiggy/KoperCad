@@ -10,12 +10,9 @@
 name: Experimental build
 
 on:
-  # Not per push: a Windows release build costs about 15 billed minutes, so
-  # this runs every two hours and builds only when main or an open PR has
-  # moved since the published build (see the plan job). workflow_dispatch
-  # always builds.
-  schedule:
-    - cron: "7 */2 * * *"
+  # Started by hand, when a build is useful (Actions > Experimental build >
+  # Run workflow). There is no schedule: a Windows release build costs about
+  # 15 billed minutes. workflow_dispatch always builds.
   workflow_dispatch:
 
 permissions:
