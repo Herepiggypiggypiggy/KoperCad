@@ -118,3 +118,44 @@ fn nonsense_positions_read_as_one() {
         assert_eq!(sizes(&f), vec![1; 3], "positions {v}");
     }
 }
+
+// ---- The QA fixture (qa/fixtures/terminal-blocks.novo) ----
+
+/// -X1 with eight clamps of one 3 position article: 1-3 and 4-6 bridged,
+/// 7 and 8 loose. Blocks: two of three, two single, four in all.
+fn qa_fixture() -> Fix {
+    let mut f = fixture(8, Some(3));
+    bridge(&mut f, 0..3, 1);
+    bridge(&mut f, 3..6, 2);
+    f
+}
+
+const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../qa/fixtures/terminal-blocks.novo");
+
+#[test]
+fn qa_fixture_counts_four_blocks_for_eight_clamps() {
+    let f = qa_fixture();
+    assert_eq!(sizes(&f), vec![3, 3, 1, 1]);
+    assert_eq!(bom_qty(&f.p), vec![4]);
+}
+
+/// The committed fixture still holds what the scenario expects.
+#[test]
+fn committed_qa_fixture_is_current() {
+    let p = novo_storage::ProjectFile::read(FIXTURE).expect("fixture file");
+    assert_eq!(bom_qty(&p), vec![4]);
+    let out = BillOfMaterials.generate(&p);
+    let parts = out.sections.iter().find(|s| s.key == "parts").unwrap();
+    let used = format!("{:?}", parts.rows[0].cells[7]);
+    assert!(used.contains("-X1:1-3") && used.contains("-X1:4-6"), "{used}");
+}
+
+/// Regenerates the fixture: `WRITE_FIXTURE=1 cargo test -p novo-reports --test terminal_blocks write_qa_fixture`.
+#[test]
+fn write_qa_fixture() {
+    if std::env::var_os("WRITE_FIXTURE").is_none() {
+        return;
+    }
+    let _ = std::fs::remove_file(FIXTURE);
+    novo_storage::ProjectFile::create(FIXTURE, &qa_fixture().p).unwrap();
+}
