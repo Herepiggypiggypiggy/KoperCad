@@ -11,6 +11,7 @@
 //! The base program knows nothing about any particular add-on. An add-on adds rows to tables the
 //! base owns: commands, panels, data files for kinds the base reads, icons.
 
+pub mod catalogue;
 pub mod error;
 pub mod extensions;
 pub mod host;

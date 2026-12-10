@@ -568,3 +568,33 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
         "kept with no add-on installed"
     );
 }
+
+#[test]
+fn the_available_list_fits_and_fetches_nothing_until_refresh() {
+    use crate::app::addons::Shelf;
+    use novo_addons::catalogue::Catalogue;
+    for (w, h) in [(1366.0, 768.0), (1920.0, 1080.0)] {
+        let (mut d, _dir) = drive();
+        d.app.open_addons();
+        d.frame_sized(egui::vec2(w, h), Vec::new());
+        let m = d.app.wb.addons.manager.as_ref().unwrap();
+        assert!(
+            matches!(m.catalogue, Shelf::Idle),
+            "no request before Refresh"
+        );
+        let text = r#"{"format":1,"addons":[{"id":"controllers","name":"Controllers","version":"0.2.0",
+            "requires_app":">=0.1.0","api_version":2,"requires_addons":["crane-base"],"size":3,
+            "sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            "url":"https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/c/c.kcaddon"}]}"#;
+        d.app.wb.addons.manager.as_mut().unwrap().catalogue =
+            Shelf::Ready(Catalogue::parse(text).unwrap());
+        d.frame_sized(egui::vec2(w, h), Vec::new());
+        d.frame_sized(egui::vec2(w, h), Vec::new());
+        let rect = d
+            .ctx
+            .memory(|m| m.area_rect(crate::app::panel::id("addons")))
+            .expect("the manager is on screen");
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
+        assert!(screen.contains_rect(rect), "{rect:?} inside {screen:?}");
+    }
+}
