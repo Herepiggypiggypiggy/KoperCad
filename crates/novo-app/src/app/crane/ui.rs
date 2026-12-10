@@ -138,7 +138,9 @@ impl NovoApp {
                 novo_theme::kit::sim_section(ui, "crane_model", novo_theme::kit::SimSection::Result, true, |ui| {
                     ui.weak(format!("{parts} parts \u{b7} {triangles} triangles"));
                     let height = ui.text_style_height(&egui::TextStyle::Body) + 8.0;
-                    egui::ScrollArea::vertical().auto_shrink([false; 2]).show_rows(
+                    // Leave room under the list for the Display section.
+                    let list_height = (ui.available_height() - 80.0).max(90.0);
+                    egui::ScrollArea::vertical().max_height(list_height).auto_shrink([false; 2]).show_rows(
                         ui,
                         height,
                         rows.len(),

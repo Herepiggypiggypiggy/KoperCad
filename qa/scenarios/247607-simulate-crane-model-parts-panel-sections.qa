@@ -32,5 +32,11 @@ expect "Show solid on hover"
 expect "23 parts"
 expect "Guess from names"
 shot panel-sections
+# Display stays in reach under the list: the switch can be clicked.
+click_text "Show solid on hover"
+wait 10
+shot hover-off
+click_text "Show solid on hover"
+wait 10
 check_layout
 check_text 20
