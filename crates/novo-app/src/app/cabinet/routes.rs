@@ -1037,7 +1037,7 @@ fn entry_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Op
 /// length (`novo_routing::lineup`).
 fn row_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Option<Ask> {
     let mut ask = None;
-    let (mut name, mut order) = overlay
+    let (mut name, order) = overlay
         .row
         .as_ref()
         .map_or((String::new(), 0), |r| (r.name.clone(), r.order));
@@ -1062,9 +1062,20 @@ fn row_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Opti
             }
         }
         if !name.is_empty() {
-            let r = ui.add(egui::DragValue::new(&mut order).prefix("place "));
-            if r.drag_stopped() || r.lost_focus() {
-                ask = Some(Ask::SetRow(plate, Some((std::mem::take(&mut name), order)), link));
+            ui.label("place");
+            let mut place = order as f64;
+            let r = ui.add(
+                novo_theme::kit::NumberField::new(&mut place)
+                    .range(-999.0..=999.0)
+                    .decimals(0)
+                    .width(48.0),
+            );
+            if r.lost_focus() && place as i64 != order {
+                ask = Some(Ask::SetRow(
+                    plate,
+                    Some((std::mem::take(&mut name), place as i64)),
+                    link,
+                ));
             }
         }
     })
@@ -1076,8 +1087,12 @@ fn row_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Opti
         ui.horizontal(|ui| {
             ui.label("Wall passage at");
             let mut y = link.unwrap_or(row.link_used);
-            let r = ui.add(egui::DragValue::new(&mut y).prefix("y ").suffix(" mm"));
-            if (r.drag_stopped() || r.lost_focus()) && Some(y) != link {
+            let r = ui.add(
+                novo_theme::kit::NumberField::new(&mut y)
+                    .range(0.0..=5000.0)
+                    .unit("mm"),
+            );
+            if r.lost_focus() && Some(y) != link {
                 ask = Some(Ask::SetRow(
                     plate,
                     Some((row.name.clone(), row.order)),
