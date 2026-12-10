@@ -1,0 +1,569 @@
+//! "Safe distance and safe stop" section of the Safety window: the stop time
+//! of a drive axis (STO or SS1, with brake), the safe distance of a light
+//! curtain or guard from it, the interlock checks and the drive wiring checks.
+//! Everything is a planning estimate; see the engine's own notes.
+
+use eframe::egui;
+use novo_safety::distance::{self, Detection, ResponseTimes};
+use novo_safety::interlock::{self, Coding, InterlockFacts, Lock};
+use novo_safety::safestop::{self, Axis, DriveSafetyFacts, SafeStop};
+use novo_theme::kit::NumberField;
+use novo_theme::widgets;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Function {
+    Sto,
+    Ss1,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Device {
+    Curtain,
+    Guard,
+}
+
+/// Inputs of the section (kept while the window is open).
+#[derive(Debug, Clone)]
+pub(in crate::app) struct StopInputs {
+    function: Function,
+    ramp_s: f64,
+    axis: Axis,
+    device: Device,
+    capability_mm: f64,
+    sensor_ms: f64,
+    logic_ms: f64,
+    output_ms: f64,
+    wear_percent: f64,
+    pub(in crate::app) installed_mm: f64,
+    coding: Coding,
+    lock: Lock,
+    unlock_delay_s: f64,
+    standstill: bool,
+    defeat_easy: bool,
+    pub(in crate::app) series: u32,
+    inside: bool,
+    restart: bool,
+    two_channels: bool,
+    feedback: bool,
+    gravity: bool,
+    brake_on_safety: bool,
+    high: bool,
+}
+
+impl Default for StopInputs {
+    fn default() -> Self {
+        StopInputs {
+            function: Function::Ss1,
+            ramp_s: 1.0,
+            axis: Axis {
+                inertia_kg_m2: 0.05,
+                speed_rad_s: 150.0,
+                friction_nm: 0.5,
+                assist_nm: 0.0,
+                brake_nm: 10.0,
+                brake_delay_s: 0.08,
+                drive_brake_nm: 15.0,
+                mm_per_rad: 2.0,
+            },
+            device: Device::Curtain,
+            capability_mm: 30.0,
+            sensor_ms: 20.0,
+            logic_ms: 20.0,
+            output_ms: 60.0,
+            wear_percent: 20.0,
+            installed_mm: 2500.0,
+            coding: Coding::High,
+            lock: Lock::SpringLocked,
+            unlock_delay_s: 2.0,
+            standstill: false,
+            defeat_easy: false,
+            series: 1,
+            inside: false,
+            restart: false,
+            two_channels: true,
+            feedback: true,
+            gravity: false,
+            brake_on_safety: true,
+            high: true,
+        }
+    }
+}
+
+impl StopInputs {
+    fn function(&self) -> SafeStop {
+        match self.function {
+            Function::Sto => SafeStop::Sto,
+            Function::Ss1 => SafeStop::Ss1 {
+                ramp_s: self.ramp_s.max(0.01),
+                max_time_s: (self.ramp_s * 3.0).max(0.1),
+            },
+        }
+    }
+
+    /// The report as plain lines (also used by "Copy as text" and the tests).
+    pub(super) fn lines(&self) -> Vec<(bool, String)> {
+        let mut out = Vec::new();
+        let Some(run) = safestop::simulate(&self.axis, self.function()) else {
+            out.push((false, "the axis data is not usable".to_owned()));
+            return out;
+        };
+        let stop = run.stop_time_s.unwrap_or(60.0);
+        out.push((
+            !run.runaway,
+            format!(
+                "Run-down: {stop:.2} s, travel {:.0} mm{}",
+                run.travel_mm,
+                if run.runaway {
+                    ", the load runs away"
+                } else {
+                    ""
+                }
+            ),
+        ));
+        for f in &run.findings {
+            out.push((false, f.clone()));
+        }
+        let times = ResponseTimes {
+            sensor_s: self.sensor_ms / 1000.0,
+            logic_s: self.logic_ms / 1000.0,
+            output_s: self.output_ms / 1000.0,
+            machine_stop_s: stop,
+            wear_margin: self.wear_percent / 100.0,
+        };
+        let detection = match self.device {
+            Device::Curtain => Detection::Curtain {
+                capability_mm: self.capability_mm,
+            },
+            Device::Guard => Detection::Guard,
+        };
+        if let Some(d) = distance::safe_distance(&times, detection) {
+            let margin = distance::distance_margin_mm(&d, self.installed_mm);
+            out.push((
+                margin >= 0.0,
+                format!(
+                    "{}; installed {:.0} mm: {}",
+                    d.formula,
+                    self.installed_mm,
+                    if margin >= 0.0 {
+                        format!("{margin:.0} mm to spare")
+                    } else {
+                        format!("{:.0} mm too close", -margin)
+                    }
+                ),
+            ));
+            out.extend(d.warnings.into_iter().map(|w| (true, w)));
+        } else {
+            out.push((false, "the distance inputs are not usable".to_owned()));
+        }
+        if self.device == Device::Guard {
+            let facts = InterlockFacts {
+                coding: self.coding,
+                lock: self.lock,
+                stop_time_s: stop * (1.0 + self.wear_percent / 100.0),
+                hazard_distance_mm: self.installed_mm,
+                unlock_delay_s: self.unlock_delay_s,
+                standstill_monitored: self.standstill,
+                defeat_easy: self.defeat_easy,
+                series_count: self.series,
+                high_integrity: self.high,
+                two_channels: self.two_channels,
+                person_can_stay_inside: self.inside,
+                restart_on_close: self.restart,
+                ..Default::default()
+            };
+            for f in interlock::check_interlock(&facts) {
+                out.push((
+                    f.severity == interlock::Severity::Info,
+                    format!("Interlock: {}", f.message),
+                ));
+            }
+        }
+        let drive = DriveSafetyFacts {
+            two_channels: self.two_channels,
+            feedback_wired: self.feedback,
+            sto_response_ms: Some(self.output_ms),
+            enable_only: false,
+            claims_category: if self.function == Function::Sto { 0 } else { 1 },
+            gravity_load: self.gravity,
+            brake_on_safety: self.brake_on_safety,
+            high_integrity: self.high,
+            sls_limit: None,
+            setup_speed: None,
+        };
+        out.extend(
+            safestop::check_safe_stop(&drive)
+                .into_iter()
+                .map(|m| (false, format!("Drive: {m}"))),
+        );
+        out
+    }
+}
+
+fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclusive<f64>) {
+    ui.horizontal(|ui| {
+        ui.label(label);
+        ui.add(NumberField::new(v).range(range).decimals(4));
+    });
+}
+
+pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
+    widgets::section_label(ui, "Safe distance and safe stop (estimate)");
+    {
+        ui.horizontal(|ui| {
+            ui.label("Drive stop");
+            let mut i = usize::from(s.function == Function::Ss1);
+            if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
+                s.function = if i == 1 { Function::Ss1 } else { Function::Sto };
+            }
+            if s.function == Function::Ss1 {
+                num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
+            }
+        });
+        // Short fixed rows: nothing wraps, so no label is parted from its field.
+        ui.horizontal(|ui| {
+            num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
+            num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
+            num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
+            num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
+            num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
+            num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
+        });
+        ui.horizontal(|ui| {
+            let mut i = usize::from(s.device == Device::Guard);
+            if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
+                s.device = if i == 1 {
+                    Device::Guard
+                } else {
+                    Device::Curtain
+                };
+            }
+            if s.device == Device::Curtain {
+                num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
+            }
+            num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
+        });
+        ui.horizontal(|ui| {
+            num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
+            num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
+            num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
+            num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
+        });
+        if s.device == Device::Guard {
+            ui.horizontal(|ui| {
+                let mut i = s.coding as usize;
+                if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
+                    s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
+                }
+                let mut l = match s.lock {
+                    Lock::None => 0,
+                    Lock::SpringLocked => 1,
+                    Lock::PowerLocked => 2,
+                };
+                if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
+                    s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
+                }
+                num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
+            });
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut s.standstill, "Standstill release");
+                ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
+                ui.checkbox(&mut s.inside, "Person can stay inside");
+            });
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut s.restart, "Close restarts");
+                ui.label("In series");
+                novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
+            });
+        }
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut s.two_channels, "Two channels");
+            ui.checkbox(&mut s.feedback, "STO feedback");
+            ui.checkbox(&mut s.gravity, "Load moves when off");
+        });
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
+            ui.checkbox(&mut s.high, "PL d or better");
+        });
+        let palette = crate::theme::ui_palette();
+        for (ok, line) in s.lines() {
+            ui.colored_label(if ok { palette.success } else { palette.error }, line);
+        }
+        ui.weak("Planning values: confirm in licensed editions");
+        if ui.button("Copy as text").clicked() {
+            *copy = Some(
+                s.lines()
+                    .into_iter()
+                    .map(|(_, l)| l)
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_default_axis_gets_a_safe_distance_with_a_verdict() {
+        let s = StopInputs::default();
+        let lines = s.lines();
+        assert!(lines[0].1.starts_with("Run-down:"), "{lines:?}");
+        assert!(
+            lines.iter().any(|(_, l)| l.starts_with("S = ")),
+            "{lines:?}"
+        );
+    }
+
+    #[test]
+    fn a_door_too_close_with_a_slow_stop_says_so() {
+        let mut s = StopInputs {
+            device: Device::Guard,
+            function: Function::Sto,
+            lock: Lock::None,
+            installed_mm: 300.0,
+            ..StopInputs::default()
+        };
+        s.axis.brake_nm = 0.0;
+        let lines = s.lines();
+        assert!(
+            lines.iter().any(|(ok, l)| !ok && l.contains("too close")),
+            "{lines:?}"
+        );
+        assert!(
+            lines.iter().any(|(_, l)| l.contains("add guard locking")),
+            "{lines:?}"
+        );
+    }
+}
+
+/// Project property holding the section's inputs (JSON text).
+pub(in crate::app) const STOPPING_KEY: &str = "safety.stopping";
+
+/// Stored form: plain numbers and short codes, so it stays readable when the
+/// engine types change. Unknown or unreadable values fall back to defaults.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+struct Stored {
+    function: String,
+    ramp_s: f64,
+    inertia: f64,
+    speed: f64,
+    friction: f64,
+    assist: f64,
+    brake: f64,
+    brake_delay: f64,
+    drive_brake: f64,
+    mm_per_rad: f64,
+    device: String,
+    capability_mm: f64,
+    sensor_ms: f64,
+    logic_ms: f64,
+    output_ms: f64,
+    wear_percent: f64,
+    installed_mm: f64,
+    coding: String,
+    lock: String,
+    unlock_delay_s: f64,
+    flags: Vec<String>,
+    series: u32,
+}
+
+impl Default for Stored {
+    fn default() -> Self {
+        StopInputs::default().to_stored()
+    }
+}
+
+impl StopInputs {
+    fn flags(&self) -> [(&'static str, bool); 9] {
+        [
+            ("standstill", self.standstill),
+            ("defeat_easy", self.defeat_easy),
+            ("inside", self.inside),
+            ("restart", self.restart),
+            ("two_channels", self.two_channels),
+            ("feedback", self.feedback),
+            ("gravity", self.gravity),
+            ("brake_on_safety", self.brake_on_safety),
+            ("high", self.high),
+        ]
+    }
+
+    fn to_stored(&self) -> Stored {
+        Stored {
+            function: if self.function == Function::Sto {
+                "sto"
+            } else {
+                "ss1"
+            }
+            .into(),
+            ramp_s: self.ramp_s,
+            inertia: self.axis.inertia_kg_m2,
+            speed: self.axis.speed_rad_s,
+            friction: self.axis.friction_nm,
+            assist: self.axis.assist_nm,
+            brake: self.axis.brake_nm,
+            brake_delay: self.axis.brake_delay_s,
+            drive_brake: self.axis.drive_brake_nm,
+            mm_per_rad: self.axis.mm_per_rad,
+            device: if self.device == Device::Guard {
+                "guard"
+            } else {
+                "curtain"
+            }
+            .into(),
+            capability_mm: self.capability_mm,
+            sensor_ms: self.sensor_ms,
+            logic_ms: self.logic_ms,
+            output_ms: self.output_ms,
+            wear_percent: self.wear_percent,
+            installed_mm: self.installed_mm,
+            coding: match self.coding {
+                Coding::Low => "low",
+                Coding::Medium => "medium",
+                Coding::High => "high",
+            }
+            .into(),
+            lock: match self.lock {
+                Lock::None => "none",
+                Lock::SpringLocked => "spring",
+                Lock::PowerLocked => "power",
+            }
+            .into(),
+            unlock_delay_s: self.unlock_delay_s,
+            flags: self
+                .flags()
+                .iter()
+                .filter(|(_, on)| *on)
+                .map(|(n, _)| (*n).to_owned())
+                .collect(),
+            series: self.series,
+        }
+    }
+
+    fn from_stored(s: &Stored) -> Self {
+        let on = |n: &str| s.flags.iter().any(|f| f == n);
+        let fin =
+            |v: f64, lo: f64, hi: f64, d: f64| if v.is_finite() { v.clamp(lo, hi) } else { d };
+        let d = StopInputs::default();
+        StopInputs {
+            function: if s.function == "sto" {
+                Function::Sto
+            } else {
+                Function::Ss1
+            },
+            ramp_s: fin(s.ramp_s, 0.05, 60.0, d.ramp_s),
+            axis: Axis {
+                inertia_kg_m2: fin(s.inertia, 1e-6, 1e5, d.axis.inertia_kg_m2),
+                speed_rad_s: fin(s.speed, 0.0, 1e4, d.axis.speed_rad_s),
+                friction_nm: fin(s.friction, 0.0, 1e5, d.axis.friction_nm),
+                assist_nm: fin(s.assist, -1e5, 1e5, d.axis.assist_nm),
+                brake_nm: fin(s.brake, 0.0, 1e5, d.axis.brake_nm),
+                brake_delay_s: fin(s.brake_delay, 0.0, 10.0, d.axis.brake_delay_s),
+                drive_brake_nm: fin(s.drive_brake, 0.0, 1e5, d.axis.drive_brake_nm),
+                mm_per_rad: fin(s.mm_per_rad, 0.0, 1e4, d.axis.mm_per_rad),
+            },
+            device: if s.device == "guard" {
+                Device::Guard
+            } else {
+                Device::Curtain
+            },
+            capability_mm: fin(s.capability_mm, 1.0, 500.0, d.capability_mm),
+            sensor_ms: fin(s.sensor_ms, 0.0, 5000.0, d.sensor_ms),
+            logic_ms: fin(s.logic_ms, 0.0, 5000.0, d.logic_ms),
+            output_ms: fin(s.output_ms, 0.0, 5000.0, d.output_ms),
+            wear_percent: fin(s.wear_percent, 0.0, 200.0, d.wear_percent),
+            installed_mm: fin(s.installed_mm, 0.0, 20_000.0, d.installed_mm),
+            coding: match s.coding.as_str() {
+                "low" => Coding::Low,
+                "medium" => Coding::Medium,
+                _ => Coding::High,
+            },
+            lock: match s.lock.as_str() {
+                "none" => Lock::None,
+                "power" => Lock::PowerLocked,
+                _ => Lock::SpringLocked,
+            },
+            unlock_delay_s: fin(s.unlock_delay_s, 0.0, 600.0, d.unlock_delay_s),
+            standstill: on("standstill"),
+            defeat_easy: on("defeat_easy"),
+            series: s.series.clamp(1, 64),
+            inside: on("inside"),
+            restart: on("restart"),
+            two_channels: on("two_channels"),
+            feedback: on("feedback"),
+            gravity: on("gravity"),
+            brake_on_safety: on("brake_on_safety"),
+            high: on("high"),
+        }
+    }
+
+    /// The stored form, or `None` while the inputs equal the defaults.
+    pub(super) fn encode(&self) -> Option<novo_core::Value> {
+        let now = self.to_stored();
+        if now == StopInputs::default().to_stored() {
+            return None;
+        }
+        serde_json::to_string(&now).ok().map(novo_core::Value::Text)
+    }
+
+    fn held(project: &novo_core::Project) -> Stored {
+        match project.info().properties.get(STOPPING_KEY) {
+            Some(novo_core::Value::Text(t)) => serde_json::from_str(t).unwrap_or_default(),
+            _ => Stored::default(),
+        }
+    }
+
+    /// Replaces the inputs with the ones stored in the project.
+    pub(super) fn load(&mut self, project: &novo_core::Project) {
+        *self = StopInputs::from_stored(&Self::held(project));
+    }
+
+    /// Whether the inputs differ from what the project holds.
+    pub(super) fn differs(&self, project: &novo_core::Project) -> bool {
+        self.to_stored() != Self::held(project)
+    }
+}
+
+#[cfg(test)]
+mod store_tests {
+    use super::*;
+
+    #[test]
+    fn inputs_survive_the_stored_form() {
+        let mut s = StopInputs {
+            function: Function::Sto,
+            device: Device::Guard,
+            lock: Lock::PowerLocked,
+            coding: Coding::Low,
+            series: 3,
+            gravity: true,
+            high: false,
+            ..StopInputs::default()
+        };
+        s.axis.assist_nm = -4.0;
+        let back = StopInputs::from_stored(&s.to_stored());
+        assert_eq!(back.to_stored(), s.to_stored());
+        assert_eq!(back.function, Function::Sto);
+        assert!(back.gravity && !back.high);
+        assert!(StopInputs::default().encode().is_none());
+        assert!(s.encode().is_some());
+    }
+
+    #[test]
+    fn unreadable_values_fall_back_to_defaults() {
+        let bad: Stored = serde_json::from_str(r#"{"speed": 1e99, "coding": "x"}"#).unwrap();
+        let s = StopInputs::from_stored(&bad);
+        assert_eq!(s.axis.speed_rad_s, 1e4);
+        assert_eq!(s.coding, Coding::High);
+    }
+}

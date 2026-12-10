@@ -1,0 +1,35 @@
+@title Crane example: the phase monitor and safety relay are real catalogue parts (Siemens 3UG4513, Pilz PNOZ X3P) in the bill of materials and the cabinet
+@area Examples
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Guard: fails on main, where both devices still carry generic planning articles.
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+text crane
+wait 8
+expect "Open crane sim example"
+click_text "Open crane sim example"
+wait 6
+click_text "Open"
+wait 60
+expect "Overhead cran"
+key ctrl+k
+wait 3
+text Bill of materials
+key enter
+wait 15
+key ctrl+f
+text relay
+wait 5
+shot bom-crane
+expect "PNOZ X3P"
+expect "3UG4513"
+check_layout
+click_text Cabinet #1
+wait 20
+shot cabinet-crane
+check_layout

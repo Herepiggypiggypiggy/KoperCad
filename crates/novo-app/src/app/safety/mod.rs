@@ -22,7 +22,11 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
+mod stopping;
+#[cfg(test)]
+pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
+pub(in crate::app) mod validation_ui;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,6 +108,10 @@ pub(super) struct SafetyWindow {
     pub subsystems: Vec<SubsystemInput>,
     /// The functions bound to project devices, kept in the project.
     pub bound: functions::BoundFunctions,
+    /// Safe distance and safe stop section.
+    pub stopping: stopping::StopInputs,
+    /// 0: functions and calculator, 1: safe distance and stop.
+    pub view: usize,
 }
 
 impl Default for SafetyWindow {
@@ -121,6 +129,8 @@ impl Default for SafetyWindow {
                 SubsystemInput::new("Output (contactors)"),
             ],
             bound: Default::default(),
+            stopping: Default::default(),
+            view: 0,
         }
     }
 }
@@ -184,6 +194,9 @@ impl NovoApp {
                 if win.bound.dirty {
                     self.store_safety_functions(&win.bound.list);
                 }
+                if win.bound.validation.dirty {
+                    self.store_safety_validation(&win.bound.validation.list);
+                }
                 self.wb.engineering.safety = Some(win);
                 self.store_safety_calculator();
                 self.wb.engineering.safety = None;
@@ -192,6 +205,7 @@ impl NovoApp {
                 let mut win = SafetyWindow::default();
                 if let Some(d) = self.backend.document() {
                     calc::load(&mut win, d.project());
+                    win.stopping.load(d.project());
                 }
                 self.wb.engineering.safety = Some(win);
             }
@@ -243,10 +257,21 @@ impl NovoApp {
                     },
                 );
                 ui.separator();
-                functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                ui.add_space(12.0);
+                widgets::segmented(
+                    ui,
+                    &mut win.view,
+                    &["Functions and calculator", "Safe distance and stop"],
+                );
                 ui.separator();
-                widgets::section_label(ui, "Calculator (not bound to devices)");
-                body(ui, &mut win, &mut copy);
+                if win.view == 1 {
+                    stopping::section(ui, &mut win.stopping, &mut copy);
+                } else {
+                    functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                    ui.separator();
+                    widgets::section_label(ui, "Calculator (not bound to devices)");
+                    body(ui, &mut win, &mut copy);
+                }
             });
         if let Some(sheets) = export {
             // The report shows what is stored, so write any pending edit first.
@@ -266,10 +291,14 @@ impl NovoApp {
         if open {
             self.wb.engineering.safety = Some(win);
             self.commit_safety_functions(ctx);
+            self.commit_safety_validation(ctx);
             self.commit_safety_calculator(ctx);
         } else {
             if win.bound.dirty {
                 self.store_safety_functions(&win.bound.list);
+            }
+            if win.bound.validation.dirty {
+                self.store_safety_validation(&win.bound.validation.list);
             }
             self.wb.engineering.safety = Some(win);
             self.store_safety_calculator();

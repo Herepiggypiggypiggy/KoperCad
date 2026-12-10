@@ -1,0 +1,27 @@
+@title Safety functions: the Validation plan lists the tests, and Run pre-tests simulates them on the drawing
+@area Check
+# The starter example has one safety function (stop button and motor contactor, category 1).
+open_starter_example
+wait 20
+key ctrl+k
+text Safety functions
+wait 3
+key Enter
+wait 10
+expect "Validation plan"
+scroll 360 400 -2000
+wait 3
+click_text "Validation plan"
+wait 5
+scroll 360 400 -2000
+wait 3
+expect "Run pre-tests"
+expect "Operate"
+shot plan
+click_text "Run pre-tests"
+wait 10
+click_text "Operate"
+wait 4
+expect "Pre-test:"
+shot pretest
+check_layout

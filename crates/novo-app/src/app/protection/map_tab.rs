@@ -175,6 +175,9 @@ pub(super) fn map_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &St
                                 StarterVerdict::BelowVoltage => {
                                     ui.colored_label(p.warning, "Tested at lower voltage")
                                 }
+                                StarterVerdict::NotInTable => {
+                                    ui.colored_label(p.warning, "Not in maker table")
+                                }
                                 StarterVerdict::NoData => ui.weak("No maker data"),
                             }
                             .on_hover_text(row.text());
