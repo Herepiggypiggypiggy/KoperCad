@@ -130,7 +130,10 @@ fn qa_fixture() -> Fix {
     f
 }
 
-const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../qa/fixtures/terminal-blocks.novo");
+const FIXTURE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../qa/fixtures/terminal-blocks.novo"
+);
 
 #[test]
 fn qa_fixture_counts_four_blocks_for_eight_clamps() {
@@ -147,7 +150,10 @@ fn committed_qa_fixture_is_current() {
     let out = BillOfMaterials.generate(&p);
     let parts = out.sections.iter().find(|s| s.key == "parts").unwrap();
     let used = format!("{:?}", parts.rows[0].cells[7]);
-    assert!(used.contains("-X1:1-3") && used.contains("-X1:4-6"), "{used}");
+    assert!(
+        used.contains("-X1:1-3") && used.contains("-X1:4-6"),
+        "{used}"
+    );
 }
 
 /// Regenerates the fixture: `WRITE_FIXTURE=1 cargo test -p novo-reports --test terminal_blocks write_qa_fixture`.
