@@ -131,13 +131,13 @@ fn a_panel_kind_of_a_newer_api_needs_the_add_on_to_declare_it() {
         .is_ok()
     );
     // An API this program does not know yet is refused before the panel is looked at.
-    let m = PANEL_MANIFEST.replace("API", "3");
+    let m = PANEL_MANIFEST.replace("API", "4");
     let why = refused(&raw_package(
         &m,
         &[("data/p.panel.toml", ROCKER.as_bytes())],
     ));
     assert!(
-        why.contains("API 3") && why.contains("update KoperCAD"),
+        why.contains("API 4") && why.contains("update KoperCAD"),
         "{why}"
     );
 }

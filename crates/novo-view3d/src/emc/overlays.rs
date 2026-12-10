@@ -188,6 +188,9 @@ fn marker_size(risk: f32) -> f32 {
     7.0 + 7.0 * risk
 }
 
+/// Most hot-spot markers built in 3D.
+const MAX_MARKERS: usize = 1000;
+
 fn hotspot_overlays(
     pic: &Picture,
     frame: &PlateFrame,
@@ -200,7 +203,22 @@ fn hotspot_overlays(
     let mut poles = Lines::new();
     let mut spans = Lines::new();
     let mut span_glow = Mesh::default();
-    for h in &pic.hotspots {
+    // A hall can have thousands; the markers of the worst ones are built, and
+    // the picked one always (built once per change, not per frame).
+    let mut shown: Vec<&Hotspot> = pic.hotspots.iter().collect();
+    if shown.len() > MAX_MARKERS {
+        let key = |h: &Hotspot| {
+            if selected == Some(h.id) {
+                f32::INFINITY
+            } else {
+                h.risk
+            }
+        };
+        shown.select_nth_unstable_by(MAX_MARKERS, |a, b| key(b).total_cmp(&key(a)));
+        shown.truncate(MAX_MARKERS);
+        shown.sort_by_key(|h| h.id);
+    }
+    for h in shown {
         let colour = style.risk(0.55 + 0.45 * h.risk);
         let on = selected == Some(h.id);
         let base = world(frame, [h.at[0], h.at[1], 0.0]);

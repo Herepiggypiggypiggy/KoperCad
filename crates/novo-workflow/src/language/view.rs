@@ -108,6 +108,15 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["klem omlaag", "volgorde", "klemmenstrook"],
     ),
     nl(
+        "terminal.rename_strip",
+        &[],
+        &[
+            "klemmenstrook hernoemen",
+            "klemmenstrook tag",
+            "locatie wijzigen",
+        ],
+    ),
+    nl(
         "terminal.style",
         &[],
         &["klemmenstrook stijl", "symbool", "uiterlijk"],
