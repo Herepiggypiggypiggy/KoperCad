@@ -10,12 +10,9 @@
 name: Experimental build
 
 on:
-  # Not per push: a Windows release build costs about 15 billed minutes, so
-  # this runs every two hours and builds only when main or an open PR has
-  # moved since the published build (see the plan job). workflow_dispatch
-  # always builds.
-  schedule:
-    - cron: "7 */2 * * *"
+  # Started by hand, when a build is useful (Actions > Experimental build >
+  # Run workflow). There is no schedule: a Windows release build costs about
+  # 15 billed minutes. workflow_dispatch always builds.
   workflow_dispatch:
 
 permissions:
@@ -246,10 +243,11 @@ jobs:
       - name: Publish to the latest-build branch
         continue-on-error: true
         run: |
-          # One orphan commit with the whole experimental zip (compressed, about half
-          # the size of the bare exe), run.cmd and README, force-pushed each build so
-          # the branch never grows and deleting it removes the build. run.cmd unpacks
-          # the zip into app\ (tar.exe ships with Windows 10 and later; no admin rights).
+          # One new commit per build on top of the previous latest-build tip, pushed
+          # without force, so a plain `git pull` always fast-forwards (an orphan
+          # commit made every pull fail with "unrelated histories"). The tree is
+          # the whole experimental zip, run.cmd and README. run.cmd unpacks the zip
+          # into app\ (tar.exe ships with Windows 10 and later; no admin rights).
           # The bare 98.6 MB kopercad.exe was 1.4 MB from GitHub's 100 MB file limit.
           mkdir stage && cp out/novoelectric-experimental-windows.zip stage/kopercad-latest.zip
           unzip -q -j out/novoelectric-experimental-windows.zip BUILD_INFO.txt -d stage
@@ -260,13 +258,25 @@ jobs:
           echo "kopercad-latest.zip is $((size / 1000000)) MB of the 100 MB git file limit ($((100 - size / 1000000)) MB headroom)." >> "$GITHUB_STEP_SUMMARY"
           if [ "$size" -gt 80000000 ]; then echo "::warning::kopercad-latest.zip is $((size / 1000000)) MB; the latest-build branch stops updating at 100 MB"; fi
           if [ "$size" -gt 100000000 ]; then echo "::warning::kopercad-latest.zip is $size bytes, over the git file limit; the latest-build branch was NOT updated"; exit 0; fi
-          cd stage
-          git init -q -b latest-build
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          msg="Latest experimental build $(date -u +%Y-%m-%dT%H:%MZ)"
+          if git ls-remote --exit-code --heads "$url" latest-build > /dev/null; then
+            # Take the old tip, swap in the new tree, commit on top, push without force.
+            git clone -q --depth 1 --branch latest-build "$url" tip
+            find tip -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -r stage/. tip/
+            cd tip
+          else
+            cp -r stage tip
+            cd tip
+            git init -q -b latest-build
+            git remote add origin "$url"
+          fi
           git add -A
-          git commit -q -m "Latest experimental build $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" latest-build
+          git commit -q -m "$msg"
+          git push -q origin latest-build
       - name: Publish to the experimental pre-release
         run: |
           main_sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
