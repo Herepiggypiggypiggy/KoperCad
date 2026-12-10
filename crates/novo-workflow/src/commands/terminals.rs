@@ -147,6 +147,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "terminal.rename_strip",
+        "Rename terminal strip",
+        "Edit",
+        &[
+            "strip",
+            "tag",
+            "location",
+            "function",
+            "move",
+            "designation",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "terminal.style",
         "Terminal strip style",
         "Edit",
