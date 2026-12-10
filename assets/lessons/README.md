@@ -109,7 +109,11 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
   `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
 - Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
   `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
-  (`at`, `potential`). The lint refuses an unknown kind or a missing key.
+  (`at`, `potential`). PLC channels, by the pin `tag:pin` of the channel on the card: `plc_output_dead` (never
+  drives), `plc_output_stuck_on` (drives always), `plc_input_dead` (reads off), `plc_input_stuck_on` (reads on);
+  they act on a running PLC program too. A sensor is a device with a contact: `contact_stuck_open` (dead) or
+  `contact_welded` (stuck on); a drive's fault is `tripped` on the drive, or `conductor_open` on its pin. The
+  lint refuses an unknown kind or a missing key.
 - Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
   report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
   (`fault` check), prove the repair, write the report.

@@ -9,7 +9,7 @@ use super::address::{Address, Space};
 use super::model::Program;
 use super::value::Value;
 use super::vm::{Runtime, RuntimeError};
-use crate::{Clock, PoleState, Settled, inputs_seen, settle_timed};
+use crate::{Clock, Faults, PoleState, Settled, inputs_seen, settle_faulted};
 
 /// Which drawn channel sits at which address. Built from the I/O list: the
 /// address column of each row and the symbol it is drawn at.
@@ -224,19 +224,35 @@ impl ClosedLoop {
         forced: &BTreeSet<SymbolId>,
         dt: f64,
     ) -> &Settled {
+        self.step_faulted(project, netlist, manual, forced, dt, &Faults::default())
+    }
+
+    /// [`ClosedLoop::step`] with injected [`Faults`]: dead and stuck PLC channels, welded
+    /// contacts, open coils and the rest of what the plant is put through. `project` and
+    /// `netlist` are the faulted drawing (wires cut), see `Prepared::project`.
+    pub fn step_faulted(
+        &mut self,
+        project: &Project,
+        netlist: &Netlist,
+        manual: &PoleState,
+        forced: &BTreeSet<SymbolId>,
+        dt: f64,
+        faults: &Faults,
+    ) -> &Settled {
         if self.settled.is_none() {
-            self.settled = Some(settle_timed(
+            self.settled = Some(settle_faulted(
                 project,
                 netlist,
                 manual,
                 forced,
                 &BTreeSet::new(),
                 &mut self.clock,
+                faults,
             ));
         }
         let previous = self.settled.take().expect("settled above");
-        let seen = inputs_seen(project, netlist, &previous.solution);
-        let on = self.bench.step(&seen, dt).clone();
+        let seen = faults.read_inputs(&inputs_seen(project, netlist, &previous.solution));
+        let on = faults.drive_outputs(self.bench.step(&seen, dt));
         self.clock.advance(dt);
         let mut poles = manual.clone();
         let mut drive = forced.clone();
@@ -248,13 +264,14 @@ impl ClosedLoop {
                 }
             }
         }
-        self.settled = Some(settle_timed(
+        self.settled = Some(settle_faulted(
             project,
             netlist,
             &poles,
             &drive,
             &previous.energized,
             &mut self.clock,
+            faults,
         ));
         self.settled.as_ref().expect("just set")
     }
