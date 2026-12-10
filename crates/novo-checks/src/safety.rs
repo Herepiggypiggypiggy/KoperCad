@@ -649,11 +649,14 @@ fn rate_block(project: &Project, block: &Block, nop: f64, demands_per_hour: f64)
                         let replace = replace_after_years(c.mttfd_years * 0.1 * nop, nop);
                         wear_out.push(if t10d < 20.0 {
                             format!(
-                                "{}: wear-out {t10d:.1} y, replace after {replace:.1} y",
+                                "{}: wear-out {t10d:.1} y, replace after {replace:.1} y (estimate)",
                                 p.name
                             )
                         } else {
-                            format!("{}: wear-out {t10d:.0} y, replace at 20 y", p.name)
+                            format!(
+                                "{}: wear-out {t10d:.0} y, replace at 20 y (estimate)",
+                                p.name
+                            )
                         });
                     }
                     out.push(c);

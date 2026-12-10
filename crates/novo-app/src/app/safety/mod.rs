@@ -183,13 +183,13 @@ impl SafetyWindow {
 fn wear_text(b10d: f64, nop: f64) -> String {
     let t10d = wear_out_years(b10d, nop);
     if t10d >= 1.0e6 {
-        return "no wear-out limit (replace at 20 y)".to_owned();
+        return "no wear-out limit (replace at 20 y, estimate)".to_owned();
     }
     let replace = replace_after_years(b10d, nop);
     if t10d < 20.0 {
-        format!("wear-out {t10d:.1} y: replace after {replace:.1} y")
+        format!("wear-out {t10d:.1} y: replace after {replace:.1} y (estimate)")
     } else {
-        format!("wear-out {t10d:.0} y: replace at 20 y")
+        format!("wear-out {t10d:.0} y: replace at 20 y (estimate)")
     }
 }
 
@@ -504,10 +504,16 @@ mod tests {
     fn a_worn_out_part_says_when_to_replace_it() {
         assert_eq!(
             wear_text(1e5, 21_120.0),
-            "wear-out 4.7 y: replace after 4.7 y"
+            "wear-out 4.7 y: replace after 4.7 y (estimate)"
         );
-        assert_eq!(wear_text(1.37e6, 52.0), "wear-out 26346 y: replace at 20 y");
-        assert_eq!(wear_text(1e5, 0.0), "no wear-out limit (replace at 20 y)");
+        assert_eq!(
+            wear_text(1.37e6, 52.0),
+            "wear-out 26346 y: replace at 20 y (estimate)"
+        );
+        assert_eq!(
+            wear_text(1e5, 0.0),
+            "no wear-out limit (replace at 20 y, estimate)"
+        );
         let mut w = SafetyWindow::default();
         w.subsystems[0].channel1[0].basis = PartBasis::B10d;
         w.subsystems[0].channel1[0].value = 1e5;

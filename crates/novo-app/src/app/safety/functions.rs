@@ -46,8 +46,9 @@ impl BoundFunctions {
 
 /// Test interval line of a category 2 block.
 pub(in crate::app) fn test_text(b: &novo_checks::safety::BlockRating) -> Option<String> {
-    b.test_interval_s
-        .map(|t| format!("test channel: test at least every {t:.1} s (100 times the demand rate)"))
+    b.test_interval_s.map(|t| {
+        format!("test channel: test at least every {t:.1} s (100 times the demand rate, estimate)")
+    })
 }
 
 /// Text of one rating for "Copy as text".
