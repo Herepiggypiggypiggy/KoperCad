@@ -1,7 +1,7 @@
 # Selectivity map and coordination: roadmap
 Scope (lane B of research/advanced-power-circuits.md): a map of selectivity over the whole project with the fault current behind each device, cascading versus gap, and a type 1/2 coordination row per motor starter.
 Done: engine `novo-checks/src/protection/map.rs`; Protection > Map tab; Issues kind `StarterCoordination`; tests `crates/novo-checks/tests/selectivity_map.rs`.
-Next, in order: (1) maker data as a parts-library field (`coordination_type`, `coordination_ka` on contactor/SCPD parts, selectivity and back-up tables as part data instead of the JSON file); (2) maker CSV pair table (`coordination,<scpd>,<contactor>,<1|2>`) read into the starter row; (3) a curves chart with the Ik marker on the picked pair already exists in Curves, add the marker line at the cell's Ik; (4) time selectivity (category B, short-time delay) as a pair kind; (5) lesson 1 to 3 of the Advanced concepts track check on `Map`.
+Next, in order: (1) maker data as a parts-library field (`coordination_type`, `coordination_ka` on contactor/SCPD parts, selectivity and back-up tables as part data instead of the JSON file); (2) maker CSV pair table (`coordination,<scpd>,<contactor>,<1|2>`) read into the starter row; (3) a curves chart with the Ik marker on the picked pair already exists in Curves, add the marker line at the cell's Ik; (4) time selectivity (category B, short-time delay): DONE in the follow-up branch claude/selectivity-time (keys in docs/PROTECTION.md); (5) lesson 1 to 3 of the Advanced concepts track check on `Map`.
 Open questions: default need is type 2 (project key `coordination.required_type`); confirm with Tadjiro.
 
 ## Follow-up (branch claude/selectivity-pair-data)
