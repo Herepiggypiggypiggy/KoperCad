@@ -24,6 +24,7 @@ use novo_theme::{tokens, widgets};
 
 pub(in crate::app) mod chip;
 pub(in crate::app) mod flags;
+mod start_link;
 
 /// The analysis for one project revision and pole state, solved again only
 /// when either changed.
@@ -32,6 +33,8 @@ pub(super) struct SimState {
     cache: Option<(u64, PoleState, Analysis)>,
     pub(super) motor_open: bool,
     motor: Option<SymbolId>,
+    /// The motor whose drawing properties were last taken into the inputs below.
+    seeded: Option<SymbolId>,
     starter: StarterChoice,
     load: LoadChoice,
     /// Percent of rated torque the load takes.
@@ -118,6 +121,8 @@ struct Run {
     motor: Motor,
     notes: Vec<Note>,
     result: StartResult,
+    /// What Calculations estimates for the same method, when it can.
+    estimate: Option<start_link::Estimate>,
 }
 
 #[derive(PartialEq, Clone)]
@@ -321,7 +326,12 @@ fn load_for(choice: LoadChoice, motor: &Motor, percent: f64) -> Load {
 
 /// Typical rotor inertia of a four-pole motor, kg·m² (planning value).
 fn motor_inertia(motor: &Motor) -> f64 {
-    0.04 * (motor.rated_power_w / 7500.0).max(0.05).powf(1.46)
+    inertia_of_power(motor.rated_power_w)
+}
+
+/// The same for a rated power in watts.
+fn inertia_of_power(power_w: f64) -> f64 {
+    0.04 * (power_w / 7500.0).max(0.05).powf(1.46)
 }
 
 impl super::NovoApp {
@@ -356,6 +366,25 @@ impl super::NovoApp {
         let state = &mut self.wb.sim;
         if state.motor.is_none_or(|m| !motors.contains(&m)) {
             state.motor = motors.first().copied();
+        }
+        // A motor opened for the first time starts from what its drawing states.
+        if let Some(m) = state.motor
+            && state.seeded != Some(m)
+        {
+            let seed = start_link::seed_of(project, m);
+            if let Some(starter) = seed.starter {
+                state.starter = starter;
+            }
+            if let Some(v) = seed.load_percent {
+                state.load_percent = v.min(200.0);
+            }
+            if let Some(v) = seed.load_inertia {
+                state.load_inertia = v;
+            }
+            if let Some(v) = seed.ik_ka {
+                state.ik_ka = v;
+            }
+            state.seeded = Some(m);
         }
         let mut open = true;
         super::panel::dialog(ctx, "Simulate motor start", [560.0, 0.0])
@@ -473,6 +502,11 @@ impl super::NovoApp {
                                     motor,
                                     notes,
                                     result,
+                                    estimate: start_link::estimate_of(
+                                        project,
+                                        motor_symbol,
+                                        state.starter,
+                                    ),
                                 })
                             }
                             Err(why) => {
@@ -557,6 +591,50 @@ fn symbol_tag(project: &Project, id: SymbolId) -> String {
 
 /// The key numbers of a run, one PropertyRow each (at most six), then the
 /// notes of the analysis.
+/// The Calculations estimate beside the simulation, with a triangle where they part.
+fn estimate_beside(ui: &mut egui::Ui, e: &start_link::Estimate, r: &StartResult) {
+    let sim_up = if r.stalled {
+        String::from("stalls")
+    } else {
+        r.start_time
+            .map_or_else(|| String::from("not within 40 s"), |t| format!("{t:.1} s"))
+    };
+    let est_up = if e.stalls {
+        String::from("stalls")
+    } else {
+        e.start_time_s
+            .map_or_else(|| String::from("-"), |t| format!("{t:.1} s"))
+    };
+    egui::Grid::new("sim_vs_calc")
+        .num_columns(3)
+        .show(ui, |ui| {
+            ui.weak("");
+            ui.weak("Calculations");
+            ui.weak("Simulation");
+            ui.end_row();
+            ui.label("Up to speed");
+            ui.label(est_up);
+            ui.label(sim_up);
+            ui.end_row();
+            ui.label("Peak line current");
+            ui.label(format!("{:.0} A", e.peak_a));
+            ui.label(format!("{:.0} A", r.peak_line_current));
+            ui.end_row();
+        });
+    if start_link::disagree(e, r.start_time, r.stalled, r.peak_line_current) {
+        ui.horizontal(|ui| {
+            let tri = crate::app::flags::inline::triangle(
+                ui,
+                novo_flags::Severity::Yellow,
+                false,
+                "The estimate and the simulation part by more than a third",
+            );
+            crate::app::flags::inline::detail_popup(&tri, &[]);
+            ui.label("Estimate and simulation differ");
+        });
+    }
+}
+
 fn show_result(ui: &mut egui::Ui, run: &Run) {
     let r = &run.result;
     let m = &run.motor;
@@ -599,6 +677,9 @@ fn show_result(ui: &mut egui::Ui, run: &Run) {
         "Breakdown torque",
         format!("{:.1} × rated", bd / m.rated_torque()),
     );
+    if let Some(e) = &run.estimate {
+        estimate_beside(ui, e, r);
+    }
     super::window_help::note(ui, "Estimated from the motor's nameplate data.");
     for n in &run.notes {
         super::window_help::note(ui, &n.text);
@@ -731,6 +812,7 @@ mod tests {
 
     mod chip;
     mod flags;
+    mod start_link;
     use novo_sim::analog::motor::{Connection, Nameplate};
 
     fn motor() -> Motor {

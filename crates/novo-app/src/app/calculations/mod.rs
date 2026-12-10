@@ -297,6 +297,7 @@ impl NovoApp {
         let mut go: Option<Vec<AnyId>> = None;
         let mut copy: Option<String> = None;
         let mut to_inputs = false;
+        let mut simulate: Option<novo_core::DeviceId> = None;
         let mut tables_action = TablesAction::None;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
         let tab_before = win.tab;
@@ -315,7 +316,7 @@ impl NovoApp {
                     ui.add_space(4.0);
                     egui::ScrollArea::vertical().show(ui, |ui| match win.tab {
                         0 => circuits(ui, &sheet, &mut win.only_issues, &mut go),
-                        1 => starters(ui, &sheet, &mut win.choice),
+                        1 => starters(ui, &sheet, &mut win.choice, &mut simulate),
                         2 => panel(ui, &sheet),
                         3 => super::calc_busbar::busbar_tab(ui, &mut win.impedance),
                         4 => mechanical::mechanical(
@@ -381,6 +382,17 @@ impl NovoApp {
         }
         if to_inputs {
             self.toggle_electrical_open();
+        }
+        if let Some(device) = simulate {
+            let motor = self.backend.document().and_then(|d| {
+                d.project()
+                    .symbols()
+                    .find(|s| novo_sim::is_motor(s) && s.device() == Some(device))
+                    .map(|s| s.id)
+            });
+            if let Some(motor) = motor {
+                self.open_motor_start_for(motor);
+            }
         }
         if open {
             self.wb.engineering.calculations = Some(win);
@@ -615,7 +627,12 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
     }
 }
 
-fn starters(ui: &mut egui::Ui, sheet: &CalcSheet, choice: &mut StarterChoice) {
+fn starters(
+    ui: &mut egui::Ui,
+    sheet: &CalcSheet,
+    choice: &mut StarterChoice,
+    simulate: &mut Option<novo_core::DeviceId>,
+) {
     ui.horizontal(|ui| {
         ui.label("Protection");
         let choices = [
@@ -642,17 +659,17 @@ fn starters(ui: &mut egui::Ui, sheet: &CalcSheet, choice: &mut StarterChoice) {
         ui.label("No motor is drawn yet.");
     }
     for s in &sheet.starters {
-        starter(ui, s);
+        starter(ui, s, simulate);
     }
 }
 
-fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
+fn starter(ui: &mut egui::Ui, s: &StarterEntry, simulate: &mut Option<novo_core::DeviceId>) {
     egui::CollapsingHeader::new(s.tag.to_string())
         .id_salt(("calc_starter", s.motor))
         .default_open(true)
         .show(ui, |ui| {
             if let Some(start) = &s.starting {
-                starting(ui, start);
+                starting(ui, start, simulate);
                 ui.add_space(4.0);
                 ui.strong("Starter");
             }
@@ -698,10 +715,23 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
 }
 
 /// The starting methods side by side with the voltage dip each causes (estimate).
-fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
+fn starting(
+    ui: &mut egui::Ui,
+    start: &novo_checks::motor_start::StartEntry,
+    simulate: &mut Option<novo_core::DeviceId>,
+) {
     let palette = crate::theme::ui_palette();
     ui.add_space(4.0);
-    ui.strong("Starting (estimate)");
+    ui.horizontal(|ui| {
+        ui.strong("Starting (estimate)");
+        if ui
+            .small_button("Simulate")
+            .on_hover_text("Run this motor starting in the simulation")
+            .clicked()
+        {
+            *simulate = Some(start.motor);
+        }
+    });
     egui::Grid::new(("calc_starting", start.motor))
         .striped(true)
         .num_columns(9)
