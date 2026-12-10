@@ -302,6 +302,8 @@ pub(super) enum Ask {
     SetWireRule(&'static str, Option<f64>),
     /// Set or clear the cabinet entry point of a plate (mm, plate coordinates).
     SetEntryPoint(StructureId, Option<(f64, f64)>),
+    /// Put a section in a cabinet row (name, place) with the side-wall passage height, or take it out.
+    SetRow(StructureId, Option<(String, i64)>, Option<f64>),
     /// Set or clear the stated wire length outside the entry (mm).
     SetEntryOutside(StructureId, Option<f64>),
     /// Set or clear the wall the gland is in (the way out is drawn through it).
@@ -3540,6 +3542,16 @@ impl NovoApp {
                         tx,
                         plate,
                         point.map(|(x, y)| novo_routing::Point::new(x, y)),
+                    )
+                });
+            }
+            Ask::SetRow(plate, row, link_y) => {
+                self.cabinet_edit("Cabinet row", move |tx| {
+                    novo_routing::lineup::set_place(
+                        tx,
+                        plate,
+                        row.as_ref().map(|(n, o)| (n.as_str(), *o)),
+                        link_y,
                     )
                 });
             }

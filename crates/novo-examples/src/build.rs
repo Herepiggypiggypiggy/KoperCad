@@ -572,8 +572,15 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         tx.update::<novo_core::Structure>(id, |s| s.description = sec.description.into())?;
         ids.push(id);
     }
-    for (sec, cab) in all.iter().zip(ids) {
-        built.push(finish_section(tx, spec, sec, cab)?);
+    for (sec, cab) in all.iter().zip(&ids) {
+        built.push(finish_section(tx, spec, sec, *cab)?);
+    }
+    // Sections of one cabinet stand in a row, left to right: wires between them go through the
+    // side walls (`novo_routing::lineup`).
+    if ids.len() > 1 {
+        for (i, cab) in ids.iter().enumerate() {
+            novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
+        }
     }
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;

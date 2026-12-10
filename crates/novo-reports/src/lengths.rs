@@ -43,6 +43,11 @@ pub(crate) enum Basis {
     /// A device at one end states its distance from the supply
     /// (`distance_m`): that distance plus the service loops.
     DeviceDistance,
+    /// Between two sections of one cabinet line-up: both plate legs routed to the side-wall
+    /// passages and the transit through the walls (`novo_routing::lineup`).
+    AcrossSections,
+    /// As `AcrossSections`, but a section's width is assumed (its enclosure is not known).
+    AcrossSectionsAssumed,
 }
 
 impl Basis {
@@ -60,6 +65,8 @@ impl Basis {
             Basis::CableLength => "cable length",
             Basis::ToEntryStated => "to entry + stated outside",
             Basis::DeviceDistance => "stated distance",
+            Basis::AcrossSections => "across sections",
+            Basis::AcrossSectionsAssumed => "~ across sections (width assumed)",
         }
     }
 }
@@ -199,7 +206,38 @@ pub(crate) fn measure(project: &Project, connections: &[Connection]) -> Measurem
                 basis: Basis::CableLength,
                 ducts: Vec::new(),
             });
+            let across = routed.whole_length(i as u64).map(|mm| {
+                let assumed = routed.transits[&(i as u64)].estimate;
+                // A cable states its run: it wins when it is long enough to cover the way.
+                match by_cable.clone() {
+                    Some(cut) if cut.mm >= mm => cut,
+                    _ => CutLength {
+                        mm,
+                        basis: if assumed {
+                            Basis::AcrossSectionsAssumed
+                        } else {
+                            Basis::AcrossSections
+                        },
+                        ducts: routed
+                            .transits
+                            .get(&(i as u64))
+                            .map(|t| {
+                                t.ends
+                                    .iter()
+                                    .filter_map(|s| routed.cross_routes.get(&(i as u64, *s)))
+                                    .flat_map(|r| r.ducts.clone())
+                                    .collect()
+                            })
+                            .unwrap_or_default(),
+                    },
+                }
+            });
             let found = match routed.routes.get(&(i as u64)) {
+                _ if across.is_some() => across.clone().unwrap_or(CutLength {
+                    mm: 0.0,
+                    basis: Basis::Estimate,
+                    ducts: Vec::new(),
+                }),
                 // A wire that leaves the enclosure on a cable is as long as
                 // the cable (stated by the designer); the route to the entry
                 // only fills the duct.
