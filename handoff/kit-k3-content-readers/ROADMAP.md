@@ -6,7 +6,7 @@ Done (PR on branch claude/project-thread-hnxxpo):
 - `novo_addons::AddonSet::content(kind)`: text files of a running add-on's contributions, hash checked again, folder kinds (example, lesson-pack) give the folder.
 - `novo_learn::pack::merge`: lesson packs add lessons, tracks, paths, glossary words to the Learn files; never replace.
 - `novo_checks::safety_set`: parser of `*.safety-set.toml`; Check > Safety functions > From add-on set adds a function.
-- Fixture add-on `qa/fixtures/addons/src/kit-content`, scenario 27300, design text in `docs/design/addons.md`.
+- Fixture add-on `qa/fixtures/addons/src/kit-content`, scenario 27660, design text in `docs/design/addons.md`.
 
 Next (other threads, not K3): K9 moves the crane lessons into a kit lesson pack (needs `lesson-pack.toml`, `tracks.toml` with track `machines`-like id of its own); K13 writes the crane safety set file. Readers for `example`, `cogs-library` are K1; `template`, `wizard`, `parts` are K2.
 
