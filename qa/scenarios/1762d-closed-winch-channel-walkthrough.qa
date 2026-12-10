@@ -12,6 +12,9 @@ click_text "Defects and walk-throughs"
 wait 30
 expect "Encoder channel B opens"
 shot card-with-the-saved-walk-through
+# The card opens in the right dock; the run opens Live potentials there too and the two would share the height, so float the card first (it keeps the room it had).
+click_text "Float this panel"
+wait 20
 click_text "▶ Run"
 wait 300
 expect "1 passed, 0 failed"
