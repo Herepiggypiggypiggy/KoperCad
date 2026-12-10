@@ -335,6 +335,7 @@ pub(in crate::app) fn section(
                 .changed();
         });
     }
+    changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
         ui.label("Days per year");
         changed |= ui
@@ -544,7 +545,11 @@ pub(in crate::app) fn section(
     }
     ui.horizontal(|ui| {
         if ui.button("Copy function as text").clicked() {
-            *copy = Some(rating_text(&rating));
+            *copy = Some(format!(
+                "{}{}",
+                rating_text(&rating),
+                super::spec_ui::spec_text(project, f, &rating)
+            ));
         }
         if ui
             .button("Export summary (PDF)")
@@ -573,7 +578,7 @@ pub(in crate::app) fn section(
 }
 
 /// A choice among a few short values, as a segmented control.
-fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
+pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
     if !label.is_empty() {
         ui.label(label);
     }
