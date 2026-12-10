@@ -59,7 +59,7 @@ def main():
     ex = f'''schema = 1
 id = "site-plant"
 name = "Site cabinet (example)"
-description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
+description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
 plant = "{PLANT}"
 cabinet = "+CAB1"
 supply_v = 400.0
@@ -82,7 +82,12 @@ default_mm2 = 1.5
                 feeders.append((name, loc, n, 40.0 + 80.0 * j, f"{what} {n - FIRST_N + 1}", kw, m))
                 n += 1
             page_no += 1
+    link_page = str(page_no)
+    ex += f'[[page]]\nname = "{link_page}"\ntitle = "24 V control link to the feeder sections"\nstructure = "{PLANT}+CAB1"\n\n'
     ex += f'[[strip]]\ntag = "{PLANT}+CAB1-X0"\nblocks = 5\n\n'
+    ex += f'[[strip]]\ntag = "{PLANT}+CAB1-X2"\nblocks = {2 * len(SECTIONS)}\n\n'
+    for loc, _, _ in SECTIONS:
+        ex += f'[[strip]]\ntag = "{PLANT}{loc}-X2"\nblocks = 2\n\n'
     for loc, _, motors in SECTIONS:
         ex += f'[[strip]]\ntag = "{PLANT}{loc}-X1"\nblocks = {4 * len(motors)}\n\n'
     open(f"{OUT}/example.toml", "w").write(ex)
@@ -92,6 +97,21 @@ default_mm2 = 1.5
     for page, loc, n, x, what, kw, m in feeders:
         dr += (f'[[block]]\nkind = "dol"\npage = "{page}"\nstrip = "{PLANT}{loc}-X1"\nlocation = "{loc}"\n'
                f'field = "+FLD"\nmm2 = {CLASSES[kw][10]}\nn = {n}\nx = {x:.1f}\nwhat = "{what}"\nkw = {kw}\ncable_m = {m:.1f}\n\n')
+    # The 24 V control supply of the incoming section runs to every feeder section: one pair of
+    # terminals per section on the incoming side, one pair in the section, joined by a wire that
+    # crosses the side wall(s) of the row.
+    wires = ["# The feeders are drawn by blocks; the wires below are the 24 V control link between sections.\n"]
+    for i, (loc, _, _) in enumerate(SECTIONS):
+        for k, (pot, nm) in enumerate((("+24V", "24V"), ("0V", "0V"))):
+            x = 30.0 + 50.0 * i + 20.0 * k
+            ids = (f"lf{i}{k}", f"ls{i}{k}", f"lr{i}{k}", f"lg{i}{k}")
+            dr += (f'[[element]]\nkind = "feed"\npage = "{link_page}"\nid = "{ids[0]}"\npotential = "{pot}"\nat = [{x:.1f}, 24.0]\n\n')
+            dr += (f'[[element]]\nkind = "terminal"\npage = "{link_page}"\nid = "{ids[1]}"\nstrip = "{PLANT}+CAB1-X2"\nname = "{nm}.{loc[-1]}"\nsymbol = "terminal"\nat = [{x:.1f}, 48.0]\n\n')
+            dr += (f'[[element]]\nkind = "terminal"\npage = "{link_page}"\nid = "{ids[2]}"\nstrip = "{PLANT}{loc}-X2"\nname = "{nm}"\nsymbol = "terminal"\nat = [{x:.1f}, 100.0]\n\n')
+            dr += (f'[[element]]\nkind = "feed"\npage = "{link_page}"\nid = "{ids[3]}"\npotential = "{pot}"\nat = [{x:.1f}, 130.0]\ndown = true\n\n')
+            wires.append(f'[[wire]]\npage = "{link_page}"\nfrom = "{ids[0]}:1"\nto = "{ids[1]}:1"\nmm2 = 1.5\n')
+            wires.append(f'[[wire]]\npage = "{link_page}"\nfrom = "{ids[1]}:2"\nto = "{ids[2]}:1"\nmm2 = 1.5\n')
+            wires.append(f'[[wire]]\npage = "{link_page}"\nfrom = "{ids[2]}:2"\nto = "{ids[3]}:1"\nmm2 = 1.5\n')
     open(f"{OUT}/drawing.toml", "w").write(dr)
 
     dv = "card = []\n\n"
@@ -131,7 +151,7 @@ default_mm2 = 1.5
         dv += f'[[cable_part]]\ntag = "{PLANT}-W{n}"\narticle = "CABLE-4G{CLASSES[kw][10]:g}"\n\n'
     open(f"{OUT}/devices.toml", "w").write(dv)
 
-    open(f"{OUT}/wiring.toml", "w").write("# Every wire of this example is drawn by a block (supply, feeders).\n")
+    open(f"{OUT}/wiring.toml", "w").write("\n".join(wires))
 
     cab = '''free_space = 0.2
 duct_allowance = 0.2
