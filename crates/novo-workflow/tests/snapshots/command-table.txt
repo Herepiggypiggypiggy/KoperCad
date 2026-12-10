@@ -24,6 +24,7 @@ CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC (large, 21 motors, drives)", group: "Project", keywords: ["hall", "production", "mcc", "motor", "feeders", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_crane", label: "New from template: overhead crane (structure tree, cover pages)", group: "Project", keywords: ["crane", "overhead", "template", "new project", "cover", "front matter", "structure", "girder", "hoist"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_pump", label: "New pump station template", group: "Project", keywords: ["pump", "pump station", "template", "new project", "water", "cover", "front matter", "structure", "feeder"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_mcc", label: "New motor control centre template", group: "Project", keywords: ["mcc", "motor control centre", "motor control center", "template", "new project", "cover", "front matter", "structure", "feeder", "starter"], verbs: [], arguments: [], needs: Nothing }
@@ -345,6 +346,7 @@ CommandInfo { id: "check.emc", label: "EMC check", group: "Check", keywords: ["e
 CommandInfo { id: "check.standards", label: "Standards check", group: "Check", keywords: ["standards", "iec", "60204", "nfpa", "79", "ul", "508a", "sccr", "compliance"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.calculations", label: "Calculations", group: "Check", keywords: ["calculation sheet", "cable rating", "voltage drop", "short circuit", "disconnection", "starter sizing", "sccr", "smallest section", "ampacity"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.electrical_inputs", label: "Electrical inputs", group: "Check", keywords: ["supply", "transformer", "short circuit current", "ik", "system voltage", "voltage drop limit", "panel sccr", "machine data", "estop", "e-stop"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "check.risk", label: "Risk assessment", group: "Check", keywords: ["iso 12100", "hazard", "risk", "hazard register", "life phase", "residual risk"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.safety", label: "Safety functions", group: "Check", keywords: ["iso 13849", "performance level", "pl", "mttfd", "diagnostic coverage", "category", "b10d"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.assembly", label: "Assembly (IEC 61439)", group: "Check", keywords: ["iec 61439", "61439", "rating plate", "design verification", "routine verification", "icu", "ics", "icw", "breaking capacity", "short-circuit rating", "switchgear", "schakelkast"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.next_problem", label: "Next problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
@@ -497,6 +499,7 @@ Aliases { command: "file.example_conveyor", verbs: [], words: ["transportband vo
 Aliases { command: "file.example_filling", verbs: [], words: ["vullijn voorbeeld", "bottelarij voorbeeld"] }
 Aliases { command: "file.example_ventilation", verbs: [], words: ["ventilatie voorbeeld", "luchtbehandeling voorbeeld"] }
 Aliases { command: "file.example_water", verbs: [], words: ["waterzuivering voorbeeld", "water voorbeeld"] }
+Aliases { command: "file.example_hall", verbs: [], words: ["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"] }
 Aliases { command: "file.new_crane", verbs: [], words: ["nieuw kraan", "kraan sjabloon", "kraanproject"] }
 Aliases { command: "file.new_pump", verbs: [], words: ["nieuw pomp", "pomp sjabloon", "pompproject"] }
 Aliases { command: "file.new_mcc", verbs: [], words: ["nieuw mcc", "motorverdeler sjabloon", "motorverdelerproject"] }
@@ -707,6 +710,7 @@ Aliases { command: "notes.add", verbs: ["opmerking toevoegen", "opmerking"], wor
 Aliases { command: "notes.next", verbs: [], words: ["volgende opmerking", "volgende open opmerking"] }
 Aliases { command: "check.calculations", verbs: [], words: ["berekeningen", "kabelberekening", "spanningsval", "kortsluiting"] }
 Aliases { command: "check.electrical_inputs", verbs: [], words: ["elektrische gegevens", "voeding", "transformator", "kortsluitstroom"] }
+Aliases { command: "check.risk", verbs: [], words: ["risicobeoordeling", "risicoanalyse", "gevaren"] }
 Aliases { command: "check.safety", verbs: [], words: ["veiligheidsfuncties", "performance level", "machineveiligheid"] }
 Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaatje", "ontwerpverificatie", "stuksverificatie", "schakel- en verdeelinrichting"] }
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }

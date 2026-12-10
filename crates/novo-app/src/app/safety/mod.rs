@@ -22,6 +22,8 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod calc;
 mod functions;
 pub(in crate::app) mod report;
+pub(in crate::app) mod risk;
+pub(in crate::app) mod validation_ui;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -183,6 +185,9 @@ impl NovoApp {
                 if win.bound.dirty {
                     self.store_safety_functions(&win.bound.list);
                 }
+                if win.bound.validation.dirty {
+                    self.store_safety_validation(&win.bound.validation.list);
+                }
                 self.wb.engineering.safety = Some(win);
                 self.store_safety_calculator();
                 self.wb.engineering.safety = None;
@@ -212,6 +217,13 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ctx,
+                    "PFHd of categories 2 to 4 is a model (estimate). The two-channel formula is \
+                     calibrated to three worked examples of IFA Report 2/2017 (17, 21, 22), not to \
+                     the table of ISO 13849-1; values can differ from SISTEMA. Check functions that \
+                     matter with SISTEMA or the standard.",
+                );
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound
@@ -258,10 +270,14 @@ impl NovoApp {
         if open {
             self.wb.engineering.safety = Some(win);
             self.commit_safety_functions(ctx);
+            self.commit_safety_validation(ctx);
             self.commit_safety_calculator(ctx);
         } else {
             if win.bound.dirty {
                 self.store_safety_functions(&win.bound.list);
+            }
+            if win.bound.validation.dirty {
+                self.store_safety_validation(&win.bound.validation.list);
             }
             self.wb.engineering.safety = Some(win);
             self.store_safety_calculator();

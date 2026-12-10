@@ -72,6 +72,7 @@ impl NovoApp {
             Leaving::FillingExample => self.open_filling_example(),
             Leaving::VentilationExample => self.open_ventilation_example(),
             Leaving::WaterExample => self.open_water_example(),
+            Leaving::HallExample => self.open_hall_example(),
             Leaving::CraneTemplate => self.open_crane_options(),
             Leaving::PumpTemplate => self.open_plant_options(template::plants::Plant::PumpStation),
             Leaving::MccTemplate => self.open_plant_options(template::plants::Plant::ControlCentre),
@@ -392,6 +393,9 @@ impl NovoApp {
             self.open_path(&last);
         }
         self.restore_workspace_at_start();
+        if let Some(id) = self.lesson_on_start.take() {
+            self.start_lesson_now(&id);
+        }
     }
 
     /// Runs a model command on the open project the way the editor does:
@@ -482,6 +486,7 @@ impl NovoApp {
         self.wb.engineering.calculations = None;
         self.wb.engineering.electrical = None;
         self.wb.engineering.safety = None;
+        self.wb.engineering.risk = None;
         self.protection.open = false;
         self.standards_open = false;
         self.emc = emc::EmcState::default();

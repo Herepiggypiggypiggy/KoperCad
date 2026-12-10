@@ -1,9 +1,9 @@
-//! `kopercad-cli lesson list | scorecard | queue | baseline | new | retire`
+//! `kopercad-cli lesson list | scorecard | queue | baseline | lint | steps | preview | new | retire | drift`
 //! (docs/learning/PIPELINE.md).
 use std::io::Write;
 use std::path::Path;
 
-use novo_learn::catalog::{self, Catalog};
+use novo_learn::catalog::{self, Catalog, ProjectRef};
 use novo_learn::scorecard;
 
 use crate::cli::Lesson;
@@ -11,6 +11,11 @@ use crate::{Failure, exit};
 
 fn write_error(e: std::io::Error) -> Failure {
     Failure::new(exit::WRITE, format!("cannot write output: {e}"))
+}
+
+fn claims(dir: &Path) -> Result<scorecard::Claims, Failure> {
+    scorecard::Claims::from_dir(dir)
+        .map_err(|e| Failure::new(exit::PROBLEMS, format!("claims.toml: {e}")))
 }
 
 fn load(dir: &Path) -> Result<Catalog, Failure> {
@@ -40,7 +45,7 @@ fn valid_id(id: &str) -> bool {
 pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> {
     match command {
         Lesson::List { dir } => {
-            let rows = scorecard::scorecard(&load(&dir)?);
+            let rows = scorecard::scorecard(&load(&dir)?, &claims(&dir)?);
             for r in rows {
                 writeln!(
                     out,
@@ -55,7 +60,7 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             Ok(exit::OK)
         }
         Lesson::Scorecard { dir, output } => {
-            let text = scorecard::markdown(&scorecard::scorecard(&load(&dir)?));
+            let text = scorecard::markdown(&scorecard::scorecard(&load(&dir)?, &claims(&dir)?));
             match output {
                 Some(path) => std::fs::write(&path, text).map_err(|e| {
                     Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
@@ -66,7 +71,7 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
         }
         Lesson::Queue { dir } => {
             for (i, (id, grade, gaps)) in
-                scorecard::rewrite_queue(&scorecard::scorecard(&load(&dir)?))
+                scorecard::rewrite_queue(&scorecard::scorecard(&load(&dir)?, &claims(&dir)?))
                     .iter()
                     .enumerate()
             {
@@ -81,7 +86,7 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             Ok(exit::OK)
         }
         Lesson::Baseline { dir, update } => {
-            let rows = scorecard::scorecard(&load(&dir)?);
+            let rows = scorecard::scorecard(&load(&dir)?, &claims(&dir)?);
             let path = dir.join("baseline.txt");
             if update {
                 std::fs::write(&path, scorecard::baseline_text(&rows)).map_err(|e| {
@@ -101,6 +106,59 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             } else {
                 Ok(exit::PROBLEMS)
             }
+        }
+        Lesson::Lint {
+            dir,
+            registry,
+            warnings,
+        } => lint(&dir, registry.as_deref(), warnings, out),
+        Lesson::Steps { id, dir } => {
+            let cat = load(&dir)?;
+            let entry = cat
+                .get(&id)
+                .ok_or_else(|| Failure::new(exit::USAGE, format!("no lesson \"{id}\"")))?;
+            for line in step_lines(&entry.lesson) {
+                writeln!(out, "{line}").map_err(write_error)?;
+            }
+            Ok(exit::OK)
+        }
+        Lesson::Preview {
+            id,
+            dir,
+            app,
+            dry_run,
+        } => {
+            let cat = load(&dir)?;
+            if cat.get(&id).is_none() {
+                return Err(Failure::new(exit::USAGE, format!("no lesson \"{id}\"")));
+            }
+            let dir = std::path::absolute(&dir).unwrap_or(dir);
+            let app = app.unwrap_or_else(default_app);
+            let mut command = preview_command(&app, &dir, &id);
+            if dry_run {
+                writeln!(
+                    out,
+                    "KOPERCAD_LESSONS={} {} --lesson {id}",
+                    dir.display(),
+                    app.display()
+                )
+                .map_err(write_error)?;
+                return Ok(exit::OK);
+            }
+            let status = command.status().map_err(|e| {
+                Failure::new(
+                    exit::USAGE,
+                    format!(
+                        "cannot start {}: {e} (build it with `cargo build -p novo-app`, or pass --app)",
+                        app.display()
+                    ),
+                )
+            })?;
+            Ok(if status.success() {
+                exit::OK
+            } else {
+                exit::PROBLEMS
+            })
         }
         Lesson::New {
             id,
@@ -138,6 +196,55 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             .map_err(write_error)?;
             Ok(exit::OK)
         }
+        Lesson::Qa {
+            id,
+            number,
+            dir,
+            out: scenarios,
+        } => {
+            let cat = load(&dir)?;
+            let lesson = cat
+                .get(&id)
+                .ok_or_else(|| Failure::new(exit::USAGE, format!("no lesson \"{id}\"")))?;
+            let taken = std::fs::read_dir(&scenarios)
+                .map(|d| {
+                    d.flatten().any(|e| {
+                        let name = e.file_name().to_string_lossy().into_owned();
+                        let head = name.split('-').next().unwrap_or("");
+                        head.trim_end_matches(|c: char| c.is_ascii_lowercase())
+                            == number.to_string()
+                            && !name.ends_with(&format!("-lesson-{id}.qa"))
+                    })
+                })
+                .unwrap_or(false);
+            if taken {
+                return Err(Failure::new(
+                    exit::USAGE,
+                    format!("scenario number {number} is used by another scenario"),
+                ));
+            }
+            let walk = super::lesson_qa::walk(
+                &lesson.lesson,
+                novo_symbols::Library::shared(novo_symbols::Pack::Iec),
+            );
+            let path = scenarios.join(format!("{number}-lesson-{id}.qa"));
+            std::fs::write(&path, &walk.text).map_err(|e| {
+                Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+            })?;
+            writeln!(
+                out,
+                "wrote {}: {} of {} steps by real input",
+                path.display(),
+                walk.real,
+                lesson.lesson.steps.len()
+            )
+            .map_err(write_error)?;
+            for g in &walk.gaps {
+                writeln!(out, "  not by real input: {g}").map_err(write_error)?;
+            }
+            Ok(exit::OK)
+        }
+        Lesson::Drift { id, dir } => drift(id.as_deref(), &dir, out),
         Lesson::Retire {
             id,
             by,
@@ -171,6 +278,217 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             Ok(exit::OK)
         }
     }
+}
+
+/// The project a lesson opens, built without the app.
+fn base_project(
+    reference: &ProjectRef,
+    files: &catalog::Files,
+) -> Result<novo_core::Project, String> {
+    use novo_core::{Document, Project};
+    let from_spec = |id: &str| -> Result<Project, String> {
+        let spec = novo_examples::registry()
+            .into_iter()
+            .find(|s| s.id == id)
+            .ok_or_else(|| format!("no shipped example `{id}`"))?;
+        let mut doc = Document::new(Project::new(""));
+        (spec.build)(&mut doc)?;
+        Ok(doc.project().clone())
+    };
+    match reference {
+        ProjectRef::Example => from_spec("motor-starter"),
+        ProjectRef::Gallery(id) => from_spec(id),
+        ProjectRef::Blank => Ok(Project::new("")),
+        ProjectRef::File(path) => {
+            let text = files
+                .get(path)
+                .ok_or_else(|| format!("{path} is missing"))?;
+            Project::from_json(text).map_err(|e| format!("{path}: {e}"))
+        }
+    }
+}
+
+fn drift(id: Option<&str>, dir: &Path, out: &mut dyn Write) -> Result<i32, Failure> {
+    let (files, _) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    let cat = load(dir)?;
+    let entries: Vec<_> = match id {
+        Some(id) => vec![
+            cat.get(id)
+                .ok_or_else(|| Failure::new(exit::USAGE, format!("no lesson \"{id}\"")))?,
+        ],
+        None => cat.entries.iter().collect(),
+    };
+    let mut cache: std::collections::BTreeMap<String, Result<novo_core::Project, String>> =
+        Default::default();
+    let mut found = 0;
+    for entry in entries {
+        let Some(reference) = &entry.project else {
+            writeln!(out, "{}: its sample project is missing", entry.lesson.id)
+                .map_err(write_error)?;
+            found += 1;
+            continue;
+        };
+        let key = format!("{reference:?}");
+        let project = cache
+            .entry(key)
+            .or_insert_with(|| base_project(reference, &files));
+        let project = match project {
+            Ok(p) => p,
+            Err(e) => {
+                writeln!(out, "{}: cannot build its project: {e}", entry.lesson.id)
+                    .map_err(write_error)?;
+                found += 1;
+                continue;
+            }
+        };
+        let source = match reference {
+            ProjectRef::Gallery(id) => format!("example `{id}`"),
+            ProjectRef::Example => "example `motor-starter`".to_owned(),
+            ProjectRef::Blank => "a blank project".to_owned(),
+            ProjectRef::File(path) => format!("`{path}`"),
+        };
+        for d in novo_learn::drift::drift(&entry.lesson, project) {
+            writeln!(out, "{} (in {source})", d.sentence(&entry.lesson.id)).map_err(write_error)?;
+            found += 1;
+        }
+    }
+    if found == 0 {
+        writeln!(out, "no lesson names anything its project lacks").map_err(write_error)?;
+        Ok(exit::OK)
+    } else {
+        Ok(exit::PROBLEMS)
+    }
+}
+
+/// The lint of every lesson in `dir`, as the app's own test runs it, with the registry the app
+/// exported to a file so no window or GPU is needed.
+fn lint(
+    dir: &Path,
+    registry: Option<&Path>,
+    warnings: bool,
+    out: &mut dyn Write,
+) -> Result<i32, Failure> {
+    let (files, notes) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    let registry_path = registry.map_or_else(|| dir.join("registry.json"), Path::to_path_buf);
+    let text = std::fs::read_to_string(&registry_path).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!(
+                "cannot read the registry {}: {e}. Write it with `UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current` or `kopercad --dump-lesson-registry <file>`",
+                registry_path.display()
+            ),
+        )
+    })?;
+    let registry = novo_learn::Registry::from_json(&text).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("{} is not a registry: {e}", registry_path.display()),
+        )
+    })?;
+    let cat = Catalog::from_files(&files);
+    let example = example_project();
+    let mut report = novo_learn::lint(&cat, &files, &registry, example.as_ref());
+    for note in notes {
+        report.findings.push(novo_learn::Finding {
+            severity: novo_learn::Severity::Error,
+            lesson: "catalog".into(),
+            step: None,
+            message: format!("skipped: {note}"),
+        });
+    }
+    let errors = report.errors().count();
+    let warns = report.findings.len() - errors;
+    for f in &report.findings {
+        if warnings || f.severity == novo_learn::Severity::Error {
+            writeln!(out, "{f}").map_err(write_error)?;
+        }
+    }
+    writeln!(
+        out,
+        "{} lessons: {errors} errors, {warns} warnings, {} steps without Dutch text",
+        cat.entries.len(),
+        report.missing_nl
+    )
+    .map_err(write_error)?;
+    Ok(if errors == 0 {
+        exit::OK
+    } else {
+        exit::PROBLEMS
+    })
+}
+
+/// The built-in motor starter, which lessons with `project = "@example"` start from.
+fn example_project() -> Option<novo_core::Project> {
+    let mut project = novo_core::Project::new("Example");
+    project
+        .transact("New project", |tx| tx.add_page("1"))
+        .ok()?;
+    let mut doc = novo_core::Document::new(project);
+    novo_examples::gallery::build_example(&mut doc).ok()?;
+    Some(doc.into_project())
+}
+
+/// One line per step: `id  kind  check  scripted`.
+fn step_lines(lesson: &novo_learn::Lesson) -> Vec<String> {
+    lesson
+        .steps
+        .iter()
+        .map(|s| {
+            let kind = if s.predict.is_some() {
+                "predict"
+            } else if s.expect.is_some() {
+                "action"
+            } else {
+                "read"
+            };
+            let check = s
+                .expect
+                .as_ref()
+                .map_or_else(|| "-".to_owned(), |c| format!("{c:?}"));
+            let script = if !s.solve.is_empty() {
+                format!("solve x{}", s.solve.len())
+            } else if let Some(why) = &s.manual {
+                format!("manual: {why}")
+            } else if s.expect.is_some() {
+                "NOT SCRIPTED".to_owned()
+            } else {
+                "-".to_owned()
+            };
+            format!("{:<28} {kind:<8} {check:<40} {script}", s.id)
+        })
+        .collect()
+}
+
+/// `kopercad` beside this tool when it is there, else the name for the path to find.
+fn default_app() -> std::path::PathBuf {
+    let name = if cfg!(windows) {
+        "kopercad.exe"
+    } else {
+        "kopercad"
+    };
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|d| d.join(name)))
+        .filter(|p| p.is_file())
+        .unwrap_or_else(|| name.into())
+}
+
+/// The program started on lesson `id`, reading the lessons from `dir` (the folder being
+/// written wins over the lessons built into the program).
+fn preview_command(app: &Path, dir: &Path, id: &str) -> std::process::Command {
+    let mut command = std::process::Command::new(app);
+    command.env("KOPERCAD_LESSONS", dir).arg("--lesson").arg(id);
+    command
 }
 
 fn skeleton(id: &str, track: &str, example: &str) -> String {
@@ -257,6 +575,72 @@ mod tests {
         assert!(r.contains("status = \"retired\"\nreplaced_by = \"b\"\n"));
         assert!(r.contains("retired_reason = \"old \\\"wiring\\\"\""));
         assert!(!r.contains("early"));
+    }
+
+    #[test]
+    fn drift_names_the_step_and_the_device_that_is_gone() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("gone-device");
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut text = skeleton("gone-device", "start", "motor-starter");
+        text = text.replace(
+            "solve = []",
+            "solve = [ { rename = { target = \"-K77\", to = \"-K78\" } } ]",
+        );
+        std::fs::write(folder.join("lesson.toml"), text).unwrap();
+        std::fs::write(
+            dir.path().join("tracks.toml"),
+            "[[track]]\nid = \"start\"\ntitle = \"Start\"\nsummary = \"S\"\n",
+        )
+        .unwrap();
+        let mut out = Vec::new();
+        let Ok(code) = drift(Some("gone-device"), dir.path(), &mut out) else {
+            panic!("drift failed");
+        };
+        let text = String::from_utf8(out).unwrap();
+        assert_eq!(code, exit::PROBLEMS, "{text}");
+        assert!(
+            text.contains("step `act`") && text.contains("`-K77`"),
+            "{text}"
+        );
+        assert!(text.contains("motor-starter"), "{text}");
+    }
+
+    #[test]
+    fn no_shipped_lesson_names_a_device_or_page_its_project_lacks() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+        let mut out = Vec::new();
+        let Ok(code) = drift(None, &dir, &mut out) else {
+            panic!("drift failed");
+        };
+        assert_eq!(code, exit::OK, "{}", String::from_utf8_lossy(&out));
+    }
+
+    #[test]
+    fn preview_starts_the_app_on_the_lesson_with_the_folder_named() {
+        let c = preview_command(Path::new("kopercad"), Path::new("/w/lessons"), "pump");
+        assert_eq!(c.get_program(), "kopercad");
+        let args: Vec<_> = c.get_args().collect();
+        assert_eq!(args, ["--lesson", "pump"]);
+        let env: Vec<_> = c.get_envs().collect();
+        assert_eq!(env.len(), 1);
+        assert_eq!(env[0].0, "KOPERCAD_LESSONS");
+        assert_eq!(env[0].1, Some(std::ffi::OsStr::new("/w/lessons")));
+    }
+
+    #[test]
+    fn steps_list_one_line_per_step_and_name_the_gaps() {
+        let mut files = catalog::Files::new();
+        files.insert(
+            "x/lesson.toml".into(),
+            skeleton("x", "start", "motor-starter"),
+        );
+        let cat = Catalog::from_files(&files);
+        let lines = step_lines(&cat.get("x").unwrap().lesson);
+        assert_eq!(lines.len(), 3);
+        assert!(lines[0].starts_with("intro"));
+        assert!(lines[1].contains("action") && !lines[1].contains("solve x"));
+        assert!(lines[1].contains("NOT SCRIPTED"));
     }
 
     #[test]

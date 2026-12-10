@@ -20,6 +20,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `check.next_problem` | Next problem | Check | F8 |
 | `check.previous_problem` | Previous problem | Check | Shift+F8 |
 | `check.problems` | Problems | Check |  |
+| `check.risk` | Risk assessment | Check |  |
 | `check.safety` | Safety functions | Check |  |
 | `check.standards` | Standards check | Check |  |
 | `notes.add` | Add review note | Check |  |
@@ -181,6 +182,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
 | `file.example_ventilation` | Open example: ventilation unit (small, supply fan on a drive) | File › Templates and examples |  |
 | `file.example_water` | Open example: water treatment plant (medium, six motors, two drives) | File › Templates and examples |  |
+| `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
 | `file.example_pump` | Open example: pump station | File › Templates and examples |  |

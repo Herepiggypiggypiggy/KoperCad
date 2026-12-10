@@ -133,9 +133,9 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | Lesson format, lint, strict parsing | Built | `novo-learn` lint, `deny_unknown_fields` |
 | Lessons on spec-built examples | Partial | 14 of 67 lessons use `@example`/`@blank`; 53 use a frozen `project.json` (scorecard column `base`) |
 | Replay of every step on the live app | Built | `every_shipped_lesson_replays_*` in `novo-app`; click-only steps listed with a reason |
-| Replay that fails when an example changes under a lesson | Built | the lesson replays on the rebuilt example; nothing yet lists *which* device vanished (follow-up P4) |
-| Screenshots at both sizes per step | Gap | 111 QA scenarios mention learning but only a few lessons are walked by real clicks; no generator from a lesson (P3) |
-| Claims tests for every quoted number | Partial | exist for about ten lessons; nothing finds a lesson that quotes a number without one (P2 adds a scorecard column `claims`) |
+| Replay that fails when an example changes under a lesson | Built | the lesson replays on the rebuilt example; a failing step names the device, pin or page it uses that the example lacks, and `kopercad-cli lesson drift` checks every lesson without the app (P4, built) |
+| Screenshots at both sizes per step | Built (P3) | `kopercad-cli lesson qa <id> --number <n>` generates the walk; five Start-here lessons walked at both sizes (4001 to 4005); steps real input cannot do yet are listed (docs/testing/qa-suite.md, "Lesson walks") |
+| Claims tests for every quoted number | Partial | registered in `assets/lessons/claims.toml` for 19 lessons; scorecard column `claims` flags every lesson that quotes a number or app string without one (P2) |
 | Dutch text | Partial | `dutch` column measured and ratcheted; most lessons are missing it |
 | Scorecard, queue, baseline ratchet, retire, new | Built | PR 2665 |
 | `lesson lint` and `lesson preview` from the CLI | Gap | lint needs the app's command and anchor registry; CLI cannot run it yet (P1) |
@@ -143,7 +143,7 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | Capstones graded by the engine | Gap | needs the `capstone` lesson kind and a grading list of gates (P5) |
 | Engine-graded self-checks and quizzes (including multiple choice questions) | Partial | challenge lessons and `predict` steps exist; no unhinted self-check set, no score page (P5) |
 | Fault injection in fault-finding lessons | Partial | challenge lessons plant faults in `project.json`; no lesson op injects a fault in the live simulation (`sim.add_fault` exists in the app); a `fault` solve op and check are needed (P6) |
-| Planted-defect projects for design reviews (Koper) | Gap | `defects.toml` beside an example spec (P7) |
+| Planted-defect projects for design reviews (Koper) | Partial | `examples/<id>/defects.toml` for motor-starter and pump-station, `kopercad-cli example defects <id>` builds the flawed project and grades a findings file (P7). The in-app review screen and the KOP-401 course text are not built |
 | Glossary, `needs`, learning paths, learner progress saved locally | Built | exists |
 | User-written lessons in `%APPDATA%` | Built | exists, no admin rights |
 | CI gate and ratchet | Built | `the_lesson_scorecard_is_not_worse_than_the_baseline` |
@@ -155,7 +155,7 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | P1 Authoring in the CLI | `lesson lint` with the app's registry exported to a file, `lesson preview` (opens the lesson in the app), `lesson steps` listing |
 | P2 Claims coverage | scorecard column `claims`: a lesson that quotes a number or app string with no claims test is flagged; the baseline ratchets it |
 | P3 Visual capture | `lesson qa <id>` generates a QA scenario that walks every step by real input at both sizes, with a shot per step and `check_layout`; evidence on the mount |
-| P4 Drift report | when a lesson replay fails, say which device, page or command it named is gone and which example change did it |
+| P4 Drift report (built) | when a lesson replay fails, say which device, page or command it named is gone and which example change did it |
 | P5 Programme layer | `programmes.toml`, the `capstone` kind, unhinted self-check sets and scoring, the Programme page in the Learn window with progress and a completion badge per programme |
 | P6 Fault lessons | a `fault` solve op and check using the simulator's fault injection; the fault-finding track |
 | P7 Defect projects | `defects.toml` per example spec, the review grader, the Koper design-review courses |

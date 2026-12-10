@@ -1,0 +1,29 @@
+@title Simulate hoist run: Setup, Run, Result and Display sections with the shared run bar
+@area Simulate
+@sizes 1366x768 1920x1080
+# Simulation panel contract (readiness plan 5.2): the hoist run window has the four sections; Start and Stop are
+# the shared run bar's button; the Display switch hides the controller line.
+open qa/fixtures/hoist-two-speed.novo
+wait 20
+key ctrl+k
+wait 3
+text Simulate hoist run
+wait 4
+key Enter
+wait 20
+expect "Setup"
+expect "Run"
+expect "Result"
+expect "Display"
+expect "Controller line under each row"
+click_text "Switch on Live"
+wait 20
+click_text "Start"
+wait 20
+expect "Running"
+expect "Stop"
+shot hoist-run-sections
+check_layout
+click_text "Stop"
+wait 10
+expect "Start"

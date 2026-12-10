@@ -46,6 +46,12 @@ pub enum Standing {
 pub struct Progress {
     pub format: u32,
     pub lessons: BTreeMap<String, LessonProgress>,
+    /// The last grading of each capstone and self-check, by lesson id.
+    #[serde(default)]
+    pub grades: crate::grade::Grades,
+    /// The completion record: programme id to the `YYYY-MM-DD` it was earned.
+    #[serde(default)]
+    pub programmes: BTreeMap<String, String>,
 }
 
 impl Default for Progress {
@@ -53,6 +59,8 @@ impl Default for Progress {
         Progress {
             format: FORMAT,
             lessons: BTreeMap::new(),
+            grades: BTreeMap::new(),
+            programmes: BTreeMap::new(),
         }
     }
 }
@@ -135,7 +143,10 @@ impl Progress {
     pub fn record(&mut self, run: &Run, today: &str) {
         let lesson = run.lesson();
         let previous = self.lessons.get(&lesson.id);
-        let completed = if run.phase() == Phase::Finished {
+        // A capstone or self-check is passed by its own checks: a skipped
+        // step ("Do it for me") never completes it.
+        let earned = !lesson.kind.is_graded() || run.skipped().is_empty();
+        let completed = if run.phase() == Phase::Finished && earned {
             Some(today.to_owned())
         } else {
             previous
@@ -165,12 +176,20 @@ impl Progress {
         }
     }
 
+    /// Keeps the grading of a capstone or self-check.
+    pub fn record_grade(&mut self, lesson_id: &str, record: crate::grade::GradeRecord) {
+        self.grades.insert(lesson_id.to_owned(), record);
+    }
+
     pub fn reset(&mut self, lesson_id: &str) {
         self.lessons.remove(lesson_id);
+        self.grades.remove(lesson_id);
     }
 
     pub fn reset_all(&mut self) {
         self.lessons.clear();
+        self.grades.clear();
+        self.programmes.clear();
     }
 }
 

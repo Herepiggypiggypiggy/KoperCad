@@ -1,0 +1,93 @@
+//! The engine gates a capstone or self-check is graded by
+//! (`novo_learn::grade::GATES`), measured on the open project with the same
+//! engines the shipped examples are held to. Heat is an estimate, as
+//! everywhere in the program.
+
+use std::collections::BTreeMap;
+
+use novo_core::Project;
+
+/// Measures the wanted gates. A gate that cannot be measured (no panel for
+/// the cabinet and heat gates, no safety function, no supply for the
+/// calculations) is not met.
+pub(in crate::app) fn measure(project: &Project, wanted: &[String]) -> BTreeMap<String, bool> {
+    wanted
+        .iter()
+        .map(|gate| {
+            let met = match gate.as_str() {
+                "checks" => checks(project),
+                "safety" => safety(project),
+                "cabinet" => cabinet(project).is_some_and(|(_, ok)| ok),
+                "heat" => heat(project),
+                "calcs" => calcs(project),
+                _ => false,
+            };
+            (gate.clone(), met)
+        })
+        .collect()
+}
+
+/// Design checks report no error and no warning.
+fn checks(project: &Project) -> bool {
+    novo_checks::check(project)
+        .iter()
+        .all(|p| p.severity == novo_checks::Severity::Info)
+}
+
+/// At least one safety function, and every one reaches its required level.
+fn safety(project: &Project) -> bool {
+    let functions = novo_checks::safety::functions(project);
+    !functions.is_empty()
+        && functions
+            .iter()
+            .all(|f| novo_checks::safety::rate(project, f).met() == Some(true))
+}
+
+/// The first structure with a mounting plate, and whether its cabinet gate
+/// is done (fits, nothing overlaps, ducts and entries sized).
+fn cabinet(project: &Project) -> Option<(novo_core::StructureId, bool)> {
+    let id = project.structures().find(|s| s.plate.is_some())?.id;
+    let cell = novo_examples::gates::cabinet::cell(project, id);
+    Some((id, cell.status == novo_examples::gates::Status::Done))
+}
+
+/// Every device with a temperature limit stays inside it in the steady
+/// estimate, and at least one device has a limit.
+fn heat(project: &Project) -> bool {
+    use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
+    use novo_thermal::{Options, simulate_steady_with};
+    let Some((id, _)) = cabinet(project) else {
+        return false;
+    };
+    let Ok(bridge) = scenario_from_project(project, id, &BridgeOptions::default()) else {
+        return false;
+    };
+    let Ok(result) = simulate_steady_with(
+        &bridge.scenario,
+        Options {
+            bands: false,
+            advice: false,
+        },
+    ) else {
+        return false;
+    };
+    let margins: Vec<f64> = result.devices.iter().filter_map(|d| d.margin_k).collect();
+    !margins.is_empty() && margins.iter().all(|m| *m >= 0.0)
+}
+
+/// The calculations sheet has a supply and circuits, none lacks an input and
+/// none fails.
+fn calcs(project: &Project) -> bool {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    let sheet = calc_sheet(
+        project,
+        &project.netlist(),
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    sheet.supply.is_some()
+        && !sheet.circuits.is_empty()
+        && sheet.needing_inputs() == 0
+        && sheet.failing() == 0
+}

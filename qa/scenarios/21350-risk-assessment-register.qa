@@ -1,0 +1,19 @@
+@title Risk assessment (Check menu): add a hazard, estimate it before and after, the register and its findings show
+@area Check
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Risk assessment
+wait 3
+key Enter
+wait 10
+expect "Add hazard"
+expect "Machine limits"
+click_text "Add hazard"
+wait 5
+expect "Risk before the measures"
+expect "Risk with the measures in place"
+expect "No measure listed"
+shot risk-register
+check_layout

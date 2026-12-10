@@ -279,6 +279,10 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::TransformerTap,
         // Own fixture; see novo-tests transformer_regulation.
         ProblemKind::TransformerRegulation,
+        // Needs a supply stated; see tests/motor_start.
+        ProblemKind::MotorStart,
+        // Needs a maker statement on the starter; see tests/selectivity_map.
+        ProblemKind::StarterCoordination,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.
