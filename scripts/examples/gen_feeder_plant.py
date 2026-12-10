@@ -48,6 +48,17 @@ PRESETS = {
         "and cable lengths are planning values to replace with your own. Illustration only, not a verified design.",
         groups=[DOL22(2, "Transfer pump", 30.0), DOL4(1, "Dosing mixer", 20.0), VFD22(2, "Process pump", 35.0),
                 VFD75(1, "Blower", 45.0)]),
+    "production-hall-mcc": dict(
+        name="Production hall MCC (example)", plant="=PHM", ik_ka=25.0, switch="SD-3P-125A", switch_a=125,
+        supply_mm2=35.0, supply_cable="CABLE-5G35",
+        description="Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor "
+        "feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three "
+        "feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from "
+        "the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable "
+        "lengths are planning values to replace with your own. Illustration only, not a verified design.",
+        psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
+        groups=[DOL22(7, "Conveyor", 30.0), DOL4(4, "Extraction fan", 40.0), VFD22(6, "Process pump", 35.0),
+                VFD75(4, "Blower", 45.0)]),
 }
 
 
@@ -60,6 +71,9 @@ def main(preset, out):
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 63.0})
     s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
               {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
+    s.article("SD-3P-125A", "Switch-disconnector 3 pole, 125 A, lockable handle", (90, 150, 100), 25.0,
+              {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 125.0})
+    s.article("CABLE-5G35", "Power cable 5G35 mm\u00b2", (0, 0, 0), 0.0)
     s.article("CABLE-5G10", "Power cable 5G10 mm²", (0, 0, 0), 0.0)
     s.article("CABLE-5G16", "Power cable 5G16 mm²", (0, 0, 0), 0.0)
     F.planning_articles(s)
@@ -71,7 +85,7 @@ def main(preset, out):
     s.blocks.append(dict(kind="supply", page=page, strip=x0s, mm2=p["supply_mm2"]))
     s.device(s.tag("Q0"), f"Main switch {p['switch_a']} A", article=p["switch"])
     s.device(s.tag("Q10"), "Control supply breaker", article="MCB-2P-C6")
-    s.device(s.tag("G1"), "24 V DC power supply", catalog=("Phoenix Contact", "2904601"))
+    s.device(s.tag("G1"), "24 V DC power supply", catalog=p.get("psu", ("Phoenix Contact", "2904601")))
     s.cable_parts.append((f"{s.plant}-W0", p["supply_cable"], None))  # the supply block draws the cable itself
 
     feeders = []
@@ -115,7 +129,10 @@ def main(preset, out):
             c = F.control_column(s, page, 40.0 + 110.0 * j, n, j == 0, zone, f[1])
             F.wire_control(s, page, c, ("11", "12") if j == 0 else (f"{j + 1}1", f"{j + 1}2"))
 
-    s.write(out, CABINET, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
+    cab = CABINET
+    for k, v in p.get("cabinet", {}).items():
+        cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
+    s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
     write_walkthrough(out, feeders)
 
 
