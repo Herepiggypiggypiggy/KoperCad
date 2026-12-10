@@ -275,6 +275,11 @@ pub const TABLE: &[Presentation] = &[
         "Open roller door example",
     ),
     row(
+        "file.example_hoist_basic",
+        d(&drawn::BRIDGE),
+        "Open hoist example",
+    ),
+    row(
         "file.example_conveyor",
         d(&drawn::PLC),
         "Open conveyor line example",

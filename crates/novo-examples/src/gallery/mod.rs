@@ -11,6 +11,7 @@ pub mod door;
 pub mod emc_demo;
 pub mod filling;
 pub mod hall;
+pub mod hoist_basic;
 pub mod kit;
 pub mod mcc;
 pub mod plc;

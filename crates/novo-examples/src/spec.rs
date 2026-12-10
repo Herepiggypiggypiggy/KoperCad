@@ -794,6 +794,18 @@ pub mod embedded {
         .expect("the embedded roller door spec parses (checked by a test)")
     }
 
+    /// The basic hoist example.
+    pub fn hoist_basic() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/hoist-basic/example.toml"),
+            devices: include_str!("../../../examples/hoist-basic/devices.toml"),
+            drawing: include_str!("../../../examples/hoist-basic/drawing.toml"),
+            wiring: include_str!("../../../examples/hoist-basic/wiring.toml"),
+            cabinet: include_str!("../../../examples/hoist-basic/cabinet.toml"),
+        })
+        .expect("the embedded hoist spec parses (checked by a test)")
+    }
+
     /// The pump station example.
     pub fn pump_station() -> Spec {
         Spec::parse(&SpecSources {

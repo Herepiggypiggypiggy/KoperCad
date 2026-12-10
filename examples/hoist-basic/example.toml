@@ -1,0 +1,77 @@
+schema = 1
+id = "hoist-basic"
+name = "Hoist, basic (example)"
+description = """Hoist, the small machine example: a 1.5 kW hoist motor with a spring holding brake on a reversing starter with mutual interlock, an upper and a lower limit switch, an emergency stop, 24 V DC control, a laid-out cabinet with heat, drilling and parts list. One hoist, no travel: the model behind Simulate > Hoist run runs it from the drawn circuit. Illustration only: sizes and ratings are planning values, not a verified lifting design and not a safety function."""
+plant = "=HST"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[potential]]
+name = "+24V.TOP"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.BOT"
+kind = "dc_positive"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=HST+CAB"
+
+[[page]]
+name = "2"
+title = "Hoist motor, reversing starter and brake"
+structure = "=HST+CAB"
+
+[[page]]
+name = "3"
+title = "Limit switches"
+structure = "=HST+CAB"
+
+[[page]]
+name = "4"
+title = "Control: up, down, emergency stop"
+structure = "=HST+CAB"
+
+[[strip]]
+tag = "=HST+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=HST+CAB-X1"
+blocks = 6
+
+[[strip]]
+tag = "=HST+CAB-X2"
+blocks = 4

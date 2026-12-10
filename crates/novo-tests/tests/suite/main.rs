@@ -25,6 +25,7 @@ mod gate2_live_pages;
 mod hand_calc_outputs;
 mod heat_place_all;
 mod hoist;
+mod hoist_basic_example;
 mod hoist_drive_fixture;
 mod hostile_cabinets;
 mod hostile_files;
