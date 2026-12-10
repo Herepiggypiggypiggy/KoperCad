@@ -315,6 +315,38 @@ pub(crate) enum Lesson {
         #[arg(long)]
         update: bool,
     },
+    /// The full lesson lint (parse, reading order, and every command, anchor and signal a step
+    /// names) against the registry the app exported to `<dir>/registry.json`. Exits with 1 on
+    /// an error. Refresh the registry with
+    /// `UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current`.
+    Lint {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// The registry file; default `<dir>/registry.json`.
+        #[arg(long)]
+        registry: Option<PathBuf>,
+        /// Also print the warnings.
+        #[arg(long)]
+        warnings: bool,
+    },
+    /// One line per step of a lesson: id, kind, what ticks it, and how it is scripted.
+    Steps {
+        id: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Start KoperCAD on the lesson, reading the lessons from `--dir` so an unsaved edit shows.
+    Preview {
+        id: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// The program to start; default the `kopercad` beside this tool, else on the path.
+        #[arg(long)]
+        app: Option<PathBuf>,
+        /// Print the command instead of starting the program.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Write the skeleton of a new lesson to `<dir>/<id>/` (never over an existing folder).
     New {
         /// Lowercase id (`pump-station-tour`).
@@ -327,6 +359,20 @@ pub(crate) enum Lesson {
         example: String,
         #[arg(long, default_value = "assets/lessons")]
         dir: PathBuf,
+    },
+    /// Write a QA scenario that walks a lesson by real input (keys, clicks, a shot per step,
+    /// `check_layout`; never "Do it for me"). Steps real input cannot reach yet are listed.
+    Qa {
+        /// The lesson id.
+        id: String,
+        /// The scenario number (unique in `qa/scenarios`; 4000 to 4099 are for generated walks).
+        #[arg(long)]
+        number: u32,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// Where scenarios live.
+        #[arg(long, default_value = "qa/scenarios")]
+        out: PathBuf,
     },
     /// Check every device, pin and page that a lesson's solve steps name against the project it
     /// opens (`@example`, `@example:<id>` built from its spec, or its `project.json`), without the

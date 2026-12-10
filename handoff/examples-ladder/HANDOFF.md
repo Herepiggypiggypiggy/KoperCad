@@ -18,3 +18,6 @@ Traps:
   contacts 11, 21, 31).
 - The verify command uses the embedded spec: rebuild `kopercad-cli` after regenerating.
 - Scale limit: more than ~200 wires in one enclosure fails (OverfullDuct), see ROADMAP.md.
+
+## Next: site tier (very large)
+Waits for multi-section cabinets (#2664, +CAB1..N) so one project can span several sections; keep it distinct from that PR's "Site cabinet" example. Plan: incoming + main breaker, busbars, transformers, ~60 feeders incl. star-delta/soft starters, PLC cards, safety, terminals, cable entries, cooling. Generator: `scripts/examples/gen_feeder_plant.py <preset>`; add a preset per tier and register everywhere the hall is (actions.rs, gallery, registry, spec.rs, workflow commands/centres/language, theme presentation, IA doc, baseline, scenario). Trap: golden files go stale when the planner changes: run `kopercad-cli example update-golden <id>` only for examples you own, and keep `golden-outputs.sh --check` at 14/14. Disk fills: delete target incremental dirs.

@@ -114,3 +114,43 @@ fn a_finished_card_ends_in_one_close_and_one_list() {
     assert_eq!(count(&n, "close"), 1, "the cross only: {n:?}");
     assert_eq!(count(&n, "all lessons"), 1, "{n:?}");
 }
+
+#[test]
+fn the_rail_lists_the_four_programmes_and_each_page_draws_its_courses() {
+    let mut lv = Lv::start("placing-parts");
+    open_window(&mut lv, None, None);
+    let n = names(&mut lv);
+    for programme in ["lead", "tin", "aluminium", "koper"] {
+        assert!(
+            n.iter().any(|l| l.starts_with(programme)),
+            "{programme}: {n:?}"
+        );
+    }
+    click(&mut lv, "koper");
+    assert_eq!(lv.d.app.learn.programme.as_deref(), Some("koper"));
+    let n = names(&mut lv);
+    // The page draws its ladder, one rung per programme.
+    for rung in ["lead 1xx", "tin 2xx", "aluminium 3xx", "koper 4xx"] {
+        assert!(n.iter().any(|l| l == rung), "{rung}: {n:?}");
+    }
+}
+
+#[test]
+fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
+    let mut lv = Lv::start("placing-parts");
+    lv.d.app.learn.show_drafts = true;
+    lv.d.app.start_lesson("lead-capstone");
+    lv.frames(8);
+    let lesson = lv.d.app.learn.run.as_ref().expect("the capstone runs");
+    assert_eq!(lesson.lesson().kind, novo_learn::Kind::Capstone);
+    let record =
+        lv.d.app
+            .learn
+            .progress()
+            .grades
+            .get("lead-capstone")
+            .cloned()
+            .expect("the grading is kept");
+    assert_eq!(record.missed, Vec::<String>::new(), "{record:?}");
+    assert_eq!(record.met, ["checks"]);
+}
