@@ -437,6 +437,7 @@ impl NovoApp {
         self.motor_freq_window(&ctx);
         self.add_fault_window(&ctx);
         self.calculations_window(&ctx);
+        self.design_review_window(&ctx);
         self.electrical_window(&ctx);
         self.safety_window(&ctx);
         self.risk_window(&ctx);

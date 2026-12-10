@@ -184,7 +184,7 @@ impl NovoApp {
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing
     /// to ask about on close); a template is a new project the person owns.
-    fn open_built(
+    pub(in crate::app) fn open_built(
         &mut self,
         name: &str,
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,

@@ -208,6 +208,10 @@ text_nl = "Vroege toegang"
 text = "Show draft lessons"
 text_nl = "Conceptlessen tonen"
 
+[design_review]
+text = "Design review"
+text_nl = "Ontwerpreview"
+
 [how_title]
 text = "How"
 text_nl = "Zo doe je het"

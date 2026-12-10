@@ -26,6 +26,7 @@ mod crane;
 mod custom_device;
 mod defects_card;
 mod describe_recipes;
+mod design_review;
 mod designer;
 mod device_renumber;
 mod device_table;

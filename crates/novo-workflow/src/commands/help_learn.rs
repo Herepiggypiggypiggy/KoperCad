@@ -235,6 +235,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["learn", "lesson"],
     ),
     cmd(
+        "help.design_review",
+        "Design review",
+        "View",
+        &[
+            "review",
+            "design review",
+            "planted defects",
+            "flawed project",
+            "find the faults",
+            "findings",
+            "grade",
+            "koper",
+            "practice review",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "learn.next",
         "Lesson: next step",
         "View",
