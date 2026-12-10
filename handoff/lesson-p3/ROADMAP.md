@@ -10,9 +10,10 @@ Done
 - Test: generated walks in the repo are current.
 
 Next (in order)
-1. Real input for the ops still listed as gaps (counts over all 67 lessons): live badge clicks 27, page jump 17, Cabinet edits 10 plus Place all 4, cable 4, contact image 3, type_text 2, wire select 2, issue revision 2, tee 2, rename 2, list_row 2. Done in the follow-up PR: held key (cause was the dropped `phase` argument in `testuser.rs`) and `ui_click` (`click_anchor`).
+1. Real input for the ops still listed as gaps (counts over all 67 lessons): Cabinet edits 10 plus Place all 4, cable 4, contact image 3, type_text 2, wire select 2, issue revision 2, tee 2, rename 2, list_row 2. Done in follow-up 2 (this PR): live badge clicks (`click_live`, pushbuttons held) and page jumps (`go_page`). Done in follow-up 1: held key (cause was the dropped `phase` argument in `testuser.rs`) and `ui_click` (`click_anchor`).
 2. Walk the other Lead lessons (numbers 4006 to 4099) as the rewrite lanes land them; a rewritten lesson regenerates its walk.
 3. Reading steps that carry a gesture only in `how` (right-click Show where it goes) get a `solve` in the lesson so the walk can do them.
 
 Open questions
+- FINDING (live-view lesson, maybe more): the live view starts at the engine's rest state (`novo_sim::rest_state`: breakers on, normally-closed contacts closed), but the lesson says every switch is open and its steps 3 and 5 are already satisfied when a person arrives (the headless replay starts from all open, so its gate passes). The walk for live-view was not committed for that reason; walks for the live lessons wait for the rewrite lane to fix the text or the start state.
 - Esc does not close the Keyboard shortcuts pane while its filter has the keyboard (time-savers step 4 text says it does): lesson text or app behaviour, for the lesson rewrite lane.

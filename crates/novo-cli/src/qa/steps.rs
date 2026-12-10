@@ -467,6 +467,67 @@ impl Ctx<'_> {
         if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
             return self.step_by_name(words);
         }
+        // `go_page "Control circuit"`: Page Down or Page Up as many times as the page is away from
+        // the open one (the keys a lesson's `how` names), read from the scene dump.
+        if words[0] == "go_page" {
+            let want = words.get(1).ok_or("go_page needs a page name")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let pages = r["scene"]["pages"].as_array().cloned().unwrap_or_default();
+            let at = |id: &Value| pages.iter().position(|p| &p["id"] == id);
+            let to = pages
+                .iter()
+                .position(|p| p["name"].as_str() == Some(want) || p["title"].as_str() == Some(want))
+                .ok_or_else(|| format!("go_page: no page `{want}`"))?;
+            let from = at(&r["scene"]["page"]["id"]).ok_or("go_page: no page is open")?;
+            let key = if to > from { "PageDown" } else { "PageUp" };
+            for _ in 0..to.abs_diff(from) {
+                self.step(&["key".into(), key.into()])?;
+                self.step(&["wait".into(), "6".into()])?;
+            }
+            return Ok(());
+        }
+        // `click_live -S1 [pole|coil|output] [shift]`: a click on a badge of the live view, found
+        // by the device it belongs to (first the pole badge, then the coil), as a person's click.
+        if words[0] == "click_live" {
+            let name = words.get(1).ok_or("click_live needs a device")?;
+            let kind = words
+                .get(2)
+                .filter(|k| matches!(k.as_str(), "pole" | "coil" | "output"));
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let found = r["scene"]["live_badges"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|b| {
+                    b["tag"]
+                        .as_str()
+                        .is_some_and(|t| t == name || t.ends_with(name.as_str()))
+                        && kind.is_none_or(|k| b["kind"].as_str() == Some(k.as_str()))
+                })
+                .cloned()
+                .ok_or_else(|| {
+                    format!("click_live: no live badge for {name} (is the live view on?)")
+                })?;
+            let mut out = vec![
+                "click_sheet".to_owned(),
+                format!("{:.2}", found["at_mm"][0].as_f64().unwrap_or(0.0)),
+                format!("{:.2}", found["at_mm"][1].as_f64().unwrap_or(0.0)),
+            ];
+            let shift = words.iter().skip(2).any(|w| w == "shift");
+            if found["momentary"].as_bool() == Some(true) && !shift {
+                // A pushbutton is read while it is held: press, let a few frames pass, release.
+                let (x, y) = (out[1].clone(), out[2].clone());
+                self.step(&["move_sheet".into(), x.clone(), y.clone()])?;
+                self.step(&["wait".into(), "4".into()])?;
+                self.step(&["mouse_down_sheet".into(), x.clone(), y.clone()])?;
+                self.step(&["wait".into(), "12".into()])?;
+                return self.step(&["mouse_up_sheet".into(), x, y]);
+            }
+            if shift {
+                out.push("shift".into());
+            }
+            return self.step(&out);
+        }
         // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
         // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.
         if words[0] == "click_anchor" {

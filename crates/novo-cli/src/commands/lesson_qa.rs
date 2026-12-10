@@ -176,6 +176,25 @@ fn op_lines(
         SolveOp::UiClick(u) => {
             let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
         }
+        SolveOp::Page(p) => {
+            let _ = writeln!(out, "go_page {}\nwait 10", quote(&p.page));
+        }
+        SolveOp::LivePole(l) => {
+            let _ = writeln!(
+                out,
+                "click_live {} pole{}\nwait 8",
+                l.live_pole.device,
+                if l.live_pole.shift { " shift" } else { "" }
+            );
+        }
+        SolveOp::LiveCoil(l) => {
+            let _ = writeln!(
+                out,
+                "click_live {} {}\nwait 8",
+                l.live_coil.device,
+                if l.live_coil.output { "output" } else { "coil" }
+            );
+        }
         SolveOp::FeedRow(f) => {
             let a = &f.feed_row;
             if !st.armed {
@@ -204,11 +223,9 @@ fn op_lines(
 fn op_name(op: &SolveOp) -> &'static str {
     match op {
         SolveOp::Tee(_) => "a tee onto a wire",
-        SolveOp::Page(_) => "a jump to a page",
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::Rename(_) => "a rename",
         SolveOp::ListRow(_) => "a click on a list row",
@@ -434,6 +451,24 @@ mod tests {
             "{}",
             w.text
         );
+    }
+
+    #[test]
+    fn live_badges_and_page_jumps_are_real_input() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Go\"\ntext = \"x\"\nexpect = { command = \"nav.next_page\" }\nsolve = [ { page = \"Control circuit\" } ]\n\n[[step]]\nid = \"b\"\ntitle = \"Switch\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { live_pole = { device = \"-F1\" } }, { live_pole = { device = \"-S1\", shift = true } }, { live_coil = { device = \"-K1\" } }, { live_coil = { device = \"-Q2\", output = true } } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
+        assert!(w.text.contains("go_page \"Control circuit\""), "{}", w.text);
+        for line in [
+            "click_live -F1 pole\n",
+            "click_live -S1 pole shift\n",
+            "click_live -K1 coil\n",
+            "click_live -Q2 output\n",
+        ] {
+            assert!(w.text.contains(line), "{line}: {}", w.text);
+        }
     }
 
     #[test]
