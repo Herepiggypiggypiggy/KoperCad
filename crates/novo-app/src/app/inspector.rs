@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 24] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 34] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -106,7 +106,28 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 24] = [
     ("locked_current_ratio", "Locked-rotor current", "x In", "7"),
     ("locked_torque_ratio", "Locked-rotor torque", "x Mn", "2"),
     ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
+    // The maker's pair tables and the settings of an electronic trip unit
+    // (Check > Protection > Map reads them).
+    ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
+    ("backup_pairs", "Back-up table", "", "NSX100=25"),
+    (
+        "coordination_pairs",
+        "Starter coordination",
+        "",
+        "3RV2021=2@50",
+    ),
+    ("trip_unit", "Trip unit", "", "electronic"),
+    ("setting_a", "Setting Ir", "A", "63"),
+    ("tr_s", "Long-time delay tr", "s at 6 Ir", "12"),
+    ("isd", "Short-time pickup Isd", "x Ir", "8"),
+    ("tsd_s", "Short-time delay tsd", "s", "0.3"),
+    ("ii", "Instantaneous pickup Ii", "x Ir", "12"),
+    ("icw_ka", "Short-time withstand Icw", "kA", "20"),
 ];
+
+/// The settings that only an electronic trip unit has: shown once the
+/// device states `trip_unit`, or when one of them already holds a value.
+const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"];
 
 /// Whether a calculation input makes sense for a device with this letter
 /// code. Only a contactor or relay (IEC 81346 class K: `K`, `KM`, `KA`) with
@@ -122,7 +143,12 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "trip_curve"
         | "let_through_i2t"
         | "setting_min_a"
-        | "setting_max_a" => !contactor,
+        | "setting_max_a"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit" => !contactor,
+        // Only a contactor or starter has a coordination row of its own.
+        "coordination_pairs" => contactor,
         // What a power supply or transformer (class T) gives out; its output
         // nets carry it.
         "output_voltage_v"
@@ -150,10 +176,17 @@ fn visible_inputs<'a>(
     info: &'a DeviceInfo,
     letter: &str,
 ) -> Vec<(&'static DeviceInput, &'a InputValue)> {
+    let electronic = DEVICE_INPUTS
+        .iter()
+        .zip(&info.calc_inputs)
+        .any(|((key, ..), (shown, _))| *key == "trip_unit" && !shown.is_empty());
     DEVICE_INPUTS
         .iter()
         .zip(&info.calc_inputs)
         .filter(|((key, ..), (shown, _))| {
+            if ELECTRONIC_KEYS.contains(key) && !electronic && shown.is_empty() {
+                return false;
+            }
             input_applies(key, letter, info.protective) || !shown.is_empty()
         })
         .collect()
@@ -193,6 +226,22 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             Some(m) => Ok(Some(Value::Text(m.key().to_owned()))),
             None => Err(format!(
                 "\"{text}\" is not a starting method: use dol, star-delta, autotransformer, soft or drive"
+            )),
+        };
+    }
+    if key == "selectivity_pairs" || key == "backup_pairs" {
+        return novo_checks::protection::pairs::parse_limits(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "coordination_pairs" {
+        return novo_checks::protection::pairs::parse_coordination(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "trip_unit" {
+        return match text.to_ascii_lowercase().as_str() {
+            "electronic" | "lsi" => Ok(Some(Value::Text("electronic".to_owned()))),
+            _ => Err(format!(
+                "\"{text}\" is not a trip unit: type electronic for an electronic unit, or leave it empty"
             )),
         };
     }
@@ -1950,6 +1999,73 @@ mod tests {
         info.calc_inputs[at] = ("6".into(), true);
         assert!(keys(&info).contains(&"breaking_capacity_ka"));
         assert!(!keys(&info).contains(&"trip_curve"));
+    }
+
+    #[test]
+    fn maker_pair_entries_are_checked_when_typed() {
+        let ok = parse_device_input("selectivity_pairs", "NSX100=6; NG125=T").unwrap();
+        assert_eq!(ok, Some(Value::Text("NSX100=6; NG125=T".into())));
+        assert!(parse_device_input("selectivity_pairs", "NSX100").is_err());
+        assert!(parse_device_input("backup_pairs", "NSX100=six").is_err());
+        assert!(parse_device_input("coordination_pairs", "3RV=2@50").is_ok());
+        assert!(parse_device_input("coordination_pairs", "3RV=3").is_err());
+        assert!(
+            parse_device_input("selectivity_pairs", "")
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            parse_device_input("trip_unit", "LSI").unwrap(),
+            Some(Value::Text("electronic".into()))
+        );
+        assert!(parse_device_input("trip_unit", "thermal").is_err());
+    }
+
+    #[test]
+    fn trip_unit_settings_show_once_the_unit_is_electronic() {
+        let mut project = Project::new("Plant");
+        let (device, _) = project
+            .transact("Add", |tx| {
+                tx.add_device(DeviceTag::parse("=A1-QF1").unwrap(), "")
+            })
+            .unwrap();
+        let mut info = DeviceInfo {
+            device,
+            tag: "=A1-QF1".into(),
+            description: String::new(),
+            part: String::new(),
+            relations: Vec::new(),
+            properties: Vec::new(),
+            part_values: Vec::new(),
+            delay: None,
+            mate: None,
+            calc_inputs: DEVICE_INPUTS
+                .iter()
+                .map(|_| (String::new(), false))
+                .collect(),
+            protective: true,
+            operator: None,
+            taps: None,
+        };
+        let keys = |info: &DeviceInfo| -> Vec<&str> {
+            visible_inputs(info, "QF")
+                .iter()
+                .map(|((k, ..), _)| *k)
+                .collect()
+        };
+        for k in ["selectivity_pairs", "backup_pairs", "trip_unit"] {
+            assert!(keys(&info).contains(&k), "{k}");
+        }
+        assert!(!keys(&info).contains(&"tsd_s"));
+        assert!(!keys(&info).contains(&"coordination_pairs"));
+        let at = DEVICE_INPUTS
+            .iter()
+            .position(|(k, ..)| *k == "trip_unit")
+            .unwrap();
+        info.calc_inputs[at] = ("electronic".into(), false);
+        for k in ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"] {
+            assert!(keys(&info).contains(&k), "{k}");
+        }
     }
 
     #[test]
