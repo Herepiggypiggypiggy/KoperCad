@@ -388,3 +388,84 @@ pub fn busbar_findings(project: &Project) -> Vec<BusbarFinding> {
     }
     out
 }
+
+/// One section's part of a busbar run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BarSection {
+    pub structure: StructureId,
+    /// Longest bar of the section, mm (0 while the bar has no length).
+    pub length_mm: f64,
+    /// Stated current of the section's bar, A.
+    pub amps: Option<f64>,
+}
+
+/// The busbar of a row seen as one connection: the bars of the sections from the first to the
+/// last that carry one, joined through the side walls.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BarRun {
+    pub row: String,
+    pub sections: Vec<BarSection>,
+    /// The way between each two neighbouring bar sections (one fewer than the sections).
+    pub links: Vec<Transit>,
+    /// Bar metal plus the links, mm.
+    pub length_mm: f64,
+    /// The lowest stated current of the run, A: what the whole run can carry.
+    pub limit_a: Option<f64>,
+    /// A width is assumed or a section states no current: the run's figures are estimates.
+    pub estimate: bool,
+}
+
+fn bar_length(project: &Project, structure: StructureId) -> f64 {
+    project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == structure && r.kind == novo_core::RailKind::Busbar)
+        .map(|r| r.length)
+        .fold(0.0, f64::max)
+}
+
+/// The busbar run of every row that has bars in two or more sections.
+pub fn bar_runs(project: &Project) -> Vec<BarRun> {
+    let mut out = Vec::new();
+    for (name, sections) in rows(project) {
+        let bars: Vec<(StructureId, Option<f64>)> = sections
+            .iter()
+            .filter_map(|(_, s)| busbar_of(project, *s).map(|a| (*s, a)))
+            .collect();
+        if bars.len() < 2 {
+            continue;
+        }
+        let links: Vec<Transit> = bars
+            .windows(2)
+            .filter_map(|w| transit(project, w[0].0, w[1].0))
+            .collect();
+        let secs: Vec<BarSection> = bars
+            .iter()
+            .map(|(s, a)| BarSection {
+                structure: *s,
+                length_mm: bar_length(project, *s),
+                amps: *a,
+            })
+            .collect();
+        let limit_a = secs.iter().filter_map(|s| s.amps).reduce(f64::min);
+        let estimate = links.iter().any(|t| t.estimate)
+            || links.len() + 1 != secs.len()
+            || secs.iter().any(|s| s.amps.is_none());
+        out.push(BarRun {
+            row: name,
+            length_mm: secs.iter().map(|s| s.length_mm).sum::<f64>()
+                + links.iter().map(|t| t.length_mm).sum::<f64>(),
+            sections: secs,
+            links,
+            limit_a,
+            estimate,
+        });
+    }
+    out
+}
+
+/// The run that passes through a section, if any.
+pub fn bar_run_of(project: &Project, structure: StructureId) -> Option<BarRun> {
+    bar_runs(project)
+        .into_iter()
+        .find(|r| r.sections.iter().any(|s| s.structure == structure))
+}

@@ -221,3 +221,27 @@ fn neighbours_with_different_currents_say_which_limits_the_run() {
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(found[0].contains("limited to 400 A"), "{}", found[0]);
 }
+
+#[test]
+fn the_busbar_run_adds_bars_and_the_ways_between_them() {
+    let (mut doc, _h, cab, fld, mid) = row(true);
+    let mid = mid.unwrap();
+    assert!(novo_routing::lineup::bar_runs(doc.project()).is_empty());
+    busbar(&mut doc, cab, 630.0);
+    busbar(&mut doc, mid, 400.0);
+    busbar(&mut doc, fld, 630.0);
+    let runs = novo_routing::lineup::bar_runs(doc.project());
+    assert_eq!(runs.len(), 1);
+    let run = &runs[0];
+    assert_eq!(run.sections.len(), 3);
+    assert_eq!(run.links.len(), 2);
+    assert_eq!(run.limit_a, Some(400.0));
+    let want: f64 = 3.0 * 300.0 + run.links.iter().map(|t| t.length_mm).sum::<f64>();
+    assert!(
+        (run.length_mm - want).abs() < 1e-6,
+        "{} vs {want}",
+        run.length_mm
+    );
+    assert!(run.links.iter().all(|t| t.walls == 1));
+    assert!(novo_routing::lineup::bar_run_of(doc.project(), mid).is_some());
+}

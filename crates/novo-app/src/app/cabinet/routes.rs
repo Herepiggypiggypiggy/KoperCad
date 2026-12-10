@@ -102,6 +102,9 @@ pub(in crate::app) struct RowFacts {
     pub(in crate::app) link_used: f64,
     /// Wires of the project that end in this section and in another of the row.
     pub(in crate::app) crossing: usize,
+    /// The busbar run through this section: its length, lowest stated current and whether the
+    /// figures are estimates.
+    pub(in crate::app) bar: Option<(f64, Option<f64>, bool)>,
 }
 
 fn row_facts(
@@ -127,6 +130,8 @@ fn row_facts(
             .values()
             .filter(|t| t.ends.contains(&structure))
             .count(),
+        bar: novo_routing::lineup::bar_run_of(project, structure)
+            .map(|r| (r.length_mm, r.limit_a, r.estimate)),
     })
 }
 
@@ -1104,6 +1109,14 @@ fn row_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Opti
                 row.sections, row.crossing
             ));
         });
+        if let Some((len, limit, estimate)) = row.bar {
+            ui.weak(format!(
+                "Busbar run {:.2} m{}{}",
+                len / 1000.0,
+                limit.map_or(String::new(), |a| format!(", limited to {a:.0} A")),
+                if estimate { " (estimate)" } else { "" }
+            ));
+        }
     }
     ask
 }
