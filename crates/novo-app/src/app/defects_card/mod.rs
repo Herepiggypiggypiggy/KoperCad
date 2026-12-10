@@ -119,6 +119,25 @@ impl DefectsLive {
         self.set.defects().len()
     }
 
+    /// The defect set resolved against this drawing (made when it is not yet), `None` when
+    /// nothing is injected. For a PLC program that is scanning: it needs the faulted drawing
+    /// and the faults, not a settled circuit.
+    pub(super) fn prepare(&mut self, project: &Project) -> Option<&Prepared> {
+        if self.set.is_empty() {
+            return None;
+        }
+        let fresh = matches!(&self.prepared, Some((rev, generation, _))
+            if *rev == project.revision() && *generation == self.generation);
+        if !fresh {
+            self.prepared = Some((
+                project.revision(),
+                self.generation,
+                self.set.prepare(project),
+            ));
+        }
+        self.prepared.as_ref().map(|(_, _, p)| p)
+    }
+
     /// The names (device tags, pins, wire numbers, supplies) the injected defects sit on:
     /// what a lesson's `fault` check looks at.
     pub(super) fn fault_names(&self) -> BTreeSet<String> {
