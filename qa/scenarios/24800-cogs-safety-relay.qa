@@ -33,14 +33,14 @@ wait 20
 shot 4-held-after-release
 expect "%QX0.0 1"
 # Open channel 1 of the emergency stop: the relay drops out and the red lamp is back.
-click 561 225
+click 522 158
 wait 20
 shot 5-estop-open
 expect "%QX0.0 0"
 expect "%QX0.1 1"
 expect "active = FALSE"
 # Close the channel again: nothing restarts by itself, the start must be pressed again.
-click 561 225
+click 522 158
 wait 20
 shot 6-estop-closed-no-restart
 expect "%QX0.0 0"
