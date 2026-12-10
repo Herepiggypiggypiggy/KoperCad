@@ -282,6 +282,7 @@
     "simulate.motor-start",
     "terminal.add_spares",
     "terminal.connect",
+    "terminal.custom",
     "terminal.disconnect",
     "terminal.join_duplicates",
     "terminal.order_down",

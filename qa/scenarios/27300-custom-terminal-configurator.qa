@@ -1,0 +1,52 @@
+@title Custom terminal: hold Q, Terminal, 8 opens the configurator; a comb is saved and found again with tap Q
+@area Schematic
+open_starter_example
+wait 20
+move 600 400
+key_down q
+wait_s 2
+shot wheel
+key_up q
+wait 6
+key 1
+wait 8
+shot wheel-terminal-ring
+expect_scene_not terminal_block
+key 8
+wait 20
+shot configurator
+expect "Custom terminal"
+expect "Bar 3"
+expect "Outputs"
+check_layout
+click_text "Comb 7"
+wait 10
+shot comb
+expect "Comb 7"
+check_layout
+click_text "Save"
+wait 12
+shot saved
+expect "Saved blocks"
+expect "Comb, 7 outputs"
+click_text "Stack L1 L2 L3 N PE"
+wait 10
+shot stack
+expect "+ Level"
+expect "PE"
+check_layout
+click_text "Save"
+wait 12
+expect "Stack, 5 levels"
+key Escape
+wait 8
+key q
+wait 6
+text "comb"
+wait 10
+shot q-comb
+expect "Custom terminal"
+expect "Terminal block"
+check_layout
+key Escape
+wait 6
