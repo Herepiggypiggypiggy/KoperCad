@@ -210,7 +210,17 @@ pub(crate) fn paint_symbol(
     };
     let width = (0.3 * scale).clamp(1.0, 2.2);
     let stroke = Stroke::new(width, color);
-    for piece in pieces(symbol) {
+    let ink = color;
+    for (index, piece) in pieces(symbol).into_iter().enumerate() {
+        // The tinted runs of a symbol (the levels of a terminal stack) keep their colour.
+        let color = symbol
+            .tints
+            .iter()
+            .find(|t| (t.from..t.to).contains(&index))
+            .map_or(ink, |t| {
+                Color32::from_rgb(t.color[0], t.color[1], t.color[2])
+            });
+        let stroke = Stroke::new(width, color);
         match piece {
             Piece::Line { a, b, dashed } => {
                 if dashed {
