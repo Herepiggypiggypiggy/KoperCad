@@ -1,1 +1,2 @@
-Info check.power_converter_voltage: Power converter =HST+CAB-G2 has no output voltage assigned
+Info check.power_converter_voltage: Power converter =HST+FLD-G2 has no output voltage assigned
+Info check.unplaced_device: =HST+FLD-G2 is not placed on a mounting plate

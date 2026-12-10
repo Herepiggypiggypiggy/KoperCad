@@ -70,7 +70,7 @@ blocks = 5
 
 [[strip]]
 tag = "=HST+CAB-X1"
-blocks = 6
+blocks = 4
 
 [[strip]]
 tag = "=HST+CAB-X2"

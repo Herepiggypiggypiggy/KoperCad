@@ -285,24 +285,6 @@ tag = "=HST+CAB-K2"
 [[rung]]
 page = "4"
 from = "+24V"
-x = 170.0
-to = "0V"
-
-[[rung.item]]
-kind = "either"
-a_symbol = "iec/contacts/no"
-a_tag = "=HST+CAB-K1"
-b_symbol = "iec/contacts/no"
-b_tag = "=HST+CAB-K2"
-
-[[rung.item]]
-kind = "series"
-symbol = "iec/coils/contactor"
-tag = "=HST+CAB-K3"
-
-[[rung]]
-page = "4"
-from = "+24V"
 x = 210.0
 to = "0V"
 
@@ -319,57 +301,17 @@ symbol = "iec/signalling/lamp_green"
 tag = "=HST+CAB-H1"
 
 [[element]]
-kind = "feed"
-page = "2"
-id = "fb0"
-potential = "L1"
-at = [150.0, 24.0]
-
-[[element]]
-kind = "feed"
-page = "2"
-id = "fb1"
-potential = "L2"
-at = [158.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "2"
-id = "k3"
-symbol = "iec/contactors/main_2p"
-at = [150.0, 84.0]
-tag = "=HST+CAB-K3"
-
-[[element]]
 kind = "symbol"
 page = "2"
 id = "g2"
 symbol = "iec/passive/bridge_rectifier"
-at = [150.0, 112.0]
-tag = "=HST+CAB-G2"
-
-[[element]]
-kind = "terminal"
-page = "2"
-id = "tbr0"
-strip = "=HST+CAB-X1"
-name = "B1"
-symbol = "terminal"
-at = [150.0, 144.0]
-
-[[element]]
-kind = "terminal"
-page = "2"
-id = "tbr1"
-strip = "=HST+CAB-X1"
-name = "B2"
-symbol = "terminal"
-at = [158.0, 144.0]
+at = [150.0, 180.0]
+tag = "=HST+FLD-G2"
 
 [[element]]
 kind = "symbol"
 page = "2"
 id = "y1"
 symbol = "iec/coils/brake"
-at = [190.0, 216.0]
+at = [150.0, 230.0]
 tag = "=HST+FLD-Y1"

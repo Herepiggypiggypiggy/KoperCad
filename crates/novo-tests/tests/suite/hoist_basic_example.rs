@@ -69,7 +69,10 @@ fn the_motor_is_a_hoist_bound_to_the_drawn_devices() {
     assert_eq!(mods.len(), 1, "one hoist");
     let b = &mods[0].binding;
     assert_eq!(b.motor, "=HST+FLD-M1");
-    assert_eq!(b.brake_feed.as_deref(), Some("=HST+CAB-K3"));
+    assert_eq!(
+        b.brake_feed, None,
+        "the rectifier hangs on the motor terminals"
+    );
     assert_eq!(b.limits.len(), 2, "two limits");
 }
 

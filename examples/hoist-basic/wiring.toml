@@ -233,61 +233,29 @@ length_m = 6.0
 description = "Bottom limit switch cable 2x0.75"
 
 
-[[wire]]
-page = "2"
-from = "fb0:1"
-to = "k3:1"
-mm2 = 1.5
 
 [[wire]]
 page = "2"
-from = "fb1:1"
-to = "k3:3"
-mm2 = 1.5
-
-[[wire]]
-page = "2"
-from = "k3:2"
+from = "j0"
 to = "g2:~1"
 mm2 = 1.5
+via = [[40.0, 132.0], [150.0, 132.0]]
 
 [[wire]]
 page = "2"
-from = "k3:4"
+from = "j1"
 to = "g2:~2"
 mm2 = 1.5
+via = [[48.0, 136.0], [158.0, 136.0]]
 
 [[wire]]
 page = "2"
 from = "g2:+"
-to = "tbr0:1"
+to = "y1:A1"
 mm2 = 1.5
 
 [[wire]]
 page = "2"
 from = "g2:-"
-to = "tbr1:1"
-mm2 = 1.5
-
-[[wire]]
-page = "2"
-from = "tbr0:2"
-to = "y1:A1"
-mm2 = 1.5
-via = [[150.0, 184.0], [190.0, 184.0]]
-cable = "=HST-W4"
-
-[[wire]]
-page = "2"
-from = "tbr1:2"
 to = "y1:A2"
 mm2 = 1.5
-via = [[158.0, 188.0], [190.0, 188.0]]
-cable = "=HST-W4"
-
-[[cable]]
-tag = "=HST-W4"
-cores = ["BN", "BU"]
-mm2 = 1.5
-length_m = 8.0
-description = "Brake cable 2x1.5"

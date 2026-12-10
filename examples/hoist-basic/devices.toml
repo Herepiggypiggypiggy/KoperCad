@@ -140,14 +140,9 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 description = "Hoist down contactor"
 
 [[device]]
-tag = "=HST+CAB-K3"
-catalog = ["Siemens", "3RT2016-1BB41"]
-description = "Brake contactor"
-
-[[device]]
-tag = "=HST+CAB-G2"
+tag = "=HST+FLD-G2"
 article = "RECT-BRAKE-400V"
-description = "Brake rectifier"
+description = "Brake rectifier (in the motor terminal box, fed from the motor terminals)"
 
 [[device]]
 tag = "=HST+CAB-S0"
@@ -189,7 +184,6 @@ mech_lower_limit_m = -1.0
 power_kw = 1.5
 
 [device.text_props]
-mech_brake_feed = "=HST+CAB-K3"
 mech_overload_contact = "=HST+CAB-Q1"
 mech_upper_limit = "=HST+FLD-B1"
 mech_lower_limit = "=HST+FLD-B2"
@@ -225,6 +219,3 @@ article = "CABLE-2X0.75"
 tag = "=HST-W3"
 article = "CABLE-2X0.75"
 
-[[cable_part]]
-tag = "=HST-W4"
-article = "CABLE-2X1.5"
