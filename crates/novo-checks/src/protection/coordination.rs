@@ -543,6 +543,7 @@ mod tests {
                 selectivity: None,
                 backup: Some(Limit::Amps(25_000.0)),
             }],
+            ..Default::default()
         };
         let r = analyse_chain(&[up, down.clone()], &tables, &Settings::default());
         assert!(r.findings.iter().all(|f| f.rule != Rule::BreakingCapacity));

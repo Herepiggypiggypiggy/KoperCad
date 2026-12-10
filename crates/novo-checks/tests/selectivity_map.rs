@@ -167,7 +167,7 @@ fn a_starter_the_maker_says_nothing_about_stays_quiet_in_the_issues() {
     let (doc, _) = starter();
     let project = doc.project();
     let study = Study::read(project, &project.netlist());
-    let rows = starter_rows(&study, project);
+    let rows = starter_rows(&study, project, &MakerTables::default());
     assert_eq!(rows.len(), 1, "{rows:?}");
     assert_eq!(rows[0].verdict, StarterVerdict::NoData);
     assert_eq!((rows[0].needed, rows[0].needed_assumed), (2, true));
@@ -223,7 +223,11 @@ fn the_project_can_ask_for_type_1_only() {
     .unwrap();
     assert!(problems(&doc).is_empty());
     let project = doc.project();
-    let rows = starter_rows(&Study::read(project, &project.netlist()), project);
+    let rows = starter_rows(
+        &Study::read(project, &project.netlist()),
+        project,
+        &MakerTables::default(),
+    );
     assert_eq!((rows[0].needed, rows[0].needed_assumed), (1, false));
 }
 
@@ -233,7 +237,11 @@ fn the_weakest_statement_of_the_combination_counts() {
     set(&mut doc, ms.k1, &[("coordination_type", Value::Int(2))]);
     set(&mut doc, ms.f1, &[("coordination_type", Value::Int(1))]);
     let project = doc.project();
-    let rows = starter_rows(&Study::read(project, &project.netlist()), project);
+    let rows = starter_rows(
+        &Study::read(project, &project.netlist()),
+        project,
+        &MakerTables::default(),
+    );
     assert_eq!(rows[0].claim.as_ref().unwrap().kind, 1);
     assert_eq!(rows[0].verdict, StarterVerdict::TypeTooLow);
 }
@@ -253,6 +261,7 @@ fn a_maker_back_up_table_turns_the_gap_into_cascading_and_the_basis_into_the_mak
             selectivity: Some(Limit::Amps(3000.0)),
             backup: Some(Limit::Total),
         }],
+        ..Default::default()
     };
     let map = SelectivityMap::build(&study, &tables, &Settings::default());
     let cell = map.get(1, 2).unwrap();
@@ -291,6 +300,7 @@ fn a_limit_barely_above_the_fault_current_is_tight() {
             selectivity: Some(Limit::Amps(3050.0)),
             backup: None,
         }],
+        ..Default::default()
     };
     let map = SelectivityMap::build(&study, &tables, &Settings::default());
     let c = map.get(1, 2).unwrap();
