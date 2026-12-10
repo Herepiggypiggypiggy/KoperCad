@@ -589,8 +589,6 @@ fn symbol_tag(project: &Project, id: SymbolId) -> String {
         .map_or_else(|| format!("Motor {}", id.0), |d| d.tag.to_string())
 }
 
-/// The key numbers of a run, one PropertyRow each (at most six), then the
-/// notes of the analysis.
 /// The Calculations estimate beside the simulation, with a triangle where they part.
 fn estimate_beside(ui: &mut egui::Ui, e: &start_link::Estimate, r: &StartResult) {
     let sim_up = if r.stalled {
@@ -635,6 +633,8 @@ fn estimate_beside(ui: &mut egui::Ui, e: &start_link::Estimate, r: &StartResult)
     }
 }
 
+/// The key numbers of a run, one PropertyRow each (at most six), then the
+/// notes of the analysis.
 fn show_result(ui: &mut egui::Ui, run: &Run) {
     let r = &run.result;
     let m = &run.motor;
