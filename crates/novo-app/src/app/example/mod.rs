@@ -40,6 +40,15 @@ pub(in crate::app) mod gallery;
 use super::{Level, NovoApp};
 use eframe::egui;
 
+/// Whether an example builds on a worker. Tests and the QA harness (it starts the app with
+/// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
+/// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
+fn background_wanted() -> bool {
+    !cfg!(test)
+        && (std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_none()
+            || std::env::var_os("KOPERCAD_EXAMPLE_BACKGROUND").is_some())
+}
+
 /// An example being built on a worker thread.
 pub(in crate::app) struct ExampleJob {
     rx: std::sync::mpsc::Receiver<Result<novo_core::Project, String>>,
@@ -199,7 +208,7 @@ impl NovoApp {
         build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
         welcome: &'static str,
     ) {
-        if cfg!(test) {
+        if !background_wanted() {
             self.open_built(name, build, welcome, true);
             return;
         }
