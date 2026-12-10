@@ -26,7 +26,7 @@ fn main() {
             (ms.f2, "type_designation", text("RELAY-6")),
             (ms.f2, "selectivity_pairs", text("FUSE-25=T@230V")),
             (ms.k1, "type_designation", text("CONTACTOR-9")),
-            (ms.k1, "coordination_pairs", text("FUSE-25=1@50@230V")),
+            (ms.k1, "coordination_pairs", text("FUSE-25=2@50@230V")),
         ] {
             tx.set_property(device, key, value)?;
         }

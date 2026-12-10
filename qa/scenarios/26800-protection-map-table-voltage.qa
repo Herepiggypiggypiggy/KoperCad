@@ -1,6 +1,6 @@
 @title Protection > Map: a table tested below the feeder voltage does not apply
 @area Check
-# The parts carry tables tested at 230 V, the feeder is 400 V: the cell is an estimate that says so, and the starter row reads below the circuit voltage.
+# The parts carry tables tested at 230 V, the feeder is 400 V: the cell is an estimate that says so, and the starter row (type 2 at 230 V) reads tested at a lower voltage.
 open qa/fixtures/pair-voltage.kopercad
 wait 20
 key ctrl+k
