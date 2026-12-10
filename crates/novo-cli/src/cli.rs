@@ -249,7 +249,7 @@ pub(crate) enum Example {
         #[arg(long)]
         number: u32,
     },
-    /// The design-review defect project of an example (motor-starter, pump-station): build the
+    /// The design-review defect project of an example (motor-starter, pump-station, conveyor-line, ventilation-unit): build the
     /// flawed project with `--output`, or score a findings file with `--grade`. With neither, list
     /// how many defects of each kind are planted (not which). The clean example is not changed.
     Defects {
