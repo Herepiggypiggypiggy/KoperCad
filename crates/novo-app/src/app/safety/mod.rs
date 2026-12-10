@@ -293,7 +293,7 @@ in the documentation.",
                         ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file, in the project's report language. Also part of the handover package"),
                         ("Export exchange file (CSV)", "KoperCAD's own layout: every function, block and part with the numbers SISTEMA asks for"),
                         ("Import exchange file (CSV)", "Functions in the file replace functions of the same name; others stay"),
-                        ("Import parts data (CSV)", "Columns name, device, b10d_cycles, mttfd_years: sets the value on matching parts"),
+                        ("Import parts data (CSV)", "Columns name or device, b10d_cycles, mttfd_years, response_ms: sets the value and the response time (ms) on matching parts"),
                     ]
                     .iter()
                     .enumerate()
