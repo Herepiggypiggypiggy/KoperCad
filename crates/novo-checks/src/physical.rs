@@ -192,6 +192,45 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
 }
 
+/// The busbar of a cabinet row: a section it passes through that has none, and neighbouring
+/// sections with different stated currents (`novo_routing::lineup`).
+pub(crate) fn section_busbars(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    use novo_routing::lineup::{BusbarFinding, busbar_findings};
+    let project = cx.project;
+    let tag = |s: novo_core::StructureId| {
+        project
+            .get::<novo_core::Structure>(s)
+            .map_or_else(|| "a section".to_owned(), |s| s.tag.to_string())
+    };
+    for f in busbar_findings(project) {
+        let (at, text) = match f {
+            BusbarFinding::Gap { row, section } => (
+                vec![AnyId::Structure(section)],
+                format!(
+                    "Row {row}: the busbar stops at {} and starts again beyond it, so the bar is not continuous: add a busbar there",
+                    tag(section)
+                ),
+            ),
+            BusbarFinding::Mismatch {
+                row,
+                sections,
+                amps,
+            } => (
+                sections.iter().map(|s| AnyId::Structure(*s)).collect(),
+                format!(
+                    "Row {row}: {} states {:.0} A and {} states {:.0} A: the bar run is limited to {:.0} A",
+                    tag(sections[0]),
+                    amps[0],
+                    tag(sections[1]),
+                    amps[1],
+                    amps[0].min(amps[1])
+                ),
+            ),
+        };
+        out.push(Problem::new(ProblemKind::SectionBusbar, at, text));
+    }
+}
+
 /// How many wires of a free-air problem are named in its message.
 const NAMED_WIRES: usize = 5;
 
