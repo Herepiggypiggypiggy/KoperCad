@@ -198,12 +198,23 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
         };
-        if !differs(win, &project) {
-            return;
+        if differs(win, &project) {
+            let value = encode(win);
+            self.edit_project("Safety calculator", |tx| {
+                novo_checks::standards::set_info_property(tx, CALCULATOR_KEY, value)
+            });
         }
-        let value = encode(win);
-        self.edit_project("Safety calculator", |tx| {
-            novo_checks::standards::set_info_property(tx, CALCULATOR_KEY, value)
-        });
+        let Some(win) = self.wb.engineering.safety.as_ref() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        if win.stopping.differs(&project) {
+            let value = win.stopping.encode();
+            self.edit_project("Safe stop inputs", |tx| {
+                novo_checks::standards::set_info_property(tx, super::stopping::STOPPING_KEY, value)
+            });
+        }
     }
 }

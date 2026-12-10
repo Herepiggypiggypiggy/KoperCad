@@ -11,8 +11,11 @@
 //! assessed by a competent person.
 
 mod components;
+pub mod distance;
+pub mod interlock;
 mod pl;
 mod risk;
+pub mod safestop;
 mod sil;
 mod stop;
 mod subsystem;
