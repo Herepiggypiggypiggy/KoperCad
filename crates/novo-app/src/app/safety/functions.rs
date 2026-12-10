@@ -366,6 +366,28 @@ pub(in crate::app) fn section(
             changed = true;
         }
     });
+    ui.horizontal(|ui| {
+        let sets = ["Not stated", "NC", "NC+NC", "NC+NO"];
+        let mut at = sets
+            .iter()
+            .position(|t| f.contact_set.as_deref() == Some(*t))
+            .unwrap_or(0);
+        ui.label("Input contacts");
+        if widgets::segmented(ui, &mut at, &sets) {
+            f.contact_set = (at > 0).then(|| sets[at].to_owned());
+            changed = true;
+        }
+        let mut mirror = usize::from(f.mirror_contacts == Some(true))
+            + 2 * usize::from(f.mirror_contacts.is_none());
+        ui.label("Mirror contacts");
+        if widgets::segmented(ui, &mut mirror, &["No", "Yes", "Not stated"]) {
+            f.mirror_contacts = [Some(false), Some(true), None][mirror];
+            changed = true;
+        }
+        changed |= ui
+            .checkbox(&mut f.single_locking_unit, "One guard-locking unit")
+            .changed();
+    });
     let mut drop_exclusion = None;
     for (i, x) in f.fault_exclusions.iter_mut().enumerate() {
         ui.horizontal(|ui| {

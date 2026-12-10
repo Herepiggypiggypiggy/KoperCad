@@ -1,0 +1,17 @@
+@title Learn: the Programme page shows the ladder, the courses with progress and the capstone, at both sizes
+@area Learn
+# P5 programme layer: the rail has a Programmes section; Lead opens its page with the four rungs, its courses
+# (first-hour is written, the rest are planned) and the capstone row; Koper shows only planned courses.
+click_text "Learn…"
+wait 15
+expect "Programmes"
+click_text "Lead" Button
+wait 10
+expect "LEA-101"
+shot programme-lead
+check_layout
+click_text "Koper 4xx" Button
+wait 10
+expect "KOP-401"
+shot programme-koper
+check_layout

@@ -93,9 +93,10 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `drag X1 Y1 X2 Y2 [STEPS] [right\|middle] [ctrl\|shift\|alt]` | drag with that button and held keys (default: left, no keys); `STEPS` is the number of pointer moves |
 | `scroll X Y DY [line\|page] [ctrl\|shift\|alt]` | wheel at a point; `line` is a real wheel, the default is a trackpad (points) |
 | `mouse_down X Y [right\|middle] [ctrl\|shift\|alt]`, `mouse_up ...` | same words as `drag` |
-| `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap |
+| `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap. Known limit: under the bare X server the app sees the held key released a frame later, so a hold of Q reads as a tap (the place wheel does not open); `lesson qa` lists such steps instead of faking them |
 | `click_sheet X Y [right\|middle\|double] [ctrl] [shift]`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2 [STEPS] ...` | the same steps with sheet millimetres (0,0 is the top left corner of the sheet) for the points, turned into window points from where the open sheet is at that moment (the step waits until the view stops gliding). Scenarios that aim at the drawing use these so a moved pane, toolbar or window does not break them; millimetres past the sheet edge reach the status bar. Fails when no sheet is on screen. Give `drag_sheet` a `STEPS` of 8 or more when it starts on a pin |
 | `where TAG` | an author's aid: prints where the symbols whose tag contains `TAG` are, in sheet millimetres (origin and pins) and in window points, with the sheet view in use (`scene` has `sheet_view` and `pins_mm` for the same) |
+| `click_pin -F1:2 [right\|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`, `click_device -S1` | the sheet steps aimed at a pin (by designation, `-K1:A1`) or a device (by tag, the middle of its pins) of the open page, found in the scene dump at that moment, so a scenario does not hard-code where an example puts things. `drag_pin` uses 10 moves unless given a number. Fails when nothing of that name is on the open page |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
 | `key ctrl+k Escape`, `text some words` | keyboard |
@@ -331,3 +332,15 @@ stops at the "I trust this file" step although the trust flow is fine.
 `target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
 `scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
 `--force` rewrites them). The commands it runs are in the headers of the two scenarios.
+
+## Lesson walks (`kopercad-cli lesson qa`)
+
+`kopercad-cli lesson qa <lesson-id> --number <n>` writes the scenario that walks one lesson by real
+input (`qa/scenarios/<n>-lesson-<id>.qa`, numbers 4000 to 4099 reserved for them): the lesson is opened from
+the command field, each step's `solve` becomes the keys and clicks a person makes (the command's key,
+the place tool with the symbol's short name and a click at the step's sheet millimetres, `click_pin`,
+`drag_pin` and `click_device` for wires and selections), a `shot` is taken before and after every step,
+`check_layout` follows each step, and `Next` is clicked only for a reading or paused step (a ticked step
+moves on by itself, so a following `Next` would skip one). "Do it for me" is Skip and is only used for
+a step real input cannot do yet; the scenario marks it `NOT BY REAL INPUT` and the command prints it.
+The five Start-here walks (4001 to 4005) run at both sizes in the PR that added the generator.
