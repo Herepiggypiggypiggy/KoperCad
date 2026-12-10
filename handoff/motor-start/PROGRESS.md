@@ -2,3 +2,4 @@
 2026-12-10 01:50 UTC PR 2 per-branch dip: engine, issue text, UI rows, fixture, scenarios, tests written.
 2026-12-10 06:30 UTC PR 3 star-delta spike plus start time and rotor heat: engine `calc/start_time.rs`, reader keys, table columns, inspector rows, fixture, scenarios 260034/35, tests written.
 2026-12-10 10:30 UTC PR 4 starter macros and interlock: Drive with bypass and Autotransformer starter macros, source_interlock check (ProblemKind::SourceInterlock), fixture source-interlock.kopercad, QA 260040/41, tests written.
+2026-12-10 11:30 UTC PR 5 (after 2727): `iec/transformers/autotransformer_3ph` symbol, Autotransformer starter macro uses it, `source_interlock` follows transformer windings (1x to 2x pins).

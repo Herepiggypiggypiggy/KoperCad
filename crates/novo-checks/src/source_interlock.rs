@@ -12,9 +12,13 @@
 //! interlock done in a PLC program, is not judged: the message says the pair is not
 //! interlocked in the drawing.
 //!
-//! Not seen: a source that arrives through a transformer or a converter instead of a second
-//! contactor (the start transformer of a reduced-voltage starter), and break contacts that sit
-//! on a branch parallel to a make contact.
+//! A second source may also arrive through a transformer: a contactor into the winding of an
+//! autotransformer whose tap meets the load beside a direct contactor. Transformer windings
+//! (pin `1x` to pin `2x`) are followed for that, and the pair counts when its load sides meet
+//! only through a transformer, even when both are fed from one net.
+//!
+//! Not seen: a source that arrives through a converter instead of a second contactor, and
+//! break contacts that sit on a branch parallel to a make contact.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -57,16 +61,52 @@ fn is_break_contact(symbol: &SymbolInstance) -> bool {
         && (name == "nc" || name.starts_with("nc_") || name.ends_with("_nc"))
 }
 
+/// One pole of a contactor: its line and load nets (classes through fuses and breakers) and
+/// the load class when transformer windings are followed too.
+struct Pole {
+    symbol: SymbolId,
+    line: NetId,
+    load: NetId,
+    load_through: NetId,
+}
+
 /// Groups nets joined through fuses, breakers, switches and overload relays.
 struct Classes {
     parent: BTreeMap<NetId, NetId>,
 }
 
 impl Classes {
-    fn new(project: &Project, netlist: &Netlist) -> Classes {
+    fn new(project: &Project, netlist: &Netlist, through_transformers: bool) -> Classes {
         let mut c = Classes {
             parent: BTreeMap::new(),
         };
+        if through_transformers {
+            for symbol in project.symbols() {
+                let key = symbol.symbol.0.as_str();
+                if !(key.contains("/transformers/transformer_")
+                    || key.contains("/transformers/autotransformer_"))
+                {
+                    continue;
+                }
+                for (i, primary) in symbol.pins.iter().enumerate() {
+                    let Some(rest) = primary.name.strip_prefix('1') else {
+                        continue;
+                    };
+                    let secondary = format!("2{rest}");
+                    let Some(j) = symbol.pins.iter().position(|p| p.name == secondary) else {
+                        continue;
+                    };
+                    if let (Ok(i), Ok(j)) = (u16::try_from(i), u16::try_from(j))
+                        && let (Some(a), Some(b)) = (
+                            netlist.net_of(Endpoint::pin(symbol.id, i)),
+                            netlist.net_of(Endpoint::pin(symbol.id, j)),
+                        )
+                    {
+                        c.union(a, b);
+                    }
+                }
+            }
+        }
         for symbol in project.symbols() {
             let key = symbol.symbol.0.as_str();
             let closed = (key.contains("/protection/") || key.contains("/switches/"))
@@ -194,9 +234,10 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     if contactors.len() < 2 {
         return;
     }
-    let mut classes = Classes::new(project, netlist);
+    let mut plain = Classes::new(project, netlist, false);
+    let mut through = Classes::new(project, netlist, true);
     // Per contactor device: per pole the line-side and load-side classes.
-    let mut poles: BTreeMap<DeviceId, Vec<(SymbolId, NetId, NetId)>> = BTreeMap::new();
+    let mut poles: BTreeMap<DeviceId, Vec<Pole>> = BTreeMap::new();
     for s in &contactors {
         let Some(device) = device_of(s) else { continue };
         for group in &s.pass_through {
@@ -208,19 +249,26 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             ) else {
                 continue;
             };
-            poles
-                .entry(device)
-                .or_default()
-                .push((s.id, classes.find(line), classes.find(load)));
+            poles.entry(device).or_default().push(Pole {
+                symbol: s.id,
+                line: plain.find(line),
+                load: plain.find(load),
+                load_through: through.find(load),
+            });
         }
     }
     let devices: Vec<DeviceId> = poles.keys().copied().collect();
     let mut breaks: BTreeMap<DeviceId, BTreeSet<DeviceId>> = BTreeMap::new();
     for (i, &a) in devices.iter().enumerate() {
         for &b in &devices[i + 1..] {
-            let shared = poles[&a]
-                .iter()
-                .any(|(_, la, oa)| poles[&b].iter().any(|(_, lb, ob)| oa == ob && la != lb));
+            // The load sides meet (through transformer windings too), and the two do not
+            // simply run in parallel from one net to one net.
+            let shared = poles[&a].iter().any(|pa| {
+                poles[&b].iter().any(|pb| {
+                    pa.load_through == pb.load_through
+                        && !(pa.load == pb.load && pa.line == pb.line)
+                })
+            });
             if !shared || mechanical(project, a) || mechanical(project, b) {
                 continue;
             }
@@ -250,7 +298,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             };
             let mut at: Vec<AnyId> = Vec::new();
             for d in [a, b] {
-                at.extend(poles[&d].iter().take(1).map(|(s, _, _)| AnyId::Symbol(*s)));
+                at.extend(poles[&d].iter().take(1).map(|p| AnyId::Symbol(p.symbol)));
             }
             out.push(Problem::new(
                 ProblemKind::SourceInterlock,
