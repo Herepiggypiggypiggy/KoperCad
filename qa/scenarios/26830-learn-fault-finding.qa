@@ -43,6 +43,14 @@ wait 40
 shot repair
 expect "Repair it"
 check_layout
+# The card does not name the fault while the lesson runs.
+click_text "DEFECT INJECTED"
+wait 30
+shot card-hides-the-fault
+expect "Hidden fault"
+expect_not "Conductor open"
+expect_not "-K1:A1"
+check_layout
 try click_text "Do it for me"
 wait 40
 shot verify

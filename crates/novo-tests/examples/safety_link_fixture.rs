@@ -88,13 +88,82 @@ fn build(tx: &mut Tx<'_>) -> Result<()> {
     Ok(())
 }
 
+/// Fail-safe PLC variant: F-DI `-A1` (two input symbols, one e-stop each), F-DO `-A2` behind two
+/// contactors, their break contacts read back by the standard input `-A3`.
+fn build_plc(tx: &mut Tx<'_>) -> Result<()> {
+    let lib = Library::builtin().expect("library");
+    tx.set_info(|i| i.name = "Safety link fail-safe PLC".into())?;
+    let page = tx.add_page("Safety PLC")?;
+    let (di1, f) = place(tx, &lib, page, "iec/plc/digital_input", (40.0, 30.0), "-A1")?;
+    let (di2, _) = place(tx, &lib, page, "iec/plc/digital_input", (60.0, 30.0), "-A1")?;
+    tx.set_property(f, "failsafe", Some(Value::Bool(true)))?;
+    let (s1, _) = place(
+        tx,
+        &lib,
+        page,
+        "iec/operators/emergency_stop",
+        (40.0, 10.0),
+        "-S1",
+    )?;
+    let (s2, _) = place(
+        tx,
+        &lib,
+        page,
+        "iec/operators/emergency_stop",
+        (60.0, 10.0),
+        "-S2",
+    )?;
+    tx.connect(pin(tx, di1, "1"), Endpoint::pin(s1, 0))?;
+    tx.connect(pin(tx, di2, "1"), Endpoint::pin(s2, 0))?;
+    let (do1, q) = place(
+        tx,
+        &lib,
+        page,
+        "iec/plc/digital_output",
+        (100.0, 30.0),
+        "-A2",
+    )?;
+    let (do2, _) = place(
+        tx,
+        &lib,
+        page,
+        "iec/plc/digital_output",
+        (120.0, 30.0),
+        "-A2",
+    )?;
+    tx.set_property(q, "failsafe", Some(Value::Bool(true)))?;
+    let (c1, _) = place(tx, &lib, page, "iec/coils/contactor", (100.0, 80.0), "-K2")?;
+    let (c2, _) = place(tx, &lib, page, "iec/coils/contactor", (120.0, 80.0), "-K3")?;
+    tx.connect(pin(tx, do1, "1"), pin(tx, c1, "A1"))?;
+    tx.connect(pin(tx, do2, "1"), pin(tx, c2, "A1"))?;
+    let (r, _) = place(
+        tx,
+        &lib,
+        page,
+        "iec/plc/digital_input",
+        (160.0, 30.0),
+        "-A3",
+    )?;
+    let (n1, _) = place(tx, &lib, page, "iec/contacts/nc", (160.0, 80.0), "-K2")?;
+    let (n2, _) = place(tx, &lib, page, "iec/contacts/nc", (180.0, 80.0), "-K3")?;
+    tx.connect(pin(tx, r, "1"), pin(tx, n1, "21"))?;
+    tx.connect(pin(tx, n1, "22"), pin(tx, n2, "21"))?;
+    Ok(())
+}
+
 fn main() {
     let out = std::env::args()
         .nth(1)
         .expect("usage: safety_link_fixture FILE");
+    let plc = std::env::args().nth(2).as_deref() == Some("plc");
     let mut doc = Document::default();
-    doc.transact("Safety link relay data", build)
-        .expect("build");
+    if plc {
+        doc.transact("Safety link fail-safe PLC", build_plc)
+            .expect("build");
+    } else {
+        doc.transact("Safety link relay data", build)
+            .expect("build");
+    }
     let _ = std::fs::remove_file(&out);
     novo_storage::ProjectFile::create(std::path::Path::new(&out), doc.project()).expect("save");
     eprintln!("wrote {out}");

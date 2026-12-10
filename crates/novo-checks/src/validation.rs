@@ -321,7 +321,16 @@ pub fn plan(project: &Project, function: &SafetyFunction) -> Vec<TestCase> {
             format!("Operate {trigger_text}."),
             "Watch every drive and actuator the function acts on.".into(),
         ],
-        expected: format!("{}.", capitalise(safe)),
+        expected: match (
+            function.stop_category,
+            function.stop_delay_s.filter(|d| *d > 0.0),
+        ) {
+            (Some(1), Some(d)) => format!(
+                "{}. Power is removed after the stop delay of {d} s at the latest, and not before the drive has stopped.",
+                capitalise(safe)
+            ),
+            _ => format!("{}.", capitalise(safe)),
+        },
         defect: None,
         must_hold: true,
     }];
@@ -594,6 +603,17 @@ fn motors_are(motors: &[String], is: MotorIs) -> Vec<Action> {
         .collect()
 }
 
+/// Seconds the pre-test waits after the trigger before it asks for the safe state: one second,
+/// plus the stop delay of a stop category 1 function (power is removed only after it). Without
+/// it a drawn off-delay would be judged as a stop that did not happen.
+pub fn stop_wait(function: &SafetyFunction) -> f64 {
+    let delay = match function.stop_category {
+        Some(1) => function.stop_delay_s.filter(|d| *d > 0.0).unwrap_or(0.0),
+        _ => 0.0,
+    };
+    1.0 + delay.min(600.0)
+}
+
 /// Simulates one test on the drawing. `start` are the devices pressed to start the machine.
 pub fn pre_test(
     project: &Project,
@@ -649,7 +669,7 @@ pub fn pre_test(
     for s in &sensors {
         w = w.at(t, press(s, true));
     }
-    t += 1.0;
+    t += stop_wait(function);
     for a in motors_are(&motors, MotorIs::Stopped) {
         w = w.noted(t, a, "the safe state: every motor stopped");
     }
