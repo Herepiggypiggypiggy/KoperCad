@@ -23,6 +23,7 @@ fn set(doc: &mut Document, device: DeviceId, props: &[(&str, Value)]) {
 
 fn pd(n: u64, tag: &str, rated: f64, letter: McbCurve, icu_ka: f64, ik: f64) -> ProjectDevice {
     ProjectDevice {
+        short_time: false,
         id: DeviceId(n),
         tag: tag.into(),
         kind: DeviceType::Mcb,
