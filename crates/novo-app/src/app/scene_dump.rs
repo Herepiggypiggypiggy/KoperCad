@@ -458,6 +458,28 @@ impl NovoApp {
                 "scale": vp.zoom,
             });
         }
+        // The badges of the live view on the open page, in sheet millimetres: `click_live` of the
+        // QA harness clicks them as a person does. kind: pole | coil | output.
+        if self.wb.live.on
+            && let Some(page) = page
+        {
+            let mut badges = Vec::new();
+            let tag =
+                |id: novo_core::SymbolId| p.symbols().find(|s| s.id == id).and_then(&tag_of);
+            for b in super::live::pole_badges(p, page, &self.wb.live.poles) {
+                badges.push(
+                    json!({"tag": tag(b.symbol), "kind": "pole", "group": b.group,
+                    "momentary": super::live::is_momentary(p, b.symbol),
+                    "at_mm": [b.at.x, b.at.y]}),
+                );
+            }
+            for b in super::live::coil_badges(p, page, &Default::default(), &Default::default()) {
+                badges.push(json!({"tag": tag(b.symbol),
+                    "kind": if b.output { "output" } else { "coil" },
+                    "at_mm": [b.at.x, b.at.y]}));
+            }
+            dump["live_badges"] = json!(badges);
+        }
         // Where the controls a lesson points at (`ui_click` anchors) are drawn now, as window
         // points, for `click_anchor` of the QA harness: id -> [x, y] of the middle. A control
         // folded away is listed under the control that opens it (the lesson's own fallback).

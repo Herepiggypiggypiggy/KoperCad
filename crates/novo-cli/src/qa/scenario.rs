@@ -203,6 +203,8 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "drag_pin",
     "click_device",
     "click_anchor",
+    "click_live",
+    "go_page",
     "expect_scene",
     "expect_scene_not",
     "expect_dialog",
