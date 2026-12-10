@@ -150,6 +150,7 @@ pub mod risk;
 pub mod safety;
 pub mod safety_doc;
 pub mod safety_link;
+pub mod safety_response;
 pub mod safety_spec;
 pub mod single_line;
 pub mod standards;

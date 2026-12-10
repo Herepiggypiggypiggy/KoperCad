@@ -121,6 +121,14 @@ pub(super) fn spec_section(
         format!("Specification · {} to look at", found.len())
     };
     let sil = f.sil_route();
+    let sum = novo_checks::safety_response::sum(project, f);
+    let sum_text = match sum.total_ms {
+        Some(t) => format!("Response time from the parts: {t:.0} ms (estimate)"),
+        None => format!(
+            "Response time from the parts: not complete, {:.0} ms known",
+            sum.known_ms
+        ),
+    };
     let mut remove = false;
     egui::CollapsingHeader::new(title)
         .id_salt("safety_spec")
@@ -171,6 +179,9 @@ pub(super) fn spec_section(
                 changed |= ui
                     .checkbox(&mut spec.restart_on_reset, "Restarts on reset")
                     .changed();
+            });
+            ui.horizontal(|ui| {
+                ui.label(&sum_text);
             });
             ui.horizontal(|ui| {
                 changed |= optional_number(ui, "Response ms", &mut spec.response_ms, 1.0e6);
