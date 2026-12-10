@@ -474,3 +474,399 @@ what = "Utility drive 36"
 kw = 4
 cable_m = 30.0
 
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf00"
+potential = "+24V"
+at = [30.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls00"
+strip = "=SITE+CAB1-X2"
+name = "24V.2"
+symbol = "terminal"
+at = [30.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr00"
+strip = "=SITE+CAB2-X2"
+name = "24V"
+symbol = "terminal"
+at = [30.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg00"
+potential = "+24V"
+at = [30.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf01"
+potential = "0V"
+at = [50.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls01"
+strip = "=SITE+CAB1-X2"
+name = "0V.2"
+symbol = "terminal"
+at = [50.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr01"
+strip = "=SITE+CAB2-X2"
+name = "0V"
+symbol = "terminal"
+at = [50.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg01"
+potential = "0V"
+at = [50.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf10"
+potential = "+24V"
+at = [80.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls10"
+strip = "=SITE+CAB1-X2"
+name = "24V.3"
+symbol = "terminal"
+at = [80.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr10"
+strip = "=SITE+CAB3-X2"
+name = "24V"
+symbol = "terminal"
+at = [80.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg10"
+potential = "+24V"
+at = [80.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf11"
+potential = "0V"
+at = [100.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls11"
+strip = "=SITE+CAB1-X2"
+name = "0V.3"
+symbol = "terminal"
+at = [100.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr11"
+strip = "=SITE+CAB3-X2"
+name = "0V"
+symbol = "terminal"
+at = [100.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg11"
+potential = "0V"
+at = [100.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf20"
+potential = "+24V"
+at = [130.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls20"
+strip = "=SITE+CAB1-X2"
+name = "24V.4"
+symbol = "terminal"
+at = [130.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr20"
+strip = "=SITE+CAB4-X2"
+name = "24V"
+symbol = "terminal"
+at = [130.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg20"
+potential = "+24V"
+at = [130.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf21"
+potential = "0V"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls21"
+strip = "=SITE+CAB1-X2"
+name = "0V.4"
+symbol = "terminal"
+at = [150.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr21"
+strip = "=SITE+CAB4-X2"
+name = "0V"
+symbol = "terminal"
+at = [150.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg21"
+potential = "0V"
+at = [150.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf30"
+potential = "+24V"
+at = [180.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls30"
+strip = "=SITE+CAB1-X2"
+name = "24V.5"
+symbol = "terminal"
+at = [180.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr30"
+strip = "=SITE+CAB5-X2"
+name = "24V"
+symbol = "terminal"
+at = [180.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg30"
+potential = "+24V"
+at = [180.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf31"
+potential = "0V"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls31"
+strip = "=SITE+CAB1-X2"
+name = "0V.5"
+symbol = "terminal"
+at = [200.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr31"
+strip = "=SITE+CAB5-X2"
+name = "0V"
+symbol = "terminal"
+at = [200.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg31"
+potential = "0V"
+at = [200.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf40"
+potential = "+24V"
+at = [230.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls40"
+strip = "=SITE+CAB1-X2"
+name = "24V.6"
+symbol = "terminal"
+at = [230.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr40"
+strip = "=SITE+CAB6-X2"
+name = "24V"
+symbol = "terminal"
+at = [230.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg40"
+potential = "+24V"
+at = [230.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf41"
+potential = "0V"
+at = [250.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls41"
+strip = "=SITE+CAB1-X2"
+name = "0V.6"
+symbol = "terminal"
+at = [250.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr41"
+strip = "=SITE+CAB6-X2"
+name = "0V"
+symbol = "terminal"
+at = [250.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg41"
+potential = "0V"
+at = [250.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf50"
+potential = "+24V"
+at = [280.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls50"
+strip = "=SITE+CAB1-X2"
+name = "24V.7"
+symbol = "terminal"
+at = [280.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr50"
+strip = "=SITE+CAB7-X2"
+name = "24V"
+symbol = "terminal"
+at = [280.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg50"
+potential = "+24V"
+at = [280.0, 130.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lf51"
+potential = "0V"
+at = [300.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "ls51"
+strip = "=SITE+CAB1-X2"
+name = "0V.7"
+symbol = "terminal"
+at = [300.0, 48.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "lr51"
+strip = "=SITE+CAB7-X2"
+name = "0V"
+symbol = "terminal"
+at = [300.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "lg51"
+potential = "0V"
+at = [300.0, 130.0]
+down = true
+
