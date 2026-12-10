@@ -88,12 +88,19 @@ fn op_lines(
             let _ = writeln!(out, "wait 6");
         }
         SolveOp::Key(k) => match k.hold {
-            // The QA harness cannot hold a key: egui drops the held key a frame later under the
-            // bare X server, so the hold reads as a tap. Listed, not faked.
-            Some(_) => {
-                return Err(
-                    "a held key (the wheel opens on a hold the harness cannot make)".into(),
+            // A hold is measured on the wall clock, so wait in seconds, not frames. The wheel a hold
+            // of the place key opens stays up until Esc, as the lesson says.
+            Some(secs) => {
+                let key = k.key.to_ascii_lowercase();
+                let _ = writeln!(
+                    out,
+                    "key_down {key}\nwait_s {}\nkey_up {key}\nwait 6",
+                    (secs + 0.5).ceil() as u32
                 );
+                if k.key.eq_ignore_ascii_case("q") {
+                    st.armed = false;
+                    let _ = writeln!(out, "key Escape\nwait 6");
+                }
             }
             None => {
                 if k.key.eq_ignore_ascii_case("enter") && st.armed {
@@ -166,6 +173,9 @@ fn op_lines(
             );
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
+        SolveOp::UiClick(u) => {
+            let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
+        }
         SolveOp::FeedRow(f) => {
             let a = &f.feed_row;
             if !st.armed {
@@ -201,7 +211,6 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::Rename(_) => "a rename",
-        SolveOp::UiClick(_) => "a click on an anchored control",
         SolveOp::ListRow(_) => "a click on a list row",
         SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {
@@ -413,9 +422,24 @@ mod tests {
     }
 
     #[test]
+    fn a_click_on_an_anchored_control_and_a_held_key_are_real_input() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Press\"\ntext = \"x\"\nexpect = { clicked = \"x.y\" }\nsolve = [ { ui_click = \"x.y\" } ]\n\n[[step]]\nid = \"b\"\ntitle = \"Hold\"\ntext = \"x\"\nexpect = { signal = \"wheel_opened\" }\nsolve = [ { key = \"Q\", hold = 0.6 } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
+        assert!(w.text.contains("click_anchor x.y"), "{}", w.text);
+        assert!(
+            w.text.contains("key_down q\nwait_s 2\nkey_up q"),
+            "{}",
+            w.text
+        );
+    }
+
+    #[test]
     fn what_real_input_cannot_do_is_listed() {
         let l = lesson(
-            "[[step]]\nid = \"a\"\ntitle = \"Pick\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { ui_click = \"x.y\" } ]\n",
+            "[[step]]\nid = \"a\"\ntitle = \"Pick\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { tee = { from = \"-F1:2\", onto = \"-S1:13\", at = [10, 20] } } ]\n",
         );
         let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
         assert_eq!(w.real, 0);

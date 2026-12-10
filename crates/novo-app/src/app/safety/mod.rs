@@ -27,6 +27,7 @@ mod stopping;
 #[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
+mod spec_ui;
 pub(in crate::app) mod validation_ui;
 
 /// How a part's reliability is given.
