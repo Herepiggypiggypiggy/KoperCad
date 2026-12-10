@@ -764,6 +764,8 @@ impl Study {
     /// less the cable impedance on the way, the device's own typed `ik_ka`
     /// where there is one.
     pub fn report(&self, tables: &MakerTables, settings: &Settings) -> StudyReport {
+        // Tables tested at another voltage than the feeder's do not apply.
+        let tables = &tables.at_voltage(self.voltage_v);
         let points = self.points();
         let mut merged = StudyReport::default();
         let mut seen_pairs: BTreeSet<(usize, usize)> = BTreeSet::new();

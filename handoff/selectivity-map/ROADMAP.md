@@ -7,3 +7,6 @@ Open questions: default need is type 2 (project key `coordination.required_type`
 ## Follow-up (branch claude/selectivity-pair-data)
 Done: part keys `selectivity_pairs`, `backup_pairs`, `coordination_pairs`, `type_designation` (`protection::pairs`, constants also in `novo-parts` `eng`); `MakerTables::from_csv`/`merge`/`coordination`; device names are now type designations (order number of the first part, else tag); the starter claim is the maker's row for the exact protective device and contactor, a contactor listed only with other protective devices gives `NotInTable` (an Issue); window loads `protection-tables.csv` next to the JSON.
 Still open: an editor for these keys in the parts library UI (today the generic property editor); voltage in the pair rows; time selectivity (category B); catalogue data for real makers (needs licensed tables, never copied).
+
+## Voltage in pair rows (branch claude/selectivity-voltage)
+Done: `@V` on entries and a trailing voltage field in the CSV; `MakerTables::at_voltage`, `tested_below`; Map cell label and hover; starter claim voltage from the exact row. See docs/PROTECTION.md. Still open: parts-library editor; real maker data.
