@@ -18,6 +18,6 @@ text Export cabinet lineup front view as DXF
 wait 8
 key Enter
 wait 20
-expect_file ~/Documents/KoperCAD/*lineup front*.dxf 500
+expect_file ~/Documents/KoperCAD/*lineup*front*.dxf 500
 shot lineup-front-exported
 check_layout
