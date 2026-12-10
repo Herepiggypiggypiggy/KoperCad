@@ -704,7 +704,7 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
     ui.strong("Starting (estimate)");
     egui::Grid::new(("calc_starting", start.motor))
         .striped(true)
-        .num_columns(7)
+        .num_columns(9)
         .show(ui, |ui| {
             for h in [
                 "Method",
@@ -713,6 +713,8 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 "Dip",
                 "Motor V",
                 "Torque",
+                "Start time",
+                "Rotor heat",
                 "Result",
             ] {
                 ui.weak(h);
@@ -731,6 +733,17 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 ui.label(format!("{:.1} %", o.dip_pct));
                 ui.label(format!("{:.0} %", o.motor_pct));
                 ui.label(format!("{:.0} %", o.torque_pct));
+                match o.run.as_ref() {
+                    Some(r) if r.reached => ui.label(format!("{:.1} s", r.time_s)),
+                    Some(r) => ui.label(format!("stalls at {:.0} %", r.stall_pct.unwrap_or(0.0))),
+                    None => ui.label(""),
+                };
+                ui.label(
+                    o.run
+                        .as_ref()
+                        .and_then(|r| r.heat_ratio)
+                        .map_or(String::new(), |h| format!("{:.0} %", h * 100.0)),
+                );
                 if o.ok() {
                     let best = start.recommended.is_some_and(|m| m.key() == o.method.key());
                     ui.colored_label(
@@ -750,6 +763,9 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                             novo_checks::calc::start::Fault::BusLow => "Busbar below limit",
                             novo_checks::calc::start::Fault::Torque => "Torque too low",
                             novo_checks::calc::start::Fault::Branch => "Branch below limit",
+                            novo_checks::calc::start::Fault::Stall => "Does not reach speed",
+                            novo_checks::calc::start::Fault::Heat => "Rotor too hot",
+                            novo_checks::calc::start::Fault::Spike => "Changeover spike",
                         })
                         .collect();
                     ui.horizontal(|ui| {
@@ -766,6 +782,16 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 ui.end_row();
             }
         });
+    if let Some(sp) = start.chosen.spike.as_ref() {
+        ui.add_space(2.0);
+        ui.label(format!(
+            "Changeover to delta: up to {:.1}x rated ({} A), busbar {:.1} %, dip {:.1} %",
+            sp.line_x_in,
+            amount(sp.line_a),
+            sp.bus_pct,
+            sp.dip_pct
+        ));
+    }
     if !start.branches.is_empty() {
         ui.add_space(2.0);
         ui.weak("Other branches while it starts");

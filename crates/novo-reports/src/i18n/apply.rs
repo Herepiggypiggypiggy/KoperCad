@@ -42,6 +42,12 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Built-in protective devices (10.6), calculated",
     "Design verification (clause 10)",
     "Notes",
+    "Document control",
+    "Calculation summary",
+    "Risk assessment",
+    "Safety requirements",
+    "Safety requirements, levels and times",
+    "Validation plan and records",
 ];
 
 /// Section titles that are fixed text with project numbers filled in, as
@@ -73,6 +79,19 @@ pub fn is_fixed_title(title: &str) -> bool {
 /// is translated only when all of it is one of these (or fills a
 /// [`FIXED_CELL_PATTERNS`] entry), so a tag or a part name is never touched.
 pub const FIXED_CELL_TEXTS: &[&str] = &[
+    "PL below a",
+    "below SIL 1",
+    "SIL below SIL 1",
+    "Met",
+    "NOT met",
+    "Not rated",
+    "Standards followed",
+    "Status of the pack",
+    "Complete",
+    "Not met",
+    "Finding",
+    "ISO 13849-1 (simplified method), IEC 62061, IEC 60204-1, ISO 13850; risk graph of ISO 13849-1 annex A; editions to be confirmed in the licensed copy",
+    "Not a certification and not a declaration of conformity. Levels and PFHd are KoperCAD estimates (ISO 13849-1 simplified method, IEC 62061 closed-form); anything recorded by a person is that person's statement. Confirm the figures that matter in SISTEMA or a licensed copy of the standards and have the machine assessed by a competent person.",
     "Note",
     "N/A",
     "Run",
@@ -261,11 +280,39 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "the release has a delay but Icw is not entered",
     "category A has no short-time withstand rating, yet the release is delayed",
     "utilisation category not entered (A: no delay, B: with short-time withstand)",
+    "Intended use and misuse",
+    "Space limits",
+    "Time limits",
+    "Manual",
+    "Automatic",
+    "Negligible",
+    "Low",
+    "Medium",
+    "High",
+    "Very high",
+    "Trigger",
+    "Reset",
+    "Response time",
+    "Fault",
+    "Outdated, test again",
+    "Specification",
+    "Safe design",
+    "Safeguard",
+    "Information",
 ];
 
 /// Fixed cell texts with project numbers or names filled in, as `{name}`
 /// patterns.
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
+    "{name}: not rated yet",
+    "{id}: An answer is off its scale",
+    "{id}: No measure listed",
+    "{id}: Risk after measures is still not low",
+    "{id}: Risk after is rated above risk before",
+    "{id}: Only information for use; try design or a safeguard first",
+    "{id}: Needs a safety function; link one",
+    "{id}: Linked safety function does not exist",
+    "{name}: validation is not complete",
     "{mark} at {offset}",
     "Cut Wiring duct {w} x {h}",
     "Cut-out dia {d}",

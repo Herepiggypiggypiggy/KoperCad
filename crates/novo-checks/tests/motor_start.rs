@@ -208,3 +208,73 @@ fn a_method_that_leaves_a_branch_under_the_level_does_not_pass_and_a_gentler_one
     );
     assert!(entry.recommended.is_some(), "{:?}", entry.compared);
 }
+
+#[test]
+fn star_delta_on_a_weak_supply_is_flagged_for_the_changeover_spike_and_names_what_passes() {
+    // A star start draws a third, so the busbar stays up; closing the delta against the
+    // residual rotor voltage draws more than a direct start.
+    let (mut doc, ms) = starter(3.0);
+    doc.transact("Star-delta", |tx| {
+        tx.set_property(ms.m1, "start_method", Some("star-delta".into()))
+    })
+    .unwrap();
+    let entry = start_of(&doc, ms.m1);
+    let sd = &entry.chosen;
+    assert!(sd.run.as_ref().unwrap().reached);
+    let spike = sd.spike.as_ref().expect("spike");
+    assert!(spike.line_x_in > entry.compared[0].line_x_in, "{spike:?}");
+    assert!(sd.faults.contains(&novo_checks::calc::start::Fault::Spike));
+    let found = starts(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].message.contains("changeover"),
+        "{}",
+        found[0].message
+    );
+    // A short time off the supply keeps the field and the spike; a long one lets it fade.
+    doc.transact("Slow changeover", |tx| {
+        tx.set_property(ms.m1, "changeover_ms", Some(2000.0.into()))
+    })
+    .unwrap();
+    let slow = start_of(&doc, ms.m1).chosen.spike.unwrap();
+    assert!(slow.line_x_in < spike.line_x_in);
+}
+
+#[test]
+fn a_big_inertia_makes_a_long_start_that_overheats_the_rotor() {
+    let (mut doc, ms) = starter(50.0);
+    doc.transact("Flywheel", |tx| {
+        tx.set_property(ms.m1, "load_inertia_kgm2", Some(60.0.into()))?;
+        tx.set_property(ms.m1, "locked_withstand_s", Some(8.0.into()))
+    })
+    .unwrap();
+    let entry = start_of(&doc, ms.m1);
+    let run = entry.chosen.run.as_ref().unwrap();
+    assert!(run.time_s > 4.0, "{}", run.time_s);
+    assert!(
+        entry
+            .chosen
+            .faults
+            .contains(&novo_checks::calc::start::Fault::Heat)
+    );
+    let found = starts(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].message.contains("rotor"), "{}", found[0].message);
+    // The drive starts the same flywheel without the slip loss.
+    let drive = entry.compared.last().unwrap();
+    assert!(drive.run.as_ref().unwrap().heat_ratio.is_none());
+    assert!(
+        !drive
+            .faults
+            .contains(&novo_checks::calc::start::Fault::Heat)
+    );
+}
+
+#[test]
+fn without_load_data_the_start_time_is_shown_but_not_judged() {
+    let (doc, ms) = starter(50.0);
+    let entry = start_of(&doc, ms.m1);
+    assert!(entry.chosen.run.as_ref().unwrap().time_s > 0.0);
+    assert!(entry.chosen.ok());
+    assert!(entry.notes.iter().any(|n| n.contains("start time shown")));
+}

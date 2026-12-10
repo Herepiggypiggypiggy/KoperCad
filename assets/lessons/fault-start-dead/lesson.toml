@@ -56,10 +56,10 @@ id = "report"
 title = "The report"
 title_nl = "De melding"
 text = """
-The pump does not start. A technician pressed start a few times and nothing happened. The circuit has one fault in it. You will not be told where: find it the way you would on site. The Defects card spells the fault out, so keep it closed until you have found it.
+The pump does not start. A technician pressed start a few times and nothing happened. The circuit has one fault in it. You will not be told where: find it the way you would on site.
 """
 text_nl = """
-De pomp start niet. Een monteur drukte een paar keer op start en er gebeurde niets. In het schema zit een fout. Je hoort niet waar: zoek hem zoals je dat ter plaatse zou doen. De Defects-kaart noemt de fout met naam, dus laat hem dicht tot je de fout hebt gevonden.
+De pomp start niet. Een monteur drukte een paar keer op start en er gebeurde niets. In het schema zit een fout. Je hoort niet waar: zoek hem zoals je dat ter plaatse zou doen.
 """
 plant = [ { defect = "conductor_open", at = "-K1:A1" } ]
 

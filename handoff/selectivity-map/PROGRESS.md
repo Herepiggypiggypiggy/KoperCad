@@ -3,3 +3,6 @@
 
 ## 2026-12-10 time selectivity (branch claude/selectivity-time)
 Electronic trip unit read from device keys (`trip_unit`, `isd`, `tsd_s`, `ii`, `tr_s`, `icw_ka`...), Map cell "by time delay (estimate)", `ProjectDevice.short_time`, `Cell.by_delay/icw_ka`. Fixed a curve bug in `TripCurve::lsi`: above the short-time pickup the fast edge took the minimum of the long-time law and the delay, so a unit with a short tr tripped in milliseconds and hid time selectivity; the delay now governs. Tests `tests/time_selectivity.rs`, lib test in curves.rs. Maker data research: MAKER-DATA.md.
+
+## 2026-12-10 voltage in pair rows
+Rows carry `volts`; resolved per feeder voltage in `Study::report`, `SelectivityMap::build`, `starter_rows`. Tests tests/pair_voltage.rs, scenario 26800 with fixture pair-voltage (example pair_voltage_fixture).

@@ -563,6 +563,7 @@ mod tests {
             downstream: down.name.clone(),
             selectivity: Some(Limit::Amps(3000.0)),
             backup: None,
+            volts: None,
         });
         let s = analyse(&up, &down, 6000.0, &tables, &Settings::default());
         assert_eq!(s.basis, Basis::MakerTable);
@@ -652,6 +653,7 @@ mod tests {
                 downstream: down.name.clone(),
                 selectivity: None,
                 backup: Some(Limit::Amps(25_000.0)),
+                volts: None,
             }],
             ..Default::default()
         };

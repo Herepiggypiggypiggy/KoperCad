@@ -110,6 +110,8 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
 - Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
   `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
   (`at`, `potential`). The lint refuses an unknown kind or a missing key.
+- A planted fault is hidden: the Defects card, the status strip and the list of differences do not name
+  it until it is repaired (then the card says what it was).
 - Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
   report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
   (`fault` check), prove the repair, write the report.
