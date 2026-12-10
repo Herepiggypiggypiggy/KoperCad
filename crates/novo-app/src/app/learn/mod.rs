@@ -851,7 +851,7 @@ impl NovoApp {
     }
 
     /// How things are now.
-    fn learn_facts(&mut self) -> Facts {
+    pub(in crate::app) fn learn_facts(&mut self) -> Facts {
         let mut facts = Facts {
             tool: "select".to_owned(),
             wiring_mode: match self.settings.wiring_mode() {
@@ -908,6 +908,7 @@ impl NovoApp {
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.gates = self.learn.gates_for(project);
+        facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;

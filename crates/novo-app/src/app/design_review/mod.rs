@@ -257,16 +257,31 @@ impl NovoApp {
                         win.subject = tag;
                     }
                 }
-                Do::Add => win.add(),
+                Do::Add => {
+                    win.add();
+                    if let Some(id) = win.reviewing {
+                        self.wb.engineering.review_scores.remove(id);
+                    }
+                }
                 Do::Remove(i) => {
                     if i < win.rows.len() {
                         win.rows.remove(i);
                         win.grade = None;
+                        if let Some(id) = win.reviewing {
+                            self.wb.engineering.review_scores.remove(id);
+                        }
                     }
                 }
                 Do::Grade => {
                     if let Some(list) = win.reviewing.and_then(defects::embedded) {
-                        win.grade = Some(defects::grade(&list, &win.findings()));
+                        let grade = defects::grade(&list, &win.findings());
+                        if let Some(id) = win.reviewing {
+                            self.wb
+                                .engineering
+                                .review_scores
+                                .insert(id.to_owned(), grade.score());
+                        }
+                        win.grade = Some(grade);
                     }
                 }
                 Do::Copy => {
