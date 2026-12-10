@@ -284,7 +284,11 @@ fn the_site_cabinet_sections_are_one_row_and_the_control_link_crosses_the_walls(
     assert_eq!((far.walls, far.between.len()), (6, 5));
     // The 24 V control link: every feeder section is fed from the incoming one through the walls.
     let routed = novo_routing::model::route_project(p);
-    assert_eq!(routed.transits.len(), 12, "a 24 V and a 0 V wire to each of six sections");
+    assert_eq!(
+        routed.transits.len(),
+        12,
+        "a 24 V and a 0 V wire to each of six sections"
+    );
     for (id, t) in &routed.transits {
         assert!(!routed.unrouted.contains(id), "wire {id} is routed");
         assert!(!t.estimate, "the sections have chosen enclosures");

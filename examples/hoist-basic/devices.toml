@@ -144,6 +144,12 @@ tag = "=HST+FLD-G2"
 article = "RECT-BRAKE-400V"
 description = "Brake rectifier (in the motor terminal box, fed from the motor terminals)"
 
+[device.props]
+output_voltage_v = 180.0
+
+[device.text_props]
+mounting_site = "field"
+
 [[device]]
 tag = "=HST+CAB-S0"
 article = "ESTOP-22MM-1NC"
