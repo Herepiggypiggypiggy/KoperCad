@@ -314,6 +314,7 @@ pub fn import(text: &str) -> Result<Imported, String> {
             device: (!device.is_empty()).then_some(device),
             basis,
             value: parse_f(&get("value")),
+            response_ms: None,
         };
         let b = &mut f.blocks[bi];
         if get("channel") == "2" {

@@ -345,6 +345,17 @@ in the documentation.",
                 self.export_safety_report();
             }
         }
+        if std::mem::take(&mut win.bound.validation.export_requested) {
+            // The record reads what is stored, so write any pending edit first.
+            if win.bound.validation.dirty
+                && self.store_safety_validation(&win.bound.validation.list)
+            {
+                win.bound.validation.dirty = false;
+            }
+            self.wb.engineering.safety = Some(win);
+            self.export_safety_validation();
+            win = self.wb.engineering.safety.take().expect("put back above");
+        }
         if let Some(text) = copy {
             ctx.copy_text(text);
             self.message(Level::Info, "Safety function copied as text");

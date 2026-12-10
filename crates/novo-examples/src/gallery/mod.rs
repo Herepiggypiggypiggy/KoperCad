@@ -505,6 +505,7 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         device: Some(device.into()),
         basis: Basis::B10d,
         value: Some(b10d),
+        response_ms: None,
     };
     let mut f = SafetyFunction::new("Motor stop, ordinary stop not e-stop (illustrative values)");
     f.kind = "other".into();
