@@ -341,6 +341,24 @@ pub fn findings(project: &Project, f: &SafetyFunction, rating: &Rating) -> Optio
             );
         }
     }
+    // Response time: the parts add up to what the spec allows.
+    if let Some(budget) = spec.response_ms.filter(|v| v.is_finite() && *v > 0.0) {
+        let sum = crate::safety_response::sum(project, f);
+        match sum.total_ms {
+            Some(t) if t > budget => conflict(
+                &mut out,
+                format!("the parts add up to {t:.0} ms, over the {budget:.0} ms the spec allows"),
+            ),
+            Some(_) => {}
+            None => missing(
+                &mut out,
+                &format!(
+                    "the response time cannot be summed: {} part(s) have no response time",
+                    sum.missing.len()
+                ),
+            ),
+        }
+    }
     // Inputs and outputs: named devices against the bound blocks.
     for (list, role, what) in [
         (&spec.inputs, Role::Sensor, "input"),

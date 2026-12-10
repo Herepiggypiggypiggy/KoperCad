@@ -628,7 +628,7 @@ fn parts_ui(
     let mut changed = false;
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             changed |= ui
                 .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                 .changed();
@@ -687,6 +687,24 @@ fn parts_ui(
                     .changed();
             } else {
                 crate::app::dialog_ui::hint(ui, "from device");
+            }
+            let mut ms = p.response_ms.unwrap_or(0.0);
+            if ui
+                .add(
+                    novo_theme::kit::NumberField::new(&mut ms)
+                        .unit("ms")
+                        .range(0.0..=1.0e6)
+                        .decimals(4)
+                        .width(70.0),
+                )
+                .on_hover_text("Response time in ms; 0 takes response_ms from the device")
+                .changed()
+            {
+                p.response_ms = (ms > 0.0).then_some(ms);
+                changed = true;
+            }
+            if p.response_ms.is_none() {
+                crate::app::dialog_ui::hint(ui, "response from device");
             }
             if ui.button("Remove").clicked() {
                 remove = Some(i);

@@ -10,3 +10,6 @@ Still open: an editor for these keys in the parts library UI (today the generic 
 
 ## Voltage in pair rows (branch claude/selectivity-voltage)
 Done: `@V` on entries and a trailing voltage field in the CSV; `MakerTables::at_voltage`, `tested_below`; Map cell label and hover; starter claim voltage from the exact row. See docs/PROTECTION.md. Still open: parts-library editor; real maker data.
+
+## Editor for the pair keys (branch claude/selectivity-editor)
+Done: Inspector rows (Calculation inputs) for `selectivity_pairs`, `backup_pairs`, `coordination_pairs`, `trip_unit` and the electronic settings, validated when typed; the parts-table import maps a column named after a key to that property (test in novo-parts/tests/table_import.rs); scenario 26810. Not done: a dedicated parts-library window editing the keys on the part itself (the import and the device override cover it today).

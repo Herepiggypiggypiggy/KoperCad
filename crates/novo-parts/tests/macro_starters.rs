@@ -95,7 +95,7 @@ fn installing_starters_is_idempotent_and_keeps_user_edits() {
     let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
     let first = lib.install_starters().unwrap();
     assert!(first.iter().all(|r| matches!(r, Imported::Added(_))));
-    assert_eq!(first.len(), 18);
+    assert_eq!(first.len(), 20);
     let p = "Starter/E-stop chain.kcmacro";
     let mut edited = lib.load(p).unwrap();
     edited.description = "mine".into();
@@ -125,11 +125,11 @@ fn count(file: &novo_parts::MacroFile, key: &str) -> usize {
 }
 
 #[test]
-fn there_are_eighteen_distinct_starters_and_each_one_is_wired() {
+fn there_are_twenty_distinct_starters_and_each_one_is_wired() {
     let all = starter_macros();
-    assert_eq!(all.len(), 18);
+    assert_eq!(all.len(), 20);
     let names: std::collections::BTreeSet<_> = all.iter().map(|(_, f)| f.name.clone()).collect();
-    assert_eq!(names.len(), 18, "names repeat");
+    assert_eq!(names.len(), 20, "names repeat");
     for (_, f) in &all {
         let wires = f
             .definition

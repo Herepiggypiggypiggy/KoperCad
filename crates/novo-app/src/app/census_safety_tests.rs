@@ -8,6 +8,8 @@
 // status colours that mark one record or one pre-test result (passed / failed / outdated, holds /
 // lost / lost but allowed): a coloured mark on the row it describes, not a sentence about a
 // problem. The one real problem sentence ("n pre-tests would fail") is a flag row, not counted.
+// 2026-12-10: 70 -> 69. The three safety PDF exports share one path helper and one writer
+// (`safety_export_path`, `write_report_output`), which removed a duplicated error site.
 const FILES: &[&str] = &[
     "emc/mod",
     "emc/adapter",

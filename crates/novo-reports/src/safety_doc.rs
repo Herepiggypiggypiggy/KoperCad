@@ -327,4 +327,81 @@ mod tests {
         let r = safety_doc_report("t", &pack());
         assert_eq!(missing(&tr, &strings_of_output(&r)), Vec::<String>::new());
     }
+
+    #[test]
+    fn the_generated_test_texts_and_modes_print_in_dutch() {
+        use crate::i18n::{ProjectTable, Translator, translate_output};
+        let doc = Document::default();
+        let mut f = SafetyFunction::new("Gate");
+        f.stop_category = Some(1);
+        f.stop_delay_s = Some(1.5);
+        f.reset = "manual".into();
+        f.spec = Some(novo_checks::safety_spec::Spec {
+            modes: vec!["automatic".into(), "setup".into()],
+            ..Default::default()
+        });
+        let pack = build(doc.project(), &[f]);
+        let tr = Translator::new("nl", &ProjectTable::default());
+        let out = translate_output(&safety_doc_report("t", &pack), &tr);
+        let val = out.section("validation").unwrap().text_rows();
+        for row in &val {
+            // Detail and expected columns.
+            for text in [&row[2], &row[3]] {
+                assert!(
+                    !text.starts_with("The ")
+                        && !text.starts_with("Operate")
+                        && !text.starts_with("Release")
+                        && !text.starts_with("Measure"),
+                    "untranslated: {text}"
+                );
+            }
+        }
+        assert!(
+            val[0][3].contains("gecontroleerd tot stilstand"),
+            "{:?}",
+            val[0]
+        );
+        assert!(val[0][3].contains("1,5 s"), "{:?}", val[0]);
+        let limits = out.section("requirement_limits").unwrap().text_rows();
+        assert!(
+            limits[0].iter().any(|c| c == "automatisch, instellen"),
+            "{limits:?}"
+        );
+    }
+
+    #[test]
+    fn the_fault_test_texts_fill_their_patterns() {
+        use crate::i18n::{ProjectTable, Translator};
+        let tr = Translator::new("nl", &ProjectTable::default());
+        for (en, nl) in [
+            (
+                "Contact 13 of -S1 stuck closed",
+                "Contact 13 van -S1 blijft gesloten",
+            ),
+            ("Conductor open at -S1", "Draad onderbroken bij -S1"),
+            (
+                "-S1 line shorted to +24V",
+                "Lijn van -S1 kortgesloten met +24V",
+            ),
+            (
+                "Actuator -K1: coil stays on",
+                "Actuator -K1: spoel blijft bekrachtigd",
+            ),
+            (
+                "Operate -S1, -S2 while the machine runs",
+                "Bedien -S1, -S2 terwijl de machine draait",
+            ),
+            (
+                "Operate the trigger of the function while the machine runs",
+                "Bedien de aanleiding van de functie terwijl de machine draait",
+            ),
+            ("Control supply +24V lost", "Stuurspanning +24V uitgevallen"),
+            (
+                "The function trips: the machine reaches its safe state (de-energise to trip).",
+                "De functie schakelt uit: de machine bereikt de veilige toestand (spanningsloos uitschakelen).",
+            ),
+        ] {
+            assert_eq!(tr.tr(en), nl);
+        }
+    }
 }
