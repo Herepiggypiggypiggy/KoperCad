@@ -240,6 +240,30 @@ motor-control-centre	9 Heat and airflow	done
 motor-control-centre	10 Simulation	done
 motor-control-centre	11 Norms and checks	done
 motor-control-centre	12 Outputs and teaching	done
+site-plant	G-build	done
+site-plant	G-checks	done
+site-plant	G-wiring	done
+site-plant	G-parts	done
+site-plant	G-cabinet	partial
+site-plant	G-heat	done
+site-plant	G-sim	done
+site-plant	G-plc	n/a
+site-plant	G-golden	done
+site-plant	G-outputs	done
+site-plant	G-visual	partial
+site-plant	G-docs	done
+site-plant	1 Structure	done
+site-plant	2 Pages	partial
+site-plant	3 Symbols and devices	done
+site-plant	4 Wiring	done
+site-plant	5 Terminals and cables	done
+site-plant	6 PLC and I/O	n/a
+site-plant	7 Parts	done
+site-plant	8 Cabinet	partial
+site-plant	9 Heat and airflow	done
+site-plant	10 Simulation	done
+site-plant	11 Norms and checks	done
+site-plant	12 Outputs and teaching	done
 crane-cabinet	G-build	done
 crane-cabinet	G-checks	done
 crane-cabinet	G-wiring	done

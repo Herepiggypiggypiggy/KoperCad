@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use novo_core::{DeviceId, Endpoint, NetId, Netlist, Project, SymbolInstance};
 
-use crate::safety::{Basis, Block, PartRef, Role, SafetyFunction};
+use crate::safety::{Basis, Block, PartRef, Role, SafetyFunction, device_number};
 use crate::standards::symbols::{Class, class_of, is_break_contact};
 
 /// DCavg for inputs wired on two separate relay inputs: the cautious value.
@@ -30,6 +30,16 @@ pub const DC_TWO_CHANNEL_INPUT: f64 = 60.0;
 /// into the relay's reset path (ISO 13849-1 table E.1, monitoring of
 /// contactors by a break contact).
 pub const DC_MONITORED_OUTPUT: f64 = 99.0;
+
+/// Relay part or device property: DCavg in percent that the relay's own input
+/// diagnostics reach (cross-circuit detection, pulsed outputs), from its data sheet.
+pub const RELAY_DC_INPUT: &str = "dc_input_percent";
+/// Relay part or device property: the largest fuse in amperes the data sheet
+/// allows in front of the safety contacts (welding protection).
+pub const RELAY_MAX_FUSE_A: &str = "max_fuse_a";
+
+/// Device or part property marking a PLC input or output as fail-safe (an F-DI or F-DO).
+pub const FAILSAFE: &str = "failsafe";
 
 /// One proposed safety function and what it is based on.
 #[derive(Debug, Clone, PartialEq)]
@@ -302,6 +312,14 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                 "Only one input channel is wired: one channel, category 1, no diagnostics".into(),
             );
         }
+        if two_channel
+            && let Some(dc) = device_number(project, relay, RELAY_DC_INPUT).filter(|d| *d <= 99.9)
+        {
+            sensor.dc_percent = dc;
+            notes.push(format!(
+                "DCavg of the inputs is {dc} % from the data of {relay_tag}"
+            ));
+        }
         let mut logic = Block::new(Role::Logic, "Safety relay");
         logic.channel1 = vec![part(project, relay)];
         logic.category = sensor.category.clone();
@@ -314,6 +332,30 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                         tag_of(project, device)
                     ));
                 }
+            }
+        }
+        if let Some(max) = device_number(project, relay, RELAY_MAX_FUSE_A) {
+            let mut guards: Vec<f64> = Vec::new();
+            let mut found = false;
+            for net in &outputs {
+                for (device, other) in devices_on(project, &netlist, *net, relay) {
+                    if matches!(
+                        class_of(&other),
+                        Class::Fuse | Class::FuseSwitch | Class::Breaker
+                    ) {
+                        found = true;
+                        guards.extend(project.rated_current_a(device));
+                    }
+                }
+            }
+            if !found {
+                notes.push(format!(
+                    "No fuse or breaker is drawn on the safety contacts of {relay_tag}; its data sheet allows at most {max} A"
+                ));
+            } else if let Some(big) = guards.iter().copied().find(|a| *a > max) {
+                notes.push(format!(
+                    "A {big} A protective device on the safety contacts of {relay_tag} is above the {max} A its data sheet allows"
+                ));
             }
         }
         let coils: Vec<DeviceId> = coils_from(project, &netlist, relay, &outputs, 3)
@@ -386,6 +428,172 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
     out
 }
 
+fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
+    let truthy = |v: &novo_core::Value| match v {
+        novo_core::Value::Bool(b) => *b,
+        novo_core::Value::Int(i) => *i != 0,
+        novo_core::Value::Text(t) => {
+            matches!(t.trim().to_ascii_lowercase().as_str(), "true" | "yes" | "1")
+        }
+        novo_core::Value::Float(f) => *f != 0.0,
+    };
+    project.device(device).is_some_and(|d| {
+        d.properties.get(key).is_some_and(truthy)
+            || d.parts
+                .iter()
+                .filter_map(|p| project.part(*p))
+                .any(|p| p.properties.get(key).is_some_and(truthy))
+    })
+}
+
+/// Functions through fail-safe PLC modules: each fail-safe digital input
+/// device (property `failsafe`) is the logic; the stop devices wired to its
+/// input symbols, in drawing order, are the channels; the contactor coils
+/// behind the fail-safe output devices are the outputs. All fail-safe output
+/// devices of the project are taken for each function, which the notes say.
+pub fn propose_plc(project: &Project) -> Vec<Proposal> {
+    let netlist = project.netlist();
+    let failsafe = |name_part: &str| -> Vec<DeviceId> {
+        let mut out: BTreeSet<DeviceId> = BTreeSet::new();
+        for s in project.symbols() {
+            if class_of(s) == Class::PlcIo
+                && key_name(s).contains(name_part)
+                && let Some(d) = s.device()
+                && is_flag(project, d, FAILSAFE)
+            {
+                out.insert(d);
+            }
+        }
+        out.into_iter().collect()
+    };
+    let inputs = failsafe("input");
+    let outputs = failsafe("output");
+    let mut all_in_nets: BTreeSet<NetId> = BTreeSet::new();
+    for s in project.symbols() {
+        if class_of(s) == Class::PlcIo && key_name(s).contains("input") {
+            for i in 0..s.pins.len() {
+                all_in_nets.extend(net_of_pin(&netlist, s, i));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for di in inputs {
+        let mut notes = Vec::new();
+        let tag = tag_of(project, di);
+        let mut channels: Vec<Vec<PartRef>> = Vec::new();
+        let (mut estop, mut protective) = (false, false);
+        for sym in project.symbols_of_device(di) {
+            let mut ch: Vec<PartRef> = Vec::new();
+            for i in 0..sym.pins.len() {
+                let Some(net) = net_of_pin(&netlist, sym, i) else {
+                    continue;
+                };
+                for (device, other) in devices_on(project, &netlist, net, di) {
+                    if is_sensor(class_of(&other), &other) {
+                        match class_of(&other) {
+                            Class::EmergencyStop | Class::PullCord => estop = true,
+                            _ => protective = true,
+                        }
+                        push_unique(&mut ch, part(project, device));
+                    }
+                }
+            }
+            if !ch.is_empty() {
+                channels.push(ch);
+            }
+        }
+        if channels.is_empty() {
+            continue;
+        }
+        let two = channels.len() >= 2;
+        let mut sensor = Block::new(Role::Sensor, "Input devices");
+        sensor.channel1 = channels[0].clone();
+        sensor.channel2 = if two { channels[1].clone() } else { Vec::new() };
+        sensor.category = if two { "3" } else { "1" }.into();
+        sensor.dc_percent = if two { DC_TWO_CHANNEL_INPUT } else { 0.0 };
+        if !two {
+            notes.push(
+                "Only one fail-safe input is wired: one channel, category 1, no diagnostics".into(),
+            );
+        }
+        let mut logic = Block::new(Role::Logic, "Fail-safe PLC");
+        logic.channel1 = vec![part(project, di)];
+        for o in &outputs {
+            push_unique(&mut logic.channel1, part(project, *o));
+        }
+        logic.category = sensor.category.clone();
+        logic.dc_percent = sensor.dc_percent.max(60.0);
+        let mut start: BTreeSet<NetId> = BTreeSet::new();
+        for o in &outputs {
+            for sym in project.symbols_of_device(*o) {
+                for i in 0..sym.pins.len() {
+                    start.extend(net_of_pin(&netlist, sym, i));
+                }
+            }
+        }
+        if outputs.is_empty() {
+            notes.push("No fail-safe output device is marked (property `failsafe`): the output block is empty".into());
+        } else if outputs.len() > 1 {
+            notes.push("All fail-safe output devices are taken for this function".into());
+        }
+        let coils: Vec<DeviceId> = coils_from(project, &netlist, di, &start, 3)
+            .into_iter()
+            .collect();
+        let monitored = !coils.is_empty()
+            && coils.iter().all(|c| {
+                has_feedback(
+                    project,
+                    &netlist,
+                    *c,
+                    &loop_nets(project, &netlist, di, &all_in_nets),
+                )
+            });
+        let mut actuator = Block::new(Role::Actuator, "Output contactors");
+        actuator.channel1.clear();
+        if let [first, rest @ ..] = coils.as_slice() {
+            actuator.channel1.push(part(project, *first));
+            for c in rest {
+                actuator.channel2.push(part(project, *c));
+            }
+        }
+        actuator.category = match (coils.len(), monitored) {
+            (0 | 1, _) => "1",
+            (_, true) => "4",
+            _ => "3",
+        }
+        .into();
+        actuator.dc_percent = if monitored { DC_MONITORED_OUTPUT } else { 0.0 };
+        if !coils.is_empty() && !monitored {
+            notes.push("Not every output contactor has a break contact read back by a PLC input: no feedback, DCavg of the output 0 %".into());
+        }
+        let mut f = SafetyFunction::new(format!(
+            "{} via {tag}",
+            match (estop, protective) {
+                (true, false) => "Emergency stop",
+                (false, true) => "Guarding",
+                _ => "Stop",
+            }
+        ));
+        f.kind = match (estop, protective) {
+            (true, false) => "estop",
+            (false, true) => "protective",
+            _ => "other",
+        }
+        .into();
+        f.blocks = vec![sensor, logic, actuator];
+        if !coils.is_empty() {
+            f.feedback = Some(monitored);
+        }
+        f.contact_set = Some(if two { "NC+NC" } else { "NC" }.into());
+        out.push(Proposal {
+            function: f,
+            relay: tag,
+            notes,
+        });
+    }
+    out
+}
+
 /// Tags of every device a function binds, sorted.
 pub fn bound_tags(f: &SafetyFunction) -> BTreeSet<String> {
     f.blocks
@@ -398,8 +606,9 @@ pub fn bound_tags(f: &SafetyFunction) -> BTreeSet<String> {
 /// The proposals whose relay no stored function binds yet.
 pub fn missing(project: &Project, stored: &[SafetyFunction]) -> Vec<Proposal> {
     let have: BTreeSet<String> = stored.iter().flat_map(bound_tags).collect();
-    propose(project)
-        .into_iter()
+    let mut all = propose(project);
+    all.extend(propose_plc(project));
+    all.into_iter()
         .filter(|p| !have.contains(&p.relay))
         .collect()
 }

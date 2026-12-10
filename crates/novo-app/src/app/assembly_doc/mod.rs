@@ -168,11 +168,9 @@ impl NovoApp {
         let mut edits: Vec<Edit> = Vec::new();
         let analysis = win.cache.as_ref().map(|(_, _, a)| a.clone());
         let Some(analysis) = analysis else { return };
-        super::window_help::scope(ctx, "Assembly (IEC 61439)", || {
-            super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
-                .open(super::panel::esc(ctx, &mut open))
-                .show(ctx, |ui| show(ui, &mut win, project, &analysis, &mut edits));
-        });
+        super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| show(ui, &mut win, project, &analysis, &mut edits));
         for e in edits {
             match e {
                 Edit::Set(key, value, label) => {

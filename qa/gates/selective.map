@@ -180,6 +180,7 @@ crates/novo-app/src/app/manual.rs         Help
 crates/novo-app/src/app/example/*         Examples Start Journeys
 crates/novo-app/src/app/template/*        Examples Start Journeys
 crates/novo-app/src/app/learn/*           Learn Learning
+crates/novo-app/src/app/design_review/*  Learn Learning
 crates/novo-app/src/app/lesson/*          Learn Learning
 crates/novo-app/src/app/assistant/*       Assistant
 crates/novo-app/src/app/autopilot/*       Reports Check Journeys

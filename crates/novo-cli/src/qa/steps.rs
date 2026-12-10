@@ -467,6 +467,17 @@ impl Ctx<'_> {
         if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
             return self.step_by_name(words);
         }
+        // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
+        // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.
+        if words[0] == "click_anchor" {
+            let id = words.get(1).ok_or("click_anchor needs an anchor id")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let at = &r["scene"]["learn_anchors"][id.as_str()];
+            let (Some(x), Some(y)) = (at[0].as_f64(), at[1].as_f64()) else {
+                return Err(format!("click_anchor: the control `{id}` is not on screen"));
+            };
+            return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
         // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
         // millimetres for the points, turned into window points from where the sheet is now.
         if let Some(base) = words[0].strip_suffix("_sheet") {

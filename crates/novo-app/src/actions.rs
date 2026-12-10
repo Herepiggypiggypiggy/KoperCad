@@ -21,6 +21,7 @@ pub enum Action {
     OpenDoorExample,
     OpenConveyorExample,
     OpenFillingExample,
+    OpenSiteExample,
     OpenVentilationExample,
     OpenWaterExample,
     OpenHallExample,
@@ -69,6 +70,7 @@ impl Action {
         Action::OpenDoorExample,
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
+        Action::OpenSiteExample,
         Action::OpenVentilationExample,
         Action::OpenWaterExample,
         Action::OpenHallExample,
@@ -119,6 +121,7 @@ impl Action {
             Action::OpenDoorExample => "file.example_door",
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
+            Action::OpenSiteExample => "file.example_site",
             Action::OpenVentilationExample => "file.example_ventilation",
             Action::OpenWaterExample => "file.example_water",
             Action::OpenHallExample => "file.example_hall",
@@ -174,6 +177,7 @@ impl Action {
             Action::OpenDoorExample => "Open example: roller door (small)",
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
+            Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",
             Action::OpenHallExample => "Open example: production hall MCC (large)",
@@ -225,6 +229,7 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
+            | Action::OpenSiteExample
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample
@@ -289,6 +294,7 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
+            | Action::OpenSiteExample
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample

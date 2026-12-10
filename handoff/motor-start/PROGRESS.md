@@ -1,1 +1,3 @@
 2026-12-09 14:50 UTC Engine, reader, check, Calculations Starting table and tests written; novo-checks tests and clippy pass.
+2026-12-10 01:50 UTC PR 2 per-branch dip: engine, issue text, UI rows, fixture, scenarios, tests written.
+2026-12-10 06:30 UTC PR 3 star-delta spike plus start time and rotor heat: engine `calc/start_time.rs`, reader keys, table columns, inspector rows, fixture, scenarios 260034/35, tests written.

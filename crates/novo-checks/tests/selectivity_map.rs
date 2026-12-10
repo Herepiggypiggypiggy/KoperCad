@@ -23,6 +23,7 @@ fn set(doc: &mut Document, device: DeviceId, props: &[(&str, Value)]) {
 
 fn pd(n: u64, tag: &str, rated: f64, letter: McbCurve, icu_ka: f64, ik: f64) -> ProjectDevice {
     ProjectDevice {
+        short_time: false,
         id: DeviceId(n),
         tag: tag.into(),
         kind: DeviceType::Mcb,
@@ -260,6 +261,7 @@ fn a_maker_back_up_table_turns_the_gap_into_cascading_and_the_basis_into_the_mak
             downstream: "-Q3".into(),
             selectivity: Some(Limit::Amps(3000.0)),
             backup: Some(Limit::Total),
+            volts: None,
         }],
         ..Default::default()
     };
@@ -299,6 +301,7 @@ fn a_limit_barely_above_the_fault_current_is_tight() {
             downstream: "-Q3".into(),
             selectivity: Some(Limit::Amps(3050.0)),
             backup: None,
+            volts: None,
         }],
         ..Default::default()
     };

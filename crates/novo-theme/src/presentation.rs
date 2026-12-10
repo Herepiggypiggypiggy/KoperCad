@@ -285,6 +285,11 @@ pub const TABLE: &[Presentation] = &[
         "Open filling line example",
     ),
     row(
+        "file.example_site",
+        d(&drawn::PLC),
+        "Open site cabinet example",
+    ),
+    row(
         "file.example_ventilation",
         d(&drawn::MOTOR),
         "Open ventilation example",
@@ -923,6 +928,11 @@ pub const TABLE: &[Presentation] = &[
     row("help.walkthrough", p(icons::KEYBOARD), "Fast keys card"),
     row("help.next_lesson", p(icons::GRADUATION_CAP), "Next lesson"),
     row("help.learn", p(icons::GRADUATION_CAP), "Learn"),
+    row(
+        "help.design_review",
+        p(icons::MAGNIFYING_GLASS),
+        "Design review",
+    ),
     row("learn.next", p(icons::CARET_RIGHT), "Lesson: next step"),
     row("learn.back", p(icons::CARET_LEFT), "Lesson: previous step"),
     row(

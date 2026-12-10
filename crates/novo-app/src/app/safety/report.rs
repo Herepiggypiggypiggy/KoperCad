@@ -83,6 +83,16 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                     .cloned()
                     .chain(rating.limited_by.iter().map(|t| format!("Limited by: {t}")))
                     .collect(),
+                spec: f
+                    .spec
+                    .as_ref()
+                    .map(novo_checks::safety_spec::lines)
+                    .unwrap_or_default(),
+                spec_notes: novo_checks::safety_spec::findings(project, f, &rating)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|x| x.text)
+                    .collect(),
                 met: rating.met(),
                 risk: format!("{} {} {}", f.severity, f.frequency, f.avoidance),
                 duty: format!(
@@ -154,43 +164,40 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
 }
 
 impl NovoApp {
-    /// Writes the safety report as a PDF next to the project file.
-    pub(in crate::app) fn export_safety_report(&mut self) -> Option<std::path::PathBuf> {
+    /// Where a safety PDF of this kind goes: next to the project file, or in the projects folder.
+    /// `None` when the project is empty or no folder is found (the person is told).
+    pub(in crate::app) fn safety_export_path(
+        &mut self,
+        kind: &str,
+        what: &str,
+    ) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
-        if self.refuse_empty_report("safety report") {
+        if self.refuse_empty_report(what) {
             return None;
         }
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
-        let Some(path) = report_path_for(
-            "safety",
+        let path = report_path_for(
+            kind,
             file.as_deref(),
             projects_dir().as_deref(),
             &name,
             "pdf",
-        ) else {
+        );
+        if path.is_none() {
             self.message(Level::Error, "Could not find the Documents folder");
-            return None;
-        };
+        }
+        path
+    }
+
+    /// Writes the safety report as a PDF next to the project file.
+    pub(in crate::app) fn export_safety_report(&mut self) -> Option<std::path::PathBuf> {
+        let path = self.safety_export_path("safety", "safety report")?;
         self.write_safety_report(&path)
     }
 
     /// Writes one sheet per safety function as a PDF next to the project file.
     pub(in crate::app) fn export_safety_sheets(&mut self) -> Option<std::path::PathBuf> {
-        let name = self.project_name()?;
-        if self.refuse_empty_report("safety sheets file") {
-            return None;
-        }
-        let file = self.backend.file().filter(|_| !self.backend.is_untitled());
-        let Some(path) = report_path_for(
-            "safety sheets",
-            file.as_deref(),
-            projects_dir().as_deref(),
-            &name,
-            "pdf",
-        ) else {
-            self.message(Level::Error, "Could not find the Documents folder");
-            return None;
-        };
+        let path = self.safety_export_path("safety sheets", "safety sheets file")?;
         self.write_safety_pdf(&path, true)
     }
 
@@ -214,15 +221,27 @@ impl NovoApp {
         } else {
             safety_report(&input)
         };
+        let title = format!(
+            "{name}, safety function {}",
+            if sheets { "sheets" } else { "report" }
+        );
+        self.write_report_output(path, &report, title, "the report")
+    }
+
+    /// Writes `report` as a PDF at `path` and tells the person.
+    pub(in crate::app) fn write_report_output(
+        &mut self,
+        path: &std::path::Path,
+        report: &novo_reports::ReportOutput,
+        title: String,
+        what: &str,
+    ) -> Option<std::path::PathBuf> {
         let options = ReportPdfOptions {
-            title: format!(
-                "{name}, safety function {}",
-                if sheets { "sheets" } else { "report" }
-            ),
+            title,
             language: self.report_translator(),
             ..ReportPdfOptions::default()
         };
-        let result = novo_pdf::report_bytes(&report, ReportFileFormat::Pdf, &options)
+        let result = novo_pdf::report_bytes(report, ReportFileFormat::Pdf, &options)
             .map_err(|e| e.to_string())
             .and_then(|bytes| write_replacing(path, &bytes).map_err(|e| e.to_string()));
         match result {
@@ -232,7 +251,7 @@ impl NovoApp {
                 Some(path.to_owned())
             }
             Err(e) => {
-                self.message(Level::Error, format!("Could not export the report: {e}"));
+                self.message(Level::Error, format!("Could not export {what}: {e}"));
                 None
             }
         }

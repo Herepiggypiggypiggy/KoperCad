@@ -41,7 +41,7 @@ use novo_core::{
 };
 
 use super::coordination::{self, Finding, Node};
-use super::curves::{McbCurve, RelayClass, TripCurve};
+use super::curves::{Lsi, McbCurve, RelayClass, TripCurve};
 use super::devices::{Device, LetThrough, MakerTables, Withstand};
 use super::sccr::{self, Branch, Class, Component, Kind, Panel, Protector};
 use super::selectivity::{Backup, Selectivity, Settings};
@@ -112,6 +112,83 @@ fn flag(properties: &Properties, key: &str) -> bool {
             "true" | "yes" | "1" | "ja"
         ),
         _ => false,
+    }
+}
+
+/// Device property: `electronic` (or `lsi`) marks a breaker whose trip unit
+/// has settings of its own, read from the keys below instead of a curve
+/// letter. Any of `tsd_s`, `isd`, `ii` or `tr_s` does the same.
+pub const TRIP_UNIT: &str = "trip_unit";
+/// Device properties of an electronic trip unit: long-time delay at six
+/// times `Ir` (s), short-time pickup (multiple of `Ir`), short-time delay
+/// (s), I²t ramp in the short-time zone, instantaneous pickup (multiple of
+/// `Ir`, absent when off), opening time (s). `setting_a` is `Ir`.
+pub const TR_S: &str = "tr_s";
+pub const ISD: &str = "isd";
+pub const TSD_S: &str = "tsd_s";
+pub const I2T_RAMP: &str = "i2t_ramp";
+pub const II: &str = "ii";
+pub const OPENING_S: &str = "opening_s";
+/// Device property: rated short-time withstand `Icw`, kA.
+pub const ICW_KA: &str = "icw_ka";
+
+/// Whether the device is a breaker with an electronic trip unit.
+fn electronic_unit(project: &Project, id: DeviceId) -> bool {
+    let unit = lookup(project, id, |p| text(p, TRIP_UNIT))
+        .is_some_and(|t| matches!(t.to_ascii_lowercase().as_str(), "electronic" | "lsi"));
+    unit || [TSD_S, ISD, II, TR_S]
+        .iter()
+        .any(|k| lookup(project, id, |p| number(p, k)).is_some())
+}
+
+/// The curve of an electronic trip unit from the device's settings, with
+/// every default listed in `assumed`.
+fn electronic_curve(
+    project: &Project,
+    id: DeviceId,
+    rated: f64,
+    assumed: &mut Vec<String>,
+) -> Option<(TripCurve, bool)> {
+    let num = |key: &str| lookup(project, id, |p| number(p, key));
+    let ir_a = num("setting_a").filter(|a| *a > 0.0).unwrap_or_else(|| {
+        assumed.push("setting not entered, set at the rated current".to_string());
+        rated
+    });
+    let tr_s = num(TR_S).filter(|t| *t > 0.0).unwrap_or_else(|| {
+        assumed.push("long-time delay tr_s not entered, 12 s at 6 times Ir assumed".to_string());
+        12.0
+    });
+    let isd = num(ISD).filter(|m| *m > 0.0);
+    let tsd_s = num(TSD_S).filter(|t| *t >= 0.0).unwrap_or_else(|| {
+        if isd.is_some() {
+            assumed.push("short-time delay tsd_s not entered, 0.1 s assumed".to_string());
+        }
+        0.1
+    });
+    let ii = num(II).filter(|m| *m > 0.0);
+    if isd.is_none() && ii.is_none() {
+        assumed.push("no short-time or instantaneous pickup: long-time zone only".to_string());
+    }
+    let opening_s = num(OPENING_S).filter(|t| *t > 0.0).unwrap_or(0.02);
+    assumed.push(
+        "electronic trip unit with typical tolerances (long-time 0.8-1.2 tr, pickups 0.9-1.1); enter the maker's curve for exact bands"
+            .to_string(),
+    );
+    let settings = Lsi {
+        ir_a,
+        tr_s,
+        isd,
+        tsd_s,
+        i2t_ramp: lookup(project, id, |p| flag(p, I2T_RAMP).then_some(())).is_some(),
+        ii,
+        opening_s,
+    };
+    match TripCurve::lsi(settings) {
+        Ok(curve) => Some((curve, isd.is_some())),
+        Err(e) => {
+            assumed.push(format!("trip unit settings not usable: {e}"));
+            None
+        }
     }
 }
 
@@ -204,6 +281,9 @@ pub struct ProjectDevice {
     pub let_through: Option<LetThrough>,
     /// What the device itself withstands, for the limiter credit.
     pub withstand: Option<Withstand>,
+    /// The trip has a short-time delay (an electronic unit with `isd`):
+    /// selectivity behind it is by time, up to its `Icw`.
+    pub short_time: bool,
     /// Devices directly behind it (indices into [`Study::devices`]).
     pub downstream: Vec<usize>,
     /// The cable to each device in `downstream` (same order).
@@ -297,7 +377,13 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
         assumed.push("breaking capacity not entered, not checked".to_string());
     }
     let factor = num("trip_factor");
+    let mut delayed = false;
     let curve = match kind {
+        DeviceType::Mcb if electronic_unit(project, id) => {
+            let (curve, short_time) = electronic_curve(project, id, rated, &mut assumed)?;
+            delayed = short_time;
+            curve
+        }
         DeviceType::Mcb => {
             let letter = txt("trip_curve")
                 .and_then(|t| McbCurve::parse(&t))
@@ -371,6 +457,17 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
     if icu_ka.is_none() {
         device.icu_a = f64::INFINITY;
     }
+    // The short-time withstand caps the current up to which a delayed trip
+    // can be relied on. Only a unit with a delay needs it.
+    if delayed {
+        device.icw_a = num(ICW_KA).filter(|k| *k > 0.0).map(|k| k * 1000.0);
+        if device.icw_a.is_none() {
+            assumed.push(
+                "short-time withstand icw_ka not entered: the delay is trusted at every current up to the fault current"
+                    .to_string(),
+            );
+        }
+    }
     let let_through = txt(LET_THROUGH).and_then(|t| match parse_let_through(&t) {
         Ok(table) => Some(table),
         Err(e) => {
@@ -391,6 +488,7 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
             i2t: e,
         });
     Some(ProjectDevice {
+        short_time: delayed,
         id,
         tag,
         kind,
@@ -666,6 +764,8 @@ impl Study {
     /// less the cable impedance on the way, the device's own typed `ik_ka`
     /// where there is one.
     pub fn report(&self, tables: &MakerTables, settings: &Settings) -> StudyReport {
+        // Tables tested at another voltage than the feeder's do not apply.
+        let tables = &tables.at_voltage(self.voltage_v);
         let points = self.points();
         let mut merged = StudyReport::default();
         let mut seen_pairs: BTreeSet<(usize, usize)> = BTreeSet::new();

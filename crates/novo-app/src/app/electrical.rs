@@ -267,6 +267,10 @@ impl NovoApp {
         super::panel::dialog(ctx, "Electrical inputs", [560.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(ui.ctx(),
+                    "The numbers the standards rules and the calculations read. A blank box is \
+unknown and is never guessed; results that need it say so.",
+                );
                 super::dialog_ui::explained(ui, "Blank means unknown, never guessed", "The numbers the standards rules and the calculations read. A blank box is unknown: the rule says so and the calculation stays silent, nothing is guessed.");
                 ui.add_space(4.0);
                 let supplied = project

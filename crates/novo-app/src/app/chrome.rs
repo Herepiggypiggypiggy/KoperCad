@@ -585,7 +585,14 @@ impl NovoApp {
         .top(8.0)
         .height(height)
         .fixed_open()
-        .show(ctx, |ui| self.outline(ui, picked));
+        .show(ctx, |ui| {
+            super::window_help::add(
+                ui.ctx(),
+                "The whole project in one tree: locations, function groups, pages and \
+cabinet items. Click to go there, drag to move a page, right-click for what you can do with it.",
+            );
+            self.outline(ui, picked)
+        });
         let Some(area) = area else {
             panel::reserve_left(ctx, 0.0);
             return;

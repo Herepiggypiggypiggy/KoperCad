@@ -10,7 +10,7 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
     EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, mcc, plc, pump,
-    ventilation, water,
+    site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -138,6 +138,14 @@ impl NovoApp {
         );
     }
 
+    /// The site cabinet example (largest): a cabinet lineup of seven sections, 36 motors.
+    pub(super) fn open_site_example(&mut self) {
+        self.open_built_example(
+            self::site::SITE_EXAMPLE_NAME,
+            self::site::build_site_example,
+        );
+    }
+
     /// File > Templates and examples > Overhead crane: a structure tree, a few
     /// empty pages and the cover pages, in a new unsaved project.
     pub(super) fn new_crane_project(&mut self, options: super::template::crane::CraneOptions) {
@@ -176,7 +184,7 @@ impl NovoApp {
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing
     /// to ask about on close); a template is a new project the person owns.
-    fn open_built(
+    pub(in crate::app) fn open_built(
         &mut self,
         name: &str,
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,

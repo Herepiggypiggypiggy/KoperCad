@@ -276,6 +276,11 @@ pub(crate) struct LearnState {
     pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
     pub(in crate::app) predicted: Option<(String, String, usize)>,
+    /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
+    /// repaired fault is not planted again on the next frame.
+    pub(in crate::app) planted: Option<(String, usize)>,
+    /// Faults of a lesson are in the plant.
+    pub(in crate::app) planted_any: bool,
     /// Set by the replay gate: draws one frame, so a page shown by a solve
     /// op has its canvas before the op goes on (a person's next frame).
     #[cfg(test)]
@@ -346,6 +351,8 @@ impl LearnState {
             point_asked: None,
             helped: false,
             predicted: None,
+            planted: None,
+            planted_any: false,
             #[cfg(test)]
             settle: None,
             confirm_reset: false,
@@ -907,6 +914,7 @@ impl NovoApp {
             facts.selection = plate;
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
+        facts.faults = self.wb.live.defects.fault_names();
         facts.gates = self.learn.gates_for(project);
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
@@ -955,6 +963,7 @@ impl NovoApp {
             self.learn_end();
             return;
         }
+        self.learn_plant();
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
             return;
@@ -987,6 +996,34 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_reveal();
+    }
+
+    /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
+    /// once each: a fault the learner repaired stays repaired, and a step skipped before a
+    /// frame saw it still plants.
+    fn learn_plant(&mut self) {
+        let Some((id, index, faults)) = self.learn.run.as_ref().map(|r| {
+            let lesson = r.lesson();
+            let index = r.index().min(lesson.steps.len().saturating_sub(1));
+            let from = match &self.learn.planted {
+                Some((planted, n)) if *planted == lesson.id => *n,
+                _ => 0,
+            };
+            let faults: Vec<_> = lesson.steps[from.min(index + 1)..=index]
+                .iter()
+                .flat_map(|s| s.plant.iter().cloned())
+                .collect();
+            (lesson.id.clone(), index, faults)
+        }) else {
+            return;
+        };
+        self.learn.planted = Some((id, index + 1));
+        for fault in &faults {
+            match self.wb.live.defects.plant(fault) {
+                Ok(()) => self.learn.planted_any = true,
+                Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
+            }
+        }
     }
 
     /// The option chosen for the open step's prediction question.
@@ -1258,6 +1295,10 @@ impl NovoApp {
             self.show_page(page);
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.learn.planted = None;
+        if std::mem::take(&mut self.learn.planted_any) {
+            self.wb.live.defects.repair_all();
+        }
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
@@ -1362,6 +1403,10 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn.run = None;
+        self.learn.planted = None;
+        if std::mem::take(&mut self.learn.planted_any) {
+            self.wb.live.defects.repair_all();
+        }
         self.learn.hidden = false;
         self.learn.confirm_restart = false;
         self.learn.confirm_finished = false;
@@ -1641,6 +1686,16 @@ impl NovoApp {
             .copied()
     }
 
+    /// The anchor ids of every control drawn in this or the last frame.
+    pub(in crate::app) fn learn_anchor_ids(&self) -> Vec<String> {
+        self.learn
+            .anchors
+            .keys()
+            .chain(self.learn.seen.keys())
+            .cloned()
+            .collect()
+    }
+
     /// Where a control was last drawn.
     pub(in crate::app) fn learn_anchor(&self, id: &str) -> Option<egui::Rect> {
         // A control that is folded away or inside a closed menu is pointed
@@ -1724,6 +1779,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;
+#[cfg(test)]
+mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
 #[cfg(test)]

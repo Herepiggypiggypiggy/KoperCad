@@ -185,6 +185,14 @@ pub enum Fault {
     BusLow,
     /// Not enough torque to move the load.
     Torque,
+    /// Another branch of the distribution falls below the contactor level.
+    Branch,
+    /// The motor does not get up to speed with this method and this load.
+    Stall,
+    /// The start heats the rotor beyond the share of the locked-rotor withstand time.
+    Heat,
+    /// The star-delta changeover spike pulls the busbar down too far.
+    Spike,
 }
 
 /// One method judged.
@@ -207,11 +215,44 @@ pub struct Outcome {
     /// Start torque over load torque, when the load is known.
     pub torque_margin: Option<f64>,
     pub faults: Vec<Fault>,
+    /// Phasors behind the numbers, per phase: the busbar voltage while starting and before the
+    /// start (V), and the line current (A). The busbar voltage is the reference for
+    /// [`Outcome::voltage_behind`].
+    pub bus_v: (f64, f64),
+    pub before_v: (f64, f64),
+    pub current_a: (f64, f64),
+    /// The run from standstill to speed ([`super::start_time`]), filled in by the reader.
+    pub run: Option<super::start_time::Run>,
+    /// The star-delta changeover spike, filled in by the reader.
+    pub spike: Option<super::start_time::Spike>,
+}
+
+/// A point behind the busbar: its voltage while the motor starts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Behind {
+    /// Percent of nominal.
+    pub pct: f64,
+    /// Step against the voltage there before the start, percent.
+    pub dip_pct: f64,
 }
 
 impl Outcome {
     pub fn ok(&self) -> bool {
         self.faults.is_empty()
+    }
+
+    /// The voltage at a point whose connection to the busbar shares `shared` (ohm per phase)
+    /// with the motor's current path: the start current drops across that part only.
+    pub fn voltage_behind(&self, un: f64, shared: Impedance) -> Behind {
+        let vp = un / 3.0_f64.sqrt();
+        let bus = C::new(self.bus_v.0, self.bus_v.1);
+        let i = C::new(self.current_a.0, self.current_a.1);
+        let v = bus.sub(i.mul(z(shared)));
+        let before = C::new(self.before_v.0, self.before_v.1).abs();
+        Behind {
+            pct: v.abs() / vp * 100.0,
+            dip_pct: (1.0 - v.abs() / before) * 100.0,
+        }
     }
 }
 
@@ -298,7 +339,7 @@ pub fn evaluate(
         _ => None,
     };
 
-    let (bus, motor_v, line_a, torque_pct) = if let Some((scale, k_t)) = impedance_method {
+    let (bus, motor_v, line_a, torque_pct, current) = if let Some((scale, k_t)) = impedance_method {
         let zeq = zm.mul(C::new(scale, 0.0));
         let zt = zf.add(zeq);
         // V_bus = (Vp - Zs·I_run) / (1 + Zs/Zt)
@@ -311,6 +352,7 @@ pub fn evaluate(
             vm.abs(),
             i.abs(),
             motor.locked_torque_ratio * k_t * u * u * 100.0,
+            i,
         )
     } else {
         let (i_mag, cos) = match method {
@@ -333,7 +375,7 @@ pub fn evaluate(
             // The drive holds up to its overload torque from standstill (estimate: 150 %).
             _ => 150.0,
         };
-        (bus, vm.abs(), i_mag, torque)
+        (bus, vm.abs(), i_mag, torque, i)
     };
 
     let bus_pct = bus.abs() / vp * 100.0;
@@ -364,6 +406,11 @@ pub fn evaluate(
         torque_pct,
         torque_margin,
         faults,
+        bus_v: (bus.re, bus.im),
+        before_v: (before.re, before.im),
+        current_a: (current.re, current.im),
+        run: None,
+        spike: None,
     })
 }
 
@@ -486,6 +533,19 @@ mod tests {
         let all = compare(&weak, &m, &Limits::DEFAULT);
         let sd = all.iter().find(|o| o.method == Method::StarDelta).unwrap();
         assert!(sd.faults.contains(&Fault::Torque));
+    }
+
+    #[test]
+    fn a_point_behind_a_shared_cable_sees_a_deeper_dip_than_the_busbar() {
+        let o = evaluate(&supply(), &motor(), Method::Dol, &Limits::DEFAULT).unwrap();
+        let at_bus = o.voltage_behind(400.0, Impedance::default());
+        assert!((at_bus.pct - o.bus_pct).abs() < 1e-9);
+        assert!((at_bus.dip_pct - o.dip_pct).abs() < 1e-9);
+        // 50 mohm of shared cable carrying about 680 A at power factor 0.35: the in-phase
+        // part of the drop is 680 * 0.05 * 0.35 = 12 V of 231 V, over 4 % more.
+        let behind = o.voltage_behind(400.0, Impedance::new(0.05, 0.0));
+        assert!(behind.pct < at_bus.pct - 3.5, "{behind:?}");
+        assert!(behind.dip_pct > at_bus.dip_pct + 3.5);
     }
 
     #[test]

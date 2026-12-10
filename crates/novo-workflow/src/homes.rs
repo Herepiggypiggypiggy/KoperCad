@@ -222,6 +222,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
         "Macros window",
         &["macro.import", "macro.export_pack", "macro.edit"],
     ),
+    ("Learn window", &["help.design_review"]),
     (
         "Lesson card",
         &["learn.next", "learn.back", "learn.restart", "learn.close"],

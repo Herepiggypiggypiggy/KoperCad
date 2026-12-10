@@ -1,0 +1,27 @@
+@title Site cabinet (1920x1080): the Panel list names the sections and picking one opens its plate
+@area Examples
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: site cabinet
+wait 8
+key Enter
+wait 40
+expect "Site cabinet"
+click_text "Cabinet"
+wait 20
+click 357 86
+wait 6
+shot site-plant-panel-list-1920x1080
+check_layout
+click 360 169
+wait 20
+expect "19 placed"
+shot site-plant-section-3-1920x1080
+check_blank site-plant-section-3-1920x1080
+check_layout

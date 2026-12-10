@@ -1,0 +1,42 @@
+free_space = 0.2
+duct_allowance = 0.2
+ambient_max_c = 35.0
+inside_max_c = 40.0
+front_clearance_mm = 1000.0
+auto_entries = true
+
+[[section]]
+location = "+CAB2"
+description = "Raw water pumps"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB3"
+description = "Process pumps and dosing"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB4"
+description = "Mixers and scrapers"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB5"
+description = "Conveyors"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB6"
+description = "Fans and blowers"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB7"
+description = "Compressors and utilities"
+auto_entries = true
+busbar_a = 250.0
