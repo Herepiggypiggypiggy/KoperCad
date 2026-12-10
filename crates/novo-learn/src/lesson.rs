@@ -433,6 +433,10 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("earth_fault", &["at"]),
     ("short_to", &["at", "potential"]),
     ("safety_test", &["function", "test"]),
+    ("plc_output_dead", &["at"]),
+    ("plc_output_stuck_on", &["at"]),
+    ("plc_input_dead", &["at"]),
+    ("plc_input_stuck_on", &["at"]),
 ];
 
 impl FaultSpec {
@@ -1159,6 +1163,25 @@ mod tests {
             Lesson::parse(&bad).unwrap().steps.last().unwrap().plant[0]
                 .problem()
                 .is_some_and(|p| p.contains("needs `test`"))
+        );
+    }
+
+    #[test]
+    fn plc_channel_faults_are_planted_by_the_pin_of_the_channel() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"plc_input_dead\", at = \"-A1:I0.1\" }}, \
+             {{ defect = \"plc_output_stuck_on\", at = \"-A1:Q0.0\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let plant = &lesson.steps.last().unwrap().plant;
+        assert!(plant.iter().all(|f| f.problem().is_none()));
+        assert_eq!(plant[0].names(), ["-A1:I0.1", "-A1"]);
+        let bad = text.replace("at = \"-A1:I0.1\"", "device = \"-A1\"");
+        assert!(
+            Lesson::parse(&bad).unwrap().steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `at`"))
         );
     }
 

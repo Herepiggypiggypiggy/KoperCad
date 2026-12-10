@@ -109,7 +109,11 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
   `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
 - Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
   `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
-  (`at`, `potential`). `safety_test` (`function`, `test`) plants the fault of one test of a safety function's validation plan
+  (`at`, `potential`). PLC channels, by the pin `tag:pin` of the channel on the card: `plc_output_dead` (never
+  drives), `plc_output_stuck_on` (drives always), `plc_input_dead` (reads off), `plc_input_stuck_on` (reads on);
+  they act on a running PLC program too. A sensor is a device with a contact: `contact_stuck_open` (dead) or
+  `contact_welded` (stuck on); a drive's fault is `tripped` on the drive, or `conductor_open` on its pin.
+  `safety_test` (`function`, `test`) plants the fault of one test of a safety function's validation plan
   (Check > Safety functions), for example `{ defect = "safety_test", function = "Stop", test = "fault:weld:-K1" }`,
   so a safety lesson injects what the validation pre-test injects. The lint refuses an unknown kind or a missing key.
 - A planted fault is hidden: the Defects card, the status strip and the list of differences do not name

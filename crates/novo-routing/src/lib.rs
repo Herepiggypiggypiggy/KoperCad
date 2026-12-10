@@ -8,6 +8,7 @@
 pub mod checks;
 pub mod entry;
 mod graph;
+pub mod lineup;
 pub mod look;
 pub mod model;
 mod plan;

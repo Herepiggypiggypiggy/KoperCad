@@ -265,3 +265,24 @@ fn the_crane_hoist_contactors_reverse_the_motor() {
     let doc = built(crate::app::example::crane::build_crane_example as Build);
     assert_reverses(doc.project(), "=CRN+CAB-K11", "=CRN+CAB-K12");
 }
+
+#[test]
+fn the_site_cabinet_sections_are_one_row_with_side_wall_passages() {
+    let doc = built(crate::app::example::site::build_site_example);
+    let p = doc.project();
+    let rows = novo_routing::lineup::rows(p);
+    assert_eq!(rows.len(), 1, "one row");
+    assert_eq!(rows[0].1.len(), 7, "seven sections");
+    // Every neighbouring pair has a transit with known widths (the sections chose enclosures), so a
+    // wire added between them gets an exact length.
+    for pair in rows[0].1.windows(2) {
+        let t = novo_routing::lineup::transit(p, pair[0].1, pair[1].1).expect("neighbours");
+        assert_eq!((t.walls, t.between.len(), t.estimate), (1, 0, false));
+        assert!(novo_routing::lineup::link_point(p, pair[0].1, true).is_some());
+    }
+    let far = novo_routing::lineup::transit(p, rows[0].1[0].1, rows[0].1[6].1).unwrap();
+    assert_eq!((far.walls, far.between.len()), (6, 5));
+    // The example's own wires are inside a section or leave by an entry: none is left half-routed.
+    let routed = novo_routing::model::route_project(p);
+    assert!(routed.cross_legs.is_empty());
+}

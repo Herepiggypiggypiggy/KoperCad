@@ -264,6 +264,23 @@ fn an_injected_defect_is_a_status_bar_chip() {
     assert_eq!(chip.command, "sim.defects");
 }
 
+#[test]
+fn every_fault_kind_a_lesson_can_name_is_a_defect_the_simulator_knows() {
+    use novo_learn::lesson::{FAULT_KINDS, FaultSpec};
+    for (kind, needs) in FAULT_KINDS.iter().filter(|(k, _)| *k != "safety_test") {
+        let mut object = serde_json::Map::new();
+        object.insert("defect".into(), (*kind).into());
+        for key in *needs {
+            object.insert((*key).into(), "x:1".into());
+        }
+        let spec: FaultSpec = serde_json::from_value(object.into()).unwrap();
+        let mut live = super::DefectsLive::default();
+        live.plant(Document::default().project(), &spec)
+            .unwrap_or_else(|e| panic!("{kind} is a lesson kind but not a defect: {e}"));
+        assert_eq!(live.set.defects().len(), 1, "{kind}");
+    }
+}
+
 fn lesson_fault() -> novo_learn::lesson::FaultSpec {
     novo_learn::lesson::FaultSpec {
         defect: "conductor_open".into(),
@@ -323,6 +340,7 @@ fn a_lesson_can_plant_the_fault_a_safety_validation_test_injects() {
         device: Some(d.into()),
         basis: Basis::B10d,
         value: Some(1.0e6),
+        response_ms: None,
     };
     let mut f = SafetyFunction::new("Stop");
     f.kind = "other".into();
