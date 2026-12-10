@@ -11,7 +11,7 @@ use novo_terminals::{RenameProblem, Style};
 use super::{Level, NovoApp};
 
 /// The commands the drawer toolbar and the row menu offer, in order.
-pub(super) const EDIT_COMMANDS: [&str; 12] = [
+pub(super) const EDIT_COMMANDS: [&str; 13] = [
     "terminal.add_spares",
     "terminal.rename",
     "terminal.renumber",
