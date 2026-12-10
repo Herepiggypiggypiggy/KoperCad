@@ -915,6 +915,7 @@ impl NovoApp {
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
+        facts.fault_count = self.wb.live.defects.count();
         facts.gates = self.learn.gates_for(project);
         facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {

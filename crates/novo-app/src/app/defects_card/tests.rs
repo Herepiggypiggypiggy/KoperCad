@@ -284,18 +284,22 @@ fn a_fault_a_lesson_planted_is_not_named_until_it_is_repaired() {
     assert_eq!(count, 1);
     assert_eq!(label, "hidden fault", "the status strip does not name it");
     assert!(d.any_masked());
-    assert!(d.revealed.is_none());
+    assert!(d.revealed.is_empty());
 
     d.repair_named("*");
     assert!(d.summary().is_none());
     assert!(!d.any_masked());
-    let was = d.revealed.clone().expect("it is named once repaired");
+    let was = d
+        .revealed
+        .first()
+        .cloned()
+        .expect("it is named once repaired");
     assert!(was.contains("-K1:A1"), "{was}");
 
     // Ending the lesson (repair everything) leaves no note behind.
     d.plant(&lesson_fault()).unwrap();
     d.repair_all();
-    assert!(d.revealed.is_none() && d.masked.is_empty());
+    assert!(d.revealed.is_empty() && d.masked.is_empty());
 }
 
 #[test]
@@ -307,4 +311,28 @@ fn a_defect_the_user_injects_is_named_as_before() {
     assert!(!d.any_masked());
     let (_, label) = d.summary().unwrap();
     assert!(label.contains("-K1"), "{label}");
+}
+
+#[test]
+fn two_hidden_faults_are_named_one_by_one_as_each_is_repaired() {
+    let mut d = super::DefectsLive::default();
+    let project = Document::default();
+    let spec = |at: &str| {
+        let mut f = lesson_fault();
+        f.at = Some(at.into());
+        f
+    };
+    d.plant(&spec("-K1:A1")).unwrap();
+    d.plant(&spec("-F1:1")).unwrap();
+    assert_eq!(d.count(), 2);
+    let _ = project;
+    assert_eq!(d.summary().unwrap().1, "hidden fault");
+    d.repair_named("-K1");
+    assert_eq!(d.count(), 1);
+    assert!(d.any_masked(), "the second one is still hidden");
+    assert_eq!(d.revealed.len(), 1);
+    assert!(d.revealed[0].contains("-K1:A1"));
+    d.repair_named("-F1");
+    assert_eq!(d.count(), 0);
+    assert_eq!(d.revealed.len(), 2, "both are named once both are repaired");
 }
