@@ -13,11 +13,13 @@
 //! #kopercad-safety-exchange,1
 //! function,route,kind,stop_category,stop_delay_s,reset,latching,restart_on_reset,
 //! severity,frequency,avoidance,required_sil,days,hours,cycle_s,
-//! role,block,category,dc_percent,ccf,channel,part,device,basis,value
+//! role,block,category,dc_percent,ccf,channel,part,device,basis,value,response_ms
 //! ```
 //!
 //! `role` is sensor, logic or actuator; `basis` is b10d or mttfd; `value`
-//! may be empty (taken from the device); `channel` is 1 or 2. Both `,` and
+//! may be empty (taken from the device); `response_ms` is the part's own response
+//! time in ms, empty when it is taken from the device (a file without the
+//! column, from an earlier KoperCAD, reads the same); `channel` is 1 or 2. Both `,` and
 //! `;` separate fields on import; export uses `,`.
 
 use crate::safety::{Basis, Block, PartRef, Role, SafetyFunction};
@@ -28,7 +30,7 @@ pub const MAGIC: &str = "#kopercad-safety-exchange";
 pub const VERSION: u32 = 1;
 
 /// The header row.
-pub const COLUMNS: [&str; 25] = [
+pub const COLUMNS: [&str; 26] = [
     "function",
     "route",
     "kind",
@@ -54,6 +56,7 @@ pub const COLUMNS: [&str; 25] = [
     "device",
     "basis",
     "value",
+    "response_ms",
 ];
 
 fn q(s: &str) -> String {
@@ -131,6 +134,7 @@ fn push_row(out: &mut String, head: &[String], b: &Block, channel: u8, p: Option
         .unwrap_or("b10d")
         .to_owned(),
         p.and_then(|p| p.value).map(num).unwrap_or_default(),
+        p.and_then(|p| p.response_ms).map(num).unwrap_or_default(),
     ]);
     out.push_str(&row.join(","));
     out.push('\n');
@@ -314,7 +318,7 @@ pub fn import(text: &str) -> Result<Imported, String> {
             device: (!device.is_empty()).then_some(device),
             basis,
             value: parse_f(&get("value")),
-            response_ms: None,
+            response_ms: parse_f(&get("response_ms")),
         };
         let b = &mut f.blocks[bi];
         if get("channel") == "2" {
@@ -340,8 +344,9 @@ pub struct PartsApplied {
 
 /// Sets the reliability value of parts from a parts data CSV with the
 /// columns `name`, `device`, `b10d_cycles`, `mttfd_years` (any may be
-/// empty; a row with both takes B10d). A row matches a part by its device
-/// tag, else by its name.
+/// empty; a row with both takes B10d) and optionally `response_ms`, the
+/// part's own response time. A row matches a part by its device tag, else
+/// by its name.
 pub fn apply_parts_data(list: &mut [SafetyFunction], text: &str) -> Result<PartsApplied, String> {
     let rows = parse_csv(text);
     let header = rows.first().ok_or("the file is empty")?;
@@ -349,8 +354,11 @@ pub fn apply_parts_data(list: &mut [SafetyFunction], text: &str) -> Result<Parts
     if idx("name").is_none() && idx("device").is_none() {
         return Err("the file needs a \"name\" or a \"device\" column".into());
     }
-    if idx("b10d_cycles").is_none() && idx("mttfd_years").is_none() {
-        return Err("the file needs a \"b10d_cycles\" or \"mttfd_years\" column".into());
+    if idx("b10d_cycles").is_none() && idx("mttfd_years").is_none() && idx("response_ms").is_none()
+    {
+        return Err(
+            "the file needs a \"b10d_cycles\", \"mttfd_years\" or \"response_ms\" column".into(),
+        );
     }
     let mut done = PartsApplied::default();
     for row in &rows[1..] {
@@ -363,14 +371,16 @@ pub fn apply_parts_data(list: &mut [SafetyFunction], text: &str) -> Result<Parts
         let (name, device) = (get("name"), get("device"));
         let value = parse_f(&get("b10d_cycles"))
             .map(|v| (Basis::B10d, v))
-            .or_else(|| parse_f(&get("mttfd_years")).map(|v| (Basis::Mttfd, v)));
-        let Some((basis, v)) = value.filter(|(_, v)| *v > 0.0) else {
+            .or_else(|| parse_f(&get("mttfd_years")).map(|v| (Basis::Mttfd, v)))
+            .filter(|(_, v)| *v > 0.0);
+        let response = parse_f(&get("response_ms")).filter(|v| *v >= 0.0);
+        if value.is_none() && response.is_none() {
             done.unmatched.push(format!(
                 "{}: no usable value",
                 if device.is_empty() { &name } else { &device }
             ));
             continue;
-        };
+        }
         let mut hit = 0;
         for f in list.iter_mut() {
             for b in &mut f.blocks {
@@ -379,8 +389,13 @@ pub fn apply_parts_data(list: &mut [SafetyFunction], text: &str) -> Result<Parts
                         !device.is_empty() && p.device.as_deref() == Some(device.as_str());
                     let by_name = device.is_empty() && !name.is_empty() && p.name == name;
                     if by_device || by_name {
-                        p.basis = basis;
-                        p.value = Some(v);
+                        if let Some((basis, v)) = value {
+                            p.basis = basis;
+                            p.value = Some(v);
+                        }
+                        if response.is_some() {
+                            p.response_ms = response;
+                        }
                         hit += 1;
                     }
                 }
@@ -407,6 +422,7 @@ mod tests {
         f.stop_delay_s = Some(2.5);
         f.blocks[0].channel1[0].device = Some("-S1".into());
         f.blocks[0].channel1[0].value = Some(2_000_000.0);
+        f.blocks[0].channel1[0].response_ms = Some(12.5);
         f.blocks[0].channel2.push(PartRef::new("Switch 2 \"B\""));
         f.blocks[2].dc_percent = 60.0;
         vec![f]
@@ -458,5 +474,35 @@ mod tests {
         assert_eq!(got.unmatched, vec!["-X9".to_string()]);
         assert_eq!(list[0].blocks[0].channel1[0].value, Some(5_000_000.0));
         assert_eq!(list[0].blocks[0].channel2[0].basis, Basis::Mttfd);
+    }
+
+    #[test]
+    fn response_times_travel_and_older_files_read_without_them() {
+        let back = import(&export(&sample())).unwrap();
+        assert_eq!(
+            back.functions[0].blocks[0].channel1[0].response_ms,
+            Some(12.5)
+        );
+        assert_eq!(back.functions[0].blocks[0].channel2[0].response_ms, None);
+        let old = format!(
+            "{MAGIC},1\nfunction,role,block,category,part,value\nA,sensor,S,3,Switch,100\n"
+        );
+        let got = import(&old).unwrap();
+        assert_eq!(got.functions[0].blocks[0].channel1[0].response_ms, None);
+    }
+
+    #[test]
+    fn parts_data_can_set_response_times_alone_or_with_values() {
+        let mut list = sample();
+        let text = "device,response_ms\n-S1,30\n-X9,5\n";
+        let got = apply_parts_data(&mut list, text).unwrap();
+        assert_eq!(got.updated, 1);
+        assert_eq!(list[0].blocks[0].channel1[0].response_ms, Some(30.0));
+        // The reliability value stays when only the time is given.
+        assert_eq!(list[0].blocks[0].channel1[0].value, Some(2_000_000.0));
+        let text = "device,b10d_cycles,response_ms\n-S1,5000000,8\n";
+        apply_parts_data(&mut list, text).unwrap();
+        assert_eq!(list[0].blocks[0].channel1[0].value, Some(5_000_000.0));
+        assert_eq!(list[0].blocks[0].channel1[0].response_ms, Some(8.0));
     }
 }

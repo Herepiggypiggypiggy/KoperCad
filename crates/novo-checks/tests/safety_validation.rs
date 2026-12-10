@@ -253,3 +253,94 @@ fn a_stop_category_1_function_waits_for_its_delay_and_says_so() {
         PreTest::Holds(_)
     ));
 }
+
+fn estop_function() -> SafetyFunction {
+    let mut f = SafetyFunction::new("E-stop of the hoist");
+    f.kind = "other".into();
+    f.blocks = vec![
+        Block {
+            channel1: vec![part("-S0")],
+            ..Block::new(Role::Sensor, "E-stop")
+        },
+        Block {
+            channel1: vec![part("-STOA")],
+            channel2: vec![part("-STOB")],
+            category: "3".into(),
+            ..Block::new(Role::Actuator, "STO")
+        },
+    ];
+    f
+}
+
+#[test]
+fn a_hoist_gets_a_drive_and_brake_test_and_the_stop_leaves_the_hook_standing() {
+    let mut doc = Document::default();
+    novo_tests::closed_winch::closed_winch_estop(&mut doc).expect("fixture builds");
+    let f = estop_function();
+    let tests = plan(doc.project(), &f);
+    let (_, drive) = find(&tests, "drive");
+    assert_eq!(drive.kind, TestKind::Drive);
+    let start = find_start_devices(doc.project(), &f);
+    assert!(start.iter().any(|s| s.contains("S1")), "{start:?}");
+    let result = pre_test(doc.project(), &f, drive, &start);
+    assert!(
+        matches!(&result, PreTest::Holds(t) if t.contains("hook")),
+        "STO and brake stop the hook: {result:?}"
+    );
+}
+
+#[test]
+fn a_brake_that_cannot_close_lets_the_hook_slip_and_the_pre_test_says_so() {
+    let mut doc = Document::default();
+    novo_tests::closed_winch::closed_winch_estop(&mut doc).expect("fixture builds");
+    let f = estop_function();
+    let tests = plan(doc.project(), &f);
+    let mut drive = find(&tests, "drive").1.clone();
+    drive.defect = Some(novo_sim::inject::Defect::CoilStuckOn {
+        device: "=A1+CAB-KB".into(),
+    });
+    let start = find_start_devices(doc.project(), &f);
+    let result = pre_test(doc.project(), &f, &drive, &start);
+    assert!(result.is_problem(), "the brake stays open: {result:?}");
+}
+
+#[test]
+fn a_hoist_stop_that_does_not_reach_the_drive_is_a_finding() {
+    // The e-stop contact opens only the STO coils; with the brake supply welded on and one STO
+    // channel stuck, the hook must still stand. Here the sensor is a button that is not in the
+    // STO circuit at all: the hook keeps moving.
+    let mut doc = Document::default();
+    novo_tests::closed_winch::closed_winch_estop(&mut doc).expect("fixture builds");
+    let mut f = estop_function();
+    f.blocks[0].channel1 = vec![part("-S2")];
+    let tests = plan(doc.project(), &f);
+    let (_, drive) = find(&tests, "drive");
+    let result = pre_test(doc.project(), &f, drive, &["=A1+RAD-S1".to_owned()]);
+    assert!(result.is_problem(), "the hook keeps moving: {result:?}");
+}
+
+#[test]
+fn an_open_loop_hoist_is_judged_with_its_hook_and_a_limit_that_cuts_one_winding_is_a_finding() {
+    let mut doc = Document::default();
+    novo_tests::hoist::hoist(&mut doc).expect("fixture builds");
+    let mut f = SafetyFunction::new("Upper limit");
+    f.kind = "other".into();
+    f.blocks = vec![
+        Block {
+            channel1: vec![part("-S9")],
+            ..Block::new(Role::Sensor, "Limit")
+        },
+        Block {
+            channel1: vec![part("-KC")],
+            ..Block::new(Role::Actuator, "Coarse contactor")
+        },
+    ];
+    let tests = plan(doc.project(), &f);
+    let (_, drive) = find(&tests, "drive");
+    let result = pre_test(doc.project(), &f, drive, &["-S2".to_owned()]);
+    // The drawn limit cuts only the coarse winding: the hoist keeps creeping up on the fine one.
+    assert!(
+        result.is_problem() && result.text().contains("hook"),
+        "{result:?}"
+    );
+}
