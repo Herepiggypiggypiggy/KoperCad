@@ -2,7 +2,7 @@ KoperCAD experimental build
 ===========================
 
 This is the rolling "experimental" build: main plus the open pull requests,
-rebuilt about every two hours and not verified. BUILD_INFO.txt lists what is in
+rebuilt when someone starts a build, and not verified. BUILD_INFO.txt lists what is in
 this one. No installation and no admin rights are needed.
 
 Start it

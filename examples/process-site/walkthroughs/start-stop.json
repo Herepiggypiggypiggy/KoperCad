@@ -1,0 +1,149 @@
+{
+  "format": 1,
+  "name": "Start, stop and emergency stop",
+  "description": "A feeder starts on its START button, seals in and stops on its STOP button; the bay emergency stop drops every feeder of the bay.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      },
+      "note": "everything is off at rest"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "-S112",
+      "operated": true,
+      "note": "Raw water pump 1 START"
+    },
+    {
+      "t": 1.2,
+      "do": "operate",
+      "device": "-S112",
+      "operated": false
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": true
+      },
+      "note": "sealed in after the button is released"
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "-H11",
+        "lit": true
+      }
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K12",
+        "on": false
+      },
+      "note": "the other feeder stays off"
+    },
+    {
+      "t": 2.0,
+      "do": "operate",
+      "device": "-S122",
+      "operated": true,
+      "note": "Raw water pump 2 START"
+    },
+    {
+      "t": 2.2,
+      "do": "operate",
+      "device": "-S122",
+      "operated": false
+    },
+    {
+      "t": 2.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K12",
+        "on": true
+      }
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "-S111",
+      "operated": true,
+      "note": "Raw water pump 1 STOP"
+    },
+    {
+      "t": 3.2,
+      "do": "operate",
+      "device": "-S111",
+      "operated": false
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "-H11",
+        "lit": false
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K12",
+        "on": true
+      },
+      "note": "the other feeder keeps running"
+    },
+    {
+      "t": 4.0,
+      "do": "operate",
+      "device": "-S01",
+      "operated": true,
+      "note": "emergency stop of bay 1"
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K12",
+        "on": false
+      },
+      "note": "the emergency stop drops the bay"
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "-H12",
+        "lit": false
+      }
+    }
+  ]
+}

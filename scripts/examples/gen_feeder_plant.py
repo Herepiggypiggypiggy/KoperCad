@@ -59,11 +59,31 @@ PRESETS = {
         psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
         groups=[DOL22(7, "Conveyor", 30.0), DOL4(4, "Extraction fan", 40.0), VFD22(6, "Process pump", 35.0),
                 VFD75(4, "Blower", 45.0)]),
+    "process-site": dict(
+        name="Process site (example)", plant="=PRS", ik_ka=50.0, switch="SD-3P-400A", switch_a=400,
+        supply_mm2=120.0, supply_cable="CABLE-5G120",
+        description="A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V "
+        "supply, and seven feeder sections of eight motors (four in each blower hall), 48 motors in all (raw water and process pumps and blowers on "
+        "frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own "
+        "enclosure (+CAB1 to +CAB8), sized from its parts, heat-checked and given its own cable entries and busbar; one "
+        "emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter "
+        "catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths "
+        "are planning values to replace with your own. Illustration only, not a verified design.",
+        psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
+        sections=[("+CAB2", "Raw water pumps", [VFD22(8, "Raw water pump", 48.0)]),
+                  ("+CAB3", "Process pumps", [VFD22(8, "Process pump", 36.0)]),
+                  ("+CAB4", "Blowers hall A", [VFD75(4, "Blower", 28.0)]),
+                  ("+CAB5", "Blowers hall B", [VFD75(4, "Blower", 28.0)]),
+                  ("+CAB6", "Mixers and scrapers", [DOL4(8, "Mixer", 40.0)]),
+                  ("+CAB7", "Conveyors", [DOL22(8, "Conveyor", 52.0)]),
+                  ("+CAB8", "Fans and utilities", [DOL4(4, "Extraction fan", 32.0), DOL22(4, "Utility drive", 24.0)])]),
 }
 
 
 def main(preset, out):
     p = PRESETS[preset]
+    if "sections" in p:
+        return main_sections(preset, out)
     s = Spec(preset, p["name"], p["description"], p["plant"], ik_ka=p["ik_ka"])
     s.article("SD-3P-40A", "Switch-disconnector 3 pole, 40 A, lockable handle", (54, 90, 70), 6.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 40.0})
@@ -132,6 +152,79 @@ def main(preset, out):
     cab = CABINET
     for k, v in p.get("cabinet", {}).items():
         cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
+    s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
+    write_walkthrough(out, feeders)
+
+
+def main_sections(preset, out):
+    """A lineup: +CAB1 takes the incoming supply, every other section holds feeders of its own."""
+    p = PRESETS[preset]
+    s = Spec(preset, p["name"], p["description"], p["plant"], cabinet="+CAB1", ik_ka=p["ik_ka"])
+    s.article("SD-3P-400A", "Switch-disconnector 3 pole, 400 A, lockable handle", (180, 260, 140), 60.0,
+              {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 400.0})
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+              {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
+    s.article("CABLE-5G120", "Power cable 5G120 mm\u00b2", (0, 0, 0), 0.0)
+    F.planning_articles(s)
+    x0s = s.strip(0)
+    s.strips[x0s] = 5
+    page = s.page("Incoming supply and 24 V")
+    s.blocks.append(dict(kind="supply", page=page, strip=x0s, mm2=p["supply_mm2"]))
+    s.device(s.tag("Q0"), f"Main switch {p['switch_a']} A", article=p["switch"])
+    s.device(s.tag("Q10"), "Control supply breaker", article="MCB-2P-C6")
+    s.device(s.tag("G1"), "24 V DC power supply", catalog=p["psu"])
+    s.cable_parts.append((f"{s.plant}-W0", p["supply_cable"], None))
+    cabs = {"cable_4g15": ("catalog", F.CAT["cable_4g15"]), "cable_4g15s": ("article", "CABLE-4G1.5-SCREENED"),
+            "cable_5g4s": ("article", "CABLE-4G6-SCREENED")}
+    n = 11
+    bay = 0
+    feeders = []
+    sections = []
+    for loc, title, groups in p["sections"]:
+        s.cur = s.plant + loc
+        sections.append((loc, title))
+        x1 = s.strip(1)
+        mine = []
+        for count, kind, name, mp, kont, motor, cab, drive, mm2m, length in groups:
+            for i in range(count):
+                mine.append((kind, f"{name} {i + 1}", mp, kont, motor, cab, drive, mm2m, length))
+        for chunk in range(0, len(mine), 3):  # power pages
+            group = mine[chunk:chunk + 3]
+            page = s.page(f"{title}: power {chunk // 3 + 1}")
+            for j, (kind, name, mp, kont, motor, cab, drive, mm2m, length) in enumerate(group):
+                mm2_in = 2.5 if mm2m < 4 else 6.0
+                cable, cores, shields = F._pe_and_power(s, page, 40.0 + 110.0 * j, n + chunk + j, x1, kind, mm2_in, mm2m, None)
+                ck, cv = cabs[cab]
+                s.cable(cable, cores, mm2m, length, f"{name} motor cable", article=cv if ck == "article" else None,
+                        catalog=cv if ck == "catalog" else None, shields=shields)
+                m = n + chunk + j
+                if mp == "mpcb25":
+                    s.device(s.tag(f"Q{m}"), f"{name} motor protection", article="MPCB-20-25A")
+                    s.device(s.tag(f"K{m}"), f"{name} contactor", article="CONT-3P-25A-24VDC")
+                    if drive:
+                        s.device(s.tag(f"U{m}"), f"{name} frequency drive", catalog=F.CAT[drive])
+                    s.device(f"{s.plant}+FLD-M{m}", name, catalog=F.CAT[motor])
+                    for tg, d, key in ((f"S{m}1", "stop", "stop"), (f"S{m}2", "start", "start"),
+                                       (f"H{m}", "running", "lamp")):
+                        s.device(s.tag(tg), f"{name} {d}", catalog=F.CAT[key])
+                else:
+                    F.feeder_devices(s, m, kind, mp, kont, motor, cab, drive, name)
+        for chunk in range(0, len(mine), 3):  # control pages: one emergency stop per page
+            group = mine[chunk:chunk + 3]
+            page = s.page(f"{title}: control {chunk // 3 + 1}")
+            bay += 1
+            zone = f"S0{bay}" if bay < 10 else f"S{bay}"
+            s.device(s.tag(zone), f"Emergency stop bay {bay}", article="ESTOP-22MM-2NC")
+            for j, f in enumerate(group):
+                c = F.control_column(s, page, 40.0 + 110.0 * j, n + chunk + j, j == 0, zone, f[1])
+                F.wire_control(s, page, c, ("11", "12") if j == 0 else (f"{j + 1}1", f"{j + 1}2"))
+        n += len(mine)
+        feeders += mine
+    cab = CABINET
+    for k, v in p.get("cabinet", {}).items():
+        cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
+    for loc, title in sections:
+        cab += f'\n[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\nbusbar_a = 250.0\n'
     s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
     write_walkthrough(out, feeders)
 

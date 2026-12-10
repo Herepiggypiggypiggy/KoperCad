@@ -1034,7 +1034,11 @@ impl NovoApp {
         };
         self.learn.planted = Some((id, index + 1));
         for fault in &faults {
-            match self.wb.live.defects.plant(fault) {
+            let planted = match self.document().map(|d| d.project().clone()) {
+                Some(project) => self.wb.live.defects.plant(&project, fault),
+                None => Err("no project is open".to_string()),
+            };
+            match planted {
                 Ok(()) => self.learn.planted_any = true,
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
