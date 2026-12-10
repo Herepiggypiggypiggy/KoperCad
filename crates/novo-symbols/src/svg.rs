@@ -261,14 +261,21 @@ pub fn to_svg_tinted(
         s.push_str("<g fill=\"#d9480f\" stroke=\"none\" font-family=\"sans-serif\">\n");
         for c in &symbol.connections {
             let v = c.dir.vector();
-            let label = [c.at[0] + v[0] * 1.6 + 1.2, c.at[1] + v[1] * 1.6];
+            // A pin on the left prints its name to the left of the pin, clear of a clamp ring on the lead.
+            let left = c.dir == crate::symbol::Direction::Left;
+            let label = if left {
+                [c.at[0] - 1.2, c.at[1]]
+            } else {
+                [c.at[0] + v[0] * 1.6 + 1.2, c.at[1] + v[1] * 1.6]
+            };
             let _ = writeln!(
                 s,
-                "<circle cx=\"{}\" cy=\"{}\" r=\"0.6\"/><text x=\"{}\" y=\"{}\" font-size=\"1.8\" dominant-baseline=\"central\">{}</text>",
+                "<circle cx=\"{}\" cy=\"{}\" r=\"0.6\"/><text x=\"{}\" y=\"{}\" font-size=\"1.8\" dominant-baseline=\"central\"{}>{}</text>",
                 n(c.at[0]),
                 n(c.at[1]),
                 n(label[0]),
                 n(label[1]),
+                if left { " text-anchor=\"end\"" } else { "" },
                 escape(&c.id)
             );
         }

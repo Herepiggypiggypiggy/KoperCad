@@ -963,6 +963,7 @@ names = ["distribution comb 7 outputs", "terminal comb 7 outputs", "verdeelkam 7
 symbol = "terminals/block_stack_l1x3_l2x3_l3x3_nx3_pex3"
 letters = ["X"]
 names = ["potential stack l1 l2 l3 n pe", "potential distribution block 5 levels", "potentiaalblok l1 l2 l3 n pe", "potentialverteilerblock l1 l2 l3 n pe"]
+
 [[entry]]
 symbol = "terminals/terminal_tap"
 letters = ["X"]

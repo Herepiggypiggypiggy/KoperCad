@@ -209,7 +209,6 @@ pub(crate) fn paint_symbol(
         )
     };
     let width = (0.3 * scale).clamp(1.0, 2.2);
-    let stroke = Stroke::new(width, color);
     let ink = color;
     for (index, piece) in pieces(symbol).into_iter().enumerate() {
         // The tinted runs of a symbol (the levels of a terminal stack) keep their colour.
