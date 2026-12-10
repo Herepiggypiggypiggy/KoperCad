@@ -1,7 +1,10 @@
 //! Multi-position terminals are counted as physical blocks (issue 2667):
 //! a 3 or 4 position terminal is one article in the bill of materials.
 
-use novo_core::{DeviceId, DeviceTag, Project, TerminalId, Value};
+use novo_core::{
+    BlockLevel, BlockShape, DeviceId, DeviceTag, PartId, Project, TerminalBlockDef,
+    TerminalBlockId, TerminalId, Value,
+};
 use novo_reports::{BillOfMaterials, Cell, Report};
 use novo_terminals::{POSITIONS_KEY, blocks, set_jumper, set_strip_style, strip_style};
 
@@ -164,4 +167,105 @@ fn write_qa_fixture() {
     }
     let _ = std::fs::remove_file(FIXTURE);
     novo_storage::ProjectFile::create(FIXTURE, &qa_fixture().p).unwrap();
+}
+
+// ---- Model shapes: bar with positions, comb, stack, chain definition ----
+
+fn def(shape: BlockShape, levels: Vec<BlockLevel>, part: Option<PartId>) -> TerminalBlockDef {
+    TerminalBlockDef {
+        id: TerminalBlockId(0),
+        name: format!("{shape:?}"),
+        shape,
+        part,
+        levels,
+    }
+}
+
+/// Gives clamp `i` a definition and a number of positions.
+fn build(f: &mut Fix, i: usize, d: TerminalBlockDef, positions: u8) {
+    let t = f.t[i];
+    f.p.transact("block", |tx| {
+        let id = tx.add_block_def(d)?;
+        tx.set_terminal_block(t, Some(id), positions)
+    })
+    .unwrap();
+}
+
+#[test]
+fn a_bar_with_positions_is_one_block_whatever_its_jumper() {
+    let mut f = fixture(3, None);
+    f.p.transact("bar", |tx| tx.set_terminal_block(f.t[1], None, 4))
+        .unwrap();
+    bridge(&mut f, 0..3, 1);
+    assert_eq!(sizes(&f), vec![1, 1, 1]);
+    let b = blocks(&f.p, f.strip);
+    assert_eq!(b[1].positions, 4);
+    assert!(b.iter().all(|b| !b.partial));
+    assert_eq!(bom_qty(&f.p), vec![3]);
+}
+
+#[test]
+fn a_comb_counts_once_with_all_its_pins() {
+    let mut f = fixture(2, None);
+    build(
+        &mut f,
+        0,
+        def(BlockShape::Comb, vec![BlockLevel::new("", 1, 7)], None),
+        7,
+    );
+    let b = blocks(&f.p, f.strip);
+    assert_eq!(b.len(), 2);
+    assert_eq!(b[0].shape, Some(BlockShape::Comb));
+    assert_eq!(b[0].positions, 8);
+    assert_eq!(bom_qty(&f.p), vec![2]);
+}
+
+#[test]
+fn a_five_level_stack_is_one_device_with_the_article_of_its_definition() {
+    let mut p = Project::new("t");
+    let (strip, t, part) = p
+        .transact("strip", |tx| {
+            let strip = tx.add_terminal_strip(DeviceTag::parse("-X2")?)?;
+            let part = tx.add_part("Wago", "2002-3201")?;
+            let t = tx.add_terminal(strip, "1")?;
+            Ok((strip, t, part))
+        })
+        .unwrap()
+        .0;
+    let levels = ["L1", "L2", "L3", "N", "PE"]
+        .into_iter()
+        .map(|l| BlockLevel::new(l, 1, 2))
+        .collect();
+    p.transact("stack", |tx| {
+        let id = tx.add_block_def(def(BlockShape::Stack, levels, Some(part)))?;
+        tx.set_terminal_block(t, Some(id), 1)
+    })
+    .unwrap();
+    let b = blocks(&p, strip);
+    assert_eq!(b.len(), 1);
+    assert_eq!(b[0].part, Some(part));
+    assert_eq!(b[0].positions, 15);
+    assert_eq!(bom_qty(&p), vec![1]);
+}
+
+#[test]
+fn a_chain_definition_sets_the_block_size_without_a_part_property() {
+    let mut f = fixture(4, None);
+    build(
+        &mut f,
+        0,
+        def(BlockShape::Chain, vec![BlockLevel::new("", 0, 2)], None),
+        1,
+    );
+    f.p.transact("chain", |tx| {
+        let id = TerminalBlockId(1);
+        for &t in &f.t[1..4] {
+            tx.set_terminal_block(t, Some(id), 1)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    bridge(&mut f, 0..4, 1);
+    assert_eq!(sizes(&f), vec![2, 2]);
+    assert_eq!(bom_qty(&f.p), vec![2]);
 }
