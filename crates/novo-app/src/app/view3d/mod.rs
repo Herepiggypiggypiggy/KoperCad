@@ -885,6 +885,7 @@ impl NovoApp {
         if mode.view.state.section.is_some() {
             mode.heat.last_section = mode.view.state.section;
         }
+        mode.heat.palette = novo_theme::heat::map();
         let wanted = solution.as_ref().map(|s| (s.id, mode.heat));
         // The fix picked in the Cooling what-if, drawn but not stored.
         let (whatif_moves, preview_candidate) = match self.cabinet.heat.whatif.preview() {
