@@ -1,0 +1,22 @@
+@title Process site lists nine sections with the star-delta compressors
+@area Examples
+@env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_QA_READ_TIMEOUT_S=300
+# The palette names the example with nine sections and 51 motors; the title block counts 45 sheets (the star-delta section adds six).
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: process site
+wait 8
+expect "nine sections, 51 motors"
+shot process-site-palette-label
+check_layout
+key Enter
+wait 40
+expect "Process s"
+expect "1 of 45"
+shot process-site-star-delta-section
+check_layout

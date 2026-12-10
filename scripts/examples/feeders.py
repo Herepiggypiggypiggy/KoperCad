@@ -136,3 +136,97 @@ def feeder_devices(s, n, kind, mpcb, kont, motor, cable_cat, vfd=None, desc=""):
     s.device(s.tag(f"S{n}1"), f"{desc} stop", catalog=CAT["stop"])
     s.device(s.tag(f"S{n}2"), f"{desc} start", catalog=CAT["start"])
     s.device(s.tag(f"H{n}"), f"{desc} running", catalog=CAT["lamp"])
+
+
+# -- star-delta starter (drawn like examples/motor-control-centre, pages 3 and 5) ---------------------
+# Tags per feeder n: Q{n} protection, K{n} mains contactor, K{n}1 star, K{n}2 delta, K{n}3 changeover timer.
+def star_delta_power(s, page, x0, n, strip, mm2):
+    """Breaker, mains/star/delta contactors, six motor terminals and PE, 6-terminal motor; returns cable data."""
+    L = [s.feed(page, p, (x0 + 8 * i, 24.0)) for i, p in enumerate(("L1", "L2", "L3"))]
+    fpe = s.feed(page, "PE", (x0 + 24, 24.0), pe=True)
+    q = s.sym(page, "iec/protection/motor_protection_breaker", (x0, 48.0), s.tag(f"Q{n}"))
+    km = s.sym(page, "iec/contactors/main_3p", (x0, 84.0), s.tag(f"K{n}"))
+    ks = s.sym(page, "iec/contactors/main_3p", (x0 + 60, 84.0), s.tag(f"K{n}1"))
+    kd = s.sym(page, "iec/contactors/main_3p", (x0 + 120, 84.0), s.tag(f"K{n}2"))
+    t_in = [s.term(page, strip, f"{n}{c}", (x0 + 8 * i, 116.0)) for i, c in enumerate(("U1", "V1", "W1"))]
+    t_pe = s.term(page, strip, f"{n}PE", (x0 + 24, 116.0), "terminal_pe")
+    # the winding ends in the order W2, U2, V2 (as in the example MCC)
+    t_out = [s.term(page, strip, f"{n}{c}", (x0 + 60 + 8 * i, 124.0)) for i, c in enumerate(("W2", "U2", "V2"))]
+    m = s.sym(page, "iec/motors/motor_3ph_6t", (x0, 160.0), f"{s.plant}+FLD-M{n}")
+    jb = [s.junction(page, (x0 + 8 * i, 70.0 + 4 * i)) for i in range(3)]
+    jstar = [s.junction(page, (x0 + 60 + 8 * i, 108.0 + 4 * i)) for i in range(3)]
+    jdel = [s.junction(page, (x0 + 120 + 8 * i, 76.0)) for i in range(3)]
+    for i, pin in enumerate(("1", "3", "5")):
+        s.wire(page, f"{L[i]}:1", f"{q}:{pin}", mm2)
+    for i in range(3):
+        s.wire(page, f"{q}:{2 * i + 2}", jb[i], mm2)
+        s.wire(page, jb[i], f"{km}:{2 * i + 1}", mm2)
+        s.wire(page, jb[i], f"{ks}:{2 * i + 1}", mm2, [(x0 + 60 + 8 * i, 70.0 + 4 * i)])
+        s.wire(page, f"{km}:{2 * i + 2}", f"{t_in[i]}:1", mm2)
+        s.wire(page, f"{ks}:{2 * i + 2}", jstar[i], mm2)
+        s.wire(page, jstar[i], f"{t_out[i]}:1", mm2)
+        s.wire(page, f"{kd}:{2 * i + 2}", jstar[i], mm2, [(x0 + 120 + 8 * i, 108.0 + 4 * i)])
+        s.wire(page, f"{kd}:{2 * i + 1}", jdel[i], mm2)
+    s.wire(page, jdel[0], jdel[1], mm2)
+    s.wire(page, jdel[1], jdel[2], mm2)
+    s.wire(page, f"{fpe}:1", f"{t_pe}:1", mm2)
+    cable = f"{s.plant}-W{n}"
+    for i, pin in enumerate(("U1", "V1", "W1")):
+        s.wire(page, f"{t_in[i]}:2", f"{m}:{pin}", mm2, cable=cable)
+    for i, pin in enumerate(("W2", "U2", "V2")):
+        s.wire(page, f"{t_out[i]}:2", f"{m}:{pin}", mm2, [(x0 + 60 + 8 * i, 200.0 + 4 * i), (x0 + (16, 0, 8)[i], 200.0 + 4 * i)],
+               cable=cable)
+    s.wire(page, f"{t_pe}:2", f"{m}:PE", mm2, cable=cable)
+    return cable, ["U1", "V1", "W1", "W2", "U2", "V2", "GNYE"], []
+
+
+def star_delta_control(s, page, x0, n, zone_tag, desc):
+    """Stop/start/seal-in/emergency stop column of the mains contactor plus the changeover: an on-delay timer
+    and the star and delta contactor coils with their mutual interlocks."""
+    c = control_column(s, page, x0, n, True, zone_tag, desc)
+    wire_control(s, page, c, ("11", "12"))
+    w = lambda a, b, via=None: s.wire(page, a, b, 0.75, via)
+
+    def coil_return(x, ycoil, coil):
+        f0 = s.feed(page, "0V", (x, ycoil + 24.0))
+        w(f"{coil}:A2", f"{f0}:1", [(x, ycoil + 20.0), (x + 8, ycoil + 20.0), (x + 8, ycoil + 36.0), (x, ycoil + 36.0)])
+
+    xt = x0 + 96.0  # timer
+    f = s.feed(page, "+24V", (xt, 24.0))
+    kc = s.sym(page, "iec/contacts/no", (xt, 40.0), s.tag(f"K{n}"))
+    tm = s.sym(page, "iec/coils/timer_on_delay", (xt, 64.0), s.tag(f"K{n}3"))
+    w(f"{f}:1", f"{kc}:33")
+    w(f"{kc}:34", f"{tm}:A1")
+    coil_return(xt, 64.0, tm)
+    xs = x0 + 144.0  # star contactor, drops after the delay, locked against delta
+    f = s.feed(page, "+24V", (xs, 24.0))
+    kc = s.sym(page, "iec/contacts/no", (xs, 40.0), s.tag(f"K{n}"))
+    td = s.sym(page, "iec/contacts/nc_delay_on", (xs, 64.0), s.tag(f"K{n}3"))
+    lk = s.sym(page, "iec/contacts/nc", (xs, 88.0), s.tag(f"K{n}2"))
+    cs = s.sym(page, "iec/coils/contactor", (xs, 112.0), s.tag(f"K{n}1"))
+    w(f"{f}:1", f"{kc}:43")
+    w(f"{kc}:44", f"{td}:15")
+    w(f"{td}:16", f"{lk}:11")
+    w(f"{lk}:12", f"{cs}:A1")
+    coil_return(xs, 112.0, cs)
+    xd = x0 + 192.0  # delta contactor, pulls in after the delay, locked against star
+    f = s.feed(page, "+24V", (xd, 24.0))
+    kc = s.sym(page, "iec/contacts/no", (xd, 40.0), s.tag(f"K{n}"))
+    td = s.sym(page, "iec/contacts/no_delay_on", (xd, 64.0), s.tag(f"K{n}3"))
+    lk = s.sym(page, "iec/contacts/nc", (xd, 88.0), s.tag(f"K{n}1"))
+    cd = s.sym(page, "iec/coils/contactor", (xd, 112.0), s.tag(f"K{n}2"))
+    w(f"{f}:1", f"{kc}:53")
+    w(f"{kc}:54", f"{td}:17")
+    w(f"{td}:18", f"{lk}:11")
+    w(f"{lk}:12", f"{cd}:A1")
+    coil_return(xd, 112.0, cd)
+
+
+def star_delta_devices(s, n, desc):
+    s.device(s.tag(f"Q{n}"), f"{desc} motor protection", article="MPCB-20-25A")
+    for suffix, what in (("", "mains contactor"), ("1", "star contactor"), ("2", "delta contactor")):
+        s.device(s.tag(f"K{n}{suffix}"), f"{desc} {what}", article="CONT-3P-25A-24VDC")
+    s.device(s.tag(f"K{n}3"), f"{desc} changeover timer", article="TIMER-ON-24VDC")
+    s.device(f"{s.plant}+FLD-M{n}", desc, article="MOTOR-11KW-4P-IE3")
+    for t, d, key in ((f"S{n}1", "stop", "stop"), (f"S{n}2", "start", "start"), (f"H{n}", "running", "lamp")):
+        s.device(s.tag(t), f"{desc} {d}", catalog=CAT[key])
