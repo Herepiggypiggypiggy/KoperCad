@@ -299,6 +299,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::DROP),
         "Open water plant example",
     ),
+    row(
+        "file.example_hall",
+        d(&drawn::MOTOR),
+        "Open hall MCC example",
+    ),
     row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(

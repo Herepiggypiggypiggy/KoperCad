@@ -1,0 +1,32 @@
+# Lead capstone (stub): the engine grades the learner's own open project.
+# The writing lane for Lead (docs/learning/CURRICULUM.md, LEA-xxx) replaces the
+# steps; the grading shape stays: `kind = "capstone"`, `grade = [gates]`, and a
+# `gate` check per gate.
+format = 1
+id = "lead-capstone"
+version = 1
+status = "draft"
+kind = "capstone"
+grade = ["checks"]
+title = "Lead capstone: draw, check and issue"
+title_nl = "Eindopdracht Lead: tekenen, controleren en uitgeven"
+summary = "Draw a starter project from a blank page and bring the design checks to clean."
+summary_nl = "Teken een startproject vanaf een blank blad en breng de ontwerpcontroles op schoon."
+track = "start"
+order = 900
+level = "beginner"
+minutes = 30
+project = "@blank"
+
+[[step]]
+id = "checks-clean"
+title = "Design checks clean"
+title_nl = "Ontwerpcontroles schoon"
+text = """
+Draw your starter project on this blank page. The engine grades it: this step ticks when the design checks report nothing to fix. It cannot be skipped.
+"""
+text_nl = """
+Teken je startproject op dit blanke blad. De engine beoordeelt het: deze stap vinkt af als de ontwerpcontroles niets meer melden. Overslaan kan niet.
+"""
+expect = { gate = "checks" }
+manual = "graded by the engine on the learner's own project"

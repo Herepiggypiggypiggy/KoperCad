@@ -223,6 +223,7 @@ impl NovoApp {
             Action::OpenSiteExample => self.leave_then(ctx, Leaving::SiteExample),
             Action::OpenVentilationExample => self.leave_then(ctx, Leaving::VentilationExample),
             Action::OpenWaterExample => self.leave_then(ctx, Leaving::WaterExample),
+            Action::OpenHallExample => self.leave_then(ctx, Leaving::HallExample),
             Action::NewCraneProject => self.leave_then(ctx, Leaving::CraneTemplate),
             Action::NewPumpProject => self.leave_then(ctx, Leaving::PumpTemplate),
             Action::NewMccProject => self.leave_then(ctx, Leaving::MccTemplate),

@@ -165,6 +165,7 @@ pub const START_SECTIONS: &[Section] = &[
             "file.example_site",
             "file.example_ventilation",
             "file.example_water",
+            "file.example_hall",
             "file.example_emc",
         ],
     },
@@ -475,6 +476,7 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_water" => {
             "Medium: water treatment, six motors, two drives. Illustration only."
         }
+        "file.example_hall" => "Large: 21 motors in one cabinet, drives. Illustration only.",
         "file.example_emc" => "A drive with a motor cable and signal wires, for the EMC checks.",
         "project.standard" => "The drawing standard: sheet, title block, tag and wire style.",
         "project.rules" => "The rules for wire numbers, tags and numbering of this project.",

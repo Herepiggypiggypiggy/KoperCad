@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, mcc, plc, pump, site,
-    ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, mcc, plc, pump,
+    site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -119,6 +119,14 @@ impl NovoApp {
         self.open_built_example(
             self::water::WATER_EXAMPLE_NAME,
             self::water::build_water_example,
+        );
+    }
+
+    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    pub(super) fn open_hall_example(&mut self) {
+        self.open_built_example(
+            self::hall::HALL_EXAMPLE_NAME,
+            self::hall::build_hall_example,
         );
     }
 

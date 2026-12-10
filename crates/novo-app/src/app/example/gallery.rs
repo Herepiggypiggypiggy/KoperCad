@@ -85,4 +85,10 @@ pub(crate) const GALLERY: &[Entry] = &[
         cabinet: "+CAB",
         build: super::water::build_water_example,
     },
+    Entry {
+        action: Action::OpenHallExample,
+        name: super::hall::HALL_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::hall::build_hall_example,
+    },
 ];

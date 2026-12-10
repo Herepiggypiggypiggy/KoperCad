@@ -390,9 +390,83 @@ impl Ctx<'_> {
         })
     }
 
+    /// Where a pin (`-F1:2`) or a device (`-S1`) of the open page is, in sheet millimetres, read
+    /// from the scene dump. A device is its pins' middle, which lies on its body.
+    fn find_on_sheet(&mut self, name: &str) -> Result<[f64; 2], String> {
+        let r = self.srv.send(json!({"cmd": "scene"}))?;
+        let pin = name.rsplit_once(':');
+        let ends = |tag: &str, want: &str| tag == want || tag.ends_with(want);
+        for sym in r["scene"]["page_symbols"].as_array().into_iter().flatten() {
+            let names = sym["pin_names"].as_array().cloned().unwrap_or_default();
+            let at = sym["pins_mm"].as_array().cloned().unwrap_or_default();
+            if let Some((want_tag, want_pin)) = pin {
+                for (n, p) in names.iter().zip(&at) {
+                    let Some((tag, pin)) = n.as_str().and_then(|n| n.rsplit_once(':')) else {
+                        continue;
+                    };
+                    if pin == want_pin
+                        && ends(tag, want_tag)
+                        && let (Some(x), Some(y)) = (p[0].as_f64(), p[1].as_f64())
+                    {
+                        return Ok([x, y]);
+                    }
+                }
+            } else if sym["tag"].as_str().is_some_and(|t| ends(t, name)) {
+                let pts: Vec<[f64; 2]> = at
+                    .iter()
+                    .filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?]))
+                    .collect();
+                if pts.is_empty() {
+                    let o = &sym["at_mm"];
+                    return Ok([o[0].as_f64().unwrap_or(0.0), o[1].as_f64().unwrap_or(0.0)]);
+                }
+                let n = pts.len() as f64;
+                return Ok([
+                    pts.iter().map(|p| p[0]).sum::<f64>() / n,
+                    pts.iter().map(|p| p[1]).sum::<f64>() / n,
+                ]);
+            }
+        }
+        Err(format!("nothing named {name} on the open page"))
+    }
+
+    /// `click_pin`, `drag_pin` and `click_device`: the sheet steps with a name for the point.
+    fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
+        let name = words
+            .get(1)
+            .ok_or_else(|| format!("{} needs a pin or device name", words[0]))?;
+        let [x, y] = self.find_on_sheet(name)?;
+        let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
+        if words[0] == "drag_pin" {
+            let to = words
+                .get(2)
+                .ok_or("drag_pin needs a second pin".to_owned())?;
+            let [x2, y2] = self.find_on_sheet(to)?;
+            out.push(format!("{x2:.2}"));
+            out.push(format!("{y2:.2}"));
+            out[0] = "drag_sheet".into();
+            // The steps count; the rest are modifiers.
+            out.extend(words.iter().skip(3).cloned());
+            // Starting on a pin needs eight or more moves.
+            if out.len() < 6 || out[5].parse::<u32>().is_err() {
+                out.insert(5, "10".into());
+            }
+        } else {
+            out[0] = "click_sheet".into();
+            out.extend(words.iter().skip(2).cloned());
+        }
+        self.step(&out)
+    }
+
     /// Runs one step. `Err` stops the scenario (the app is gone or the step
     /// cannot go on); findings are recorded and the run continues.
     pub(crate) fn step(&mut self, words: &[String]) -> Result<(), String> {
+        // `click_pin -F1:2 [right|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`,
+        // `click_device -S1`: the sheet steps aimed at a pin or a device by name, so a lesson walk
+        // does not hard-code where the example puts things.
+        if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
+            return self.step_by_name(words);
+        }
         // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
         // millimetres for the points, turned into window points from where the sheet is now.
         if let Some(base) = words[0].strip_suffix("_sheet") {
