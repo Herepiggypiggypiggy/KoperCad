@@ -229,14 +229,23 @@ impl LiveView {
             // is solved again with the outputs it just set.
             let previous = self.solved.take();
             // Injected defects reach the scan: a dead channel, a welded contact, a cut wire.
-            let (netlist, faults, faulted) = match self.defects.prepare(project) {
-                Some(p) => (
-                    p.netlist().clone(),
-                    p.faults().clone(),
-                    Some(p.project(project).clone()),
-                ),
-                None => (
-                    match previous {
+            // Nothing is copied but an `Arc`: the faulted drawing is borrowed from the set.
+            let dt = dt.min(0.1);
+            let (netlist, scanned) = match self.defects.prepare(project) {
+                Some(p) => {
+                    let netlist = p.netlist().clone();
+                    let scanned = self.plc.step(
+                        p.project(project),
+                        &netlist,
+                        &self.poles,
+                        &self.forced,
+                        dt,
+                        p.faults(),
+                    );
+                    (netlist, scanned)
+                }
+                None => {
+                    let netlist = match previous {
                         Some(s)
                             if s.revision == project.revision()
                                 && s.netlist.is_current(project) =>
@@ -244,19 +253,19 @@ impl LiveView {
                             s.netlist
                         }
                         _ => project.netlist(),
-                    },
-                    novo_sim::Faults::default(),
-                    None,
-                ),
+                    };
+                    let scanned = self.plc.step(
+                        project,
+                        &netlist,
+                        &self.poles,
+                        &self.forced,
+                        dt,
+                        &novo_sim::Faults::default(),
+                    );
+                    (netlist, scanned)
+                }
             };
-            if let Some(settled) = self.plc.step(
-                faulted.as_ref().unwrap_or(project),
-                &netlist,
-                &self.poles,
-                &self.forced,
-                dt.min(0.1),
-                &faults,
-            ) {
+            if let Some(settled) = scanned {
                 self.solved = Some(Solved {
                     revision: project.revision(),
                     poles: self.poles.clone(),

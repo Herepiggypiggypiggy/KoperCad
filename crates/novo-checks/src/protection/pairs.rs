@@ -11,6 +11,12 @@
 //! | `selectivity_pairs` | downstream device or part | `NSX100=T; NG125=6.0; iC60N=3` (upstream type = kA, or `T` for total) |
 //! | `backup_pairs` | downstream device or part | same shape, kA or `T` |
 //! | `coordination_pairs` | contactor or starter, device or part | `3RV2021=2@50; NSX100=1` (protective device = type `@` tested kA, kA optional) |
+//!
+//! Every entry may end in `@` and the voltage the maker tested it at,
+//! `NSX100=6@400V; NSX100=4@690V`, `3RV2021=2@50kA@400V` (kA first when both
+//! are given; a number ending in `V` is a voltage, the other is kA). A table
+//! for a higher voltage than the circuit's holds for it; one for a lower
+//! voltage does not.
 //! | `type_designation` | device | name the pair tables use when no part is assigned |
 //!
 //! A device is known by its type designation: the property `type_designation`,
@@ -19,7 +25,7 @@
 
 use novo_core::{DeviceId, Project};
 
-use super::devices::{CoordRow, Limit, MakerTables, PairRow, parse_limit};
+use super::devices::{CoordRow, Limit, MakerTables, PairRow, parse_limit, parse_volts};
 use super::model::{lookup, text};
 
 pub const SELECTIVITY_PAIRS: &str = "selectivity_pairs";
@@ -46,59 +52,75 @@ fn entries(text: &str) -> impl Iterator<Item = &str> {
         .filter(|e| !e.is_empty())
 }
 
-fn limit_entry(e: &str) -> Result<(String, Limit), String> {
-    let (up, limit) = e
+/// One entry of a limit list: type, limit, tested voltage.
+type LimitEntry = (String, Limit, Option<f64>);
+
+fn limit_entry(e: &str) -> Result<LimitEntry, String> {
+    let (up, rest) = e
         .split_once('=')
         .ok_or_else(|| format!("\"{e}\": write TYPE=kA or TYPE=T"))?;
     if up.trim().is_empty() {
         return Err(format!("\"{e}\": no type before ="));
     }
+    let (limit, volts) = match rest.split_once('@') {
+        Some((l, v)) => (
+            l,
+            Some(parse_volts(v).map_err(|m| format!("\"{e}\": {m}"))?),
+        ),
+        None => (rest, None),
+    };
     Ok((
         up.trim().to_owned(),
         parse_limit(limit).map_err(|m| format!("\"{e}\": {m}"))?,
+        volts,
     ))
 }
 
-/// `UP=LIMIT; UP=LIMIT`, all or the first bad entry.
-pub fn parse_limits(text: &str) -> Result<Vec<(String, Limit)>, String> {
+/// `UP=LIMIT[@V]; UP=LIMIT`, all or the first bad entry.
+pub fn parse_limits(text: &str) -> Result<Vec<LimitEntry>, String> {
     entries(text).map(limit_entry).collect()
 }
 
-/// `SCPD=TYPE@KA; SCPD=TYPE`.
-fn coordination_entry(e: &str) -> Result<(String, u8, Option<f64>), String> {
-    {
-        {
-            let (scpd, rest) = e
-                .split_once('=')
-                .ok_or_else(|| format!("\"{e}\": write TYPE=1 or TYPE=2@kA"))?;
-            let (kind, ka) = match rest.split_once('@') {
-                Some((k, a)) => (k, Some(a)),
-                None => (rest, None),
-            };
-            let kind: u8 = kind
-                .trim()
-                .parse()
-                .ok()
-                .filter(|k| (1..=2).contains(k))
-                .ok_or_else(|| format!("\"{e}\": the coordination type is 1 or 2"))?;
-            let ka = match ka {
-                Some(a) => Some(
-                    a.trim()
-                        .replace(',', ".")
-                        .parse::<f64>()
-                        .ok()
-                        .filter(|k| k.is_finite() && *k > 0.0 && *k <= 1000.0)
-                        .ok_or_else(|| format!("\"{e}\": the tested current is kA"))?,
-                ),
-                None => None,
-            };
-            Ok((scpd.trim().to_owned(), kind, ka))
+/// One entry of a coordination list: protective device, type, tested kA,
+/// tested voltage.
+type CoordEntry = (String, u8, Option<f64>, Option<f64>);
+
+/// `SCPD=TYPE[@KA][@V]`.
+fn coordination_entry(e: &str) -> Result<CoordEntry, String> {
+    let (scpd, rest) = e
+        .split_once('=')
+        .ok_or_else(|| format!("\"{e}\": write TYPE=1 or TYPE=2@kA"))?;
+    let mut parts = rest.split('@');
+    let kind: u8 = parts
+        .next()
+        .unwrap_or("")
+        .trim()
+        .parse()
+        .ok()
+        .filter(|k| (1..=2).contains(k))
+        .ok_or_else(|| format!("\"{e}\": the coordination type is 1 or 2"))?;
+    let (mut ka, mut volts) = (None, None);
+    for part in parts {
+        let part = part.trim();
+        if part.to_ascii_lowercase().ends_with('v') {
+            volts = Some(parse_volts(part).map_err(|m| format!("\"{e}\": {m}"))?);
+        } else {
+            ka = Some(
+                part.trim_end_matches(['k', 'K', 'a', 'A'])
+                    .trim()
+                    .replace(',', ".")
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|k| k.is_finite() && *k > 0.0 && *k <= 1000.0)
+                    .ok_or_else(|| format!("\"{e}\": the tested current is kA"))?,
+            );
         }
     }
+    Ok((scpd.trim().to_owned(), kind, ka, volts))
 }
 
-/// `SCPD=TYPE@KA; SCPD=TYPE`, all or the first bad entry.
-pub fn parse_coordination(text: &str) -> Result<Vec<(String, u8, Option<f64>)>, String> {
+/// `SCPD=TYPE@KA@V; SCPD=TYPE`, all or the first bad entry.
+pub fn parse_coordination(text: &str) -> Result<Vec<CoordEntry>, String> {
     entries(text).map(coordination_entry).collect()
 }
 
@@ -122,10 +144,11 @@ pub fn project_tables(project: &Project) -> (MakerTables, Vec<String>) {
             }
             {
                 {
-                    for (up, limit) in list {
+                    for (up, limit, volts) in list {
                         let i = tables.rows.iter().position(|r| {
                             r.upstream.eq_ignore_ascii_case(&up)
                                 && r.downstream.eq_ignore_ascii_case(&name)
+                                && r.volts == volts
                         });
                         let i = i.unwrap_or_else(|| {
                             tables.rows.push(PairRow {
@@ -133,6 +156,7 @@ pub fn project_tables(project: &Project) -> (MakerTables, Vec<String>) {
                                 downstream: name.clone(),
                                 selectivity: None,
                                 backup: None,
+                                volts,
                             });
                             tables.rows.len() - 1
                         });
@@ -155,16 +179,18 @@ pub fn project_tables(project: &Project) -> (MakerTables, Vec<String>) {
             }
             {
                 {
-                    for (scpd, kind, ka) in list {
+                    for (scpd, kind, ka, volts) in list {
                         tables.coordination.retain(|r| {
                             !(r.scpd.eq_ignore_ascii_case(&scpd)
-                                && r.contactor.eq_ignore_ascii_case(&name))
+                                && r.contactor.eq_ignore_ascii_case(&name)
+                                && r.volts == volts)
                         });
                         tables.coordination.push(CoordRow {
                             scpd,
                             contactor: name.clone(),
                             kind,
                             ka,
+                            volts,
                         });
                     }
                 }

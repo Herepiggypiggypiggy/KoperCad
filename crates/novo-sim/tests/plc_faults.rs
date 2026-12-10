@@ -167,7 +167,6 @@ impl<'a> Run<'a> {
     }
 }
 
-
 const SEAL: &str = r#"
 VAR
     start   AT %IX0.0 : BOOL;
@@ -187,7 +186,10 @@ fn a_dead_output_never_drives_the_contactor() {
     let mut r = Run::new(&plant, SEAL).with(Defect::PlcOutputDead { at: at("Q0.0") });
     r.hold(true, false);
     r.run(0.5);
-    assert!(!r.coil() && !r.lamp(), "the program asked, the channel did nothing");
+    assert!(
+        !r.coil() && !r.lamp(),
+        "the program asked, the channel did nothing"
+    );
 }
 
 #[test]
@@ -216,7 +218,10 @@ fn a_dead_stop_input_reads_the_stop_circuit_as_broken() {
     let mut r = Run::new(&plant, SEAL).with(Defect::PlcInputDead { at: at("I0.1") });
     r.hold(true, false);
     r.run(0.5);
-    assert!(!r.coil(), "an NC stop channel that reads off looks like a pressed stop");
+    assert!(
+        !r.coil(),
+        "an NC stop channel that reads off looks like a pressed stop"
+    );
 }
 
 #[test]

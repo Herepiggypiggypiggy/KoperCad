@@ -114,6 +114,8 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
   they act on a running PLC program too. A sensor is a device with a contact: `contact_stuck_open` (dead) or
   `contact_welded` (stuck on); a drive's fault is `tripped` on the drive, or `conductor_open` on its pin. The
   lint refuses an unknown kind or a missing key.
+- A planted fault is hidden: the Defects card, the status strip and the list of differences do not name
+  it until it is repaired (then the card says what it was).
 - Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
   report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
   (`fault` check), prove the repair, write the report.

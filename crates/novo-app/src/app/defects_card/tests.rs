@@ -280,3 +280,48 @@ fn every_fault_kind_a_lesson_can_name_is_a_defect_the_simulator_knows() {
         assert_eq!(live.set.defects().len(), 1, "{kind}");
     }
 }
+
+fn lesson_fault() -> novo_learn::lesson::FaultSpec {
+    novo_learn::lesson::FaultSpec {
+        defect: "conductor_open".into(),
+        device: None,
+        pin: None,
+        at: Some("-K1:A1".into()),
+        number: None,
+        potential: None,
+        mirror: false,
+    }
+}
+
+#[test]
+fn a_fault_a_lesson_planted_is_not_named_until_it_is_repaired() {
+    let mut d = super::DefectsLive::default();
+    d.plant(&lesson_fault()).unwrap();
+    let (count, label) = d.summary().expect("one defect");
+    assert_eq!(count, 1);
+    assert_eq!(label, "hidden fault", "the status strip does not name it");
+    assert!(d.any_masked());
+    assert!(d.revealed.is_none());
+
+    d.repair_named("*");
+    assert!(d.summary().is_none());
+    assert!(!d.any_masked());
+    let was = d.revealed.clone().expect("it is named once repaired");
+    assert!(was.contains("-K1:A1"), "{was}");
+
+    // Ending the lesson (repair everything) leaves no note behind.
+    d.plant(&lesson_fault()).unwrap();
+    d.repair_all();
+    assert!(d.revealed.is_none() && d.masked.is_empty());
+}
+
+#[test]
+fn a_defect_the_user_injects_is_named_as_before() {
+    let mut d = super::DefectsLive::default();
+    d.inject(Defect::CoilOpen {
+        device: "-K1".into(),
+    });
+    assert!(!d.any_masked());
+    let (_, label) = d.summary().unwrap();
+    assert!(label.contains("-K1"), "{label}");
+}
