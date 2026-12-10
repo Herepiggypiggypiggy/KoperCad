@@ -112,3 +112,31 @@ fn an_example_under_api_2_is_refused_at_install() {
         .to_string();
     assert!(err.contains("needs add-on API 3"), "{err}");
 }
+
+#[test]
+fn a_package_cannot_point_an_example_outside_itself() {
+    // The manifest check refuses `..` at install; the loader refuses it too if a reader ever
+    // serves it.
+    let dir = tempfile::tempdir().unwrap();
+    let src = kit_folder(dir.path());
+    let m = std::fs::read_to_string(src.join("manifest.toml")).unwrap();
+    std::fs::write(
+        src.join("manifest.toml"),
+        m.replace(
+            "data/examples/door/example.toml",
+            "data/../../outside/example.toml",
+        ),
+    )
+    .unwrap();
+    assert!(pack::pack_dir(&src, None).is_err(), "the packer refuses ..");
+    let read = |_: &str, path: &str| -> Result<String, String> {
+        panic!("the reader was asked for {path:?}")
+    };
+    let list = vec![(
+        "kit".to_owned(),
+        "data/../../outside/example.toml".to_owned(),
+    )];
+    let (ok, bad) = external::load_all(&list, &read);
+    assert!(ok.is_empty());
+    assert_eq!(bad.len(), 1);
+}

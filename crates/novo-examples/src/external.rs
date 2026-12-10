@@ -38,6 +38,32 @@ impl std::fmt::Display for ExternalError {
 
 impl std::error::Error for ExternalError {}
 
+/// Why a package path cannot be an example path, or `None`. Checked here as well as by the
+/// package reader, so this loader is safe with any reader (a folder in a test, a future cache):
+/// no `..`, no absolute path, no drive letter, no backslash, no empty or `.` segment, no control
+/// characters.
+fn unsafe_path(path: &str) -> Option<&'static str> {
+    if path.is_empty() {
+        return Some("the example path is empty");
+    }
+    if path.starts_with('/') || path.starts_with('\\') {
+        return Some("the example path must not be absolute");
+    }
+    if path.contains('\\') || path.contains(':') {
+        return Some("the example path must use / and no drive letter");
+    }
+    if path.chars().any(char::is_control) {
+        return Some("the example path has a control character");
+    }
+    if path
+        .split('/')
+        .any(|seg| seg.is_empty() || seg == "." || seg == "..")
+    {
+        return Some("the example path must not contain .., . or empty parts");
+    }
+    None
+}
+
 /// Reads one example. `read(addon, path)` returns the text of a file of the add-on's package.
 pub fn load_one(
     addon: &str,
@@ -49,6 +75,9 @@ pub fn load_one(
         path: example_toml.to_owned(),
         message,
     };
+    if let Some(why) = unsafe_path(example_toml) {
+        return Err(err(why.into()));
+    }
     let folder = match example_toml.rsplit_once('/') {
         Some((folder, "example.toml")) => format!("{folder}/"),
         None if example_toml == "example.toml" => String::new(),
@@ -149,6 +178,30 @@ mod tests {
         assert_eq!(bad.len(), 2);
         assert!(bad.iter().any(|e| e.message.contains("must be named")));
         assert!(bad.iter().any(|e| e.path.contains("missing")));
+    }
+
+    #[test]
+    fn hostile_paths_never_reach_the_reader() {
+        let read = |_: &str, path: &str| -> Result<String, String> {
+            panic!("the reader was asked for {path:?}")
+        };
+        for bad in [
+            "../example.toml",
+            "data/../../example.toml",
+            "data/examples/../../../etc/example.toml",
+            "/etc/example.toml",
+            "\\evil\\share\\example.toml",
+            "C:/x/example.toml",
+            "data\\examples\\example.toml",
+            "data//example.toml",
+            "./example.toml",
+            "data/./example.toml",
+            "data/x\u{0}/example.toml",
+            "",
+        ] {
+            let e = load_one("kit", bad, &read).unwrap_err();
+            assert!(e.message.contains("example path"), "{bad:?}: {e}");
+        }
     }
 
     #[test]
