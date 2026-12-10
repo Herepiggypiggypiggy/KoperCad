@@ -23,6 +23,7 @@ CommandInfo { id: "file.example_door", label: "Open example: roller door (small,
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_site", label: "Open example: site cabinet (largest, seven sections, 36 motors)", group: "Project", keywords: ["site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, eight sections, 48 motors, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC (large, 21 motors, drives)", group: "Project", keywords: ["hall", "production", "mcc", "motor", "feeders", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
@@ -500,6 +501,7 @@ Aliases { command: "file.example_door", verbs: [], words: ["deur voorbeeld", "ro
 Aliases { command: "file.example_conveyor", verbs: [], words: ["transportband voorbeeld", "band voorbeeld"] }
 Aliases { command: "file.example_filling", verbs: [], words: ["vullijn voorbeeld", "bottelarij voorbeeld"] }
 Aliases { command: "file.example_site", verbs: [], words: ["installatie voorbeeld", "kastenrij voorbeeld"] }
+Aliases { command: "file.example_process_site", verbs: [], words: ["procesinstallatie voorbeeld", "procesinstallatie"] }
 Aliases { command: "file.example_ventilation", verbs: [], words: ["ventilatie voorbeeld", "luchtbehandeling voorbeeld"] }
 Aliases { command: "file.example_water", verbs: [], words: ["waterzuivering voorbeeld", "water voorbeeld"] }
 Aliases { command: "file.example_hall", verbs: [], words: ["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"] }

@@ -39,6 +39,7 @@
 //! | [`WireWithoutDuct`](ProblemKind::WireWithoutDuct) | warning | A wire between placed devices that no duct serves |
 //! | [`WireThroughDevice`](ProblemKind::WireThroughDevice) | warning | A wire whose way from a terminal to its duct crosses a device |
 //! | [`OverfullDuct`](ProblemKind::OverfullDuct) | warning | A duct filled beyond its limit |
+//! | [`SectionBusbar`](ProblemKind::SectionBusbar) | warning | A cabinet row whose busbar is missing in a section it passes through, or whose neighbouring sections state different currents |
 //! | [`UnsizedDuct`](ProblemKind::UnsizedDuct) | info | A duct with wires through it but no cross-section, so its fill cannot be checked |
 //! | [`GuessedWire`](ProblemKind::GuessedWire) | info | Wires with no cross-section, routed with a default size (one problem for all of them) |
 //! | [`AmbiguousInterruption`](ProblemKind::AmbiguousInterruption) | info | A name used by more than two interruption points: a branch, which EPLAN would read differently |
@@ -396,6 +397,9 @@ pub enum ProblemKind {
     WireThroughDevice,
     /// A duct carrying more wires than its fill limit (novo-routing).
     OverfullDuct,
+    /// The busbar of a cabinet row has a gap or changes its stated current between neighbouring
+    /// sections (novo-routing `lineup`).
+    SectionBusbar,
     /// A duct that wires run through but that has no width and height, so
     /// its fill cannot be checked (novo-routing).
     UnsizedDuct,
@@ -461,7 +465,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 88] = [
+    pub const ALL: [ProblemKind; 89] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -489,6 +493,7 @@ impl ProblemKind {
         ProblemKind::WireWithoutDuct,
         ProblemKind::WireThroughDevice,
         ProblemKind::OverfullDuct,
+        ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
         ProblemKind::Standard,
@@ -585,6 +590,7 @@ impl ProblemKind {
             | ProblemKind::WireWithoutDuct
             | ProblemKind::WireThroughDevice
             | ProblemKind::OverfullDuct
+            | ProblemKind::SectionBusbar
             | ProblemKind::Standard
             | ProblemKind::DevicesTooClose
             | ProblemKind::RailOverflow
@@ -682,6 +688,7 @@ impl ProblemKind {
             ProblemKind::WireWithoutDuct => "Wire without duct",
             ProblemKind::WireThroughDevice => "Wire through device",
             ProblemKind::OverfullDuct => "Overfull duct",
+            ProblemKind::SectionBusbar => "Section busbar",
             ProblemKind::UnsizedDuct => "Duct without size",
             ProblemKind::GuessedWire => "Wire size guessed",
             ProblemKind::Standard => "Standards",
@@ -777,6 +784,7 @@ impl ProblemKind {
             ProblemKind::WireWithoutDuct => "check.wire_without_duct",
             ProblemKind::WireThroughDevice => "check.wire_through_device",
             ProblemKind::OverfullDuct => "check.overfull_duct",
+            ProblemKind::SectionBusbar => "check.section_busbar",
             ProblemKind::UnsizedDuct => "check.unsized_duct",
             ProblemKind::GuessedWire => "check.guessed_wire",
             ProblemKind::Standard => "check.standard",
@@ -1021,6 +1029,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);
+    physical::section_busbars(&cx, &mut problems);
     standards::problems(&cx, netlist, &mut problems);
     physical::layout(&cx, &mut problems);
     door::door(&cx, &mut problems);

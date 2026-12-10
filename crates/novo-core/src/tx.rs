@@ -643,6 +643,8 @@ impl<'p> Tx<'p> {
             part: None,
             feed: None,
             pe_override: Default::default(),
+            positions: 1,
+            block: None,
             properties: Default::default(),
         })
     }

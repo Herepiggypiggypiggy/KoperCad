@@ -49,11 +49,20 @@ Check > Safety functions (command `check.safety`), under the selected function: 
 "Validation plan · n of m passed". "Run pre-tests" simulates, "Copy record as text" gives Markdown for
 the technical file.
 
+## Drive and brake
+
+When the drawing holds closed-loop winches (`cw_*` motor properties) or two-speed hoists (`mech_*`), the plan has one more
+test, "Drive and brake", and every pre-test also asks the drive model: the hook moved before the trigger, so it must
+stand after it, and (in the Drive and brake test, five seconds later) the brake must not have slipped. The start buttons
+stay pressed for these runs, because a hoist runs only while its button is held, so the reset test is not simulated on
+them. The numbers come from `novo-drive` (averaged drive, spring-damper rope): a pre-test, not a validation. A drive that
+trips or goes to safe torque off with the brake open shows up as a slipping brake.
+
 ## Limits and next steps
 
 - Records are keyed by the function name; renaming a function leaves its records under the old name.
-- Pre-test safe state is "every motor stopped"; drives with STO or brakes (hoist, winch) and the PLC
-  path are not judged yet.
+- Pre-test safe state is "every motor stopped". With a hoist in the drawing it is also "the hook stands" (see Drive and brake); the PLC
+  path is not judged yet.
 - Stop category 1: the pre-test waits the function's stop delay (plus 1 s) before asking for the safe state, so a drawn
   off-delay is not judged as a stop that did not happen; the printed plan states the delay. It does not measure the
   delay or check that the drive stopped first (that needs the drive model).

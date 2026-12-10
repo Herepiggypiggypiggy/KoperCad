@@ -37,11 +37,11 @@ wait 20
 shot pointing-at-a-row
 move 700 700
 wait 10
-# The first solid is a runway support (role other, yellow). Make it a girder: it turns blue in the picture.
+# The first solid is a runway support (role other, yellow). Make it a gearbox (a role no listed solid has, so the menu entry is the only match): its colour changes in the picture.
 click_text "other"
 wait 10
 shot role-menu
-click_text "girder" #2
+click_text "gearbox"
 wait 30
 expect "Guess from names"
 expect_enabled "Guess from names"
