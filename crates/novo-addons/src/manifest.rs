@@ -52,8 +52,26 @@ use crate::version::{Requirement, Version};
 /// with a message that says so; an older program therefore never shows half of a newer panel.
 ///
 /// API 2 adds the panel widgets rocker, joystick, selector, keymap, table, tabs and bar
-/// (`layout.rs`). Everything of API 1 still works, so API 1 packages are accepted.
-pub const API_VERSION: u32 = 2;
+/// (`layout.rs`). API 3 adds the content kinds of `CONTENT_KINDS` (examples, templates, lesson
+/// packs, cogs libraries, parts, wizards and safety function sets). Everything of API 1 and 2
+/// still works, so older packages are accepted.
+pub const API_VERSION: u32 = 3;
+/// The contribution kinds of add-on API 3 and the file name each one's `file` must end with. The
+/// folder of the listed file belongs to the contribution: an `example` is the folder of its
+/// `example.toml`, a lesson pack the folder of its `lesson-pack.toml`. Every file still has to be
+/// listed under `[files]` with its hash. Other kinds (for example `controller-profile`) stay
+/// free-form and work under any API generation.
+pub const CONTENT_KINDS: [(&str, &str); 7] = [
+    ("example", "example.toml"),
+    ("template", ".template.toml"),
+    ("lesson-pack", "lesson-pack.toml"),
+    ("cogs-library", ".cog.toml"),
+    ("parts", ".parts.toml"),
+    ("wizard", ".wizard.toml"),
+    ("safety-function-set", ".safety-set.toml"),
+];
+/// The first add-on API generation that has `CONTENT_KINDS`.
+pub const CONTENT_API_VERSION: u32 = 3;
 /// The oldest add-on API generation this program still accepts.
 pub const MIN_API_VERSION: u32 = 1;
 /// The host API generation of the engine (the host is lane C0b-2).
@@ -559,6 +577,20 @@ impl Manifest {
                 ));
             }
             listed(&c.file, "the contributed file")?;
+            if let Some((kind, suffix)) = CONTENT_KINDS.iter().find(|(k, _)| *k == c.kind) {
+                if self.addon.api_version < CONTENT_API_VERSION {
+                    return bad(format!(
+                        "a {kind} needs add-on API {CONTENT_API_VERSION}, but this add-on declares API {}",
+                        self.addon.api_version
+                    ));
+                }
+                if !c.file.ends_with(suffix) {
+                    return bad(format!(
+                        "a {kind} file must be named *{suffix}, not {}",
+                        c.file
+                    ));
+                }
+            }
         }
         Ok(())
     }
@@ -666,6 +698,40 @@ opens = "main"
     }
 
     #[test]
+    fn content_kinds_need_api_3_and_their_file_name() {
+        let extra = |api: u32, kind: &str, file: &str| {
+            good()
+                .replace("api_version = 1", &format!("api_version = {api}"))
+                .replace(
+                    "[files]",
+                    &format!(
+                        "[[contribute]]\nkind = \"{kind}\"\nfile = \"{file}\"\n\n[files]\n\"{file}\" = \"{ZERO}\""
+                    ),
+                )
+        };
+        for (kind, suffix) in CONTENT_KINDS {
+            let file = format!("data/x/a{suffix}");
+            let file = if suffix.starts_with('.') {
+                file
+            } else {
+                format!("data/x/{suffix}")
+            };
+            Manifest::parse(extra(3, kind, &file).as_bytes())
+                .unwrap_or_else(|e| panic!("{kind}: {e}"));
+            let why = Manifest::parse(extra(2, kind, &file).as_bytes())
+                .unwrap_err()
+                .to_string();
+            assert!(why.contains("needs add-on API 3"), "{kind}: {why}");
+            let why = Manifest::parse(extra(3, kind, "data/x/wrong.toml").as_bytes())
+                .unwrap_err()
+                .to_string();
+            assert!(why.contains("must be named"), "{kind}: {why}");
+        }
+        // Free-form kinds keep working under API 1.
+        Manifest::parse(extra(1, "controller-profile", "data/p.toml").as_bytes()).unwrap();
+    }
+
+    #[test]
     fn a_good_manifest_parses() {
         let m = Manifest::parse(good().as_bytes()).unwrap();
         assert_eq!(m.command_id("open"), "addon.demo.open");
@@ -741,13 +807,13 @@ opens = "main"
     #[test]
     fn another_api_generation_is_named_before_anything_else() {
         let text = good()
-            .replace("api_version = 1", "api_version = 3")
+            .replace("api_version = 1", "api_version = 9")
             .replace(
                 "[files]",
                 "[files]\nnew_field = 3\n[brand_new_table]\nx = 1\n",
             );
         match Manifest::parse(text.as_bytes()) {
-            Err(AddonError::Incompatible(m)) => assert!(m.contains("API 3"), "{m}"),
+            Err(AddonError::Incompatible(m)) => assert!(m.contains("API 9"), "{m}"),
             other => panic!("{other:?}"),
         }
     }
