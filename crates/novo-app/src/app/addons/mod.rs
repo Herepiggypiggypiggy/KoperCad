@@ -635,8 +635,9 @@ impl NovoApp {
                     accept_unsigned: accept,
                     enable: true,
                 };
-                store
-                    .install_file(&path, options)
+                let installed = store.install_file(&path, options);
+                remove_download(&path);
+                installed
                     .map(|i| {
                         let m = &i.package.manifest.addon;
                         shown = Some(m.id.clone());
@@ -775,7 +776,18 @@ impl NovoApp {
             let name = format!("catalogue-{}.kcaddon", std::process::id());
             let path = dir.join(name);
             match std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &bytes)) {
-                Ok(()) => self.begin_install_for(path, None),
+                Ok(()) => {
+                    self.begin_install_for(path.clone(), None);
+                    if self
+                        .wb
+                        .addons
+                        .manager
+                        .as_ref()
+                        .is_none_or(|m| m.prompt.is_none())
+                    {
+                        remove_download(&path);
+                    }
+                }
                 Err(e) => {
                     if let Some(m) = &mut self.wb.addons.manager {
                         m.notice =
@@ -851,7 +863,9 @@ impl NovoApp {
             |ui| install_prompt_ui(ui, prompt, &mut cancel, &mut go),
         );
         if cancel {
-            manager.prompt = None;
+            if let Some(p) = manager.prompt.take() {
+                remove_download(&p.path);
+            }
         } else if go {
             actions.push(Act::Install {
                 path: prompt.path.clone(),
@@ -979,6 +993,22 @@ enum Act {
     RemoveProjectData(String),
     RollBack(String),
     OpenFolder,
+}
+
+/// Deletes a package the catalogue downloaded (`downloads/catalogue-*.kcaddon`) once it is installed
+/// or cancelled. A file the person picked is never touched.
+fn remove_download(path: &std::path::Path) {
+    let ours = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.starts_with("catalogue-") && n.ends_with(".kcaddon"))
+        && path
+            .parent()
+            .and_then(|p| p.file_name())
+            .is_some_and(|d| d == "downloads");
+    if ours {
+        let _ = std::fs::remove_file(path);
+    }
 }
 
 fn pick_package() -> Option<PathBuf> {
@@ -1255,11 +1285,9 @@ fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Ve
         });
     });
     match &m.catalogue {
-        Shelf::Idle => {
-            ui.weak("Press Refresh to look at the catalogue.");
-        }
+        Shelf::Idle => {}
         Shelf::Loading(_) => {
-            ui.weak("Looking...");
+            ui.spinner();
         }
         Shelf::Failed(e) => {
             ui.colored_label(p.text_secondary, e);
@@ -1271,9 +1299,6 @@ fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Ve
                 .into_iter()
                 .filter(|e| set.get(&e.id).is_none())
                 .collect();
-            if offers.is_empty() {
-                ui.weak("Nothing new in the catalogue.");
-            }
             for e in offers {
                 let missing: Vec<&str> = e
                     .requires_addons
