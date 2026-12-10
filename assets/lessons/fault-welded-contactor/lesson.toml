@@ -56,10 +56,10 @@ id = "report"
 title = "The report"
 title_nl = "De melding"
 text = """
-The pump was stopped and the contactor sounds released, but the motor is still turning. There is one fault in the circuit, and you will not be told where. The Defects card spells the fault out, so keep it closed until you have found it.
+The pump was stopped and the contactor sounds released, but the motor is still turning. There is one fault in the circuit, and you will not be told where.
 """
 text_nl = """
-De pomp is gestopt en de contactor klinkt als losgelaten, maar de motor draait nog. In het schema zit een fout en je hoort niet waar. De Defects-kaart noemt de fout met naam, dus laat hem dicht tot je de fout hebt gevonden.
+De pomp is gestopt en de contactor klinkt als losgelaten, maar de motor draait nog. In het schema zit een fout en je hoort niet waar.
 """
 plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
 
