@@ -1,0 +1,46 @@
+# A slewing arm on a column: the turn of the arm follows a travel axis (degrees per metre) or a slider.
+id = "slewing-arm"
+title = "Slewing arm"
+leaves_out = [
+  "A column and an arm drawn as boxes: no slewing bearing, no rotor, no load at the end of the arm",
+  "The turn is the signal times 30 degrees per metre of the travel axis picked",
+]
+
+[[signal]]
+id = "slew"
+label = "Arm"
+source = "travel"
+unit = "m"
+min = -6.0
+max = 6.0
+start = 0.0
+
+[[part]]
+id = "floor"
+at = [-2.5, -0.06, -2.5]
+size = [5.0, 0.06, 5.0]
+color = [74, 80, 90]
+
+[[part]]
+id = "column"
+at = [-0.15, 0.0, -0.15]
+size = [0.3, 2.2, 0.3]
+color = [120, 128, 140]
+label = "Column"
+
+[[part]]
+id = "arm"
+at = [0.0, 2.0, 0.0]
+size = [2.5, 0.2, 0.2]
+from = [0.0, 0.0, -0.1]
+color = [38, 116, 190]
+label = "Arm"
+joint = { kind = "turn", axis = [0, 1, 0], signal = "slew", scale = 30.0 }
+
+[[part]]
+id = "head"
+parent = "arm"
+at = [2.4, -0.3, 0.0]
+size = [0.3, 0.5, 0.3]
+from = [0.0, 0.0, -0.15]
+color = [200, 150, 40]

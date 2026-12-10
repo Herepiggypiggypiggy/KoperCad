@@ -4,7 +4,7 @@ Scope (from the tester notes 3D-494, 3D-506, 3D-541):
 
 1. 3D-506 STEP models keep their source colours in 3D. DONE in PR 1.
 2. 3D-494 PE terminal blocks drawn green and yellow in 3D. DONE in PR 1.
-3. 3D-541 Large STEP import shows progress and can be cancelled (crane model, Hoist in 3D window). PR 2.
+3. 3D-541 Large STEP import shows progress and can be cancelled (crane model, Machine view window). PR 2.
 
 Next, in order:
 

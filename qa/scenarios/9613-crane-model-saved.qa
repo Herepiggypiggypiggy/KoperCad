@@ -1,14 +1,14 @@
 @title Crane model is kept in the project: file, an edited role and the bridge axis survive save and reopen
 @area Simulate
 @sizes 1366x768
-# Hoist in 3D with the synthetic STEP crane, one role changed in Parts and the bridge driven by an
+# Machine view with the synthetic STEP crane, one role changed in Parts and the bridge driven by an
 # axis. The project is saved, closed and opened again: the model, the role and the axis come back,
 # and the picture shows the moving model again.
 open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30
@@ -40,7 +40,7 @@ open ~/Documents/KoperCAD/crane-model-saved.kopercad
 wait 40
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 120

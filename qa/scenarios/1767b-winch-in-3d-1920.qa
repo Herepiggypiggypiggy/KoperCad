@@ -1,7 +1,7 @@
-@title Hoist in 3D follows a closed-loop winch of Drive run: the hook rises with the winch and the line under the controls says so
+@title Machine view follows a closed-loop winch of Drive run: the hook rises with the winch and the line under the controls says so
 @area Simulate
 @sizes 1920x1080
-# Lane L2c. Simulate > Drive run starts the winch of the closed-loop fixture, Simulate > Hoist in 3D opens the
+# Lane L2c. Simulate > Drive run starts the winch of the closed-loop fixture, Simulate > Machine view opens the
 # picture, which lists the winch next to the hoists and follows its hook (height, speed, drive state).
 open qa/fixtures/closed-winch.novo
 wait 20
@@ -17,14 +17,14 @@ click_text "Start"
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 40
 key Home
 wait 30
 shot picture-before-lifting
-expect "Hoist in 3D"
+expect "Machine view"
 expect "hook +0.00 m from its start"
 # Radio step 2 (S2) lifts the hook; the line follows it.
 mouse_down 371 370

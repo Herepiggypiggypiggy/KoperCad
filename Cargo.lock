@@ -3528,6 +3528,8 @@ dependencies = [
  "novo-scene3d",
  "novo-theme",
  "pollster 1.0.1",
+ "serde",
+ "toml",
  "wgpu",
 ]
 

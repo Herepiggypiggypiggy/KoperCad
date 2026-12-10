@@ -187,7 +187,7 @@ its own slack). Scenarios 1766 and 1766b with the fixture `closed-winch-ground.n
 
 ## The winch in the 3D picture (single winch)
 
-Simulate > Hoist in 3D lists the closed-loop winches of Simulate > Drive run next to the hoists of Hoist
+Simulate > Machine view lists the closed-loop winches of Simulate > Drive run next to the hoists of Hoist
 run (the same drop-down); picking one makes the picture follow its hook height and the line under the controls
 says where it is, how fast, whether it rests on the ground or has slack rope, whether the drive tripped and the
 load as a share of the rated load. The swing is the existing one-pendulum model (`novo_machine::swing`) driven

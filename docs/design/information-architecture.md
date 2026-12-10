@@ -321,7 +321,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.drive_run` | Simulate drive run | Simulate |  |
 | `sim.faults` | Simulate fault scenarios | Simulate |  |
 | `sim.hoist` | Simulate hoist run | Simulate |  |
-| `sim.hoist3d` | Hoist in 3D | Simulate |  |
+| `sim.hoist3d` | Machine view | Simulate |  |
 | `sim.live` | Simulate live potentials | Simulate | Shift+L |
 | `sim.motor_curves` | Motor at variable frequency | Simulate |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |

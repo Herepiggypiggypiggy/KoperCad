@@ -1,0 +1,38 @@
+@title Machine view: pick the linear axis machine, move its carriage by hand, go back to the crane
+@area Simulate
+# The Machine view shows the overhead crane first. The Machine list also offers declared machines;
+# the linear axis has a carriage on a rail that follows a travel axis of a Drive run, or its slider.
+open qa/fixtures/hoist-two-speed.novo
+wait 20
+key ctrl+k
+wait 3
+text Machine view
+wait 4
+key Enter
+wait 30
+shot crane-first
+expect "Overhead crane"
+click_text "Overhead crane"
+wait 5
+click_text "Linear axis"
+wait 30
+shot linear-axis-at-start
+expect "Linear axis"
+expect "Carriage"
+expect "Picture, not measurement"
+check_layout
+click_text "Linear axis"
+wait 5
+click_text "Slewing arm"
+wait 30
+shot slewing-arm-at-start
+expect "Arm"
+check_layout
+click_text "Slewing arm"
+wait 5
+click_text "Overhead crane"
+wait 30
+shot back-to-crane
+expect "Bridge"
+expect "No run"
+check_layout

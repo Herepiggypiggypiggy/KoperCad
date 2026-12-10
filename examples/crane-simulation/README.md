@@ -3,7 +3,7 @@
 The crane cabinet with its machine model, so the whole crane can be run from the circuit. A virtual
 radio (Simulate > Controller) is bound to the pins of the three receiver blocks and presses them; the
 drawn relays and contactors answer, the two-speed hoist, the bridge and the crab move, and Simulate >
-Hoist in 3D shows the crane. The hoist motor `-M11` carries a hook load and the links to its main
+Machine view shows the crane. The hoist motor `-M11` carries a hook load and the links to its main
 contactor, brake feed, limits and overload contact; the bridge `-M21` and the crab `-M22` carry a
 moving mass and their drive inputs, for Simulate > Drive run. The 3D picture uses the `crane3d.*`
 project properties. 1 t hoist, 24 m runway, 12 m span.

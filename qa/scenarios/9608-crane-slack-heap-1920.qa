@@ -2,7 +2,7 @@
 @area Simulate
 @sizes 1920x1080
 # The closed-loop fixture has the ground 0.3 m below the hook start. Holding the down button lands the hook and
-# the drum pays out rope; Hoist in 3D then shows the loose rope as a heap on the floor next to the block, and the
+# the drum pays out rope; Machine view then shows the loose rope as a heap on the floor next to the block, and the
 # line under the controls gives the slack rope in mm.
 open qa/fixtures/closed-winch-ground.novo
 wait 20
@@ -24,7 +24,7 @@ mouse_up 371 440
 wait 600
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 60

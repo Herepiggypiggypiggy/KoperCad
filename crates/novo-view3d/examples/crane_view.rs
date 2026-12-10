@@ -1,4 +1,4 @@
-//! Headless picture of the generic crane (what Simulate > Hoist in 3D draws), for checking its
+//! Headless picture of the generic crane (what Simulate > Machine view draws), for checking its
 //! shapes without the app.
 //!
 //!   cargo run --release -p novo-view3d --features gpu --example crane_view -- \

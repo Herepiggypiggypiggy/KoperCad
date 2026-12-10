@@ -51,6 +51,7 @@ mod flags;
 mod handover;
 mod heat;
 mod hoist_3d;
+mod machine_view;
 mod hoist_run;
 mod icon_gallery;
 mod input_devices;

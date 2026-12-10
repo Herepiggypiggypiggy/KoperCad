@@ -1,7 +1,7 @@
-@title The Travel drive rows of the motor sheet and the Hoist in 3D status line show the brake, the wind and the grip
+@title The Travel drive rows of the motor sheet and the Machine view status line show the brake, the wind and the grip
 @area Simulate
 @sizes 1366x768
-# Pictures of the property rows (wind, gust, grip, brake) of the travel motor and of the per-axis status line in Hoist in 3D.
+# Pictures of the property rows (wind, gust, grip, brake) of the travel motor and of the per-axis status line in Machine view.
 # 1791 is the 1366x768 walk-through, 1791b the same at 1920x1080 (the motor and the Live card buttons sit elsewhere there).
 open qa/fixtures/travel-brake-wind.novo
 wait 20
@@ -40,7 +40,7 @@ key Enter
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

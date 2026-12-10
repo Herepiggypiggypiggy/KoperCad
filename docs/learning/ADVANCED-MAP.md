@@ -25,7 +25,7 @@ and often a norm or a calculation behind it.
 | Power | Busbars: impedance, 3D, collisions, DXF, layout | Cabinet, 3D | 0 | none | L12 |
 | Power | Assembly IEC 61439: records, heat, insulation, short-circuit rating (`check.assembly`) | Check menu | 0 | none | L12 |
 | Power | Wire sizing, N/PE conductors, conductor rating checks | Calculations, Wires | 0 | none | L12 |
-| Drives | Drive run, motor at variable frequency, brake, winches, hoist and Hoist in 3D (`sim.drive_run`, `sim.motor_curves`, `sim.hoist`, `sim.hoist3d`, `sim.winches`) | Simulate | 0 | crane-hoist | L13 Drives and motion |
+| Drives | Drive run, motor at variable frequency, brake, winches, hoist and Machine view (`sim.drive_run`, `sim.motor_curves`, `sim.hoist`, `sim.hoist3d`, `sim.winches`) | Simulate | 0 | crane-hoist | L13 Drives and motion |
 | Drives | Motor start simulation (`simulate.motor-start`), star-delta, reversing, soft starter | Simulate, Circuits | 2 | star-delta-starter, reversing-starter | L13 |
 | Control | Controller panel (virtual operator controller), PLC program simulation, defects and walk-throughs, Why is this lit or dead | Simulate | 0 | live-view, motor-wont-* | L14 Advanced control |
 | Control | Cogs: custom device behaviour (`sim.cogs`), Create custom device (`device.create`) | Simulate, Draw | 0 | none (walkthroughs in progress) | L14 |
@@ -50,7 +50,7 @@ and often a norm or a calculation behind it.
 | --- | --- | --- | --- |
 | L11 Safety design | Machine safety method (risk to safety function, PL/SIL, architecture categories, PFHd), standard patterns, validation, documents | filling line, crane, motor starter with e-stop | Risk and required level; Emergency stop and guard door; Safety relay vs safety PLC; Calculate the PL; Safety sheets and validation |
 | L12 Power and protection | Short-circuit and cable calculations, selectivity, transformers, busbars, 61439 assembly | motor control centre, pump station | Size a cable and check the drop; Short-circuit at every device; Selectivity curves; Supply transformer; Busbars in the cabinet; Assembly record |
-| L13 Drives and motion | Frequency drives, motor at variable frequency, brake, hoist and winch runs, motion in 3D | crane, crane simulation | Drive and motor; Motor curves; Holding brake; Hoist run; Hoist in 3D |
+| L13 Drives and motion | Frequency drives, motor at variable frequency, brake, hoist and winch runs, motion in 3D | crane, crane simulation | Drive and motor; Motor curves; Holding brake; Hoist run; Machine view |
 | L14 Advanced control | Controller panel, interlocks, sequences, PLC program simulation, Cogs custom devices, fault injection and why-dead tracing | crane simulation, conveyor line, filling line | Operate a controller; Interlocks and sequences; Cogs: model a device; Inject a fault; Why is it dead |
 | L15 Variants and automation | Options and variants, spec sheet generation, parametric macros, report designer, CLI and Python | motor-control-centre, pump station template | Machine options; Generate pages from a sheet; Parametric macros; My reports; Script it |
 | L16 Interchange and add-ons | Import and export, parts import, STEP, AutomationML, add-ons, Ask Claude | any | Bring in an EPLAN project; Parts from a table; Hand over STEP and DXF; Add-ons; Ask Claude to edit |

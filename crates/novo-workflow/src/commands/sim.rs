@@ -145,10 +145,11 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     cmd(
         "sim.hoist3d",
-        "Hoist in 3D",
+        "Machine view",
         "View",
         &[
-            "hoist", "crane", "hook", "3d", "girder", "trolley", "rope", "lift",
+            "hoist", "crane", "hook", "3d", "girder", "trolley", "rope", "lift", "machine", "axis",
+            "carriage", "arm",
         ],
         Needs::Project,
     ),

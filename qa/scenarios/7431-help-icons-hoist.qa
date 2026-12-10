@@ -1,4 +1,4 @@
-@title Help icons: Hoist run and Hoist in 3D carry no explanation text, the ? popup says it
+@title Help icons: Hoist run and Machine view carry no explanation text, the ? popup says it
 @area Simulate
 @sizes 1366x768 1920x1080
 @env KOPERCAD_MENU_NAMES=1
@@ -24,7 +24,7 @@ key Escape
 wait 6
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

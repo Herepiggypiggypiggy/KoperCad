@@ -251,7 +251,7 @@ efficiency, negative length, NaN) return `InputError`.
 ### Lane L4 (hoist half) as built: the hook in 3D
 
 `novo-view3d::crane` builds a scene of a generic single-girder crane from plain numbers; the
-`Hoist in 3D` window (Simulate > Hoist in 3D, `sim.hoist3d`) feeds it the hook height, the hoist's
+`Machine view` window (Simulate > Machine view, `sim.hoist3d`) feeds it the hook height, the hoist's
 warnings and the heights of the bound limit switches from the Hoist run loop. Exact: the block
 stands at the start height plus the simulated height, a limit flag stands at its bound height.
 Picture only: the crane sizes and the straight rope (no stretch or slack). Listed in the window as

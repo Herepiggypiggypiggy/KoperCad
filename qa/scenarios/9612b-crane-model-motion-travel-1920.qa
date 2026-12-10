@@ -1,7 +1,7 @@
 @title Crane model in motion at 1920: the bridge of your own crane travels along its rails with a travel drive
 @area Simulate
 @sizes 1920x1080
-# Drive run on the travel fixture, then Hoist in 3D with the synthetic STEP crane and the bridge
+# Drive run on the travel fixture, then Machine view with the synthetic STEP crane and the bridge
 # driven by the first travel axis. Holding the high speed moves the girder, the end trucks, their
 # wheels and everything on them along the rails; the rails and the supports stay. The Bridge field
 # is in metres along the model's own rails.
@@ -25,7 +25,7 @@ key Enter
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

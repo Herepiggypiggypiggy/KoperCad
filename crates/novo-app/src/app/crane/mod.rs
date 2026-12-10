@@ -1,4 +1,4 @@
-//! The crane model of the Hoist in 3D window: the project's crane setup (`setup`), the STEP model
+//! The crane model of the Machine view window: the project's crane setup (`setup`), the STEP model
 //! slot and its state (`state`), reading a model on a worker thread (`load`) and the model bar
 //! and parts window (`ui`).
 

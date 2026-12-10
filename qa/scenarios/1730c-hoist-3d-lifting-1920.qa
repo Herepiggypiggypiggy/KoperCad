@@ -1,7 +1,7 @@
-@title Hoist in 3D follows a run at 1920: the hook rises while the up button is held
+@title Machine view follows a run at 1920: the hook rises while the up button is held
 @area Simulate
 @sizes 1920x1080
-# Starts Simulate > Hoist run, closes it, opens Hoist in 3D and holds the up button of the live card.
+# Starts Simulate > Hoist run, closes it, opens Machine view and holds the up button of the live card.
 open qa/fixtures/hoist-two-speed.novo
 wait 20
 key ctrl+k
@@ -22,7 +22,7 @@ key Enter
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

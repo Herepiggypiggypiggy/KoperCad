@@ -2,7 +2,7 @@
 @area Simulate
 @sizes 1366x768 1920x1080
 @env KOPERCAD_MENU_NAMES=1
-# The Hoist in 3D picture from three sides and close on the hook block.
+# The Machine view picture from three sides and close on the hook block.
 open qa/fixtures/travel-drive.novo
 wait 20
 click_text Simulate
@@ -12,7 +12,7 @@ key Escape
 wait 10
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 120

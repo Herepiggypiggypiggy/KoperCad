@@ -553,7 +553,7 @@ impl Server {
     pub(crate) fn send(&mut self, req: Value) -> Result<Value, String> {
         // A long `wait` is sent in pieces: one reply has to arrive within the socket's read
         // timeout, and 600 frames of a heavy scene on a slow software renderer take longer than
-        // that (a closed-loop winch run with Hoist in 3D open at 1920x1080 took 67 s), which
+        // that (a closed-loop winch run with Machine view open at 1920x1080 took 67 s), which
         // looked like a hung app although every frame was still being drawn.
         if req["cmd"] == "wait" {
             let frames = req["frames"].as_f64().unwrap_or(4.0).clamp(1.0, 600.0) as u32;

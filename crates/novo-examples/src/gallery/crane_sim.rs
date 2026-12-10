@@ -8,7 +8,7 @@
 //! * The hoist motor `-M11` carries a hook load and the device links that make it a hoist for
 //!   Simulate > Hoist run; the bridge `-M21` and the crab `-M22` carry a moving mass and their
 //!   drive inputs, for Simulate > Drive run.
-//! * The picture in Simulate > Hoist in 3D is set to the same axes (`crane3d.*` properties).
+//! * The picture in Simulate > Machine view is set to the same axes (`crane3d.*` properties).
 //!
 //! The numbers are a generic 1 t, 24 m runway crane: planning values for a model, not a verified
 //! design and not data from any customer's project. The end limits stop the fast step only.

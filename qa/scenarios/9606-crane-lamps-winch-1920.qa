@@ -1,7 +1,7 @@
 @title Crane in 3D: the lamps on the control box follow a closed-loop winch of Drive run
 @area Simulate
 @sizes 1920x1080
-# Simulate > Drive run starts the winch of the closed-loop fixture and Hoist in 3D follows it; while the
+# Simulate > Drive run starts the winch of the closed-loop fixture and Machine view follows it; while the
 # hook rises the brake lamp is green and the drive lamp is green, and the line under the controls says rising.
 open qa/fixtures/closed-winch.novo
 wait 20
@@ -17,7 +17,7 @@ click_text "Start"
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 40

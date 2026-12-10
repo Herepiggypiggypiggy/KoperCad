@@ -1,7 +1,7 @@
 @title Crane model in motion at 1920: the hook block and hook of your own crane rise with a hoist run, the ropes follow
 @area Simulate
 @sizes 1920x1080
-# Hoist in 3D with the synthetic STEP crane (23 solids, roles guessed from names). A Hoist run is
+# Machine view with the synthetic STEP crane (23 solids, roles guessed from names). A Hoist run is
 # started and the up button held: the solids that hold the hook (block, hook, whatever touches them)
 # rise with the hook height, the two falls of rope shorten between the drum and the block, and the
 # rest of the crane stands still. The Parts window says what each solid moves with.
@@ -25,7 +25,7 @@ key Enter
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

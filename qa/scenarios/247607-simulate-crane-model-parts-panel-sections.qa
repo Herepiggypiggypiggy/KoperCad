@@ -6,7 +6,7 @@ open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

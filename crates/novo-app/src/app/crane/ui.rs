@@ -1,4 +1,4 @@
-//! The crane model controls of the Hoist in 3D window (Simulate > Hoist in 3D): the button that
+//! The crane model controls of the Machine view window (Simulate > Machine view): the button that
 //! picks a STEP file of the person's own crane, the name of the model in use, and the "Crane model
 //! parts" window where the file's axes and the role of each solid are set.
 

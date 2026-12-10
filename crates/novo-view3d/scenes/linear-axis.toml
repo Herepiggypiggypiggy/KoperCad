@@ -1,0 +1,55 @@
+# One linear axis: a carriage on a rail, driven by a travel axis of a Drive run (or by hand).
+id = "linear-axis"
+title = "Linear axis"
+leaves_out = [
+  "A carriage on a rail, drawn as boxes: no gearbox, no belt or screw, no load on the carriage",
+]
+
+[[signal]]
+id = "position"
+label = "Carriage"
+source = "travel"
+unit = "m"
+min = 0.0
+max = 4.0
+start = 0.0
+
+[[part]]
+id = "floor"
+at = [-1.0, -0.06, -1.5]
+size = [6.0, 0.06, 3.0]
+color = [74, 80, 90]
+
+[[part]]
+id = "rail"
+at = [0.0, 0.0, -0.15]
+size = [4.4, 0.12, 0.3]
+color = [120, 128, 140]
+label = "Rail"
+
+[[part]]
+id = "stop-start"
+at = [-0.1, 0.12, -0.15]
+size = [0.1, 0.18, 0.3]
+color = [200, 70, 60]
+
+[[part]]
+id = "stop-end"
+at = [4.4, 0.12, -0.15]
+size = [0.1, 0.18, 0.3]
+color = [200, 70, 60]
+
+[[part]]
+id = "carriage"
+at = [0.0, 0.12, -0.25]
+size = [0.4, 0.1, 0.5]
+color = [38, 116, 190]
+label = "Carriage"
+joint = { kind = "slide", axis = [1, 0, 0], signal = "position" }
+
+[[part]]
+id = "motor"
+parent = "carriage"
+at = [0.05, 0.1, 0.1]
+size = [0.3, 0.22, 0.3]
+color = [60, 66, 76]

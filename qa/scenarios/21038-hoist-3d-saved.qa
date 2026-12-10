@@ -1,4 +1,4 @@
-@title Hoist in 3D keeps its axis picks in the project: picking an axis is one undo step and undo puts it back
+@title Machine view keeps its axis picks in the project: picking an axis is one undo step and undo puts it back
 @area Simulate
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
@@ -7,7 +7,7 @@ open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

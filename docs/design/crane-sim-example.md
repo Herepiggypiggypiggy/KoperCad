@@ -9,7 +9,7 @@ radio receiver is really wired, so the hoist, the bridge and the crab move from 
   or the command field: "crane simulation", "radio", "hoist". Command `file.example_crane_sim`.
 - Then **Shift+L** (live view), **Simulate > Controller panel** (the radio is already in the
   project and bound), **Simulate > Hoist run** and **Simulate > Drive run** (start both), and
-  **Simulate > Hoist in 3D**, which is already set to the bridge and crab axes.
+  **Simulate > Machine view**, which is already set to the bridge and crab axes.
 
 Press Main on the radio, then move a rocker: the receiver contact closes, the drawn relay and
 contactor pull in, the motor winding is fed, the brake lifts, and the hook, bridge or crab move

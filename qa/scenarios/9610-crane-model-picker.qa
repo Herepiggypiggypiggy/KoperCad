@@ -1,13 +1,13 @@
 @title Crane model: pick a STEP crane of your own, see it in place of the generic crane, change a role, undo
 @area Simulate
-# Hoist in 3D shows a generic crane. "Crane model..." asks for a STEP file (the synthetic workshop crane
+# Machine view shows a generic crane. "Crane model..." asks for a STEP file (the synthetic workshop crane
 # here); the picture then shows the file's solids, coloured by role. Parts lists the solids with the role
 # guessed from each name; changing one is kept in the project. Edit > Undo takes the pick back.
 open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

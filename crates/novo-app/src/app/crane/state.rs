@@ -1,4 +1,4 @@
-//! The crane model slot of the Hoist in 3D window: which STEP file the person asked for, the model
+//! The crane model slot of the Machine view window: which STEP file the person asked for, the model
 //! read from it, and the plan that stands it on the floor. The window asks for a file (or the
 //! project does, when it opens), the slot reads it on a worker thread, and the picture shows the
 //! model once it is there. Everything that follows from the file (the guessed roles, the plan) is

@@ -1,4 +1,4 @@
-@title Hoist in 3D at 1920x1080 draws the end limits of a picked travel axis as upright flags on the runway
+@title Machine view at 1920x1080 draws the end limits of a picked travel axis as upright flags on the runway
 @area Simulate
 @sizes 1920x1080
 # The travel fixture has a forward end limit at 6 m; the flag stands at the bridge start plus 6 m.
@@ -6,7 +6,7 @@ open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

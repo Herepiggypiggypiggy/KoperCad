@@ -2,13 +2,13 @@
 @area Simulate
 @sizes 1920x1080
 @env KOPERCAD_STEP_PACE_MS=4000
-# Hoist in 3D, the synthetic STEP crane picked with the reading slowed down (QA hook, 4 s per part).
+# Machine view, the synthetic STEP crane picked with the reading slowed down (QA hook, 4 s per part).
 # While it is read the model row shows the bar, the step and Stop. Stop leaves no model behind.
 open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 30

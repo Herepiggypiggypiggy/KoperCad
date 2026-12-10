@@ -100,16 +100,16 @@ expect "Hz"
 shot crab-right-fast
 mouse_up 1185 378
 wait 100
-# Hoist in 3D, set to the bridge and the crab axes of the project.
+# Machine view, set to the bridge and the crab axes of the project.
 click 743 100
 wait 6
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 40
-expect "Hoist in 3D"
+expect "Machine view"
 drag 800 119 300 119
 wait 10
 shot hoist-in-3d-before

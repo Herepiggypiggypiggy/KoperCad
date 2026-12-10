@@ -1,5 +1,5 @@
-//! Hoist in 3D (`sim.hoist3d`, Simulate > Hoist in 3D, or the button in Hoist run): the hook of
-//! a simulated hoist drawn on a generic overhead crane. The numbers come from the hoist loop of
+//! Machine view (`sim.hoist3d`, Simulate > Machine view, or the button in Hoist run): the hook of
+//! a simulated hoist drawn on a generic overhead crane, or another machine from `machine_view`. The numbers come from the hoist loop of
 //! the Hoist run window (hook height, the conditions it reports, the heights of the bound limit
 //! switches); the crane around them is a generic picture, see `CRANE_PICTURE_LEAVES_OUT`.
 
@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 const VIEW_ID: u64 = 0x4801_5700;
 
-/// What the Hoist in 3D window remembers.
+/// What the Machine view window remembers.
 pub(crate) struct Hoist3d {
     pub(super) open: bool,
     view: View3d,
@@ -55,6 +55,8 @@ pub(crate) struct Hoist3d {
     pub(super) model: ModelSlot,
     /// The scene of the model's last frame with what it was built from, and the meshes it needs.
     model_built: Option<ModelFrame>,
+    /// The declared machines the window can show instead of the crane.
+    pub(super) machine: super::machine_view::MachineState,
 }
 
 /// One frame of the moving model: what it was built from, so an unchanged picture is not built
@@ -93,6 +95,7 @@ impl Default for Hoist3d {
             frame_hook: false,
             model: ModelSlot::default(),
             model_built: None,
+            machine: Default::default(),
         }
     }
 }
@@ -526,10 +529,33 @@ impl NovoApp {
         let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
         // The window opens at the right edge: the Live card at the left keeps its buttons.
-        super::panel::dialog(ctx, "Hoist in 3D", [760.0, 540.0])
+        super::panel::dialog(ctx, "Machine view", [760.0, 540.0])
             .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                let titles = g.machine.titles();
+                if !titles.is_empty() {
+                    ui.horizontal(|ui| {
+                        ui.label("Machine");
+                        let mut pick = g.machine.chosen;
+                        egui::ComboBox::from_id_salt("machine_pick")
+                            .selected_text(match pick {
+                                Some(i) => titles[i].clone(),
+                                None => "Overhead crane".into(),
+                            })
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut pick, None, "Overhead crane");
+                                for (i, t) in titles.iter().enumerate() {
+                                    ui.selectable_value(&mut pick, Some(i), t);
+                                }
+                            });
+                        g.machine.choose(pick);
+                    });
+                }
+                if g.machine.chosen.is_some() {
+                    g.machine.show(ui, &axes, drive_run, dark, reduced);
+                    return;
+                }
                 ui.horizontal_wrapped(|ui| {
                     if names.len() > 1 {
                         egui::ComboBox::from_id_salt("hoist3d_follow")

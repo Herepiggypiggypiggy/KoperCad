@@ -1,12 +1,12 @@
 @title Crane in 3D: the state lamps are explained behind the "?"
 @area Simulate
 @sizes 1920x1080
-# The "?" of the Hoist in 3D window says what the two lamps on the control box show and when they light.
+# The "?" of the Machine view window says what the two lamps on the control box show and when they light.
 open qa/fixtures/travel-drive.novo
 wait 20
 key ctrl+k
 wait 3
-text Hoist in 3D
+text Machine view
 wait 4
 key Enter
 wait 120

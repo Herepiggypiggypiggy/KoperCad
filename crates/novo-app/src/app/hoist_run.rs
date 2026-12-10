@@ -41,7 +41,7 @@ pub(crate) struct HoistRun {
     hide_controller: bool,
     /// Why the last start did not run, or what it found.
     notice: Vec<(Level, String)>,
-    /// The Hoist in 3D window, which follows this run.
+    /// The Machine view window, which follows this run.
     pub(super) three_d: super::hoist_3d::Hoist3d,
 }
 

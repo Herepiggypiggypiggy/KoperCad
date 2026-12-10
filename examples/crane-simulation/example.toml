@@ -1,7 +1,7 @@
 schema = 1
 id = "crane-simulation"
 name = "Overhead crane simulation (example)"
-description = "Overhead crane you can run: a radio (Simulate > Controller panel) closes the contacts of three receiver blocks, the drawn relays and contactors answer, the two-speed hoist, the bridge and the crab drives move and Simulate > Hoist in 3D shows it. Over six pages and a laid-out cabinet. 1 t hoist, 24 m runway, 400 V / 10 kA supply: planning values to replace with your own. A model of the wiring and the mechanics, not a safety function."
+description = "Overhead crane you can run: a radio (Simulate > Controller panel) closes the contacts of three receiver blocks, the drawn relays and contactors answer, the two-speed hoist, the bridge and the crab drives move and Simulate > Machine view shows it. Over six pages and a laid-out cabinet. 1 t hoist, 24 m runway, 400 V / 10 kA supply: planning values to replace with your own. A model of the wiring and the mechanics, not a safety function."
 plant = "=CRN"
 cabinet = "+CAB"
 supply_v = 400.0

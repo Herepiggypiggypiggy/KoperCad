@@ -32,6 +32,7 @@ pub mod hide;
 pub mod labels;
 pub mod layers;
 pub mod look;
+pub mod machine;
 pub mod motion;
 pub mod overlay;
 pub mod pick;
