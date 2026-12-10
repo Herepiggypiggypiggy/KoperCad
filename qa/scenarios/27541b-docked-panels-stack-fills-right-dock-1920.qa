@@ -29,7 +29,7 @@ shot 3-with-inspector
 expect_scene "gap 0"
 check_layout
 # Pages column to the right as well (the arrow beside the pin, as in scenario 1134).
-try click 204 57
+click 188 73
 wait 30
 shot 4-pages-right
 expect_scene "gap 0"
