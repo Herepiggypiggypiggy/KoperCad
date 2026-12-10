@@ -269,3 +269,56 @@ fn a_chain_definition_sets_the_block_size_without_a_part_property() {
     assert_eq!(sizes(&f), vec![2, 2]);
     assert_eq!(bom_qty(&f.p), vec![2]);
 }
+
+// ---- The QA fixture for the model shapes (qa/fixtures/terminal-block-shapes.novo) ----
+
+/// -X1: three bridged comb records (article of 3 positions, still three
+/// blocks), a four position bar, and a stack whose definition names its
+/// own article.
+fn qa_shapes() -> Project {
+    let mut f = fixture(5, Some(3));
+    let comb = def(BlockShape::Comb, vec![BlockLevel::new("", 1, 7)], None);
+    f.p.transact("shapes", |tx| {
+        let comb_id = tx.add_block_def(comb)?;
+        for &t in &f.t[0..3] {
+            tx.set_terminal_block(t, Some(comb_id), 7)?;
+        }
+        tx.set_terminal_block(f.t[3], None, 4)?;
+        let own = tx.add_part("Wago", "2002-3201")?;
+        let levels = ["L1", "L2", "L3", "N", "PE"]
+            .into_iter()
+            .map(|l| BlockLevel::new(l, 1, 2))
+            .collect();
+        let stack_id = tx.add_block_def(def(BlockShape::Stack, levels, Some(own)))?;
+        tx.set_terminal_block(f.t[4], Some(stack_id), 1)
+    })
+    .unwrap();
+    bridge(&mut f, 0..3, 1);
+    f.p
+}
+
+const SHAPES: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../qa/fixtures/terminal-block-shapes.novo"
+);
+
+#[test]
+fn shapes_fixture_counts_five_blocks_in_two_articles() {
+    assert_eq!(bom_qty(&qa_shapes()), vec![4, 1]);
+}
+
+#[test]
+fn committed_shapes_fixture_is_current() {
+    let p = novo_storage::ProjectFile::read(SHAPES).expect("fixture file");
+    assert_eq!(bom_qty(&p), vec![4, 1]);
+}
+
+/// `WRITE_FIXTURE=1 cargo test -p novo-reports --test terminal_blocks write_shapes_fixture`.
+#[test]
+fn write_shapes_fixture() {
+    if std::env::var_os("WRITE_FIXTURE").is_none() {
+        return;
+    }
+    let _ = std::fs::remove_file(SHAPES);
+    novo_storage::ProjectFile::create(SHAPES, &qa_shapes()).unwrap();
+}

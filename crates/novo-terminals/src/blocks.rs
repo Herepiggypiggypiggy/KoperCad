@@ -19,8 +19,8 @@
 //! - A record built as a bar with several positions (`Terminal.positions`),
 //!   a comb or a stack (`Terminal.block`, a `TerminalBlockDef`) is one block
 //!   by itself, whatever its jumper group: all its pins are one device. Its
-//!   article is the record's own part, else the strip's, else the part of
-//!   its definition.
+//!   article is the record's own part, else the part of its definition,
+//!   else the strip's.
 //!
 //! Nothing here changes the model: the blocks are derived on demand.
 
@@ -100,7 +100,16 @@ pub fn blocks(project: &Project, strip: DeviceId) -> Vec<Block> {
     let mut last_group: Option<u32> = None;
     for t in project.terminals_of_strip(strip) {
         let def = t.block.and_then(|id| defs.iter().find(|d| d.id == id));
-        let part = crate::terminal_part(project, t.id).or_else(|| def.and_then(|d| d.part));
+        // The record's own article, else its definition's, else the strip's
+        // default for the kind.
+        let part = t
+            .part
+            .filter(|&p| project.part(p).is_some())
+            .or_else(|| {
+                def.and_then(|d| d.part)
+                    .filter(|&p| project.part(p).is_some())
+            })
+            .or_else(|| crate::terminal_part(project, t.id));
         let shape = def.map(|d| d.shape);
         // Bars with several positions, combs and stacks are one device each.
         let standalone = !(matches!(shape, Some(BlockShape::Chain) | None) && t.positions == 1);
