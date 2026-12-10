@@ -53,7 +53,8 @@ use crate::version::{Requirement, Version};
 ///
 /// API 2 adds the panel widgets rocker, joystick, selector, keymap, table, tabs and bar
 /// (`layout.rs`). API 3 adds the content kinds of `CONTENT_KINDS` (examples, templates, lesson
-/// packs, cogs libraries, parts, wizards and safety function sets). Everything of API 1 and 2
+/// packs, cogs libraries, parts, wizards, safety function sets and simulations: a scene plus its
+/// simulation model, declarative data the program's engines run). Everything of API 1 and 2
 /// still works, so older packages are accepted.
 pub const API_VERSION: u32 = 3;
 /// The contribution kinds of add-on API 3 and the file name each one's `file` must end with. The
@@ -61,7 +62,7 @@ pub const API_VERSION: u32 = 3;
 /// `example.toml`, a lesson pack the folder of its `lesson-pack.toml`. Every file still has to be
 /// listed under `[files]` with its hash. Other kinds (for example `controller-profile`) stay
 /// free-form and work under any API generation.
-pub const CONTENT_KINDS: [(&str, &str); 7] = [
+pub const CONTENT_KINDS: [(&str, &str); 8] = [
     ("example", "example.toml"),
     ("template", ".template.toml"),
     ("lesson-pack", "lesson-pack.toml"),
@@ -69,6 +70,7 @@ pub const CONTENT_KINDS: [(&str, &str); 7] = [
     ("parts", ".parts.toml"),
     ("wizard", ".wizard.toml"),
     ("safety-function-set", ".safety-set.toml"),
+    ("simulation", ".simulation.toml"),
 ];
 /// The first add-on API generation that has `CONTENT_KINDS`.
 pub const CONTENT_API_VERSION: u32 = 3;

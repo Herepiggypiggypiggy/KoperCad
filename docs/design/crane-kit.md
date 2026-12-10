@@ -40,6 +40,7 @@ Add-ons today contribute commands, panels and data files for kinds the program r
 5. `parts`: part rows in the catalogue format, with source tags.
 6. `wizard`: declarative wizard (fields, ranges, units, validation, outputs), rendered by the program with the UI kit; the generation step runs the kit's engine (wasm) or a declared core generator. The wizard may only call generators the program exposes (`generate.crane_project`), so the kit carries data and rules, not code that edits projects.
 7. `safety-function-set`: rows the safety link reads.
+8. `simulation`: a 3D scene and its simulation model (bodies, joints, sensors, actuators, signal bindings) as declarative data; the engines (`novo-machine`, `novo-drive`, `novo-view3d`) run it. Shared by the crane, PLC, conveyor, process and building kits. The crane kit's hoist, trolley and bridge scene is the first user.
 
 A kit that is not installed leaves no trace in the UI. A project made with the kit opens without it (the generated project is ordinary data); the kit-only items (wizard re-run, lesson) show "needs Crane kit" with an install link.
 
@@ -60,7 +61,7 @@ A kit that is not installed leaves no trace in the UI. A project made with the k
 ## Open questions
 
 - Decided (2026-12-10): the wizard is declarative and calls core generators. The wizard manifest has an optional `engine` field reserved for a later sandboxed wasm step (host API 1 already runs sandboxed engines), so adding code later does not break kits written now.
-- Decided: all seven kinds are add-on API 3 (`manifest::API_VERSION` 2 to 3; `MIN_API_VERSION` stays 1; the wasm `HOST_API_VERSION` stays 1). A manifest using a kind under `api_version` below 3 is refused with the same message style as the API 2 panel kinds, and an older program refuses an API 3 add-on whole. The first host PR bumps the constant; later kind PRs reuse 3 (no further bump until the set is frozen). Existing add-ons and `requires_app` ranges are unaffected.
+- Decided: all eight kinds are add-on API 3 (`manifest::API_VERSION` 2 to 3; `MIN_API_VERSION` stays 1; the wasm `HOST_API_VERSION` stays 1). A manifest using a kind under `api_version` below 3 is refused with the same message style as the API 2 panel kinds, and an older program refuses an API 3 add-on whole. The first host PR bumps the constant; later kind PRs reuse 3 (no further bump until the set is frozen). Existing add-ons and `requires_app` ranges are unaffected.
 - Signing: the real KoperVonk key is still not made (see addons-signing.md); the kit ships unsigned until then.
 
 ---
