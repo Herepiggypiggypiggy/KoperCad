@@ -1,0 +1,29 @@
+@title Safety functions: a bound part says when to replace it and a category 2 block its test interval (estimate)
+@area Check
+open qa/fixtures/chk-safety-wear-out.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "R wear"
+wait 5
+scroll 480 450 -300
+wait 2
+shot wear-out
+expect "wear-out 4.7 y"
+expect "replace after 4.7 y"
+expect "(estimate)"
+check_layout
+scroll 480 300 600
+wait 2
+click_text "R cat2"
+wait 5
+scroll 480 450 -300
+wait 2
+shot test-interval
+expect "test at least every 6.0 s"
+expect "replace at 20 y"
+check_layout
