@@ -1098,12 +1098,26 @@ pub(super) fn show_docked<R>(
                 let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
-                ui.painter().text(
-                    header.left_center() + egui::vec2(title_x, 0.0),
-                    egui::Align2::LEFT_CENTER,
-                    shown,
-                    title_font,
-                    pal.text_strong,
+                // A label, not painted text: the title is in the widget tree (screen
+                // readers, QA `expect`), as it is on a floating panel.
+                ui.scope_builder(
+                    egui::UiBuilder::new()
+                        .max_rect(egui::Rect::from_min_size(
+                            header.min + egui::vec2(title_x, 0.0),
+                            egui::vec2(title_room, HEADER),
+                        ))
+                        .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(shown)
+                                    .font(title_font)
+                                    .color(pal.text_strong),
+                            )
+                            .selectable(false)
+                            .sense(egui::Sense::hover()),
+                        );
+                    },
                 );
                 ui.scope_builder(
                     egui::UiBuilder::new()
