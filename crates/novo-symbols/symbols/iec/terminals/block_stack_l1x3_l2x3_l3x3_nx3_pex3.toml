@@ -687,6 +687,51 @@ text = "PE"
 size = 2.2
 align = "left"
 
+[[tints]]
+from = 0
+to = 9
+color = [
+    154,
+    106,
+    58,
+]
+
+[[tints]]
+from = 9
+to = 18
+color = [
+    194,
+    65,
+    65,
+]
+
+[[tints]]
+from = 18
+to = 27
+color = [
+    138,
+    138,
+    138,
+]
+
+[[tints]]
+from = 27
+to = 36
+color = [
+    59,
+    130,
+    224,
+]
+
+[[tints]]
+from = 36
+to = 45
+color = [
+    212,
+    184,
+    0,
+]
+
 [behavior]
 kind = "conductor"
 poles = [

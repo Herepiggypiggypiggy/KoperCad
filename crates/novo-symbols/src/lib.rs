@@ -32,6 +32,6 @@ pub use pin_template::{
 pub use svg::{SvgOptions, to_svg, to_svg_tinted};
 pub use symbol::{
     ALWAYS_CLOSED, Align, Anchor, Behavior, Connection, Direction, FORMAT_VERSION, GRID, Graphic,
-    PASS_THROUGH, PassThrough, Point, Stroke, Symbol,
+    PASS_THROUGH, PassThrough, Point, Stroke, Symbol, Tint,
 };
 pub use validate::{ANCHOR_ROLES, BEHAVIOR_KINDS, Issue, MAX_ALIAS_LEN, behavior_keys, validate};

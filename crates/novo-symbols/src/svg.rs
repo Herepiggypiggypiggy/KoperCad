@@ -72,7 +72,12 @@ fn paint(fill: bool, stroke: Stroke) -> String {
 /// Renders `symbol` as an SVG document. Colours use `currentColor` so the
 /// embedding page decides them.
 pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
-    to_svg_tinted(symbol, options, &[])
+    let tints: Vec<_> = symbol
+        .tints
+        .iter()
+        .map(|t| (t.from..t.to, t.color))
+        .collect();
+    to_svg_tinted(symbol, options, &tints)
 }
 
 /// Like [`to_svg`], with some runs of the artwork drawn in a colour: each

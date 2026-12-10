@@ -28,6 +28,7 @@ use std::ops::Range;
 
 use crate::symbol::{
     Align, Anchor, Behavior, Connection, Direction, FORMAT_VERSION, Graphic, Point, Stroke, Symbol,
+    Tint,
 };
 
 /// Distance between neighbouring pins, in mm.
@@ -123,15 +124,15 @@ impl LevelSpec {
     }
 }
 
-/// The colour a level label gets in the presets: L1 black, L2 red, L3 grey,
-/// N blue, PE yellow.
+/// The colour a level label gets in the presets: L1 brown, L2 red, L3 grey,
+/// N blue, PE yellow (colours that read on a light and a dark sheet).
 pub fn default_colour(label: &str) -> Option<[u8; 3]> {
     match label.to_ascii_uppercase().as_str() {
-        "L1" | "L+" | "+24V" => Some([0x22, 0x22, 0x22]),
-        "L2" => Some([0xb8, 0x32, 0x32]),
-        "L3" => Some([0x55, 0x55, 0x55]),
-        "N" | "L-" | "0V" | "M" => Some([0x2f, 0x6f, 0xc8]),
-        "PE" => Some([0xb8, 0xa4, 0x00]),
+        "L1" | "L+" | "+24V" => Some([0x9a, 0x6a, 0x3a]),
+        "L2" => Some([0xc2, 0x41, 0x41]),
+        "L3" => Some([0x8a, 0x8a, 0x8a]),
+        "N" | "L-" | "0V" | "M" => Some([0x3b, 0x82, 0xe0]),
+        "PE" => Some([0xd4, 0xb8, 0x00]),
         _ => None,
     }
 }
@@ -627,6 +628,17 @@ pub fn draw(spec: &BlockSpec) -> Result<Block, BlockError> {
         }],
         bridges: Vec::new(),
         graphics: pen.g,
+        tints: art
+            .iter()
+            .filter_map(|l| {
+                let c = l.colour?;
+                (!l.graphics.is_empty()).then_some(Tint {
+                    from: l.graphics.start,
+                    to: l.graphics.end,
+                    color: c,
+                })
+            })
+            .collect(),
         behavior: Behavior {
             kind: "conductor".into(),
             params,
@@ -959,8 +971,9 @@ mod tests {
         ]));
         let t = b.tints();
         assert_eq!(t.len(), 2);
-        let svg = crate::to_svg_tinted(&b.symbol, &crate::SvgOptions::default(), &t);
-        assert!(svg.contains("color=\"#b8a400\""));
+        let svg = crate::to_svg(&b.symbol, &crate::SvgOptions::default());
+        assert_eq!(b.symbol.tints.len(), 2);
+        assert!(svg.contains("color=\"#d4b800\""));
         assert_eq!(svg.matches("<g color=").count(), 2);
     }
 }
