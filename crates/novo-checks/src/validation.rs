@@ -22,8 +22,13 @@ use std::collections::BTreeSet;
 
 use novo_core::{DeviceTag, Project, Value};
 use novo_sim::inject::{Defect, full_name, pins_of, potential_names};
+use novo_sim::machine::{ConditionName, HookIs, Machinery};
 use novo_sim::pins::{PoleRef, pole_of_pin};
-use novo_sim::walkthrough::{Action, Check, MotorIs, Verdict, Walkthrough, run};
+use novo_sim::walkthrough::{
+    Action, Check, MotorIs, Verdict, Walkthrough, run, run_with_machinery,
+};
+use novo_sim::winch_build::{hoist_ids, hoist_loop, pair_loop, winch_ids, winch_loop};
+use novo_sim::winch_check::{FindingName, WinchIs};
 use novo_sim::{is_coil, is_lamp, is_motor, rest_state};
 use serde::{Deserialize, Serialize};
 
@@ -47,6 +52,8 @@ pub enum TestKind {
     Response,
     /// One single fault, then the trigger.
     Fault,
+    /// A closed-loop winch in the drawing: the hook stands, the drive is off, the brake holds.
+    Drive,
 }
 
 impl TestKind {
@@ -56,6 +63,7 @@ impl TestKind {
             TestKind::Reset => "Reset",
             TestKind::Response => "Response time",
             TestKind::Fault => "Fault",
+            TestKind::Drive => "Drive and brake",
         }
     }
 }
@@ -356,6 +364,24 @@ pub fn plan(project: &Project, function: &SafetyFunction) -> Vec<TestCase> {
             must_hold: true,
         });
     }
+    if !winch_ids(project).is_empty() || !hoist_ids(project).is_empty() {
+        tests.push(TestCase {
+            id: "drive".into(),
+            kind: TestKind::Drive,
+            title: format!("Operate {trigger_text} while the hoist lifts: torque off and brake"),
+            steps: vec![
+                "Lift a test load a short way, with the machine in the mode the function applies to.".into(),
+                format!("Operate {trigger_text}."),
+                "Watch the drive (safe torque off or the stop ramp) and the hook for a minute.".into(),
+            ],
+            expected: format!(
+                "{}. The hook stands still: the drive is off or stopped, the brake closed and holds the load without slipping.",
+                capitalise(safe)
+            ),
+            defect: None,
+            must_hold: true,
+        });
+    }
     tests.push(TestCase {
         id: "response".into(),
         kind: TestKind::Response,
@@ -583,6 +609,24 @@ pub fn find_start_devices(project: &Project, function: &SafetyFunction) -> Vec<S
     out
 }
 
+fn hook(id: &str, is: HookIs) -> Action {
+    Action::Expect {
+        check: Check::Hook {
+            hoist: id.to_owned(),
+            is,
+        },
+    }
+}
+
+fn winch(id: &str, is: WinchIs) -> Action {
+    Action::Expect {
+        check: Check::Winch {
+            winch: id.to_owned(),
+            is,
+        },
+    }
+}
+
 fn press(device: &str, operated: bool) -> Action {
     Action::Operate {
         device: device.to_owned(),
@@ -631,8 +675,18 @@ pub fn pre_test(
         return PreTest::NotSimulated("The function binds no sensor device.".into());
     }
     let motors = motors(project);
+    let hoists = hoist_ids(project);
+    // Every drive the run can judge: closed-loop winches and open-loop hoists, by motor tag.
+    let winches: Vec<(String, bool)> = winch_ids(project)
+        .into_iter()
+        .map(|id| (id, false))
+        .chain(hoists.iter().cloned().map(|id| (id, true)))
+        .collect();
     if motors.is_empty() {
         return PreTest::NotSimulated("No motor in the drawing to show a stop on.".into());
+    }
+    if test.kind == TestKind::Drive && winches.is_empty() {
+        return PreTest::NotSimulated("No closed-loop winch in the drawing.".into());
     }
     if start.is_empty() {
         return PreTest::NotSimulated(
@@ -640,11 +694,21 @@ pub fn pre_test(
                 .into(),
         );
     }
-    // Starting: each start device pressed and let go in turn.
+    if test.kind == TestKind::Reset && !winches.is_empty() {
+        return PreTest::NotSimulated(
+            "A hold-to-run hoist needs its start held: the reset is tried on the machine.".into(),
+        );
+    }
+    // Starting: each start device pressed and let go in turn. A hoist runs only while its button
+    // is held, so with winches in the drawing the start devices stay pressed.
+    let hold = !winches.is_empty();
     let mut w = Walkthrough::new(&test.title);
     let mut t = 0.5;
     for s in start {
-        w = w.at(t, press(s, true)).at(t + 0.2, press(s, false));
+        w = w.at(t, press(s, true));
+        if !hold {
+            w = w.at(t + 0.2, press(s, false));
+        }
         t += 0.5;
     }
     let run_mark = w.steps.len();
@@ -655,6 +719,14 @@ pub fn pre_test(
     // precondition is checked after the run, from the report.
     for a in pre_checks {
         w = w.noted(t, a, "precondition: the machine runs");
+    }
+    for (id, open) in &winches {
+        let a = if *open {
+            hook(id, HookIs::Moving)
+        } else {
+            winch(id, WinchIs::Moving)
+        };
+        w = w.noted(t, a, "precondition: the winch moves");
     }
     t += 0.5;
     if let Some(defect) = &test.defect {
@@ -673,6 +745,39 @@ pub fn pre_test(
     for a in motors_are(&motors, MotorIs::Stopped) {
         w = w.noted(t, a, "the safe state: every motor stopped");
     }
+    let stands = |id: &str, open: bool| {
+        if open {
+            hook(id, HookIs::Standing)
+        } else {
+            winch(id, WinchIs::Standing)
+        }
+    };
+    for (id, open) in &winches {
+        w = w.noted(t, stands(id, *open), "winch stands");
+    }
+    if test.kind == TestKind::Drive {
+        t += 5.0;
+        for (id, open) in &winches {
+            let slip = if *open {
+                hook(
+                    id,
+                    HookIs::Reporting {
+                        condition: ConditionName::BrakeSlipping,
+                    },
+                )
+            } else {
+                winch(
+                    id,
+                    WinchIs::Found {
+                        finding: FindingName::BrakeSlip,
+                    },
+                )
+            };
+            w = w
+                .noted(t, stands(id, *open), "winch stands")
+                .noted(t, slip, "brake slip");
+        }
+    }
     let mut restart_checks = 0;
     if test.kind == TestKind::Reset {
         t += 0.5;
@@ -685,7 +790,23 @@ pub fn pre_test(
             restart_checks += 1;
         }
     }
-    let report = run(project, &w);
+    let report = if winches.is_empty() {
+        run(project, &w)
+    } else {
+        let singles = || winch_loop(project);
+        let pairs = || pair_loop(project);
+        let hoist_loops = || hoist_loop(project);
+        run_with_machinery(
+            project,
+            &w,
+            &Machinery {
+                hoists: (!hoists.is_empty()).then_some(&hoist_loops as _),
+                winches: Some(&singles),
+                pairs: Some(&pairs),
+                ..Machinery::default()
+            },
+        )
+    };
     if !report.problems.is_empty() {
         return PreTest::NotSimulated(format!(
             "The drawing does not allow this test: {}",
@@ -699,13 +820,18 @@ pub fn pre_test(
         .take(pre_count)
         .filter(|s| s.verdict == Verdict::Pass)
         .count();
-    if running == 0 {
+    let winch_moving = after
+        .iter()
+        .filter(|s| s.note.starts_with("precondition: the winch"))
+        .filter(|s| s.verdict == Verdict::Pass)
+        .count();
+    if running == 0 && winch_moving == 0 {
         return PreTest::NotSimulated(
             "The machine did not start with the start buttons found: the drawing cannot show the stop. Name the start buttons under Start with."
                 .into(),
         );
     }
-    let skip = pre_count + usize::from(test.defect.is_some()) + sensors.len();
+    let skip = pre_count + winches.len() + usize::from(test.defect.is_some()) + sensors.len();
     let tail = &after[skip.min(after.len())..];
     let stopped: Vec<&novo_sim::walkthrough::StepReport> = tail
         .iter()
@@ -723,12 +849,23 @@ pub fn pre_test(
         .filter(|(_, s)| s.verdict == Verdict::Pass)
         .map(|(i, _)| i)
         .collect();
-    let failed: Vec<String> = stopped
+    let mut failed: Vec<String> = stopped
         .iter()
         .enumerate()
         .filter(|(i, s)| ran.contains(i) && s.verdict == Verdict::Fail)
         .map(|(_, s)| s.detail.clone())
         .collect();
+    // A winch that moved before the trigger must stand after it; a brake that slipped is a finding.
+    for s in tail.iter().filter(|s| s.note == "winch stands") {
+        if s.verdict == Verdict::Fail && winch_moving > 0 {
+            failed.push(s.detail.clone());
+        }
+    }
+    for s in tail.iter().filter(|s| s.note == "brake slip") {
+        if s.verdict == Verdict::Pass {
+            failed.push(s.detail.clone());
+        }
+    }
     let restarted: Vec<String> = restart
         .iter()
         .enumerate()
@@ -753,6 +890,9 @@ pub fn pre_test(
     if failed.is_empty() {
         PreTest::Holds(match &test.defect {
             Some(d) => format!("With {} the safe state is still reached.", d.label()),
+            None if !winches.is_empty() => {
+                "The safe state is reached: every motor stops and the hook stands.".into()
+            }
             None => "The safe state is reached: every motor stops.".into(),
         })
     } else {
