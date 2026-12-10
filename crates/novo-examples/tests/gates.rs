@@ -151,9 +151,27 @@ fn the_scorecard_is_not_worse_than_the_baseline() {
         repo,
         evidence: None,
     };
-    let reports: Vec<_> = novo_examples::registry()
-        .iter()
-        .map(|s| gates::run(s, &roots))
+    // The examples are independent and the large ones take minutes each in a debug build, so the
+    // gates run on one thread per example (at most the cores of the machine), in registry order.
+    let specs = novo_examples::registry();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let slots: Vec<std::sync::Mutex<Option<gates::ExampleReport>>> =
+        specs.iter().map(|_| std::sync::Mutex::new(None)).collect();
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get().min(4));
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let Some(spec) = specs.get(i) else { break };
+                    *slots[i].lock().unwrap() = Some(gates::run(spec, &roots));
+                }
+            });
+        }
+    });
+    let reports: Vec<_> = slots
+        .into_iter()
+        .map(|s| s.into_inner().unwrap().expect("every example was run"))
         .collect();
     let worse = gates::baseline::regressions(&baseline, &reports);
     assert!(

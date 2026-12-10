@@ -87,6 +87,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["installatie voorbeeld", "kastenrij voorbeeld"],
     ),
     nl(
+        "file.example_process_site",
+        &[],
+        &["procesinstallatie voorbeeld", "procesinstallatie"],
+    ),
+    nl(
         "file.example_ventilation",
         &[],
         &["ventilatie voorbeeld", "luchtbehandeling voorbeeld"],
