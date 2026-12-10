@@ -1,0 +1,36 @@
+@title Heat, a lesson and the Inspector open one after another in the right dock, with the Pages column moved to the right too: the last pane fills the slot (1920x1080)
+@area Windows
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Guard for the dock fill: the stack of docked panes ends at the bottom of the slot (gap 0) after each panel opens.
+open qa/fixtures/cabinet-wire-heat.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key shift+h
+wait 40
+try click_text Cancel
+wait 10
+shot 1-heat
+expect_scene "gap 0"
+check_layout
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 60
+shot 2-heat-and-lesson
+expect_scene "gap 0"
+check_layout
+click 600 300
+wait 40
+shot 3-with-inspector
+expect_scene "gap 0"
+check_layout
+# Pages column to the right as well (the arrow beside the pin, as in scenario 1134).
+try click 204 57
+wait 30
+shot 4-pages-right
+expect_scene "gap 0"
+check_layout
