@@ -9,6 +9,7 @@ fn part(device: &str) -> PartRef {
         device: Some(device.into()),
         basis: Basis::B10d,
         value: Some(1.0e6),
+        response_ms: None,
     }
 }
 

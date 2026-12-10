@@ -1,7 +1,8 @@
 //! Safety requirements specification of a function against its design.
 
 use novo_checks::safety::{
-    B10D_CYCLES, Basis, FUNCTIONS_KEY, PartRef, Role, SafetyFunction, encode, functions, rate,
+    B10D_CYCLES, Basis, FUNCTIONS_KEY, PartRef, RESPONSE_MS, Role, SafetyFunction, encode,
+    functions, rate,
 };
 use novo_checks::safety_spec::{Spec, Weight, findings};
 use novo_checks::standards::set_info_property;
@@ -19,6 +20,7 @@ fn doc() -> Document {
         ] {
             let d = tx.add_device(tag(t), n)?;
             tx.set_property(d, B10D_CYCLES, Some(Value::Float(2.0e6)))?;
+            tx.set_property(d, RESPONSE_MS, Some(Value::Float(10.0)))?;
         }
         Ok(())
     })
@@ -33,6 +35,7 @@ fn bind(f: &mut SafetyFunction, role: Role, tag: &str) {
         device: Some(tag.into()),
         basis: Basis::B10d,
         value: None,
+        response_ms: None,
     }];
 }
 

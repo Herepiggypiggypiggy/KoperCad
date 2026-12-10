@@ -76,6 +76,7 @@
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
+//! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
@@ -138,6 +139,7 @@ mod physical;
 mod pin_names;
 pub mod plant;
 pub mod potential_look;
+mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;
 mod transformer_taps;
@@ -148,6 +150,7 @@ pub mod risk;
 pub mod safety;
 pub mod safety_doc;
 pub mod safety_link;
+pub mod safety_response;
 pub mod safety_spec;
 pub mod single_line;
 pub mod standards;
@@ -379,6 +382,10 @@ pub enum ProblemKind {
     /// type the project needs, or is tested below the fault current at the
     /// starter (`starter_coordination`).
     StarterCoordination,
+    /// Two contactors that feed one load from different supplies (a bypass beside a drive output,
+    /// forward and reverse) without a break contact of each in the other's coil circuit or a
+    /// stated mechanical interlock (`source_interlock`).
+    SourceInterlock,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -454,7 +461,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 87] = [
+    pub const ALL: [ProblemKind; 88] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -542,6 +549,7 @@ impl ProblemKind {
         ProblemKind::TransformerRegulation,
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
+        ProblemKind::SourceInterlock,
     ];
 
     pub fn severity(self) -> Severity {
@@ -622,6 +630,7 @@ impl ProblemKind {
             | ProblemKind::TransformerRegulation
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
+            | ProblemKind::SourceInterlock
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -667,6 +676,7 @@ impl ProblemKind {
             ProblemKind::TransformerRegulation => "Transformer regulation",
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
+            ProblemKind::SourceInterlock => "Source interlock",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::UnplacedDevice => "Unplaced device",
             ProblemKind::WireWithoutDuct => "Wire without duct",
@@ -760,6 +770,7 @@ impl ProblemKind {
             ProblemKind::TransformerRegulation => "check.transformer_regulation",
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
+            ProblemKind::SourceInterlock => "check.source_interlock",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::CableRating => "check.cable_rating",
             ProblemKind::UnplacedDevice => "check.unplaced_device",
@@ -959,6 +970,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::lone_interruptions(&cx, &mut problems);
     checks::potential_conflicts(&cx, netlist, &mut problems);
     net_shorts::run(&cx, netlist, &mut problems);
+    source_interlock::run(&cx, netlist, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
