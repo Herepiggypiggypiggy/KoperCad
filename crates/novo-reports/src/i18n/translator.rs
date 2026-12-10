@@ -160,7 +160,7 @@ impl Translator {
 
 /// Placeholder names that stand for a measured value: they only capture a
 /// number, and the number follows the language's decimal sign.
-const MEASURES: &[&str] = &["d", "h", "length", "m", "offset", "w", "delay"];
+const MEASURES: &[&str] = &["d", "h", "length", "m", "offset", "w", "delay", "limit"];
 
 /// Whether `value` can fill the placeholder `name`: never empty, a `mark`
 /// is one word, a measure is a number. A text that only looks like the
