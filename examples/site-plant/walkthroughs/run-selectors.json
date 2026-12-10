@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "name": "Run selectors in two sections",
+  "description": "The 24 V supply in the incoming section reaches the feeders of every section: a run selector in the raw water section and one in the fan section each pull in their own contactor and start their own motor, the others stay out.",
+  "tail": 0.5,
+  "steps": [
+    {"t": 0.5, "do": "expect", "check": {"what": "motor", "device": "-M11", "is": "stopped"}, "note": "at rest"},
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}},
+    {"t": 1.0, "do": "operate", "device": "-S11", "operated": true},
+    {"t": 1.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": true}},
+    {"t": 1.5, "do": "expect", "check": {"what": "motor", "device": "-M11", "is": "running"}},
+    {"t": 1.5, "do": "expect", "check": {"what": "motor", "device": "-M12", "is": "stopped"}},
+    {"t": 2.0, "do": "operate", "device": "-S35", "operated": true},
+    {"t": 2.5, "do": "expect", "check": {"what": "coil", "device": "-K35", "on": true}},
+    {"t": 2.5, "do": "expect", "check": {"what": "motor", "device": "-M35", "is": "running"}},
+    {"t": 2.5, "do": "expect", "check": {"what": "motor", "device": "-M34", "is": "stopped"}},
+    {"t": 3.0, "do": "operate", "device": "-S11", "operated": false},
+    {"t": 3.5, "do": "expect", "check": {"what": "motor", "device": "-M11", "is": "stopped"}},
+    {"t": 3.5, "do": "expect", "check": {"what": "motor", "device": "-M35", "is": "running"}}
+  ]
+}

@@ -122,6 +122,7 @@ pub(super) enum Leaving {
     DoorExample,
     ConveyorExample,
     FillingExample,
+    SiteExample,
     VentilationExample,
     WaterExample,
     HallExample,

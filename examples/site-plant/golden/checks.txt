@@ -1,0 +1,1 @@
+Info check.same_short_tag: -X1 is used under =SITE+CAB2, =SITE+CAB3, =SITE+CAB4, =SITE+CAB5, =SITE+CAB6, =SITE+CAB7: separate devices
