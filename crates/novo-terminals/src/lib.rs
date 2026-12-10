@@ -85,10 +85,10 @@ pub use rules::{
 pub use screen::{Screen, ScreenRow, screen};
 pub use strings::{kind_label, rule_sentence, wire_description};
 pub use strip::{
-    Build, MAX_NAME_CHARS, RenameChange, RenameProblem, Row, StripView, add_spares,
-    connect_terminals, explain, free_jumper, join_duplicates, rename, rename_preview, renumber,
-    renumber_preview, reorder, set_jumper, set_kind, set_level, skipped_by_bridge, strip_view,
-    strips,
+    BlockInfo, Build, MAX_NAME_CHARS, RenameChange, RenameProblem, Row, StripView, add_spares,
+    block_info, connect_terminals, explain, free_jumper, join_duplicates, rename, rename_preview,
+    renumber, renumber_preview, reorder, set_jumper, set_kind, set_level, skipped_by_bridge,
+    strip_view, strips,
 };
 pub use style::{
     Style, clear_override, default_symbol, overrides, set_strip_style, strip_part_key, strip_style,

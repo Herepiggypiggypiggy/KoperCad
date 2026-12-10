@@ -4,8 +4,9 @@
 use std::collections::HashMap;
 
 use novo_core::{
-    DeviceId, DeviceKind, JoinLink, ModelError, PartId, Project, Result, SameName, SymbolInstance,
-    SymbolRole, Terminal, TerminalId, TerminalKind, TerminalRules, Tx, natural_cmp,
+    BlockLevel, BlockShape, DeviceId, DeviceKind, JoinLink, ModelError, PartId, Project, Result,
+    SameName, SymbolInstance, SymbolRole, Terminal, TerminalBlockId, TerminalId, TerminalKind,
+    TerminalRules, Tx, natural_cmp,
 };
 
 use crate::geometry::redraw;
@@ -26,6 +27,23 @@ pub struct Build {
     pub link: JoinLink,
 }
 
+/// The block a strip row is built as: a bar with N pins, a chain, a comb
+/// or a stack of levels. Electrically it is still the netlist's one node
+/// per level; this says how the physical block looks and what it holds.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlockInfo {
+    pub id: TerminalBlockId,
+    pub name: String,
+    pub shape: BlockShape,
+    /// Clamps on the record's bar (bar and chain), 1 otherwise.
+    pub positions: u8,
+    pub levels: Vec<BlockLevel>,
+    /// Physical pins of the whole block, counting every level.
+    pub pins: usize,
+    /// One plain line, e.g. `Comb: 1 in, 7 out (a to g)`.
+    pub label: String,
+}
+
 /// One row of the strip editor: one terminal as it is built.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Row {
@@ -41,6 +59,9 @@ pub struct Row {
     /// Drawings on pages, in page order.
     pub occurrences: Vec<Occurrence>,
     pub build: Build,
+    /// The multi-position block, when the terminal is built as one. A block
+    /// is one physical device and one row, however many pins it has.
+    pub block: Option<BlockInfo>,
 }
 
 impl Row {
@@ -111,6 +132,7 @@ fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
     } else {
         occurrences.iter().map(Occurrence::clamps).sum()
     };
+    let block = block_info(project, first);
     Row {
         name: first.name.clone(),
         level: first.level,
@@ -124,7 +146,23 @@ fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
             links: clamps.saturating_sub(1),
             link: rules.join_link,
         },
+        block,
     }
+}
+
+/// The block of a terminal record, when its definition still exists. A
+/// record that points at a missing definition shows as an ordinary terminal.
+pub fn block_info(project: &Project, t: &Terminal) -> Option<BlockInfo> {
+    let def = project.block_def(t.block?)?;
+    Some(BlockInfo {
+        id: def.id,
+        positions: t.positions.max(1),
+        pins: def.pin_count(),
+        label: strings::block_label(&def, t.positions.max(1)),
+        name: def.name,
+        shape: def.shape,
+        levels: def.levels,
+    })
 }
 
 /// The strip editor rows of a strip. Under the Join rule, records that

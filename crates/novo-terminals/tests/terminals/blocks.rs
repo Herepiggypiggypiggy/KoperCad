@@ -1,0 +1,129 @@
+//! Multi-position blocks in the strip editor and on the connection screen.
+
+use super::*;
+use novo_core::{BlockLevel, BlockShape, TerminalBlockDef, TerminalBlockId};
+
+fn def(name: &str, shape: BlockShape, levels: Vec<BlockLevel>) -> TerminalBlockDef {
+    TerminalBlockDef {
+        id: TerminalBlockId(0),
+        name: name.into(),
+        shape,
+        part: None,
+        levels,
+    }
+}
+
+fn comb() -> TerminalBlockDef {
+    def("Comb 8", BlockShape::Comb, vec![BlockLevel::new("", 1, 7)])
+}
+
+fn stack() -> TerminalBlockDef {
+    def(
+        "Stack 5",
+        BlockShape::Stack,
+        ["L1", "L2", "L3", "N", "PE"]
+            .into_iter()
+            .map(|l| BlockLevel::new(l, 1, 3))
+            .collect(),
+    )
+}
+
+/// A strip -X5 with an ordinary terminal 1, a comb 2 and a stack 3.
+fn strip_with_blocks() -> (Document, DeviceId) {
+    let mut doc = Document::default();
+    let (strip, _) = doc
+        .transact("Draw", |tx| {
+            let strip = tx.add_terminal_strip(tag("-X5"))?;
+            tx.add_terminal(strip, "1")?;
+            let b = tx.add_terminal(strip, "2")?;
+            let c = tx.add_terminal(strip, "3")?;
+            let comb = tx.add_block_def(comb())?;
+            let stack = tx.add_block_def(stack())?;
+            tx.set_terminal_block(b, Some(comb), 1)?;
+            tx.set_terminal_block(c, Some(stack), 1)?;
+            Ok(strip)
+        })
+        .unwrap();
+    (doc, strip)
+}
+
+#[test]
+fn a_block_is_one_row_that_says_what_it_is() {
+    let (doc, strip) = strip_with_blocks();
+    let view = strip_view(doc.project(), strip);
+    assert_eq!(view.rows.len(), 3);
+    assert!(view.rows[0].block.is_none());
+    let comb = view.rows[1].block.as_ref().unwrap();
+    assert_eq!(comb.label, "Comb: 1 in, 7 out (a to g)");
+    assert_eq!((comb.shape, comb.pins), (BlockShape::Comb, 8));
+    let stack = view.rows[2].block.as_ref().unwrap();
+    assert_eq!(stack.label, "Stack: L1 L2 L3 N PE");
+    assert_eq!((stack.levels.len(), stack.pins), (5, 20));
+}
+
+#[test]
+fn a_terminal_whose_definition_was_freed_shows_as_ordinary() {
+    let (mut doc, strip) = strip_with_blocks();
+    let t = doc.project().terminals_of_strip(strip)[1].id;
+    doc.transact("Free", |tx| {
+        tx.set_terminal_block(t, None, 1)?;
+        tx.remove_block_def(TerminalBlockId(1))
+    })
+    .unwrap();
+    let view = strip_view(doc.project(), strip);
+    assert!(view.rows[1].block.is_none());
+    assert!(view.rows[2].block.is_some());
+}
+
+#[test]
+fn the_screen_gets_a_block_column_only_when_a_block_is_on_the_strip() {
+    let (doc, strip) = strip_with_blocks();
+    let text = screen(doc.project(), strip).to_text();
+    assert!(text.contains("Block"), "{text}");
+    assert!(text.contains("Comb: 1 in, 7 out (a to g)"), "{text}");
+    let mut plain = Document::default();
+    let (s, _) = plain
+        .transact("Draw", |tx| {
+            let s = tx.add_terminal_strip(tag("-X1"))?;
+            tx.add_terminal(s, "1")?;
+            Ok(s)
+        })
+        .unwrap();
+    assert!(!screen(plain.project(), s).to_text().contains("Block"));
+}
+
+#[test]
+fn reordering_moves_a_block_as_one_row_and_undo_restores_it() {
+    let (mut doc, strip) = strip_with_blocks();
+    let ids: Vec<_> = doc
+        .project()
+        .terminals_of_strip(strip)
+        .iter()
+        .map(|t| t.id)
+        .collect();
+    doc.transact("Order", |tx| reorder(tx, strip, &[ids[2], ids[0], ids[1]]))
+        .unwrap();
+    let view = strip_view(doc.project(), strip);
+    let shapes: Vec<_> = view
+        .rows
+        .iter()
+        .map(|r| r.block.as_ref().map(|b| b.shape))
+        .collect();
+    assert_eq!(
+        shapes,
+        [Some(BlockShape::Stack), None, Some(BlockShape::Comb)]
+    );
+    doc.undo().unwrap();
+    let view = strip_view(doc.project(), strip);
+    assert!(view.rows[0].block.is_none());
+}
+
+#[test]
+fn renumbering_and_renaming_keep_the_blocks() {
+    let (mut doc, strip) = strip_with_blocks();
+    doc.transact("Rename", |tx| rename(tx, strip, "2", "20").map(|_| ()))
+        .unwrap();
+    doc.transact("Renumber", |tx| renumber(tx, strip)).unwrap();
+    let view = strip_view(doc.project(), strip);
+    assert_eq!(view.rows.iter().filter(|r| r.block.is_some()).count(), 2);
+}

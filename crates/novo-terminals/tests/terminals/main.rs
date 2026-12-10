@@ -108,6 +108,7 @@ fn drops(wires: &[WireId], y: f64, project: &Project) -> Vec<Drop> {
         .collect()
 }
 
+mod blocks;
 mod duplicates;
 use duplicates::*;
 mod placing;

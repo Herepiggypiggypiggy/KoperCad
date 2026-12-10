@@ -253,8 +253,9 @@ impl NovoApp {
 }
 
 /// The strip table's columns, in the order a row writes its cells.
-const STRIP_HEADS: [&str; 11] = [
+const STRIP_HEADS: [&str; 12] = [
     "Terminal",
+    "Block",
     "Kind",
     "Jumper",
     "Bridged to",
@@ -343,6 +344,7 @@ pub(super) fn strip_table(
                                 .context_menu(|ui| row_menu(ui, out));
                         }
                     }
+                    block_cell(ui, row);
                     ui.label(if row.level > 1 {
                         format!(
                             "{}, level {}",
@@ -376,6 +378,32 @@ pub(super) fn strip_table(
             });
     });
     go
+}
+
+/// The block column: what a multi-position terminal is built as, with its
+/// pins and levels on hover. An ordinary terminal shows a dash.
+fn block_cell(ui: &mut egui::Ui, row: &novo_terminals::Row) {
+    match &row.block {
+        None => {
+            ui.weak("-");
+        }
+        Some(b) => {
+            let levels = b
+                .levels
+                .iter()
+                .map(|l| {
+                    if l.label.is_empty() {
+                        format!("{} in, {} out", l.inputs, l.outputs)
+                    } else {
+                        format!("{}: {} in, {} out", l.label, l.inputs, l.outputs)
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            ui.label(&b.label)
+                .on_hover_text(format!("{}\n{} pins\n{levels}", b.name, b.pins));
+        }
+    }
 }
 
 /// The worst wire-end flag (size, ferrule, point full) on the pins of the
@@ -771,6 +799,7 @@ mod tests {
                 links: 0,
                 link: JoinLink::Connector,
             },
+            block: None,
         }
     }
 
@@ -815,6 +844,7 @@ mod tests {
                 wires_external: Vec::new(),
                 pages: Vec::new(),
                 build: String::new(),
+                block: String::new(),
                 spare: false,
             }],
         };
@@ -845,6 +875,7 @@ mod tests {
                 wires_external: vec!["201".into(), "202".into()],
                 pages: Vec::new(),
                 build: String::new(),
+                block: String::new(),
                 spare: false,
             }],
         };
