@@ -101,7 +101,7 @@ jobs:
             cfd=false
             addon=false
             if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
-              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-controllers-addon\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
+              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit)-addon\.sh|scripts/gates/crane-kit\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
               addon=true
             fi
             if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
@@ -246,21 +246,44 @@ jobs:
           path: target/addons/controllers-*.kcaddon
           retention-days: 14
 
+  # The crane kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
+  crane-kit-addon:
+    name: crane kit add-on
+    needs: changes
+    if: needs.changes.outputs.addon == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-crane-kit-addon
+      - run: cargo build --locked -p novo-cli
+      - run: scripts/gates/crane-kit.sh
+      - run: scripts/build-crane-kit-addon.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crane-kit-addon
+          path: target/addons/crane-kit-*.kcaddon
+          retention-days: 14
+
   # One required check for branch protection and the merge leads: green only
   # when lint and every test shard passed.
   linux:
     name: ubuntu-latest
     if: always() && github.event_name != 'schedule'
-    needs: [lint, test, changes, test-cfd, controllers-addon]
+    needs: [lint, test, changes, test-cfd, controllers-addon, crane-kit-addon]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - run: |
-          echo "lint: ${{ needs.lint.result }}, test: ${{ needs.test.result }}, changes: ${{ needs.changes.result }}, cfd: ${{ needs.test-cfd.result }}, controllers add-on: ${{ needs.controllers-addon.result }}"
+          echo "lint: ${{ needs.lint.result }}, test: ${{ needs.test.result }}, changes: ${{ needs.changes.result }}, cfd: ${{ needs.test-cfd.result }}, controllers add-on: ${{ needs.controllers-addon.result }}, crane kit add-on: ${{ needs.crane-kit-addon.result }}"
           [ "${{ needs.lint.result }}" = success ] && [ "${{ needs.test.result }}" = success ] \
             && [ "${{ needs.changes.result }}" = success ] \
             && { [ "${{ needs.test-cfd.result }}" = success ] || [ "${{ needs.test-cfd.result }}" = skipped ]; } \
-            && { [ "${{ needs.controllers-addon.result }}" = success ] || [ "${{ needs.controllers-addon.result }}" = skipped ]; }
+            && { [ "${{ needs.controllers-addon.result }}" = success ] || [ "${{ needs.controllers-addon.result }}" = skipped ]; } \
+            && { [ "${{ needs.crane-kit-addon.result }}" = success ] || [ "${{ needs.crane-kit-addon.result }}" = skipped ]; }
 
   # Decides whether the Windows job runs. Pull requests never get one.
   gate:
