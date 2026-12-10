@@ -53,5 +53,8 @@ the technical file.
 
 - Records are keyed by the function name; renaming a function leaves its records under the old name.
 - Pre-test safe state is "every motor stopped"; drives with STO or brakes (hoist, winch) and the PLC
-  path are not judged yet. Stop category 1 timing is not checked.
+  path are not judged yet.
+- Stop category 1: the pre-test waits the function's stop delay (plus 1 s) before asking for the safe state, so a drawn
+  off-delay is not judged as a stop that did not happen; the printed plan states the delay. It does not measure the
+  delay or check that the drive stopped first (that needs the drive model).
 - Not in the PDF sheets yet; the validation report should join the safety document pack (G9).
