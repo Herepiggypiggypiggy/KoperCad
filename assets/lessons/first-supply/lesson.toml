@@ -1,0 +1,188 @@
+format = 1
+id = "first-supply"
+version = 1
+status = "ready"
+title = "First supply: feeds, potentials and earth"
+title_nl = "Eerste voeding: feeds, potentialen en aarde"
+summary = "Draw a motor feeder from a breaker to a motor, then give it L1, L2, L3 and PE so every wire knows what it carries."
+summary_nl = "Teken een motorgroep van automaat tot motor en geef hem L1, L2, L3 en PE, zodat elke draad weet wat hij voert."
+track = "start"
+order = 13
+level = "beginner"
+minutes = 7
+topics = ["potentials", "feeds", "lead"]
+needs = ["first-wires"]
+next = ["first-reading"]
+project = "@blank"
+finished = "finished.json"
+page = "1"
+explain = "A potential is a named supply such as L1. A feed puts that name on a wire, and every wire joined to it carries it."
+explain_nl = "Een potentiaal is een benoemde voeding zoals L1. Een feed zet die naam op een draad en elke draad die eraan vastzit voert hem."
+
+[[step]]
+id = "intro"
+title = "A feeder with no supply"
+title_nl = "Een motorgroep zonder voeding"
+text = """
+You will draw the power side of a motor starter: breaker, contactor, motor. Then you will say where the power comes from. A {tip:potential} is a named supply such as **L1**; a {tip:feed} puts that name on the page so wires can carry it.
+"""
+text_nl = """
+Je tekent de vermogenskant van een motorstarter: automaat, contactor, motor. Daarna zeg je waar de stroom vandaan komt. Een {tip:potential} is een benoemde voeding zoals **L1**; een {tip:feed} zet die naam op de pagina zodat draden hem kunnen voeren.
+"""
+point = { area = { page = "1", x = 60, y = 28, w = 70, h = 110 } }
+pause = true
+
+[[step]]
+id = "power-parts"
+title = "Place breaker, contactor and motor in a column"
+title_nl = "Plaats automaat, contactor en motor onder elkaar"
+text = """
+Three names, three clicks, all in one column. Facing pins are wired for you, three poles at a time, and each part takes the next free tag of its kind.
+"""
+text_nl = """
+Drie namen, drie klikken, allemaal in één kolom. Pennen die naar elkaar wijzen worden voor je bedraad, drie polen tegelijk, en elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
+"""
+how = [
+  "Tap {key:tool.place}, type **mcb3**, press Enter and click at ring 1.",
+  "Tap {key:tool.place}, type **km3** (the contactor's main contacts), press Enter and click at ring 2.",
+  "Tap {key:tool.place}, type **m3** (the motor), press Enter and click at ring 3. Press {key:edit.escape} when done.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter en klik op ring 1.",
+  "Tik op {key:tool.place}, typ **km3** (de hoofdcontacten van de contactor), druk op Enter en klik op ring 2.",
+  "Tik op {key:tool.place}, typ **m3** (de motor), druk op Enter en klik op ring 3. Druk op {key:edit.escape} als je klaar bent.",
+]
+point = { at = { page = "1", x = 80, y = 52 } }
+note = [
+  { at = { page = "1", x = 80, y = 52 }, text = "1 breaker", text_nl = "1 automaat" },
+  { at = { page = "1", x = 80, y = 84 }, text = "2 contactor", text_nl = "2 contactor" },
+  { at = { page = "1", x = 80, y = 116 }, text = "3 motor", text_nl = "3 motor" },
+]
+expect = { all = [
+  { device = { symbol = "iec/protection/mcb_3p" } },
+  { device = { symbol = "iec/contactors/main_3p" } },
+  { device = { symbol = "iec/motors/motor_3ph" } },
+  { count = { kind = "wire", page = "1", at_least = 6 } },
+] }
+solve = [
+  { place = { symbol = "iec/protection/mcb_3p", page = "1", x = 80, y = 52 } },
+  { place = { symbol = "iec/contactors/main_3p", page = "1", x = 80, y = 84 } },
+  { place = { symbol = "iec/motors/motor_3ph", page = "1", x = 80, y = 116 } },
+]
+
+[[step]]
+id = "feed-by-name"
+title = "Ask for a feed"
+title_nl = "Vraag een feed"
+text = """
+A feed is a part like any other, so it comes from the same place field.
+"""
+text_nl = """
+Een feed is een onderdeel zoals elk ander, dus hij komt uit hetzelfde zoekveld.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed** and press Enter. A feed hangs on your pointer.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed** en druk op Enter. Een feed hangt aan je aanwijzer.",
+]
+demo = [
+  { press = "tool.place" },
+  { type = "feed" },
+  { key = "Enter" },
+]
+point = { ui = "dock.place" }
+expect = { tool = "place" }
+solve = [ { command = "tool.place", arg = "feed" }, { key = "Enter" } ]
+
+[[step]]
+id = "row"
+title = "Drag a row of three"
+title_nl = "Sleep een rij van drie"
+text = """
+Three phases need three supplies side by side, one per pole. A drag places the whole row at the pole spacing and names it **L1**, **L2**, **L3** in order.
+"""
+text_nl = """
+Drie fasen hebben drie voedingen naast elkaar nodig, één per pool. Eén sleepbeweging plaatst de hele rij op de poolafstand en noemt hem in volgorde **L1**, **L2**, **L3**.
+"""
+how = [
+  "Press the mouse button just above the left top pin of the breaker.",
+  "Drag right to just above its right top pin, so the row covers all three poles, and release.",
+  "Three feeds land, each wired down to its pole. Press {key:edit.escape} to put the feed down.",
+]
+how_nl = [
+  "Druk de muisknop in net boven de linker bovenste pen van de automaat.",
+  "Sleep naar rechts tot net boven de rechter bovenste pen, zodat de rij alle drie de polen dekt, en laat los.",
+  "Drie feeds landen, elk met een draad omlaag naar zijn pool. Druk op {key:edit.escape} om de feed los te laten.",
+]
+demo = [
+  { drag = { from = { at = { page = "1", x = 80, y = 36 } }, to = { at = { page = "1", x = 96, y = 36 } } } },
+  { press = "edit.escape" },
+]
+point = { at = { device = "-F1", pin = "1" } }
+note = [ { at = { device = "-F1", pin = "5" }, text = "Release above this pole", text_nl = "Laat los boven deze pool" } ]
+expect = { count = { kind = "feed", page = "1", at_least = 3 } }
+solve = [ { feed_row = { names = ["L1", "L2", "L3"], page = "1", x = 80, y = 36 } } ]
+
+[[step]]
+id = "earth"
+title = "Put an earth feed on the motor"
+title_nl = "Zet een aardefeed op de motor"
+text = """
+The motor frame must be earthed. Place a feed above the motor's **PE** pin: the pin tells the feed what it is, so it is named **PE** and drawn with the earth symbol.
+"""
+text_nl = """
+Het motorframe moet geaard worden. Plaats een feed boven de **PE**-pen van de motor: de pen vertelt de feed wat hij is, dus hij heet **PE** en krijgt het aardsymbool.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed** and press Enter.",
+  "Click just above the **PE** pin of the motor, at the right end of its top row of pins.",
+  "Press {key:edit.escape} to put the feed down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed** en druk op Enter.",
+  "Klik net boven de **PE**-pen van de motor, aan het rechtereinde van zijn bovenste rij pennen.",
+  "Druk op {key:edit.escape} om de feed los te laten.",
+]
+point = { at = { device = "-M1", pin = "PE" } }
+expect = { potential_kind = { kind = "protective_earth", page = "1" } }
+solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 100 } } ]
+
+[[step]]
+id = "where-it-goes"
+title = "See where L1 goes"
+title_nl = "Zie waar L1 heen gaat"
+text = """
+On a busy page you want to know what a supply reaches. One menu entry lights every wire and pin that carries it.
+"""
+text_nl = """
+Op een drukke pagina wil je weten wat een voeding bereikt. Eén menukeuze verlicht elke draad en pen die hem voert.
+"""
+how = [
+  "Right-click the left feed, **L1**.",
+  "Choose “Show where it goes”. Every wire and pin on the L1 potential lights up.",
+]
+how_nl = [
+  "Klik met de rechtermuisknop op de linker feed, **L1**.",
+  "Kies “Show where it goes”. Elke draad en pen op de potentiaal L1 licht op.",
+]
+demo = [
+  { move = { at = { feed = "L1" } } },
+  { right_click = true },
+]
+point = { at = { feed = "L1" } }
+pause = true
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Above the breaker are **L1**, **L2** and **L3**, each wired down to one pole, and **PE** sits on the motor's earth pin. Every wire now knows its potential, so lists, checks and the live view can use it.
+Next: read a finished starter.
+"""
+text_nl = """
+Boven de automaat staan **L1**, **L2** en **L3**, elk met een draad omlaag naar één pool, en **PE** zit op de aardpen van de motor. Elke draad kent nu zijn potentiaal, zodat lijsten, controles en de live-weergave hem kunnen gebruiken.
+Hierna: een afgemaakte starter lezen.
+"""
+pause = true

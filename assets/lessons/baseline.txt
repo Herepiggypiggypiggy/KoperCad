@@ -24,6 +24,10 @@ emc-fix-it early missing done partial done done missing done partial n/a
 emc-net-classes early missing partial partial done done missing done partial missing
 emc-on-the-plate early missing partial done done done missing done partial n/a
 enclosure-door-and-depth ready missing partial done done done missing done done done
+first-parts ready done done done done done done done done n/a
+first-reading ready done done done done done missing done done n/a
+first-supply ready done done done partial partial done done done n/a
+first-wires ready done done done done done done done done n/a
 generated-pages early missing done missing done done missing done partial n/a
 handover-package early done partial done done done missing done partial missing
 heat-and-sizing ready missing missing done done done missing done done done
@@ -39,10 +43,10 @@ panel-labels ready missing partial missing done done n/a done done done
 panel-plate-drawing ready missing done done done done missing done done done
 parts-library early missing done missing missing missing done done partial n/a
 pdf-export early missing done missing partial partial missing done partial n/a
-placing-parts early missing done partial done done done done partial n/a
+placing-parts retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 plc-io early missing done partial done done done done partial missing
 plc-panel ready missing partial done done done done done done done
-potentials early missing done done partial partial done done partial missing
+potentials retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 predict-the-starter early missing partial missing done done done done partial n/a
 protection-and-single-line early done done done partial partial missing done partial done
 rails-and-ducts ready missing partial done done done missing done done done
@@ -65,7 +69,7 @@ wire-list-and-bom early missing partial missing partial partial missing done par
 wire-numbers early missing done partial done done done done partial done
 wire-routing ready missing done done done done missing done done done
 wire-test early missing partial done done done n/a done partial done
-wiring-modes early missing done done done done done done partial n/a
+wiring-modes retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 work-cards early done partial done done done missing done partial done
 workshop-pack early done done done done done missing done partial done
 your-project-file early done done done partial partial missing done partial n/a

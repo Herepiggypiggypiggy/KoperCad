@@ -1,7 +1,9 @@
 format = 1
 id = "potentials"
 version = 1
-status = "early"
+status = "retired"
+replaced_by = "first-supply"
+retired_reason = "Rewritten from scratch on the current wiring, place library and blank page (Lead 101)"
 title = "Potentials and feeds"
 title_nl = "Potentialen en voedingen"
 summary = "Give a motor feeder its supply with a row of feeds and an earth."

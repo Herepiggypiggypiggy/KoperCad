@@ -4,12 +4,20 @@
 # The plan behind the paths is docs/design/lesson-plan.md.
 
 [[path]]
+id = "lea-101"
+title = "Lead 101: First hour"
+title_nl = "Lead 101: Eerste uur"
+summary = "Start here. Place parts by name, wire them three ways, give a motor feeder its supply, then read a finished starter."
+summary_nl = "Begin hier. Plaats onderdelen bij naam, bedraad ze op drie manieren, geef een motorgroep zijn voeding en lees dan een afgemaakte starter."
+lessons = ["first-parts", "first-wires", "first-supply", "first-reading"]
+
+[[path]]
 id = "first-hour"
 title = "First hour"
 title_nl = "Eerste uur"
 summary = "Anyone new: place parts, wire them, give them a supply, draw a motor starter, follow its contacts, watch it run."
 summary_nl = "Voor wie nieuw is: onderdelen plaatsen, bedraden, voeden, een motorstarter tekenen, contacten volgen, laten draaien."
-lessons = ["placing-parts", "wiring-modes", "potentials", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
+lessons = ["first-parts", "first-wires", "first-supply", "first-reading", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
 
 [[path]]
 id = "draftsperson"

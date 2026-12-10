@@ -1,0 +1,87 @@
+@title Lesson walk: first-parts
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text First parts
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-name-breaker
+check_layout
+key q
+wait 5
+text mcb
+wait 3
+key Enter
+wait 8
+wait 20
+shot 03-drop-breaker
+check_layout
+click_sheet 100 60
+wait 8
+key Escape
+wait 20
+shot 04-name-button
+check_layout
+key q
+wait 12
+text pb
+wait 8
+key Enter
+wait 14
+click_sheet 100 92
+wait 14
+key Escape
+wait 14
+wait 20
+shot 05-name-coil
+check_layout
+key q
+wait 12
+text coil
+wait 8
+key Enter
+wait 14
+click_sheet 100 124
+wait 14
+key Escape
+wait 14
+wait 20
+shot 06-open-panel
+check_layout
+move 400 300
+key_down q
+wait_s 1
+shot library
+key_up q
+wait 10
+key Escape
+wait 20
+shot 07-spare-button
+check_layout
+key q
+wait 5
+key 8
+wait 5
+key r
+wait 5
+click_sheet 160 92
+wait 8
+key Escape
+wait 20
+shot 08-undo-spare
+check_layout
+key ctrl+z
+wait 20
+shot 09-done
+check_layout
+wait 25
+shot end
+check_layout
