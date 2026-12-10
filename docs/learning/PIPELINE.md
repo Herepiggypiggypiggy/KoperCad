@@ -22,7 +22,7 @@ is rebuilt rather than frozen, and a clean way to withdraw one.
 | teaching | Every action step has `how` lines plus a pointer, hints or a prediction |
 | checks | Every action step has an `expect` (or a prediction) that ticks when the learner really did it |
 | scripted | Every action step has a `solve`, or a `manual` reason, so the replay gate and "Show me how" can run it |
-| finished | A lesson with three or more actions has a `finished` version to compare with |
+| finished | A lesson with three or more actions has a `finished` version to compare with (`n/a` for a fault-finding lesson, which plants its fault in the live view and leaves the drawing as it was) |
 | dutch | Title, summary, every step title, text and `how` line has a Dutch twin |
 | current | `status = "ready"` (not early, draft or retired) |
 
