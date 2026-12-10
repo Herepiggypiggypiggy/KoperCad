@@ -124,6 +124,7 @@ pub(super) enum Leaving {
     FillingExample,
     VentilationExample,
     WaterExample,
+    HallExample,
     CraneTemplate,
     PumpTemplate,
     MccTemplate,
@@ -163,6 +164,8 @@ pub struct NovoApp {
     pub(super) window_title: String,
     /// Opened on the first frame, so errors show in the window.
     pub(super) open_on_start: Option<PathBuf>,
+    /// A lesson to start on the first frame (`--lesson <id>`).
+    pub(super) lesson_on_start: Option<String>,
     /// The first frame has run its start-up work.
     pub(super) started: bool,
     /// The theme and density last applied to the egui context.

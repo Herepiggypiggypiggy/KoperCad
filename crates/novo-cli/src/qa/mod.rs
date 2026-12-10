@@ -16,7 +16,7 @@ use crate::{Failure, exit};
 mod checks;
 mod report;
 mod runner;
-mod scenario;
+pub(crate) mod scenario;
 mod steps;
 #[cfg(test)]
 mod tests;

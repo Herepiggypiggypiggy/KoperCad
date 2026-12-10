@@ -1,0 +1,978 @@
+[[article]]
+id = "SD-3P-40A"
+description = "Switch-disconnector 3 pole, 40 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 40.0
+
+[[article]]
+id = "SD-3P-63A"
+description = "Switch-disconnector 3 pole, 63 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 9.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 63.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "SD-3P-125A"
+description = "Switch-disconnector 3 pole, 125 A, lockable handle"
+size = [90.0, 150.0, 100.0]
+loss_w = 25.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 125.0
+
+[[article]]
+id = "CABLE-5G35"
+description = "Power cable 5G35 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G16"
+description = "Power cable 5G16 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MPCB-20-25A"
+description = "Motor protection circuit breaker, 20 to 25 A"
+size = [55.0, 97.0, 97.0]
+loss_w = 12.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 25.0
+
+[[article]]
+id = "CONT-3P-25A-24VDC"
+description = "Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 25.0
+poles = 3.0
+rated_power_kw = 11.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MOTOR-11KW-4P-IE3"
+description = "Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals"
+size = [260.0, 220.0, 400.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 21.5
+rated_power_kw = 11.0
+
+[[article]]
+id = "CABLE-7G6"
+description = "Motor cable 7G6 mm² (6 cores and PE for star-delta)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G1.5-SCREENED"
+description = "Motor cable 4G1.5 mm², screened, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G6-SCREENED"
+description = "Motor cable 4G6 mm² plus screen, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[device]]
+tag = "=PHM+CAB-Q0"
+description = "Main switch 125 A"
+article = "SD-3P-125A"
+
+[[device]]
+tag = "=PHM+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=PHM+CAB-G1"
+description = "24 V DC power supply"
+catalog = ["Generic", "GEN-PSU-24V20A"]
+
+[[device]]
+tag = "=PHM+CAB-Q11"
+description = "Conveyor 1 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K11"
+description = "Conveyor 1 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M11"
+description = "Conveyor 1"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S111"
+description = "Conveyor 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S112"
+description = "Conveyor 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H11"
+description = "Conveyor 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q12"
+description = "Conveyor 2 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K12"
+description = "Conveyor 2 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M12"
+description = "Conveyor 2"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S121"
+description = "Conveyor 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S122"
+description = "Conveyor 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H12"
+description = "Conveyor 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q13"
+description = "Conveyor 3 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K13"
+description = "Conveyor 3 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M13"
+description = "Conveyor 3"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S131"
+description = "Conveyor 3 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S132"
+description = "Conveyor 3 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H13"
+description = "Conveyor 3 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q14"
+description = "Conveyor 4 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K14"
+description = "Conveyor 4 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M14"
+description = "Conveyor 4"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S141"
+description = "Conveyor 4 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S142"
+description = "Conveyor 4 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H14"
+description = "Conveyor 4 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q15"
+description = "Conveyor 5 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K15"
+description = "Conveyor 5 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M15"
+description = "Conveyor 5"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S151"
+description = "Conveyor 5 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S152"
+description = "Conveyor 5 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H15"
+description = "Conveyor 5 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q16"
+description = "Conveyor 6 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K16"
+description = "Conveyor 6 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M16"
+description = "Conveyor 6"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S161"
+description = "Conveyor 6 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S162"
+description = "Conveyor 6 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H16"
+description = "Conveyor 6 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q17"
+description = "Conveyor 7 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K17"
+description = "Conveyor 7 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M17"
+description = "Conveyor 7"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S171"
+description = "Conveyor 7 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S172"
+description = "Conveyor 7 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H17"
+description = "Conveyor 7 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q18"
+description = "Extraction fan 1 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB-K18"
+description = "Extraction fan 1 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M18"
+description = "Extraction fan 1"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB-S181"
+description = "Extraction fan 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S182"
+description = "Extraction fan 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H18"
+description = "Extraction fan 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q19"
+description = "Extraction fan 2 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB-K19"
+description = "Extraction fan 2 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M19"
+description = "Extraction fan 2"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB-S191"
+description = "Extraction fan 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S192"
+description = "Extraction fan 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H19"
+description = "Extraction fan 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q20"
+description = "Extraction fan 3 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB-K20"
+description = "Extraction fan 3 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M20"
+description = "Extraction fan 3"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB-S201"
+description = "Extraction fan 3 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S202"
+description = "Extraction fan 3 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H20"
+description = "Extraction fan 3 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q21"
+description = "Extraction fan 4 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB-K21"
+description = "Extraction fan 4 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M21"
+description = "Extraction fan 4"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB-S211"
+description = "Extraction fan 4 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S212"
+description = "Extraction fan 4 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H21"
+description = "Extraction fan 4 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q22"
+description = "Process pump 1 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K22"
+description = "Process pump 1 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+CAB-U22"
+description = "Process pump 1 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=PHM+FLD-M22"
+description = "Process pump 1"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S221"
+description = "Process pump 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S222"
+description = "Process pump 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H22"
+description = "Process pump 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q23"
+description = "Process pump 2 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K23"
+description = "Process pump 2 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+CAB-U23"
+description = "Process pump 2 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=PHM+FLD-M23"
+description = "Process pump 2"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S231"
+description = "Process pump 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S232"
+description = "Process pump 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H23"
+description = "Process pump 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q24"
+description = "Process pump 3 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K24"
+description = "Process pump 3 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+CAB-U24"
+description = "Process pump 3 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=PHM+FLD-M24"
+description = "Process pump 3"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S241"
+description = "Process pump 3 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S242"
+description = "Process pump 3 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H24"
+description = "Process pump 3 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q25"
+description = "Process pump 4 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K25"
+description = "Process pump 4 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+CAB-U25"
+description = "Process pump 4 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=PHM+FLD-M25"
+description = "Process pump 4"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S251"
+description = "Process pump 4 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S252"
+description = "Process pump 4 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H25"
+description = "Process pump 4 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q26"
+description = "Process pump 5 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K26"
+description = "Process pump 5 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+CAB-U26"
+description = "Process pump 5 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=PHM+FLD-M26"
+description = "Process pump 5"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S261"
+description = "Process pump 5 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S262"
+description = "Process pump 5 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H26"
+description = "Process pump 5 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q27"
+description = "Process pump 6 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=PHM+CAB-K27"
+description = "Process pump 6 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+CAB-U27"
+description = "Process pump 6 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=PHM+FLD-M27"
+description = "Process pump 6"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PHM+CAB-S271"
+description = "Process pump 6 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S272"
+description = "Process pump 6 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H27"
+description = "Process pump 6 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q28"
+description = "Blower 1 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PHM+CAB-K28"
+description = "Blower 1 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-U28"
+description = "Blower 1 frequency drive"
+catalog = ["Generic", "GEN-VFD-7K5"]
+
+[[device]]
+tag = "=PHM+FLD-M28"
+description = "Blower 1"
+catalog = ["Generic", "GEN-MOT-7K5"]
+
+[[device]]
+tag = "=PHM+CAB-S281"
+description = "Blower 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S282"
+description = "Blower 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H28"
+description = "Blower 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q29"
+description = "Blower 2 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PHM+CAB-K29"
+description = "Blower 2 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-U29"
+description = "Blower 2 frequency drive"
+catalog = ["Generic", "GEN-VFD-7K5"]
+
+[[device]]
+tag = "=PHM+FLD-M29"
+description = "Blower 2"
+catalog = ["Generic", "GEN-MOT-7K5"]
+
+[[device]]
+tag = "=PHM+CAB-S291"
+description = "Blower 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S292"
+description = "Blower 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H29"
+description = "Blower 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q30"
+description = "Blower 3 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PHM+CAB-K30"
+description = "Blower 3 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-U30"
+description = "Blower 3 frequency drive"
+catalog = ["Generic", "GEN-VFD-7K5"]
+
+[[device]]
+tag = "=PHM+FLD-M30"
+description = "Blower 3"
+catalog = ["Generic", "GEN-MOT-7K5"]
+
+[[device]]
+tag = "=PHM+CAB-S301"
+description = "Blower 3 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S302"
+description = "Blower 3 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H30"
+description = "Blower 3 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-Q31"
+description = "Blower 4 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PHM+CAB-K31"
+description = "Blower 4 contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-U31"
+description = "Blower 4 frequency drive"
+catalog = ["Generic", "GEN-VFD-7K5"]
+
+[[device]]
+tag = "=PHM+FLD-M31"
+description = "Blower 4"
+catalog = ["Generic", "GEN-MOT-7K5"]
+
+[[device]]
+tag = "=PHM+CAB-S311"
+description = "Blower 4 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB-S312"
+description = "Blower 4 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB-H31"
+description = "Blower 4 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB-S01"
+description = "Emergency stop bay 1"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-S02"
+description = "Emergency stop bay 2"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-S03"
+description = "Emergency stop bay 3"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-S04"
+description = "Emergency stop bay 4"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-S05"
+description = "Emergency stop bay 5"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-S06"
+description = "Emergency stop bay 6"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-S07"
+description = "Emergency stop bay 7"
+article = "ESTOP-22MM-2NC"
+
+[[cable_part]]
+tag = "=PHM-W0"
+article = "CABLE-5G35"
+
+[[cable_part]]
+tag = "=PHM-W11"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W12"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W13"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W14"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W15"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W16"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W17"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W18"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W19"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W20"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W21"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PHM-W22"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W23"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W24"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W25"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W26"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W27"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W28"
+article = "CABLE-4G6-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W29"
+article = "CABLE-4G6-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W30"
+article = "CABLE-4G6-SCREENED"
+
+[[cable_part]]
+tag = "=PHM-W31"
+article = "CABLE-4G6-SCREENED"
