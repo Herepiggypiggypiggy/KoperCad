@@ -302,6 +302,7 @@ impl NovoApp {
             | "terminal.join_duplicates"
             | "terminal.set_kind"
             | "terminal.set_level"
+            | "terminal.set_block"
             | "terminal.set_jumper"
             | "terminal.order_up"
             | "terminal.order_down"

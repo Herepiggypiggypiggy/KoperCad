@@ -255,7 +255,6 @@ impl NovoApp {
 /// The strip table's columns, in the order a row writes its cells.
 const STRIP_HEADS: [&str; 12] = [
     "Terminal",
-    "Block",
     "Kind",
     "Jumper",
     "Bridged to",
@@ -266,6 +265,7 @@ const STRIP_HEADS: [&str; 12] = [
     "Cable",
     "Accepts",
     "State",
+    "Block",
 ];
 
 /// The strip editor's rows as a table: terminal, kind, jumper, the
@@ -344,7 +344,6 @@ pub(super) fn strip_table(
                                 .context_menu(|ui| row_menu(ui, out));
                         }
                     }
-                    block_cell(ui, row);
                     ui.label(if row.level > 1 {
                         format!(
                             "{}, level {}",
@@ -373,6 +372,7 @@ pub(super) fn strip_table(
                         ui.label(accepts).on_hover_text(why);
                     });
                     ui.weak(row.state().label());
+                    block_cell(ui, row);
                     ui.end_row();
                 }
             });
@@ -902,12 +902,12 @@ mod tests {
 
     #[test]
     fn the_wire_and_cable_columns_sit_beside_their_targets() {
-        assert_eq!(STRIP_HEADS.len(), 11);
+        assert_eq!(STRIP_HEADS.len(), 12);
         assert_eq!(STRIP_HEADS[3..5], ["Bridged to", "Internal"]);
         assert_eq!(
             STRIP_HEADS[5..],
             [
-                "Wire in", "External", "Wire out", "Cable", "Accepts", "State"
+                "Wire in", "External", "Wire out", "Cable", "Accepts", "State", "Block"
             ]
         );
     }
