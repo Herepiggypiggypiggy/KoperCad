@@ -60,3 +60,16 @@ wait 40
 shot project-made
 expect "Incoming su"
 check_layout
+# The add-on's part is labelled as the add-on's own data: Parts window > File line.
+key ctrl+k
+text Parts
+wait 10
+key Return
+wait 20
+text KIT-HOIST
+wait 12
+key Down
+wait 8
+expect "Add-on: Kit demo"
+shot part-source-line
+check_layout
