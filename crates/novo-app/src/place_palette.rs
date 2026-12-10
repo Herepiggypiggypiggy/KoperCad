@@ -217,6 +217,7 @@ pub(crate) fn paint_symbol(
             .iter()
             .find(|t| (t.from..t.to).contains(&index))
             .map_or(ink, |t| {
+                // ui-lint: allow colour-literal
                 Color32::from_rgb(t.color[0], t.color[1], t.color[2])
             });
         let stroke = Stroke::new(width, color);
