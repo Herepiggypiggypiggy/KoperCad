@@ -60,5 +60,5 @@ A kit that is not installed leaves no trace in the UI. A project made with the k
 ## Open questions
 
 - Decided (2026-12-10): the wizard is declarative and calls core generators. The wizard manifest has an optional `engine` field reserved for a later sandboxed wasm step (host API 1 already runs sandboxed engines), so adding code later does not break kits written now.
-- Which API number (3) and whether old `requires_app` ranges stay valid.
+- Decided: all seven kinds are add-on API 3 (`manifest::API_VERSION` 2 to 3; `MIN_API_VERSION` stays 1; the wasm `HOST_API_VERSION` stays 1). A manifest using a kind under `api_version` below 3 is refused with the same message style as the API 2 panel kinds, and an older program refuses an API 3 add-on whole. The first host PR bumps the constant; later kind PRs reuse 3 (no further bump until the set is frozen). Existing add-ons and `requires_app` ranges are unaffected.
 - Signing: the real KoperVonk key is still not made (see addons-signing.md); the kit ships unsigned until then.
