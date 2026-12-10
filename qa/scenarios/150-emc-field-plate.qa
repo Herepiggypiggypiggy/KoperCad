@@ -13,8 +13,6 @@ wait 30
 expect "Indicative model"
 shot plate-field-overview
 check_layout
-click_text "Exposure map" #1
-wait 15
 # The legend starts folded to its title; open it with its arrow (at 1920x1080 it starts open, see 150b).
 click 237 652
 wait 10
