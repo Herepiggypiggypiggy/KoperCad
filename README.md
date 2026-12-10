@@ -13,11 +13,16 @@ carries the design from the first schematic to the workshop:
 - **Route the wires** through the ducts and get real cut lengths.
 - **See the heat and the airflow** before anything is built: heat field, hot spots, fans, vents and streamlines.
 - **Simulate live**: watch contactors, timers, lamps and motors behave, and try fault scenarios.
-- **Check the design** against selected IEC 60204-1, NFPA 79 and UL 508A rules, with wire sizing and protection.
+- **Check the design** against selected IEC 60204-1, NFPA 79 and UL 508A rules, with wire sizing, protection
+  and selectivity, motor starting, short-circuit levels and transformers.
+- **Design safety functions**: a requirements specification per function, performance level estimates, safe
+  distance and interlock checks, and a validation plan with simulated fault-injection pre-tests.
 - **Hand over**: drawing set, parts list, wire list, terminal and cable plans, and a workshop pack with cut
   list, labels and drilling template.
 - **Ask Claude** (with your own API key) to build or edit circuits: it writes the connections and KoperCAD
   places and routes them.
+- **Learn inside the program**: lessons that check your work, planted-fault repair exercises and design
+  reviews of flawed example projects.
 
 <p align="center">
   <img src="docs/images/kopercad-cfd-airflow.webp" alt="KoperCAD: airflow through a packed cabinet, seen from low down. Streamlines run from a filter fan at the bottom to a grille at the top right, over a heat cloud with the hot transformer and drives glowing" width="760">
@@ -50,16 +55,16 @@ carries the design from the first schematic to the workshop:
 
 ## Status
 
-**Pre-release.** The code base is large (about 795,000 lines of Rust in 43 crates, 9,000+ test functions) and
+**Pre-release.** The code base is large (about 870,000 lines of Rust in 44 crates, 10,000+ test functions) and
 most of the planned areas exist in the program. The latest release candidate is `0.1.0-rc16` (installer, portable
-zip and checksums on the Releases page, rebuilt often, so the number moves); `v0.1.0` has **not** been tagged. The project is not yet a daily
+zip and checksums on the Releases page; the number moves); `v0.1.0` has **not** been tagged. The project is not yet a daily
 driver for professional work, and we say so in the weaknesses section rather than hide it. A written plan to
 get from here to "ready for daily use" exists (finish, consistency and Windows verification, rather than
 more engines); it is summarised under "Roadmap".
 
 Verified by automation on every pull request (Linux): `cargo fmt`, `cargo clippy -D warnings`, the whole
 workspace test suite, and a UI scenario harness that drives the real program at 1366x768 and 1920x1080
-(about 1,300 scenario files under `qa/scenarios`). The Windows job builds and tests on pushes to main and
+(about 1,500 scenario files under `qa/scenarios`). The Windows job builds and tests on pushes to main and
 nightly.
 
 ## What exists today, and where to find it
@@ -77,20 +82,24 @@ nightly.
 | Parts | Catalogue you fill by importing maker data (nothing is bundled), assignment with a fit check, bulk edit | Parts window, Assign parts |
 | Reports and output | Contents, parts list, device list, wire list, terminal and cable diagrams, I/O list as generated pages; vector PDF with bookmarks and links; Excel and CSV; Dutch for the reports and the assembly checklist | Reports menu, File > Export |
 | Workshop output | Cut list, ferrule table, labels, assembly checklist, drilling template and full-size plate | Reports menu, handover export (File > Export) |
-| Checks | Design checks with severity and location, a subset of IEC 60204-1, NFPA 79 and UL 508A rules, protection curves and selectivity, wire and cable sizing, functional safety (ISO 13849-1 estimate) | Issues panel, Check menu |
-| Cabinet | Mounting plate, rails and ducts, "Place all", clash checks, enclosure sizing, door parts, drill rows, duct-routed wire lengths | Cabinet workspace |
+| Checks | Design checks with severity and location, a subset of IEC 60204-1, NFPA 79 and UL 508A rules, wire and cable sizing, per-device short-circuit and earth-fault levels, transformer regulation, inrush and vector groups | Issues panel, Check menu |
+| Protection | Protection curves, the Protection map with current and time selectivity (electronic trip units, delay up to Icw), starter coordination from maker pair data | Check menu, Reports > Single-line diagram |
+| Functional safety | Safety functions linked to their devices and fail-safe PLC modules, requirements specification per function checked against the design, ISO 13849-1 performance level estimate with wear-out life and test interval, safe distance and interlock checks, safe stop from the drive simulation, response time summed from the parts, validation plan with simulated fault-injection pre-tests, Dutch safety documentation pack (PDF, CSV exchange) | Safety functions, handover export |
+| Cabinet | Mounting plate, rails and ducts, "Place all", clash checks, enclosure sizing, door parts, drill rows, busbars, cable entries, multi-section cabinets, duct-routed wire lengths | Cabinet workspace |
 | 3D view | Orbit, measure, align, section plane, walls, roof, floor and extra plates, wire runs, device shapes | Cabinet workspace, 3D view |
 | Heat and airflow | Heat field in the cabinet (2D and 3D), hot spots, compare, move-and-solve, per-face surface maps (Faces menu with Peel and Section), held colour scale saved in the project | Heat strip in the Cabinet and 3D views, Faces menu |
 | EMC | Rule engine: 11 of the 20 planned rules built, findings go to the Issues panel | Check menu |
-| Live simulation | Coils, contacts, timers, lamps and motors animate; motor start estimate; fault scenarios; frequency drive, motor and crane/machine models | Simulate menu, `Shift+L` |
+| Live simulation | Coils, contacts, timers, lamps and motors animate; fault scenarios, including dead or stuck PLC channels; motor starting methods (direct, star-delta with changeover spike, voltage dip on every branch); frequency drive, motor and crane/machine models; custom device behaviour with Cogs (idea and file format by the GitHub user thetooth) | Simulate menu, `Shift+L`, Simulate > Cogs |
 | Revisions | Issue a revision, freeze and lock pages, compare two revisions, restore a page or the project | File > Revisions |
 | Commissioning | Check list, punch list with photos and signatures, field mode with redlines | Commissioning mode |
 | Ask Claude | An assistant that edits the project through the same command path as you (so undo works). It writes the connections; KoperCAD places and routes. It can edit existing pages, build multi-page machines with cross references, PLC pages, terminal strips and cable plans, and lay out the cabinet from the schematic. Needs your own Anthropic API key; nothing is sent unless you use it | Help > Ask Claude |
-| Learn | 33 lessons that run inside the program and check your work (10 finished, the rest marked "Early access") | Start screen, Help |
-| Import / scripting | DXF export, DXF as an underlay, STEP import for parts, spreadsheet import, `kopercad-cli`, Python module, add-on packages (`.kcaddon`) | File > Import, `kopercad-cli`, `import kopercad` |
+| Learn | More than 70 lessons that run inside the program and check your work, grouped into tracks and a ladder of programmes (Lead, Tin, Aluminium, Koper). Fault-finding lessons plant a fault in the live circuit; a Design review window opens a flawed example project, takes your findings and grades them. The Lead programme is written first; lessons marked "Early access" run but are not finished | Start screen, Learn, Help |
+| Import / scripting | DXF export, DXF as an underlay, STEP import for parts, spreadsheet import, `kopercad-cli`, Python module | File > Import, `kopercad-cli`, `import kopercad` |
+| Add-ons | Optional features in `.kcaddon` packages, installed on demand and never bundled with the installer: per user, offline, signed or explicitly trusted, run in a sandbox. The first is the controller add-on (Radio panel for the live view); a crane kit and a PLC and controllers kit are designed | File > Add-ons (Ctrl+K "Add-ons"), `kopercad-cli addons`, [`docs/design/addons.md`](docs/design/addons.md) |
 
-Shipped example projects (motor starter, MCC, crane, pump station, PLC, door and more) are on the start
-screen under **Open example**, and under **File > New from template** for the crane, pump station and
+Shipped example projects (motor starter, motor control centre, crane, pump station, PLC cabinet, conveyor
+line, bottle filling line, ventilation unit, water treatment plant, a seven-section site plant and more) are
+on the start screen under **Open example**, and under **File > New from template** for the crane, pump station and
 motor control centre generators.
 
 More detail: [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (what the beta contains and does not),
@@ -132,9 +141,9 @@ iterating, and run `scripts/free-disk.sh` when disk runs low.
 
 **Using it without building:** the installer (`KoperCAD-0.1.0-setup.exe`, per user, no admin prompt) or
 the portable zip are on the Releases page; check them against `SHA256SUMS`. The binaries are not
-code-signed, so Windows SmartScreen warns on first start ("More info", "Run anyway"). An `experimental`
-pre-release is rebuilt every two hours when main or an open pull request has changed (main plus all open
-pull requests merged in order); `scripts/setup-new-pc.ps1` sets up a "KoperCAD (latest)" shortcut that
+code-signed, so Windows SmartScreen warns on first start ("More info", "Run anyway"). An unverified
+`experimental` pre-release (main plus open pull requests merged in order) is built when a maintainer starts
+the workflow by hand, not on a timer; `scripts/setup-new-pc.ps1` sets up a "KoperCAD (latest)" shortcut that
 follows it. Building on your own PC: [`docs/LOCAL-BUILDS.md`](docs/LOCAL-BUILDS.md).
 
 ## Architecture
@@ -163,28 +172,24 @@ Each crate's owner and one-line purpose are in [`CLAUDE.md`](CLAUDE.md). The des
 
 ## In progress now
 
-Work in flight as of 2026-12-04. Some of this is merged, some is in open pull requests.
+Work in flight as of 2026-12-10. Some of this is merged, some is in open pull requests.
 
-- **App crate restructure.** `novo-app` is about a third of the code and grew as one big `NovoApp` struct.
-  It is being split into per-area folders (`app/parts/`, `app/bench/`, `app/pdf/`, ...), the state is being
-  grouped into sub-structs, and shared pieces move into their own crates (`novo-wiring`, `novo-scene3d`,
-  `novo-util`). No behaviour change; the aim is faster builds and code a new contributor can find their way in.
-- **Claude integration.** The root cause of poor assistant builds was that the model drew blind. The fix
-  adopted: Claude writes connections only (`build_circuit`), KoperCAD places and routes; a `view_page`
-  picture tool, a program-computed score and a benchmark harness exist. Multi-page builds and page editing
-  are merged. Open: a batch edit tool and a higher request limit, automatic wire numbering and design-check
-  feedback after edits, a fix for "no symbol with id" when applying a change set, and prompt rules for exact
-  names and page counts.
-- **Cabinet wiring from the schematic.** Routing through ducts with wires leaving terminals across the
-  device edge, incoming supply terminals and supply cable on the motor-starter example, **real phase
-  potentials** (L1, L2, L3, N, PE, DC+, 0 V declared at the source: drives, supplies, transformers, PLC
-  outputs) instead of guesses from pin names, wire sizing from real load current, and the cabinet wire
-  drawing with lanes, potential colours, widths and hover in 2D and 3D. These are open pull requests.
-- **3D heat view with all enclosure faces.** Surface maps for the walls, door, roof, floor and now the rear
-  wall behind the plate, Peel and Section to look inside from any side, a colour scale held in the project.
-- **Fixes for high-DPI grid dots and for circuits placed from a macro landing off the grid.**
-- **Readiness work.** A shared UI kit and window framework so that windows, controls and menus behave the
-  same everywhere, one project tree for pages and cabinet items, and a quieter policy for problem markers.
+- **Learning programme.** A university-style curriculum written from scratch in four programmes: Lead, Tin,
+  Aluminium and Koper ([`docs/learning/CURRICULUM.md`](docs/learning/CURRICULUM.md)), with a lesson
+  pipeline that checks claims, drift and screenshots. The first Lead lessons exist.
+- **Functional safety.** The safety-circuit library, wiring checks (channels, feedback, reset bypass) and
+  simulation with Cogs relays, on top of the merged safety function link and validation.
+- **Power design.** Selectivity maps, braking and DC bus, earthing systems, harmonics and metering, on the
+  same pattern as the motor-start and short-circuit work already merged.
+- **Add-ons.** The add-on manager is merged; crane simulation and PLC features are designed as kit add-ons
+  that install on demand ([`docs/design/crane-kit.md`](docs/design/crane-kit.md),
+  [`docs/design/plc-kit.md`](docs/design/plc-kit.md)).
+- **Example projects.** A pipeline with gates and a scorecard keeps shipped examples honest; larger plants,
+  multi-section cabinets and projects with planted defects are being added.
+- **Windows verification.** An install test on a real Windows PC and an installer that replaces an earlier
+  install; real-GPU frame times and long soak runs are still open.
+- **Readiness work.** A shared UI kit and window framework, one project tree for pages and cabinet items,
+  and a quieter policy for problem markers.
 
 ## Weaknesses and limits
 
@@ -210,7 +215,7 @@ Plainly, in rough order of importance:
    model `claude-opus-5-5`, 2026-12-04): 20 of 28 passed and the mean program score of the 22 scored
    prompts was 91.9 out of 100. Edits are strong (14 of 16 passed); whole-circuit creation is weak (6 of 12).
    Failures were mostly the step limit on large builds, not running the checks after the last edit, and one
-   engine bug in how draft steps refer to new symbols (a fix is in an open pull request). It costs real
+   engine bug in how draft steps refer to new symbols. It costs real
    money per prompt on your own key. It is a single run per prompt, so expect about one prompt of noise.
 7. **Parts library is empty by design.** It holds only what you import. No maker catalogues or other vendors'
    data are bundled; wire routing treats parts without terminal data as footprints.
@@ -222,14 +227,14 @@ Plainly, in rough order of importance:
    nearest ducts and rail channels, so lengths can differ slightly from an exhaustive search.
 10. **Not built.** Symbol editor, label printer drivers (label CSV and PDF exist), several people editing at
     once, automatic updates, nine of the twenty EMC rules, a verified ISO 13849 table, a custom symbol folder, and automatic jumper numbering choices.
-11. **Quality process is young.** About 1,300 UI scenarios exist and a few are known to fail on main;
+11. **Quality process is young.** About 1,500 UI scenarios exist; a few are known to fail on main and
     hundreds of feature-test rows were still untested at the last count.
 
 ## Roadmap
 
 The detailed roadmap is [`docs/ROADMAP.md`](docs/ROADMAP.md). Foreseeable direction, in order:
 
-1. **Daily-use readiness** (planned about 12 weeks): one UI kit and window framework, one project tree,
+1. **Daily-use readiness:** one UI kit and window framework, one project tree,
    simulation panels with a common contract (heat and airflow in one place), a quiet problem-marker policy,
    Windows verification on real machines, onboarding. Then a tagged `v0.1.0`.
 2. **Release hardening:** code signing, installer auto-update, a real signing key for add-ons.
@@ -290,8 +295,10 @@ you may use, change and distribute the program freely, and commercial applicatio
 | `docs/` | Index in `docs/README.md`: design, manual, models and their validation |
 | `docs/DESIGN.md`, `docs/design/` | How the program is meant to work, per feature |
 | `qa/scenarios/` | UI scenarios the test harness drives in the real program |
-| `assets/` | Branding and lessons |
-| `addons/` | Controller add-ons and trusted keys |
+| `assets/` | Branding, icons and what's-new entries |
+| `addons/` | The controller add-on and trusted publisher keys |
+| `examples/` | Shipped example projects |
+| `assets/lessons/` | Lesson files, tracks and programmes |
 | `packaging/`, `scripts/` | Installer, launchers, build and CI helpers |
 | `handoff/` | Per-workstream hand-over files |
 | `RELEASE_NOTES.md` | What the current pre-release contains and what it does not |
