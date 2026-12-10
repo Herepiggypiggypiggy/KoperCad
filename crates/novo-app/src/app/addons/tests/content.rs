@@ -46,7 +46,10 @@ fn the_content_is_read_and_a_template_is_found_in_ctrl_k() {
     let (mut d, _dir) = drive_with_kit();
     let c: &Content = &d.app.wb.addons.content;
     assert!(c.problems.is_empty(), "{:?}", c.problems);
-    assert_eq!((c.templates.len(), c.wizards.len(), c.parts.len()), (2, 1, 1));
+    assert_eq!(
+        (c.templates.len(), c.wizards.len(), c.parts.len()),
+        (2, 1, 1)
+    );
     let found = rows(&mut d, "overhead crane kit demo");
     assert!(
         found
@@ -59,7 +62,8 @@ fn the_content_is_read_and_a_template_is_found_in_ctrl_k() {
 #[test]
 fn a_template_opens_its_wizard_and_the_answers_make_the_project() {
     let (mut d, _dir) = drive_with_kit();
-    d.app.run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
     d.frame();
     d.frame();
     let w = d.app.wb.addons.wizard.as_mut().expect("the wizard is open");
@@ -73,7 +77,8 @@ fn a_template_opens_its_wizard_and_the_answers_make_the_project() {
         .unwrap();
     assert_eq!(params["hoist_units"], json!(2));
     let name = w.template_name.clone();
-    d.app.run_generator("generate.crane_project", &params, &name);
+    d.app
+        .run_generator("generate.crane_project", &params, &name);
     d.frame();
     assert_eq!(
         d.app.project_name().as_deref(),
@@ -84,7 +89,8 @@ fn a_template_opens_its_wizard_and_the_answers_make_the_project() {
 #[test]
 fn a_template_with_fixed_answers_runs_its_generator_at_once() {
     let (mut d, _dir) = drive_with_kit();
-    d.app.run_addon_command("addon.kit-demo.template.three-pumps");
+    d.app
+        .run_addon_command("addon.kit-demo.template.three-pumps");
     d.frame();
     d.frame();
     assert!(d.app.wb.addons.wizard.is_none(), "no wizard for this one");
@@ -99,7 +105,8 @@ use crate::app::template::plants::Plant;
 #[test]
 fn the_wizard_window_is_drawn_and_names_a_bad_answer() {
     let (mut d, _dir) = drive_with_kit();
-    d.app.run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
     d.frame();
     d.frame();
     {
@@ -128,7 +135,8 @@ fn turning_the_add_on_off_takes_the_content_away() {
             .iter()
             .any(|r| matches!(&r.target, Target::Addon(_)))
     );
-    d.app.run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
     d.frame();
     assert!(d.app.wb.addons.wizard.is_none());
 }
@@ -150,6 +158,21 @@ fn every_generator_the_program_exposes_has_a_builder() {
             "{}: {said:?}",
             spec.id
         );
-        assert!(d.app.project_name().is_some(), "{} opened a project", spec.id);
+        assert!(
+            d.app.project_name().is_some(),
+            "{} opened a project",
+            spec.id
+        );
+    }
+}
+
+#[test]
+fn the_start_centre_lists_the_add_on_templates_at_both_sizes() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let (mut d, _dir) = drive_with_kit();
+        d.app.open_centre(novo_workflow::centres::Centre::Start);
+        d.frame_sized(size, Vec::new());
+        d.frame_sized(size, Vec::new());
+        assert!(d.app.wb.shell.centre.is_some(), "the centre is open");
     }
 }

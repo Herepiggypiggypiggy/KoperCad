@@ -95,7 +95,10 @@ impl NovoApp {
     /// Hands the answers to the generator the program offers and opens the new project.
     pub(super) fn run_generator(&mut self, id: &str, params: &BTreeMap<String, Value>, name: &str) {
         let Some(spec) = generators::generator(id) else {
-            self.message(Level::Info, format!("{name}: the program has no generator {id}"));
+            self.message(
+                Level::Info,
+                format!("{name}: the program has no generator {id}"),
+            );
             return;
         };
         // Every parameter is the generator's default unless the answers set it.
@@ -225,7 +228,7 @@ impl NovoApp {
         &mut self,
         ui: &mut egui::Ui,
         query: &str,
-        width: f32,
+        (columns, width, height): (usize, f32, f32),
     ) -> usize {
         let q = query.trim().to_lowercase();
         let entries: Vec<TemplateEntry> = self
@@ -240,77 +243,98 @@ impl NovoApp {
                         t.template.name.to_lowercase().contains(w)
                             || t.template.description.to_lowercase().contains(w)
                             || t.addon_name.to_lowercase().contains(w)
-                            || t.template.keywords.iter().any(|k| k.to_lowercase().contains(w))
+                            || t.template
+                                .keywords
+                                .iter()
+                                .any(|k| k.to_lowercase().contains(w))
                     })
             })
             .cloned()
             .collect();
         let pal = crate::theme::ui_palette();
-        let mut shown = 0;
         let mut names: Vec<String> = entries.iter().map(|e| e.addon_name.clone()).collect();
         names.dedup();
         for name in names {
             ui.add_space(8.0);
             ui.label(egui::RichText::new(&name).strong());
             ui.add_space(4.0);
-            for t in entries.iter().filter(|e| e.addon_name == name) {
-                let (rect, response) =
-                    ui.allocate_exact_size(egui::vec2(width, 52.0), egui::Sense::click());
-                let fill = if response.hovered() { pal.hover } else { pal.control };
-                ui.painter().rect(
-                    rect,
-                    6.0,
-                    fill,
-                    egui::Stroke::new(1.0, pal.border_subtle),
-                    egui::StrokeKind::Inside,
-                );
-                let left = rect.left() + 14.0;
-                let inner = (rect.width() - 28.0).max(20.0);
-                let mut title = egui::text::LayoutJob::simple(
-                    t.template.name.clone(),
-                    egui::FontId::proportional(14.0),
-                    pal.text_primary,
-                    inner,
-                );
-                title.wrap.max_rows = 1;
-                let title = ui.painter().layout_job(title);
-                let mut line = egui::text::LayoutJob::simple(
-                    t.template.description.clone(),
-                    egui::FontId::proportional(12.0),
-                    pal.text_secondary,
-                    inner,
-                );
-                line.wrap.max_rows = 1;
-                let line = ui.painter().layout_job(line);
-                let block = title.size().y + 3.0 + line.size().y;
-                let top = rect.center().y - block / 2.0;
-                ui.painter()
-                    .galley(egui::pos2(left, top), title.clone(), pal.text_primary);
-                ui.painter().galley(
-                    egui::pos2(left, top + title.size().y + 3.0),
-                    line,
-                    pal.text_secondary,
-                );
-                response.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::WidgetType::Button,
-                        true,
-                        format!("{} ({})", t.template.name, t.addon_name),
-                    )
+            let own: Vec<&TemplateEntry> =
+                entries.iter().filter(|e| e.addon_name == name).collect();
+            for line in own.chunks(columns.max(1)) {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 10.0;
+                    for t in line {
+                        if addon_card(ui, t, width, height, pal) {
+                            self.wb.addons.pending_template = Some(t.full_id());
+                        }
+                    }
                 });
-                self.anchor(&format!("cmd.{}", t.full_id()), rect, &t.template.name);
-                if response
-                    .on_hover_text(format!("{}: {}", t.addon_name, t.template.name))
-                    .clicked()
-                {
-                    self.wb.addons.pending_template = Some(t.full_id());
-                }
-                ui.add_space(6.0);
-                shown += 1;
+                ui.add_space(10.0);
             }
         }
-        shown
+        entries.len()
     }
+}
+
+/// One template card; `true` when it was clicked.
+fn addon_card(
+    ui: &mut egui::Ui,
+    t: &TemplateEntry,
+    width: f32,
+    height: f32,
+    pal: &novo_theme::Palette,
+) -> bool {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::click());
+    let fill = if response.hovered() {
+        pal.hover
+    } else {
+        pal.control
+    };
+    ui.painter().rect(
+        rect,
+        6.0,
+        fill,
+        egui::Stroke::new(1.0, pal.border_subtle),
+        egui::StrokeKind::Inside,
+    );
+    let left = rect.left() + 14.0;
+    let inner = (rect.width() - 28.0).max(20.0);
+    let mut title = egui::text::LayoutJob::simple(
+        t.template.name.clone(),
+        egui::FontId::proportional(14.0),
+        pal.text_primary,
+        inner,
+    );
+    title.wrap.max_rows = 1;
+    let title = ui.painter().layout_job(title);
+    let mut line = egui::text::LayoutJob::simple(
+        t.template.description.clone(),
+        egui::FontId::proportional(12.0),
+        pal.text_secondary,
+        inner,
+    );
+    line.wrap.max_rows = 2;
+    let line = ui.painter().layout_job(line);
+    let block = title.size().y + 3.0 + line.size().y;
+    let top = rect.center().y - block / 2.0;
+    let title_h = title.size().y;
+    ui.painter()
+        .galley(egui::pos2(left, top), title, pal.text_primary);
+    ui.painter().galley(
+        egui::pos2(left, top + title_h + 3.0),
+        line,
+        pal.text_secondary,
+    );
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(
+            egui::WidgetType::Button,
+            true,
+            format!("{} ({})", t.template.name, t.addon_name),
+        )
+    });
+    response
+        .on_hover_text(format!("{}: {}", t.addon_name, t.template.name))
+        .clicked()
 }
 
 /// One field of a wizard form.
@@ -368,7 +392,10 @@ fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let (lo, hi) = (f.min.unwrap_or(f64::MIN), f.max.unwrap_or(f64::MAX));
     let whole = f.min.is_some_and(|m| m.fract() == 0.0)
         && f.step.is_none_or(|s| s.fract() == 0.0)
-        && f.default.as_ref().and_then(Value::as_f64).is_none_or(|d| d.fract() == 0.0);
+        && f.default
+            .as_ref()
+            .and_then(Value::as_f64)
+            .is_none_or(|d| d.fract() == 0.0);
     let mut x = value.as_f64().unwrap_or(lo.max(0.0));
     // A short whole-number range reads best as segments, like the built-in template windows.
     if whole && f.max.is_some() && hi - lo < 6.0 {
@@ -387,7 +414,11 @@ fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         drag = drag.fixed_decimals(0);
     }
     if ui.add(drag).changed() {
-        *value = if whole { json!(x.round() as i64) } else { json!(x) };
+        *value = if whole {
+            json!(x.round() as i64)
+        } else {
+            json!(x)
+        };
     }
 }
 
@@ -412,7 +443,10 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                     (novo_addons::content::wizard::ColumnType::Number, Some(v)) => {
                         let mut x = v.as_f64().unwrap_or(0.0);
                         let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
-                        if ui.add(egui::DragValue::new(&mut x).range(lo..=hi)).changed() {
+                        if ui
+                            .add(egui::DragValue::new(&mut x).range(lo..=hi))
+                            .changed()
+                        {
                             *v = json!(x);
                         }
                     }

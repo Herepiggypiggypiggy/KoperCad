@@ -130,16 +130,13 @@ impl AddonsState {
     /// Palette rows for the running add-ons' commands.
     pub(super) fn palette_entries(&self) -> Vec<AddonEntry> {
         let mut rows = self.template_palette_entries();
-        rows.extend(self.ext
-            .commands
-            .iter()
-            .map(|c| AddonEntry {
-                id: c.id.clone(),
-                addon: c.addon_name.clone(),
-                label: c.label.clone(),
-                description: c.description.clone(),
-                words: c.keywords.join(" ").to_lowercase(),
-            }));
+        rows.extend(self.ext.commands.iter().map(|c| AddonEntry {
+            id: c.id.clone(),
+            addon: c.addon_name.clone(),
+            label: c.label.clone(),
+            description: c.description.clone(),
+            words: c.keywords.join(" ").to_lowercase(),
+        }));
         rows
     }
 }
@@ -177,8 +174,12 @@ impl NovoApp {
         }
         let mut content = novo_addons::Content::load(&set);
         // An add-on whose engine stopped contributes nothing, content included.
-        content.templates.retain(|t| !stopped.contains_key(&t.addon_id));
-        content.wizards.retain(|w| !stopped.contains_key(&w.addon_id));
+        content
+            .templates
+            .retain(|t| !stopped.contains_key(&t.addon_id));
+        content
+            .wizards
+            .retain(|w| !stopped.contains_key(&w.addon_id));
         content.parts.retain(|p| !stopped.contains_key(&p.addon_id));
         content.problems.extend(content::apply_parts(&content));
         for note in &content.problems {

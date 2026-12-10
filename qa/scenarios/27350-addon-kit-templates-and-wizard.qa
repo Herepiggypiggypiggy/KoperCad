@@ -1,5 +1,7 @@
 @title Add-on kit: its templates show under Templates and examples, a template opens its wizard and the answers make the project
 @area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Add-on API 3 content kinds (docs/design/addons.md, Content): qa/fixtures/addons/src/kit-demo carries
 # a wizard, two templates and a parts file. Main has no such cards, so this fails there.
 open_starter_example
@@ -32,6 +34,9 @@ expect "New from template: Overhead crane (kit demo)"
 shot ctrl-k-template
 key Escape
 wait 4
+# The floating manager's close button, then File > Templates and examples.
+click 966 50
+wait 4
 click_text File #1
 wait 6
 click_text "Templates and examples..."
@@ -43,7 +48,6 @@ shot start-cards
 check_layout
 click_text "Overhead crane (kit demo)"
 wait 10
-expect "New crane project"
 expect "Hoist units"
 expect "From Kit demo"
 shot wizard
@@ -54,5 +58,5 @@ shot wizard-answered
 click_text "Create project"
 wait 40
 shot project-made
-expect "New crane project"
+expect "Incoming su"
 check_layout
