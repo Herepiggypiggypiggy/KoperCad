@@ -4,7 +4,7 @@ Scope: the three add-on API 3 content kinds `template`, `wizard`, `parts` (plan 
 
 Done
 - `novo-parts` `addon_rows.rs`: `.parts.toml` reader, a source on every value, rows join the catalogue below the user's own.
-- `novo-addons` `content/`: template and wizard readers, generator table (`generate.crane_project`, `generate.plant_project`), `Content::load`.
+- `novo-addons` `kit_content/`: template and wizard readers, generator table (`generate.crane_project`, `generate.plant_project`), `Content::load`.
 - App: templates in the Start centre and Ctrl+K, wizard window, generators run through the existing template builders.
 - Fixture add-on `qa/fixtures/addons/src/kit-demo`, scenario 27350.
 

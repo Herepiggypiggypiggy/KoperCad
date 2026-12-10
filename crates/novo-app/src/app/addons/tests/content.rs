@@ -73,7 +73,7 @@ fn a_template_opens_its_wizard_and_the_answers_make_the_project() {
     w.answers.insert("hoist".into(), json!("frequency"));
     let params = w
         .wizard
-        .params(&w.answers, novo_addons::content::generators::GENERATORS)
+        .params(&w.answers, novo_addons::kit_content::generators::GENERATORS)
         .unwrap();
     assert_eq!(params["hoist_units"], json!(2));
     let name = w.template_name.clone();
@@ -143,7 +143,7 @@ fn turning_the_add_on_off_takes_the_content_away() {
 
 #[test]
 fn every_generator_the_program_exposes_has_a_builder() {
-    for spec in novo_addons::content::generators::GENERATORS {
+    for spec in novo_addons::kit_content::generators::GENERATORS {
         let (mut d, _dir) = drive_with_kit();
         let before = d.app.messages().len();
         d.app

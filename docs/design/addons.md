@@ -177,7 +177,7 @@ Request `{"api":1,"op":"<name>","data":{...}}`, reply `{"ok":true,"data":{...}}`
 
 ## Content: templates, wizards and parts (API 3)
 
-Three of the content kinds of API 3 are read by `novo_addons::content` and `novo_parts::addon_rows`. A file that fails its checks is left out and the reason is logged (`add-ons: <name>: <file>: <why>`); the add-on's other rows stay.
+Three of the content kinds of API 3 are read by `novo_addons::kit_content` and `novo_parts::addon_rows`. A file that fails its checks is left out and the reason is logged (`add-ons: <name>: <file>: <why>`); the add-on's other rows stay.
 
 | Kind | File | What the program does with it |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ Three of the content kinds of API 3 are read by `novo_addons::content` and `novo
 | `wizard` | `*.wizard.toml` | A form drawn with the program's UI kit. Field kinds: `number` (unit, min, max, step; a short whole range is drawn as segments), `choice`, `toggle`, `table` (repeating rows with typed columns). A field can be shown only when an earlier answer says so (`visible_if`). The button hands the answers to **one generator the program exposes**; the wizard has no code. |
 | `parts` | `*.parts.toml` | Rows in the parts catalogue, between the starter parts and the user's own file (the user's edits win). **Every `data` value needs a source** (`maker_datasheet`, `typed` or `estimated`) and every row a `provenance`, so no number arrives without its origin. A removed or turned-off add-on leaves no row behind. |
 
-Generators of this program version (`novo_addons::content::generators::GENERATORS`): `generate.crane_project` (`hoist_units` 1 to 4, `hoist_drive`, `travel_drive`: `two_speed` or `frequency`) and `generate.plant_project` (`plant`, `count` 1 to 8, `frequency`, `extra`). A wizard is checked when the add-on is read: every field fills a parameter of its generator, ranges lie inside what the generator accepts, every choice is one the generator knows, `visible_if` names an earlier field. Adding a parameter later is additive (it has a default); a generator the program lacks makes the wizard unavailable instead of half-working. The optional `engine` field of a wizard is reserved for a later sandboxed step; this program refuses a wizard that sets it.
+Generators of this program version (`novo_addons::kit_content::generators::GENERATORS`): `generate.crane_project` (`hoist_units` 1 to 4, `hoist_drive`, `travel_drive`: `two_speed` or `frequency`) and `generate.plant_project` (`plant`, `count` 1 to 8, `frequency`, `extra`). A wizard is checked when the add-on is read: every field fills a parameter of its generator, ranges lie inside what the generator accepts, every choice is one the generator knows, `visible_if` names an earlier field. Adding a parameter later is additive (it has a default); a generator the program lacks makes the wizard unavailable instead of half-working. The optional `engine` field of a wizard is reserved for a later sandboxed step; this program refuses a wizard that sets it.
 
 ```toml
 # overhead.template.toml
@@ -213,7 +213,7 @@ max = 4
 default = 1
 ```
 
-Where the person finds it: **File > Templates and examples** (the add-on's own section at the foot of the list), Ctrl K ("New from template: ..."), and for parts the usual part search and pickers. Fixture: `qa/fixtures/addons/src/kit-demo` (rebuild with `KOPERCAD_REGENERATE=1 cargo test -p novo-tests --test addons_fixtures`). Tests: `crates/novo-addons/tests/content.rs`, the unit tests in `content/`, `crates/novo-parts/src/addon_rows.rs`, `crates/novo-app/src/app/addons/tests/content.rs`.
+Where the person finds it: **File > Templates and examples** (the add-on's own section at the foot of the list), Ctrl K ("New from template: ..."), and for parts the usual part search and pickers. Fixture: `qa/fixtures/addons/src/kit-demo` (rebuild with `KOPERCAD_REGENERATE=1 cargo test -p novo-tests --test addons_fixtures`). Tests: `crates/novo-addons/tests/content.rs`, the unit tests in `kit_content/`, `crates/novo-parts/src/addon_rows.rs`, `crates/novo-app/src/app/addons/tests/content.rs`.
 
 ## Project data
 

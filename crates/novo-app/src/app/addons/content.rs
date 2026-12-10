@@ -6,8 +6,8 @@
 use std::collections::BTreeMap;
 
 use eframe::egui;
-use novo_addons::content::generators::{self, GENERATORS, ParamKind};
-use novo_addons::content::wizard::{Answers, FieldDecl, FieldKind, Wizard};
+use novo_addons::kit_content::generators::{self, GENERATORS, ParamKind};
+use novo_addons::kit_content::wizard::{Answers, FieldDecl, FieldKind, Wizard};
 use novo_addons::{Content, TemplateEntry};
 use novo_theme::widgets;
 use novo_workflow::palette::AddonEntry;
@@ -440,7 +440,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             for c in &f.columns {
                 let cell = row.get_mut(&c.id);
                 match (c.kind, cell) {
-                    (novo_addons::content::wizard::ColumnType::Number, Some(v)) => {
+                    (novo_addons::kit_content::wizard::ColumnType::Number, Some(v)) => {
                         let mut x = v.as_f64().unwrap_or(0.0);
                         let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
                         if ui
@@ -450,7 +450,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                             *v = json!(x);
                         }
                     }
-                    (novo_addons::content::wizard::ColumnType::Text, Some(v)) => {
+                    (novo_addons::kit_content::wizard::ColumnType::Text, Some(v)) => {
                         let mut s = v.as_str().unwrap_or("").to_owned();
                         if ui
                             .add(egui::TextEdit::singleline(&mut s).desired_width(120.0))
@@ -480,8 +480,10 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             row.insert(
                 c.id.clone(),
                 match c.kind {
-                    novo_addons::content::wizard::ColumnType::Number => json!(c.min.unwrap_or(0.0)),
-                    novo_addons::content::wizard::ColumnType::Text => json!(""),
+                    novo_addons::kit_content::wizard::ColumnType::Number => {
+                        json!(c.min.unwrap_or(0.0))
+                    }
+                    novo_addons::kit_content::wizard::ColumnType::Text => json!(""),
                 },
             );
         }
