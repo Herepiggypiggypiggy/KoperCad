@@ -1117,6 +1117,10 @@ pub enum RailKind {
     #[default]
     DinRail,
     Duct,
+    /// A copper or aluminium busbar: `width` x `height` is the bar cross-section in
+    /// millimetres, the properties hold the material, bars per phase, rating and
+    /// phase (see `novo_core::busbar`).
+    Busbar,
 }
 
 /// A DIN rail or wiring duct on the mounting plate of an enclosure. It runs
@@ -1421,8 +1425,23 @@ pub struct Terminal {
     /// automatic rule leaves `kind` alone; shown as an override (diamond).
     #[serde(default, skip_serializing_if = "PeOverride::is_auto")]
     pub pe_override: PeOverride,
+    /// Clamps on this record's bar (a bar block or a chain), 1 for an
+    /// ordinary terminal.
+    #[serde(default = "default_positions", skip_serializing_if = "is_one")]
+    pub positions: u8,
+    /// The block definition this terminal is built as, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub block: Option<crate::terminal_block::TerminalBlockId>,
     #[serde(default)]
     pub properties: Properties,
+}
+
+fn default_positions() -> u8 {
+    1
+}
+
+fn is_one(n: &u8) -> bool {
+    *n == 1
 }
 
 fn default_level() -> u8 {

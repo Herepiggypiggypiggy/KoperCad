@@ -7,7 +7,7 @@ use super::render::Canvas;
 use image::{Rgb, RgbImage};
 use novo_core::{Point, Project, StructureId};
 use novo_layout::model;
-use novo_routing::look::{lane_shifts, shifted};
+use novo_routing::look::{lane_shifts_in, shifted};
 use std::collections::{BTreeMap, HashMap};
 
 const LONG_SIDE: f64 = 1400.0;
@@ -161,7 +161,11 @@ pub fn cabinet_png(project: &Project, id: StructureId) -> Option<(Vec<u8>, f64)>
         .iter()
         .map(|(id, r)| (*id, r.points.iter().map(|p| (p.x, p.y)).collect()))
         .collect();
-    let shifts = lane_shifts(&paths, &|id| px_of(id) as f64 / s);
+    let shifts = lane_shifts_in(
+        &paths,
+        &|id| px_of(id) as f64 / s,
+        &novo_routing::model::duct_bands(project, id),
+    );
     let mut seen: BTreeMap<&'static str, Rgb<u8>> = BTreeMap::new();
     for (id, pts) in &paths {
         let conductor = by_id

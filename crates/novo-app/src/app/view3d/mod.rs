@@ -8,6 +8,7 @@ pub(in crate::app) mod controls;
 pub(in crate::app) mod drag_gaps;
 pub(in crate::app) mod duct_fill;
 pub(in crate::app) mod duplicate;
+mod entries;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod ground;
 pub(in crate::app) mod heat_labels;
@@ -84,6 +85,8 @@ pub(crate) struct View3dMode {
     pub(super) position: Fields,
     /// The list of unplaced devices and the one picked from it.
     pub(super) place: PlaceList,
+    /// A gland picked up to be moved to another place on its wall.
+    glands: entries::GlandMove,
     /// The landing box drawn last frame, to redraw the overlays when it changes.
     ghost_shown: Vec<([i64; 4], bool)>,
     /// The surface panes drawn, and what they were built for (enclosure,
@@ -114,6 +117,11 @@ pub(crate) struct View3dMode {
     scene_job_ended: Option<std::time::Instant>,
     /// Whether the last worker build had shown the dot when it ended.
     scene_job_dotted: bool,
+    /// Tests build on the window thread whatever the last build measured: a
+    /// slow CI machine would otherwise send a small cabinet to the worker and
+    /// the test would read the old scene. The worker tests turn this off.
+    #[cfg(test)]
+    pub(super) force_sync: bool,
     /// The enclosure and project revision the scene was built for.
     pub(super) built: Option<(StructureId, u64, Arc<Scene>)>,
     /// A standard view or a fit asked for by a command, run on the next frame
@@ -251,6 +259,14 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
     }
 }
 
+impl View3dMode {
+    #[cfg(test)]
+    /// Whether a scene build is running on the worker thread.
+    pub(in crate::app) fn building_in_background(&self) -> bool {
+        self.scene_job.is_some()
+    }
+}
+
 impl Default for View3dMode {
     fn default() -> Self {
         View3dMode {
@@ -260,6 +276,7 @@ impl Default for View3dMode {
             measure_shown: Vec::new(),
             position: Fields::default(),
             place: PlaceList::default(),
+            glands: Default::default(),
             ghost_shown: Vec::new(),
             surfaces_shown: None,
             surface_panes: Vec::new(),
@@ -276,6 +293,8 @@ impl Default for View3dMode {
             scene_job: None,
             scene_job_ended: None,
             scene_job_dotted: false,
+            #[cfg(test)]
+            force_sync: true,
             built: None,
             pending: None,
             save_view: false,
@@ -580,6 +599,8 @@ impl NovoApp {
             let slow = mode.built.is_some()
                 && mode.stats.build.scene_ms + mode.stats.build.routing_ms.unwrap_or(0.0)
                     > scene_job::BACKGROUND_FROM_MS;
+            #[cfg(test)]
+            let sync_only = sync_only || mode.force_sync;
             if slow && !sync_only {
                 let owned = scene_job::Request {
                     project: std::borrow::Cow::Owned(project.clone()),
@@ -902,6 +923,10 @@ impl NovoApp {
             .collect();
         let measure_key = mode.measure.key();
         let mut ghost_changed = mode.ghost_shown != ghost_key || mode.measure_shown != measure_key;
+        if mode.glands.shown != mode.glands.key() {
+            mode.glands.build(scene, project, id);
+            ghost_changed = true;
+        }
         mode.measure_shown = measure_key;
         mode.ghost_shown = ghost_key;
         // The surfaces as faint panes: rebuilt when the model, the picked
@@ -1069,6 +1094,8 @@ impl NovoApp {
                 ),
                 _ => Vec::new(),
             };
+            // The glands stay drawn whatever the layers show: they are part of the cabinet.
+            mode.run_marks.extend(entries::overlays(scene, project, id));
             mode.runs_shown = Some(runs_key);
             ghost_changed = true;
         }
@@ -1313,6 +1340,7 @@ impl NovoApp {
             all.extend(mode.pin_marks.iter().cloned());
             all.extend(mode.vent_marks.iter().cloned());
             all.extend(mode.run_marks.iter().cloned());
+            all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
             all.extend(mode.emc.overlays().iter().cloned());
             all.extend(ghost.iter().cloned());
@@ -1326,6 +1354,7 @@ impl NovoApp {
             all.extend(mode.pin_marks.iter().cloned());
             all.extend(mode.vent_marks.iter().cloned());
             all.extend(mode.run_marks.iter().cloned());
+            all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
             all.extend(mode.emc.overlays().iter().cloned());
             all.extend(ghost.iter().cloned());
@@ -1506,13 +1535,22 @@ impl NovoApp {
                 mode.controls.wire_it = None;
             }
         }
-        match build_order::strip(
-            ui.ctx(),
-            view_rect,
-            &mut mode.controls.assembly,
-            &mode.assembly_steps,
-            build_stale.as_deref(),
-        ) {
+        // The steps come with the scene: while a worker is still building it
+        // there are none yet, and the strip would claim the cabinet has no
+        // layout. It appears with the first steps.
+        let steps_pending = mode.assembly_steps.is_empty() && mode.scene_job.is_some();
+        let strip = if steps_pending {
+            None
+        } else {
+            build_order::strip(
+                ui.ctx(),
+                view_rect,
+                &mut mode.controls.assembly,
+                &mode.assembly_steps,
+                build_stale.as_deref(),
+            )
+        };
+        match strip {
             Some(build_order::Print::All) => {
                 self.wb.queued.push("export.workpack");
             }
@@ -1658,22 +1696,22 @@ impl NovoApp {
                 .heat
                 .solution()
                 .and_then(|sol| vents::suggestion(&sol, &mut self.cabinet.heat.cooling));
-            vents::show(
+            let shown = vents::Shown {
+                flows: &vent_flows,
+                running: heat_running,
+                stale: stale && has_result,
+                suggestion: suggestion.as_ref(),
+            };
+            if let Some(raw) = heat_view::show(
                 ui.ctx(),
                 view_rect,
-                &mut self.cabinet.heat.settings,
+                &mut self.cabinet.heat,
+                stale,
+                &tag_of,
                 vent_enclosure.as_ref(),
-                &vents::Shown {
-                    flows: &vent_flows,
-                    running: heat_running,
-                    stale: stale && has_result,
-                    whatif_open: self.cabinet.heat.whatif.is_open(),
-                    suggestion: suggestion.as_ref(),
-                },
-            );
-            if let Some(raw) =
-                heat_view::show(ui.ctx(), view_rect, &mut self.cabinet.heat, stale, &tag_of)
-            {
+                &shown,
+                false,
+            ) {
                 let item = ItemId::new(ItemKind::Device, raw);
                 if scene.get(item).is_some() {
                     mode.view.state.selection = BTreeSet::from([item]);
@@ -1931,7 +1969,7 @@ impl NovoApp {
                     {
                         let to = crate::app::heat::openings::dragged_to(&from, start, now, e);
                         if to != settings.vents[i] {
-                            settings.checkpoint_edit();
+                            settings.begin_edit();
                             settings.vents[i] = to;
                         }
                     }
@@ -2241,6 +2279,17 @@ impl NovoApp {
             state.selection.extend(items.iter().copied());
         }
 
+        // A gland: click it to pick it up, click the plate edge to put it down.
+        let gland_ask = mode.glands.step(
+            project,
+            id,
+            out.plate_point,
+            out.clicked.is_some() && !mode.measure.on && mode.place.armed.is_none(),
+            ui.input(|i| i.key_pressed(egui::Key::Escape)),
+        );
+        if mode.glands.armed.is_some() || mode.glands.shown != mode.glands.key() {
+            ui.ctx().request_repaint();
+        }
         // Dragging a device, rail or duct moves it by the Cabinet's rules.
         let mut edits = Vec::new();
         edits.extend(
@@ -2458,6 +2507,9 @@ impl NovoApp {
             self.cabinet_ask(ask, Some(id), layout, &cands);
         }
 
+        if let Some(ask) = gland_ask {
+            self.cabinet_ask(ask, Some(id), None, &[]);
+        }
         if let Some(rail_ask) = rail_ask {
             self.cabinet_rail_ask(Some(id), rail_ask);
             // The scene is rebuilt on the next frame; nothing else asks for it.
@@ -2679,6 +2731,7 @@ fn heat_controls(
         }
         if h.plate || h.walls || h.door {
             ui.add(
+                // ui-lint: allow raw-slider (display level)
                 egui::Slider::new(&mut h.surface_opacity, crate::app::heat::three_d::SURFACE_OPACITY_RANGE)
                     .show_value(false),
             )
@@ -2691,12 +2744,14 @@ fn heat_controls(
             for (axis, name) in [(Axis::X, "X"), (Axis::Y, "Y"), (Axis::Z, "Z")] {
                 ui.selectable_value(&mut h.axis, axis, name);
             }
+            // ui-lint: allow raw-slider (display level)
             ui.add(egui::Slider::new(&mut h.slice_at, 0.0..=1.0).show_value(false));
             slice_position(ui, h, &sol.snapshot);
         }
         ui.checkbox(&mut h.iso, "Shell")
             .on_hover_text("The surface where the air reaches one temperature");
         if h.iso {
+            // ui-lint: allow raw-slider (display level)
             ui.add(egui::Slider::new(&mut h.iso_at, 0.05..=0.95).show_value(false));
             let level = range.lo + f64::from(h.iso_at) * (range.hi - range.lo);
             ui.label(egui::RichText::new(format!("{level:.0} °C")).small());
@@ -2710,18 +2765,27 @@ fn heat_controls(
             "The whole cabinet volume as see-through layers coloured by air temperature; air at ambient is invisible, and opacity rises from ambient to the hot end of the air (not the devices), so a few kelvin of difference show. Strength and Contrast are the two sliders. Layers are cut across the direction you look along, so turning the view across the cabinet re-cuts them",
         );
         if h.cloud {
+            // ui-lint: allow raw-slider (display level)
             ui.add(egui::Slider::new(&mut h.cloud_opacity, 0.1..=1.0).show_value(false))
                 .on_hover_text("Strength: how solid the cloud looks. The right end is the strongest it gets");
+            // ui-lint: allow raw-slider (display level)
             ui.add(egui::Slider::new(&mut h.cloud_contrast, 0.0..=1.0).show_value(false))
                 .on_hover_text(
                     "Contrast: higher lifts slightly warm air so small differences show; lower keeps only the hottest air visible. Colours still follow the scale",
                 );
-            ui.add(
-                egui::DragValue::new(&mut h.cloud_layers)
-                    .range(heat_cloud::LAYERS_RANGE)
-                    .suffix(" layers"),
-            )
-            .on_hover_text(
+            let mut layers = f64::from(h.cloud_layers);
+            let layers_field = ui.add(
+                novo_theme::kit::NumberField::new(&mut layers)
+                    .range(f64::from(*heat_cloud::LAYERS_RANGE.start())..=f64::from(*heat_cloud::LAYERS_RANGE.end()))
+                    .step(1.0)
+                    .decimals(0)
+                    .width(64.0)
+                    .unit("layers"),
+            );
+            if layers_field.changed() {
+                h.cloud_layers = layers.round() as u8;
+            }
+            layers_field.on_hover_text(
                 "Slices through the cabinet: fewer is lighter on a slow graphics card, more is smoother",
             );
             ui.checkbox(&mut h.cloud_moves, "Moves").on_hover_text(
@@ -2740,29 +2804,36 @@ fn heat_controls(
                     moving.restart = true;
                     moving.playing = true;
                 }
-                ui.add(
-                    egui::DragValue::new(&mut moving.speed)
-                        .range(heat_modes::SPEED_RANGE)
-                        .speed(0.2)
-                        .prefix("×")
-                        .max_decimals(0),
-                )
-                .on_hover_text("Model seconds per second you watch");
+                let mut speed = f64::from(moving.speed);
+                let speed_field = ui.add(
+                    novo_theme::kit::NumberField::new(&mut speed)
+                        .range(f64::from(*heat_modes::SPEED_RANGE.start())..=f64::from(*heat_modes::SPEED_RANGE.end()))
+                        .step(1.0)
+                        .decimals(0)
+                        .width(64.0)
+                        .unit("× speed"),
+                );
+                if speed_field.changed() {
+                    moving.speed = speed as f32;
+                }
+                speed_field.on_hover_text("Model seconds per second you watch");
             }
         }
         ui.label("Heat flow");
         let mut hf = h.heat_flow;
-        egui::ComboBox::from_id_salt("heat_flow_modes")
-            .selected_text(hf.label())
-            .show_ui(ui, |ui| {
-                for m in heat_modes::HeatFlowMode::ALL {
-                    ui.selectable_value(&mut hf, m, m.label()).on_hover_text(m.hint());
-                }
-            })
-            .response
-            .on_hover_text(
+        let flow_labels: Vec<&str> = heat_modes::HeatFlowMode::ALL.iter().map(|m| m.label()).collect();
+        let mut flow_index = heat_modes::HeatFlowMode::ALL.iter().position(|m| *m == hf).unwrap_or(0);
+        let (flow_response, flow_changed) = novo_theme::kit::dropdown_sized(ui, "heat_flow_modes", &mut flow_index, &flow_labels, 110.0);
+        let mut flow_tip = String::from(
                 "Where the heat goes. Carried by air: lines and dashes follow the heat the air takes away. Through solids: arrows inside plate, rails and devices. Flux map: the slice coloured by heat carried. Derived from the solved temperature and air speed; surface radiation is not included. A model, not a measurement. Air colder than ambient takes heat in, so its lines point against the air",
             );
+        for m in heat_modes::HeatFlowMode::ALL {
+            flow_tip.push_str(&format!("\n{}: {}", m.label(), m.hint()));
+        }
+        flow_response.on_hover_text(flow_tip);
+        if flow_changed {
+            hf = heat_modes::HeatFlowMode::ALL[flow_index];
+        }
         if hf != h.heat_flow {
             h.set_heat_flow(hf);
         }
@@ -2785,12 +2856,14 @@ fn heat_controls(
             // Their own row: the strip does not wrap a slider by itself and would cut it.
             ui.end_row();
             ui.add(
+                // ui-lint: allow raw-slider (display level)
                 egui::Slider::new(&mut h.carry_lines.number, 0.0..=1.0)
                     .show_value(false)
                     .text("Lines"),
             )
             .on_hover_text("How many heat flow lines: low keeps only the main streams of heat, high shows every one found");
             ui.add(
+                // ui-lint: allow raw-slider (display level)
                 egui::Slider::new(&mut h.carry_lines.intensity, 0.0..=1.0)
                     .show_value(false)
                     .text("Intensity"),
@@ -2899,19 +2972,23 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
             ui.label("From");
             changed |= ui
                 .add(
-                    egui::DragValue::new(&mut lo)
+                    novo_theme::kit::NumberField::new(&mut lo)
                         .range(SCALE_MIN_C..=SCALE_MAX_C - SCALE_MIN_WIDTH_K)
-                        .max_decimals(1)
-                        .suffix(" °C"),
+                        .step(0.5)
+                        .decimals(1)
+                        .width(72.0)
+                        .unit("°C"),
                 )
                 .changed();
             ui.label("to");
             changed |= ui
                 .add(
-                    egui::DragValue::new(&mut hi)
+                    novo_theme::kit::NumberField::new(&mut hi)
                         .range(lo + SCALE_MIN_WIDTH_K..=SCALE_MAX_C)
-                        .max_decimals(1)
-                        .suffix(" °C"),
+                        .step(0.5)
+                        .decimals(1)
+                        .width(72.0)
+                        .unit("°C"),
                 )
                 .changed();
         });
@@ -2960,12 +3037,14 @@ fn slice_position(ui: &mut egui::Ui, h: &mut Heat3d, snap: &novo_cfd::CfdSnapsho
     }
     let drag = ui
         .add(
-            egui::DragValue::new(&mut mm)
+            novo_theme::kit::NumberField::new(&mut mm)
                 .range(lo..=hi)
-                .speed(1.0)
-                .suffix(" mm"),
+                .step(1.0)
+                .decimals(0)
+                .width(72.0)
+                .unit("mm"),
         )
-        .on_hover_text("Where the plane cuts the enclosure; drag or type");
+        .on_hover_text("Where the plane cuts the enclosure; type it");
     let forward = ui
         .small_button("+")
         .on_hover_text("To the centre of the next cell")

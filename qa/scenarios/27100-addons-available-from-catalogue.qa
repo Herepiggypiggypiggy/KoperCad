@@ -1,0 +1,22 @@
+@title Add-ons window: an Available list read from the catalogue index on Refresh (no network)
+@area Add-ons
+@env KOPERCAD_ADDON_INDEX=qa/fixtures/addons/index.json
+# The window used to offer only Install from file, so a published add-on could not be found. The index here is a local file; nothing is downloaded.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+expect "Available"
+expect "Refresh"
+shot before-refresh
+check_layout
+click_text "Refresh" Button
+wait 12
+expect "Catalogue demo"
+expect "Install"
+shot after-refresh
+check_layout

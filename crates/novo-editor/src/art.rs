@@ -1,7 +1,7 @@
 //! Real IEC 60617 artwork on the canvas: draws placed symbols from the WS-05
 //! library instead of the canvas placeholder boxes.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use novo_canvas::model::SymbolArt;
 use novo_canvas::{Anchor, Color, Label, Primitive, Shape, Stroke, Vec2};
@@ -23,6 +23,8 @@ pub struct LibraryArt {
     shapes: HashMap<String, Vec<Primitive>>,
     labels: HashMap<String, Vec<Label>>,
     tags: HashMap<String, (Vec2, Anchor)>,
+    /// Symbols with a `part` anchor: they show part and rating text.
+    part_text: HashSet<String>,
 }
 
 impl LibraryArt {
@@ -53,12 +55,18 @@ impl LibraryArt {
                 Some((s.id.clone(), (v(a.at), anchor(a.align))))
             })
             .collect();
+        let part_text = library
+            .iter()
+            .filter(|s| s.anchors.iter().any(|a| a.role == "part"))
+            .map(|s| s.id.clone())
+            .collect();
         LibraryArt {
             stroke,
             pins,
             shapes,
             labels,
             tags,
+            part_text,
         }
     }
 }
@@ -313,11 +321,17 @@ impl SymbolArt for LibraryArt {
             .properties
             .contains_key(novo_symbols::drawn::ART_PROPERTY)
         {
-            return None;
+            // A tapped transformer carries where its tag goes.
+            let (at, align) = novo_wiring::taps::tag_position(symbol)?;
+            return Some((v([at.x, at.y]), anchor(align)));
         }
         let (at, anchor) = *self.tags.get(&symbol.symbol.0)?;
         let k = self.fit(symbol).map_or(1.0, |(k, _)| k);
         Some((at * k, anchor))
+    }
+
+    fn shows_part_text(&self, symbol: &SymbolInstance) -> bool {
+        self.part_text.contains(&symbol.symbol.0)
     }
 }
 
@@ -500,6 +514,32 @@ pub(crate) fn dashes(shape: &Shape) -> Vec<Shape> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transformers_with_a_part_anchor_ask_for_part_text() {
+        use novo_canvas::model::SymbolArt;
+        let library = Library::builtin().unwrap();
+        let art = LibraryArt::new(&library, Stroke::default());
+        let inst = |key: &str| {
+            let mut doc = novo_core::Document::default();
+            let (id, _) = doc
+                .transact("t", |tx| {
+                    let page = tx.add_page("1")?;
+                    tx.place_symbol(
+                        page,
+                        key,
+                        novo_core::Placement::at(novo_core::Point::new(0.0, 0.0)),
+                        vec![],
+                        novo_core::SymbolRole::Unassigned,
+                    )
+                })
+                .unwrap();
+            doc.project().symbol(id).unwrap().clone()
+        };
+        assert!(art.shows_part_text(&inst("iec/transformers/transformer_1ph_coil")));
+        assert!(art.shows_part_text(&inst("iec/transformers/transformer_3ph_coil")));
+        assert!(!art.shows_part_text(&inst("iec/transformers/transformer_1ph")));
+    }
 
     #[test]
     fn every_library_symbol_has_artwork() {

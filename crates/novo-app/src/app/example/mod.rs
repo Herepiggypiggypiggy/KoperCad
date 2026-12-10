@@ -6,9 +6,34 @@ use novo_core::{Document, Result as ModelResult};
 
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
+#[cfg(test)]
+pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, mcc, plc, pump,
+    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, mcc, plc,
+    process_site, pump, site, ventilation, water,
 };
+
+/// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
+#[cfg(test)]
+pub(in crate::app) fn heat_scenario(
+    project: &novo_core::Project,
+    cab: novo_core::StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    let mut scenario = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    )
+    .ok()?
+    .scenario;
+    let (vents, seal) = crate::app::heat::openings_store::parse(
+        &crate::app::heat::openings_store::stored_text(project, cab),
+    );
+    let mut settings = crate::app::heat::settings::HeatSettings::default();
+    settings.load(vents, seal);
+    settings.apply(&mut scenario);
+    Some(scenario)
+}
 #[cfg(test)]
 pub(in crate::app) mod gallery;
 
@@ -81,11 +106,51 @@ impl NovoApp {
         );
     }
 
+    /// The ventilation unit example (small): supply fan on a drive, extract fan, cabinet.
+    pub(super) fn open_ventilation_example(&mut self) {
+        self.open_built_example(
+            self::ventilation::VENTILATION_EXAMPLE_NAME,
+            self::ventilation::build_ventilation_example,
+        );
+    }
+
+    /// The water treatment plant example (medium): six motor feeders, two on drives, cabinet.
+    pub(super) fn open_water_example(&mut self) {
+        self.open_built_example(
+            self::water::WATER_EXAMPLE_NAME,
+            self::water::build_water_example,
+        );
+    }
+
+    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    pub(super) fn open_hall_example(&mut self) {
+        self.open_built_example(
+            self::hall::HALL_EXAMPLE_NAME,
+            self::hall::build_hall_example,
+        );
+    }
+
     /// The bottle filling line example (large): PLC, drive, safety, cabinet.
     pub(super) fn open_filling_example(&mut self) {
         self.open_built_example(
             self::filling::FILLING_EXAMPLE_NAME,
             self::filling::build_filling_example,
+        );
+    }
+
+    /// The site cabinet example (largest): a cabinet lineup of seven sections, 36 motors.
+    pub(super) fn open_site_example(&mut self) {
+        self.open_built_example(
+            self::site::SITE_EXAMPLE_NAME,
+            self::site::build_site_example,
+        );
+    }
+
+    /// The process site example (very large): a cabinet lineup of eight sections, 48 motors, 24 on drives.
+    pub(super) fn open_process_site_example(&mut self) {
+        self.open_built_example(
+            self::process_site::PROCESS_SITE_EXAMPLE_NAME,
+            self::process_site::build_process_site_example,
         );
     }
 
@@ -127,7 +192,7 @@ impl NovoApp {
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing
     /// to ask about on close); a template is a new project the person owns.
-    fn open_built(
+    pub(in crate::app) fn open_built(
         &mut self,
         name: &str,
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,
@@ -166,6 +231,7 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests {
+    mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;

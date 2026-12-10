@@ -10,6 +10,7 @@
 //! its own sample project as an untitled project and only reads it.
 
 pub(in crate::app) mod demo;
+pub(in crate::app) mod gates;
 pub(in crate::app) mod labels;
 pub(in crate::app) mod solve;
 pub(in crate::app) mod suite;
@@ -189,6 +190,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.door.depth",
     "cabinet.door.apply",
     "cabinet.routes_panel",
+    "cabinet.entries_panel",
     "cabinet.wire_rules",
     "cabinet.sizing",
     "cabinet.rails",
@@ -219,6 +221,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "handover.anyway",
     "protection.tab.curves",
     "protection.tab.selectivity",
+    "protection.tab.map",
     "protection.tab.rating",
     "protection.supply",
     "calc.tab.circuits",
@@ -273,6 +276,11 @@ pub(crate) struct LearnState {
     pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
     pub(in crate::app) predicted: Option<(String, String, usize)>,
+    /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
+    /// repaired fault is not planted again on the next frame.
+    pub(in crate::app) planted: Option<(String, usize)>,
+    /// Faults of a lesson are in the plant.
+    pub(in crate::app) planted_any: bool,
     /// Set by the replay gate: draws one frame, so a page shown by a solve
     /// op has its canvas before the op goes on (a person's next frame).
     #[cfg(test)]
@@ -310,6 +318,11 @@ pub(crate) struct LearnState {
     opening: bool,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
+    /// The gates of the open graded lesson, measured at this project
+    /// revision: lesson id, revision, gate to met.
+    gates: Option<(String, u64, BTreeMap<String, bool>)>,
+    /// The programme the Programme page shows.
+    pub(in crate::app) programme: Option<String>,
 }
 
 impl LearnState {
@@ -338,6 +351,8 @@ impl LearnState {
             point_asked: None,
             helped: false,
             predicted: None,
+            planted: None,
+            planted_any: false,
             #[cfg(test)]
             settle: None,
             confirm_reset: false,
@@ -357,6 +372,8 @@ impl LearnState {
             card_pos: None,
             opening: false,
             advance_after: TICK_SHOWN,
+            gates: None,
+            programme: None,
         };
         state.reload();
         state
@@ -446,19 +463,7 @@ impl LearnState {
 
     /// What this build offers a lesson: its commands, anchors and signals.
     pub(crate) fn lint_registry(&self) -> Registry {
-        Registry {
-            commands: COMMANDS.iter().map(|c| c.id.to_owned()).collect(),
-            anchors: ANCHORS
-                .iter()
-                .map(|a| (*a).to_owned())
-                .chain(
-                    crate::app::learn::labels::menu_anchors()
-                        .iter()
-                        .map(|m| m.id.clone()),
-                )
-                .collect(),
-            signals: SIGNALS.iter().map(|s| (*s).to_owned()).collect(),
-        }
+        build_registry()
     }
 
     /// What the lint says about the lessons against this build's commands,
@@ -489,10 +494,43 @@ impl LearnState {
         }
     }
 
+    /// The engine gates of an open capstone or self-check, measured again
+    /// only when the project changed (the heat estimate is not cheap).
+    fn gates_for(&mut self, project: &Project) -> BTreeMap<String, bool> {
+        let Some(run) = self.run.as_ref().filter(|r| r.lesson().kind.is_graded()) else {
+            return BTreeMap::new();
+        };
+        let (id, wanted) = (run.lesson().id.clone(), run.lesson().grade.clone());
+        let revision = project.revision();
+        if let Some((cached, rev, gates)) = &self.gates
+            && *cached == id
+            && *rev == revision
+        {
+            return gates.clone();
+        }
+        let gates = gates::measure(project, &wanted);
+        self.gates = Some((id, revision, gates.clone()));
+        gates
+    }
+
     /// Records where the run is, and saves.
     fn record(&mut self) {
         if let Some(run) = &self.run {
             self.progress.record(run, &today());
+            let lesson = run.lesson();
+            if lesson.kind.is_graded()
+                && let Some((id, _, gates)) = &self.gates
+                && *id == lesson.id
+            {
+                let facts = Facts {
+                    gates: gates.clone(),
+                    ..Facts::default()
+                };
+                let grade = novo_learn::grade(lesson, &facts);
+                self.progress
+                    .record_grade(&lesson.id, grade.record(&today()));
+            }
+            self.progress.award(&self.catalog, &today());
             self.save();
         }
     }
@@ -583,7 +621,11 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
                 match key.split_once('/') {
                     None if matches!(
                         key.as_str(),
-                        "tracks.toml" | "glossary.toml" | "paths.toml" | "ui.toml"
+                        "tracks.toml"
+                            | "glossary.toml"
+                            | "paths.toml"
+                            | "programmes.toml"
+                            | "ui.toml"
                     ) => {}
                     None => notes.push(format!("{key}: ignored, lessons live in folders")),
                     Some((folder, _)) if shipped.contains(folder) => {
@@ -598,6 +640,24 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
             }
         }
         Err(e) => notes.push(format!("{}: {e}", dir.display())),
+    }
+}
+
+/// What this build offers a lesson: its commands, anchors and signals. The
+/// CLI reads the same lists from `assets/lessons/registry.json`.
+pub fn build_registry() -> Registry {
+    Registry {
+        commands: COMMANDS.iter().map(|c| c.id.to_owned()).collect(),
+        anchors: ANCHORS
+            .iter()
+            .map(|a| (*a).to_owned())
+            .chain(
+                crate::app::learn::labels::menu_anchors()
+                    .iter()
+                    .map(|m| m.id.clone()),
+            )
+            .collect(),
+        signals: SIGNALS.iter().map(|s| (*s).to_owned()).collect(),
     }
 }
 
@@ -798,7 +858,7 @@ impl NovoApp {
     }
 
     /// How things are now.
-    fn learn_facts(&mut self) -> Facts {
+    pub(in crate::app) fn learn_facts(&mut self) -> Facts {
         let mut facts = Facts {
             tool: "select".to_owned(),
             wiring_mode: match self.settings.wiring_mode() {
@@ -854,6 +914,9 @@ impl NovoApp {
             facts.selection = plate;
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
+        facts.faults = self.wb.live.defects.fault_names();
+        facts.gates = self.learn.gates_for(project);
+        facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
@@ -901,6 +964,7 @@ impl NovoApp {
             self.learn_end();
             return;
         }
+        self.learn_plant();
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
             return;
@@ -933,6 +997,38 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_reveal();
+    }
+
+    /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
+    /// once each: a fault the learner repaired stays repaired, and a step skipped before a
+    /// frame saw it still plants.
+    fn learn_plant(&mut self) {
+        let Some((id, index, faults)) = self.learn.run.as_ref().map(|r| {
+            let lesson = r.lesson();
+            let index = r.index().min(lesson.steps.len().saturating_sub(1));
+            let from = match &self.learn.planted {
+                Some((planted, n)) if *planted == lesson.id => *n,
+                _ => 0,
+            };
+            let faults: Vec<_> = lesson.steps[from.min(index + 1)..=index]
+                .iter()
+                .flat_map(|s| s.plant.iter().cloned())
+                .collect();
+            (lesson.id.clone(), index, faults)
+        }) else {
+            return;
+        };
+        self.learn.planted = Some((id, index + 1));
+        for fault in &faults {
+            let planted = match self.document().map(|d| d.project().clone()) {
+                Some(project) => self.wb.live.defects.plant(&project, fault),
+                None => Err("no project is open".to_string()),
+            };
+            match planted {
+                Ok(()) => self.learn.planted_any = true,
+                Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
+            }
+        }
     }
 
     /// The option chosen for the open step's prediction question.
@@ -1024,6 +1120,18 @@ impl NovoApp {
                 .as_ref()
                 .is_some_and(|ui| ui.ids().contains(&"heat.whatif.apply")),
         );
+        // The heat panel scrolls: a button the step points at comes into view.
+        self.cabinet.heat.reveal = target.ui.as_ref().and_then(|ui| {
+            let ids = ui.ids();
+            [
+                "heat.simulate",
+                "heat.cooling_advice",
+                "heat.cooling_whatif",
+                "heat.cooler_layout",
+            ]
+            .into_iter()
+            .find(|id| ids.contains(id))
+        });
         // The EMC panel is short beside the lesson card: its Apply button and
         // class chips scroll into view.
         self.cabinet.emc.reveal = target.ui.as_ref().and_then(|ui| {
@@ -1192,6 +1300,10 @@ impl NovoApp {
             self.show_page(page);
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.learn.planted = None;
+        if std::mem::take(&mut self.learn.planted_any) {
+            self.wb.live.defects.repair_all();
+        }
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
@@ -1244,6 +1356,13 @@ impl NovoApp {
                 self.open_example();
                 return Ok(());
             }
+            Some(ProjectRef::Gallery(id)) => {
+                match id.as_str() {
+                    "roller-door" => self.open_door_example(),
+                    other => return Err(format!("no shipped example `{other}`")),
+                }
+                return Ok(());
+            }
             Some(ProjectRef::Blank) => self
                 .backend
                 .new_project(&title)
@@ -1289,6 +1408,10 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn.run = None;
+        self.learn.planted = None;
+        if std::mem::take(&mut self.learn.planted_any) {
+            self.wb.live.defects.repair_all();
+        }
         self.learn.hidden = false;
         self.learn.confirm_restart = false;
         self.learn.confirm_finished = false;
@@ -1568,6 +1691,16 @@ impl NovoApp {
             .copied()
     }
 
+    /// The anchor ids of every control drawn in this or the last frame.
+    pub(in crate::app) fn learn_anchor_ids(&self) -> Vec<String> {
+        self.learn
+            .anchors
+            .keys()
+            .chain(self.learn.seen.keys())
+            .cloned()
+            .collect()
+    }
+
     /// Where a control was last drawn.
     pub(in crate::app) fn learn_anchor(&self, id: &str) -> Option<egui::Rect> {
         // A control that is folded away or inside a closed menu is pointed
@@ -1651,6 +1784,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;
+#[cfg(test)]
+mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
 #[cfg(test)]

@@ -1,0 +1,63 @@
+# Planted defects for the design review course (KOP-401). `kopercad-cli example defects ventilation-unit`
+# builds the flawed project; the clean example, its golden files and its gates do not change.
+schema = 1
+example = "ventilation-unit"
+
+[[defect]]
+id = "D1"
+kind = "calculation"
+subject = "=VNT-W12"
+finding = "The extract fan cable W12 is 22 m long with 0.75 mm2 cores; the fan needs 1.5 mm2"
+[[defect.edit]]
+op = "core_mm2"
+cable = "=VNT-W12"
+mm2 = 0.75
+
+[[defect]]
+id = "D2"
+kind = "safety"
+subject = "=VNT+FLD-M12"
+finding = "The extract fan motor has no protective earth: the PE wire from terminal X1 to the motor is missing"
+[[defect.edit]]
+op = "remove_wire"
+from = "=VNT+CAB-X1:12PE"
+to = "=VNT+FLD-M12:PE"
+
+[[defect]]
+id = "D3"
+kind = "emc"
+subject = "=VNT-W11"
+finding = "The screen of the supply fan motor cable W11 is not connected at the motor end, so it does not carry the drive's common-mode current back"
+[[defect.edit]]
+op = "remove_wire"
+from = "=VNT+CAB-X1:11SH"
+to = "=VNT+FLD-M11:PE"
+
+[[defect]]
+id = "D4"
+kind = "naming"
+subject = "=VNT+CAB-P12"
+finding = "The extract fan running lamp carries the tag P12, the letter of a pump; it is a signal lamp (H)"
+[[defect.edit]]
+op = "set_tag"
+device = "=VNT+CAB-H12"
+tag = "=VNT+CAB-P12"
+
+[[defect]]
+id = "D5"
+kind = "layout"
+subject = "=VNT+CAB-U11"
+finding = "The supply fan frequency drive U11 is not placed on the mounting plate"
+[[defect.edit]]
+op = "unplace"
+device = "=VNT+CAB-U11"
+
+[[defect]]
+id = "D6"
+kind = "documentation"
+subject = "=VNT+CAB-Q0"
+finding = "The main switch Q0 has no description, so the parts list and device list show a blank"
+[[defect.edit]]
+op = "set_description"
+device = "=VNT+CAB-Q0"
+text = ""

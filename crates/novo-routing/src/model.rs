@@ -901,6 +901,11 @@ pub struct Routed {
     /// The leg of a cross-cabinet connection inside one plate, by
     /// connection id and plate. Ends at that plate's entry point.
     pub cross_routes: BTreeMap<(u64, StructureId), Route>,
+    /// Connections between two sections of one line-up (`crate::lineup`): each end is routed to
+    /// the side-wall passage of its own plate (the legs are in `cross_routes`, the ends in
+    /// `cross_legs`) and the transit between the plates is known, so these connections have a whole
+    /// length ([`Routed::whole_length`]) and are not in `unrouted`.
+    pub transits: BTreeMap<u64, crate::lineup::Transit>,
     /// Enclosures with a chosen `EnclosureSpec` that lacks a number the
     /// wiring needs (plate to door distance), with the field's name. Their
     /// door wires are cut without that distance; the checks say so, one line
@@ -911,6 +916,22 @@ pub struct Routed {
     /// an enclosure's spec while a number of that spec is a catalogue or
     /// default value: the length is an estimate, not a measurement.
     pub spec_estimate: std::collections::BTreeSet<u64>,
+}
+
+impl Routed {
+    /// The whole length of a connection between two sections of a line-up: both plate legs and the
+    /// transit through the side walls, mm. `None` for any other connection or when a leg is
+    /// missing.
+    pub fn whole_length(&self, id: u64) -> Option<f64> {
+        let t = self.transits.get(&id)?;
+        let legs: Vec<f64> = t
+            .ends
+            .iter()
+            .filter_map(|s| self.cross_routes.get(&(id, *s)))
+            .map(|r| r.length_mm)
+            .collect();
+        (legs.len() == 2).then(|| legs.iter().sum::<f64>() + t.length_mm)
+    }
 }
 
 /// The part of a wire that runs on a surface other than the mounting plate.
@@ -1223,11 +1244,25 @@ fn cross_structure(
         out,
         ..
     } = st;
-    out.unrouted.push(c.id);
-    let (e1, e2) = (
-        crate::entry::entry_point(project, s1),
-        crate::entry::entry_point(project, s2),
-    );
+    // Sections of one line-up: through the side walls, a whole length.
+    let transit = crate::lineup::transit(project, s1, s2);
+    let lined = transit.is_some();
+    if !lined {
+        out.unrouted.push(c.id);
+    }
+    let (e1, e2) = match &transit {
+        Some(_) => {
+            let up = crate::lineup::leaves_toward_higher(project, s1, s2).unwrap_or(true);
+            (
+                crate::lineup::link_point(project, s1, up),
+                crate::lineup::link_point(project, s2, !up),
+            )
+        }
+        None => (
+            crate::entry::entry_point(project, s1),
+            crate::entry::entry_point(project, s2),
+        ),
+    };
     let mut off_plate = |plate: StructureId, pin: PinRef| {
         surfaces
             .entry(plate)
@@ -1260,6 +1295,12 @@ fn cross_structure(
             diameter_mm: c.diameter_mm,
         });
         out.cross_legs.insert(c.id, [s1, s2]);
+        if let Some(t) = transit {
+            out.transits.insert(c.id, t);
+        }
+    } else if lined {
+        // A device on a door or another surface: no length is claimed.
+        out.unrouted.push(c.id);
     }
 }
 
@@ -1501,6 +1542,40 @@ fn settle(out: &mut Routed, extra: Vec<(u64, f64)>) {
             }
         }
     }
+}
+
+/// Width taken for a duct whose catalogue data gives none, when keeping lanes inside it, mm.
+const UNSIZED_DUCT_WIDTH_MM: f64 = 30.0;
+
+/// The ducts of `structure` as rectangles on the plate, for keeping the drawn lanes of shared
+/// wires inside them (see [`crate::look::lane_shifts_in`]).
+pub fn duct_bands(project: &Project, structure: StructureId) -> Vec<crate::look::Band> {
+    project
+        .all::<Rail>()
+        .filter(|r| r.structure == structure && r.kind == RailKind::Duct)
+        .map(|r| {
+            let w = if r.width > 0.0 {
+                r.width
+            } else {
+                UNSIZED_DUCT_WIDTH_MM
+            };
+            if r.vertical {
+                crate::look::Band {
+                    x0: r.x - w / 2.0,
+                    y0: r.y,
+                    x1: r.x + w / 2.0,
+                    y1: r.y + r.length,
+                }
+            } else {
+                crate::look::Band {
+                    x0: r.x,
+                    y0: r.y - w / 2.0,
+                    x1: r.x + r.length,
+                    y1: r.y + w / 2.0,
+                }
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]

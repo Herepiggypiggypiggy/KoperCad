@@ -38,6 +38,12 @@ fn plc(doc: &mut Document) -> Result<(), String> {
 fn pump(doc: &mut Document) -> Result<(), String> {
     plain(example::pump::build_pump_example(doc))
 }
+fn site(doc: &mut Document) -> Result<(), String> {
+    plain(example::site::build_site_example(doc))
+}
+fn process_site(doc: &mut Document) -> Result<(), String> {
+    plain(example::process_site::build_process_site_example(doc))
+}
 fn door(doc: &mut Document) -> Result<(), String> {
     plain(example::door::build_door_example(doc))
 }
@@ -46,6 +52,15 @@ fn conveyor(doc: &mut Document) -> Result<(), String> {
 }
 fn filling(doc: &mut Document) -> Result<(), String> {
     plain(example::filling::build_filling_example(doc))
+}
+fn ventilation(doc: &mut Document) -> Result<(), String> {
+    plain(example::ventilation::build_ventilation_example(doc))
+}
+fn water(doc: &mut Document) -> Result<(), String> {
+    plain(example::water::build_water_example(doc))
+}
+fn hall(doc: &mut Document) -> Result<(), String> {
+    plain(example::hall::build_hall_example(doc))
 }
 fn crane_template(doc: &mut Document) -> Result<(), String> {
     plain(build_crane_template_on(
@@ -81,6 +96,11 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_door" => "Open example: roller door",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
+        "file.example_site" => "Open example: site cabinet",
+        "file.example_process_site" => "Open example: process site",
+        "file.example_ventilation" => "Open example: ventilation unit",
+        "file.example_water" => "Open example: water treatment plant",
+        "file.example_hall" => "Open example: production hall MCC",
         _ => return None,
     })
 }
@@ -97,13 +117,13 @@ pub fn registry() -> Vec<ExampleSpec> {
         keyword,
         build,
     };
-    let tpl = |id, name, keyword, build| ExampleSpec {
+    let tpl = |id, name, command: &'static str, keyword, build| ExampleSpec {
         id,
         name,
         kind: Kind::Template,
         cabinet: None,
-        command: None,
-        palette: None,
+        command: Some(command),
+        palette: palette(command),
         keyword,
         build,
     };
@@ -149,6 +169,30 @@ pub fn registry() -> Vec<ExampleSpec> {
             filling,
         ),
         ex(
+            "ventilation-unit",
+            example::ventilation::VENTILATION_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_ventilation"),
+            "ventilation unit",
+            ventilation,
+        ),
+        ex(
+            "water-treatment-plant",
+            example::water::WATER_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_water"),
+            "water treatment",
+            water,
+        ),
+        ex(
+            "production-hall-mcc",
+            example::hall::HALL_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_hall"),
+            "production hall",
+            hall,
+        ),
+        ex(
             "plc-cabinet",
             example::plc::PLC_EXAMPLE_NAME,
             Some("+CAB"),
@@ -163,6 +207,22 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_mcc"),
             "motor control centre",
             mcc,
+        ),
+        ex(
+            "site-plant",
+            example::site::SITE_EXAMPLE_NAME,
+            Some("+CAB1"),
+            Some("file.example_site"),
+            "site cabinet",
+            site,
+        ),
+        ex(
+            "process-site",
+            example::process_site::PROCESS_SITE_EXAMPLE_NAME,
+            Some("+CAB1"),
+            Some("file.example_process_site"),
+            "process site",
+            process_site,
         ),
         ex(
             "crane-cabinet",
@@ -191,18 +251,21 @@ pub fn registry() -> Vec<ExampleSpec> {
         tpl(
             "template-crane",
             CRANE_TEMPLATE_NAME,
+            "file.new_crane",
             "new crane project",
             crane_template,
         ),
         tpl(
             "template-pump-station",
             Plant::PumpStation.project_name(),
+            "file.new_pump",
             "new pump station",
             pump_template,
         ),
         tpl(
             "template-motor-control-centre",
             Plant::ControlCentre.project_name(),
+            "file.new_mcc",
             "new motor control centre",
             mcc_template,
         ),

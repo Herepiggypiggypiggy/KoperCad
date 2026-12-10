@@ -8,7 +8,7 @@
 use eframe::egui;
 use novo_core::{AnyId, DeviceId, StructureId, Value};
 use novo_layout::site::{SITE_KEY, Site};
-use novo_layout::surfaces::{MAIN_PLATE, SURFACE_PROPERTY};
+use novo_layout::surfaces::MAIN_PLATE;
 
 use crate::app::cabinet::inspector::{DeviceFacts, Facts};
 use crate::app::cabinet::surfaces::SurfaceSummary;
@@ -140,14 +140,7 @@ pub(in crate::app) fn set(
     device: u64,
     surface: &str,
 ) -> novo_core::Result<()> {
-    let id = tx
-        .project()
-        .all::<novo_core::CabinetPlacement>()
-        .find(|p| p.structure == structure && p.device == DeviceId::from(device))
-        .map(|p| p.id)
-        .ok_or_else(|| novo_core::ModelError::Format("that device is not placed".into()))?;
-    let value = (surface != MAIN_PLATE).then(|| Value::Text(surface.to_owned()));
-    tx.set_property(AnyId::CabinetPlacement(id), SURFACE_PROPERTY, value)
+    novo_layout::model::set_surface(tx, structure, device, surface)
 }
 
 /// The surface `device` is on, for tests and messages.
@@ -160,9 +153,11 @@ pub(in crate::app) fn surface_of(
     project
         .all::<novo_core::CabinetPlacement>()
         .find(|p| p.structure == structure && p.device == DeviceId::from(device))
-        .and_then(|p| match p.properties.get(SURFACE_PROPERTY) {
-            Some(Value::Text(t)) => Some(t.clone()),
-            _ => None,
-        })
+        .and_then(
+            |p| match p.properties.get(novo_layout::surfaces::SURFACE_PROPERTY) {
+                Some(Value::Text(t)) => Some(t.clone()),
+                _ => None,
+            },
+        )
         .unwrap_or_else(|| MAIN_PLATE.to_owned())
 }

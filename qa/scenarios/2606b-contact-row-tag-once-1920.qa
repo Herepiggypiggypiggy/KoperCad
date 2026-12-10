@@ -1,0 +1,29 @@
+@title Three contacts of one device in a row show -K1 once
+@area Schematic
+@sizes 1920x1080
+# Tadjiro: three contacts of one device had the tag left, below and right.
+# Renaming the second and third to -K1 joins them; the row shows -K1 once.
+click_text "New project"
+wait 20
+key q
+text no
+key Return
+click 900 400
+click 945 400
+click 990 400
+wait 10
+key Escape
+shot three-devices
+double_click 921 428
+text -K1
+key Return
+wait 10
+double_click 959 428
+text -K1
+key Return
+wait 10
+shot contact-row
+check_layout
+expect_scene "-K1"
+expect_scene "drawn -K1 x1"
+expect_scene_not "-K2"

@@ -53,6 +53,8 @@ pub(super) struct DeviceInfo {
     /// operator position it belongs to, and for an emergency stop also the
     /// label symbol (`None` for other operating devices).
     pub operator: Option<OperatorInfo>,
+    /// The taps of a single-phase transformer, for the Taps section.
+    pub taps: Option<novo_editor::taps::Taps>,
 }
 
 /// The operator checks' data of an operating device (ISO 13850 4.4.2, 4.4.6).
@@ -69,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 14] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -89,7 +91,45 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 14] = [
     ("network", "Voltage network", "name", "Drive"),
     ("output_voltage_v", "Output voltage", "V", "24"),
     ("secondary_voltage_v", "Secondary voltage", "V", "48"),
+    ("rated_power_va", "Rated power", "VA", "160"),
+    ("uk_percent", "Short-circuit voltage uk", "%", "6"),
+    ("ukr_percent", "Resistive part ukr", "%", "3"),
+    ("vector_group", "Vector group", "Dyn11", "Dyn11"),
+    ("inrush_ratio", "Inrush ratio", "x I1n", "12"),
+    ("inrush_tau_s", "Inrush time constant", "s", "0.2"),
+    (
+        "start_method",
+        "Starting method",
+        "dol star-delta soft drive",
+        "soft",
+    ),
+    ("locked_current_ratio", "Locked-rotor current", "x In", "7"),
+    ("locked_torque_ratio", "Locked-rotor torque", "x Mn", "2"),
+    ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
+    ("load_inertia_kgm2", "Load inertia", "kg m2", "0.5"),
+    ("changeover_ms", "Star-delta changeover time", "ms", "80"),
+    // The maker's pair tables and the settings of an electronic trip unit
+    // (Check > Protection > Map reads them).
+    ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
+    ("backup_pairs", "Back-up table", "", "NSX100=25"),
+    (
+        "coordination_pairs",
+        "Starter coordination",
+        "",
+        "3RV2021=2@50",
+    ),
+    ("trip_unit", "Trip unit", "", "electronic"),
+    ("setting_a", "Setting Ir", "A", "63"),
+    ("tr_s", "Long-time delay tr", "s at 6 Ir", "12"),
+    ("isd", "Short-time pickup Isd", "x Ir", "8"),
+    ("tsd_s", "Short-time delay tsd", "s", "0.3"),
+    ("ii", "Instantaneous pickup Ii", "x Ir", "12"),
+    ("icw_ka", "Short-time withstand Icw", "kA", "20"),
 ];
+
+/// The settings that only an electronic trip unit has: shown once the
+/// device states `trip_unit`, or when one of them already holds a value.
+const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"];
 
 /// Whether a calculation input makes sense for a device with this letter
 /// code. Only a contactor or relay (IEC 81346 class K: `K`, `KM`, `KA`) with
@@ -105,10 +145,29 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "trip_curve"
         | "let_through_i2t"
         | "setting_min_a"
-        | "setting_max_a" => !contactor,
+        | "setting_max_a"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit" => !contactor,
+        // Only a contactor or starter has a coordination row of its own.
+        "coordination_pairs" => contactor,
         // What a power supply or transformer (class T) gives out; its output
         // nets carry it.
-        "output_voltage_v" | "secondary_voltage_v" => letter.starts_with('T'),
+        "output_voltage_v"
+        | "secondary_voltage_v"
+        | "rated_power_va"
+        | "uk_percent"
+        | "ukr_percent"
+        | "vector_group"
+        | "inrush_ratio"
+        | "inrush_tau_s" => letter.starts_with('T'),
+        // How a motor starts and what the start asks of the supply.
+        "start_method"
+        | "locked_current_ratio"
+        | "locked_torque_ratio"
+        | "load_torque_ratio"
+        | "load_inertia_kgm2"
+        | "changeover_ms" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -122,10 +181,17 @@ fn visible_inputs<'a>(
     info: &'a DeviceInfo,
     letter: &str,
 ) -> Vec<(&'static DeviceInput, &'a InputValue)> {
+    let electronic = DEVICE_INPUTS
+        .iter()
+        .zip(&info.calc_inputs)
+        .any(|((key, ..), (shown, _))| *key == "trip_unit" && !shown.is_empty());
     DEVICE_INPUTS
         .iter()
         .zip(&info.calc_inputs)
         .filter(|((key, ..), (shown, _))| {
+            if ELECTRONIC_KEYS.contains(key) && !electronic && shown.is_empty() {
+                return false;
+            }
             input_applies(key, letter, info.protective) || !shown.is_empty()
         })
         .collect()
@@ -135,7 +201,7 @@ fn visible_inputs<'a>(
 /// it is not read as the device's value (audit C-49: "25" beside a 9 A
 /// contactor looked like a stored AC-3 current).
 fn input_hint(key: &str, typical: &str) -> String {
-    if key == "trip_curve" {
+    if key == "trip_curve" || key == "vector_group" || key == "start_method" {
         typical.to_owned()
     } else {
         format!("e.g. {typical}")
@@ -151,6 +217,38 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
     }
     if key == "network" {
         return Ok(Some(Value::Text(text.to_owned())));
+    }
+    if key == "vector_group" {
+        return match novo_sim::transformer::VectorGroup::parse(text) {
+            Some(g) => Ok(Some(Value::Text(g.label()))),
+            None => Err(format!(
+                "\"{text}\" is not a vector group: use for example Dyn11, YNyn0, Yzn5 or Dd0"
+            )),
+        };
+    }
+    if key == "start_method" {
+        return match novo_checks::calc::start::Method::parse(text) {
+            Some(m) => Ok(Some(Value::Text(m.key().to_owned()))),
+            None => Err(format!(
+                "\"{text}\" is not a starting method: use dol, star-delta, autotransformer, soft or drive"
+            )),
+        };
+    }
+    if key == "selectivity_pairs" || key == "backup_pairs" {
+        return novo_checks::protection::pairs::parse_limits(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "coordination_pairs" {
+        return novo_checks::protection::pairs::parse_coordination(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "trip_unit" {
+        return match text.to_ascii_lowercase().as_str() {
+            "electronic" | "lsi" => Ok(Some(Value::Text("electronic".to_owned()))),
+            _ => Err(format!(
+                "\"{text}\" is not a trip unit: type electronic for an electronic unit, or leave it empty"
+            )),
+        };
     }
     if key == "trip_curve" {
         return match text.to_ascii_uppercase().as_str() {
@@ -224,6 +322,8 @@ enum InspectorAction {
     SetMech(&'static str, String),
     /// An operator field (`station`, `label_symbol`): property key and the text typed; empty clears it.
     SetOperator(&'static str, String),
+    /// The taps of a transformer edited in the Taps section.
+    SetTaps(novo_editor::taps::Taps),
 }
 
 /// The one device the selection draws, if it draws exactly one.
@@ -366,6 +466,7 @@ pub(super) fn device_info(
             .symbols()
             .filter(|s| s.device() == Some(device))
             .any(|s| s.symbol.0.contains("/protection/")),
+        taps: novo_editor::taps::Taps::of_placed(project, device),
         operator: {
             let (operating, estop) = novo_parts::operator_roles(project, device);
             let text = |key: &str| match d.properties.get(key) {
@@ -392,6 +493,10 @@ fn value_text(value: &Value) -> String {
 impl NovoApp {
     /// The inspector over the canvas, while the selection draws one device.
     pub(super) fn inspector(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        // The rectangle panels keep clear of is only published below for a selected device: a
+        // deselect (or a closed project) must not leave the old one behind, or an unmoved panel
+        // such as the Live card keeps stepping aside from a symbol that is no longer selected.
+        super::window2::selection::clear(ctx);
         if !self.is_open() {
             return;
         }
@@ -620,6 +725,7 @@ impl NovoApp {
                 InspectorAction::SetOperator(key, text) => {
                     self.set_operator_field(device, key, &text)
                 }
+                InspectorAction::SetTaps(taps) => self.set_taps(device, &taps),
             }
         }
     }
@@ -651,6 +757,11 @@ impl NovoApp {
             .closable()
             .height(560.0)
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ui.ctx(),
+                    "Where the selected device is drawn, its part, and every other property. \
+Tag and description are edited in place, each edit one undo step.",
+                );
                 inspector_body(ui, info, candidates, state, tag_id, description_id, actions);
             });
         if super::panel::take_closed(ctx, "inspector") {
@@ -678,6 +789,11 @@ impl NovoApp {
         .dock_by_default()
         .fixed_open()
         .show(ctx, |ui| {
+            super::window_help::add(
+                ui.ctx(),
+                "With nothing selected the inspector shows the open page. Select a device \
+to see where it is drawn, its part and its properties.",
+            );
             ui.horizontal(|ui| {
                 let heading = match &page {
                     Some((name, _)) => format!("Page {name}"),
@@ -729,6 +845,29 @@ impl NovoApp {
         match doc.transact(label, |tx| tx.set_property(device, key, value)) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
+    /// Saves the taps of a transformer and redraws it: one undo step. The
+    /// output nets follow (`sources`).
+    pub(super) fn set_taps(&mut self, device: DeviceId, taps: &novo_editor::taps::Taps) {
+        let catalog = novo_editor::Catalog::builtin();
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Edit taps of {}", old.tag);
+        let result = doc.transact(label, |tx| {
+            novo_editor::taps::apply(tx, device, taps)?;
+            novo_editor::sources::declare_all(tx, &catalog)?;
+            novo_editor::sources::refresh(tx, &catalog)?;
+            Ok(())
+        });
+        match result {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Warning, format!("Could not change the taps: {e}")),
         }
     }
 
@@ -982,6 +1121,7 @@ fn inspector_body(
     part_row(ui, info, candidates, state, actions);
     relations_section(ui, info, actions);
     operator_section(ui, info, actions);
+    taps_section(ui, info, actions);
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
@@ -1680,6 +1820,14 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
     );
 }
 
+fn taps_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    if let Some(taps) = &info.taps
+        && let Some(new) = super::inspector_taps::section(ui, info.device, taps)
+    {
+        actions.push(InspectorAction::SetTaps(new));
+    }
+}
+
 fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
     let letter = DeviceTag::parse(&info.tag)
         .map(|t| t.letter_code().to_owned())
@@ -1837,6 +1985,7 @@ mod tests {
                 .collect(),
             protective: false,
             operator: None,
+            taps: None,
         };
         let keys = |info: &DeviceInfo| -> Vec<&str> {
             visible_inputs(info, "KM")
@@ -1855,6 +2004,73 @@ mod tests {
         info.calc_inputs[at] = ("6".into(), true);
         assert!(keys(&info).contains(&"breaking_capacity_ka"));
         assert!(!keys(&info).contains(&"trip_curve"));
+    }
+
+    #[test]
+    fn maker_pair_entries_are_checked_when_typed() {
+        let ok = parse_device_input("selectivity_pairs", "NSX100=6; NG125=T").unwrap();
+        assert_eq!(ok, Some(Value::Text("NSX100=6; NG125=T".into())));
+        assert!(parse_device_input("selectivity_pairs", "NSX100").is_err());
+        assert!(parse_device_input("backup_pairs", "NSX100=six").is_err());
+        assert!(parse_device_input("coordination_pairs", "3RV=2@50").is_ok());
+        assert!(parse_device_input("coordination_pairs", "3RV=3").is_err());
+        assert!(
+            parse_device_input("selectivity_pairs", "")
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            parse_device_input("trip_unit", "LSI").unwrap(),
+            Some(Value::Text("electronic".into()))
+        );
+        assert!(parse_device_input("trip_unit", "thermal").is_err());
+    }
+
+    #[test]
+    fn trip_unit_settings_show_once_the_unit_is_electronic() {
+        let mut project = Project::new("Plant");
+        let (device, _) = project
+            .transact("Add", |tx| {
+                tx.add_device(DeviceTag::parse("=A1-QF1").unwrap(), "")
+            })
+            .unwrap();
+        let mut info = DeviceInfo {
+            device,
+            tag: "=A1-QF1".into(),
+            description: String::new(),
+            part: String::new(),
+            relations: Vec::new(),
+            properties: Vec::new(),
+            part_values: Vec::new(),
+            delay: None,
+            mate: None,
+            calc_inputs: DEVICE_INPUTS
+                .iter()
+                .map(|_| (String::new(), false))
+                .collect(),
+            protective: true,
+            operator: None,
+            taps: None,
+        };
+        let keys = |info: &DeviceInfo| -> Vec<&str> {
+            visible_inputs(info, "QF")
+                .iter()
+                .map(|((k, ..), _)| *k)
+                .collect()
+        };
+        for k in ["selectivity_pairs", "backup_pairs", "trip_unit"] {
+            assert!(keys(&info).contains(&k), "{k}");
+        }
+        assert!(!keys(&info).contains(&"tsd_s"));
+        assert!(!keys(&info).contains(&"coordination_pairs"));
+        let at = DEVICE_INPUTS
+            .iter()
+            .position(|(k, ..)| *k == "trip_unit")
+            .unwrap();
+        info.calc_inputs[at] = ("electronic".into(), false);
+        for k in ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"] {
+            assert!(keys(&info).contains(&k), "{k}");
+        }
     }
 
     #[test]
@@ -2129,6 +2345,38 @@ mod tests {
         assert_eq!(
             page_line(&at("=A2", 1), " Control "),
             "Page =A2/3 · Control · column 1"
+        );
+    }
+}
+
+#[cfg(test)]
+mod start_input_tests {
+    use super::*;
+
+    #[test]
+    fn a_motor_shows_its_starting_inputs_and_other_codes_do_not() {
+        for key in [
+            "start_method",
+            "locked_current_ratio",
+            "load_torque_ratio",
+            "load_inertia_kgm2",
+            "changeover_ms",
+        ] {
+            assert!(input_applies(key, "M", false), "{key}");
+            assert!(!input_applies(key, "Q", true), "{key}");
+        }
+    }
+
+    #[test]
+    fn the_starting_method_is_read_by_name() {
+        assert_eq!(
+            parse_device_input("start_method", "Star Delta"),
+            Ok(Some(Value::Text("star-delta".into())))
+        );
+        assert!(parse_device_input("start_method", "nonsense").is_err());
+        assert_eq!(
+            parse_device_input("load_torque_ratio", "0,5"),
+            Ok(Some(Value::Float(0.5)))
         );
     }
 }

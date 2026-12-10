@@ -284,6 +284,31 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::PLC),
         "Open filling line example",
     ),
+    row(
+        "file.example_site",
+        d(&drawn::PLC),
+        "Open site cabinet example",
+    ),
+    row(
+        "file.example_process_site",
+        d(&drawn::PLC),
+        "Open process site example",
+    ),
+    row(
+        "file.example_ventilation",
+        d(&drawn::MOTOR),
+        "Open ventilation example",
+    ),
+    row(
+        "file.example_water",
+        p(icons::DROP),
+        "Open water plant example",
+    ),
+    row(
+        "file.example_hall",
+        d(&drawn::MOTOR),
+        "Open hall MCC example",
+    ),
     row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(
@@ -601,6 +626,7 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::XREF),
         "Number interruption points",
     ),
+    row("feeds.number", d(&drawn::WIRE_NUMBER), "Number feeds"),
     row("wires.autopilot", p(icons::ROBOT), "Autopilot"),
     row("wires.number", d(&drawn::WIRE_NUMBER), "Number wires"),
     row("wires.numbering", d(&drawn::WIRE_NUMBER), "Wire numbering"),
@@ -907,6 +933,11 @@ pub const TABLE: &[Presentation] = &[
     row("help.walkthrough", p(icons::KEYBOARD), "Fast keys card"),
     row("help.next_lesson", p(icons::GRADUATION_CAP), "Next lesson"),
     row("help.learn", p(icons::GRADUATION_CAP), "Learn"),
+    row(
+        "help.design_review",
+        p(icons::MAGNIFYING_GLASS),
+        "Design review",
+    ),
     row("learn.next", p(icons::CARET_RIGHT), "Lesson: next step"),
     row("learn.back", p(icons::CARET_LEFT), "Lesson: previous step"),
     row(
@@ -931,6 +962,7 @@ pub const TABLE: &[Presentation] = &[
         "Rail and duct cut list",
     ),
     row("cabinet.rails", d(&drawn::DIN_RAIL), "Rails and ducts"),
+    row("cabinet.entries", p(icons::tool::CABLE), "Cable entries"),
     row(
         "cabinet.arrange_all",
         p(icons::MAGIC_WAND),
@@ -1025,6 +1057,7 @@ pub const TABLE: &[Presentation] = &[
         "Electrical inputs",
     ),
     row("check.safety", d(&drawn::ESTOP), "Safety functions"),
+    row("check.risk", p(icons::WARNING), "Risk assessment"),
     row(
         "check.assembly",
         p(icons::CLIPBOARD_TEXT),

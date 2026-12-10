@@ -75,6 +75,8 @@ fn the_package_fills_one_folder_and_says_what_it_left_out() {
     ] {
         assert!(!folder.join(name).exists(), "{name}");
     }
+    assert!(!folder.join("11 Assembly documents.pdf").exists());
+    assert!(!folder.join("12 Safety documentation.pdf").exists());
     // No plate and no wires: no workshop pack.
     assert!(!folder.join("Workshop").exists());
     let last = &d.app.messages().last().unwrap().text;
@@ -82,6 +84,7 @@ fn the_package_fills_one_folder_and_says_what_it_left_out() {
         last.contains("Left out") && last.contains("4 Wire list.pdf"),
         "{last}"
     );
+    assert!(last.contains("no assembly data entered"), "{last}");
 
     // The contents page carries the exact-or-estimate table.
     let bytes = std::fs::read(folder.join("0 Contents.pdf")).unwrap();
@@ -198,4 +201,201 @@ fn a_package_handed_over_with_open_problems_says_so_in_its_notes() {
     let note = open_problems_note(&s(1, 2)).unwrap();
     assert!(note.contains("1 error · 2 warnings"), "{note}");
     assert!(note.starts_with("Handed over with open problems"));
+}
+
+#[test]
+fn assembly_data_adds_the_assembly_documents_to_the_package() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Assembly", |tx| {
+            let part = tx.add_part("ACME", "C1")?;
+            let device = tx.add_device(DeviceTag::parse("=A1+CAB1-K1").unwrap(), "")?;
+            tx.assign_part(device, part)?;
+            tx.set_info(|i| {
+                i.properties.insert("assembly.un".into(), "400".into());
+            })?;
+            Ok(())
+        })
+        .unwrap();
+    d.frame();
+    let folder = dir.path().join("Plant handover");
+    assert!(d.app.export_handover_to(&folder).is_some());
+    let sheet = folder.join("11 Assembly documents.pdf");
+    assert!(sheet.exists());
+    assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"), "a PDF");
+    let bytes = std::fs::read(folder.join("0 Contents.pdf")).unwrap();
+    let pdf = lopdf::Document::load_mem(&bytes).unwrap();
+    let pages: Vec<u32> = pdf.get_pages().keys().copied().collect();
+    let text = pdf.extract_text(&pages).unwrap();
+    assert!(text.contains("11 Assembly documents.pdf"), "{text}");
+}
+
+#[test]
+fn a_safety_function_adds_the_safety_documentation_to_the_package() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    let list = vec![novo_checks::safety::SafetyFunction::new("Door")];
+    assert!(d.app.store_safety_functions(&list));
+    d.frame();
+    let folder = dir.path().join("Plant handover");
+    assert!(d.app.export_handover_to(&folder).is_some());
+    let sheet = folder.join("12 Safety documentation.pdf");
+    assert!(sheet.exists());
+    assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"), "a PDF");
+}
+
+#[test]
+fn the_safety_documentation_prints_in_the_project_language() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    use novo_checks::safety::{Block, Role, SafetyFunction};
+    use novo_checks::{risk, safety_spec::Spec, validation};
+    let mut door = SafetyFunction::new("Front guard");
+    door.blocks = vec![
+        Block::new(Role::Sensor, "Guard switch"),
+        Block::new(Role::Logic, "Safety relay"),
+        Block::new(Role::Actuator, "Contactors"),
+    ];
+    door.severity = "S2".into();
+    door.frequency = "F1".into();
+    door.avoidance = "P2".into();
+    for (b, v) in door.blocks.iter_mut().zip([2_000_000.0, 60.0, 1_000_000.0]) {
+        if b.role == Role::Logic {
+            b.channel1[0].basis = novo_checks::safety::Basis::Mttfd;
+        }
+        b.channel1[0].value = Some(v);
+        b.channel2 = b.channel1.clone();
+    }
+    door.stop_category = Some(0);
+    door.spec = Some(Spec {
+        hazard: "Crushing by the press ram".into(),
+        trigger: "The front guard opens".into(),
+        inputs: vec!["Guard switch".into()],
+        outputs: vec!["Contactors".into()],
+        reaction: "The press drive is switched off".into(),
+        fault_reaction: "A discrepancy blocks the restart".into(),
+        required_pl: "d".into(),
+        stop_category: Some(0),
+        response_ms: Some(150.0),
+        stop_time_s: Some(1.5),
+        reset: "manual".into(),
+        modes: vec!["automatic".into()],
+        ..Spec::default()
+    });
+    let mut hazard = risk::Hazard::new("H1", "Crushing at the press ram");
+    hazard.phase = "Operation".into();
+    hazard.task = "Loading".into();
+    hazard.measures = vec![
+        risk::Measure {
+            kind: risk::MeasureKind::Safeguard,
+            text: "Interlocked front guard".into(),
+        },
+        risk::Measure {
+            kind: risk::MeasureKind::Information,
+            text: "Warning sign at the ram".into(),
+        },
+    ];
+    hazard.after = risk::Rating4 {
+        severity: 3,
+        exposure: 1,
+        occurrence: 1,
+        avoidance: 1,
+    };
+    hazard.function = Some("Front guard".into());
+    let assessment = risk::RiskAssessment {
+        use_limits: "Forming sheet steel by one trained operator".into(),
+        space_limits: "Press cell of 3 x 4 m".into(),
+        time_limits: "20 years, proof test every 12 months".into(),
+        hazards: vec![hazard],
+    };
+    let first = validation::plan(d.app.backend.document().unwrap().project(), &door)
+        .first()
+        .map(|c| c.id.clone())
+        .unwrap();
+    let records = vec![validation::Validation {
+        function: "Front guard".into(),
+        start: None,
+        records: vec![validation::Record {
+            id: first,
+            outcome: validation::Outcome::Pass,
+            by: "J. Jansen".into(),
+            date: "2026-12-10".into(),
+            measured: "112 ms".into(),
+            note: "Press stopped".into(),
+            basis: validation::fingerprint(&door),
+        }],
+    }];
+    // A second function with a thin, partly wrong specification: its findings print too.
+    let mut rear = SafetyFunction::new("Rear guard");
+    rear.stop_category = Some(1);
+    rear.stop_delay_s = Some(2.5);
+    rear.spec = Some(Spec {
+        trigger: "The rear guard opens".into(),
+        required_pl: "z".into(),
+        stop_category: Some(3),
+        stop_time_s: Some(1.5),
+        reset: "auto".into(),
+        modes: vec!["night".into()],
+        ..Spec::default()
+    });
+    assert!(d.app.store_safety_functions(&[door, rear]));
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Language", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    novo_reports::i18n::LANGUAGE_KEY.into(),
+                    novo_core::Value::Text("nl".into()),
+                );
+                if let Some(v) = risk::encode(&assessment) {
+                    i.properties.insert(risk::RISK_KEY.into(), v);
+                }
+                if let Some(v) = validation::encode(&records) {
+                    i.properties.insert(validation::VALIDATION_KEY.into(), v);
+                }
+            })
+        })
+        .unwrap();
+    d.frame();
+    let out = dir.path().join("pack.pdf");
+    assert!(d.app.write_safety_doc(&out).is_some());
+    let pdf = lopdf::Document::load_mem(&std::fs::read(&out).unwrap()).unwrap();
+    let pages: Vec<u32> = pdf.get_pages().keys().copied().collect();
+    let text = pdf.extract_text(&pages).unwrap();
+    assert!(text.contains("Geen certificering"), "{text}");
+    assert!(text.contains("Overzicht berekening"), "{text}");
+    assert!(text.contains("Crushing at the press ram"), "{text}");
+    assert!(text.contains("112 ms"), "{text}");
+    // A hand-run sample for the evidence folder.
+    if let Some(keep) = std::env::var_os("KOPERCAD_SAMPLE_DIR") {
+        std::fs::copy(
+            &out,
+            std::path::Path::new(&keep).join("safety documentation nl.pdf"),
+        )
+        .unwrap();
+    }
 }

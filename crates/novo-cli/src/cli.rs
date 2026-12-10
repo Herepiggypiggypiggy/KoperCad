@@ -165,6 +165,10 @@ pub(crate) enum Cmd {
     /// what it holds, print the scorecard (docs/examples/PIPELINE.md).
     #[command(subcommand)]
     Example(Example),
+    /// The lessons: list them, measure them, keep the scorecard from getting worse, start a new
+    /// one, retire a bad one (docs/learning/PIPELINE.md).
+    #[command(subcommand)]
+    Lesson(Lesson),
     /// Judge the circuits of a supply described in a JSON file: cable
     /// rating, voltage drop, breaking capacity, short-circuit withstand,
     /// disconnection and protective conductor, each Pass, Fail or Unknown.
@@ -192,7 +196,16 @@ pub(crate) enum Cmd {
 pub(crate) enum Example {
     /// List the example and template ids.
     List,
-    /// Build one example and save it as a project file.
+    /// Write the skeleton of a new example spec to `<dir>/<id>/` (never over an existing folder).
+    New {
+        /// Lowercase id of the example (`pump-station`).
+        id: String,
+        /// Where the spec folders live.
+        #[arg(long, default_value = "examples")]
+        dir: PathBuf,
+    },
+    /// Build one example and save it as a project file. `id` is a registry id, or a spec folder
+    /// (`examples/roller-door`): the spec is checked first and its problems listed (exit 1).
     Build {
         id: String,
         /// Output `.kopercad` file.
@@ -219,6 +232,15 @@ pub(crate) enum Example {
         #[command(flatten)]
         opts: ExampleOptions,
     },
+    /// Write a registered example (built by hand-written code) as spec files in `<dir>/<id>/`,
+    /// to edit as data from then on. What the spec cannot hold is listed on stderr. Never over an
+    /// existing folder.
+    Export {
+        id: String,
+        /// The folder the spec folder goes into.
+        #[arg(long, default_value = "examples")]
+        dir: std::path::PathBuf,
+    },
     /// Print the QA scenario for an example (open, first page, cabinet, 3D, live view; layout
     /// checked at each stop). Save it as `qa/scenarios/<number>-gallery-<id>.qa`.
     Scenario {
@@ -226,6 +248,23 @@ pub(crate) enum Example {
         /// The scenario number; it must be unique among `qa/scenarios`.
         #[arg(long)]
         number: u32,
+    },
+    /// The design-review defect project of an example (motor-starter, pump-station, conveyor-line,
+    /// ventilation-unit): build the flawed project with `--output`, or score a findings file with `--grade`. With neither, list
+    /// how many defects of each kind are planted (not which). The clean example is not changed.
+    Defects {
+        /// An example id that has a defect project.
+        id: String,
+        /// Write the flawed project here (never over an existing file).
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+        /// A findings file (`[[finding]]` with `subject`, optional `kind` and `text`) to score:
+        /// found, missed and false. Exits with 1 unless every defect is found and nothing is false.
+        #[arg(long)]
+        grade: Option<PathBuf>,
+        /// With `--grade`: name what the missed defects were. Spoils the review; off by default.
+        #[arg(long)]
+        reveal: bool,
     },
     /// Compare the scorecard with `examples/baseline.txt`: exits with 1 when any gate or component
     /// group is worse than recorded. With `--update` it records the current state instead.
@@ -244,6 +283,115 @@ pub(crate) enum Example {
         /// Write to this file instead of standard output.
         #[arg(short, long)]
         output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum Lesson {
+    /// List the lessons with status, steps and grade.
+    List {
+        /// The lessons folder.
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Every lesson against every quality column, as Markdown.
+    Scorecard {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// Write to this file instead of standard output.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// The rewrite queue: lessons worst first, with the columns to fix.
+    Queue {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Compare with `baseline.txt`; exits with 1 when a lesson got worse. `--update` records
+    /// the better state.
+    Baseline {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        #[arg(long)]
+        update: bool,
+    },
+    /// The full lesson lint (parse, reading order, and every command, anchor and signal a step
+    /// names) against the registry the app exported to `<dir>/registry.json`. Exits with 1 on
+    /// an error. Refresh the registry with
+    /// `UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current`.
+    Lint {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// The registry file; default `<dir>/registry.json`.
+        #[arg(long)]
+        registry: Option<PathBuf>,
+        /// Also print the warnings.
+        #[arg(long)]
+        warnings: bool,
+    },
+    /// One line per step of a lesson: id, kind, what ticks it, and how it is scripted.
+    Steps {
+        id: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Start KoperCAD on the lesson, reading the lessons from `--dir` so an unsaved edit shows.
+    Preview {
+        id: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// The program to start; default the `kopercad` beside this tool, else on the path.
+        #[arg(long)]
+        app: Option<PathBuf>,
+        /// Print the command instead of starting the program.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Write the skeleton of a new lesson to `<dir>/<id>/` (never over an existing folder).
+    New {
+        /// Lowercase id (`pump-station-tour`).
+        id: String,
+        /// The track from tracks.toml.
+        #[arg(long, default_value = "start")]
+        track: String,
+        /// The spec-built example the lesson starts from.
+        #[arg(long, default_value = "motor-starter")]
+        example: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Write a QA scenario that walks a lesson by real input (keys, clicks, a shot per step,
+    /// `check_layout`; never "Do it for me"). Steps real input cannot reach yet are listed.
+    Qa {
+        /// The lesson id.
+        id: String,
+        /// The scenario number (unique in `qa/scenarios`; 4000 to 4099 are for generated walks).
+        #[arg(long)]
+        number: u32,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        /// Where scenarios live.
+        #[arg(long, default_value = "qa/scenarios")]
+        out: PathBuf,
+    },
+    /// Check every device, pin and page that a lesson's solve steps name against the project it
+    /// opens (`@example`, `@example:<id>` built from its spec, or its `project.json`), without the
+    /// app. Names the step and the device that is gone; exits with 1 when something drifted.
+    Drift {
+        /// One lesson id; every lesson when left out.
+        id: Option<String>,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+    },
+    /// Withdraw a lesson: status becomes `retired`, with the lesson that replaces it and why.
+    Retire {
+        id: String,
+        #[arg(long)]
+        by: String,
+        #[arg(long)]
+        reason: String,
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
     },
 }
 

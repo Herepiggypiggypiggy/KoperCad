@@ -113,6 +113,18 @@ impl Translator {
                 if !captures.iter().all(|(n, v)| capture_ok(n, v)) {
                     return None;
                 }
+                // A capture named `k_...` is itself program text that must have a
+                // translation (the pattern does not fit otherwise); `t_...` is
+                // translated when it has one (a tag or a name stays as it is).
+                for (name, value) in &mut captures {
+                    if name.starts_with("k_") {
+                        *value = self.translate(value)?;
+                    } else if name.starts_with("t_")
+                        && let Some(t) = self.translate(value)
+                    {
+                        *value = t;
+                    }
+                }
                 let decimal = self.decimal();
                 if decimal != '.' {
                     for (name, value) in &mut captures {
@@ -148,7 +160,7 @@ impl Translator {
 
 /// Placeholder names that stand for a measured value: they only capture a
 /// number, and the number follows the language's decimal sign.
-const MEASURES: &[&str] = &["d", "h", "length", "m", "offset", "w"];
+const MEASURES: &[&str] = &["d", "h", "length", "m", "offset", "w", "delay", "limit"];
 
 /// Whether `value` can fill the placeholder `name`: never empty, a `mark`
 /// is one word, a measure is a number. A text that only looks like the

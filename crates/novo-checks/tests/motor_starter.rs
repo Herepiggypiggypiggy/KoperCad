@@ -210,6 +210,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::UnplacedDevice,
         ProblemKind::WireWithoutDuct,
         ProblemKind::OverfullDuct,
+        // Needs a row of cabinet sections; see novo-reports tests/section_wiring.
+        ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
         // Only reported once a standard is selected; see tests/standards.
@@ -275,6 +277,16 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PinNames,
         // Own fixture; see tests/converter_voltage.
         ProblemKind::PowerConverterVoltage,
+        // Own fixture; see novo-tests transformer_taps.
+        ProblemKind::TransformerTap,
+        // Own fixture; see novo-tests transformer_regulation.
+        ProblemKind::TransformerRegulation,
+        // Needs a supply stated; see tests/motor_start.
+        ProblemKind::MotorStart,
+        // Needs a maker statement on the starter; see tests/selectivity_map.
+        ProblemKind::StarterCoordination,
+        // Needs two contactors on one load; see novo-tests source_interlock.
+        ProblemKind::SourceInterlock,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.

@@ -3,7 +3,7 @@
 //! records and the plate.
 
 use novo_checks::Severity;
-use novo_checks::assembly::analysis::{TempRise, analyse, routine_rows};
+use novo_checks::assembly::analysis::{analyse, routine_rows};
 use novo_checks::assembly::store::{self, record_value};
 use novo_checks::assembly::verification::{Outcome, Record, Route, Status};
 use novo_core::{Device, Document, Value};
@@ -121,28 +121,54 @@ fn records_round_trip_through_the_project_and_complete_an_item() {
 }
 
 #[test]
-fn temperature_evidence_comes_from_the_heat_lane_when_given() {
-    let doc = starter(6.0, 100.0);
+fn temperature_evidence_comes_from_the_stored_heat_result() {
+    let mut doc = starter(6.0, 100.0);
     let a = analyse(doc.project(), None);
     assert_eq!(status_of(&a, "temperature"), Status::Open);
     assert_eq!(a.loss_w, 6.0);
-    let hot = TempRise {
-        rise_k: 40.0,
-        limit_k: 30.0,
-        source: "test".into(),
-    };
+    let stored = |v: &str, hash: &str| format!("{v}|412|18|9|{hash}|=A+K1|ambient=35");
+    let now = Some("h1");
+    info(&mut doc, &[("assembly.heat", text(&stored("fails", "h1")))]);
     assert_eq!(
-        status_of(&analyse(doc.project(), Some(&hot)), "temperature"),
+        status_of(&analyse(doc.project(), now), "temperature"),
         Status::Failed
     );
-    let ok = TempRise {
-        rise_k: 20.0,
-        ..hot
-    };
+    info(
+        &mut doc,
+        &[("assembly.heat", text(&stored("within", "h1")))],
+    );
     assert_eq!(
-        status_of(&analyse(doc.project(), Some(&ok)), "temperature"),
+        status_of(&analyse(doc.project(), now), "temperature"),
         Status::Calculated
     );
+    info(
+        &mut doc,
+        &[("assembly.heat", text(&stored("incomplete", "h1")))],
+    );
+    assert_eq!(
+        status_of(&analyse(doc.project(), now), "temperature"),
+        Status::Open
+    );
+    // A pass computed for another input, or when no input can be built now,
+    // is out of date, not a pass.
+    info(
+        &mut doc,
+        &[("assembly.heat", text(&stored("within", "h1")))],
+    );
+    for other in [Some("h2"), None] {
+        let a = analyse(doc.project(), other);
+        assert_eq!(status_of(&a, "temperature"), Status::Open);
+        let text = &a
+            .design
+            .iter()
+            .find(|r| r.item.id == "temperature")
+            .unwrap()
+            .evidence
+            .as_ref()
+            .unwrap()
+            .text;
+        assert!(text.contains("out of date"), "{text}");
+    }
 }
 
 #[test]

@@ -21,6 +21,11 @@ pub enum Action {
     OpenDoorExample,
     OpenConveyorExample,
     OpenFillingExample,
+    OpenSiteExample,
+    OpenProcessSiteExample,
+    OpenVentilationExample,
+    OpenWaterExample,
+    OpenHallExample,
     NewCraneProject,
     NewPumpProject,
     NewMccProject,
@@ -66,6 +71,11 @@ impl Action {
         Action::OpenDoorExample,
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
+        Action::OpenSiteExample,
+        Action::OpenProcessSiteExample,
+        Action::OpenVentilationExample,
+        Action::OpenWaterExample,
+        Action::OpenHallExample,
         Action::NewCraneProject,
         Action::NewPumpProject,
         Action::NewMccProject,
@@ -113,6 +123,11 @@ impl Action {
             Action::OpenDoorExample => "file.example_door",
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
+            Action::OpenSiteExample => "file.example_site",
+            Action::OpenProcessSiteExample => "file.example_process_site",
+            Action::OpenVentilationExample => "file.example_ventilation",
+            Action::OpenWaterExample => "file.example_water",
+            Action::OpenHallExample => "file.example_hall",
             Action::NewCraneProject => "file.new_crane",
             Action::NewPumpProject => "file.new_pump",
             Action::NewMccProject => "file.new_mcc",
@@ -165,6 +180,13 @@ impl Action {
             Action::OpenDoorExample => "Open example: roller door (small)",
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
+            Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
+            Action::OpenProcessSiteExample => {
+                "Open example: process site (very large, eight sections, 48 motors)"
+            }
+            Action::OpenVentilationExample => "Open example: ventilation unit (small)",
+            Action::OpenWaterExample => "Open example: water treatment plant (medium)",
+            Action::OpenHallExample => "Open example: production hall MCC (large)",
             Action::NewCraneProject => "New from template: overhead crane",
             Action::NewPumpProject => "New from template: pump station",
             Action::NewMccProject => "New from template: motor control centre",
@@ -213,6 +235,11 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
+            | Action::OpenSiteExample
+            | Action::OpenProcessSiteExample
+            | Action::OpenVentilationExample
+            | Action::OpenWaterExample
+            | Action::OpenHallExample
             | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
@@ -274,6 +301,11 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
+            | Action::OpenSiteExample
+            | Action::OpenProcessSiteExample
+            | Action::OpenVentilationExample
+            | Action::OpenWaterExample
+            | Action::OpenHallExample
             | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject

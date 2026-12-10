@@ -211,6 +211,10 @@ pub struct RuleSet {
     /// Cross-section of the ducts the planner draws.
     pub duct_width: f64,
     pub duct_height: f64,
+    /// Cross-section (width, height) of the trunk duct when the wires it has to carry need more
+    /// than the rule set's duct: set by the planner from the project's wires, never by a rules
+    /// file. `None` draws the trunk like every other duct.
+    pub trunk: Option<(f64, f64)>,
     pub rules: Vec<KindRule>,
     /// Heat-aware placement (see [`crate::heat`]); `None` places by the
     /// rules alone.
@@ -227,6 +231,12 @@ impl Default for RuleSet {
 }
 
 impl RuleSet {
+    /// Width of the trunk duct: its own when the planner sized it for the wires, else the rule
+    /// set's duct width.
+    pub fn trunk_width(&self) -> f64 {
+        self.trunk.map_or(self.duct_width, |t| t.0)
+    }
+
     pub fn standard() -> RuleSet {
         RuleSet {
             gap: DEFAULT_CLEARANCE_MM,
@@ -239,6 +249,7 @@ impl RuleSet {
             separation: SEPARATION_MM,
             duct_width: DUCT_WIDTH_MM,
             duct_height: DUCT_HEIGHT_MM,
+            trunk: None,
             rules: vec![
                 KindRule::new(&["Q", "F", "G"], Zone::Top, RailUse::Shared).with(
                     Class::Power,
@@ -314,6 +325,7 @@ impl RuleSet {
             separation: 0.0,
             duct_width: DUCT_WIDTH_MM,
             duct_height: DUCT_HEIGHT_MM,
+            trunk: None,
             rules: Vec::new(),
             // A file without a `heat` line gets heat-aware placement, like
             // the standard set; `heat off` turns it off.
@@ -1148,7 +1160,7 @@ fn plan_once(
     let full = area;
     let mut usable = full;
     // The strip kept free along the left edge for the trunk duct.
-    let strip = rules.duct_width + 2.0 * DUCT_CLEAR_MM;
+    let strip = rules.trunk_width() + 2.0 * DUCT_CLEAR_MM;
     if trunk {
         usable.x += strip;
         usable.w -= strip;
@@ -1561,15 +1573,32 @@ fn emit(
         // both ends (what the cut list would buy), not run the full width of
         // the plate for two devices. A device dropped past its end makes it
         // longer (`mount::snap_to_rail_extending`).
+        //
+        // It also starts where its first device does (less the end
+        // allowance), not at the plate edge: a row whose devices sit to the
+        // right would otherwise get a bar as long as the plate for one
+        // small device.
+        let first = row
+            .items
+            .iter()
+            .map(|(_, at)| *at)
+            .fold(f64::INFINITY, f64::min);
+        let start = if first.is_finite() {
+            (first - crate::stock::RAIL_END_MM).max(0.0)
+        } else {
+            0.0
+        };
         let used = row
             .items
             .iter()
             .map(|(i, at)| at + specs[*i].size.width)
             .fold(0.0, f64::max);
-        let length = crate::stock::round_up(used + 2.0 * crate::stock::RAIL_END_MM).min(usable.w);
+        let first = if first.is_finite() { first } else { 0.0 };
+        let length = crate::stock::round_up(used - first + 2.0 * crate::stock::RAIL_END_MM)
+            .min(usable.w - start);
         plan.rails.push(Rail {
             id: rail,
-            x: usable.x,
+            x: usable.x + start,
             y: *y + row.height / 2.0,
             length,
             vertical: false,
@@ -1603,10 +1632,23 @@ fn emit(
         if let Some((py, p)) = previous {
             // Ducts end against the trunk's side, a T junction: they never
             // run through it.
+            let left = |r: &Row| {
+                r.items
+                    .iter()
+                    .map(|(_, at)| usable.x + at)
+                    .fold(f64::INFINITY, f64::min)
+            };
             let duct_x = if trunk {
-                full.x + strip / 2.0 + rules.duct_width / 2.0
+                full.x + strip / 2.0 + rules.trunk_width() / 2.0
             } else {
-                usable.x
+                // From just left of the first device of the two rows it
+                // serves, not from the plate edge.
+                let first = left(row).min(left(p));
+                if first.is_finite() {
+                    (first - DUCT_END_MM).max(usable.x)
+                } else {
+                    usable.x
+                }
             };
             // The ducts reach as far as the devices of the two rows they
             // serve (and a little past), not to the far edge of the plate.
@@ -1635,8 +1677,8 @@ fn emit(
             y: start,
             length: last.0 + last.1.height - start,
             vertical: true,
-            width: rules.duct_width,
-            height: rules.duct_height,
+            width: rules.trunk_width(),
+            height: rules.trunk.map_or(rules.duct_height, |t| t.1),
             class: Class::Mixed,
         });
         why.trunk = true;

@@ -12,6 +12,8 @@
 //! | `8 Safety functions.pdf` | when safety functions are defined |
 //! | `9 Lists.xlsx` | parts, devices, wires, terminals and cables for Excel |
 //! | `10 Review notes.pdf` | the review notes, open and resolved, only when ticked in the question before writing |
+//! | `11 Assembly documents.pdf` | the IEC 61439 assembly documents (rating plate data, design and routine verification records), when any assembly data is entered |
+//! | `12 Safety documentation.pdf` | risk assessment, requirements, calculation summary and validation records of the safety functions (calculation aid, not a certification), when safety functions or a hazard register exist |
 //! | `Workshop/` | the workshop pack, when there is a mounting plate or a wire |
 //!
 //! Every file reuses the export that already exists for it. A file with
@@ -77,7 +79,7 @@ fn folder_name(stem: &str, date: &str) -> String {
 
 /// The fixed names of the package's own files. A rerun removes the ones it
 /// no longer writes, so an old file never contradicts the new contents page.
-const OWN_FILES: [&str; 11] = [
+const OWN_FILES: [&str; 13] = [
     "0 Contents.pdf",
     "1 Drawing set.pdf",
     "2 Revisions.pdf",
@@ -89,6 +91,8 @@ const OWN_FILES: [&str; 11] = [
     "8 Safety functions.pdf",
     "9 Lists.xlsx",
     "10 Review notes.pdf",
+    "11 Assembly documents.pdf",
+    "12 Safety documentation.pdf",
 ];
 
 fn is_own_file(name: &str) -> bool {
@@ -426,6 +430,55 @@ impl NovoApp {
             &mut files,
             "10 Review notes.pdf",
             "Comments left on pages and objects, open and resolved",
+            r,
+        );
+
+        // 11. Assembly documents: only when assembly data was entered.
+        let (has_assembly, unit) = {
+            let project = self.backend.document()?.project();
+            let units = novo_checks::assembly::store::routine_units(project);
+            let serial = novo_checks::assembly::store::read_ratings(project)
+                .entered("serial")
+                .map(str::to_owned);
+            (
+                project
+                    .info()
+                    .properties
+                    .keys()
+                    .any(|k| k.starts_with("assembly.")),
+                units.into_iter().next().or(serial).unwrap_or_default(),
+            )
+        };
+        let r = if has_assembly {
+            self.write_assembly_doc(&folder.join("11 Assembly documents.pdf"), &unit)
+                .map(|_| ())
+                .ok_or_else(|| "the sheet could not be written".to_owned())
+        } else {
+            Err("no assembly data entered".to_owned())
+        };
+        note(
+            &mut files,
+            "11 Assembly documents.pdf",
+            "IEC 61439 assembly documents: rating plate data, verification records (calculation and record, not a declaration of conformity)",
+            r,
+        );
+
+        // 12. Safety documentation: when functions or a hazard register exist.
+        let has_safety_doc = {
+            let project = self.backend.document()?.project();
+            !novo_checks::safety_doc::pack::read_pack(project).is_empty()
+        };
+        let r = if has_safety_doc {
+            self.write_safety_doc(&folder.join("12 Safety documentation.pdf"))
+                .map(|_| ())
+                .ok_or_else(|| "the pack could not be written".to_owned())
+        } else {
+            Err("no safety functions or hazards".to_owned())
+        };
+        note(
+            &mut files,
+            "12 Safety documentation.pdf",
+            "Risk assessment, safety requirements, calculation summary and validation records (calculation aid and record, not a certification)",
             r,
         );
 

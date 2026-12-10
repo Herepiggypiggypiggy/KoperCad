@@ -997,9 +997,39 @@ letters = ["T"]
 names = ["transformer 5 connection points with pe", "transformer with pe", "control transformer with pe", "transformator met pe", "stuurtransformator met pe", "transformator mit pe", "steuertransformator mit pe"]
 pins = "trafo"
 [[entry]]
+symbol = "transformers/transformer_1ph_coil"
+letters = ["T"]
+names = ["transformer coil style", "control transformer coil style", "transformator spoelvorm", "transformator wikkelingen", "transformator spulenform"]
+pins = "trafo"
+
+[[entry]]
+symbol = "transformers/transformer_1ph_coil_ct"
+letters = ["T"]
+names = ["transformer with centre tap coil style", "transformator met middenaftakking spoelvorm", "transformator mit mittelanzapfung spulenform"]
+pins = "trafo"
+
+[[entry]]
+symbol = "transformers/transformer_1ph_coil_pe"
+letters = ["T"]
+names = ["transformer with screen and pe", "transformer with screen", "transformator met scherm en pe", "transformator met scherm", "transformator mit schirm und pe", "transformator mit schirm"]
+pins = "trafo"
+
+[[entry]]
+symbol = "transformers/transformer_1ph_coil_taps"
+letters = ["T"]
+names = ["transformer with taps and screen", "multi tap transformer", "transformer with taps", "transformator met aftakkingen", "transformator met meerdere aftakkingen", "transformator mit anzapfungen", "mehrfachtransformator"]
+pins = "trafo"
+
+[[entry]]
 symbol = "transformers/transformer_3ph"
 letters = ["T"]
 names = ["three phase transformer", "3 phase transformer", "transformer 3 phase", "driefasentransformator", "transformator 3 fase", "drehstromtransformator", "dreiphasentransformator", "drehstromtrafo"]
+
+[[entry]]
+symbol = "transformers/transformer_3ph_coil"
+letters = ["T"]
+names = ["three phase transformer coil style", "3 phase transformer coil style", "driefasentransformator spoelvorm", "drehstromtransformator spulenform"]
+
 [[entry]]
 symbol = "transformers/reactor_3ph"
 letters = ["L"]

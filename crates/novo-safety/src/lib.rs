@@ -4,19 +4,31 @@
 //! **Calculation aid, not a certification.** Results follow the simplified
 //! method of ISO 13849-1 (MTTFd, DCavg, CCF, category) but the PFHd of
 //! categories 2, 3 and 4 comes from a closed-form model, not from the
-//! standard's Table K.1 (Markov models). It is validated against the anchor
+//! standard's Table K.1 (Markov models); the two-channel form is calibrated to
+//! IFA Report 2/2017 examples 17, 21 and 22. It is validated against the anchor
 //! values listed in `tests/`, not against the full table. Check safety
 //! functions that matter with SISTEMA or the standard itself, and have them
 //! assessed by a competent person.
 
 mod components;
+pub mod distance;
+pub mod interlock;
 mod pl;
+mod risk;
+pub mod safestop;
 mod sil;
 mod stop;
 mod subsystem;
 
-pub use components::{Component, channel_mttfd, mttfd_from_b10d, operations_per_year};
+pub use components::{
+    Component, MISSION_YEARS, cat2_max_test_interval_hours, channel_mttfd, mttfd_from_b10d,
+    operations_per_year, replace_after_years, wear_out_years,
+};
 pub use pl::{Frequency, PerformanceLevel, Probability, Severity, required_pl};
+pub use risk::{
+    Estimate, RISK_DISCLAIMER, Requirement, RiskLevel, avoidance_label, exposure_label,
+    occurrence_label, severity_label,
+};
 pub use sil::{
     Arch, Sil, SilCombined, SilResult, SilSubsystem, beta_from_score, combine_sil_series,
     lambda_d_from_b10d, lambda_d_from_mttfd,

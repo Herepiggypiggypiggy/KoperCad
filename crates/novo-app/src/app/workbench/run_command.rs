@@ -171,8 +171,11 @@ impl NovoApp {
             "heat.vents" | "heat.add_filter_fan" | "heat.add_grille" | "heat.add_exhaust_fan"
                 if self.is_open() =>
             {
-                // The panel adds the opening: it knows the cabinet it is drawn in.
-                self.switch_workspace(Workspace::View3d);
+                // The panel adds the opening: it knows the cabinet it is drawn in. It is
+                // the same panel in the Cabinet and the 3D view: stay where you are.
+                if self.workspace() != Workspace::Cabinet {
+                    self.switch_workspace(Workspace::View3d);
+                }
                 self.cabinet.heat.on = true;
                 let preset = match id {
                     "heat.add_grille" => Some(0),
@@ -305,6 +308,7 @@ impl NovoApp {
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
+            "feeds.number" => self.number_feeds(),
             "wires.autopilot" => self.open_autopilot(),
             "wires.number" => self.number_wires(),
             "wires.numbering" => self.open_numbering(
@@ -514,8 +518,10 @@ impl NovoApp {
             "notes.next" => self.next_note(),
             "check.problems" => self.show_issues(false),
             "check.calculations" => self.toggle_calculations(),
+            "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
             "check.safety" => self.toggle_safety(),
+            "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
             "check.next_problem" => self.step_problem(true),
@@ -624,6 +630,11 @@ impl NovoApp {
                 self.switch_workspace(Workspace::Cabinet);
                 self.cabinet.table = false;
                 self.cabinet.rules.editor_open ^= true;
+            }
+            "cabinet.entries" if self.is_open() => {
+                self.switch_workspace(Workspace::Cabinet);
+                self.cabinet.table = false;
+                self.cabinet.entries_open ^= true;
             }
             "cabinet.cutlist" if self.is_open() => {
                 self.switch_workspace(Workspace::Cabinet);

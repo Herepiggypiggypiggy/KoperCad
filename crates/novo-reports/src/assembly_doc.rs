@@ -191,13 +191,16 @@ pub fn assembly_report(a: &Analysis, units: &[UnitRoutine<'_>]) -> ReportOutput 
         "devices",
         "Built-in protective devices (10.6), calculated",
         vec![
-            Column::new("tag", "Device", 16.0),
-            Column::new("in", "In (A)", 8.0).right(),
-            Column::new("icu", "Icu (kA)", 9.0).right(),
-            Column::new("ics", "Ics (kA)", 9.0).right(),
-            Column::new("ik", "Ik (kA)", 9.0).right(),
-            Column::new("result", "Result", 12.0),
-            Column::new("note", "Note", 37.0),
+            Column::new("tag", "Device", 13.0),
+            Column::new("in", "In (A)", 6.0).right(),
+            Column::new("icu", "Icu (kA)", 8.0).right(),
+            Column::new("ics", "Ics (kA)", 8.0).right(),
+            Column::new("ik", "Ik (kA)", 8.0).right(),
+            Column::new("ik_min", "Ik min (kA)", 8.0).right(),
+            Column::new("ik_earth", "Ik earth (kA)", 8.0).right(),
+            Column::new("clear", "Earth fault clears (s)", 8.0).right(),
+            Column::new("result", "Result", 8.0),
+            Column::new("note", "Note", 25.0),
         ],
     );
     for r in &a.devices {
@@ -214,6 +217,9 @@ pub fn assembly_report(a: &Analysis, units: &[UnitRoutine<'_>]) -> ReportOutput 
                 r.icu_ka.into(),
                 r.ics_ka.into(),
                 r.ik_ka.into(),
+                r.ik_min_ka.into(),
+                r.ik_earth_min_ka.into(),
+                r.clear_s.filter(|t| t.is_finite()).into(),
                 worst.map_or("OK", sev).into(),
                 fs.iter()
                     .map(|f| f.message.clone())

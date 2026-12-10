@@ -1,0 +1,922 @@
+//! The generic example builder: turns a spec (`novo_examples::spec`) into a project through the
+//! drawing [`Kit`], the same editor commands the hand-written examples use. Two builds of one spec
+//! give the same project. The enclosure is not in the spec: it is the smallest standard size that
+//! holds the placed parts (`novo_layout::sizing::recommend`).
+//!
+//! Where the user finds a spec-built example: Start centre, the example gallery (the roller door),
+//! and `kopercad-cli example build <folder> --output <out.kopercad>`.
+
+use std::collections::BTreeMap;
+
+use crate::spec::{Block, Element, PotentialKind as SpecKind, RungItem, Spec};
+use crate::spec_validate::{split_end, validate};
+use novo_core::{
+    Document, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx, WireId,
+};
+use novo_layout::model::load;
+use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
+use novo_layout::sizing_model::sizing_devices;
+
+use crate::gallery::blocks::{self as b, Pots};
+use crate::gallery::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
+
+/// Why a spec did not build.
+#[derive(Debug)]
+pub enum BuildError {
+    /// The spec is not fit to build: every problem, one per line.
+    Spec(Vec<String>),
+    /// The model refused an edit.
+    Model(novo_core::ModelError),
+    /// No standard enclosure holds the parts.
+    NoEnclosure(String),
+}
+
+impl std::fmt::Display for BuildError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            BuildError::Spec(p) => write!(f, "the spec has problems:\n{}", p.join("\n")),
+            BuildError::Model(e) => write!(f, "{e}"),
+            BuildError::NoEnclosure(m) => write!(f, "{m}"),
+        }
+    }
+}
+
+impl std::error::Error for BuildError {}
+
+impl From<novo_core::ModelError> for BuildError {
+    fn from(e: novo_core::ModelError) -> Self {
+        BuildError::Model(e)
+    }
+}
+
+/// What was chosen for the cabinet, for the report line of the CLI and the gates.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Built {
+    pub changes: novo_core::ChangeSet,
+    /// Name of the standard enclosure chosen.
+    pub enclosure: String,
+    /// Plate fill with that enclosure, 0..1.
+    pub fill: Option<f64>,
+    /// Every section, the first one included.
+    pub sections: Vec<SectionBuilt>,
+}
+
+enum Ref {
+    Symbol(SymbolId),
+    Junction(novo_core::JunctionId),
+}
+
+fn kind(k: SpecKind) -> PotentialKind {
+    match k {
+        SpecKind::Line => PotentialKind::Line,
+        SpecKind::Neutral => PotentialKind::Neutral,
+        SpecKind::ProtectiveEarth => PotentialKind::ProtectiveEarth,
+        SpecKind::DcPositive => PotentialKind::DcPositive,
+        SpecKind::DcNegative => PotentialKind::DcNegative,
+        SpecKind::Signal => PotentialKind::Signal,
+    }
+}
+
+/// Builds `spec` into `doc`, which holds only its empty first page, as one undo step.
+pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> {
+    let problems = validate(spec);
+    if !problems.is_empty() {
+        return Err(BuildError::Spec(
+            problems.iter().map(ToString::to_string).collect(),
+        ));
+    }
+    let mut chosen = None;
+    let (result, changes) = doc
+        .transact("Open example", |tx: &mut Tx<'_>| {
+            let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
+            for page in empty {
+                tx.delete_page(page)?;
+            }
+            draw(tx, spec)?;
+            if let Some(mm2) = spec.example.default_mm2 {
+                fill_sections(tx, mm2)?;
+            }
+            chosen = Some(finish_derived(tx, spec));
+            Ok(())
+        })
+        .map_err(BuildError::Model)?;
+    let () = result;
+    let sections = chosen.expect("the closure ran")?;
+    Ok(Built {
+        changes,
+        enclosure: sections[0].enclosure.clone(),
+        fill: sections[0].fill,
+        sections,
+    })
+}
+
+fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ex = &spec.example;
+    let cab = format!("{}{}", ex.plant, ex.cabinet);
+
+    let mut pots: BTreeMap<&str, PotentialId> = BTreeMap::new();
+    for p in &ex.potentials {
+        pots.insert(&p.name, tx.add_potential(p.name.as_str(), kind(p.kind))?);
+    }
+    let mut pages = BTreeMap::new();
+    for p in &ex.pages {
+        pages.insert(
+            p.name.as_str(),
+            add_page(tx, &p.name, &p.title, &p.structure)?,
+        );
+    }
+    let mut strips = BTreeMap::new();
+    for s in &ex.strips {
+        strips.insert(s.tag.as_str(), tx.add_terminal_strip(tag(&s.tag))?);
+    }
+    // PLC cards come first so their channels can be drawn on the pages.
+    let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
+    for c in &spec.devices.cards {
+        let part = crate::gallery::plc::card_part(
+            tx,
+            &c.order,
+            if c.part_description.is_empty() {
+                &c.description
+            } else {
+                &c.part_description
+            },
+            &c.channels,
+            c.loss_w,
+        )?;
+        let device = novo_plc::commands::add_card(
+            tx,
+            tag(&c.tag),
+            &c.description,
+            novo_plc::commands::NewCardLayout::Part(part),
+            &c.station,
+            c.slot,
+        )?;
+        cards.insert(&c.tag, device);
+    }
+    let first = ex
+        .pages
+        .first()
+        .map(|p| pages[p.name.as_str()])
+        .expect("validated: at least a page is needed");
+    let mut kit = Kit::new(tx, first);
+    let mut refs: BTreeMap<&str, Ref> = BTreeMap::new();
+    let mut cable_wires: BTreeMap<&str, Vec<WireId>> = BTreeMap::new();
+
+    for page in &ex.pages {
+        kit.on(pages[page.name.as_str()]);
+        for block in spec
+            .drawing
+            .blocks
+            .iter()
+            .filter(|bl| bl.page() == page.name)
+        {
+            let named = |n: &str| pots.get(n).copied();
+            let p = Pots {
+                l1: named("L1").expect("a block needs L1"),
+                l2: named("L2").expect("a block needs L2"),
+                l3: named("L3").expect("a block needs L3"),
+                n: named("N").expect("a block needs N"),
+                pe: named("PE").expect("a block needs PE"),
+                p24: named("+24V").expect("a block needs +24V"),
+                p0: named("0V").expect("a block needs 0V"),
+            };
+            let at = |l: &Option<String>| match l {
+                Some(l) => format!("{}{l}", ex.plant),
+                None => cab.clone(),
+            };
+            match block {
+                Block::Supply {
+                    strip,
+                    mm2,
+                    location,
+                    ..
+                } => b::supply_page(
+                    &mut kit,
+                    &p,
+                    &at(location),
+                    &ex.plant,
+                    strips[strip.as_str()],
+                    *mm2,
+                )?,
+                Block::Dol {
+                    strip,
+                    n,
+                    x,
+                    what,
+                    kw,
+                    cable_m,
+                    mm2,
+                    location,
+                    field,
+                    ..
+                } => b::dol_feeder(
+                    &mut kit,
+                    &p,
+                    &at(location),
+                    &format!("{}{}", ex.plant, field.as_deref().unwrap_or("+FLD")),
+                    &ex.plant,
+                    strips[strip.as_str()],
+                    &b::Dol {
+                        n: *n,
+                        x: *x,
+                        what,
+                        kw: *kw,
+                        cable_m: *cable_m,
+                        mm2: mm2.unwrap_or(1.5),
+                    },
+                )?,
+            }
+        }
+        for e in spec
+            .drawing
+            .elements
+            .iter()
+            .filter(|e| e.page() == page.name)
+        {
+            let r = match e {
+                Element::Symbol {
+                    symbol,
+                    at,
+                    tag,
+                    pins,
+                    ..
+                } if !pins.is_empty() => {
+                    Ref::Symbol(kit.put_child(symbol, (at[0], at[1]), tag, pins))
+                }
+                Element::Symbol {
+                    symbol,
+                    at,
+                    tag,
+                    channel,
+                    signal,
+                    ..
+                } => {
+                    let placed = kit.put(symbol, (at[0], at[1]), tag);
+                    if !channel.is_empty() {
+                        // A channel is drawn beside the card, never as its main symbol.
+                        kit.tx
+                            .update::<novo_core::SymbolInstance>(placed, |sym| {
+                                if let novo_core::SymbolRole::Device { main, .. } = &mut sym.role {
+                                    *main = false;
+                                }
+                            })
+                            .expect("a symbol takes an update");
+                        kit.tx
+                            .set_property(
+                                placed,
+                                novo_plc::card::CHANNEL,
+                                Some(channel.as_str().into()),
+                            )
+                            .expect("a symbol takes a property");
+                    }
+                    if !signal.is_empty() {
+                        kit.tx
+                            .set_property(
+                                placed,
+                                novo_plc::card::SIGNAL,
+                                Some(signal.as_str().into()),
+                            )
+                            .expect("a symbol takes a property");
+                    }
+                    Ref::Symbol(placed)
+                }
+                Element::Feed {
+                    potential,
+                    at,
+                    down,
+                    pe,
+                    ..
+                } => {
+                    let pot = pots[potential.as_str()];
+                    Ref::Symbol(match (*down, *pe) {
+                        (true, _) => kit.feed_down(pot, (at[0], at[1])),
+                        (false, true) => kit.feed_pe(pot, (at[0], at[1])),
+                        (false, false) => kit.feed(pot, (at[0], at[1])),
+                    })
+                }
+                Element::Terminal {
+                    strip,
+                    name,
+                    symbol,
+                    at,
+                    ..
+                } => Ref::Symbol(kit.term(
+                    strips[strip.as_str()],
+                    name,
+                    &format!("iec/terminals/{symbol}"),
+                    (at[0], at[1]),
+                )),
+                Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
+                Element::Interruption {
+                    name,
+                    at,
+                    leaves_down,
+                    ..
+                } => Ref::Symbol(kit.ip(name, (at[0], at[1]), *leaves_down)),
+                Element::Channel {
+                    card,
+                    channel,
+                    symbol,
+                    at,
+                    rotation,
+                    ..
+                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
+                    kit.tx,
+                    pages[page.name.as_str()],
+                    cards[card.as_str()],
+                    channel,
+                    symbol,
+                    (at[0], at[1]),
+                    *rotation,
+                )?),
+            };
+            if !e.id().is_empty() {
+                refs.insert(e.id(), r);
+            }
+        }
+        for rung in spec.drawing.rungs.iter().filter(|r| r.page == page.name) {
+            let mut c = if rung.from_interruption {
+                kit.rung_from_interruption(&rung.from, rung.x)
+            } else {
+                kit.rung(pots[rung.from.as_str()], rung.x)
+            };
+            for item in &rung.items {
+                match item {
+                    RungItem::Series { symbol, tag } => {
+                        kit.series(&mut c, symbol, tag);
+                    }
+                    RungItem::Hold {
+                        symbol,
+                        tag,
+                        contactor,
+                    } => kit.hold(&mut c, symbol, tag, contactor),
+                    RungItem::Either {
+                        a_symbol,
+                        a_tag,
+                        b_symbol,
+                        b_tag,
+                    } => kit.either(&mut c, a_symbol, a_tag, b_symbol, b_tag),
+                }
+            }
+            kit.close(&c, pots[rung.to.as_str()]);
+        }
+        for w in spec.wiring.wires.iter().filter(|w| w.page == page.name) {
+            let end = |text| wire_end(&refs, text);
+            let corners: Vec<(f64, f64)> = w.via.iter().map(|v| (v[0], v[1])).collect();
+            let wire = kit.link(end(&w.from), end(&w.to), &corners);
+            if let Some(mm2) = w.mm2 {
+                kit.set_mm2(wire, mm2);
+            }
+            if let Some(c) = &w.cable {
+                cable_wires.entry(c.as_str()).or_default().push(wire);
+            }
+        }
+    }
+
+    // Cables, then the parts of devices and cables.
+    for c in &spec.wiring.cables {
+        let cores: Vec<&str> = c.cores.iter().map(String::as_str).collect();
+        let wires = cable_wires.remove(c.tag.as_str()).unwrap_or_default();
+        let id = kit.cable(&c.tag, &cores, &wires, c.mm2, c.length_m, &c.description)?;
+        if !c.shields.is_empty() {
+            kit.tx.update::<novo_core::Cable>(id, |cb| {
+                for core in cb.cores.iter_mut().filter(|k| c.shields.contains(&k.name)) {
+                    core.shield = true;
+                }
+            })?;
+        }
+    }
+    let mut parts = Parts::default();
+    let article_part =
+        |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| -> ModelResult<novo_core::PartId> {
+            let a = spec
+                .devices
+                .articles
+                .iter()
+                .find(|a| a.id == id)
+                .expect("validated");
+            let props: Vec<(String, f64)> = a.props.iter().map(|(k, v)| (k.clone(), *v)).collect();
+            let part = parts.generic_part_of(
+                tx,
+                &a.id,
+                &a.description,
+                (a.size[0], a.size[1], a.size[2]),
+                a.loss_w,
+                &props,
+            )?;
+            if !a.text_props.is_empty() {
+                tx.update::<novo_core::Part>(part, |p| {
+                    for (k, v) in &a.text_props {
+                        p.properties
+                            .insert(k.clone(), novo_core::Value::from(v.as_str()));
+                    }
+                })?;
+            }
+            Ok(part)
+        };
+    for d in &spec.devices.devices {
+        let id = kit.device(&d.tag);
+        if !d.description.is_empty() {
+            kit.describe(&d.tag, &d.description);
+        }
+        let props: Vec<(&str, f64)> = d.props.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+        if !props.is_empty() {
+            kit.props(&d.tag, &props);
+        }
+        if !d.text_props.is_empty() || !d.flag_props.is_empty() {
+            let device = kit.device(&d.tag);
+            kit.tx.update::<novo_core::Device>(device, |dev| {
+                for (k, v) in &d.text_props {
+                    dev.properties
+                        .insert(k.clone(), novo_core::Value::Text(v.clone()));
+                }
+                for (k, v) in &d.flag_props {
+                    dev.properties.insert(k.clone(), novo_core::Value::Bool(*v));
+                }
+            })?;
+        }
+        if let Some(a) = &d.article {
+            let part = article_part(kit.tx, &mut parts, a)?;
+            kit.tx.assign_part(id, part)?;
+        } else if let Some([maker, order]) = &d.catalog {
+            parts.catalog(kit.tx, id, maker, order)?;
+        }
+        if let Some(card) = &d.plc {
+            use novo_plc::card as c;
+            kit.tx.update::<novo_core::Device>(id, |dev| {
+                dev.kind = novo_core::DeviceKind::Plc;
+                let mut put = |k: &str, v: novo_core::Value| {
+                    dev.properties.insert(k.into(), v);
+                };
+                if !card.station.is_empty() {
+                    put(c::STATION, card.station.as_str().into());
+                }
+                for (key, n) in [
+                    (c::SLOT, card.slot),
+                    (c::START_INPUT, card.start_i),
+                    (c::START_OUTPUT, card.start_q),
+                ] {
+                    if let Some(n) = n {
+                        put(key, novo_core::Value::Int(n));
+                    }
+                }
+                if let Some(ch) = &card.channels {
+                    put(c::CHANNELS, ch.as_str().into());
+                }
+            })?;
+        }
+    }
+    for s in &ex.strips {
+        style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+    }
+    let cables: Vec<_> = kit
+        .tx
+        .project()
+        .cables()
+        .map(|c| (c.id, c.tag.to_string()))
+        .collect();
+    for cp in &spec.devices.cable_parts {
+        let Some((id, _)) = cables.iter().find(|(_, t)| *t == cp.tag) else {
+            return Err(novo_core::ModelError::Refused {
+                what: "Cable part".into(),
+                reason: format!("the example has no cable {}", cp.tag),
+            });
+        };
+        let part = match (&cp.article, &cp.catalog) {
+            (Some(a), _) => article_part(kit.tx, &mut parts, a)?,
+            (None, Some([maker, order])) => parts.catalog_part(kit.tx, maker, order)?,
+            (None, None) => {
+                unreachable!("validated: a cable part names an article or a catalog part")
+            }
+        };
+        kit.tx
+            .update::<novo_core::Cable>(*id, |cb| cb.part = Some(part))?;
+    }
+    Ok(())
+}
+
+/// The wire end `id:pin` (`#0` for the pin by position) or a junction `id`.
+fn wire_end<'a>(refs: &BTreeMap<&str, Ref>, text: &'a str) -> End<'a> {
+    let (id, pin) = split_end(text);
+    match (&refs[id], pin) {
+        (Ref::Junction(j), _) => End::Junction(*j),
+        (Ref::Symbol(s), Some(p)) => match p.strip_prefix('#') {
+            Some(n) => End::Idx(*s, n.parse().expect("a pin index like #0")),
+            None => End::Pin((*s, p)),
+        },
+        (Ref::Symbol(_), None) => panic!("wire end {text} needs a pin"),
+    }
+}
+
+/// One section of the cabinet as it was built.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SectionBuilt {
+    /// The section's location (`+CAB2`).
+    pub location: String,
+    /// Name of the standard enclosure chosen for it.
+    pub enclosure: String,
+    /// Plate fill with that enclosure, 0..1.
+    pub fill: Option<f64>,
+    /// Devices that belong to the section.
+    pub devices: usize,
+}
+
+/// The settings one section is derived with.
+struct Section<'a> {
+    location: &'a str,
+    description: &'a str,
+    free_space: f64,
+    auto_entries: bool,
+    entries: &'a [crate::spec::EntrySpec],
+    busbar_a: Option<f64>,
+}
+
+/// The sections of the cabinet in order: the example's own cabinet, then `[[section]]`.
+fn sections(spec: &Spec) -> Vec<Section<'_>> {
+    let first = Section {
+        location: &spec.example.cabinet,
+        description: "Control cabinet",
+        free_space: spec.cabinet.free_space,
+        auto_entries: spec.cabinet.auto_entries && spec.cabinet.entries.is_empty(),
+        entries: &spec.cabinet.entries,
+        busbar_a: None,
+    };
+    let more = spec.cabinet.sections.iter().map(|s| Section {
+        location: &s.location,
+        description: if s.description.is_empty() {
+            "Control cabinet section"
+        } else {
+            &s.description
+        },
+        free_space: s.free_space.unwrap_or(spec.cabinet.free_space),
+        auto_entries: s.auto_entries && s.entries.is_empty(),
+        entries: &s.entries,
+        busbar_a: s.busbar_a,
+    });
+    std::iter::once(first).chain(more).collect()
+}
+
+/// The part of the finish that differs from the hand-written examples: every section's enclosure
+/// is the smallest standard size that holds its parts. Returns what was chosen per section.
+fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>> {
+    settle(tx)?;
+    let mut built = Vec::new();
+    let all = sections(spec);
+    // Every section gets its structure and a generous plate first, so devices of a section that is
+    // not planned yet are not read as being in the field.
+    let mut ids = Vec::new();
+    for sec in &all {
+        let (plate, mut enc) = enclosure((1100.0, 1100.0), (1200.0, 1200.0, 400.0));
+        enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
+        let id = crate::gallery::prepare_cabinet(tx, sec.location, plate, &enc)?;
+        tx.update::<novo_core::Structure>(id, |s| s.description = sec.description.into())?;
+        ids.push(id);
+    }
+    for (sec, cab) in all.iter().zip(&ids) {
+        built.push(finish_section(tx, spec, sec, *cab)?);
+    }
+    // Sections of one cabinet stand in a row, left to right: wires between them go through the
+    // side walls (`novo_routing::lineup`).
+    if ids.len() > 1 {
+        for (i, cab) in ids.iter().enumerate() {
+            novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
+        }
+    }
+    state_supply(tx, spec)?;
+    state_extras(tx, spec)?;
+    if !spec.example.safety_functions.is_empty() {
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            novo_checks::safety::encode(&spec.example.safety_functions),
+        )?;
+    }
+    Ok(built)
+}
+
+fn finish_section(
+    tx: &mut Tx<'_>,
+    spec: &Spec,
+    sec: &Section<'_>,
+    cab: novo_core::StructureId,
+) -> ModelResult<SectionBuilt> {
+    let mut catalog = EnclosureCatalog::new();
+    catalog.add_starter();
+    let request = SizingRequest {
+        free_space: sec.free_space,
+        duct_allowance: spec.cabinet.duct_allowance,
+        ambient_max: spec.cabinet.ambient_max_c,
+        inside_max: spec.cabinet.inside_max_c,
+        ..SizingRequest::default()
+    };
+    let devices = sizing_devices(tx.project(), cab);
+    let device_count = devices.len();
+    let rec = recommend(&devices, &catalog, &request);
+    let Some(size) = rec.enclosure else {
+        return Err(novo_core::ModelError::Refused {
+            what: "Enclosure".into(),
+            reason: format!(
+                "no standard enclosure holds the parts of section {}; split it in two sections",
+                sec.location
+            ),
+        });
+    };
+    // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
+    // standard size that routes clean (`gallery::plan_cabinet_with`).
+    clear_plan(tx, cab)?;
+    crate::gallery::plan_cabinet_with(tx, cab, &request)?;
+    if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean_for(tx.project(), cab) {
+        return Err(novo_core::ModelError::Refused {
+            what: "Enclosure".into(),
+            reason: format!(
+                "the rules planner cannot place and route the parts of section {} in any standard enclosure",
+                sec.location
+            ),
+        });
+    }
+    if sec.auto_entries {
+        add_entries(tx, cab)?;
+    }
+    let used = load(tx.project(), cab)
+        .and_then(|l| l.enclosure)
+        .and_then(|e| {
+            catalog
+                .items
+                .iter()
+                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
+                .map(|s| s.name.clone())
+        })
+        .unwrap_or_else(|| size.name.clone());
+    let sizes: Vec<_> = catalog.items.iter().collect();
+    if let Some(c) = sizes.iter().find(|s| s.name == used) {
+        for e in sec.entries {
+            tx.set_property(
+                cab,
+                novo_layout::entries::key(&e.name),
+                Some(novo_core::Value::Text(
+                    e.text(c.plate_width, c.plate_height),
+                )),
+            )?;
+        }
+        if let Some(amps) = sec.busbar_a {
+            add_busbar(tx, cab, amps)?;
+        }
+    }
+    let fill = sizes
+        .iter()
+        .find(|s| s.name == used)
+        .and_then(|s| recommend(&devices, &one(s), &request).fill);
+    Ok(SectionBuilt {
+        location: sec.location.to_string(),
+        enclosure: used,
+        fill,
+        devices: device_count,
+    })
+}
+
+/// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
+/// place of the plate (the place the Cabinet workspace's Add busbar picks). Sections that all carry
+/// one are the inter-section busbar: the same potentials run through every one of them.
+fn add_busbar(tx: &mut Tx<'_>, cab: novo_core::StructureId, amps: f64) -> ModelResult<()> {
+    use novo_core::{RailKind, Value};
+    let Some(layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let usable = layout.plate.usable();
+    let (width, thickness) = (30.0, 10.0);
+    let half = width / 2.0;
+    let on_plate = layout.on_plate();
+    let band = novo_layout::RAIL_BAND_MM / 2.0;
+    let free = |r: novo_layout::Rect| {
+        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+            && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
+            && !layout.rails.iter().any(|x| {
+                let b = if x.vertical {
+                    novo_layout::Rect {
+                        x: x.x - band,
+                        y: x.y,
+                        w: 2.0 * band,
+                        h: x.length,
+                    }
+                } else {
+                    novo_layout::Rect {
+                        x: x.x,
+                        y: x.y - band,
+                        w: x.length,
+                        h: 2.0 * band,
+                    }
+                };
+                b.overlaps(&r)
+            })
+    };
+    let length = (usable.w / 2.0).clamp(50.0, 400.0);
+    let mut y = usable.y + half;
+    while y <= usable.y + usable.h - half {
+        let mut x = usable.x;
+        while x + length <= usable.right() + 1e-9 {
+            let rect = novo_layout::Rect {
+                x,
+                y: y - half,
+                w: length,
+                h: 2.0 * half,
+            };
+            if free(rect) {
+                let id = tx.add_rail(cab, x, y, length, RailKind::Busbar)?;
+                tx.update::<novo_core::Rail>(id, |r| {
+                    r.width = width;
+                    r.height = thickness;
+                    r.properties
+                        .insert("busbar.material".into(), Value::Text("copper".into()));
+                    r.properties.insert("busbar.bars".into(), Value::Int(3));
+                    r.properties
+                        .insert("busbar.current_a".into(), Value::Float(amps));
+                })?;
+                return Ok(());
+            }
+            x += 25.0;
+        }
+        y += 5.0;
+    }
+    Err(novo_core::ModelError::Refused {
+        what: "Busbar".into(),
+        reason: "no free place on the plate for the busbar".into(),
+    })
+}
+
+/// A catalog of one size, to read the plate fill of the size that was used.
+/// One named entry per cable that leaves the enclosure, then the cables assigned to them: what the
+/// Entries tab's Propose and Assign do.
+fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    use novo_layout::entry_project as ep;
+    // Cables that leave from a device inside, and the incoming supply cable (its outer end is
+    // not a device of the project, so it is not "leaving" but still needs a gland).
+    let leaving = ep::leaving(tx.project(), cab);
+    let plate = tx
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .and_then(|s| s.plate);
+    let bottom = plate.map_or((0.0, 0.0), |p| (p.width / 2.0, p.height));
+    let mut needs = Vec::new();
+    // The cables that reach this section: one end is a part of it.
+    let mine = novo_layout::model::belonging(tx.project(), cab)
+        .iter()
+        .map(|d| d.id)
+        .collect::<std::collections::BTreeSet<_>>();
+    let all: Vec<_> = tx
+        .project()
+        .cables()
+        .filter(|c| {
+            c.cores.iter().filter_map(|k| k.wire).any(|w| {
+                tx.project().wire(w).is_some_and(|w| {
+                    [w.from, w.to].into_iter().any(|e| {
+                        novo_layout::entry_project::owner(tx.project(), e)
+                            .is_some_and(|d| mine.contains(&d))
+                    })
+                })
+            })
+        })
+        .map(|c| c.id)
+        .collect();
+    for id in all {
+        let (x, y) = leaving
+            .iter()
+            .find(|(c, _)| *c == id)
+            .map_or(bottom, |(_, at)| *at);
+        if let Some(n) =
+            novo_routing::entry::cable_need(tx.project(), id, novo_routing::Point::new(x, y))
+        {
+            needs.push(n);
+        }
+    }
+    for e in ep::propose_entries(tx.project(), cab, &needs) {
+        ep::set_entry(tx, cab, &e)?;
+    }
+    let (list, _) = ep::read(tx.project(), cab);
+    let assignment = novo_layout::entries::assign(&list, &needs);
+    ep::write_assignment(tx, cab, &assignment)?;
+    Ok(())
+}
+
+fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
+    let mut c = EnclosureCatalog::new();
+    c.upsert(size.clone());
+    c
+}
+
+/// How many devices of the cabinet the planner left without a place.
+fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
+    let project = tx.project();
+    let Some(layout) = load(project, cab) else {
+        return usize::MAX;
+    };
+    let placed: std::collections::BTreeSet<u64> = layout.placements.iter().map(|q| q.id).collect();
+    let off = novo_layout::model::off_plate_devices(project, cab);
+    novo_layout::model::belonging(project, cab)
+        .into_iter()
+        .filter(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
+        .count()
+}
+
+/// Takes away the rails, ducts and placements of an earlier try, so the next size is planned from
+/// the same empty plate.
+fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    let placements: Vec<_> = tx
+        .project()
+        .all::<novo_core::CabinetPlacement>()
+        .filter(|p| p.structure == cab)
+        .map(|p| p.id)
+        .collect();
+    for id in placements {
+        tx.remove(id)?;
+    }
+    let rails: Vec<_> = tx
+        .project()
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == cab)
+        .map(|r| r.id)
+        .collect();
+    for id in rails {
+        tx.remove(id)?;
+    }
+    Ok(())
+}
+
+/// What the app's finishing step does before the cabinet, without filing the pages through the
+/// outline (every spec page names its structure): declares the sources, numbers the wires and gives
+/// the parts their catalog data.
+fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let catalog = novo_editor::Catalog::builtin();
+    novo_editor::sources::declare_all(tx, &catalog)?;
+    novo_editor::sources::refresh(tx, &catalog)?;
+    novo_numbering::number_new_wires(tx)?;
+    crate::gallery::give_parts_their_data(tx)?;
+    // The parts' data can state what a source gives (a power supply's output voltage): read it now,
+    // so the example opens with the same derivation the app makes after its first edit.
+    novo_editor::sources::refresh(tx, &catalog)?;
+    give_strips_a_limit(tx)
+}
+
+/// Terminal blocks are rated for about 100 C around them (feed-through blocks list -40 to +110 C),
+/// so the heat result can judge a strip like any other device. A planning value, not a part's
+/// data sheet: a strip that states its own limit keeps it.
+fn give_strips_a_limit(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let strips: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        .filter(|d| !d.properties.contains_key("max_ambient_c"))
+        .map(|d| d.id)
+        .collect();
+    for id in strips {
+        tx.update::<novo_core::Device>(id, |d| {
+            d.properties
+                .insert("max_ambient_c".into(), novo_core::Value::Float(100.0));
+        })?;
+    }
+    Ok(())
+}
+
+/// Names the project and states its supply.
+/// The further project properties and the add-on blocks of the spec.
+fn state_extras(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ex = &spec.example;
+    if !ex.properties.is_empty() {
+        tx.set_info(|info| {
+            for (k, v) in &ex.properties {
+                // The same bytes in a Windows checkout with CRLF line ends (cog programs).
+                let v = match v {
+                    novo_core::Value::Text(t) => novo_core::Value::Text(t.replace("\r\n", "\n")),
+                    other => other.clone(),
+                };
+                info.properties.insert(k.clone(), v);
+            }
+        })?;
+    }
+    for b in &ex.addon_blocks {
+        tx.set_addon_block(
+            &b.addon,
+            &b.block,
+            novo_core::AddonBlock {
+                format: b.format,
+                text: b.text.replace("\r\n", "\n"),
+            },
+        )?;
+    }
+    Ok(())
+}
+
+fn state_supply(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ex = &spec.example;
+    tx.set_info(|info| {
+        info.name = ex.name.clone();
+        info.description = ex.description.clone();
+        info.properties.insert(
+            novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V.into(),
+            ex.supply_v.into(),
+        );
+        info.properties.insert(
+            novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA.into(),
+            ex.short_circuit_ka.into(),
+        );
+    })
+}

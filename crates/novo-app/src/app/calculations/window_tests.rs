@@ -436,6 +436,45 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
 }
 
 #[test]
+fn the_safe_stop_inputs_survive_save_close_and_reopen() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.stopping.installed_mm = 2345.0;
+        win.stopping.series = 4;
+    }
+    d.frame();
+    d.frame();
+    assert!(
+        d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::STOPPING_KEY)
+    );
+    let path = dir.path().join("plant.novo");
+    assert!(d.app.save_to(&path));
+    d.app.run(&ctx, Action::CloseProject);
+    d.frame();
+    d.app.open_path_as(&path, false);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    let win = d.app.wb.engineering.safety.as_ref().unwrap();
+    assert_eq!(win.stopping.installed_mm, 2345.0);
+    assert_eq!(win.stopping.series, 4);
+}
+
+#[test]
 fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
     let (_dir, mut d, _) = open();
     d.app.wb.queued.push("check.safety");
@@ -452,6 +491,16 @@ fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
             .info()
             .properties
             .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
+    );
+    assert!(
+        !d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::STOPPING_KEY)
     );
 }
 
@@ -548,4 +597,127 @@ fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
             .contains("cannot read")
     );
     std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn safety_validation_records_edited_in_the_window_are_stored_and_survive_closing() {
+    use novo_checks::safety::SafetyFunction;
+    use novo_checks::validation::{Outcome, Record, Validation, validation_of};
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.list = vec![SafetyFunction::new("Guard")];
+        win.bound.dirty = true;
+        win.bound.validation.list = vec![Validation {
+            function: "Guard".into(),
+            start: None,
+            records: vec![Record {
+                id: "trigger".into(),
+                outcome: Outcome::Pass,
+                by: "TV".into(),
+                ..Record::default()
+            }],
+        }];
+        win.bound.validation.dirty = true;
+    }
+    d.frame();
+    d.frame();
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records.len(), 1);
+    // An edit not yet written when the window closes is kept.
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.validation.list[0].records[0].note = "just before closing".into();
+        win.bound.validation.dirty = true;
+    }
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    assert!(d.app.wb.engineering.safety.is_none());
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records[0].note, "just before closing");
+}
+
+#[test]
+fn the_risk_assessment_opens_from_the_check_menu_stores_and_feeds_a_function() {
+    use novo_checks::risk::{Hazard, Rating4, assessment};
+    use novo_checks::safety::{SafetyFunction, functions};
+    assert!(novo_workflow::commands::is_known("check.risk"));
+    assert!(crate::app::workbench::app_runs("check.risk"), "greyed");
+    assert!(
+        novo_workflow::menus::entries("Check")
+            .iter()
+            .any(|(info, _)| info.id == "check.risk")
+    );
+    let (_dir, mut d, _) = open();
+    assert!(
+        d.app
+            .store_safety_functions(&[SafetyFunction::new("Guard")])
+    );
+    d.app.wb.queued.push("check.risk");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.risk.as_mut().unwrap();
+        let mut h = Hazard::new("H1", "Pinch at the belt");
+        h.before = Rating4 {
+            severity: 4,
+            exposure: 4,
+            occurrence: 3,
+            avoidance: 5,
+        };
+        h.function = Some("Guard".into());
+        win.a.hazards.push(h);
+        win.dirty = true;
+    }
+    d.frame();
+    d.frame();
+    let stored = assessment(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.hazards.len(), 1);
+    // Typed just before closing is stored as well.
+    d.app.wb.engineering.risk.as_mut().unwrap().a.use_limits = "Packing line".into();
+    d.app.wb.engineering.risk.as_mut().unwrap().dirty = true;
+    d.app.wb.queued.push("check.risk");
+    d.frame();
+    assert!(d.app.wb.engineering.risk.is_none());
+    let project = d.app.backend.document().unwrap().project();
+    assert_eq!(assessment(project).use_limits, "Packing line");
+    // The hazard writes its required level into the function.
+    let funcs = functions(project);
+    let mut f = funcs[0].clone();
+    let text = novo_checks::risk::apply_to_function(&assessment(project).hazards[0], &mut f);
+    assert_eq!(text, "PL e");
+    assert_eq!(f.avoidance, "P2");
+}
+
+#[test]
+fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
+    use novo_checks::safety::SafetyFunction;
+    use novo_checks::validation::{Outcome, Record, Validation, fingerprint};
+    let (_dir, mut d, _) = open();
+    // Without a safety function nothing is written.
+    assert!(d.app.export_safety_validation().is_none());
+    let f = SafetyFunction::new("Guard");
+    assert!(d.app.store_safety_functions(std::slice::from_ref(&f)));
+    assert!(d.app.store_safety_validation(&[Validation {
+        function: "Guard".into(),
+        start: None,
+        records: vec![Record {
+            id: "trigger".into(),
+            outcome: Outcome::Pass,
+            by: "TV".into(),
+            date: "2026-12-10".into(),
+            measured: "38 ms".into(),
+            note: String::new(),
+            basis: fingerprint(&f),
+        }],
+    }]));
+    let project = d.app.backend.document().unwrap().project();
+    let input = crate::app::safety::validation_ui::report_input(project, "T", None);
+    let tests = &input.functions[0].tests;
+    assert_eq!(tests[0].status, "Passed");
+    assert_eq!(tests[0].by, "TV");
+    assert!(tests[1..].iter().all(|t| t.status == "Open"));
+    let path = d.app.export_safety_validation().expect("written");
+    assert!(std::fs::metadata(path).unwrap().len() > 500);
 }

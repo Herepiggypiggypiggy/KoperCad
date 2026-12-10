@@ -165,11 +165,16 @@ pub struct DuctShape {
     pub height: f64,
 }
 
+/// Colour of a busbar (copper).
+pub const BUSBAR_TINT: [u8; 3] = [200, 120, 60];
+
 /// What the scene needs beyond the 2D layout.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Inputs {
     pub depths: BTreeMap<u64, Depth>,
     pub ducts: Vec<DuctShape>,
+    /// Busbars: `width` x `height` is the bar section; drawn as a solid copper box.
+    pub busbars: Vec<DuctShape>,
     /// Device labels, for example `-K1`.
     pub labels: BTreeMap<u64, Arc<str>>,
     /// Device family by id; drives the body colour.
@@ -294,6 +299,26 @@ pub fn from_layout(layout: &CabinetLayout, inputs: &Inputs, options: &Options) -
         if guessed {
             item.mark = Mark::GuessedSize;
         }
+        scene.push(item);
+    }
+
+    let mut busbars = inputs.busbars.clone();
+    busbars.sort_by_key(|d| d.id);
+    for b in &busbars {
+        let section = (b.width.max(1.0), b.height.max(1.0));
+        let mut item = line_item(
+            ItemId::new(ItemKind::Rail, b.id),
+            Profile::Channel,
+            (b.x, b.y),
+            b.length,
+            b.vertical,
+            section,
+            &frame,
+        );
+        item.shape = Shape::Box;
+        item.tint = Some(BUSBAR_TINT);
+        item.class_tint = item.tint;
+        item.label = Some(Arc::from("Busbar"));
         scene.push(item);
     }
 

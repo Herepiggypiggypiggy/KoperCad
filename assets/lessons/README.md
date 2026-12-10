@@ -30,7 +30,53 @@ assets/lessons/
    lesson changes.
 4. `cargo test -p novo-learn` parses every lesson and resolves every file it names. The checks that
    need the running program's commands and anchors run in `novo-app`.
-5. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
+5. Walk it by real input: `kopercad-cli lesson qa <lesson-id> --number <n>` writes
+   `qa/scenarios/<n>-lesson-<lesson-id>.qa` (numbers 4000 to 4099 are for these walks), which opens the
+   lesson, does each step's `solve` as keys and clicks, takes a shot per step and runs `check_layout`.
+   Run it with `scripts/qa.sh run qa/scenarios/<n>-lesson-<lesson-id>.qa --out <folder>` and read the
+   pictures. The command lists the steps real input cannot do yet (a held key, a click on an anchored
+   control, a Cabinet edit); the scenario runs those with "Do it for me" (which is Skip) and says so in
+   a `note`. Regenerate the file when the lesson changes: a test fails on a stale one.
+6. Flip `status` to `ready` in the PR that lands the control the lesson teaches.
+
+## The authoring loop
+
+```
+kopercad-cli lesson new my-lesson --track start --example motor-starter   # skeleton, status draft
+kopercad-cli lesson steps my-lesson      # one line per step: kind, what ticks it, solve or manual
+kopercad-cli lesson lint --warnings      # parse, reading order, every command, anchor and signal
+kopercad-cli lesson preview my-lesson    # starts KoperCAD on the lesson, reading this folder
+kopercad-cli lesson scorecard            # how the lesson grades against every quality column
+```
+
+`lint` needs no window: it reads the commands, anchors and signals this build offers from
+`assets/lessons/registry.json`. That file is written by the app's own list and checked by a test, so
+after adding a command or anchor refresh it with
+
+```
+UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current
+```
+
+(`kopercad --dump-lesson-registry <file>` writes the same list from a built program, without opening a
+window.) `preview` starts `kopercad` beside the CLI (or `--app <path>`) with `KOPERCAD_LESSONS` pointing at
+this folder, so a lesson you are editing replaces the built-in one of the same id; build the program with
+`cargo build -p novo-app` first. Then `cargo test -p novo-app every_shipped_lesson_replays` replays every step.
+
+## Claims: numbers and app strings
+
+A lesson that quotes a number with a unit ("600 mm", "34.5 W") or a "quoted app string" (a toast,
+a legend, a message) says something about the engines, and the engines can change. The scorecard
+column `claims` is `missing` until `claims.toml` lists a test that checks the quote:
+
+```toml
+[claims]
+my-lesson = ["crates/novo-app/src/app/lesson/claims_tests.rs::my_lesson_quotes_the_losses"]
+```
+
+Write the test next to the others in `crates/novo-app/src/app/lesson/claims*_tests.rs` (or any test that
+really asserts the quoted value), name it in `claims.toml` as `<path from the repo root>::<test>`, then
+run `kopercad-cli lesson baseline --update`. `cargo test -p novo-learn` fails when an entry names a
+lesson or test that does not exist. Bold names of buttons are not claims; the lint checks those anchors.
 
 ## Rules that save a review
 
@@ -39,3 +85,39 @@ assets/lessons/
 - Every string a person reads belongs in the file, so it can get a `_nl` twin (`title_nl`, `text_nl`).
 - A step you want checked needs an `expect`; a step with none is a reading step with a Next button.
 - Give every action step a `solve`, so the replay test and "Show me how" can run it.
+
+## When an example changes under a lesson
+
+`kopercad-cli lesson drift [<lesson-id>]` builds the project each lesson opens (`@example`,
+`@example:<id>` from its spec, or its `project.json`) and checks every device, pin and page that a
+`solve` step names. It prints the step and the missing name with the tags the project has instead, and
+exits with 1 when something is gone. The same sentence is appended to a failing step in the replay test.
+Names after the first step that may create devices or pages (a `place`, `feed_row`, `tee`, `cable`, or a
+command outside `view.`/`tool.`/`nav.`/`select.`) are not checked, because the lesson may be drawing them.
+A test in `novo-cli` fails when a shipped lesson drifts. Fix the lesson, never the check.
+
+## Fault-finding lessons
+
+A fault is put into the live circuit, not drawn into `project.json`, so the same healthy example serves
+every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo_sim::inject::Defect`):
+
+- `plant = [ { defect = "conductor_open", at = "-K1:A1" } ]` on a step: the fault goes in when the step
+  opens, without the lesson text naming it. Once per opening: a fault the learner repaired stays repaired.
+- Solve ops `{ fault = { defect = ..., ... } }` and `{ repair = "-K1" }` (or `"*"`) do the same for
+  "Do it for me" and the replay.
+- Check `{ fault = "-K1" }` holds while a fault sits on that device, pin (`-K1:13`), wire number or supply;
+  `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
+- Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
+  `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
+  (`at`, `potential`). PLC channels, by the pin `tag:pin` of the channel on the card: `plc_output_dead` (never
+  drives), `plc_output_stuck_on` (drives always), `plc_input_dead` (reads off), `plc_input_stuck_on` (reads on);
+  they act on a running PLC program too. A sensor is a device with a contact: `contact_stuck_open` (dead) or
+  `contact_welded` (stuck on); a drive's fault is `tripped` on the drive, or `conductor_open` on its pin.
+  `safety_test` (`function`, `test`) plants the fault of one test of a safety function's validation plan
+  (Check > Safety functions), for example `{ defect = "safety_test", function = "Stop", test = "fault:weld:-K1" }`,
+  so a safety lesson injects what the validation pre-test injects. The lint refuses an unknown kind or a missing key.
+- A planted fault is hidden: the Defects card, the status strip and the list of differences do not name
+  it until it is repaired (then the card says what it was).
+- Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
+  report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
+  (`fault` check), prove the repair, write the report.

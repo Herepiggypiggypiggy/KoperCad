@@ -1,0 +1,120 @@
+schema = 1
+id = "production-hall-mcc"
+name = "Production hall MCC (example)"
+description = "Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
+plant = "=PHM"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 25.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "2"
+title = "Power: feeders 11 to 13"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "3"
+title = "Power: feeders 14 to 16"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "4"
+title = "Power: feeders 17 to 19"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "5"
+title = "Power: feeders 20 to 22"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "6"
+title = "Power: feeders 23 to 25"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "7"
+title = "Power: feeders 26 to 28"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "8"
+title = "Power: feeders 29 to 31"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "9"
+title = "Control: feeders 11 to 13"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "10"
+title = "Control: feeders 14 to 16"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "11"
+title = "Control: feeders 17 to 19"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "12"
+title = "Control: feeders 20 to 22"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "13"
+title = "Control: feeders 23 to 25"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "14"
+title = "Control: feeders 26 to 28"
+structure = "=PHM+CAB"
+
+[[page]]
+name = "15"
+title = "Control: feeders 29 to 31"
+structure = "=PHM+CAB"
+
+[[strip]]
+tag = "=PHM+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PHM+CAB-X1"
+blocks = 94

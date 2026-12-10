@@ -28,9 +28,12 @@ use crate::theme;
 
 pub(in crate::app) mod arrange;
 pub(in crate::app) mod bar;
+pub(in crate::app) mod busbar_card;
 pub(in crate::app) mod door;
+pub(in crate::app) mod entries;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod group;
+pub(in crate::app) mod heat_panel;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
@@ -150,8 +153,13 @@ pub(super) struct CabinetState {
     pub(super) rules: cabinet_rules::RulesState,
     /// The Heat view over the plate.
     pub(super) heat: super::heat::HeatState,
+    /// What the Heat panel over the plate keeps between frames.
+    heat_panel: self::heat_panel::Cache,
     /// The list for adding, moving, resizing and deleting rails and ducts.
     pub(super) rails: self::rails::RailsState,
+    /// The Entries tab of the right panel is open, and what it holds between frames.
+    pub(super) entries_open: bool,
+    pub(super) entries: self::entries::EntriesState,
     /// The right-click menu of the plate, while open.
     pub(super) menu: Option<self::menu::PlateMenu>,
     /// Where the plate canvas was drawn last frame (for tests and menus).
@@ -217,7 +225,10 @@ impl CabinetState {
             emc: Default::default(),
             rules: cabinet_rules::RulesState::new(),
             heat: super::heat::HeatState::new(),
+            heat_panel: Default::default(),
             rails: Default::default(),
+            entries_open: false,
+            entries: Default::default(),
             menu: None,
             plate_rect: None,
             drill_cue: Default::default(),
@@ -291,10 +302,19 @@ pub(super) enum Ask {
     SetWireRule(&'static str, Option<f64>),
     /// Set or clear the cabinet entry point of a plate (mm, plate coordinates).
     SetEntryPoint(StructureId, Option<(f64, f64)>),
+    /// Put a section in a cabinet row (name, place) with the side-wall passage height, or take it out.
+    SetRow(StructureId, Option<(String, i64)>, Option<f64>),
     /// Set or clear the stated wire length outside the entry (mm).
     SetEntryOutside(StructureId, Option<f64>),
     /// Set or clear the wall the gland is in (the way out is drawn through it).
     SetEntryWall(StructureId, Option<novo_routing::entry::Wall>),
+    /// Cable entries (Entries tab): add or change one, take one away, put the proposed
+    /// entries in, write the proposed assignment, give a cable an entry (`None`: the proposal).
+    EntrySet(StructureId, novo_layout::entries::Entry),
+    EntryRemove(StructureId, String),
+    EntryPropose(StructureId),
+    EntryAssign(StructureId),
+    EntryMoveCable(StructureId, String, Option<String>),
     ExportWireProduction,
     OpenBench,
     /// The chips' fixes: the same windows, with the next step said.
@@ -332,6 +352,37 @@ pub(super) enum Ask {
     CoolingPair(novo_thermal::sweep::Candidate),
     /// Put the devices of an accepted cooler layout at their new places.
     CoolerLayout(StructureId, Vec<novo_thermal::placement::Move>),
+}
+
+/// A device that lies over a busbar is a collision (a bar is a solid piece
+/// on the plate; the free-place search never puts one on a device).
+fn mark_devices_on_busbars(view: &mut CabinetView) {
+    for b in &view.busbars {
+        let (min, max) = b.corners();
+        for d in &mut view.boxes {
+            let over =
+                d.x < max.x && d.x + d.width > min.x && d.y < max.y && d.y + d.height > min.y;
+            if over && d.state == BoxState::Ok {
+                d.state = BoxState::Collision;
+            }
+        }
+    }
+}
+
+/// The busbars of a cabinet as strips for the plate drawing.
+fn busbar_views(project: &novo_core::Project, structure: StructureId) -> Vec<DuctView> {
+    project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == structure && r.kind == novo_core::RailKind::Busbar)
+        .map(|r| DuctView {
+            id: r.id.raw(),
+            x: r.x as f32,
+            y: r.y as f32,
+            length: r.length as f32,
+            width: r.width as f32,
+            vertical: r.vertical,
+        })
+        .collect()
 }
 
 /// The Cabinet drawing of a layout, with the layout's problems as box states.
@@ -387,6 +438,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
                 vertical: d.vertical,
             })
             .collect(),
+        busbars: Vec::new(),
         boxes: layout
             .placements
             .iter()
@@ -604,6 +656,20 @@ impl NovoApp {
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
         }
+        // What each section holds, to tell the sections of a lineup apart in the Panel list
+        // (the generic "Control cabinet" says nothing).
+        let panel_notes: Vec<String> = locations
+            .iter()
+            .map(|l| {
+                project
+                    .structures()
+                    .find(|s| s.enclosure && &s.tag == l)
+                    .map(|s| s.description.trim())
+                    .filter(|d| !d.is_empty() && *d != "Control cabinet")
+                    .map(|d| format!("  {d}"))
+                    .unwrap_or_default()
+            })
+            .collect();
         let location = self.cabinet.location.clone();
         let structure: Option<StructureId> = location.as_ref().and_then(|l| {
             project
@@ -908,11 +974,11 @@ impl NovoApp {
                         egui::ComboBox::from_id_salt("cabinet_panel")
                             .selected_text(current)
                             .show_ui(ui, |ui| {
-                                for l in &locations {
+                                for (l, note) in locations.iter().zip(&panel_notes) {
                                     if ui
                                         .selectable_label(
                                             location.as_ref() == Some(l),
-                                            l.to_string(),
+                                            format!("{l}{note}"),
                                         )
                                         .clicked()
                                     {
@@ -1410,16 +1476,6 @@ impl NovoApp {
                     }
                 });
             });
-        if layout.is_some() && plate_face && self.cabinet.heat.on && !has_plan {
-            // The Heat strip is a second row of its own while Heat is on: the
-            // bar above and the counts below keep their place, and a long
-            // strip wraps instead of running off the pane.
-            ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
-                ui.label(egui::RichText::new("Heat").strong());
-                super::heat::strip(ui, &mut self.cabinet.heat);
-            });
-        }
         if has_plan {
             let arranging = self
                 .cabinet
@@ -1883,7 +1939,11 @@ impl NovoApp {
                     _ => None,
                 };
 
-                let view = cabinet_view(&shown, &tag_of);
+                let mut view = cabinet_view(&shown, &tag_of);
+                if let (Some(doc), Some(structure)) = (self.backend.document(), structure) {
+                    view.busbars = busbar_views(doc.project(), structure);
+                    mark_devices_on_busbars(&mut view);
+                }
                 self.cabinet.scene.set(&view);
                 if self.cabinet.fitted != location {
                     self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);
@@ -2064,6 +2124,20 @@ impl NovoApp {
                     })
                     .inner;
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
+                if self.cabinet.heat.on
+                    && !has_plan
+                    && !on_surface
+                    && let Some(s) = structure
+                {
+                    self::heat_panel::show(
+                        ui.ctx(),
+                        &mut self.cabinet.heat_panel,
+                        &mut self.cabinet.heat,
+                        heat_project,
+                        s,
+                        out.response.rect,
+                    );
+                }
                 self.cabinet.heat.layout.paint(
                     &ui.painter_at(out.response.rect),
                     out.response.rect,
@@ -2260,6 +2334,11 @@ impl NovoApp {
                     );
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
+                    }
+                    if let Some(a) =
+                        self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
+                    {
+                        ask = Some(a);
                     }
                     if self.cabinet.rails.hover.is_some() {
                         out.response
@@ -2557,27 +2636,35 @@ impl NovoApp {
                             .screen_to_world(vec2(press.x - rect.min.x, press.y - rect.min.y));
                         let (wx, wy) = (f64::from(world.x), f64::from(world.y));
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                        let on_grip = structure.is_some_and(|s| {
-                            self::rails::pick_grip(
-                                project,
-                                s,
-                                wx,
-                                wy,
-                                3.0 / zoom,
-                                (14.0 / zoom).max(8.0),
-                            )
-                            .is_some()
-                        }) || self.cabinet.rails.selected.is_some_and(|id| {
-                            self::rail_ends::pick_end(
-                                project,
-                                id,
-                                wx,
-                                wy,
-                                3.0 / zoom,
-                                self::rail_ends::handle_size(zoom),
-                            )
-                            .is_some()
-                        });
+                        let on_entry = self.cabinet.entries_open
+                            && structure.is_some_and(|s| {
+                                self::entries::EntriesView::light(project, s)
+                                    .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
+                                    .is_some()
+                            });
+                        let on_grip = on_entry
+                            || structure.is_some_and(|s| {
+                                self::rails::pick_grip(
+                                    project,
+                                    s,
+                                    wx,
+                                    wy,
+                                    3.0 / zoom,
+                                    (14.0 / zoom).max(8.0),
+                                )
+                                .is_some()
+                            })
+                            || self.cabinet.rails.selected.is_some_and(|id| {
+                                self::rail_ends::pick_end(
+                                    project,
+                                    id,
+                                    wx,
+                                    wy,
+                                    3.0 / zoom,
+                                    self::rail_ends::handle_size(zoom),
+                                )
+                                .is_some()
+                            });
                         if !on_grip
                             && let Some(p) = on_plate.placements.iter().rev().find(|p| {
                                 let f = p.footprint();
@@ -3458,9 +3545,78 @@ impl NovoApp {
                     )
                 });
             }
+            Ask::SetRow(plate, row, link_y) => {
+                self.cabinet_edit("Cabinet row", move |tx| {
+                    novo_routing::lineup::set_place(
+                        tx,
+                        plate,
+                        row.as_ref().map(|(n, o)| (n.as_str(), *o)),
+                        link_y,
+                    )
+                });
+            }
             Ask::SetEntryOutside(plate, mm) => {
                 self.cabinet_edit("Wire outside the cabinet entry", move |tx| {
                     novo_routing::entry::set_outside_mm(tx, plate, mm)
+                });
+            }
+            Ask::EntrySet(s, e) => {
+                self.cabinet_edit("Cable entry", move |tx| {
+                    novo_layout::entry_project::set_entry(tx, s, &e)
+                });
+            }
+            Ask::EntryRemove(s, name) => {
+                self.cabinet.entries.selected = None;
+                self.cabinet_edit("Remove cable entry", move |tx| {
+                    novo_layout::entry_project::remove_entry(tx, s, &name)
+                });
+            }
+            Ask::EntryPropose(s) => {
+                let needs = self
+                    .backend
+                    .document()
+                    .map(|d| self::entries::needs(d.project(), s))
+                    .unwrap_or_default();
+                let list = novo_layout::entry_project::propose_entries(
+                    self.backend
+                        .document()
+                        .map(|d| d.project())
+                        .unwrap_or(&Default::default()),
+                    s,
+                    &needs,
+                );
+                if list.is_empty() {
+                    self.message(
+                        Level::Info,
+                        "Every cable that leaves the cabinet has an entry, or has no diameter yet",
+                    );
+                } else {
+                    let n = list.len();
+                    if self.cabinet_edit("Propose cable entries", move |tx| {
+                        for e in &list {
+                            novo_layout::entry_project::set_entry(tx, s, e)?;
+                        }
+                        Ok(())
+                    }) {
+                        self.message(Level::Info, format!("{n} cable entries added"));
+                    }
+                }
+            }
+            Ask::EntryAssign(s) => {
+                let mut done = 0;
+                if self.cabinet_edit("Assign cables to entries", |tx| {
+                    let (list, _) = novo_layout::entry_project::read(tx.project(), s);
+                    let needs = self::entries::needs(tx.project(), s);
+                    let a = novo_layout::entries::assign(&list, &needs);
+                    done = novo_layout::entry_project::write_assignment(tx, s, &a)?;
+                    Ok(())
+                }) {
+                    self.message(Level::Info, format!("{done} cables assigned to entries"));
+                }
+            }
+            Ask::EntryMoveCable(s, cable, entry) => {
+                self.cabinet_edit("Cable entry of a cable", move |tx| {
+                    novo_layout::entry_project::move_cable(tx, s, &cable, entry.as_deref())
                 });
             }
             Ask::SetEntryWall(plate, wall) => {
@@ -4137,7 +4293,9 @@ impl NovoApp {
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
+    mod busbar_collision;
     pub(in crate::app) mod cabinet;
+    mod entries;
     mod flags;
     mod group;
     mod overflow;

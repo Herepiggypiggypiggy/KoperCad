@@ -169,6 +169,8 @@ impl Term {
 pub enum ProjectRef {
     /// The built-in motor starter, as Open example builds it.
     Example,
+    /// A shipped example built from its spec (`@example:<id>`).
+    Gallery(String),
     /// A fresh project with one empty page.
     Blank,
     /// A JSON project among the files, by its path.
@@ -220,6 +222,8 @@ pub struct TrackSummary {
 pub struct Catalog {
     pub tracks: Vec<Track>,
     pub paths: Vec<LearningPath>,
+    /// The ladder (`programmes.toml`).
+    pub programmes: Vec<crate::programme::Programme>,
     pub glossary: BTreeMap<String, Term>,
     pub entries: Vec<Entry>,
     /// Files that were refused: path and why.
@@ -242,6 +246,12 @@ impl Catalog {
             match toml::from_str::<PathsFile>(text) {
                 Ok(p) => catalog.paths = p.path,
                 Err(e) => catalog.notes.push(format!("paths.toml: {e}")),
+            }
+        }
+        if let Some(text) = files.get("programmes.toml") {
+            match toml::from_str::<crate::programme::ProgrammesFile>(text) {
+                Ok(p) => catalog.programmes = p.programme,
+                Err(e) => catalog.notes.push(format!("programmes.toml: {e}")),
             }
         }
         if let Some(text) = files.get("glossary.toml") {
@@ -315,6 +325,8 @@ impl Catalog {
             })
             .collect();
         catalog.notes.extend(unknown);
+        let notes = catalog.programme_notes();
+        catalog.notes.extend(notes);
         catalog
     }
 
@@ -324,9 +336,9 @@ impl Catalog {
 
     /// The lessons to list: ready and early-access ones, drafts only when asked for.
     pub fn visible(&self, show_drafts: bool) -> impl Iterator<Item = &Entry> {
-        self.entries
-            .iter()
-            .filter(move |e| show_drafts || e.lesson.status != Status::Draft)
+        self.entries.iter().filter(move |e| {
+            e.lesson.status != Status::Retired && (show_drafts || e.lesson.status != Status::Draft)
+        })
     }
 
     /// The lesson to offer next: one under way, else the first lesson not
@@ -388,7 +400,10 @@ impl Catalog {
         path.lessons
             .iter()
             .filter_map(|id| self.get(id))
-            .filter(move |e| show_drafts || e.lesson.status != Status::Draft)
+            .filter(move |e| {
+                e.lesson.status != Status::Retired
+                    && (show_drafts || e.lesson.status != Status::Draft)
+            })
     }
 
     /// Lessons done, lessons in all and their minutes, for one path.
@@ -440,6 +455,9 @@ fn resolve_project(files: &Files, dir: &str, project: &str) -> Option<ProjectRef
     match project {
         "@example" => return Some(ProjectRef::Example),
         "@blank" => return Some(ProjectRef::Blank),
+        other if other.starts_with("@example:") => {
+            return Some(ProjectRef::Gallery(other["@example:".len()..].to_owned()));
+        }
         _ => {}
     }
     let mut parts: Vec<&str> = vec![dir];

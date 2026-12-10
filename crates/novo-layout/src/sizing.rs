@@ -285,6 +285,24 @@ pub fn starter_sizes() -> Vec<EnclosureSize> {
             ip: "IP55".to_owned(),
         })
         .collect();
+    // Line-ups of 800 mm steel columns bolted side by side, for halls of motor feeders: one
+    // plate across the whole row (a planning size; every column has its own plate in the
+    // workshop, and the cut list shows the column joints).
+    for columns in [2.0, 3.0, 4.0, 6.0] {
+        let w = 800.0 * columns;
+        out.push(EnclosureSize {
+            name: format!("Steel line-up {columns:.0} x 800 x 2000 x 500"),
+            width: w,
+            height: 2000.0,
+            depth: 500.0,
+            plate_width: w - 50.0,
+            plate_height: 1900.0,
+            margin: 10.0,
+            material: Material::Steel,
+            wall: 1.5,
+            ip: "IP55".to_owned(),
+        });
+    }
     for (w, h, d, pw, ph) in [
         (300.0, 400.0, 200.0, 250.0, 350.0),
         (400.0, 500.0, 200.0, 350.0, 450.0),

@@ -27,6 +27,9 @@ pub enum Extra {
     /// A name that starts with this text and goes on with digits (`S11`,
     /// `Y2`).
     Series(&'static str),
+    /// A plain number, optionally with a decimal point: a tap named after
+    /// its nameplate (`115`, `2.3`).
+    Number,
 }
 
 impl Extra {
@@ -35,6 +38,13 @@ impl Extra {
             Extra::Contacts => {
                 let b = name.as_bytes();
                 b.len() == 2 && (b'1'..=b'9').contains(&b[0]) && (b'1'..=b'8').contains(&b[1])
+            }
+            Extra::Number => {
+                name.len() <= 6
+                    && name.as_bytes().first().is_some_and(u8::is_ascii_digit)
+                    && name.bytes().filter(|b| *b == b'.').count() <= 1
+                    && !name.ends_with('.')
+                    && name.bytes().all(|b| b.is_ascii_digit() || b == b'.')
             }
             Extra::Series(prefix) => name
                 .strip_prefix(prefix)
@@ -336,8 +346,11 @@ fn build() -> Vec<PinTemplate> {
                 PinSet::new(
                     "primary 1.1, secondary L+ L-",
                     &["1.1", "1.2", "L+", "L-"],
-                    &["PE"],
-                ),
+                    // M: centre tap; 380, 415, 115: tap marks of a multi-tap coil drawing.
+                    &["PE", "M", "380", "415", "115"],
+                )
+                // Taps the user added to a device (novo-wiring `taps`).
+                .with_extras(&[Extra::Number]),
                 PinSet::new(
                     "primary 1U, secondary L+ L-",
                     &["1U1", "1U2", "L+", "L-"],

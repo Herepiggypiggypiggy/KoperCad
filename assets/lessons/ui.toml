@@ -208,6 +208,10 @@ text_nl = "Vroege toegang"
 text = "Show draft lessons"
 text_nl = "Conceptlessen tonen"
 
+[design_review]
+text = "Design review"
+text_nl = "Ontwerpreview"
+
 [how_title]
 text = "How"
 text_nl = "Zo doe je het"
@@ -407,3 +411,71 @@ text_nl = "Een goede plek om te beginnen"
 [no_level]
 text = "No lessons at this level here yet."
 text_nl = "Hier nog geen lessen op dit niveau."
+
+[suite_programmes]
+text = "Programmes"
+text_nl = "Programma's"
+
+[eyebrow_programme]
+text = "Programme"
+text_nl = "Programma"
+
+[programme_completed]
+text = "{programme} completed on {date}"
+text_nl = "{programme} afgerond op {date}"
+
+[programme_do_first]
+text = "Do first: {programme}"
+text_nl = "Eerst doen: {programme}"
+
+[programme_entry]
+text = "Entry:"
+text_nl = "Instap:"
+
+[programme_exit]
+text = "Exit:"
+text_nl = "Afronding:"
+
+[programme_next]
+text = "Next:"
+text_nl = "Volgende:"
+
+[programme_courses]
+text = "Courses"
+text_nl = "Cursussen"
+
+[programme_capstone]
+text = "Capstone"
+text_nl = "Eindopdracht"
+
+[programme_selfcheck]
+text = "Self-check"
+text_nl = "Zelftoets"
+
+[course_planned]
+text = "Planned, not written yet"
+text_nl = "Gepland, nog niet geschreven"
+
+[gates_met]
+text = "Gates met: {met}/{total}"
+text_nl = "Poorten gehaald: {met}/{total}"
+
+[gate_checks]
+text = "Checks clean"
+text_nl = "Controles schoon"
+
+[gate_safety]
+text = "Safety functions met"
+text_nl = "Veiligheidsfuncties gehaald"
+
+[gate_cabinet]
+text = "Cabinet fits"
+text_nl = "Kast past"
+
+[gate_heat]
+text = "Heat inside limits (estimate)"
+text_nl = "Warmte binnen grenzen (schatting)"
+
+[gate_calcs]
+text = "Calculations pass"
+text_nl = "Berekeningen kloppen"

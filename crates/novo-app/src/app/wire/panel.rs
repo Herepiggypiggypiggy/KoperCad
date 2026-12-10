@@ -457,6 +457,11 @@ impl NovoApp {
         .dockable()
         .fixed_open()
         .show(ctx, |ui| {
+                    crate::app::window_help::add(
+                        ui.ctx(),
+                        "The selected wire or wires: number, cross-section, colour, insulation and \
+route. A change applies to everything selected and is one undo step.",
+                    );
                     ui.heading(if wires.len() > 1 {
                         crate::app::count_words::wires(wires.len())
                     } else if shown.number.is_empty() {

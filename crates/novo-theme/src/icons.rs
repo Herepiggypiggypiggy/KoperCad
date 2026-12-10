@@ -80,6 +80,9 @@ pub mod panel {
     use egui_phosphor::regular as p;
 
     pub const OUTLINE: &str = p::SIDEBAR_SIMPLE;
+    /// The Schematic tools along the left edge / along the bottom edge.
+    pub const TOOLS_LEFT: &str = p::SIDEBAR_SIMPLE;
+    pub const TOOLS_BOTTOM: &str = p::SQUARE_HALF_BOTTOM;
     pub const PAGES: &str = p::FILES;
     pub const ISSUES: &str = p::WARNING_DIAMOND;
     pub const CHANGES: &str = p::GIT_DIFF;

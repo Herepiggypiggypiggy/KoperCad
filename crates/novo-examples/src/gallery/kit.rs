@@ -76,6 +76,53 @@ impl<'a, 't> Kit<'a, 't> {
         self.place_with(key, at, &options)
     }
 
+    /// A further function of the device `device` (created when missing) with its pins named `names`:
+    /// the library's pins and groups, placed without the main-function rule.
+    pub fn put_child(
+        &mut self,
+        key: &str,
+        at: (f64, f64),
+        device: &str,
+        names: &[String],
+    ) -> SymbolId {
+        let symbol = self
+            .catalog
+            .get(key)
+            .unwrap_or_else(|| panic!("{key} is not in the symbol library"));
+        let device = match self.tx.project().devices_by_tag(&tag(device)).first() {
+            Some(&d) => d,
+            None => self
+                .tx
+                .add_device(tag(device), "")
+                .unwrap_or_else(|e| panic!("device {device}: {e}")),
+        };
+        let (bridges, pass) = novo_editor::catalog::model_groups(symbol);
+        let mut pins = novo_editor::catalog::model_pins(symbol);
+        for (pin, name) in pins.iter_mut().zip(names) {
+            pin.name.clone_from(name);
+        }
+        let id = self
+            .tx
+            .place_symbol(
+                self.page,
+                key,
+                novo_core::Placement::at(Point::new(at.0, at.1)),
+                pins,
+                novo_core::SymbolRole::Device {
+                    device,
+                    main: false,
+                },
+            )
+            .unwrap_or_else(|e| panic!("placing {key} at {at:?}: {e}"));
+        self.tx
+            .update::<novo_core::SymbolInstance>(id, |s| {
+                s.bridges = bridges;
+                s.pass_through = pass;
+            })
+            .unwrap_or_else(|e| panic!("{key}: {e}"));
+        id
+    }
+
     fn place_with(&mut self, key: &str, at: (f64, f64), options: &PlaceOptions) -> SymbolId {
         let symbol = self
             .catalog
@@ -376,21 +423,46 @@ impl Parts {
         tx: &mut Tx<'_>,
         article: &Article,
     ) -> ModelResult<novo_core::PartId> {
+        let props: Vec<(String, f64)> = article
+            .props
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), *v))
+            .collect();
+        self.generic_part_of(
+            tx,
+            article.order,
+            article.description,
+            article.size,
+            article.loss_w,
+            &props,
+        )
+    }
+
+    /// [`Parts::generic_part`] for an article given as owned data (a spec file).
+    pub fn generic_part_of(
+        &mut self,
+        tx: &mut Tx<'_>,
+        order: &str,
+        description: &str,
+        size: (f64, f64, f64),
+        loss_w: f64,
+        props: &[(String, f64)],
+    ) -> ModelResult<novo_core::PartId> {
         let fresh = !self
             .made
-            .contains_key(&("Generic".to_owned(), article.order.to_owned()));
-        let part = self.part(tx, "Generic", article.order)?;
+            .contains_key(&("Generic".to_owned(), order.to_owned()));
+        let part = self.part(tx, "Generic", order)?;
         if fresh {
             tx.update::<novo_core::Part>(part, |p| {
-                p.description = article.description.into();
-                p.type_number = article.order.into();
-                let (w, h, d) = article.size;
+                p.description = description.into();
+                p.type_number = order.into();
+                let (w, h, d) = size;
                 if w > 0.0 {
                     for (key, value) in [("width_mm", w), ("height_mm", h), ("depth_mm", d)] {
                         p.properties.insert(key.into(), Value::Float(value));
                     }
                     p.properties
-                        .insert("power_loss_w".into(), Value::Float(article.loss_w));
+                        .insert("power_loss_w".into(), Value::Float(loss_w));
                     // A planning limit for the heat result: the 60 C most
                     // control gear is rated for in a cabinet.
                     p.properties
@@ -400,8 +472,8 @@ impl Parts {
                         Value::Text("estimated".into()),
                     );
                 }
-                for (key, value) in article.props {
-                    p.properties.insert((*key).into(), Value::Float(*value));
+                for (key, value) in props {
+                    p.properties.insert(key.clone(), Value::Float(*value));
                 }
             })?;
         }
@@ -426,7 +498,8 @@ impl Parts {
 
 /// The footprint of a terminal strip: no single part, so its own size.
 /// `blocks` of `pitch` mm plus two end covers; 0.3 W a block at rated
-/// current, the starter catalog's estimate.
+/// current and 60 °C ambient, the starter catalog's estimates for the UT 2,5 block it is made of
+/// (a strip with a loss and no limit would never fail the heat result).
 pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -> ModelResult<()> {
     let n = blocks as f64;
     tx.update::<Device>(strip, |d| {
@@ -435,6 +508,7 @@ pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -
             ("height_mm", 47.5),
             ("depth_mm", 42.5),
             ("power_loss_w", 0.3 * n),
+            ("max_ambient_c", 60.0),
         ] {
             d.properties.insert(key.into(), Value::Float(value));
         }
@@ -445,7 +519,8 @@ pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -
     })
 }
 
-/// A cabinet with a mounting plate and a right-hinged door.
+/// A cabinet with a mounting plate and a right-hinged door: the template of the door and the
+/// room in front; the sizes are replaced by [`novo_layout::fit::size_and_place`].
 pub fn enclosure(plate: (f64, f64), outside: (f64, f64, f64)) -> (MountingPlate, Enclosure) {
     (
         MountingPlate {
@@ -475,8 +550,6 @@ pub struct Finish<'a> {
     pub description: &'a str,
     /// The cabinet's location tag (`+CAB`).
     pub cabinet: &'a str,
-    pub plate: MountingPlate,
-    pub enclosure: Enclosure,
     pub supply_v: f64,
     pub short_circuit_ka: f64,
 }
@@ -494,7 +567,8 @@ pub fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
     super::give_parts_their_data(tx)?;
-    let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
+    let (plate, template) = enclosure((600.0, 800.0), (640.0, 840.0, 260.0));
+    let cab = super::prepare_cabinet(tx, finish.cabinet, plate, &template)?;
     super::plan_cabinet(tx, cab)?;
     tx.set_info(|info| {
         info.name = finish.name.into();
@@ -526,6 +600,17 @@ impl<'a, 't> Kit<'a, 't> {
             x,
             y: 40.0,
             last: End::Pin((feed, "1")),
+        }
+    }
+
+    /// Starts a rung at `x` that hangs from the interruption point `name` (a net named by what
+    /// it carries, not a source).
+    pub fn rung_from_interruption(&mut self, name: &str, x: f64) -> Col<'static> {
+        let ip = self.ip(name, (x, 24.0), true);
+        Col {
+            x,
+            y: 40.0,
+            last: End::Idx(ip, 0),
         }
     }
 
@@ -609,6 +694,9 @@ pub fn style_strip(
     blocks: usize,
 ) -> ModelResult<()> {
     size_strip(tx, strip, blocks, 5.2)?;
+    // Phoenix Contact UT 2,5 (3044076): operating range up to +110 C (maker data, as listed by
+    // RS Components and the maker's certificate); the strip is judged against it in the heat gate.
+    tx.set_property(strip, "max_ambient_c", Some(Value::Float(110.0)))?;
     for (kind, order) in [
         (novo_core::TerminalKind::Feedthrough, "3044076"),
         (novo_core::TerminalKind::Neutral, "3044076"),

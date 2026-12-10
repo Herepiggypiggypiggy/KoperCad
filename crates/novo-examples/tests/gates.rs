@@ -151,9 +151,27 @@ fn the_scorecard_is_not_worse_than_the_baseline() {
         repo,
         evidence: None,
     };
-    let reports: Vec<_> = novo_examples::registry()
-        .iter()
-        .map(|s| gates::run(s, &roots))
+    // The examples are independent and the large ones take minutes each in a debug build, so the
+    // gates run on one thread per example (at most the cores of the machine), in registry order.
+    let specs = novo_examples::registry();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let slots: Vec<std::sync::Mutex<Option<gates::ExampleReport>>> =
+        specs.iter().map(|_| std::sync::Mutex::new(None)).collect();
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get().min(4));
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let Some(spec) = specs.get(i) else { break };
+                    *slots[i].lock().unwrap() = Some(gates::run(spec, &roots));
+                }
+            });
+        }
+    });
+    let reports: Vec<_> = slots
+        .into_iter()
+        .map(|s| s.into_inner().unwrap().expect("every example was run"))
         .collect();
     let worse = gates::baseline::regressions(&baseline, &reports);
     assert!(
@@ -192,4 +210,22 @@ fn a_removed_cell_or_example_is_flagged() {
     let extra = format!("{text}starter-test\tG-invented\tdone\n");
     let one = gates::baseline::regressions(&extra, &reports);
     assert_eq!(one.len(), 1, "{one:?}");
+}
+
+/// The heat result rests on catalogue limits that are estimates, so the scorecard says so wherever
+/// it reports one: the cell reads "(estimate)" next to its margin, whatever the status.
+#[test]
+fn the_heat_cell_says_estimate() {
+    let pump = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "pump-station")
+        .expect("the pump station");
+    let dir = std::env::temp_dir().join("novo-examples-heat-estimate");
+    let report = gates::run(&pump, &roots(&dir));
+    let cell = report.gate(Gate::Heat);
+    assert!(
+        cell.detail.contains("(estimate)"),
+        "G-heat says no estimate: {}",
+        cell.detail
+    );
 }

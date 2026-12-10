@@ -6,7 +6,7 @@
 
 use novo_core::{DeviceId, Endpoint, Result, SymbolId, Value};
 
-use super::{MacroFile, Sheet, capture, parameter};
+use super::{MacroFile, Sheet, capture, parameter, start_stop};
 
 /// Every macro of this batch, in the order they are listed.
 pub(super) fn all() -> Vec<fn() -> Result<MacroFile>> {
@@ -16,6 +16,8 @@ pub(super) fn all() -> Vec<fn() -> Result<MacroFile>> {
         plc_input_card,
         vfd_drive,
         soft_starter,
+        drive_with_bypass,
+        autotransformer_starter,
         supply_230_24,
         motor_with_brake,
         contactor_indication,
@@ -310,6 +312,186 @@ fn soft_starter() -> Result<MacroFile> {
             }
             s.pe_entry(64.0, 40.0, (m1s, 3))?;
             s.put("iec/coils/contactor", 130.0, 80.0, k1, true)?;
+            Ok(())
+        },
+    )
+}
+
+/// Frequency converter with a bypass: breaker, input contactor, converter, output contactor
+/// and, beside them, a bypass contactor with an overload relay straight from the breaker to the
+/// motor. The coils are interlocked both ways (the bypass contactor's break contact in the
+/// drive contactors' circuit, the output contactor's in the bypass coil's), so the line can
+/// never reach the converter output. Open points: L1 L2 L3 and PE above the breaker, the
+/// control feed above both interlock contacts and the coil returns below.
+fn drive_with_bypass() -> Result<MacroFile> {
+    capture(
+        "Drive with bypass",
+        "Motor fed from a frequency converter, with a bypass contactor and overload relay and the interlock between drive and bypass",
+        vec![parameter("power", Value::Float(15.0), "Motor power in kW")],
+        &[
+            "vfd",
+            "drive",
+            "bypass",
+            "frequency converter",
+            "inverter",
+            "motor",
+        ],
+        |s| {
+            let f1 = s.device("-F1", "Main breaker")?;
+            let k1 = s.device("-K1", "Drive input contactor")?;
+            let t1 = s.device("-T1", "Frequency converter {power} kW")?;
+            let k2 = s.device("-K2", "Drive output contactor")?;
+            let k3 = s.device("-K3", "Bypass contactor")?;
+            let f2 = s.device("-F2", "Bypass overload relay")?;
+            let m1 = s.device("-M1", "Motor {power} kW")?;
+            s.describe(t1, "power_kw", "{power}")?;
+            s.describe(m1, "power_kw", "{power}")?;
+            s.describe(m1, "start_method", "drive")?;
+            let f1s = s.put("iec/protection/mcb_3p", 40.0, 40.0, f1, true)?;
+            let k1m = s.put("iec/contactors/main_3p", 40.0, 72.0, k1, false)?;
+            let t1s = s.put("iec/drives/frequency_converter", 40.0, 104.0, t1, true)?;
+            let k2m = s.put("iec/contactors/main_3p", 40.0, 144.0, k2, false)?;
+            let k3m = s.put("iec/contactors/main_3p", 88.0, 104.0, k3, false)?;
+            let f2s = s.put("iec/protection/overload_relay", 88.0, 136.0, f2, true)?;
+            let m1s = s.put("iec/motors/motor_3ph", 40.0, 200.0, m1, true)?;
+            s.pe_entry(64.0, 40.0, (t1s, 3))?;
+            s.wire((t1s, 7), (m1s, 3))?;
+            let x = |p: u16| 40.0 + 8.0 * f64::from(p);
+            for p in 0..3u16 {
+                let i = usize::from(p);
+                // Breaker to the input contactor, with a tap per phase to the bypass.
+                let up = s.junction(x(p), [68.0, 64.0, 60.0][i])?;
+                s.tx.connect(Endpoint::pin(f1s, 2 * p + 1), Endpoint::junction(up))?;
+                s.tx.connect(Endpoint::junction(up), Endpoint::pin(k1m, 2 * p))?;
+                s.wire_via(
+                    Endpoint::junction(up),
+                    Endpoint::pin(k3m, 2 * p),
+                    &[(88.0 + 8.0 * f64::from(p), [68.0, 64.0, 60.0][i])],
+                )?;
+                s.wire((k1m, 2 * p + 1), (t1s, p))?;
+                s.wire((t1s, 4 + p), (k2m, 2 * p))?;
+                s.wire((k3m, 2 * p + 1), (f2s, 2 * p))?;
+                // The drive output and the bypass meet on the motor.
+                let down = s.junction(x(p), [176.0, 180.0, 184.0][i])?;
+                s.tx.connect(Endpoint::pin(k2m, 2 * p + 1), Endpoint::junction(down))?;
+                s.tx.connect(Endpoint::junction(down), Endpoint::pin(m1s, p))?;
+                s.wire_via(
+                    Endpoint::pin(f2s, 2 * p + 1),
+                    Endpoint::junction(down),
+                    &[(88.0 + 8.0 * f64::from(p), [176.0, 180.0, 184.0][i])],
+                )?;
+            }
+            // Control: the drive contactors run while the bypass is open, the bypass
+            // contactor only while the drive output contactor is open.
+            let k3n = s.put("iec/contacts/nc", 140.0, 168.0, k3, false)?;
+            let k1c = s.put("iec/coils/contactor", 140.0, 200.0, k1, true)?;
+            let k2c = s.put("iec/coils/contactor", 164.0, 200.0, k2, true)?;
+            let k2n = s.put("iec/contacts/nc", 200.0, 168.0, k2, false)?;
+            let k3c = s.put("iec/coils/contactor", 200.0, 200.0, k3, true)?;
+            let j = s.junction(140.0, 192.0)?;
+            s.tx.connect(Endpoint::pin(k3n, 1), Endpoint::junction(j))?;
+            s.tx.connect(Endpoint::junction(j), Endpoint::pin(k1c, 0))?;
+            s.wire_via(
+                Endpoint::junction(j),
+                Endpoint::pin(k2c, 0),
+                &[(164.0, 192.0)],
+            )?;
+            s.wire((k2n, 1), (k3c, 0))?;
+            Ok(())
+        },
+    )
+}
+
+/// Reduced-voltage starter with a start transformer: line contactor, a transformer contactor
+/// that feeds the motor at the tap, and a run contactor that takes over after the delay.
+/// The two are interlocked both ways. The symbol is a three-phase transformer with the tap as
+/// its secondary: the library has no autotransformer symbol, and for the start current and
+/// torque the two behave alike (tap squared). Open points as for the star-delta starter.
+fn autotransformer_starter() -> Result<MacroFile> {
+    capture(
+        "Autotransformer starter",
+        "Reduced-voltage starter: line contactor, start transformer contactor, run contactor, overload relay, on-delay timer and the interlock between start and run",
+        vec![
+            parameter("power", Value::Float(37.0), "Motor power in kW"),
+            parameter("time", Value::Float(8.0), "Start time in seconds"),
+        ],
+        &[
+            "autotransformer",
+            "starter",
+            "reduced voltage",
+            "motor",
+            "transformer",
+            "korndorfer",
+        ],
+        |s| {
+            let f1 = s.device("-F1", "Main circuit fuses")?;
+            let k3 = s.device("-K3", "Line contactor")?;
+            let k2 = s.device("-K2", "Start transformer contactor")?;
+            let t1 = s.device("-T1", "Start transformer, tap 65 %")?;
+            let k1 = s.device("-K1", "Run contactor")?;
+            let f2 = s.device("-F2", "Overload relay")?;
+            let k4 = s.device("-K4", "Start time relay {time} s")?;
+            let m1 = s.device("-M1", "Motor {power} kW")?;
+            let f3 = s.device("-F3", "Control circuit breaker")?;
+            let s0 = s.device("-S0", "Stop")?;
+            let s1 = s.device("-S1", "Start")?;
+            s.describe(m1, "power_kw", "{power}")?;
+            s.describe(k4, "delay_s", "{time}")?;
+            s.describe(m1, "start_method", "autotransformer")?;
+            s.describe(m1, "start_tap", "0.65")?;
+            let f1s = s.put("iec/protection/fuse_3p", 40.0, 40.0, f1, true)?;
+            let k3m = s.put("iec/contactors/main_3p", 40.0, 72.0, k3, false)?;
+            let k2m = s.put("iec/contactors/main_3p", 40.0, 104.0, k2, false)?;
+            let t1s = s.put("iec/transformers/transformer_3ph", 40.0, 136.0, t1, true)?;
+            let k1m = s.put("iec/contactors/main_3p", 88.0, 136.0, k1, false)?;
+            let f2s = s.put("iec/protection/overload_relay", 40.0, 208.0, f2, true)?;
+            let m1s = s.put("iec/motors/motor_3ph", 40.0, 248.0, m1, true)?;
+            s.pe_entry(64.0, 40.0, (m1s, 3))?;
+            let x = |p: u16| 40.0 + 8.0 * f64::from(p);
+            for p in 0..3u16 {
+                let i = usize::from(p);
+                s.wire((f1s, 2 * p + 1), (k3m, 2 * p))?;
+                // Line contactor out: a tap per phase to the start and the run contactor.
+                let up = s.junction(x(p), [100.0, 96.0, 92.0][i])?;
+                s.tx.connect(Endpoint::pin(k3m, 2 * p + 1), Endpoint::junction(up))?;
+                s.tx.connect(Endpoint::junction(up), Endpoint::pin(k2m, 2 * p))?;
+                s.wire_via(
+                    Endpoint::junction(up),
+                    Endpoint::pin(k1m, 2 * p),
+                    &[(88.0 + 8.0 * f64::from(p), [100.0, 96.0, 92.0][i])],
+                )?;
+                s.wire((k2m, 2 * p + 1), (t1s, p))?;
+                // The tap and the run contactor meet in front of the overload relay.
+                let down = s.junction(x(p), [200.0, 196.0, 192.0][i])?;
+                s.tx.connect(Endpoint::pin(t1s, 3 + p), Endpoint::junction(down))?;
+                s.tx.connect(Endpoint::junction(down), Endpoint::pin(f2s, 2 * p))?;
+                s.wire_via(
+                    Endpoint::pin(k1m, 2 * p + 1),
+                    Endpoint::junction(down),
+                    &[(88.0 + 8.0 * f64::from(p), [200.0, 196.0, 192.0][i])],
+                )?;
+                s.wire((f2s, 2 * p + 1), (m1s, p))?;
+            }
+            // Control as for the star-delta starter: the line contactor and the timer start
+            // together, the transformer contactor first, the run contactor after the delay.
+            let thermal = start_stop(s, 140.0, [f3, s0, s1, k3, f2])?;
+            let k3c = s.put("iec/coils/contactor", 140.0, 168.0, k3, true)?;
+            let k4c = s.put("iec/coils/timer_on_delay", 164.0, 168.0, k4, true)?;
+            let k4n = s.put("iec/contacts/nc_delay_on", 188.0, 168.0, k4, false)?;
+            let k4o = s.put("iec/contacts/no_delay_on", 212.0, 168.0, k4, false)?;
+            let k1i = s.put("iec/contacts/nc", 188.0, 192.0, k1, false)?;
+            let k2i = s.put("iec/contacts/nc", 212.0, 192.0, k2, false)?;
+            let k2c = s.put("iec/coils/contactor", 188.0, 216.0, k2, true)?;
+            let k1c = s.put("iec/coils/contactor", 212.0, 216.0, k1, true)?;
+            s.bus(
+                160.0,
+                &[(thermal, 1), (k3c, 0), (k4c, 0), (k4n, 0), (k4o, 0)],
+            )?;
+            s.wire((k4n, 1), (k1i, 0))?;
+            s.wire((k1i, 1), (k2c, 0))?;
+            s.wire((k4o, 1), (k2i, 0))?;
+            s.wire((k2i, 1), (k1c, 0))?;
+            s.bus(248.0, &[(k3c, 1), (k4c, 1), (k2c, 1), (k1c, 1)])?;
             Ok(())
         },
     )

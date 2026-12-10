@@ -54,9 +54,21 @@ pub struct Facts {
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
+    /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
+    /// sit on (`FaultSpec::names`).
+    pub faults: BTreeSet<String>,
     /// Inside depth in mm of the enclosure stored for the cabinet shown, if
     /// one is stored (Inside and door, Apply).
     pub enclosure_depth: Option<f64>,
+    /// How the open project grades on each engine gate (`checks`, `safety`,
+    /// `cabinet`, `heat`, `calcs`; see [`crate::grade::GATES`]). The
+    /// application fills it only while a lesson that grades is open; a gate
+    /// that was not measured is absent and counts as not met.
+    pub gates: std::collections::BTreeMap<String, bool>,
+    /// The score (0 to 100) of the last grading in the Design review window,
+    /// by defect project id (`motor-starter`). A project not graded yet is
+    /// absent and counts as 0.
+    pub reviews: std::collections::BTreeMap<String, u32>,
 }
 
 /// A check, as written in a lesson file (`expect = { ... }`).
@@ -75,6 +87,8 @@ pub enum Check {
     WiringMode(String),
     Live(bool),
     CoilOn(String),
+    /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
+    Fault(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
@@ -92,9 +106,26 @@ pub enum Check {
     Field(FieldCheck),
     Cable(CableCheck),
     ProblemFree(String),
+    /// The open project meets this engine gate (capstones and self-checks;
+    /// [`crate::grade::GATES`]).
+    Gate(String),
+    /// The learner's findings in the Design review window score at least
+    /// this much on the named defect project (found percent less 10 per
+    /// false finding). Skip never passes it: findings are not a command.
+    Review(ReviewCheck),
     All(Vec<Check>),
     Any(Vec<Check>),
     Not(Box<Check>),
+}
+
+/// A design review of a defect project is scored at least `score`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewCheck {
+    /// The defect project id, as `kopercad-cli example defects` lists it.
+    pub example: String,
+    /// The score needed, 1 to 100.
+    pub score: u32,
 }
 
 /// The pin `wire` (written `tag:pin`) is on a net that carries the named
@@ -276,6 +307,16 @@ impl Check {
                 .live_coils
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
+            Check::Fault(name) => {
+                if name == "*" {
+                    !cx.facts.faults.is_empty()
+                } else {
+                    cx.facts
+                        .faults
+                        .iter()
+                        .any(|have| have == name || tag_matches_text(have, name))
+                }
+            }
             Check::PoleClosed(tag) => cx
                 .facts
                 .live_closed
@@ -293,6 +334,8 @@ impl Check {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
             Check::ProblemFree(id) => !cx.facts.problems.contains(id),
+            Check::Gate(name) => cx.facts.gates.get(name).copied().unwrap_or(false),
+            Check::Review(r) => cx.facts.reviews.get(&r.example).copied().unwrap_or(0) >= r.score,
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
             Check::Not(c) => !c.eval(cx),
@@ -321,6 +364,13 @@ impl Check {
                 Err("a device check needs a tag, a symbol or both".to_owned())
             }
             Check::Device(d) if d.at_least == 0 => Err("at_least starts at 1".to_owned()),
+            Check::Gate(name) if !crate::grade::is_gate(name) => Err(format!(
+                "`{name}` is not a gate; the gates are {}",
+                crate::grade::GATES.join(", ")
+            )),
+            Check::Review(r) if r.score == 0 || r.score > 100 => {
+                Err("a review score is 1 to 100".to_owned())
+            }
             Check::All(v) | Check::Any(v) => v.iter().try_for_each(Check::validate),
             Check::Not(c) => c.validate(),
             _ => Ok(()),
@@ -575,6 +625,32 @@ mod tests {
     }
 
     #[test]
+    fn a_review_check_needs_the_score_on_that_project() {
+        let c = check(r#"{ review = { example = "motor-starter", score = 80 } }"#);
+        let doc = starter();
+        let mut facts = Facts::default();
+        assert!(!holds(&c, &doc, &facts, &[]), "nothing graded yet");
+        facts.reviews.insert("pump-station".into(), 100);
+        assert!(!holds(&c, &doc, &facts, &[]), "another project");
+        facts.reviews.insert("motor-starter".into(), 79);
+        assert!(!holds(&c, &doc, &facts, &[]));
+        facts.reviews.insert("motor-starter".into(), 80);
+        assert!(holds(&c, &doc, &facts, &[]));
+        assert!(!c.reads_events(), "a score is state, not an event");
+        assert!(c.validate().is_ok());
+        assert!(
+            check(r#"{ review = { example = "x", score = 0 } }"#)
+                .validate()
+                .is_err()
+        );
+        assert!(
+            check(r#"{ review = { example = "x", score = 101 } }"#)
+                .validate()
+                .is_err()
+        );
+    }
+
+    #[test]
     fn an_applied_enclosure_ticks_the_step_whose_button_is_then_greyed() {
         // Apply is greyed out once the values are stored, so the click can
         // no longer come: the state ticks the step instead.
@@ -654,6 +730,17 @@ mod tests {
         assert!(yes("{ selected = \"-K1\" }", &[]));
         assert!(!yes("{ selected = \"-F1\" }", &[]));
         assert!(yes("{ selected_count = 1 }", &[]));
+        assert!(!yes("{ fault = \"*\" }", &[]));
+        let faulted = Facts {
+            faults: ["=A1+CAB-K1".to_owned(), "=A1+CAB-K1:13".to_owned()].into(),
+            ..Facts::default()
+        };
+        let fault = |text: &str| holds(&check(text), &doc, &faulted, &[]);
+        assert!(fault("{ fault = \"*\" }"));
+        assert!(fault("{ fault = \"-K1\" }"));
+        assert!(fault("{ fault = \"=A1+CAB-K1:13\" }"));
+        assert!(!fault("{ fault = \"-F1\" }"));
+        assert!(fault("{ not = { fault = \"-F1\" } }"));
         assert!(yes("{ zoom_at_least = 1.5 }", &[]));
         assert!(yes("{ wiring_mode = \"lines\" }", &[]));
         assert!(yes("{ live = true }", &[]));

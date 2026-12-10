@@ -35,7 +35,8 @@ impl NovoApp {
     ) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
         let project = self.backend.document()?.project();
-        let a = analyse(project, None);
+        let heat_now = super::heat_now(self.wb.engineering.calculations.as_ref(), project);
+        let a = analyse(project, heat_now.as_deref());
         let mut names = store::routine_units(project);
         if names.is_empty() && !unit.trim().is_empty() {
             names.push(unit.trim().to_owned());
@@ -51,9 +52,10 @@ impl NovoApp {
             })
             .collect();
         let report = assembly_report(&a, &units);
+        let language = self.report_translator();
         let options = ReportPdfOptions {
-            title: format!("{name}, IEC 61439 assembly documents"),
-            language: self.report_translator(),
+            title: format!("{name}, {}", language.tr("IEC 61439 assembly documents")),
+            language,
             ..ReportPdfOptions::default()
         };
         let result = novo_pdf::report_bytes(&report, ReportFileFormat::Pdf, &options)

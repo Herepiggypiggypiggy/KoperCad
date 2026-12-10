@@ -37,6 +37,7 @@ fn bound(f: &mut SafetyFunction, role: Role, tag: &str) {
         device: Some(tag.into()),
         basis: Basis::B10d,
         value: None,
+        response_ms: None,
     }];
 }
 
@@ -105,6 +106,7 @@ fn a_weak_function_fails_its_requirement_and_marks_the_bound_devices() {
         device: None,
         basis: Basis::Mttfd,
         value: Some(10.0),
+        response_ms: None,
     }];
     store(&mut doc, &[f.clone()]);
     let rating = rate(doc.project(), &f);
@@ -137,6 +139,7 @@ fn a_strong_function_meets_a_modest_requirement() {
         device: None,
         basis: Basis::Mttfd,
         value: Some(100.0),
+        response_ms: None,
     }];
     store(&mut doc, &[f.clone()]);
     assert_eq!(rate(doc.project(), &f).met(), Some(true));
@@ -156,6 +159,7 @@ fn an_own_value_not_typed_yet_is_unrated_not_the_best_class() {
         device: None,
         basis: Basis::Mttfd,
         value: Some(100.0),
+        response_ms: None,
     }];
     store(&mut doc, &[f.clone()]);
     let rating = rate(doc.project(), &f);
@@ -374,4 +378,40 @@ fn old_stored_functions_without_the_new_fields_still_read() {
     assert_eq!(list[0].route, "pl");
     assert_eq!(list[0].kind, "other");
     assert!(list[0].latching);
+}
+
+#[test]
+fn a_bound_part_says_when_to_replace_it_and_a_category_2_block_its_test_interval() {
+    let mut doc = project_with_devices();
+    // Duty: 220 days x 16 h at one cycle per 600 s = 21,120 operations a year.
+    // -S1 has B10d 1e6: wear-out 47 y, replaced at the 20 y mission.
+    let mut f = SafetyFunction::new("Guard door");
+    f.days = 220.0;
+    f.hours = 16.0;
+    f.cycle_s = 600.0;
+    bound(&mut f, Role::Sensor, "-S1");
+    f.blocks
+        .iter_mut()
+        .find(|b| b.role == Role::Sensor)
+        .unwrap()
+        .category = "2".into();
+    store(&mut doc, std::slice::from_ref(&f));
+    let r = rate(doc.project(), &functions(doc.project())[0]);
+    let sensor = r.blocks.iter().find(|b| b.role == Role::Sensor).unwrap();
+    assert!(
+        sensor
+            .wear_out
+            .iter()
+            .any(|w| w.contains("replace at 20 y")),
+        "{:?}",
+        sensor.wear_out
+    );
+    // 6 demands an hour: a test at least every 6 s.
+    let t = sensor
+        .test_interval_s
+        .expect("category 2 has a test interval");
+    assert!((t - 6.0).abs() < 1e-6, "{t}");
+    // Other categories have none.
+    let others = r.blocks.iter().filter(|b| b.role != Role::Sensor);
+    assert!(others.into_iter().all(|b| b.test_interval_s.is_none()));
 }

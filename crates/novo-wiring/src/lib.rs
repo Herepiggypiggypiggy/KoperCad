@@ -10,11 +10,13 @@
 //! - [`edit`]: the edits, each run inside a `novo_core::Tx`.
 //! - [`potential`], [`potential_menu`], [`feed_name`]: potential sources.
 //! - [`pages`], [`pinkind`], [`row`]: page helpers, pin kinds, device rows.
+//! - [`taps`]: transformer taps, edited per device, each a potential.
 //!
 //! `novo-editor` re-exports every module, so `novo_editor::edit::place` and
 //! `novo_wiring::edit::place` are the same function.
 
 pub mod catalog;
+pub mod clash;
 pub mod edit;
 pub mod feed_name;
 pub mod geometry;
@@ -27,5 +29,6 @@ pub mod potential;
 pub mod potential_menu;
 pub mod row;
 pub mod sources;
+pub mod taps;
 
 pub use catalog::Catalog;

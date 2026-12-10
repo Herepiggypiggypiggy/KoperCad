@@ -160,6 +160,7 @@ pub const RELOCATED: &[(&str, Home)] = &[
     ("cabinet.rules", Home::Rail),
     ("cabinet.emc", Home::Rail),
     ("cabinet.cutlist", Home::Rail),
+    ("cabinet.entries", Home::Rail),
     ("cabinet.arrange_all", Home::Rail),
     ("cabinet.arrange_onto_rail", Home::Rail),
     ("cabinet.arrange_rails", Home::Rail),
@@ -221,6 +222,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
         "Macros window",
         &["macro.import", "macro.export_pack", "macro.edit"],
     ),
+    ("Learn window", &["help.design_review"]),
     (
         "Lesson card",
         &["learn.next", "learn.back", "learn.restart", "learn.close"],

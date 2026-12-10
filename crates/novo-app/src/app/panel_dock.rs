@@ -236,6 +236,9 @@ pub(super) fn reset(ctx: &egui::Context) {
         d.insert_persisted(floated_id(), Vec::<String>::new());
         d.insert_persisted(folded_id(), Vec::<String>::new());
         d.insert_persisted(heights_id(), Vec::<(String, f32)>::new());
+        for slot in Slot::ALL {
+            d.remove::<bool>(sized_id(slot));
+        }
     });
     set_navigator_right(ctx, false);
 }
@@ -305,6 +308,18 @@ pub(super) fn navigator_dock_button(ui: &mut egui::Ui, name: &str, what: &str) {
         .clicked()
     {
         set(&ctx, name, Some(slot));
+    }
+}
+
+/// A header button named for screen readers and the QA harness: its glyph alone says nothing.
+trait Named {
+    fn named(self, name: &str) -> Self;
+}
+
+impl Named for egui::Response {
+    fn named(self, name: &str) -> Self {
+        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+        self
     }
 }
 
@@ -439,6 +454,62 @@ pub(super) fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
     ctx.data(|d| d.get_temp(wanted_id(name)))
 }
 
+fn sized_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_sized", slot.code()))
+}
+
+fn edge_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_edge", slot.code()))
+}
+
+/// The slot's inner edge as a strip inside the pane's own area. The panel's resize handle sits
+/// under the pane, so any widget of the pane near the edge (a scroll area, a row of buttons)
+/// took the drag and the slot could not be resized while a pane had content. This strip is
+/// registered after the content and has no content of its own, so it wins; a drag asks
+/// `spacers` for a new size, which clamps it like the panel's own handle does.
+fn edge_grip(ui: &mut egui::Ui, id: egui::Id, slot: Slot, sub: egui::Rect, slot_area: egui::Rect) {
+    let ctx = ui.ctx().clone();
+    let grip = match slot {
+        Slot::Right => {
+            egui::Rect::from_x_y_ranges(sub.left()..=sub.left() + DIVIDER, sub.y_range())
+        }
+        Slot::Left => {
+            egui::Rect::from_x_y_ranges(sub.right() - DIVIDER..=sub.right(), sub.y_range())
+        }
+        Slot::Bottom => egui::Rect::from_x_y_ranges(sub.x_range(), sub.top()..=sub.top() + DIVIDER),
+    }
+    .intersect(slot_area);
+    let response = ui.interact(grip, id.with("edge"), egui::Sense::click_and_drag());
+    if response.hovered() || response.dragged() {
+        ctx.set_cursor_icon(if slot == Slot::Bottom {
+            egui::CursorIcon::ResizeVertical
+        } else {
+            egui::CursorIcon::ResizeHorizontal
+        });
+    }
+    if response.double_clicked() {
+        // The usual size again, as a double click on the panel's own handle gives.
+        ctx.data_mut(|d| {
+            d.remove::<egui::containers::panel::PanelState>(egui::Id::new(slot.name()));
+            d.remove::<bool>(sized_id(slot));
+        });
+        ctx.request_repaint();
+    } else if response.dragged()
+        && let Some(at) = response.interact_pointer_pos()
+    {
+        let size = match slot {
+            Slot::Right => slot_area.right() - at.x,
+            Slot::Left => at.x - slot_area.left(),
+            Slot::Bottom => slot_area.bottom() - at.y,
+        };
+        ctx.data_mut(|d| {
+            d.insert_temp(edge_id(slot), size);
+            d.insert_temp(sized_id(slot), true);
+        });
+        ctx.request_repaint();
+    }
+}
+
 fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
@@ -458,7 +529,16 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     }
     let need = used.x + 12.0;
     let most = SIDE_MAX.min(ctx.content_rect().width() * 0.5);
-    if need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
+    // While a button is held the person may be dragging the strip's edge: content that is wider
+    // than the strip must not push it back out (it clips or scrolls instead).
+    let held = ctx.input(|i| i.pointer.any_down());
+    // A strip the person sized stays that size: wider content clips or scrolls in it.
+    let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+    if !held
+        && !sized
+        && need > strip_width + 2.0
+        && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0)
+    {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
             ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
@@ -772,6 +852,23 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
                 ctx.data_mut(|d| d.insert_persisted(id, state));
             }
         }
+        if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(edge_id(slot))) {
+            let asked = if slot == Slot::Bottom {
+                asked.clamp(BOTTOM_MIN, (screen.height() * 0.5).max(BOTTOM_MIN))
+            } else {
+                asked.clamp(SIDE_MIN, side_max)
+            };
+            let id = egui::Id::new(slot.name());
+            if let Some(mut state) = egui::containers::panel::PanelState::load(&ctx, id) {
+                let r = &mut state.outer_rect;
+                match slot {
+                    Slot::Right => r.min.x = r.max.x - asked,
+                    Slot::Left => r.max.x = r.min.x + asked,
+                    Slot::Bottom => r.min.y = r.max.y - asked,
+                }
+                ctx.data_mut(|d| d.insert_persisted(id, state));
+            }
+        }
         let panel = match slot {
             Slot::Left => egui::Panel::left(slot.name())
                 .default_size(SIDE_DEFAULT.min(side_max))
@@ -886,6 +983,9 @@ pub(super) fn show_docked<R>(
         .order(egui::Order::Background)
         .fixed_pos(sub.min)
         .constrain(false)
+        // The area covers the slot's edge; a click sense there would beat the slot's resize
+        // handle underneath it for every drag, so the area only hovers.
+        .sense(egui::Sense::hover())
         .show(ctx, |ui| {
             ui.scope_builder(egui::UiBuilder::new().max_rect(sub), |ui| {
                 ui.set_clip_rect(clip);
@@ -921,6 +1021,7 @@ pub(super) fn show_docked<R>(
                         .frame(false),
                     )
                     .on_hover_text(if is_fold { "Unfold" } else { "Fold up" });
+                let fold = fold.named(if is_fold { "Unfold" } else { "Fold up" });
                 fold_clicked = fold.clicked();
                 let help = super::window_help::text(ctx, name);
                 let title_x = if let Some(help) = &help {
@@ -961,6 +1062,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text("Close")
+                                .named("Close pane")
                                 .clicked()
                         {
                             closed = true;
@@ -972,6 +1074,7 @@ pub(super) fn show_docked<R>(
                                     .min_size(egui::vec2(BUTTON, BUTTON)),
                             )
                             .on_hover_text(float_tip)
+                            .named(float_tip)
                             .clicked()
                         {
                             ask = Some(Ask::Float);
@@ -984,6 +1087,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text(to.tip())
+                                .named(to.tip())
                                 .clicked()
                             {
                                 ask = Some(Ask::Move(to));
@@ -1038,6 +1142,7 @@ pub(super) fn show_docked<R>(
                 } else if !is_fold {
                     resize_handle(ui, id, ctx, name, sub);
                 }
+                edge_grip(ui, id, slot, sub, slot_area);
                 // The wheel over a header scrolls a stack taller than its slot.
                 if overflow > 0.0 && ui.rect_contains_pointer(header.intersect(slot_area)) {
                     let dy = ctx.input(|i| i.smooth_scroll_delta.y);
@@ -1105,8 +1210,6 @@ pub(super) fn title_buttons(
     let layer = egui::LayerId::new(order, id);
     let pal = crate::theme::ui_palette();
     let painter = ctx.layer_painter(layer);
-    let pointer = ctx.input(|i| i.pointer.hover_pos());
-    let clicked = ctx.input(|i| i.pointer.primary_clicked());
     let right = title.rect.right() - 4.0;
     let mut chosen = None;
     if let Some(help) = super::window_help::text(ctx, name) {
@@ -1124,21 +1227,29 @@ pub(super) fn title_buttons(
             ),
             egui::vec2(BUTTON, BUTTON),
         );
-        let hovered = pointer.is_some_and(|p| rect.contains(p))
-            && pointer.and_then(|p| ctx.layer_id_at(p)) == Some(layer);
+        // A real widget on the window's layer (not hand hit-testing), so it
+        // has an accessible name the QA harness and screen readers can use.
+        let ui = egui::Ui::new(
+            ctx.clone(),
+            id.with(("dock_ui", slot.code())),
+            egui::UiBuilder::new().layer_id(layer).max_rect(rect),
+        );
+        let response = ui
+            .interact(
+                rect,
+                id.with(("dock_button", slot.code())),
+                egui::Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(slot.tip());
+        response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, slot.tip()));
+        let hovered = response.hovered();
         if hovered {
             painter.rect_filled(rect, 4.0, pal.hover);
-            ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-            egui::Tooltip::always_open(
-                ctx.clone(),
-                layer,
-                id.with(("dock_button", slot.code())),
-                egui::PopupAnchor::Pointer,
-            )
-            .show(|ui| ui.label(slot.tip()));
-            if clicked {
-                chosen = Some(slot);
-            }
+        }
+        if response.clicked() {
+            chosen = Some(slot);
         }
         painter.text(
             rect.center(),
@@ -1627,6 +1738,41 @@ mod tests {
         panel::splitters_reset(&h.ctx);
         let back = h.settle(ONE).canvas.left();
         assert!((back - SIDE_DEFAULT).abs() < 2.0, "{back}");
+    }
+
+    /// A right pane whose body is taller (and maybe wider) than the pane: the left edge still drags.
+    fn edge_drag_with_body(body: egui::Vec2, grow: bool) -> (f32, f32) {
+        let mut h = Harness::new();
+        h.body = Some(body);
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Right));
+        let out = h.settle(ONE);
+        let before = out.canvas.right();
+        let edge = egui::pos2(before + 1.0, 300.0);
+        let to = if grow { -80.0 } else { 80.0 };
+        h.drag(ONE, edge, edge + egui::vec2(to, 0.0));
+        (before, h.settle(ONE).canvas.right())
+    }
+
+    #[test]
+    fn the_right_edge_drags_whatever_the_body_holds() {
+        for body in [
+            egui::vec2(100.0, 40.0),
+            egui::vec2(100.0, 3000.0),
+            egui::vec2(260.0, 3000.0),
+            egui::vec2(900.0, 3000.0),
+        ] {
+            let (before, narrow) = edge_drag_with_body(body, false);
+            assert!(
+                narrow > before + 40.0,
+                "{body:?} narrower: {before} -> {narrow}"
+            );
+            // A strip already at its widest (the wide body asked for it) cannot grow.
+            let (before, wide) = edge_drag_with_body(body, true);
+            if before > SCREEN.x - SIDE_MAX + 1.0 {
+                assert!(wide < before - 40.0, "{body:?} wider: {before} -> {wide}");
+            }
+        }
     }
 
     /// Two panes stacked in the right slot and the point on the divider.

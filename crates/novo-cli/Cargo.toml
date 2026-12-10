@@ -16,6 +16,7 @@ novo-commissioning.workspace = true
 novo-core.workspace = true
 novo-examples.workspace = true
 novo-interop.workspace = true
+novo-learn.workspace = true
 novo-parts.workspace = true
 novo-storage.workspace = true
 novo-py.workspace = true
