@@ -216,7 +216,17 @@ pub fn calc_sheet(
     }
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
 
-    let starters = motor_starters(&cx, network.as_ref(), voltage, starters, tables);
+    let study = source
+        .is_some()
+        .then(|| crate::protection::model::Study::read(project, netlist));
+    let starters = motor_starters(
+        &cx,
+        study.as_ref(),
+        network.as_ref(),
+        voltage,
+        starters,
+        tables,
+    );
     let panel = panel_entry(&cx, netlist);
 
     CalcSheet {
@@ -489,6 +499,7 @@ fn circuit_entry(
 
 fn motor_starters(
     cx: &Context<'_>,
+    study: Option<&crate::protection::model::Study>,
     network: Option<&Network>,
     voltage: f64,
     choice: StarterChoice,
@@ -617,7 +628,7 @@ fn motor_starters(
             missing,
             notes,
             result,
-            starting: crate::motor_start::motor_start(cx, device),
+            starting: crate::motor_start::motor_start(cx, study, device),
         });
     }
     out.sort_by(|a, b| a.tag.cmp(&b.tag));

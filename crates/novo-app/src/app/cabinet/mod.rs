@@ -654,6 +654,20 @@ impl NovoApp {
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
         }
+        // What each section holds, to tell the sections of a lineup apart in the Panel list
+        // (the generic "Control cabinet" says nothing).
+        let panel_notes: Vec<String> = locations
+            .iter()
+            .map(|l| {
+                project
+                    .structures()
+                    .find(|s| s.enclosure && &s.tag == l)
+                    .map(|s| s.description.trim())
+                    .filter(|d| !d.is_empty() && *d != "Control cabinet")
+                    .map(|d| format!("  {d}"))
+                    .unwrap_or_default()
+            })
+            .collect();
         let location = self.cabinet.location.clone();
         let structure: Option<StructureId> = location.as_ref().and_then(|l| {
             project
@@ -958,11 +972,11 @@ impl NovoApp {
                         egui::ComboBox::from_id_salt("cabinet_panel")
                             .selected_text(current)
                             .show_ui(ui, |ui| {
-                                for l in &locations {
+                                for (l, note) in locations.iter().zip(&panel_notes) {
                                     if ui
                                         .selectable_label(
                                             location.as_ref() == Some(l),
-                                            l.to_string(),
+                                            format!("{l}{note}"),
                                         )
                                         .clicked()
                                     {

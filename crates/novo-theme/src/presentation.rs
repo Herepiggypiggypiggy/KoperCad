@@ -285,6 +285,11 @@ pub const TABLE: &[Presentation] = &[
         "Open filling line example",
     ),
     row(
+        "file.example_site",
+        d(&drawn::PLC),
+        "Open site cabinet example",
+    ),
+    row(
         "file.example_ventilation",
         d(&drawn::MOTOR),
         "Open ventilation example",

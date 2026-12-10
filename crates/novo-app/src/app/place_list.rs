@@ -295,8 +295,8 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.strong("Parts list");
-                    novo_theme::widgets::help_mark(
-                        ui,
+                    crate::app::window_help::add(
+                        ui.ctx(),
                         "One device per line: an optional tag, an article number or a symbol word, \
 and a quantity. Examples: `K1 contactor 25A`, `F1 mcb 3p 16A x5`, `3RT2016-1BB41`, `4x LC1D09`. \
 Cells copied from Excel work too (quantity in its own column). A tag counts up with the quantity \

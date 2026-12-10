@@ -95,3 +95,23 @@ exits with 1 when something is gone. The same sentence is appended to a failing 
 Names after the first step that may create devices or pages (a `place`, `feed_row`, `tee`, `cable`, or a
 command outside `view.`/`tool.`/`nav.`/`select.`) are not checked, because the lesson may be drawing them.
 A test in `novo-cli` fails when a shipped lesson drifts. Fix the lesson, never the check.
+
+## Fault-finding lessons
+
+A fault is put into the live circuit, not drawn into `project.json`, so the same healthy example serves
+every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo_sim::inject::Defect`):
+
+- `plant = [ { defect = "conductor_open", at = "-K1:A1" } ]` on a step: the fault goes in when the step
+  opens, without the lesson text naming it. Once per opening: a fault the learner repaired stays repaired.
+- Solve ops `{ fault = { defect = ..., ... } }` and `{ repair = "-K1" }` (or `"*"`) do the same for
+  "Do it for me" and the replay.
+- Check `{ fault = "-K1" }` holds while a fault sits on that device, pin (`-K1:13`), wire number or supply;
+  `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
+- Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
+  `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
+  (`at`, `potential`). The lint refuses an unknown kind or a missing key.
+- A planted fault is hidden: the Defects card, the status strip and the list of differences do not name
+  it until it is repaired (then the card says what it was).
+- Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
+  report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
+  (`fault` check), prove the repair, write the report.

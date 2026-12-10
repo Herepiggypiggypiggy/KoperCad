@@ -494,10 +494,15 @@ impl NovoApp {
                 !first_run,
             ),
             (Action::OpenProject, icons::FOLDER_OPEN, "", false),
+            // First run: the same tile says where to start in it.
             (
                 Action::OpenExample,
                 icons::GRADUATION_CAP,
-                "Finished projects to look through",
+                if first_run {
+                    "Start with the motor starter"
+                } else {
+                    "Finished projects to look through"
+                },
                 false,
             ),
             (

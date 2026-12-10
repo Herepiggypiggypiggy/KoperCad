@@ -229,3 +229,26 @@ fn records_round_trip_through_the_project_and_the_markdown_says_what_it_is() {
     assert!(md.contains("Simulated pre-test:"), "{md}");
     assert!(encode(&[]).is_none());
 }
+
+#[test]
+fn a_stop_category_1_function_waits_for_its_delay_and_says_so() {
+    let doc = starter();
+    let mut f = stop_function();
+    assert_eq!(stop_wait(&f), 1.0);
+    f.stop_category = Some(1);
+    f.stop_delay_s = Some(3.5);
+    assert_eq!(stop_wait(&f), 4.5);
+    // Other categories ignore a stray delay.
+    f.stop_category = Some(0);
+    assert_eq!(stop_wait(&f), 1.0);
+    f.stop_category = Some(1);
+    let tests = plan(doc.project(), &f);
+    let (_, trigger) = find(&tests, "trigger");
+    assert!(trigger.expected.contains("3.5 s"), "{}", trigger.expected);
+    // The starter drops at once, well inside the delay: the pre-test still holds.
+    let start = find_start_devices(doc.project(), &f);
+    assert!(matches!(
+        pre_test(doc.project(), &f, trigger, &start),
+        PreTest::Holds(_)
+    ));
+}

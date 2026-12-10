@@ -21,6 +21,8 @@ pub(in crate::app) struct ValidationState {
     pub dirty: bool,
     /// Function name, fingerprint of the function and one result per test of the last run.
     pub pre: Option<(String, String, Vec<PreTest>)>,
+    /// "Export validation record" was pressed; the window handles it after drawing.
+    pub export_requested: bool,
 }
 
 impl ValidationState {
@@ -161,13 +163,19 @@ pub(in crate::app) fn section(
                 .map(|(_, _, r)| r.clone());
             let pre: Option<&[PreTest]> = pre_owned.as_deref();
             if let Some(results) = pre {
-                let problems = results.iter().filter(|r| r.is_problem()).count();
-                if problems > 0 {
-                    ui.colored_label(
-                        crate::theme::ui_palette().error,
-                        format!(
-                            "{problems} test(s) would fail: the category claims a single fault is tolerated and the drawing loses the function."
-                        ),
+                let failing: Vec<String> = results
+                    .iter()
+                    .zip(&tests)
+                    .filter(|(r, _)| r.is_problem())
+                    .map(|(r, t)| format!("{}: {}", t.title, r.text()))
+                    .collect();
+                if !failing.is_empty() {
+                    crate::app::flags::inline::note_row(
+                        ui,
+                        novo_flags::Severity::Red,
+                        false,
+                        &format!("{} pre-test(s) would fail", failing.len()),
+                        &failing,
                     );
                 }
             }
@@ -185,6 +193,15 @@ pub(in crate::app) fn section(
                 {
                     let results: Vec<PreTest> = pre.map(<[PreTest]>::to_vec).unwrap_or_default();
                     *copy = Some(validation::to_markdown(function, &tests, &current, &results));
+                }
+                if ui
+                    .button("Export validation record (PDF)")
+                    .on_hover_text(
+                        "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file",
+                    )
+                    .clicked()
+                {
+                    state.export_requested = true;
                 }
             });
             state.dirty |= changed;
@@ -272,5 +289,92 @@ impl NovoApp {
         self.edit_project("Safety validation", |tx| {
             novo_checks::standards::set_info_property(tx, VALIDATION_KEY, value)
         })
+    }
+}
+
+/// The validation record of every stored safety function as report input. `pre` holds the last
+/// pre-test run (function name, fingerprint, results), shown for the function it belongs to when
+/// the function has not changed since.
+pub(in crate::app) fn report_input(
+    project: &Project,
+    name: &str,
+    pre: Option<&(String, String, Vec<PreTest>)>,
+) -> novo_reports::validation::ValidationReportInput {
+    use novo_reports::validation::{FunctionValidation, TestRow, ValidationReportInput};
+    let functions = novo_checks::safety::functions(project)
+        .iter()
+        .map(|f| {
+            let tests = validation::plan(project, f);
+            let v = validation::validation_of(project, &f.name);
+            let basis = validation::fingerprint(f);
+            let pre = pre.filter(|(n, b, _)| *n == f.name && *b == basis);
+            FunctionValidation {
+                name: f.name.clone(),
+                tests: tests
+                    .iter()
+                    .enumerate()
+                    .map(|(i, t)| {
+                        let r = v.records.iter().find(|r| r.id == t.id);
+                        let st = validation::status(r, f);
+                        TestRow {
+                            kind: t.kind.label().to_owned(),
+                            title: t.title.clone(),
+                            steps: t.steps.clone(),
+                            expected: t.expected.clone(),
+                            pre_test: pre
+                                .and_then(|(_, _, p)| p.get(i))
+                                .map(|p| p.text().to_owned())
+                                .unwrap_or_default(),
+                            status: st.label().to_owned(),
+                            by: r.map(|r| r.by.clone()).unwrap_or_default(),
+                            date: r.map(|r| r.date.clone()).unwrap_or_default(),
+                            measured: r.map(|r| r.measured.clone()).unwrap_or_default(),
+                            note: r.map(|r| r.note.clone()).unwrap_or_default(),
+                        }
+                    })
+                    .collect(),
+            }
+        })
+        .collect();
+    ValidationReportInput {
+        project_name: name.to_owned(),
+        functions,
+    }
+}
+
+impl NovoApp {
+    /// Writes the validation record as a PDF next to the project file.
+    pub(in crate::app) fn export_safety_validation(&mut self) -> Option<std::path::PathBuf> {
+        if self
+            .backend
+            .document()
+            .is_none_or(|d| novo_checks::safety::functions(d.project()).is_empty())
+        {
+            self.message(
+                crate::app::Level::Info,
+                "No safety function yet, so no validation record was written",
+            );
+            return None;
+        }
+        let path = self.safety_export_path("validation", "validation record")?;
+        let name = self.project_name()?;
+        let pre = self
+            .wb
+            .engineering
+            .safety
+            .as_ref()
+            .and_then(|w| w.bound.validation.pre.clone());
+        let project = self.backend.document()?.project();
+        let report = novo_reports::validation::validation_report(&report_input(
+            project,
+            &name,
+            pre.as_ref(),
+        ));
+        self.write_report_output(
+            &path,
+            &report,
+            format!("{name}, safety validation record"),
+            "the validation record",
+        )
     }
 }

@@ -542,6 +542,7 @@ mod tests {
                 downstream: down.device.name.clone(),
                 selectivity: None,
                 backup: Some(Limit::Amps(25_000.0)),
+                volts: None,
             }],
             ..Default::default()
         };

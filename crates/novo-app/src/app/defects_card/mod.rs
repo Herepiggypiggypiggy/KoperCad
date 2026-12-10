@@ -40,6 +40,11 @@ pub(crate) struct DefectsLive {
     shadow_clock: Clock,
     shadow_held: BTreeSet<SymbolId>,
     differences: Vec<String>,
+    /// Defects a fault-finding lesson planted: the card, the status strip and the list of
+    /// differences do not name them until they are repaired.
+    masked: Vec<Defect>,
+    /// What the last repaired masked defect was, shown once it is gone.
+    revealed: Option<String>,
     /// Add form.
     kind: usize,
     target: String,
@@ -73,7 +78,25 @@ impl DefectsLive {
     /// How many defects are injected, and the label of the first.
     pub(super) fn summary(&self) -> Option<(usize, String)> {
         let all = self.set.defects();
-        all.first().map(|d| (all.len(), d.label()))
+        all.first().map(|d| (all.len(), self.shown_label(d)))
+    }
+
+    /// A defect's label, or a stand-in while a lesson keeps it hidden.
+    fn shown_label(&self, d: &Defect) -> String {
+        if self.is_masked(d) {
+            "hidden fault".to_owned()
+        } else {
+            d.label()
+        }
+    }
+
+    fn is_masked(&self, d: &Defect) -> bool {
+        self.masked.contains(d)
+    }
+
+    /// Whether a lesson keeps any present defect hidden.
+    fn any_masked(&self) -> bool {
+        self.set.defects().iter().any(|d| self.is_masked(d))
     }
 
     /// The defect set resolved against this drawing, when it is current.
@@ -89,6 +112,70 @@ impl DefectsLive {
             }
             _ => None,
         }
+    }
+
+    /// The names (device tags, pins, wire numbers, supplies) the injected defects sit on:
+    /// what a lesson's `fault` check looks at.
+    pub(super) fn fault_names(&self) -> BTreeSet<String> {
+        self.set
+            .defects()
+            .iter()
+            .filter_map(as_spec)
+            .flat_map(|f| f.names())
+            .collect()
+    }
+
+    /// Puts a lesson's fault into the plant (once; planting it again changes nothing).
+    pub(super) fn plant(&mut self, spec: &novo_learn::lesson::FaultSpec) -> Result<(), String> {
+        if let Some(why) = spec.problem() {
+            return Err(why);
+        }
+        let mut object = serde_json::Map::new();
+        object.insert("defect".into(), spec.defect.clone().into());
+        for (key, value) in [
+            ("device", &spec.device),
+            ("pin", &spec.pin),
+            ("at", &spec.at),
+            ("number", &spec.number),
+            ("potential", &spec.potential),
+        ] {
+            if let Some(v) = value {
+                object.insert(key.into(), v.clone().into());
+            }
+        }
+        object.insert("mirror".into(), spec.mirror.into());
+        let defect: Defect = serde_json::from_value(object.into())
+            .map_err(|e| format!("fault `{}`: {e}", spec.defect))?;
+        let before = self.set.defects().len();
+        if !self.masked.contains(&defect) {
+            self.masked.push(defect.clone());
+        }
+        self.set.inject(defect);
+        // A bump when it was there already would only solve the circuit again for nothing.
+        if self.set.defects().len() != before {
+            self.bump();
+        }
+        Ok(())
+    }
+
+    /// Repairs every defect that sits on `name` (a tag, pin, wire number or supply), or all
+    /// of them for `*`. Returns how many were repaired.
+    pub(super) fn repair_named(&mut self, name: &str) -> usize {
+        let hits: Vec<Defect> = self
+            .set
+            .defects()
+            .iter()
+            .filter(|d| {
+                name == "*"
+                    || as_spec(d)
+                        .is_some_and(|f| f.names().iter().any(|n| n.eq_ignore_ascii_case(name)))
+            })
+            .cloned()
+            .collect();
+        for d in &hits {
+            self.repair(d);
+        }
+        hits.len()
     }
 
     /// Whether any defect is injected.
@@ -134,6 +221,10 @@ impl DefectsLive {
     fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
+            if self.masked.contains(defect) {
+                self.revealed = Some(defect.label());
+            }
+            self.masked.retain(|d| d != defect);
             if let Some(rec) = self.rec.as_mut() {
                 rec.recorder.note(
                     t,
@@ -154,6 +245,8 @@ impl DefectsLive {
                 rec.recorder.note(t, Action::RepairAll);
             }
             self.set.clear_all();
+            self.masked.clear();
+            self.revealed = None;
             self.bump();
         }
     }
@@ -294,6 +387,15 @@ impl DefectsLive {
         }
         rec.last_poles = Some(poles.clone());
     }
+}
+
+/// A defect as the lesson format writes it.
+fn as_spec(defect: &Defect) -> Option<novo_learn::lesson::FaultSpec> {
+    let json = serde_json::to_value(defect).ok()?;
+    let mut spec: std::collections::BTreeMap<String, serde_json::Value> =
+        serde_json::from_value(json).ok()?;
+    spec.retain(|_, v| !v.is_null());
+    serde_json::from_value(serde_json::to_value(spec).ok()?).ok()
 }
 
 fn stored(project: &Project) -> &str {
@@ -584,6 +686,8 @@ fn draw_card(
     ui.label(egui::RichText::new("Different from a healthy plant").strong());
     if !d.active() {
         ui.weak("Inject a defect, then operate the circuit.");
+    } else if d.any_masked() {
+        ui.weak("Hidden while the fault lesson runs: it would give the fault away.");
     } else if d.differences.is_empty() {
         ui.weak(
             "Nothing differs yet. Operate the circuit: a defect often shows only when it is used.",
@@ -689,10 +793,14 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if d.set.is_empty() {
         ui.weak("No defects: the plant is as drawn.");
+        if let Some(was) = &d.revealed {
+            ui.add(egui::Label::new(format!("Repaired: {was}")).wrap());
+        }
         return;
     }
     let mut repair = None;
     for defect in d.set.defects() {
+        let hidden = d.is_masked(defect);
         ui.horizontal(|ui| {
             if ui
                 .small_button("Repair")
@@ -701,12 +809,18 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
             {
                 repair = Some(defect.clone());
             }
-            ui.add(egui::Label::new(defect.label()).wrap())
-                .on_hover_text(defect.meaning());
+            if hidden {
+                ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+            } else {
+                ui.add(egui::Label::new(defect.label()).wrap())
+                    .on_hover_text(defect.meaning());
+            }
         });
     }
-    for p in d.problems() {
-        problem_row(ui, false, p);
+    if !d.any_masked() {
+        for p in d.problems() {
+            problem_row(ui, false, p);
+        }
     }
     let mut all = false;
     if d.set.defects().len() > 1 && ui.small_button("Repair everything").clicked() {

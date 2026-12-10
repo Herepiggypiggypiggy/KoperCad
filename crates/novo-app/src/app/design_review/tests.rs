@@ -29,6 +29,40 @@ fn a_finding_with_no_subject_is_not_added() {
 use crate::app::gate1_tests::Drive;
 
 #[test]
+fn grading_files_the_score_for_lessons_and_a_change_clears_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "help.design_review", None);
+    d.frame();
+    let mut win = d.app.wb.engineering.design_review.take().expect("window");
+    d.app.open_flawed_project(&mut win);
+    win.subject = "-X1".into();
+    win.add();
+    let list = defects::embedded("motor-starter").unwrap();
+    let score = defects::grade(&list, &win.findings()).score();
+    d.app
+        .wb
+        .engineering
+        .review_scores
+        .insert("motor-starter".into(), score);
+    d.app.wb.engineering.design_review = Some(win);
+    let facts = d.app.learn_facts();
+    assert_eq!(facts.reviews.get("motor-starter"), Some(&score));
+
+    // Reopening the project clears the findings and with them the score.
+    let mut win = d.app.wb.engineering.design_review.take().expect("window");
+    d.app.open_flawed_project(&mut win);
+    assert!(win.rows.is_empty());
+    let facts = d.app.learn_facts();
+    assert_eq!(
+        facts.reviews.get("motor-starter"),
+        None,
+        "a reopened review has no score"
+    );
+}
+
+#[test]
 fn the_window_opens_a_flawed_project_and_grades_findings_against_it() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));

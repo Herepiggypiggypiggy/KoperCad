@@ -10,7 +10,7 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
     EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, mcc, plc, pump,
-    ventilation, water,
+    site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -135,6 +135,14 @@ impl NovoApp {
         self.open_built_example(
             self::filling::FILLING_EXAMPLE_NAME,
             self::filling::build_filling_example,
+        );
+    }
+
+    /// The site cabinet example (largest): a cabinet lineup of seven sections, 36 motors.
+    pub(super) fn open_site_example(&mut self) {
+        self.open_built_example(
+            self::site::SITE_EXAMPLE_NAME,
+            self::site::build_site_example,
         );
     }
 

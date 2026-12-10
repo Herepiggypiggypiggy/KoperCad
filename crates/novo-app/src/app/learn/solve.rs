@@ -71,6 +71,11 @@ impl NovoApp {
                 self.solve_cabinet(&c.cabinet_remove, |id| Ask::Remove(vec![id]))
             }
             SolveOp::Cabinet(c) => self.solve_cabinet_preview(c.cabinet),
+            SolveOp::Fault(f) => self.wb.live.defects.plant(&f.fault),
+            SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
+                0 => Err(format!("no fault on `{}` to repair", r.repair)),
+                _ => Ok(()),
+            },
             _ => return None,
         })
     }

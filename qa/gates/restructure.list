@@ -45,6 +45,9 @@
 92-enter-in-dialog.qa
 # Examples
 761-gallery-mcc-menu.qa
+26180-gallery-site-plant.qa
+26181-gallery-site-plant-sections.qa
+26181b-gallery-site-plant-sections-1920.qa
 # Files
 9522-job-flag-failed-import-1366x768.qa
 # Fixtures
