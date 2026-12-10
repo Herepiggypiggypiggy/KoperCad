@@ -340,10 +340,10 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests {
+    mod background;
     mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;
     mod new;
-    mod background;
 }

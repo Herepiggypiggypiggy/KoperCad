@@ -12,7 +12,10 @@ fn a_background_example_leaves_the_open_project_alone_until_it_lands() {
     d.app
         .start_example_job("Roller door", door::build_door_example, "Welcome");
     assert!(d.app.example_job.is_some());
-    assert!(d.app.document().is_none(), "nothing opens before the build lands");
+    assert!(
+        d.app.document().is_none(),
+        "nothing opens before the build lands"
+    );
     for _ in 0..600 {
         d.app.poll_example_job(&ctx);
         if d.app.example_job.is_none() {
