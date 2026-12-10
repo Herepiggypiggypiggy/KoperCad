@@ -418,7 +418,7 @@ fn form(ui: &mut egui::Ui, state: &mut TerminalConfigUi, act: &mut Action) {
                 let had = state.draft.def.levels[i].colour.is_some();
                 if ui.color_edit_button_srgb(&mut rgb).changed() {
                     state.draft.set_colour(i, Some(rgb));
-                } else if had && ui.small_button("x").on_hover_text("No colour").clicked() {
+                } else if had && ui.small_button("none").on_hover_text("No colour").clicked() {
                     state.draft.set_colour(i, None);
                 }
                 if chain {
@@ -447,7 +447,7 @@ fn form(ui: &mut egui::Ui, state: &mut TerminalConfigUi, act: &mut Action) {
                         if ui.small_button("▼").clicked() {
                             down = Some(i);
                         }
-                        if count > 2 && ui.small_button("✕").clicked() {
+                        if count > 2 && ui.small_button("-").clicked() {
                             remove = Some(i);
                         }
                     });

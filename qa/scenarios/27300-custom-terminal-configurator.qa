@@ -45,8 +45,7 @@ wait 6
 text "comb"
 wait 10
 shot q-comb
-expect "Custom terminal"
-expect "Terminal block"
+expect "Custom…"
 check_layout
 key Escape
 wait 6

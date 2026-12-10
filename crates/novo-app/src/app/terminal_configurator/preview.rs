@@ -22,7 +22,13 @@ pub(super) fn clamp_points(def: &TerminalBlockDef, rect: Rect) -> Vec<Vec<Pos2>>
         .max()
         .unwrap_or(1)
         .max(1);
-    let pitch = (rect.width() - 24.0) / widest as f32;
+    // Room at the left for the level labels.
+    let margin = if def.levels.iter().any(|l| !l.label.is_empty()) {
+        30.0
+    } else {
+        12.0
+    };
+    let pitch = (rect.width() - margin - 12.0) / widest as f32;
     let row_h = rect.height() / n as f32;
     def.levels
         .iter()
@@ -32,7 +38,7 @@ pub(super) fn clamp_points(def: &TerminalBlockDef, rect: Rect) -> Vec<Vec<Pos2>>
             let with_feed = def.shape != BlockShape::Chain;
             let count = usize::from(l.outputs) + usize::from(with_feed);
             (0..count)
-                .map(|i| Pos2::new(rect.left() + 12.0 + pitch * (i as f32 + 0.5), y))
+                .map(|i| Pos2::new(rect.left() + margin + pitch * (i as f32 + 0.5), y))
                 .collect()
         })
         .collect()
@@ -96,7 +102,7 @@ pub(super) fn paint(
         }
         if !level.label.is_empty() {
             painter.text(
-                Pos2::new(band.left() + 9.0, y - row_h * 0.3),
+                Pos2::new(band.left() + 9.0, y),
                 egui::Align2::LEFT_CENTER,
                 &level.label,
                 egui::FontId::proportional(11.0),

@@ -939,7 +939,7 @@ pub fn terminal_block_rows(query: &str, project: &Project, no_page: bool) -> Vec
         rows.push(Row {
             target: Target::Command("terminal.custom"),
             kind: Kind::Command,
-            label: "Custom terminal…".to_owned(),
+            label: "Custom…".to_owned(),
             detail: "Bar, chain, comb or stack".to_owned(),
             group: "",
             completion: None,
