@@ -51,7 +51,7 @@ if not exist "app\kopercad.exe" powershell -NoProfile -Command "Expand-Archive -
 if exist "BUILD_INFO.txt" set /p KC_INFO=<"BUILD_INFO.txt"
 if exist "BUILD_INFO.txt" echo "%KC_INFO%"
 if exist "app\kopercad.exe" for %%F in ("app\kopercad.exe") do echo kopercad.exe file date: %%~tF
-echo Builds are republished about every two hours, so the newest build can be older than main.
+echo Builds are published by hand, so the newest build can be older than main.
 echo The same build time is in Help, About and in the first line of the log.
 echo.
 if not exist "app\kopercad.exe" goto missing
