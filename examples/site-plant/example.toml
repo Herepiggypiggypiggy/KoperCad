@@ -1,0 +1,131 @@
+schema = 1
+id = "site-plant"
+name = "Site cabinet (example)"
+description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
+plant = "=SITE"
+cabinet = "+CAB1"
+supply_v = 400.0
+short_circuit_ka = 50.0
+default_mm2 = 1.5
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=SITE+CAB1"
+
+[[page]]
+name = "2"
+title = "Raw water pumps 1"
+structure = "=SITE+CAB2"
+
+[[page]]
+name = "3"
+title = "Raw water pumps 2"
+structure = "=SITE+CAB2"
+
+[[page]]
+name = "4"
+title = "Process pumps and dosing 1"
+structure = "=SITE+CAB3"
+
+[[page]]
+name = "5"
+title = "Process pumps and dosing 2"
+structure = "=SITE+CAB3"
+
+[[page]]
+name = "6"
+title = "Mixers and scrapers 1"
+structure = "=SITE+CAB4"
+
+[[page]]
+name = "7"
+title = "Mixers and scrapers 2"
+structure = "=SITE+CAB4"
+
+[[page]]
+name = "8"
+title = "Conveyors 1"
+structure = "=SITE+CAB5"
+
+[[page]]
+name = "9"
+title = "Conveyors 2"
+structure = "=SITE+CAB5"
+
+[[page]]
+name = "10"
+title = "Fans and blowers 1"
+structure = "=SITE+CAB6"
+
+[[page]]
+name = "11"
+title = "Fans and blowers 2"
+structure = "=SITE+CAB6"
+
+[[page]]
+name = "12"
+title = "Compressors and utilities 1"
+structure = "=SITE+CAB7"
+
+[[page]]
+name = "13"
+title = "Compressors and utilities 2"
+structure = "=SITE+CAB7"
+
+[[strip]]
+tag = "=SITE+CAB1-X0"
+blocks = 5
+
+[[strip]]
+tag = "=SITE+CAB2-X1"
+blocks = 24
+
+[[strip]]
+tag = "=SITE+CAB3-X1"
+blocks = 24
+
+[[strip]]
+tag = "=SITE+CAB4-X1"
+blocks = 24
+
+[[strip]]
+tag = "=SITE+CAB5-X1"
+blocks = 24
+
+[[strip]]
+tag = "=SITE+CAB6-X1"
+blocks = 24
+
+[[strip]]
+tag = "=SITE+CAB7-X1"
+blocks = 24
+

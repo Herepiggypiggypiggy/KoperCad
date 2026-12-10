@@ -533,6 +533,20 @@ fn lint_predict(sink: &mut Sink<'_>, step: &Step) {
 }
 
 fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
+    for fault in &step.plant {
+        if let Some(why) = fault.problem() {
+            sink.error(Some(step), why);
+        } else if let Some(device) = &fault.device
+            && cx
+                .project
+                .is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, device)))
+        {
+            sink.warn(
+                Some(step),
+                format!("device `{device}` is not in the sample project"),
+            );
+        }
+    }
     let (registry, project) = (cx.registry, cx.project);
     let pages_ok = |name: &str| cx.pages_ok(name);
     for op in &step.solve {
@@ -613,6 +627,11 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                         Some(step),
                         format!("device `{}` is not in the sample project", s.select),
                     );
+                }
+            }
+            SolveOp::Fault(f) => {
+                if let Some(why) = f.fault.problem() {
+                    sink.error(Some(step), why);
                 }
             }
             SolveOp::Page(p) if !pages_ok(&p.page) => {

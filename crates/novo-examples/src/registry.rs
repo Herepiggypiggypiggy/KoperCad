@@ -38,6 +38,9 @@ fn plc(doc: &mut Document) -> Result<(), String> {
 fn pump(doc: &mut Document) -> Result<(), String> {
     plain(example::pump::build_pump_example(doc))
 }
+fn site(doc: &mut Document) -> Result<(), String> {
+    plain(example::site::build_site_example(doc))
+}
 fn door(doc: &mut Document) -> Result<(), String> {
     plain(example::door::build_door_example(doc))
 }
@@ -90,6 +93,7 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_door" => "Open example: roller door",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
+        "file.example_site" => "Open example: site cabinet",
         "file.example_ventilation" => "Open example: ventilation unit",
         "file.example_water" => "Open example: water treatment plant",
         "file.example_hall" => "Open example: production hall MCC",
@@ -199,6 +203,14 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_mcc"),
             "motor control centre",
             mcc,
+        ),
+        ex(
+            "site-plant",
+            example::site::SITE_EXAMPLE_NAME,
+            Some("+CAB1"),
+            Some("file.example_site"),
+            "site cabinet",
+            site,
         ),
         ex(
             "crane-cabinet",

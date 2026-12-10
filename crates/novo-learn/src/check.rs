@@ -54,6 +54,9 @@ pub struct Facts {
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
+    /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
+    /// sit on (`FaultSpec::names`).
+    pub faults: BTreeSet<String>,
     /// Inside depth in mm of the enclosure stored for the cabinet shown, if
     /// one is stored (Inside and door, Apply).
     pub enclosure_depth: Option<f64>,
@@ -80,6 +83,8 @@ pub enum Check {
     WiringMode(String),
     Live(bool),
     CoilOn(String),
+    /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
+    Fault(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
@@ -284,6 +289,16 @@ impl Check {
                 .live_coils
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
+            Check::Fault(name) => {
+                if name == "*" {
+                    !cx.facts.faults.is_empty()
+                } else {
+                    cx.facts
+                        .faults
+                        .iter()
+                        .any(|have| have == name || tag_matches_text(have, name))
+                }
+            }
             Check::PoleClosed(tag) => cx
                 .facts
                 .live_closed
@@ -667,6 +682,17 @@ mod tests {
         assert!(yes("{ selected = \"-K1\" }", &[]));
         assert!(!yes("{ selected = \"-F1\" }", &[]));
         assert!(yes("{ selected_count = 1 }", &[]));
+        assert!(!yes("{ fault = \"*\" }", &[]));
+        let faulted = Facts {
+            faults: ["=A1+CAB-K1".to_owned(), "=A1+CAB-K1:13".to_owned()].into(),
+            ..Facts::default()
+        };
+        let fault = |text: &str| holds(&check(text), &doc, &faulted, &[]);
+        assert!(fault("{ fault = \"*\" }"));
+        assert!(fault("{ fault = \"-K1\" }"));
+        assert!(fault("{ fault = \"=A1+CAB-K1:13\" }"));
+        assert!(!fault("{ fault = \"-F1\" }"));
+        assert!(fault("{ not = { fault = \"-F1\" } }"));
         assert!(yes("{ zoom_at_least = 1.5 }", &[]));
         assert!(yes("{ wiring_mode = \"lines\" }", &[]));
         assert!(yes("{ live = true }", &[]));

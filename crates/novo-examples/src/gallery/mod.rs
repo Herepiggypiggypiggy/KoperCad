@@ -15,6 +15,7 @@ pub mod kit;
 pub mod mcc;
 pub mod plc;
 pub mod pump;
+pub mod site;
 pub mod template;
 pub mod ventilation;
 pub mod water;
@@ -316,7 +317,7 @@ pub fn plan_cabinet_with(
     // it needs.
     let mut pair: Option<Vec<HeatOpening>> = None;
     let mut cooled = |project: &novo_core::Project| {
-        routes_clean(project)
+        routes_clean_for(project, cab)
             && match cooling_for(project, cab) {
                 Cooled::Not => true,
                 Cooled::Pair(openings, _) => {
@@ -502,15 +503,25 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 /// True when every wire between placed devices has a duct to run in and no duct is overfull or
 /// crosses a device: what Check reports as a wire without duct.
-pub(crate) fn routes_clean(project: &novo_core::Project) -> bool {
+/// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
+/// cabinet are planned one after the other.
+pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab)
+}
+
+fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
     use novo_routing::Problem as P;
     let routed = novo_routing::model::route_project(project);
-    routed.plans.iter().all(|(_, plan)| {
-        plan.problems.iter().all(|p| {
-            !matches!(
-                p,
-                P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-            )
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| only(*id))
+        .all(|(_, plan)| {
+            plan.problems.iter().all(|p| {
+                !matches!(
+                    p,
+                    P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
+                )
+            })
         })
-    })
 }
