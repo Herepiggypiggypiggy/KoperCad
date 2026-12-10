@@ -173,6 +173,10 @@ pub struct Settings {
     pub autosave_seconds: u32,
     /// What the 3D view starts with (Preferences > 3D view).
     pub view3d: View3dPrefs,
+    /// The colours of the heat and airflow scales (`novo_theme::heat::HeatMap`
+    /// id; empty: the default, no violet). Chosen in the Heat panel, Display,
+    /// Colours: a per-user choice, never in the project.
+    pub heat_colours: String,
 }
 
 /// The autosave interval when the person has not chosen one.
