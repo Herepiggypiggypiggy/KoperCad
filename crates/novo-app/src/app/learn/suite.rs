@@ -9,6 +9,8 @@
 //! `crate::theme::ui_palette()`. The window selects what it shows through
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
+mod programme;
+
 use eframe::egui;
 use novo_learn::lesson::Level;
 use novo_learn::{Entry, LearningPath, Standing, Track, TrackSummary};
@@ -34,6 +36,7 @@ pub(in crate::app) enum Section {
     Home,
     Path(String),
     Topic(String),
+    Programme(String),
 }
 
 type Start = Option<(String, bool)>;
@@ -131,18 +134,25 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn suite_section(&self) -> Section {
-        match (&self.learn.only_path, &self.learn.only_track) {
-            (Some(p), _) => Section::Path(p.clone()),
-            (None, Some(t)) => Section::Topic(t.clone()),
-            (None, None) => Section::Home,
+        match (
+            &self.learn.programme,
+            &self.learn.only_path,
+            &self.learn.only_track,
+        ) {
+            (Some(g), _, _) => Section::Programme(g.clone()),
+            (None, Some(p), _) => Section::Path(p.clone()),
+            (None, None, Some(t)) => Section::Topic(t.clone()),
+            (None, None, None) => Section::Home,
         }
     }
 
     fn go(&mut self, section: Section) {
         self.learn.only_path = None;
         self.learn.only_track = None;
+        self.learn.programme = None;
         match section {
             Section::Home => {}
+            Section::Programme(id) => self.learn.programme = Some(id),
             Section::Path(id) => self.learn.only_path = Some(id),
             Section::Topic(id) => self.learn.only_track = Some(id),
         }
@@ -332,6 +342,31 @@ impl NovoApp {
         ) {
             self.go(Section::Home);
         }
+        let programmes = self.learn.catalog.programmes.clone();
+        if !programmes.is_empty() {
+            ui.add_space(gap);
+            section_label(ui, &self.learn.say("suite_programmes"));
+            ui.add_space(2.0);
+            for programme in &programmes {
+                let sum =
+                    self.learn
+                        .catalog
+                        .programme_standing(self.learn.progress(), programme, drafts);
+                let on = current == Section::Programme(programme.id.clone());
+                let count = format!("{}/{}", sum.courses_done(), sum.courses.len());
+                if rail_item(
+                    ui,
+                    width,
+                    pad,
+                    on,
+                    programme.title(lang),
+                    None,
+                    Some(&count),
+                ) {
+                    self.go(Section::Programme(programme.id.clone()));
+                }
+            }
+        }
         let paths = self.learn.catalog.paths.clone();
         ui.add_space(gap);
         section_label(ui, &self.learn.say("suite_paths"));
@@ -375,6 +410,7 @@ impl NovoApp {
         let lang = self.learn.lang;
         let current = self.suite_section();
         let paths = self.learn.catalog.paths.clone();
+        let programmes = self.learn.catalog.programmes.clone();
         let tracks = self.learn.catalog.tracks.clone();
         ui.horizontal_wrapped(|ui| {
             let home = self.learn.say("suite_home");
@@ -383,6 +419,12 @@ impl NovoApp {
                 .clicked()
             {
                 self.go(Section::Home);
+            }
+            for programme in &programmes {
+                let on = current == Section::Programme(programme.id.clone());
+                if ui.selectable_label(on, programme.title(lang)).clicked() {
+                    self.go(Section::Programme(programme.id.clone()));
+                }
             }
             for path in &paths {
                 let on = current == Section::Path(path.id.clone());
@@ -426,6 +468,7 @@ impl NovoApp {
                             self.suite_path(ui, &path, start);
                         }
                     }
+                    Section::Programme(id) => self.suite_programme(ui, id, start),
                     Section::Topic(id) => {
                         let track = self.learn.catalog.tracks.iter().find(|t| t.id == *id);
                         if let Some(track) = track.cloned() {
@@ -456,6 +499,17 @@ impl NovoApp {
                 .filter(|e| e.lesson.track == *id)
                 .cloned()
                 .collect(),
+            Section::Programme(id) => catalog
+                .programme(id)
+                .map(|g| {
+                    g.courses
+                        .iter()
+                        .filter_map(|c| c.path.as_deref())
+                        .filter_map(|pid| catalog.paths.iter().find(|p| p.id == pid))
+                        .flat_map(|p| catalog.path_lessons(p, drafts).cloned())
+                        .collect()
+                })
+                .unwrap_or_default(),
         };
         pool.into_iter()
             .filter(|e| self.learn.level.is_none_or(|lv| e.lesson.level == lv))

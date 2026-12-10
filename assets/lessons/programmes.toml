@@ -1,0 +1,329 @@
+# The ladder (docs/learning/CURRICULUM.md): Lead, Tin, Aluminium, Koper.
+# A course is an ordered learning path from paths.toml; a course without
+# `path` is planned (listed, not written) and keeps its programme open.
+# `capstone` and `selfcheck` name lessons of kind capstone and selfcheck.
+# Prerequisites are advice, never a lock. No Gold rung; no NFPA/UL course for now.
+
+[[programme]]
+id = "lead"
+title = "Lead"
+title_nl = "Lood"
+band = "1xx"
+who = "Someone new to the program, or to schematics."
+who_nl = "Iemand die nieuw is met het programma of met schema's."
+entry = "None."
+entry_nl = "Geen."
+exit = "The capstone and the self-check."
+exit_nl = "De eindopdracht en de zelftoets."
+capstone = "lead-capstone"
+selfcheck = ["lead-selfcheck"]
+
+[[programme.course]]
+code = "LEA-101"
+title = "First hour"
+title_nl = "Eerste uur"
+path = "first-hour"
+
+[[programme.course]]
+code = "LEA-102"
+title = "Reading a drawing"
+title_nl = "Een tekening lezen"
+
+[[programme.course]]
+code = "LEA-103"
+title = "A motor starter"
+title_nl = "Een motorstarter"
+
+[[programme.course]]
+code = "LEA-104"
+title = "Terminals and cables"
+title_nl = "Klemmen en kabels"
+
+[[programme.course]]
+code = "LEA-105"
+title = "Checks and issue"
+title_nl = "Controles en uitgifte"
+
+[[programme.course]]
+code = "LEA-106"
+title = "Try it live"
+title_nl = "Live proberen"
+
+[[programme.course]]
+code = "LEA-107"
+title = "Safety fundamentals"
+title_nl = "Veiligheid: de basis"
+
+[[programme.course]]
+code = "LEA-108"
+title = "Fault finding basics"
+title_nl = "Storingzoeken: de basis"
+
+[[programme]]
+id = "tin"
+title = "Tin"
+title_nl = "Tin"
+band = "2xx"
+who = "Draws and builds real panels."
+who_nl = "Tekent en bouwt echte kasten."
+entry = "Lead exit, or a placement self-check."
+entry_nl = "Lead afgerond, of een instaptoets."
+exit = "The capstone and the self-check."
+exit_nl = "De eindopdracht en de zelftoets."
+requires = "lead"
+
+[[programme.course]]
+code = "TIN-201"
+title = "Elegant design I"
+title_nl = "Elegant ontwerpen I"
+
+[[programme.course]]
+code = "TIN-202"
+title = "Cabinet and panel building"
+title_nl = "Kast en paneel bouwen"
+
+[[programme.course]]
+code = "TIN-203"
+title = "The workshop"
+title_nl = "De werkplaats"
+
+[[programme.course]]
+code = "TIN-204"
+title = "3D and review"
+title_nl = "3D en controle"
+
+[[programme.course]]
+code = "TIN-205"
+title = "PLC fundamentals"
+title_nl = "PLC: de basis"
+
+[[programme.course]]
+code = "TIN-206"
+title = "PLC programming with the simulator"
+title_nl = "PLC programmeren met de simulator"
+
+[[programme.course]]
+code = "TIN-207"
+title = "Machine safety I"
+title_nl = "Machineveiligheid I"
+
+[[programme.course]]
+code = "TIN-208"
+title = "Power and protection I"
+title_nl = "Vermogen en beveiliging I"
+
+[[programme.course]]
+code = "TIN-209"
+title = "Heat I"
+title_nl = "Warmte I"
+
+[[programme.course]]
+code = "TIN-210"
+title = "EMC I"
+title_nl = "EMC I"
+
+[[programme.course]]
+code = "TIN-211"
+title = "Fault scenarios"
+title_nl = "Storingsscenario's"
+
+[[programme.course]]
+code = "TIN-212"
+title = "Documentation craft"
+title_nl = "Documentatie als vak"
+
+[[programme.course]]
+code = "TIN-213"
+title = "Standards and numbering"
+title_nl = "Normen en nummering"
+
+[[programme.course]]
+code = "TIN-214"
+title = "Energy efficiency I"
+title_nl = "Energie-efficiëntie I"
+
+[[programme]]
+id = "aluminium"
+title = "Aluminium"
+title_nl = "Aluminium"
+band = "3xx"
+who = "Owns a machine's design end to end."
+who_nl = "Is eigenaar van het ontwerp van een machine van begin tot eind."
+entry = "Tin exit."
+entry_nl = "Tin afgerond."
+exit = "The capstone and the self-check, with one chosen specialism."
+exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
+requires = "tin"
+
+[[programme.course]]
+code = "ALU-301"
+title = "Machine safety II: calculation"
+title_nl = "Machineveiligheid II: berekening"
+
+[[programme.course]]
+code = "ALU-302"
+title = "Machine safety III: devices and circuits"
+title_nl = "Machineveiligheid III: componenten en schakelingen"
+
+[[programme.course]]
+code = "ALU-303"
+title = "Drives and safe motion"
+title_nl = "Aandrijvingen en veilige beweging"
+
+[[programme.course]]
+code = "ALU-304"
+title = "Validation and documentation"
+title_nl = "Validatie en documentatie"
+
+[[programme.course]]
+code = "ALU-305"
+title = "PLC analog and fieldbus"
+title_nl = "PLC analoog en veldbus"
+
+[[programme.course]]
+code = "ALU-306"
+title = "PLC safety and structure"
+title_nl = "PLC-veiligheid en structuur"
+
+[[programme.course]]
+code = "ALU-307"
+title = "Power and protection II"
+title_nl = "Vermogen en beveiliging II"
+
+[[programme.course]]
+code = "ALU-308"
+title = "Power quality and supply"
+title_nl = "Netkwaliteit en voeding"
+
+[[programme.course]]
+code = "ALU-309"
+title = "Drives and motors"
+title_nl = "Aandrijvingen en motoren"
+
+[[programme.course]]
+code = "ALU-310"
+title = "Heat II"
+title_nl = "Warmte II"
+
+[[programme.course]]
+code = "ALU-311"
+title = "EMC deep dive"
+title_nl = "EMC verdieping"
+
+[[programme.course]]
+code = "ALU-312"
+title = "Commissioning and testing"
+title_nl = "Inbedrijfstelling en testen"
+
+[[programme.course]]
+code = "ALU-313"
+title = "Retrofit"
+title_nl = "Retrofit"
+
+[[programme.course]]
+code = "ALU-314"
+title = "Cost-smart design"
+title_nl = "Kostenbewust ontwerpen"
+
+[[programme.course]]
+code = "ALU-315"
+title = "Variants and automation"
+title_nl = "Varianten en automatisering"
+
+[[programme.course]]
+code = "ALU-316"
+title = "Interchange"
+title_nl = "Uitwisseling"
+
+[[programme.course]]
+code = "ALU-318"
+title = "Hazardous areas"
+title_nl = "Explosiegevaarlijke gebieden"
+
+[[programme.course]]
+code = "ALU-319"
+title = "Documentation and standards II"
+title_nl = "Documentatie en normen II"
+
+[[programme.course]]
+code = "ALU-320"
+title = "Panel building II"
+title_nl = "Kast bouwen II"
+
+[[programme.course]]
+code = "ALU-321"
+title = "Energy efficiency II"
+title_nl = "Energie-efficiëntie II"
+
+[[programme.course]]
+code = "ALU-322"
+title = "Elegant design II"
+title_nl = "Elegant ontwerpen II"
+
+[[programme.course]]
+code = "ALU-323"
+title = "Fault scenarios II"
+title_nl = "Storingsscenario's II"
+
+[[programme]]
+id = "koper"
+title = "Koper"
+title_nl = "Koper"
+band = "4xx"
+who = "Senior engineers, reviewers and trainers."
+who_nl = "Senior engineers, reviewers en trainers."
+entry = "Aluminium exit."
+entry_nl = "Aluminium afgerond."
+exit = "The thesis project, judged by the engine and a design review."
+exit_nl = "Het afstudeerproject, beoordeeld door de engine en een ontwerpreview."
+requires = "aluminium"
+
+[[programme.course]]
+code = "KOP-401"
+title = "Design review"
+title_nl = "Ontwerpreview"
+
+[[programme.course]]
+code = "KOP-402"
+title = "Fault forensics"
+title_nl = "Storingsonderzoek"
+
+[[programme.course]]
+code = "KOP-403"
+title = "Co-design"
+title_nl = "Co-design"
+
+[[programme.course]]
+code = "KOP-404"
+title = "Whole-site design under constraints"
+title_nl = "Ontwerp van een hele fabriek onder randvoorwaarden"
+
+[[programme.course]]
+code = "KOP-405"
+title = "Optimisation and trade-offs"
+title_nl = "Optimalisatie en afwegingen"
+
+[[programme.course]]
+code = "KOP-406"
+title = "Honest numbers"
+title_nl = "Eerlijke getallen"
+
+[[programme.course]]
+code = "KOP-407"
+title = "Standards judgement"
+title_nl = "Normen beoordelen"
+
+[[programme.course]]
+code = "KOP-408"
+title = "Lifecycle and maintainability"
+title_nl = "Levensduur en onderhoudbaarheid"
+
+[[programme.course]]
+code = "KOP-409"
+title = "Build your own tools"
+title_nl = "Bouw je eigen gereedschap"
+
+[[programme.course]]
+code = "KOP-410"
+title = "Teach it"
+title_nl = "Leer het door"

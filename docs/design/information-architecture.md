@@ -4,9 +4,9 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 176 |
+| menu | 177 |
 | rail | 89 |
-| centre | 101 |
+| centre | 102 |
 | drawer toolbar | 15 |
 | panel | 23 |
 | palette only | 14 |
@@ -180,6 +180,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
+| `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
 | `file.example_pump` | Open example: pump station | File › Templates and examples |  |
