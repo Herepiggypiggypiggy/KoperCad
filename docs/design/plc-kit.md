@@ -60,18 +60,30 @@ The existing `controllers-addon` CI job pattern builds, tests and keeps the pack
 - Add card (existing command) offers the vendor module rows as a list once a family is installed.
 - A kit not installed leaves no trace. A project made with it opens without it; cards keep their `plc.*` keys, kit-only items show "needs PLC kit".
 
+## Configurators
+
+I/O wizard (`generate.plc_io`), 24 V power budget, bus topology, analog loop (scaling, wire break, accuracy budget, estimate), safety I/O module selection (PL/SIL stays in core), cabinet kit (module rows to rail, door HMI cutout, 3D shapes).
+
+## Simulation (the kit's own, like the crane kit's 3D sim)
+
+General engines stay in core; plant models, scenes and content live in the kit.
+
+- **Virtual PLC runtime**: deterministic fixed-step scan (read inputs, run logic, write outputs), scan time and jitter, watchdog, run/stop/fault, retentive memory. Logic from Cogs rules or a sandboxed IEC 61131-3 interpreter (Structured Text first, then Ladder, FBD, IL). It interprets the standard subset; it is not vendor firmware, and unsupported vendor instructions are listed.
+- **Scan-cycle view**: phases, scan time, task load, input-to-output latency timeline (estimate).
+- **I/O forcing and watch**: force table with a visible marker and a handover check, watch table, trends, breakpoints, step by scan, record and replay.
+- **Virtual plant** bound to the drawing by address: sensors, valves, motors, cylinders, tanks, analog processes (first-order lag plus dead time); field-side and PLC-side fault injection reusing the channel fault kinds.
+- **3D scenes**: conveyor and sorting, bottling and packaging, tank and pump, door and gate, with product flow, jams and throughput. The conveyors and packaging kit reuses the runtime and plant engines.
+- **Test bench**: scripted cases, regression runs, rung/step coverage, report into the handover pack.
+- **Bus timing model**, **operator-panel mock** with alarms, **GRAFCET** pages and simulator, **PLCopen XML** exchange.
+
+Host dependency added: a `simulation` contribution kind (engine wasm, plant models, scene data), to be added by the crane-kit host work since the crane sim needs it too.
+
 ## Work split (threads)
 
-0. **Host kinds** are the crane-kit thread's PRs (`parts`, `wizard`, `example`, `template`, `lesson-pack`, `cogs-library`). This lane starts on what needs no host change.
-1. **Data schema and checks (core, small):** the module-row schema, `family.toml`, the data test that enforces sources. First PR of this lane.
-2. **Family libraries**, one thread or PR per family (data only, own source notes).
-3. **Package and CI:** `addons/plc-kit/`, pack job, catalogue publish.
-4. **I/O wizard and `generate.plc_io`** in `novo-plc`, with known-case tests (counts, spares, power budget).
-5. **Examples and templates** (reuse `plc-cabinet`; example gate and scorecard).
-6. **Lessons** (PLC track: I/O planning, bus topology, analog loops, fault finding on I/O) through the lesson pipeline and its gate.
-7. **Move**: remove nothing from core without a PR that keeps core lessons green.
+Full list with order and dependencies: project mount `handoff/kits/plc-kit-plan.md` (27 threads, T1 to T27). Summary of order: T1 module-row schema and data test, T2 family profiles; T3 package and CI; T4 one thread per vendor family; T5 I/O wizard; T6 power budget; T17 runtime, T18 interpreters, T19 scan/force panels, T20 plant engine, T21 product flow, T22 3D scenes, T23 test bench; T7 bus topology, T8 analog, T9 cabinet data, T10 Cogs, T11 examples, T12 templates, T13 lessons (three threads), T14 export helpers, T15 safety PLC, T16 QA, T24 to T27 bus timing, HMI and alarms, GRAFCET, PLCopen. Nothing starts before Tadjiro answers the open questions.
 
 ## Open questions
 
 - Family order and licensed datasheet access: needs Tadjiro (public datasheets only until then).
+- Language priority for the runtime (default Structured Text first) and whether PLCopen XML is enough or a vendor project import is needed (needs sample files).
 - Whether a family sits in its own package once the kit passes a size limit (decide at first measurement).
