@@ -22,6 +22,7 @@ pub enum Action {
     OpenConveyorExample,
     OpenFillingExample,
     OpenSiteExample,
+    OpenProcessSiteExample,
     OpenVentilationExample,
     OpenWaterExample,
     OpenHallExample,
@@ -71,6 +72,7 @@ impl Action {
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
         Action::OpenSiteExample,
+        Action::OpenProcessSiteExample,
         Action::OpenVentilationExample,
         Action::OpenWaterExample,
         Action::OpenHallExample,
@@ -122,6 +124,7 @@ impl Action {
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenSiteExample => "file.example_site",
+            Action::OpenProcessSiteExample => "file.example_process_site",
             Action::OpenVentilationExample => "file.example_ventilation",
             Action::OpenWaterExample => "file.example_water",
             Action::OpenHallExample => "file.example_hall",
@@ -178,6 +181,9 @@ impl Action {
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
+            Action::OpenProcessSiteExample => {
+                "Open example: process site (very large, eight sections, 48 motors)"
+            }
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",
             Action::OpenHallExample => "Open example: production hall MCC (large)",
@@ -230,6 +236,7 @@ impl Action {
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
+            | Action::OpenProcessSiteExample
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample
@@ -295,6 +302,7 @@ impl Action {
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
+            | Action::OpenProcessSiteExample
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample

@@ -4,7 +4,7 @@
 @env KOPERCAD_MENU_NAMES=1
 @env KOPERCAD_EXAMPLE_BACKGROUND=1
 @env KOPERCAD_QA_READ_TIMEOUT_S=300
-# The production hall takes tens of seconds to build. It must build on a worker: the Building
+# The process site takes tens of seconds to build. It must build on a worker: the Building
 # box shows, the open project stays, and the finished example replaces it.
 fresh
 wait 10
@@ -13,7 +13,7 @@ wait 20
 expect "Motor sta"
 key ctrl+k
 wait 6
-text Open example: production hall MCC
+text Open example: process site
 wait 8
 key Enter
 wait_s 3
@@ -22,7 +22,7 @@ expect "Motor sta"
 shot big-example-building
 check_layout
 wait_s 150
-expect "Production h"
+expect "Process s"
 expect_not "Building"
 shot big-example-built
 check_blank big-example-built

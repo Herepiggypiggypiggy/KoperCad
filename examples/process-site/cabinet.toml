@@ -1,0 +1,48 @@
+free_space = 0.2
+duct_allowance = 0.3
+ambient_max_c = 35.0
+inside_max_c = 40.0
+front_clearance_mm = 1800.0
+auto_entries = true
+
+[[section]]
+location = "+CAB2"
+description = "Raw water pumps"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB3"
+description = "Process pumps"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB4"
+description = "Blowers hall A"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB5"
+description = "Blowers hall B"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB6"
+description = "Mixers and scrapers"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB7"
+description = "Conveyors"
+auto_entries = true
+busbar_a = 250.0
+
+[[section]]
+location = "+CAB8"
+description = "Fans and utilities"
+auto_entries = true
+busbar_a = 250.0
