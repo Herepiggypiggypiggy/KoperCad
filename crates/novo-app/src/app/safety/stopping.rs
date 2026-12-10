@@ -161,7 +161,7 @@ impl StopInputs {
                 out.push((
                     !m.runaway,
                     format!(
-                        "Drive simulation: stop {:.2} s, hook travel {:.0} mm{} (used below)",
+                        "Drive simulation: stop {:.2} s, hook travel {:.0} mm{} (model, used below)",
                         m.stop_s,
                         m.travel_mm,
                         if m.runaway {
@@ -349,7 +349,12 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
             num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
         });
         ui.horizontal(|ui| {
-            num(ui, "Brake delay s", &mut s.hoist.brake_delay_s, 0.0..=10.0);
+            num(
+                ui,
+                "Hoist brake delay s",
+                &mut s.hoist.brake_delay_s,
+                0.0..=10.0,
+            );
             ui.checkbox(&mut s.hoist.lowering, "Lowering");
             if ui.button("Run").clicked() {
                 s.measured = stopping_sim::measure(&HoistRun {
