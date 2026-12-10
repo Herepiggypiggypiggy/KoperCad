@@ -1,6 +1,8 @@
 //! Brake sizing and stopping distance for hoists and travel drives.
 //!
-//! A holding brake is checked against the static load torque (no help from friction). Stopping
+//! A holding brake is checked against the static load torque (no help from friction). Hoist stopping
+//! uses the shaft torque balance with the drivetrain efficiency applied to the weight as in
+//! `mechanics` (`m g k / eta` raising, `m g k eta` lowering). Stopping
 //! uses a constant braking torque; the brake apply delay is a stretch at constant speed, which
 //! assumes the drive keeps the speed until the brake bites. Both are models, stated here.
 
@@ -66,8 +68,8 @@ pub struct Stop {
 }
 
 /// Stopping a hoist from `speed_m_s`. `brake_torque_nm` is the brake shaft torque,
-/// `motor_inertia_kg_m2` everything rotating on that shaft. The brake force at the hook is
-/// `T eta / k`; the load adds or removes `m g`. Errors when the brake cannot stop a lowering load.
+/// `motor_inertia_kg_m2` everything rotating on that shaft. Shaft balance: `T_brake + m g k / eta`
+/// raising, `T_brake - m g k eta` lowering, over `J + m k^2`. Errors when the brake cannot stop a lowering load.
 #[allow(clippy::too_many_arguments)]
 pub fn hoist_stop(
     hook_mass_kg: f64,
@@ -86,19 +88,21 @@ pub fn hoist_stop(
     error::non_negative("motor_inertia_kg_m2", motor_inertia_kg_m2)?;
     error::positive("speed_m_s", speed_m_s)?;
     error::non_negative("delay_s", delay_s)?;
-    let f_brake = brake_torque_nm * efficiency / metres_per_rad;
-    let weight = hook_mass_kg * GRAVITY;
-    let net = match direction {
-        HoistDirection::Raising => f_brake + weight,
-        HoistDirection::Lowering => f_brake - weight,
+    // Shaft domain, same convention as `mechanics`: the brake sits on the motor shaft, the weight
+    // reaches it as `m g k / eta` when raising and `m g k eta` when lowering (losses always cost).
+    let weight_torque = hook_mass_kg * GRAVITY * metres_per_rad;
+    let net_torque = match direction {
+        HoistDirection::Raising => brake_torque_nm + weight_torque / efficiency,
+        HoistDirection::Lowering => brake_torque_nm - weight_torque * efficiency,
     };
-    if net <= 0.0 {
+    if net_torque <= 0.0 {
         return Err(InputError::Inconsistent {
             what: "brake torque does not hold the load, it cannot stop it",
         });
     }
-    let m_eq = hook_mass_kg + motor_inertia_kg_m2 / metres_per_rad.powi(2);
-    Ok(stop(net / m_eq, speed_m_s, delay_s))
+    // Hook mass reflected to the shaft is `m k^2`; shaft deceleration times `k` is hook deceleration.
+    let j_eq = motor_inertia_kg_m2 + hook_mass_kg * metres_per_rad.powi(2);
+    Ok(stop(net_torque / j_eq * metres_per_rad, speed_m_s, delay_s))
 }
 
 fn stop(a: f64, v: f64, delay_s: f64) -> Stop {
@@ -184,7 +188,8 @@ mod tests {
 
     #[test]
     fn lowering_stop_hand_calculation() {
-        // k=0.015, eta 0.9, T=1200 -> F = 72000 N; W = 49033 N; net 22967; m_eq = 5000 (J=0)
+        // k=0.015, eta 0.9, T=1200; weight torque 735.5; net = 1200 - 735.5*0.9 = 537.95 Nm;
+        // J_eq = 5000*k^2 = 1.125 kg m2; a = net/J_eq*k = 7.172 m/s2
         let s = hoist_stop(
             5000.0,
             0.015,
@@ -196,10 +201,12 @@ mod tests {
             HoistDirection::Lowering,
         )
         .unwrap();
-        let net = 1200.0 * 0.9 / 0.015 - 5000.0 * GRAVITY;
-        close(s.deceleration_m_s2, net / 5000.0, 1e-12);
-        close(s.distance_m, 0.5 * 0.1 + 0.25 / (2.0 * net / 5000.0), 1e-12);
-        close(s.time_s, 0.1 + 0.5 / (net / 5000.0), 1e-12);
+        let net = 1200.0 - 5000.0 * GRAVITY * 0.015 * 0.9;
+        let a = net / (5000.0 * 0.015f64.powi(2)) * 0.015;
+        close(a, 7.172, 1e-3);
+        close(s.deceleration_m_s2, a, 1e-12);
+        close(s.distance_m, 0.5 * 0.1 + 0.25 / (2.0 * a), 1e-12);
+        close(s.time_s, 0.1 + 0.5 / a, 1e-12);
     }
 
     #[test]
