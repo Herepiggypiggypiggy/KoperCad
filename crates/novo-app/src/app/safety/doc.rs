@@ -147,7 +147,12 @@ impl NovoApp {
                     let n = got.functions.len();
                     for f in got.functions {
                         match list.iter_mut().find(|x| x.name == f.name) {
-                            Some(slot) => *slot = f,
+                            Some(slot) => {
+                                // The exchange file carries no requirement text.
+                                let spec = slot.spec.take();
+                                *slot = f;
+                                slot.spec = spec;
+                            }
                             None => list.push(f),
                         }
                     }

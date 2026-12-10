@@ -44,6 +44,10 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Notes",
     "Document control",
     "Calculation summary",
+    "Risk assessment",
+    "Safety requirements",
+    "Safety requirements, levels and times",
+    "Validation plan and records",
 ];
 
 /// Section titles that are fixed text with project numbers filled in, as
@@ -273,12 +277,39 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "the release has a delay but Icw is not entered",
     "category A has no short-time withstand rating, yet the release is delayed",
     "utilisation category not entered (A: no delay, B: with short-time withstand)",
+    "Intended use and misuse",
+    "Space limits",
+    "Time limits",
+    "Manual",
+    "Automatic",
+    "Negligible",
+    "Low",
+    "Medium",
+    "High",
+    "Very high",
+    "Trigger",
+    "Reset",
+    "Response time",
+    "Fault",
+    "Outdated, test again",
+    "Specification",
+    "Safe design",
+    "Safeguard",
+    "Information",
 ];
 
 /// Fixed cell texts with project numbers or names filled in, as `{name}`
 /// patterns.
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{name}: not rated yet",
+    "{id}: An answer is off its scale",
+    "{id}: No measure listed",
+    "{id}: Risk after measures is still not low",
+    "{id}: Risk after is rated above risk before",
+    "{id}: Only information for use; try design or a safeguard first",
+    "{id}: Needs a safety function; link one",
+    "{id}: Linked safety function does not exist",
+    "{name}: validation is not complete",
     "{mark} at {offset}",
     "Cut Wiring duct {w} x {h}",
     "Cut-out dia {d}",
