@@ -404,4 +404,62 @@ mod tests {
             assert_eq!(tr.tr(en), nl);
         }
     }
+
+    #[test]
+    fn the_spec_findings_print_in_dutch() {
+        use crate::i18n::{ProjectTable, Translator, translate_output};
+        let tr = Translator::new("nl", &ProjectTable::default());
+        for (en, nl) in [
+            (
+                "Gate: the hazard is not written",
+                "Gate: het gevaar is niet beschreven",
+            ),
+            (
+                "Gate: the design achieves PL below a but the spec requires PL d",
+                "Gate: het ontwerp haalt PL onder a maar de specificatie eist PL d",
+            ),
+            (
+                "Gate: the stop delay 2.5 s is longer than the 1.5 s allowed to standstill",
+                "Gate: de stopvertraging 2,5 s is langer dan de 1,5 s die tot stilstand is toegestaan",
+            ),
+            (
+                "Gate: the spec says manual reset, the function is set to auto",
+                "Gate: de specificatie zegt handmatige reset, de functie staat op automatisch",
+            ),
+            (
+                "Gate: output -K1 is in the spec but not in a actuator block of the function",
+                "Gate: uitgang -K1 staat in de specificatie maar niet in een actorblok van de functie",
+            ),
+            (
+                "Gate: -S1 is bound in a sensor block but not listed as input in the spec",
+                "Gate: -S1 is gebonden in een sensorblok maar niet als ingang in de specificatie vermeld",
+            ),
+        ] {
+            let mut sec = Section::new("n", "Notes", vec![Column::new("a", "About", 10.0)]);
+            sec.push(vec![Cell::Text(en.into())], Vec::new());
+            let out = ReportOutput {
+                report: "t".into(),
+                title: "Safety documentation".into(),
+                revision: 0,
+                sections: vec![sec],
+            };
+            let got = translate_output(&out, &tr);
+            assert_eq!(got.sections[0].text_rows()[0][0], nl);
+        }
+        // An empty spec: every finding the program writes has a Dutch text.
+        let doc = Document::default();
+        let mut f = SafetyFunction::new("Gate");
+        f.spec = Some(Default::default());
+        let pack = build(doc.project(), &[f]);
+        assert!(pack.spec_findings.len() >= 8);
+        let out = translate_output(&safety_doc_report("t", &pack), &tr);
+        for row in out.section("notes").unwrap().text_rows() {
+            if row[0] == "Specificatie" {
+                assert!(row[1].starts_with("Gate: "), "{row:?}");
+                for w in ["is not", "no ", "the "] {
+                    assert!(!row[1].contains(w), "untranslated: {row:?}");
+                }
+            }
+        }
+    }
 }
