@@ -176,3 +176,13 @@ fn the_start_centre_lists_the_add_on_templates_at_both_sizes() {
         assert!(d.app.wb.shell.centre.is_some(), "the centre is open");
     }
 }
+
+#[test]
+fn add_on_parts_are_labelled_as_the_add_ons_own_data() {
+    let (d, _dir) = drive_with_kit();
+    let (rows, problems) = crate::app::addons::content::read_parts(&d.app.wb.addons.content);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(rows.len(), 1);
+    let p = rows[0].provenance.as_ref().unwrap();
+    assert_eq!(p.file, "Add-on: Kit demo (data/kit.parts.toml)");
+}

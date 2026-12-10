@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use super::{Level, NovoApp};
 
 mod catalogue_net;
-mod content;
+pub(super) mod content;
 pub(in crate::app) mod look;
 mod panel_widgets;
 

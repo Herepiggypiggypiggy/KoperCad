@@ -46,17 +46,31 @@ impl super::AddonsState {
     }
 }
 
-/// Reads the parts files of the running add-ons into the catalogue and returns the lines to
-/// log for those that did not pass.
-pub(super) fn apply_parts(content: &Content) -> Vec<String> {
+/// Reads the parts files of the running add-ons. Every row is labelled as the add-on's own data
+/// (the part's File line reads "Add-on: <name> (<file>)"). Returns the rows and one line for each
+/// file that did not pass.
+pub(super) fn read_parts(content: &Content) -> (Vec<novo_parts::CatalogPart>, Vec<String>) {
     let mut rows = Vec::new();
     let mut problems = Vec::new();
     for f in &content.parts {
         match novo_parts::parse_parts_file(&f.text) {
-            Ok(mut parts) => rows.append(&mut parts),
+            Ok(parts) => {
+                for mut part in parts {
+                    if let Some(p) = &mut part.provenance {
+                        p.file = format!("Add-on: {} ({})", f.addon_name, f.file);
+                    }
+                    rows.push(part);
+                }
+            }
             Err(why) => problems.push(format!("{}: {}: {why}", f.addon_name, f.file)),
         }
     }
+    (rows, problems)
+}
+
+/// Hands the add-on parts to the catalogue and returns the lines to log.
+pub(super) fn apply_parts(content: &Content) -> Vec<String> {
+    let (rows, problems) = read_parts(content);
     novo_parts::set_addon_parts(rows);
     problems
 }

@@ -3,6 +3,7 @@ format = 1
 id = "configure"
 title = "New crane project"
 generator = "generate.crane_project"
+help = "Starts a project with the crane structure and a circuit on each page. You can change all of it afterwards."
 [[field]]
 id = "units"
 label = "Hoist units"
@@ -12,6 +13,7 @@ min = 1
 max = 4
 default = 1
 section = "Hoists"
+help = "Each hoist unit gets its own cabinets and a page."
 [[field]]
 id = "hoist"
 label = "Hoist drive"
