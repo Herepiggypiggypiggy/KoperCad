@@ -67,17 +67,17 @@ pub(super) fn cog_folder() -> Option<PathBuf> {
 /// True when the copy is byte for byte one of the cogs that ship with the program (the shipped
 /// examples carry these), so it needs no allowance. Any other text, however similar, does.
 fn is_shipped(cog: &Cog) -> bool {
-    let id = trust_id(cog);
-    let norm = |s: &str| s.replace("\r\n", "\n");
-    EXAMPLES.iter().any(|(_, _, toml, st)| {
-        use sha2::{Digest, Sha256};
+    use sha2::{Digest, Sha256};
+    // Line ends do not matter: a Windows checkout may turn the shipped texts into CRLF.
+    let id = |toml: &str, st: &str| -> String {
         let mut h = Sha256::new();
-        h.update(norm(toml).as_bytes());
+        h.update(toml.replace("\r\n", "\n").as_bytes());
         h.update([0u8]);
-        h.update(norm(st).as_bytes());
-        let shipped: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        shipped == id
-    })
+        h.update(st.replace("\r\n", "\n").as_bytes());
+        h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    };
+    let this = id(&cog.toml, &cog.st);
+    EXAMPLES.iter().any(|(_, _, toml, st)| id(toml, st) == this)
 }
 
 /// A copy runs when it is the one in the person's own cogs folder, it ships with the program,
