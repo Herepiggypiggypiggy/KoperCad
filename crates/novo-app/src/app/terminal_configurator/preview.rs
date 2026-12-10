@@ -8,6 +8,8 @@ use novo_terminals::configurator::Draft;
 
 /// The colour a level is drawn in: its own, else a neutral grey.
 pub(super) fn level_colour(colour: Option<[u8; 3]>, fallback: Color32) -> Color32 {
+    // A level's colour is the person's data, not a theme colour.
+    // ui-lint: allow colour-literal
     colour.map_or(fallback, |[r, g, b]| Color32::from_rgb(r, g, b))
 }
 
