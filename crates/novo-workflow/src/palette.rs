@@ -19,7 +19,9 @@
 //! when it can't run now, the reason. In place mode (Q) the field searches
 //! symbols only and an empty query shows the favourites (1 to 9 first).
 
-use novo_core::{AnyId, CableId, DeviceId, Match, PageId, Project, SymbolId, WireId};
+use novo_core::{
+    AnyId, CableId, DeviceId, Match, PageId, Project, SymbolId, TerminalBlockId, WireId,
+};
 use novo_symbols::Library;
 
 use crate::commands::{self, COMMANDS, CommandInfo, Context};
@@ -69,6 +71,8 @@ pub enum Target {
     },
     /// Run a command an add-on added, by its full id (`addon.<add-on>.<name>`).
     Addon(String),
+    /// Place a terminal of a saved terminal block (bar, chain, comb, stack).
+    Block(TerminalBlockId),
 }
 
 /// What kind of thing a row is, shown as a label in front of it.
@@ -83,6 +87,7 @@ pub enum Kind {
     Symbol,
     Lesson,
     Macro,
+    Block,
 }
 
 impl Kind {
@@ -97,6 +102,7 @@ impl Kind {
             Kind::Symbol => "Symbol",
             Kind::Lesson => "Lesson",
             Kind::Macro => "Circuit",
+            Kind::Block => "Terminal block",
         }
     }
 }
@@ -414,6 +420,10 @@ impl Palette {
                     });
                 }
             }
+        }
+
+        if let Some(project) = sources.project {
+            block_rows(query, project, !sources.context.has_page, &mut rows);
         }
 
         // Q places things and a whole circuit is one of them, but only when
@@ -874,6 +884,119 @@ fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
             disabled: None,
             score: if explicit { 50_000 + score } else { score },
         });
+    }
+}
+
+/// Words that ask for a multi-position or custom terminal.
+const BLOCK_WORDS: &[&str] = &[
+    "terminal",
+    "terminals",
+    "klem",
+    "klemmen",
+    "comb",
+    "bar",
+    "chain",
+    "stack",
+    "stacked",
+    "distribution",
+    "block",
+    "bridge",
+    "bridged",
+    "custom",
+    "multi",
+    "level",
+    "potential",
+    "verdeler",
+    "klemmenblok",
+];
+
+/// The saved terminal blocks of the project by name and shape, and the row
+/// that opens the configurator, for Q and Ctrl+K: `comb`, `distribution`,
+/// `custom terminal`. The configurator row shows for a word that names a
+/// terminal block; a saved block shows when the query is part of its name or
+/// shape.
+fn block_rows(query: &str, project: &Project, no_page: bool, rows: &mut Vec<Row>) {
+    if !query.trim().is_empty() {
+        rows.extend(terminal_block_rows(query, project, no_page));
+    }
+}
+
+/// The same rows, and with an empty query all of them: what the place
+/// palette's Terminals folder lists first (the configurator row, then every
+/// saved block).
+pub fn terminal_block_rows(query: &str, project: &Project, no_page: bool) -> Vec<Row> {
+    let mut rows = Vec::new();
+    let lower = query.to_lowercase();
+    let words: Vec<&str> = lower.split_whitespace().collect();
+    let disabled = no_page.then_some("No page is open");
+    if words.is_empty()
+        || words.iter().all(|w| {
+            BLOCK_WORDS
+                .iter()
+                .any(|b| b.starts_with(w) && w.chars().count() >= 3 || b == w)
+        })
+    {
+        rows.push(Row {
+            target: Target::Command("terminal.custom"),
+            kind: Kind::Command,
+            label: "Custom terminal…".to_owned(),
+            detail: "Bar, chain, comb or stack".to_owned(),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: 900,
+        });
+    }
+    for def in project.block_defs() {
+        let shape = match def.shape {
+            novo_core::BlockShape::Bar => "bar",
+            novo_core::BlockShape::Chain => "chain",
+            novo_core::BlockShape::Comb => "comb distribution",
+            novo_core::BlockShape::Stack => "stack levels",
+        };
+        let name = def.name.to_lowercase();
+        let hay = format!("{name} {shape} terminal block");
+        if !words.iter().all(|w| hay.contains(w)) {
+            continue;
+        }
+        rows.push(Row {
+            target: Target::Block(def.id),
+            kind: Kind::Block,
+            label: def.name.clone(),
+            detail: block_detail(&def),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled,
+            score: if name.contains(&lower) { 1_200 } else { 850 },
+        });
+    }
+    rows
+}
+
+/// `Comb, 7 outputs` or `Stack, 5 levels`: what a block row says.
+pub fn block_detail(def: &novo_core::TerminalBlockDef) -> String {
+    match def.shape {
+        novo_core::BlockShape::Bar => {
+            format!(
+                "Bar, {} positions",
+                def.levels.first().map_or(0, |l| l.outputs)
+            )
+        }
+        novo_core::BlockShape::Chain => {
+            format!(
+                "Chain, {} clamps",
+                def.levels.first().map_or(0, |l| l.outputs)
+            )
+        }
+        novo_core::BlockShape::Comb => {
+            format!(
+                "Comb, {} outputs",
+                def.levels.first().map_or(0, |l| l.outputs)
+            )
+        }
+        novo_core::BlockShape::Stack => format!("Stack, {} levels", def.levels.len()),
     }
 }
 
