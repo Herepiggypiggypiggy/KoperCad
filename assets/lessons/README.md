@@ -109,7 +109,9 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
   `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
 - Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
   `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
-  (`at`, `potential`). The lint refuses an unknown kind or a missing key.
+  (`at`, `potential`). `safety_test` (`function`, `test`) plants the fault of one test of a safety function's validation plan
+  (Check > Safety functions), for example `{ defect = "safety_test", function = "Stop", test = "fault:weld:-K1" }`,
+  so a safety lesson injects what the validation pre-test injects. The lint refuses an unknown kind or a missing key.
 - A planted fault is hidden: the Defects card, the status strip and the list of differences do not name
   it until it is repaired (then the card says what it was).
 - Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
