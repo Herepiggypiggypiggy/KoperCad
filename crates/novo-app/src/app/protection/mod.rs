@@ -34,6 +34,8 @@ use super::{Level, NovoApp};
 
 /// File name inside the KoperCAD folder under `%APPDATA%`.
 pub const TABLES_FILE: &str = "protection-tables.json";
+/// The same tables as CSV, next to the JSON file.
+pub const TABLES_CSV_FILE: &str = "protection-tables.csv";
 
 /// `%APPDATA%\KoperCAD\protection-tables.json` (the platform's data folder
 /// elsewhere).
@@ -71,6 +73,10 @@ pub(super) struct ProtectionState {
     buffers: HashMap<(DeviceId, &'static str), String>,
     tables: MakerTables,
     tables_note: Option<String>,
+    /// Entries on the parts that could not be read.
+    project_notes: Vec<String>,
+    /// Table rows the parts of the project carry.
+    parts_rows: usize,
     tables_loaded: bool,
     /// The analyses, for the study and supply current they were run on.
     pub(super) results: Option<Results>,
@@ -180,6 +186,8 @@ impl ProtectionState {
             buffers: HashMap::new(),
             tables: MakerTables::default(),
             tables_note: None,
+            project_notes: Vec::new(),
+            parts_rows: 0,
             tables_loaded: false,
             results: None,
             line: None,
@@ -201,21 +209,38 @@ impl ProtectionState {
         }
         self.tables_loaded = true;
         let Some(path) = tables_path() else { return };
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            return;
-        };
-        match MakerTables::from_json(&text) {
-            Ok(t) => {
-                self.tables_note = Some(format!(
-                    "{} maker table rows from {}",
-                    t.rows.len(),
-                    path.display()
-                ));
-                self.tables = t;
+        let mut notes = Vec::new();
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            match MakerTables::from_json(&text) {
+                Ok(t) => {
+                    notes.push(format!(
+                        "{} maker table rows from {}",
+                        t.rows.len(),
+                        path.display()
+                    ));
+                    self.tables.merge(t);
+                }
+                Err(e) => notes.push(format!("Could not read {}: {e}", path.display())),
             }
-            Err(e) => {
-                self.tables_note = Some(format!("Could not read {}: {e}", path.display()));
+        }
+        // The same tables as CSV (selective / backup / coordination lines).
+        let csv = path.with_file_name(TABLES_CSV_FILE);
+        if let Ok(text) = std::fs::read_to_string(&csv) {
+            match MakerTables::from_csv(&text) {
+                Ok(t) => {
+                    notes.push(format!(
+                        "{} pair rows and {} starter rows from {}",
+                        t.rows.len(),
+                        t.coordination.len(),
+                        csv.display()
+                    ));
+                    self.tables.merge(t);
+                }
+                Err(e) => notes.push(format!("Could not read {}: {e}", csv.display())),
             }
+        }
+        if !notes.is_empty() {
+            self.tables_note = Some(notes.join("\n"));
         }
     }
 }
@@ -262,12 +287,18 @@ impl NovoApp {
             .as_ref()
             .is_none_or(|r| r.revision != revision || r.supply_ka != study.supply_ka);
         if stale {
+            // What the parts of the project carry wins over the person's files.
+            let (from_parts, notes) = novo_checks::protection::pairs::project_tables(project);
+            state.project_notes = notes;
+            state.parts_rows = from_parts.rows.len() + from_parts.coordination.len();
+            let mut tables = state.tables.clone();
+            tables.merge(from_parts);
             state.results = Some(Results {
                 revision,
                 supply_ka: study.supply_ka,
-                chain: study.report(&state.tables, &Settings::default()),
-                map: SelectivityMap::build(&study, &state.tables, &Settings::default()),
-                starters: starter_rows(&study, project),
+                chain: study.report(&tables, &Settings::default()),
+                map: SelectivityMap::build(&study, &tables, &Settings::default()),
+                starters: starter_rows(&study, project, &tables),
                 rating: study.sccr(&project.info().name),
                 plot: state
                     .line
@@ -367,6 +398,18 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
     });
     if let Some(note) = &state.tables_note {
         ui.weak(note);
+    }
+    if state.parts_rows > 0 {
+        ui.weak(format!(
+            "{} maker table rows from the parts of the project",
+            state.parts_rows
+        ));
+    }
+    for note in &state.project_notes {
+        ui.colored_label(
+            crate::theme::ui_palette().text_secondary,
+            format!("Not read: {note}"),
+        );
     }
     ui.separator();
     if study.devices.is_empty() {

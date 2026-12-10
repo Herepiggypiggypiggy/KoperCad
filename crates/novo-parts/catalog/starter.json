@@ -98,6 +98,22 @@
       "sources": { "rated_voltage": "maker_datasheet", "breaking_capacity_ka": "maker_datasheet", "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet" }
     },
     {
+      "manufacturer": "Siemens", "order_number": "3UG4513-1BR20", "type_number": "3UG4513",
+      "description": "Phase monitoring relay, phase failure and sequence, 3 x 160 to 690 V AC, 2 changeover contacts",
+      "letter_codes": ["B", "K"], "keywords": ["phase monitor", "monitoring relay", "phase sequence", "3ug4"],
+      "dimensions": { "width_mm": 22.5, "height_mm": 92.0, "depth_mm": 91.0 },
+      "data": { "rated_voltage": "690 V", "input": "3 x 160 to 690 V AC", "power_loss_w": 1.5, "max_ambient_c": 55.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+    },
+    {
+      "manufacturer": "Pilz", "order_number": "777313", "type_number": "PNOZ X3P",
+      "description": "Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 240 V AC/DC",
+      "letter_codes": ["K", "F"], "keywords": ["safety relay", "emergency stop relay", "pnoz", "pilz"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 94.0, "depth_mm": 121.0 },
+      "data": { "rated_voltage": "240 V", "coil_voltage": "24 to 240 V AC/DC", "power_loss_w": 2.5, "max_ambient_c": 55.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "power_loss_w": "estimated", "max_ambient_c": "maker_datasheet" }
+    },
+    {
       "manufacturer": "Siemens", "order_number": "3RU2116-1EB0", "type_number": "3RU2116",
       "description": "Thermal overload relay S00, 2.8 to 4 A, 1 NO + 1 NC",
       "letter_codes": ["F", "B"], "keywords": ["overload", "ol", "thermal overload relay"],

@@ -13,7 +13,6 @@ use super::store;
 use super::verification::{self, Evidence, Record, Row};
 use crate::Severity;
 use crate::protection::coordination::Rule as ProtRule;
-use crate::protection::devices::MakerTables;
 use crate::protection::model::{self, Study};
 use crate::protection::selectivity::Settings;
 
@@ -48,7 +47,8 @@ pub fn device_loss_w(project: &Project) -> f64 {
 pub fn analyse(project: &Project, heat_now: Option<&str>) -> Analysis {
     let ratings = store::read_ratings(project);
     let study = Study::read(project, &project.netlist());
-    let report = study.report(&MakerTables::default(), &Settings::default());
+    let (tables, _) = crate::protection::pairs::project_tables(project);
+    let report = study.report(&tables, &Settings::default());
     let icu_fail = |tag: &str| {
         report.findings.iter().any(|f| {
             f.rule == ProtRule::BreakingCapacity
