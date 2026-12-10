@@ -392,6 +392,9 @@ impl NovoApp {
             self.open_path(&last);
         }
         self.restore_workspace_at_start();
+        if let Some(id) = self.lesson_on_start.take() {
+            self.start_lesson_now(&id);
+        }
     }
 
     /// Runs a model command on the open project the way the editor does:

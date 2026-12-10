@@ -97,6 +97,14 @@ impl NovoApp {
                     "pins_mm": (0..s.pins.len())
                         .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
                         .collect::<Vec<_>>(),
+                    // The designation of each pin (`-K1:A1`) or null, for `click_pin`.
+                    "pin_names": (0..s.pins.len())
+                        .map(|i| {
+                            u16::try_from(i)
+                                .ok()
+                                .and_then(|i| p.pin_designation(novo_core::PinRef::new(s.id, i)))
+                        })
+                        .collect::<Vec<_>>(),
                 })
             })
             .collect();
