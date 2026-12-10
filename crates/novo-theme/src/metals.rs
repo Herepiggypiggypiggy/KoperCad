@@ -126,6 +126,18 @@ pub fn is_level(id: &str) -> bool {
     METALS.iter().any(|m| m.id == id)
 }
 
+
+/// Pale face of the Aluminium tile.
+pub const ALUMINIUM_FACE: egui::Color32 = egui::Color32::from_rgb(0xE4, 0xEC, 0xF1);
+/// Brighter top of the Aluminium tile's sheen.
+pub const ALUMINIUM_SHEEN: egui::Color32 = egui::Color32::from_rgb(0xEA, 0xF6, 0xFD);
+/// Soft shadow under a tile.
+pub const TILE_SHADOW: egui::Color32 = egui::Color32::from_black_alpha(110);
+/// Faint sheen across the Koper tile.
+pub const KOPER_SHEEN: egui::Color32 = egui::Color32::from_rgba_premultiplied(7, 7, 7, 7);
+/// Bright glint at the top of a polished tile.
+pub const GLINT: egui::Color32 = egui::Color32::WHITE;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,14 +158,3 @@ mod tests {
         assert!(a.light_tile && !l.light_tile);
     }
 }
-
-/// Pale face of the Aluminium tile.
-pub const ALUMINIUM_FACE: egui::Color32 = egui::Color32::from_rgb(0xE4, 0xEC, 0xF1);
-/// Brighter top of the Aluminium tile's sheen.
-pub const ALUMINIUM_SHEEN: egui::Color32 = egui::Color32::from_rgb(0xEA, 0xF6, 0xFD);
-/// Soft shadow under a tile.
-pub const TILE_SHADOW: egui::Color32 = egui::Color32::from_black_alpha(110);
-/// Faint sheen across the Koper tile.
-pub const KOPER_SHEEN: egui::Color32 = egui::Color32::from_rgba_premultiplied(7, 7, 7, 7);
-/// Bright glint at the top of a polished tile.
-pub const GLINT: egui::Color32 = egui::Color32::WHITE;
