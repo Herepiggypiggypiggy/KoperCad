@@ -293,4 +293,6 @@ jobs:
             gh release upload experimental --repo "$REPO" --clobber out/canvas-demo.exe
           fi
           # The tag marks main at build time; build-info.json names the exact merged tree.
-          gh release edit experimental --repo "$REPO" --target "$main_sha" --notes-file out/BUILD_INFO.txt
+          # The notes are rewritten on every build, so the standing warning is part of them.
+          { echo "UNSIGNED, UNVERIFIED test builds. KoperCAD-setup.exe (when present) is the installer of the last manual 'Windows installer' run on main, not of this build; it is not code-signed."; echo; cat out/BUILD_INFO.txt; } > out/release-notes.txt
+          gh release edit experimental --repo "$REPO" --target "$main_sha" --notes-file out/release-notes.txt
