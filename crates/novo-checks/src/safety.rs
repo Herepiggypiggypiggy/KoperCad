@@ -19,8 +19,9 @@ use novo_core::{AnyId, DeviceId, DeviceTag, Project, Value};
 use novo_safety::{
     Arch, Category, Combined, Component, Frequency, Kind, PerformanceLevel, Probability, Reset,
     Severity, Sil, SilCombined, SilResult, SilSubsystem, StopCategory, StopFacts, Subsystem,
-    SubsystemResult, channel_mttfd, combine_series, combine_sil_series, lambda_d_from_mttfd,
-    mttfd_from_b10d, operations_per_year, required_pl, stop_findings,
+    SubsystemResult, cat2_max_test_interval_hours, channel_mttfd, combine_series,
+    combine_sil_series, lambda_d_from_mttfd, mttfd_from_b10d, operations_per_year,
+    replace_after_years, required_pl, stop_findings, wear_out_years,
 };
 use serde::{Deserialize, Serialize};
 
@@ -174,6 +175,10 @@ pub struct SafetyFunction {
     /// The stop device stays stopped until reset by hand.
     #[serde(default = "default_true")]
     pub latching: bool,
+    /// The written requirements of the function, compared with the design
+    /// by [`crate::safety_spec::findings`]; `None` until one is started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec: Option<crate::safety_spec::Spec>,
     /// Guard switches or other stop devices on the one input pair (series
     /// connection); 0 or 1 is a device of its own.
     #[serde(default, skip_serializing_if = "is_zero")]
@@ -242,6 +247,7 @@ impl SafetyFunction {
             reset: default_reset(),
             restart_on_reset: false,
             latching: true,
+            spec: None,
             series_devices: 0,
             feedback: None,
             test_interval_days: None,
@@ -549,6 +555,10 @@ pub struct BlockRating {
     pub binding: Vec<String>,
     /// The devices bound in this block.
     pub devices: Vec<DeviceId>,
+    /// Wear-out of each part given by B10d: when to replace it.
+    pub wear_out: Vec<String>,
+    /// Category 2: the longest time between two tests of the test channel, in seconds.
+    pub test_interval_s: Option<f64>,
 }
 
 /// The rating of one function.
@@ -615,8 +625,9 @@ fn sil_block(block: &Block, c1: &[Component], c2: &[Component]) -> SilResult {
     .calculate()
 }
 
-fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
+fn rate_block(project: &Project, block: &Block, nop: f64, demands_per_hour: f64) -> BlockRating {
     let mut binding = Vec::new();
+    let mut wear_out = Vec::new();
     let mut devices = BTreeSet::new();
     let sane = nop.is_finite()
         && nop > 0.0
@@ -636,7 +647,25 @@ fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
                 devices.insert(d);
             }
             match resolve(project, p, nop) {
-                Resolved::Component(c) => out.push(c),
+                Resolved::Component(c) => {
+                    if p.basis == Basis::B10d {
+                        // B10d in cycles follows from MTTFd = B10d / (0.1 nop).
+                        let t10d = wear_out_years(c.mttfd_years * 0.1 * nop, nop);
+                        let replace = replace_after_years(c.mttfd_years * 0.1 * nop, nop);
+                        wear_out.push(if t10d < 20.0 {
+                            format!(
+                                "{}: wear-out {t10d:.1} y, replace after {replace:.1} y (estimate)",
+                                p.name
+                            )
+                        } else {
+                            format!(
+                                "{}: wear-out {t10d:.0} y, replace at 20 y (estimate)",
+                                p.name
+                            )
+                        });
+                    }
+                    out.push(c);
+                }
                 Resolved::NoDevice(tag, 0) => binding.push(format!(
                     "{} part \"{}\" is bound to {tag}, which is not a device in the project",
                     block.role.label(),
@@ -694,16 +723,25 @@ fn rate_block(project: &Project, block: &Block, nop: f64) -> BlockRating {
         sil,
         binding,
         devices: devices.into_iter().collect(),
+        wear_out,
+        test_interval_s: (block.category() == Category::C2)
+            .then(|| cat2_max_test_interval_hours(demands_per_hour) * 3600.0)
+            .filter(|t| t.is_finite()),
     }
 }
 
 /// Rates one function against the project.
 pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
     let nop = f.nop();
+    let demands_per_hour = if f.cycle_s > 0.0 {
+        3600.0 / f.cycle_s
+    } else {
+        0.0
+    };
     let blocks: Vec<BlockRating> = f
         .blocks
         .iter()
-        .map(|b| rate_block(project, b, nop))
+        .map(|b| rate_block(project, b, nop, demands_per_hour))
         .collect();
     let results: Option<Vec<SubsystemResult>> = blocks.iter().map(|b| b.result.clone()).collect();
     // A label the method does not know is not read as a default: nothing is
@@ -782,6 +820,24 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 devices.clone(),
                 format!("Safety function \"{}\": {why}", f.name),
             ));
+        }
+        if let Some(found) = crate::safety_spec::findings(cx.project, &f, &rating) {
+            use crate::safety_spec::Weight;
+            for item in found {
+                let kind = if item.weight == Weight::Conflict && item.text.contains("achieves") {
+                    ProblemKind::SafetyLevelNotMet
+                } else {
+                    ProblemKind::SafetyBinding
+                };
+                out.push(Problem::new(
+                    kind,
+                    devices.clone(),
+                    format!(
+                        "Safety function \"{}\", specification: {}",
+                        f.name, item.text
+                    ),
+                ));
+            }
         }
         if rating.sil_route {
             for (b, r) in rating.blocks.iter().zip(&rating.sil_blocks) {

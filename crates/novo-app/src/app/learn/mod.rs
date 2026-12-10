@@ -1642,6 +1642,16 @@ impl NovoApp {
             .copied()
     }
 
+    /// The anchor ids of every control drawn in this or the last frame.
+    pub(in crate::app) fn learn_anchor_ids(&self) -> Vec<String> {
+        self.learn
+            .anchors
+            .keys()
+            .chain(self.learn.seen.keys())
+            .cloned()
+            .collect()
+    }
+
     /// Where a control was last drawn.
     pub(in crate::app) fn learn_anchor(&self, id: &str) -> Option<egui::Rect> {
         // A control that is folded away or inside a closed menu is pointed

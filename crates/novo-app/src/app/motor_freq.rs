@@ -16,6 +16,7 @@ use novo_drive::induction::{
 use novo_drive::motor::Direction;
 use novo_sim::analog::motor::{Connection, Motor};
 use novo_sim::network::motor_of;
+use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section, switch};
 use novo_theme::tokens;
 
 use super::model_labels::{self, Model};
@@ -34,6 +35,8 @@ pub(crate) struct MotorFreq {
     /// Standstill cooling of a self-ventilated motor, percent of the rated losses.
     cooling_percent: f64,
     show_continuous: bool,
+    /// Run section: solve again whenever an input changes.
+    auto: bool,
     cache: Option<(Key, Result<View, String>)>,
 }
 
@@ -49,6 +52,7 @@ impl Default for MotorFreq {
             max_hz: 100.0,
             cooling_percent: 40.0,
             show_continuous: true,
+            auto: true,
             cache: None,
         }
     }
@@ -221,48 +225,70 @@ impl super::NovoApp {
                     ui.weak("The project has no motor. Place one and give it a power (kW).");
                     return;
                 };
-                controls(ui, state, &motors, &name);
-                let key = Key {
-                    revision: project.revision(),
-                    motor: symbol,
-                    base: (state.base_hz * 10.0) as u32,
-                    boost: (state.boost_v * 10.0) as u32,
-                    quadratic: state.quadratic,
-                    limit: (state.limit_percent * 10.0) as u32,
-                    max_hz: (state.max_hz * 10.0) as u32,
-                    cooling: (state.cooling_percent * 10.0) as u32,
-                };
-                if state.cache.as_ref().is_none_or(|(k, _)| *k != key) {
-                    let params = state.params();
-                    let netlist = project.netlist();
-                    let result = motor_of(project, &netlist, symbol).and_then(|(m, notes)| {
-                        let texts: Vec<String> = notes.into_iter().map(|n| n.text).collect();
-                        compute(&m, &texts, &params)
-                    });
-                    let drafts = match &result {
-                        Err(why) => {
-                            let device = project
-                                .symbol(symbol)
-                                .and_then(|s| s.device())
-                                .map(|d| d.raw().to_string());
-                            vec![super::sim::flags::motor_freq_draft(
-                                &name(symbol),
-                                device,
-                                why,
-                            )]
-                        }
-                        Ok(_) => Vec::new(),
+                sim_section(ui, "motor_freq", SimSection::Setup, true, |ui| {
+                    controls(ui, state, &motors, &name);
+                });
+                sim_section(ui, "motor_freq", SimSection::Run, true, |ui| {
+                    let key = Key {
+                        revision: project.revision(),
+                        motor: symbol,
+                        base: (state.base_hz * 10.0) as u32,
+                        boost: (state.boost_v * 10.0) as u32,
+                        quadratic: state.quadratic,
+                        limit: (state.limit_percent * 10.0) as u32,
+                        max_hz: (state.max_hz * 10.0) as u32,
+                        cooling: (state.cooling_percent * 10.0) as u32,
                     };
-                    super::sim::flags::set_flags(flags_ui, super::sim::flags::MOTOR_FREQ, drafts);
-                    ui.ctx().request_repaint();
-                    state.cache = Some((key, result));
-                }
-                if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
-                    flag_click = Some(c);
-                }
-                if let Some(Ok(view)) = state.cache.as_ref().map(|(_, r)| r) {
-                    show(ui, view, state.show_continuous, state.cooling_percent);
-                }
+                    let stale = state.cache.as_ref().is_none_or(|(k, _)| *k != key);
+                    let out =
+                        sim_run_bar(ui, "Run", None, Some(&mut state.auto), SimRunState::Idle);
+                    if out.run || state.cache.is_none() || (stale && state.auto) {
+                        let params = state.params();
+                        let netlist = project.netlist();
+                        let result = motor_of(project, &netlist, symbol).and_then(|(m, notes)| {
+                            let texts: Vec<String> = notes.into_iter().map(|n| n.text).collect();
+                            compute(&m, &texts, &params)
+                        });
+                        let drafts = match &result {
+                            Err(why) => {
+                                let device = project
+                                    .symbol(symbol)
+                                    .and_then(|s| s.device())
+                                    .map(|d| d.raw().to_string());
+                                vec![super::sim::flags::motor_freq_draft(
+                                    &name(symbol),
+                                    device,
+                                    why,
+                                )]
+                            }
+                            Ok(_) => Vec::new(),
+                        };
+                        super::sim::flags::set_flags(
+                            flags_ui,
+                            super::sim::flags::MOTOR_FREQ,
+                            drafts,
+                        );
+                        ui.ctx().request_repaint();
+                        state.cache = Some((key, result));
+                    } else if stale {
+                        ui.label(
+                            egui::RichText::new("Out of date: press Run")
+                                .small()
+                                .color(crate::theme::ui_palette().text_secondary),
+                        );
+                    }
+                });
+                sim_section(ui, "motor_freq", SimSection::Result, true, |ui| {
+                    if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
+                        flag_click = Some(c);
+                    }
+                    if let Some(Ok(view)) = state.cache.as_ref().map(|(_, r)| r) {
+                        show(ui, view, state.show_continuous, state.cooling_percent);
+                    }
+                });
+                sim_section(ui, "motor_freq", SimSection::Display, true, |ui| {
+                    switch(ui, &mut state.show_continuous, "Self-ventilated limit");
+                });
             });
         if flag_click.is_some() {
             self.wb.flags.open = flag_click;
@@ -330,7 +356,6 @@ fn controls(
                 .range(10.0..=400.0)
                 .unit("Hz top"),
         );
-        ui.checkbox(&mut state.show_continuous, "Self-ventilated limit");
         if state.show_continuous {
             ui.add(
                 novo_theme::kit::NumberField::new(&mut state.cooling_percent)
