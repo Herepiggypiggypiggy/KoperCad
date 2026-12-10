@@ -257,6 +257,7 @@ pub const DRAWER_TOOLBARS: &[(&str, &[&str])] = &[
             "terminal.set_jumper",
             "terminal.order_up",
             "terminal.order_down",
+            "terminal.rename_strip",
             "terminal.style",
             "terminal.restore_declined",
         ],

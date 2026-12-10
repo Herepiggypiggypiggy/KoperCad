@@ -1,0 +1,120 @@
+@title Showcase: clean 3D cabinet slow turn
+@area 3D
+@sizes 2560x1440
+@slow
+@env KOPERCAD_MENU_NAMES=1
+open qa/fixtures/showcase-airflow-cabinet.novo
+wait 20
+click_text 3D #1
+wait 60
+click_text Layers
+wait 10
+click_text "Warning triangles"
+wait 10
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 10
+click 2350 257
+wait 10
+click_text "Tag labels"
+wait 10
+shot prefs
+click_text Done
+wait 20
+move 300 1300
+wait 10
+shot start
+wait 10
+drag 300 700 314 700 4 right
+wait 1
+shot t00
+drag 300 700 314 700 4 right
+wait 1
+shot t01
+drag 300 700 314 700 4 right
+wait 1
+shot t02
+drag 300 700 314 700 4 right
+wait 1
+shot t03
+drag 300 700 314 700 4 right
+wait 1
+shot t04
+drag 300 700 314 700 4 right
+wait 1
+shot t05
+drag 300 700 314 700 4 right
+wait 1
+shot t06
+drag 300 700 314 700 4 right
+wait 1
+shot t07
+drag 300 700 314 700 4 right
+wait 1
+shot t08
+drag 300 700 314 700 4 right
+wait 1
+shot t09
+drag 300 700 314 700 4 right
+wait 1
+shot t10
+drag 300 700 314 700 4 right
+wait 1
+shot t11
+drag 300 700 314 700 4 right
+wait 1
+shot t12
+drag 300 700 314 700 4 right
+wait 1
+shot t13
+drag 300 700 314 700 4 right
+wait 1
+shot t14
+drag 314 700 300 700 4 right
+wait 1
+shot t15
+drag 314 700 300 700 4 right
+wait 1
+shot t16
+drag 314 700 300 700 4 right
+wait 1
+shot t17
+drag 314 700 300 700 4 right
+wait 1
+shot t18
+drag 314 700 300 700 4 right
+wait 1
+shot t19
+drag 314 700 300 700 4 right
+wait 1
+shot t20
+drag 314 700 300 700 4 right
+wait 1
+shot t21
+drag 314 700 300 700 4 right
+wait 1
+shot t22
+drag 314 700 300 700 4 right
+wait 1
+shot t23
+drag 314 700 300 700 4 right
+wait 1
+shot t24
+drag 314 700 300 700 4 right
+wait 1
+shot t25
+drag 314 700 300 700 4 right
+wait 1
+shot t26
+drag 314 700 300 700 4 right
+wait 1
+shot t27
+drag 314 700 300 700 4 right
+wait 1
+shot t28
+drag 314 700 300 700 4 right
+wait 1
+shot t29
