@@ -1026,6 +1026,11 @@ letters = ["T"]
 names = ["three phase transformer", "3 phase transformer", "transformer 3 phase", "driefasentransformator", "transformator 3 fase", "drehstromtransformator", "dreiphasentransformator", "drehstromtrafo"]
 
 [[entry]]
+symbol = "transformers/autotransformer_3ph"
+letters = ["T"]
+names = ["three phase autotransformer", "3 phase autotransformer", "autotransformer", "starting autotransformer", "driefasen spaartransformator", "spaartransformator", "drehstrom spartransformator", "spartransformator"]
+
+[[entry]]
 symbol = "transformers/transformer_3ph_coil"
 letters = ["T"]
 names = ["three phase transformer coil style", "3 phase transformer coil style", "driefasentransformator spoelvorm", "drehstromtransformator spulenform"]
