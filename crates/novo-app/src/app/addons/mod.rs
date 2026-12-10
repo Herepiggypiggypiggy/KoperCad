@@ -12,6 +12,7 @@
 use super::flags::shell::inline_flag;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
+use std::time::Duration;
 
 use eframe::egui;
 use novo_addons::layout::{PanelLayout, Role, Widget};
@@ -30,6 +31,7 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod catalogue_net;
 pub(in crate::app) mod look;
 mod panel_widgets;
 
@@ -82,6 +84,19 @@ pub(super) struct Manager {
     /// The add-on whose data in the open project is waiting for a second click to be removed.
     confirm_data: Option<String>,
     pub(super) notice: Option<(Tone, String)>,
+    catalogue: Shelf,
+    /// Add-on ids the catalogue offered that a download is running for.
+    downloading: Option<std::sync::mpsc::Receiver<Result<Vec<u8>, String>>>,
+}
+
+/// What the catalogue (the "Available" list) holds. Nothing is fetched until Refresh is pressed.
+#[derive(Default)]
+enum Shelf {
+    #[default]
+    Idle,
+    Loading(std::sync::mpsc::Receiver<Result<novo_addons::catalogue::Catalogue, String>>),
+    Ready(novo_addons::catalogue::Catalogue),
+    Failed(String),
 }
 
 /// The install prompt: what the file is and what it asks for.
@@ -514,6 +529,7 @@ impl NovoApp {
             self.begin_install(path);
         }
 
+        self.poll_catalogue(ctx);
         let mut manager = self.wb.addons.manager.take().expect("checked above");
         let mut open = true;
         let mut actions: Vec<Act> = Vec::new();
@@ -582,6 +598,28 @@ impl NovoApp {
             Act::Pick(update_of) => {
                 if let Some(path) = pick_package() {
                     self.begin_install_for(path, update_of);
+                }
+                return;
+            }
+            Act::Refresh => {
+                if let Some(m) = &mut self.wb.addons.manager {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || {
+                        let _ = tx.send(catalogue_net::fetch_index());
+                    });
+                    m.catalogue = Shelf::Loading(rx);
+                    m.notice = None;
+                }
+                return;
+            }
+            Act::Fetch(entry) => {
+                if let Some(m) = &mut self.wb.addons.manager {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || {
+                        let _ = tx.send(catalogue_net::download(&entry));
+                    });
+                    m.downloading = Some(rx);
+                    m.notice = None;
                 }
                 return;
             }
@@ -691,6 +729,61 @@ impl NovoApp {
             .set
             .get(id)
             .map_or_else(|| id.to_owned(), |e| e.display_name().to_owned())
+    }
+
+    /// Collects the answers of the catalogue threads; a finished download goes to the install
+    /// prompt like a file the person picked.
+    fn poll_catalogue(&mut self, ctx: &egui::Context) {
+        let mut downloaded: Option<Vec<u8>> = None;
+        let Some(m) = &mut self.wb.addons.manager else {
+            return;
+        };
+        if let Shelf::Loading(rx) = &m.catalogue {
+            match rx.try_recv() {
+                Ok(Ok(c)) => m.catalogue = Shelf::Ready(c),
+                Ok(Err(e)) => m.catalogue = Shelf::Failed(e),
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint_after(Duration::from_millis(150))
+                }
+                Err(_) => m.catalogue = Shelf::Failed("The catalogue check stopped".into()),
+            }
+        }
+        if let Some(rx) = &m.downloading {
+            match rx.try_recv() {
+                Ok(Ok(bytes)) => {
+                    downloaded = Some(bytes);
+                    m.downloading = None;
+                }
+                Ok(Err(e)) => {
+                    m.notice = Some((Tone::Error, e));
+                    m.downloading = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint_after(Duration::from_millis(150))
+                }
+                Err(_) => {
+                    m.notice = Some((Tone::Error, "The download stopped".into()));
+                    m.downloading = None;
+                }
+            }
+        }
+        if let Some(bytes) = downloaded {
+            // Kept under the add-on folder's sibling so a failed install leaves nothing in it.
+            let dir = addons_dir()
+                .and_then(|d| d.parent().map(|p| p.join("downloads")))
+                .unwrap_or_else(std::env::temp_dir);
+            let name = format!("catalogue-{}.kcaddon", std::process::id());
+            let path = dir.join(name);
+            match std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &bytes)) {
+                Ok(()) => self.begin_install_for(path, None),
+                Err(e) => {
+                    if let Some(m) = &mut self.wb.addons.manager {
+                        m.notice =
+                            Some((Tone::Error, format!("The download could not be saved: {e}")));
+                    }
+                }
+            }
+        }
     }
 
     /// Reads a package and shows the install prompt.
@@ -872,6 +965,10 @@ enum Act {
     /// Choose a file; `Some(id)` when it must be an update of that add-on.
     Pick(Option<String>),
     Select(String),
+    /// Ask the catalogue for its list.
+    Refresh,
+    /// Download this catalogue add-on, then show the install prompt.
+    Fetch(Box<novo_addons::catalogue::Entry>),
     Install {
         path: PathBuf,
         accept: bool,
@@ -1007,7 +1104,7 @@ fn manager_ui(
         );
         super::window_help::note(
             ui,
-            "Extra features you install from a file, without leaving the program. An add-on is a file ending in .kcaddon: install one with the button or drop it on this window. Nothing is installed for you and nothing is sent anywhere. Without a profile folder add-ons cannot be kept.",
+            "Extra features. Install one from the catalogue (Refresh, then Install), from a .kcaddon file with the button, or drop the file on this window. Nothing is installed for you. The program contacts the catalogue only when you press Refresh or Install. Without a profile folder add-ons cannot be kept.",
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_enabled_ui(can_store, |ui| {
@@ -1137,7 +1234,82 @@ fn list_ui(
             }
         });
     ui.add_space(space::S);
+    available_ui(ui, m, set, actions);
     kept_ui(ui, m, kept, actions);
+}
+
+/// "Available": the catalogue's add-ons that are not installed. Nothing is fetched until the
+/// person presses Refresh.
+fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Vec<Act>) {
+    let p = crate::theme::ui_palette();
+    ui.separator();
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new("Available").color(p.text_primary));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let busy = matches!(m.catalogue, Shelf::Loading(_));
+            ui.add_enabled_ui(!busy, |ui| {
+                if ui.button("Refresh").clicked() {
+                    actions.push(Act::Refresh);
+                }
+            });
+        });
+    });
+    match &m.catalogue {
+        Shelf::Idle => {
+            ui.weak("Press Refresh to look at the catalogue.");
+        }
+        Shelf::Loading(_) => {
+            ui.weak("Looking...");
+        }
+        Shelf::Failed(e) => {
+            ui.colored_label(p.text_secondary, e);
+        }
+        Shelf::Ready(c) => {
+            let app = Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_default();
+            let offers: Vec<_> = c
+                .offers(app)
+                .into_iter()
+                .filter(|e| set.get(&e.id).is_none())
+                .collect();
+            if offers.is_empty() {
+                ui.weak("Nothing new in the catalogue.");
+            }
+            for e in offers {
+                let missing: Vec<&str> = e
+                    .requires_addons
+                    .iter()
+                    .filter(|d| set.get(d).is_none())
+                    .map(String::as_str)
+                    .collect();
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
+                    ui.label(
+                        egui::RichText::new(format!("{} {}", e.name, e.version))
+                            .color(p.text_primary),
+                    )
+                    .on_hover_text(&e.description);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let busy = m.downloading.is_some();
+                        ui.add_enabled_ui(!busy, |ui| {
+                            let r = ui.button("Install");
+                            let r = if missing.is_empty() {
+                                r
+                            } else {
+                                r.on_hover_text(format!("Also needs: {}", missing.join(", ")))
+                            };
+                            if r.clicked() {
+                                actions.push(Act::Fetch(Box::new(e.clone())));
+                            }
+                        });
+                    });
+                });
+            }
+            for s in c.skipped.iter().take(2) {
+                ui.weak(format!("Left out: {s}"));
+            }
+        }
+    }
+    ui.add_space(space::S);
 }
 
 fn kept_height(kept: &[Kept]) -> f32 {
