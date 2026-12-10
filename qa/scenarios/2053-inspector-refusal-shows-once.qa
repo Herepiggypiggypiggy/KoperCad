@@ -6,8 +6,11 @@ open qa/fixtures/cabinet-cooler-layout.novo
 wait 30
 click_text Cabinet #1
 wait 20
-click 620 362
+click 618 346
 wait 10
+# The Inspector opens in the right dock; float it so the fields sit where this scenario clicks.
+click_text "Float this panel"
+wait 20
 click 1155 543
 key ctrl+a
 text 1.5
