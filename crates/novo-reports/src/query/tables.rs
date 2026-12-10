@@ -291,8 +291,21 @@ fn terminals(project: &Project) -> Table {
             ("level", "Level"),
             ("jumper", "Jumper"),
             ("order_number", "Part"),
+            ("block", "Block"),
         ],
     );
+    // Physical blocks, worked out once per strip.
+    let mut block_of: std::collections::HashMap<novo_core::TerminalId, String> =
+        std::collections::HashMap::new();
+    let strips: std::collections::BTreeSet<_> = project.terminals().map(|t| t.strip).collect();
+    for strip in strips {
+        for b in novo_terminals::blocks(project, strip) {
+            let name = b.designation(project);
+            for t in &b.terminals {
+                block_of.insert(*t, name.clone());
+            }
+        }
+    }
     let mut all: Vec<_> = project.terminals().collect();
     all.sort_by(|a, b| {
         let tag = |t: &novo_core::Terminal| project.device(t.strip).map(|d| d.tag.clone());
@@ -319,6 +332,8 @@ fn terminals(project: &Project) -> Table {
                 t.part
                     .and_then(|p| project.part(p))
                     .map_or(QValue::Null, |p| QValue::text(p.order_number.clone())),
+                // The physical block this clamp sits in, e.g. `1-3`.
+                block_of.get(&t.id).map_or(QValue::Null, QValue::text),
             ],
             vec![t.id.into()],
         );
