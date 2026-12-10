@@ -230,3 +230,139 @@ def star_delta_devices(s, n, desc):
     s.device(f"{s.plant}+FLD-M{n}", desc, article="MOTOR-11KW-4P-IE3")
     for t, d, key in ((f"S{n}1", "stop", "stop"), (f"S{n}2", "start", "start"), (f"H{n}", "running", "lamp")):
         s.device(s.tag(t), f"{desc} {d}", catalog=CAT[key])
+
+
+# -- PLC and I/O section (drawn like examples/bottle-filling-line: CPU, cards, channels per page) -------
+def plc_articles(s: Spec):
+    s.article("PLC-CPU-24VDC", "PLC CPU 24 V DC, Ethernet, serial fieldbus", (45, 100, 75), 6.0,
+              {"max_ambient_c": 60.0})
+    s.article("MCB-1P-C2-DC", "Miniature circuit breaker 1 pole, C 2 A, 24 V DC", (18, 90, 70), 1.0,
+              {"max_ambient_c": 60.0, "poles": 1.0, "rated_current_a": 2.0})
+    for aid, desc in (("FLOAT-NC-10M", "Float switch, 1 NC, 10 m cable"),
+                      ("PS-NC-6BAR", "Pressure switch 0.5 to 6 bar, 1 NC"),
+                      ("FLOW-SWITCH-NC", "Flow switch, 1 NC"),
+                      ("TRANSMITTER-420MA", "Process transmitter 4 to 20 mA, 2 wire, 24 V DC"),
+                      ("VALVE-SOLENOID-24V", "Solenoid valve coil 24 V DC, 3 W"),
+                      ("LAMP-22MM-RED-24V", "Signal lamp 22 mm, red, 24 V DC")):
+        s.article(aid, desc, (30, 30, 60), 0.0 if "LAMP" not in aid and "VALVE" not in aid else 0.5, {"max_ambient_c": 60.0})
+
+
+def plc_section(s, feedback):
+    """CPU, two digital input cards (pump running feedback from the contactors of other sections, field switches),
+    a digital output card and an analog input card, each channel drawn to its device. `feedback` lists
+    (contactor tag, description) of up to 16 feeders."""
+    for pot in ("+24V.PLC", "+24V.IN", "+24V.OUT"):
+        s.potential(pot, "dc_positive")
+    for pot in ("BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"):
+        s.potential(pot, "signal")
+    # the 24 V branches
+    page = s.page("24 V branches for the PLC")
+    for i, (pot, desc) in enumerate((("+24V.PLC", "CPU"), ("+24V.IN", "inputs"), ("+24V.OUT", "outputs"))):
+        x = 40.0 + 24 * i
+        f = s.feed(page, "+24V", (x, 24.0))
+        q = s.sym(page, "iec/protection/mcb_1p", (x, 52.0), s.tag(f"Q10{i + 1}"))
+        o = s.feed(page, pot, (x, 92.0), down=True)
+        s.wire(page, f"{f}:1", f"{q}:1", 1.5)
+        s.wire(page, f"{q}:2", f"{o}:1", 1.5)
+        s.device(s.tag(f"Q10{i + 1}"), f"24 V branch: {desc}", article="MCB-1P-C2-DC")
+    # CPU and card supplies
+    page = s.page("PLC and cards")
+    x2 = s.strip(2)
+    f1 = s.feed(page, "+24V.PLC", (40.0, 24.0))
+    f2 = s.feed(page, "0V", (48.0, 24.0))
+    f3 = s.feed(page, "PE", (56.0, 24.0), pe=True)
+    cpu = s.sym(page, "iec/plc/cpu", (40.0, 60.0), s.tag("A1"))
+    s.wire(page, f"{f1}:1", f"{cpu}:L+", 1.5)
+    s.wire(page, f"{f2}:1", f"{cpu}:M", 1.5)
+    s.wire(page, f"{f3}:1", f"{cpu}:PE", 1.5)
+    for i, (pin, name, pot) in enumerate((("A", "A", "BUS.A"), ("B", "B", "BUS.B"), ("SH", "SH", "BUS.SH"))):
+        t = s.term(page, x2, name, (40.0 + 8 * i, 112.0))
+        d = s.feed(page, pot, (40.0 + 8 * i, 140.0), down=True)
+        s.wire(page, f"{cpu}:{pin}", f"{t}:1", 0.75)
+        s.wire(page, f"{t}:2", f"{d}:1", 0.75)
+    e1 = s.feed(page, "ETH1", (96.0, 60.0))
+    e2 = s.feed(page, "ETH2", (96.0, 72.0))
+    s.wire(page, f"{cpu}:P1", f"{e1}:1", 0.75, [(88.0, 72.0), (88.0, 66.0), (96.0, 66.0)])
+    s.wire(page, f"{cpu}:P2", f"{e2}:1", 0.75, [(88.0, 80.0), (88.0, 78.0), (96.0, 78.0)])
+    cards = (("A2", "Digital input card 1: pump running", "DI16", "PLC-DI16-24VDC",
+              "Digital input card, 16 channels, 24 V DC", 2.0, "+24V.IN"),
+             ("A3", "Digital input card 2: field switches", "DI8", "PLC-DI8-24VDC",
+              "Digital input card, 8 channels, 24 V DC", 1.5, "+24V.IN"),
+             ("A4", "Digital output card", "DQ8", "PLC-DQ8-24VDC",
+              "Digital output card, 8 channels, 24 V DC, 0.5 A", 3.0, "+24V.OUT"),
+             ("A5", "Analog input card", "AI4", "PLC-AI4-420MA",
+              "Analog input card, 4 channels, 4 to 20 mA", 2.0, "+24V.IN"))
+    for i, (tg, desc, ch, order, pdesc, loss, pot) in enumerate(cards):
+        x = 150.0 + 40 * i
+        a = s.feed(page, pot, (x, 24.0))
+        b = s.feed(page, "0V", (x + 8, 24.0))
+        ps = s.sym(page, "iec/plc/power_supply", (x, 56.0), s.tag(tg))
+        s.wire(page, f"{a}:1", f"{ps}:L+", 1.0)
+        s.wire(page, f"{b}:1", f"{ps}:M", 1.0)
+        s.plc_card(s.tag(tg), desc, ch, order, pdesc, loss, i + 1)
+    s.device(s.tag("A1"), "PLC CPU", article="PLC-CPU-24VDC")
+    card = lambda tg: s.tag(tg)
+
+    # A2: pump running feedback, an auxiliary contact of the line contactor of each feeder (other sections)
+    n_fb = len(feedback)
+    for pg in range(0, n_fb, 8):
+        page = s.page(f"Digital inputs: pump running {pg // 8 + 1}")
+        for j, (ktag, desc) in enumerate(feedback[pg:pg + 8]):
+            x = 40.0 + 36 * j
+            f = s.feed(page, "+24V.IN", (x, 24.0))
+            k = s.sym(page, "iec/contacts/no", (x, 44.0), ktag)
+            ch = s.channel(page, card("A2"), f"DI {pg + j}", "iec/plc/digital_input", (x, 76.0))
+            s.wire(page, f"{f}:1", f"{k}:33", 0.75)
+            s.wire(page, f"{k}:34", f"{ch}:1", 0.75)
+    # A3: field switches on terminals
+    x1 = s.strip(1)
+    page = s.page("Digital inputs: field switches")
+    kinds = ["float_nc", "float_nc", "float_nc", "pressure_nc", "pressure_nc", "flow_nc", "flow_nc", "float_nc"]
+    arts = {"float_nc": "FLOAT-NC-10M", "pressure_nc": "PS-NC-6BAR", "flow_nc": "FLOW-SWITCH-NC"}
+    names = ["Raw water tank low", "Process tank low", "Process tank high", "Header pressure low",
+             "Blower air pressure", "Raw water flow", "Process flow", "Sump high"]
+    for j, kind in enumerate(kinds):
+        x = 40.0 + 36 * j
+        tg = s.tag(f"B{j + 1}")
+        f = s.feed(page, "+24V.IN", (x, 24.0))
+        t1 = s.term(page, x1, f"B{j + 1}.1", (x, 44.0))
+        b = s.sym(page, f"iec/sensors/{kind}", (x, 72.0), tg)
+        t2 = s.term(page, x1, f"B{j + 1}.2", (x, 108.0))
+        ch = s.channel(page, card("A3"), f"DI {j}", "iec/plc/digital_input", (x, 132.0))
+        s.wire(page, f"{f}:1", f"{t1}:1", 0.75)
+        s.wire(page, f"{t1}:2", f"{b}:21", 0.75)
+        s.wire(page, f"{b}:22", f"{t2}:1", 0.75)
+        s.wire(page, f"{t2}:2", f"{ch}:1", 0.75)
+        s.device(tg, names[j], article=arts[kind])
+    # A4: valves and lamps
+    page = s.page("Digital outputs")
+    outs = [("iec/coils/solenoid_valve", "Y", "A1", "A2", "VALVE-SOLENOID-24V", f"Dosing valve {i}") for i in range(1, 5)] + \
+           [("iec/signalling/lamp_red", "H", "X1", "X2", "LAMP-22MM-RED-24V", d)
+            for d in ("Raw water alarm", "Process alarm", "Blower alarm", "Common fault")]
+    cnt = {"Y": 0, "H": 0}
+    for j, (sym, letter, p1, p2, art, desc) in enumerate(outs):
+        x = 40.0 + 36 * j
+        cnt[letter] += 1
+        tg = s.tag(f"{letter}{cnt[letter]}")
+        ch = s.channel(page, card("A4"), f"DQ {j}", "iec/plc/digital_output", (x, 40.0))
+        c = s.sym(page, sym, (x, 64.0), tg)
+        z = s.feed(page, "0V", (x, 100.0), down=True)
+        s.wire(page, f"{c}:{p1}", f"{ch}:1", 0.75)
+        s.wire(page, f"{c}:{p2}", f"{z}:1", 0.75)
+        s.device(tg, desc, article=art)
+    # A5: four transmitters
+    page = s.page("Analog inputs")
+    tnames = ["Raw water level", "Process tank level", "Header pressure", "Blower air flow"]
+    for j in range(4):
+        x = 60.0 + 80 * j
+        tg = s.tag(f"B{9 + j}")
+        f = s.feed(page, "+24V.IN", (x, 24.0))
+        tp = s.term(page, x1, f"B{9 + j}+", (x, 44.0))
+        tr = s.sym(page, "iec/sensors/transmitter", (x, 76.0), tg)
+        tm = s.term(page, x1, f"B{9 + j}-", (x + 24, 100.0))
+        ch = s.channel(page, card("A5"), f"AI {j}", "iec/plc/analog_input", (x + 24, 124.0))
+        s.wire(page, f"{f}:1", f"{tp}:1", 0.75)
+        s.wire(page, f"{tp}:2", f"{tr}:+", 0.75)
+        s.wire(page, f"{tr}:-", f"{tm}:1", 0.75, [(x + 8, 68.0), (x + 24, 68.0)])
+        s.wire(page, f"{tm}:2", f"{ch}:1", 0.75)
+        s.device(tg, tnames[j], article="TRANSMITTER-420MA")

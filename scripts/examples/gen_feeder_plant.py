@@ -64,7 +64,7 @@ PRESETS = {
         name="Process site (example)", plant="=PRS", ik_ka=50.0, switch="SD-3P-400A", switch_a=400,
         supply_mm2=120.0, supply_cable="CABLE-5G120",
         description="A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V "
-        "supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all (raw water and process pumps and blowers on "
+        "supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on "
         "frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own "
         "enclosure (+CAB1 to +CAB9), sized from its parts, heat-checked and given its own cable entries and busbar; one "
         "emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter "
@@ -78,7 +78,8 @@ PRESETS = {
                   ("+CAB6", "Mixers and scrapers", [DOL4(8, "Mixer", 40.0)]),
                   ("+CAB7", "Conveyors", [DOL22(8, "Conveyor", 52.0)]),
                   ("+CAB8", "Fans and utilities", [DOL4(4, "Extraction fan", 32.0), DOL22(4, "Utility drive", 24.0)]),
-                  ("+CAB9", "Large motors, star-delta", [SD11(3, "Compressor", 26.0)])]),
+                  ("+CAB9", "Large motors, star-delta", [SD11(3, "Compressor", 26.0)]),
+                  ("+CAB10", "PLC and I/O", "plc")]),
 }
 
 
@@ -181,11 +182,16 @@ def main_sections(preset, out):
     n = 11
     bay = 0
     sd = []
+    ktags = []  # line contactors of the drive feeders, for the PLC running feedback
     feeders = []
     sections = []
     for loc, title, groups in p["sections"]:
         s.cur = s.plant + loc
         sections.append((loc, title))
+        if groups == "plc":
+            F.plc_articles(s)
+            F.plc_section(s, ktags[:16])
+            continue
         x1 = s.strip(1)
         mine = []
         for count, kind, name, mp, kont, motor, cab, drive, mm2m, length in groups:
@@ -201,6 +207,8 @@ def main_sections(preset, out):
             for j, (f, k) in enumerate(group):
                 kind, name, mp, kont, motor, cab, drive, mm2m, length = f
                 m = n + k
+                if kind == "vfd":
+                    ktags.append((s.tag(f"K{m}"), name))
                 mm2_in = 2.5 if mm2m < 4 else 6.0
                 if kind == "stardelta":
                     cable, cores, shields = F.star_delta_power(s, page, 40.0, m, x1, mm2m)
@@ -240,7 +248,9 @@ def main_sections(preset, out):
     for k, v in p.get("cabinet", {}).items():
         cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
     for loc, title in sections:
-        cab += f'\n[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\nbusbar_a = 250.0\n'
+        cab += f'\n[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\n'
+        if title != "PLC and I/O":
+            cab += "busbar_a = 250.0\n"
     s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
     write_walkthrough(out, feeders)
     if sd:
