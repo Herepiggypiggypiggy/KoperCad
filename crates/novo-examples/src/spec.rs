@@ -818,6 +818,18 @@ pub mod embedded {
         .expect("the embedded site cabinet spec parses (checked by a test)")
     }
 
+    /// The process site example: seven sections, 48 motors, 24 on drives.
+    pub fn process_site() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/process-site/example.toml"),
+            devices: include_str!("../../../examples/process-site/devices.toml"),
+            drawing: include_str!("../../../examples/process-site/drawing.toml"),
+            wiring: include_str!("../../../examples/process-site/wiring.toml"),
+            cabinet: include_str!("../../../examples/process-site/cabinet.toml"),
+        })
+        .expect("the embedded process site spec parses (checked by a test)")
+    }
+
     /// The overhead crane cabinet example.
     pub fn crane_cabinet() -> Spec {
         Spec::parse(&SpecSources {

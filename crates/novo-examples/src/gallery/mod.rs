@@ -14,6 +14,7 @@ pub mod hall;
 pub mod kit;
 pub mod mcc;
 pub mod plc;
+pub mod process_site;
 pub mod pump;
 pub mod site;
 pub mod template;

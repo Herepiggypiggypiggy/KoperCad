@@ -1,0 +1,250 @@
+schema = 1
+id = "process-site"
+name = "Process site (example)"
+description = "A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and six feeder sections of eight motors each, 48 motors in all (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
+plant = "=PRS"
+cabinet = "+CAB1"
+supply_v = 400.0
+short_circuit_ka = 50.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PRS+CAB1"
+
+[[page]]
+name = "2"
+title = "Raw water pumps: power 1"
+structure = "=PRS+CAB2"
+
+[[page]]
+name = "3"
+title = "Raw water pumps: power 2"
+structure = "=PRS+CAB2"
+
+[[page]]
+name = "4"
+title = "Raw water pumps: power 3"
+structure = "=PRS+CAB2"
+
+[[page]]
+name = "5"
+title = "Raw water pumps: control 1"
+structure = "=PRS+CAB2"
+
+[[page]]
+name = "6"
+title = "Raw water pumps: control 2"
+structure = "=PRS+CAB2"
+
+[[page]]
+name = "7"
+title = "Raw water pumps: control 3"
+structure = "=PRS+CAB2"
+
+[[page]]
+name = "8"
+title = "Process pumps: power 1"
+structure = "=PRS+CAB3"
+
+[[page]]
+name = "9"
+title = "Process pumps: power 2"
+structure = "=PRS+CAB3"
+
+[[page]]
+name = "10"
+title = "Process pumps: power 3"
+structure = "=PRS+CAB3"
+
+[[page]]
+name = "11"
+title = "Process pumps: control 1"
+structure = "=PRS+CAB3"
+
+[[page]]
+name = "12"
+title = "Process pumps: control 2"
+structure = "=PRS+CAB3"
+
+[[page]]
+name = "13"
+title = "Process pumps: control 3"
+structure = "=PRS+CAB3"
+
+[[page]]
+name = "14"
+title = "Blowers: power 1"
+structure = "=PRS+CAB4"
+
+[[page]]
+name = "15"
+title = "Blowers: power 2"
+structure = "=PRS+CAB4"
+
+[[page]]
+name = "16"
+title = "Blowers: power 3"
+structure = "=PRS+CAB4"
+
+[[page]]
+name = "17"
+title = "Blowers: control 1"
+structure = "=PRS+CAB4"
+
+[[page]]
+name = "18"
+title = "Blowers: control 2"
+structure = "=PRS+CAB4"
+
+[[page]]
+name = "19"
+title = "Blowers: control 3"
+structure = "=PRS+CAB4"
+
+[[page]]
+name = "20"
+title = "Mixers and scrapers: power 1"
+structure = "=PRS+CAB5"
+
+[[page]]
+name = "21"
+title = "Mixers and scrapers: power 2"
+structure = "=PRS+CAB5"
+
+[[page]]
+name = "22"
+title = "Mixers and scrapers: power 3"
+structure = "=PRS+CAB5"
+
+[[page]]
+name = "23"
+title = "Mixers and scrapers: control 1"
+structure = "=PRS+CAB5"
+
+[[page]]
+name = "24"
+title = "Mixers and scrapers: control 2"
+structure = "=PRS+CAB5"
+
+[[page]]
+name = "25"
+title = "Mixers and scrapers: control 3"
+structure = "=PRS+CAB5"
+
+[[page]]
+name = "26"
+title = "Conveyors: power 1"
+structure = "=PRS+CAB6"
+
+[[page]]
+name = "27"
+title = "Conveyors: power 2"
+structure = "=PRS+CAB6"
+
+[[page]]
+name = "28"
+title = "Conveyors: power 3"
+structure = "=PRS+CAB6"
+
+[[page]]
+name = "29"
+title = "Conveyors: control 1"
+structure = "=PRS+CAB6"
+
+[[page]]
+name = "30"
+title = "Conveyors: control 2"
+structure = "=PRS+CAB6"
+
+[[page]]
+name = "31"
+title = "Conveyors: control 3"
+structure = "=PRS+CAB6"
+
+[[page]]
+name = "32"
+title = "Fans and utilities: power 1"
+structure = "=PRS+CAB7"
+
+[[page]]
+name = "33"
+title = "Fans and utilities: power 2"
+structure = "=PRS+CAB7"
+
+[[page]]
+name = "34"
+title = "Fans and utilities: power 3"
+structure = "=PRS+CAB7"
+
+[[page]]
+name = "35"
+title = "Fans and utilities: control 1"
+structure = "=PRS+CAB7"
+
+[[page]]
+name = "36"
+title = "Fans and utilities: control 2"
+structure = "=PRS+CAB7"
+
+[[page]]
+name = "37"
+title = "Fans and utilities: control 3"
+structure = "=PRS+CAB7"
+
+[[strip]]
+tag = "=PRS+CAB1-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PRS+CAB2-X1"
+blocks = 40
+
+[[strip]]
+tag = "=PRS+CAB3-X1"
+blocks = 40
+
+[[strip]]
+tag = "=PRS+CAB4-X1"
+blocks = 40
+
+[[strip]]
+tag = "=PRS+CAB5-X1"
+blocks = 32
+
+[[strip]]
+tag = "=PRS+CAB6-X1"
+blocks = 32
+
+[[strip]]
+tag = "=PRS+CAB7-X1"
+blocks = 32
