@@ -391,11 +391,17 @@ fn block_cell(ui: &mut egui::Ui, row: &novo_terminals::Row) {
             let levels = b
                 .levels
                 .iter()
-                .map(|l| {
+                .zip(&b.pin_names)
+                .map(|(l, p)| {
+                    let pins = std::iter::once(p.feed.as_str())
+                        .filter(|f| !f.is_empty())
+                        .chain(p.outputs.iter().map(String::as_str))
+                        .collect::<Vec<_>>()
+                        .join(" ");
                     if l.label.is_empty() {
-                        format!("{} in, {} out", l.inputs, l.outputs)
+                        pins
                     } else {
-                        format!("{}: {} in, {} out", l.label, l.inputs, l.outputs)
+                        format!("{}: {pins}", l.label)
                     }
                 })
                 .collect::<Vec<_>>()

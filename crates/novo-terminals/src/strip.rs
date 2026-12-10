@@ -40,8 +40,57 @@ pub struct BlockInfo {
     pub levels: Vec<BlockLevel>,
     /// Physical pins of the whole block, counting every level.
     pub pins: usize,
+    /// Pin names per level, in drawing order: `1a`, `L2.c`, or the clamp
+    /// numbers of a chain (the symbols lane's contract, `novo_symbols::terminal_block`).
+    pub pin_names: Vec<LevelPinNames>,
     /// One plain line, e.g. `Comb: 1 in, 7 out (a to g)`.
     pub label: String,
+}
+
+/// The pin names of one level of a block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LevelPinNames {
+    /// The feed pin; empty for a chain, which has none.
+    pub feed: String,
+    pub outputs: Vec<String>,
+}
+
+/// Pin names of a block as built on a record with `positions` clamps. The
+/// feed is the level prefix (its label, or its number); outputs are the
+/// prefix, a `.` when the level has a label, and `a`, `b`, ... (`1a`,
+/// `L2.c`). A chain has no feed: its pins are the clamp numbers.
+pub fn block_pin_names(def: &novo_core::TerminalBlockDef, positions: u8) -> Vec<LevelPinNames> {
+    def.levels
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            if def.shape == BlockShape::Chain {
+                return LevelPinNames {
+                    feed: String::new(),
+                    outputs: (1..=positions.max(1)).map(|n| n.to_string()).collect(),
+                };
+            }
+            let count = if def.shape == BlockShape::Bar {
+                positions.max(1)
+            } else {
+                l.outputs
+            };
+            let (prefix, sep) = if l.label.is_empty() {
+                ((i + 1).to_string(), "")
+            } else {
+                (l.label.clone(), ".")
+            };
+            LevelPinNames {
+                outputs: (0..count)
+                    .map(|k| {
+                        let letter = char::from(b'a' + (k % 26));
+                        format!("{prefix}{sep}{letter}")
+                    })
+                    .collect(),
+                feed: prefix,
+            }
+        })
+        .collect()
 }
 
 /// One row of the strip editor: one terminal as it is built.
@@ -158,6 +207,7 @@ pub fn block_info(project: &Project, t: &Terminal) -> Option<BlockInfo> {
         id: def.id,
         positions: t.positions.max(1),
         pins: def.pin_count(),
+        pin_names: block_pin_names(&def, t.positions.max(1)),
         label: strings::block_label(&def, t.positions.max(1)),
         name: def.name,
         shape: def.shape,

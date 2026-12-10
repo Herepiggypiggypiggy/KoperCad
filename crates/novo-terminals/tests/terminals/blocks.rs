@@ -127,3 +127,41 @@ fn renumbering_and_renaming_keep_the_blocks() {
     let view = strip_view(doc.project(), strip);
     assert_eq!(view.rows.iter().filter(|r| r.block.is_some()).count(), 2);
 }
+
+#[test]
+fn pins_are_named_by_the_symbol_contract() {
+    let (doc, strip) = strip_with_blocks();
+    let view = strip_view(doc.project(), strip);
+    let comb = &view.rows[1].block.as_ref().unwrap().pin_names[0];
+    assert_eq!(comb.feed, "1");
+    assert_eq!(comb.outputs.first().unwrap(), "1a");
+    assert_eq!(comb.outputs.len(), 7);
+    let stack = &view.rows[2].block.as_ref().unwrap().pin_names;
+    assert_eq!(stack[1].feed, "L2");
+    assert_eq!(stack[1].outputs, ["L2.a", "L2.b", "L2.c"]);
+}
+
+#[test]
+fn a_chain_has_clamp_numbers_and_no_feed() {
+    let mut doc = Document::default();
+    let (strip, _) = doc
+        .transact("Draw", |tx| {
+            let strip = tx.add_terminal_strip(tag("-X6"))?;
+            let t = tx.add_terminal(strip, "1")?;
+            let id = tx.add_block_def(def(
+                "Chain 4",
+                BlockShape::Chain,
+                vec![BlockLevel::new("", 0, 4)],
+            ))?;
+            tx.set_terminal_block(t, Some(id), 4)?;
+            Ok(strip)
+        })
+        .unwrap();
+    let b = strip_view(doc.project(), strip).rows[0]
+        .block
+        .clone()
+        .unwrap();
+    assert_eq!(b.label, "Chain: 4 clamps");
+    assert_eq!(b.pin_names[0].feed, "");
+    assert_eq!(b.pin_names[0].outputs, ["1", "2", "3", "4"]);
+}
