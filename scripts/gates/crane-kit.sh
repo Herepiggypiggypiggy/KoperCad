@@ -17,8 +17,7 @@ a=$(ls "$tmp"/dist1/crane-kit-*.kcaddon); b=$(ls "$tmp"/dist2/crane-kit-*.kcaddo
 cmp "$a" "$b" || { echo "package is not reproducible" >&2; exit 1; }
 "$cli" addons install "$a" --root "$tmp/store" --trust-unsigned
 "$cli" addons list --root "$tmp/store" | tee "$tmp/list.txt"
-grep -q "crane-kit" "$tmp/list.txt"
-grep -q "on" "$tmp/list.txt"
+grep -Eq "^crane-kit[[:space:]].*[[:space:]](enabled|on)$" "$tmp/list.txt"
 # Never bundled: the installer, zip and latest-build recipes must not mention the kit.
-if grep -rIl "crane-kit" "$root/packaging" 2>/dev/null; then echo "crane-kit must not be bundled" >&2; exit 1; fi
+if grep -rIl "crane-kit" "$root/packaging" "$root/.github/workflows/package-windows.yml" "$root/.github/workflows/experimental.yml" 2>/dev/null; then echo "crane-kit must not be bundled" >&2; exit 1; fi
 echo "crane-kit gate: ok ($(wc -c < "$a") bytes)"
