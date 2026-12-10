@@ -534,35 +534,35 @@ impl NovoApp {
                     // folded once it has, so Run stays in reach in a docked window.
                     let assigned = current_of.is_some();
                     let mut list = |ui: &mut egui::Ui| {
-                egui::ScrollArea::vertical()
-                    .id_salt("cogs_library")
-                    .max_height(170.0)
-                    .show(ui, |ui| {
-                        if cogs.library.is_empty() {
-                            ui.weak("No cogs yet: Add examples or Import");
-                        }
-                        for (file, result) in &cogs.library {
-                            ui.horizontal(|ui| {
-                                ui.label(cog_title(file));
-                                match result {
-                                    Ok(_) => {
-                                        if ui
-                                            .add_enabled(
-                                                selected.is_some(),
-                                                egui::Button::new("Use"),
-                                            )
-                                            .clicked()
-                                        {
-                                            assign = Some(Some(file.clone()));
+                        egui::ScrollArea::vertical()
+                            .id_salt("cogs_library")
+                            .max_height(170.0)
+                            .show(ui, |ui| {
+                                if cogs.library.is_empty() {
+                                    ui.weak("No cogs yet: Add examples or Import");
+                                }
+                                for (file, result) in &cogs.library {
+                                    ui.horizontal(|ui| {
+                                        ui.label(cog_title(file));
+                                        match result {
+                                            Ok(_) => {
+                                                if ui
+                                                    .add_enabled(
+                                                        selected.is_some(),
+                                                        egui::Button::new("Use"),
+                                                    )
+                                                    .clicked()
+                                                {
+                                                    assign = Some(Some(file.clone()));
+                                                }
+                                            }
+                                            Err(e) => {
+                                                ui.colored_label(ui.visuals().error_fg_color, e.to_string());
+                                            }
                                         }
-                                    }
-                                    Err(e) => {
-                                        ui.colored_label(ui.visuals().error_fg_color, e.to_string());
-                                    }
+                                    });
                                 }
                             });
-                        }
-                    });
                     };
                     if assigned {
                         egui::CollapsingHeader::new("Library")
