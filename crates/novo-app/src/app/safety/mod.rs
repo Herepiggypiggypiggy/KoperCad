@@ -21,6 +21,7 @@ use novo_theme::widgets;
 use super::{Level, NovoApp};
 
 pub(in crate::app) mod calc;
+pub(in crate::app) mod doc;
 mod functions;
 pub(in crate::app) mod report;
 mod stopping;
@@ -246,6 +247,7 @@ impl NovoApp {
         let mut open = true;
         let mut copy = None;
         let mut export = None;
+        let mut doc_action: Option<usize> = None;
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -285,6 +287,21 @@ in the documentation.",
                         "ISO 13849-1. Project safety functions are kept in the project; the free calculator below is kept in the project too."
                     },
                 );
+                ui.horizontal_wrapped(|ui| {
+                    for (i, (label, hint)) in [
+                        ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file, in the project's report language. Also part of the handover package"),
+                        ("Export exchange file (CSV)", "KoperCAD's own layout: every function, block and part with the numbers SISTEMA asks for"),
+                        ("Import exchange file (CSV)", "Functions in the file replace functions of the same name; others stay"),
+                        ("Import parts data (CSV)", "Columns name, device, b10d_cycles, mttfd_years: sets the value on matching parts"),
+                    ]
+                    .iter()
+                    .enumerate()
+                    {
+                        if ui.button(*label).on_hover_text(*hint).clicked() {
+                            doc_action = Some(i);
+                        }
+                    }
+                });
                 ui.separator();
                 ui.add_space(12.0);
                 widgets::segmented(
@@ -302,6 +319,21 @@ in the documentation.",
                     body(ui, &mut win, &mut copy);
                 }
             });
+        if let Some(i) = doc_action {
+            if win.bound.dirty && self.store_safety_functions(&win.bound.list) {
+                win.bound.dirty = false;
+            }
+            match i {
+                0 => {
+                    self.export_safety_doc();
+                }
+                1 => self.export_safety_exchange(),
+                2 => self.import_safety_exchange(false),
+                _ => self.import_safety_exchange(true),
+            }
+            // An import changes the stored functions: show them.
+            win.bound.dirty = false;
+        }
         if let Some(sheets) = export {
             // The report shows what is stored, so write any pending edit first.
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {
