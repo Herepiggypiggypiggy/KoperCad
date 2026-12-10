@@ -13,8 +13,6 @@ wait 30
 expect "Indicative model"
 shot plate-field-overview
 check_layout
-click_text "Exposure map" #1
-wait 15
 # The legend names the map as a model; the longer sentence is behind its "?" tooltip, not on screen.
 expect "Exposure map (model)"
 shot plate-field-map

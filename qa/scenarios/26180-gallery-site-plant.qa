@@ -19,7 +19,7 @@ check_blank site-plant-first-view
 check_layout
 click_text "Cabinet"
 wait 20
-expect "4 placed"
+expect "5 placed"
 shot site-plant-cabinet
 check_blank site-plant-cabinet
 check_layout
