@@ -147,29 +147,12 @@ impl NovoApp {
             &self.wb.exports.sheets,
         );
         let text = write_dxf(&drawing);
-        let replaced = path.exists();
-        match write_replacing(&path, text.as_bytes()) {
-            Ok(()) => {
-                self.wb
-                    .exports
-                    .sheets
-                    .insert(path.clone(), hash(text.as_bytes()));
-                let verb = if replaced { "Replaced" } else { "Exported" };
-                self.message_file(
-                    format!("{verb} lineup front view: {}", path.display()),
-                    &path,
-                );
-                self.wb.exports.last = Some(path.clone());
-                Some(path)
-            }
-            Err(e) => {
-                self.message(
-                    Level::Error,
-                    format!("File not written: {}: {e}", path.display()),
-                );
-                None
-            }
-        }
+        self.write_production(
+            &path,
+            text.as_bytes(),
+            "lineup front view",
+            (job::LINEUP_DXF, JobRetry::LineupDxf),
+        )
     }
 
     /// The wiring plan of the panel the Cabinet shows (Ctrl+K).
