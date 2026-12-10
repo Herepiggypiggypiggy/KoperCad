@@ -63,9 +63,9 @@ Everything lives in your own profile (`%LOCALAPPDATA%`, `%APPDATA%`, Documents, 
 Pick one:
 
 1. **Per-user installer** (easiest, once published on the [Releases](https://github.com/Herepiggypiggypiggy/KoperCad/releases)
-   page). Download `KoperCAD-0.1.0-setup.exe` and double-click it. It installs to
+   page). Download `KoperCAD-<version>-setup.exe` and double-click it. It installs to
    `%LOCALAPPDATA%\Programs\KoperCAD` without an admin prompt, and installing a newer one updates in place.
-2. **Portable zip** (fallback if your company blocks installers). Download `KoperCAD-0.1.0-portable.zip`,
+2. **Portable zip** (fallback if your company blocks installers). Download `KoperCAD-<version>-portable.zip` from Releases,
    unzip it into a folder you can write to, such as Documents, and double-click `run.cmd`. Nothing is
    installed; settings and recovery files stay in a `data` folder next to it, and deleting the folder
    removes everything.
@@ -170,7 +170,7 @@ cargo test --workspace
 The workspace is large. Use one shared `CARGO_TARGET_DIR`, test only the crates you changed while
 iterating, and run `scripts/free-disk.sh` when disk runs low.
 
-**Using it without building:** the installer (`KoperCAD-0.1.0-setup.exe`, per user, no admin prompt) or
+**Using it without building:** the installer (`KoperCAD-<version>-setup.exe`, per user, no admin prompt) or
 the portable zip are on the Releases page; check them against `SHA256SUMS`. The binaries are not
 code-signed, so Windows SmartScreen warns on first start ("More info", "Run anyway"). An unverified
 `experimental` pre-release (main plus open pull requests merged in order) is built when a maintainer starts
