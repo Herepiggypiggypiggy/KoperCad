@@ -8,9 +8,9 @@
 //!
 //! | Shape | Drawing | Electrical meaning |
 //! | --- | --- | --- |
-//! | [`BlockShape::Bar`] | one feed above a heavy bar with 2 to 7 pins below | all pins are one node |
+//! | [`BlockShape::Bar`] | one feed above a heavy bar with 2 to 16 pins below | all pins are one node |
 //! | [`BlockShape::Chain`] | one continuous line, open circles for the clamps, one pair of bridge dots | one jumper group, one pin per clamp |
-//! | [`BlockShape::Comb`] | feed on the left end of the bar, outputs a to g below | all pins are one node |
+//! | [`BlockShape::Comb`] | feed on the left end of the bar, outputs a to p below | all pins are one node |
 //! | [`BlockShape::Stack`] | one coloured bar per level, a feed circle on the left and a circle per output | every level is its own node |
 //!
 //! Pin names: a level has a prefix, its label (`L1`, `PE`) or, without a
@@ -33,10 +33,10 @@ use crate::symbol::{
 
 /// Distance between neighbouring pins, in mm.
 pub const PITCH: f64 = 8.0;
-/// Most outputs on one level: the letters `a` to `g`.
-pub const MAX_OUTPUTS: u8 = 7;
+/// Most outputs on one level: the letters `a` to `p`.
+pub const MAX_OUTPUTS: u8 = 16;
 /// Most clamps in a chain.
-pub const MAX_CHAIN: u8 = 12;
+pub const MAX_CHAIN: u8 = 16;
 /// Most levels in a stack.
 pub const MAX_LEVELS: usize = 12;
 /// Longest level label.
@@ -49,11 +49,11 @@ const DOT_R: f64 = 0.55;
 /// The four drawn shapes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BlockShape {
-    /// One terminal with 2 to 7 pins on a bar (shape A).
+    /// One terminal with 2 to 16 pins on a bar (shape A).
     Bar,
     /// A chain of jumpered clamps (shape B).
     Chain,
-    /// A distribution comb: one feed, outputs a to g (shape C).
+    /// A distribution comb: one feed, outputs a to p (shape C).
     Comb,
     /// Stacked potential levels (shape D).
     Stack,
@@ -215,7 +215,7 @@ impl BlockSpec {
         }
     }
 
-    /// Shape C: a comb with `outputs` pins, a to g.
+    /// Shape C: a comb with `outputs` pins, a to p.
     pub fn comb(outputs: u8) -> BlockSpec {
         BlockSpec {
             shape: BlockShape::Comb,
@@ -339,7 +339,7 @@ impl LevelPins {
 
 /// Pin names of level `index` (0-based) of a spec.
 pub fn level_pins(shape: BlockShape, level: &LevelSpec, index: usize) -> LevelPins {
-    let letters = "abcdefg";
+    let letters = "abcdefghijklmnop";
     if shape == BlockShape::Chain {
         return LevelPins {
             feed: String::new(),
@@ -758,7 +758,7 @@ mod tests {
         for levels in 1..=MAX_LEVELS {
             specs.push(BlockSpec::stack(
                 (0..levels)
-                    .map(|i| LevelSpec::plain(1 + (i % 7) as u8))
+                    .map(|i| LevelSpec::plain(1 + (i % 16) as u8))
                     .collect(),
             ));
         }
@@ -902,8 +902,9 @@ mod tests {
                 outputs: 1
             })
         );
-        assert!(BlockSpec::bar(8).check().is_err());
-        assert!(BlockSpec::chain(13).check().is_err());
+        assert!(BlockSpec::bar(17).check().is_err());
+        assert!(BlockSpec::chain(17).check().is_err());
+        assert!(BlockSpec::comb(16).check().is_ok());
         assert!(BlockSpec::comb(0).check().is_err());
         assert_eq!(
             BlockSpec::stack(vec![]).check(),
@@ -919,7 +920,7 @@ mod tests {
         assert_eq!(dup.check(), Err(BlockError::DuplicateLabel("l1".into())));
         let bad = BlockSpec::stack(vec![LevelSpec::labelled("L 1", 2)]);
         assert!(matches!(bad.check(), Err(BlockError::Label(_))));
-        assert!(draw(&BlockSpec::bar(9)).is_err());
+        assert!(draw(&BlockSpec::bar(18)).is_err());
         assert!(!BlockError::StackLevels(0).to_string().is_empty());
     }
 

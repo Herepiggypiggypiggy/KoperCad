@@ -8,7 +8,7 @@
 
 use std::fmt::Write as _;
 
-use novo_symbols::terminal_block::preset_blocks;
+use novo_symbols::terminal_block::{BlockSpec, LevelSpec, draw, preset_blocks};
 use novo_symbols::{SvgOptions, to_svg_tinted};
 
 fn main() {
@@ -30,6 +30,25 @@ fn main() {
         );
         std::fs::write(&file, text).expect("write symbol");
         println!("wrote {}", file.display());
+        let _ = writeln!(
+            html,
+            "<figure>{}<figcaption>{}</figcaption></figure>",
+            to_svg_tinted(&block.symbol, &SvgOptions::default(), &block.tints()),
+            block.symbol.name
+        );
+    }
+    // The preview also shows the largest sizes, which are not library files.
+    for spec in [
+        BlockSpec::bar(16),
+        BlockSpec::chain(16),
+        BlockSpec::comb(16),
+        BlockSpec::stack(vec![
+            LevelSpec::labelled("L1", 16),
+            LevelSpec::labelled("N", 10),
+            LevelSpec::labelled("PE", 16),
+        ]),
+    ] {
+        let block = draw(&spec).expect("valid");
         let _ = writeln!(
             html,
             "<figure>{}<figcaption>{}</figcaption></figure>",
