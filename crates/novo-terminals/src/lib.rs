@@ -47,6 +47,7 @@
 //! # Ok::<(), novo_core::ModelError>(())
 //! ```
 
+mod blocks;
 mod check;
 mod earth;
 mod geometry;
@@ -63,6 +64,7 @@ mod strip;
 mod style;
 mod suggest;
 
+pub use blocks::{Block, MAX_POSITIONS, POSITIONS_KEY, article_positions, block_of, blocks};
 pub use check::{Issue, IssueKind, Severity, check};
 pub use earth::{
     earthed_terminals, has_pe_override, is_earth_symbol, mark_earthed, reset_pe_override, toggle_pe,
