@@ -323,7 +323,11 @@ fn shape(lesson: &Lesson) -> Cell {
 }
 
 fn finished(lesson: &Lesson, actions: usize) -> Cell {
-    if actions < 3 {
+    // A fault-finding lesson works on a circuit that is faulted in the live view only: the
+    // drawing at the end is the drawing at the start, so there is nothing to compare with.
+    // Its proof of finishing is the `fault` check that ticks once the fault is repaired.
+    let faulted = lesson.steps.iter().any(|s| !s.plant.is_empty());
+    if actions < 3 || faulted {
         Cell::NotApplicable
     } else if lesson.finished.is_some() {
         Cell::Done
@@ -480,6 +484,31 @@ mod claims_tests {
             ["\"Preview, not a solver result\"", "600 mm"]
         );
         assert!(quoted_claims("Step 3 of 5, press **Next**, tag K12 and X1:3").is_empty());
+    }
+
+    #[test]
+    fn a_fault_lesson_needs_no_finished_drawing() {
+        let steps = |plant: &str| {
+            let mut text = String::from(
+                "format = 1\nid = \"f\"\nversion = 1\ntitle = \"F\"\nsummary = \"s\"\ntrack = \"fault-finding\"\n\
+                 order = 1\nlevel = \"beginner\"\nminutes = 6\ntopics = []\nneeds = []\nproject = \"@example\"\npage = \"P\"\n",
+            );
+            for i in 0..3 {
+                text.push_str(&format!(
+                    "[[step]]\nid = \"s{i}\"\ntitle = \"S\"\ntext = \"t\"\nexpect = {{ tool = \"wire\" }}\n{}",
+                    if i == 0 { plant } else { "" }
+                ));
+            }
+            Lesson::parse(&text).unwrap()
+        };
+        let plain = steps("");
+        assert_eq!(
+            finished(&plain, 3),
+            Cell::Missing,
+            "three actions and no finished drawing"
+        );
+        let faulted = steps("plant = [ { defect = \"coil_open\", device = \"-K1\" } ]\n");
+        assert_eq!(finished(&faulted, 3), Cell::NotApplicable);
     }
 
     #[test]

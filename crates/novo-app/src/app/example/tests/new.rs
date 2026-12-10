@@ -267,7 +267,7 @@ fn the_crane_hoist_contactors_reverse_the_motor() {
 }
 
 #[test]
-fn the_site_cabinet_sections_are_one_row_with_side_wall_passages() {
+fn the_site_cabinet_sections_are_one_row_and_the_control_link_crosses_the_walls() {
     let doc = built(crate::app::example::site::build_site_example);
     let p = doc.project();
     let rows = novo_routing::lineup::rows(p);
@@ -282,7 +282,14 @@ fn the_site_cabinet_sections_are_one_row_with_side_wall_passages() {
     }
     let far = novo_routing::lineup::transit(p, rows[0].1[0].1, rows[0].1[6].1).unwrap();
     assert_eq!((far.walls, far.between.len()), (6, 5));
-    // The example's own wires are inside a section or leave by an entry: none is left half-routed.
+    // The 24 V control link: every feeder section is fed from the incoming one through the walls.
     let routed = novo_routing::model::route_project(p);
-    assert!(routed.cross_legs.is_empty());
+    assert_eq!(routed.transits.len(), 12, "a 24 V and a 0 V wire to each of six sections");
+    for (id, t) in &routed.transits {
+        assert!(!routed.unrouted.contains(id), "wire {id} is routed");
+        assert!(!t.estimate, "the sections have chosen enclosures");
+        assert!(routed.whole_length(*id).unwrap() > t.length_mm);
+    }
+    let far = routed.transits.values().map(|t| t.walls).max();
+    assert_eq!(far, Some(6), "the last section is six walls away");
 }

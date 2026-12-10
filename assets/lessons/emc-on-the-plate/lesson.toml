@@ -38,8 +38,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "emc-on"
 title = "Switch the EMC view on"
 title_nl = "Zet de EMC-weergave aan"
-text = "The EMC view draws over the plate: wires in their class colours, keep-clear bands round noisy runs and numbered hot spots where something is likely to go wrong."
-text_nl = "De EMC-weergave tekent over de plaat: draden in hun klassekleuren, vrijhoudzones om storende draden en genummerde aandachtspunten waar iets waarschijnlijk misgaat."
+text = "The EMC view draws over the plate: wires in their class colours, a glow round each noisy part and an exposure map. Keep-clear bands and numbered hot spots are layers of their own: switch them on to see where something is likely to go wrong."
+text_nl = "De EMC-weergave tekent over de plaat: draden in hun klassekleuren, een gloed om elk storend apparaat en een blootstellingskaart. Vrijhoudzones en genummerde aandachtspunten zijn lagen apart: zet ze aan om te zien waar iets waarschijnlijk misgaat."
 how = [
   "Click {ui:cabinet.emc} in the Cabinet toolbar (under More in a narrow window), or press {key:view.command_palette}, type **EMC** and choose **EMC view on the plate**.",
 ]
