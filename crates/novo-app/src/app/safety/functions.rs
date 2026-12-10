@@ -691,19 +691,13 @@ fn parts_ui(
             let mut ms = p.response_ms.unwrap_or(0.0);
             if ui
                 .add(
-                    egui::DragValue::new(&mut ms)
+                    novo_theme::kit::NumberField::new(&mut ms)
+                        .unit("ms")
                         .range(0.0..=1.0e6)
-                        .speed(1.0)
-                        .suffix(" ms")
-                        .custom_formatter(|n, _| {
-                            if n > 0.0 {
-                                format!("{n}")
-                            } else {
-                                "response from device".to_owned()
-                            }
-                        })
-                        .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+                        .decimals(4)
+                        .width(70.0),
                 )
+                .on_hover_text("Response time in ms; 0 takes response_ms from the device")
                 .changed()
             {
                 p.response_ms = (ms > 0.0).then_some(ms);
