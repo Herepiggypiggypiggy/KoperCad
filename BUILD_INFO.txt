@@ -1,0 +1,17 @@
+KoperCAD experimental build 2026-12-10T11:03:48Z
+
+Included:
+main 2c048bfe7
+#2583 0f542942f Norms lane E: IEC 60204-1 16.4 marking fields (supplier, type, serial, main document)
+#2690 02b9358ff Windows install test: -Installer option, public installer asset, honest skips
+#2721 3a3729ad3 Lineup: multi-section cabinets side by side in 3D, front elevation DXF
+#2724 5c51f418c Fault kinds for PLC channels (dead and stuck inputs and outputs), honoured by a running program
+#2730 bf08744fa Two more defect projects for design reviews: conveyor line and ventilation unit (P7)
+#2732 c849d7cbc Safety pack in Dutch: findings about the requirements specification
+#2733 b6b7f494c Fix main build: PartRef response_ms in safety exchange
+#2734 eb9cf31af Experimental build: manual only, no two-hourly schedule
+
+Skipped:
+#2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
+#2552 Drawing-first first view, room beside the Live card, canvas labels in the scene dump (merge conflict)
+#2630 Cable entries E2b: entry check, cable diameter estimate calibrated to datasheets (merge conflict)
