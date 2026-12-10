@@ -78,6 +78,7 @@
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
+//! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
 //! | [`DeviceCollision`](ProblemKind::DeviceCollision) | error | Two devices overlapping on a mounting plate |
@@ -131,6 +132,7 @@ mod door;
 mod emc;
 mod house_rules;
 mod more_rules;
+pub mod motor_start;
 mod net_shorts;
 mod physical;
 mod pin_names;
@@ -149,6 +151,7 @@ pub mod safety_spec;
 pub mod single_line;
 pub mod standards;
 pub mod terminal_range;
+pub mod validation;
 mod waiver;
 pub mod wire_conductors;
 pub mod wire_size;
@@ -367,6 +370,10 @@ pub enum ProblemKind {
     /// or while AC contactor coils pull in, leaves what the loads need, or
     /// that carries more than its rating (`transformer_regulation`).
     TransformerRegulation,
+    /// A motor whose starting method pulls the busbar voltage down by more than the limit,
+    /// below the level control contactors need, or leaves too little torque for its load
+    /// (an estimate from the supply impedance; `motor_start`).
+    MotorStart,
     /// A motor starter whose maker-stated coordination type is below the
     /// type the project needs, or is tested below the fault current at the
     /// starter (`starter_coordination`).
@@ -446,7 +453,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 86] = [
+    pub const ALL: [ProblemKind; 87] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -532,6 +539,7 @@ impl ProblemKind {
         ProblemKind::PowerConverterVoltage,
         ProblemKind::TransformerTap,
         ProblemKind::TransformerRegulation,
+        ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
     ];
 
@@ -611,6 +619,7 @@ impl ProblemKind {
             | ProblemKind::MachiningData
             | ProblemKind::TransformerTap
             | ProblemKind::TransformerRegulation
+            | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
@@ -655,6 +664,7 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "Converter voltage",
             ProblemKind::TransformerTap => "Transformer tap",
             ProblemKind::TransformerRegulation => "Transformer regulation",
+            ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::UnplacedDevice => "Unplaced device",
@@ -747,6 +757,7 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "check.power_converter_voltage",
             ProblemKind::TransformerTap => "check.transformer_tap",
             ProblemKind::TransformerRegulation => "check.transformer_regulation",
+            ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::CableRating => "check.cable_rating",

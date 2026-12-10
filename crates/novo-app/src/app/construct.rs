@@ -67,6 +67,7 @@ impl NovoApp {
             emc: emc::EmcState::default(),
             window_title: String::new(),
             open_on_start: None,
+            lesson_on_start: None,
             started: false,
             appearance_applied: None,
             next_tick: Instant::now(),
@@ -110,6 +111,11 @@ impl NovoApp {
     /// Opens `path` when the window first appears.
     pub fn open_on_start(&mut self, path: PathBuf) {
         self.open_on_start = Some(path);
+    }
+
+    /// Starts lesson `id` when the window first appears.
+    pub fn start_lesson_on_start(&mut self, id: String) {
+        self.lesson_on_start = Some(id);
     }
 
     pub fn settings(&self) -> &Settings {

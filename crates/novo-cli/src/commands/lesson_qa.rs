@@ -1,0 +1,425 @@
+//! `kopercad-cli lesson qa <id>`: writes a QA scenario that walks a lesson by real input
+//! (docs/learning/PIPELINE.md, lane P3).
+//!
+//! Each step's `solve` is turned into the keys and clicks a person would make: a command is its
+//! key (or the command field), a placement is the place tool, the symbol's short name and a click on
+//! the sheet, a wire is a drag or clicks between named pins. "Do it for me" is Skip: it runs
+//! the solve inside the editor, which a learner's click does not, so a step real input cannot do
+//! yet is the only place it appears, marked by a `note` and listed in the summary. A shot follows
+//! every step and `check_layout` runs on it.
+use std::fmt::Write as _;
+
+use novo_learn::lesson::{Lesson, SolveOp, Step};
+use novo_symbols::Library;
+use novo_workflow::keymap::Keymap;
+
+/// A generated scenario and what it could not do by real input.
+pub(crate) struct Walk {
+    pub text: String,
+    /// Steps walked by real input (including reading steps and predictions).
+    pub real: usize,
+    /// One line per step or op the walk cannot do by real input.
+    pub gaps: Vec<String>,
+}
+
+/// What the walk knows between steps: a tool armed by an earlier step stays armed.
+#[derive(Default)]
+struct State {
+    /// A symbol hangs on the pointer (the place tool was armed and nothing was placed yet).
+    armed: bool,
+    /// The wire tool is active.
+    wiring: bool,
+}
+
+/// A step's text, safe inside the scenario's double quotes.
+fn quote(text: &str) -> String {
+    let clean: String = text.chars().filter(|c| *c != '"').collect();
+    format!("\"{}\"", clean.trim())
+}
+
+/// The key step for a command id, when the default keymap binds one.
+fn key_of(command: &str) -> Option<String> {
+    Keymap::workflow()
+        .shortcut_text(command)
+        .map(|t| t.to_ascii_lowercase().replace(' ', ""))
+        // A punctuation key (`?`) cannot be typed as a key name here: the command field does it.
+        .filter(|t| t.chars().any(|c| c.is_ascii_alphanumeric()))
+}
+
+/// The short name the place tool matches exactly (`mcb`), or the symbol's name.
+fn search_name(library: &Library, symbol: &str) -> String {
+    library
+        .get(symbol)
+        .map(|s| s.aliases.first().cloned().unwrap_or_else(|| s.name.clone()))
+        .unwrap_or_else(|| symbol.rsplit('/').next().unwrap_or(symbol).to_owned())
+}
+
+/// Appends the input lines of one op. `false` when real input cannot do it yet.
+fn op_lines(
+    op: &SolveOp,
+    st: &mut State,
+    library: &Library,
+    out: &mut String,
+) -> Result<(), String> {
+    match op {
+        SolveOp::Command(c) => {
+            if c.command == "tool.place" {
+                st.armed = true;
+            }
+            if c.command == "tool.connect" {
+                st.wiring = true;
+            }
+            if let Some(key) = key_of(&c.command) {
+                let _ = writeln!(out, "key {key}");
+            } else {
+                // No key: through the command field, by the command's label.
+                let label = novo_workflow::commands::get(&c.command)
+                    .map(|i| i.label)
+                    .ok_or_else(|| format!("unknown command {}", c.command))?;
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter",
+                    quote(label)
+                );
+            }
+            if let Some(arg) = &c.arg {
+                let _ = writeln!(out, "wait 4\ntext {}", quote(arg));
+            }
+            let _ = writeln!(out, "wait 6");
+        }
+        SolveOp::Key(k) => match k.hold {
+            // The QA harness cannot hold a key: egui drops the held key a frame later under the
+            // bare X server, so the hold reads as a tap. Listed, not faked.
+            Some(_) => {
+                return Err(
+                    "a held key (the wheel opens on a hold the harness cannot make)".into(),
+                );
+            }
+            None => {
+                if k.key.eq_ignore_ascii_case("enter") && st.armed {
+                    // Enter takes the first match; the symbol is on the pointer afterwards.
+                }
+                if k.key.eq_ignore_ascii_case("escape") {
+                    st.armed = false;
+                    st.wiring = false;
+                }
+                let _ = writeln!(out, "key {}\nwait 6", k.key);
+            }
+        },
+        SolveOp::Place(p) => {
+            let a = &p.place;
+            if a.parent.is_some() {
+                return Err("a contact image placed from a coil".into());
+            }
+            if !st.armed {
+                let name = search_name(library, &a.symbol);
+                let q = key_of("tool.place").ok_or("the place tool has no key")?;
+                let _ = writeln!(
+                    out,
+                    "key {q}\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 6",
+                    quote(&name)
+                );
+            }
+            for _ in 0..a.turns {
+                let _ = writeln!(out, "key r\nwait 4");
+            }
+            let _ = writeln!(out, "click_sheet {} {}\nwait 8", a.x, a.y);
+            let _ = writeln!(out, "key Escape\nwait 6");
+            st.armed = false;
+        }
+        SolveOp::Wire(w) => {
+            let [a, b] = &w.wire;
+            if st.wiring || !w.via.is_empty() {
+                if !st.wiring {
+                    let key = key_of("tool.connect").ok_or("the connect tool has no key")?;
+                    let _ = writeln!(out, "key {key}\nwait 6");
+                }
+                let _ = writeln!(out, "click_pin {a}\nwait 6");
+                for v in &w.via {
+                    let _ = writeln!(out, "click_sheet {} {}\nwait 6", v[0], v[1]);
+                }
+                let _ = writeln!(out, "click_pin {b}\nwait 8");
+                if !st.wiring {
+                    let _ = writeln!(out, "key Escape\nwait 6");
+                }
+            } else {
+                let _ = writeln!(out, "drag_pin {a} {b} 12\nwait 8");
+            }
+        }
+        SolveOp::Select(s) => {
+            if s.select.contains('~') {
+                return Err(format!("selecting the wire {}", s.select));
+            }
+            let target = if s.select.contains(':') {
+                "click_pin"
+            } else {
+                "click_device"
+            };
+            if s.select.is_empty() {
+                return Err("clicking on empty sheet".into());
+            }
+            let _ = writeln!(
+                out,
+                "{target} {}{}\nwait 6",
+                s.select,
+                if s.add { " shift" } else { "" }
+            );
+        }
+        SolveOp::Choose(_) => {} // handled with the step's prediction
+        SolveOp::FeedRow(f) => {
+            let a = &f.feed_row;
+            if !st.armed {
+                let name = search_name(library, "iec/connectivity/potential_feed");
+                let q = key_of("tool.place").ok_or("the place tool has no key")?;
+                let _ = writeln!(
+                    out,
+                    "key {q}\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 6",
+                    quote(&name)
+                );
+            }
+            // One feed per pitch of 8 mm, the row follows the pointer a little past the last one.
+            let to = a.x + 8.0 * (a.names.len().saturating_sub(1)) as f64 + 1.0;
+            let _ = writeln!(
+                out,
+                "drag_sheet {} {} {} {} 12\nwait 8\nkey Escape\nwait 6",
+                a.x, a.y, to, a.y
+            );
+            st.armed = false;
+        }
+        other => return Err(op_name(other).to_owned()),
+    }
+    Ok(())
+}
+
+fn op_name(op: &SolveOp) -> &'static str {
+    match op {
+        SolveOp::Tee(_) => "a tee onto a wire",
+        SolveOp::Page(_) => "a jump to a page",
+        SolveOp::Cable(_) => "a cable over wires",
+        SolveOp::IssueRevision(_) => "issuing a revision",
+        SolveOp::AssignPart(_) => "assigning a part",
+        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::SetPotential(_) => "the feed's right-click chip",
+        SolveOp::Rename(_) => "a rename",
+        SolveOp::UiClick(_) => "a click on an anchored control",
+        SolveOp::ListRow(_) => "a click on a list row",
+        SolveOp::TypeText(_) => "typing into the focused field",
+        SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {
+            "a Cabinet edit"
+        }
+        SolveOp::Cabinet(_) => "Place all on the plate",
+        _ => "an op",
+    }
+}
+
+/// The scenario text for a lesson, with what it could not do by real input.
+pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
+    let mut text = String::new();
+    let mut gaps = Vec::new();
+    let mut real = 0;
+    let _ = writeln!(
+        text,
+        "@title Lesson walk by real input: {} ({})\n@area Learn\n# Generated by `kopercad-cli lesson qa {}`. \"Do it for me\" is Skip: only steps marked NOT BY REAL INPUT use it.",
+        lesson.title, lesson.id, lesson.id
+    );
+    let _ = writeln!(
+        text,
+        "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 40",
+        quote(&lesson.title)
+    );
+    let mut st = State::default();
+    for (n, step) in lesson.steps.iter().enumerate() {
+        let n = n + 1;
+        let _ = writeln!(text, "note step {n} {}", step.id);
+        let _ = writeln!(
+            text,
+            "expect {}\nshot {n:02}-{}-card",
+            quote(&step.title),
+            step.id
+        );
+        let mut body = String::new();
+        let mut walked = true;
+        if let Some(p) = &step.predict
+            && let Some(option) = p.options.get(p.answer)
+        {
+            let _ = writeln!(body, "click_text {}\nwait 8", quote(option));
+        }
+        if let Some(why) = &step.manual {
+            gaps.push(format!("step {n} {}: manual ({why})", step.id));
+            walked = false;
+            st = State::default();
+        } else {
+            for op in &step.solve {
+                if let Err(why) = op_lines(op, &mut st, library, &mut body) {
+                    gaps.push(format!("step {n} {}: {why}", step.id));
+                    walked = false;
+                    // "Do it for me" leaves no tool in hand.
+                    st = State::default();
+                }
+            }
+        }
+        if !walked {
+            let _ = writeln!(
+                text,
+                "note NOT BY REAL INPUT: see the summary of `lesson qa`"
+            );
+            // Said in the scenario and the summary: this step is Skip, not real input. It is only here so the steps after it find their parts.
+            let _ = writeln!(text, "try click_text \"Do it for me\"\nwait 25");
+        } else {
+            real += 1;
+            text.push_str(&body);
+            let _ = writeln!(text, "wait 12");
+        }
+        let _ = writeln!(text, "shot {n:02}-{}-after\ncheck_layout", step.id);
+        // A window the step opened and its text closes with Esc ("Close (Esc)", a key chip).
+        if walked && closes_with_escape(step) {
+            // Twice: the first Esc leaves a focused filter field, the second closes the window.
+            // A docked pane (Keyboard shortcuts) ignores Esc while its filter has the keyboard: its own
+            // Close pane button is the click a person then makes. Nothing matches when it closed.
+            let _ = writeln!(
+                text,
+                "key Escape\nwait 8\nkey Escape\nwait 8\ntry click_text \"Close pane\"\nwait 8"
+            );
+        }
+        // A ticked step moves on by itself; a reading or paused step waits for Next, and a Next
+        // after a step that moved on would skip one.
+        if walked && (step.expect.is_none() || step.pause) {
+            let _ = writeln!(text, "try click_text \"Next\"\nwait 12");
+        }
+        st.armed = st.armed && step_leaves_armed(step);
+    }
+    let _ = writeln!(text, "shot 99-finished\ncheck_layout");
+    Walk { text, real, gaps }
+}
+
+/// Whether the step's instructions end with Esc closing a window or sheet it opened.
+fn closes_with_escape(step: &Step) -> bool {
+    step.how.iter().any(|l| {
+        l.contains("(Esc)") || l.contains("{key:edit.escape}") && l.to_lowercase().contains("close")
+    })
+}
+
+/// Whether a tool armed in this step is still armed for the next one.
+fn step_leaves_armed(step: &Step) -> bool {
+    step.solve.iter().all(|op| !matches!(op, SolveOp::Place(_)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_learn::lesson::Lesson;
+
+    fn lesson(steps: &str) -> Lesson {
+        let head = "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"s\"\ntrack = \"start\"\nproject = \"project.json\"\n";
+        Lesson::parse(&format!("{head}{steps}")).expect("parses")
+    }
+
+    /// Every checked-in generated walk is what the generator writes today: change a lesson and the
+    /// walk is stale until `kopercad-cli lesson qa <id> --number <n>` is run again.
+    #[test]
+    fn the_generated_walks_in_the_repository_are_current() {
+        use novo_learn::catalog::{self, Catalog};
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let (files, _) = catalog::read_dir(&root.join("assets/lessons")).expect("lessons");
+        let cat = Catalog::from_files(&files);
+        let mut seen = 0;
+        for e in std::fs::read_dir(root.join("qa/scenarios"))
+            .expect("scenarios")
+            .flatten()
+        {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let Some(id) = name
+                .strip_suffix(".qa")
+                .and_then(|n| n.split_once("-lesson-"))
+                .map(|(_, id)| id.to_owned())
+            else {
+                continue;
+            };
+            let text = std::fs::read_to_string(e.path()).expect("read");
+            if !text.contains("Generated by `kopercad-cli lesson qa") {
+                continue;
+            }
+            let lesson = cat
+                .get(&id)
+                .unwrap_or_else(|| panic!("{name}: no lesson {id}"));
+            let want = walk(&lesson.lesson, Library::shared(novo_symbols::Pack::Iec)).text;
+            assert_eq!(
+                text, want,
+                "{name} is stale: run `kopercad-cli lesson qa {id} --number <n>`"
+            );
+            seen += 1;
+        }
+        assert!(
+            seen >= 5,
+            "expected the five start-track walks, found {seen}"
+        );
+    }
+
+    #[test]
+    fn every_generated_line_is_a_known_qa_step() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Wire\"\ntext = \"x\"\nexpect = { tool = \"wire\" }\nsolve = [ { wire = [\"-F1:2\", \"-S1:13\"] }, { select = \"-S1\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        for line in w
+            .text
+            .lines()
+            .filter(|l| !l.starts_with('@') && !l.starts_with('#'))
+        {
+            let verb = line.split_whitespace().next().unwrap_or("");
+            let verb = if verb == "try" {
+                line.split_whitespace().nth(1).unwrap_or("")
+            } else {
+                verb
+            };
+            assert!(
+                crate::qa::scenario::KNOWN_VERBS.contains(&verb),
+                "unknown verb in `{line}`"
+            );
+        }
+        assert!(w.text.contains("drag_pin -F1:2 -S1:13"), "{}", w.text);
+        assert!(w.text.contains("click_device -S1"), "{}", w.text);
+    }
+
+    #[test]
+    fn a_reading_step_is_read_and_moved_on_with_next() {
+        let l = lesson("[[step]]\nid = \"a\"\ntitle = \"Read\"\ntext = \"x\"\npause = true\n");
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.text.contains("click_text \"Next\""), "{}", w.text);
+        assert!(w.text.contains("check_layout"));
+        assert!(!w.text.contains("click_text \"Do it for me\""));
+        assert!(w.gaps.is_empty());
+    }
+
+    #[test]
+    fn a_ticked_step_is_not_followed_by_next() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Undo\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { command = \"edit.undo\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.text.contains("key ctrl+z"), "{}", w.text);
+        assert!(!w.text.contains("\"Next\""), "{}", w.text);
+    }
+
+    #[test]
+    fn a_placement_is_a_key_a_short_name_and_a_click_on_the_sheet() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Drop\"\ntext = \"x\"\nexpect = { device = { symbol = \"iec/protection/mcb_1p\" } }\nsolve = [ { place = { symbol = \"iec/protection/mcb_1p\", page = \"P\", x = 80, y = 40 } } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        let q = key_of("tool.place").unwrap();
+        assert!(w.text.contains(&format!("key {q}")), "{}", w.text);
+        assert!(w.text.contains("click_sheet 80 40"), "{}", w.text);
+    }
+
+    #[test]
+    fn what_real_input_cannot_do_is_listed() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Pick\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { ui_click = \"x.y\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert_eq!(w.real, 0);
+        assert_eq!(w.gaps.len(), 1, "{:?}", w.gaps);
+        assert!(w.text.contains("NOT BY REAL INPUT"));
+    }
+}
