@@ -53,6 +53,37 @@ carries the design from the first schematic to the workshop:
 > `kopercad-cli`, the Python module `kopercad`. Project files end in `.kopercad`; older `.novo` files still
 > open.
 
+## How to install
+
+KoperCAD needs **no administrator rights**, ever. This is deliberate: installing and running it as a
+standard Windows user was chosen so that nobody is blocked by a locked-down work PC or by waiting for IT.
+Everything lives in your own profile (`%LOCALAPPDATA%`, `%APPDATA%`, Documents, `HKCU`), never in
+`Program Files` or `HKLM`. Windows 10 and 11 (64 bit) are supported.
+
+Pick one:
+
+1. **Per-user installer** (easiest, once published on the [Releases](https://github.com/Herepiggypiggypiggy/KoperCad/releases)
+   page). Download `KoperCAD-0.1.0-setup.exe` and double-click it. It installs to
+   `%LOCALAPPDATA%\Programs\KoperCAD` without an admin prompt, and installing a newer one updates in place.
+2. **Portable zip** (fallback if your company blocks installers). Download `KoperCAD-0.1.0-portable.zip`,
+   unzip it into a folder you can write to, such as Documents, and double-click `run.cmd`. Nothing is
+   installed; settings and recovery files stay in a `data` folder next to it, and deleting the folder
+   removes everything.
+3. **Latest build** (the newest, unverified build, for testers). Clone the `latest-build` branch once and
+   double-click `run.cmd`; it fetches and starts the newest build each time. Git for Windows installs per
+   user as well:
+
+   ```
+   git clone --branch latest-build --single-branch --depth 1 https://github.com/Herepiggypiggypiggy/KoperCad.git KoperCAD-latest
+   ```
+
+   If no window appears (a graphics driver crash), use `run-safe-graphics.cmd` in the same folder.
+   Details: [`packaging/latest-build/README.md`](packaging/latest-build/README.md).
+
+The binaries are not code-signed, so Windows SmartScreen warns on first start ("More info", "Run
+anyway"). Check a download against `SHA256SUMS` on the Releases page. More in
+[`docs/TESTER-README.md`](docs/TESTER-README.md).
+
 ## Status
 
 **Pre-release.** The code base is large (about 870,000 lines of Rust in 44 crates, 10,000+ test functions) and
