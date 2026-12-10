@@ -440,6 +440,8 @@ impl NovoApp {
                         ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                             self.start_recent(ui, picked);
                             ui.add_space(24.0);
+                            self.start_learn_card(ui);
+                            ui.add_space(24.0);
                             self.start_more(ui);
                             ui.add_space(32.0);
                         });
@@ -459,6 +461,8 @@ impl NovoApp {
                         self.start_ways_in(ui, picked);
                         ui.add_space(24.0);
                         self.start_recent(ui, picked);
+                        ui.add_space(24.0);
+                        self.start_learn_card(ui);
                         ui.add_space(24.0);
                         self.start_more(ui);
                         ui.add_space(32.0);

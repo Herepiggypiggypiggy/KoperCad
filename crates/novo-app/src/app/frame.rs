@@ -151,11 +151,14 @@ impl NovoApp {
             .exact_size(TOP_BAR)
             .show(ui, |ui| self.top_bar(ui, &mut picked));
         self.status_bar(ui);
-        let reports = self.workspace() == workspace::Workspace::Reports && self.is_open();
+        let reports = self.workspace() == workspace::Workspace::Reports
+            && self.is_open()
+            && !self.learn.window;
         // Pages docked as a pane of a strip is drawn below, with the strips; not
         // at the Commissioning tablet view, whose wide touch column stays a column.
         let pages_docked = pinned
             && self.is_open()
+            && !self.learn.window
             && !reports
             && !self.commissioning_tablet()
             && panel_dock::pages_docked(&ctx).is_some();
@@ -164,6 +167,7 @@ impl NovoApp {
         let rail_workspace = self.workspace();
         if !self.focus_mode
             && self.is_open()
+            && !self.learn.window
             && matches!(
                 rail_workspace,
                 workspace::Workspace::Schematic
@@ -201,7 +205,7 @@ impl NovoApp {
                 .size_range(OUTLINE_MIN_WIDTH..=OUTLINE_MAX_WIDTH)
                 .resizable(true)
                 .show(ui, |ui| self.reports_list(ui));
-        } else if pinned && self.is_open() && !pages_docked {
+        } else if pinned && self.is_open() && !pages_docked && !self.learn.window {
             // The edge is dragged to the width the person wants; the Commissioning
             // tablet view keeps its wide touch column.
             // (The tablet column has an id of its own, so the width the person
@@ -230,7 +234,9 @@ impl NovoApp {
             }
         }
         self.sync_commissioning_workspace();
-        self.drawer(ui);
+        if !self.learn.window {
+            self.drawer(ui);
+        }
         // Panels the person docked at an edge of the canvas take their strip here, so
         // the canvas is what is left.
         // Command windows dock at the right edge when they open (the unit
@@ -287,7 +293,10 @@ impl NovoApp {
         };
         let canvas_rect = central
             .show(ui, |ui| {
-                if self.centre_canvas(ui) {
+                if self.learn.window {
+                    // The Learn space takes the whole area.
+                    self.learn_space(ui);
+                } else if self.centre_canvas(ui) {
                     // A centre replaces the canvas area while it is open.
                 } else if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
                     self.cabinet_show(ui);
@@ -340,7 +349,10 @@ impl NovoApp {
                 0.0
             },
         );
-        if !self.focus_mode && self.workspace() == workspace::Workspace::Schematic {
+        if !self.focus_mode
+            && !self.learn.window
+            && self.workspace() == workspace::Workspace::Schematic
+        {
             self.hud(&ctx, canvas_rect);
             self.sync_wiring_mode();
             self.sync_connect_mode();

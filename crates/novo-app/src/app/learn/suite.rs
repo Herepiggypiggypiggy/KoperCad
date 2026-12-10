@@ -10,6 +10,8 @@
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
 mod programme;
+mod space;
+mod space_pages;
 
 use eframe::egui;
 use novo_learn::lesson::Level;
@@ -59,62 +61,6 @@ fn level_key(level: Level) -> &'static str {
 }
 
 impl NovoApp {
-    pub(in crate::app) fn learn_window(&mut self, ctx: &egui::Context) {
-        if !self.learn.window {
-            return;
-        }
-        let title = self.learn.say("learn");
-        let mut open = true;
-        let mut start: Start = None;
-        let mut reload = false;
-        let mut reset = false;
-        let first_frame = !self.learn.window_drawn;
-        self.learn.window_drawn = true;
-        let mut window = crate::app::panel::dialog(ctx, title, [980.0, 640.0]);
-        // The window is held inside the screen, so a shrink squeezes its
-        // remembered size and a later growth leaves it a sliver. When the
-        // screen grows, it starts again at its default size for that frame.
-        if let Some(size) = crate::app::panel::dialog_default_size(ctx, [980.0, 640.0])
-            && screen_grew(ctx)
-        {
-            window = window.fixed_size(size);
-        }
-        window
-            .id(crate::app::panel::keep_id(
-                ctx,
-                egui::Id::new("learn_window"),
-            ))
-            .open(crate::app::panel::esc(ctx, &mut open))
-            .pivot(egui::Align2::CENTER_CENTER)
-            .default_pos(ctx.content_rect().center())
-            .collapsible(false)
-            .show(ctx, |ui| {
-                self.suite_body(ui, first_frame, &mut start, &mut reload, &mut reset);
-            });
-        if !open {
-            self.learn.window = false;
-            self.learn.window_drawn = false;
-            self.learn.only_track = None;
-            self.learn.only_path = None;
-            self.learn.level = None;
-            // Reopening starts at the home page, not on an old search.
-            self.learn.filter.clear();
-        }
-        if reload {
-            self.learn.reload();
-        }
-        if reset {
-            self.learn.reset_progress();
-        }
-        if let Some((id, resume)) = start {
-            if resume {
-                self.continue_lesson();
-            } else {
-                self.start_lesson(&id);
-            }
-        }
-    }
-
     /// The card's list button: the Learn window, at the topic of the lesson
     /// on the card.
     pub(in crate::app) fn learn_contents(&mut self) {
@@ -147,6 +93,7 @@ impl NovoApp {
     }
 
     fn go(&mut self, section: Section) {
+        self.learn.all_lessons = false;
         self.learn.only_path = None;
         self.learn.only_track = None;
         self.learn.programme = None;
@@ -1273,15 +1220,6 @@ fn status_badge(ui: &mut egui::Ui, standing: &Standing, number: Option<usize>) {
             }
         }
     }
-}
-
-/// Whether the screen is larger than last frame in either direction.
-fn screen_grew(ctx: &egui::Context) -> bool {
-    let size = ctx.content_rect().size();
-    let id = egui::Id::new("learn_screen_size_seen");
-    let seen = ctx.data(|d| d.get_temp::<egui::Vec2>(id));
-    ctx.data_mut(|d| d.insert_temp(id, size));
-    seen.is_some_and(|s| size.x > s.x + 0.5 || size.y > s.y + 0.5)
 }
 
 #[cfg(test)]

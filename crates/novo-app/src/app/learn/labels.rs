@@ -89,6 +89,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("switcher.view3d", "3D chip"),
     ("switcher.reports", "Reports chip"),
     ("switcher.commissioning", "Commissioning chip"),
+    ("switcher.learn", "Learn chip"),
     ("outline.pages", "Pages list"),
     ("outline.toggle", "Pages button"),
     ("page.switcher", "Page switcher"),
