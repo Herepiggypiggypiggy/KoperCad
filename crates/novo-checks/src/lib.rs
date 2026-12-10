@@ -150,6 +150,7 @@ pub mod safety_link;
 pub mod single_line;
 pub mod standards;
 pub mod terminal_range;
+pub mod validation;
 mod waiver;
 pub mod wire_conductors;
 pub mod wire_size;
