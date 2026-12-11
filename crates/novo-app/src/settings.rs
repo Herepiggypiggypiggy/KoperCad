@@ -671,6 +671,24 @@ mod tests {
     }
 
     #[test]
+    fn the_heat_colour_choice_survives_a_restart() {
+        use novo_theme::heat::HeatMap;
+        // Old settings have no choice: the default map (no violet).
+        let old: Settings = ron::from_str("(recent_actions: [\"view.fit\"])").unwrap();
+        assert_eq!(HeatMap::from_id(&old.heat_colours), HeatMap::Cividis);
+        // Every map written as the panel stores it (`HeatMap::id`) reads back as itself.
+        for map in HeatMap::ALL {
+            let saved = Settings {
+                heat_colours: map.id().into(),
+                ..Settings::default()
+            };
+            let back: Settings = ron::from_str(&ron::to_string(&saved).unwrap()).unwrap();
+            assert_eq!(back.heat_colours, map.id());
+            assert_eq!(HeatMap::from_id(&back.heat_colours), map);
+        }
+    }
+
+    #[test]
     fn workspace_layouts_round_trip() {
         let mut s = Settings {
             last_workspace: "cabinet".into(),
