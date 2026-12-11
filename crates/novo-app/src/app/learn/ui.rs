@@ -31,6 +31,7 @@ enum CardAction {
     OpenFinished,
     ConfirmFinished,
     CancelFinished,
+    BackToMine,
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -74,6 +75,8 @@ pub(in crate::app) struct Card {
     /// The lesson ships a finished drawing and the learner is at its end.
     pub(in crate::app) can_open_finished: bool,
     confirm_finished: bool,
+    /// The finished version is on the page and the learner's own drawing is kept.
+    viewing_finished: bool,
     words: Words,
 }
 
@@ -116,6 +119,7 @@ struct Words {
     shown: String,
     open_finished: String,
     finished_confirm: String,
+    back_to_mine: String,
 }
 
 impl NovoApp {
@@ -215,6 +219,9 @@ impl NovoApp {
                 self.learn_open_finished();
             }
             Some(CardAction::CancelFinished) => self.learn.confirm_finished = false,
+            Some(CardAction::BackToMine) => {
+                self.learn_back_to_my_work();
+            }
             None => {}
         }
     }
@@ -253,6 +260,7 @@ impl NovoApp {
             shown: say("challenge_shown"),
             open_finished: say("open_finished"),
             finished_confirm: say("open_finished_confirm"),
+            back_to_mine: say("back_to_mine"),
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
@@ -335,6 +343,7 @@ impl NovoApp {
                     .get(&lesson.id)
                     .is_some_and(|e| e.finished.is_some()),
             confirm_finished: self.learn.confirm_finished,
+            viewing_finished: self.learn.my_work.is_some(),
             words,
         })
     }
@@ -563,7 +572,12 @@ impl NovoApp {
                 action = Some(CardAction::Restart);
             }
         }
-        if card.can_open_finished {
+        if card.viewing_finished {
+            ui.add_space(2.0);
+            if ui.button(&card.words.back_to_mine).clicked() {
+                action = Some(CardAction::BackToMine);
+            }
+        } else if card.can_open_finished {
             ui.add_space(2.0);
             if card.confirm_finished {
                 ui.label(&card.words.finished_confirm);
