@@ -17,8 +17,8 @@ check_layout
 click_text "Export the cabinet as a 3D web model (GLB)"
 wait 6
 shot centre-picked-glb
-expect "GLB 3D model for web viewers"
-expect "no electrical data"
+expect "Cabinet geometry as a GLB web model"
+expect "in metres; no electrical data"
 check_layout
 click_text Export #2
 wait 20

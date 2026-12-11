@@ -406,7 +406,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.drill_plan" => "The plan for drilling the plate by hand.",
         "export.step" => "The cabinet as a STEP 3D model.",
         "export.glb" => {
-            "The cabinet as a GLB 3D model for web viewers. Geometry only, in metres; no electrical data."
+            "Cabinet geometry as a GLB web model, in metres; no electrical data."
         }
         "heat.export_vtk" => "The heat and airflow result as a ParaView file.",
         "heat.open_paraview" => "The heat and airflow result, opened in ParaView on this PC.",
