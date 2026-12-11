@@ -1,0 +1,27 @@
+@title Check > EMC check on the simulation panel: Setup, Run and Result sections
+@area Check
+@env KOPERCAD_MENU_NAMES=1
+# The EMC check window follows the simulation panel contract: Setup (wire classes, the field estimate inputs), Run (the switch that runs the rules with the design checks) and Result (record export, findings, risk by wire, rules, assumptions, not checked). The rules run live, so there is no Run button.
+open qa/fixtures/emc-field.novo
+wait 20
+key ctrl+k
+text EMC check
+key enter
+wait 10
+expect "Setup"
+expect "Run"
+expect "Result"
+expect "Run the EMC rules with the design checks"
+expect "Wire classes"
+expect "Not checked"
+shot sections
+check_layout
+click_text "Run the EMC rules with the design checks"
+wait 10
+expect "EMC-19"
+shot switched-on
+check_layout
+click_text "Run the EMC rules with the design checks"
+wait 10
+expect "Off: findings are a preview"
+shot switched-off
