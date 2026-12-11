@@ -30,11 +30,31 @@ impl NovoApp {
             ctx.set_zoom_factor(scale);
             ctx.data_mut(|d| d.insert_temp(id, scale));
         }
+        self.sync_heat_colours(ctx);
         self.settle_dialogs_after_resize(ctx);
         if crate::theme::set_dark(ctx.theme() == egui::Theme::Dark) || restyle {
             self.canvas.restyle();
             self.cabinet.restyle();
         }
+    }
+
+    /// The heat colour map: the stored choice is applied once, and a choice
+    /// made in the Heat panel is stored (the settings file is written with the
+    /// rest of the settings).
+    fn sync_heat_colours(&mut self, ctx: &egui::Context) {
+        let id = egui::Id::new("heat_colours_applied");
+        match ctx.data(|d| d.get_temp::<u8>(id)) {
+            None => novo_theme::heat::set_map(novo_theme::heat::HeatMap::from_id(
+                &self.settings.heat_colours,
+            )),
+            Some(_) => {
+                let now = novo_theme::heat::map();
+                if now != novo_theme::heat::HeatMap::from_id(&self.settings.heat_colours) {
+                    self.settings.heat_colours = now.id().into();
+                }
+            }
+        }
+        ctx.data_mut(|d| d.insert_temp(id, 1u8));
     }
 
     /// A dialog is centred from the size it had last frame, and a modal's

@@ -1,0 +1,59 @@
+@title Multi-position terminal blocks: bar, chain, comb and coloured stack are placed from the Q palette
+@area Schematic
+# Issue 2667 lane 2: the Terminals category lists the four block shapes, Q finds them by their short names, and each places on the sheet with its pins.
+click_text "New project"
+wait 20
+key q
+wait 15
+text "terminal block"
+wait 8
+shot palette-bar-and-chain
+expect "Terminal block, 3 pins on a bar"
+expect "Terminal block, chain of 3"
+check_layout
+key ctrl+a
+text "potential stack"
+wait 8
+shot palette-stack
+expect "Potential stack, L1 L2 L3 N PE"
+check_layout
+key ctrl+a
+text "distribution comb"
+wait 8
+shot palette-comb
+expect "Distribution comb, 7 outputs"
+check_layout
+key Escape
+wait 6
+key q
+text tbar3
+key Return
+click_sheet 40 40
+wait 10
+key q
+text tchain3
+key Return
+click_sheet 110 40
+wait 10
+key q
+text tcomb7
+key Return
+click_sheet 40 100
+wait 10
+key q
+text tstack5
+key Return
+click_sheet 130 100
+wait 10
+key Escape
+wait 10
+click_sheet 250 40
+wait 10
+move_sheet 280 190
+wait 5
+shot blocks-placed
+expect_scene "iec/terminals/block_bar_3"
+expect_scene "iec/terminals/block_chain_3"
+expect_scene "iec/terminals/block_comb_7"
+expect_scene "iec/terminals/block_stack_l1x3_l2x3_l3x3_nx3_pex3"
+check_layout

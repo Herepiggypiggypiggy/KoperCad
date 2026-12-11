@@ -5,6 +5,9 @@ use novo_core::{Document, Potential};
 use novo_parts::{Catalog, CatalogPart, Role, device_role, part_role, suggestions_for_device};
 use novo_tests::{MotorStarter, motor_starter};
 
+mod common;
+use common::speed;
+
 fn starter() -> (Document, MotorStarter, Catalog) {
     let mut doc = Document::default();
     let gate = motor_starter(&mut doc).unwrap();
@@ -214,12 +217,14 @@ fn rating_a_large_catalog_is_fast() {
         part.letter_codes = vec!["K".into()];
         catalog.upsert(part);
     }
-    let t = std::time::Instant::now();
-    let rows = suggestions_for_device(&catalog, doc.project(), gate.k1, "", 30);
+    // A bound that still catches a quadratic or per-part netlist rebuild.
+    let (rows, _) = speed::within(
+        "suggestions from 5000 parts",
+        std::time::Duration::from_millis(200),
+        std::time::Duration::from_secs(2),
+        || suggestions_for_device(&catalog, doc.project(), gate.k1, "", 30),
+    );
     assert_eq!(rows.len(), 30);
-    // Debug build, shared runner: a loose bound that still catches a
-    // quadratic or per-part netlist rebuild.
-    assert!(t.elapsed().as_millis() < 2000, "{:?}", t.elapsed());
 }
 
 #[test]

@@ -229,6 +229,17 @@ pub fn validate(symbol: &Symbol) -> Vec<Issue> {
         }
     }
 
+    for t in &symbol.tints {
+        if t.from >= t.to || t.to > symbol.graphics.len() {
+            fail(format!(
+                "tint {}..{} is not a range inside the {} graphics",
+                t.from,
+                t.to,
+                symbol.graphics.len()
+            ));
+        }
+    }
+
     let mut bridged = HashSet::new();
     for group in &symbol.bridges {
         if group.len() < 2 {
