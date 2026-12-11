@@ -1,0 +1,43 @@
+@title Add-on example: its card shows under Templates and examples and a click opens the project
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Add-on API 3, kind example (docs/design/addons.md, Content): qa/fixtures/addons/src/kit-example carries the
+# roller-door example. Main has no such card, so this fails there.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+answer_dialog qa/fixtures/addons/kit-example-0.1.0.kcaddon
+click_text "Install from file..."
+wait 10
+expect "Example kit"
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+expect "Example kit"
+shot installed
+check_layout
+key Escape
+wait 4
+# The floating manager's close button, then File > Templates and examples.
+click 966 50
+wait 4
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+expect "Example kit"
+expect "Roller door (example)"
+shot start-card
+check_layout
+click_text "Roller door (example)"
+wait 20
+shot opened
+expect "Roller door"
+check_layout

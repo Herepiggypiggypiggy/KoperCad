@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 
 use eframe::egui;
+use novo_addons::Content;
 use novo_addons::kit_content::generators::{self, GENERATORS, ParamKind};
 use novo_addons::kit_content::wizard::{Answers, FieldDecl, FieldKind, Wizard};
-use novo_addons::{Content, TemplateEntry};
 use novo_theme::widgets;
 use novo_workflow::palette::AddonEntry;
 use serde_json::{Value, json};
@@ -170,6 +170,10 @@ impl NovoApp {
             self.wb.shell.centre = None;
             self.leave_then(ctx, Leaving::AddonTemplate(id));
         }
+        if let Some((addon, id)) = self.wb.addons.pending_example.take() {
+            self.wb.shell.centre = None;
+            self.leave_then(ctx, Leaving::AddonExample(addon, id));
+        }
         let Some(mut window) = self.wb.addons.wizard.take() else {
             return;
         };
@@ -242,8 +246,9 @@ impl NovoApp {
         }
     }
 
-    /// Cards of add-on templates under the Start centre's own, for those matching `query`.
-    /// A click opens the template. Returns how many were shown.
+    /// Cards of add-on templates and examples under the Start centre's own, for those matching
+    /// `query`, one section per add-on. A click opens the template or example. Returns how many
+    /// were shown.
     pub(in crate::app) fn start_addon_cards(
         &mut self,
         ui: &mut egui::Ui,
@@ -251,41 +256,67 @@ impl NovoApp {
         (columns, width, height): (usize, f32, f32),
     ) -> usize {
         let q = query.trim().to_lowercase();
-        let entries: Vec<TemplateEntry> = self
-            .wb
-            .addons
-            .content
-            .templates
-            .iter()
-            .filter(|t| {
-                q.is_empty()
-                    || q.split_whitespace().all(|w| {
-                        t.template.name.to_lowercase().contains(w)
-                            || t.template.description.to_lowercase().contains(w)
-                            || t.addon_name.to_lowercase().contains(w)
-                            || t.template
-                                .keywords
-                                .iter()
-                                .any(|k| k.to_lowercase().contains(w))
-                    })
-            })
-            .cloned()
-            .collect();
+        let matches = |hay: &[&str]| {
+            q.is_empty()
+                || q.split_whitespace()
+                    .all(|w| hay.iter().any(|h| h.to_lowercase().contains(w)))
+        };
+        let mut entries: Vec<CardEntry> = Vec::new();
+        for t in &self.wb.addons.content.templates {
+            let mut hay = vec![
+                t.template.name.as_str(),
+                t.template.description.as_str(),
+                t.addon_name.as_str(),
+            ];
+            hay.extend(t.template.keywords.iter().map(String::as_str));
+            if matches(&hay) {
+                entries.push(CardEntry {
+                    addon_name: t.addon_name.clone(),
+                    name: t.template.name.clone(),
+                    description: t.template.description.clone(),
+                    pick: Pick::Template(t.full_id()),
+                });
+            }
+        }
+        for e in &self.wb.addons.examples {
+            let addon_name = self
+                .wb
+                .addons
+                .set
+                .get(&e.addon)
+                .and_then(|a| a.manifest.as_ref())
+                .map_or_else(|| e.addon.clone(), |m| m.addon.name.clone());
+            if matches(&[&e.name, &e.description, &addon_name, "example"]) {
+                entries.push(CardEntry {
+                    addon_name,
+                    name: e.name.clone(),
+                    description: e.description.clone(),
+                    pick: Pick::Example(e.addon.clone(), e.id.clone()),
+                });
+            }
+        }
         let pal = crate::theme::ui_palette();
         let mut names: Vec<String> = entries.iter().map(|e| e.addon_name.clone()).collect();
+        names.sort();
         names.dedup();
         for name in names {
             ui.add_space(8.0);
             ui.label(egui::RichText::new(&name).strong());
             ui.add_space(4.0);
-            let own: Vec<&TemplateEntry> =
-                entries.iter().filter(|e| e.addon_name == name).collect();
+            let own: Vec<&CardEntry> = entries.iter().filter(|e| e.addon_name == name).collect();
             for line in own.chunks(columns.max(1)) {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 10.0;
                     for t in line {
                         if addon_card(ui, t, width, height, pal) {
-                            self.wb.addons.pending_template = Some(t.full_id());
+                            match &t.pick {
+                                Pick::Template(id) => {
+                                    self.wb.addons.pending_template = Some(id.clone())
+                                }
+                                Pick::Example(a, id) => {
+                                    self.wb.addons.pending_example = Some((a.clone(), id.clone()))
+                                }
+                            }
                         }
                     }
                 });
@@ -296,10 +327,24 @@ impl NovoApp {
     }
 }
 
+/// What a Start centre card of an add-on opens.
+enum Pick {
+    Template(String),
+    Example(String, String),
+}
+
+/// One card of an add-on in the Start centre.
+struct CardEntry {
+    addon_name: String,
+    name: String,
+    description: String,
+    pick: Pick,
+}
+
 /// One template card; `true` when it was clicked.
 fn addon_card(
     ui: &mut egui::Ui,
-    t: &TemplateEntry,
+    t: &CardEntry,
     width: f32,
     height: f32,
     pal: &novo_theme::Palette,
@@ -320,7 +365,7 @@ fn addon_card(
     let left = rect.left() + 14.0;
     let inner = (rect.width() - 28.0).max(20.0);
     let mut title = egui::text::LayoutJob::simple(
-        t.template.name.clone(),
+        t.name.clone(),
         egui::FontId::proportional(14.0),
         pal.text_primary,
         inner,
@@ -328,7 +373,7 @@ fn addon_card(
     title.wrap.max_rows = 1;
     let title = ui.painter().layout_job(title);
     let mut line = egui::text::LayoutJob::simple(
-        t.template.description.clone(),
+        t.description.clone(),
         egui::FontId::proportional(12.0),
         pal.text_secondary,
         inner,
@@ -349,11 +394,11 @@ fn addon_card(
         egui::WidgetInfo::labeled(
             egui::WidgetType::Button,
             true,
-            format!("{} ({})", t.template.name, t.addon_name),
+            format!("{} ({})", t.name, t.addon_name),
         )
     });
     response
-        .on_hover_text(format!("{}: {}", t.addon_name, t.template.name))
+        .on_hover_text(format!("{}: {}", t.addon_name, t.name))
         .clicked()
 }
 

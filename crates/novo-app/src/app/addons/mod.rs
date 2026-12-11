@@ -51,6 +51,8 @@ pub(super) struct AddonsState {
     pub(super) content: novo_addons::Content,
     /// A template somebody asked for (a card or Ctrl K); opened on the next frame.
     pub(super) pending_template: Option<String>,
+    /// An add-on example asked for on a Start centre card, as (add-on id, example id).
+    pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
     pub(super) wizard: Option<content::WizardWindow>,
     pub(super) manager: Option<Manager>,
