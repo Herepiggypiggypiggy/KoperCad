@@ -1089,6 +1089,43 @@ mod tests {
         assert!(parse_chord("nokey").is_none());
     }
 
+    /// The events a `key` request with the given phase queues, flattened.
+    fn key_events(keys: &str, phase: Option<&str>) -> Vec<Event> {
+        let mut req = json!({"cmd": "key", "keys": keys});
+        if let Some(p) = phase {
+            req["phase"] = json!(p);
+        }
+        let (steps, _) = Control::default().plan(&req);
+        steps
+            .into_iter()
+            .filter_map(|s| match s {
+                Step::Events(e) => Some(e),
+                _ => None,
+            })
+            .flatten()
+            .collect()
+    }
+
+    #[test]
+    fn a_held_key_keeps_its_modifiers_held_until_it_is_let_go() {
+        let down = key_events("shift+up", Some("down"));
+        assert!(matches!(down.first(), Some(Event::ModifiersChanged(m)) if m.shift));
+        assert!(matches!(
+            down.last(),
+            Some(Event::Key { pressed: true, .. })
+        ));
+        let up = key_events("shift+up", Some("up"));
+        assert!(matches!(
+            up.first(),
+            Some(Event::Key { pressed: false, .. })
+        ));
+        assert!(matches!(up.last(), Some(Event::ModifiersChanged(m)) if !m.shift));
+        // A tap is a press and a release with no held modifiers sent.
+        let tap = key_events("ctrl+s", None);
+        assert!(tap.iter().all(|e| matches!(e, Event::Key { .. })));
+        assert_eq!(tap.len(), 2);
+    }
+
     #[test]
     fn control_flags_are_not_project_files() {
         assert!(is_control_arg("--control".as_ref()));
