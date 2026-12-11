@@ -190,3 +190,21 @@ fn q_and_ctrl_k_find_the_configurator_and_saved_blocks() {
         }
     }
 }
+
+#[test]
+fn picking_a_saved_block_puts_its_symbol_on_the_pointer() {
+    let (_dir, mut d) = drive();
+    save(&mut d);
+    let id = defs(&d)[0].id;
+    for _ in 0..3 {
+        d.frame();
+    }
+    let ctx = d.ctx.clone();
+    d.app.place_terminal_block(&ctx, id);
+    let want = novo_terminals::configurator::symbol_id_of(&defs(&d)[0]);
+    let view = d.app.canvas.schematic().unwrap();
+    match view.editor.tool() {
+        novo_editor::Tool::Place(p) => assert_eq!(p.symbol, want),
+        other => panic!("not placing: {other:?}"),
+    }
+}

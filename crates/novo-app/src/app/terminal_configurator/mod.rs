@@ -96,19 +96,29 @@ impl NovoApp {
         ui.open = true;
     }
 
-    /// Picking a saved block in Q or Ctrl+K. Placing it on the page comes
-    /// with the block symbols; until then the pick opens the block.
+    /// Picking a saved block in Q or Ctrl+K: its symbol goes on the pointer
+    /// to be placed. A block whose symbol cannot be drawn opens in the
+    /// configurator instead, where the problem is listed.
     pub(in crate::app) fn place_terminal_block(
         &mut self,
         _ctx: &egui::Context,
         id: TerminalBlockId,
     ) {
-        let name = self
+        let Some(def) = self
             .backend
             .document()
             .and_then(|d| d.project().block_def(id))
-            .map(|d| d.name);
-        self.open_terminal_config(name.as_deref());
+        else {
+            return;
+        };
+        let symbol = novo_terminals::configurator::symbol_id_of(&def);
+        let placing = self
+            .canvas
+            .schematic()
+            .is_some_and(|view| view.editor.begin_place(&symbol, None));
+        if !placing {
+            self.open_terminal_config(Some(&def.name));
+        }
     }
 
     pub(super) fn terminal_config_window(&mut self, ctx: &egui::Context) {

@@ -10,6 +10,8 @@ use novo_core::{
     BlockLevel, BlockShape, MAX_LEVELS, MAX_OUTPUTS, PartId, PotentialKind, Result,
     TerminalBlockDef, TerminalBlockId, TerminalId, Tx,
 };
+use novo_symbols::Symbol;
+use novo_symbols::terminal_block as tb;
 
 /// A ready-made starting point, in the order the picker lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,9 +44,6 @@ pub const PRESETS: [Preset; 10] = [
 pub const COLOUR_L: [u8; 3] = [120, 80, 50];
 pub const COLOUR_N: [u8; 3] = [60, 120, 220];
 pub const COLOUR_PE: [u8; 3] = [90, 170, 70];
-
-/// The letters a comb names its outputs with.
-const LETTERS: &str = "abcdefghijklmnop";
 
 impl Preset {
     /// The picker's short name.
@@ -274,51 +273,34 @@ impl Draft {
                 seen.push(&l.label);
             }
         }
+        if out.is_empty()
+            && let Err(e) = spec_of(&self.def).check()
+        {
+            out.push(e.to_string());
+        }
         out.dedup();
         out
     }
 
-    /// Pin names per level for a terminal called `terminal`: feeds are
-    /// numbered, outputs of a comb are lettered (`X5:a`), bar and chain
-    /// positions are numbered (`X5:1`), stack pins carry the level
-    /// (`X6:L2.c`).
+    /// Pin names per level for a terminal called `terminal`, exactly as the
+    /// block's symbol names them: the feed is the level's label (or its
+    /// number), outputs add the letter (`X5:1a`, `X6:L2.c`), a chain has
+    /// clamp numbers and no feed.
     pub fn pin_names(&self, terminal: &str) -> Vec<LevelPins> {
-        self.def
-            .levels
+        let spec = spec_of(&self.def);
+        spec.levels
             .iter()
-            .map(|l| {
-                let prefix = if self.def.shape == BlockShape::Stack && !l.label.is_empty() {
-                    format!("{terminal}:{}.", l.label)
-                } else {
-                    format!("{terminal}:")
-                };
-                let inputs = (1..=l.inputs)
-                    .map(|i| {
-                        format!(
-                            "{prefix}in{}",
-                            if l.inputs > 1 {
-                                i.to_string()
-                            } else {
-                                String::new()
-                            }
-                        )
-                    })
-                    .collect();
-                let outputs = (0..l.outputs)
-                    .map(|i| match self.def.shape {
-                        BlockShape::Comb | BlockShape::Stack => {
-                            format!(
-                                "{prefix}{}",
-                                LETTERS.chars().nth(usize::from(i)).unwrap_or('?')
-                            )
-                        }
-                        _ => format!("{prefix}{}", i + 1),
-                    })
-                    .collect();
+            .enumerate()
+            .map(|(i, l)| {
+                let pins = tb::level_pins(spec.shape, l, i);
+                let named = |p: &str| format!("{terminal}:{p}");
                 LevelPins {
                     label: l.label.clone(),
-                    inputs,
-                    outputs,
+                    inputs: (!pins.feed.is_empty())
+                        .then(|| named(&pins.feed))
+                        .into_iter()
+                        .collect(),
+                    outputs: pins.outputs.iter().map(|p| named(p)).collect(),
                 }
             })
             .collect()
@@ -374,6 +356,83 @@ pub fn unique_name(base: &str, existing: &[TerminalBlockDef]) -> String {
         .map(|i| format!("{base} ({i})"))
         .find(|n| !taken(n))
         .unwrap_or_else(|| base.to_owned())
+}
+
+/// The symbol generator's description of a definition: same shape, same
+/// levels (label, outputs, colour).
+pub fn spec_of(def: &TerminalBlockDef) -> tb::BlockSpec {
+    tb::BlockSpec {
+        shape: match def.shape {
+            BlockShape::Bar => tb::BlockShape::Bar,
+            BlockShape::Chain => tb::BlockShape::Chain,
+            BlockShape::Comb => tb::BlockShape::Comb,
+            BlockShape::Stack => tb::BlockShape::Stack,
+        },
+        levels: def
+            .levels
+            .iter()
+            .map(|l| tb::LevelSpec {
+                label: l.label.clone(),
+                outputs: l.outputs,
+                colour: l.colour,
+            })
+            .collect(),
+    }
+}
+
+/// The library id of the symbol of a saved definition. Geometry is the
+/// generator's id; the definition's number is added because two definitions
+/// of one geometry may differ in colour, which lives in the symbol.
+pub fn symbol_id_of(def: &TerminalBlockDef) -> String {
+    format!("{}_d{}", spec_of(def).symbol_id(), def.id.0)
+}
+
+/// The definition a symbol id stands for, when it is one of
+/// [`symbol_id_of`]'s.
+pub fn def_of_symbol_id(id: &str) -> Option<TerminalBlockId> {
+    let rest = id.strip_prefix("iec/terminals/block_")?;
+    let (_, n) = rest.rsplit_once("_d")?;
+    n.parse::<u64>()
+        .ok()
+        .filter(|n| *n > 0)
+        .map(TerminalBlockId)
+}
+
+/// The drawn symbol of a saved definition, with its own id; the reason in
+/// words when the generator refuses it.
+pub fn symbol_of(def: &TerminalBlockDef) -> std::result::Result<Symbol, String> {
+    let block = tb::draw(&spec_of(def)).map_err(|e| e.to_string())?;
+    let mut symbol = block.symbol;
+    symbol.id = symbol_id_of(def);
+    symbol.name = def.name.clone();
+    Ok(symbol)
+}
+
+/// A symbol library holding the symbols of `defs`; a definition the
+/// generator refuses is left out and named in the second value.
+pub fn library_of(defs: &[TerminalBlockDef]) -> (novo_symbols::Library, Vec<String>) {
+    let mut sources = Vec::new();
+    let mut problems = Vec::new();
+    for def in defs {
+        match symbol_of(def).and_then(|s| toml::to_string(&s).map_err(|e| e.to_string())) {
+            Ok(text) => sources.push((symbol_id_of(def), text)),
+            Err(e) => problems.push(format!("{}: {e}", def.name)),
+        }
+    }
+    let (library, bad) = novo_symbols::Library::from_sources_lenient(
+        sources.iter().map(|(id, t)| (id.clone(), t.as_str())),
+    );
+    problems.extend(bad.iter().map(|e| e.to_string()));
+    (library, problems)
+}
+
+/// The clamps of the record a placed block creates for `level` (0-based):
+/// that level's outputs.
+pub fn positions_of_level(def: &TerminalBlockDef, level: usize) -> u8 {
+    def.levels
+        .get(level)
+        .or_else(|| def.levels.first())
+        .map_or(1, |l| l.outputs.clamp(1, MAX_OUTPUTS))
 }
 
 /// A terminal that no longer fits the draft it uses.
@@ -507,11 +566,11 @@ mod tests {
     #[test]
     fn pin_names() {
         let comb = Draft::from_preset(Preset::Comb(7)).pin_names("X5");
-        assert_eq!(comb[0].inputs, vec!["X5:in"]);
-        assert_eq!(comb[0].outputs[0], "X5:a");
-        assert_eq!(comb[0].outputs[6], "X5:g");
+        assert_eq!(comb[0].inputs, vec!["X5:1"]);
+        assert_eq!(comb[0].outputs[0], "X5:1a");
+        assert_eq!(comb[0].outputs[6], "X5:1g");
         let bar = Draft::from_preset(Preset::Bar(3)).pin_names("X5");
-        assert_eq!(bar[0].outputs, vec!["X5:1", "X5:2", "X5:3"]);
+        assert_eq!(bar[0].outputs, vec!["X5:1a", "X5:1b", "X5:1c"]);
         let stack = Draft::from_preset(Preset::Stack5).pin_names("X6");
         assert_eq!(stack[1].outputs[2], "X6:L2.c");
         assert_eq!(stack[4].label, "PE");
