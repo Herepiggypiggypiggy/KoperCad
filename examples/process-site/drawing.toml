@@ -9723,3 +9723,1221 @@ page = "39"
 id = "f1272"
 potential = "0V"
 at = [198.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "40"
+id = "f1273"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "40"
+id = "f1274"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "40"
+id = "f1275"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "40"
+id = "f1276"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "s1277"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=PRS+CAB9-Q59"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "s1278"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K59"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "s1279"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K591"
+at = [100.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "s1280"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K592"
+at = [160.0, 84.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1281"
+strip = "=PRS+CAB9-X1"
+name = "59U1"
+at = [40.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1282"
+strip = "=PRS+CAB9-X1"
+name = "59V1"
+at = [48.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1283"
+strip = "=PRS+CAB9-X1"
+name = "59W1"
+at = [56.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1284"
+symbol = "terminal_pe"
+strip = "=PRS+CAB9-X1"
+name = "59PE"
+at = [64.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1285"
+strip = "=PRS+CAB9-X1"
+name = "59W2"
+at = [100.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1286"
+strip = "=PRS+CAB9-X1"
+name = "59U2"
+at = [108.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "40"
+id = "t1287"
+strip = "=PRS+CAB9-X1"
+name = "59V2"
+at = [116.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "s1288"
+symbol = "iec/motors/motor_3ph_6t"
+tag = "=PRS+FLD-M59"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1289"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1290"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1291"
+at = [56.0, 78.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1292"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1293"
+at = [108.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1294"
+at = [116.0, 116.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1295"
+at = [160.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1296"
+at = [168.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "40"
+id = "j1297"
+at = [176.0, 76.0]
+
+[[element]]
+kind = "feed"
+page = "41"
+id = "f1298"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "41"
+id = "f1299"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "41"
+id = "f1300"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "41"
+id = "f1301"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "41"
+id = "s1302"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=PRS+CAB9-Q60"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "41"
+id = "s1303"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K60"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "41"
+id = "s1304"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K601"
+at = [100.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "41"
+id = "s1305"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K602"
+at = [160.0, 84.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1306"
+strip = "=PRS+CAB9-X1"
+name = "60U1"
+at = [40.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1307"
+strip = "=PRS+CAB9-X1"
+name = "60V1"
+at = [48.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1308"
+strip = "=PRS+CAB9-X1"
+name = "60W1"
+at = [56.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1309"
+symbol = "terminal_pe"
+strip = "=PRS+CAB9-X1"
+name = "60PE"
+at = [64.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1310"
+strip = "=PRS+CAB9-X1"
+name = "60W2"
+at = [100.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1311"
+strip = "=PRS+CAB9-X1"
+name = "60U2"
+at = [108.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "t1312"
+strip = "=PRS+CAB9-X1"
+name = "60V2"
+at = [116.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "41"
+id = "s1313"
+symbol = "iec/motors/motor_3ph_6t"
+tag = "=PRS+FLD-M60"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1314"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1315"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1316"
+at = [56.0, 78.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1317"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1318"
+at = [108.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1319"
+at = [116.0, 116.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1320"
+at = [160.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1321"
+at = [168.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "41"
+id = "j1322"
+at = [176.0, 76.0]
+
+[[element]]
+kind = "feed"
+page = "42"
+id = "f1323"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "42"
+id = "f1324"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "42"
+id = "f1325"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "42"
+id = "f1326"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "42"
+id = "s1327"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=PRS+CAB9-Q61"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "42"
+id = "s1328"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K61"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "42"
+id = "s1329"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K611"
+at = [100.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "42"
+id = "s1330"
+symbol = "iec/contactors/main_3p"
+tag = "=PRS+CAB9-K612"
+at = [160.0, 84.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1331"
+strip = "=PRS+CAB9-X1"
+name = "61U1"
+at = [40.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1332"
+strip = "=PRS+CAB9-X1"
+name = "61V1"
+at = [48.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1333"
+strip = "=PRS+CAB9-X1"
+name = "61W1"
+at = [56.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1334"
+symbol = "terminal_pe"
+strip = "=PRS+CAB9-X1"
+name = "61PE"
+at = [64.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1335"
+strip = "=PRS+CAB9-X1"
+name = "61W2"
+at = [100.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1336"
+strip = "=PRS+CAB9-X1"
+name = "61U2"
+at = [108.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "42"
+id = "t1337"
+strip = "=PRS+CAB9-X1"
+name = "61V2"
+at = [116.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "42"
+id = "s1338"
+symbol = "iec/motors/motor_3ph_6t"
+tag = "=PRS+FLD-M61"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1339"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1340"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1341"
+at = [56.0, 78.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1342"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1343"
+at = [108.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1344"
+at = [116.0, 116.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1345"
+at = [160.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1346"
+at = [168.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "42"
+id = "j1347"
+at = [176.0, 76.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1348"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1349"
+symbol = "iec/operators/emergency_stop"
+tag = "=PRS+CAB9-S20"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1350"
+symbol = "iec/operators/pushbutton_nc"
+tag = "=PRS+CAB9-S591"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1351"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PRS+CAB9-S592"
+at = [40.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1352"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K59"
+at = [56.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1353"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-Q59"
+at = [40.0, 128.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1354"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K59"
+at = [40.0, 152.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1355"
+potential = "0V"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "junction"
+page = "43"
+id = "j1356"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "43"
+id = "j1357"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1358"
+potential = "+24V"
+at = [88.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1359"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K59"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1360"
+symbol = "iec/signalling/lamp_green"
+tag = "=PRS+CAB9-H59"
+at = [88.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1361"
+potential = "0V"
+at = [88.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1362"
+potential = "+24V"
+at = [136.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1363"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K59"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1364"
+symbol = "iec/coils/timer_on_delay"
+tag = "=PRS+CAB9-K593"
+at = [136.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1365"
+potential = "0V"
+at = [136.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1366"
+potential = "+24V"
+at = [184.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1367"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K59"
+at = [184.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1368"
+symbol = "iec/contacts/nc_delay_on"
+tag = "=PRS+CAB9-K593"
+at = [184.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1369"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-K592"
+at = [184.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1370"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K591"
+at = [184.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1371"
+potential = "0V"
+at = [184.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1372"
+potential = "+24V"
+at = [232.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1373"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K59"
+at = [232.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1374"
+symbol = "iec/contacts/no_delay_on"
+tag = "=PRS+CAB9-K593"
+at = [232.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1375"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-K591"
+at = [232.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "43"
+id = "s1376"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K592"
+at = [232.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "43"
+id = "f1377"
+potential = "0V"
+at = [232.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1378"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1379"
+symbol = "iec/operators/emergency_stop"
+tag = "=PRS+CAB9-S21"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1380"
+symbol = "iec/operators/pushbutton_nc"
+tag = "=PRS+CAB9-S601"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1381"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PRS+CAB9-S602"
+at = [40.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1382"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K60"
+at = [56.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1383"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-Q60"
+at = [40.0, 128.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1384"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K60"
+at = [40.0, 152.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1385"
+potential = "0V"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "junction"
+page = "44"
+id = "j1386"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "44"
+id = "j1387"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1388"
+potential = "+24V"
+at = [88.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1389"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K60"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1390"
+symbol = "iec/signalling/lamp_green"
+tag = "=PRS+CAB9-H60"
+at = [88.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1391"
+potential = "0V"
+at = [88.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1392"
+potential = "+24V"
+at = [136.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1393"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K60"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1394"
+symbol = "iec/coils/timer_on_delay"
+tag = "=PRS+CAB9-K603"
+at = [136.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1395"
+potential = "0V"
+at = [136.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1396"
+potential = "+24V"
+at = [184.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1397"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K60"
+at = [184.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1398"
+symbol = "iec/contacts/nc_delay_on"
+tag = "=PRS+CAB9-K603"
+at = [184.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1399"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-K602"
+at = [184.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1400"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K601"
+at = [184.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1401"
+potential = "0V"
+at = [184.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1402"
+potential = "+24V"
+at = [232.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1403"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K60"
+at = [232.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1404"
+symbol = "iec/contacts/no_delay_on"
+tag = "=PRS+CAB9-K603"
+at = [232.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1405"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-K601"
+at = [232.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "44"
+id = "s1406"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K602"
+at = [232.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "44"
+id = "f1407"
+potential = "0V"
+at = [232.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1408"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1409"
+symbol = "iec/operators/emergency_stop"
+tag = "=PRS+CAB9-S22"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1410"
+symbol = "iec/operators/pushbutton_nc"
+tag = "=PRS+CAB9-S611"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1411"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PRS+CAB9-S612"
+at = [40.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1412"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K61"
+at = [56.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1413"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-Q61"
+at = [40.0, 128.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1414"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K61"
+at = [40.0, 152.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1415"
+potential = "0V"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "junction"
+page = "45"
+id = "j1416"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "45"
+id = "j1417"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1418"
+potential = "+24V"
+at = [88.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1419"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K61"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1420"
+symbol = "iec/signalling/lamp_green"
+tag = "=PRS+CAB9-H61"
+at = [88.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1421"
+potential = "0V"
+at = [88.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1422"
+potential = "+24V"
+at = [136.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1423"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K61"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1424"
+symbol = "iec/coils/timer_on_delay"
+tag = "=PRS+CAB9-K613"
+at = [136.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1425"
+potential = "0V"
+at = [136.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1426"
+potential = "+24V"
+at = [184.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1427"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K61"
+at = [184.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1428"
+symbol = "iec/contacts/nc_delay_on"
+tag = "=PRS+CAB9-K613"
+at = [184.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1429"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-K612"
+at = [184.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1430"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K611"
+at = [184.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1431"
+potential = "0V"
+at = [184.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1432"
+potential = "+24V"
+at = [232.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1433"
+symbol = "iec/contacts/no"
+tag = "=PRS+CAB9-K61"
+at = [232.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1434"
+symbol = "iec/contacts/no_delay_on"
+tag = "=PRS+CAB9-K613"
+at = [232.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1435"
+symbol = "iec/contacts/nc"
+tag = "=PRS+CAB9-K611"
+at = [232.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "45"
+id = "s1436"
+symbol = "iec/coils/contactor"
+tag = "=PRS+CAB9-K612"
+at = [232.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "45"
+id = "f1437"
+potential = "0V"
+at = [232.0, 136.0]
