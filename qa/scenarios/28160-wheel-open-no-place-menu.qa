@@ -1,0 +1,23 @@
+@title Place wheel: while the wheel is up a tap of Q opens no place menu; Esc closes the wheel, then a tap opens the menu
+@area Schematic
+# Guard: the unit test the_wheel_and_the_place_menu_are_never_open_together (the harness cannot send Windows key repeats).
+open_starter_example
+wait 20
+move 600 400
+key_down q
+wait_s 2
+shot wheel-open
+key_up q
+wait 6
+key q
+wait 10
+shot wheel-after-tap
+expect_not "Custom…"
+check_layout
+key Escape
+wait 8
+key q
+wait 10
+shot menu-after-esc
+expect "Custom…"
+key Escape
