@@ -7,3 +7,11 @@ Info check.same_short_tag: -H2 is used under =PRS+CAB10, =PRS+CAB11: separate de
 Info check.same_short_tag: -H3 is used under =PRS+CAB10, =PRS+CAB11: separate devices
 Info check.same_short_tag: -H4 is used under =PRS+CAB10, =PRS+CAB11: separate devices
 Info check.same_short_tag: -X1 is used under =PRS+CAB10, =PRS+CAB2, =PRS+CAB3, =PRS+CAB4, =PRS+CAB5, =PRS+CAB6, =PRS+CAB7, =PRS+CAB8, =PRS+CAB9: separate devices
+Info check.unplaced_device: =PRS+FLD-S41 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S42 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S43 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S44 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S45 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S46 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S47 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S48 is not placed on a mounting plate
