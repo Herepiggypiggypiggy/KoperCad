@@ -1,105 +1,188 @@
-//! Content kinds of add-on API 3 read by the program: a lesson pack adds lessons to Learn and a
-//! safety function set adds functions to the Safety window; turning the add-on off takes both
-//! away, and the built-in lessons are never replaced.
+//! Templates, wizards and parts files of an add-on, through the whole window: the template is
+//! found in Ctrl K, opens its wizard, the wizard feeds a generator the program offers and the
+//! new project opens; turning the add-on off takes all of it away.
 
-use novo_addons::{InstallOptions, pack::pack_parts};
+use eframe::egui;
+use novo_addons::{Content, InstallOptions};
+use novo_workflow::palette::{Mode, Target};
+use serde_json::json;
 
 use crate::app::gate1_tests::Drive;
 
-const MANIFEST: &str = r#"[addon]
-id = "kit-test"
-name = "Kit test"
-version = "1.0.0"
-publisher = "Tester"
-api_version = 3
+fn fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/kit-demo-0.1.0.kcaddon")
+}
 
-[[contribute]]
-kind = "lesson-pack"
-file = "data/lessons/lesson-pack.toml"
-
-[[contribute]]
-kind = "safety-function-set"
-file = "data/hoist.safety-set.toml"
-"#;
-
-const LESSON: &str = "format = 1\nid = \"kit-hoist\"\nversion = 1\nstatus = \"early\"\ntitle = \"Kit hoist\"\nexplain = \"e\"\nsummary = \"s\"\ntrack = \"kit-track\"\norder = 1\nlevel = \"beginner\"\nminutes = 5\nproject = \"@blank\"\n\n[[step]]\nid = \"one\"\ntitle = \"One\"\ntext = \"Read this.\"\nexpect = { live = true }\nsolve = [ { command = \"sim.live\" } ]\n";
-
-const SET: &str = "[set]\nid = \"hoist\"\ntitle = \"Hoist\"\n\n[[function]]\nname = \"Upper limit\"\nkind = \"protective\"\nstop_category = 0\n\n[[function]]\nname = \"E-stop\"\nkind = \"estop\"\n";
-
-fn install(d: &mut Drive) {
-    let data: Vec<(String, Vec<u8>)> = [
-        (
-            "data/lessons/lesson-pack.toml",
-            "[pack]\nid = \"kit\"\ntitle = \"Kit lessons\"\n",
-        ),
-        (
-            "data/lessons/tracks.toml",
-            "[[track]]\nid = \"kit-track\"\ntitle = \"Kit track\"\n",
-        ),
-        ("data/lessons/kit-hoist/lesson.toml", LESSON),
-        ("data/hoist.safety-set.toml", SET),
-    ]
-    .iter()
-    .map(|(p, t)| ((*p).to_owned(), t.as_bytes().to_vec()))
-    .collect();
-    let bytes = pack_parts(MANIFEST.as_bytes(), &data, None).expect("packs");
-    d.app
-        .wb
-        .addons
-        .store
-        .as_ref()
-        .expect("store")
-        .install_bytes(
-            &bytes,
+fn drive_with_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &fixture(),
             InstallOptions {
                 accept_unsigned: true,
                 enable: true,
             },
         )
-        .expect("installs");
+        .unwrap();
     d.app.refresh_addons();
-}
-
-fn drive() -> (Drive, tempfile::TempDir) {
-    let dir = tempfile::tempdir().unwrap();
-    let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.init_addons_at(dir.path().join("addons"));
+    d.frame();
     (d, dir)
 }
 
+fn rows(d: &mut Drive, query: &str) -> Vec<novo_workflow::palette::Row> {
+    d.app.wb.field.open(Mode::All, None);
+    d.app.wb.field.type_text(query);
+    let rows = d.app.with_field(|field, sources| field.rows(sources));
+    d.app.wb.field.close();
+    rows
+}
+
 #[test]
-fn a_lesson_pack_and_a_function_set_appear_and_go_with_the_add_on() {
-    let (mut d, _dir) = drive();
-    let built_in = d.app.learn.catalog.entries.len();
-    assert!(d.app.learn.catalog.get("kit-hoist").is_none());
-    assert!(d.app.wb.addons.safety_sets.is_empty());
-
-    install(&mut d);
-    let learn = &d.app.learn;
-    assert!(
-        learn.catalog.get("kit-hoist").is_some(),
-        "{:?}",
-        learn.notes
+fn the_content_is_read_and_a_template_is_found_in_ctrl_k() {
+    let (mut d, _dir) = drive_with_kit();
+    let c: &Content = &d.app.wb.addons.content;
+    assert!(c.problems.is_empty(), "{:?}", c.problems);
+    assert_eq!(
+        (c.templates.len(), c.wizards.len(), c.parts.len()),
+        (2, 1, 1)
     );
-    assert_eq!(learn.catalog.entries.len(), built_in + 1);
-    assert!(learn.catalog.tracks.iter().any(|t| t.id == "kit-track"));
-    assert_eq!(learn.pack_reports.len(), 1);
-    assert_eq!(learn.pack_reports[0].lessons, ["kit-hoist"]);
-    let sets = &d.app.wb.addons.safety_sets;
-    assert_eq!(sets.len(), 1);
-    assert_eq!(sets[0].functions.len(), 2);
-    assert_eq!(sets[0].addon_id, "kit-test");
+    let found = rows(&mut d, "overhead crane kit demo");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.target == Target::Addon("addon.kit-demo.template.overhead-crane".into())),
+        "Ctrl K finds the template"
+    );
+}
 
+#[test]
+fn a_template_opens_its_wizard_and_the_answers_make_the_project() {
+    let (mut d, _dir) = drive_with_kit();
     d.app
-        .wb
-        .addons
-        .store
-        .as_ref()
-        .unwrap()
-        .set_enabled("kit-test", false)
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.frame();
+    d.frame();
+    let w = d.app.wb.addons.wizard.as_mut().expect("the wizard is open");
+    assert_eq!(w.wizard.title, "New crane project");
+    assert_eq!(w.answers["units"], json!(1));
+    w.answers.insert("units".into(), json!(2));
+    w.answers.insert("hoist".into(), json!("frequency"));
+    let params = w
+        .wizard
+        .params(&w.answers, novo_addons::kit_content::generators::GENERATORS)
         .unwrap();
+    assert_eq!(params["hoist_units"], json!(2));
+    let name = w.template_name.clone();
+    d.app
+        .run_generator("generate.crane_project", &params, &name);
+    d.frame();
+    assert_eq!(
+        d.app.project_name().as_deref(),
+        Some(crate::app::template::crane::CRANE_TEMPLATE_NAME)
+    );
+}
+
+#[test]
+fn a_template_with_fixed_answers_runs_its_generator_at_once() {
+    let (mut d, _dir) = drive_with_kit();
+    d.app
+        .run_addon_command("addon.kit-demo.template.three-pumps");
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.addons.wizard.is_none(), "no wizard for this one");
+    assert_eq!(
+        d.app.project_name().as_deref(),
+        Some(Plant::PumpStation.project_name())
+    );
+}
+
+use crate::app::template::plants::Plant;
+
+#[test]
+fn the_wizard_window_is_drawn_and_names_a_bad_answer() {
+    let (mut d, _dir) = drive_with_kit();
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.frame();
+    d.frame();
+    {
+        let w = d.app.wb.addons.wizard.as_mut().unwrap();
+        w.answers.insert("units".into(), json!(9));
+        w.tried = true;
+    }
+    d.frame();
+    assert!(
+        d.ctx
+            .memory(|m| m.area_rect(egui::Id::new(("modal", "addon_wizard"))))
+            .is_some(),
+        "the window is on screen"
+    );
+}
+
+#[test]
+fn turning_the_add_on_off_takes_the_content_away() {
+    let (mut d, _dir) = drive_with_kit();
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store.set_enabled("kit-demo", false).unwrap();
     d.app.refresh_addons();
-    assert!(d.app.learn.catalog.get("kit-hoist").is_none());
-    assert_eq!(d.app.learn.catalog.entries.len(), built_in);
-    assert!(d.app.wb.addons.safety_sets.is_empty());
+    assert_eq!(d.app.wb.addons.content, Content::default());
+    assert!(
+        !rows(&mut d, "overhead crane kit demo")
+            .iter()
+            .any(|r| matches!(&r.target, Target::Addon(_)))
+    );
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.frame();
+    assert!(d.app.wb.addons.wizard.is_none());
+}
+
+#[test]
+fn every_generator_the_program_exposes_has_a_builder() {
+    for spec in novo_addons::kit_content::generators::GENERATORS {
+        let (mut d, _dir) = drive_with_kit();
+        let before = d.app.messages().len();
+        d.app
+            .run_generator(spec.id, &std::collections::BTreeMap::new(), "test");
+        d.frame();
+        let said: Vec<_> = d.app.messages()[before..]
+            .iter()
+            .map(|m| m.text.clone())
+            .collect();
+        assert!(
+            !said.iter().any(|t| t.contains("no builder")),
+            "{}: {said:?}",
+            spec.id
+        );
+        assert!(
+            d.app.project_name().is_some(),
+            "{} opened a project",
+            spec.id
+        );
+    }
+}
+
+#[test]
+fn the_start_centre_lists_the_add_on_templates_at_both_sizes() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let (mut d, _dir) = drive_with_kit();
+        d.app.open_centre(novo_workflow::centres::Centre::Start);
+        d.frame_sized(size, Vec::new());
+        d.frame_sized(size, Vec::new());
+        assert!(d.app.wb.shell.centre.is_some(), "the centre is open");
+    }
+}
+
+#[test]
+fn add_on_parts_are_labelled_as_the_add_ons_own_data() {
+    let (d, _dir) = drive_with_kit();
+    let (rows, problems) = crate::app::addons::content::read_parts(&d.app.wb.addons.content);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(rows.len(), 1);
+    let p = rows[0].provenance.as_ref().unwrap();
+    assert_eq!(p.file, "Add-on: Kit demo (data/kit.parts.toml)");
 }

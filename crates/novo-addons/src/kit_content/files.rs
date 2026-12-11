@@ -1,5 +1,5 @@
-//! Reading the content kinds of add-on API 3 (`manifest::CONTENT_KINDS`) from the running
-//! add-ons: the files of a `lesson-pack` folder, the one file of a `safety-function-set`. The
+//! The raw text files of the content kinds of add-on API 3 (`manifest::CONTENT_KINDS`) of the
+//! running add-ons (`AddonSet::content`), for the kinds a reader outside this crate parses: the files of a `lesson-pack` folder, the one file of a `safety-function-set`. The
 //! program asks for a kind; this module hands back the text, every file checked against the
 //! hash in the manifest again. It does not understand what the files mean: the crate that reads
 //! that kind does (`novo-learn` for lesson packs, `novo-checks` for safety function sets).
@@ -50,7 +50,7 @@ impl ContentItem {
 
 /// What reading found: the items and one sentence per file that was refused.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Content {
+pub struct RawContent {
     pub items: Vec<ContentItem>,
     pub notes: Vec<String>,
 }
@@ -63,8 +63,8 @@ pub fn is_folder_kind(kind: &str) -> bool {
 impl AddonSet {
     /// The contributions of `kind` from running add-ons, with their text files. `kind` must be
     /// one of `CONTENT_KINDS`; any other gives nothing.
-    pub fn content(&self, kind: &str) -> Content {
-        let mut out = Content::default();
+    pub fn content(&self, kind: &str) -> RawContent {
+        let mut out = RawContent::default();
         if !CONTENT_KINDS.iter().any(|(k, _)| *k == kind) {
             return out;
         }

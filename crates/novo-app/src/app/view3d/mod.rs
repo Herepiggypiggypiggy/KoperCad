@@ -885,6 +885,7 @@ impl NovoApp {
         if mode.view.state.section.is_some() {
             mode.heat.last_section = mode.view.state.section;
         }
+        mode.heat.palette = novo_theme::heat::map();
         let wanted = solution.as_ref().map(|s| (s.id, mode.heat));
         // The fix picked in the Cooling what-if, drawn but not stored.
         let (whatif_moves, preview_candidate) = match self.cabinet.heat.whatif.preview() {
@@ -3001,6 +3002,9 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
             )
             .small(),
         );
+        ui.horizontal(|ui| {
+            crate::app::heat::colours_control(ui);
+        });
         ui.horizontal(|ui| {
             if ui
                 .add_enabled(h.scale.is_none(), egui::Button::new("Hold this range"))
