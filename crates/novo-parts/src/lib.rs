@@ -30,6 +30,7 @@
 //! Nothing here edits the model directly: every change is a
 //! [`novo_core::Command`] the caller runs with `Document::execute`.
 
+mod addon_rows;
 mod assign;
 mod bmecat;
 pub mod body;
@@ -70,6 +71,10 @@ pub mod traceparts;
 pub mod wiresize;
 pub mod xlsx_guard;
 
+pub use addon_rows::{
+    MAX_ROWS as ADDON_PARTS_MAX_ROWS, PARTS_FILE_FORMAT, PartsFileError, addon_parts,
+    parse_parts_file, set_addon_parts,
+};
 pub use assign::{
     AssignMode, Confidence, PartCandidate, PartProposal, Suggestion, assign_cable_part,
     assign_choices, assign_part, assign_terminal_part, auto_assign_parts, catalog_entry,
@@ -184,3 +189,8 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
+
+/// Wall-clock budget helper shared with the integration tests (`tests/common`).
+#[cfg(test)]
+#[path = "../tests/common/speed.rs"]
+mod speed;
