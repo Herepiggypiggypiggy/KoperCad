@@ -29,6 +29,11 @@ impl NovoApp {
         if !self.modal_open() {
             self.clipboard_events(&ctx);
         }
+        // The controller's keys are read before the shell's key commands, which would take the
+        // press (Space, W, S, the arrows) out of the input first.
+        if !self.modal_open() {
+            self.controller_keys_early(&ctx);
+        }
         let mut commands = if self.modal_open() {
             // The place key pressed again over its own wheel swaps it for
             // the part search; every other key waits for the wheel.
