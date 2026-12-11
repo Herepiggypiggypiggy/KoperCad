@@ -71,5 +71,8 @@ wait 12
 key Down
 wait 8
 expect "Add-on: Kit demo"
+expect "Imported files"
+wait 4
+shot imported-files
 shot part-source-line
 check_layout
