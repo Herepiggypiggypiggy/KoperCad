@@ -242,6 +242,18 @@ pub fn block_label(def: &novo_core::TerminalBlockDef, positions: u8) -> String {
     }
 }
 
+/// A clamp that is one of several in a multi-position article:
+/// `3 positions: clamps 1-3`, and `(2 of 3 clamps, rounds up)` when the
+/// block is not full.
+pub fn physical_label(positions: u32, designation: &str, clamps: usize, partial: bool) -> String {
+    let base = format!("{positions} positions: clamps {designation}");
+    if partial {
+        format!("{base} ({clamps} of {positions} clamps, rounds up)")
+    } else {
+        base
+    }
+}
+
 // ----- suggestions -----------------------------------------------------------
 
 pub fn terminals_on(count: usize, strip: &str) -> String {

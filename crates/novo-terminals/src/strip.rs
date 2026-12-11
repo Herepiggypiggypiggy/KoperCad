@@ -47,6 +47,20 @@ pub struct BlockInfo {
     pub label: String,
 }
 
+/// The article block a clamp is one of (consecutive clamps of one jumper
+/// group and one article, counted as one physical block by the reports).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhysicalBlock {
+    /// `1-3` for the first and last clamp of the block.
+    pub designation: String,
+    /// Clamps of the strip that sit in the block.
+    pub clamps: usize,
+    /// Positions of the article.
+    pub positions: u32,
+    /// Fewer clamps than positions: the order is rounded up.
+    pub partial: bool,
+}
+
 /// The pin names of one level of a block.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LevelPinNames {
@@ -108,6 +122,9 @@ pub struct Row {
     /// The multi-position block, when the terminal is built as one. A block
     /// is one physical device and one row, however many pins it has.
     pub block: Option<BlockInfo>,
+    /// The multi-position article this clamp is bought in, when it is one
+    /// of several clamps of a block.
+    pub physical: Option<PhysicalBlock>,
 }
 
 impl Row {
@@ -167,7 +184,12 @@ pub fn strips(project: &Project) -> Vec<DeviceId> {
     strips.into_iter().map(|(_, id)| id).collect()
 }
 
-fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
+fn row(
+    project: &Project,
+    rules: TerminalRules,
+    group: &[&Terminal],
+    physical: &HashMap<TerminalId, PhysicalBlock>,
+) -> Row {
     let first = group[0];
     let occurrences: Vec<Occurrence> = group
         .iter()
@@ -179,6 +201,7 @@ fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
         occurrences.iter().map(Occurrence::clamps).sum()
     };
     let block = block_info(project, first);
+    let physical = physical.get(&first.id).cloned();
     Row {
         name: first.name.clone(),
         level: first.level,
@@ -193,6 +216,7 @@ fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
             link: rules.join_link,
         },
         block,
+        physical,
     }
 }
 
@@ -236,13 +260,30 @@ pub fn strip_view(project: &Project, strip: DeviceId) -> StripView {
             }
         }
     }
+    let mut physical: HashMap<TerminalId, PhysicalBlock> = HashMap::new();
+    for b in crate::blocks::blocks(project, strip) {
+        if b.positions > 1 {
+            let info = PhysicalBlock {
+                designation: b.designation(project),
+                clamps: b.terminals.len(),
+                positions: b.positions,
+                partial: b.partial,
+            };
+            for t in &b.terminals {
+                physical.insert(*t, info.clone());
+            }
+        }
+    }
     StripView {
         strip,
         tag: project
             .device(strip)
             .map(|d| d.tag.to_string())
             .unwrap_or_default(),
-        rows: groups.iter().map(|g| row(project, rules, g)).collect(),
+        rows: groups
+            .iter()
+            .map(|g| row(project, rules, g, &physical))
+            .collect(),
     }
 }
 
@@ -268,7 +309,7 @@ pub fn explain(project: &Project, terminal: TerminalId) -> Vec<String> {
     } else {
         vec![t]
     };
-    let row = row(project, rules, &group);
+    let row = row(project, rules, &group, &HashMap::new());
     let page_name = |o: &Occurrence| {
         project
             .page(o.page)

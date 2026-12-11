@@ -125,11 +125,13 @@ pub fn screen(project: &Project, strip: DeviceId) -> Screen {
                 ),
                 pages,
                 build,
-                block: row
-                    .block
-                    .as_ref()
-                    .map(|b| b.label.clone())
-                    .unwrap_or_default(),
+                block: match (&row.block, &row.physical) {
+                    (Some(b), _) => b.label.clone(),
+                    (None, Some(p)) => {
+                        strings::physical_label(p.positions, &p.designation, p.clamps, p.partial)
+                    }
+                    _ => String::new(),
+                },
                 spare: row.is_spare(),
             }
         })

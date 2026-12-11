@@ -165,3 +165,36 @@ fn a_chain_has_clamp_numbers_and_no_feed() {
     assert_eq!(b.pin_names[0].feed, "");
     assert_eq!(b.pin_names[0].outputs, ["1", "2", "3", "4"]);
 }
+
+#[test]
+fn clamps_of_a_multi_position_article_show_the_block_they_are_bought_in() {
+    let mut doc = Document::default();
+    let (strip, _) = doc
+        .transact("Draw", |tx| {
+            let strip = tx.add_terminal_strip(tag("-X7"))?;
+            let part = tx.add_part("ACME", "UT 3-pos")?;
+            tx.set_property(part, POSITIONS_KEY, Some(Value::Int(3)))?;
+            let mut style = strip_style(tx.project(), strip, Default::default());
+            style.part = Some(part);
+            set_strip_style(tx, strip, Default::default(), &style)?;
+            for n in ["1", "2", "3", "4"] {
+                let t = tx.add_terminal(strip, n)?;
+                tx.update::<novo_core::Terminal>(t, |t| t.jumper = Some(1))?;
+            }
+            Ok(strip)
+        })
+        .unwrap();
+    let view = strip_view(doc.project(), strip);
+    let p = |i: usize| view.rows[i].physical.clone().unwrap();
+    assert_eq!(
+        (p(0).designation.as_str(), p(0).clamps, p(0).partial),
+        ("1-3", 3, false)
+    );
+    assert_eq!(
+        (p(3).designation.as_str(), p(3).clamps, p(3).partial),
+        ("4", 1, true)
+    );
+    let text = screen(doc.project(), strip).to_text();
+    assert!(text.contains("3 positions: clamps 1-3"), "{text}");
+    assert!(text.contains("(1 of 3 clamps, rounds up)"), "{text}");
+}

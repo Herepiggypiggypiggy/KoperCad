@@ -384,9 +384,19 @@ pub(super) fn strip_table(
 /// pins and levels on hover. An ordinary terminal shows a dash.
 fn block_cell(ui: &mut egui::Ui, row: &novo_terminals::Row) {
     match &row.block {
-        None => {
-            ui.weak("-");
-        }
+        None => match &row.physical {
+            Some(p) => {
+                ui.label(novo_terminals::strings::physical_label(
+                    p.positions,
+                    &p.designation,
+                    p.clamps,
+                    p.partial,
+                ));
+            }
+            None => {
+                ui.weak("-");
+            }
+        },
         Some(b) => {
             let levels = b
                 .levels
@@ -806,6 +816,7 @@ mod tests {
                 link: JoinLink::Connector,
             },
             block: None,
+            physical: None,
         }
     }
 
