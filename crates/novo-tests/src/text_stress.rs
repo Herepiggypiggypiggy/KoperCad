@@ -128,12 +128,13 @@ fn terminal_pages(b: &mut Builder<'_, '_>) -> Result<()> {
     let term = |k: &str| format!("iec/terminals/{k}");
     let strips: [(&str, &[&str]); 1] = [("terminals", &["terminal", "terminal_pe", "terminal_n"])];
     let _ = strips;
-    // Resolve what terminal symbols the library has.
+    // Resolve what terminal symbols the library has. The generated blocks (bar, chain, comb,
+    // stack) are not strip terminals: one of them has "pe" in its id and was picked as the PE terminal.
     let ids: Vec<String> = b
         .catalog
         .library()
         .iter()
-        .filter(|s| s.id.contains("terminal"))
+        .filter(|s| s.id.contains("terminal") && !s.id.contains("terminals/block_"))
         .map(|s| s.id.clone())
         .collect();
     let _ = term;
