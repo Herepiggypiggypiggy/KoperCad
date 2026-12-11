@@ -363,6 +363,7 @@ CommandInfo { id: "check.previous_problem", label: "Previous problem", group: "C
 CommandInfo { id: "export.dxf_page", label: "Export this page as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: ["export dxf"], arguments: [], needs: Page }
 CommandInfo { id: "export.dxf_all", label: "Export all pages as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.step", label: "Export the cabinet as STEP", group: "Export", keywords: ["3d", "mechanical", "solidworks", "inventor", "freecad", "stp", "step"], verbs: ["export step"], arguments: [], needs: Project }
+CommandInfo { id: "export.glb", label: "Export the cabinet as a 3D web model (GLB)", group: "Export", keywords: ["3d", "glb", "gltf", "web", "viewer", "blender"], verbs: ["export glb"], arguments: [], needs: Project }
 CommandInfo { id: "export.aml", label: "Export the plant as AutomationML", group: "Export", keywords: ["aml", "caex", "iec 62714", "exchange", "engineering"], verbs: ["export aml", "export automationml"], arguments: [], needs: Project }
 CommandInfo { id: "export.eplan", label: "Export EPLAN project (PXF)", group: "Export", keywords: ["eplan", "pxf", "epj", "hand back", "exchange", "engineering"], verbs: ["export eplan", "export pxf"], arguments: [], needs: Project }
 CommandInfo { id: "file.export_centre", label: "Export...", group: "Export", keywords: ["export centre", "export center", "formats", "save as pdf", "dxf", "excel", "plc", "bench", "handover"], verbs: ["export", "export centre"], arguments: [], needs: Nothing }
@@ -740,6 +741,7 @@ Aliases { command: "file.remove_background", verbs: [], words: ["achtergrond ver
 Aliases { command: "export.dxf_page", verbs: ["exporteer dxf"], words: ["cad", "autocad", "pagina"] }
 Aliases { command: "export.dxf_all", verbs: [], words: ["alle paginas", "cad", "autocad"] }
 Aliases { command: "export.step", verbs: ["exporteer step"], words: ["kast", "mechanisch", "3d", "stp"] }
+Aliases { command: "export.glb", verbs: ["exporteer glb"], words: ["kast", "3d", "gltf", "web"] }
 Aliases { command: "export.aml", verbs: ["exporteer aml"], words: ["installatie", "automationml", "uitwisselen"] }
 Aliases { command: "export.eplan", verbs: ["exporteer eplan"], words: ["eplan", "pxf", "terugsturen", "uitwisselen"] }
 Aliases { command: "file.import_controller", verbs: ["importeer bediening"], words: ["afstandsbediening", "zender", "hangkast", "klemmenlijst"] }
