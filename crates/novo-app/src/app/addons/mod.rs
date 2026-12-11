@@ -1802,8 +1802,8 @@ pub(super) fn widget_ui(ui: &mut egui::Ui, w: &Widget, env: &PanelEnv, clicked: 
 #[cfg(test)]
 mod tests {
     mod content;
-    mod packs;
     mod look;
     mod manager;
+    mod packs;
     mod trust;
 }
