@@ -12,12 +12,12 @@ wait 6
 key q
 wait 10
 shot wheel-after-tap
-expect_not "Custom…"
+expect_not "Favourites"
 check_layout
 key Escape
 wait 8
 key q
 wait 10
 shot menu-after-esc
-expect "Custom…"
+expect "Favourites"
 key Escape
