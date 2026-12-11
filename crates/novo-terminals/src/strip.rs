@@ -262,7 +262,9 @@ pub fn strip_view(project: &Project, strip: DeviceId) -> StripView {
     }
     let mut physical: HashMap<TerminalId, PhysicalBlock> = HashMap::new();
     for b in crate::blocks::blocks(project, strip) {
-        if b.positions > 1 {
+        // A record that is a block by itself (bar, comb, stack) shows its own
+        // block, not a run of clamps.
+        if !b.single && b.positions > 1 {
             let info = PhysicalBlock {
                 designation: b.designation(project),
                 clamps: b.terminals.len(),

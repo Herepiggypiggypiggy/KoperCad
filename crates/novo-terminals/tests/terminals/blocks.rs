@@ -198,3 +198,10 @@ fn clamps_of_a_multi_position_article_show_the_block_they_are_bought_in() {
     assert!(text.contains("3 positions: clamps 1-3"), "{text}");
     assert!(text.contains("(1 of 3 clamps, rounds up)"), "{text}");
 }
+
+#[test]
+fn a_block_record_is_not_also_shown_as_a_run_of_clamps() {
+    let (doc, strip) = strip_with_blocks();
+    let view = strip_view(doc.project(), strip);
+    assert!(view.rows.iter().all(|r| r.physical.is_none()));
+}
