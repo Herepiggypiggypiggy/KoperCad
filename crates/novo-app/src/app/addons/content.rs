@@ -189,6 +189,16 @@ impl NovoApp {
                         .small()
                         .color(crate::theme::ui_palette().text_tertiary),
                 );
+                // The action row sits at the bottom of the window, below the fields.
+                egui::Panel::bottom("addon_wizard_actions")
+                    .frame(egui::Frame::NONE)
+                    .show_separator_line(false)
+                    .show(ui, |ui| {
+                        ui.add_space(8.0);
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            create = widgets::primary_button(ui, &window.wizard.submit).clicked();
+                        });
+                    });
                 let problems = if window.tried {
                     window.wizard.problems(&window.answers, GENERATORS)
                 } else {
@@ -215,10 +225,6 @@ impl NovoApp {
                         );
                     }
                 }
-                ui.add_space(8.0);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    create = widgets::primary_button(ui, &window.wizard.submit).clicked();
-                });
             },
         );
         if create {
