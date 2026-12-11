@@ -993,7 +993,12 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
                     None => continue,
                 },
                 Fault::Spike => format!(
-                    "the star-delta changeover spike reaches {:.1}x rated and steps the busbar down {:.1} % (limit {:.0} %)",
+                    "the star-delta {} reaches {:.1}x rated and steps the busbar down {:.1} % (limit {:.0} %)",
+                    if o.spike.as_ref().is_some_and(|s| s.closed) {
+                        "closed-transition changeover"
+                    } else {
+                        "changeover spike"
+                    },
                     o.spike.as_ref().map_or(0.0, |s| s.line_x_in),
                     o.spike.as_ref().map_or(0.0, |s| s.dip_pct),
                     entry.limits.max_dip_pct

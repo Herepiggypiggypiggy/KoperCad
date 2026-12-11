@@ -160,6 +160,7 @@ pub const START_SECTIONS: &[Section] = &[
             "file.example_plc",
             "file.example_pump",
             "file.example_door",
+            "file.example_hoist_basic",
             "file.example_conveyor",
             "file.example_filling",
             "file.example_site",
@@ -464,6 +465,9 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_plc" => "A PLC cabinet: CPU, I/O cards and a 24 V supply.",
         "file.example_pump" => "A pump system with its starter and control.",
         "file.example_door" => "Small: roller door, reversing. Illustration, not a safety design.",
+        "file.example_hoist_basic" => {
+            "Small: one hoist, brake and limits. Illustration, not safety."
+        }
         "file.example_conveyor" => {
             "Medium: three belts in sequence, full cabinet. Illustration only."
         }
@@ -575,7 +579,7 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 18);
+        assert_eq!(seen.len(), 19);
         // Only the small example keeps its row (the Open submenu); the rest live here.
         assert!(replaces_menu_row("file.new_crane") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));

@@ -16,6 +16,7 @@
 //! | Motor | `power_kw`, `rated_current_a` | size |
 //! | Motor | `load_inertia_kgm2`, `load_type` (`constant`, `fan`), `rated_speed_rpm`, `breakdown_torque_ratio`, `locked_withstand_s` | start time and rotor heat; judged only when the load inertia or the load torque is stated |
 //! | Motor | `changeover_speed_pct`, `changeover_ms` | star-delta changeover speed (85 %) and time off the supply (80 ms) |
+//! | Motor | `changeover_type`, `transition_resistor_pu` | star-delta `open` (default) or `closed` transition, and the transition resistors over the locked-rotor impedance (0.5) |
 //! | Motor | `starts_per_hour` | repeated starts: the winding temperature of that rate is judged (S4 duty); without it the permissible rate is shown only |
 //! | Motor | `cyclic_duration_pct`, `running_load_pct`, `thermal_class`, `ambient_c` | the duty between starts (50 %, 100 %, F, 40 degrees) |
 //! | Motor | `max_starts_per_hour` | the plate or datasheet value, a limit of its own |
@@ -56,6 +57,8 @@ pub const BREAKDOWN_TORQUE_RATIO: &str = "breakdown_torque_ratio";
 pub const LOCKED_WITHSTAND_S: &str = "locked_withstand_s";
 pub const CHANGEOVER_SPEED_PCT: &str = "changeover_speed_pct";
 pub const CHANGEOVER_MS: &str = "changeover_ms";
+pub const CHANGEOVER_TYPE: &str = "changeover_type";
+pub const TRANSITION_RESISTOR_PU: &str = "transition_resistor_pu";
 pub const STARTS_PER_HOUR: &str = "starts_per_hour";
 pub const CYCLIC_DURATION_PCT: &str = "cyclic_duration_pct";
 pub const RUNNING_LOAD_PCT: &str = "running_load_pct";
@@ -364,6 +367,23 @@ pub(crate) fn motor_start(
     if let Some(v) = device_number(project, device, CHANGEOVER_MS).filter(|v| *v >= 0.0) {
         dynamics.open_ms = v;
     }
+    let closed = match device_text(project, device, CHANGEOVER_TYPE)
+        .map(|t| t.trim().to_lowercase())
+        .as_deref()
+    {
+        None | Some("open" | "") => false,
+        Some("closed" | "closed transition" | "closed-transition") => true,
+        Some(other) => {
+            notes.push(format!(
+                "{CHANGEOVER_TYPE} \"{other}\" not recognised: open transition assumed (open, closed)"
+            ));
+            false
+        }
+    };
+    if closed {
+        dynamics.closed_resistor_pu =
+            Some(num(TRANSITION_RESISTOR_PU).unwrap_or(start_time::DEFAULT_TRANSITION_PU));
+    }
     if let Some(kind) = device_text(project, device, LOAD_TYPE)
         .as_deref()
         .and_then(LoadKind::parse)
@@ -392,10 +412,13 @@ pub(crate) fn motor_start(
             .to_owned(),
     );
     if matches!(chosen, Method::StarDelta) {
-        notes.push(
-            "star-delta changeover spike: worst phase of an open transition, no closed transition or direct-current offset (estimate)"
-                .to_owned(),
-        );
+        notes.push(if let Some(r) = dynamics.closed_resistor_pu {
+            format!(
+                "star-delta closed transition: transition resistors {r:.2} x the locked-rotor impedance (estimate); the speed lost while they are in circuit and direct-current offset are left out"
+            )
+        } else {
+            "star-delta changeover spike: worst phase of an open transition, no direct-current offset (estimate)".to_owned()
+        });
     }
     if matches!(chosen, Method::Drive { .. }) {
         notes.push("drive: start torque taken as 150 % of rated (estimate); line current as stated or 1.1x".to_owned());
@@ -459,13 +482,23 @@ pub(crate) fn motor_start(
                 }
             }
             if matches!(o.method, Method::StarDelta)
-                && let Some(spike) = start_time::changeover_spike(
-                    &supply,
-                    &data,
-                    &limits,
-                    run.changeover_pct.unwrap_or(dynamics.changeover_pct),
-                    dynamics.open_ms,
-                )
+                && let Some(spike) = match dynamics.closed_resistor_pu {
+                    Some(r) => start_time::closed_transition(
+                        &supply,
+                        &data,
+                        &dynamics,
+                        &limits,
+                        run.changeover_pct.unwrap_or(dynamics.changeover_pct),
+                        r,
+                    ),
+                    None => start_time::changeover_spike(
+                        &supply,
+                        &data,
+                        &limits,
+                        run.changeover_pct.unwrap_or(dynamics.changeover_pct),
+                        dynamics.open_ms,
+                    ),
+                }
             {
                 o.faults.extend(spike.faults(&limits));
                 o.spike = Some(spike);
