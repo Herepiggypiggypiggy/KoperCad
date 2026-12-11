@@ -2,7 +2,8 @@
 //! 30 kW, 55 A motor started star-delta with a closed transition (transition resistors) against
 //! a load of 1.5 kg m2. The same motor with an open transition is flagged for its changeover
 //! spike (fixture motor-start-spike); here Issues stays quiet and Calculations > Motor starters
-//! shows the changeover as a closed transition.
+//! shows the changeover as a closed transition and, with 10 starts per hour stated, the
+//! winding temperature of the repeated starts.
 //!
 //!   cargo run -p novo-tests --example motor_start_closed_fixture -- qa/fixtures
 //!
@@ -26,7 +27,8 @@ fn main() {
         tx.set_property(ms.m1, "rated_current_a", Some(55.0.into()))?;
         tx.set_property(ms.m1, "start_method", Some("star-delta".into()))?;
         tx.set_property(ms.m1, "load_inertia_kgm2", Some(1.5.into()))?;
-        tx.set_property(ms.m1, "changeover_type", Some("closed".into()))
+        tx.set_property(ms.m1, "changeover_type", Some("closed".into()))?;
+        tx.set_property(ms.m1, "starts_per_hour", Some(10.0.into()))
     })
     .expect("numbers");
     let path = out.join("motor-start-closed.kopercad");
