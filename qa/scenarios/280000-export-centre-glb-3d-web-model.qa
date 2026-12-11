@@ -21,7 +21,11 @@ expect "Cabinet geometry as a GLB web model"
 expect "in metres; no electrical data"
 check_layout
 click_text Export #2
-wait 20
+wait 4
+expect "Exported GLB to"
+expect_not "Nothing found"
+shot glb-toast
+wait 16
 expect_file "/tmp/kopercad-qa-open-*/*cabinet.glb" 3000
 keep_file "/tmp/kopercad-qa-open-*/*cabinet.glb"
 shot glb-written
