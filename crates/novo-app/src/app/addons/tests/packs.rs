@@ -103,3 +103,20 @@ fn a_lesson_pack_and_a_function_set_appear_and_go_with_the_add_on() {
     assert_eq!(d.app.learn.catalog.entries.len(), built_in);
     assert!(d.app.wb.addons.safety_sets.is_empty());
 }
+
+#[test]
+fn a_stopped_add_on_brings_no_lessons_and_no_function_sets() {
+    let (mut d, _dir) = drive();
+    install(&mut d);
+    assert!(d.app.learn.catalog.get("kit-hoist").is_some());
+    assert_eq!(d.app.wb.addons.safety_sets.len(), 1);
+    // The engine of the add-on stopped this run: it adds nothing until it is turned off and on.
+    d.app
+        .wb
+        .addons
+        .stopped
+        .insert("kit-test".to_owned(), "the engine stopped".to_owned());
+    d.app.refresh_addons();
+    assert!(d.app.learn.catalog.get("kit-hoist").is_none());
+    assert!(d.app.wb.addons.safety_sets.is_empty());
+}

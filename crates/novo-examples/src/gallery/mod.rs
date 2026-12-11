@@ -11,6 +11,7 @@ pub mod door;
 pub mod emc_demo;
 pub mod filling;
 pub mod hall;
+pub mod hoist_basic;
 pub mod kit;
 pub mod mcc;
 pub mod plc;
@@ -410,14 +411,12 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
         return Cooled::Not;
     };
     let bare = bridge.scenario;
-    if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
-        return Cooled::Not;
-    }
-    // The sweep is a pure function of the scenario and costs seconds per cabinet (a section of
-    // drives: 15 to 45 s in a debug build). Sections with the same parts, and every later build of
-    // the same example in this process (the gates build each example several times), reuse it.
-    // The key leaves out the device ids, which differ from section to section, so CAB2 and CAB3
-    // with the same parts share one sweep.
+    // The answer is a pure function of the scenario and costs seconds per cabinet: a fine-grid
+    // solve of the bare box (3 to 4 s on a drive section), and for a hot one a sweep (7 to 12 s).
+    // Sections with the same parts, and every later build of the same example in this process
+    // (the gates build each example several times), reuse it, "no cooling needed" included. The
+    // key leaves out the device ids, which differ from section to section, so CAB2 and CAB3 with
+    // the same parts share one answer.
     use std::sync::{LazyLock, Mutex};
     static MEMO: LazyLock<Mutex<std::collections::HashMap<u64, Cooled>>> =
         LazyLock::new(Default::default);
@@ -444,7 +443,11 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
             other => other,
         };
     }
-    let result = sweep_for(&bare);
+    let result = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+        Cooled::Not
+    } else {
+        sweep_for(&bare)
+    };
     if let Ok(mut m) = MEMO.lock() {
         m.insert(key, result.clone());
     }
