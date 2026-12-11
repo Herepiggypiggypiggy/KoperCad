@@ -11,7 +11,7 @@ use novo_terminals::{RenameProblem, Style};
 use super::{Level, NovoApp};
 
 /// The commands the drawer toolbar and the row menu offer, in order.
-pub(super) const EDIT_COMMANDS: [&str; 13] = [
+pub(super) const EDIT_COMMANDS: [&str; 15] = [
     "terminal.add_spares",
     "terminal.rename",
     "terminal.renumber",
@@ -22,15 +22,19 @@ pub(super) const EDIT_COMMANDS: [&str; 13] = [
     "terminal.set_jumper",
     "terminal.order_up",
     "terminal.order_down",
+    "terminal.order_potential",
+    "terminal.order_wire",
     "terminal.rename_strip",
     "terminal.style",
     "terminal.restore_declined",
 ];
 
 /// The edit commands the toolbar keeps behind its "Order and style" menu.
-const TOOLBAR_MORE: [&str; 4] = [
+const TOOLBAR_MORE: [&str; 6] = [
     "terminal.order_up",
     "terminal.order_down",
+    "terminal.order_potential",
+    "terminal.order_wire",
     "terminal.rename_strip",
     "terminal.style",
 ];
@@ -250,6 +254,10 @@ impl NovoApp {
             "terminal.order_up" | "terminal.order_down" => {
                 self.move_in_strip(strip, &targets, id == "terminal.order_up");
             }
+            "terminal.order_potential" => {
+                self.order_strip(strip, novo_terminals::OrderBy::Potential);
+            }
+            "terminal.order_wire" => self.order_strip(strip, novo_terminals::OrderBy::WireNumber),
             "terminal.rename_strip" => {
                 let tag = self
                     .backend
@@ -433,6 +441,36 @@ impl NovoApp {
         self.edit_strip("Set terminal jumper", |tx| {
             novo_terminals::set_jumper(tx, targets, jumper).map(|_| ())
         });
+    }
+
+    /// Orders the whole strip by potential or wire number, as one undo step.
+    fn order_strip(&mut self, strip: DeviceId, by: novo_terminals::OrderBy) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let current: Vec<TerminalId> = project
+            .terminals_of_strip(strip)
+            .into_iter()
+            .map(|t| t.id)
+            .collect();
+        let order = novo_terminals::ordered_by(project, strip, by);
+        if order == current {
+            self.message(Level::Info, "The strip is already in that order");
+            return;
+        }
+        let (label, done) = match by {
+            novo_terminals::OrderBy::Potential => (
+                "Order terminals by potential",
+                "Terminals ordered by potential",
+            ),
+            novo_terminals::OrderBy::WireNumber => (
+                "Order terminals by wire number",
+                "Terminals ordered by wire number",
+            ),
+        };
+        if self.edit_strip(label, |tx| novo_terminals::reorder(tx, strip, &order)) {
+            self.message(Level::Info, done);
+        }
     }
 
     /// Renames the strip's tag like a device tag: one undo step, a tag in
@@ -1326,6 +1364,29 @@ mod tests {
         assert_eq!(d.app.backend.document().unwrap().undo_depth(), before + 1);
         undo(&mut d);
         assert_eq!(tag(&d), old);
+    }
+
+    #[test]
+    fn ordering_by_potential_and_wire_number_run_from_the_queue_as_one_undo_step() {
+        let (_dir, mut d, x1, _) = drive_with_strip();
+        let ids = |d: &Drive| -> Vec<TerminalId> {
+            d.app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .terminals_of_strip(x1)
+                .into_iter()
+                .map(|t| t.id)
+                .collect()
+        };
+        let before = ids(&d);
+        for id in ["terminal.order_potential", "terminal.order_wire"] {
+            d.app.wb.queued.push(id);
+            d.frame();
+            let after = ids(&d);
+            assert_eq!(after.len(), before.len(), "{id} keeps every terminal");
+        }
     }
 
     #[test]

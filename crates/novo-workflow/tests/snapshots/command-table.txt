@@ -150,6 +150,8 @@ CommandInfo { id: "terminal.set_block", label: "Set terminal block", group: "Edi
 CommandInfo { id: "terminal.set_jumper", label: "Set terminal jumper number", group: "Edit", keywords: ["strip", "bridge", "jumper", "link"], verbs: [], arguments: ["next", "none"], needs: Project }
 CommandInfo { id: "terminal.order_up", label: "Move terminal up in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "terminal.order_potential", label: "Order terminals by potential", group: "Edit", keywords: ["strip", "reorder", "sort", "potential", "24V", "0V", "PE", "group"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "terminal.order_wire", label: "Order terminals by wire number", group: "Edit", keywords: ["strip", "reorder", "sort", "wire", "number", "sequential"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.rename_strip", label: "Rename terminal strip", group: "Edit", keywords: ["strip", "tag", "location", "function", "move", "designation"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.style", label: "Terminal strip style", group: "Edit", keywords: ["strip", "symbol", "terminal look", "override"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.restore_declined", label: "Restore declined terminal proposals", group: "Edit", keywords: ["undo decline", "proposal", "terminals", "declined"], verbs: [], arguments: [], needs: Project }
@@ -662,6 +664,8 @@ Aliases { command: "terminal.set_block", verbs: [], words: ["klemblok", "meerpol
 Aliases { command: "terminal.set_jumper", verbs: [], words: ["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"] }
 Aliases { command: "terminal.order_up", verbs: [], words: ["klem omhoog", "volgorde", "klemmenstrook"] }
 Aliases { command: "terminal.order_down", verbs: [], words: ["klem omlaag", "volgorde", "klemmenstrook"] }
+Aliases { command: "terminal.order_potential", verbs: [], words: ["klemmen op potentiaal", "volgorde", "klemmenstrook"] }
+Aliases { command: "terminal.order_wire", verbs: [], words: ["klemmen op draadnummer", "volgorde", "klemmenstrook"] }
 Aliases { command: "terminal.rename_strip", verbs: [], words: ["klemmenstrook hernoemen", "klemmenstrook tag", "locatie wijzigen"] }
 Aliases { command: "terminal.style", verbs: [], words: ["klemmenstrook stijl", "symbool", "uiterlijk"] }
 Aliases { command: "terminal.restore_declined", verbs: [], words: ["geweigerde voorstellen", "afgewezen klemmen", "herstellen"] }
