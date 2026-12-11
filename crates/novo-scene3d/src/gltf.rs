@@ -169,7 +169,18 @@ impl Builder {
                 num(hi[2])
             ),
         );
-        let v = self.view(&flat(&prim.normals), 34962);
+        // glTF wants unit normals; some generated meshes carry unnormalised ones.
+        let unit: Vec<[f32; 3]> = prim
+            .normals
+            .iter()
+            .map(|n| {
+                Vec3::from_array(*n)
+                    .try_normalize()
+                    .unwrap_or(Vec3::Z)
+                    .to_array()
+            })
+            .collect();
+        let v = self.view(&flat(&unit), 34962);
         let nor = self.accessor(v, "VEC3", 5126, n, "");
         let mut attrs = format!("\"POSITION\":{pos},\"NORMAL\":{nor}");
         if let Some(c) = &prim.colors {
@@ -533,6 +544,26 @@ mod tests {
         let glb = to_glb(&s, &MeshLibrary::new(), &GlbOptions::default());
         let text = String::from_utf8_lossy(&glb);
         assert_eq!(text.matches("\"alphaMode\":\"BLEND\"").count(), 1);
+    }
+
+    #[test]
+    fn normals_are_written_as_unit_vectors() {
+        let mut s = scene();
+        let id = ItemId::new(ItemKind::Device, 7);
+        let mut dev = Item::new(id, Shape::Box, Pose::IDENTITY, Vec3::new(10.0, 10.0, 10.0));
+        dev.tint = None;
+        s.push(dev);
+        let glb = to_glb(&s, &MeshLibrary::new(), &GlbOptions::default());
+        let jlen = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+        let bin = &glb[20 + jlen + 8..];
+        // Every normal accessor's data is unit length: read all floats of the
+        // buffer that follow the positions of the first mesh (box: 24 vertices).
+        let f = |i: usize| f32::from_le_bytes(bin[i * 4..i * 4 + 4].try_into().unwrap());
+        for v in 0..24 {
+            let o = 24 * 3 + v * 3;
+            let len = (f(o).powi(2) + f(o + 1).powi(2) + f(o + 2).powi(2)).sqrt();
+            assert!((len - 1.0).abs() < 1e-5, "normal {v} has length {len}");
+        }
     }
 
     #[test]
