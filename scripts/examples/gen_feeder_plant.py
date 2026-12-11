@@ -66,7 +66,7 @@ PRESETS = {
         description="A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V "
         "supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on "
         "frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own "
-        "enclosure (+CAB1 to +CAB9), sized from its parts, heat-checked and given its own cable entries and busbar; one "
+        "enclosure (+CAB1 to +CAB10), sized from its parts, heat-checked and given its own cable entries and busbar; one "
         "emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter "
         "catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths "
         "are planning values to replace with your own. Illustration only, not a verified design.",

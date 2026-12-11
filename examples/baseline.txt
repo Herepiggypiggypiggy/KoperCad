@@ -271,7 +271,7 @@ process-site	G-parts	done
 process-site	G-cabinet	partial
 process-site	G-heat	done
 process-site	G-sim	done
-process-site	G-plc	n/a
+process-site	G-plc	done
 process-site	G-golden	done
 process-site	G-outputs	done
 process-site	G-visual	partial
@@ -281,7 +281,7 @@ process-site	2 Pages	partial
 process-site	3 Symbols and devices	done
 process-site	4 Wiring	done
 process-site	5 Terminals and cables	done
-process-site	6 PLC and I/O	n/a
+process-site	6 PLC and I/O	done
 process-site	7 Parts	done
 process-site	8 Cabinet	partial
 process-site	9 Heat and airflow	done
