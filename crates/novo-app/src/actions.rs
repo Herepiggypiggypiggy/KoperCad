@@ -19,6 +19,7 @@ pub enum Action {
     OpenPlcExample,
     OpenPumpExample,
     OpenDoorExample,
+    OpenHoistBasicExample,
     OpenConveyorExample,
     OpenFillingExample,
     OpenSiteExample,
@@ -69,6 +70,7 @@ impl Action {
         Action::OpenPlcExample,
         Action::OpenPumpExample,
         Action::OpenDoorExample,
+        Action::OpenHoistBasicExample,
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
         Action::OpenSiteExample,
@@ -121,6 +123,7 @@ impl Action {
             Action::OpenPlcExample => "file.example_plc",
             Action::OpenPumpExample => "file.example_pump",
             Action::OpenDoorExample => "file.example_door",
+            Action::OpenHoistBasicExample => "file.example_hoist_basic",
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenSiteExample => "file.example_site",
@@ -178,6 +181,9 @@ impl Action {
             Action::OpenPlcExample => "Open example: PLC cabinet",
             Action::OpenPumpExample => "Open example: pump station",
             Action::OpenDoorExample => "Open example: roller door (small)",
+            Action::OpenHoistBasicExample => {
+                "Open example: hoist (small, one hoist with brake and limits)"
+            }
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
@@ -233,6 +239,7 @@ impl Action {
             | Action::OpenPlcExample
             | Action::OpenPumpExample
             | Action::OpenDoorExample
+            | Action::OpenHoistBasicExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
@@ -299,6 +306,7 @@ impl Action {
             | Action::OpenPlcExample
             | Action::OpenPumpExample
             | Action::OpenDoorExample
+            | Action::OpenHoistBasicExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
