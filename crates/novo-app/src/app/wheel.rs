@@ -29,6 +29,10 @@ const DWELL: f64 = 0.3;
 /// What a wedge puts down: the library key and the short name drawn.
 type Item = (&'static str, &'static str);
 
+/// The last item of the Terminal wedge: it opens the custom terminal
+/// configurator instead of placing a symbol. It is never reordered.
+pub(super) const CUSTOM_TERMINAL: Item = ("@custom_terminal", "Custom");
+
 /// The categories are fixed so muscle memory forms; the items inside
 /// follow use. The centre of the wheel (Other…) opens the place surface.
 const CATEGORIES: [(&str, &[Item]); 5] = [
@@ -313,6 +317,9 @@ impl NovoApp {
             })
             .collect();
         items.sort_by_key(|(key, _)| std::cmp::Reverse(used(key)));
+        if sector == 0 {
+            items.push(CUSTOM_TERMINAL);
+        }
         items
     }
 
@@ -419,6 +426,10 @@ impl NovoApp {
             && let Some(&(key, _)) = items.get(j)
         {
             self.wb.pointer.wheel = None;
+            if key == CUSTOM_TERMINAL.0 {
+                self.run_command(ctx, "terminal.custom", None);
+                return;
+            }
             if let Some(view) = self.canvas.schematic() {
                 // The catalog's pack (the project's drawing standard) says
                 // which twin of the item is placed.

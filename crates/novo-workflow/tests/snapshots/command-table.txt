@@ -23,7 +23,7 @@ CommandInfo { id: "file.example_door", label: "Open example: roller door (small,
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_site", label: "Open example: site cabinet (largest, seven sections, 36 motors)", group: "Project", keywords: ["site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, eight sections, 48 motors, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, nine sections, 51 motors, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC (large, 21 motors, drives)", group: "Project", keywords: ["hall", "production", "mcc", "motor", "feeders", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
@@ -82,6 +82,7 @@ CommandInfo { id: "import.spreadsheet", label: "Import spreadsheet", group: "Pro
 CommandInfo { id: "tool.repeat", label: "Repeat last tool", group: "Draw", keywords: ["again"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "tool.place", label: "Place symbol", group: "Draw", keywords: ["insert", "device", "component"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "device.create", label: "Create custom device", group: "Draw", keywords: ["custom", "own", "symbol", "device", "new", "make", "busbar", "charger", "pins", "library", "part"], verbs: ["custom device", "create device", "new device", "make device"], arguments: [], needs: Nothing }
+CommandInfo { id: "terminal.custom", label: "Custom terminal", group: "Draw", keywords: ["terminal", "block", "comb", "bar", "chain", "stack", "distribution", "bridge", "levels", "potential", "multi"], verbs: ["custom terminal", "terminal block", "comb terminal"], arguments: [], needs: Nothing }
 CommandInfo { id: "tool.connect", label: "Connect", group: "Draw", keywords: ["wire", "chain"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "wire.mode", label: "Wiring mode", group: "Draw", keywords: ["mode", "corners", "lines", "eplan", "autocad", "draw", "wire", "route"], verbs: ["wiring mode"], arguments: ["corners", "lines"], needs: Nothing }
 CommandInfo { id: "tool.cable", label: "Cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
@@ -580,6 +581,7 @@ Aliases { command: "help.context", verbs: [], words: ["hulp bij dit venster", "u
 Aliases { command: "tool.repeat", verbs: [], words: ["herhaal laatste", "herhalen", "opnieuw"] }
 Aliases { command: "tool.place", verbs: [], words: ["plaatsen", "invoegen", "component"] }
 Aliases { command: "device.create", verbs: ["eigen component"], words: ["eigen symbool", "nieuw component", "zelf maken", "rail", "lader"] }
+Aliases { command: "terminal.custom", verbs: ["eigen klem"], words: ["klemmenblok", "verdeelklem", "kam", "meerniveau", "brug"] }
 Aliases { command: "tool.connect", verbs: [], words: ["verbinden", "draad"] }
 Aliases { command: "wire.mode", verbs: ["bedradingsmodus"], words: ["modus", "hoeken", "lijnen", "tekenen"] }
 Aliases { command: "tool.cable", verbs: ["kabel"], words: ["kabel tekenen", "aders"] }

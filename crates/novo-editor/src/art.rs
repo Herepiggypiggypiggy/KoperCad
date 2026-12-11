@@ -374,7 +374,19 @@ fn v(p: [f64; 2]) -> Vec2 {
 /// The artwork of one symbol as canvas primitives in symbol coordinates.
 /// Its fixed text comes separately from [`labels`].
 pub fn primitives(symbol: &Symbol, stroke: Stroke) -> Vec<Primitive> {
-    primitives_of(&symbol.graphics, stroke)
+    if symbol.tints.is_empty() {
+        return primitives_of(&symbol.graphics, stroke);
+    }
+    // Tinted runs (the levels of a terminal stack) are drawn in their own colour.
+    let mut out = Vec::new();
+    for (i, g) in symbol.graphics.iter().enumerate() {
+        let mut s = stroke;
+        if let Some(t) = symbol.tints.iter().find(|t| (t.from..t.to).contains(&i)) {
+            s.color = Color::rgb(t.color[0], t.color[1], t.color[2]);
+        }
+        out.extend(primitives_of(std::slice::from_ref(g), s));
+    }
+    out
 }
 
 /// [`primitives`] for a bare drawing.
@@ -514,6 +526,36 @@ pub(crate) fn dashes(shape: &Shape) -> Vec<Shape> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_levels_of_a_terminal_stack_are_drawn_in_their_own_colours() {
+        let library = Library::builtin().unwrap();
+        let stack = library
+            .iter()
+            .find(|s| s.function == "terminal.block.stack")
+            .expect("the library has a stack");
+        let ink = Stroke::default();
+        let prims = primitives(stack, ink);
+        let colours: std::collections::HashSet<[u8; 4]> =
+            prims.iter().map(|p| p.stroke.unwrap().color.0).collect();
+        // Five level colours plus the ink of the feed leads' circles.
+        assert!(colours.len() >= 5, "{colours:?}");
+        for t in &stack.tints {
+            let want = Color::rgb(t.color[0], t.color[1], t.color[2]).0;
+            assert!(colours.contains(&want));
+        }
+        // A plain terminal is untouched.
+        let plain = library.get("iec/terminals/terminal").unwrap();
+        assert_eq!(
+            primitives(plain, ink).len(),
+            primitives_of(&plain.graphics, ink).len()
+        );
+        assert!(
+            primitives(plain, ink)
+                .iter()
+                .all(|p| p.stroke.unwrap().color == ink.color)
+        );
+    }
 
     #[test]
     fn transformers_with_a_part_anchor_ask_for_part_text() {

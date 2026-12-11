@@ -49,6 +49,7 @@
 
 mod blocks;
 mod check;
+pub mod configurator;
 mod earth;
 mod geometry;
 mod grouping;
