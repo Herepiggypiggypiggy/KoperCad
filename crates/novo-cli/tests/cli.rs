@@ -598,6 +598,7 @@ fn export_reports_as_excel_and_csv() {
             "Cut list",
             "Wire production",
             "Terminal diagram",
+            "Terminal distribution",
             "Cable diagram",
             "IO list",
             "Cable schedule",

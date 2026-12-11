@@ -636,6 +636,14 @@
     "{name}: the spec says manual reset, the function is set to ": "{name}: de specificatie zegt handmatige reset, de functie staat op niet ingesteld",
     "{name}: the spec says auto reset, the function is set to manual": "{name}: de specificatie zegt automatische reset, de functie staat op handmatig",
     "{name}: the spec says auto reset, the function is set to auto": "{name}: de specificatie zegt automatische reset, de functie staat op automatisch",
-    "{name}: the spec says auto reset, the function is set to ": "{name}: de specificatie zegt automatische reset, de functie staat op niet ingesteld"
+    "{name}: the spec says auto reset, the function is set to ": "{name}: de specificatie zegt automatische reset, de functie staat op niet ingesteld",
+    "Article": "Artikel",
+    "Block": "Blok",
+    "Blocks": "Blokken",
+    "Free": "Vrij",
+    "Positions": "Posities",
+    "Shape": "Vorm",
+    "Strips": "Klemmenstroken",
+    "Terminal distribution": "Klemmenverdeling"
   }
 }

@@ -254,6 +254,7 @@
     "report.cutlist",
     "report.designer",
     "report.devices",
+    "report.distribution",
     "report.io",
     "report.labels",
     "report.plugs",

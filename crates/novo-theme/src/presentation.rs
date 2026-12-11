@@ -1048,6 +1048,11 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::TERMINAL_STRIP),
         "Terminal diagram",
     ),
+    row(
+        "report.distribution",
+        d(&drawn::TERMINAL_STRIP),
+        "Terminal distribution",
+    ),
     row("report.cables", d(&drawn::CABLE), "Cable diagram"),
     row("report.cutlist", d(&drawn::DIN_RAIL), "Cut list"),
     row("report.labels", d(&drawn::FERRULE), "Labels"),

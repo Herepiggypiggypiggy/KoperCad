@@ -570,3 +570,29 @@ fn the_contents_list_shows_the_issued_revision_and_the_lock() {
     assert_eq!(rows[0][5..], ["A", "A"], "issued and locked");
     assert_eq!(rows[1][5..], ["A", ""], "issued, not locked");
 }
+
+#[test]
+fn terminal_distribution_counts_what_is_wired_per_potential() {
+    let doc = starter();
+    let out = LiveReports::standard()
+        .get(doc.project(), "distribution")
+        .expect("built in")
+        .clone();
+    assert_eq!(out.title, "Terminal distribution");
+    let strip = rows(&out, "=A1+CAB-X1");
+    // One block per terminal of the starter's strip, every one wired.
+    assert_eq!(strip.len(), 4, "{strip:?}");
+    for row in &strip {
+        assert_eq!(row[4], "1", "{row:?}");
+        assert_eq!(row[5], "1", "a wired one-position block is used: {row:?}");
+        assert_eq!(row[6], "0", "{row:?}");
+        assert!(!row[7].is_empty(), "it names what it connects to: {row:?}");
+    }
+    // The overview sums the same blocks.
+    let overview = rows(&out, "overview");
+    let blocks: usize = overview
+        .iter()
+        .map(|r| r[1].parse::<usize>().unwrap())
+        .sum();
+    assert_eq!(blocks, 4);
+}
