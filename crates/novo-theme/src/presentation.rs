@@ -1107,6 +1107,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("export.dxf_all", p(icons::FILES), "Export all pages as DXF"),
     row("export.step", p(icons::CUBE), "Export cabinet as STEP"),
+    row("export.glb", p(icons::CUBE), "Export cabinet as GLB"),
     row("export.aml", p(icons::EXPORT), "Export AutomationML"),
     row("export.eplan", p(icons::EXPORT), "Export EPLAN project"),
     row("export.pdf", p(icons::FILE_PDF), "Export PDF"),

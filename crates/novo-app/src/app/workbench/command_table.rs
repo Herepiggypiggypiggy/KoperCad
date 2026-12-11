@@ -251,6 +251,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "export.dxf_all",
     "import.spreadsheet",
     "export.step",
+    "export.glb",
     "export.aml",
     "export.eplan",
     "file.import_aml",

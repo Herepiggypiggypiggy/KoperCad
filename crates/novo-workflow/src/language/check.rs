@@ -101,6 +101,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["kast", "mechanisch", "3d", "stp"],
     ),
     nl(
+        "export.glb",
+        &["exporteer glb"],
+        &["kast", "3d", "gltf", "web"],
+    ),
+    nl(
         "export.aml",
         &["exporteer aml"],
         &["installatie", "automationml", "uitwisselen"],
