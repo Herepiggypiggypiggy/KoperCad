@@ -122,6 +122,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["1", "2", "3", "4"],
     ),
+    cmd(
+        "terminal.set_block",
+        "Set terminal block",
+        "Edit",
+        &[
+            "strip",
+            "block",
+            "comb",
+            "stack",
+            "chain",
+            "positions",
+            "multi-position",
+            "bar",
+        ],
+        Needs::Project,
+    ),
     with_arguments(
         cmd(
             "terminal.set_jumper",

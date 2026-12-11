@@ -372,6 +372,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "terminal.join_duplicates",
     "terminal.set_kind",
     "terminal.set_level",
+    "terminal.set_block",
     "terminal.set_jumper",
     "terminal.order_up",
     "terminal.order_down",

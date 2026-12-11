@@ -147,6 +147,7 @@ CommandInfo { id: "terminal.renumber", label: "Renumber terminals", group: "Edit
 CommandInfo { id: "terminal.join_duplicates", label: "Join duplicate terminals", group: "Edit", keywords: ["strip", "merge", "same name", "duplicate"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.set_kind", label: "Set terminal kind", group: "Edit", keywords: ["strip", "pe", "neutral", "fuse", "disconnect", "feed-through"], verbs: [], arguments: ["feed-through", "PE", "N", "fuse", "disconnect"], needs: Project }
 CommandInfo { id: "terminal.set_level", label: "Set terminal level", group: "Edit", keywords: ["strip", "multi-level", "level", "tier", "deck"], verbs: [], arguments: ["1", "2", "3", "4"], needs: Project }
+CommandInfo { id: "terminal.set_block", label: "Set terminal block", group: "Edit", keywords: ["strip", "block", "comb", "stack", "chain", "positions", "multi-position", "bar"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.set_jumper", label: "Set terminal jumper number", group: "Edit", keywords: ["strip", "bridge", "jumper", "link"], verbs: [], arguments: ["next", "none"], needs: Project }
 CommandInfo { id: "terminal.order_up", label: "Move terminal up in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
@@ -663,6 +664,7 @@ Aliases { command: "terminal.renumber", verbs: [], words: ["klemmen hernummeren"
 Aliases { command: "terminal.join_duplicates", verbs: [], words: ["dubbele klemmen samenvoegen", "klemmenstrook"] }
 Aliases { command: "terminal.set_kind", verbs: [], words: ["klemtype", "soort klem", "klemmenstrook"] }
 Aliases { command: "terminal.set_level", verbs: [], words: ["klemniveau", "niveau", "etage", "klemmenstrook"] }
+Aliases { command: "terminal.set_block", verbs: [], words: ["klemblok", "meerpolige klem", "verdeelblok", "klemmenstrook"] }
 Aliases { command: "terminal.set_jumper", verbs: [], words: ["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"] }
 Aliases { command: "terminal.order_up", verbs: [], words: ["klem omhoog", "volgorde", "klemmenstrook"] }
 Aliases { command: "terminal.order_down", verbs: [], words: ["klem omlaag", "volgorde", "klemmenstrook"] }
