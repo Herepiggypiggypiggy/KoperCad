@@ -45,6 +45,8 @@ pub(super) struct AddonsState {
     pub(super) set: AddonSet,
     /// What the running add-ons add to the program's tables.
     pub(super) ext: Extensions,
+    /// Safety function sets of the running add-ons (kind `safety-function-set`).
+    pub(super) safety_sets: Vec<novo_checks::safety_set::SafetySet>,
     /// The templates, wizards and parts files of the running add-ons.
     pub(super) content: novo_addons::Content,
     /// A template somebody asked for (a card or Ctrl K); opened on the next frame.
@@ -126,6 +128,46 @@ fn app_info() -> AppInfo {
     }
 }
 
+/// The lesson packs of the running add-ons, as the Learn window reads them.
+fn lesson_packs(set: &AddonSet) -> Vec<novo_learn::Pack> {
+    let content = set.content("lesson-pack");
+    for note in &content.notes {
+        log::warn!("add-ons: {note}");
+    }
+    content
+        .items
+        .into_iter()
+        .map(|item| novo_learn::Pack {
+            addon_id: item.addon_id.clone(),
+            addon_name: item.addon_name.clone(),
+            files: item.files.into_iter().map(|f| (f.rel, f.text)).collect(),
+        })
+        .collect()
+}
+
+/// The safety function sets of the running add-ons. A set that cannot be read is left out and
+/// logged, so one bad file never hides the others.
+fn safety_sets(set: &AddonSet) -> Vec<novo_checks::safety_set::SafetySet> {
+    let content = set.content("safety-function-set");
+    for note in &content.notes {
+        log::warn!("add-ons: {note}");
+    }
+    let mut out = Vec::new();
+    for item in content.items {
+        for file in &item.files {
+            match novo_checks::safety_set::parse(&file.text, &item.addon_id, &item.addon_name) {
+                Ok(s) => out.push(s),
+                Err(why) => log::warn!(
+                    "add-ons: {}: {}: safety function set left out: {why}",
+                    item.addon_id,
+                    file.path
+                ),
+            }
+        }
+    }
+    out
+}
+
 impl AddonsState {
     /// Palette rows for the running add-ons' commands.
     pub(super) fn palette_entries(&self) -> Vec<AddonEntry> {
@@ -172,6 +214,10 @@ impl NovoApp {
         for warning in &set.warnings {
             log::warn!("add-ons: {warning}");
         }
+        let mut packs = lesson_packs(&set);
+        packs.retain(|p| !stopped.contains_key(&p.addon_id));
+        let mut safety_sets = safety_sets(&set);
+        safety_sets.retain(|s| !stopped.contains_key(&s.addon_id));
         let mut content = novo_addons::Content::load(&set);
         // An add-on whose engine stopped contributes nothing, content included.
         content
@@ -188,6 +234,8 @@ impl NovoApp {
         self.wb.addons.content = content;
         self.wb.addons.set = set;
         self.wb.addons.ext = ext;
+        self.wb.addons.safety_sets = safety_sets;
+        self.learn.set_packs(packs);
         // Engines start again, from the files as they are now, the next time they are needed.
         self.wb
             .addons
@@ -1756,5 +1804,6 @@ mod tests {
     mod content;
     mod look;
     mod manager;
+    mod packs;
     mod trust;
 }

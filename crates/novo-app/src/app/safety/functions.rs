@@ -28,6 +28,8 @@ pub(in crate::app) struct BoundFunctions {
     pub validation: super::validation_ui::ValidationState,
     /// What the last "From drawing" assumed or could not follow.
     pub notes: Vec<String>,
+    /// Function sets of the running add-ons, offered under "From add-on set".
+    pub sets: Vec<novo_checks::safety_set::SafetySet>,
 }
 
 impl BoundFunctions {
@@ -163,6 +165,40 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     out
 }
 
+/// "From add-on set": one menu row per function of every set of a running add-on. Picking one
+/// adds it to the project's functions under a name that is not taken yet.
+fn add_from_sets(ui: &mut egui::Ui, state: &mut BoundFunctions) {
+    let mut picked: Option<(usize, usize)> = None;
+    ui.menu_button("From add-on set", |ui| {
+        for (si, set) in state.sets.iter().enumerate() {
+            ui.label(format!("{} ({})", set.title, set.addon_name));
+            for (fi, f) in set.functions.iter().enumerate() {
+                let row = ui.button(&f.function.name);
+                let row = if f.requirement.is_empty() {
+                    row
+                } else {
+                    row.on_hover_text(&f.requirement)
+                };
+                if row.clicked() {
+                    picked = Some((si, fi));
+                    ui.close();
+                }
+            }
+        }
+    });
+    if let Some((si, fi)) = picked {
+        let mut function = state.sets[si].functions[fi].function.clone();
+        function.name = novo_checks::safety_set::unique_name(&state.list, &function.name);
+        state.notes = vec![format!(
+            "{} added from {}. Bind its parts to the devices of the drawing; the risk graph values are a starting point to confirm",
+            function.name, state.sets[si].title
+        )];
+        state.list.push(function);
+        state.selected = state.list.len() - 1;
+        state.dirty = true;
+    }
+}
+
 /// Draws the section. `copy` receives the text for the clipboard.
 pub(in crate::app) fn section(
     ui: &mut egui::Ui,
@@ -217,6 +253,9 @@ pub(in crate::app) fn section(
             }
         }
     });
+    if !state.sets.is_empty() {
+        add_from_sets(ui, state);
+    }
     for n in &state.notes {
         crate::app::dialog_ui::hint(ui, n);
     }

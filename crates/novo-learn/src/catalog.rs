@@ -191,22 +191,22 @@ pub struct Entry {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct TracksFile {
+pub(crate) struct TracksFile {
     #[serde(default)]
-    track: Vec<Track>,
+    pub(crate) track: Vec<Track>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct PathsFile {
+pub(crate) struct PathsFile {
     #[serde(default)]
-    path: Vec<LearningPath>,
+    pub(crate) path: Vec<LearningPath>,
 }
 
 #[derive(Deserialize)]
-struct GlossaryFile {
+pub(crate) struct GlossaryFile {
     #[serde(default)]
-    term: BTreeMap<String, Term>,
+    pub(crate) term: BTreeMap<String, Term>,
 }
 
 /// How far a person is through one track.
