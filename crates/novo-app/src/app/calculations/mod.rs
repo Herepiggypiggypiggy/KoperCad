@@ -854,7 +854,12 @@ fn starting(
     if let Some(sp) = start.chosen.spike.as_ref() {
         ui.add_space(2.0);
         ui.label(format!(
-            "Changeover to delta: up to {:.1}x rated ({} A), busbar {:.1} %, dip {:.1} %",
+            "Changeover to delta{}: up to {:.1}x rated ({} A), busbar {:.1} %, dip {:.1} %",
+            if sp.closed {
+                " (closed transition)"
+            } else {
+                ""
+            },
             sp.line_x_in,
             amount(sp.line_a),
             sp.bus_pct,

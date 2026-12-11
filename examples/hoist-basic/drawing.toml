@@ -1,0 +1,317 @@
+# Page 1 is the shared supply block; page 2 the reversing starter, page 3 the field sensors,
+# page 4 the control rungs.
+
+[[block]]
+kind = "supply"
+page = "1"
+strip = "=HST+CAB-X0"
+mm2 = 2.5
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "ft0"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "ft1"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "ft2"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "q1"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=HST+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "k1"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=HST+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "k2"
+symbol = "iec/contactors/main_3p"
+at = [100.0, 84.0]
+tag = "=HST+CAB-K2"
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t0"
+strip = "=HST+CAB-X1"
+name = "1U"
+symbol = "terminal"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t1"
+strip = "=HST+CAB-X1"
+name = "1V"
+symbol = "terminal"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t2"
+strip = "=HST+CAB-X1"
+name = "1W"
+symbol = "terminal"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t3"
+strip = "=HST+CAB-X1"
+name = "1PE"
+symbol = "terminal_pe"
+at = [64.0, 124.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "j0"
+at = [40.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "j1"
+at = [48.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "j2"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "jq0"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "jq1"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "jq2"
+at = [56.0, 78.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "fpe"
+potential = "PE"
+pe = true
+at = [64.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "m1"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 160.0]
+tag = "=HST+FLD-M1"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "fa0"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "ta0"
+strip = "=HST+CAB-X2"
+name = "B1.1"
+at = [40.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s0"
+symbol = "iec/sensors/proximity_nc"
+at = [40.0, 92.0]
+tag = "=HST+FLD-B1"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "tb0"
+strip = "=HST+CAB-X2"
+name = "B1.2"
+at = [40.0, 130.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "fo0"
+potential = "+24V.TOP"
+down = true
+at = [40.0, 166.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "fa1"
+potential = "+24V"
+at = [110.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "ta1"
+strip = "=HST+CAB-X2"
+name = "B2.1"
+at = [110.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s1"
+symbol = "iec/sensors/proximity_nc"
+at = [110.0, 92.0]
+tag = "=HST+FLD-B2"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "tb1"
+strip = "=HST+CAB-X2"
+name = "B2.2"
+at = [110.0, 130.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "fo1"
+potential = "+24V.BOT"
+down = true
+at = [110.0, 166.0]
+
+[[rung]]
+page = "4"
+from = "+24V.TOP"
+x = 30.0
+to = "0V"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/operators/emergency_stop"
+tag = "=HST+CAB-S0"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-Q1"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-K2"
+
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=HST+CAB-S1"
+contactor = "=HST+CAB-K1"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=HST+CAB-K1"
+
+[[rung]]
+page = "4"
+from = "+24V.BOT"
+x = 100.0
+to = "0V"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-S0"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-Q1"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-K1"
+
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=HST+CAB-S2"
+contactor = "=HST+CAB-K2"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=HST+CAB-K2"
+
+[[rung]]
+page = "4"
+from = "+24V"
+x = 210.0
+to = "0V"
+
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/no"
+a_tag = "=HST+CAB-K1"
+b_symbol = "iec/contacts/no"
+b_tag = "=HST+CAB-K2"
+
+[[rung.item]]
+kind = "series"
+symbol = "iec/signalling/lamp_green"
+tag = "=HST+CAB-H1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "g2"
+symbol = "iec/passive/bridge_rectifier"
+at = [150.0, 180.0]
+tag = "=HST+FLD-G2"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "y1"
+symbol = "iec/coils/brake"
+at = [150.0, 230.0]
+tag = "=HST+FLD-Y1"
