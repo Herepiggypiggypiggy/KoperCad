@@ -6,6 +6,7 @@
 //! [`Content::problems`] (the add-on's Details), so one bad file never hides the add-on's
 //! other rows. Everything is pure: no window, no project.
 
+pub mod files;
 pub mod generators;
 pub mod template;
 pub mod wizard;
