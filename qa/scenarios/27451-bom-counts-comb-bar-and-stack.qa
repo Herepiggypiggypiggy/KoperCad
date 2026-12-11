@@ -1,0 +1,14 @@
+@title Parts list: comb, bar with positions and stack count as their own blocks
+@area Reports
+@sizes 1366x768 1920x1080
+# Fixture: -X1 has three bridged comb records, a four position bar and a stack whose definition names its own article (Wago 2002-3201). Each record is one block, so the bridged combs are not merged into one block (-X1:1-3) and the stack's own article is listed. On the previous counting the combs merged and the stack used the strip article.
+open qa/fixtures/terminal-block-shapes.novo
+wait 20
+key ctrl+k
+text Bill of materials
+key enter
+wait 15
+shot bom-shapes
+expect "2002-3201"
+expect_not "-X1:1-3"
+check_layout
