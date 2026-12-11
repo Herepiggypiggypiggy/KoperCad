@@ -278,3 +278,49 @@ fn without_load_data_the_start_time_is_shown_but_not_judged() {
     assert!(entry.chosen.ok());
     assert!(entry.notes.iter().any(|n| n.contains("start time shown")));
 }
+
+#[test]
+fn a_closed_transition_removes_the_changeover_spike_that_an_open_one_has() {
+    let (mut doc, ms) = starter(3.0);
+    doc.transact("Star-delta", |tx| {
+        tx.set_property(ms.m1, "start_method", Some("star-delta".into()))
+    })
+    .unwrap();
+    let open = start_of(&doc, ms.m1);
+    assert!(
+        open.chosen
+            .faults
+            .contains(&novo_checks::calc::start::Fault::Spike)
+    );
+    doc.transact("Closed transition", |tx| {
+        tx.set_property(ms.m1, "changeover_type", Some("closed".into()))
+    })
+    .unwrap();
+    let closed = start_of(&doc, ms.m1);
+    let spike = closed.chosen.spike.as_ref().expect("spike");
+    assert!(spike.closed);
+    assert!(spike.line_x_in < open.chosen.spike.as_ref().unwrap().line_x_in);
+    assert!(
+        !closed
+            .chosen
+            .faults
+            .contains(&novo_checks::calc::start::Fault::Spike),
+        "{:?}",
+        closed.chosen.faults
+    );
+    assert!(closed.notes.iter().any(|n| n.contains("closed transition")));
+    assert!(starts(&doc).is_empty(), "{:#?}", starts(&doc));
+}
+
+#[test]
+fn an_unknown_transition_falls_back_to_open_and_says_so() {
+    let (mut doc, ms) = starter(3.0);
+    doc.transact("Odd", |tx| {
+        tx.set_property(ms.m1, "start_method", Some("star-delta".into()))?;
+        tx.set_property(ms.m1, "changeover_type", Some("slow".into()))
+    })
+    .unwrap();
+    let e = start_of(&doc, ms.m1);
+    assert!(!e.chosen.spike.as_ref().unwrap().closed);
+    assert!(e.notes.iter().any(|n| n.contains("not recognised")));
+}

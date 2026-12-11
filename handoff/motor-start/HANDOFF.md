@@ -17,3 +17,6 @@ PR 5 (autotransformer symbol, interlock through windings): the Autotransformer s
 
 ## Simulation tie-in (PR 6)
 `crates/novo-app/src/app/sim/start_link.rs`: `seed_of` reads start_method, load_torque_ratio, load_inertia_kgm2, power_kw and supply.short_circuit_ka into the Simulate motor start window once per motor; `estimate_of` runs the Calculations engine for the chosen starter; `disagree` (AGREE 0.35) drives the yellow triangle in `estimate_beside`. Model: estimate is a speed-stepping average, the simulation is time-domain, so a stiff supply makes them differ on purpose. Scenario shots show the stacked dialogs (S4 overlap is by design).
+
+## Closed-transition star-delta (PR 8)
+`changeover_type` = closed keeps the motor on the supply through transition resistors (`transition_resistor_pu` x the locked-rotor impedance, default 0.5, estimate), so there is no residual rotor voltage. The spike is the larger of two steps: delta winding in series with the resistors at the changeover speed, then the resistors shorted (delta current at that speed from the current curve). Not modelled: speed lost while the resistors are in circuit, direct-current offset, the 4-contactor macro with resistors (open item: a closed-transition starter macro and symbol).

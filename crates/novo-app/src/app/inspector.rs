@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 38] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -108,6 +108,18 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
     ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
     ("load_inertia_kgm2", "Load inertia", "kg m2", "0.5"),
     ("changeover_ms", "Star-delta changeover time", "ms", "80"),
+    (
+        "changeover_type",
+        "Star-delta transition",
+        "open closed",
+        "closed",
+    ),
+    (
+        "transition_resistor_pu",
+        "Transition resistors",
+        "x Z locked",
+        "0.5",
+    ),
     // The maker's pair tables and the settings of an electronic trip unit
     // (Check > Protection > Map reads them).
     ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
@@ -167,7 +179,9 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "locked_torque_ratio"
         | "load_torque_ratio"
         | "load_inertia_kgm2"
-        | "changeover_ms" => letter.starts_with('M'),
+        | "changeover_ms"
+        | "changeover_type"
+        | "transition_resistor_pu" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -2361,6 +2375,8 @@ mod start_input_tests {
             "load_torque_ratio",
             "load_inertia_kgm2",
             "changeover_ms",
+            "changeover_type",
+            "transition_resistor_pu",
         ] {
             assert!(input_applies(key, "M", false), "{key}");
             assert!(!input_applies(key, "Q", true), "{key}");
