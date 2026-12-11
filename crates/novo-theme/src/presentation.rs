@@ -508,6 +508,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::PLUS_SQUARE),
         "Create custom device",
     ),
+    row("terminal.custom", d(&drawn::TERMINAL), "Custom terminal"),
     row(
         "edit.select_all",
         p(icons::SELECTION_ALL),
@@ -610,6 +611,16 @@ pub const TABLE: &[Presentation] = &[
         "terminal.order_down",
         p(icons::ARROW_DOWN),
         "Move terminal down",
+    ),
+    row(
+        "terminal.order_potential",
+        d(&drawn::TERMINAL_STRIP),
+        "Order by potential",
+    ),
+    row(
+        "terminal.order_wire",
+        d(&drawn::WIRE_NUMBER),
+        "Order by wire number",
     ),
     row(
         "terminal.rename_strip",

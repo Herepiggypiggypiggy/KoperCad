@@ -84,6 +84,8 @@ pub(crate) struct Workbench {
     pub(super) custom_symbols: super::symbol_folder::CustomSymbols,
     /// The custom device creator window.
     pub(super) custom_device: super::custom_device::CustomDeviceUi,
+    /// The custom terminal configurator window.
+    pub(super) terminal_config: super::terminal_configurator::TerminalConfigUi,
     pub(super) device_table: Option<super::device_table::DeviceTable>,
     pub(super) drawer: Option<Drawer>,
     /// The cable whose cores the Cables tab shows.
@@ -184,6 +186,7 @@ impl Default for Workbench {
             recovered: None,
             custom_symbols: Default::default(),
             custom_device: Default::default(),
+            terminal_config: Default::default(),
             device_table: None,
             drawer: None,
             drawer_cable: None,

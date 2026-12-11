@@ -248,6 +248,7 @@ impl NovoApp {
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
             "device.create" => self.open_custom_device(argument),
+            "terminal.custom" => self.open_terminal_config(argument),
             "edit.delete" if self.declines_proposal() => self.dismiss_proposal(),
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
@@ -305,6 +306,8 @@ impl NovoApp {
             | "terminal.set_jumper"
             | "terminal.order_up"
             | "terminal.order_down"
+            | "terminal.order_potential"
+            | "terminal.order_wire"
             | "terminal.rename_strip"
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),

@@ -41,6 +41,7 @@ mod scale_budget;
 mod short_checks;
 mod source_interlock;
 mod starter_macros_clean;
+mod terminal_block_place;
 mod text_baseline;
 mod text_conflicts;
 mod transformer_regulation;

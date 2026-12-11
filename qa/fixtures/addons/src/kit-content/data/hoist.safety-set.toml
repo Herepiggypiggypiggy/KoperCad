@@ -1,0 +1,32 @@
+[set]
+id = "hoist-demo"
+title = "Hoist demo set"
+summary = "Two functions of a hoist, structure only."
+
+[[function]]
+name = "Hoist upper limit demo"
+kind = "protective"
+avoidance = "P2"
+stop_category = 0
+requirement = "Cuts the hoist when the hook passes the upper working limit."
+
+[[function.block]]
+role = "sensor"
+name = "Limit switch"
+dc_percent = 60
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "4"
+
+[[function.block]]
+role = "actuator"
+name = "Hoist contactors"
+channels = 2
+
+[[function]]
+name = "Hoist E-stop demo"
+kind = "estop"
+stop_category = 0

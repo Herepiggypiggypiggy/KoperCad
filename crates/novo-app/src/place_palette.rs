@@ -490,9 +490,25 @@ pub(crate) fn rows_for(
             let Some(library) = sources.library else {
                 return Vec::new();
             };
-            if query.trim().is_empty() {
-                let mut symbols: Vec<&Symbol> =
-                    library.iter().filter(|s| &s.category == folder).collect();
+            // The Terminals folder starts with the configurator and the
+            // project's saved blocks.
+            let mut blocks: Vec<Row> = if folder == "terminals"
+                && let Some(project) = sources.project
+            {
+                novo_workflow::palette::terminal_block_rows(
+                    query,
+                    project,
+                    !sources.context.has_page,
+                )
+            } else {
+                Vec::new()
+            };
+            let symbols: Vec<Row> = if query.trim().is_empty() {
+                let mut symbols: Vec<&Symbol> = library
+                    .iter()
+                    .filter(|s| &s.category == folder)
+                    .filter(|s| !novo_workflow::palette::is_saved_block_symbol(&s.id))
+                    .collect();
                 symbols.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
                 symbols
                     .into_iter()
@@ -503,9 +519,12 @@ pub(crate) fn rows_for(
                     .search(library, query)
                     .into_iter()
                     .filter(|hit| &hit.symbol.category == folder)
+                    .filter(|hit| !novo_workflow::palette::is_saved_block_symbol(&hit.symbol.id))
                     .map(|hit| symbol_row(hit.symbol, disabled))
                     .collect()
-            }
+            };
+            blocks.extend(symbols);
+            blocks
         }
     }
 }
@@ -1078,7 +1097,7 @@ pub(crate) fn kind_glyph(row: &Row) -> Glyph {
             Kind::Wire => i::ARROW_UP_RIGHT,
             Kind::Symbol => i::DOT_OUTLINE,
             Kind::Lesson => i::GRADUATION_CAP,
-            Kind::Macro => i::STACK,
+            Kind::Macro | Kind::Block => i::STACK,
             Kind::Command => i::DOT_OUTLINE,
         }),
     }
