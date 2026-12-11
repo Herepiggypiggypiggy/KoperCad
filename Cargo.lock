@@ -3433,6 +3433,7 @@ dependencies = [
  "novo-core",
  "novo-symbols",
  "novo-tests",
+ "toml",
 ]
 
 [[package]]

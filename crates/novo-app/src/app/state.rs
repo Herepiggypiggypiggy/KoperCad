@@ -120,6 +120,7 @@ pub(super) enum Leaving {
     PlcExample,
     PumpExample,
     DoorExample,
+    HoistBasicExample,
     ConveyorExample,
     FillingExample,
     SiteExample,
