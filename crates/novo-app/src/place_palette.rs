@@ -282,7 +282,12 @@ pub(crate) fn paint_symbol(
         for c in &symbol.connections {
             let at = map(pt(c.at));
             painter.circle_filled(at, (0.5 * scale).clamp(1.5, 3.0), p.accent);
-            if labels {
+            // A symbol that prints the pin name itself (a terminal block) needs no second one.
+            let printed = symbol
+                .graphics
+                .iter()
+                .any(|g| matches!(g, novo_symbols::Graphic::Text { text, .. } if *text == c.id));
+            if labels && !printed {
                 let d = c.dir.vector();
                 let off = Vec2::new(d[0] as f32, d[1] as f32) * 7.0;
                 painter.text(
