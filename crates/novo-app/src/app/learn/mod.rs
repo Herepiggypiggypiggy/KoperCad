@@ -292,8 +292,6 @@ pub(crate) struct LearnState {
     /// The Reset progress button was pressed and waits for a second click.
     pub(in crate::app) confirm_reset: bool,
 
-    /// "Open finished version" is waiting for a yes: it replaces the drawing.
-    pub(in crate::app) confirm_finished: bool,
     /// The learner's own drawing (and where it is saved) while the finished
     /// version is open, so the card can lead back to it.
     pub(in crate::app) my_work: Option<(Project, Option<std::path::PathBuf>)>,
@@ -366,7 +364,6 @@ impl LearnState {
             settle: None,
             confirm_reset: false,
 
-            confirm_finished: false,
             my_work: None,
             coming: None,
             anchors: BTreeMap::new(),
@@ -1453,7 +1450,6 @@ impl NovoApp {
         }
         self.learn.hidden = false;
         self.learn.confirm_restart = false;
-        self.learn.confirm_finished = false;
         self.learn.my_work = None;
         self.learn.revealed = None;
         self.learn.ticked_at = None;
@@ -1538,7 +1534,6 @@ impl NovoApp {
     /// project of its own, as a lesson's sample project does. The lesson is
     /// done when it was on its last step. Returns whether it opened.
     pub(in crate::app) fn learn_open_finished(&mut self) -> bool {
-        self.learn.confirm_finished = false;
         let Some(run) = self.learn.run.as_mut() else {
             return false;
         };
@@ -1565,6 +1560,7 @@ impl NovoApp {
                 .document()
                 .map(|d| (d.project().clone(), self.project_path.clone()))
         });
+        self.learn.opening = true;
         let opened = (|| -> Result<(), String> {
             let text = self
                 .learn
@@ -1586,6 +1582,7 @@ impl NovoApp {
             }
             Ok(())
         })();
+        self.learn.opening = false;
         if let Err(why) = opened {
             self.job_flag(
                 "learn.finished",
@@ -1608,17 +1605,23 @@ impl NovoApp {
         let Some((project, path)) = self.learn.my_work.take() else {
             return false;
         };
-        if let Err(why) = self.backend.new_project_from(project) {
+        // The lesson stays open while the drawing is swapped.
+        self.learn.opening = true;
+        let replaced = self.backend.new_project_from(project);
+        if replaced.is_ok() {
+            self.project_path = path;
+            self.current_page = None;
+            self.document_replaced();
+            self.fix_current_page();
+        }
+        self.learn.opening = false;
+        if let Err(why) = replaced {
             self.message(
                 Level::Warning,
                 format!("Could not return to your drawing: {why}"),
             );
             return false;
         }
-        self.project_path = path;
-        self.current_page = None;
-        self.document_replaced();
-        self.fix_current_page();
         true
     }
 

@@ -1101,13 +1101,18 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     assert!(d.app.learn_open_finished());
     d.frame();
-    assert!(d.app.learn.run.is_none(), "the lesson ends");
-    assert!(
-        d.doc().project().info().name.starts_with("Finished:"),
-        "{}",
-        d.doc().project().info().name
-    );
+    assert!(d.app.learn.run.is_some(), "the lesson stays open");
+    let name = d.doc().project().info().name.clone();
+    assert!(name.starts_with("Finished:"), "{name}");
     assert!(d.doc().project().symbols().count() > 0);
+    // The card leads back to the learner's own drawing, and the lesson is still open.
+    assert!(d.app.card().unwrap().viewing_finished);
+    assert!(d.app.learn_back_to_my_work());
+    d.frame();
+    assert!(d.app.learn.run.is_some(), "the lesson stays open");
+    let mine = d.doc().project().info().name.clone();
+    assert!(!mine.starts_with("Finished:"), "{mine}");
+    assert!(!d.app.card().unwrap().viewing_finished);
 }
 
 #[test]

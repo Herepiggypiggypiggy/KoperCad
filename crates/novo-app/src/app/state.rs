@@ -112,6 +112,8 @@ pub(super) enum Leaving {
     /// Recover a damaged file, already chosen.
     RecoverPath(PathBuf),
     OpenPath(PathBuf),
+    /// The example model of the running lesson (the card's Open finished version).
+    Finished,
     Example,
     EmcExample,
     MccExample,
