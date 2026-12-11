@@ -187,6 +187,8 @@ impl NovoApp {
                     self.cabinet.heat.settings.requested = preset;
                 }
             }
+            // The wheel and the place menu are never open together.
+            "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
                 None => self.wb.field.open(Mode::Place, pointer),

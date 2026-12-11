@@ -35,13 +35,9 @@ impl NovoApp {
             self.controller_keys_early(&ctx);
         }
         let mut commands = if self.modal_open() {
-            // The place key pressed again over its own wheel swaps it for
-            // the part search; every other key waits for the wheel.
-            if self.wheel_place_press(&ctx) {
-                vec!["tool.place"]
-            } else {
-                Vec::new()
-            }
+            // While the wheel is up no key opens the place menu: the two
+            // are never open together, so every key waits for the wheel.
+            Vec::new()
         } else {
             self.key_commands(&ctx)
         };
@@ -467,6 +463,7 @@ impl NovoApp {
         }
         self.place_hold_tick(&ctx);
         self.place_wheel(&ctx);
+        self.keep_wheel_and_place_menu_apart();
 
         for action in picked {
             self.run(&ctx, action);
