@@ -209,6 +209,8 @@ pub(crate) struct View3dMode {
     /// Whether the scene is the lineup of all sections, and where each section stands.
     built_lineup: bool,
     lineup: Vec<novo_view3d::build::lineup::SectionExtent>,
+    /// A section double-clicked in the lineup: the Cabinet opens on it next frame.
+    open_section: Option<Arc<str>>,
     duct_fill: Option<(StructureId, u64, Vec<super::cabinet::routes::DuctFill>)>,
     /// The routed wires of an enclosure at a project revision.
     wires: Option<(StructureId, u64, Vec<WireInput>)>,
@@ -337,6 +339,7 @@ impl Default for View3dMode {
             built_duct_fill: false,
             built_lineup: false,
             lineup: Vec::new(),
+            open_section: None,
             duct_fill: None,
             wires: None,
             wire_facts: None,
@@ -480,6 +483,23 @@ impl NovoApp {
             {
                 self.view3d.wire_it.ticked(before, after);
             }
+        }
+        // A section double-clicked in the lineup opens in the Cabinet.
+        if let Some(tag) = self.view3d.open_section.take()
+            && let Some(found) = self.backend.document().and_then(|d| {
+                d.project()
+                    .structures()
+                    .find(|s| s.enclosure && *s.tag.to_string() == *tag)
+                    .map(|s| s.tag.clone())
+            })
+        {
+            self.cabinet.location = Some(found);
+            self.cabinet.result = None;
+            self.cabinet.preview = None;
+            self.cabinet.surface_preview.clear();
+            self.cabinet.rails.selected = None;
+            self.view3d.controls.lineup = false;
+            self.wb.queued.push("view.cabinet");
         }
         // The 3D view shows the machine of the current choice of options;
         // the Cabinet keeps editing the full working project.
@@ -1847,6 +1867,17 @@ impl NovoApp {
             );
         }
         mode.view.state.hover = out.hover;
+        if lineup
+            && let Some(item) = out.double_clicked
+            && let Some(it) = scene.get(item)
+        {
+            let x = scene.world_bounds(it).center().x;
+            mode.open_section = mode
+                .lineup
+                .iter()
+                .find(|s| x >= s.x0 && x <= s.x1)
+                .map(|s| s.tag.clone());
+        }
         // Measure: a click picks a point; selection stays as it is.
         if mode.measure.on {
             if let Some(click) = &out.clicked {

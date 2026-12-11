@@ -15,3 +15,10 @@ Traps
 - Sections of different depth are lined up by the front of their doors, so a busbar can step in depth; the link has a riser.
 - Different section heights stand on one floor, so a bar at the same height from the top of the plate is at different world heights; the link steps.
 - `cargo test -p novo-tests --test lineup_site` builds the whole app: ~8 min cold. Use one `CARGO_TARGET_DIR`.
+
+Follow-up (after #2721)
+- `SectionExtent::door_max_deg` (each door stops at its own limit) and `SectionExtent::origin` (plate point + origin = lineup world position).
+- Wires between sections: `model::transit_wires` draws `novo_routing::model::Routed::transits` (the wiring engine's side-wall routes; no second router). Raw ids from `1 << 50`; wires of one pair of sections lie in lanes.
+- `crates/novo-pdf/src/lineup.rs`: A3 sheet of the elevation at a standard scale; command `export.lineup_pdf` (Export menu, "Lineup front as PDF"). The elevation data comes from `novo_interop::elevation::sections` (doors devices included).
+- Double-click a section in the lineup: `View3dMode::open_section`, consumed at the start of the next frame (Lineup switched off, Cabinet on that section).
+- Left: no QA scenario for the double click (no display on the cloud box); heat/airflow across sections; section-level picking highlight.
