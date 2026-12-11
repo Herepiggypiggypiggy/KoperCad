@@ -723,7 +723,7 @@ impl ProblemKind {
             ProblemKind::UntaggedDevice => "Device without tag",
             ProblemKind::UnnamedTerminal => "Unnamed terminal",
             ProblemKind::DuplicatePin => "Duplicate pin designation",
-            ProblemKind::EntryPointName => "Terminal entry point designation",
+            ProblemKind::EntryPointName => "Terminal entry point name",
             ProblemKind::SameShortTag => "Same short tag",
             ProblemKind::DuplicatePage => "Duplicate page",
             ProblemKind::DanglingJunction => "Dangling junction",
