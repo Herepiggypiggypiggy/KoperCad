@@ -73,6 +73,8 @@ pub struct Dynamics {
     pub open_ms: f64,
     /// Whether load data was stated: only then does the run count as a check.
     pub judged: bool,
+    /// Motor efficiency at rated load (sets the rated losses for the repeated-start heating).
+    pub efficiency: f64,
 }
 
 impl Dynamics {
@@ -96,6 +98,7 @@ impl Dynamics {
             changeover_pct: DEFAULT_CHANGEOVER_PCT,
             open_ms: DEFAULT_OPEN_MS,
             judged: false,
+            efficiency: super::start_heat::Thermal::typical_efficiency(power_kw),
         }
     }
 
@@ -132,6 +135,11 @@ pub struct Run {
     pub locked_equiv_s: Option<f64>,
     /// That heat over the share of the withstand time allowed.
     pub heat_ratio: Option<f64>,
+    /// Rotor slip loss of the run, joules (`integral T s w_sync dt`). Zero for a drive.
+    pub rotor_energy_j: f64,
+    /// `integral (winding current / rated)^2 dt`, seconds: times the stator copper loss at rated
+    /// current this is the stator loss of the run.
+    pub winding_pu2_s: f64,
 }
 
 /// The torque (per unit of rated) and the current (multiple of rated) at slip `s`, and the
@@ -214,6 +222,9 @@ pub fn simulate(
     let mut heat = 0.0;
     let mut changeover = None;
     let mut star_stalled = false;
+    let mut rotor_j = 0.0;
+    let mut pu2_s = 0.0;
+    let line_drive = matches!(method, Method::Drive { .. });
     for k in 0..steps {
         let n = (k as f64 + 0.5) * dn;
         let s = 1.0 - n;
@@ -246,11 +257,18 @@ pub fn simulate(
                 star_stalled,
                 locked_equiv_s: heat_of(method, heat, motor),
                 heat_ratio: heat_of(method, heat, motor).map(|h| h / (HEAT_SHARE * d.withstand_s)),
+                rotor_energy_j: rotor_j,
+                winding_pu2_s: pu2_s,
             });
         }
         let dt = d.inertia_kgm2 * dn * w_sync / (net * tn);
         time += dt;
         heat += o.torque_pct / 100.0 * s * dt / motor.locked_torque_ratio.max(1e-6);
+        if !line_drive {
+            rotor_j += o.torque_pct / 100.0 * tn * s * w_sync * dt;
+        }
+        let wp = super::start_heat::winding_pu(method_now, o.line_x_in);
+        pu2_s += wp * wp * dt;
     }
     let equiv = heat_of(method, heat, motor);
     Some(Run {
@@ -261,6 +279,8 @@ pub fn simulate(
         star_stalled,
         locked_equiv_s: equiv,
         heat_ratio: equiv.map(|h| h / (HEAT_SHARE * d.withstand_s)),
+        rotor_energy_j: rotor_j,
+        winding_pu2_s: pu2_s,
     })
 }
 
@@ -368,6 +388,62 @@ mod tests {
 
     fn run(s: &Supply, d: &Dynamics, m: Method) -> Run {
         simulate(s, &motor(), d, m, &Limits::DEFAULT).unwrap()
+    }
+
+    /// Textbook: starting an induction motor without load, the rotor dissipates exactly the
+    /// kinetic energy it gains, J w_sync^2 / 2, whatever the torque curve or the voltage.
+    #[test]
+    fn the_rotor_loss_of_a_no_load_start_is_the_kinetic_energy() {
+        let d = Dynamics {
+            breakaway: 0.0,
+            judged: true,
+            ..Dynamics::typical(7.5)
+        };
+        let w = d.sync_rpm * std::f64::consts::TAU / 60.0;
+        let n_end = 1.0 - 1.5 * d.rated_slip();
+        // The run stops at n_end: the energy up to there is J w^2 (n_end - n_end^2 / 2).
+        let expect = d.inertia_kgm2 * w * w * (n_end - 0.5 * n_end * n_end);
+        for (name, m, source) in [
+            ("dol", Method::Dol, 0.001),
+            ("dol on a weak supply", Method::Dol, 0.25),
+            ("star-delta", Method::StarDelta, 0.001),
+            (
+                "autotransformer",
+                Method::Autotransformer { tap: 0.65 },
+                0.001,
+            ),
+        ] {
+            let r = run(&supply(source), &d, m);
+            assert!(r.reached, "{name}");
+            let err = (r.rotor_energy_j - expect).abs() / expect;
+            assert!(err < 0.01, "{name}: {} J vs {expect} J", r.rotor_energy_j);
+        }
+    }
+
+    #[test]
+    fn a_load_adds_to_the_rotor_loss() {
+        let free = Dynamics {
+            breakaway: 0.0,
+            ..dynamics()
+        };
+        let loaded = Dynamics {
+            breakaway: 0.5,
+            ..dynamics()
+        };
+        let a = run(&supply(0.001), &free, Method::Dol).rotor_energy_j;
+        let b = run(&supply(0.001), &loaded, Method::Dol).rotor_energy_j;
+        assert!(b > a * 1.2, "{a} -> {b}");
+    }
+
+    #[test]
+    fn a_drive_start_has_no_slip_loss_but_the_winding_current_counts() {
+        let r = run(
+            &supply(0.001),
+            &dynamics(),
+            Method::Drive { line_x_in: 1.1 },
+        );
+        assert_eq!(r.rotor_energy_j, 0.0);
+        assert!(r.winding_pu2_s > 0.0);
     }
 
     #[test]

@@ -413,6 +413,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.terminal_config_window(&ctx);
         self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);

@@ -37,6 +37,7 @@ pub fn default_root(local_data: &std::path::Path) -> std::path::PathBuf {
 }
 pub use extensions::{ExtCommand, ExtPanel, Extensions, Home};
 pub use host::{CallError, EngineHost, HostLimits, budget_note};
+pub use kit_content::files::{ContentFile, ContentItem, RawContent};
 pub use kit_content::{Content, TemplateEntry, Wizard, WizardEntry};
 pub use manifest::{API_VERSION, CONTENT_KINDS, Manifest, Permission};
 pub use package::{Limits, Package};
