@@ -5,6 +5,7 @@
 
 pub mod build;
 pub mod defects;
+pub mod external;
 pub mod filing;
 pub mod gallery;
 pub mod gates;
