@@ -1,0 +1,29 @@
+# Content kinds of add-on API 3 for tests and screenshots: two templates, a wizard and a parts file
+# (docs/design/addons.md, section Content). No engine, nothing it can run.
+
+[addon]
+id = "kit-demo"
+name = "Kit demo"
+version = "0.1.0"
+publisher = "KoperVonk (test fixture)"
+description = "Content kinds of add-on API 3."
+requires_app = ">=0.1.0"
+license = "MIT OR Apache-2.0"
+api_version = 3
+permissions = []
+
+[[contribute]]
+kind = "wizard"
+file = "data/configure.wizard.toml"
+
+[[contribute]]
+kind = "template"
+file = "data/overhead.template.toml"
+
+[[contribute]]
+kind = "template"
+file = "data/pumps.template.toml"
+
+[[contribute]]
+kind = "parts"
+file = "data/kit.parts.toml"

@@ -46,3 +46,9 @@ location = "+CAB8"
 description = "Fans and utilities"
 auto_entries = true
 busbar_a = 250.0
+
+[[section]]
+location = "+CAB9"
+description = "Large motors, star-delta"
+auto_entries = true
+busbar_a = 250.0

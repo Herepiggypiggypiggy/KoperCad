@@ -1787,6 +1787,156 @@ tag = "=PRS+CAB8-S19"
 description = "Emergency stop bay 19"
 article = "ESTOP-22MM-2NC"
 
+[[device]]
+tag = "=PRS+CAB9-Q59"
+description = "Compressor 1 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PRS+CAB9-K59"
+description = "Compressor 1 mains contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K591"
+description = "Compressor 1 star contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K592"
+description = "Compressor 1 delta contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K593"
+description = "Compressor 1 changeover timer"
+article = "TIMER-ON-24VDC"
+
+[[device]]
+tag = "=PRS+FLD-M59"
+description = "Compressor 1"
+article = "MOTOR-11KW-4P-IE3"
+
+[[device]]
+tag = "=PRS+CAB9-S591"
+description = "Compressor 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PRS+CAB9-S592"
+description = "Compressor 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB9-H59"
+description = "Compressor 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PRS+CAB9-Q60"
+description = "Compressor 2 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PRS+CAB9-K60"
+description = "Compressor 2 mains contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K601"
+description = "Compressor 2 star contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K602"
+description = "Compressor 2 delta contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K603"
+description = "Compressor 2 changeover timer"
+article = "TIMER-ON-24VDC"
+
+[[device]]
+tag = "=PRS+FLD-M60"
+description = "Compressor 2"
+article = "MOTOR-11KW-4P-IE3"
+
+[[device]]
+tag = "=PRS+CAB9-S601"
+description = "Compressor 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PRS+CAB9-S602"
+description = "Compressor 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB9-H60"
+description = "Compressor 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PRS+CAB9-Q61"
+description = "Compressor 3 motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=PRS+CAB9-K61"
+description = "Compressor 3 mains contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K611"
+description = "Compressor 3 star contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K612"
+description = "Compressor 3 delta contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=PRS+CAB9-K613"
+description = "Compressor 3 changeover timer"
+article = "TIMER-ON-24VDC"
+
+[[device]]
+tag = "=PRS+FLD-M61"
+description = "Compressor 3"
+article = "MOTOR-11KW-4P-IE3"
+
+[[device]]
+tag = "=PRS+CAB9-S611"
+description = "Compressor 3 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PRS+CAB9-S612"
+description = "Compressor 3 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB9-H61"
+description = "Compressor 3 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PRS+CAB9-S20"
+description = "Emergency stop bay 20"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB9-S21"
+description = "Emergency stop bay 21"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB9-S22"
+description = "Emergency stop bay 22"
+article = "ESTOP-22MM-2NC"
+
 [[cable_part]]
 tag = "=PRS-W0"
 article = "CABLE-5G120"
@@ -1982,3 +2132,15 @@ catalog = ["Lapp", "1119304"]
 [[cable_part]]
 tag = "=PRS-W58"
 catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=PRS-W59"
+article = "CABLE-7G6"
+
+[[cable_part]]
+tag = "=PRS-W60"
+article = "CABLE-7G6"
+
+[[cable_part]]
+tag = "=PRS-W61"
+article = "CABLE-7G6"
