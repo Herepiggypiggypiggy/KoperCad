@@ -7,8 +7,8 @@
 //!
 //! Two limits per budget: the `release` one is strict and is what the speed-budget
 //! CI job enforces (`cargo test --release`, see `.github/workflows/perf.yml`); the
-//! `debug` one is about ten times looser so a plain `cargo test` stays meaningful but
-//! does not fail on a loaded machine. `KOPERCAD_SPEED_SCALE` multiplies both (for slow
+//! `debug` one is about ten times looser, and then gets [`DEBUG_SLACK`] on top, so a plain
+//! `cargo test` stays meaningful but does not fail on a loaded shard. `KOPERCAD_SPEED_SCALE` multiplies both (for slow
 //! hardware); it defaults to 1.
 #![allow(dead_code)]
 
