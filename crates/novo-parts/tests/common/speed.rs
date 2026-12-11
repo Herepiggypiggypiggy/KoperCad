@@ -7,8 +7,8 @@
 //!
 //! Two limits per budget: the `release` one is strict and is what the speed-budget
 //! CI job enforces (`cargo test --release`, see `.github/workflows/perf.yml`); the
-//! `debug` one is about ten times looser so a plain `cargo test` stays meaningful but
-//! does not fail on a loaded machine. `KOPERCAD_SPEED_SCALE` multiplies both (for slow
+//! `debug` one is about ten times looser, and then gets [`DEBUG_SLACK`] on top, so a plain
+//! `cargo test` stays meaningful but does not fail on a loaded shard. `KOPERCAD_SPEED_SCALE` multiplies both (for slow
 //! hardware); it defaults to 1.
 #![allow(dead_code)]
 
@@ -25,10 +25,15 @@ fn scale() -> f64 {
         .unwrap_or(1.0)
 }
 
+/// Parallel test shards on a shared runner make an unoptimised build several times slower
+/// than a quiet machine (a 0.3 s search took 1.2 to 2.6 s in the five-run test above), so
+/// the debug limit gets this much slack on top. The strict release run is the real guard.
+const DEBUG_SLACK: f64 = 5.0;
+
 /// The limit for this build profile.
 pub fn limit(release: Duration, debug: Duration) -> Duration {
     let base = if cfg!(debug_assertions) {
-        debug
+        debug.mul_f64(DEBUG_SLACK)
     } else {
         release
     };
