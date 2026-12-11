@@ -7,9 +7,9 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | menu | 177 |
 | rail | 89 |
 | centre | 104 |
-| drawer toolbar | 15 |
+| drawer toolbar | 18 |
 | panel | 23 |
-| palette only | 14 |
+| palette only | 16 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -43,6 +43,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `proposal.accept` | Accept proposal | Draw | Enter |
 | `proposal.accept_all` | Accept all proposals | Draw |  |
 | `proposal.next` | Next proposal | Keys | Tab |
+| `terminal.custom` | Custom terminal | Keys |  |
 | `tool.cable` | Cable | Draw | C |
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
@@ -310,6 +311,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.cables` | Cable diagram | Reports |  |
 | `report.cutlist` | Cut list | Reports |  |
 | `report.devices` | Device list | Reports |  |
+| `report.distribution` | Terminal distribution | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |

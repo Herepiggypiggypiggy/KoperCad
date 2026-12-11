@@ -23,7 +23,7 @@ pub enum OrderBy {
 }
 
 /// Where a potential sits along a strip: 0 supplies, 1 return, 2 earth.
-fn group_of(kind: PotentialKind) -> u8 {
+pub(crate) fn group_of(kind: PotentialKind) -> u8 {
     match kind {
         PotentialKind::Neutral | PotentialKind::DcNegative => 1,
         PotentialKind::ProtectiveEarth | PotentialKind::Pen => 2,
@@ -33,7 +33,7 @@ fn group_of(kind: PotentialKind) -> u8 {
 
 /// The group and potential name of a row: the declared feed, else a
 /// potential on the net of any drawing of it, else the terminal kind.
-fn potential_key(project: &Project, netlist: &Netlist, row: &Row) -> (u8, String) {
+pub(crate) fn potential_key(project: &Project, netlist: &Netlist, row: &Row) -> (u8, String) {
     for &id in &row.terminals {
         let Some(t) = project.terminal(id) else {
             continue;

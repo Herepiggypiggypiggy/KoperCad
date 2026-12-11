@@ -322,3 +322,66 @@ fn write_shapes_fixture() {
     let _ = std::fs::remove_file(SHAPES);
     novo_storage::ProjectFile::create(SHAPES, &qa_shapes()).unwrap();
 }
+
+// ---- distribution view (alternate report, issue 2667) ----
+
+use novo_reports::TerminalDistribution;
+
+fn dist_rows(p: &Project) -> Vec<Vec<String>> {
+    let out = TerminalDistribution.generate(p);
+    let section = out.sections.iter().find(|s| s.key == "-X1").expect("strip");
+    section
+        .rows
+        .iter()
+        .map(|r| {
+            r.cells
+                .iter()
+                .map(|c| match c {
+                    Cell::Text(t) => t.clone(),
+                    Cell::Int(n) => n.to_string(),
+                    _ => String::new(),
+                })
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn distribution_lists_blocks_with_positions_used_and_free() {
+    let mut f = fixture(5, Some(3));
+    bridge(&mut f, 0..5, 1);
+    let rows = dist_rows(&f.p);
+    assert_eq!(rows.len(), 2, "two physical blocks, as in the BOM");
+    // positions, used, free (spare clamps carry nothing)
+    assert_eq!(&rows[0][1..3], ["1-3", "chain"]);
+    assert_eq!(&rows[0][4..7], ["3", "0", "3"]);
+    assert_eq!(&rows[1][4..7], ["3", "0", "3"]);
+    assert!(rows[1][10].contains("positions fitted"), "{:?}", rows[1]);
+    assert_eq!(rows[0][3], "3044076");
+}
+
+#[test]
+fn distribution_has_an_overview_per_potential_and_agrees_with_the_bom() {
+    let mut f = fixture(6, Some(3));
+    bridge(&mut f, 0..3, 1);
+    bridge(&mut f, 3..6, 2);
+    let out = TerminalDistribution.generate(&f.p);
+    assert_eq!(out.sections[0].key, "overview");
+    let blocks: i64 = out.sections[0]
+        .rows
+        .iter()
+        .map(|r| match r.cells[1] {
+            Cell::Int(n) => n,
+            _ => 0,
+        })
+        .sum();
+    assert_eq!(blocks, bom_qty(&f.p).iter().sum::<i64>());
+}
+
+#[test]
+fn an_empty_project_gives_an_empty_overview_only() {
+    let p = Project::new("t");
+    let out = TerminalDistribution.generate(&p);
+    assert_eq!(out.sections.len(), 1);
+    assert!(out.sections[0].rows.is_empty());
+}

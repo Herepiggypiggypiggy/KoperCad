@@ -147,6 +147,7 @@ CommandInfo { id: "terminal.renumber", label: "Renumber terminals", group: "Edit
 CommandInfo { id: "terminal.join_duplicates", label: "Join duplicate terminals", group: "Edit", keywords: ["strip", "merge", "same name", "duplicate"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.set_kind", label: "Set terminal kind", group: "Edit", keywords: ["strip", "pe", "neutral", "fuse", "disconnect", "feed-through"], verbs: [], arguments: ["feed-through", "PE", "N", "fuse", "disconnect"], needs: Project }
 CommandInfo { id: "terminal.set_level", label: "Set terminal level", group: "Edit", keywords: ["strip", "multi-level", "level", "tier", "deck"], verbs: [], arguments: ["1", "2", "3", "4"], needs: Project }
+CommandInfo { id: "terminal.set_block", label: "Set terminal block", group: "Edit", keywords: ["strip", "block", "comb", "stack", "chain", "positions", "multi-position", "bar"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.set_jumper", label: "Set terminal jumper number", group: "Edit", keywords: ["strip", "bridge", "jumper", "link"], verbs: [], arguments: ["next", "none"], needs: Project }
 CommandInfo { id: "terminal.order_up", label: "Move terminal up in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
@@ -337,6 +338,7 @@ CommandInfo { id: "report.bom", label: "Bill of materials", group: "View", keywo
 CommandInfo { id: "report.devices", label: "Device list", group: "View", keywords: ["devices", "tags", "locations"], verbs: ["device list"], arguments: [], needs: Project }
 CommandInfo { id: "report.wires", label: "Wire list", group: "View", keywords: ["wires", "cores", "connections"], verbs: ["wire list"], arguments: [], needs: Project }
 CommandInfo { id: "report.terminals", label: "Terminal diagram", group: "View", keywords: ["terminal list", "strips", "klemmen"], verbs: ["terminal diagram"], arguments: [], needs: Project }
+CommandInfo { id: "report.distribution", label: "Terminal distribution", group: "View", keywords: ["alternate view", "power distribution", "potentials", "free positions", "blocks", "combs"], verbs: ["terminal distribution"], arguments: [], needs: Project }
 CommandInfo { id: "report.cables", label: "Cable diagram", group: "View", keywords: ["cable list", "cable schedule", "cores"], verbs: ["cable diagram"], arguments: [], needs: Project }
 CommandInfo { id: "report.cutlist", label: "Cut list", group: "View", keywords: ["wire by the metre", "cut length", "wire lengths", "sleeves"], verbs: ["cut list"], arguments: [], needs: Project }
 CommandInfo { id: "report.labels", label: "Labels", group: "View", keywords: ["label printer", "wire labels", "terminal labels"], verbs: ["labels"], arguments: [], needs: Project }
@@ -664,6 +666,7 @@ Aliases { command: "terminal.renumber", verbs: [], words: ["klemmen hernummeren"
 Aliases { command: "terminal.join_duplicates", verbs: [], words: ["dubbele klemmen samenvoegen", "klemmenstrook"] }
 Aliases { command: "terminal.set_kind", verbs: [], words: ["klemtype", "soort klem", "klemmenstrook"] }
 Aliases { command: "terminal.set_level", verbs: [], words: ["klemniveau", "niveau", "etage", "klemmenstrook"] }
+Aliases { command: "terminal.set_block", verbs: [], words: ["klemblok", "meerpolige klem", "verdeelblok", "klemmenstrook"] }
 Aliases { command: "terminal.set_jumper", verbs: [], words: ["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"] }
 Aliases { command: "terminal.order_up", verbs: [], words: ["klem omhoog", "volgorde", "klemmenstrook"] }
 Aliases { command: "terminal.order_down", verbs: [], words: ["klem omlaag", "volgorde", "klemmenstrook"] }
@@ -833,6 +836,7 @@ Aliases { command: "report.bom", verbs: ["stuklijst", "materiaallijst"], words: 
 Aliases { command: "report.devices", verbs: ["apparatenlijst"], words: ["apparaten"] }
 Aliases { command: "report.wires", verbs: ["draadlijst"], words: ["draden", "aders"] }
 Aliases { command: "report.terminals", verbs: ["klemmenlijst"], words: ["klemmenstrook"] }
+Aliases { command: "report.distribution", verbs: ["klemmenverdeling"], words: ["potentiaal", "vrije posities", "verdeelblok"] }
 Aliases { command: "report.cables", verbs: ["kabellijst"], words: ["kabels"] }
 Aliases { command: "report.cutlist", verbs: ["zaaglijst"], words: ["afkortlijst"] }
 Aliases { command: "report.labels", verbs: ["labels", "etiketten"], words: ["markeringen"] }

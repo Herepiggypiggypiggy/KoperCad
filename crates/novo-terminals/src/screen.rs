@@ -39,6 +39,9 @@ pub struct ScreenRow {
     pub pages: Vec<String>,
     /// How the terminal is built, e.g. `2 clamps + 1 connector`.
     pub build: String,
+    /// The multi-position block, e.g. `Comb: 1 in, 7 out (a to g)`; empty
+    /// for an ordinary terminal.
+    pub block: String,
     pub spare: bool,
 }
 
@@ -122,6 +125,13 @@ pub fn screen(project: &Project, strip: DeviceId) -> Screen {
                 ),
                 pages,
                 build,
+                block: match (&row.block, &row.physical) {
+                    (Some(b), _) => b.label.clone(),
+                    (None, Some(p)) => {
+                        strings::physical_label(p.positions, &p.designation, p.clamps, p.partial)
+                    }
+                    _ => String::new(),
+                },
                 spare: row.is_spare(),
             }
         })
@@ -137,11 +147,12 @@ impl Screen {
     /// A plain-text table: internal targets, terminal, external targets,
     /// cable, jumper, pages.
     pub fn to_text(&self) -> String {
-        let cells: Vec<[String; 6]> = self
+        let with_blocks = self.rows.iter().any(|r| !r.block.is_empty());
+        let cells: Vec<Vec<String>> = self
             .rows
             .iter()
             .map(|r| {
-                [
+                let mut cells = vec![
                     r.internal.join(", "),
                     if r.spare {
                         strings::screen_spare(&r.terminal)
@@ -152,11 +163,18 @@ impl Screen {
                     r.cables.join(", "),
                     r.jumper.map(|j| j.to_string()).unwrap_or_default(),
                     r.pages.join(", "),
-                ]
+                ];
+                if with_blocks {
+                    cells.insert(2, r.block.clone());
+                }
+                cells
             })
             .collect();
-        let header = strings::SCREEN_HEADER;
-        let mut widths = header.map(|h| h.chars().count());
+        let mut header: Vec<&str> = strings::SCREEN_HEADER.to_vec();
+        if with_blocks {
+            header.insert(2, strings::SCREEN_BLOCK_HEADER);
+        }
+        let mut widths: Vec<usize> = header.iter().map(|h| h.chars().count()).collect();
         for row in &cells {
             for (w, c) in widths.iter_mut().zip(row) {
                 *w = (*w).max(c.chars().count());
@@ -167,13 +185,19 @@ impl Screen {
         let line = |out: &mut String, row: &[String]| {
             let padded: Vec<String> = row
                 .iter()
-                .zip(widths)
+                .zip(&widths)
                 .map(|(c, w)| format!("{c:<w$}"))
                 .collect();
             let _ = writeln!(out, "{}", padded.join(" | ").trim_end());
         };
-        line(&mut out, &header.map(String::from));
-        line(&mut out, &widths.map(|w| "-".repeat(w)));
+        line(
+            &mut out,
+            &header.iter().map(|h| h.to_string()).collect::<Vec<_>>(),
+        );
+        line(
+            &mut out,
+            &widths.iter().map(|w| "-".repeat(*w)).collect::<Vec<_>>(),
+        );
         for row in &cells {
             line(&mut out, row);
         }

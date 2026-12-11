@@ -50,6 +50,7 @@
 mod blocks;
 mod check;
 pub mod configurator;
+mod distribution;
 mod earth;
 mod geometry;
 mod grouping;
@@ -67,6 +68,7 @@ mod suggest;
 
 pub use blocks::{Block, MAX_POSITIONS, POSITIONS_KEY, article_positions, block_of, blocks};
 pub use check::{Issue, IssueKind, Severity, check};
+pub use distribution::{DistributionRow, distribution, distribution_all};
 pub use earth::{
     earthed_terminals, has_pe_override, is_earth_symbol, mark_earthed, reset_pe_override, toggle_pe,
 };
@@ -90,10 +92,10 @@ pub use rules::{
 pub use screen::{Screen, ScreenRow, screen};
 pub use strings::{kind_label, rule_sentence, wire_description};
 pub use strip::{
-    Build, MAX_NAME_CHARS, RenameChange, RenameProblem, Row, StripView, add_spares,
-    connect_terminals, explain, free_jumper, join_duplicates, rename, rename_preview, renumber,
-    renumber_preview, reorder, set_jumper, set_kind, set_level, skipped_by_bridge, strip_view,
-    strips,
+    BlockInfo, Build, LevelPinNames, MAX_NAME_CHARS, PhysicalBlock, RenameChange, RenameProblem,
+    Row, StripView, add_spares, block_info, block_pin_names, connect_terminals, explain,
+    free_jumper, join_duplicates, rename, rename_preview, renumber, renumber_preview, reorder,
+    set_jumper, set_kind, set_level, skipped_by_bridge, strip_view, strips,
 };
 pub use style::{
     Style, clear_override, default_symbol, overrides, set_strip_style, strip_part_key, strip_style,

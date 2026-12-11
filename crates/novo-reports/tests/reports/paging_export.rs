@@ -179,6 +179,7 @@ fn xlsx_round_trips() {
             "Duct fill",
             "Cables",
             "Terminal diagram",
+            "Terminal distribution",
             "Cable diagram",
             "IO list",
             "Cable schedule",
