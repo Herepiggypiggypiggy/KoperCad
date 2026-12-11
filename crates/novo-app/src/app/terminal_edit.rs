@@ -1054,6 +1054,13 @@ fn strip_toolbar_row(
         if changed && at >= offset {
             out.push(ToolbarAction::Pick(all[at - offset]));
         }
+        // Bars, chains, combs and stacks: the configurator window.
+        let custom = ui
+            .small_button("Custom…")
+            .on_hover_text("Make a bar, chain, comb or stacked terminal block");
+        if custom.clicked() {
+            out.push(ToolbarAction::Command("terminal.custom"));
+        }
         if strip.is_none() {
             return;
         }
