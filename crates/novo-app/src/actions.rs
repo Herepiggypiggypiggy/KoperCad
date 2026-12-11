@@ -188,7 +188,7 @@ impl Action {
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
             Action::OpenProcessSiteExample => {
-                "Open example: process site (very large, nine sections, 51 motors)"
+                "Open example: process site (very large, ten sections, 51 motors, PLC)"
             }
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",

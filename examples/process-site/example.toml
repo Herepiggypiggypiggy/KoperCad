@@ -1,7 +1,7 @@
 schema = 1
 id = "process-site"
 name = "Process site (example)"
-description = "A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB9), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
+description = "A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB10), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
 plant = "=PRS"
 cabinet = "+CAB1"
 supply_v = 400.0
@@ -35,6 +35,38 @@ kind = "dc_positive"
 [[potential]]
 name = "0V"
 kind = "dc_negative"
+
+[[potential]]
+name = "+24V.PLC"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT"
+kind = "dc_positive"
+
+[[potential]]
+name = "BUS.A"
+kind = "signal"
+
+[[potential]]
+name = "BUS.B"
+kind = "signal"
+
+[[potential]]
+name = "BUS.SH"
+kind = "signal"
+
+[[potential]]
+name = "ETH1"
+kind = "signal"
+
+[[potential]]
+name = "ETH2"
+kind = "signal"
 
 [[page]]
 name = "1"
@@ -261,6 +293,41 @@ name = "45"
 title = "Large motors, star-delta: control 3"
 structure = "=PRS+CAB9"
 
+[[page]]
+name = "46"
+title = "24 V branches for the PLC"
+structure = "=PRS+CAB10"
+
+[[page]]
+name = "47"
+title = "PLC and cards"
+structure = "=PRS+CAB10"
+
+[[page]]
+name = "48"
+title = "Digital inputs: pump running 1"
+structure = "=PRS+CAB10"
+
+[[page]]
+name = "49"
+title = "Digital inputs: pump running 2"
+structure = "=PRS+CAB10"
+
+[[page]]
+name = "50"
+title = "Digital inputs: field switches"
+structure = "=PRS+CAB10"
+
+[[page]]
+name = "51"
+title = "Digital outputs"
+structure = "=PRS+CAB10"
+
+[[page]]
+name = "52"
+title = "Analog inputs"
+structure = "=PRS+CAB10"
+
 [[strip]]
 tag = "=PRS+CAB1-X0"
 blocks = 5
@@ -296,3 +363,11 @@ blocks = 32
 [[strip]]
 tag = "=PRS+CAB9-X1"
 blocks = 21
+
+[[strip]]
+tag = "=PRS+CAB10-X2"
+blocks = 3
+
+[[strip]]
+tag = "=PRS+CAB10-X1"
+blocks = 24
