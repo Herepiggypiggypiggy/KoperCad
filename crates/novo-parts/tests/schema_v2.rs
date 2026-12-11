@@ -1,6 +1,9 @@
 //! Catalog schema v2 and the 100,000-part scale target.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+mod common;
+use common::speed;
 
 use novo_parts::{
     Catalog, CatalogPart, Classification, ConnectionKind, Lifecycle, PartRef, PartTerminal, Price,
@@ -122,21 +125,24 @@ fn a_hundred_thousand_parts_build_and_search_quickly() {
     let build = t.elapsed();
     assert_eq!(catalog.len(), 100_000);
 
-    let t = Instant::now();
-    let by_order = catalog.search("1002-050042", 20);
-    let by_words = catalog.search("terminal block 16 mm2", 20);
-    let lookup = catalog.find("WAGO", "1002-000002");
-    let elapsed = t.elapsed();
+    // The target is 100 ms for the searches in a release build (enforced by the
+    // speed-budget CI job); a debug build is allowed ten times that.
+    let ((by_order, by_words, lookup), elapsed) = speed::within(
+        "two searches and a lookup",
+        Duration::from_millis(100),
+        Duration::from_millis(1000),
+        || {
+            (
+                catalog.search("1002-050042", 20),
+                catalog.search("terminal block 16 mm2", 20),
+                catalog.find("WAGO", "1002-000002").is_some(),
+            )
+        },
+    );
     assert_eq!(by_order[0].order_number, "1002-050042");
     assert!(!by_words.is_empty());
-    assert!(lookup.is_some());
-    // The target is 100 ms for a search in a release build; a debug build is
-    // allowed ten times that so `cargo test` stays meaningful.
-    let limit_ms = if cfg!(debug_assertions) { 1500 } else { 100 };
-    assert!(
-        elapsed.as_millis() < limit_ms,
-        "two searches and a lookup took {elapsed:?} (build {build:?})"
-    );
+    assert!(lookup);
+    eprintln!("100k parts: build {build:?}, searches {elapsed:?}");
 }
 
 #[test]

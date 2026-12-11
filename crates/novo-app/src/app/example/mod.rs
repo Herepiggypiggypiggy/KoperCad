@@ -38,6 +38,24 @@ pub(in crate::app) fn heat_scenario(
 pub(in crate::app) mod gallery;
 
 use super::{Level, NovoApp};
+use eframe::egui;
+
+/// Whether an example builds on a worker. Tests and the QA harness (it starts the app with
+/// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
+/// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
+fn background_wanted() -> bool {
+    !cfg!(test)
+        && (std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_none()
+            || std::env::var_os("KOPERCAD_EXAMPLE_BACKGROUND").is_some())
+}
+
+/// An example being built on a worker thread.
+pub(in crate::app) struct ExampleJob {
+    rx: std::sync::mpsc::Receiver<Result<novo_core::Project, String>>,
+    name: String,
+    welcome: &'static str,
+    started: std::time::Instant,
+}
 
 impl NovoApp {
     /// Replaces the open project with a fresh copy of the example. It is an
@@ -154,7 +172,7 @@ impl NovoApp {
         );
     }
 
-    /// The process site example (very large): a cabinet lineup of eight sections, 48 motors, 24 on drives.
+    /// The process site example (very large): a cabinet lineup of nine sections, 51 motors, 24 on drives.
     pub(super) fn open_process_site_example(&mut self) {
         self.open_built_example(
             self::process_site::PROCESS_SITE_EXAMPLE_NAME,
@@ -190,12 +208,120 @@ impl NovoApp {
         name: &str,
         build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
     ) {
-        self.open_built(
+        self.open_built_example_in_background(
             name,
             build,
             "This is an example. Edit freely; Ctrl+S keeps your own copy.",
-            true,
         );
+    }
+
+    /// Builds an example on a worker thread, so a big one (planning and cooling eight cabinet
+    /// sections takes tens of seconds) never freezes the window. The open project stays as it is
+    /// until the build lands. Tests and the headless harness build on the calling thread.
+    fn open_built_example_in_background(
+        &mut self,
+        name: &str,
+        build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
+        welcome: &'static str,
+    ) {
+        if !background_wanted() {
+            self.open_built(name, build, welcome, true);
+            return;
+        }
+        self.start_example_job(name, build, welcome);
+    }
+
+    /// The worker part of [`Self::open_built_example_in_background`].
+    pub(super) fn start_example_job(
+        &mut self,
+        name: &str,
+        build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
+        welcome: &'static str,
+    ) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let title = name.to_owned();
+        let spawned = std::thread::Builder::new()
+            .name("example-build".into())
+            .stack_size(64 << 20)
+            .spawn(move || {
+                let built = crate::backend::new_document(&title)
+                    .map_err(|e| e.to_string())
+                    .and_then(|mut doc| {
+                        build(&mut doc).map_err(|e| e.to_string())?;
+                        Ok(doc.project().clone())
+                    });
+                let _ = tx.send(built);
+            });
+        if let Err(e) = spawned {
+            self.message(Level::Error, format!("Could not open the example: {e}"));
+            return;
+        }
+        // A newer request replaces an older one still running: its answer is dropped.
+        self.example_job = Some(ExampleJob {
+            rx,
+            name: name.to_owned(),
+            welcome,
+            started: std::time::Instant::now(),
+        });
+    }
+
+    /// Picks up a finished example build, once per frame.
+    pub(super) fn poll_example_job(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.example_job else {
+            return;
+        };
+        let built = match job.rx.try_recv() {
+            Ok(b) => b,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                return;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                Err("the build stopped without an answer".to_owned())
+            }
+        };
+        let job = self.example_job.take().expect("checked above");
+        match built {
+            Ok(project) => {
+                if let Err(e) = self.backend.new_project_from(project) {
+                    self.message(Level::Error, format!("Could not open the project: {e}"));
+                    return;
+                }
+                self.project_path = None;
+                self.current_page = None;
+                self.document_replaced();
+                self.fix_current_page();
+                if let Some(doc) = self.backend.document_mut() {
+                    doc.mark_saved();
+                    doc.clear_history();
+                }
+                self.message(Level::Info, job.welcome);
+            }
+            Err(e) => self.message(Level::Error, format!("Could not draw the example: {e}")),
+        }
+    }
+
+    /// A small box while an example builds: the window stays alive and says what it waits for.
+    pub(super) fn example_job_overlay(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.example_job else {
+            return;
+        };
+        let text = format!(
+            "Building {} ({} s)",
+            job.name,
+            job.started.elapsed().as_secs()
+        );
+        egui::Area::new(egui::Id::new("example_job_overlay"))
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(text);
+                    });
+                });
+            });
     }
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing
@@ -239,6 +365,7 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests {
+    mod background;
     mod cabinet_fit;
     mod crane_sim;
     mod gallery;

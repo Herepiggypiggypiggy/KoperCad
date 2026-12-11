@@ -191,7 +191,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     cmd(
         "file.example_process_site",
-        "Open example: process site (very large, eight sections, 48 motors, drives)",
+        "Open example: process site (very large, nine sections, 51 motors, drives)",
         "Project",
         &[
             "process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large",

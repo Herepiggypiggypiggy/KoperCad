@@ -1,5 +1,7 @@
 use super::*;
 use crate::catalog::Dimensions;
+use crate::speed;
+use std::time::Duration;
 
 fn part(maker: &str, order: &str, dims: Option<[f64; 3]>) -> CatalogPart {
     CatalogPart {
@@ -419,27 +421,25 @@ fn a_family_file_against_a_large_catalog_is_matched_in_reasonable_time() {
     assert!(n >= 20_000);
     // The file names the family and, for one of its members, the number.
     let id = schneider();
-    // Best of three: the guard is against an algorithm that got slower, not against a loaded
-    // CI machine that stalls one run (a noisy neighbour made a single run take 4 s on Windows).
-    let mut took = std::time::Duration::MAX;
-    let mut out = Vec::new();
-    for _ in 0..3 {
-        let t = std::time::Instant::now();
-        out = rank(&id, &c, &CadLinks::default(), 10_000);
-        took = took.min(t.elapsed());
-        if took.as_secs_f64() < 3.0 {
-            break;
-        }
-    }
+    // The guard is against an algorithm that got slower, not against a loaded CI machine
+    // that stalls one run (a noisy neighbour made a run take 4 s on Windows and 12 s on Linux).
+    let (out, took) = speed::within(
+        "ranking a family file against 20,000 parts",
+        Duration::from_millis(300),
+        Duration::from_secs(3),
+        || rank(&id, &c, &CadLinks::default(), 10_000),
+    );
     eprintln!("{} parts, {} candidates in {took:?}", c.len(), out.len());
     assert!(out.len() >= 2000, "{}", out.len());
-    assert!(took.as_secs_f64() < 3.0, "{took:?}");
 
     // The exact order number is still told apart from a shorter one.
     let exact = CadIdentity::from_file_name("LC1D09BD5.stp");
-    let t = std::time::Instant::now();
-    let top = rank(&exact, &c, &CadLinks::default(), 3);
-    assert!(t.elapsed().as_secs_f64() < 3.0, "{:?}", t.elapsed());
+    let (top, _) = speed::within(
+        "ranking an exact order number",
+        Duration::from_millis(300),
+        Duration::from_secs(3),
+        || rank(&exact, &c, &CadLinks::default(), 3),
+    );
     assert_eq!(top[0].label, "Schneider Electric LC1D09BD5");
 }
 
@@ -472,13 +472,15 @@ fn many_files_against_a_large_catalog_are_matched_in_reasonable_time() {
             _ => CadIdentity::from_file_name(&format!("MCADPP{i:07}_3D-simplified.stp")),
         });
     }
-    let t = std::time::Instant::now();
-    let out = match_batch(ids, &c, &CadLinks::default(), 20);
-    let took = t.elapsed();
-    eprintln!("300 files against {} parts in {took:?}", c.len());
     assert!(c.len() > 20_000);
+    let (out, took) = speed::within(
+        "matching 300 files against 20,000 parts",
+        Duration::from_millis(600),
+        Duration::from_secs(6),
+        || match_batch(ids.clone(), &c, &CadLinks::default(), 20),
+    );
+    eprintln!("300 files against {} parts in {took:?}", c.len());
     assert_eq!(out.len(), 300);
-    assert!(took.as_secs_f64() < 6.0, "{took:?}");
     assert_eq!(out[0].candidates[0].verdict, Verdict::Verified);
     assert_eq!(out[1].candidates.len(), 20, "the family's first twenty");
     assert!(

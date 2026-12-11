@@ -476,7 +476,7 @@ pub fn describe(id: &str) -> &'static str {
         }
         "file.example_site" => "Largest: seven cabinet sections, 36 motors. Illustration only.",
         "file.example_process_site" => {
-            "Very large: 8 sections, 48 motors, 24 on drives. Illustration."
+            "Very large: 9 sections, 51 motors, 24 on drives. Illustration."
         }
         "file.example_ventilation" => {
             "Small: air handling unit, fan on a drive. Illustration only."

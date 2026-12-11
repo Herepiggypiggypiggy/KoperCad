@@ -1,7 +1,7 @@
 schema = 1
 id = "process-site"
 name = "Process site (example)"
-description = "A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall), 48 motors in all (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB8), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
+description = "A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB9), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
 plant = "=PRS"
 cabinet = "+CAB1"
 supply_v = 400.0
@@ -231,6 +231,36 @@ name = "39"
 title = "Fans and utilities: control 3"
 structure = "=PRS+CAB8"
 
+[[page]]
+name = "40"
+title = "Large motors, star-delta: power 1"
+structure = "=PRS+CAB9"
+
+[[page]]
+name = "41"
+title = "Large motors, star-delta: power 2"
+structure = "=PRS+CAB9"
+
+[[page]]
+name = "42"
+title = "Large motors, star-delta: power 3"
+structure = "=PRS+CAB9"
+
+[[page]]
+name = "43"
+title = "Large motors, star-delta: control 1"
+structure = "=PRS+CAB9"
+
+[[page]]
+name = "44"
+title = "Large motors, star-delta: control 2"
+structure = "=PRS+CAB9"
+
+[[page]]
+name = "45"
+title = "Large motors, star-delta: control 3"
+structure = "=PRS+CAB9"
+
 [[strip]]
 tag = "=PRS+CAB1-X0"
 blocks = 5
@@ -262,3 +292,7 @@ blocks = 32
 [[strip]]
 tag = "=PRS+CAB8-X1"
 blocks = 32
+
+[[strip]]
+tag = "=PRS+CAB9-X1"
+blocks = 21

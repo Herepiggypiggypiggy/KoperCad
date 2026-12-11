@@ -79,6 +79,7 @@ impl NovoApp {
             Leaving::CraneTemplate => self.open_crane_options(),
             Leaving::PumpTemplate => self.open_plant_options(template::plants::Plant::PumpStation),
             Leaving::MccTemplate => self.open_plant_options(template::plants::Plant::ControlCentre),
+            Leaving::AddonTemplate(id) => self.open_addon_template(&id),
             Leaving::Practice => self.start_practice(),
             Leaving::Lesson(id) => self.start_lesson_now(&id),
             Leaving::Close => self.close_project(),
@@ -530,6 +531,7 @@ impl NovoApp {
     pub(super) fn tick(&mut self, ctx: &egui::Context) {
         self.keep_heat_summary();
         self.poll_pdf_export(ctx);
+        self.poll_example_job(ctx);
         let now = Instant::now();
         if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
             self.view3d.models.observe(depth);
