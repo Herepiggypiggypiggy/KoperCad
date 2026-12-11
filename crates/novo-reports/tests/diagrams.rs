@@ -548,7 +548,7 @@ fn the_contents_list_shows_the_issued_revision_and_the_lock() {
         .get(doc.project(), "toc")
         .expect("toc")
         .clone();
-    assert_eq!(before.sections[0].text_rows()[0][5..], ["", ""]);
+    assert_eq!(before.sections[0].text_rows()[0][6..], ["", ""]);
     doc.execute(novo_core::Command::IssueRevision {
         index: "A".into(),
         date: "2026-10-21".into(),
@@ -567,8 +567,8 @@ fn the_contents_list_shows_the_issued_revision_and_the_lock() {
         .expect("toc")
         .clone();
     let rows = toc.sections[0].text_rows();
-    assert_eq!(rows[0][5..], ["A", "A"], "issued and locked");
-    assert_eq!(rows[1][5..], ["A", ""], "issued, not locked");
+    assert_eq!(rows[0][6..], ["A", "A"], "issued and locked");
+    assert_eq!(rows[1][6..], ["A", ""], "issued, not locked");
 }
 
 #[test]

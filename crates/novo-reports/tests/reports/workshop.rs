@@ -209,7 +209,16 @@ fn a_page_without_a_title_is_listed_as_untitled() {
     let toc = report(&doc, "toc");
     assert_eq!(
         rows(&toc, "pages"),
-        strings(&[&["7", "(untitled)", "", "", "Schematic", "", ""]])
+        strings(&[&[
+            "7",
+            "(untitled)",
+            "",
+            "",
+            "Schematic",
+            "Circuit diagram",
+            "",
+            ""
+        ]])
     );
 }
 

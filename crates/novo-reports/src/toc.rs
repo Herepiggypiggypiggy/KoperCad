@@ -190,6 +190,7 @@ fn contents(
             Column::new("group", "Page group", 20.0),
             Column::new("panel", "Panel", 20.0),
             Column::new("kind", "Kind", 25.0),
+            Column::new("document", "Document kind", 22.0),
             Column::new("issued", "Issued", 12.0),
             Column::new("locked", "Locked", 12.0),
         ],
@@ -221,6 +222,7 @@ fn contents(
                             Cell::text(group_of(page)),
                             Cell::text(panel_of(page)),
                             Cell::text(kind.clone()),
+                            Cell::text(document_kind(page)),
                             Cell::text(issued_of(page)),
                             Cell::text(locked_of(page)),
                         ],
@@ -248,6 +250,7 @@ fn contents(
                 Cell::text(group_of(page)),
                 Cell::text(panel_of(page)),
                 Cell::text(kind),
+                Cell::text(document_kind(page)),
                 Cell::text(issued_of(page)),
                 Cell::text(locked_of(page)),
             ],
@@ -294,6 +297,25 @@ fn contents(
         title,
         revision: project.revision(),
         sections,
+    }
+}
+
+/// The kind of document a page is, in the words of the table of IEC 60204-1:2018
+/// Annex I (circuit diagrams, terminal lists, cable lists, parts lists). Only
+/// pages that are one of those kinds get a word; the others stay empty rather
+/// than invent a kind. The standards Annex I points to for each kind are not
+/// on file, so nothing here claims the form of a document.
+pub fn document_kind(page: &Page) -> &'static str {
+    match &page.kind {
+        PageKind::Schematic => "Circuit diagram",
+        PageKind::Overview => "",
+        PageKind::Generated { generator } => match generator.as_str() {
+            "singleline" => "Circuit diagram",
+            "terminals" | "distribution" => "Terminal list",
+            "cables" | "cableschedule" => "Cable list",
+            "bom" | "devices" => "Parts list",
+            _ => "",
+        },
     }
 }
 
