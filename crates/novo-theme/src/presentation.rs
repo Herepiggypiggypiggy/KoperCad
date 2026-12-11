@@ -1179,6 +1179,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::COLUMNS),
         "Lineup front as DXF",
     ),
+    row(
+        "export.lineup_pdf",
+        p(icons::COLUMNS),
+        "Lineup front as PDF",
+    ),
     row("view.bench", d(&drawn::BENCH), "Bench output"),
     row("view.build", p(icons::HAMMER), "Build mode"),
     row("report.designer", p(icons::PEN_NIB), "Report designer"),

@@ -584,6 +584,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["vooraanzicht", "secties", "dxf"],
     ),
     nl(
+        "export.lineup_pdf",
+        &["exporteer kastenrij pdf"],
+        &["vooraanzicht", "secties", "pdf", "afdrukken"],
+    ),
+    nl(
         "export.wirecut_page",
         &["voeg draadproductiepagina toe"],
         &["pdf", "afdrukken", "draadsnijden"],

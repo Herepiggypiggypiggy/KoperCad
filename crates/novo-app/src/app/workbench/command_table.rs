@@ -153,6 +153,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "export.wirecut_xlsx",
     "export.wiring_dxf",
     "export.lineup_dxf",
+    "export.lineup_pdf",
     "export.wirecut_page",
     "view.bench",
     "view.build",

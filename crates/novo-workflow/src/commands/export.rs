@@ -364,6 +364,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "export.lineup_pdf",
+            "Export cabinet lineup front view as PDF",
+            "Export",
+            &[
+                "sections",
+                "elevation",
+                "front view",
+                "switchgear",
+                "lineup",
+                "print",
+            ],
+            Needs::Project,
+        ),
+        &["export lineup pdf"],
+    ),
+    verb(
+        cmd(
             "view.bench",
             "Bench output...",
             "Export",
