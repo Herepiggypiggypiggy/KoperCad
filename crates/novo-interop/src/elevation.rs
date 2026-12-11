@@ -7,9 +7,9 @@
 //! (the same as the 3D view's body); an enclosure without a complete size is drawn at the size of
 //! its mounting plate and its tag says so. Sections are in the natural order of their location tags
 //! and stand against each other with no gap. Layers: BODY (outline of every section), DOOR,
-//! JOINTS (the line between two sections), TEXT, DIMS.
+//! JOINTS (the line between two sections), DOOR_DEVICES (devices on the door), TEXT, DIMS.
 
-use novo_core::{Project, StructureId};
+use novo_core::{Device, Project, StructureId};
 
 use crate::dxf::{Drawing, Entity, EntityKind, HAlign, Layer, Point, TextAlign, VAlign};
 
@@ -26,6 +26,18 @@ pub struct Section {
     /// The size came from the mounting plate, not from a chosen enclosure.
     pub from_plate: bool,
     pub has_door: bool,
+    /// Devices mounted on the door, seen from the front.
+    pub door_devices: Vec<DoorDevice>,
+}
+
+/// A device on the door. The rectangle is measured from the left and bottom edge of its section.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DoorDevice {
+    pub label: Option<String>,
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
 }
 
 /// The sections of the project from left to right, `None` for fewer than two enclosures.
@@ -52,7 +64,31 @@ pub fn sections(project: &Project) -> Option<Vec<Section>> {
         };
         let has_door =
             novo_layout::model::enclosure_of(project, id).is_some_and(|e| e.door.is_some());
+        // The mounting plate sits in the middle of the body, so a plate point is moved by half the
+        // difference of the two sizes. The plate's y points down, the elevation's up.
+        let (dx, dy) = (
+            (width - layout.plate.width) / 2.0,
+            (height - layout.plate.height) / 2.0,
+        );
+        let door_devices = if has_door {
+            layout
+                .door_devices
+                .iter()
+                .map(|d| DoorDevice {
+                    label: project
+                        .get::<Device>(novo_core::DeviceId::from(d.id))
+                        .and_then(|dev| dev.tag.device_code().map(|c| format!("-{c}"))),
+                    x: dx + d.rect.x,
+                    y: dy + layout.plate.height - d.rect.y - d.rect.h,
+                    w: d.rect.w,
+                    h: d.rect.h,
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         out.push(Section {
+            door_devices,
             tag,
             width,
             height,
@@ -137,6 +173,7 @@ pub fn elevation_of(sections: &[Section]) -> Drawing {
     for (name, colour) in [
         ("BODY", 7),
         ("DOOR", 5),
+        ("DOOR_DEVICES", 6),
         ("JOINTS", 8),
         ("TEXT", 7),
         ("DIMS", 3),
@@ -157,6 +194,20 @@ pub fn elevation_of(sections: &[Section]) -> Drawing {
                 s.width - 2.0 * inset,
                 s.height - 2.0 * inset,
             ));
+        }
+        for dd in &s.door_devices {
+            d.push(rect("DOOR_DEVICES", x + dd.x, dd.y, dd.w, dd.h));
+            if let Some(l) = &dd.label {
+                d.push(text(
+                    "TEXT",
+                    (x + dd.x + dd.w / 2.0, dd.y + dd.h / 2.0),
+                    TEXT_MM * 0.5,
+                    l.clone(),
+                    HAlign::Center,
+                    VAlign::Middle,
+                    0.0,
+                ));
+            }
         }
         let label = if s.from_plate {
             format!("{} (plate size)", s.tag)
@@ -224,6 +275,7 @@ mod tests {
             height: h,
             from_plate: false,
             has_door: true,
+            door_devices: Vec::new(),
         }
     }
 
@@ -274,6 +326,39 @@ mod tests {
             })
             .collect();
         assert_eq!(tags, ["+CAB1 (plate size)", "+CAB2"]);
+    }
+
+    #[test]
+    fn door_devices_are_drawn_on_their_section_with_their_tag() {
+        let mut one = s("+CAB1", 800.0, 2000.0);
+        one.door_devices.push(DoorDevice {
+            label: Some("-S1".into()),
+            x: 100.0,
+            y: 1500.0,
+            w: 30.0,
+            h: 30.0,
+        });
+        let mut two = s("+CAB2", 600.0, 2000.0);
+        two.door_devices.push(DoorDevice {
+            label: None,
+            x: 50.0,
+            y: 100.0,
+            w: 40.0,
+            h: 40.0,
+        });
+        let d = elevation_of(&[one, two]);
+        let boxes = on(&d, "DOOR_DEVICES");
+        assert_eq!(boxes.len(), 2);
+        match &boxes[1].kind {
+            // The second section starts at x = 800.
+            EntityKind::Polyline { points, .. } => assert_eq!(points[0].x, 850.0),
+            other => panic!("{other:?}"),
+        }
+        let labels = on(&d, "TEXT")
+            .iter()
+            .filter(|e| matches!(&e.kind, EntityKind::Text { text, .. } if text == "-S1"))
+            .count();
+        assert_eq!(labels, 1);
     }
 
     #[test]
