@@ -31,6 +31,10 @@ pub(crate) const WIRE_LABELS_COUNT_TITLE: &str =
 ///   in front of the length says it is an estimate to check on the plate.
 /// - `terminals`: strip tag and terminal name, strip order.
 /// - `devices`: tag and description, natural tag order.
+/// - `enclosures`: tag and description of each enclosure (cabinet, junction
+///   box), natural tag order. IEC 60204-1:2018 16.5 wants every enclosure
+///   marked with the designation the documentation uses; the text is the
+///   structure tag, the same text the documents print.
 /// - `cables`: tag, description and core count.
 ///
 /// A kind with no labels has no table. Rows keep the objects they describe. The report is exported on demand
@@ -41,7 +45,14 @@ pub struct Labels;
 impl Labels {
     pub const ID: &'static str = "labels";
     /// Section keys, in the order they are listed.
-    pub const KINDS: [&'static str; 5] = ["wires", "cuts", "terminals", "devices", "cables"];
+    pub const KINDS: [&'static str; 6] = [
+        "wires",
+        "cuts",
+        "terminals",
+        "devices",
+        "enclosures",
+        "cables",
+    ];
 }
 
 fn section(key: &str, title: &str) -> Section {
@@ -177,6 +188,17 @@ impl Report for Labels {
             );
         }
 
+        // Enclosures: the location nodes that are enclosures (16.5).
+        let mut enclosures = section("enclosures", "Enclosure labels");
+        let mut all: Vec<_> = project.structures().filter(|s| s.enclosure).collect();
+        all.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
+        for structure in all {
+            enclosures.push(
+                lines(&[structure.tag.to_string(), structure.description.clone()]),
+                vec![structure.id.into()],
+            );
+        }
+
         // Cables.
         let mut cables = section("cables", "Cable labels");
         let mut all: Vec<_> = project.cables().collect();
@@ -199,7 +221,7 @@ impl Report for Labels {
             title: self.title(),
             revision: project.revision(),
             // A kind without labels has no table, like the other reports.
-            sections: [wires, cuts, terminals, devices, cables]
+            sections: [wires, cuts, terminals, devices, enclosures, cables]
                 .into_iter()
                 .filter(|s| !s.rows.is_empty())
                 .collect(),

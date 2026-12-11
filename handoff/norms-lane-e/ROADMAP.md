@@ -9,7 +9,7 @@ Done
 
 Next (in order)
 1. 16.4 marking data: supplier, type, serial, main document number on the front matter "general information" sheet and as inputs (machine.supplier, machine.type, machine.serial_number, machine.main_document); widen the nameplate rule (supplier required, others where applicable).
-2. 16.5: reference designations on the machine equal the documentation: label sheet and device list use the same designation text (compare novo-reports labels with tag display).
+2. DONE 16.5: reference designations on the machine equal the documentation: label sheet and device list use the same designation text (compare novo-reports labels with tag display).
 3. Annex I table: show on the contents page which document kinds exist (circuit diagram, equipment layout, terminal list, cable list, parts list) and which are missing.
 4. 61666 Annex A: multi-entry terminals (-X1:11.1) in the terminal plan; arbitrary designations explained in the document.
 5. 60204-32:2008 17.3 cross-reference options and 17.x parts list class (needs reading the summary iec-60204-32-2008-docs-marking.md).
