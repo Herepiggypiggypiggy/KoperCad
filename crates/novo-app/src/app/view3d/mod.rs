@@ -209,6 +209,8 @@ pub(crate) struct View3dMode {
     /// Whether the scene is the lineup of all sections, and where each section stands.
     built_lineup: bool,
     lineup: Vec<novo_view3d::build::lineup::SectionExtent>,
+    /// A section double-clicked in the lineup: the Cabinet opens on it next frame.
+    open_section: Option<Arc<str>>,
     duct_fill: Option<(StructureId, u64, Vec<super::cabinet::routes::DuctFill>)>,
     /// The routed wires of an enclosure at a project revision.
     wires: Option<(StructureId, u64, Vec<WireInput>)>,
@@ -337,6 +339,7 @@ impl Default for View3dMode {
             built_duct_fill: false,
             built_lineup: false,
             lineup: Vec::new(),
+            open_section: None,
             duct_fill: None,
             wires: None,
             wire_facts: None,
@@ -480,6 +483,23 @@ impl NovoApp {
             {
                 self.view3d.wire_it.ticked(before, after);
             }
+        }
+        // A section double-clicked in the lineup opens in the Cabinet.
+        if let Some(tag) = self.view3d.open_section.take()
+            && let Some(found) = self.backend.document().and_then(|d| {
+                d.project()
+                    .structures()
+                    .find(|s| s.enclosure && *s.tag.to_string() == *tag)
+                    .map(|s| s.tag.clone())
+            })
+        {
+            self.cabinet.location = Some(found);
+            self.cabinet.result = None;
+            self.cabinet.preview = None;
+            self.cabinet.surface_preview.clear();
+            self.cabinet.rails.selected = None;
+            self.view3d.controls.lineup = false;
+            self.wb.queued.push("view.cabinet");
         }
         // The 3D view shows the machine of the current choice of options;
         // the Cabinet keeps editing the full working project.
@@ -713,6 +733,10 @@ impl NovoApp {
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
                 mode.built_duct_fill = mode.controls.duct_fill;
+                // Switching the lineup on or off shows a different extent: frame all of it.
+                if mode.built_lineup != want_lineup {
+                    mode.pending = Some(Pending::FitScene);
+                }
                 mode.built_lineup = want_lineup;
                 mode.lineup = bundle.sections;
                 mode.stats.build = Build {
@@ -1768,7 +1792,12 @@ impl NovoApp {
             for s in &mode.lineup {
                 let group = novo_view3d::build::lineup::door_group(s.index);
                 let mine = picked.is_empty() || picked.iter().any(|x| *x >= s.x0 && *x <= s.x1);
-                let deg = if mine { target } else { 0.0 };
+                // Each door stops at its own limit.
+                let deg = match (mine, s.door_max_deg) {
+                    (true, Some(max)) => target.min(max as f32),
+                    (true, None) => 0.0,
+                    _ => 0.0,
+                };
                 if let Some(angle) = open_angle(scene, group, deg) {
                     mode.view
                         .set_door(group, angle, now, options.reduced_motion);
@@ -1842,6 +1871,17 @@ impl NovoApp {
             );
         }
         mode.view.state.hover = out.hover;
+        if lineup
+            && let Some(item) = out.double_clicked
+            && let Some(it) = scene.get(item)
+        {
+            let x = scene.world_bounds(it).center().x;
+            mode.open_section = mode
+                .lineup
+                .iter()
+                .find(|s| x >= s.x0 && x <= s.x1)
+                .map(|s| s.tag.clone());
+        }
         // Measure: a click picks a point; selection stays as it is.
         if mode.measure.on {
             if let Some(click) = &out.clicked {

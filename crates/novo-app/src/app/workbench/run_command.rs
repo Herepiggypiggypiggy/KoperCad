@@ -667,6 +667,9 @@ impl NovoApp {
             "export.lineup_dxf" => {
                 self.export_lineup_dxf();
             }
+            "export.lineup_pdf" => {
+                self.export_lineup_pdf();
+            }
             "export.wirecut_page" => self.add_wire_production_page(),
             "view.bench" => self.open_bench(),
             "view.build" => self.open_build_mode(),

@@ -73,3 +73,48 @@ fn the_site_example_is_one_lineup_of_seven_sections() {
         lineup.width()
     );
 }
+
+#[test]
+fn every_section_of_the_site_example_knows_its_door_limit() {
+    let doc = site();
+    let lineup = model::lineup(doc.project(), false).expect("lineup");
+    for s in &lineup.sections {
+        assert!(
+            s.door_max_deg.is_some_and(|d| d > 0.0),
+            "{} has a door limit",
+            s.tag
+        );
+    }
+}
+
+#[test]
+fn the_wires_between_sections_cross_the_side_walls_the_engine_routed() {
+    let doc = site();
+    let lineup = model::lineup(doc.project(), true).expect("lineup");
+    let transit: Vec<_> = lineup
+        .scene
+        .wires
+        .iter()
+        .filter(|w| w.id.raw >= 1 << 50)
+        .collect();
+    assert!(
+        !transit.is_empty(),
+        "the site cabinet has wires between sections"
+    );
+    let first = lineup.sections.first().unwrap();
+    let last = lineup.sections.last().unwrap();
+    for w in &transit {
+        assert!(w.points.len() >= 2);
+        // Inside the row, on the side walls: a point is never outside the lineup.
+        for p in &w.points {
+            assert!(p.x >= first.x0 - 1.0 && p.x <= last.x1 + 1.0, "{p:?}");
+        }
+        // Wires only go one way along the row.
+        assert!(
+            w.points.windows(2).all(|p| p[0].x <= p[1].x + 1e-3)
+                || w.points.windows(2).all(|p| p[0].x >= p[1].x - 1e-3)
+        );
+    }
+    let mut ids = std::collections::HashSet::new();
+    assert!(lineup.scene.wires.iter().all(|w| ids.insert(w.id)));
+}

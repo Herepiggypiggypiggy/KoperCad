@@ -391,6 +391,7 @@ CommandInfo { id: "export.wirecut", label: "Export wire cut list (CSV)", group: 
 CommandInfo { id: "export.wirecut_xlsx", label: "Export wire production (.xlsx)", group: "Export", keywords: ["wire cut", "stock", "ferrules", "duct fill"], verbs: ["export wire production"], arguments: [], needs: Project }
 CommandInfo { id: "export.wiring_dxf", label: "Export wiring plan as DXF", group: "Export", keywords: ["routes", "ducts", "cabinet drawing"], verbs: ["export wiring plan"], arguments: [], needs: Project }
 CommandInfo { id: "export.lineup_dxf", label: "Export cabinet lineup front view as DXF", group: "Export", keywords: ["sections", "elevation", "front view", "switchgear", "lineup"], verbs: ["export lineup"], arguments: [], needs: Project }
+CommandInfo { id: "export.lineup_pdf", label: "Export cabinet lineup front view as PDF", group: "Export", keywords: ["sections", "elevation", "front view", "switchgear", "lineup", "print"], verbs: ["export lineup pdf"], arguments: [], needs: Project }
 CommandInfo { id: "view.bench", label: "Bench output...", group: "Export", keywords: ["bench", "ferrule", "ferrules", "labels", "label sheet", "cut list", "workshop", "print"], verbs: ["bench output", "open bench output"], arguments: [], needs: Project }
 CommandInfo { id: "view.build", label: "Build mode...", group: "Export", keywords: ["build", "assembly", "assemble", "wiring", "step by step", "guided", "tablet", "workshop", "checklist", "tick", "progress"], verbs: ["build mode", "guided build", "open build mode"], arguments: [], needs: Project }
 CommandInfo { id: "report.designer", label: "Report designer...", group: "Export", keywords: ["report template", "template", "title block", "designer"], verbs: ["report designer", "design a report", "edit report template"], arguments: [], needs: Project }
@@ -887,6 +888,7 @@ Aliases { command: "cabinet.routes", verbs: ["bedraad alles", "routeer alle drad
 Aliases { command: "export.wirecut", verbs: ["exporteer draadlijst voor machine", "exporteer draadsnijlijst"], words: ["draadsnijmachine", "adereindhulzen", "labels"] }
 Aliases { command: "export.wiring_dxf", verbs: ["exporteer bedradingsplan"], words: ["kanalen", "routes", "dxf"] }
 Aliases { command: "export.lineup_dxf", verbs: ["exporteer kastenrij"], words: ["vooraanzicht", "secties", "dxf"] }
+Aliases { command: "export.lineup_pdf", verbs: ["exporteer kastenrij pdf"], words: ["vooraanzicht", "secties", "pdf", "afdrukken"] }
 Aliases { command: "export.wirecut_page", verbs: ["voeg draadproductiepagina toe"], words: ["pdf", "afdrukken", "draadsnijden"] }
 Aliases { command: "wires.autopilot", verbs: ["autopilot", "vul de bedrading aan"], words: ["draaddikte", "kleur", "doorsnede", "klaar om te bouwen"] }
 Aliases { command: "view.bench", verbs: ["werkbank uitvoer", "open werkbank"], words: ["werkbank", "adereindhulzen", "etiketten", "draadsnijlijst"] }

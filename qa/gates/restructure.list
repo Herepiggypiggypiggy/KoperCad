@@ -50,6 +50,10 @@
 26181b-gallery-site-plant-sections-1920.qa
 26270-lineup-site-3d.qa
 26271-lineup-export-dxf.qa
+26272-lineup-export-pdf.qa
+26273-lineup-open-section.qa
+26273b-lineup-open-section-1920.qa
+26274-lineup-wires-between-sections.qa
 # Files
 9522-job-flag-failed-import-1366x768.qa
 # Fixtures

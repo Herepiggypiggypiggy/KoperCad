@@ -1,0 +1,30 @@
+@title Site cabinet: double-clicking a section in the 3D Lineup opens it in the Cabinet (1920x1080)
+@area 3D
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The Lineup is for looking; a double-click on a section leaves it and opens that section in the Cabinet.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: site cabinet
+wait 8
+key Enter
+wait 40
+expect "Site cabinet"
+click_text "3D"
+wait 30
+key ctrl+k
+wait 6
+text Show all cabinet sections side by side in 3D
+wait 8
+key Enter
+wait 40
+shot lineup-before-double-click
+double_click 760 520
+wait 30
+expect "Plate setup"
+shot section-opened-in-cabinet
+check_layout
