@@ -56,6 +56,7 @@ mod grouping;
 mod move_strip;
 mod naming;
 mod occurrence;
+mod order;
 mod place;
 mod rules;
 mod screen;
@@ -78,6 +79,7 @@ pub use naming::{
     next_order, potential_fits,
 };
 pub use occurrence::{Occurrence, Side, State, Target, occurrence_in, occurrences};
+pub use order::{OrderBy, ordered_by};
 pub use place::{
     Drop, Placed, has_room, place_named, place_terminals, strip_by_tag, strip_in_use,
     terminal_length, terminal_pins,

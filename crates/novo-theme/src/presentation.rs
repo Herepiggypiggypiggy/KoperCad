@@ -613,6 +613,16 @@ pub const TABLE: &[Presentation] = &[
         "Move terminal down",
     ),
     row(
+        "terminal.order_potential",
+        d(&drawn::TERMINAL_STRIP),
+        "Order by potential",
+    ),
+    row(
+        "terminal.order_wire",
+        d(&drawn::WIRE_NUMBER),
+        "Order by wire number",
+    ),
+    row(
         "terminal.rename_strip",
         p(icons::PENCIL_SIMPLE),
         "Rename strip",

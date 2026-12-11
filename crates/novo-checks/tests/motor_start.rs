@@ -278,3 +278,118 @@ fn without_load_data_the_start_time_is_shown_but_not_judged() {
     assert!(entry.chosen.ok());
     assert!(entry.notes.iter().any(|n| n.contains("start time shown")));
 }
+
+fn with_duty(doc: &mut Document, ms: &MotorStarter, inertia: f64, starts: Option<f64>) {
+    doc.transact("Duty", |tx| {
+        tx.set_property(ms.m1, "load_inertia_kgm2", Some(inertia.into()))?;
+        tx.set_property(ms.m1, "starts_per_hour", starts.map(Into::into))
+    })
+    .unwrap();
+}
+
+#[test]
+fn too_many_starts_per_hour_overheat_the_winding_and_name_what_fits() {
+    let (mut doc, ms) = starter(50.0);
+    with_duty(&mut doc, &ms, 3.0, Some(60.0));
+    let entry = start_of(&doc, ms.m1);
+    let h = entry.chosen.heating.as_ref().expect("heating");
+    assert!(h.peak_c > h.limit_c, "{h:?}");
+    assert!(
+        entry
+            .chosen
+            .faults
+            .contains(&novo_checks::calc::start::Fault::Starts)
+    );
+    let permissible = h.permissible.expect("some rate fits");
+    assert!((10.0..60.0).contains(&permissible), "{permissible}");
+    let found = starts(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    let text = &found[0].message;
+    assert!(text.contains("starts per hour heat the winding"), "{text}");
+    assert!(text.contains("estimate"), "{text}");
+    // The rate it names fits.
+    with_duty(&mut doc, &ms, 3.0, Some(permissible));
+    assert!(start_of(&doc, ms.m1).chosen.ok());
+    assert!(starts(&doc).is_empty());
+}
+
+#[test]
+fn without_a_stated_rate_the_permissible_rate_is_shown_and_nothing_is_judged() {
+    let (mut doc, ms) = starter(50.0);
+    with_duty(&mut doc, &ms, 3.0, None);
+    let entry = start_of(&doc, ms.m1);
+    assert!(entry.chosen.heating.as_ref().unwrap().permissible.is_some());
+    assert!(entry.chosen.ok());
+    assert!(
+        entry
+            .notes
+            .iter()
+            .any(|n| n.contains("starts per hour not stated"))
+    );
+    assert!(starts(&doc).is_empty());
+}
+
+#[test]
+fn the_plate_value_limits_the_rate_too() {
+    let (mut doc, ms) = starter(50.0);
+    with_duty(&mut doc, &ms, 1.5, Some(30.0));
+    assert!(start_of(&doc, ms.m1).chosen.ok());
+    doc.transact("Plate", |tx| {
+        tx.set_property(ms.m1, "max_starts_per_hour", Some(20.0.into()))
+    })
+    .unwrap();
+    let entry = start_of(&doc, ms.m1);
+    assert!(!entry.chosen.ok());
+    let found = starts(&doc);
+    assert!(
+        found[0].message.contains("the plate allows"),
+        "{}",
+        found[0].message
+    );
+}
+
+#[test]
+fn a_drive_takes_more_starts_than_a_direct_start() {
+    let (mut doc, ms) = starter(50.0);
+    with_duty(&mut doc, &ms, 3.0, Some(10.0));
+    let entry = start_of(&doc, ms.m1);
+    let rate = |key: &str| {
+        entry
+            .compared
+            .iter()
+            .find(|o| o.method.key() == key)
+            .and_then(|o| o.heating.as_ref())
+            .and_then(|h| h.permissible)
+            .unwrap_or(0.0)
+    };
+    assert!(
+        rate("drive") > rate("dol"),
+        "{} vs {}",
+        rate("drive"),
+        rate("dol")
+    );
+}
+
+#[test]
+fn a_hotter_room_and_a_lower_class_cut_the_rate() {
+    let (mut doc, ms) = starter(50.0);
+    with_duty(&mut doc, &ms, 3.0, Some(10.0));
+    let base = start_of(&doc, ms.m1)
+        .chosen
+        .heating
+        .unwrap()
+        .permissible
+        .unwrap();
+    doc.transact("Hot room, class B", |tx| {
+        tx.set_property(ms.m1, "ambient_c", Some(55.0.into()))?;
+        tx.set_property(ms.m1, "thermal_class", Some("B".into()))
+    })
+    .unwrap();
+    let hot = start_of(&doc, ms.m1)
+        .chosen
+        .heating
+        .unwrap()
+        .permissible
+        .unwrap_or(0.0);
+    assert!(hot < base, "{hot} vs {base}");
+}
