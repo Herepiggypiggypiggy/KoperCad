@@ -54,6 +54,8 @@ pub(crate) struct Controls {
     pub(in crate::app) pins: bool,
     /// Ducts tinted by how full the routed wires leave them.
     pub(in crate::app) duct_fill: bool,
+    /// All sections of a multi-section cabinet side by side (read-only view).
+    pub(in crate::app) lineup: bool,
     /// The grid on the floor under the cabinet.
     pub(in crate::app) ground_grid: bool,
     /// The problem triangles on parts and openings.
@@ -82,6 +84,7 @@ impl Default for Controls {
             surfaces: false,
             pins: false,
             duct_fill: false,
+            lineup: false,
             ground_grid: true,
             flag_markers: true,
             models_text: None,

@@ -249,6 +249,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["vulling", "kanaal vol", "vulgraad"],
     ),
     nl(
+        "view.3d_lineup",
+        &["kastenrij tonen in 3d"],
+        &["rij", "secties", "naast elkaar"],
+    ),
+    nl(
         "view.3d_pins",
         &["aansluitpunten tonen in 3d"],
         &["aansluitpunt", "pennen", "klemmen"],
@@ -572,6 +577,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "export.wiring_dxf",
         &["exporteer bedradingsplan"],
         &["kanalen", "routes", "dxf"],
+    ),
+    nl(
+        "export.lineup_dxf",
+        &["exporteer kastenrij"],
+        &["vooraanzicht", "secties", "dxf"],
     ),
     nl(
         "export.wirecut_page",

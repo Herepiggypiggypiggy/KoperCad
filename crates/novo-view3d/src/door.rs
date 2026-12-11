@@ -66,11 +66,14 @@ impl DoorAnim {
 /// left-hinged door on a pivot at x = 0 and turns it the other way round).
 pub fn open_angle(scene: &Scene, group: GroupId, open_deg: f32) -> Option<f32> {
     let g = scene.group(group)?;
-    let sign = if g.pivot.x < scene.frame.width * 0.5 {
-        -1.0
-    } else {
-        1.0
-    };
+    // The door's own middle tells the hinge side, so a door in a lineup of several sections
+    // reads the same as a door alone.
+    let middle = scene
+        .items
+        .iter()
+        .find(|i| i.group == Some(group) && i.id.kind == crate::scene::ItemKind::Door)
+        .map_or(scene.frame.width * 0.5, |d| d.pose.translation.x);
+    let sign = if g.pivot.x < middle { -1.0 } else { 1.0 };
     Some(sign * open_deg.to_radians())
 }
 
