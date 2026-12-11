@@ -74,8 +74,9 @@ impl Report for TerminalDistribution {
         // Totals per potential over all strips: blocks, positions, used.
         let mut totals: BTreeMap<(u8, String), Totals> = BTreeMap::new();
         let mut sections = Vec::new();
-        for strip in strips {
-            let rows = novo_terminals::distribution(project, strip.id);
+        let ids: Vec<_> = strips.iter().map(|s| s.id).collect();
+        let all = novo_terminals::distribution_all(project, &ids);
+        for (strip, (_, rows)) in strips.into_iter().zip(all) {
             let tag = strip.tag.to_string();
             let mut section = Section::new(
                 &tag,

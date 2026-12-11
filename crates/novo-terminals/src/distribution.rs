@@ -73,8 +73,28 @@ fn distinct(into: &mut Vec<String>, items: impl IntoIterator<Item = String>) {
 /// The blocks of a strip grouped by potential: supplies first, then 0V and
 /// N, then PE; inside a potential in strip order.
 pub fn distribution(project: &Project, strip: DeviceId) -> Vec<DistributionRow> {
-    let view = strip_view(project, strip);
+    distribution_with(project, strip, &Netlist::build(project))
+}
+
+/// [`distribution`] for every strip of the project, building the netlist
+/// once (it is the expensive part), in the order of `strips`.
+pub fn distribution_all(
+    project: &Project,
+    strips: &[DeviceId],
+) -> Vec<(DeviceId, Vec<DistributionRow>)> {
     let netlist = Netlist::build(project);
+    strips
+        .iter()
+        .map(|&strip| (strip, distribution_with(project, strip, &netlist)))
+        .collect()
+}
+
+fn distribution_with(
+    project: &Project,
+    strip: DeviceId,
+    netlist: &Netlist,
+) -> Vec<DistributionRow> {
+    let view = strip_view(project, strip);
     let by_terminal: HashMap<TerminalId, &Row> = view
         .rows
         .iter()
@@ -93,7 +113,7 @@ pub fn distribution(project: &Project, strip: DeviceId) -> Vec<DistributionRow> 
         let Some(first) = rows.first() else {
             continue;
         };
-        let (group, potential) = potential_key(project, &netlist, first);
+        let (group, potential) = potential_key(project, netlist, first);
         let mut loads = Vec::new();
         let mut wires = Vec::new();
         let mut pages = Vec::new();
