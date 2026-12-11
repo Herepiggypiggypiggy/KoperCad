@@ -19,6 +19,12 @@ pub(in crate::standards) fn nameplate(
         (keys::FREQUENCY_HZ, "frequency"),
         (keys::FULL_LOAD_CURRENT_A, "full-load current"),
     ];
+    // Clause 16.4 asks for the supplier's name or trade mark on the plate of
+    // the IEC set; type, serial number and main document number apply "where
+    // applicable" and are shown on the cover pages, not demanded.
+    if !with_sccr {
+        needed.insert(0, ("machine.supplier", "supplier"));
+    }
     if with_sccr {
         needed.push((keys::PANEL_SCCR_KA, "short-circuit current rating"));
     }

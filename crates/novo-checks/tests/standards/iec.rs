@@ -717,6 +717,14 @@ fn the_nameplate_lists_what_is_missing() {
 }
 
 #[test]
+fn the_nameplate_needs_the_supplier() {
+    let mut g = golden();
+    assert_passes(&g, &id("nameplate"));
+    g.project_prop("machine.supplier", None);
+    assert_fails(&g, &id("nameplate"), "not stated: supplier");
+}
+
+#[test]
 fn installation_data_needs_the_fault_current_and_the_system_type() {
     let mut g = golden();
     assert_passes(&g, &id("installation-data"));

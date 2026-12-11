@@ -5,7 +5,7 @@ Scope: generated documents and reference designations against IEC 61666 (termina
 Basis on file: IEC 61666:2010 (read), IEC 60204-1:2018 NL cl. 16/17 and Annex I (summary by the norms thread), 60204-32:2008 summary. Not on file: IEC 60445, 81346-1/-2, 61082-1, 62023, 62027, 60617. Checks that would need those say so and are not built.
 
 Done
-- PR 1: DuplicatePin design check (61666 4.1), rules iec60204.installation-data and iec60204.main-document (17.2), basis item iec.documentation, honest assumptions on the terminals family.
+- PR 1 (#2554, MERGED 2026-12-08): DuplicatePin check (61666 4.1), rules iec60204.installation-data and iec60204.main-document (17.2), basis item iec.documentation.
 
 Next (in order)
 1. 16.4 marking data: supplier, type, serial, main document number on the front matter "general information" sheet and as inputs (machine.supplier, machine.type, machine.serial_number, machine.main_document); widen the nameplate rule (supplier required, others where applicable).
