@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 40] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -108,6 +108,20 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
     ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
     ("load_inertia_kgm2", "Load inertia", "kg m2", "0.5"),
     ("changeover_ms", "Star-delta changeover time", "ms", "80"),
+    ("starts_per_hour", "Starts per hour", "1/h", "10"),
+    (
+        "cyclic_duration_pct",
+        "Running share of the cycle",
+        "%",
+        "50",
+    ),
+    ("thermal_class", "Insulation thermal class", "B F H", "F"),
+    (
+        "max_starts_per_hour",
+        "Starts per hour allowed (plate)",
+        "1/h",
+        "20",
+    ),
     // The maker's pair tables and the settings of an electronic trip unit
     // (Check > Protection > Map reads them).
     ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
@@ -167,7 +181,11 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "locked_torque_ratio"
         | "load_torque_ratio"
         | "load_inertia_kgm2"
-        | "changeover_ms" => letter.starts_with('M'),
+        | "changeover_ms"
+        | "starts_per_hour"
+        | "cyclic_duration_pct"
+        | "thermal_class"
+        | "max_starts_per_hour" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -232,6 +250,12 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             None => Err(format!(
                 "\"{text}\" is not a starting method: use dol, star-delta, autotransformer, soft or drive"
             )),
+        };
+    }
+    if key == "thermal_class" {
+        return match novo_checks::calc::start_heat::ThermalClass::parse(text) {
+            Some(c) => Ok(Some(Value::Text(c.label().to_owned()))),
+            None => Err(format!("\"{text}\" is not a thermal class: use B, F or H")),
         };
     }
     if key == "selectivity_pairs" || key == "backup_pairs" {
@@ -2361,6 +2385,10 @@ mod start_input_tests {
             "load_torque_ratio",
             "load_inertia_kgm2",
             "changeover_ms",
+            "starts_per_hour",
+            "cyclic_duration_pct",
+            "thermal_class",
+            "max_starts_per_hour",
         ] {
             assert!(input_applies(key, "M", false), "{key}");
             assert!(!input_applies(key, "Q", true), "{key}");

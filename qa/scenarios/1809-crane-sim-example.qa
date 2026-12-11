@@ -36,11 +36,10 @@ click_text "Start"
 wait 20
 expect "Hoists in this project: =CRN+FLD-M11"
 shot controller-bound
-# The two cogs came with the project: allow them once, then press the monitored reset (-S1).
-click_text "Allow"
-wait 4
-click_text "Allow"
-wait 4
+# The two cogs ship with the program: no Allow prompt and no red errors, then press the
+# monitored reset (-S1).
+expect_not "Came with this project"
+expect_not "allow it in Cogs first"
 mouse_down 75 462
 wait 40
 mouse_up 75 462

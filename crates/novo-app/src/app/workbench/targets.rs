@@ -56,6 +56,7 @@ impl NovoApp {
                 self.settings.remember_action(command);
                 self.run_command(ctx, command, Some(&argument));
             }
+            Target::Block(id) => self.place_terminal_block(ctx, id),
             Target::Page(page) => self.show_page(page),
             Target::Device(device) => {
                 let to = self.device_main(device);

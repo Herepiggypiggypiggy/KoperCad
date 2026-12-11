@@ -63,6 +63,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "macro.place",
     "macro.edit",
     "device.create",
+    "terminal.custom",
     "edit.rename",
     "edit.escape",
     "nav.next_page",

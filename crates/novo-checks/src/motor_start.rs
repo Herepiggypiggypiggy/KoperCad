@@ -16,6 +16,10 @@
 //! | Motor | `power_kw`, `rated_current_a` | size |
 //! | Motor | `load_inertia_kgm2`, `load_type` (`constant`, `fan`), `rated_speed_rpm`, `breakdown_torque_ratio`, `locked_withstand_s` | start time and rotor heat; judged only when the load inertia or the load torque is stated |
 //! | Motor | `changeover_speed_pct`, `changeover_ms` | star-delta changeover speed (85 %) and time off the supply (80 ms) |
+//! | Motor | `starts_per_hour` | repeated starts: the winding temperature of that rate is judged (S4 duty); without it the permissible rate is shown only |
+//! | Motor | `cyclic_duration_pct`, `running_load_pct`, `thermal_class`, `ambient_c` | the duty between starts (50 %, 100 %, F, 40 degrees) |
+//! | Motor | `max_starts_per_hour` | the plate or datasheet value, a limit of its own |
+//! | Motor | `efficiency_pct`, `thermal_tau_min` | rated losses and running thermal time constant (typical for the size otherwise) |
 
 use novo_core::{DeviceId, Endpoint, Project, WireId};
 
@@ -24,6 +28,7 @@ use crate::calc::Insulation;
 use crate::calc::network::{Branch, SourceModel};
 use crate::calc::short_circuit::{C_MAX, C_MIN, Impedance};
 use crate::calc::start::{self, Limits, Method, MotorData, Outcome, Supply};
+use crate::calc::start_heat::{self, Duty, Thermal, ThermalClass};
 use crate::calc::start_time::{self, Dynamics, LoadKind};
 use crate::calc::starter::{MotorSpec, motor_current};
 use crate::calc_checks::{
@@ -51,6 +56,13 @@ pub const BREAKDOWN_TORQUE_RATIO: &str = "breakdown_torque_ratio";
 pub const LOCKED_WITHSTAND_S: &str = "locked_withstand_s";
 pub const CHANGEOVER_SPEED_PCT: &str = "changeover_speed_pct";
 pub const CHANGEOVER_MS: &str = "changeover_ms";
+pub const STARTS_PER_HOUR: &str = "starts_per_hour";
+pub const CYCLIC_DURATION_PCT: &str = "cyclic_duration_pct";
+pub const RUNNING_LOAD_PCT: &str = "running_load_pct";
+pub const THERMAL_CLASS: &str = "thermal_class";
+pub const MAX_STARTS_PER_HOUR: &str = "max_starts_per_hour";
+pub const EFFICIENCY_PCT: &str = "efficiency_pct";
+pub const THERMAL_TAU_MIN: &str = "thermal_tau_min";
 
 /// The starting study of one motor.
 #[derive(Debug, Clone)]
@@ -390,10 +402,62 @@ pub(crate) fn motor_start(
     }
     let chosen_outcome = start::evaluate(&supply, &data, chosen, &limits)?;
     let compared = start::compare(&supply, &data, &limits);
+    // Repeated starts: the duty between the starts and the thermal lump of the motor.
+    if let Some(v) = num(EFFICIENCY_PCT).filter(|v| (30.0..100.0).contains(v)) {
+        dynamics.efficiency = v / 100.0;
+    }
+    let thermal = Thermal::of(power_kw, dynamics.efficiency, num(THERMAL_TAU_MIN));
+    let class_text = device_text(project, device, THERMAL_CLASS);
+    let class = match class_text.as_deref().map(ThermalClass::parse) {
+        Some(Some(c)) => c,
+        Some(None) => {
+            notes.push(format!(
+                "{THERMAL_CLASS} \"{}\" not recognised: class F assumed (B, F, H)",
+                class_text.unwrap_or_default()
+            ));
+            ThermalClass::F
+        }
+        None => ThermalClass::F,
+    };
+    let starts = num(STARTS_PER_HOUR);
+    let duty = Duty {
+        starts_per_hour: starts.unwrap_or(1.0),
+        cyclic_duration: num(CYCLIC_DURATION_PCT).map_or(Duty::DEFAULT_CYCLIC_DURATION, |v| {
+            (v / 100.0).clamp(0.0, 1.0)
+        }),
+        running_load: num(RUNNING_LOAD_PCT)
+            .map_or(Duty::DEFAULT_RUNNING_LOAD, |v| (v / 100.0).clamp(0.0, 1.2)),
+        ambient_c: device_number(project, device, crate::calc_checks::AMBIENT_C)
+            .or_else(|| number(props, crate::calc_checks::AMBIENT_C))
+            .filter(|t| (-40.0..120.0).contains(t))
+            .unwrap_or(Duty::DEFAULT_AMBIENT_C),
+        class,
+    };
+    let plate_max = num(MAX_STARTS_PER_HOUR);
+    if starts.is_none() {
+        notes.push(format!(
+            "starts per hour not stated ({STARTS_PER_HOUR}): the permissible rate is shown, not judged"
+        ));
+    }
+    notes.push(format!(
+        "repeated starts: one thermal lump of the active parts, class {} ({:.0} \u{b0}C), {:.0} \u{b0}C ambient, runs {:.0} % of the cycle at {:.0} % load (estimate); the maker's starts per hour ({MAX_STARTS_PER_HOUR}) is the real limit",
+        class.label(),
+        class.limit_c(),
+        duty.ambient_c,
+        duty.cyclic_duration * 100.0,
+        duty.running_load * 100.0
+    ));
     // The run and the changeover spike of every method, with the faults they add.
     let with_run = |mut o: Outcome| -> Outcome {
         if let Some(run) = start_time::simulate(&supply, &data, &dynamics, o.method, &limits) {
             o.faults.extend(start_time::faults(&run, &dynamics));
+            if let Some(th) = thermal {
+                let energy = run.rotor_energy_j + th.stator_copper_w * run.winding_pu2_s;
+                o.heating = start_heat::judge(&th, energy, run.time_s, &duty, plate_max);
+                if starts.is_some() && o.heating.as_ref().is_some_and(|h| !h.ok()) {
+                    o.faults.push(start::Fault::Starts);
+                }
+            }
             if matches!(o.method, Method::StarDelta)
                 && let Some(spike) = start_time::changeover_spike(
                     &supply,
