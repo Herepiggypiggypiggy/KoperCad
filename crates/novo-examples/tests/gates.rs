@@ -18,7 +18,8 @@ fn spec() -> ExampleSpec {
         command: None,
         palette: None,
         keyword: "motor starter",
-        build: starter,
+        build: std::sync::Arc::new(starter),
+        dir: None,
     }
 }
 
@@ -228,4 +229,79 @@ fn the_heat_cell_says_estimate() {
         "G-heat says no estimate: {}",
         cell.detail
     );
+}
+
+// ---- examples an add-on carries (K10a) ----
+
+fn repo_root() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+#[test]
+fn an_example_in_an_add_on_folder_gets_the_same_gates_from_its_own_folder() {
+    // A copy of the roller door under another id, in the place the crane kit keeps its examples.
+    let dir = std::env::temp_dir().join("novo-examples-external-1");
+    let _ = std::fs::remove_dir_all(&dir);
+    let src = repo_root().join("examples/roller-door");
+    let dst = dir.join("addons/kit/pack/data/examples/kit-door");
+    for entry in walk(&src) {
+        let to = dst.join(entry.strip_prefix(&src).unwrap());
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(&entry, &to).unwrap();
+    }
+    let toml = std::fs::read_to_string(dst.join("example.toml")).unwrap();
+    std::fs::write(
+        dst.join("example.toml"),
+        toml.replacen("id = \"roller-door\"", "id = \"kit-door\"", 1),
+    )
+    .unwrap();
+
+    let specs = novo_examples::external_registry(&dir);
+    assert_eq!(specs.len(), 1);
+    let spec = &specs[0];
+    assert_eq!(spec.id, "kit-door");
+    assert_eq!(spec.dir.as_deref(), Some(dst.as_path()));
+    let own = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "roller-door")
+        .unwrap();
+    let a = gates::run(spec, &roots(&dir));
+    let b = gates::run(&own, &roots(&repo_root()));
+    assert_eq!(a.gate(Gate::Build).status, Status::Done);
+    for gate in [Gate::Golden, Gate::Cabinet, Gate::Sim, Gate::Docs] {
+        assert_eq!(
+            a.gate(gate).status,
+            b.gate(gate).status,
+            "{gate:?}: {} / {}",
+            a.gate(gate).detail,
+            b.gate(gate).detail
+        );
+    }
+}
+
+#[test]
+fn an_example_the_program_carries_itself_is_not_listed_twice() {
+    // The crane kit's folders hold copies of examples the program still carries (until K10b).
+    for s in novo_examples::external_registry(&repo_root()) {
+        assert!(
+            !novo_examples::registry::registry()
+                .iter()
+                .any(|o| o.id == s.id),
+            "{} is listed twice",
+            s.id
+        );
+    }
+}
+
+fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            out.extend(walk(&p));
+        } else {
+            out.push(p);
+        }
+    }
+    out
 }
