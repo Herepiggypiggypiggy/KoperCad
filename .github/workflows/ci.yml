@@ -19,6 +19,9 @@ on:
     branches: [main]
     paths-ignore: ["**/*.md", "docs/**", "qa/pr*/**", "handoff/**"]
   pull_request:
+    # ready_for_review: the novo-cfd shards are skipped while a pull request is a draft and run
+    # when it is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ["**/*.md", "docs/**", "qa/pr*/**", "handoff/**"]
   schedule:
     - cron: "17 2 * * *"
@@ -176,7 +179,8 @@ jobs:
   test-cfd:
     name: test (cfd ${{ matrix.name }})
     needs: changes
-    if: needs.changes.outputs.cfd == 'true'
+    # Not on a draft pull request: the slow physics runs wait for ready_for_review (runner queues).
+    if: needs.changes.outputs.cfd == 'true' && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:

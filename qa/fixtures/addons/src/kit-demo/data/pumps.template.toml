@@ -1,0 +1,7 @@
+format = 1
+[template]
+id = "three-pumps"
+name = "Three pumps on drives (kit demo)"
+description = "Three pumps on drives."
+generator = "generate.plant_project"
+params = { plant = "pump_station", count = 3, frequency = true }

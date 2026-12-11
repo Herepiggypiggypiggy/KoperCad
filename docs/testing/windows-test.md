@@ -65,3 +65,5 @@ uninstall entry, so the test would replace your install). Use a fresh Windows ac
 A session with Remote Control on the PC can run `windows-test.ps1 -Mode Quick` then
 `-Mode Install -IAcceptReplace` (if replacing the install is fine), read `summary.md` from the results
 folder and report. Soak and Full are best started in the evening.
+
+Note: scenario 21504 (grid dots at scale 1.25) forces its scale with a Linux-only variable, so Quick runs it only on a 125 % screen and skips it otherwise.

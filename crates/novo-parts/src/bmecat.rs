@@ -986,14 +986,14 @@ mod tests {
     #[test]
     fn many_unclosed_tags_are_read_in_linear_time() {
         let text = "<a ".repeat(200_000);
-        let started = std::time::Instant::now();
-        let out = plain_text(&text);
-        assert_eq!(out, text.trim_end());
-        assert!(
-            started.elapsed() < std::time::Duration::from_secs(2),
-            "{:?}",
-            started.elapsed()
+        // Quadratic reading of 200,000 tags would take minutes, so the bound is loose.
+        let (out, _) = crate::speed::within(
+            "reading 200,000 unclosed tags",
+            std::time::Duration::from_millis(200),
+            std::time::Duration::from_secs(2),
+            || plain_text(&text),
         );
+        assert_eq!(out, text.trim_end());
         // A closed tag after the unclosed ones is still taken out.
         assert_eq!(plain_text("1 < 2 <b>x</b>"), "1 < 2 x");
     }
@@ -1410,10 +1410,13 @@ mod tests {
             })
             .collect();
         let xml = catalog("2005", &body);
-        let t = std::time::Instant::now();
-        let r = read_bmecat(&xml, "M", None).unwrap();
-        eprintln!("20000 articles in {:?}", t.elapsed());
+        let (r, took) = crate::speed::within(
+            "reading 20,000 priced articles",
+            std::time::Duration::from_secs(2),
+            std::time::Duration::from_secs(20),
+            || read_bmecat(&xml, "M", None).unwrap(),
+        );
+        eprintln!("20000 articles in {took:?}");
         assert_eq!(r.parts.len(), 20_000);
-        assert!(t.elapsed().as_secs() < 20, "{:?}", t.elapsed());
     }
 }

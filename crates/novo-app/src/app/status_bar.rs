@@ -268,7 +268,14 @@ impl NovoApp {
             .rev()
             // A message with an action has its own toast; it must not push
             // the plain result ("Placed K1 ...") out of the bar.
-            .find(|m| m.level == Level::Info && !m.dismissed && m.action.is_none())?;
+            // The line Live puts up when it switches on is about Live: once Live is left it
+            // must not stay on the bar for the rest of its time.
+            .find(|m| {
+                m.level == Level::Info
+                    && !m.dismissed
+                    && m.action.is_none()
+                    && (self.wb.live.on || !m.text.starts_with("Live potentials:"))
+            })?;
         let left = TOAST_INFO.checked_sub(now - message.at)?;
         ctx.request_repaint_after(left);
         Some((message.text.clone(), left))
@@ -525,6 +532,28 @@ mod tests {
         d.app.focus_mode = false;
         d.app.settings.hide_status_bar = true;
         assert!(!d.app.status_bar_shown());
+    }
+
+    #[test]
+    fn the_live_line_leaves_the_bar_when_live_is_left() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.run_command(&ctx, "sim.live", None);
+        d.frame();
+        assert!(d.app.wb.live.on);
+        let live_line = |d: &Drive| {
+            d.app
+                .status_message(&d.ctx)
+                .is_some_and(|(t, _)| t.starts_with("Live potentials:"))
+        };
+        assert!(live_line(&d), "the line shows while Live is on");
+        d.app.run_command(&ctx, "sim.live", None);
+        d.frame();
+        assert!(!d.app.wb.live.on);
+        assert!(!live_line(&d), "and goes when Live is left");
     }
 
     #[test]

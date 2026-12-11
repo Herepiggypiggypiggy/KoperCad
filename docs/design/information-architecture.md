@@ -87,6 +87,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.order_down` | Move terminal down in strip | Terminals drawer |  |
 | `terminal.order_up` | Move terminal up in strip | Terminals drawer |  |
 | `terminal.rename` | Rename terminals (find and replace) | Terminals drawer |  |
+| `terminal.rename_strip` | Rename terminal strip | Terminals drawer |  |
 | `terminal.renumber` | Renumber terminals | Terminals drawer |  |
 | `terminal.reset_pe` | Reset PE override | Terminal right-click menu |  |
 | `terminal.restore_declined` | Restore declined terminal proposals | Terminals drawer |  |
@@ -183,7 +184,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
-| `file.example_process_site` | Open example: process site (very large, eight sections, 48 motors, drives) | File › Templates and examples |  |
+| `file.example_process_site` | Open example: process site (very large, nine sections, 51 motors, drives) | File › Templates and examples |  |
 | `file.example_pump` | Open example: pump station | File › Templates and examples |  |
 | `file.example_site` | Open example: site cabinet (largest, seven sections, 36 motors) | File › Templates and examples |  |
 | `file.example_starter` | Open example: motor starter | File › Templates and examples |  |
