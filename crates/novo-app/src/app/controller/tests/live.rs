@@ -4,6 +4,8 @@
 
 use std::collections::BTreeSet;
 
+use eframe::egui;
+
 use novo_controller::{Action, Severity, SignalKey, Target};
 use novo_core::{Document, SymbolId};
 use novo_sim::{Direction, MotorRun, device_states};
@@ -408,4 +410,62 @@ fn a_long_instance_name_is_cut_for_its_tab_only() {
     assert_eq!(tab_text("Crane 1"), "Crane 1");
     let cut = tab_text("Radio, 3 motions, 2-step copy");
     assert!(cut.ends_with('…') && cut.chars().count() <= 16, "{cut}");
+}
+
+/// The controller's keys work after the Keyboard switch was clicked: the switch keeps the
+/// focus, which is not typing, and the shell does not take Space and the letters first.
+#[test]
+fn with_keyboard_on_space_switches_main_and_held_keys_drive_three_axes() {
+    use novo_controller::ControlKind;
+    let (_dir, mut d) = open_fixture();
+    d.app.wb.live.ctl.selected = Some(ID.into());
+    d.app.wb.live.ctl.keys = true;
+    // A clicked checkbox holds the focus, as the real Keyboard switch does.
+    let focus_id = egui::Id::new("keyboard-switch");
+    d.ctx.memory_mut(|m| m.request_focus(focus_id));
+    let down = |key| egui::Event::Key {
+        key,
+        physical_key: Some(key),
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![down(egui::Key::Space)]);
+    let (axes, main) = {
+        let inst = d.app.wb.live.ctl.set.instance(ID).unwrap();
+        let profile = inst.controller.profile().clone();
+        let axes: Vec<String> = profile
+            .controls
+            .iter()
+            .filter(|c| matches!(c.kind, ControlKind::Rocker2 | ControlKind::Rocker3))
+            .take(3)
+            .map(|c| c.id.clone())
+            .collect();
+        let main = profile
+            .controls
+            .iter()
+            .find(|c| c.kind == ControlKind::Latch)
+            .map(|c| c.id.clone())
+            .expect("a main switch");
+        (axes, main)
+    };
+    assert_eq!(axes.len(), 3, "bridge, trolley and hoist");
+    let at = |d: &crate::app::gate1_tests::Drive, c: &str| -> (String, String) {
+        let i = d.app.wb.live.ctl.set.instance(ID).unwrap();
+        let rest = i.controller.profile().control(c).unwrap().rest_position();
+        (i.controller.position(c).unwrap().to_owned(), rest)
+    };
+    let (now, rest) = at(&d, &main);
+    assert_ne!(now, rest, "Space switched the main switch on");
+    // Hold the three directions together, one frame each, then keep them down.
+    d.frame_with(vec![down(egui::Key::ArrowUp)]);
+    d.frame_with(vec![down(egui::Key::ArrowRight)]);
+    d.frame_with(vec![down(egui::Key::W)]);
+    for _ in 0..3 {
+        d.frame();
+    }
+    for axis in &axes {
+        let (now, rest) = at(&d, axis);
+        assert_ne!(now, rest, "{axis} moves while its key is held");
+    }
 }
