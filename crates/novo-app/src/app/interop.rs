@@ -270,7 +270,8 @@ impl NovoApp {
         // The toast carries an "Open folder" button.
         if report.is_lossless() {
             // An export that has no report (geometry only) says nothing about what it found.
-            let nothing = report.moved.is_empty() && report.lossy.is_empty() && report.notes.is_empty();
+            let nothing =
+                report.moved.is_empty() && report.lossy.is_empty() && report.notes.is_empty();
             let tail = if nothing {
                 String::new()
             } else {
