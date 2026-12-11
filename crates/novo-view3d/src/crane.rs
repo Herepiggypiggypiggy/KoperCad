@@ -1164,9 +1164,11 @@ fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
         push(boxed(
             RAW_TROLLEY_FLAG + k as u64,
             ItemKind::Other,
+            // Beside the girder and the trolley, from the girder's underside up: on the girder's
+            // centre line the trolley drove through it.
             Vec3::new(
-                bridge - size::TRAVEL_FLAG[2] * 0.5,
-                girder_top,
+                bridge - size::GIRDER_WIDTH * 0.5 - size::TRAVEL_FLAG[2] - 60.0,
+                girder_top - size::GIRDER_DEPTH,
                 mark.position_m * 1000.0 - size::TRAVEL_FLAG[0] * 0.5,
             ),
             Vec3::new(
@@ -1403,8 +1405,60 @@ mod tests {
         );
         let t = s.world_bounds(item(&s, RAW_TROLLEY_FLAG));
         assert!(((t.min.z + t.max.z) * 0.5 - 2500.0).abs() < 1e-2);
-        assert!(((t.min.x + t.max.x) * 0.5 - 4000.0).abs() < 1e-2);
+        // Beside the girder (centre line 4000), not on it.
+        assert!((t.min.x + t.max.x) * 0.5 < 4000.0 - size::GIRDER_WIDTH * 0.5);
         assert_eq!(item(&s, RAW_TROLLEY_FLAG).tint, Some(LOWER_FLAG));
+    }
+
+    #[test]
+    fn the_trolley_drives_past_its_end_limit_flag_without_touching_it() {
+        let l = CraneLayout::default();
+        for at in [0.5, 2.5, l.span_m - 0.5] {
+            let s = build(
+                &l,
+                &CraneState {
+                    bridge_m: 4.0,
+                    trolley_m: at,
+                    trolley_limits: vec![TravelMark {
+                        position_m: at,
+                        kind: LimitFlag::Lower,
+                    }],
+                    ..Default::default()
+                },
+            );
+            let f = s.world_bounds(item(&s, RAW_TROLLEY_FLAG));
+            // Everything that rides with the trolley (body, drum, drives, cheeks, wheels, rope
+            // and block) clears the flag: the girder and the walkway stand still.
+            let moving = |raw: u64| {
+                [
+                    RAW_TROLLEY,
+                    RAW_DRUM,
+                    RAW_ROPE,
+                    RAW_BLOCK,
+                    RAW_HOOK,
+                    RAW_SHEAVE,
+                ]
+                .contains(&raw)
+                    || (RAW_TROLLEY_WHEEL..RAW_TROLLEY_WHEEL + 10).contains(&raw)
+                    || (RAW_HOIST_DRIVE..RAW_HOIST_DRIVE + 10).contains(&raw)
+                    || (RAW_TROLLEY_DRIVE..RAW_TROLLEY_DRIVE + 10).contains(&raw)
+                    || (RAW_PLATE..RAW_PLATE + 10).contains(&raw)
+            };
+            for i in s.items.iter().filter(|i| moving(i.id.raw)) {
+                let b = s.world_bounds(i);
+                let overlap = b.min.x < f.max.x
+                    && b.max.x > f.min.x
+                    && b.min.y < f.max.y
+                    && b.max.y > f.min.y
+                    && b.min.z < f.max.z
+                    && b.max.z > f.min.z;
+                assert!(
+                    !overlap,
+                    "part {} passes through the flag at {at} m",
+                    i.id.raw
+                );
+            }
+        }
     }
 
     #[test]
