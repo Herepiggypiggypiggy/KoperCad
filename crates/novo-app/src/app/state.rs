@@ -146,6 +146,8 @@ pub struct NovoApp {
     pub(super) project_path: Option<PathBuf>,
     /// Set while a file is being opened: opening never adds pages to it.
     pub(super) opening_file: bool,
+    /// An example being built on a worker thread (see `example::ExampleJob`).
+    pub(super) example_job: Option<super::example::ExampleJob>,
     pub(super) current_page: Option<PageId>,
     /// The hosted engines: command field, keys, cross references,
     /// terminals, problems and export.
