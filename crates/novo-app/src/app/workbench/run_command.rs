@@ -663,6 +663,9 @@ impl NovoApp {
                 self.export_wire_production();
             }
             "export.wiring_dxf" => self.export_wiring_dxf_of_panel(),
+            "export.lineup_dxf" => {
+                self.export_lineup_dxf();
+            }
             "export.wirecut_page" => self.add_wire_production_page(),
             "view.bench" => self.open_bench(),
             "view.build" => self.open_build_mode(),

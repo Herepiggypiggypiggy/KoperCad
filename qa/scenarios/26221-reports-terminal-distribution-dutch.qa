@@ -1,0 +1,27 @@
+@title Reports: Terminal distribution in Dutch (report language nl)
+@area Reports
+@sizes 1366x768 1920x1080
+# Issue 2667, alternate report views; nl.json got the new labels. Same fixture as 26220, report language Dutch: the column heads read Posities, Gebruikt, Vrij. On main there is no such report.
+open qa/fixtures/terminal-blocks.novo
+wait 20
+key ctrl+k
+wait 4
+text languages
+wait 6
+key Enter
+wait 8
+click_text "Nederlands"
+wait 8
+key Escape
+wait 6
+key ctrl+k
+wait 3
+text terminal distribution
+wait 4
+key enter
+wait 20
+expect "Posities"
+expect "Gebruikt"
+expect "Vrij"
+shot a-distribution-dutch
+check_layout

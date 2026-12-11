@@ -261,9 +261,9 @@ fn the_door_contactors_reverse_the_motor() {
 }
 
 #[test]
-fn the_crane_hoist_contactors_reverse_the_motor() {
-    let doc = built(crate::app::example::crane::build_crane_example as Build);
-    assert_reverses(doc.project(), "=CRN+CAB-K11", "=CRN+CAB-K12");
+fn the_hoist_contactors_reverse_the_motor() {
+    let doc = built(crate::app::example::hoist_basic::build_hoist_basic_example as Build);
+    assert_reverses(doc.project(), "=HST+CAB-K1", "=HST+CAB-K2");
 }
 
 #[test]

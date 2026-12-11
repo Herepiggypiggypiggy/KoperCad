@@ -106,7 +106,10 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
 - Solve ops `{ fault = { defect = ..., ... } }` and `{ repair = "-K1" }` (or `"*"`) do the same for
   "Do it for me" and the replay.
 - Check `{ fault = "-K1" }` holds while a fault sits on that device, pin (`-K1:13`), wire number or supply;
-  `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it.
+  `"*"` is any fault. `{ not = { fault = "*" } }` ticks when the learner has repaired it. `{ faults_left = 1 }`
+  holds while exactly that many faults sit in the circuit: a double-fault lesson plants two faults on one step (or the
+  second on a later step, once the first is repaired) and counts them down, `{ faults_left = 0 }` being all repaired.
+  The Defects card names each fault as it is repaired.
 - Kinds: `contact_welded`, `contact_stuck_open`, `tripped`, `coil_open`, `coil_stuck_on` (key `device`, optional
   `pin`), `conductor_open`, `earth_fault` (`at`), `wire_broken` (`number`), `phase_lost` (`potential`), `short_to`
   (`at`, `potential`). PLC channels, by the pin `tag:pin` of the channel on the card: `plc_output_dead` (never

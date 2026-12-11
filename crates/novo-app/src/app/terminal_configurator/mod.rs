@@ -143,6 +143,20 @@ impl NovoApp {
             .map(|d| self.wb.terminal_config.draft.misfits(d.project()))
             .unwrap_or_default();
         let has_project = self.backend.document().is_some();
+        // The project's parts, for the article of the block.
+        let parts: Vec<(novo_core::PartId, String)> = self
+            .backend
+            .document()
+            .map(|d| {
+                let mut v: Vec<_> = d
+                    .project()
+                    .parts()
+                    .map(|p| (p.id, format!("{} {}", p.manufacturer, p.order_number)))
+                    .collect();
+                v.sort_by(|a, b| a.1.cmp(&b.1));
+                v
+            })
+            .unwrap_or_default();
         let mut open = true;
         let mut act = Action::default();
         let palette = ui_palette();
@@ -162,7 +176,7 @@ impl NovoApp {
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
                         ui.set_width(430.0);
-                        form(ui, state, &mut act);
+                        form(ui, state, &parts, &mut act);
                     });
                     ui.add_space(12.0);
                     ui.vertical(|ui| {
@@ -341,7 +355,12 @@ impl NovoApp {
 }
 
 /// The left side: presets, shape, name and the level rows.
-fn form(ui: &mut egui::Ui, state: &mut TerminalConfigUi, act: &mut Action) {
+fn form(
+    ui: &mut egui::Ui,
+    state: &mut TerminalConfigUi,
+    parts: &[(novo_core::PartId, String)],
+    act: &mut Action,
+) {
     ui.horizontal_wrapped(|ui| {
         for p in PRESETS {
             if ui.button(p.name()).clicked() {
@@ -378,6 +397,29 @@ fn form(ui: &mut egui::Ui, state: &mut TerminalConfigUi, act: &mut Action) {
             state.name_typed = true;
         }
     });
+    if !parts.is_empty() {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.label("Article");
+            let current = state.draft.def.part;
+            let shown = current
+                .and_then(|id| parts.iter().find(|p| p.0 == id))
+                .map_or("none", |p| p.1.as_str());
+            let mut pick = current;
+            egui::ComboBox::from_id_salt("terminal_block_part")
+                .selected_text(shown)
+                .width(260.0)
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut pick, None, "none");
+                    for (id, name) in parts {
+                        ui.selectable_value(&mut pick, Some(*id), name);
+                    }
+                });
+            if pick != current {
+                state.draft.set_part(pick);
+            }
+        });
+    }
     ui.add_space(6.0);
     let stack = state.draft.def.shape == BlockShape::Stack;
     let comb = state.draft.def.shape == BlockShape::Comb;

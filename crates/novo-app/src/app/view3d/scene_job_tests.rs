@@ -15,6 +15,7 @@ fn request(d: &Drive) -> (novo_core::StructureId, scene_job::Request<'static>) {
             id,
             layers_wires: true,
             want_fill: true,
+            lineup: false,
             with_steps: true,
             cached_wires: None,
             cached_fills: None,
@@ -47,6 +48,7 @@ fn a_bundle_built_on_a_worker_equals_the_synchronous_one() {
         wire_it: None,
         hidden: Default::default(),
         duct_fill: true,
+        lineup: false,
         models: 0,
     };
     let job = scene_job::SceneJob::start(key, req, d.ctx.clone());
@@ -123,4 +125,16 @@ fn the_build_order_strip_waits_for_its_steps_instead_of_claiming_no_layout() {
     d.frame();
     d.frame();
     assert!(d.app.learn_drawn("build_order.next").is_some());
+}
+
+#[test]
+fn the_lineup_of_a_project_with_one_enclosure_is_the_single_scene() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = drive_with_cabinet(dir.path());
+    let (_, mut req) = request(&d);
+    let single = scene_job::build(&req).scene.expect("scene");
+    req.lineup = true;
+    let asked = scene_job::build(&req);
+    assert!(asked.sections.is_empty(), "no lineup of one section");
+    assert_eq!(asked.scene.expect("scene").items, single.items);
 }

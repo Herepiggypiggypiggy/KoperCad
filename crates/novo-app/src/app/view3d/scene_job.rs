@@ -42,6 +42,7 @@ pub(super) struct Key {
     pub(super) wire_it: Option<usize>,
     pub(super) hidden: BTreeSet<ItemId>,
     pub(super) duct_fill: bool,
+    pub(super) lineup: bool,
     pub(super) models: u64,
 }
 
@@ -51,6 +52,8 @@ pub(super) struct Request<'a> {
     pub(super) id: StructureId,
     pub(super) layers_wires: bool,
     pub(super) want_fill: bool,
+    /// All sections side by side instead of the one enclosure.
+    pub(super) lineup: bool,
     pub(super) with_steps: bool,
     /// Routed wires and fills already known for this revision.
     pub(super) cached_wires: Option<Vec<WireInput>>,
@@ -66,6 +69,8 @@ pub(super) struct Bundle {
     pub(super) wires: Option<(Vec<WireInput>, std::collections::BTreeMap<u64, WireFacts>)>,
     pub(super) fills: Option<Vec<DuctFill>>,
     pub(super) steps: Vec<Step>,
+    /// The sections of a lineup scene, left to right.
+    pub(super) sections: Vec<novo_view3d::build::lineup::SectionExtent>,
     pub(super) routing_ms: Option<f32>,
     pub(super) total_ms: f32,
 }
@@ -75,6 +80,19 @@ pub(super) fn build(req: &Request<'_>) -> Bundle {
     let started = Instant::now();
     let project: &Project = &req.project;
     let id = req.id;
+    if req.lineup
+        && let Some(l) = model::lineup(project, req.layers_wires)
+    {
+        return Bundle {
+            scene: Some(l.scene),
+            wires: None,
+            fills: None,
+            steps: Vec::new(),
+            sections: l.sections,
+            routing_ms: None,
+            total_ms: started.elapsed().as_secs_f32() * 1000.0,
+        };
+    }
     let mut routing_ms = None;
     let mut new_wires = None;
     let mut new_fills = None;
@@ -141,6 +159,7 @@ pub(super) fn build(req: &Request<'_>) -> Bundle {
         wires: new_wires,
         fills: new_fills,
         steps,
+        sections: Vec::new(),
         routing_ms,
         total_ms: started.elapsed().as_secs_f32() * 1000.0,
     }

@@ -1,0 +1,36 @@
+@title Site cabinet: the Lineup shows all seven sections side by side in 3D and opens one door
+@area 3D
+@env KOPERCAD_MENU_NAMES=1
+# Lineup of a multi-section cabinet: one floor, fronts in one line, a door per section, the bus joined.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: site cabinet
+wait 8
+key Enter
+wait 40
+expect "Site cabinet"
+click_text "3D"
+wait 30
+shot lineup-single
+check_layout
+key ctrl+k
+wait 6
+text Show all cabinet sections side by side in 3D
+wait 8
+key Enter
+wait 40
+shot lineup-all-sections
+check_blank lineup-all-sections
+check_layout
+key ctrl+k
+wait 6
+text Show all cabinet sections side by side in 3D
+wait 8
+key Enter
+wait 30
+shot lineup-off-again
+check_layout

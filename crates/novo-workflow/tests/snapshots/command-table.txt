@@ -218,6 +218,7 @@ CommandInfo { id: "view.3d_door_layer", label: "Show or hide the door in 3D", gr
 CommandInfo { id: "view.3d_device_shapes", label: "Show or hide device shapes in 3D", group: "View", keywords: ["device shapes", "shapes", "boxes", "typical form"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_surfaces", label: "Show or hide the cabinet surfaces as panes in 3D", group: "View", keywords: ["surfaces", "panes", "walls", "roof", "floor"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_duct_fill", label: "Tint ducts by how full they are in 3D", group: "View", keywords: ["duct fill", "fill", "tint", "ducts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.3d_lineup", label: "Show all cabinet sections side by side in 3D", group: "View", keywords: ["lineup", "sections", "side by side", "cabinets", "switchgear"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_pins", label: "Show or hide connection points in 3D", group: "View", keywords: ["connection points", "pins", "terminals"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_ground_grid", label: "Show or hide the ground grid in 3D", group: "View", keywords: ["ground grid", "floor", "grid", "raster"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_flag_markers", label: "Show or hide the warning triangles in 3D", group: "View", keywords: ["warning markers", "triangles", "flags", "problems", "hide warnings"], verbs: [], arguments: [], needs: Project }
@@ -387,6 +388,7 @@ CommandInfo { id: "export.sheets", label: "Export for bulk edit (.xlsx)", group:
 CommandInfo { id: "export.wirecut", label: "Export wire cut list (CSV)", group: "Export", keywords: ["wire cut", "wire machine", "ferrule", "labels", "production"], verbs: ["export wire cut", "wire cut"], arguments: [], needs: Project }
 CommandInfo { id: "export.wirecut_xlsx", label: "Export wire production (.xlsx)", group: "Export", keywords: ["wire cut", "stock", "ferrules", "duct fill"], verbs: ["export wire production"], arguments: [], needs: Project }
 CommandInfo { id: "export.wiring_dxf", label: "Export wiring plan as DXF", group: "Export", keywords: ["routes", "ducts", "cabinet drawing"], verbs: ["export wiring plan"], arguments: [], needs: Project }
+CommandInfo { id: "export.lineup_dxf", label: "Export cabinet lineup front view as DXF", group: "Export", keywords: ["sections", "elevation", "front view", "switchgear", "lineup"], verbs: ["export lineup"], arguments: [], needs: Project }
 CommandInfo { id: "view.bench", label: "Bench output...", group: "Export", keywords: ["bench", "ferrule", "ferrules", "labels", "label sheet", "cut list", "workshop", "print"], verbs: ["bench output", "open bench output"], arguments: [], needs: Project }
 CommandInfo { id: "view.build", label: "Build mode...", group: "Export", keywords: ["build", "assembly", "assemble", "wiring", "step by step", "guided", "tablet", "workshop", "checklist", "tick", "progress"], verbs: ["build mode", "guided build", "open build mode"], arguments: [], needs: Project }
 CommandInfo { id: "report.designer", label: "Report designer...", group: "Export", keywords: ["report template", "template", "title block", "designer"], verbs: ["report designer", "design a report", "edit report template"], arguments: [], needs: Project }
@@ -806,6 +808,7 @@ Aliases { command: "view.3d_door_layer", verbs: ["deur tonen in 3d"], words: ["d
 Aliases { command: "view.3d_device_shapes", verbs: ["apparaatvormen tonen in 3d"], words: ["apparaatvorm", "vorm van apparaten"] }
 Aliases { command: "view.3d_surfaces", verbs: ["kastvlakken tonen in 3d"], words: ["vlakken", "wanden", "kastvlak"] }
 Aliases { command: "view.3d_duct_fill", verbs: ["kanaalvulling tonen in 3d"], words: ["vulling", "kanaal vol", "vulgraad"] }
+Aliases { command: "view.3d_lineup", verbs: ["kastenrij tonen in 3d"], words: ["rij", "secties", "naast elkaar"] }
 Aliases { command: "view.3d_pins", verbs: ["aansluitpunten tonen in 3d"], words: ["aansluitpunt", "pennen", "klemmen"] }
 Aliases { command: "view.3d_ground_grid", verbs: ["bodemraster tonen in 3d"], words: ["raster", "grid", "vloer", "grond"] }
 Aliases { command: "view.3d_flag_markers", verbs: ["waarschuwingen tonen in 3d"], words: ["waarschuwing", "driehoek", "vlag", "probleem"] }
@@ -879,6 +882,7 @@ Aliases { command: "cabinet.emc", verbs: ["emc weergave op de plaat tonen"], wor
 Aliases { command: "cabinet.routes", verbs: ["bedraad alles", "routeer alle draden"], words: ["draadlengte", "bedrading", "kanaalvulling"] }
 Aliases { command: "export.wirecut", verbs: ["exporteer draadlijst voor machine", "exporteer draadsnijlijst"], words: ["draadsnijmachine", "adereindhulzen", "labels"] }
 Aliases { command: "export.wiring_dxf", verbs: ["exporteer bedradingsplan"], words: ["kanalen", "routes", "dxf"] }
+Aliases { command: "export.lineup_dxf", verbs: ["exporteer kastenrij"], words: ["vooraanzicht", "secties", "dxf"] }
 Aliases { command: "export.wirecut_page", verbs: ["voeg draadproductiepagina toe"], words: ["pdf", "afdrukken", "draadsnijden"] }
 Aliases { command: "wires.autopilot", verbs: ["autopilot", "vul de bedrading aan"], words: ["draaddikte", "kleur", "doorsnede", "klaar om te bouwen"] }
 Aliases { command: "view.bench", verbs: ["werkbank uitvoer", "open werkbank"], words: ["werkbank", "adereindhulzen", "etiketten", "draadsnijlijst"] }

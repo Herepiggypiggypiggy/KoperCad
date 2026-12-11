@@ -44,7 +44,7 @@ pub(crate) struct DefectsLive {
     /// differences do not name them until they are repaired.
     masked: Vec<Defect>,
     /// What the last repaired masked defect was, shown once it is gone.
-    revealed: Option<String>,
+    revealed: Vec<String>,
     /// Add form.
     kind: usize,
     target: String,
@@ -112,6 +112,11 @@ impl DefectsLive {
             }
             _ => None,
         }
+    }
+
+    /// How many defects are in the plant now: what a lesson's `faults_left` check counts.
+    pub(super) fn count(&self) -> usize {
+        self.set.defects().len()
     }
 
     /// The defect set resolved against this drawing (made when it is not yet), `None` when
@@ -227,7 +232,7 @@ impl DefectsLive {
         let t = self.since_start();
         if self.set.clear(defect) {
             if self.masked.contains(defect) {
-                self.revealed = Some(defect.label());
+                self.revealed.push(defect.label());
             }
             self.masked.retain(|d| d != defect);
             if let Some(rec) = self.rec.as_mut() {
@@ -251,7 +256,7 @@ impl DefectsLive {
             }
             self.set.clear_all();
             self.masked.clear();
-            self.revealed = None;
+            self.revealed.clear();
             self.bump();
         }
     }
@@ -837,13 +842,18 @@ fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive) {
     };
 }
 
+/// What a lesson's faults turned out to be, once each is repaired.
+fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
+    for was in &d.revealed {
+        ui.add(egui::Label::new(format!("Repaired: {was}")).wrap());
+    }
+}
+
 fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if d.set.is_empty() {
         ui.weak("No defects: the plant is as drawn.");
-        if let Some(was) = &d.revealed {
-            ui.add(egui::Label::new(format!("Repaired: {was}")).wrap());
-        }
+        repaired_rows(ui, d);
         return;
     }
     let mut repair = None;
@@ -865,6 +875,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
             }
         });
     }
+    repaired_rows(ui, d);
     if !d.any_masked() {
         for p in d.problems() {
             problem_row(ui, false, p);
