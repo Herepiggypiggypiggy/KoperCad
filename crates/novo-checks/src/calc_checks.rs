@@ -976,6 +976,22 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
                     "the start heats the rotor to {:.0} % of the allowed share of the locked-rotor withstand time",
                     o.run.as_ref().and_then(|r| r.heat_ratio).unwrap_or(0.0) * 100.0
                 ),
+                Fault::Starts => match o.heating.as_ref() {
+                    Some(h) if h.peak_c > h.limit_c => format!(
+                        "{:.0} starts per hour heat the winding to {:.0} \u{b0}C (class {} allows {:.0} \u{b0}C; about {} starts per hour fit)",
+                        h.starts_per_hour,
+                        h.peak_c,
+                        h.class.label(),
+                        h.limit_c,
+                        h.permissible.map_or_else(|| "no".to_owned(), |n| format!("{n:.0}"))
+                    ),
+                    Some(h) => format!(
+                        "{:.0} starts per hour are more than the {:.0} the plate allows",
+                        h.starts_per_hour,
+                        h.plate_max.unwrap_or(0.0)
+                    ),
+                    None => continue,
+                },
                 Fault::Spike => format!(
                     "the star-delta changeover spike reaches {:.1}x rated and steps the busbar down {:.1} % (limit {:.0} %)",
                     o.spike.as_ref().map_or(0.0, |s| s.line_x_in),
