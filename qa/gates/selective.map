@@ -33,6 +33,7 @@ assets/branding/*              @chrome Start Display
 # ---- nothing to run ----
 docs/*                         none
 handoff/*                      none
+addons/*                       none
 plans/*                        none
 *.md                           none
 LICENSE*                       none
