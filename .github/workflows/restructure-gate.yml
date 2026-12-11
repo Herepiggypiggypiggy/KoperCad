@@ -49,6 +49,17 @@ jobs:
           shared-key: linux-restructure-gate
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: scripts/gate.sh g3
+      # Nightly: the merge base of main with itself is itself, so G5 could never fail. Compare with the
+      # commit of the last successful scheduled run instead (main~1 when there is none).
+      - name: G5 base for the nightly run
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh api "repos/${{ github.repository }}/actions/workflows/restructure-gate.yml/runs?event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          if [ -z "$prev" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then prev=$(git rev-parse HEAD~1); fi
+          echo "BASE_REF=$prev" >> "$GITHUB_ENV"
+          echo "G5 base for the nightly run: $prev"
       - run: scripts/gate.sh g5
         env:
           # An output change that is meant (label on the PR) is reported but does not fail.

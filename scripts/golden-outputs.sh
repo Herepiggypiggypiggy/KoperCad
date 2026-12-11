@@ -92,7 +92,7 @@ case $mode in
       else ref=$(git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD~1); fi
       wt=$(mktemp -d); basefile=$dir/base-hashes.txt
       git worktree add -q --detach "$wt" "$ref" >&2
-      trap 'git worktree remove --force "$wt" >/dev/null 2>&1 || true; rm -rf "$dir"' EXIT
+      trap 'git worktree remove --force "$wt" >/dev/null 2>&1 || true; [ -n "$keep" ] || rm -rf "$dir"' EXIT
       echo "golden-outputs: hashing the base ${ref:0:8}" >&2
       # One target directory for both builds: only the crates that differ are rebuilt.
       tdir_all=$(cargo metadata --format-version 1 --no-deps 2>/dev/null | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
