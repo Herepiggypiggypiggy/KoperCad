@@ -228,6 +228,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "report.distribution",
+        "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
+    ),
+    (
         "terminal.custom",
         "the Place wheel (hold Q, Terminal, item 8) and tap Q (Terminals folder, or type comb, bar, chain)",
     ),
