@@ -1,0 +1,50 @@
+@title A button dropped on the breaker's output interrupts the line, it does not sit beside a wire that runs on
+@area Schematic
+# Guard for the placing-parts report: the breaker's output is wired on to N; a push button placed with its top pin on that output
+# and its bottom pin inside the wire must be in series, never shorted out by a wire that runs on past it.
+key ctrl+k
+wait 4
+text "Placing parts fast"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 12
+key q
+wait 4
+text "mcb"
+wait 6
+key Enter
+wait 6
+click_sheet 80 40
+wait 8
+key Escape
+wait 6
+key q
+wait 4
+text "pb"
+wait 6
+key Enter
+wait 6
+click_sheet 80 56
+wait 8
+key Escape
+wait 6
+key q
+wait 4
+text "coil"
+wait 6
+key Enter
+wait 6
+click_sheet 80 104
+wait 8
+key Escape
+wait 6
+wait 12
+shot interrupted-line
+# Live: with the button open the coil stays off; a wire running past the button would energise -K1.
+key shift+l
+wait 25
+shot live-button-open
+expect_scene_not "live coil on -K1"
+check_layout

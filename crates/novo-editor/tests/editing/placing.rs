@@ -549,3 +549,74 @@ fn a_device_is_not_placed_on_top_of_another_and_the_refusal_says_which() {
         Clicked::Edited
     );
 }
+
+/// The lesson page: L1 above, N below, and a breaker dropped under L1 whose
+/// output is wired straight on to N (facing pins, drawn with the drop).
+fn lesson_line() -> (Document, PageId, Editor, novo_core::SymbolId) {
+    use novo_core::{Pin, Placement, Rotation};
+    let (mut doc, page, mut editor) = setup();
+    editor.set_connect_mode(novo_editor::tool::ConnectMode::Draw);
+    doc.transact("Feeds", |tx| {
+        let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+        let n = tx.add_potential("N", PotentialKind::Neutral)?;
+        let mut bottom = Placement::at(p(80.0, 140.0));
+        bottom.rotation = Rotation::R180;
+        for (pl, pot) in [(Placement::at(p(80.0, 20.0)), l1), (bottom, n)] {
+            tx.place_symbol(
+                page,
+                potential::FEED_SYMBOL,
+                pl,
+                vec![Pin::new("1", 0.0, 8.0)],
+                SymbolRole::PotentialFeed { potential: pot },
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    editor.begin_place("iec/protection/mcb_1p", None);
+    editor.click(&mut doc, page, p(80.0, 40.0), TOL);
+    editor.leave_tool();
+    let f1 = symbol_at(&doc, page, p(80.0, 40.0));
+    // The facing wire from the breaker's output on to N.
+    let n = doc
+        .project()
+        .page_contents(page)
+        .symbols
+        .into_iter()
+        .find(|&s| doc.project().symbol(s).unwrap().placement.origin == p(80.0, 140.0))
+        .unwrap();
+    doc.transact("Wire", |tx| {
+        tx.connect(Endpoint::pin(f1, 1), Endpoint::pin(n, 0))?;
+        Ok(())
+    })
+    .unwrap();
+    (doc, page, editor, f1)
+}
+
+#[test]
+fn a_part_dropped_with_one_pin_on_a_wire_end_and_one_inside_interrupts_the_wire() {
+    // Straight under the breaker: the button's top pin lands on the breaker's
+    // output, its bottom pin inside the wire running on to N. The wire must
+    // not keep running past the button.
+    for y in [56.0, 60.0, 72.0] {
+        let (mut doc, page, mut editor, f1) = lesson_line();
+        editor.begin_place("iec/operators/pushbutton_no", None);
+        editor.click(&mut doc, page, p(80.0, y), TOL);
+        editor.leave_tool();
+        let s1 = symbol_at(&doc, page, p(80.0, y));
+        let (top, bottom) = (Endpoint::pin(s1, 0), Endpoint::pin(s1, 1));
+        let f1_out = Endpoint::pin(f1, 1);
+        assert!(connected(&doc, f1_out, top), "y = {y}: breaker to button");
+        assert!(
+            !connected(&doc, f1_out, bottom),
+            "y = {y}: a wire runs past the button and shorts it"
+        );
+        assert!(
+            doc.project()
+                .wires()
+                .all(|w| w.from != w.to && !(w.from == top && w.to == bottom)),
+            "y = {y}"
+        );
+        assert_eq!(doc.project().wires_at(bottom).count(), 1, "y = {y}");
+    }
+}

@@ -292,8 +292,9 @@ pub(crate) struct LearnState {
     /// The Reset progress button was pressed and waits for a second click.
     pub(in crate::app) confirm_reset: bool,
 
-    /// "Open finished version" is waiting for a yes: it replaces the drawing.
-    pub(in crate::app) confirm_finished: bool,
+    /// The learner's own drawing (and where it is saved) while the finished
+    /// version is open, so the card can lead back to it.
+    pub(in crate::app) my_work: Option<(Project, Option<std::path::PathBuf>)>,
     /// Lessons whose lint has errors, so they are not offered yet.
     coming: Option<BTreeSet<String>>,
     /// Controls registered so far this frame, and last frame.
@@ -363,7 +364,7 @@ impl LearnState {
             settle: None,
             confirm_reset: false,
 
-            confirm_finished: false,
+            my_work: None,
             coming: None,
             anchors: BTreeMap::new(),
             rows: BTreeMap::new(),
@@ -1256,6 +1257,20 @@ impl NovoApp {
                 let have = symbol_tag(project, symbol.id)
                     .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
                 if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
+                    // The middle of the drawn part, not its origin: the origin
+                    // is the first pin, and a click on a pin starts a wire
+                    // instead of selecting the part.
+                    let library = self
+                        .canvas
+                        .schematic_ref()
+                        .map(|v| v.editor.catalog.library());
+                    if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
+                        let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
+                        return Some(Spot::point(
+                            symbol.page,
+                            ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0),
+                        ));
+                    }
                     let o = symbol.placement.origin;
                     return Some(Spot::point(symbol.page, (o.x, o.y)));
                 }
@@ -1435,7 +1450,7 @@ impl NovoApp {
         }
         self.learn.hidden = false;
         self.learn.confirm_restart = false;
-        self.learn.confirm_finished = false;
+        self.learn.my_work = None;
         self.learn.revealed = None;
         self.learn.ticked_at = None;
         self.learn.hints_for.clear();
@@ -1519,7 +1534,6 @@ impl NovoApp {
     /// project of its own, as a lesson's sample project does. The lesson is
     /// done when it was on its last step. Returns whether it opened.
     pub(in crate::app) fn learn_open_finished(&mut self) -> bool {
-        self.learn.confirm_finished = false;
         let Some(run) = self.learn.run.as_mut() else {
             return false;
         };
@@ -1540,6 +1554,13 @@ impl NovoApp {
             "finished_project",
             &[("title", lesson.title(self.learn.lang))],
         );
+        // The learner's own drawing is kept so the card can lead back to it.
+        let mine = self.learn.my_work.take().or_else(|| {
+            self.backend
+                .document()
+                .map(|d| (d.project().clone(), self.project_path.clone()))
+        });
+        self.learn.opening = true;
         let opened = (|| -> Result<(), String> {
             let text = self
                 .learn
@@ -1561,6 +1582,7 @@ impl NovoApp {
             }
             Ok(())
         })();
+        self.learn.opening = false;
         if let Err(why) = opened {
             self.job_flag(
                 "learn.finished",
@@ -1569,9 +1591,37 @@ impl NovoApp {
                 format!("Could not open the finished version: {why}"),
                 None,
             );
+            self.learn.my_work = mine;
             return false;
         }
-        self.learn_end();
+        // The lesson stays open (its card says how to get back); only the
+        // drawing on the page changes.
+        self.learn.my_work = mine;
+        true
+    }
+
+    /// The card's Back to my work: the learner's own drawing returns.
+    pub(in crate::app) fn learn_back_to_my_work(&mut self) -> bool {
+        let Some((project, path)) = self.learn.my_work.take() else {
+            return false;
+        };
+        // The lesson stays open while the drawing is swapped.
+        self.learn.opening = true;
+        let replaced = self.backend.new_project_from(project);
+        if replaced.is_ok() {
+            self.project_path = path;
+            self.current_page = None;
+            self.document_replaced();
+            self.fix_current_page();
+        }
+        self.learn.opening = false;
+        if let Err(why) = replaced {
+            self.message(
+                Level::Warning,
+                format!("Could not return to your drawing: {why}"),
+            );
+            return false;
+        }
         true
     }
 

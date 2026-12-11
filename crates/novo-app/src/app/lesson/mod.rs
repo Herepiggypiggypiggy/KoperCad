@@ -4,6 +4,8 @@
 
 mod claims_bench_tests;
 mod claims_tests;
+#[cfg(test)]
+mod placing_parts_walk_tests;
 pub(in crate::app) mod verify_cables_tests;
 mod verify_outputs_tests;
 mod verify_terminals_tests;
