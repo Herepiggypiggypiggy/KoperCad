@@ -290,10 +290,10 @@ title = "What you have now"
 title_nl = "Wat je nu hebt"
 text = """
 Your page shows three parts in a column between L1 and N: the breaker **-F1**, the push button **-S1** and the relay coil **-K1**. Four wires join them: L1 to -F1, -F1 to -S1, -S1 to -K1 and -K1 to N. You drew none of them; they were drawn as the parts went down.
-If you would like to see the example model for this lesson, press the button on the card. Your own drawing is kept, and the card has a button back to it.
+If you would like to see the example model for this lesson, press the button on the card.
 """
 text_nl = """
 Op je pagina staan drie onderdelen onder elkaar tussen L1 en N: de automaat **-F1**, de drukknop **-S1** en de relaisspoel **-K1**. Vier draden verbinden ze: L1 met -F1, -F1 met -S1, -S1 met -K1 en -K1 met N. Je hebt er geen getekend; ze verschenen terwijl je de onderdelen neerzette.
-Wil je het voorbeeldmodel van deze les zien, druk dan op de knop op de kaart. Je eigen tekening blijft bewaard en de kaart heeft een knop om terug te gaan.
+Wil je het voorbeeldmodel van deze les zien, druk dan op de knop op de kaart.
 """
 pause = true
