@@ -1,0 +1,44 @@
+@title Multi-position terminal blocks zoomed in at 1366x768: stack levels, comb pins and clamps readable
+@area Schematic
+@sizes 1366x768
+# Issue 2667 lane 2: the blocks zoomed in, so pin names, clamps and the level colours can be read.
+click_text "New project"
+wait 20
+key q
+text tbar3
+key Return
+click_sheet 40 40
+wait 10
+key q
+text tchain3
+key Return
+click_sheet 110 40
+wait 10
+key q
+text tcomb7
+key Return
+click_sheet 40 100
+wait 10
+key q
+text tstack5
+key Return
+click_sheet 130 100
+wait 10
+key Escape
+wait 10
+click_sheet 250 40
+wait 10
+scroll 558 316 330 ctrl
+wait 15
+move_sheet 280 190
+wait 5
+shot stack-zoomed
+check_layout
+scroll 558 316 -330 ctrl
+wait 15
+scroll 392 300 330 ctrl
+wait 15
+move_sheet 280 190
+wait 5
+shot comb-zoomed
+check_layout
