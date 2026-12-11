@@ -68,12 +68,12 @@ PRESETS = {
         name="Process site (example)", plant="=PRS", ik_ka=50.0, switch="SD-3P-400A", switch_a=400,
         supply_mm2=120.0, supply_cable="CABLE-5G120",
         description="A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V "
-        "supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on "
+        "supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) and a safety relay section (one two-channel emergency stop chain per plant area, a manual reset and two redundant contactors that drop the area's control supply) (raw water and process pumps and blowers on "
         "frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own "
-        "enclosure (+CAB1 to +CAB10), sized from its parts, heat-checked and given its own cable entries and busbar; one "
+        "enclosure (+CAB1 to +CAB11), sized from its parts, heat-checked and given its own cable entries and busbar; one "
         "emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter "
         "catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths "
-        "are planning values to replace with your own. Illustration only, not a verified design.",
+        "are planning values to replace with your own. Illustration, not a safety design.",
         psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
         sections=[("+CAB2", "Raw water pumps", [VFD22(8, "Raw water pump", 48.0)]),
                   ("+CAB3", "Process pumps", [VFD22(8, "Process pump", 36.0)]),

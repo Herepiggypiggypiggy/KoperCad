@@ -6,24 +6,29 @@
 # default keymap.
 #
 #   scripts/golden-outputs.sh                       write the hashes to stdout
-#   scripts/golden-outputs.sh --check               compare with qa/gates/golden-outputs.sha256 (exit 1 on a difference)
-#   scripts/golden-outputs.sh --update              rewrite qa/gates/golden-outputs.sha256 (only for a PR that is meant to change an output)
+#   scripts/golden-outputs.sh --check               compare with the same hashes of the base commit (exit 1 on a difference)
+#   scripts/golden-outputs.sh --check --base-hashes FILE   compare with a hash file instead of building the base
 #   scripts/golden-outputs.sh --keep DIR            also leave the exported files in DIR
+#
+# There is no committed baseline any more: a committed hash file made every PR that changed an output
+# conflict with every other one. --check builds the base commit (merge base with origin/main, or BASE_REF)
+# in a temporary worktree and compares. A PR that is meant to change an output sets GOLDEN_ALLOW_CHANGE=1
+# (CI: the label `golden-outputs-change`); the differences are then printed and the check passes.
 #
 # Needs cargo, a sha256 tool (sha256sum, shasum or certutil from Git Bash) and python3 for the XLSX
 # content hash (skipped with a note when python3 is missing). No admin rights.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mode=print; keep=""
+mode=print; keep=""; basefile=""
 while [ $# -gt 0 ]; do
   case $1 in
     --check) mode=check; shift ;;
-    --update) mode=update; shift ;;
+    --update) echo "golden-outputs: --update is gone: there is no committed baseline; use --check (GOLDEN_ALLOW_CHANGE=1 for an intended change)" >&2; exit 2 ;;
+    --base-hashes) basefile=$2; shift 2 ;;
     --keep) keep=$2; shift 2 ;;
     *) echo "golden-outputs: unknown option $1" >&2; exit 2 ;;
   esac
 done
-baseline=qa/gates/golden-outputs.sha256
 if [ -z "${KOPERCAD_BIN_DIR:-}" ]; then
   tdir=$(cargo metadata --format-version 1 --no-deps 2>/dev/null | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
   tdir=${tdir//\\\\/\/}
@@ -81,8 +86,19 @@ for f in wires.csv bom.csv devices.csv devices.xlsx.content terminals.csv cables
 done
 case $mode in
   print) cat "$out" ;;
-  update) cp "$out" "$baseline"; echo "golden-outputs: wrote $baseline ($(wc -l < "$out") hashes)" >&2 ;;
   check)
-    if diff -u "$baseline" "$out" >&2; then echo "golden-outputs: all $(wc -l < "$out") outputs match $baseline"
-    else echo "golden-outputs: DIFFERENT from $baseline (a PR that only moves code must not change these)" >&2; exit 1; fi ;;
+    if [ -z "$basefile" ]; then
+      if [ -n "${BASE_REF:-}" ]; then ref=$(git rev-parse "$BASE_REF")
+      else ref=$(git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD~1); fi
+      wt=$(mktemp -d); basefile=$dir/base-hashes.txt
+      git worktree add -q --detach "$wt" "$ref" >&2
+      trap 'git worktree remove --force "$wt" >/dev/null 2>&1 || true; [ -n "$keep" ] || rm -rf "$dir"' EXIT
+      echo "golden-outputs: hashing the base ${ref:0:8}" >&2
+      # One target directory for both builds: only the crates that differ are rebuilt.
+      tdir_all=$(cargo metadata --format-version 1 --no-deps 2>/dev/null | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
+      ( cd "$wt" && CARGO_TARGET_DIR="${tdir_all:-${CARGO_TARGET_DIR:-$OLDPWD/target}}" scripts/golden-outputs.sh ) > "$basefile"
+    fi
+    if diff -u "$basefile" "$out" >&2; then echo "golden-outputs: all $(wc -l < "$out") outputs match the base"
+    elif [ "${GOLDEN_ALLOW_CHANGE:-}" = 1 ]; then echo "golden-outputs: outputs changed, allowed (GOLDEN_ALLOW_CHANGE=1)" >&2
+    else echo "golden-outputs: DIFFERENT from the base (a PR that only moves code must not change these; an intended change sets GOLDEN_ALLOW_CHANGE=1, CI label golden-outputs-change)" >&2; exit 1; fi ;;
 esac

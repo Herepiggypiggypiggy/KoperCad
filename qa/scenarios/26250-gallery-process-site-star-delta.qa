@@ -19,3 +19,23 @@ wait 40
 expect "Process s"
 shot process-site-star-delta-section
 check_layout
+key ctrl+k
+wait 6
+text Safety relay: Raw
+wait 8
+key Enter
+wait 20
+shot process-site-safety-sheet
+check_blank process-site-safety-sheet
+check_layout
+key ctrl+k
+wait 6
+text close project
+wait 8
+key Enter
+wait 30
+click_text "Open example"
+wait 15
+expect "Open process site example"
+shot examples-card-process-site
+check_layout
