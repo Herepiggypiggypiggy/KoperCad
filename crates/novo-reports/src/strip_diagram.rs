@@ -294,6 +294,7 @@ mod tests {
             wires_external: Vec::new(),
             pages: Vec::new(),
             build: String::new(),
+            block: String::new(),
             spare: false,
         }
     }
