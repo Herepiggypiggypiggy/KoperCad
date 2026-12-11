@@ -98,6 +98,7 @@ jobs:
           gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" \
             --jq '.[] | select(.head.repo.full_name == "${{ github.repository }}" and (.draft | not) and ((.labels | map(.name) | index("no-experimental")) | not)) | "\(.number)\t\(.title)"' \
             | sort -n > "$state/prs.tsv"
+          : > "$state/prs.tsv" # main-only build: no open PRs
           # Merges every open PR onto HEAD in PR order. With "check", a PR
           # whose merge stops novo-app from compiling is dropped again, so
           # one broken PR no longer takes every other PR out of the build.
