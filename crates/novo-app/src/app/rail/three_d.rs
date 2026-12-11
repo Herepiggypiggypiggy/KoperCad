@@ -68,6 +68,7 @@ pub(in crate::app) const LAYERS_FLYOUT: &[&str] = &[
     "view.3d_slotted_ducts",
     "view.3d_surfaces",
     "view.3d_duct_fill",
+    "view.3d_lineup",
     "view.3d_pins",
     "view.3d_ground_grid",
     "view.3d_flag_markers",

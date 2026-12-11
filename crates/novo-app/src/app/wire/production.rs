@@ -128,6 +128,33 @@ impl NovoApp {
         )
     }
 
+    /// Writes the front elevation of a multi-section cabinet as DXF next to the project: the
+    /// sections side by side with their tags, sizes and a dimension chain.
+    pub(in crate::app) fn export_lineup_dxf(&mut self) -> Option<PathBuf> {
+        let (dir, stem) = self.export_base()?;
+        let project = self.backend.document()?.project();
+        let Some(drawing) = novo_interop::elevation::lineup_elevation_dxf(project) else {
+            self.message(
+                Level::Info,
+                "A lineup needs two or more cabinet sections with a mounting plate",
+            );
+            return None;
+        };
+        let path = ours_or_free(
+            &dir,
+            &format!("{stem} lineup front"),
+            "dxf",
+            &self.wb.exports.sheets,
+        );
+        let text = write_dxf(&drawing);
+        self.write_production(
+            &path,
+            text.as_bytes(),
+            "lineup front view",
+            (job::LINEUP_DXF, JobRetry::LineupDxf),
+        )
+    }
+
     /// The wiring plan of the panel the Cabinet shows (Ctrl+K).
     pub(in crate::app) fn export_wiring_dxf_of_panel(&mut self) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {

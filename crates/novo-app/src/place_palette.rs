@@ -830,6 +830,11 @@ fn grid_scale(ui: &egui::Ui, rows: &[Row], symbols: &[Option<&Symbol>]) -> f32 {
 pub(crate) fn row_symbol<'l>(row: &Row, library: Option<&'l Library>) -> Option<&'l Symbol> {
     match &row.target {
         Target::Symbol(id) | Target::Child { symbol: id, .. } => library.and_then(|l| l.get(id)),
+        // A saved terminal block shows the symbol it is drawn as.
+        Target::Block(block) => library.and_then(|l| {
+            l.iter()
+                .find(|s| novo_terminals::configurator::def_of_symbol_id(&s.id) == Some(*block))
+        }),
         _ => None,
     }
 }
