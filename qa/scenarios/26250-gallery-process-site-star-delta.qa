@@ -1,8 +1,8 @@
-@title Process site example is named with ten sections, 51 motors and a PLC
+@title Process site example is named with eleven sections, 51 motors, a PLC and safety relays
 @area Examples
 @env KOPERCAD_MENU_NAMES=1
 @env KOPERCAD_QA_READ_TIMEOUT_S=300
-# The palette names the example with ten sections, 51 motors and a PLC.
+# The palette names the example with eleven sections, 51 motors, a PLC and safety relays.
 fresh
 wait 10
 open_starter_example
@@ -11,7 +11,7 @@ key ctrl+k
 wait 6
 text Open example: process site
 wait 8
-expect "ten sections, 51 motors, PLC"
+expect "eleven sections, 51 motors, PLC, safety relays"
 shot process-site-palette-label
 check_layout
 key Enter

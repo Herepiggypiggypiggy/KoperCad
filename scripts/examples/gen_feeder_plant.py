@@ -30,6 +30,10 @@ VFD22 = lambda n, name, l: (n, "vfd", name, "mpcb_5", "k_4kw", "m_22", "cable_4g
 SD11 = lambda n, name, l: (n, "stardelta", name, "mpcb25", "k25", "m_11", "cable_7g6", None, 6.0, l)
 VFD75 = lambda n, name, l: (n, "vfd", name, "mpcb25", "k25", "m_75", "cable_5g4s", "vfd_75", 6.0, l)
 
+# Feeder sections that share a safety area: its control supply is switched by that area's safety relay chain
+AREA = {"+CAB2": 1, "+CAB3": 2, "+CAB4": 3, "+CAB5": 3, "+CAB6": 4, "+CAB7": 4, "+CAB8": 4, "+CAB9": 4}
+AREA_TITLE = {1: "raw water pumps", 2: "process pumps", 3: "blower halls", 4: "mixers, conveyors and utilities"}
+
 PRESETS = {
     "ventilation-unit": dict(
         name="Ventilation unit (example)", plant="=VNT", ik_ka=10.0, switch="SD-3P-40A", switch_a=40,
@@ -79,7 +83,8 @@ PRESETS = {
                   ("+CAB7", "Conveyors", [DOL22(8, "Conveyor", 52.0)]),
                   ("+CAB8", "Fans and utilities", [DOL4(4, "Extraction fan", 32.0), DOL22(4, "Utility drive", 24.0)]),
                   ("+CAB9", "Large motors, star-delta", [SD11(3, "Compressor", 26.0)]),
-                  ("+CAB10", "PLC and I/O", "plc")]),
+                  ("+CAB10", "PLC and I/O", "plc"),
+                  ("+CAB11", "Safety relays", "safety")]),
 }
 
 
@@ -188,11 +193,21 @@ def main_sections(preset, out):
     for loc, title, groups in p["sections"]:
         s.cur = s.plant + loc
         sections.append((loc, title))
+        if groups == "safety":
+            F.safety_articles(s)
+            for area in (1, 2, 3, 4):
+                F.safety_area(s, area, AREA_TITLE[area])
+            import tomllib
+            crane = tomllib.load(open(os.path.join(HERE, "..", "..", "examples", "crane-simulation", "example.toml"), "rb"))
+            s.properties["cog:safety-relay-2ch.cog.toml"] = crane["properties"]["cog:safety-relay-2ch.cog.toml"]
+            s.properties["cog:safety-relay-2ch.cog.toml:st"] = crane["properties"]["cog:safety-relay-2ch.cog.toml:st"]
+            continue
         if groups == "plc":
             F.plc_articles(s)
             F.plc_section(s, ktags[:16])
             continue
         x1 = s.strip(1)
+        pot = f"AREA{AREA[loc]}.24V"
         mine = []
         for count, kind, name, mp, kont, motor, cab, drive, mm2m, length in groups:
             for i in range(count):
@@ -237,10 +252,10 @@ def main_sections(preset, out):
             s.device(s.tag(zone), f"Emergency stop bay {bay}", article="ESTOP-22MM-2NC")
             for j, (f, k) in enumerate(group):
                 if f[0] == "stardelta":
-                    F.star_delta_control(s, page, 40.0, n + k, zone, f[1])
+                    F.star_delta_control(s, page, 40.0, n + k, zone, f[1], pot)
                     sd.append((n + k, zone, f[1]))
                     continue
-                c = F.control_column(s, page, 40.0 + 110.0 * j, n + k, j == 0, zone, f[1])
+                c = F.control_column(s, page, 40.0 + 110.0 * j, n + k, j == 0, zone, f[1], pot)
                 F.wire_control(s, page, c, ("11", "12") if j == 0 else (f"{j + 1}1", f"{j + 1}2"))
         n += len(mine)
         feeders += mine
@@ -249,12 +264,14 @@ def main_sections(preset, out):
         cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
     for loc, title in sections:
         cab += f'\n[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\n'
-        if title != "PLC and I/O":
+        if title not in ("PLC and I/O", "Safety relays"):
             cab += "busbar_a = 250.0\n"
     s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
     write_walkthrough(out, feeders)
     if sd:
         write_star_delta_walkthrough(out, sd[0])
+    if any(g == "safety" for _, _, g in p["sections"]):
+        write_safety_walkthrough(out, feeders)
 
 
 def write_star_delta_walkthrough(out, sd):
@@ -265,6 +282,7 @@ def write_star_delta_walkthrough(out, sd):
         t=t, do="expect", check={"what": "coil", "device": dev, "on": on}, **({"note": note} if note else {}))
     op = lambda t, dev, on, note=None: dict(t=t, do="operate", device=dev, operated=on, **({"note": note} if note else {}))
     steps = [
+        op(0.2, "-S54", True, "RESET of the safety relay of the area (mixers, conveyors, utilities)"), op(0.4, "-S54", False),
         chk(0.5, f"-K{n}", False, "everything is off at rest"),
         op(1.0, f"-S{n}2", True, f"{name} START"), op(1.2, f"-S{n}2", False),
         chk(1.5, f"-K{n}", True, "mains contactor in"),
@@ -284,6 +302,37 @@ def write_star_delta_walkthrough(out, sd):
         f.write("\n")
 
 
+def write_safety_walkthrough(out, feeders):
+    """Area 1: no start without the reset, the emergency stop of the chain drops the area supply and needs a new reset."""
+    import json
+    chk = lambda t, what, dev, key, val, note=None: dict(
+        t=t, do="expect", check={"what": what, "device": dev, key: val}, **({"note": note} if note else {}))
+    op = lambda t, dev, on, note=None: dict(t=t, do="operate", device=dev, operated=on, **({"note": note} if note else {}))
+    steps = [
+        op(0.5, "-S112", True, "START without a reset"), op(0.7, "-S112", False),
+        chk(1.0, "coil", "-K11", "on", False, "the area supply is dead: nothing starts before the safety relay is reset"),
+        chk(1.0, "coil", "-K91", "on", False),
+        op(1.5, "-S51", True, "RESET"), op(1.7, "-S51", False),
+        chk(2.0, "coil", "-K91", "on", True, "the relay is active: both safety contactors pull in"),
+        chk(2.0, "coil", "-K92", "on", True),
+        op(2.5, "-S112", True, f"{feeders[0][1]} START"), op(2.7, "-S112", False),
+        chk(3.0, "coil", "-K11", "on", True, "the feeder runs on the area supply"),
+        op(3.5, "-S41", True, "emergency stop 1 of the chain"),
+        chk(4.0, "coil", "-K91", "on", False, "the relay drops both safety contactors"),
+        chk(4.0, "coil", "-K92", "on", False),
+        chk(4.0, "coil", "-K11", "on", False, "and the area supply with them"),
+        op(4.5, "-S41", False, "emergency stop released"),
+        chk(5.0, "coil", "-K91", "on", False, "releasing it does not close the chain: a reset is needed"),
+    ]
+    doc = dict(format=1, name="Safety relay chain",
+               description="The safety relay of the raw water area needs a reset before the area supply is live; an emergency stop "
+                           "of the chain drops both safety contactors and the area supply, and releasing it needs a new reset.",
+               tail=0.5, steps=steps)
+    with open(os.path.join(out, "walkthroughs", "safety-chain.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
+
+
 def write_walkthrough(out, feeders):
     """A walk-through the example gate runs in the simulation: start, seal-in, stop and bay emergency stop."""
     import json
@@ -292,6 +341,7 @@ def write_walkthrough(out, feeders):
         t=t, do="expect", check={"what": what, "device": dev, key: val}, **({"note": note} if note else {}))
     op = lambda t, dev, on, note=None: dict(t=t, do="operate", device=dev, operated=on, **({"note": note} if note else {}))
     steps = [
+        op(0.2, "-S51", True, "RESET of the raw water safety relay (area 1)"), op(0.4, "-S51", False),
         chk(0.5, "coil", f"-K{first}", "on", False, "everything is off at rest"),
         op(1.0, f"-S{first}2", True, f"{feeders[0][1]} START"), op(1.2, f"-S{first}2", False),
         chk(1.5, "coil", f"-K{first}", "on", True, "sealed in after the button is released"),

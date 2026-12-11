@@ -2147,6 +2147,154 @@ tag = "=PRS+CAB10-B12"
 description = "Blower air flow"
 article = "TRANSMITTER-420MA"
 
+[[device]]
+tag = "=PRS+CAB11-K1"
+description = "Safety relay raw water pumps"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=PRS+CAB11-S41"
+description = "Emergency stop 1 raw water pumps"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S42"
+description = "Emergency stop 2 raw water pumps"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S51"
+description = "Reset raw water pumps"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB11-K91"
+description = "Safety contactor A raw water pumps"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-K92"
+description = "Safety contactor B raw water pumps"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-H1"
+description = "Safety circuit open raw water pumps"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB11-K2"
+description = "Safety relay process pumps"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=PRS+CAB11-S43"
+description = "Emergency stop 1 process pumps"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S44"
+description = "Emergency stop 2 process pumps"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S52"
+description = "Reset process pumps"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB11-K93"
+description = "Safety contactor A process pumps"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-K94"
+description = "Safety contactor B process pumps"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-H2"
+description = "Safety circuit open process pumps"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB11-K3"
+description = "Safety relay blower halls"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=PRS+CAB11-S45"
+description = "Emergency stop 1 blower halls"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S46"
+description = "Emergency stop 2 blower halls"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S53"
+description = "Reset blower halls"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB11-K95"
+description = "Safety contactor A blower halls"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-K96"
+description = "Safety contactor B blower halls"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-H3"
+description = "Safety circuit open blower halls"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB11-K4"
+description = "Safety relay mixers, conveyors and utilities"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=PRS+CAB11-S47"
+description = "Emergency stop 1 mixers, conveyors and utilities"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S48"
+description = "Emergency stop 2 mixers, conveyors and utilities"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB11-S54"
+description = "Reset mixers, conveyors and utilities"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PRS+CAB11-K97"
+description = "Safety contactor A mixers, conveyors and utilities"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-K98"
+description = "Safety contactor B mixers, conveyors and utilities"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PRS+CAB11-H4"
+description = "Safety circuit open mixers, conveyors and utilities"
+article = "LAMP-22MM-RED-24V"
+
 [[card]]
 tag = "=PRS+CAB10-A2"
 description = "Digital input card 1: pump running"

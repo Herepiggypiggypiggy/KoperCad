@@ -328,6 +328,26 @@ name = "52"
 title = "Analog inputs"
 structure = "=PRS+CAB10"
 
+[[page]]
+name = "53"
+title = "Safety relay: raw water pumps"
+structure = "=PRS+CAB11"
+
+[[page]]
+name = "54"
+title = "Safety relay: process pumps"
+structure = "=PRS+CAB11"
+
+[[page]]
+name = "55"
+title = "Safety relay: blower halls"
+structure = "=PRS+CAB11"
+
+[[page]]
+name = "56"
+title = "Safety relay: mixers, conveyors and utilities"
+structure = "=PRS+CAB11"
+
 [[strip]]
 tag = "=PRS+CAB1-X0"
 blocks = 5
@@ -371,3 +391,48 @@ blocks = 3
 [[strip]]
 tag = "=PRS+CAB10-X1"
 blocks = 24
+
+[properties]
+"cog:safety-relay-2ch.cog.toml" = '''# For the built-in "Safety relay, 2-channel" symbol: two input channels, a monitored start on S34.
+[behavior]
+kind = "plc_program"
+program = "safety-relay-2ch.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["S11", "S12"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["S21", "S22"]] }
+"%IX0.3" = { sense = "powered", terminals = ["S34", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"], ["23", "24"], ["33", "34"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["41", "42"]], rest = "closed" }
+'''
+"cog:safety-relay-2ch.cog.toml:st" = '''(* Two-channel safety relay with monitored start on S34. Simulation aid, not a safety function. *)
+PROGRAM SafetyRelay2ch
+VAR
+    supply_ok   AT %IX0.0 : BOOL;
+    channel_1   AT %IX0.1 : BOOL;
+    channel_2   AT %IX0.2 : BOOL;
+    start_input AT %IX0.3 : BOOL;
+    safety_on   AT %QX0.0 : BOOL;
+    monitor_on  AT %QX0.1 : BOOL;
+    ready       : BOOL;
+    armed       : BOOL := FALSE;
+    active      : BOOL := FALSE;
+END_VAR
+
+ready := supply_ok AND channel_1 AND channel_2;
+
+IF NOT ready THEN
+    active := FALSE;
+ELSIF armed AND start_input THEN
+    active := TRUE;
+END_IF;
+
+armed := ready AND NOT start_input;
+
+safety_on := active;
+monitor_on := NOT active;
+END_PROGRAM
+'''

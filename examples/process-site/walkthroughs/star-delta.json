@@ -5,6 +5,19 @@
   "tail": 0.5,
   "steps": [
     {
+      "t": 0.2,
+      "do": "operate",
+      "device": "-S54",
+      "operated": true,
+      "note": "RESET of the safety relay of the area (mixers, conveyors, utilities)"
+    },
+    {
+      "t": 0.4,
+      "do": "operate",
+      "device": "-S54",
+      "operated": false
+    },
+    {
       "t": 0.5,
       "do": "expect",
       "check": {
