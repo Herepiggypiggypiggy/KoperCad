@@ -23,6 +23,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "lader",
         ],
     ),
+    nl(
+        "terminal.custom",
+        &["eigen klem"],
+        &["klemmenblok", "verdeelklem", "kam", "meerniveau", "brug"],
+    ),
     nl("tool.connect", &[], &["verbinden", "draad"]),
     nl(
         "wire.mode",
