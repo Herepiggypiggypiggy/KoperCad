@@ -117,6 +117,96 @@ loss_w = 0.0
 generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
 
+[[article]]
+id = "PLC-CPU-24VDC"
+description = "PLC CPU 24 V DC, Ethernet, serial fieldbus"
+size = [45.0, 100.0, 75.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MCB-1P-C2-DC"
+description = "Miniature circuit breaker 1 pole, C 2 A, 24 V DC"
+size = [18.0, 90.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 1.0
+rated_current_a = 2.0
+
+[[article]]
+id = "FLOAT-NC-10M"
+description = "Float switch, 1 NC, 10 m cable"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "PS-NC-6BAR"
+description = "Pressure switch 0.5 to 6 bar, 1 NC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "FLOW-SWITCH-NC"
+description = "Flow switch, 1 NC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "TRANSMITTER-420MA"
+description = "Process transmitter 4 to 20 mA, 2 wire, 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "VALVE-SOLENOID-24V"
+description = "Solenoid valve coil 24 V DC, 3 W"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "LAMP-22MM-RED-24V"
+description = "Signal lamp 22 mm, red, 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
 [[device]]
 tag = "=PRS+CAB1-Q0"
 description = "Main switch 400 A"
@@ -1936,6 +2026,166 @@ article = "ESTOP-22MM-2NC"
 tag = "=PRS+CAB9-S22"
 description = "Emergency stop bay 22"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB10-Q101"
+description = "24 V branch: CPU"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PRS+CAB10-Q102"
+description = "24 V branch: inputs"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PRS+CAB10-Q103"
+description = "24 V branch: outputs"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PRS+CAB10-A1"
+description = "PLC CPU"
+article = "PLC-CPU-24VDC"
+
+[[device]]
+tag = "=PRS+CAB10-B1"
+description = "Raw water tank low"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PRS+CAB10-B2"
+description = "Process tank low"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PRS+CAB10-B3"
+description = "Process tank high"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PRS+CAB10-B4"
+description = "Header pressure low"
+article = "PS-NC-6BAR"
+
+[[device]]
+tag = "=PRS+CAB10-B5"
+description = "Blower air pressure"
+article = "PS-NC-6BAR"
+
+[[device]]
+tag = "=PRS+CAB10-B6"
+description = "Raw water flow"
+article = "FLOW-SWITCH-NC"
+
+[[device]]
+tag = "=PRS+CAB10-B7"
+description = "Process flow"
+article = "FLOW-SWITCH-NC"
+
+[[device]]
+tag = "=PRS+CAB10-B8"
+description = "Sump high"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PRS+CAB10-Y1"
+description = "Dosing valve 1"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PRS+CAB10-Y2"
+description = "Dosing valve 2"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PRS+CAB10-Y3"
+description = "Dosing valve 3"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PRS+CAB10-Y4"
+description = "Dosing valve 4"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PRS+CAB10-H1"
+description = "Raw water alarm"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB10-H2"
+description = "Process alarm"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB10-H3"
+description = "Blower alarm"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB10-H4"
+description = "Common fault"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PRS+CAB10-B9"
+description = "Raw water level"
+article = "TRANSMITTER-420MA"
+
+[[device]]
+tag = "=PRS+CAB10-B10"
+description = "Process tank level"
+article = "TRANSMITTER-420MA"
+
+[[device]]
+tag = "=PRS+CAB10-B11"
+description = "Header pressure"
+article = "TRANSMITTER-420MA"
+
+[[device]]
+tag = "=PRS+CAB10-B12"
+description = "Blower air flow"
+article = "TRANSMITTER-420MA"
+
+[[card]]
+tag = "=PRS+CAB10-A2"
+description = "Digital input card 1: pump running"
+channels = "DI16"
+order = "PLC-DI16-24VDC"
+part_description = "Digital input card, 16 channels, 24 V DC"
+loss_w = 2.0
+station = ""
+slot = 1
+
+[[card]]
+tag = "=PRS+CAB10-A3"
+description = "Digital input card 2: field switches"
+channels = "DI8"
+order = "PLC-DI8-24VDC"
+part_description = "Digital input card, 8 channels, 24 V DC"
+loss_w = 1.5
+station = ""
+slot = 2
+
+[[card]]
+tag = "=PRS+CAB10-A4"
+description = "Digital output card"
+channels = "DQ8"
+order = "PLC-DQ8-24VDC"
+part_description = "Digital output card, 8 channels, 24 V DC, 0.5 A"
+loss_w = 3.0
+station = ""
+slot = 3
+
+[[card]]
+tag = "=PRS+CAB10-A5"
+description = "Analog input card"
+channels = "AI4"
+order = "PLC-AI4-420MA"
+part_description = "Analog input card, 4 channels, 4 to 20 mA"
+loss_w = 2.0
+station = ""
+slot = 4
 
 [[cable_part]]
 tag = "=PRS-W0"

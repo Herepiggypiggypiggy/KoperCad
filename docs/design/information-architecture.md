@@ -5,11 +5,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | Home | Count |
 | --- | --- |
 | menu | 177 |
-| rail | 89 |
-| centre | 104 |
-| drawer toolbar | 15 |
+| rail | 90 |
+| centre | 106 |
+| drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 14 |
+| palette only | 16 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -43,6 +43,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `proposal.accept` | Accept proposal | Draw | Enter |
 | `proposal.accept_all` | Accept all proposals | Draw |  |
 | `proposal.next` | Next proposal | Keys | Tab |
+| `terminal.custom` | Custom terminal | Keys |  |
 | `tool.cable` | Cable | Draw | C |
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
@@ -93,6 +94,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.renumber` | Renumber terminals | Terminals drawer |  |
 | `terminal.reset_pe` | Reset PE override | Terminal right-click menu |  |
 | `terminal.restore_declined` | Restore declined terminal proposals | Terminals drawer |  |
+| `terminal.set_block` | Set terminal block | Terminals drawer |  |
 | `terminal.set_jumper` | Set terminal jumper number | Terminals drawer |  |
 | `terminal.set_kind` | Set terminal kind | Terminals drawer |  |
 | `terminal.set_level` | Set terminal level | Terminals drawer |  |
@@ -124,6 +126,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.handover` | Export handover package (folder) | File › Export |  |
 | `export.kitting` | Export kitting list (PDF) | File › Export |  |
 | `export.labels` | Export label sheets (PDF) | File › Export |  |
+| `export.lineup_dxf` | Export cabinet lineup front view as DXF | File › Export |  |
 | `export.pdf` | Export PDF | File › Export |  |
 | `export.pdf_options` | Export PDF with options... | File › Export |  |
 | `export.pdf_page` | Export this page as PDF | File › Export |  |
@@ -181,13 +184,13 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_crane` | Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control) | File › Templates and examples |  |
 | `file.example_crane_sim` | Open example: crane simulation (hoist, bridge and crab run from the circuit) | File › Templates and examples |  |
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
-| `file.example_hoist_basic` | Open example: hoist (small, one hoist with brake and limits) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
 | `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
+| `file.example_hoist_basic` | Open example: hoist (small, one hoist with brake and limits) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
-| `file.example_process_site` | Open example: process site (very large, nine sections, 51 motors, drives) | File › Templates and examples |  |
+| `file.example_process_site` | Open example: process site (very large, ten sections, 51 motors, PLC, drives) | File › Templates and examples |  |
 | `file.example_pump` | Open example: pump station | File › Templates and examples |  |
 | `file.example_site` | Open example: site cabinet (largest, seven sections, 36 motors) | File › Templates and examples |  |
 | `file.example_starter` | Open example: motor starter | File › Templates and examples |  |
@@ -309,6 +312,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.cables` | Cable diagram | Reports |  |
 | `report.cutlist` | Cut list | Reports |  |
 | `report.devices` | Device list | Reports |  |
+| `report.distribution` | Terminal distribution | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |
@@ -354,6 +358,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.3d_hide` | Hide the selection in 3D | 3D tools | Ctrl+H |
 | `view.3d_hints` | Show or hide the mouse and key hints in 3D | View › 3D display |  |
 | `view.3d_isolate` | Isolate the selection in 3D | 3D tools | Ctrl+I |
+| `view.3d_lineup` | Show all cabinet sections side by side in 3D | 3D tools |  |
 | `view.3d_measure` | Measure distances in 3D | 3D tools |  |
 | `view.3d_missing_data` | Mark devices without part data in 3D | 3D tools |  |
 | `view.3d_move` | Move mode in 3D: drag devices, rails and ducts | 3D tools |  |

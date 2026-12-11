@@ -123,6 +123,9 @@ impl NovoApp {
                 let a = novo_canvas::text_audit::audit(s.scene());
                 json!({
                     "labels": a.labels,
+                    // How often each short text (a pin name such as `1g`) is drawn, as tokens
+                    // for `expect_scene`: `text 1g x1`.
+                    "texts_drawn": short_texts_drawn(s.scene()),
                     // How often each device tag is drawn, as tokens for `expect_scene` (a
                     // quote cannot be typed in a scenario): `drawn -K1 x1`.
                     "tags_drawn": symbols
@@ -474,4 +477,19 @@ impl NovoApp {
         }
         dump
     }
+}
+
+/// How often each short text (a pin name such as `1g`) is drawn, as
+/// `text 1g x1` tokens for `expect_scene`.
+fn short_texts_drawn(scene: &novo_canvas::Scene) -> Vec<String> {
+    let mut counts = std::collections::BTreeMap::<&str, usize>::new();
+    for l in scene.iter().flat_map(|(_, it)| it.labels.iter()) {
+        if l.text.chars().count() <= 6 {
+            *counts.entry(l.text.as_str()).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .map(|(t, n)| format!("text {t} x{n}"))
+        .collect()
 }

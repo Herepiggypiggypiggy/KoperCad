@@ -93,6 +93,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["klemniveau", "niveau", "etage", "klemmenstrook"],
     ),
     nl(
+        "terminal.set_block",
+        &[],
+        &[
+            "klemblok",
+            "meerpolige klem",
+            "verdeelblok",
+            "klemmenstrook",
+        ],
+    ),
+    nl(
         "terminal.set_jumper",
         &[],
         &["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"],

@@ -607,6 +607,11 @@ pub const TABLE: &[Presentation] = &[
         "Set terminal level",
     ),
     row(
+        "terminal.set_block",
+        d(&drawn::TERMINAL),
+        "Set terminal block",
+    ),
+    row(
         "terminal.set_jumper",
         d(&drawn::BRIDGE),
         "Set jumper number",
@@ -1042,6 +1047,11 @@ pub const TABLE: &[Presentation] = &[
         "report.terminals",
         d(&drawn::TERMINAL_STRIP),
         "Terminal diagram",
+    ),
+    row(
+        "report.distribution",
+        d(&drawn::TERMINAL_STRIP),
+        "Terminal distribution",
     ),
     row("report.cables", d(&drawn::CABLE), "Cable diagram"),
     row("report.cutlist", d(&drawn::DIN_RAIL), "Cut list"),
