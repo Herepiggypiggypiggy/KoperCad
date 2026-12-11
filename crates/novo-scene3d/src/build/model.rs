@@ -443,6 +443,11 @@ const TRANSIT_Z_MM: f32 = 25.0;
 /// Raw ids of transit wires start here, clear of every section's own wire ids.
 const TRANSIT_ID_BASE: u64 = 1 << 50;
 /// Wires of one pair of sections lie this far apart, in multiples of the wire diameter.
+/// Drawn much thicker than the wire itself: the lineup is metres wide, a true 3 mm wire would be
+/// under a pixel.
+const TRANSIT_DIAMETER_MM: f32 = 14.0;
+/// Blue, so a wire between sections is told from the plate wires.
+const TRANSIT_TINT: [u8; 3] = [70, 170, 255];
 const TRANSIT_LANE: f32 = 2.2;
 
 /// Draws the connections between sections that the wiring engine routed through the side walls
@@ -467,7 +472,7 @@ fn transit_wires(
         chain.push(b);
         let toward_higher = b > a;
         let n = lane.entry((a.min(b), a.max(b))).or_default();
-        let dz = *n as f32 * TRANSIT_LANE * super::WIRE_DIAMETER_MM as f32;
+        let dz = *n as f32 * TRANSIT_LANE * TRANSIT_DIAMETER_MM;
         *n += 1;
         let mut points = Vec::new();
         let last = chain.len() - 1;
@@ -519,8 +524,8 @@ fn transit_wires(
         l.scene.wires.push(crate::scene::Wire {
             id: ItemId::new(ItemKind::Wire, TRANSIT_ID_BASE + conn),
             points,
-            radius: (super::WIRE_DIAMETER_MM / 2.0) as f32,
-            tint: None,
+            radius: TRANSIT_DIAMETER_MM / 2.0,
+            tint: Some(TRANSIT_TINT),
             stripe: None,
             mark: Mark::None,
             label: None,

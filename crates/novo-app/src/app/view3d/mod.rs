@@ -733,6 +733,10 @@ impl NovoApp {
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
                 mode.built_duct_fill = mode.controls.duct_fill;
+                // Switching the lineup on or off shows a different extent: frame all of it.
+                if mode.built_lineup != want_lineup {
+                    mode.pending = Some(Pending::FitScene);
+                }
                 mode.built_lineup = want_lineup;
                 mode.lineup = bundle.sections;
                 mode.stats.build = Build {
