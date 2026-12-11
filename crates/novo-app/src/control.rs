@@ -925,6 +925,12 @@ impl Control {
                                 Some("up") => &[false],
                                 _ => &[true, false],
                             };
+                            // A held key keeps its modifiers down (`key_down shift+up` is Shift held
+                            // with Up), as a real keyboard reports them: apps that read the held
+                            // modifiers (not the key event) see them; `key_up` lets them go.
+                            if req.get("phase").and_then(Value::as_str) == Some("down") {
+                                steps.push_back(Step::Events(vec![Event::ModifiersChanged(m)]));
+                            }
                             for &pressed in phases {
                                 steps.push_back(Step::Events(vec![Event::Key {
                                     key,
@@ -933,6 +939,11 @@ impl Control {
                                     repeat: false,
                                     modifiers: m,
                                 }]));
+                            }
+                            if req.get("phase").and_then(Value::as_str) == Some("up") {
+                                steps.push_back(Step::Events(vec![Event::ModifiersChanged(
+                                    Modifiers::NONE,
+                                )]));
                             }
                         }
                         None => return fail(format!("unknown key `{chord}`")),
