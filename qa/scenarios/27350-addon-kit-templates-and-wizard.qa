@@ -1,0 +1,75 @@
+@title Add-on kit: its templates show under Templates and examples, a template opens its wizard and the answers make the project
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Add-on API 3 content kinds (docs/design/addons.md, Content): qa/fixtures/addons/src/kit-demo carries
+# a wizard, two templates and a parts file. Main has no such cards, so this fails there.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+answer_dialog qa/fixtures/addons/kit-demo-0.1.0.kcaddon
+click_text "Install from file..."
+wait 10
+expect "Kit demo"
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+expect "Kit demo"
+shot installed
+check_layout
+key Escape
+wait 4
+# The templates are in the Start centre, under the add-on's name, and in Ctrl K.
+key ctrl+k
+wait 6
+text overhead crane kit
+wait 8
+expect "New from template: Overhead crane (kit demo)"
+shot ctrl-k-template
+key Escape
+wait 4
+# The floating manager's close button, then File > Templates and examples.
+click 966 50
+wait 4
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+expect "Kit demo"
+expect "Overhead crane (kit demo)"
+expect "Three pumps on drives (kit demo)"
+shot start-cards
+check_layout
+click_text "Overhead crane (kit demo)"
+wait 10
+expect "Hoist units"
+expect "From Kit demo"
+shot wizard
+check_layout
+click_text "Frequency drive"
+wait 4
+shot wizard-answered
+click_text "Create project"
+wait 40
+shot project-made
+expect "Incoming su"
+check_layout
+# The add-on's part is labelled as the add-on's own data: Parts window > File line.
+key ctrl+k
+text Parts
+wait 10
+key Return
+wait 20
+text KIT-HOIST
+wait 12
+key Down
+wait 8
+expect "Add-on: Kit demo"
+shot part-source-line
+check_layout

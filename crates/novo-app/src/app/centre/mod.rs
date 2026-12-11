@@ -648,7 +648,12 @@ impl NovoApp {
     ) {
         let groups = visible(state.kind, &state.query);
         if groups.is_empty() {
-            self.centre_tiles(ui, state, run);
+            // Add-on templates that match are shown on their own; else the usual empty note.
+            let width = ui.available_width() - 10.0;
+            let shown = self.start_addon_cards(ui, &state.query, (1, width, 56.0));
+            if shown == 0 {
+                self.centre_tiles(ui, state, run);
+            }
             return;
         }
         if let Some(picked) = state.selected {
@@ -658,6 +663,8 @@ impl NovoApp {
         let width = ui.available_width() - 10.0;
         let counts: Vec<usize> = groups.iter().map(|(_, rows)| rows.len()).collect();
         let (columns, card) = start_preview::grid(width, height, &counts, gap);
+        let mut addon_cards_done = false;
+        let grid_card = (columns, card, start_preview::card_height(card));
         for (section, rows) in groups {
             ui.add_space(8.0);
             ui.label(egui::RichText::new(section.name).strong());
@@ -672,6 +679,14 @@ impl NovoApp {
                 });
                 ui.add_space(gap);
             }
+            // Templates of running add-ons follow the program's own, one section per add-on.
+            if section.name == "Templates" {
+                addon_cards_done = true;
+                self.start_addon_cards(ui, &state.query, grid_card);
+            }
+        }
+        if !addon_cards_done {
+            self.start_addon_cards(ui, &state.query, grid_card);
         }
     }
 

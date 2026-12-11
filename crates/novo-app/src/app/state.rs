@@ -130,6 +130,8 @@ pub(super) enum Leaving {
     CraneTemplate,
     PumpTemplate,
     MccTemplate,
+    /// A template an add-on brings, by its full id (`addon.<id>.template.<id>`).
+    AddonTemplate(String),
     Practice,
     /// Open this lesson's sample project and start the lesson.
     Lesson(String),
