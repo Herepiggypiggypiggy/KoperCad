@@ -145,6 +145,8 @@ expect_not "Back to my work"
 expect "Open finished version"
 expect "Done"
 expect_scene_not "Finished: Placing parts fast"
+# The learner's own drawing is back (its name, not the example's).
+expect_scene "Lesson: Placing parts fast"
 expect_scene "-F1"
 expect_scene "-S1"
 expect_scene "-K1"

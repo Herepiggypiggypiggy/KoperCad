@@ -1113,6 +1113,10 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     let mine = d.doc().project().info().name.clone();
     assert!(!mine.starts_with("Finished:"), "{mine}");
     assert!(!d.app.card().unwrap().viewing_finished);
+    // The card's two new words are translated (the Learn window has no language switch yet).
+    d.app.learn.lang = novo_learn::Lang::Nl;
+    assert_eq!(d.app.learn.say("back_to_mine"), "Terug naar mijn werk");
+    assert_eq!(d.app.learn.say("open_finished"), "Afgeronde versie openen");
 }
 
 #[test]
