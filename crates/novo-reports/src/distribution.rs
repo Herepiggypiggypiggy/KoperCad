@@ -59,6 +59,12 @@ impl Report for TerminalDistribution {
         model_dependencies()
     }
 
+    /// An alternate view of the strips: its page is added by hand, so a
+    /// project's default pages stay as they were.
+    fn proposed_by_default(&self) -> bool {
+        false
+    }
+
     fn generate(&self, project: &Project) -> ReportOutput {
         let mut strips: Vec<_> = project
             .devices()
