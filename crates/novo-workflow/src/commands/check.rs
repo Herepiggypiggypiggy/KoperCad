@@ -67,6 +67,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.distribution",
+            "Terminal distribution",
+            "View",
+            &[
+                "alternate view",
+                "power distribution",
+                "potentials",
+                "free positions",
+                "blocks",
+                "combs",
+            ],
+            Needs::Project,
+        ),
+        &["terminal distribution"],
+    ),
+    verb(
+        cmd(
             "report.cables",
             "Cable diagram",
             "View",
