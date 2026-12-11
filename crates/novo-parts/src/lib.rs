@@ -189,3 +189,8 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
+
+/// Wall-clock budget helper shared with the integration tests (`tests/common`).
+#[cfg(test)]
+#[path = "../tests/common/speed.rs"]
+mod speed;

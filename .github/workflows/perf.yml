@@ -20,6 +20,7 @@ on:
       - "crates/novo-routing/**"
       - "crates/novo-xref/**"
       - "crates/novo-pdf/**"
+      - "crates/novo-parts/**"
       - "crates/novo-scene3d/**"
       - "crates/novo-tests/**"
       - ".github/workflows/perf.yml"
@@ -61,6 +62,14 @@ jobs:
           cargo run --release -p novo-tests --example scale_bench --
           --size large --budget --out scale-bench.md
           --only generate,save,open,search,page,edit,undo,autosave,number,design,report,autopilot,xref,pdf,route,3d,netlist
+      # The part catalog's wall-clock tests: strict release limits here, loose debug
+      # limits (best of five runs) in the ordinary test job.
+      - name: Part catalog speed budgets (release)
+        run: >
+          cargo test --release -p novo-parts --lib --test schema_v2 --test fit
+          --test browser_rows --test assign_kind --
+          cadmatch::tests bmecat::tests schema_v2 quickly fast reasonable
+          five_thousand_rows
       - uses: actions/upload-artifact@v4
         if: always()
         with:
