@@ -260,11 +260,17 @@ fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclus
 
 pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
     widgets::section_label(ui, "Safe distance and safe stop (estimate)");
+    // After a run the inputs fold, so Run and the result stay in view in a docked window.
+    let fold = if s.measured.is_some() {
+        "safe_stop_ran"
+    } else {
+        "safe_stop"
+    };
     novo_theme::kit::sim_section(
         ui,
-        "safe_stop",
+        fold,
         novo_theme::kit::SimSection::Setup,
-        true,
+        s.measured.is_none(),
         |ui| {
             ui.horizontal(|ui| {
                 ui.label("Drive stop");
@@ -364,65 +370,42 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
             });
         },
     );
-    novo_theme::kit::sim_section(
-        ui,
-        "safe_stop",
-        novo_theme::kit::SimSection::Run,
-        true,
-        |ui| {
-            let out = novo_theme::kit::sim_run_bar(
-                ui,
-                "Run",
-                None,
-                None,
-                novo_theme::kit::SimRunState::Idle,
-            );
-            if out.run {
-                s.measured = stopping_sim::measure(&HoistRun {
-                    mass_kg: s.hoist.mass_kg,
-                    speed_rpm: s.hoist.speed_rpm,
-                    lowering: s.hoist.lowering,
-                    brake_nm: s.hoist.brake_nm,
-                    brake_delay_s: s.hoist.brake_delay_s,
-                    sto: s.function == Function::Sto,
-                });
-                s.use_sim = s.measured.is_some();
-            }
-        },
-    );
-    novo_theme::kit::sim_section(
-        ui,
-        "safe_stop",
-        novo_theme::kit::SimSection::Result,
-        true,
-        |ui| {
-            let palette = crate::theme::ui_palette();
-            for (ok, line) in s.lines() {
-                ui.colored_label(if ok { palette.success } else { palette.error }, line);
-            }
-            ui.weak("Planning values: confirm in licensed editions");
-            if ui.button("Copy as text").clicked() {
-                *copy = Some(
-                    s.lines()
-                        .into_iter()
-                        .map(|(_, l)| l)
-                        .collect::<Vec<_>>()
-                        .join("\n"),
-                );
-            }
-        },
-    );
-    novo_theme::kit::sim_section(
-        ui,
-        "safe_stop",
-        novo_theme::kit::SimSection::Display,
-        true,
-        |ui| {
-            ui.add_enabled_ui(s.measured.is_some(), |ui| {
-                novo_theme::kit::switch(ui, &mut s.use_sim, "Use for the distance");
+    novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Run, true, |ui| {
+        let out =
+            novo_theme::kit::sim_run_bar(ui, "Run", None, None, novo_theme::kit::SimRunState::Idle);
+        if out.run {
+            s.measured = stopping_sim::measure(&HoistRun {
+                mass_kg: s.hoist.mass_kg,
+                speed_rpm: s.hoist.speed_rpm,
+                lowering: s.hoist.lowering,
+                brake_nm: s.hoist.brake_nm,
+                brake_delay_s: s.hoist.brake_delay_s,
+                sto: s.function == Function::Sto,
             });
-        },
-    );
+            s.use_sim = s.measured.is_some();
+        }
+    });
+    novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Result, true, |ui| {
+        let palette = crate::theme::ui_palette();
+        for (ok, line) in s.lines() {
+            ui.colored_label(if ok { palette.success } else { palette.error }, line);
+        }
+        ui.weak("Planning values: confirm in licensed editions");
+        if ui.button("Copy as text").clicked() {
+            *copy = Some(
+                s.lines()
+                    .into_iter()
+                    .map(|(_, l)| l)
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            );
+        }
+    });
+    novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Display, true, |ui| {
+        ui.add_enabled_ui(s.measured.is_some(), |ui| {
+            novo_theme::kit::switch(ui, &mut s.use_sim, "Use for the distance");
+        });
+    });
 }
 
 #[cfg(test)]
