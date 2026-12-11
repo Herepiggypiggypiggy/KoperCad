@@ -13,6 +13,6 @@ wait 15
 click_text "Motor starters"
 wait 10
 shot starting
-expect "closed transition"
+expect "(closed transition)"
 expect "Changeover to delta"
 check_layout
