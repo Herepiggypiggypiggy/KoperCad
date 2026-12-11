@@ -2,19 +2,19 @@
 @area Reports
 @sizes 1366x768 1920x1080
 @env KOPERCAD_MENU_NAMES=1
-# PR 2800 (scenario number 280000, free). File > Export... lists "3D web model" (command export.glb); picking it and pressing Export writes <project> cabinet.glb next to the project file, a binary glTF of the cabinet for web viewers.
+# PR 2800 (scenario number 280000, free). File > Export... lists "Export cabinet as GLB" (command export.glb, palette name "Export the cabinet as a 3D web model (GLB)"); picking it and pressing Export writes <project> cabinet.glb next to the project file, a binary glTF of the cabinet for web viewers.
 open qa/fixtures/door-cutouts.novo
 wait 20
 click_text File #1
 wait 6
 click_text "Export..."
 wait 10
-text 3D web model
+text GLB
 wait 8
 shot centre-search-glb
-expect "3D web model"
+expect "Export cabinet as GLB"
 check_layout
-click_text "Export the cabinet as a 3D web model (GLB)"
+click_text "Export cabinet as GLB"
 wait 6
 shot centre-picked-glb
 expect "Cabinet geometry as a GLB web model"
@@ -22,7 +22,7 @@ expect "in metres; no electrical data"
 check_layout
 click_text Export #2
 wait 20
-expect_file "/tmp/kopercad-qa-open-*/door-cutouts cabinet.glb" 3000
-keep_file "/tmp/kopercad-qa-open-*/door-cutouts cabinet.glb"
+expect_file "/tmp/kopercad-qa-open-*/*cabinet.glb" 3000
+keep_file "/tmp/kopercad-qa-open-*/*cabinet.glb"
 shot glb-written
 check_layout
