@@ -36,6 +36,17 @@ pub(super) mod content;
 pub(in crate::app) mod look;
 mod panel_widgets;
 
+/// A cog an add-on carries: the model and its program, as the add-on package holds them.
+#[derive(Clone)]
+pub(in crate::app) struct AddonCog {
+    /// The add-on's name, as people read it.
+    pub(in crate::app) addon_name: String,
+    /// File name of the model (`name.cog.toml`), as the cogs folder would hold it.
+    pub(in crate::app) file: String,
+    pub(in crate::app) toml: String,
+    pub(in crate::app) st: String,
+}
+
 /// Everything the program keeps about add-ons while it runs.
 #[derive(Default)]
 pub(super) struct AddonsState {
@@ -45,6 +56,8 @@ pub(super) struct AddonsState {
     pub(super) set: AddonSet,
     /// What the running add-ons add to the program's tables.
     pub(super) ext: Extensions,
+    /// Cogs of the running add-ons (kind `cogs-library`), read and checked.
+    pub(in crate::app) cogs: Vec<AddonCog>,
     /// Safety function sets of the running add-ons (kind `safety-function-set`).
     pub(super) safety_sets: Vec<novo_checks::safety_set::SafetySet>,
     /// The templates, wizards and parts files of the running add-ons.
@@ -278,6 +291,7 @@ impl NovoApp {
         example_errors.retain(|e| !stopped.contains_key(&e.addon));
         self.wb.addons.examples = examples;
         self.wb.addons.example_errors = example_errors;
+        self.wb.addons.cogs = read_addon_cogs(&set, stopped);
         self.wb.addons.set = set;
         self.wb.addons.ext = ext;
         self.wb.addons.safety_sets = safety_sets;
@@ -1872,6 +1886,48 @@ pub(super) fn widget_ui(ui: &mut egui::Ui, w: &Widget, env: &PanelEnv, clicked: 
         // Add-on API 2: drawn in `addons_widgets.rs` with the Controller card's own painters.
         other => panel_widgets::new_widget_ui(ui, other, env, clicked),
     }
+}
+
+/// Reads the cogs of the running add-ons (kind `cogs-library`): each `.cog.toml` with the program
+/// it names, from the same folder of the package. One that cannot be read or does not load is
+/// logged and left out.
+fn read_addon_cogs(set: &AddonSet, stopped: &BTreeMap<String, String>) -> Vec<AddonCog> {
+    let mut out = Vec::new();
+    for (addon, path) in set.contributions("cogs-library") {
+        if stopped.contains_key(&addon) {
+            continue;
+        }
+        let read = |p: &str| -> Result<String, String> {
+            set.read_file(&addon, p)
+                .map_err(|e| e.to_string())
+                .and_then(|b| String::from_utf8(b).map_err(|e| e.to_string()))
+        };
+        let (dir, file) = path.rsplit_once('/').unwrap_or(("", path.as_str()));
+        let loaded = read(&path).and_then(|toml| {
+            let spec = novo_sim::cog::CogSpec::parse(&toml).map_err(|e| e.to_string())?;
+            let program = if dir.is_empty() {
+                spec.program.clone()
+            } else {
+                format!("{dir}/{}", spec.program)
+            };
+            let st = read(&program)?;
+            novo_sim::cog::Cog::from_texts(file, &toml, &st).map_err(|e| e.to_string())?;
+            Ok((toml, st))
+        });
+        match loaded {
+            Ok((toml, st)) => out.push(AddonCog {
+                addon_name: set
+                    .get(&addon)
+                    .and_then(|a| a.manifest.as_ref())
+                    .map_or_else(|| addon.clone(), |m| m.addon.name.clone()),
+                file: file.to_owned(),
+                toml,
+                st,
+            }),
+            Err(e) => log::warn!("add-ons: cog {path} of {addon}: {e}"),
+        }
+    }
+    out
 }
 
 #[cfg(test)]

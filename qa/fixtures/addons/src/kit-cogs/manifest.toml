@@ -1,0 +1,16 @@
+# One cog as add-on content (add-on API 3, kind cogs-library), for tests and screenshots.
+
+[addon]
+id = "kit-cogs"
+name = "Cogs kit"
+version = "0.1.0"
+publisher = "KoperVonk (test fixture)"
+description = "A cog an add-on carries."
+requires_app = ">=0.1.0"
+license = "MIT OR Apache-2.0"
+api_version = 3
+permissions = []
+
+[[contribute]]
+kind = "cogs-library"
+file = "data/cogs/kit-delay.cog.toml"

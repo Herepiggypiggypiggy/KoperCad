@@ -365,6 +365,43 @@ impl NovoApp {
         self.wb.live.cogs.reload();
     }
 
+    /// Adds the cogs of the running add-ons to the library folder. A cog that is already there
+    /// stays as it is. They come with the usual Allow step, like any cog that is not shipped.
+    fn cogs_add_from_addons(&mut self) {
+        let Some(folder) = cog_folder() else {
+            self.wb.live.cogs.note = "No folder for cogs on this computer".into();
+            return;
+        };
+        let (mut written, mut kept) = (0, 0);
+        let mut names: Vec<String> = Vec::new();
+        for c in self.wb.addons.cogs.clone() {
+            if !names.contains(&c.addon_name) {
+                names.push(c.addon_name.clone());
+            }
+            if folder.join(&c.file).exists() {
+                kept += 1;
+            } else if let Ok(cog) = Cog::from_texts(&c.file, &c.toml, &c.st) {
+                match write_cog(&folder, &cog) {
+                    Ok(()) => written += 1,
+                    Err(e) => {
+                        self.wb.live.cogs.note = clean(&format!("{}: {e}", c.file));
+                        return;
+                    }
+                }
+            }
+        }
+        let noun = if written == 1 { "cog" } else { "cogs" };
+        self.wb.live.cogs.note = if kept == 0 {
+            format!("{written} {noun} added from {}", names.join(", "))
+        } else {
+            format!(
+                "{written} {noun} added from {}, {kept} already there",
+                names.join(", ")
+            )
+        };
+        self.wb.live.cogs.reload();
+    }
+
     /// Picks a `.cog.toml` and copies it with its program into the library.
     fn cogs_import(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -474,6 +511,8 @@ impl NovoApp {
         let live_on = self.wb.live.on;
         let mut open = true;
         let mut do_examples = false;
+        let mut do_addon_cogs = false;
+        let addon_cog_count = self.wb.addons.cogs.len();
         let mut do_import = false;
         let mut do_folder = false;
         let mut do_live = false;
@@ -504,6 +543,14 @@ impl NovoApp {
                         }
                         if ui.button("Add examples").clicked() {
                             do_examples = true;
+                        }
+                        if addon_cog_count > 0
+                            && ui
+                                .button("Add from add-ons")
+                                .on_hover_text("Copies the cogs of your add-ons into the library")
+                                .clicked()
+                        {
+                            do_addon_cogs = true;
                         }
                         if ui
                             .button("Open folder")
@@ -618,6 +665,9 @@ impl NovoApp {
         }
         if do_examples {
             self.cogs_add_examples();
+        }
+        if do_addon_cogs {
+            self.cogs_add_from_addons();
         }
         if do_import {
             self.cogs_import();

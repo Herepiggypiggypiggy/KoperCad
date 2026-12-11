@@ -144,3 +144,42 @@ fn a_broken_add_on_example_is_kept_out_of_the_list_and_reported() {
             .contains("wiring.toml")
     );
 }
+
+#[test]
+fn an_add_on_cog_is_read_with_its_program_and_goes_with_the_add_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/kit-cogs-0.1.0.kcaddon");
+    d.app
+        .wb
+        .addons
+        .store
+        .as_ref()
+        .unwrap()
+        .install_file(
+            &fixture,
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    let cogs = &d.app.wb.addons.cogs;
+    assert_eq!(cogs.len(), 1);
+    assert_eq!(cogs[0].file, "kit-delay.cog.toml");
+    assert_eq!(cogs[0].addon_name, "Cogs kit");
+    assert!(!cogs[0].st.is_empty());
+    d.app
+        .wb
+        .addons
+        .store
+        .as_ref()
+        .unwrap()
+        .set_enabled("kit-cogs", false)
+        .unwrap();
+    d.app.refresh_addons();
+    assert!(d.app.wb.addons.cogs.is_empty(), "turned off: no cogs");
+}
