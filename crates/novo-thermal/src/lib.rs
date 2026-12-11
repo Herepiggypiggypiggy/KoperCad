@@ -22,6 +22,8 @@ pub mod forced;
 pub mod gaps;
 pub mod heatup;
 mod linalg;
+#[cfg(test)]
+mod linalg_tests;
 pub mod lump;
 pub mod mass;
 pub mod model;

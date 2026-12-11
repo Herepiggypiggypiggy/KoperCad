@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, mcc, plc,
-    process_site, pump, site, ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, hoist_basic, mcc,
+    plc, process_site, pump, site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -113,6 +113,14 @@ impl NovoApp {
         self.open_built_example(
             self::door::DOOR_EXAMPLE_NAME,
             self::door::build_door_example,
+        );
+    }
+
+    /// The basic hoist example (small): one hoist with brake and two limits, reversing starter, cabinet.
+    pub(super) fn open_hoist_basic_example(&mut self) {
+        self.open_built_example(
+            self::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
+            self::hoist_basic::build_hoist_basic_example,
         );
     }
 

@@ -182,6 +182,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_crane` | Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control) | File › Templates and examples |  |
 | `file.example_crane_sim` | Open example: crane simulation (hoist, bridge and crab run from the circuit) | File › Templates and examples |  |
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
+| `file.example_hoist_basic` | Open example: hoist (small, one hoist with brake and limits) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
 | `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
