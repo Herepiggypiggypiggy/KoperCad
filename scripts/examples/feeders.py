@@ -386,11 +386,11 @@ def safety_area(s, area, title):
     w = lambda p1, p2, via=None: s.wire(page, p1, p2, 0.75, via)
     f24 = s.feed(page, "+24V", (40.0, 70.0))
     f0 = s.feed(page, "0V", (40.0, 140.0), down=True)
+    s1 = s.sym(page, "iec/safety/emergency_stop_2ch", (130.0, 30.0), f"{s.plant}+FLD-{e1}")
+    s2 = s.sym(page, "iec/safety/emergency_stop_2ch", (190.0, 30.0), f"{s.plant}+FLD-{e2}")
     kr = s.sym(page, "iec/safety/relay", (40.0, 100.0), t(k))
     w(f"{f24}:1", f"{kr}:A1")
     w(f"{kr}:A2", f"{f0}:1")
-    s1 = s.sym(page, "iec/safety/emergency_stop_2ch", (130.0, 30.0), t(e1))
-    s2 = s.sym(page, "iec/safety/emergency_stop_2ch", (190.0, 30.0), t(e2))
     w(f"{kr}:S11", f"{s1}:11")
     w(f"{s1}:12", f"{s2}:11")
     w(f"{s2}:12", f"{kr}:S12")
@@ -430,7 +430,7 @@ def safety_area(s, area, title):
     s.device(t(k), f"Safety relay {title}", catalog=("Pilz", "777313"),
              text_props={"sim.cog": "safety-relay-2ch.cog.toml"})
     for tg, d in ((e1, "Emergency stop 1"), (e2, "Emergency stop 2")):
-        s.device(t(tg), f"{d} {title}", article="ESTOP-22MM-2NC")
+        s.device(f"{s.plant}+FLD-{tg}", f"{d} {title}", article="ESTOP-22MM-2NC")
     s.device(t(rs), f"Reset {title}", catalog=CAT["start"])
     for tg, d in ((kc1, "Safety contactor A"), (kc2, "Safety contactor B")):
         s.device(t(tg), f"{d} {title}", catalog=CAT["k_4kw"])

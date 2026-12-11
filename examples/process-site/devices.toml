@@ -2155,12 +2155,12 @@ catalog = ["Pilz", "777313"]
 "sim.cog" = "safety-relay-2ch.cog.toml"
 
 [[device]]
-tag = "=PRS+CAB11-S41"
+tag = "=PRS+FLD-S41"
 description = "Emergency stop 1 raw water pumps"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
-tag = "=PRS+CAB11-S42"
+tag = "=PRS+FLD-S42"
 description = "Emergency stop 2 raw water pumps"
 article = "ESTOP-22MM-2NC"
 
@@ -2192,12 +2192,12 @@ catalog = ["Pilz", "777313"]
 "sim.cog" = "safety-relay-2ch.cog.toml"
 
 [[device]]
-tag = "=PRS+CAB11-S43"
+tag = "=PRS+FLD-S43"
 description = "Emergency stop 1 process pumps"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
-tag = "=PRS+CAB11-S44"
+tag = "=PRS+FLD-S44"
 description = "Emergency stop 2 process pumps"
 article = "ESTOP-22MM-2NC"
 
@@ -2229,12 +2229,12 @@ catalog = ["Pilz", "777313"]
 "sim.cog" = "safety-relay-2ch.cog.toml"
 
 [[device]]
-tag = "=PRS+CAB11-S45"
+tag = "=PRS+FLD-S45"
 description = "Emergency stop 1 blower halls"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
-tag = "=PRS+CAB11-S46"
+tag = "=PRS+FLD-S46"
 description = "Emergency stop 2 blower halls"
 article = "ESTOP-22MM-2NC"
 
@@ -2266,12 +2266,12 @@ catalog = ["Pilz", "777313"]
 "sim.cog" = "safety-relay-2ch.cog.toml"
 
 [[device]]
-tag = "=PRS+CAB11-S47"
+tag = "=PRS+FLD-S47"
 description = "Emergency stop 1 mixers, conveyors and utilities"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
-tag = "=PRS+CAB11-S48"
+tag = "=PRS+FLD-S48"
 description = "Emergency stop 2 mixers, conveyors and utilities"
 article = "ESTOP-22MM-2NC"
 

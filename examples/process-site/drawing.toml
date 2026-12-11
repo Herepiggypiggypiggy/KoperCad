@@ -12421,25 +12421,25 @@ down = true
 kind = "symbol"
 page = "53"
 id = "s1605"
-symbol = "iec/safety/relay"
-tag = "=PRS+CAB11-K1"
-at = [40.0, 100.0]
+symbol = "iec/safety/emergency_stop_2ch"
+tag = "=PRS+FLD-S41"
+at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "53"
 id = "s1606"
 symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S41"
-at = [130.0, 30.0]
+tag = "=PRS+FLD-S42"
+at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "53"
 id = "s1607"
-symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S42"
-at = [190.0, 30.0]
+symbol = "iec/safety/relay"
+tag = "=PRS+CAB11-K1"
+at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
@@ -12593,25 +12593,25 @@ down = true
 kind = "symbol"
 page = "54"
 id = "s1627"
-symbol = "iec/safety/relay"
-tag = "=PRS+CAB11-K2"
-at = [40.0, 100.0]
+symbol = "iec/safety/emergency_stop_2ch"
+tag = "=PRS+FLD-S43"
+at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "54"
 id = "s1628"
 symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S43"
-at = [130.0, 30.0]
+tag = "=PRS+FLD-S44"
+at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "54"
 id = "s1629"
-symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S44"
-at = [190.0, 30.0]
+symbol = "iec/safety/relay"
+tag = "=PRS+CAB11-K2"
+at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
@@ -12765,25 +12765,25 @@ down = true
 kind = "symbol"
 page = "55"
 id = "s1649"
-symbol = "iec/safety/relay"
-tag = "=PRS+CAB11-K3"
-at = [40.0, 100.0]
+symbol = "iec/safety/emergency_stop_2ch"
+tag = "=PRS+FLD-S45"
+at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "55"
 id = "s1650"
 symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S45"
-at = [130.0, 30.0]
+tag = "=PRS+FLD-S46"
+at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "55"
 id = "s1651"
-symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S46"
-at = [190.0, 30.0]
+symbol = "iec/safety/relay"
+tag = "=PRS+CAB11-K3"
+at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
@@ -12937,25 +12937,25 @@ down = true
 kind = "symbol"
 page = "56"
 id = "s1671"
-symbol = "iec/safety/relay"
-tag = "=PRS+CAB11-K4"
-at = [40.0, 100.0]
+symbol = "iec/safety/emergency_stop_2ch"
+tag = "=PRS+FLD-S47"
+at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "56"
 id = "s1672"
 symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S47"
-at = [130.0, 30.0]
+tag = "=PRS+FLD-S48"
+at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
 page = "56"
 id = "s1673"
-symbol = "iec/safety/emergency_stop_2ch"
-tag = "=PRS+CAB11-S48"
-at = [190.0, 30.0]
+symbol = "iec/safety/relay"
+tag = "=PRS+CAB11-K4"
+at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
