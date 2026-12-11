@@ -10,7 +10,7 @@
 #[cfg(feature = "model")]
 pub use novo_scene3d::build;
 pub use novo_scene3d::{
-    appearance, device_shape, dimension, drag_plane, math, mesh, palette, scene,
+    appearance, device_shape, dimension, drag_plane, gltf, math, mesh, palette, scene,
 };
 
 pub mod ao;

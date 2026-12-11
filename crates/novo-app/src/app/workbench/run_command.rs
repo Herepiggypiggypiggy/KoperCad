@@ -694,6 +694,9 @@ impl NovoApp {
             "export.step" => {
                 self.export_step();
             }
+            "export.glb" => {
+                self.export_glb();
+            }
             "export.eplan" => self.open_eplan_export(),
             "export.aml" => {
                 self.export_aml();

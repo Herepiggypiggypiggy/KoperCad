@@ -44,6 +44,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "export.glb",
+            "Export the cabinet as a 3D web model (GLB)",
+            "Export",
+            &["3d", "glb", "gltf", "web", "viewer", "blender"],
+            Needs::Project,
+        ),
+        &["export glb"],
+    ),
+    verb(
+        cmd(
             "export.aml",
             "Export the plant as AutomationML",
             "Export",

@@ -17,6 +17,7 @@ pub mod compare;
 pub mod dwg;
 pub mod dxf;
 pub mod eplan;
+pub mod glb;
 pub mod part3d;
 pub mod plate;
 pub mod report;
