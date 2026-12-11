@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use novo_parts::parse_parts_file;
 use novo_parts::Catalog;
+use novo_parts::parse_parts_file;
 
 #[test]
 fn the_crane_kit_parts_file_is_accepted_and_agrees_with_the_starter_catalogue() {
