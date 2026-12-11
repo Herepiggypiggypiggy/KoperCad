@@ -64,6 +64,11 @@ jobs:
         env:
           # An output change that is meant (label on the PR) is reported but does not fail.
           GOLDEN_ALLOW_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'golden-outputs-change') && '1' || '' }}
+      - name: The golden-outputs-change label needs a reason in the description
+        if: contains(github.event.pull_request.labels.*.name, 'golden-outputs-change')
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: scripts/gates/golden-reason.sh
       - run: scripts/gates/test-gates.sh
 
   # G4: the restructure QA subset at 1366x768 and 1920x1080 (qa/gates/restructure.list).

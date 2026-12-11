@@ -36,4 +36,8 @@ if [ -x scripts/golden-outputs.sh ] && [ "$nobuild" = 0 ]; then
 else
   echo "skipped: G5 cases (no golden-outputs.sh, or --no-build)"
 fi
+# The label needs a reason line in the description (no build needed).
+PR_BODY="" expect_fail "golden-reason with an empty description" scripts/gates/golden-reason.sh
+PR_BODY="Golden outputs changed: commands.tsv, reason: " expect_fail "golden-reason with no reason" scripts/gates/golden-reason.sh
+if PR_BODY=$'text\nGolden outputs changed: commands.tsv, reason: new command' scripts/gates/golden-reason.sh > /dev/null 2>&1; then echo "ok: golden-reason passes with a reason"; else echo "NOT OK: golden-reason failed with a reason"; fails=$((fails + 1)); fi
 [ "$fails" = 0 ] && echo "gate tests: ok" || { echo "gate tests: $fails FAILED"; exit 1; }
