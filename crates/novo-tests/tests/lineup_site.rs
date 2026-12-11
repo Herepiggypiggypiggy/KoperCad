@@ -73,3 +73,16 @@ fn the_site_example_is_one_lineup_of_seven_sections() {
         lineup.width()
     );
 }
+
+#[test]
+fn every_section_of_the_site_example_knows_its_door_limit() {
+    let doc = site();
+    let lineup = model::lineup(doc.project(), false).expect("lineup");
+    for s in &lineup.sections {
+        assert!(
+            s.door_max_deg.is_some_and(|d| d > 0.0),
+            "{} has a door limit",
+            s.tag
+        );
+    }
+}

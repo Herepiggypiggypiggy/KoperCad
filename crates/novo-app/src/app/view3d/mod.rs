@@ -1768,7 +1768,12 @@ impl NovoApp {
             for s in &mode.lineup {
                 let group = novo_view3d::build::lineup::door_group(s.index);
                 let mine = picked.is_empty() || picked.iter().any(|x| *x >= s.x0 && *x <= s.x1);
-                let deg = if mine { target } else { 0.0 };
+                // Each door stops at its own limit.
+                let deg = match (mine, s.door_max_deg) {
+                    (true, Some(max)) => target.min(max as f32),
+                    (true, None) => 0.0,
+                    _ => 0.0,
+                };
                 if let Some(angle) = open_angle(scene, group, deg) {
                     mode.view
                         .set_door(group, angle, now, options.reduced_motion);

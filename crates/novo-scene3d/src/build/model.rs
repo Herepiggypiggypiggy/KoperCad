@@ -400,6 +400,7 @@ pub fn lineup(project: &Project, with_wires: bool) -> Option<Lineup> {
     }
     let routed = with_wires.then(|| route_project(project));
     let mut parts = Vec::new();
+    let mut limits = Vec::new();
     for id in ids {
         let wires = routed
             .as_ref()
@@ -416,10 +417,17 @@ pub fn lineup(project: &Project, with_wires: bool) -> Option<Lineup> {
             .get::<novo_core::Structure>(id)
             .map(|s| s.tag.to_string())
             .unwrap_or_default();
+        limits.push(door_limit_deg(project, id));
         parts.push(SectionScene {
             tag: Arc::from(tag),
             scene,
         });
     }
-    (parts.len() >= 2).then(|| lineup::assemble(parts))
+    (parts.len() >= 2).then(|| {
+        let mut l = lineup::assemble(parts);
+        for (s, limit) in l.sections.iter_mut().zip(limits) {
+            s.door_max_deg = limit;
+        }
+        l
+    })
 }
