@@ -1,0 +1,20 @@
+# Test fixture for the content kinds of add-on API 3 that the program reads: a lesson pack and a
+# safety function set (docs/design/addons.md). It carries no engine and does nothing to a project.
+
+[addon]
+id = "kit-content"
+name = "Kit content demo"
+version = "0.1.0"
+publisher = "KoperVonk (test fixture)"
+description = "A lesson pack and a safety function set for the QA scenario."
+requires_app = ">=0.1.0"
+api_version = 3
+license = "MIT OR Apache-2.0"
+
+[[contribute]]
+kind = "lesson-pack"
+file = "data/lessons/lesson-pack.toml"
+
+[[contribute]]
+kind = "safety-function-set"
+file = "data/hoist.safety-set.toml"

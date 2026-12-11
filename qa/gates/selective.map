@@ -242,6 +242,7 @@ crates/novo-app/src/app/winch_scenarios.rs  @sim
 crates/novo-app/src/app/controller/*      @sim
 crates/novo-app/src/app/cogs/*            @sim Schematic
 crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
+crates/novo-app/src/app/terminal_configurator/*  Terminals Schematic Palette
 crates/novo-app/src/app/input_devices.rs  @sim Options
 crates/novo-app/src/app/input_gilrs.rs    @sim Options
 crates/novo-app/src/app/addons/*          Add-ons Live
