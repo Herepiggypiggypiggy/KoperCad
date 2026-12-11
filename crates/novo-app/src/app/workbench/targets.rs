@@ -7,6 +7,8 @@ use novo_editor::EditorKey;
 use novo_workflow::palette::Target;
 use novo_xref::Place;
 
+use crate::app::addons::addon_example_key;
+use crate::app::state::Leaving;
 use crate::app::{Level, NovoApp};
 
 impl NovoApp {
@@ -89,7 +91,12 @@ impl NovoApp {
                 count,
                 values,
             } => self.begin_macro_ghost_with(&name, count, &values),
-            Target::Addon(id) => self.run_addon_command(&id),
+            Target::Addon(id) => match addon_example_key(&id) {
+                Some((addon, example)) => {
+                    self.leave_then(ctx, Leaving::AddonExample(addon, example));
+                }
+                None => self.run_addon_command(&id),
+            },
             Target::Cable(cable) => self.show_cable(cable),
             Target::Wire(wire) => self.go_to_wire(wire),
             Target::Symbol(symbol) => self.begin_place(&symbol, None),

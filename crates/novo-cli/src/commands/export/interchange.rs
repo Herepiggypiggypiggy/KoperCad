@@ -63,6 +63,59 @@ pub(crate) fn export_step(
     Ok(())
 }
 
+/// GLB files of the project's enclosures: one `.glb` file, or a directory
+/// with one file per enclosure.
+pub(crate) fn export_glb(
+    project: &Project,
+    input: &Path,
+    output: &Path,
+    only: Option<&str>,
+    out: &mut dyn Write,
+) -> Result<(), Failure> {
+    let mut files = novo_interop::glb::export_all(project);
+    if let Some(tag) = only {
+        let wanted = novo_core::DeviceTag::parse(tag)
+            .map_err(|e| Failure::new(exit::USAGE, format!("--enclosure {tag}: {e}")))?
+            .to_string();
+        files.retain(|f| f.tag == wanted);
+    }
+    if files.is_empty() {
+        return Err(Failure::new(
+            exit::USAGE,
+            "no enclosure with a mounting plate to export (set its plate size first)",
+        ));
+    }
+    if output
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("glb"))
+    {
+        let [one] = files.as_slice() else {
+            return Err(Failure::new(
+                exit::USAGE,
+                "several enclosures: give a directory as output, or pick one with --enclosure",
+            ));
+        };
+        write_output(input, output, &one.bytes, out)?;
+        print(
+            out,
+            &format!("{}: {} KB", one.tag, one.bytes.len().div_ceil(1024)),
+        )?;
+    } else {
+        std::fs::create_dir_all(output).map_err(|e| {
+            Failure::new(
+                exit::WRITE,
+                format!("cannot create {}: {e}", output.display()),
+            )
+        })?;
+        for f in &files {
+            let name = format!("{}.glb", file_stem(&f.tag));
+            write_output(input, &output.join(name), &f.bytes, out)?;
+        }
+        print(out, &format!("{} GLB files written", files.len()))?;
+    }
+    Ok(())
+}
+
 /// Writes the pages as DXF: one `.dxf` file when `output` ends in `.dxf`
 /// (exactly one page), otherwise one file per page in the directory.
 pub(crate) fn export_plc(

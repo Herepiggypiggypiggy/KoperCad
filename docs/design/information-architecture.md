@@ -123,6 +123,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.dxf_page` | Export this page as DXF | File › Export |  |
 | `export.eplan` | Export EPLAN project (PXF) | File › Export |  |
 | `export.ferrules` | Export ferrule table (PDF) | File › Export |  |
+| `export.glb` | Export the cabinet as a 3D web model (GLB) | File › Export |  |
 | `export.handover` | Export handover package (folder) | File › Export |  |
 | `export.kitting` | Export kitting list (PDF) | File › Export |  |
 | `export.labels` | Export label sheets (PDF) | File › Export |  |
