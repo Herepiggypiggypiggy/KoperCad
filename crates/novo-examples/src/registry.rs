@@ -41,8 +41,14 @@ fn pump(doc: &mut Document) -> Result<(), String> {
 fn site(doc: &mut Document) -> Result<(), String> {
     plain(example::site::build_site_example(doc))
 }
+fn process_site(doc: &mut Document) -> Result<(), String> {
+    plain(example::process_site::build_process_site_example(doc))
+}
 fn door(doc: &mut Document) -> Result<(), String> {
     plain(example::door::build_door_example(doc))
+}
+fn hoist_basic(doc: &mut Document) -> Result<(), String> {
+    plain(example::hoist_basic::build_hoist_basic_example(doc))
 }
 fn conveyor(doc: &mut Document) -> Result<(), String> {
     plain(example::conveyor::build_conveyor_example(doc))
@@ -91,9 +97,11 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_plc" => "Open example: PLC cabinet",
         "file.example_pump" => "Open example: pump station",
         "file.example_door" => "Open example: roller door",
+        "file.example_hoist_basic" => "Open example: hoist",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
         "file.example_site" => "Open example: site cabinet",
+        "file.example_process_site" => "Open example: process site",
         "file.example_ventilation" => "Open example: ventilation unit",
         "file.example_water" => "Open example: water treatment plant",
         "file.example_hall" => "Open example: production hall MCC",
@@ -139,6 +147,14 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_door"),
             "roller door",
             door,
+        ),
+        ex(
+            "hoist-basic",
+            example::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_hoist_basic"),
+            "hoist",
+            hoist_basic,
         ),
         ex(
             "pump-station",
@@ -211,6 +227,14 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_site"),
             "site cabinet",
             site,
+        ),
+        ex(
+            "process-site",
+            example::process_site::PROCESS_SITE_EXAMPLE_NAME,
+            Some("+CAB1"),
+            Some("file.example_process_site"),
+            "process site",
+            process_site,
         ),
         ex(
             "crane-cabinet",

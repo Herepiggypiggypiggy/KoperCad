@@ -206,6 +206,9 @@ pub(crate) struct View3dMode {
     /// Whether the scene was built with the duct fill tints, and the fill of
     /// each duct at a project revision.
     built_duct_fill: bool,
+    /// Whether the scene is the lineup of all sections, and where each section stands.
+    built_lineup: bool,
+    lineup: Vec<novo_view3d::build::lineup::SectionExtent>,
     duct_fill: Option<(StructureId, u64, Vec<super::cabinet::routes::DuctFill>)>,
     /// The routed wires of an enclosure at a project revision.
     wires: Option<(StructureId, u64, Vec<WireInput>)>,
@@ -332,6 +335,8 @@ impl Default for View3dMode {
             assembly_steps: Vec::new(),
             built_hidden: BTreeSet::new(),
             built_duct_fill: false,
+            built_lineup: false,
+            lineup: Vec::new(),
             duct_fill: None,
             wires: None,
             wire_facts: None,
@@ -506,6 +511,9 @@ impl NovoApp {
         let ambient = self.sizing.request().ambient_max;
         let empty_hint = super::tips::empty_3d_hint(&self.settings, &self.wb.keymap, project, id);
         let mode = &mut self.view3d;
+        // Two or more enclosures with a plate: the Lineup switch shows them side by side.
+        let want_lineup =
+            mode.controls.lineup && novo_view3d::build::model::sections(project).len() >= 2;
         let mut layers = mode.controls.layers;
         // The closing build-order step is the wires: they show there even
         // when the layer is off.
@@ -536,7 +544,8 @@ impl NovoApp {
             || mode.built_assembly != mode.controls.assembly
             || mode.built_wire_it != mode.controls.wire_it
             || mode.built_hidden != mode.controls.hidden
-            || mode.built_duct_fill != mode.controls.duct_fill;
+            || mode.built_duct_fill != mode.controls.duct_fill
+            || mode.built_lineup != want_lineup;
         let key = scene_job::Key {
             id,
             revision,
@@ -545,6 +554,7 @@ impl NovoApp {
             wire_it: mode.controls.wire_it,
             hidden: mode.controls.hidden.clone(),
             duct_fill: mode.controls.duct_fill,
+            lineup: want_lineup,
             models: mode.models.revision,
         };
         // A worker's finished bundle is taken only for the key still wanted;
@@ -590,7 +600,8 @@ impl NovoApp {
                 project: std::borrow::Cow::Borrowed(project),
                 id,
                 layers_wires: layers.wires,
-                want_fill: mode.controls.duct_fill,
+                want_fill: mode.controls.duct_fill && !want_lineup,
+                lineup: want_lineup,
                 with_steps: mode.controls.assembly.is_some(),
                 cached_wires,
                 cached_fills,
@@ -702,6 +713,8 @@ impl NovoApp {
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
                 mode.built_duct_fill = mode.controls.duct_fill;
+                mode.built_lineup = want_lineup;
+                mode.lineup = bundle.sections;
                 mode.stats.build = Build {
                     scene_ms: bundle.total_ms - bundle.routing_ms.unwrap_or(0.0),
                     routing_ms: bundle.routing_ms,
@@ -711,6 +724,9 @@ impl NovoApp {
         let Some((_, _, scene)) = &mode.built else {
             return;
         };
+        // A lineup is for looking: the overlays and panels that belong to the one enclosure
+        // (surface panes, connection points, heat, wire runs, dimensions) stay out of it.
+        let lineup = mode.built_lineup;
         let theme = if ui.visuals().dark_mode {
             View3dTheme::Dark
         } else {
@@ -789,7 +805,7 @@ impl NovoApp {
         // Cabinet): off hides the strip, the picture, the labels and the
         // panels, whatever result is held.
         let heat_on = self.cabinet.heat.on;
-        let solution = self.cabinet.heat.solution().filter(|_| heat_on);
+        let solution = self.cabinet.heat.solution().filter(|_| heat_on && !lineup);
         // Kept where the window has the room for it: the 1280 x 688 window
         // the compact toolbar is made for (see `view3d_controls`) is one of
         // them, so the cabinet is already at its final size before the first
@@ -885,6 +901,7 @@ impl NovoApp {
         if mode.view.state.section.is_some() {
             mode.heat.last_section = mode.view.state.section;
         }
+        mode.heat.palette = novo_theme::heat::map();
         let wanted = solution.as_ref().map(|s| (s.id, mode.heat));
         // The fix picked in the Cooling what-if, drawn but not stored.
         let (whatif_moves, preview_candidate) = match self.cabinet.heat.whatif.preview() {
@@ -932,7 +949,7 @@ impl NovoApp {
         // The surfaces as faint panes: rebuilt when the model, the picked
         // surface or the toggle changed.
         let picked = self.cabinet.surface.clone();
-        let panes_on = surfaces::wanted(mode.controls.surfaces, picked.as_deref());
+        let panes_on = !lineup && surfaces::wanted(mode.controls.surfaces, picked.as_deref());
         let panes_key = (id, revision, picked.clone(), panes_on);
         if mode.surfaces_shown.as_ref() != Some(&panes_key) {
             mode.surface_panes = match super::cabinet::surfaces::summarize(project, id) {
@@ -943,15 +960,16 @@ impl NovoApp {
             ghost_changed = true;
         }
         let mut pins_note = false;
-        let pins_key = (id, revision, scene.pose_revision, mode.controls.pins);
+        let pins_on = mode.controls.pins && !lineup;
+        let pins_key = (id, revision, scene.pose_revision, pins_on);
         if mode.pins_shown != Some(pins_key) {
-            mode.pin_marks = if mode.controls.pins {
+            mode.pin_marks = if pins_on {
                 pins::overlays(project, scene)
             } else {
                 Vec::new()
             };
             // The layer is on and nothing shows: say why, once.
-            pins_note = mode.controls.pins && mode.pin_marks.is_empty();
+            pins_note = pins_on && mode.pin_marks.is_empty();
             mode.pins_shown = Some(pins_key);
             ghost_changed = true;
         }
@@ -1019,7 +1037,7 @@ impl NovoApp {
             }
             _ => Vec::new(),
         };
-        let show_openings = !vent_specs.is_empty() && (heat_on || previewing);
+        let show_openings = !lineup && !vent_specs.is_empty() && (heat_on || previewing);
         let markers = match (&vent_enclosure, show_openings) {
             (Some(e), true) => crate::app::heat::openings::markers(
                 &vent_specs,
@@ -1053,7 +1071,7 @@ impl NovoApp {
         }
         // Runs: read how the picked wires were measured, then light their
         // path and outline their ducts.
-        let want_runs = mode.controls.layers.wires;
+        let want_runs = mode.controls.layers.wires && !lineup;
         if want_runs
             && (mode.wire_runs
                 || mode
@@ -1433,7 +1451,7 @@ impl NovoApp {
             }
         }
         mode.view.drag_items =
-            mode.controls.move_items && !mode.measure.on && mode.place.armed.is_none();
+            mode.controls.move_items && !lineup && !mode.measure.on && mode.place.armed.is_none();
         mode.view.state.display.shadows = mode.controls.shadows;
         // What the build order step adds is drawn in the soft "related" blue.
         mode.view.state.related = match (mode.controls.assembly, &mode.built) {
@@ -1449,7 +1467,7 @@ impl NovoApp {
             mode.view.reset_quality();
         }
         mode.view.state.display.ssao = mode.controls.ssao;
-        mode.view.state.display.dimensions = mode.controls.dimensions;
+        mode.view.state.display.dimensions = mode.controls.dimensions && !lineup;
         mode.view.state.display.edges = !self.settings.view3d.hide_edges;
         mode.view.state.display.labels = !self.settings.view3d.hide_labels;
         mode.view.state.display.unit = prefs::unit_of(&self.settings.view3d);
@@ -1736,7 +1754,27 @@ impl NovoApp {
         mode.hints.show(ui.ctx(), view_rect);
         mode.controls.clamp_door(limit);
         let target = mode.controls.door_target(limit);
-        if let Some(angle) = open_angle(scene, DOOR_HINGE, target) {
+        if lineup {
+            // Each section has its own door. The slider opens the doors of the sections that
+            // hold the selection, all of them while nothing is selected.
+            let picked: Vec<f32> = mode
+                .view
+                .state
+                .selection
+                .iter()
+                .filter_map(|i| scene.get(*i))
+                .map(|i| scene.world_bounds(i).center().x)
+                .collect();
+            for s in &mode.lineup {
+                let group = novo_view3d::build::lineup::door_group(s.index);
+                let mine = picked.is_empty() || picked.iter().any(|x| *x >= s.x0 && *x <= s.x1);
+                let deg = if mine { target } else { 0.0 };
+                if let Some(angle) = open_angle(scene, group, deg) {
+                    mode.view
+                        .set_door(group, angle, now, options.reduced_motion);
+                }
+            }
+        } else if let Some(angle) = open_angle(scene, DOOR_HINGE, target) {
             mode.view
                 .set_door(DOOR_HINGE, angle, now, options.reduced_motion);
         }
@@ -1745,6 +1783,7 @@ impl NovoApp {
         let door_open = target > 0.0;
         if door_open
             && !mode.door_was_open
+            && !lineup
             && let Some(max) = limit.and_then(|l| open_angle(scene, DOOR_HINGE, l as f32))
         {
             mode.view
@@ -3001,6 +3040,9 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
             )
             .small(),
         );
+        ui.horizontal(|ui| {
+            crate::app::heat::colours_control(ui);
+        });
         ui.horizontal(|ui| {
             if ui
                 .add_enabled(h.scale.is_none(), egui::Button::new("Hold this range"))

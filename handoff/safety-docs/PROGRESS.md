@@ -1,0 +1,3 @@
+2026-12-09 15:00 UTC engine, Dutch sheet, window, handover 12 and CSV exchange built and tested; PR 1 opened
+2026-12-09 15:25 UTC scoped PR 2672 down to pack, Dutch printing, CSV exchange, handover 12; own risk/requirements/validation models removed per coordinator
+2026-12-09 18:20 UTC evidence taken at 86ad9042 (qa/pr2672-86ad9042 on the mount); Main A: main-side report must say the main sha (run the main gate from a clean main checkout with the head's scenario files copied in) and no unverified editions printed (fixed in the pack text and nl.json). Next: after PRs 2671/2673/2675 merge, sync main, add their sections, redo evidence on the final head.

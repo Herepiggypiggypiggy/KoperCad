@@ -980,3 +980,34 @@ fn a_preview_built_with_loaded_aliases_gives_the_same_maker_names() {
     assert_eq!(with.parts[0].manufacturer, aliases.display("SE"));
     assert_eq!(with.parts[0].manufacturer, plain.parts[0].manufacturer);
 }
+
+#[test]
+fn a_column_named_after_a_pair_key_becomes_that_property_of_the_part() {
+    // The Map reads these keys from the parts (Check > Protection > Map), so a
+    // maker's selectivity or coordination table imported with the parts needs
+    // no editing afterwards.
+    let sheet = csv_sheet(
+        "Maker,Order number,selectivity_pairs,backup_pairs,coordination_pairs\n\
+         Example Maker,Q-1,\"NSX100=6; NG125=T\",NSX100=25,\n\
+         Example Maker,K-1,,,3RV2021=2@50\n",
+    );
+    let mapping = Mapping::suggest(&sheet, 0);
+    for key in ["selectivity_pairs", "backup_pairs", "coordination_pairs"] {
+        assert_eq!(
+            *target_of(&mapping, key),
+            Target::Custom(key.to_owned()),
+            "{key}"
+        );
+    }
+    let p = preview(&sheet, &mapping);
+    assert!(p.problems.is_empty(), "{:?}", p.problems);
+    assert_eq!(
+        p.parts[0].data["selectivity_pairs"],
+        novo_core::Value::Text("NSX100=6; NG125=T".into())
+    );
+    assert_eq!(
+        p.parts[1].data["coordination_pairs"],
+        novo_core::Value::Text("3RV2021=2@50".into())
+    );
+    assert!(!p.parts[1].data.contains_key("selectivity_pairs"));
+}

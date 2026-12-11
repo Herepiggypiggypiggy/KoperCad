@@ -19,5 +19,11 @@ Traps:
 - The verify command uses the embedded spec: rebuild `kopercad-cli` after regenerating.
 - Scale limit: more than ~200 wires in one enclosure fails (OverfullDuct), see ROADMAP.md.
 
-## Next: site tier (very large)
-Waits for multi-section cabinets (#2664, +CAB1..N) so one project can span several sections; keep it distinct from that PR's "Site cabinet" example. Plan: incoming + main breaker, busbars, transformers, ~60 feeders incl. star-delta/soft starters, PLC cards, safety, terminals, cable entries, cooling. Generator: `scripts/examples/gen_feeder_plant.py <preset>`; add a preset per tier and register everywhere the hall is (actions.rs, gallery, registry, spec.rs, workflow commands/centres/language, theme presentation, IA doc, baseline, scenario). Trap: golden files go stale when the planner changes: run `kopercad-cli example update-golden <id>` only for examples you own, and keep `golden-outputs.sh --check` at 14/14. Disk fills: delete target incremental dirs.
+## State 2026-12-10: site tier built
+Process site (#2729 merged): preset `process-site`, 8 then 9 sections via `main_sections` in `gen_feeder_plant.py`, `Spec.cur` gives the section's tags/strips/pages. Opening it blocks the UI ~55-70 s (heat sweeps; own thread owns the freeze); QA scenario 26243 sets `@env KOPERCAD_QA_READ_TIMEOUT_S=300`.
+Star-delta rung (PR 2772): `feeders.star_delta_power/_control/_devices` (tags Q{n}, K{n} mains, K{n}1 star, K{n}2 delta, K{n}3 timer), kind "stardelta" in a group (`SD11`), one power page and one control page (own bay emergency stop) per starter; walkthrough `walkthroughs/star-delta.json`. Section +CAB9 of the process site holds three 11 kW compressors (51 motors, 45 sheets). Guard scenario 26250.
+Next rungs (own PRs from main): PLC and I/O section, safety relay chain. Do not edit the Site cabinet example (inter-section wiring thread owns it).
+Traps: a command label change moves command-table snapshot, IA doc (UPDATE_IA_MAP=1) and golden-outputs hash; `cargo test -p novo-app` takes two filters never (one name only); scorecard tests take ~6 min; disk fills, use CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0.
+
+## State 2026-12-11: PLC rung
+Star-delta merged (#2772). PLC and I/O (own PR): section +CAB10 of the process site via `feeders.plc_section` (CPU A1, DI16 A2 pump running feedback from the third contact of each drive contactor in other sections, DI8 A3 field switches on strip X1, DQ8 A4 valves and lamps, AI4 A5 transmitters), `Spec.plc_card/channel` in specgen, golden `io.csv`, G-plc done (36 channels, no missing or duplicate address). Label now "ten sections, 51 motors, PLC". Next: safety relay chain (cog `safety-relay-2ch` from examples/crane-simulation, area supplies +24V.S1..S4).

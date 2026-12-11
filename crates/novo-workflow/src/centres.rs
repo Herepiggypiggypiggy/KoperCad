@@ -160,9 +160,11 @@ pub const START_SECTIONS: &[Section] = &[
             "file.example_plc",
             "file.example_pump",
             "file.example_door",
+            "file.example_hoist_basic",
             "file.example_conveyor",
             "file.example_filling",
             "file.example_site",
+            "file.example_process_site",
             "file.example_ventilation",
             "file.example_water",
             "file.example_hall",
@@ -309,6 +311,7 @@ pub const EXPORT_SECTIONS: &[Section] = &[
             "export.plate",
             "export.plate_dxf",
             "export.wiring_dxf",
+            "export.lineup_dxf",
             "export.drill_plan",
             "export.step",
         ],
@@ -398,6 +401,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.plate" => "The mounting plate drawing.",
         "export.plate_dxf" => "The mounting plate drawing as DXF.",
         "export.wiring_dxf" => "The wiring plan as DXF.",
+        "export.lineup_dxf" => "The front view of all cabinet sections as DXF.",
         "export.drill_plan" => "The plan for drilling the plate by hand.",
         "export.step" => "The cabinet as a STEP 3D model.",
         "heat.export_vtk" => "The heat and airflow result as a ParaView file.",
@@ -463,6 +467,9 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_plc" => "A PLC cabinet: CPU, I/O cards and a 24 V supply.",
         "file.example_pump" => "A pump system with its starter and control.",
         "file.example_door" => "Small: roller door, reversing. Illustration, not a safety design.",
+        "file.example_hoist_basic" => {
+            "Small: one hoist, brake and limits. Illustration, not safety."
+        }
         "file.example_conveyor" => {
             "Medium: three belts in sequence, full cabinet. Illustration only."
         }
@@ -470,6 +477,7 @@ pub fn describe(id: &str) -> &'static str {
             "Large: filling line with PLC. Illustration, not a safety design."
         }
         "file.example_site" => "Largest: seven cabinet sections, 36 motors. Illustration only.",
+        "file.example_process_site" => "Very large: 10 sections, 51 motors, PLC, 24 on drives.",
         "file.example_ventilation" => {
             "Small: air handling unit, fan on a drive. Illustration only."
         }
@@ -571,7 +579,7 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 17);
+        assert_eq!(seen.len(), 19);
         // Only the small example keeps its row (the Open submenu); the rest live here.
         assert!(replaces_menu_row("file.new_crane") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));

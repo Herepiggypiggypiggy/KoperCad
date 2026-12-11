@@ -331,3 +331,11 @@ as `transformer_1ph`, `_ct`, `_pe` (aliases `tr1c`, `tr1ctc`) and existing proje
 keep them untouched. The library's tap pins are drawing and labelling only; a device
 whose taps were edited in the inspector (Taps) carries its own pins and drawing
 (`novo-wiring` `taps`), and every secondary tap there is a potential with its voltage.
+
+## Generated terminal blocks
+
+Multi-position terminal blocks (bar, chain, comb, potential stack) are drawn by
+`novo_symbols::terminal_block` from a position or level count; the eight
+presets in `symbols/iec/terminals/block_*.toml` are generated files. The
+symbol format has no colour; the per-level colours of a stack are returned
+beside the symbol (`Block::levels`) for the renderer.

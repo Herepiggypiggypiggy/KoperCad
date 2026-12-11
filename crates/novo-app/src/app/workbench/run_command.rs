@@ -248,6 +248,7 @@ impl NovoApp {
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
             "device.create" => self.open_custom_device(argument),
+            "terminal.custom" => self.open_terminal_config(argument),
             "edit.delete" if self.declines_proposal() => self.dismiss_proposal(),
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
@@ -302,9 +303,13 @@ impl NovoApp {
             | "terminal.join_duplicates"
             | "terminal.set_kind"
             | "terminal.set_level"
+            | "terminal.set_block"
             | "terminal.set_jumper"
             | "terminal.order_up"
             | "terminal.order_down"
+            | "terminal.order_potential"
+            | "terminal.order_wire"
+            | "terminal.rename_strip"
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
@@ -659,6 +664,9 @@ impl NovoApp {
                 self.export_wire_production();
             }
             "export.wiring_dxf" => self.export_wiring_dxf_of_panel(),
+            "export.lineup_dxf" => {
+                self.export_lineup_dxf();
+            }
             "export.wirecut_page" => self.add_wire_production_page(),
             "view.bench" => self.open_bench(),
             "view.build" => self.open_build_mode(),

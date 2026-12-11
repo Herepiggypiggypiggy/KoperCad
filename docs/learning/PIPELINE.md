@@ -22,7 +22,7 @@ is rebuilt rather than frozen, and a clean way to withdraw one.
 | teaching | Every action step has `how` lines plus a pointer, hints or a prediction |
 | checks | Every action step has an `expect` (or a prediction) that ticks when the learner really did it |
 | scripted | Every action step has a `solve`, or a `manual` reason, so the replay gate and "Show me how" can run it |
-| finished | A lesson with three or more actions has a `finished` version to compare with |
+| finished | A lesson with three or more actions has a `finished` version to compare with (`n/a` for a fault-finding lesson, which plants its fault in the live view and leaves the drawing as it was) |
 | dutch | Title, summary, every step title, text and `how` line has a Dutch twin |
 | current | `status = "ready"` (not early, draft or retired) |
 
@@ -143,7 +143,7 @@ follow-up PRs, listed in section 9 so each is one thread-sized job.
 | Capstones graded by the engine | Gap | needs the `capstone` lesson kind and a grading list of gates (P5) |
 | Engine-graded self-checks and quizzes (including multiple choice questions) | Partial | challenge lessons and `predict` steps exist; no unhinted self-check set, no score page (P5) |
 | Fault injection in fault-finding lessons | Built (P6) | a step's `plant` puts a fault into the live circuit when it opens, the `fault` and `repair` solve ops do it on request, the `fault` check waits for it to be repaired; the `fault-finding` track has five lessons on the motor starter (three re-express the "won't" challenges) |
-| Planted-defect projects for design reviews (Koper) | Partial | `examples/<id>/defects.toml` for motor-starter and pump-station, `kopercad-cli example defects <id>` builds the flawed project and grades a findings file (P7). The in-app review screen and the KOP-401 course text are not built |
+| Planted-defect projects for design reviews (Koper) | Partial | `examples/<id>/defects.toml` for motor-starter, pump-station, conveyor-line and ventilation-unit, `kopercad-cli example defects <id>` builds the flawed project and grades a findings file (P7). The in-app review screen (Learn window, Design review) is built, and a lesson step can check a review score (`review` check). The KOP-401 course text is not built |
 | Glossary, `needs`, learning paths, learner progress saved locally | Built | exists |
 | User-written lessons in `%APPDATA%` | Built | exists, no admin rights |
 | CI gate and ratchet | Built | `the_lesson_scorecard_is_not_worse_than_the_baseline` |

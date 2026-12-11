@@ -428,6 +428,36 @@ fn par<T: Sync, R: Send>(
     results.into_inner().expect("results lock")
 }
 
+/// The fine-grid baseline of stage 3, running on its own thread. Whatever way the sweep ends
+/// (a result, an error, a panic further up), the thread is joined when this goes out of scope,
+/// so no run outlives the sweep that asked for it.
+type Baseline = Result<(Reading, ThermalResult, State), Error>;
+
+struct FineBaseJob(Option<std::thread::JoinHandle<Baseline>>);
+
+impl FineBaseJob {
+    fn start(scn: &Scenario) -> FineBaseJob {
+        let scn = scn.clone();
+        FineBaseJob(Some(std::thread::spawn(move || {
+            run(&scn, FINE_CELL_MM, None)
+        })))
+    }
+
+    fn finish(&mut self) -> Baseline {
+        let job = self.0.take().expect("the baseline is collected once");
+        job.join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    }
+}
+
+impl Drop for FineBaseJob {
+    fn drop(&mut self) {
+        if let Some(job) = self.0.take() {
+            let _ = job.join();
+        }
+    }
+}
+
 /// A try with its screening numbers.
 struct Tried {
     candidate: Candidate,
@@ -684,6 +714,10 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
         });
     }
 
+    // The fine-grid baseline of stage 3 does not depend on anything the first two stages find, so
+    // it runs beside them on one more thread instead of after them (the same run, the same
+    // numbers; it used to add its 1 to 2 s to the end of a sweep).
+    let mut fine_base_job = FineBaseJob::start(scn);
     let hot_x = hot_column(scn, &base_reading);
     let (ins, outs) = spots(e, &settings.columns, hot_x);
     let nominal_flow = settings
@@ -832,7 +866,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
     control
         .planned
         .fetch_add(finalists.len() + 1, Ordering::Relaxed);
-    let (fine_base, fine_base_result, fine_state) = run(scn, FINE_CELL_MM, None)?;
+    let (fine_base, fine_base_result, fine_state) = fine_base_job.finish()?;
     control.evaluated.fetch_add(1, Ordering::Relaxed);
     let runs = par(&finalists, control, |c| {
         run(&c.apply(scn), FINE_CELL_MM, Some(&fine_state)).map(|(r, full, _)| (r, full))

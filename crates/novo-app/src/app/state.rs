@@ -120,15 +120,19 @@ pub(super) enum Leaving {
     PlcExample,
     PumpExample,
     DoorExample,
+    HoistBasicExample,
     ConveyorExample,
     FillingExample,
     SiteExample,
+    ProcessSiteExample,
     VentilationExample,
     WaterExample,
     HallExample,
     CraneTemplate,
     PumpTemplate,
     MccTemplate,
+    /// A template an add-on brings, by its full id (`addon.<id>.template.<id>`).
+    AddonTemplate(String),
     Practice,
     /// Open this lesson's sample project and start the lesson.
     Lesson(String),
@@ -143,6 +147,8 @@ pub struct NovoApp {
     pub(super) project_path: Option<PathBuf>,
     /// Set while a file is being opened: opening never adds pages to it.
     pub(super) opening_file: bool,
+    /// An example being built on a worker thread (see `example::ExampleJob`).
+    pub(super) example_job: Option<super::example::ExampleJob>,
     pub(super) current_page: Option<PageId>,
     /// The hosted engines: command field, keys, cross references,
     /// terminals, problems and export.

@@ -618,7 +618,7 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
             .split_once(':')
             .and_then(|(sid, _)| sid.parse::<u64>().ok())
             .and_then(|sid| project.symbols().find(|s| s.id.raw() == sid))
-            .is_some_and(|s| s.symbol.0.contains("/transformers/transformer_3ph"))
+            .is_some_and(|s| s.symbol.0.contains("transformer_3ph"))
     };
     let three_phase = lines
         .iter()

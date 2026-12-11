@@ -275,6 +275,11 @@ pub const TABLE: &[Presentation] = &[
         "Open roller door example",
     ),
     row(
+        "file.example_hoist_basic",
+        d(&drawn::BRIDGE),
+        "Open hoist example",
+    ),
+    row(
         "file.example_conveyor",
         d(&drawn::PLC),
         "Open conveyor line example",
@@ -288,6 +293,11 @@ pub const TABLE: &[Presentation] = &[
         "file.example_site",
         d(&drawn::PLC),
         "Open site cabinet example",
+    ),
+    row(
+        "file.example_process_site",
+        d(&drawn::PLC),
+        "Open process site example",
     ),
     row(
         "file.example_ventilation",
@@ -503,6 +513,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::PLUS_SQUARE),
         "Create custom device",
     ),
+    row("terminal.custom", d(&drawn::TERMINAL), "Custom terminal"),
     row(
         "edit.select_all",
         p(icons::SELECTION_ALL),
@@ -596,6 +607,11 @@ pub const TABLE: &[Presentation] = &[
         "Set terminal level",
     ),
     row(
+        "terminal.set_block",
+        d(&drawn::TERMINAL),
+        "Set terminal block",
+    ),
+    row(
         "terminal.set_jumper",
         d(&drawn::BRIDGE),
         "Set jumper number",
@@ -605,6 +621,21 @@ pub const TABLE: &[Presentation] = &[
         "terminal.order_down",
         p(icons::ARROW_DOWN),
         "Move terminal down",
+    ),
+    row(
+        "terminal.order_potential",
+        d(&drawn::TERMINAL_STRIP),
+        "Order by potential",
+    ),
+    row(
+        "terminal.order_wire",
+        d(&drawn::WIRE_NUMBER),
+        "Order by wire number",
+    ),
+    row(
+        "terminal.rename_strip",
+        p(icons::PENCIL_SIMPLE),
+        "Rename strip",
     ),
     row(
         "terminal.style",
@@ -1017,6 +1048,11 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::TERMINAL_STRIP),
         "Terminal diagram",
     ),
+    row(
+        "report.distribution",
+        d(&drawn::TERMINAL_STRIP),
+        "Terminal distribution",
+    ),
     row("report.cables", d(&drawn::CABLE), "Cable diagram"),
     row("report.cutlist", d(&drawn::DIN_RAIL), "Cut list"),
     row("report.labels", d(&drawn::FERRULE), "Labels"),
@@ -1148,6 +1184,11 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::NET),
         "Export wiring plan as DXF",
     ),
+    row(
+        "export.lineup_dxf",
+        p(icons::COLUMNS),
+        "Lineup front as DXF",
+    ),
     row("view.bench", d(&drawn::BENCH), "Bench output"),
     row("view.build", p(icons::HAMMER), "Build mode"),
     row("report.designer", p(icons::PEN_NIB), "Report designer"),
@@ -1243,6 +1284,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("view.3d_surfaces", p(icons::SQUARES_FOUR), "Surfaces in 3D"),
     row("view.3d_duct_fill", d(&drawn::DUCT), "Duct fill in 3D"),
+    row("view.3d_lineup", p(icons::COLUMNS), "Lineup in 3D"),
     row(
         "view.3d_pins",
         p(icons::DOT_OUTLINE),

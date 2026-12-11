@@ -242,6 +242,10 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
     files: Files,
+    /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
+    packs: Vec<novo_learn::Pack>,
+    /// What each pack added, for the Learn window.
+    pub(in crate::app) pack_reports: Vec<novo_learn::PackReport>,
     pub(in crate::app) catalog: Catalog,
     /// Problems found while reading the lesson folders.
     pub(in crate::app) notes: Vec<String>,
@@ -329,6 +333,8 @@ impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
             files: Files::new(),
+            packs: Vec::new(),
+            pack_reports: Vec::new(),
             catalog: Catalog::default(),
             notes: Vec::new(),
             ui: UiStrings::default(),
@@ -388,6 +394,11 @@ impl LearnState {
             files.insert((*key).to_owned(), (*text).to_owned());
         }
         let mut notes = Vec::new();
+        // Lessons of add-ons come after the built-in ones and never replace them; the person's
+        // own folders below still win.
+        let (reports, pack_notes) = novo_learn::pack::merge(&mut files, &self.packs);
+        self.pack_reports = reports;
+        notes.extend(pack_notes);
         // A debug build run from its checkout says so when its embedded lessons are stale.
         #[cfg(debug_assertions)]
         if let Some(Err(e)) = embed_check::embedded_vs_source() {
@@ -412,6 +423,15 @@ impl LearnState {
         self.files = files;
         self.notes = notes;
         self.coming = None;
+    }
+
+    /// Takes the lesson packs of the running add-ons; the lessons are read again when they
+    /// changed (an add-on installed, turned on or off, or removed).
+    pub(crate) fn set_packs(&mut self, packs: Vec<novo_learn::Pack>) {
+        if packs != self.packs {
+            self.packs = packs;
+            self.reload();
+        }
     }
 
     /// Replaces the lessons with these files, for the tests.
@@ -858,7 +878,7 @@ impl NovoApp {
     }
 
     /// How things are now.
-    fn learn_facts(&mut self) -> Facts {
+    pub(in crate::app) fn learn_facts(&mut self) -> Facts {
         let mut facts = Facts {
             tool: "select".to_owned(),
             wiring_mode: match self.settings.wiring_mode() {
@@ -915,7 +935,9 @@ impl NovoApp {
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
+        facts.fault_count = self.wb.live.defects.count();
         facts.gates = self.learn.gates_for(project);
+        facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
@@ -1019,7 +1041,11 @@ impl NovoApp {
         };
         self.learn.planted = Some((id, index + 1));
         for fault in &faults {
-            match self.wb.live.defects.plant(fault) {
+            let planted = match self.document().map(|d| d.project().clone()) {
+                Some(project) => self.wb.live.defects.plant(&project, fault),
+                None => Err("no project is open".to_string()),
+            };
+            match planted {
                 Ok(()) => self.learn.planted_any = true,
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }

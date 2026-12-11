@@ -11,9 +11,11 @@ pub mod door;
 pub mod emc_demo;
 pub mod filling;
 pub mod hall;
+pub mod hoist_basic;
 pub mod kit;
 pub mod mcc;
 pub mod plc;
+pub mod process_site;
 pub mod pump;
 pub mod site;
 pub mod template;
@@ -355,6 +357,7 @@ use novo_core::Opening as HeatOpening;
 const MIN_MARGIN_K: f64 = 2.0;
 
 /// What the heat engine says an example cabinet needs.
+#[derive(Clone)]
 enum Cooled {
     /// Every device keeps the margin in the closed box.
     Not,
@@ -400,7 +403,6 @@ pub fn cooled_scenario(
 }
 
 fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
-    use novo_thermal::sweep::{Control, Pairing, Settings, sweep_with};
     let Ok(bridge) = novo_thermal::bridge::scenario_from_project(
         project,
         cab,
@@ -409,10 +411,53 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
         return Cooled::Not;
     };
     let bare = bridge.scenario;
-    if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
-        return Cooled::Not;
+    // The answer is a pure function of the scenario and costs seconds per cabinet: a fine-grid
+    // solve of the bare box (3 to 4 s on a drive section), and for a hot one a sweep (7 to 12 s).
+    // Sections with the same parts, and every later build of the same example in this process
+    // (the gates build each example several times), reuse it, "no cooling needed" included. The
+    // key leaves out the device ids, which differ from section to section, so CAB2 and CAB3 with
+    // the same parts share one answer.
+    use std::sync::{LazyLock, Mutex};
+    static MEMO: LazyLock<Mutex<std::collections::HashMap<u64, Cooled>>> =
+        LazyLock::new(Default::default);
+    let key = {
+        let mut anonymous = bare.clone();
+        for (i, d) in anonymous.devices.iter_mut().enumerate() {
+            d.id = i as u64;
+        }
+        let text = format!("{anonymous:?}");
+        text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        }) ^ (text.len() as u64).rotate_left(32)
+    };
+    if let Some(hit) = MEMO.lock().ok().and_then(|m| m.get(&key).cloned()) {
+        return match hit {
+            // The pair only adds vents and fans: put them on this cabinet's own scenario, so the
+            // device ids are its own.
+            Cooled::Pair(openings, found) => {
+                let mut own = bare;
+                own.vents = found.vents;
+                own.fans = found.fans;
+                Cooled::Pair(openings, Box::new(own))
+            }
+            other => other,
+        };
     }
-    let Ok(found) = sweep_with(&bare, &Settings::quick(), &Control::default()) else {
+    let result = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+        Cooled::Not
+    } else {
+        sweep_for(&bare)
+    };
+    if let Ok(mut m) = MEMO.lock() {
+        m.insert(key, result.clone());
+    }
+    result
+}
+
+/// The fan pair that gives every device of `bare` its margin, found by the quick sweep.
+fn sweep_for(bare: &novo_thermal::model::Scenario) -> Cooled {
+    use novo_thermal::sweep::{Control, Pairing, Settings, sweep_with};
+    let Ok(found) = sweep_with(bare, &Settings::quick(), &Control::default()) else {
         return Cooled::Impossible;
     };
     // A fan pair is preferred over two passive grilles: a crane hall is dusty, and a filter fan
@@ -421,11 +466,11 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
     ranked.sort_by_key(|o| o.candidate.pairing == Pairing::VentPair);
     for outcome in ranked {
         // Checked again on the default grid, the one the Heat panel and the gallery test use.
-        if worst_margin(&outcome.candidate.apply(&bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
+        if worst_margin(&outcome.candidate.apply(bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
             let c = &outcome.candidate;
             return Cooled::Pair(
                 vec![heat_opening(&c.inlet, true), heat_opening(&c.outlet, false)],
-                Box::new(c.apply(&bare)),
+                Box::new(c.apply(bare)),
             );
         }
     }
@@ -479,6 +524,7 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         device: Some(device.into()),
         basis: Basis::B10d,
         value: Some(b10d),
+        response_ms: None,
     };
     let mut f = SafetyFunction::new("Motor stop, ordinary stop not e-stop (illustrative values)");
     f.kind = "other".into();

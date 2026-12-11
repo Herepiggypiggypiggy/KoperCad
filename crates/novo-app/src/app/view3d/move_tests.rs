@@ -500,11 +500,8 @@ fn the_3d_panels_start_clear_of_each_other_and_of_the_view_cube() {
     for (w, h) in [(1366.0, 768.0), (1024.0, 768.0), (900.0, 600.0)] {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
-        // The 3D view pane opens docked in the running app.
-        crate::app::panel_dock::set_dialogs_dock_by_default(
-            &d.ctx,
-            w >= crate::app::panel::DOCK_BY_DEFAULT_FROM,
-        );
+        // This test places floating cards: docking by default is off.
+        crate::app::panel_dock::set_dialogs_dock_by_default(&d.ctx, false);
         let (_, a, _) = cabinet_with_two_devices(&mut d);
         open_3d_with_selection(&mut d, a);
         let ctx = d.ctx.clone();
@@ -515,10 +512,8 @@ fn the_3d_panels_start_clear_of_each_other_and_of_the_view_cube() {
             d.frame_sized(egui::vec2(w, h), Vec::new());
         }
         let rect = |id: egui::Id| ctx.memory(|m| m.area_rect(id));
-        // Wide enough, the 3D view pane is docked in the right strip and has
-        // no rect over the view; a narrow window leaves it floating.
         let docked = crate::app::panel_dock::slot_of(&ctx, "view3d_toolbar").is_some();
-        assert_eq!(docked, w >= crate::app::panel::DOCK_BY_DEFAULT_FROM, "{w}");
+        assert!(!docked, "{w}");
         let toolbar = rect(crate::app::panel::id("view3d_toolbar")).filter(|_| !docked);
         let inspector = rect(crate::app::panel::id("cabinet_inspector")).expect("inspector");
         let heat = rect(crate::app::panel::id("view3d_heat_panel")).expect("heat panel");
@@ -706,10 +701,7 @@ fn the_rail_card_starts_clear_of_the_other_3d_panels() {
     for (w, h) in [(1366.0, 768.0), (900.0, 600.0)] {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
-        crate::app::panel_dock::set_dialogs_dock_by_default(
-            &d.ctx,
-            w >= crate::app::panel::DOCK_BY_DEFAULT_FROM,
-        );
+        crate::app::panel_dock::set_dialogs_dock_by_default(&d.ctx, false);
         let (cab, a, _) = cabinet_with_two_devices(&mut d);
         d.app.cabinet_rail_ask(
             Some(cab),

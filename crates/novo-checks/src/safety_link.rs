@@ -167,6 +167,7 @@ fn part(project: &Project, device: DeviceId) -> PartRef {
         device: Some(tag),
         basis: Basis::B10d,
         value: None,
+        response_ms: None,
     }
 }
 

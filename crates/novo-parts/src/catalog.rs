@@ -487,7 +487,7 @@ impl Catalog {
         {
             catalog.merge(Catalog::load(&path)?);
         }
-        Ok(catalog)
+        Ok(catalog.with_addon_rows())
     }
 
     /// A number that differs after every change of the catalog (and between

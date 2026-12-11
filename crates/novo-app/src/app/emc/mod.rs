@@ -478,166 +478,171 @@ impl NovoApp {
         crate::app::panel::dialog(ctx, "EMC check", [680.0, 540.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                let mut on = enabled;
-                if ui
-                    .checkbox(&mut on, "Run the EMC rules with the design checks")
-                    .on_hover_text("Findings join the Issues list and the count in the top bar, and the standards report gets an EMC section")
-                    .changed()
-                {
-                    turn = Some(on);
-                }
-                if !enabled {
-                    ui.weak("Off: findings are a preview");
-                    crate::app::window_help::add(ui.ctx(), "Off: the findings below are a preview and do not appear in the Issues list.");
-                }
-                crate::app::dialog_ui::explained(
-                    ui,
-                    novo_emc::DESIGN_AID,
-                    "Findings are rules on what is drawn, geometric indices and closed-form estimates with planning distances from common practice; clause numbers are unverified.",
-                );
-                if let Some(done) = &self.emc.done {
-                    ui.colored_label(p.success, done);
-                }
-                ui.horizontal(|ui| {
-                    if ui
-                        .button("Save EMC record (PDF)")
-                        .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file. The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
-                        .clicked()
-                    {
-                        save_record = Some(crate::app::emc::record::EmcRecordFormat::Pdf);
-                    }
-                    if ui
-                        .button("Save EMC record (Excel)")
-                        .on_hover_text("One row per finding, for filtering and sorting. An earlier Excel record is never replaced: the file gets a number")
-                        .clicked()
-                    {
-                        save_record = Some(crate::app::emc::record::EmcRecordFormat::Excel);
-                    }
-                });
-                ui.add_space(6.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {
-                    novo_theme::widgets::section_label(ui, "Wire classes");
-                    if cached.classes.is_empty() {
-                        ui.label("No wires drawn yet.");
-                    } else {
-                        ui.horizontal_wrapped(|ui| {
-                            for (class, n) in &cached.classes {
-                                ui.label(format!("{} {n}", class.label()));
-                            }
-                        });
-                        crate::app::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
-                    }
-                    ui.add_space(6.0);
-                    field_section(ui, cached, &mut set_current, &mut set_setting);
-                    ui.add_space(6.0);
-                    novo_theme::widgets::section_label(ui, &format!("Findings ({})", report.findings.len()));
-                    if report.findings.is_empty() {
-                        crate::app::dialog_ui::explained(ui, "No finding: not a statement the design is fine", "No finding. That is not a statement that the design is fine: see Not checked below.");
-                    }
-                    for f in &report.findings {
-                        let colour = match f.severity {
-                            Severity::Error => p.error,
-                            Severity::Warning => p.warning,
-                            Severity::Info => p.text_secondary,
-                        };
-                        ui.horizontal_wrapped(|ui| {
-                            ui.colored_label(colour, egui::RichText::new(f.rule).strong());
-                            ui.weak(level_chip(f.level));
-                            ui.label(&f.message);
-                        });
-                        for m in &f.metrics {
-                            ui.weak(format!("    {} ({}): {}", m.label, level_chip(m.level).to_lowercase(), m.value));
-                        }
-                        ui.horizontal_wrapped(|ui| {
-                            for fix in &f.fixes {
-                                if fix.applicable() {
-                                    let open = shown.as_ref().is_some_and(|(_, f, _)| f == fix);
-                                    let row = ui
-                                        .selectable_label(open, format!("Preview: {}", fix.hint()))
-                                        .on_hover_text("See what it clears before anything changes");
-                                    // The lesson points at a repair the plate can show.
-                                    if first_preview.is_none() && drawn_on_plate(fix) {
-                                        first_preview = Some((row.rect, row.clicked()));
-                                        if scroll_preview {
-                                            row.scroll_to_me(Some(egui::Align::Center));
-                                        }
-                                    }
-                                    if row.clicked() {
-                                        if open {
-                                            cancel_preview = true;
-                                        } else {
-                                            want_preview = Some(fix.clone());
-                                        }
-                                    }
-                                } else {
-                                    ui.weak(format!("By hand: {}", fix.hint()));
-                                }
-                            }
-                        });
-                        if let Some((_, pf, pv)) = &shown
-                            && f.fixes.contains(pf)
-                            && preview_card(
-                                ui,
-                                pv,
-                                &mut cancel_preview,
-                                &mut show_view,
-                                fresh,
-                                &mut apply_rect,
-                                &mut plate_mark,
-                            )
-                        {
-                            apply = Some(pf.clone());
-                        }
-                        ui.add_space(4.0);
-                    }
-                    ui.add_space(6.0);
-                    novo_theme::widgets::section_label(ui, "Risk by wire");
-                    let mut runs: Vec<_> = report.runs.iter().filter(|s| s.points > 0).collect();
-                    runs.sort_by_key(|r| std::cmp::Reverse(r.points));
-                    if runs.is_empty() {
-                        ui.label("No wire has a finding against it.");
-                    }
-                    for s in runs.iter().take(10) {
-                        let name = match s.subject {
-                            Subject::Run(id) => cached.names.get(&id).cloned().unwrap_or_default(),
-                            _ => String::new(),
-                        };
-                        let band = match s.band {
-                            Band::High => p.error,
-                            Band::Medium => p.warning,
-                            _ => p.text_secondary,
-                        };
-                        egui::CollapsingHeader::new(egui::RichText::new(format!("{name}: {} of 100, {}", s.points, s.band.label().to_lowercase())).color(band))
-                            .id_salt(("emc_run", s.points, &name))
-                            .show(ui, |ui| {
-                                crate::app::dialog_ui::explained(ui, "Score", "The score is the sum of these reasons, capped at 100. It orders wires for attention; it is not a measurement.");
-                                for r in &s.reasons {
-                                    ui.label(format!("+{}  {}  {}", r.points, r.rule, r.text));
+                    novo_theme::kit::sim_section(ui, "emc", novo_theme::kit::SimSection::Setup, true, |ui| {
+                        crate::app::dialog_ui::explained(
+                            ui,
+                            novo_emc::DESIGN_AID,
+                            "Findings are rules on what is drawn, geometric indices and closed-form estimates with planning distances from common practice; clause numbers are unverified.",
+                        );
+                        novo_theme::widgets::section_label(ui, "Wire classes");
+                        if cached.classes.is_empty() {
+                            ui.label("No wires drawn yet.");
+                        } else {
+                            ui.horizontal_wrapped(|ui| {
+                                for (class, n) in &cached.classes {
+                                    ui.label(format!("{} {n}", class.label()));
                                 }
                             });
-                    }
-                    ui.add_space(6.0);
-                    egui::CollapsingHeader::new("Rules in the check").show(ui, |ui| {
-                        for r in &report.rules {
-                            let rule = novo_emc::rules::rule(r.rule);
-                            ui.label(format!("{}  {}: {} ({}) {}", r.rule, rule.title, status_text(r.status), level_chip(rule.level).to_lowercase(), r.note));
-                            ui.weak(format!("    {} Source: {}", rule.requirement, rule.source));
+                            crate::app::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
+                        }
+                        ui.add_space(6.0);
+                        field_section(ui, cached, &mut set_current, &mut set_setting);
+                        ui.add_space(6.0);
+                    });
+                    novo_theme::kit::sim_section(ui, "emc", novo_theme::kit::SimSection::Run, true, |ui| {
+                        let mut on = enabled;
+                        if novo_theme::kit::switch(ui, &mut on, "Run the EMC rules with the design checks")
+                            .on_hover_text("Findings join the Issues list and the count in the top bar, and the standards report gets an EMC section")
+                            .changed()
+                        {
+                            turn = Some(on);
+                        }
+                        if !enabled {
+                            ui.weak("Off: findings are a preview");
+                            crate::app::window_help::add(ui.ctx(), "Off: the findings below are a preview and do not appear in the Issues list.");
                         }
                     });
-                    egui::CollapsingHeader::new("Assumptions").show(ui, |ui| {
-                        for a in &report.assumptions {
-                            ui.label(format!(
-                                "{}: {}  ({})",
-                                a.name,
-                                a.value,
-                                if a.property.is_empty() || a.user_set { a.origin() } else { "program default, edit with the property" }
-                            ));
+                    novo_theme::kit::sim_section(ui, "emc", novo_theme::kit::SimSection::Result, true, |ui| {
+                        if let Some(done) = &self.emc.done {
+                            ui.colored_label(p.success, done);
                         }
-                    });
-                    egui::CollapsingHeader::new("Not checked").default_open(true).show(ui, |ui| {
-                        for t in novo_emc::NOT_CHECKED {
-                            ui.label(*t);
+                        ui.horizontal(|ui| {
+                            if ui
+                                .button("Save EMC record (PDF)")
+                                .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file. The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
+                                .clicked()
+                            {
+                                save_record = Some(crate::app::emc::record::EmcRecordFormat::Pdf);
+                            }
+                            if ui
+                                .button("Save EMC record (Excel)")
+                                .on_hover_text("One row per finding, for filtering and sorting. An earlier Excel record is never replaced: the file gets a number")
+                                .clicked()
+                            {
+                                save_record = Some(crate::app::emc::record::EmcRecordFormat::Excel);
+                            }
+                        });
+                        ui.add_space(6.0);
+                        novo_theme::widgets::section_label(ui, &format!("Findings ({})", report.findings.len()));
+                        if report.findings.is_empty() {
+                            crate::app::dialog_ui::explained(ui, "No finding: not a statement the design is fine", "No finding. That is not a statement that the design is fine: see Not checked below.");
                         }
+                        for f in &report.findings {
+                            let colour = match f.severity {
+                                Severity::Error => p.error,
+                                Severity::Warning => p.warning,
+                                Severity::Info => p.text_secondary,
+                            };
+                            ui.horizontal_wrapped(|ui| {
+                                ui.colored_label(colour, egui::RichText::new(f.rule).strong());
+                                ui.weak(level_chip(f.level));
+                                ui.label(&f.message);
+                            });
+                            for m in &f.metrics {
+                                ui.weak(format!("    {} ({}): {}", m.label, level_chip(m.level).to_lowercase(), m.value));
+                            }
+                            ui.horizontal_wrapped(|ui| {
+                                for fix in &f.fixes {
+                                    if fix.applicable() {
+                                        let open = shown.as_ref().is_some_and(|(_, f, _)| f == fix);
+                                        let row = ui
+                                            .selectable_label(open, format!("Preview: {}", fix.hint()))
+                                            .on_hover_text("See what it clears before anything changes");
+                                        // The lesson points at a repair the plate can show.
+                                        if first_preview.is_none() && drawn_on_plate(fix) {
+                                            first_preview = Some((row.rect, row.clicked()));
+                                            if scroll_preview {
+                                                row.scroll_to_me(Some(egui::Align::Center));
+                                            }
+                                        }
+                                        if row.clicked() {
+                                            if open {
+                                                cancel_preview = true;
+                                            } else {
+                                                want_preview = Some(fix.clone());
+                                            }
+                                        }
+                                    } else {
+                                        ui.weak(format!("By hand: {}", fix.hint()));
+                                    }
+                                }
+                            });
+                            if let Some((_, pf, pv)) = &shown
+                                && f.fixes.contains(pf)
+                                && preview_card(
+                                    ui,
+                                    pv,
+                                    &mut cancel_preview,
+                                    &mut show_view,
+                                    fresh,
+                                    &mut apply_rect,
+                                    &mut plate_mark,
+                                )
+                            {
+                                apply = Some(pf.clone());
+                            }
+                            ui.add_space(4.0);
+                        }
+                        ui.add_space(6.0);
+                        novo_theme::widgets::section_label(ui, "Risk by wire");
+                        let mut runs: Vec<_> = report.runs.iter().filter(|s| s.points > 0).collect();
+                        runs.sort_by_key(|r| std::cmp::Reverse(r.points));
+                        if runs.is_empty() {
+                            ui.label("No wire has a finding against it.");
+                        }
+                        for s in runs.iter().take(10) {
+                            let name = match s.subject {
+                                Subject::Run(id) => cached.names.get(&id).cloned().unwrap_or_default(),
+                                _ => String::new(),
+                            };
+                            let band = match s.band {
+                                Band::High => p.error,
+                                Band::Medium => p.warning,
+                                _ => p.text_secondary,
+                            };
+                            egui::CollapsingHeader::new(egui::RichText::new(format!("{name}: {} of 100, {}", s.points, s.band.label().to_lowercase())).color(band))
+                                .id_salt(("emc_run", s.points, &name))
+                                .show(ui, |ui| {
+                                    crate::app::dialog_ui::explained(ui, "Score", "The score is the sum of these reasons, capped at 100. It orders wires for attention; it is not a measurement.");
+                                    for r in &s.reasons {
+                                        ui.label(format!("+{}  {}  {}", r.points, r.rule, r.text));
+                                    }
+                                });
+                        }
+                        ui.add_space(6.0);
+                        egui::CollapsingHeader::new("Rules in the check").show(ui, |ui| {
+                            for r in &report.rules {
+                                let rule = novo_emc::rules::rule(r.rule);
+                                ui.label(format!("{}  {}: {} ({}) {}", r.rule, rule.title, status_text(r.status), level_chip(rule.level).to_lowercase(), r.note));
+                                ui.weak(format!("    {} Source: {}", rule.requirement, rule.source));
+                            }
+                        });
+                        egui::CollapsingHeader::new("Assumptions").show(ui, |ui| {
+                            for a in &report.assumptions {
+                                ui.label(format!(
+                                    "{}: {}  ({})",
+                                    a.name,
+                                    a.value,
+                                    if a.property.is_empty() || a.user_set { a.origin() } else { "program default, edit with the property" }
+                                ));
+                            }
+                        });
+                        egui::CollapsingHeader::new("Not checked").default_open(true).show(ui, |ui| {
+                            for t in novo_emc::NOT_CHECKED {
+                                ui.label(*t);
+                            }
+                        });
                     });
                 });
             });
@@ -882,6 +887,8 @@ impl NovoApp {
     }
 }
 
+#[cfg(test)]
+mod perf_tests;
 #[cfg(test)]
 mod tests;
 

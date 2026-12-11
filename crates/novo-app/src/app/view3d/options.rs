@@ -44,6 +44,7 @@ pub(crate) enum ViewOption {
     SlottedDucts,
     Surfaces,
     DuctFill,
+    Lineup,
     ConnectionPoints,
     GroundGrid,
     FlagMarkers,
@@ -137,6 +138,17 @@ pub(crate) const ALL: &[Spec] = &[
                figure is the routing engine's (wire section and the project's fill limit).",
         home: Layer,
         command: "view.3d_duct_fill",
+    },
+    Spec {
+        option: ViewOption::Lineup,
+        label: "Lineup",
+        hint: "Show all sections of a multi-section cabinet side by side on one floor, fronts in \
+               one line, each section with its own door and the main busbars joined across the \
+               sections. Select a part or a section and the Door slider opens that section's \
+               door; with nothing selected it opens them all. The lineup is for looking: \
+               edit a section in its own view (Off). Needs two or more enclosures with a plate.",
+        home: Layer,
+        command: "view.3d_lineup",
     },
     Spec {
         option: ViewOption::ConnectionPoints,
@@ -334,6 +346,7 @@ pub(crate) fn read(
         ViewOption::SlottedDucts => c.layers.slots,
         ViewOption::Surfaces => c.surfaces,
         ViewOption::DuctFill => c.duct_fill,
+        ViewOption::Lineup => c.lineup,
         ViewOption::ConnectionPoints => c.pins,
         ViewOption::GroundGrid => c.ground_grid,
         ViewOption::FlagMarkers => c.flag_markers,
@@ -375,6 +388,7 @@ pub(crate) fn write_control(c: &mut Controls, option: ViewOption, on: bool) -> b
         ViewOption::SlottedDucts => c.layers.slots = on,
         ViewOption::Surfaces => c.surfaces = on,
         ViewOption::DuctFill => c.duct_fill = on,
+        ViewOption::Lineup => c.lineup = on,
         ViewOption::ConnectionPoints => c.pins = on,
         ViewOption::GroundGrid => c.ground_grid = on,
         ViewOption::FlagMarkers => c.flag_markers = on,
@@ -399,6 +413,7 @@ pub(crate) fn read_control(c: &Controls, option: ViewOption) -> bool {
         ViewOption::SlottedDucts => c.layers.slots,
         ViewOption::Surfaces => c.surfaces,
         ViewOption::DuctFill => c.duct_fill,
+        ViewOption::Lineup => c.lineup,
         ViewOption::ConnectionPoints => c.pins,
         ViewOption::GroundGrid => c.ground_grid,
         ViewOption::FlagMarkers => c.flag_markers,
@@ -437,6 +452,7 @@ impl Owners<'_> {
             | ViewOption::SlottedDucts
             | ViewOption::Surfaces
             | ViewOption::DuctFill
+            | ViewOption::Lineup
             | ViewOption::ConnectionPoints
             | ViewOption::GroundGrid
             | ViewOption::FlagMarkers
@@ -560,7 +576,7 @@ mod tests {
             assert_eq!(ViewOption::from_command(s.command), Some(s.option));
         }
         // Every variant is in the table once.
-        assert_eq!(ALL.len(), 24);
+        assert_eq!(ALL.len(), 25);
     }
 
     #[test]

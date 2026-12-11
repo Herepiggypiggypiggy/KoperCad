@@ -154,6 +154,15 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.example_hoist_basic",
+        "Open example: hoist (small, one hoist with brake and limits)",
+        "Project",
+        &[
+            "hoist", "lift", "brake", "limit", "cabinet", "demo", "example", "small",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "file.example_conveyor",
         "Open example: conveyor line (medium, complete with cabinet)",
         "Project",
@@ -177,6 +186,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Project",
         &[
             "site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
+        "file.example_process_site",
+        "Open example: process site (very large, ten sections, 51 motors, PLC, drives)",
+        "Project",
+        &[
+            "process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large",
+            "demo", "example",
         ],
         Needs::Nothing,
     ),

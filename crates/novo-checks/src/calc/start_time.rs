@@ -20,7 +20,14 @@
 //!   without the stator copper loss and the cooling of a running rotor.
 //! * Spike: the residual rotor voltage at reclosing after an open transition adds to the line
 //!   voltage across the winding in the worst phase; the current is the locked current times
-//!   `1 + e`. Closed transition and transient direct-current offset are not modelled.
+//!   `1 + e`. Transient direct-current offset is not modelled.
+//! * Closed transition: the motor stays on the supply through transition resistors while the
+//!   winding is changed to delta, so there is no residual voltage to add. The current is the
+//!   larger of two steps: the delta winding in series with the resistors (the motor's impedance
+//!   at the changeover speed from the same current curve, plus the resistance), then the
+//!   resistors shorted (the delta current at that speed). The resistors are given as a
+//!   fraction of the locked-rotor impedance; the speed lost while they are in circuit is not
+//!   modelled.
 
 use super::start::{self, Fault, Limits, Method, MotorData, Supply};
 
@@ -32,6 +39,8 @@ const STALL_NET: f64 = 0.02;
 pub const DEFAULT_CHANGEOVER_PCT: f64 = 85.0;
 /// Time the motor is off the supply during an open-transition changeover.
 pub const DEFAULT_OPEN_MS: f64 = 80.0;
+/// Transition resistors of a closed transition, over the locked-rotor impedance (estimate).
+pub const DEFAULT_TRANSITION_PU: f64 = 0.5;
 /// Open-circuit time constant of the rotor field, seconds (estimate).
 const ROTOR_TAU_S: f64 = 0.5;
 
@@ -71,8 +80,13 @@ pub struct Dynamics {
     pub withstand_s: f64,
     pub changeover_pct: f64,
     pub open_ms: f64,
+    /// Closed-transition star-delta: the transition resistors as a fraction of the locked-rotor
+    /// impedance. `None` is an open transition.
+    pub closed_resistor_pu: Option<f64>,
     /// Whether load data was stated: only then does the run count as a check.
     pub judged: bool,
+    /// Motor efficiency at rated load (sets the rated losses for the repeated-start heating).
+    pub efficiency: f64,
 }
 
 impl Dynamics {
@@ -95,7 +109,9 @@ impl Dynamics {
             withstand_s: 10.0,
             changeover_pct: DEFAULT_CHANGEOVER_PCT,
             open_ms: DEFAULT_OPEN_MS,
+            closed_resistor_pu: None,
             judged: false,
+            efficiency: super::start_heat::Thermal::typical_efficiency(power_kw),
         }
     }
 
@@ -132,6 +148,11 @@ pub struct Run {
     pub locked_equiv_s: Option<f64>,
     /// That heat over the share of the withstand time allowed.
     pub heat_ratio: Option<f64>,
+    /// Rotor slip loss of the run, joules (`integral T s w_sync dt`). Zero for a drive.
+    pub rotor_energy_j: f64,
+    /// `integral (winding current / rated)^2 dt`, seconds: times the stator copper loss at rated
+    /// current this is the stator loss of the run.
+    pub winding_pu2_s: f64,
 }
 
 /// The torque (per unit of rated) and the current (multiple of rated) at slip `s`, and the
@@ -214,6 +235,9 @@ pub fn simulate(
     let mut heat = 0.0;
     let mut changeover = None;
     let mut star_stalled = false;
+    let mut rotor_j = 0.0;
+    let mut pu2_s = 0.0;
+    let line_drive = matches!(method, Method::Drive { .. });
     for k in 0..steps {
         let n = (k as f64 + 0.5) * dn;
         let s = 1.0 - n;
@@ -246,11 +270,18 @@ pub fn simulate(
                 star_stalled,
                 locked_equiv_s: heat_of(method, heat, motor),
                 heat_ratio: heat_of(method, heat, motor).map(|h| h / (HEAT_SHARE * d.withstand_s)),
+                rotor_energy_j: rotor_j,
+                winding_pu2_s: pu2_s,
             });
         }
         let dt = d.inertia_kgm2 * dn * w_sync / (net * tn);
         time += dt;
         heat += o.torque_pct / 100.0 * s * dt / motor.locked_torque_ratio.max(1e-6);
+        if !line_drive {
+            rotor_j += o.torque_pct / 100.0 * tn * s * w_sync * dt;
+        }
+        let wp = super::start_heat::winding_pu(method_now, o.line_x_in);
+        pu2_s += wp * wp * dt;
     }
     let equiv = heat_of(method, heat, motor);
     Some(Run {
@@ -261,6 +292,8 @@ pub fn simulate(
         star_stalled,
         locked_equiv_s: equiv,
         heat_ratio: equiv.map(|h| h / (HEAT_SHARE * d.withstand_s)),
+        rotor_energy_j: rotor_j,
+        winding_pu2_s: pu2_s,
     })
 }
 
@@ -290,8 +323,11 @@ pub fn faults(run: &Run, d: &Dynamics) -> Vec<Fault> {
 /// The current when a star-delta motor is switched to delta again.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Spike {
-    /// Residual rotor voltage over the delta winding voltage, worst phase.
+    /// Residual rotor voltage over the delta winding voltage, worst phase (zero for a closed
+    /// transition).
     pub residual: f64,
+    /// Closed transition through resistors.
+    pub closed: bool,
     pub line_a: f64,
     pub line_x_in: f64,
     pub bus_pct: f64,
@@ -330,6 +366,56 @@ pub fn changeover_spike(
     let o = start::evaluate(supply, &hot, Method::Dol, limits)?;
     Some(Spike {
         residual,
+        closed: false,
+        line_a: o.line_a,
+        line_x_in: o.line_x_in,
+        bus_pct: o.bus_pct,
+        dip_pct: o.dip_pct,
+    })
+}
+
+/// The worst current of a closed-transition changeover at `speed_pct` of synchronous speed with
+/// transition resistors of `resistor_pu` times the locked-rotor impedance: the larger of the step
+/// onto the delta winding in series with the resistors and the step when they are shorted.
+pub fn closed_transition(
+    supply: &Supply,
+    motor: &MotorData,
+    d: &Dynamics,
+    limits: &Limits,
+    speed_pct: f64,
+    resistor_pu: f64,
+) -> Option<Spike> {
+    if !(speed_pct.is_finite() && (0.0..=100.0).contains(&speed_pct))
+        || !(resistor_pu.is_finite() && resistor_pu >= 0.0)
+    {
+        return None;
+    }
+    let curve = Curve::new(motor, d);
+    let s = 1.0 - speed_pct / 100.0;
+    let x_s = curve.current_x(s);
+    let cos_s = curve.cos(s).clamp(0.05, 1.0);
+    // Per unit of the locked-rotor impedance: the motor at slip s is ilr / x_s of it, at the
+    // angle of its power factor there, and the resistors add real resistance.
+    let zm = motor.locked_current_ratio / x_s.max(1e-6);
+    let (re, im) = (zm * cos_s + resistor_pu, zm * (1.0 - cos_s * cos_s).sqrt());
+    let z_abs = (re * re + im * im).sqrt();
+    // Current of the winding in series with the resistors, as a multiple of rated.
+    let through_resistors = MotorData {
+        locked_current_ratio: motor.locked_current_ratio / z_abs,
+        locked_cos_phi: (re / z_abs).clamp(0.05, 1.0),
+        ..*motor
+    };
+    let shorted = MotorData {
+        locked_current_ratio: x_s,
+        locked_cos_phi: cos_s,
+        ..*motor
+    };
+    let a = start::evaluate(supply, &through_resistors, Method::Dol, limits)?;
+    let b = start::evaluate(supply, &shorted, Method::Dol, limits)?;
+    let o = if a.line_a >= b.line_a { a } else { b };
+    Some(Spike {
+        residual: 0.0,
+        closed: true,
         line_a: o.line_a,
         line_x_in: o.line_x_in,
         bus_pct: o.bus_pct,
@@ -368,6 +454,116 @@ mod tests {
 
     fn run(s: &Supply, d: &Dynamics, m: Method) -> Run {
         simulate(s, &motor(), d, m, &Limits::DEFAULT).unwrap()
+    }
+
+    /// Textbook: starting an induction motor without load, the rotor dissipates exactly the
+    /// kinetic energy it gains, J w_sync^2 / 2, whatever the torque curve or the voltage.
+    #[test]
+    fn the_rotor_loss_of_a_no_load_start_is_the_kinetic_energy() {
+        let d = Dynamics {
+            breakaway: 0.0,
+            judged: true,
+            ..Dynamics::typical(7.5)
+        };
+        let w = d.sync_rpm * std::f64::consts::TAU / 60.0;
+        let n_end = 1.0 - 1.5 * d.rated_slip();
+        // The run stops at n_end: the energy up to there is J w^2 (n_end - n_end^2 / 2).
+        let expect = d.inertia_kgm2 * w * w * (n_end - 0.5 * n_end * n_end);
+        for (name, m, source) in [
+            ("dol", Method::Dol, 0.001),
+            ("dol on a weak supply", Method::Dol, 0.25),
+            ("star-delta", Method::StarDelta, 0.001),
+            (
+                "autotransformer",
+                Method::Autotransformer { tap: 0.65 },
+                0.001,
+            ),
+        ] {
+            let r = run(&supply(source), &d, m);
+            assert!(r.reached, "{name}");
+            let err = (r.rotor_energy_j - expect).abs() / expect;
+            assert!(err < 0.01, "{name}: {} J vs {expect} J", r.rotor_energy_j);
+        }
+    }
+
+    #[test]
+    fn a_load_adds_to_the_rotor_loss() {
+        let free = Dynamics {
+            breakaway: 0.0,
+            ..dynamics()
+        };
+        let loaded = Dynamics {
+            breakaway: 0.5,
+            ..dynamics()
+        };
+        let a = run(&supply(0.001), &free, Method::Dol).rotor_energy_j;
+        let b = run(&supply(0.001), &loaded, Method::Dol).rotor_energy_j;
+        assert!(b > a * 1.2, "{a} -> {b}");
+    }
+
+    #[test]
+    fn a_drive_start_has_no_slip_loss_but_the_winding_current_counts() {
+        let r = run(
+            &supply(0.001),
+            &dynamics(),
+            Method::Drive { line_x_in: 1.1 },
+        );
+        assert_eq!(r.rotor_energy_j, 0.0);
+        assert!(r.winding_pu2_s > 0.0);
+    }
+
+    #[test]
+    fn a_closed_transition_has_no_residual_and_a_smaller_spike_than_an_open_one() {
+        let d = dynamics();
+        let weak = supply(0.12);
+        let open = changeover_spike(&weak, &motor(), &Limits::DEFAULT, 85.0, 80.0).unwrap();
+        let closed = closed_transition(
+            &weak,
+            &motor(),
+            &d,
+            &Limits::DEFAULT,
+            85.0,
+            DEFAULT_TRANSITION_PU,
+        )
+        .unwrap();
+        assert!(closed.closed && !open.closed);
+        assert_eq!(closed.residual, 0.0);
+        assert!(closed.line_x_in < open.line_x_in, "{closed:?} vs {open:?}");
+        assert!(closed.dip_pct < open.dip_pct);
+        // It never goes below the plain delta current at that speed.
+        assert!(closed.line_x_in > 1.0);
+    }
+
+    #[test]
+    fn bigger_transition_resistors_cut_the_first_step_but_not_the_shorting_step() {
+        let d = dynamics();
+        let s = supply(0.05);
+        let mut last = f64::MAX;
+        for r in [0.0, 0.5, 2.0, 8.0] {
+            let c = closed_transition(&s, &motor(), &d, &Limits::DEFAULT, 85.0, r).unwrap();
+            assert!(c.line_x_in <= last + 1e-9, "{r}: {} vs {last}", c.line_x_in);
+            last = c.line_x_in;
+        }
+        // With huge resistors the shorting step (delta current at that speed) is what is left.
+        let huge = closed_transition(&s, &motor(), &d, &Limits::DEFAULT, 85.0, 1.0e3).unwrap();
+        let curve = Curve::new(&motor(), &d);
+        let expect = curve.current_x(0.15);
+        assert!(
+            (huge.line_x_in - expect).abs() / expect < 0.02,
+            "{} vs {expect}",
+            huge.line_x_in
+        );
+    }
+
+    #[test]
+    fn a_closed_transition_needs_sane_inputs() {
+        let d = dynamics();
+        assert!(
+            closed_transition(&supply(0.05), &motor(), &d, &Limits::DEFAULT, 120.0, 0.5).is_none()
+        );
+        assert!(
+            closed_transition(&supply(0.05), &motor(), &d, &Limits::DEFAULT, 85.0, -1.0).is_none()
+        );
     }
 
     #[test]

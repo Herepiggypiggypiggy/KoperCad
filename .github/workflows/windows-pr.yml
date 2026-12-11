@@ -14,6 +14,9 @@ name: Windows build check
 # `windows clippy and tests of changed crates` at the end is the one result to look at.
 on:
   pull_request:
+    # Drafts skip this check (the Windows runners are the slowest queue); marking a pull request
+    # ready runs it.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - ".github/workflows/ci.yml"
       - ".github/workflows/windows-pr.yml"
@@ -40,6 +43,7 @@ env:
 jobs:
   clippy:
     name: windows clippy
+    if: github.event.pull_request.draft != true
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -57,6 +61,7 @@ jobs:
 
   tests:
     name: windows tests ${{ matrix.shard }}/2
+    if: github.event.pull_request.draft != true
     runs-on: windows-latest
     timeout-minutes: 60
     strategy:
@@ -130,5 +135,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          echo "clippy: ${{ needs.clippy.result }}, tests: ${{ needs.tests.result }}"
+          echo "draft: ${{ github.event.pull_request.draft }}, clippy: ${{ needs.clippy.result }}, tests: ${{ needs.tests.result }}"
+          # A draft skips both jobs: that passes. Marking it ready runs the check.
+          [ "${{ github.event.pull_request.draft }}" = true ] && [ "${{ needs.clippy.result }}" = skipped ] && [ "${{ needs.tests.result }}" = skipped ] && exit 0
           [ "${{ needs.clippy.result }}" = success ] && [ "${{ needs.tests.result }}" = success ]

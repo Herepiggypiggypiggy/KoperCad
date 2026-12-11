@@ -173,6 +173,10 @@ pub struct Settings {
     pub autosave_seconds: u32,
     /// What the 3D view starts with (Preferences > 3D view).
     pub view3d: View3dPrefs,
+    /// The colours of the heat and airflow scales (`novo_theme::heat::HeatMap`
+    /// id; empty: the default, no violet). Chosen in the Heat panel, Display,
+    /// Colours: a per-user choice, never in the project.
+    pub heat_colours: String,
 }
 
 /// The autosave interval when the person has not chosen one.
@@ -664,6 +668,24 @@ mod tests {
         };
         let back: Settings = ron::from_str(&ron::to_string(&on).unwrap()).unwrap();
         assert!(back.trackpad_pans);
+    }
+
+    #[test]
+    fn the_heat_colour_choice_survives_a_restart() {
+        use novo_theme::heat::HeatMap;
+        // Old settings have no choice: the default map (no violet).
+        let old: Settings = ron::from_str("(recent_actions: [\"view.fit\"])").unwrap();
+        assert_eq!(HeatMap::from_id(&old.heat_colours), HeatMap::Cividis);
+        // Every map written as the panel stores it (`HeatMap::id`) reads back as itself.
+        for map in HeatMap::ALL {
+            let saved = Settings {
+                heat_colours: map.id().into(),
+                ..Settings::default()
+            };
+            let back: Settings = ron::from_str(&ron::to_string(&saved).unwrap()).unwrap();
+            assert_eq!(back.heat_colours, map.id());
+            assert_eq!(HeatMap::from_id(&back.heat_colours), map);
+        }
     }
 
     #[test]

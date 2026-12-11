@@ -297,6 +297,7 @@ impl NovoApp {
         let mut go: Option<Vec<AnyId>> = None;
         let mut copy: Option<String> = None;
         let mut to_inputs = false;
+        let mut simulate: Option<novo_core::DeviceId> = None;
         let mut tables_action = TablesAction::None;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
         let tab_before = win.tab;
@@ -315,7 +316,7 @@ impl NovoApp {
                     ui.add_space(4.0);
                     egui::ScrollArea::vertical().show(ui, |ui| match win.tab {
                         0 => circuits(ui, &sheet, &mut win.only_issues, &mut go),
-                        1 => starters(ui, &sheet, &mut win.choice),
+                        1 => starters(ui, &sheet, &mut win.choice, &mut simulate),
                         2 => panel(ui, &sheet),
                         3 => super::calc_busbar::busbar_tab(ui, &mut win.impedance),
                         4 => mechanical::mechanical(
@@ -381,6 +382,17 @@ impl NovoApp {
         }
         if to_inputs {
             self.toggle_electrical_open();
+        }
+        if let Some(device) = simulate {
+            let motor = self.backend.document().and_then(|d| {
+                d.project()
+                    .symbols()
+                    .find(|s| novo_sim::is_motor(s) && s.device() == Some(device))
+                    .map(|s| s.id)
+            });
+            if let Some(motor) = motor {
+                self.open_motor_start_for(motor);
+            }
         }
         if open {
             self.wb.engineering.calculations = Some(win);
@@ -615,7 +627,12 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
     }
 }
 
-fn starters(ui: &mut egui::Ui, sheet: &CalcSheet, choice: &mut StarterChoice) {
+fn starters(
+    ui: &mut egui::Ui,
+    sheet: &CalcSheet,
+    choice: &mut StarterChoice,
+    simulate: &mut Option<novo_core::DeviceId>,
+) {
     ui.horizontal(|ui| {
         ui.label("Protection");
         let choices = [
@@ -642,17 +659,17 @@ fn starters(ui: &mut egui::Ui, sheet: &CalcSheet, choice: &mut StarterChoice) {
         ui.label("No motor is drawn yet.");
     }
     for s in &sheet.starters {
-        starter(ui, s);
+        starter(ui, s, simulate);
     }
 }
 
-fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
+fn starter(ui: &mut egui::Ui, s: &StarterEntry, simulate: &mut Option<novo_core::DeviceId>) {
     egui::CollapsingHeader::new(s.tag.to_string())
         .id_salt(("calc_starter", s.motor))
         .default_open(true)
         .show(ui, |ui| {
             if let Some(start) = &s.starting {
-                starting(ui, start);
+                starting(ui, start, simulate);
                 ui.add_space(4.0);
                 ui.strong("Starter");
             }
@@ -698,13 +715,26 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry) {
 }
 
 /// The starting methods side by side with the voltage dip each causes (estimate).
-fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
+fn starting(
+    ui: &mut egui::Ui,
+    start: &novo_checks::motor_start::StartEntry,
+    simulate: &mut Option<novo_core::DeviceId>,
+) {
     let palette = crate::theme::ui_palette();
     ui.add_space(4.0);
-    ui.strong("Starting (estimate)");
+    ui.horizontal(|ui| {
+        ui.strong("Starting (estimate)");
+        if ui
+            .small_button("Simulate start")
+            .on_hover_text("Run this motor starting in the simulation")
+            .clicked()
+        {
+            *simulate = Some(start.motor);
+        }
+    });
     egui::Grid::new(("calc_starting", start.motor))
         .striped(true)
-        .num_columns(9)
+        .num_columns(10)
         .show(ui, |ui| {
             for h in [
                 "Method",
@@ -715,6 +745,7 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 "Torque",
                 "Start time",
                 "Rotor heat",
+                "Starts/h",
                 "Result",
             ] {
                 ui.weak(h);
@@ -744,6 +775,25 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                         .and_then(|r| r.heat_ratio)
                         .map_or(String::new(), |h| format!("{:.0} %", h * 100.0)),
                 );
+                match o.heating.as_ref() {
+                    Some(h) => {
+                        let text = match h.permissible {
+                            Some(n) if n >= novo_checks::calc::start_heat::MAX_SEARCH => {
+                                format!("{n:.0}+")
+                            }
+                            Some(n) => format!("{n:.0}"),
+                            None => "<1".to_owned(),
+                        };
+                        ui.label(text).on_hover_text(format!(
+                            "Most starts per hour the winding takes (class {}, {:.0} \u{b0}C ambient, estimate)",
+                            h.class.label(),
+                            h.ambient_c
+                        ));
+                    }
+                    None => {
+                        ui.label("");
+                    }
+                }
                 if o.ok() {
                     let best = start.recommended.is_some_and(|m| m.key() == o.method.key());
                     ui.colored_label(
@@ -766,6 +816,7 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                             novo_checks::calc::start::Fault::Stall => "Does not reach speed",
                             novo_checks::calc::start::Fault::Heat => "Rotor too hot",
                             novo_checks::calc::start::Fault::Spike => "Changeover spike",
+                            novo_checks::calc::start::Fault::Starts => "Too many starts",
                         })
                         .collect();
                     ui.horizontal(|ui| {
@@ -782,10 +833,33 @@ fn starting(ui: &mut egui::Ui, start: &novo_checks::motor_start::StartEntry) {
                 ui.end_row();
             }
         });
+    if let Some(h) = start.chosen.heating.as_ref()
+        && h.starts_per_hour > 1.0 - 1e-9
+        && start
+            .notes
+            .iter()
+            .all(|n| !n.starts_with("starts per hour not stated"))
+    {
+        ui.add_space(2.0);
+        ui.label(format!(
+            "{:.0} starts per hour: winding {:.0} \u{b0}C after a start (limit {:.0} \u{b0}C, class {}), {:.0} \u{b0}C before; one start adds {:.1} K (estimate)",
+            h.starts_per_hour,
+            h.peak_c,
+            h.limit_c,
+            h.class.label(),
+            h.before_c,
+            h.step_k
+        ));
+    }
     if let Some(sp) = start.chosen.spike.as_ref() {
         ui.add_space(2.0);
         ui.label(format!(
-            "Changeover to delta: up to {:.1}x rated ({} A), busbar {:.1} %, dip {:.1} %",
+            "Changeover to delta{}: up to {:.1}x rated ({} A), busbar {:.1} %, dip {:.1} %",
+            if sp.closed {
+                " (closed transition)"
+            } else {
+                ""
+            },
             sp.line_x_in,
             amount(sp.line_a),
             sp.bus_pct,

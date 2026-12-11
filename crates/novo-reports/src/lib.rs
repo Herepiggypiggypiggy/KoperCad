@@ -86,6 +86,7 @@ mod defaults;
 pub mod designer;
 mod devices;
 mod diagrams;
+mod distribution;
 mod export;
 mod front;
 pub mod handover;
@@ -107,6 +108,7 @@ pub mod query;
 mod report;
 pub mod risk;
 pub mod safety;
+pub mod safety_doc;
 mod schedule;
 mod sheets;
 pub mod single_line;
@@ -114,6 +116,7 @@ mod strip_diagram;
 mod table;
 mod termination;
 mod toc;
+pub mod validation;
 mod wire_defaults;
 pub mod wire_rules;
 mod wirecut;
@@ -135,6 +138,7 @@ pub use defaults::{
 };
 pub use devices::DeviceList;
 pub use diagrams::{CableDiagram, TerminalDiagram};
+pub use distribution::TerminalDistribution;
 pub use export::{CsvOptions, ExportError, save_xlsx, to_csv, xlsx_bytes};
 pub use front::{FrontMatter, keys as front_keys};
 pub use io::IoList;
@@ -188,6 +192,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(CutList::default()),
         Box::new(WireCut),
         Box::new(TerminalDiagram),
+        Box::new(TerminalDistribution),
         Box::new(CableDiagram),
         Box::new(IoList),
         Box::new(CableSchedule),

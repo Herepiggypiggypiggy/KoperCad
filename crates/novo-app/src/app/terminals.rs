@@ -253,7 +253,7 @@ impl NovoApp {
 }
 
 /// The strip table's columns, in the order a row writes its cells.
-const STRIP_HEADS: [&str; 11] = [
+const STRIP_HEADS: [&str; 12] = [
     "Terminal",
     "Kind",
     "Jumper",
@@ -265,6 +265,7 @@ const STRIP_HEADS: [&str; 11] = [
     "Cable",
     "Accepts",
     "State",
+    "Block",
 ];
 
 /// The strip editor's rows as a table: terminal, kind, jumper, the
@@ -371,11 +372,54 @@ pub(super) fn strip_table(
                         ui.label(accepts).on_hover_text(why);
                     });
                     ui.weak(row.state().label());
+                    block_cell(ui, row);
                     ui.end_row();
                 }
             });
     });
     go
+}
+
+/// The block column: what a multi-position terminal is built as, with its
+/// pins and levels on hover. An ordinary terminal shows a dash.
+fn block_cell(ui: &mut egui::Ui, row: &novo_terminals::Row) {
+    match &row.block {
+        None => match &row.physical {
+            Some(p) => {
+                ui.label(novo_terminals::strings::physical_label(
+                    p.positions,
+                    &p.designation,
+                    p.clamps,
+                    p.partial,
+                ));
+            }
+            None => {
+                ui.weak("-");
+            }
+        },
+        Some(b) => {
+            let levels = b
+                .levels
+                .iter()
+                .zip(&b.pin_names)
+                .map(|(l, p)| {
+                    let pins = std::iter::once(p.feed.as_str())
+                        .filter(|f| !f.is_empty())
+                        .chain(p.outputs.iter().map(String::as_str))
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    if l.label.is_empty() {
+                        pins
+                    } else {
+                        format!("{}: {pins}", l.label)
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            ui.label(&b.label)
+                .on_hover_text(format!("{}\n{} pins\n{levels}", b.name, b.pins));
+        }
+    }
 }
 
 /// The worst wire-end flag (size, ferrule, point full) on the pins of the
@@ -771,6 +815,8 @@ mod tests {
                 links: 0,
                 link: JoinLink::Connector,
             },
+            block: None,
+            physical: None,
         }
     }
 
@@ -815,6 +861,7 @@ mod tests {
                 wires_external: Vec::new(),
                 pages: Vec::new(),
                 build: String::new(),
+                block: String::new(),
                 spare: false,
             }],
         };
@@ -845,6 +892,7 @@ mod tests {
                 wires_external: vec!["201".into(), "202".into()],
                 pages: Vec::new(),
                 build: String::new(),
+                block: String::new(),
                 spare: false,
             }],
         };
@@ -865,12 +913,12 @@ mod tests {
 
     #[test]
     fn the_wire_and_cable_columns_sit_beside_their_targets() {
-        assert_eq!(STRIP_HEADS.len(), 11);
+        assert_eq!(STRIP_HEADS.len(), 12);
         assert_eq!(STRIP_HEADS[3..5], ["Bridged to", "Internal"]);
         assert_eq!(
             STRIP_HEADS[5..],
             [
-                "Wire in", "External", "Wire out", "Cable", "Accepts", "State"
+                "Wire in", "External", "Wire out", "Cable", "Accepts", "State", "Block"
             ]
         );
     }

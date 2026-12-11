@@ -27,6 +27,7 @@ auto_entries = true
 DOL22 = lambda n, name, l: (n, "dol", name, "mpcb_5", "k_4kw", "m_22", "cable_4g15", None, 1.5, l)
 DOL4 = lambda n, name, l: (n, "dol", name, "mpcb_10", "k_4kw", "m_4", "cable_4g15", None, 1.5, l)
 VFD22 = lambda n, name, l: (n, "vfd", name, "mpcb_5", "k_4kw", "m_22", "cable_4g15s", "vfd_22", 1.5, l)
+SD11 = lambda n, name, l: (n, "stardelta", name, "mpcb25", "k25", "m_11", "cable_7g6", None, 6.0, l)
 VFD75 = lambda n, name, l: (n, "vfd", name, "mpcb25", "k25", "m_75", "cable_5g4s", "vfd_75", 6.0, l)
 
 PRESETS = {
@@ -59,11 +60,33 @@ PRESETS = {
         psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
         groups=[DOL22(7, "Conveyor", 30.0), DOL4(4, "Extraction fan", 40.0), VFD22(6, "Process pump", 35.0),
                 VFD75(4, "Blower", 45.0)]),
+    "process-site": dict(
+        name="Process site (example)", plant="=PRS", ik_ka=50.0, switch="SD-3P-400A", switch_a=400,
+        supply_mm2=120.0, supply_cable="CABLE-5G120",
+        description="A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V "
+        "supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on "
+        "frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own "
+        "enclosure (+CAB1 to +CAB10), sized from its parts, heat-checked and given its own cable entries and busbar; one "
+        "emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter "
+        "catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths "
+        "are planning values to replace with your own. Illustration only, not a verified design.",
+        psu=("Generic", "GEN-PSU-24V20A"), cabinet={"duct_allowance": 0.3, "front_clearance_mm": 1800.0},
+        sections=[("+CAB2", "Raw water pumps", [VFD22(8, "Raw water pump", 48.0)]),
+                  ("+CAB3", "Process pumps", [VFD22(8, "Process pump", 36.0)]),
+                  ("+CAB4", "Blowers hall A", [VFD75(4, "Blower", 28.0)]),
+                  ("+CAB5", "Blowers hall B", [VFD75(4, "Blower", 28.0)]),
+                  ("+CAB6", "Mixers and scrapers", [DOL4(8, "Mixer", 40.0)]),
+                  ("+CAB7", "Conveyors", [DOL22(8, "Conveyor", 52.0)]),
+                  ("+CAB8", "Fans and utilities", [DOL4(4, "Extraction fan", 32.0), DOL22(4, "Utility drive", 24.0)]),
+                  ("+CAB9", "Large motors, star-delta", [SD11(3, "Compressor", 26.0)]),
+                  ("+CAB10", "PLC and I/O", "plc")]),
 }
 
 
 def main(preset, out):
     p = PRESETS[preset]
+    if "sections" in p:
+        return main_sections(preset, out)
     s = Spec(preset, p["name"], p["description"], p["plant"], ik_ka=p["ik_ka"])
     s.article("SD-3P-40A", "Switch-disconnector 3 pole, 40 A, lockable handle", (54, 90, 70), 6.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 40.0})
@@ -134,6 +157,131 @@ def main(preset, out):
         cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
     s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
     write_walkthrough(out, feeders)
+
+
+def main_sections(preset, out):
+    """A lineup: +CAB1 takes the incoming supply, every other section holds feeders of its own."""
+    p = PRESETS[preset]
+    s = Spec(preset, p["name"], p["description"], p["plant"], cabinet="+CAB1", ik_ka=p["ik_ka"])
+    s.article("SD-3P-400A", "Switch-disconnector 3 pole, 400 A, lockable handle", (180, 260, 140), 60.0,
+              {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 400.0})
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+              {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
+    s.article("CABLE-5G120", "Power cable 5G120 mm\u00b2", (0, 0, 0), 0.0)
+    F.planning_articles(s)
+    x0s = s.strip(0)
+    s.strips[x0s] = 5
+    page = s.page("Incoming supply and 24 V")
+    s.blocks.append(dict(kind="supply", page=page, strip=x0s, mm2=p["supply_mm2"]))
+    s.device(s.tag("Q0"), f"Main switch {p['switch_a']} A", article=p["switch"])
+    s.device(s.tag("Q10"), "Control supply breaker", article="MCB-2P-C6")
+    s.device(s.tag("G1"), "24 V DC power supply", catalog=p["psu"])
+    s.cable_parts.append((f"{s.plant}-W0", p["supply_cable"], None))
+    cabs = {"cable_4g15": ("catalog", F.CAT["cable_4g15"]), "cable_4g15s": ("article", "CABLE-4G1.5-SCREENED"),
+            "cable_5g4s": ("article", "CABLE-4G6-SCREENED"), "cable_7g6": ("article", "CABLE-7G6")}
+    n = 11
+    bay = 0
+    sd = []
+    ktags = []  # line contactors of the drive feeders, for the PLC running feedback
+    feeders = []
+    sections = []
+    for loc, title, groups in p["sections"]:
+        s.cur = s.plant + loc
+        sections.append((loc, title))
+        if groups == "plc":
+            F.plc_articles(s)
+            F.plc_section(s, ktags[:16])
+            continue
+        x1 = s.strip(1)
+        mine = []
+        for count, kind, name, mp, kont, motor, cab, drive, mm2m, length in groups:
+            for i in range(count):
+                mine.append((kind, f"{name} {i + 1}", mp, kont, motor, cab, drive, mm2m, length))
+        pages = []  # a star-delta starter takes a power page and a control page of its own
+        for f, k in zip(mine, range(len(mine))):
+            if f[0] == "stardelta" or not pages or pages[-1][0][0] == "stardelta" or len(pages[-1]) == 3:
+                pages.append([])
+            pages[-1].append((f, k))
+        for pi, group in enumerate(pages):
+            page = s.page(f"{title}: power {pi + 1}")
+            for j, (f, k) in enumerate(group):
+                kind, name, mp, kont, motor, cab, drive, mm2m, length = f
+                m = n + k
+                if kind == "vfd":
+                    ktags.append((s.tag(f"K{m}"), name))
+                mm2_in = 2.5 if mm2m < 4 else 6.0
+                if kind == "stardelta":
+                    cable, cores, shields = F.star_delta_power(s, page, 40.0, m, x1, mm2m)
+                    s.cable(cable, cores, mm2m, length, f"{name} motor cable", article="CABLE-7G6", shields=shields)
+                    F.star_delta_devices(s, m, name)
+                    continue
+                cable, cores, shields = F._pe_and_power(s, page, 40.0 + 110.0 * j, m, x1, kind, mm2_in, mm2m, None)
+                ck, cv = cabs[cab]
+                s.cable(cable, cores, mm2m, length, f"{name} motor cable", article=cv if ck == "article" else None,
+                        catalog=cv if ck == "catalog" else None, shields=shields)
+                if mp == "mpcb25":
+                    s.device(s.tag(f"Q{m}"), f"{name} motor protection", article="MPCB-20-25A")
+                    s.device(s.tag(f"K{m}"), f"{name} contactor", article="CONT-3P-25A-24VDC")
+                    if drive:
+                        s.device(s.tag(f"U{m}"), f"{name} frequency drive", catalog=F.CAT[drive])
+                    s.device(f"{s.plant}+FLD-M{m}", name, catalog=F.CAT[motor])
+                    for tg, d, key in ((f"S{m}1", "stop", "stop"), (f"S{m}2", "start", "start"),
+                                       (f"H{m}", "running", "lamp")):
+                        s.device(s.tag(tg), f"{name} {d}", catalog=F.CAT[key])
+                else:
+                    F.feeder_devices(s, m, kind, mp, kont, motor, cab, drive, name)
+        for pi, group in enumerate(pages):
+            page = s.page(f"{title}: control {pi + 1}")
+            bay += 1
+            zone = f"S0{bay}" if bay < 10 else f"S{bay}"
+            s.device(s.tag(zone), f"Emergency stop bay {bay}", article="ESTOP-22MM-2NC")
+            for j, (f, k) in enumerate(group):
+                if f[0] == "stardelta":
+                    F.star_delta_control(s, page, 40.0, n + k, zone, f[1])
+                    sd.append((n + k, zone, f[1]))
+                    continue
+                c = F.control_column(s, page, 40.0 + 110.0 * j, n + k, j == 0, zone, f[1])
+                F.wire_control(s, page, c, ("11", "12") if j == 0 else (f"{j + 1}1", f"{j + 1}2"))
+        n += len(mine)
+        feeders += mine
+    cab = CABINET
+    for k, v in p.get("cabinet", {}).items():
+        cab = "".join(f"{k} = {v}\n" if l.startswith(k + " ") else l + "\n" for l in cab.splitlines())
+    for loc, title in sections:
+        cab += f'\n[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\n'
+        if title != "PLC and I/O":
+            cab += "busbar_a = 250.0\n"
+    s.write(out, cab, open(os.path.join(HERE, "readme", preset + ".md"), encoding="utf-8").read())
+    write_walkthrough(out, feeders)
+    if sd:
+        write_star_delta_walkthrough(out, sd[0])
+
+
+def write_star_delta_walkthrough(out, sd):
+    """The first star-delta starter: mains and star pull in, the timer changes over to delta, the bay emergency stop drops it."""
+    import json
+    n, zone, name = sd
+    chk = lambda t, dev, on, note=None: dict(
+        t=t, do="expect", check={"what": "coil", "device": dev, "on": on}, **({"note": note} if note else {}))
+    op = lambda t, dev, on, note=None: dict(t=t, do="operate", device=dev, operated=on, **({"note": note} if note else {}))
+    steps = [
+        chk(0.5, f"-K{n}", False, "everything is off at rest"),
+        op(1.0, f"-S{n}2", True, f"{name} START"), op(1.2, f"-S{n}2", False),
+        chk(1.5, f"-K{n}", True, "mains contactor in"),
+        chk(1.5, f"-K{n}1", True, "star contactor in"),
+        chk(1.5, f"-K{n}2", False, "delta waits for the timer"),
+        chk(40.0, f"-K{n}1", False, "after the timer the star contactor drops"),
+        chk(40.0, f"-K{n}2", True, "and the delta contactor pulls in"),
+        chk(40.0, f"-K{n}", True),
+        op(41.0, f"-{zone}", True, "emergency stop of the bay"),
+        chk(41.5, f"-K{n}", False), chk(41.5, f"-K{n}2", False),
+    ]
+    doc = dict(format=1, name="Star-delta start",
+               description=f"The star-delta starter of {name} pulls in its mains and star contactors, changes over to delta after "
+                           "the timer, and the bay emergency stop drops it.", tail=0.5, steps=steps)
+    with open(os.path.join(out, "walkthroughs", "star-delta.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
 
 
 def write_walkthrough(out, feeders):

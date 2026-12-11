@@ -413,6 +413,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.terminal_config_window(&ctx);
         self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
@@ -427,6 +428,7 @@ impl NovoApp {
         self.controller_import_dialog(&ctx);
         self.addons_windows(&ctx);
         self.poll_dwg(&ctx);
+        self.example_job_overlay(&ctx);
         self.protection_window(&ctx);
         self.faults_window(&ctx);
         self.hoist_window(&ctx);

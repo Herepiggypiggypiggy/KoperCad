@@ -34,9 +34,11 @@ class Spec:
         self.devices = []
         self.cable_parts = []
         self.blocks = []
+        self.cards = []
         self.rungs = []
         self.n = 0
         self.cab = plant + cabinet
+        self.cur = self.cab  # the section whose tags, pages and strips are being drawn
         for pot, kind in [("L1", "line"), ("L2", "line"), ("L3", "line"), ("N", "neutral"),
                           ("PE", "protective_earth"), ("+24V", "dc_positive"), ("0V", "dc_negative")]:
             self.potentials.append((pot, kind))
@@ -47,16 +49,16 @@ class Spec:
         return f"{prefix}{self.n}"
 
     def tag(self, letter_number):
-        return f"{self.cab}-{letter_number}"
+        return f"{self.cur}-{letter_number}"
 
     # -- structure ----------------------------------------------------------------------------
     def page(self, title):
         name = str(len(self.pages) + 1)
-        self.pages.append((name, title))
+        self.pages.append((name, title, self.cur))
         return name
 
     def strip(self, number):
-        tag = f"{self.cab}-X{number}"
+        tag = f"{self.cur}-X{number}"
         self.strips.setdefault(tag, 0)
         return tag
 
@@ -89,6 +91,12 @@ class Spec:
         self.elements.append(e)
         return i
 
+    def channel(self, page, card, channel, symbol, at):
+        """A PLC channel symbol (`DI 3`, `DQ 0`, `AI 1`) of a card declared with `plc_card`."""
+        i = self.eid("s")
+        self.elements.append(dict(kind="channel", page=page, id=i, card=card, channel=channel, symbol=symbol, at=at))
+        return i
+
     def junction(self, page, at):
         i = self.eid("j")
         self.elements.append(dict(kind="junction", page=page, id=i, at=at))
@@ -105,6 +113,9 @@ class Spec:
     def device(self, tag, description, article=None, catalog=None, props=None):
         self.devices.append((tag, description, article, catalog, props or {}))
 
+    def plc_card(self, tag, description, channels, order, part_description, loss_w, slot):
+        self.cards.append((tag, description, channels, order, part_description, loss_w, slot))
+
     def cable(self, tag, cores, mm2, length, description, article=None, catalog=None, shields=None):
         self.cables.append((tag, cores, mm2, length, description, shields or []))
         self.cable_parts.append((tag, article, catalog))
@@ -119,9 +130,9 @@ class Spec:
                f"short_circuit_ka = {num(self.ik_ka)}", f"default_mm2 = {num(self.default_mm2)}", ""]
         for name, kind in self.potentials:
             out += ["[[potential]]", f"name = {q(name)}", f"kind = {q(kind)}", ""]
-        for name, title in self.pages:
+        for name, title, where in self.pages:
             out += ["[[page]]", f"name = {q(name)}", f"title = {q(title)}",
-                    f"structure = {q(self.cab)}", ""]
+                    f"structure = {q(where)}", ""]
         for tag, blocks in self.strips.items():
             out += ["[[strip]]", f"tag = {q(tag)}", f"blocks = {blocks}", ""]
         w("example.toml", "\n".join(out))
@@ -145,6 +156,10 @@ class Spec:
                 out.append("[device.props]")
                 out += [f"{k} = {num(v)}" for k, v in props.items()]
             out.append("")
+        for tag, desc, channels, order, pdesc, loss, slot in self.cards:
+            out += ["[[card]]", f"tag = {q(tag)}", f"description = {q(desc)}", f"channels = {q(channels)}",
+                    f"order = {q(order)}", f"part_description = {q(pdesc)}", f"loss_w = {num(loss)}",
+                    'station = ""', f"slot = {slot}", ""]
         for tag, art, cat in self.cable_parts:
             out += ["[[cable_part]]", f"tag = {q(tag)}"]
             out.append(f"article = {q(art)}" if art else f"catalog = [{q(cat[0])}, {q(cat[1])}]")
@@ -156,7 +171,7 @@ class Spec:
             out += ["[[block]]"] + [f"{k} = {q(v) if isinstance(v, str) else num(v)}" for k, v in b.items()] + [""]
         for e in self.elements:
             out.append("[[element]]")
-            for k in ("kind", "page", "id", "symbol", "potential", "strip", "name"):
+            for k in ("kind", "page", "id", "card", "channel", "symbol", "potential", "strip", "name"):
                 if k in e:
                     out.append(f"{k} = {q(e[k])}")
             if "tag" in e:
@@ -164,6 +179,8 @@ class Spec:
             if "symbol" in e and e["kind"] == "terminal":
                 pass
             out.append(f"at = [{num(e['at'][0])}, {num(e['at'][1])}]")
+            if e["kind"] == "channel":
+                out.append("rotation = 0")
             if e.get("down"):
                 out.append("down = true")
             if e.get("pe"):

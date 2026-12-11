@@ -1,0 +1,19 @@
+@title Reports: Terminal distribution lists the physical blocks per potential with positions, used and free
+@area Reports
+@sizes 1366x768 1920x1080
+# Issue 2667, alternate report views. Fixture: -X1 has eight clamps of one 3 position article; 1-3 and 4-6 are bridged, 7 and 8 loose. The distribution view lists four blocks, not eight clamps. On main there is no such report.
+open qa/fixtures/terminal-blocks.novo
+wait 20
+key ctrl+k
+wait 3
+text terminal distribution
+wait 4
+expect "Terminal distribution"
+key enter
+wait 20
+expect "Positions"
+expect "Free"
+expect "1-3"
+expect "4-6"
+shot a-distribution
+check_layout
