@@ -25,7 +25,7 @@ const TUBE_SIDES: usize = 8;
 pub struct GlbOptions {
     pub name: String,
     /// Draw the fingers and slots of slotted ducts (about 1000 triangles a
-    /// metre). Off: a solid section, as the 3D view draws them from afar.
+    /// metre), as the 3D view does up close. Off: a solid section, as it draws them from afar.
     pub slotted_ducts: bool,
 }
 
@@ -33,7 +33,7 @@ impl Default for GlbOptions {
     fn default() -> Self {
         Self {
             name: "Cabinet".into(),
-            slotted_ducts: false,
+            slotted_ducts: true,
         }
     }
 }
