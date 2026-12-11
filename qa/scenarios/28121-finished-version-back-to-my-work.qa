@@ -1,0 +1,154 @@
+@title Open finished version keeps the lesson: Back to my work returns your own drawing
+@area Learn
+# Walk Placing parts fast to its last card, open the example model (the lesson stays open), then return to your own drawing.
+key ctrl+k
+wait 4
+text "Placing parts fast"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "What you will build"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 type-mcb
+expect "Ask for a breaker by name"
+shot 02-type-mcb-card
+key q
+wait 4
+text "mcb"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-type-mcb-after
+check_layout
+note step 3 drop-breaker
+expect "Drop it under L1"
+shot 03-drop-breaker-card
+click_sheet 80 40
+wait 8
+key Escape
+wait 6
+wait 12
+shot 03-drop-breaker-after
+check_layout
+note step 4 hold-wheel
+expect "Open the wheel"
+shot 04-hold-wheel-card
+key_down q
+wait_s 2
+key_up q
+wait 6
+key Escape
+wait 6
+wait 12
+shot 04-hold-wheel-after
+check_layout
+key Escape
+wait 8
+key Escape
+wait 8
+try click_text "Close pane"
+wait 8
+note step 5 wheel-pushbutton
+expect "Pick a push button from the wheel"
+shot 05-wheel-pushbutton-card
+key q
+wait 4
+text "pb"
+wait 6
+key Enter
+wait 6
+click_sheet 80 72
+wait 8
+key Escape
+wait 6
+wait 12
+shot 05-wheel-pushbutton-after
+check_layout
+note step 6 type-coil
+expect "Place the relay coil by name"
+shot 06-type-coil-card
+key q
+wait 4
+text "coil"
+wait 6
+key Enter
+wait 6
+click_sheet 80 104
+wait 8
+key Escape
+wait 6
+wait 12
+shot 06-type-coil-after
+check_layout
+note step 7 rotate
+expect "Turn a part before you drop it"
+shot 07-rotate-card
+key q
+wait 4
+text "pb"
+wait 6
+key Enter
+wait 6
+key r
+wait 4
+click_sheet 130 72
+wait 8
+key Escape
+wait 6
+wait 12
+shot 07-rotate-after
+check_layout
+note step 8 undo-spare
+expect "Take it back with undo"
+shot 08-undo-spare-card
+key ctrl+z
+wait 6
+wait 12
+shot 08-undo-spare-after
+check_layout
+note step 9 duplicate
+expect "Copy a part with one key"
+shot 09-duplicate-card
+click_device -S1
+wait 6
+key ctrl+d
+wait 6
+wait 12
+shot 09-duplicate-after
+check_layout
+note step 10 done
+expect "What you have now"
+shot 10-done-card-with-example-button
+check_layout
+click_text "Open finished version"
+wait 12
+expect "Save changes?"
+shot 11-asks-about-unsaved-drawing
+check_layout
+click_text "Don't save"
+wait 20
+expect "Back to my work"
+expect_not "Open finished version"
+expect_scene "Finished: Placing parts fast"
+shot 12-finished-open-card-back-button
+check_layout
+click_text "Back to my work"
+wait 20
+expect_not "Back to my work"
+expect "Open finished version"
+expect "Done"
+expect_scene_not "Finished: Placing parts fast"
+# The learner's own drawing is back (its name, not the example's).
+expect_scene "Lesson: Placing parts fast"
+expect_scene "-F1"
+expect_scene "-S1"
+expect_scene "-K1"
+shot 13-back-to-my-work
+check_layout

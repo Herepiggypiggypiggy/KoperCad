@@ -60,6 +60,9 @@ impl NovoApp {
             Leaving::OpenReadOnlyPath(path) => self.open_path_as(&path, true),
             Leaving::RecoverPath(path) => self.recover_path(&path),
             Leaving::OpenPath(path) => self.open_path(&path),
+            Leaving::Finished => {
+                self.learn_open_finished();
+            }
             Leaving::Example => self.open_example(),
             Leaving::EmcExample => self.open_emc_example(),
             Leaving::MccExample => self.open_mcc_example(),
