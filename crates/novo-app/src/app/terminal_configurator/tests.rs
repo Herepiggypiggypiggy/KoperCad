@@ -208,3 +208,61 @@ fn picking_a_saved_block_puts_its_symbol_on_the_pointer() {
         other => panic!("not placing: {other:?}"),
     }
 }
+
+#[test]
+fn a_saved_block_shows_its_own_symbol_in_the_palette_and_keeps_its_article() {
+    let (_dir, mut d) = drive();
+    // An article of the project, picked in the window, ends up on the block.
+    let part = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("part", |tx| tx.add_part("Acme", "CLAMP-7"))
+        .unwrap()
+        .0;
+    d.app.wb.terminal_config.draft.set_part(Some(part));
+    save(&mut d);
+    let def = defs(&d).remove(0);
+    assert_eq!(def.part, Some(part));
+    for _ in 0..3 {
+        d.frame();
+    }
+    let library = d
+        .app
+        .canvas
+        .schematic_ref()
+        .unwrap()
+        .editor
+        .catalog
+        .library()
+        .clone();
+    let row = novo_workflow::palette::terminal_block_rows(
+        "",
+        d.app.backend.document().unwrap().project(),
+        false,
+    )
+    .into_iter()
+    .find(|r| matches!(r.target, Target::Block(_)))
+    .unwrap();
+    let symbol =
+        crate::place_palette::row_symbol(&row, Some(&library)).expect("the block's symbol");
+    assert_eq!(
+        novo_terminals::configurator::def_of_symbol_id(&symbol.id),
+        Some(def.id)
+    );
+}
+
+#[test]
+fn the_terminals_drawer_draws_with_the_custom_button() {
+    let (_dir, mut d) = drive();
+    d.app
+        .toggle_drawer(crate::app::workbench::Drawer::Terminals);
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert_eq!(
+        d.app.wb.drawer,
+        Some(crate::app::workbench::Drawer::Terminals)
+    );
+}

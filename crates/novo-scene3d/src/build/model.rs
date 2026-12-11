@@ -13,6 +13,7 @@ use novo_layout::model::{enclosure_of, load, spec_of, spec_problem};
 use novo_routing::Kind;
 use novo_routing::model::{route_project, wire_connections};
 
+use super::lineup::{self, Lineup, SectionScene};
 use super::{
     Body, Depth, DoorSpec, DuctShape, HingeSide, Inputs, Options, Shell, WireColour, WireInput,
     WireKind, from_layout,
@@ -375,4 +376,50 @@ pub fn options(project: &Project, id: StructureId, with_wires: bool) -> Options 
             Vec::new()
         },
     }
+}
+
+/// The enclosures that have a plate, left to right: the sections of a lineup, in the natural order
+/// of their location tags (`+CAB2` before `+CAB10`).
+pub fn sections(project: &Project) -> Vec<StructureId> {
+    let mut found: Vec<(String, StructureId)> = project
+        .structures()
+        .filter(|s| s.enclosure && s.plate.is_some())
+        .map(|s| (s.tag.to_string(), s.id))
+        .collect();
+    found.sort_by(|a, b| novo_core::natural_cmp(&a.0, &b.0).then(a.1.cmp(&b.1)));
+    found.into_iter().map(|(_, id)| id).collect()
+}
+
+/// The sections side by side in one scene, `None` for fewer than two. Each section is built
+/// like the single view; with `with_wires` the routed wires of every section are drawn (routed
+/// once for the whole project).
+pub fn lineup(project: &Project, with_wires: bool) -> Option<Lineup> {
+    let ids = sections(project);
+    if ids.len() < 2 {
+        return None;
+    }
+    let routed = with_wires.then(|| route_project(project));
+    let mut parts = Vec::new();
+    for id in ids {
+        let wires = routed
+            .as_ref()
+            .map(|r| wires_with(project, id, r))
+            .unwrap_or_default();
+        let options = Options {
+            shell: shell(project, id),
+            wires,
+        };
+        let Some(scene) = scene(project, id, &options) else {
+            continue;
+        };
+        let tag = project
+            .get::<novo_core::Structure>(id)
+            .map(|s| s.tag.to_string())
+            .unwrap_or_default();
+        parts.push(SectionScene {
+            tag: Arc::from(tag),
+            scene,
+        });
+    }
+    (parts.len() >= 2).then(|| lineup::assemble(parts))
 }

@@ -29,6 +29,7 @@ pub(in crate::app) enum JobRetry {
     WireCut,
     WireProduction,
     WiringDxf(StructureId),
+    LineupDxf,
     ProductionPage,
     Workshop,
 }
@@ -39,6 +40,7 @@ pub(in crate::app) mod job {
     pub(in crate::app) const WIRE_CUT: &str = "wire_cut";
     pub(in crate::app) const WIRE_PRODUCTION: &str = "wire_production";
     pub(in crate::app) const WIRING_DXF: &str = "wiring_dxf";
+    pub(in crate::app) const LINEUP_DXF: &str = "lineup_dxf";
     pub(in crate::app) const PRODUCTION_PAGE: &str = "wire_production_page";
     pub(in crate::app) const WORKSHOP: &str = "workshop";
 }
@@ -165,6 +167,9 @@ impl NovoApp {
             }
             JobRetry::WiringDxf(s) => {
                 self.export_wiring_dxf(s);
+            }
+            JobRetry::LineupDxf => {
+                self.export_lineup_dxf();
             }
             JobRetry::ProductionPage => self.add_wire_production_page(),
             JobRetry::Workshop => {

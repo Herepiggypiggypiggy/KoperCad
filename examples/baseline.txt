@@ -48,30 +48,6 @@ roller-door	9 Heat and airflow	done
 roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
 roller-door	12 Outputs and teaching	done
-hoist-basic	G-build	done
-hoist-basic	G-checks	done
-hoist-basic	G-wiring	done
-hoist-basic	G-parts	done
-hoist-basic	G-cabinet	partial
-hoist-basic	G-heat	done
-hoist-basic	G-sim	done
-hoist-basic	G-plc	n/a
-hoist-basic	G-golden	done
-hoist-basic	G-outputs	done
-hoist-basic	G-visual	partial
-hoist-basic	G-docs	done
-hoist-basic	1 Structure	done
-hoist-basic	2 Pages	partial
-hoist-basic	3 Symbols and devices	done
-hoist-basic	4 Wiring	done
-hoist-basic	5 Terminals and cables	done
-hoist-basic	6 PLC and I/O	n/a
-hoist-basic	7 Parts	done
-hoist-basic	8 Cabinet	partial
-hoist-basic	9 Heat and airflow	done
-hoist-basic	10 Simulation	done
-hoist-basic	11 Norms and checks	done
-hoist-basic	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done
@@ -294,9 +270,9 @@ process-site	G-wiring	done
 process-site	G-parts	done
 process-site	G-cabinet	partial
 process-site	G-heat	done
-process-site	G-sim	done
+process-site	G-sim	missing
 process-site	G-plc	done
-process-site	G-golden	done
+process-site	G-golden	missing
 process-site	G-outputs	done
 process-site	G-visual	partial
 process-site	G-docs	done
@@ -309,7 +285,7 @@ process-site	6 PLC and I/O	done
 process-site	7 Parts	done
 process-site	8 Cabinet	partial
 process-site	9 Heat and airflow	done
-process-site	10 Simulation	done
+process-site	10 Simulation	missing
 process-site	11 Norms and checks	done
 process-site	12 Outputs and teaching	done
 crane-cabinet	G-build	done

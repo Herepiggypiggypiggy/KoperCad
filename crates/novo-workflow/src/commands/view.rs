@@ -383,6 +383,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "view.3d_lineup",
+        "Show all cabinet sections side by side in 3D",
+        "View",
+        &[
+            "lineup",
+            "sections",
+            "side by side",
+            "cabinets",
+            "switchgear",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "view.3d_pins",
         "Show or hide connection points in 3D",
         "View",
