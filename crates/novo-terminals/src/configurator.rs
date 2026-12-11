@@ -405,7 +405,44 @@ pub fn symbol_of(def: &TerminalBlockDef) -> std::result::Result<Symbol, String> 
     let mut symbol = block.symbol;
     symbol.id = symbol_id_of(def);
     symbol.name = def.name.clone();
+    name_the_pins(&mut symbol);
     Ok(symbol)
+}
+
+/// Prints each pin's designation beside its lead (`1a`, `L2.c`) so the
+/// placed block can be read on the sheet. Texts appended after the drawing
+/// leave the level tints alone; a pin the symbol already names is skipped.
+fn name_the_pins(symbol: &mut Symbol) {
+    use novo_symbols::{Align, Direction, Graphic};
+    let named: Vec<String> = symbol
+        .graphics
+        .iter()
+        .filter_map(|g| match g {
+            Graphic::Text { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect();
+    let texts: Vec<Graphic> = symbol
+        .connections
+        .iter()
+        .filter(|c| !named.contains(&c.id))
+        .map(|c| {
+            let [x, y] = c.at;
+            let (at, align) = match c.dir {
+                Direction::Down => ([x + 1.0, y + 2.6], Align::Left),
+                Direction::Up => ([x + 1.0, y - 2.6], Align::Left),
+                Direction::Right => ([x + 2.6, y - 1.6], Align::Left),
+                Direction::Left => ([x - 2.6, y - 1.6], Align::Right),
+            };
+            Graphic::Text {
+                at,
+                text: c.id.clone(),
+                size: 1.8,
+                align,
+            }
+        })
+        .collect();
+    symbol.graphics.extend(texts);
 }
 
 /// A symbol library holding the symbols of `defs`; a definition the
@@ -592,6 +629,28 @@ mod tests {
         let mut e = Draft::from_preset(Preset::Bar(2));
         e.set_name("bar 2");
         assert_eq!(e.problems(&[other]), vec!["Another block has this name"]);
+    }
+
+    #[test]
+    fn the_symbol_prints_every_pin_name_once() {
+        use novo_symbols::Graphic;
+        for preset in [
+            Preset::Comb(7),
+            Preset::Bar(3),
+            Preset::Chain(3),
+            Preset::Stack5,
+        ] {
+            let def = Draft::from_preset(preset).def;
+            let symbol = symbol_of(&def).unwrap();
+            for c in &symbol.connections {
+                let n = symbol
+                    .graphics
+                    .iter()
+                    .filter(|g| matches!(g, Graphic::Text { text, .. } if *text == c.id))
+                    .count();
+                assert_eq!(n, 1, "{preset:?} pin {}", c.id);
+            }
+        }
     }
 
     #[test]
