@@ -2432,7 +2432,7 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
                     },
                 );
             }
-            widgets::collapsing_section(ui, "parts_source", "Source", "", false, |ui| {
+            widgets::collapsing_section(ui, "parts_source", "Imported files", "", false, |ui| {
                 if records.is_empty() {
                     if win.in_library(&key) {
                         ui.weak("In the library");

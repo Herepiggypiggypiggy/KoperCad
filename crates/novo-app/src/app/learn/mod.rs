@@ -242,6 +242,10 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
     files: Files,
+    /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
+    packs: Vec<novo_learn::Pack>,
+    /// What each pack added, for the Learn window.
+    pub(in crate::app) pack_reports: Vec<novo_learn::PackReport>,
     pub(in crate::app) catalog: Catalog,
     /// Problems found while reading the lesson folders.
     pub(in crate::app) notes: Vec<String>,
@@ -329,6 +333,8 @@ impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
             files: Files::new(),
+            packs: Vec::new(),
+            pack_reports: Vec::new(),
             catalog: Catalog::default(),
             notes: Vec::new(),
             ui: UiStrings::default(),
@@ -388,6 +394,11 @@ impl LearnState {
             files.insert((*key).to_owned(), (*text).to_owned());
         }
         let mut notes = Vec::new();
+        // Lessons of add-ons come after the built-in ones and never replace them; the person's
+        // own folders below still win.
+        let (reports, pack_notes) = novo_learn::pack::merge(&mut files, &self.packs);
+        self.pack_reports = reports;
+        notes.extend(pack_notes);
         // A debug build run from its checkout says so when its embedded lessons are stale.
         #[cfg(debug_assertions)]
         if let Some(Err(e)) = embed_check::embedded_vs_source() {
@@ -412,6 +423,15 @@ impl LearnState {
         self.files = files;
         self.notes = notes;
         self.coming = None;
+    }
+
+    /// Takes the lesson packs of the running add-ons; the lessons are read again when they
+    /// changed (an add-on installed, turned on or off, or removed).
+    pub(crate) fn set_packs(&mut self, packs: Vec<novo_learn::Pack>) {
+        if packs != self.packs {
+            self.packs = packs;
+            self.reload();
+        }
     }
 
     /// Replaces the lessons with these files, for the tests.
