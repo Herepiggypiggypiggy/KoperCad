@@ -684,6 +684,13 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
         });
     }
 
+    // The fine-grid baseline of stage 3 does not depend on anything the first two stages find, so
+    // it runs beside them on one more thread instead of after them (the same run, the same
+    // numbers; it used to add its 1 to 2 s to the end of a sweep).
+    let fine_base_job = {
+        let scn = scn.clone();
+        std::thread::spawn(move || run(&scn, FINE_CELL_MM, None))
+    };
     let hot_x = hot_column(scn, &base_reading);
     let (ins, outs) = spots(e, &settings.columns, hot_x);
     let nominal_flow = settings
@@ -832,7 +839,9 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
     control
         .planned
         .fetch_add(finalists.len() + 1, Ordering::Relaxed);
-    let (fine_base, fine_base_result, fine_state) = run(scn, FINE_CELL_MM, None)?;
+    let (fine_base, fine_base_result, fine_state) = fine_base_job
+        .join()
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))?;
     control.evaluated.fetch_add(1, Ordering::Relaxed);
     let runs = par(&finalists, control, |c| {
         run(&c.apply(scn), FINE_CELL_MM, Some(&fine_state)).map(|(r, full, _)| (r, full))
