@@ -42,4 +42,6 @@ wait 15
 move_sheet 330 200
 wait 5
 shot comb-pin-names
+expect_scene "text 1a x1"
+expect_scene "text 1g x1"
 check_layout
