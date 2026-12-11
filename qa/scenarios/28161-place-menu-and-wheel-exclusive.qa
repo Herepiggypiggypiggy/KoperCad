@@ -1,0 +1,30 @@
+@title Place wheel: holding Q with the place menu open leaves the menu alone and opens no wheel; Esc then Ctrl+K still work
+@area Schematic
+# Guard: the unit test the_wheel_and_the_place_menu_are_never_open_together (the harness cannot send Windows key repeats).
+open_starter_example
+wait 20
+move 600 400
+key q
+wait 10
+shot 1-menu-open
+expect "Favourites"
+check_layout
+key_down q
+wait_s 2
+shot 2-hold-q-with-menu-open
+expect "Favourites"
+expect_not "Other..."
+check_layout
+key_up q
+wait 6
+key Escape
+wait 8
+shot 3-after-esc
+expect_not "Favourites"
+check_layout
+key ctrl+k
+wait 10
+shot 4-ctrl-k
+check_layout
+key Escape
+wait 6

@@ -197,32 +197,13 @@ impl NovoApp {
         ctx.request_repaint_after(std::time::Duration::from_secs_f64(HOLD));
     }
 
-    /// A fresh press of the place key while only the wheel is up. Looked at,
-    /// not taken: the wheel reads its own keys.
-    pub(super) fn wheel_place_press(&self, ctx: &egui::Context) -> bool {
-        if self.wb.pointer.wheel.is_none() || self.modal_open_but_wheel() {
-            return false;
+    /// The wheel and the place menu are never open together: the wheel
+    /// wins. Whatever opened the menu (a repeat Windows delivers as a fresh
+    /// press, the rail, the palette) it is closed while the wheel is up.
+    pub(super) fn keep_wheel_and_place_menu_apart(&mut self) {
+        if self.wb.pointer.wheel.is_some() && self.wb.field.is_place_open() {
+            self.wb.field.close();
         }
-        ctx.input(|i| {
-            i.events.iter().any(|e| {
-                let egui::Event::Key {
-                    key,
-                    pressed: true,
-                    repeat: false,
-                    modifiers,
-                    ..
-                } = e
-                else {
-                    return false;
-                };
-                crate::keys::chord_of(*key, *modifiers).is_some_and(|c| {
-                    self.wb
-                        .keymap
-                        .resolve(c, novo_workflow::keymap::Focus::Canvas)
-                        == Some("tool.place")
-                })
-            })
-        })
     }
 
     pub(super) fn place_hold_tick(&mut self, ctx: &egui::Context) {
