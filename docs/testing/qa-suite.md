@@ -210,7 +210,7 @@ Besides the QA gate (`scripts/qa-gate.sh`, lane 7 PR 2), a restructure PR shows:
 
 | Gate | Command | What it proves |
 | --- | --- | --- |
-| G5 outputs | `scripts/golden-outputs.sh --check` | wire list, BOM, device list (CSV and XLSX cell content), terminals, cables, contents, cutlist, check results, project info, command table and default keymap of the example project hash the same as `qa/gates/golden-outputs.sha256`. A PR meant to change one of these runs `--update` and says so |
+| G5 outputs | `scripts/golden-outputs.sh --check` | wire list, BOM, device list (CSV and XLSX cell content), terminals, cables, contents, cutlist, check results, project info, command table and default keymap of the example project hash the same as on the base commit (computed, no committed hash file). A PR meant to change one of these carries the label `golden-outputs-change` and says so |
 | G3 public surface | `scripts/public-items.sh --out /tmp/before` on main, again into `/tmp/after`, then `scripts/public-items.sh --diff /tmp/before /tmp/after` | the `pub` items of every crate (file-independent, so moves behind `pub use` do not show) are identical |
 
 Both are bash (Linux CI, Git Bash on Windows, no admin rights). `golden-outputs.sh` builds the example project with `crates/novo-tests/examples/golden_dump.rs`, which also dumps the command table and the default keymap.
