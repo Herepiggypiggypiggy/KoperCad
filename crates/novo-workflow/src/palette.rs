@@ -383,7 +383,13 @@ impl Palette {
             addon_rows(query, sources.addons, &mut rows);
         }
         if let Some(library) = sources.library {
-            for hit in self.symbols.search(library, query).into_iter().take(10) {
+            for hit in self
+                .symbols
+                .search(library, query)
+                .into_iter()
+                .filter(|h| !is_saved_block_symbol(&h.symbol.id))
+                .take(10)
+            {
                 rows.push(Row {
                     target: Target::Symbol(hit.symbol.id.clone()),
                     kind: Kind::Symbol,
@@ -919,6 +925,15 @@ fn block_rows(query: &str, project: &Project, no_page: bool, rows: &mut Vec<Row>
     if !query.trim().is_empty() {
         rows.extend(terminal_block_rows(query, project, no_page));
     }
+}
+
+/// True for the symbol a saved terminal block is drawn as (`..._d<id>`):
+/// the block's own row places it, so the symbol is not listed twice.
+pub fn is_saved_block_symbol(id: &str) -> bool {
+    id.starts_with("iec/terminals/block_")
+        && id
+            .rsplit_once("_d")
+            .is_some_and(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// The same rows, and with an empty query all of them: what the place

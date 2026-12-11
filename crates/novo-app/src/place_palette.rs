@@ -504,8 +504,11 @@ pub(crate) fn rows_for(
                 Vec::new()
             };
             let symbols: Vec<Row> = if query.trim().is_empty() {
-                let mut symbols: Vec<&Symbol> =
-                    library.iter().filter(|s| &s.category == folder).collect();
+                let mut symbols: Vec<&Symbol> = library
+                    .iter()
+                    .filter(|s| &s.category == folder)
+                    .filter(|s| !novo_workflow::palette::is_saved_block_symbol(&s.id))
+                    .collect();
                 symbols.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
                 symbols
                     .into_iter()
@@ -516,6 +519,7 @@ pub(crate) fn rows_for(
                     .search(library, query)
                     .into_iter()
                     .filter(|hit| &hit.symbol.category == folder)
+                    .filter(|hit| !novo_workflow::palette::is_saved_block_symbol(&hit.symbol.id))
                     .map(|hit| symbol_row(hit.symbol, disabled))
                     .collect()
             };
