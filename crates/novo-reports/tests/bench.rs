@@ -619,3 +619,25 @@ fn cut_piece_labels_carry_number_length_size_and_both_sleeves() {
     }
     assert!(novo_reports::Labels::KINDS.contains(&"cuts"));
 }
+
+/// IEC 60204-1:2018 16.5: the marking on equipment is the designation the
+/// documentation uses. Device and enclosure labels carry the tag text of the
+/// device list and of the structure.
+#[test]
+fn labels_carry_the_documentation_designation() {
+    let doc = cabinet();
+    let project = doc.project();
+    let labels = Labels.generate(project);
+    let text = |kind: &str| -> Vec<String> {
+        labels
+            .section(kind)
+            .map(|s| s.rows.iter().map(|r| r.cells[0].to_string()).collect())
+            .unwrap_or_default()
+    };
+    let mut devices: Vec<String> = project.devices().map(|d| d.tag.to_string()).collect();
+    devices.sort();
+    let mut printed = text("devices");
+    printed.sort();
+    assert_eq!(printed, devices, "one device label per device, same text");
+    assert_eq!(text("enclosures"), vec!["+CAB".to_owned()]);
+}
