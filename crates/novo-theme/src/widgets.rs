@@ -103,6 +103,8 @@ pub fn collapsing_section<R>(
     if response.clicked() {
         state.toggle(ui);
     }
+    // The title is painted, so say it to the screen reader and the QA scenarios too.
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, title));
     let color = if response.hovered() {
         p.text_primary
     } else {
