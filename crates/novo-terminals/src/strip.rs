@@ -55,39 +55,36 @@ pub struct LevelPinNames {
     pub outputs: Vec<String>,
 }
 
-/// Pin names of a block as built on a record with `positions` clamps. The
-/// feed is the level prefix (its label, or its number); outputs are the
-/// prefix, a `.` when the level has a label, and `a`, `b`, ... (`1a`,
-/// `L2.c`). A chain has no feed: its pins are the clamp numbers.
+/// Pin names of a block as built on a record with `positions` clamps, from
+/// the symbols' contract (`novo_symbols::terminal_block::level_pins`): the
+/// feed is the level prefix, outputs are `1a` or `L2.c`, and a chain has no
+/// feed, only clamp numbers. A bar takes its pins from the record's
+/// positions, a chain too.
 pub fn block_pin_names(def: &novo_core::TerminalBlockDef, positions: u8) -> Vec<LevelPinNames> {
+    use novo_symbols::terminal_block as sym;
+    let shape = match def.shape {
+        BlockShape::Bar => sym::BlockShape::Bar,
+        BlockShape::Chain => sym::BlockShape::Chain,
+        BlockShape::Comb => sym::BlockShape::Comb,
+        BlockShape::Stack => sym::BlockShape::Stack,
+    };
     def.levels
         .iter()
         .enumerate()
         .map(|(i, l)| {
-            if def.shape == BlockShape::Chain {
-                return LevelPinNames {
-                    feed: String::new(),
-                    outputs: (1..=positions.max(1)).map(|n| n.to_string()).collect(),
-                };
-            }
-            let count = if def.shape == BlockShape::Bar {
-                positions.max(1)
-            } else {
-                l.outputs
+            let outputs = match def.shape {
+                BlockShape::Bar | BlockShape::Chain => positions.max(1),
+                _ => l.outputs,
             };
-            let (prefix, sep) = if l.label.is_empty() {
-                ((i + 1).to_string(), "")
-            } else {
-                (l.label.clone(), ".")
+            let spec = sym::LevelSpec {
+                label: l.label.clone(),
+                outputs: outputs.clamp(1, sym::MAX_OUTPUTS),
+                colour: l.colour,
             };
+            let pins = sym::level_pins(shape, &spec, i);
             LevelPinNames {
-                outputs: (0..count)
-                    .map(|k| {
-                        let letter = char::from(b'a' + (k % 26));
-                        format!("{prefix}{sep}{letter}")
-                    })
-                    .collect(),
-                feed: prefix,
+                feed: pins.feed,
+                outputs: pins.outputs,
             }
         })
         .collect()
