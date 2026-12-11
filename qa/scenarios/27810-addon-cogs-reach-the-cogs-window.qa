@@ -1,0 +1,42 @@
+@title Add-on cogs: the Cogs window offers Add from add-ons and the cog lands in the library
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Add-on API 3, kind cogs-library (docs/design/addons.md, Content): qa/fixtures/addons/src/kit-cogs carries
+# one cog. Main has no such button, so this fails there.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+answer_dialog qa/fixtures/addons/kit-cogs-0.1.0.kcaddon
+click_text "Install from file..."
+wait 10
+expect "Cogs kit"
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+expect "Cogs kit"
+shot installed
+check_layout
+key Escape
+wait 4
+# The floating manager's close button, then Simulate > Cogs.
+click 966 50
+wait 4
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 20
+shot window
+expect "Add from add-ons"
+click_text "Add from add-ons"
+wait 10
+expect "1 cog added from Cogs kit"
+expect "kit-delay"
+shot library
+check_layout
