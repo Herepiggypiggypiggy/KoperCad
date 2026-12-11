@@ -734,7 +734,7 @@ fn starting(
     });
     egui::Grid::new(("calc_starting", start.motor))
         .striped(true)
-        .num_columns(9)
+        .num_columns(10)
         .show(ui, |ui| {
             for h in [
                 "Method",
@@ -745,6 +745,7 @@ fn starting(
                 "Torque",
                 "Start time",
                 "Rotor heat",
+                "Starts/h",
                 "Result",
             ] {
                 ui.weak(h);
@@ -774,6 +775,25 @@ fn starting(
                         .and_then(|r| r.heat_ratio)
                         .map_or(String::new(), |h| format!("{:.0} %", h * 100.0)),
                 );
+                match o.heating.as_ref() {
+                    Some(h) => {
+                        let text = match h.permissible {
+                            Some(n) if n >= novo_checks::calc::start_heat::MAX_SEARCH => {
+                                format!("{n:.0}+")
+                            }
+                            Some(n) => format!("{n:.0}"),
+                            None => "<1".to_owned(),
+                        };
+                        ui.label(text).on_hover_text(format!(
+                            "Most starts per hour the winding takes (class {}, {:.0} \u{b0}C ambient, estimate)",
+                            h.class.label(),
+                            h.ambient_c
+                        ));
+                    }
+                    None => {
+                        ui.label("");
+                    }
+                }
                 if o.ok() {
                     let best = start.recommended.is_some_and(|m| m.key() == o.method.key());
                     ui.colored_label(
@@ -796,6 +816,7 @@ fn starting(
                             novo_checks::calc::start::Fault::Stall => "Does not reach speed",
                             novo_checks::calc::start::Fault::Heat => "Rotor too hot",
                             novo_checks::calc::start::Fault::Spike => "Changeover spike",
+                            novo_checks::calc::start::Fault::Starts => "Too many starts",
                         })
                         .collect();
                     ui.horizontal(|ui| {
@@ -812,6 +833,24 @@ fn starting(
                 ui.end_row();
             }
         });
+    if let Some(h) = start.chosen.heating.as_ref()
+        && h.starts_per_hour > 1.0 - 1e-9
+        && start
+            .notes
+            .iter()
+            .all(|n| !n.starts_with("starts per hour not stated"))
+    {
+        ui.add_space(2.0);
+        ui.label(format!(
+            "{:.0} starts per hour: winding {:.0} \u{b0}C after a start (limit {:.0} \u{b0}C, class {}), {:.0} \u{b0}C before; one start adds {:.1} K (estimate)",
+            h.starts_per_hour,
+            h.peak_c,
+            h.limit_c,
+            h.class.label(),
+            h.before_c,
+            h.step_k
+        ));
+    }
     if let Some(sp) = start.chosen.spike.as_ref() {
         ui.add_space(2.0);
         ui.label(format!(
