@@ -19,7 +19,8 @@ use super::{
     WireKind, from_layout,
 };
 use crate::appearance::{DeviceClass, KindHint};
-use crate::scene::Scene;
+use crate::scene::{ItemId, ItemKind, Mark, Scene};
+use glam::Vec3;
 
 const DEPTH_KEY: &str = "depth_mm";
 
@@ -401,6 +402,7 @@ pub fn lineup(project: &Project, with_wires: bool) -> Option<Lineup> {
     let routed = with_wires.then(|| route_project(project));
     let mut parts = Vec::new();
     let mut limits = Vec::new();
+    let mut built = Vec::new();
     for id in ids {
         let wires = routed
             .as_ref()
@@ -418,6 +420,7 @@ pub fn lineup(project: &Project, with_wires: bool) -> Option<Lineup> {
             .map(|s| s.tag.to_string())
             .unwrap_or_default();
         limits.push(door_limit_deg(project, id));
+        built.push(id);
         parts.push(SectionScene {
             tag: Arc::from(tag),
             scene,
@@ -428,6 +431,99 @@ pub fn lineup(project: &Project, with_wires: bool) -> Option<Lineup> {
         for (s, limit) in l.sections.iter_mut().zip(limits) {
             s.door_max_deg = limit;
         }
+        if let Some(r) = &routed {
+            transit_wires(project, r, &built, &mut l);
+        }
         l
     })
+}
+
+/// Height above the plate surface at which a transit wire is drawn, mm.
+const TRANSIT_Z_MM: f32 = 25.0;
+/// Raw ids of transit wires start here, clear of every section's own wire ids.
+const TRANSIT_ID_BASE: u64 = 1 << 50;
+/// Wires of one pair of sections lie this far apart, in multiples of the wire diameter.
+const TRANSIT_LANE: f32 = 2.2;
+
+/// Draws the connections between sections that the wiring engine routed through the side walls
+/// (`Routed::transits`): from the passage in the plate's edge of the first section, through the
+/// side wall and across every section between, to the passage of the last. The engine decides
+/// the path; this only turns it into the lineup's world. Wires of the same pair of sections lie
+/// side by side so they stay apart.
+fn transit_wires(
+    project: &Project,
+    routed: &novo_routing::model::Routed,
+    built: &[StructureId],
+    l: &mut Lineup,
+) {
+    let index_of = |id: StructureId| built.iter().position(|b| *b == id);
+    let mut lane: std::collections::BTreeMap<(usize, usize), usize> = Default::default();
+    for (conn, t) in &routed.transits {
+        let (Some(a), Some(b)) = (index_of(t.ends[0]), index_of(t.ends[1])) else {
+            continue;
+        };
+        let mut chain = vec![a];
+        chain.extend(t.between.iter().filter_map(|s| index_of(*s)));
+        chain.push(b);
+        let toward_higher = b > a;
+        let n = lane.entry((a.min(b), a.max(b))).or_default();
+        let dz = *n as f32 * TRANSIT_LANE * super::WIRE_DIAMETER_MM as f32;
+        *n += 1;
+        let mut points = Vec::new();
+        let last = chain.len() - 1;
+        for (k, &i) in chain.iter().enumerate() {
+            let (Some(plate), Some(ext)) = (
+                project
+                    .get::<novo_core::Structure>(built[i])
+                    .and_then(|s| s.plate),
+                l.sections.get(i),
+            ) else {
+                points.clear();
+                break;
+            };
+            let y_plate =
+                novo_routing::lineup::link_y(project, built[i]).unwrap_or(plate.height / 2.0);
+            let y = ext.origin.y + plate.height as f32 - y_plate as f32;
+            let z = ext.origin.z + TRANSIT_Z_MM + dz;
+            // The wire runs along +x when it goes toward higher sections.
+            let (near, far) = if toward_higher {
+                (ext.x0, ext.x1)
+            } else {
+                (ext.x1, ext.x0)
+            };
+            if k == 0 {
+                // Its own plate's passage: the plate edge facing the other section.
+                let edge = if toward_higher {
+                    plate.width as f32
+                } else {
+                    0.0
+                };
+                points.push(Vec3::new(ext.origin.x + edge, y, z));
+            } else {
+                points.push(Vec3::new(near, y, z));
+            }
+            if k == last {
+                let edge = if toward_higher {
+                    0.0
+                } else {
+                    plate.width as f32
+                };
+                points.push(Vec3::new(ext.origin.x + edge, y, z));
+            } else {
+                points.push(Vec3::new(far, y, z));
+            }
+        }
+        if points.len() < 2 {
+            continue;
+        }
+        l.scene.wires.push(crate::scene::Wire {
+            id: ItemId::new(ItemKind::Wire, TRANSIT_ID_BASE + conn),
+            points,
+            radius: (super::WIRE_DIAMETER_MM / 2.0) as f32,
+            tint: None,
+            stripe: None,
+            mark: Mark::None,
+            label: None,
+        });
+    }
 }
