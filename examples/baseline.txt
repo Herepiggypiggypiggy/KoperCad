@@ -384,30 +384,6 @@ emc	9 Heat and airflow	done
 emc	10 Simulation	done
 emc	11 Norms and checks	done
 emc	12 Outputs and teaching	done
-template-crane	G-build	done
-template-crane	G-checks	done
-template-crane	G-wiring	done
-template-crane	G-parts	done
-template-crane	G-cabinet	n/a
-template-crane	G-heat	n/a
-template-crane	G-sim	done
-template-crane	G-plc	n/a
-template-crane	G-golden	done
-template-crane	G-outputs	done
-template-crane	G-visual	partial
-template-crane	G-docs	done
-template-crane	1 Structure	done
-template-crane	2 Pages	done
-template-crane	3 Symbols and devices	done
-template-crane	4 Wiring	partial
-template-crane	5 Terminals and cables	n/a
-template-crane	6 PLC and I/O	n/a
-template-crane	7 Parts	done
-template-crane	8 Cabinet	n/a
-template-crane	9 Heat and airflow	n/a
-template-crane	10 Simulation	done
-template-crane	11 Norms and checks	done
-template-crane	12 Outputs and teaching	done
 template-pump-station	G-build	done
 template-pump-station	G-checks	done
 template-pump-station	G-wiring	done

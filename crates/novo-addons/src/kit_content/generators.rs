@@ -212,8 +212,11 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
-                name: "second_hoist",
-                kind: ParamKind::Bool { default: false },
+                name: "hoist_units",
+                kind: ParamKind::Choice {
+                    values: &["1", "2", "3", "4"],
+                    default: "1",
+                },
             },
         ],
     },

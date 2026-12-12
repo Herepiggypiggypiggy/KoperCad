@@ -195,7 +195,7 @@ fn the_configured_crane_is_sized_and_the_report_stays_in_the_project() {
     params.insert("capacity_kg".to_owned(), json!(10_000));
     params.insert("span_m".to_owned(), json!(20.0));
     params.insert("runway_m".to_owned(), json!(60.0));
-    params.insert("second_hoist".to_owned(), json!(true));
+    params.insert("hoist_units".to_owned(), json!("2"));
     d.app
         .run_generator("generate.crane_configured", &params, "Crane configurator");
     d.frame();

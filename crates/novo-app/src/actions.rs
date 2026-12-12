@@ -25,7 +25,6 @@ pub enum Action {
     OpenVentilationExample,
     OpenWaterExample,
     OpenHallExample,
-    NewCraneProject,
     NewPumpProject,
     NewMccProject,
     TryFastKeys,
@@ -74,7 +73,6 @@ impl Action {
         Action::OpenVentilationExample,
         Action::OpenWaterExample,
         Action::OpenHallExample,
-        Action::NewCraneProject,
         Action::NewPumpProject,
         Action::NewMccProject,
         Action::TryFastKeys,
@@ -125,7 +123,6 @@ impl Action {
             Action::OpenVentilationExample => "file.example_ventilation",
             Action::OpenWaterExample => "file.example_water",
             Action::OpenHallExample => "file.example_hall",
-            Action::NewCraneProject => "file.new_crane",
             Action::NewPumpProject => "file.new_pump",
             Action::NewMccProject => "file.new_mcc",
             Action::TryFastKeys => "file.practice",
@@ -183,7 +180,6 @@ impl Action {
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",
             Action::OpenHallExample => "Open example: production hall MCC (large)",
-            Action::NewCraneProject => "New from template: overhead crane",
             Action::NewPumpProject => "New from template: pump station",
             Action::NewMccProject => "New from template: motor control centre",
             Action::TryFastKeys => "Try the fast keys",
@@ -235,7 +231,6 @@ impl Action {
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample
-            | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
             | Action::TryFastKeys
@@ -300,7 +295,6 @@ impl Action {
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample
-            | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
             | Action::TryFastKeys

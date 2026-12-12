@@ -147,7 +147,7 @@ pub const START_SECTIONS: &[Section] = &[
     Section {
         name: "Templates",
         about: "A new project with the pages, tags and structure of a kind of machine.",
-        ids: &["file.new_crane", "file.new_mcc", "file.new_pump"],
+        ids: &["file.new_mcc", "file.new_pump"],
     },
     Section {
         name: "Examples",
@@ -458,7 +458,6 @@ pub fn describe(id: &str) -> &'static str {
         "import.spreadsheet" => "Changes made in Excel or CSV, checked before they apply.",
         "plc.import_list" => "A machine's signal list as PLC cards and pages, reviewed first.",
         "plc.import_tags" => "The tags a PLC programmer wrote, matched to the I/O list.",
-        "file.new_crane" => "An overhead crane project with its structure tree and covers.",
         "file.new_mcc" => "A motor control centre with feeders, control supply and cabinet.",
         "file.new_pump" => "A pump station with its motor starters and control.",
         "file.example" => "Opens the Templates and examples window.",
@@ -579,9 +578,9 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 17);
+        assert_eq!(seen.len(), 16);
         // Only the small example keeps its row (the Open submenu); the rest live here.
-        assert!(replaces_menu_row("file.new_crane") && replaces_menu_row("file.example_emc"));
+        assert!(replaces_menu_row("file.new_mcc") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));
         assert_eq!(Centre::Start.button("file.new_pump"), "Create");
         assert_eq!(Centre::Start.button("file.example_pump"), "Open");

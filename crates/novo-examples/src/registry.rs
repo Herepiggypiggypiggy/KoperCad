@@ -6,7 +6,6 @@
 use crate::gates::{ExampleSpec, Kind};
 use novo_core::Document;
 
-use crate::gallery::template::crane::{CRANE_TEMPLATE_NAME, CraneOptions, build_crane_template_on};
 use crate::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
 use crate::gallery::{self as example, EXAMPLE_NAME};
 
@@ -61,13 +60,6 @@ fn water(doc: &mut Document) -> Result<(), String> {
 }
 fn hall(doc: &mut Document) -> Result<(), String> {
     plain(example::hall::build_hall_example(doc))
-}
-fn crane_template(doc: &mut Document) -> Result<(), String> {
-    plain(build_crane_template_on(
-        doc,
-        ISSUE_DATE,
-        CraneOptions::default(),
-    ))
 }
 fn pump_template(doc: &mut Document) -> Result<(), String> {
     plain(build_plant_template_on(
@@ -242,13 +234,6 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_emc"),
             "emc example",
             emc,
-        ),
-        tpl(
-            "template-crane",
-            CRANE_TEMPLATE_NAME,
-            "file.new_crane",
-            "new crane project",
-            crane_template,
         ),
         tpl(
             "template-pump-station",

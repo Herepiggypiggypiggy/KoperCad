@@ -77,7 +77,6 @@ impl NovoApp {
             Leaving::VentilationExample => self.open_ventilation_example(),
             Leaving::WaterExample => self.open_water_example(),
             Leaving::HallExample => self.open_hall_example(),
-            Leaving::CraneTemplate => self.open_crane_options(),
             Leaving::PumpTemplate => self.open_plant_options(template::plants::Plant::PumpStation),
             Leaving::MccTemplate => self.open_plant_options(template::plants::Plant::ControlCentre),
             Leaving::AddonTemplate(id) => self.open_addon_template(&id),
