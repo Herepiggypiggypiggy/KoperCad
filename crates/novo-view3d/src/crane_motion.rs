@@ -382,6 +382,17 @@ pub fn scene(plan: &ModelPlan, rig: &Rig, state: &CraneState, load: Option<[f32;
     scene_with(plan, rig, state, load, None)
 }
 
+/// Whether the parts that ride with the trolley (the trolley and hook groups of `rig`) clear the
+/// trolley's end-limit flags in `scene`, a frame of [`scene`]. `None` without such a flag. The flag
+/// is a picture of the model's end limit (model), not a safety device.
+pub fn trolley_clear_of_limit_flags(scene: &Scene, rig: &Rig) -> Option<bool> {
+    crate::crane::flags_clear_of(scene, |raw| {
+        raw.checked_sub(RAW_PART)
+            .and_then(|i| rig.groups.get(i as usize))
+            .is_some_and(|g| matches!(g, Group::Trolley | Group::Hook))
+    })
+}
+
 /// [`scene`] with the `highlight`th placed solid in the highlight colour (the one the person points
 /// at in the parts list).
 pub fn scene_with(
