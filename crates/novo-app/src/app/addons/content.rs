@@ -37,10 +37,26 @@ impl super::AddonsState {
             .map(|t| AddonEntry {
                 id: t.full_id(),
                 addon: t.addon_name.clone(),
-                label: format!("New from template: {}", t.template.name),
+                label: format!(
+                    "{}: {}",
+                    if t.template.verb.is_empty() {
+                        "New from template"
+                    } else {
+                        &t.template.verb
+                    },
+                    t.template.name
+                ),
                 description: t.template.description.clone(),
-                words: format!("template new project {}", t.template.keywords.join(" "))
-                    .to_lowercase(),
+                words: format!(
+                    "{} {}",
+                    if t.template.verb.is_empty() {
+                        "template new project".to_owned()
+                    } else {
+                        t.template.verb.clone()
+                    },
+                    t.template.keywords.join(" ")
+                )
+                .to_lowercase(),
             })
             .collect()
     }
@@ -104,6 +120,26 @@ impl NovoApp {
             }
             (None, None) => {}
         }
+    }
+
+    /// Whether the template ends in a new project (it does unless its generator only shows a
+    /// report, like the crane kit's duty check).
+    fn template_opens_project(&self, full_id: &str) -> bool {
+        let Some(entry) = self.wb.addons.content.template(full_id) else {
+            return true;
+        };
+        let generator = match (&entry.template.wizard, &entry.template.generator) {
+            (Some(w), _) => self
+                .wb
+                .addons
+                .content
+                .wizard(&entry.addon_id, w)
+                .map(|f| f.wizard.generator.clone()),
+            (None, g) => g.clone(),
+        };
+        generator
+            .and_then(|g| generators::generator(&g))
+            .is_none_or(|spec| spec.opens_project)
     }
 
     /// Hands the answers to the generator the program offers and opens the new project.
@@ -183,6 +219,7 @@ impl NovoApp {
                 };
                 self.new_crane_configured(options, &inputs);
             }
+            "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -204,7 +241,12 @@ impl NovoApp {
     pub(super) fn addon_content_windows(&mut self, ctx: &egui::Context) {
         if let Some(id) = self.wb.addons.pending_template.take() {
             self.wb.shell.centre = None;
-            self.leave_then(ctx, Leaving::AddonTemplate(id));
+            if self.template_opens_project(&id) {
+                self.leave_then(ctx, Leaving::AddonTemplate(id));
+            } else {
+                // A check opens no project: the open one stays, and it is what the check reads.
+                self.open_addon_template(&id);
+            }
         }
         if let Some((addon, id)) = self.wb.addons.pending_example.take() {
             self.wb.shell.centre = None;
@@ -214,7 +256,11 @@ impl NovoApp {
             let modal = super::super::panel::modal_fill(
                 ctx,
                 "addon_sizing_report",
-                "Crane sizing".to_owned(),
+                self.wb
+                    .addons
+                    .sizing_title
+                    .unwrap_or("Crane sizing")
+                    .to_owned(),
                 [novo_theme::dialog_width::MEDIUM, 560.0],
                 |ui| {
                     super::super::panel::fill_above(ui, 0.0, |ui| {
@@ -608,4 +654,82 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         rows.push(Value::Object(row));
     }
     *value = Value::Array(rows);
+}
+
+impl NovoApp {
+    /// The crane kit's duty class and motor check: from the answers the open crane project keeps
+    /// (`crane.config.*`) or from the typed ones. Shows the report and, for a project, keeps it
+    /// as the property `crane.duty.report`.
+    fn run_crane_duty_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::crane_config::CraneInputs;
+        use novo_drive::sizing::duty_check::{DutyInputs, check_duty_default};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let from_project = get("from_project").as_bool().unwrap_or(true);
+        let (crane, motor_kw) = if from_project {
+            let Some(doc) = self.backend.document() else {
+                self.message(Level::Info, "The duty check needs an open crane project.");
+                return;
+            };
+            let props = &doc.project().info().properties;
+            let number = |key: &str| match props.get(&format!("crane.config.{key}")) {
+                Some(novo_core::Value::Float(v)) => Some(*v),
+                Some(novo_core::Value::Int(v)) => Some(*v as f64),
+                _ => None,
+            };
+            let Some(inputs) = CraneInputs::from_pairs(number) else {
+                self.message(
+                    Level::Info,
+                    "The open project is not a configured crane (it keeps no crane.config answers). \
+Type the answers instead, or create the crane with the Crane kit configurator.",
+                );
+                return;
+            };
+            (inputs, number("hoist_motor_kw"))
+        } else {
+            let inputs = CraneInputs {
+                capacity_kg: num("capacity_kg"),
+                hoist_height_m: num("hoist_height_m"),
+                hoist_speed_m_min: num("hoist_speed_m_min"),
+                falls: get("falls")
+                    .as_str()
+                    .and_then(|f| f.parse().ok())
+                    .unwrap_or(4),
+                spectrum: match get("spectrum").as_str() {
+                    Some("light") => 1,
+                    Some("heavy") => 3,
+                    Some("very_heavy") => 4,
+                    _ => 2,
+                },
+                lifts_per_hour: num("lifts_per_hour"),
+                hours_per_day: num("hours_per_day"),
+                years: num("years"),
+                ..CraneInputs::default()
+            };
+            (inputs, Some(num("motor_kw")).filter(|k| *k > 0.0))
+        };
+        let motor_kw = if from_project {
+            // The typed motor, when given, overrides the one the configurator sized.
+            Some(num("motor_kw")).filter(|k| *k > 0.0).or(motor_kw)
+        } else {
+            motor_kw
+        };
+        match check_duty_default(&DutyInputs { crane, motor_kw }) {
+            Ok(check) => {
+                let report = check.report();
+                if from_project {
+                    let kept = report.clone();
+                    self.edit_project("Crane duty check", |tx| {
+                        novo_checks::standards::set_info_property(
+                            tx,
+                            "crane.duty.report",
+                            Some(kept.into()),
+                        )
+                    });
+                }
+                self.wb.addons.sizing_title = Some("Crane duty check");
+                self.wb.addons.sizing_report = Some(report);
+            }
+            Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
 }

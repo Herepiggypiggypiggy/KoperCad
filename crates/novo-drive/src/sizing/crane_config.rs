@@ -192,7 +192,7 @@ pub fn standard_motor_kw(kw: f64) -> f64 {
         .unwrap_or(MOTOR_KW[MOTOR_KW.len() - 1])
 }
 
-fn spectrum_steps(spectrum: u8) -> Vec<SpectrumStep> {
+pub(super) fn spectrum_steps(spectrum: u8) -> Vec<SpectrumStep> {
     // Rated-load share per class; km = x^3 of the typical fraction, enough to fall in Q1..Q4.
     let fraction = match spectrum {
         1 => 0.35,
@@ -207,6 +207,45 @@ fn spectrum_steps(spectrum: u8) -> Vec<SpectrumStep> {
 }
 
 impl CraneInputs {
+    /// Every answer as `(key, value)`; the project keeps them as `crane.config.<key>` so a later
+    /// check (the duty class and motor check, K12) can read them back.
+    pub fn to_pairs(&self) -> [(&'static str, f64); 13] {
+        [
+            ("capacity_kg", self.capacity_kg),
+            ("hoist_height_m", self.hoist_height_m),
+            ("hoist_speed_m_min", self.hoist_speed_m_min),
+            ("falls", f64::from(self.falls)),
+            ("span_m", self.span_m),
+            ("runway_m", self.runway_m),
+            ("trolley_speed_m_min", self.trolley_speed_m_min),
+            ("bridge_speed_m_min", self.bridge_speed_m_min),
+            ("spectrum", f64::from(self.spectrum)),
+            ("lifts_per_hour", self.lifts_per_hour),
+            ("hours_per_day", self.hours_per_day),
+            ("days_per_year", self.days_per_year),
+            ("years", self.years),
+        ]
+    }
+
+    /// The answers back from their keys; `None` when any is missing.
+    pub fn from_pairs(get: impl Fn(&str) -> Option<f64>) -> Option<Self> {
+        Some(Self {
+            capacity_kg: get("capacity_kg")?,
+            hoist_height_m: get("hoist_height_m")?,
+            hoist_speed_m_min: get("hoist_speed_m_min")?,
+            falls: get("falls")? as u32,
+            span_m: get("span_m")?,
+            runway_m: get("runway_m")?,
+            trolley_speed_m_min: get("trolley_speed_m_min")?,
+            bridge_speed_m_min: get("bridge_speed_m_min")?,
+            spectrum: get("spectrum")? as u8,
+            lifts_per_hour: get("lifts_per_hour")?,
+            hours_per_day: get("hours_per_day")?,
+            days_per_year: get("days_per_year")?,
+            years: get("years")?,
+        })
+    }
+
     fn validate(&self) -> Result<(), InputError> {
         error::positive("capacity_kg", self.capacity_kg)?;
         error::positive("hoist_height_m", self.hoist_height_m)?;
@@ -526,6 +565,20 @@ mod tests {
         assert!(r.contains("exact for the stated model"));
         assert!(r.contains("not a design approval"));
         assert!(r.contains("unverified: compare with EN 13001"));
+    }
+
+    #[test]
+    fn the_answers_round_trip_through_their_keys() {
+        let i = CraneInputs {
+            capacity_kg: 12_500.0,
+            falls: 6,
+            spectrum: 3,
+            ..CraneInputs::default()
+        };
+        let pairs = i.to_pairs();
+        let back = CraneInputs::from_pairs(|k| pairs.iter().find(|p| p.0 == k).map(|p| p.1));
+        assert_eq!(back, Some(i));
+        assert_eq!(CraneInputs::from_pairs(|_| None), None);
     }
 
     #[test]

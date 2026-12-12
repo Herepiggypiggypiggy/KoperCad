@@ -822,6 +822,7 @@ param = "extra"
     const ROWS: &[(&str, ColumnKind)] =
         &[("load_t", ColumnKind::Number), ("note", ColumnKind::Text)];
     const SPECTRUM: &[GeneratorSpec] = &[GeneratorSpec {
+        opens_project: true,
         id: "generate.spectrum",
         makes: "test",
         params: &[ParamSpec {

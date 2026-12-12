@@ -159,7 +159,7 @@ fn every_generator_the_program_exposes_has_a_builder() {
             spec.id
         );
         assert!(
-            d.app.project_name().is_some(),
+            !spec.opens_project || d.app.project_name().is_some(),
             "{} opened a project",
             spec.id
         );
@@ -249,5 +249,153 @@ fn an_impossible_crane_is_refused_with_a_message() {
         d.app.messages()[before..]
             .iter()
             .any(|m| m.text.contains("could not be sized"))
+    );
+}
+
+fn crane_kit_fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/crane-kit-0.1.0.kcaddon")
+}
+
+fn drive_with_crane_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &crane_kit_fixture(),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+fn info_text(d: &Drive, key: &str) -> Option<String> {
+    use novo_core::Value as V;
+    match d
+        .app
+        .backend
+        .document()?
+        .project()
+        .info()
+        .properties
+        .get(key)
+    {
+        Some(V::Text(t)) => Some(t.clone()),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_duty_check_reads_the_answers_of_the_open_crane_project_and_keeps_its_report() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let found = rows(&mut d, "duty class");
+    assert!(
+        d.app.wb.addons.content.problems.is_empty(),
+        "{:?}",
+        d.app.wb.addons.content.problems
+    );
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.starts_with("Crane check: Duty class")),
+        "Ctrl K row says what it does: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(8_000));
+    params.insert("lifts_per_hour".to_owned(), json!(10));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    d.app.wb.addons.sizing_report = None;
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_duty_check", &none, "Duty check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("Verdict: motor stays under the winding limit"),
+        "{report}"
+    );
+    assert!(report.contains("Hoist motor checked"));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Crane duty check"));
+    assert_eq!(
+        info_text(&d, "crane.duty.report").as_deref(),
+        Some(report.as_str())
+    );
+}
+
+#[test]
+fn the_duty_check_asks_for_a_configured_crane_when_the_open_project_is_none() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    // A crane project made by the plain generator keeps no answers.
+    d.app.run_generator(
+        "generate.crane_project",
+        &std::collections::BTreeMap::new(),
+        "Crane",
+    );
+    d.frame();
+    let before = d.app.messages().len();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_duty_check", &none, "Duty check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("not a configured crane"))
+    );
+    assert!(info_text(&d, "crane.duty.report").is_none());
+}
+
+#[test]
+fn typed_answers_run_the_duty_check_without_touching_the_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("from_project".to_owned(), json!(false));
+    params.insert("spectrum".to_owned(), json!("very_heavy"));
+    params.insert("lifts_per_hour".to_owned(), json!(18));
+    params.insert("motor_kw".to_owned(), json!(3.0));
+    d.app
+        .run_generator("generate.crane_duty_check", &params, "Duty check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Verdict: motor runs too hot"), "{report}");
+    assert!(
+        info_text(&d, "crane.duty.report").is_none(),
+        "no project was changed"
+    );
+    // An impossible cycle is refused with a message and no report.
+    d.app.wb.addons.sizing_report = None;
+    let before = d.app.messages().len();
+    params.insert("lifts_per_hour".to_owned(), json!(120));
+    d.app
+        .run_generator("generate.crane_duty_check", &params, "Duty check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("could not run"))
     );
 }

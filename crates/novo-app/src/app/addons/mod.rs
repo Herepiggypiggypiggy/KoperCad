@@ -70,6 +70,8 @@ pub(super) struct AddonsState {
     pub(super) wizard: Option<content::WizardWindow>,
     /// The first sizing a configurator made, shown in a window until it is closed.
     pub(in crate::app) sizing_report: Option<String>,
+    /// The window title of that report; none means "Crane sizing".
+    pub(in crate::app) sizing_title: Option<&'static str>,
     pub(super) manager: Option<Manager>,
     /// The examples running add-ons carry (kind `example`, add-on API 3), and why others could not
     /// be read.

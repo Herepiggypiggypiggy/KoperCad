@@ -16,6 +16,7 @@
 pub mod brake_stop;
 pub mod class_tables;
 pub mod crane_config;
+pub mod duty_check;
 pub mod rope_wheel;
 pub mod travel;
 
