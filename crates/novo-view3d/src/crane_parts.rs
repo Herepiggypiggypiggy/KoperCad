@@ -969,7 +969,7 @@ fn frame(m: &mut Mb, x: f32, y: f32, z: f32) {
     // Natural frame: centred in x and z, bottom at y = 0.
     let (hx, hz) = (x * 0.5, z * 0.5);
     let beam = (y * 0.36).max(30.0);
-    // Two side members along z, two cross members along x, a deck plate on top.
+    // Two side members along z, two cross members along x, a deck plate on top, the housing above.
     let side_w = (x * 0.09).max(30.0);
     for s in [-1.0f32, 1.0] {
         m.cube(
@@ -984,6 +984,13 @@ fn frame(m: &mut Mb, x: f32, y: f32, z: f32) {
         );
     }
     m.cube(Vec3::new(-hx, beam, -hz), Vec3::new(hx, beam + 12.0, hz));
+    // The machinery housing over the deck. The far level of detail is the plain box of the whole
+    // extent, so the near level must fill that box too: without the housing the trolley lost its
+    // top part the moment the camera came close enough to switch levels.
+    m.cube(
+        Vec3::new(-hx * 0.94, beam + 12.0, -hz * 0.94),
+        Vec3::new(hx * 0.94, y, hz * 0.94),
+    );
     // A guard rail on the deck's edge.
     let rail_h = y;
     m.cube(
@@ -1247,5 +1254,37 @@ mod tests {
         assert!(ensure(&mut lib, &scene));
         assert_eq!(lib.len(), 1);
         assert!(!ensure(&mut lib, &scene));
+    }
+
+    #[test]
+    fn the_trolley_keeps_its_top_part_at_the_near_level_of_detail() {
+        // The near level once had no housing: only a flat deck, while the far level was a solid
+        // box, so the trolley's top vanished when the camera came close. Both must reach the top.
+        let e = entry(Part::Frame {
+            x: 1250,
+            y: 500,
+            z: 1100,
+        });
+        let top = |m: &MeshData| m.positions.iter().map(|p| p[1]).fold(f32::MIN, f32::max);
+        let near = &e.geometry.lods[0];
+        let high = near
+            .positions
+            .iter()
+            .filter(|p| p[1] > 200.0)
+            .map(|p| (p[0].abs(), p[2] - 550.0))
+            .collect::<Vec<_>>();
+        assert!(top(near) >= 249.0, "the top is at {}", top(near));
+        // Most of the roof is there: points at the top spread over most of the plan, not one edge.
+        let wide = high.iter().map(|p| p.0).fold(0.0f32, f32::max);
+        assert!(
+            wide > 500.0,
+            "the top only reaches {wide} mm from the middle"
+        );
+        let depth = high.iter().map(|p| p.1.abs()).fold(0.0f32, f32::max);
+        assert!(
+            depth > 450.0,
+            "the top only reaches {depth} mm along the girder"
+        );
+        assert!(high.len() >= 16, "the roof has {} points", high.len());
     }
 }
