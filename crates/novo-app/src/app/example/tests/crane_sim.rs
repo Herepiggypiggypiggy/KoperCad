@@ -7,9 +7,9 @@ use novo_core::Document;
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::HoistLoop;
 
+use super::cabinet_fit::kit_example;
 use crate::app::controller::live::{Resolved, resolve_target};
 use crate::app::drive_run::{self, DriveRun};
-use super::cabinet_fit::kit_example;
 use crate::app::hoist_run::{self, HoistRun};
 use crate::app::live::LiveView;
 

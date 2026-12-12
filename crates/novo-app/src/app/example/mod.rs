@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, mcc,
-    plc, process_site, pump, site, ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, mcc, plc,
+    process_site, pump, site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
