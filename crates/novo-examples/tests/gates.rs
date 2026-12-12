@@ -154,7 +154,7 @@ fn the_scorecard_is_not_worse_than_the_baseline() {
     };
     // The examples are independent and the large ones take minutes each in a debug build, so the
     // gates run on one thread per example (at most the cores of the machine), in registry order.
-    let specs = novo_examples::registry();
+    let specs = novo_examples::all_examples(&roots.repo);
     let next = std::sync::atomic::AtomicUsize::new(0);
     let slots: Vec<std::sync::Mutex<Option<gates::ExampleReport>>> =
         specs.iter().map(|_| std::sync::Mutex::new(None)).collect();

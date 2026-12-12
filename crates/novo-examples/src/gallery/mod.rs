@@ -5,8 +5,6 @@
 
 pub mod blocks;
 pub mod conveyor;
-pub mod crane;
-pub mod crane_sim;
 pub mod door;
 pub mod emc_demo;
 pub mod filling;

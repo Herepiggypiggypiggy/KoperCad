@@ -15,9 +15,7 @@ CommandInfo { id: "file.example", label: "Open example", group: "Project", keywo
 CommandInfo { id: "file.example_starter", label: "Open example: motor starter", group: "Project", keywords: ["sample", "motor starter", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_emc", label: "Open EMC example (drive, motor cable and signal wires)", group: "Project", keywords: ["emc", "drive", "vfd", "interference", "demo"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_mcc", label: "Open example: motor control centre (4 feeders, 24 V control, full cabinet)", group: "Project", keywords: ["mcc", "motor control centre", "star-delta", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_crane", label: "Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control)", group: "Project", keywords: ["crane", "hoist", "bridge", "drive", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_plc", label: "Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet)", group: "Project", keywords: ["plc", "plc cabinet", "i/o", "io list", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_crane_sim", label: "Open example: crane simulation (hoist, bridge and crab run from the circuit)", group: "Project", keywords: ["crane", "simulation", "simulate", "run", "hoist", "bridge", "crab", "trolley", "3d", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_pump", label: "Open example: pump station", group: "Project", keywords: ["pump", "vfd", "frequency drive", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_door", label: "Open example: roller door (small, complete with cabinet)", group: "Project", keywords: ["door", "gate", "reversing", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_hoist_basic", label: "Open example: hoist (small, one hoist with brake and limits)", group: "Project", keywords: ["hoist", "lift", "brake", "limit", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
@@ -504,8 +502,6 @@ Aliases { command: "file.example", verbs: [], words: ["voorbeeld openen", "voorb
 Aliases { command: "file.example_starter", verbs: [], words: ["motorstarter voorbeeld"] }
 Aliases { command: "file.example_emc", verbs: [], words: ["emc voorbeeld", "storing voorbeeld"] }
 Aliases { command: "file.example_mcc", verbs: [], words: ["motorgroepenkast voorbeeld", "kast voorbeeld"] }
-Aliases { command: "file.example_crane", verbs: [], words: ["kraan voorbeeld", "kraankast voorbeeld"] }
-Aliases { command: "file.example_crane_sim", verbs: [], words: ["kraan simulatie voorbeeld", "kraan simulatie"] }
 Aliases { command: "file.example_plc", verbs: [], words: ["plc kast voorbeeld", "plc voorbeeld"] }
 Aliases { command: "file.example_pump", verbs: [], words: ["pomp voorbeeld", "pompen voorbeeld"] }
 Aliases { command: "file.example_door", verbs: [], words: ["deur voorbeeld", "rolpoort voorbeeld"] }

@@ -1,8 +1,0 @@
-Info check.ambiguous_interruption: Interruption point E48 joins 9 points (pages 4, 5) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point HU joins 4 points (pages 2) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point HV joins 4 points (pages 2) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point HW joins 4 points (pages 2) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point L1.1 joins 5 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point L2.1 joins 5 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point L3.1 joins 4 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.power_converter_voltage: Power converter =CRN+CAB-G2 has no output voltage assigned

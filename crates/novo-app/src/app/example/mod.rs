@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, hoist_basic, mcc,
-    plc, process_site, pump, site, ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, mcc, plc,
+    process_site, pump, site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -77,22 +77,6 @@ impl NovoApp {
     /// The motor control centre example: four feeders and a full cabinet.
     pub(super) fn open_mcc_example(&mut self) {
         self.open_built_example(self::mcc::MCC_EXAMPLE_NAME, self::mcc::build_mcc_example);
-    }
-
-    /// The overhead crane example: two-speed hoist, drives and radio control.
-    pub(super) fn open_crane_example(&mut self) {
-        self.open_built_example(
-            self::crane::CRANE_EXAMPLE_NAME,
-            self::crane::build_crane_example,
-        );
-    }
-
-    /// The crane simulation example: the crane cabinet with a radio and a machine to run.
-    pub(super) fn open_crane_sim_example(&mut self) {
-        self.open_built_example(
-            self::crane_sim::CRANE_SIM_EXAMPLE_NAME,
-            self::crane_sim::build_crane_sim_example,
-        );
     }
 
     /// The PLC cabinet example: CPU, I/O cards and a full cabinet.
@@ -366,7 +350,7 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     mod background;
-    mod cabinet_fit;
+    pub(super) mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;

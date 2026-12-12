@@ -6,15 +6,13 @@
 @env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
-click_text File #1
+# The crane examples live in the crane kit add-on: install it, then open the example from Ctrl+K.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane cabinet
 wait 6
-click_text "Templates and examples..."
-wait 10
-text crane
-wait 8
-click_text "Open crane cabinet example"
-wait 6
-click_text "Open"
+key Enter
 wait 60
 click 206 278
 wait 20

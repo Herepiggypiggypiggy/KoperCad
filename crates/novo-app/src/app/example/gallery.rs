@@ -26,18 +26,6 @@ pub(crate) const GALLERY: &[Entry] = &[
         build: super::mcc::build_mcc_example,
     },
     Entry {
-        action: Action::OpenCraneExample,
-        name: super::crane::CRANE_EXAMPLE_NAME,
-        cabinet: "+CAB",
-        build: super::crane::build_crane_example,
-    },
-    Entry {
-        action: Action::OpenCraneSimExample,
-        name: super::crane_sim::CRANE_SIM_EXAMPLE_NAME,
-        cabinet: "+CAB",
-        build: super::crane_sim::build_crane_sim_example,
-    },
-    Entry {
         action: Action::OpenPlcExample,
         name: super::plc::PLC_EXAMPLE_NAME,
         cabinet: "+CAB",

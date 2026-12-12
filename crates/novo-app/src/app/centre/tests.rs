@@ -183,7 +183,6 @@ fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them()
             .collect()
     };
     assert!(ids("crane").contains(&"file.new_crane"));
-    assert!(ids("crane").contains(&"file.example_crane"));
     assert!(ids("emc").contains(&"file.example_emc"));
     assert!(!ids("pump").contains(&"file.new_crane"));
     assert!(ids("zzzz").is_empty());

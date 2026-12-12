@@ -144,7 +144,9 @@ fn ducted_wires_of_every_shipped_cabinet_lie_in_the_ducts() {
 #[test]
 fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
     let (mut checked, mut crowded) = (0, 0);
-    for spec in novo_examples::registry() {
+    for spec in
+        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    {
         if spec.cabinet.is_none() {
             continue;
         }
@@ -196,7 +198,9 @@ fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
 #[test]
 fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
     let mut wires = 0;
-    for spec in novo_examples::registry() {
+    for spec in
+        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    {
         if spec.cabinet.is_none() {
             continue;
         }

@@ -117,8 +117,6 @@ pub(super) enum Leaving {
     Example,
     EmcExample,
     MccExample,
-    CraneExample,
-    CraneSimExample,
     PlcExample,
     PumpExample,
     DoorExample,

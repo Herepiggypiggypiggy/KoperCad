@@ -10,6 +10,8 @@ click_text Cabinet #1
 wait 30
 shot starter-cabinet
 check_layout
+# The crane examples live in the crane kit add-on.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 key ctrl+k
 wait 6
 text Open example: overhead crane cabinet

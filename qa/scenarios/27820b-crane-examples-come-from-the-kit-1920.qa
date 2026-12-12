@@ -1,0 +1,34 @@
+@title (1920x1080) Crane examples: the program alone offers none, the crane kit brings them and Ctrl+K opens one
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# K10b (docs/design/crane-kit.md): the crane examples left the program. Without the kit Ctrl+K has no
+# "Open example" row for a crane; with the kit installed (qa/fixtures/addons/crane-kit-0.1.0.kcaddon) the
+# row is there and opens the project. Fails on main, where the program carries the examples itself.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: overhead crane
+wait 8
+# expect is not case sensitive: the typed text is "overhead crane" (no "cabinet"), so a row for the crane cabinet is what matches.
+shot without-kit
+expect_not "crane cabinet"
+expect_not "crane simulation"
+check_layout
+key Escape
+wait 4
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane cabinet
+wait 8
+shot with-kit
+# The typed text has no "(example)": only the kit row title matches.
+expect "crane cabinet (example)"
+check_layout
+key Enter
+wait 60
+expect "Supply, main contactor and 48 V"
+shot opened
+check_layout

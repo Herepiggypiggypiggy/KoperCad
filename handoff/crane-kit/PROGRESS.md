@@ -15,3 +15,10 @@
 ## 2026-12-11 (K10a)
 - Gate runner: `ExampleSpec` has a boxed builder (`BuildFn`) and an optional own folder (`dir`, `ExampleSpec::folder`) for goldens, walkthroughs, cabinet notes and README; `novo_examples::external_registry(repo)` lists the examples of `addons/*/pack/data/examples/*` as specs, leaving out ids the program's own registry still has. Nothing changes on the scorecard until K10b removes the crane examples from the program; then the two kit examples take over their rows. The docs gate counts an add-on example's card as its Start centre entry.
 - K10b: core stops embedding and registering `crane-cabinet`/`crane-simulation` (spec.rs include_str!, registry.rs, gallery/crane*.rs, actions/centres/commands `file.example_crane*`, command snapshot, start_preview, tests and scenarios 762, 26103, lessons registry, examples/baseline.txt). Full gate, Main A and Main B. K10c: template-crane after K11.
+
+## K10b (core stops carrying the crane examples)
+- The program no longer embeds `crane-cabinet` and `crane-simulation`: spec folders, builders, registry rows, Start centre rows and the commands `file.example_crane` / `file.example_crane_sim` are gone. Users find the examples through the crane kit add-on (Start centre / File > Templates and examples cards and Ctrl+K "Open example: ...").
+- The scorecard, gates and cross-example tests read them from `addons/*/pack/data/examples` through `novo_examples::all_examples(repo)`; baseline rows are unchanged.
+- QA: new step `install_addon FILE`; fixture `qa/fixtures/addons/crane-kit-0.1.0.kcaddon` (scripts/gates/crane-kit.sh fails when it is stale: rebuild with scripts/build-crane-kit-addon.sh and copy). 17 scenarios install it first.
+- Known: 1809/1809b are red on main as well (same five findings).
+- K10c (`template-crane`) waits for K11 (configurator).

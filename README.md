@@ -130,10 +130,10 @@ nightly.
 | Import / scripting | DXF export, DXF as an underlay, STEP import for parts, spreadsheet import, `kopercad-cli`, Python module | File > Import, `kopercad-cli`, `import kopercad` |
 | Add-ons | Optional features in `.kcaddon` packages, installed on demand and never bundled with the installer: per user, offline, signed or explicitly trusted, run in a sandbox. The first is the controller add-on (Radio panel for the live view); a crane kit and a PLC and controllers kit are designed | File > Add-ons (Ctrl+K "Add-ons"), `kopercad-cli addons`, [`docs/design/addons.md`](docs/design/addons.md) |
 
-Shipped example projects (motor starter, motor control centre, crane, pump station, PLC cabinet, conveyor
+Shipped example projects (motor starter, motor control centre, pump station, PLC cabinet, conveyor
 line, bottle filling line, ventilation unit, water treatment plant, a seven-section site plant and more) are
 on the start screen under **Open example**, and under **File > New from template** for the crane, pump station and
-motor control centre generators.
+motor control centre generators. The crane examples (crane cabinet, crane simulation) are in the optional Crane kit add-on: install it from the add-on catalogue (File > Add-ons) and they appear under Templates and examples and in Ctrl+K "Open example".
 
 More detail: [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (what the beta contains and does not),
 [`docs/manual/`](docs/manual/README.md), [`docs/TESTER-README.md`](docs/TESTER-README.md).

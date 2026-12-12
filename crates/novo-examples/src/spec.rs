@@ -842,30 +842,6 @@ pub mod embedded {
         .expect("the embedded process site spec parses (checked by a test)")
     }
 
-    /// The overhead crane cabinet example.
-    pub fn crane_cabinet() -> Spec {
-        Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/crane-cabinet/example.toml"),
-            devices: include_str!("../../../examples/crane-cabinet/devices.toml"),
-            drawing: include_str!("../../../examples/crane-cabinet/drawing.toml"),
-            wiring: include_str!("../../../examples/crane-cabinet/wiring.toml"),
-            cabinet: include_str!("../../../examples/crane-cabinet/cabinet.toml"),
-        })
-        .expect("the embedded overhead crane cabinet spec parses (checked by a test)")
-    }
-
-    /// The crane simulation example.
-    pub fn crane_simulation() -> Spec {
-        Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/crane-simulation/example.toml"),
-            devices: include_str!("../../../examples/crane-simulation/devices.toml"),
-            drawing: include_str!("../../../examples/crane-simulation/drawing.toml"),
-            wiring: include_str!("../../../examples/crane-simulation/wiring.toml"),
-            cabinet: include_str!("../../../examples/crane-simulation/cabinet.toml"),
-        })
-        .expect("the embedded crane simulation spec parses (checked by a test)")
-    }
-
     /// The conveyor line example.
     pub fn conveyor_line() -> Spec {
         Spec::parse(&SpecSources {
