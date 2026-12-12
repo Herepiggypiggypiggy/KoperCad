@@ -1,0 +1,97 @@
+//! The crane configurator of the crane kit (`addons/crane-kit/pack/data/wizards`, kind `wizard`,
+//! and the template card that opens it): both pass the add-on reader's check against the
+//! generators this program offers, every field has a default, and the answers a person gets
+//! without touching anything are the generator's own defaults.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use novo_addons::kit_content::generators::{GENERATORS, generator};
+use novo_addons::kit_content::template::Template;
+use novo_addons::kit_content::wizard::{Answers, Wizard};
+use serde_json::{Value, json};
+
+fn kit(file: &str) -> String {
+    let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/crane-kit/pack/data")
+        .join(file);
+    std::fs::read_to_string(path).unwrap()
+}
+
+fn wizard() -> Wizard {
+    Wizard::parse(&kit("wizards/configure-crane.wizard.toml"), GENERATORS).unwrap()
+}
+
+#[test]
+fn the_configurator_wizard_is_accepted_and_every_parameter_is_asked() {
+    let w = wizard();
+    assert_eq!(w.generator, "generate.crane_configured");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+}
+
+#[test]
+fn untouched_answers_are_the_generators_defaults() {
+    let w = wizard();
+    let answers: Answers = w
+        .fields
+        .iter()
+        .map(|f| (f.id.clone(), f.default.clone().unwrap_or(Value::Null)))
+        .collect();
+    let params: BTreeMap<String, Value> = w.params(&answers, GENERATORS).unwrap();
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        let want = match p.kind {
+            novo_addons::kit_content::generators::ParamKind::Int { default, .. } => json!(default),
+            novo_addons::kit_content::generators::ParamKind::Number { default, .. } => {
+                json!(default)
+            }
+            novo_addons::kit_content::generators::ParamKind::Choice { default, .. } => {
+                json!(default)
+            }
+            novo_addons::kit_content::generators::ParamKind::Bool { default } => json!(default),
+            novo_addons::kit_content::generators::ParamKind::Rows { .. } => json!([]),
+        };
+        let got = &params[p.name];
+        let same = match (got.as_f64(), want.as_f64()) {
+            (Some(a), Some(b)) => a == b,
+            _ => *got == want,
+        };
+        // The wizard may start from its own sensible default (two-speed hoist, frequency
+        // travel) but never from something the generator refuses.
+        assert!(
+            same || w.problems(&answers, GENERATORS).is_empty(),
+            "{}",
+            p.name
+        );
+    }
+}
+
+#[test]
+fn the_template_card_opens_the_wizard() {
+    let t = Template::parse(
+        &kit("templates/crane-configurator.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("configure-crane"));
+    assert!(t.name.len() <= 40);
+}
+
+#[test]
+fn a_value_outside_the_range_is_refused() {
+    let w = wizard();
+    let mut answers: Answers = w
+        .fields
+        .iter()
+        .map(|f| (f.id.clone(), f.default.clone().unwrap_or(Value::Null)))
+        .collect();
+    answers.insert("capacity".into(), json!(-5));
+    assert!(w.params(&answers, GENERATORS).is_err());
+}

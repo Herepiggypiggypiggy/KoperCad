@@ -1,0 +1,191 @@
+format = 1
+
+[wizard]
+id = "configure-crane"
+title = "Crane configurator"
+generator = "generate.crane_configured"
+submit = "Create and size"
+help = "Starts an overhead crane project and sizes rope, motors, brake and wheel loads from your answers. The sizing is an estimate and a calculation aid."
+
+[[field]]
+id = "capacity"
+label = "Rated load"
+kind = "number"
+param = "capacity_kg"
+unit = "kg"
+min = 50
+max = 200000
+step = 50
+default = 5000
+section = "Lifting"
+help = "The heaviest load the hook may carry."
+
+[[field]]
+id = "height"
+label = "Lifting height"
+kind = "number"
+param = "hoist_height_m"
+unit = "m"
+min = 1
+max = 80
+step = 0.5
+default = 8
+section = "Lifting"
+
+[[field]]
+id = "hoist_speed"
+label = "Hoisting speed"
+kind = "number"
+param = "hoist_speed_m_min"
+unit = "m/min"
+min = 0.5
+max = 60
+step = 0.5
+default = 8
+section = "Lifting"
+
+[[field]]
+id = "falls"
+label = "Rope falls"
+kind = "choice"
+param = "falls"
+section = "Lifting"
+options = [
+  { value = "2", label = "2 falls" },
+  { value = "4", label = "4 falls" },
+  { value = "6", label = "6 falls" },
+  { value = "8", label = "8 falls" },
+]
+default = "4"
+
+[[field]]
+id = "second_hoist"
+label = "Second hoist"
+kind = "toggle"
+param = "second_hoist"
+section = "Lifting"
+default = false
+
+[[field]]
+id = "span"
+label = "Span"
+kind = "number"
+param = "span_m"
+unit = "m"
+min = 2
+max = 60
+step = 0.5
+default = 12
+section = "Bridge and trolley"
+help = "Rail centre to rail centre."
+
+[[field]]
+id = "runway"
+label = "Runway length"
+kind = "number"
+param = "runway_m"
+unit = "m"
+min = 4
+max = 300
+step = 1
+default = 30
+section = "Bridge and trolley"
+
+[[field]]
+id = "trolley_speed"
+label = "Trolley speed"
+kind = "number"
+param = "trolley_speed_m_min"
+unit = "m/min"
+min = 1
+max = 80
+step = 1
+default = 20
+section = "Bridge and trolley"
+
+[[field]]
+id = "bridge_speed"
+label = "Bridge speed"
+kind = "number"
+param = "bridge_speed_m_min"
+unit = "m/min"
+min = 1
+max = 150
+step = 1
+default = 40
+section = "Bridge and trolley"
+
+[[field]]
+id = "hoist_drive"
+label = "Hoist drive"
+kind = "choice"
+param = "hoist_drive"
+section = "Drives"
+options = [
+  { value = "two_speed", label = "Two-speed" },
+  { value = "frequency", label = "Frequency drive" },
+]
+default = "two_speed"
+
+[[field]]
+id = "travel_drive"
+label = "Travel drive"
+kind = "choice"
+param = "travel_drive"
+section = "Drives"
+options = [
+  { value = "two_speed", label = "Two-speed" },
+  { value = "frequency", label = "Frequency drive" },
+]
+default = "frequency"
+
+[[field]]
+id = "spectrum"
+label = "Typical load"
+kind = "choice"
+param = "spectrum"
+section = "Duty"
+estimate = true
+help = "How near the rated load a typical lift is: light about a third, moderate half, heavy three quarters, very heavy near the rated load. The duty group comes from this and the lifts per hour; the class tables are not yet compared with the standards."
+options = [
+  { value = "light", label = "Light" },
+  { value = "moderate", label = "Moderate" },
+  { value = "heavy", label = "Heavy" },
+  { value = "very_heavy", label = "Very heavy" },
+]
+default = "moderate"
+
+[[field]]
+id = "lifts"
+label = "Lifts per hour"
+kind = "number"
+param = "lifts_per_hour"
+min = 0.1
+max = 300
+step = 1
+default = 20
+section = "Duty"
+
+[[field]]
+id = "hours"
+label = "Working hours per day"
+kind = "number"
+param = "hours_per_day"
+unit = "h"
+min = 0.5
+max = 24
+step = 0.5
+default = 8
+section = "Duty"
+
+[[field]]
+id = "years"
+label = "Service life"
+kind = "number"
+param = "years"
+unit = "years"
+min = 1
+max = 60
+step = 1
+default = 20
+section = "Duty"

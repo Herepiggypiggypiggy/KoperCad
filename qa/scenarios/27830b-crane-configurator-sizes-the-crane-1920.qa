@@ -1,0 +1,35 @@
+@title (1920x1080) Crane kit configurator: the template opens its form, Create and size draws the crane and shows the sizing
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Crane kit K11 (docs/design/crane-kit.md, section 5A): the kit's wizard feeds generate.crane_configured, which
+# draws the crane project and sizes rope, motors, brake and wheel loads (estimate, class tables unverified).
+# Fails on main, which has no crane configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Overhead crane (configurator)
+wait 8
+expect "New from template: Overhead crane (configurator)"
+shot ctrl-k-row
+key Enter
+wait 10
+expect "Rated load"
+expect "From Crane kit"
+shot form
+check_layout
+# The form scrolls: the last section is reachable.
+scroll 1700 400 -900
+wait 4
+expect "Service life"
+shot form-scrolled
+check_layout
+click_text "Create and size"
+wait 40
+expect "Crane sizing"
+expect "Hoist motor, next standard size"
+expect "table unverified"
+shot sizing
+check_layout

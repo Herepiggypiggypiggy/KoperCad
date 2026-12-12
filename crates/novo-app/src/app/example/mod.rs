@@ -176,6 +176,48 @@ impl NovoApp {
         );
     }
 
+    /// The crane kit's configurator: the crane template for the chosen drives, the crane picture
+    /// sized to the answers, and the first sizing (rope, motors, brake, wheel loads, duty group)
+    /// kept in the project as the property `crane.config.report` and shown in a window.
+    pub(super) fn new_crane_configured(
+        &mut self,
+        options: super::template::crane::CraneOptions,
+        inputs: &novo_drive::sizing::crane_config::CraneInputs,
+    ) {
+        let sizing = match novo_drive::sizing::crane_config::size_crane_default(inputs) {
+            Ok(s) => s,
+            Err(e) => {
+                self.message(Level::Error, format!("The crane could not be sized: {e}"));
+                return;
+            }
+        };
+        let report = sizing.report();
+        let today = super::revisions::today();
+        let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let kept = report.clone();
+        let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
+        self.open_built(
+            super::template::crane::CRANE_TEMPLATE_NAME,
+            |doc| {
+                let mut changes =
+                    super::template::crane::build_crane_template_on(doc, &today, options)?;
+                let ((), more) = doc.transact("Crane sizing", |tx| {
+                    use novo_checks::standards::set_info_property as set;
+                    set(tx, "crane3d.span_m", Some(span.into()))?;
+                    set(tx, "crane3d.runway_m", Some(runway.into()))?;
+                    set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    set(tx, "crane.config.group", Some(i64::from(group).into()))?;
+                    set(tx, "crane.config.report", Some(kept.clone().into()))
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. Each page carries a circuit; the open points in Issues are where you connect the supply.",
+            false,
+        );
+        self.wb.addons.sizing_report = Some(report);
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();

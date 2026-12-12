@@ -147,6 +147,42 @@ impl NovoApp {
                 };
                 self.new_crane_project(options);
             }
+            "generate.crane_configured" => {
+                let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+                let inputs = novo_drive::sizing::crane_config::CraneInputs {
+                    capacity_kg: num("capacity_kg"),
+                    hoist_height_m: num("hoist_height_m"),
+                    hoist_speed_m_min: num("hoist_speed_m_min"),
+                    falls: get("falls")
+                        .as_str()
+                        .and_then(|f| f.parse().ok())
+                        .unwrap_or(4),
+                    span_m: num("span_m"),
+                    runway_m: num("runway_m"),
+                    trolley_speed_m_min: num("trolley_speed_m_min"),
+                    bridge_speed_m_min: num("bridge_speed_m_min"),
+                    spectrum: match get("spectrum").as_str() {
+                        Some("light") => 1,
+                        Some("heavy") => 3,
+                        Some("very_heavy") => 4,
+                        _ => 2,
+                    },
+                    lifts_per_hour: num("lifts_per_hour"),
+                    hours_per_day: num("hours_per_day"),
+                    days_per_year: 250.0,
+                    years: num("years"),
+                };
+                let options = CraneOptions {
+                    hoist_units: if get("second_hoist").as_bool() == Some(true) {
+                        2
+                    } else {
+                        1
+                    },
+                    hoist_drive: drive("hoist_drive"),
+                    travel_drive: drive("travel_drive"),
+                };
+                self.new_crane_configured(options, &inputs);
+            }
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -173,6 +209,26 @@ impl NovoApp {
         if let Some((addon, id)) = self.wb.addons.pending_example.take() {
             self.wb.shell.centre = None;
             self.leave_then(ctx, Leaving::AddonExample(addon, id));
+        }
+        if let Some(report) = self.wb.addons.sizing_report.take() {
+            let modal = super::super::panel::modal(
+                ctx,
+                "addon_sizing_report",
+                "Crane sizing".to_owned(),
+                [novo_theme::dialog_width::MEDIUM, 0.0],
+                |ui| {
+                    egui::ScrollArea::vertical()
+                        .max_height(420.0)
+                        .show(ui, |ui| {
+                            for line in report.lines() {
+                                ui.label(line);
+                            }
+                        });
+                },
+            );
+            if !modal.should_close() {
+                self.wb.addons.sizing_report = Some(report);
+            }
         }
         let Some(mut window) = self.wb.addons.wizard.take() else {
             return;
@@ -208,27 +264,31 @@ impl NovoApp {
                 } else {
                     Vec::new()
                 };
-                let mut section = String::new();
-                let mut first = true;
-                let fields = window.wizard.fields.clone();
-                for (i, f) in fields.iter().enumerate() {
-                    if !window.wizard.is_visible(i, &window.answers) {
-                        continue;
-                    }
-                    if (f.section != section || first) && !f.section.is_empty() {
-                        super::super::dialog_ui::section(ui, &f.section, first);
-                    }
-                    section.clone_from(&f.section);
-                    first = false;
-                    field_row(ui, ctx, f, &mut window.answers);
-                    if let Some(p) = problems.iter().find(|p| p.field == f.id) {
-                        ui.label(
-                            egui::RichText::new(&p.why)
-                                .small()
-                                .color(crate::theme::ui_palette().error),
-                        );
-                    }
-                }
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        let mut section = String::new();
+                        let mut first = true;
+                        let fields = window.wizard.fields.clone();
+                        for (i, f) in fields.iter().enumerate() {
+                            if !window.wizard.is_visible(i, &window.answers) {
+                                continue;
+                            }
+                            if (f.section != section || first) && !f.section.is_empty() {
+                                super::super::dialog_ui::section(ui, &f.section, first);
+                            }
+                            section.clone_from(&f.section);
+                            first = false;
+                            field_row(ui, ctx, f, &mut window.answers);
+                            if let Some(p) = problems.iter().find(|p| p.field == f.id) {
+                                ui.label(
+                                    egui::RichText::new(&p.why)
+                                        .small()
+                                        .color(crate::theme::ui_palette().error),
+                                );
+                            }
+                        }
+                    });
             },
         );
         if create {
@@ -470,7 +530,10 @@ fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     if whole {
         field = field.decimals(0);
     }
-    if ui.add(field).changed() {
+    // The field centres itself in the height it is given: give it one row, not the rest of the form.
+    let height = ui.spacing().interact_size.y;
+    let size = egui::vec2(ui.available_width(), height);
+    if ui.allocate_ui(size, |ui| ui.add(field).changed()).inner {
         *value = if whole {
             json!(x.round() as i64)
         } else {
