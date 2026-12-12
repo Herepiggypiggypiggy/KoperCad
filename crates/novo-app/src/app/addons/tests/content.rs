@@ -222,11 +222,29 @@ fn the_configured_crane_is_sized_and_the_report_stays_in_the_project() {
 fn an_impossible_crane_is_refused_with_a_message() {
     let (mut d, _dir) = drive_with_kit();
     let before = d.app.messages().len();
+    let project_of = |d: &Drive| {
+        d.app.backend.document().map(|doc| {
+            let info = doc.project().info();
+            (info.name.clone(), info.properties.len())
+        })
+    };
+    let project_before = project_of(&d);
     let mut params = std::collections::BTreeMap::new();
     params.insert("capacity_kg".to_owned(), json!(0));
     d.app
         .run_generator("generate.crane_configured", &params, "Crane configurator");
     d.frame();
+    // Nothing was created: the open project is the same one and carries no sizing.
+    assert_eq!(project_of(&d), project_before, "no project was created");
+    assert!(d.app.wb.addons.sizing_report.is_none(), "no sizing window");
+    if let Some(doc) = d.app.backend.document() {
+        assert!(
+            !doc.project()
+                .info()
+                .properties
+                .contains_key("crane.config.report")
+        );
+    }
     assert!(
         d.app.messages()[before..]
             .iter()

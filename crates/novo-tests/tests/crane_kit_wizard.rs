@@ -94,4 +94,7 @@ fn a_value_outside_the_range_is_refused() {
         .collect();
     answers.insert("capacity".into(), json!(-5));
     assert!(w.params(&answers, GENERATORS).is_err());
+    // Rated load 0 is below the form's minimum (50 kg): refused, nothing is generated.
+    answers.insert("capacity".into(), json!(0));
+    assert!(w.params(&answers, GENERATORS).is_err());
 }
