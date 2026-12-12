@@ -10,6 +10,9 @@ use crate::gallery::template::crane::{CRANE_TEMPLATE_NAME, CraneOptions, build_c
 use crate::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
 use crate::gallery::{self as example, EXAMPLE_NAME};
 
+/// A builder that is a plain function.
+type BuildPlain = fn(&mut Document) -> Result<(), String>;
+
 /// A fixed issue date, so the template cover pages (and so the project JSON) do not depend on today.
 const ISSUE_DATE: &str = "2026-01-01";
 
@@ -111,17 +114,20 @@ fn palette(command: &str) -> Option<&'static str> {
 
 /// The twelve examples and three templates, in the Start centre's order, motor starter first.
 pub fn registry() -> Vec<ExampleSpec> {
-    let ex = |id, name, cabinet, command: Option<&'static str>, keyword, build| ExampleSpec {
-        id,
-        name,
-        kind: Kind::Example,
-        cabinet,
-        command,
-        palette: command.and_then(palette),
-        keyword,
-        build,
+    let ex = |id, name, cabinet, command: Option<&'static str>, keyword, build: BuildPlain| {
+        ExampleSpec {
+            id,
+            name,
+            kind: Kind::Example,
+            cabinet,
+            command,
+            palette: command.and_then(palette),
+            keyword,
+            build: std::sync::Arc::new(build),
+            dir: None,
+        }
     };
-    let tpl = |id, name, command: &'static str, keyword, build| ExampleSpec {
+    let tpl = |id, name, command: &'static str, keyword, build: BuildPlain| ExampleSpec {
         id,
         name,
         kind: Kind::Template,
@@ -129,7 +135,8 @@ pub fn registry() -> Vec<ExampleSpec> {
         command: Some(command),
         palette: palette(command),
         keyword,
-        build,
+        build: std::sync::Arc::new(build),
+        dir: None,
     };
     vec![
         ex(
@@ -282,4 +289,60 @@ pub fn registry() -> Vec<ExampleSpec> {
             mcc_template,
         ),
     ]
+}
+
+/// The examples add-ons carry in the repository (`addons/<id>/pack/data/examples/<example>/`), as
+/// gate-runner specs with their own folders for goldens and walk-throughs. An example whose id the
+/// program's own [`registry`] already has is left out, so a move out of the program (the crane kit)
+/// changes nothing on the scorecard until the program stops carrying it. Ids and names are kept for
+/// the life of the process (a command-line run or a test), which is why they are leaked.
+pub fn external_registry(repo: &std::path::Path) -> Vec<ExampleSpec> {
+    let own: Vec<&str> = registry().iter().map(|s| s.id).collect();
+    let mut dirs: Vec<std::path::PathBuf> = Vec::new();
+    let Ok(addons) = std::fs::read_dir(repo.join("addons")) else {
+        return Vec::new();
+    };
+    for addon in addons.flatten() {
+        let base = addon.path().join("pack/data/examples");
+        if let Ok(list) = std::fs::read_dir(&base) {
+            dirs.extend(
+                list.flatten()
+                    .map(|e| e.path())
+                    .filter(|p| p.join("example.toml").is_file()),
+            );
+        }
+    }
+    dirs.sort();
+    let mut out = Vec::new();
+    for dir in dirs {
+        let read = |_: &str, path: &str| {
+            let file = path.rsplit('/').next().unwrap_or(path);
+            std::fs::read_to_string(dir.join(file)).map_err(|e| e.to_string())
+        };
+        let Ok(ex) = crate::external::load_one("repo", "example.toml", &read) else {
+            continue;
+        };
+        if own.contains(&ex.id.as_str()) {
+            continue;
+        }
+        let spec = ex.spec.clone();
+        let cabinet = spec.example.cabinet.clone();
+        let keyword = ex.id.replace('-', " ");
+        out.push(ExampleSpec {
+            id: Box::leak(ex.id.clone().into_boxed_str()),
+            name: Box::leak(ex.name.clone().into_boxed_str()),
+            kind: Kind::Example,
+            cabinet: (!cabinet.is_empty()).then(|| &*Box::leak(cabinet.into_boxed_str())),
+            command: None,
+            palette: None,
+            keyword: Box::leak(keyword.into_boxed_str()),
+            build: std::sync::Arc::new(move |doc: &mut Document| {
+                crate::build::build_spec(doc, &spec)
+                    .map(|_| ())
+                    .map_err(|e| e.to_string())
+            }),
+            dir: Some(dir),
+        });
+    }
+    out
 }

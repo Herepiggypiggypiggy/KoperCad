@@ -49,7 +49,23 @@ pub struct ExampleSpec {
     /// A phrase that QA scenarios use for it (`roller door`), to find its screenshots.
     pub keyword: &'static str,
     /// Builds it into an empty document, deterministically.
-    pub build: fn(&mut Document) -> Result<(), String>,
+    pub build: BuildFn,
+    /// The folder with its `golden/`, `walkthroughs/`, `cabinet.toml` and `README.md`, when it is
+    /// not `examples/<id>/` of the repository (an example an add-on carries: `external_registry`).
+    pub dir: Option<PathBuf>,
+}
+
+/// How an example builds itself: a plain function, or a closure over a loaded spec.
+pub type BuildFn = std::sync::Arc<dyn Fn(&mut Document) -> Result<(), String> + Send + Sync>;
+
+impl ExampleSpec {
+    /// Where the files of this example live: its own folder, else `examples/<id>/` of the repository.
+    pub fn folder(&self, roots: &Roots) -> PathBuf {
+        match &self.dir {
+            Some(d) => d.clone(),
+            None => roots.repo.join("examples").join(self.id),
+        }
+    }
 }
 
 /// The twelve gates (design section 3, plus the build gate the design lists first).
