@@ -396,6 +396,11 @@ impl NovoApp {
                 ),
             "editor_notice": notice,
             // Hoist in 3D (model): whether the trolley and what it carries clear the end-limit flags.
+            "crane_3d_ends": match self.wb.sim_windows.hoist.three_d.ends_clear {
+                Some(true) => "crane ends: trolley clear",
+                Some(false) => "crane ends: trolley touches an end truck",
+                None => "crane ends: none",
+            },
             "crane_3d_flags": match self.wb.sim_windows.hoist.three_d.flags_clear {
                 Some(true) => "crane flags: trolley clear",
                 Some(false) => "crane flags: trolley touches a flag",

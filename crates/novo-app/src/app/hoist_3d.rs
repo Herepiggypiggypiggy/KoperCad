@@ -58,6 +58,8 @@ pub(crate) struct Hoist3d {
     /// Whether everything that rides with the trolley cleared the end-limit flags in the last
     /// frame of the generic crane (`None`: no flag, or the user's own model). Read by the scene dump.
     pub(super) flags_clear: Option<bool>,
+    /// Whether the trolley cleared the end trucks in the last frame of the generic crane.
+    pub(super) ends_clear: Option<bool>,
 }
 
 /// One frame of the moving model: what it was built from, so an unchanged picture is not built
@@ -97,6 +99,7 @@ impl Default for Hoist3d {
             model: ModelSlot::default(),
             model_built: None,
             flags_clear: None,
+            ends_clear: None,
         }
     }
 }
@@ -158,12 +161,13 @@ impl Hoist3d {
         let start = [f64::from(self.bridge_m), f64::from(self.trolley_m)];
         let (bridge_end, trolley_end) = self.travel_ends();
         let end = [f64::from(bridge_end), f64::from(trolley_end)];
+        let lo = [0.0, f64::from(self.trolley_floor_m())];
         let mut pos = [0.0; 2];
         let mut at_end = [false; 2];
         for i in 0..2 {
             let (p, v) = driven[i].unwrap_or((0.0, 0.0));
             let want = start[i] + p;
-            pos[i] = want.clamp(0.0, end[i]);
+            pos[i] = want.clamp(lo[i], (end[i] - lo[i]).max(lo[i]));
             at_end[i] = (want - pos[i]).abs() > 1e-6;
             // An axis held at its end of the picture has no speed to swing the hook with.
             let v = if at_end[i] { 0.0 } else { v };
@@ -189,6 +193,16 @@ impl Hoist3d {
             ],
             bridge_at_end: at_end[0],
             trolley_at_end: at_end[1],
+        }
+    }
+
+    /// How close the trolley may come to either end of the girder, m. The generic crane keeps its
+    /// drum and body off the end trucks and their buffers; a model of the user's own has no such
+    /// margin (its own extent is the limit).
+    fn trolley_floor_m(&self) -> f32 {
+        match self.model.motion() {
+            Some(m) if m.unit.is_none() => 0.0,
+            _ => novo_view3d::crane::size::TROLLEY_END_CLEARANCE / 1000.0,
         }
     }
 
@@ -736,6 +750,8 @@ impl NovoApp {
                     }
                     _ => novo_view3d::crane::trolley_clear_of_limit_flags(&scene),
                 };
+                g.ends_clear = (g.model.motion().is_none() || state.user.is_some())
+                    .then(|| novo_view3d::crane::trolley_clear_of_end_trucks(&scene));
                 let theme = if dark {
                     View3dTheme::Dark
                 } else {
@@ -926,13 +942,18 @@ mod tests {
         let mut g = Hoist3d::default();
         let travel = g.travel(0.016, [Some((100.0, 0.5)), Some((100.0, 0.5))], 4.0);
         assert_eq!(travel.bridge_m, g.layout.runway_m);
-        assert_eq!(travel.trolley_m, g.layout.span_m);
+        // The trolley stops a drum's length short of the end truck, not on it.
+        let margin = novo_view3d::crane::size::TROLLEY_END_CLEARANCE / 1000.0;
+        assert!((travel.trolley_m - (g.layout.span_m - margin)).abs() < 1e-4);
         assert!(travel.bridge_at_end && travel.trolley_at_end);
         // Held axes carry no speed, so they do not swing the hook.
         assert_eq!(g.last_speed, [0.0, 0.0]);
         let travel = g.travel(0.016, [Some((-100.0, 0.0)), None], 4.0);
         assert_eq!(travel.bridge_m, 0.0);
         assert!(travel.bridge_at_end);
+        let travel = g.travel(0.016, [None, Some((-100.0, 0.0))], 4.0);
+        assert!((travel.trolley_m - margin).abs() < 1e-4);
+        assert!(travel.trolley_at_end);
     }
 
     #[test]
