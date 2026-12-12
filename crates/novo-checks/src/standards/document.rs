@@ -298,6 +298,9 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "State the short-circuit current of the supply and the earthing system in Check > Electrical inputs (`supply.short_circuit_ka`, `plant.earthing`)."
         }
         "iec60204.main-document" => "Add a contents page: Reports > Add generated page > Contents.",
+        "iec60204.document-list" => {
+            "Give each drawn page a title: select the page and set its title (the contents page lists number and title)."
+        }
         "iec60204.nameplate" | "nfpa79.nameplate" | "ul508a.nameplate" => {
             "Fill in the machine data in Check > Electrical inputs (rated voltage, phases, frequency, full-load current) and the supplier in Project settings > Project information."
         }
