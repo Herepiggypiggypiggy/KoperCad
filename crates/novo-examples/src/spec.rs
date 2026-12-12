@@ -830,7 +830,7 @@ pub mod embedded {
         .expect("the embedded site cabinet spec parses (checked by a test)")
     }
 
-    /// The process site example: ten sections, 51 motors, PLC, 24 on drives.
+    /// The process site example: eleven sections, 51 motors, PLC, safety relays, 24 on drives.
     pub fn process_site() -> Spec {
         Spec::parse(&SpecSources {
             example: include_str!("../../../examples/process-site/example.toml"),

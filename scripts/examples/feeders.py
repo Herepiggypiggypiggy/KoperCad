@@ -83,9 +83,9 @@ def _pe_and_power(s, page, x0, n, strip, kind, mm2_in, mm2_motor, size_key):
     return cable, cores, shields
 
 
-def control_column(s, page, x0, n, first_on_page, zone_tag, desc):
+def control_column(s, page, x0, n, first_on_page, zone_tag, desc, pot="+24V"):
     """Stop, start with hold contact, breaker aux contact, coil and running lamp of feeder n."""
-    f24 = s.feed(page, "+24V", (x0, 24.0))
+    f24 = s.supply(page, pot, (x0, 24.0))
     if first_on_page:
         s0 = s.sym(page, "iec/operators/emergency_stop", (x0, 40.0), s.tag(zone_tag))
         pin_in, pin_out = "11", "12"
@@ -100,7 +100,7 @@ def control_column(s, page, x0, n, first_on_page, zone_tag, desc):
     f0 = s.feed(page, "0V", (x0, 176.0))
     j1 = s.junction(page, (x0, 88.0))
     j2 = s.junction(page, (x0, 120.0))
-    l24 = s.feed(page, "+24V", (x0 + 48, 24.0))
+    l24 = s.supply(page, pot, (x0 + 48, 24.0))
     lk = s.sym(page, "iec/contacts/no", (x0 + 48, 40.0), s.tag(f"K{n}"))
     lamp = s.sym(page, "iec/signalling/lamp_green", (x0 + 48, 64.0), s.tag(f"H{n}"))
     l0 = s.feed(page, "0V", (x0 + 48, 88.0))
@@ -180,10 +180,10 @@ def star_delta_power(s, page, x0, n, strip, mm2):
     return cable, ["U1", "V1", "W1", "W2", "U2", "V2", "GNYE"], []
 
 
-def star_delta_control(s, page, x0, n, zone_tag, desc):
+def star_delta_control(s, page, x0, n, zone_tag, desc, pot="+24V"):
     """Stop/start/seal-in/emergency stop column of the mains contactor plus the changeover: an on-delay timer
     and the star and delta contactor coils with their mutual interlocks."""
-    c = control_column(s, page, x0, n, True, zone_tag, desc)
+    c = control_column(s, page, x0, n, True, zone_tag, desc, pot)
     wire_control(s, page, c, ("11", "12"))
     w = lambda a, b, via=None: s.wire(page, a, b, 0.75, via)
 
@@ -192,14 +192,14 @@ def star_delta_control(s, page, x0, n, zone_tag, desc):
         w(f"{coil}:A2", f"{f0}:1", [(x, ycoil + 20.0), (x + 8, ycoil + 20.0), (x + 8, ycoil + 36.0), (x, ycoil + 36.0)])
 
     xt = x0 + 96.0  # timer
-    f = s.feed(page, "+24V", (xt, 24.0))
+    f = s.supply(page, pot, (xt, 24.0))
     kc = s.sym(page, "iec/contacts/no", (xt, 40.0), s.tag(f"K{n}"))
     tm = s.sym(page, "iec/coils/timer_on_delay", (xt, 64.0), s.tag(f"K{n}3"))
     w(f"{f}:1", f"{kc}:33")
     w(f"{kc}:34", f"{tm}:A1")
     coil_return(xt, 64.0, tm)
     xs = x0 + 144.0  # star contactor, drops after the delay, locked against delta
-    f = s.feed(page, "+24V", (xs, 24.0))
+    f = s.supply(page, pot, (xs, 24.0))
     kc = s.sym(page, "iec/contacts/no", (xs, 40.0), s.tag(f"K{n}"))
     td = s.sym(page, "iec/contacts/nc_delay_on", (xs, 64.0), s.tag(f"K{n}3"))
     lk = s.sym(page, "iec/contacts/nc", (xs, 88.0), s.tag(f"K{n}2"))
@@ -210,7 +210,7 @@ def star_delta_control(s, page, x0, n, zone_tag, desc):
     w(f"{lk}:12", f"{cs}:A1")
     coil_return(xs, 112.0, cs)
     xd = x0 + 192.0  # delta contactor, pulls in after the delay, locked against star
-    f = s.feed(page, "+24V", (xd, 24.0))
+    f = s.supply(page, pot, (xd, 24.0))
     kc = s.sym(page, "iec/contacts/no", (xd, 40.0), s.tag(f"K{n}"))
     td = s.sym(page, "iec/contacts/no_delay_on", (xd, 64.0), s.tag(f"K{n}3"))
     lk = s.sym(page, "iec/contacts/nc", (xd, 88.0), s.tag(f"K{n}1"))
@@ -366,3 +366,72 @@ def plc_section(s, feedback):
         s.wire(page, f"{tr}:-", f"{tm}:1", 0.75, [(x + 8, 68.0), (x + 24, 68.0)])
         s.wire(page, f"{tm}:2", f"{ch}:1", 0.75)
         s.device(tg, tnames[j], article="TRANSMITTER-420MA")
+
+
+# -- safety relay chains (drawn like examples/crane-cabinet page 1; the relay is the "safety-relay-2ch" cog) ------
+def safety_articles(s: Spec):
+    s.article("LAMP-22MM-RED-24V", "Signal lamp 22 mm, red, 24 V DC", (30, 30, 60), 0.5, {"max_ambient_c": 60.0})
+
+
+def safety_area(s, area, title):
+    """One page: two dual-channel emergency stops into a safety relay with monitored reset, two contactors
+    in redundancy fed from its 13-14 and 23-24, their mirror contacts in the reset loop, and the area supply
+    `+24V.S<area>` switched through both contactors."""
+    a = area
+    pot = f"AREA{a}.24V"
+    page = s.page(f"Safety relay: {title}")
+    t = s.tag
+    k, kc1, kc2 = f"K{a}", f"K{90 + 2 * a - 1}", f"K{90 + 2 * a}"
+    e1, e2, rs, hl = f"S{40 + 2 * a - 1}", f"S{40 + 2 * a}", f"S{50 + a}", f"H{a}"
+    w = lambda p1, p2, via=None: s.wire(page, p1, p2, 0.75, via)
+    f24 = s.feed(page, "+24V", (40.0, 70.0))
+    f0 = s.feed(page, "0V", (40.0, 140.0), down=True)
+    s1 = s.sym(page, "iec/safety/emergency_stop_2ch", (130.0, 30.0), f"{s.plant}+FLD-{e1}")
+    s2 = s.sym(page, "iec/safety/emergency_stop_2ch", (190.0, 30.0), f"{s.plant}+FLD-{e2}")
+    kr = s.sym(page, "iec/safety/relay", (40.0, 100.0), t(k))
+    w(f"{f24}:1", f"{kr}:A1")
+    w(f"{kr}:A2", f"{f0}:1")
+    w(f"{kr}:S11", f"{s1}:11")
+    w(f"{s1}:12", f"{s2}:11")
+    w(f"{s2}:12", f"{kr}:S12")
+    w(f"{kr}:S21", f"{s1}:21")
+    w(f"{s1}:22", f"{s2}:21")
+    w(f"{s2}:22", f"{kr}:S22")
+    fr = s.feed(page, "+24V", (260.0, 24.0))
+    n1 = s.sym(page, "iec/contacts/nc", (260.0, 40.0), t(kc1))
+    n2 = s.sym(page, "iec/contacts/nc", (260.0, 64.0), t(kc2))
+    rb = s.sym(page, "iec/operators/pushbutton_no", (260.0, 88.0), t(rs))
+    w(f"{fr}:1", f"{n1}:11")
+    w(f"{n1}:12", f"{n2}:11")
+    w(f"{n2}:12", f"{rb}:13")
+    w(f"{rb}:14", f"{kr}:S34")
+    a13 = s.feed(page, "+24V", (56.0, 140.0), down=True)
+    a23 = s.feed(page, "+24V", (72.0, 140.0), down=True)
+    a41 = s.feed(page, "+24V", (104.0, 140.0), down=True)
+    w(f"{a13}:1", f"{kr}:13")
+    w(f"{a23}:1", f"{kr}:23")
+    w(f"{a41}:1", f"{kr}:41")
+    c1 = s.sym(page, "iec/coils/contactor", (120.0, 180.0), t(kc1))
+    c2 = s.sym(page, "iec/coils/contactor", (150.0, 180.0), t(kc2))
+    lamp = s.sym(page, "iec/signalling/lamp_red", (180.0, 180.0), t(hl))
+    w(f"{kr}:14", f"{c1}:A1")
+    w(f"{kr}:24", f"{c2}:A1")
+    w(f"{kr}:42", f"{lamp}:X1")
+    for x, sym in ((120.0, c1), (150.0, c2), (180.0, lamp)):
+        z = s.feed(page, "0V", (x, 204.0), down=True)
+        w(f"{sym}:{'X2' if sym == lamp else 'A2'}", f"{z}:1")
+    fs = s.feed(page, "+24V", (260.0, 150.0))
+    p1 = s.sym(page, "iec/contacts/no", (260.0, 166.0), t(kc1))
+    p2 = s.sym(page, "iec/contacts/no", (260.0, 190.0), t(kc2))
+    out = s.supply(page, pot, (260.0, 222.0), down=True)
+    w(f"{fs}:1", f"{p1}:23")
+    w(f"{p1}:24", f"{p2}:23")
+    w(f"{p2}:24", f"{out}:1")
+    s.device(t(k), f"Safety relay {title}", catalog=("Pilz", "777313"),
+             text_props={"sim.cog": "safety-relay-2ch.cog.toml"})
+    for tg, d in ((e1, "Emergency stop 1"), (e2, "Emergency stop 2")):
+        s.device(f"{s.plant}+FLD-{tg}", f"{d} {title}", article="ESTOP-22MM-2NC")
+    s.device(t(rs), f"Reset {title}", catalog=CAT["start"])
+    for tg, d in ((kc1, "Safety contactor A"), (kc2, "Safety contactor B")):
+        s.device(t(tg), f"{d} {title}", catalog=CAT["k_4kw"])
+    s.device(t(hl), f"Safety circuit open {title}", article="LAMP-22MM-RED-24V")

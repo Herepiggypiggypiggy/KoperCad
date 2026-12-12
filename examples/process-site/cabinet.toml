@@ -57,3 +57,8 @@ busbar_a = 250.0
 location = "+CAB10"
 description = "PLC and I/O"
 auto_entries = true
+
+[[section]]
+location = "+CAB11"
+description = "Safety relays"
+auto_entries = true

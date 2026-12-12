@@ -1,1 +1,17 @@
+Info check.ambiguous_interruption: Interruption point AREA1.24V joins 17 points (pages 5, 6, 7, 53) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point AREA2.24V joins 17 points (pages 11, 12, 13, 54) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point AREA3.24V joins 17 points (pages 16, 17, 20, 21, 55) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point AREA4.24V joins 64 points (pages 25, 26, 27, 31, 32, 33, 37, 38, 39, 43, 44, 45, 56) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.same_short_tag: -H1 is used under =PRS+CAB10, =PRS+CAB11: separate devices
+Info check.same_short_tag: -H2 is used under =PRS+CAB10, =PRS+CAB11: separate devices
+Info check.same_short_tag: -H3 is used under =PRS+CAB10, =PRS+CAB11: separate devices
+Info check.same_short_tag: -H4 is used under =PRS+CAB10, =PRS+CAB11: separate devices
 Info check.same_short_tag: -X1 is used under =PRS+CAB10, =PRS+CAB2, =PRS+CAB3, =PRS+CAB4, =PRS+CAB5, =PRS+CAB6, =PRS+CAB7, =PRS+CAB8, =PRS+CAB9: separate devices
+Info check.unplaced_device: =PRS+FLD-S41 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S42 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S43 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S44 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S45 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S46 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S47 is not placed on a mounting plate
+Info check.unplaced_device: =PRS+FLD-S48 is not placed on a mounting plate
