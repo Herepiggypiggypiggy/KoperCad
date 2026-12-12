@@ -47,16 +47,6 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["motorgroepenkast voorbeeld", "kast voorbeeld"],
     ),
     nl(
-        "file.example_crane",
-        &[],
-        &["kraan voorbeeld", "kraankast voorbeeld"],
-    ),
-    nl(
-        "file.example_crane_sim",
-        &[],
-        &["kraan simulatie voorbeeld", "kraan simulatie"],
-    ),
-    nl(
         "file.example_plc",
         &[],
         &["plc kast voorbeeld", "plc voorbeeld"],

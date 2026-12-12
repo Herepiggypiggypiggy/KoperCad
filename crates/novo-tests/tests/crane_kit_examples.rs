@@ -1,6 +1,6 @@
 //! The crane examples of the crane kit (`addons/crane-kit/pack/data/examples/<id>/`, kind
-//! `example`): every file is the same as in the program's own `examples/<id>/` (until K10 takes the
-//! core copy away), and the example loads and builds through the add-on reader.
+//! `example`): the program no longer carries them, the kit is their home. Each loads and builds
+//! through the add-on reader, and the scorecard sees it through `novo_examples::external_registry`.
 
 use std::path::{Path, PathBuf};
 
@@ -25,25 +25,12 @@ fn files(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) {
 }
 
 #[test]
-fn the_kit_examples_are_the_core_examples_and_build_through_the_add_on_reader() {
+fn the_kit_examples_build_through_the_add_on_reader_and_are_on_the_scorecard() {
     for id in IDS {
-        let core = root().join("examples").join(id);
         let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
         let mut list = Vec::new();
-        files(&core, &core, &mut list);
+        files(&kit, &kit, &mut list);
         assert!(list.len() >= 8, "{id}: the folder looks empty");
-        for f in &list {
-            // A Windows checkout may turn the line ends into CRLF: same text, whatever the ends.
-            let text = |p: PathBuf| {
-                std::fs::read_to_string(&p)
-                    .map(|t| t.replace("\r\n", "\n"))
-                    .map_err(|_| p)
-            };
-            let a = text(core.join(f)).unwrap();
-            let b =
-                text(kit.join(f)).unwrap_or_else(|_| panic!("{id}: the kit lacks {}", f.display()));
-            assert!(a == b, "{id}: {} differs from the core copy", f.display());
-        }
         let read = |_: &str, path: &str| {
             std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
                 .map_err(|e| e.to_string())
@@ -57,5 +44,12 @@ fn the_kit_examples_are_the_core_examples_and_build_through_the_add_on_reader() 
             doc.project().devices().count() > 20,
             "{id}: too few devices"
         );
+    }
+    let ids: Vec<&str> = novo_examples::all_examples(&root())
+        .iter()
+        .map(|s| s.id)
+        .collect();
+    for id in IDS {
+        assert!(ids.contains(&id), "{id} is not on the scorecard");
     }
 }

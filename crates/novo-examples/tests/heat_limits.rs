@@ -8,7 +8,7 @@ use novo_examples::gates::ExampleSpec;
 use novo_thermal::{Options, simulate_steady_with};
 
 fn spec(id: &str) -> ExampleSpec {
-    novo_examples::registry::registry()
+    novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .into_iter()
         .find(|s| s.id == id)
         .unwrap_or_else(|| panic!("no example {id}"))

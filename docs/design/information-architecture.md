@@ -128,6 +128,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.kitting` | Export kitting list (PDF) | File › Export |  |
 | `export.labels` | Export label sheets (PDF) | File › Export |  |
 | `export.lineup_dxf` | Export cabinet lineup front view as DXF | File › Export |  |
+| `export.lineup_pdf` | Export cabinet lineup front view as PDF | File › Export |  |
 | `export.pdf` | Export PDF | File › Export |  |
 | `export.pdf_options` | Export PDF with options... | File › Export |  |
 | `export.pdf_page` | Export this page as PDF | File › Export |  |
@@ -182,8 +183,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.eplan_export_script` | Get the EPLAN export script | File › Import |  |
 | `file.example` | Open example | File › Open |  |
 | `file.example_conveyor` | Open example: conveyor line (medium, complete with cabinet) | File › Templates and examples |  |
-| `file.example_crane` | Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control) | File › Templates and examples |  |
-| `file.example_crane_sim` | Open example: crane simulation (hoist, bridge and crab run from the circuit) | File › Templates and examples |  |
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |

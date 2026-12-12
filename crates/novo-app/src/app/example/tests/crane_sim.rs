@@ -9,9 +9,12 @@ use novo_machine::hoist_loop::HoistLoop;
 
 use crate::app::controller::live::{Resolved, resolve_target};
 use crate::app::drive_run::{self, DriveRun};
-use crate::app::example::crane_sim::{RADIO, build_crane_sim_example};
+use super::cabinet_fit::kit_example;
 use crate::app::hoist_run::{self, HoistRun};
 use crate::app::live::LiveView;
+
+/// The radio of the example (the controller profile instance on the machine).
+const RADIO: &str = "radio-1";
 
 struct Rig {
     doc: Document,
@@ -22,7 +25,7 @@ struct Rig {
 
 fn rig() -> Rig {
     let mut doc = Document::default();
-    build_crane_sim_example(&mut doc).expect("the example builds");
+    kit_example("crane-simulation", &mut doc);
     let project = doc.project();
     let (hoists, notes) = hoist_run::hoists_of(project);
     assert!(notes.is_empty(), "{notes:?}");
@@ -229,7 +232,7 @@ fn the_3d_picture_is_set_to_the_bridge_and_the_crab_with_their_end_limits() {
 #[test]
 fn the_example_still_carries_the_plain_crane_pages_it_is_drawn_from() {
     let mut doc = Document::default();
-    build_crane_sim_example(&mut doc).unwrap();
+    kit_example("crane-simulation", &mut doc);
     let pages = doc
         .project()
         .pages()
@@ -264,7 +267,7 @@ fn the_hook_stays_where_it_stopped_while_the_bridge_travels() {
 fn the_crane_picture_setup_matches_what_the_app_writes() {
     use crate::app::crane::setup::CraneSetup;
     let mut doc = Document::default();
-    build_crane_sim_example(&mut doc).unwrap();
+    kit_example("crane-simulation", &mut doc);
     let mut setup = CraneSetup::default();
     setup.layout.runway_m = 24.0;
     setup.layout.span_m = 12.0;

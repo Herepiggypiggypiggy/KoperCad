@@ -15,6 +15,9 @@ for i in 1 2; do
 done
 a=$(ls "$tmp"/dist1/crane-kit-*.kcaddon); b=$(ls "$tmp"/dist2/crane-kit-*.kcaddon)
 cmp "$a" "$b" || { echo "package is not reproducible" >&2; exit 1; }
+# The QA fixture is this package (scenarios install it); rebuild it when the kit changes:
+#   CRANE_KIT_DIST=/tmp/d scripts/build-crane-kit-addon.sh && cp /tmp/d/crane-kit-*.kcaddon qa/fixtures/addons/
+cmp "$a" "$root/qa/fixtures/addons/$(basename "$a")" || { echo "qa/fixtures/addons/$(basename "$a") is stale" >&2; exit 1; }
 "$cli" addons install "$a" --root "$tmp/store" --trust-unsigned
 "$cli" addons list --root "$tmp/store" | tee "$tmp/list.txt"
 grep -Eq "^crane-kit[[:space:]].*[[:space:]](enabled|on)$" "$tmp/list.txt"

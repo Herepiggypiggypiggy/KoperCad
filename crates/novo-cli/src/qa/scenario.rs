@@ -195,6 +195,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "answer_dialog",
     "import_table",
     "open_starter_example",
+    "install_addon",
     "expect",
     "expect_not",
     "expect_one",

@@ -66,8 +66,6 @@ impl NovoApp {
             Leaving::Example => self.open_example(),
             Leaving::EmcExample => self.open_emc_example(),
             Leaving::MccExample => self.open_mcc_example(),
-            Leaving::CraneExample => self.open_crane_example(),
-            Leaving::CraneSimExample => self.open_crane_sim_example(),
             Leaving::PlcExample => self.open_plc_example(),
             Leaving::PumpExample => self.open_pump_example(),
             Leaving::DoorExample => self.open_door_example(),

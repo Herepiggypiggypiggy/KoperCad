@@ -29,12 +29,6 @@ fn emc(doc: &mut Document) -> Result<(), String> {
 fn mcc(doc: &mut Document) -> Result<(), String> {
     plain(example::mcc::build_mcc_example(doc))
 }
-fn crane(doc: &mut Document) -> Result<(), String> {
-    plain(example::crane::build_crane_example(doc))
-}
-fn crane_sim(doc: &mut Document) -> Result<(), String> {
-    plain(example::crane_sim::build_crane_sim_example(doc))
-}
 fn plc(doc: &mut Document) -> Result<(), String> {
     plain(example::plc::build_plc_example(doc))
 }
@@ -95,8 +89,6 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_starter" => "Open example: motor starter",
         "file.example_emc" => "Open EMC example",
         "file.example_mcc" => "Open example: motor control centre",
-        "file.example_crane" => "Open example: overhead crane cabinet",
-        "file.example_crane_sim" => "Open example: crane simulation",
         "file.example_plc" => "Open example: PLC cabinet",
         "file.example_pump" => "Open example: pump station",
         "file.example_door" => "Open example: roller door",
@@ -244,22 +236,6 @@ pub fn registry() -> Vec<ExampleSpec> {
             process_site,
         ),
         ex(
-            "crane-cabinet",
-            example::crane::CRANE_EXAMPLE_NAME,
-            Some("+CAB"),
-            Some("file.example_crane"),
-            "crane cabinet",
-            crane,
-        ),
-        ex(
-            "crane-simulation",
-            example::crane_sim::CRANE_SIM_EXAMPLE_NAME,
-            Some("+CAB"),
-            Some("file.example_crane_sim"),
-            "crane simulation",
-            crane_sim,
-        ),
-        ex(
             "emc",
             crate::gallery::emc_demo::EMC_EXAMPLE_NAME,
             None,
@@ -289,6 +265,14 @@ pub fn registry() -> Vec<ExampleSpec> {
             mcc_template,
         ),
     ]
+}
+
+/// The program's own examples and templates plus the examples add-ons carry in the repository
+/// (the scorecard, the gates and the cross-example tests run on all of them).
+pub fn all_examples(repo: &std::path::Path) -> Vec<ExampleSpec> {
+    let mut all = registry();
+    all.extend(external_registry(repo));
+    all
 }
 
 /// The examples add-ons carry in the repository (`addons/<id>/pack/data/examples/<example>/`), as

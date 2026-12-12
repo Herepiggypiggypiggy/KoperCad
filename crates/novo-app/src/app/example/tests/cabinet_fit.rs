@@ -72,6 +72,17 @@ fn every_example_cabinet_fits_its_contents() {
     );
 }
 
+/// Builds an example of the crane kit (`addons/crane-kit/pack/data/examples/<id>/`), which is where
+/// the crane examples live now: the program itself no longer carries them.
+pub(super) fn kit_example(id: &str, doc: &mut Document) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = novo_examples::external_registry(&root)
+        .into_iter()
+        .find(|s| s.id == id)
+        .unwrap_or_else(|| panic!("the crane kit has no example {id}"));
+    (spec.build)(doc).unwrap_or_else(|e| panic!("{id}: {e}"));
+}
+
 /// A hot example gets cooling in a stock box instead of a stretched one: with the phone monitor
 /// and the safety relay the crane needs the 600 x 1800 stock floor box for its rows, and the
 /// closed box still leaves a device over its limit, so it carries a pair of openings (grilles or
@@ -79,7 +90,7 @@ fn every_example_cabinet_fits_its_contents() {
 #[test]
 fn the_crane_cabinet_is_cooled_by_a_fan_not_by_a_tall_box() {
     let mut doc = Document::default();
-    crate::app::example::crane::build_crane_example(&mut doc).unwrap();
+    kit_example("crane-cabinet", &mut doc);
     let p = doc.project();
     let cab = p.structures().find(|s| s.plate.is_some()).unwrap().id;
     let plate = novo_layout::model::load(p, cab).unwrap().plate;

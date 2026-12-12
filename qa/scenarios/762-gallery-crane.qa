@@ -3,9 +3,11 @@
 # File > Examples > Open example: overhead crane cabinet. Every page (reached with Ctrl+K), the cabinet and 3D.
 fresh
 wait 10
+# The crane examples live in the crane kit add-on.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 key ctrl+k
 wait 6
-text overhead crane
+text Open example: overhead crane cabinet
 wait 8
 key Enter
 wait 40

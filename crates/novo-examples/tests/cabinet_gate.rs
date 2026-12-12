@@ -37,7 +37,9 @@ fn codes(r: &Report) -> Vec<&'static str> {
 
 #[test]
 fn the_gate_runs_on_every_registered_example_and_passes_with_only_warnings() {
-    for spec in novo_examples::registry::registry() {
+    for spec in
+        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    {
         let Some(cab) = spec.cabinet else { continue };
         let mut doc = Document::default();
         (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));

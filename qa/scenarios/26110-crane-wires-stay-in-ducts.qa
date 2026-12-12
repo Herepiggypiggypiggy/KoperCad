@@ -3,6 +3,8 @@
 # Crane example, Cabinet, Route all wires. The wires of a crowded duct lie in it (lanes shrink and overlap) instead of fanning out across the plate and past its edge. The scene dump counts the drawn wires that leave their ducts: 0.
 open_starter_example
 wait 20
+# The crane examples live in the crane kit add-on.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane cabinet
