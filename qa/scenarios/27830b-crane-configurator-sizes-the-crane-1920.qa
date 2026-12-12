@@ -20,7 +20,7 @@ expect "Rated load"
 expect "From Crane kit"
 shot form
 check_layout
-# The form scrolls: the last section is reachable.
+# The form scrolls (the wheel is over the docked panel, not the canvas): the last section is reachable and the canvas stays drawn.
 scroll 1700 400 -900
 wait 4
 expect "Service life"
@@ -32,4 +32,10 @@ expect "Crane sizing"
 expect "Hoist motor, next standard size"
 expect "table unverified"
 shot sizing
+check_layout
+# The report scrolls: the last lines are reachable.
+scroll 1700 400 -900
+wait 4
+expect "Hoist running hours"
+shot sizing-scrolled
 check_layout

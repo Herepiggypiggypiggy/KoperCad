@@ -211,19 +211,17 @@ impl NovoApp {
             self.leave_then(ctx, Leaving::AddonExample(addon, id));
         }
         if let Some(report) = self.wb.addons.sizing_report.take() {
-            let modal = super::super::panel::modal(
+            let modal = super::super::panel::modal_fill(
                 ctx,
                 "addon_sizing_report",
                 "Crane sizing".to_owned(),
-                [novo_theme::dialog_width::MEDIUM, 0.0],
+                [novo_theme::dialog_width::MEDIUM, 560.0],
                 |ui| {
-                    egui::ScrollArea::vertical()
-                        .max_height(420.0)
-                        .show(ui, |ui| {
-                            for line in report.lines() {
-                                ui.label(line);
-                            }
-                        });
+                    super::super::panel::fill_above(ui, 0.0, |ui| {
+                        for line in report.lines() {
+                            ui.label(line);
+                        }
+                    });
                 },
             );
             if !modal.should_close() {
