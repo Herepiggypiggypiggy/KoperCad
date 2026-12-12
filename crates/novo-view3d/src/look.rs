@@ -186,7 +186,14 @@ impl Look {
             key.key_elevation_deg.to_radians(),
         );
         Self {
-            background: [rgb3(c.background_top), rgb3(c.background_bottom)],
+            background: match std::env::var("KOPERCAD_3D_BG").ok().and_then(|v| {
+                let v = v.trim_start_matches('#');
+                u32::from_str_radix(v, 16).ok().filter(|_| v.len() == 6)
+            }) {
+                // Capture override: one flat colour, so a clip can sit on a page of that colour.
+                Some(h) => [[(h >> 16) as u8, (h >> 8) as u8, h as u8]; 2],
+                None => [rgb3(c.background_top), rgb3(c.background_bottom)],
+            },
             surfaces: KINDS.map(|k| surface(k, c.edge_factor)),
             marks: MARKS.map(mark_style),
             selection: Highlight {
