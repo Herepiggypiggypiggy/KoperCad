@@ -173,11 +173,11 @@ impl NovoApp {
                     years: num("years"),
                 };
                 let options = CraneOptions {
-                    hoist_units: if get("second_hoist").as_bool() == Some(true) {
-                        2
-                    } else {
-                        1
-                    },
+                    hoist_units: get("hoist_units")
+                        .as_str()
+                        .and_then(|n| n.parse().ok())
+                        .or_else(|| get("hoist_units").as_u64().map(|n| n as u8))
+                        .unwrap_or(1),
                     hoist_drive: drive("hoist_drive"),
                     travel_drive: drive("travel_drive"),
                 };

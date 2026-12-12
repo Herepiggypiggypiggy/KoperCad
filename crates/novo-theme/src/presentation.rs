@@ -304,7 +304,6 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::MOTOR),
         "Open hall MCC example",
     ),
-    row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(
         "file.new_mcc",

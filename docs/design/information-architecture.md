@@ -6,7 +6,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 177 |
 | rail | 90 |
-| centre | 106 |
+| centre | 105 |
 | drawer toolbar | 19 |
 | panel | 23 |
 | palette only | 16 |
@@ -204,7 +204,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.import_dxf_background` | Import DXF as background | File › Import |  |
 | `file.import_eplan` | Import EPLAN project (PXF) | File › Import |  |
 | `file.new` | New project | File | Ctrl+N |
-| `file.new_crane` | New from template: overhead crane (structure tree, cover pages) | File › Templates and examples |  |
 | `file.new_mcc` | New motor control centre template | File › Templates and examples |  |
 | `file.new_pump` | New pump station template | File › Templates and examples |  |
 | `file.open` | Open project | File › Open | Ctrl+O |

@@ -1,17 +1,22 @@
-@title Crane template at 1920: New from template, fill a field, the cover page fills in
+@title Crane template (from the crane kit) at 1920: New from template, fill a field, the cover page fills in
 @area Schematic
 @sizes 1920x1080
+open_starter_example
 wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 key ctrl+k
 wait 6
-text new from template overhead crane
+text Overhead crane (configurator)
 wait 8
 shot menu-new-from-template
 key Return
 wait 12
 shot options-window
-click_text "Create project"
-wait 30
+click_text "Create and size"
+wait 40
+expect "Crane sizing"
+click 1905 72
+wait 6
 shot template-opened
 expect "New crane project"
 key ctrl+k

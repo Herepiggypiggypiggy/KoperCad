@@ -130,7 +130,6 @@ pub(super) enum Leaving {
     HallExample,
     /// An example an add-on carries: add-on id, example id.
     AddonExample(String, String),
-    CraneTemplate,
     PumpTemplate,
     MccTemplate,
     /// A template an add-on brings, by its full id (`addon.<id>.template.<id>`).

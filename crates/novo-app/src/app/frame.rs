@@ -404,7 +404,6 @@ impl NovoApp {
         self.company_pin_offer_dialog(&ctx);
         self.describe_recipes_dialog(&ctx);
         self.project_settings_dialog(&ctx);
-        self.crane_options_dialog(&ctx);
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);

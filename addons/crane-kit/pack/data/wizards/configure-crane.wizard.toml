@@ -59,12 +59,19 @@ options = [
 default = "4"
 
 [[field]]
-id = "second_hoist"
-label = "Second hoist"
-kind = "toggle"
-param = "second_hoist"
+id = "hoist_units"
+label = "Hoist units"
+kind = "choice"
+param = "hoist_units"
 section = "Lifting"
-default = false
+options = [
+  { value = "1", label = "1" },
+  { value = "2", label = "2" },
+  { value = "3", label = "3" },
+  { value = "4", label = "4" },
+]
+default = "1"
+help = "Each hoist unit gets its own cabinets and a page."
 
 [[field]]
 id = "span"
