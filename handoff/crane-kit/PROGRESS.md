@@ -22,3 +22,10 @@
 - QA: new step `install_addon FILE`; fixture `qa/fixtures/addons/crane-kit-0.1.0.kcaddon` (scripts/gates/crane-kit.sh fails when it is stale: rebuild with scripts/build-crane-kit-addon.sh and copy). 17 scenarios install it first.
 - Known: 1809/1809b are red on main as well (same five findings).
 - K10c (`template-crane`) waits for K11 (configurator).
+
+## K11 (crane configurator A, first slice)
+- Engine: `novo_drive::sizing::crane_config` (`size_crane`, `CraneInputs`, `Assumptions`, `CraneSizing::report`) chains rope pull and selection, hoist power and holding brake, trolley and bridge travel sizing, rail wheel loads and the duty group. Every line is tagged exact or estimate and `TableStatus::Unverified` while the class tables and coefficients are unchecked (EN 13001, EN 15011, ISO 4301 not yet supplied). Seven hand-calculation tests.
+- Generator `generate.crane_configured` (generators.rs, app `addons/content.rs` `run_generator`, `example/mod.rs` `new_crane_configured`): builds the crane template for the chosen drives and a second hoist, writes `crane3d.span_m`, `crane3d.runway_m`, `crane.config.capacity_kg`, `crane.config.group` and `crane.config.report` as project properties and opens a "Crane sizing" window.
+- Kit: `data/wizards/configure-crane.wizard.toml` (15 fields, 4 sections) and the card `data/templates/crane-configurator.template.toml` ("Overhead crane (configurator)"). Scenario 27830/27830b. Fixture crane-kit-0.1.0.kcaddon rebuilt.
+- Wizard windows now scroll and a number field no longer stretches to the rest of the form (it did when the form had several numbers).
+- Not yet (K11 follow-ups, K12): the sizing is not yet used to pick parts or cable sizes, the hoist/travel drive generators ignore the sized motor power, anti-collision and load-display options, control (radio/pendant) choice, a window that reopens the report later (K12 duty class and motor check B will read `crane.config.*`), `template-crane` leaving core (K10c) once the configurator covers what the old template window does (options window `template/crane_window.rs`: hoist units and drive kinds are covered).

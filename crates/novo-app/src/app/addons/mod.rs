@@ -68,6 +68,8 @@ pub(super) struct AddonsState {
     pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
     pub(super) wizard: Option<content::WizardWindow>,
+    /// The first sizing a configurator made, shown in a window until it is closed.
+    pub(in crate::app) sizing_report: Option<String>,
     pub(super) manager: Option<Manager>,
     /// The examples running add-ons carry (kind `example`, add-on API 3), and why others could not
     /// be read.
