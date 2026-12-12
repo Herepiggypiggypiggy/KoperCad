@@ -246,6 +246,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::UnnamedTerminal,
         // Own fixture; see tests/designation.
         ProblemKind::DuplicatePin,
+        // Own fixture; see tests/designation.
+        ProblemKind::EntryPointName,
         ProblemKind::SameShortTag,
         ProblemKind::DuplicatePage,
         ProblemKind::DanglingJunction,

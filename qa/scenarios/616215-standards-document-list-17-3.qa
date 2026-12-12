@@ -1,0 +1,19 @@
+@title IEC 60204-1 lists the document list rule (17.3) with number and title
+@area Reports
+@sizes 1366x768
+# Lane E norms. Tick IEC 60204-1: the clause 17.3 rule "Documents listed with number and title" is listed. On main it does not exist and this scenario fails.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+scroll 1100 500 -1400
+wait 6
+shot standards-iec-17-3
+check_layout
+expect "Documents listed with number and title"

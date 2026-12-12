@@ -1094,3 +1094,20 @@ fn the_pe_terminal_must_take_the_protective_conductor_the_phase_needs() {
         "the PE terminal takes up to 10 mm² and phase conductors of 35 mm² need a 16 mm² protective conductor",
     );
 }
+
+#[test]
+fn a_drawn_page_without_a_title_is_not_a_listed_document() {
+    let mut g = golden();
+    assert_passes_or_na(&g, &id("document-list"));
+    g.edit(|tx, _| {
+        let first: Vec<_> = tx.project().pages().map(|p| p.id).collect();
+        for page in first {
+            tx.update::<novo_core::Page>(page, |p| p.title = "Main circuit".into())?;
+        }
+        let page = tx.add_page("2")?;
+        tx.update::<novo_core::Page>(page, |p| p.title = "Control circuit".into())
+    });
+    assert_passes(&g, &id("document-list"));
+    g.edit(|tx, _| tx.add_page("3").map(|_| ()));
+    assert_fails(&g, &id("document-list"), "no title");
+}

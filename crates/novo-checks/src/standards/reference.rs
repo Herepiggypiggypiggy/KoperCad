@@ -365,6 +365,13 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "17.2 a) asks for a main document that lists the other documents when there are several. Annex I points to IEC 62023 for document structure; that standard is not on file, so only the existence of a contents page is checked.",
     ),
     r(
+        "iec60204.document-list",
+        "17.3",
+        &["Annex I"],
+        Checked,
+        "17.3 asks, unless agreed otherwise, for documents per IEC 61082-1, designations per IEC 61346 (81346 now), parts lists per IEC 62027 class B, and for the documents to be cross-referenced: each lists the others (under five documents), or the main documents are listed with number and title, or all documents of one level are in a parts list of that level. Read in the private summary of 60204-32:2008 and 60204-1:2018 Annex I. KoperCAD's main document is the contents page, which lists number and title, so only a missing title is judged. The form of the documents (61082-1) and the parts list class (62027) are not on file and not judged.",
+    ),
+    r(
         "iec60204.voltage-drop",
         "12.5",
         &[],
