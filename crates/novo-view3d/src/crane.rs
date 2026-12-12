@@ -154,6 +154,9 @@ pub mod size {
     pub const TROLLEY_SHIFT: f32 = 325.0;
     /// Trolley rails on the girder top (each side of the centre line) and the trolley wheels.
     pub const TROLLEY_GAUGE: f32 = 220.0;
+    /// How far the trolley's travel motor reaches out sideways from the girder's centre line:
+    /// gauge, motor offset and the motor's length with its end cap.
+    pub const TROLLEY_DRIVE_REACH: f32 = 680.0;
     pub const TROLLEY_WHEEL: f32 = 200.0;
     pub const TROLLEY_WHEEL_W: f32 = 70.0;
     /// Rope drum: diameter, (unused), length.
@@ -1164,9 +1167,11 @@ fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
         push(boxed(
             RAW_TROLLEY_FLAG + k as u64,
             ItemKind::Other,
+            // Beside the girder, outside the trolley's travel motor, from the girder's underside up: on the girder's
+            // centre line the trolley drove through it.
             Vec3::new(
-                bridge - size::TRAVEL_FLAG[2] * 0.5,
-                girder_top,
+                bridge - size::TROLLEY_DRIVE_REACH - size::TRAVEL_FLAG[2] - 60.0,
+                girder_top - size::GIRDER_DEPTH,
                 mark.position_m * 1000.0 - size::TRAVEL_FLAG[0] * 0.5,
             ),
             Vec3::new(
@@ -1227,6 +1232,57 @@ pub fn machine_bounds(scene: &Scene) -> crate::math::Aabb {
 /// The scene as the shared handle the widget takes.
 pub fn shared(layout: &CraneLayout, state: &CraneState) -> Arc<Scene> {
     Arc::new(build(layout, state))
+}
+
+/// Whether every part that rides with the trolley (body, drum, drives, cheeks, wheels, rope and
+/// block) stays clear of the trolley's end-limit flags in `scene`, a built generic crane. `None`
+/// when the scene has no such flag. The girder and the walkway stand still and are not asked.
+/// The flag is a picture of where the model's end limit is (model), not a safety device.
+pub fn trolley_clear_of_limit_flags(scene: &Scene) -> Option<bool> {
+    flags_clear_of(scene, |raw| {
+        [
+            RAW_TROLLEY,
+            RAW_DRUM,
+            RAW_ROPE,
+            RAW_BLOCK,
+            RAW_HOOK,
+            RAW_SHEAVE,
+        ]
+        .contains(&raw)
+            || (RAW_TROLLEY_WHEEL..RAW_TROLLEY_WHEEL + 10).contains(&raw)
+            || (RAW_HOIST_DRIVE..RAW_HOIST_DRIVE + 2).contains(&raw)
+            || (RAW_TROLLEY_DRIVE..RAW_TROLLEY_DRIVE + 2).contains(&raw)
+            || (RAW_PLATE..RAW_PLATE + 2).contains(&raw)
+    })
+}
+
+/// [`trolley_clear_of_limit_flags`] for any crane scene: `moving` says which item ids ride with
+/// the trolley.
+pub(crate) fn flags_clear_of(scene: &Scene, moving: impl Fn(u64) -> bool) -> Option<bool> {
+    let flags: Vec<_> = scene
+        .items
+        .iter()
+        .filter(|i| (RAW_TROLLEY_FLAG..RAW_TROLLEY_FLAG + 100).contains(&i.id.raw))
+        .collect();
+    if flags.is_empty() {
+        return None;
+    }
+    let hit = |a: &novo_scene3d::math::Aabb, b: &novo_scene3d::math::Aabb| {
+        a.min.x < b.max.x
+            && a.max.x > b.min.x
+            && a.min.y < b.max.y
+            && a.max.y > b.min.y
+            && a.min.z < b.max.z
+            && a.max.z > b.min.z
+    };
+    Some(!flags.iter().any(|f| {
+        let fb = scene.world_bounds(f);
+        scene
+            .items
+            .iter()
+            .filter(|i| moving(i.id.raw))
+            .any(|i| hit(&scene.world_bounds(i), &fb))
+    }))
 }
 
 #[cfg(test)]
@@ -1403,8 +1459,33 @@ mod tests {
         );
         let t = s.world_bounds(item(&s, RAW_TROLLEY_FLAG));
         assert!(((t.min.z + t.max.z) * 0.5 - 2500.0).abs() < 1e-2);
-        assert!(((t.min.x + t.max.x) * 0.5 - 4000.0).abs() < 1e-2);
+        // Beside the girder (centre line 4000), not on it.
+        assert!(t.max.x < 4000.0 - size::TROLLEY_DRIVE_REACH);
         assert_eq!(item(&s, RAW_TROLLEY_FLAG).tint, Some(LOWER_FLAG));
+    }
+
+    #[test]
+    fn the_trolley_drives_past_its_end_limit_flag_without_touching_it() {
+        let l = CraneLayout::default();
+        for at in [0.5, 2.5, l.span_m - 0.5, 10.15, 9.0, 9.5, 10.5, 11.0] {
+            let s = build(
+                &l,
+                &CraneState {
+                    bridge_m: 4.0,
+                    trolley_m: at,
+                    trolley_limits: vec![TravelMark {
+                        position_m: if at > 8.9 { 10.0 } else { at },
+                        kind: LimitFlag::Lower,
+                    }],
+                    ..Default::default()
+                },
+            );
+            assert_eq!(
+                trolley_clear_of_limit_flags(&s),
+                Some(true),
+                "a moving part passes through the flag at {at} m"
+            );
+        }
     }
 
     #[test]

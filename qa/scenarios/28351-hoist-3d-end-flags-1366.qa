@@ -1,0 +1,37 @@
+@title Hoist in 3D (model): the end-limit flags stand beside the girder and fit the window at 1366
+@area 3D
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+text crane
+wait 8
+shot centre-search-crane
+expect "Open crane sim example"
+click_text "Open crane sim example"
+wait 6
+shot tile-picked
+expect "A crane you can run"
+click_text "Open"
+wait 60
+shot example-open
+expect "Overhead cran"
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+click_text "Fit"
+wait 40
+shot flags-beside-girder
+expect_scene "crane flags: trolley clear"
+click_text "Hook"
+wait 40
+shot hook-framed
+expect_scene "crane flags: trolley clear"
+check_layout

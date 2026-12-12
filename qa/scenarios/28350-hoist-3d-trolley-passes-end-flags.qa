@@ -1,0 +1,173 @@
+@title Hoist in 3D (model): the trolley drives past both end-limit flags and no part of it touches a flag
+@area 3D
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+text crane
+wait 8
+shot centre-search-crane
+expect "Open crane sim example"
+click_text "Open crane sim example"
+wait 6
+shot tile-picked
+expect "A crane you can run"
+click_text "Open"
+wait 60
+shot example-open
+expect "Overhead cran"
+key ctrl+k
+wait 3
+text Simulate hoist run
+wait 4
+key Enter
+wait 20
+click_text "Switch on Live"
+wait 30
+shot live-on
+click_text "Start"
+wait 40
+shot started
+mouse_down 1455 925
+wait 40
+mouse_up 1455 925
+wait 30
+shot reset-done
+click_text "Controller…"
+wait 30
+shot controller
+click_text "Pop out"
+wait 30
+shot popped
+click_text "Keyboard here"
+wait 20
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+drag 1100 102 500 400
+wait 20
+click 1087 359
+wait 40
+click 303 440
+wait 40
+click 1183 202
+wait 40
+click 1886 82
+wait 20
+scroll 850 720 110
+wait 20
+click 1000 700
+wait 5
+key space
+wait 30
+shot start-clear
+expect_scene "crane flags: trolley clear"
+key_down shift+s
+wait 60
+shot toward-far-flag-0
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-1
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-2
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-3
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-4
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-5
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-6
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-7
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-far-flag-8
+expect_scene "crane flags: trolley clear"
+key_up shift+s
+key_down shift+w
+wait 60
+shot toward-near-flag-0
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-1
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-2
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-3
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-4
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-5
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-6
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-7
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-8
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-9
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-10
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-11
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-12
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-13
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-14
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-15
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-16
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-17
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-18
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-19
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-20
+expect_scene "crane flags: trolley clear"
+wait 60
+shot toward-near-flag-21
+expect_scene "crane flags: trolley clear"
+key_up shift+w
+wait 30
+shot at-the-near-end
+expect_scene "crane flags: trolley clear"
+expect_scene_not "touches a flag"
+check_layout

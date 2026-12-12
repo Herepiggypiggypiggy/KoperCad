@@ -55,6 +55,9 @@ pub(crate) struct Hoist3d {
     pub(super) model: ModelSlot,
     /// The scene of the model's last frame with what it was built from, and the meshes it needs.
     model_built: Option<ModelFrame>,
+    /// Whether everything that rides with the trolley cleared the end-limit flags in the last
+    /// frame of the generic crane (`None`: no flag, or the user's own model). Read by the scene dump.
+    pub(super) flags_clear: Option<bool>,
 }
 
 /// One frame of the moving model: what it was built from, so an unchanged picture is not built
@@ -93,6 +96,7 @@ impl Default for Hoist3d {
             frame_hook: false,
             model: ModelSlot::default(),
             model_built: None,
+            flags_clear: None,
         }
     }
 }
@@ -726,6 +730,12 @@ impl NovoApp {
                         .unwrap_or_else(|| state_of(None, travel.bridge_m, travel.trolley_m))
                 };
                 let (scene, library) = g.picture(&state);
+                g.flags_clear = match g.model.motion() {
+                    Some(m) if state.user.is_none() => {
+                        novo_view3d::crane_motion::trolley_clear_of_limit_flags(&scene, m.rig)
+                    }
+                    _ => novo_view3d::crane::trolley_clear_of_limit_flags(&scene),
+                };
                 let theme = if dark {
                     View3dTheme::Dark
                 } else {
