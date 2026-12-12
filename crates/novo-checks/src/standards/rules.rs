@@ -193,6 +193,11 @@ rules! {
         "When the documentation has more than one document, a main document lists the others. KoperCAD's main document is the contents page.",
         "A generated contents page when the project has two or more pages (Reports > Add generated page > Contents).",
         None;
+    IEC_DOCUMENT_LIST = "iec60204.document-list", Iec60204, "17.3",
+        "Documents listed with number and title", Warning,
+        "The main document lists each document with its number and title, so a reader can find the others. KoperCAD's documents are the pages, listed on the contents page.",
+        "A title on every drawn page (Page properties, or the page row in the Navigator).",
+        None;
 
     IEC_PHASE_SEQUENCE = "iec60204.phase-sequence", Iec60204, "7.8",
         "Phase sequence protection", Warning,

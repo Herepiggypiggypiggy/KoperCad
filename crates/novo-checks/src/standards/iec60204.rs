@@ -66,6 +66,7 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
     shared::nameplate(e, s, IEC_NAMEPLATE, false);
     shared::installation_data(e, s, IEC_INSTALLATION_DATA);
     shared::main_document(e, s, IEC_MAIN_DOCUMENT);
+    shared::document_list(e, s, IEC_DOCUMENT_LIST);
     shared::phase_sequence(e, s, IEC_PHASE_SEQUENCE);
     shared::earth_fault(e, s, IEC_EARTH_FAULT);
     shared::control_insulation(e, s, IEC_CONTROL_INSULATION_FAULT);

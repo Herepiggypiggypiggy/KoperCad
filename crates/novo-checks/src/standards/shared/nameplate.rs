@@ -78,6 +78,42 @@ pub(in crate::standards) fn installation_data(e: &Env<'_>, s: &mut Sink, id: &'s
     }
 }
 
+/// Clause 17.3: the documents are listed with number and title. The contents
+/// page lists each page by its name and title; a drawn page without a title
+/// is listed as "(untitled)". Generated pages are titled by their report.
+pub(in crate::standards) fn document_list(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    if e.project.pages().count() < 2 {
+        return;
+    }
+    let untitled: Vec<_> = e
+        .project
+        .pages()
+        .filter(|p| {
+            p.title.trim().is_empty() && !matches!(p.kind, novo_core::PageKind::Generated { .. })
+        })
+        .collect();
+    if untitled.is_empty() {
+        s.pass(id);
+    } else {
+        let names: Vec<&str> = untitled.iter().take(6).map(|p| p.name.as_str()).collect();
+        let more = if untitled.len() > names.len() {
+            ", ..."
+        } else {
+            ""
+        };
+        s.fail(
+            id,
+            e.anchor(),
+            format!(
+                "{} drawn page(s) have no title, so the contents list shows them as (untitled): page {}{}",
+                untitled.len(),
+                names.join(", "),
+                more
+            ),
+        );
+    }
+}
+
 /// Clause 17.2 a): with more than one page there is a main document that
 /// lists the others, here a generated contents page.
 pub(in crate::standards) fn main_document(e: &Env<'_>, s: &mut Sink, id: &'static str) {
