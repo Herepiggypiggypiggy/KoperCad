@@ -2044,10 +2044,26 @@ tag = "=GNT+FLD-S31"
 at = [352.0, 64.0]
 
 [[element]]
+kind = "symbol"
+page = "5"
+id = "gcl1"
+symbol = "iec/sensors/proximity_nc"
+tag = "=GNT+FLD-S32"
+at = [352.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "gcl2"
+symbol = "iec/sensors/proximity_nc"
+tag = "=GNT+FLD-S33"
+at = [352.0, 112.0]
+
+[[element]]
 kind = "junction"
 page = "5"
 id = "gj1"
-at = [352.0, 92.0]
+at = [352.0, 136.0]
 
 [[element]]
 kind = "symbol"
@@ -2055,14 +2071,14 @@ page = "5"
 id = "s503"
 symbol = "iec/coils/contactor"
 tag = "=GNT+CAB-K21"
-at = [352.0, 100.0]
+at = [352.0, 144.0]
 
 [[element]]
 kind = "feed"
 page = "5"
 id = "s505"
 potential = "0V48"
-at = [352.0, 124.0]
+at = [352.0, 168.0]
 
 [[element]]
 kind = "symbol"
@@ -2070,14 +2086,21 @@ page = "5"
 id = "gk29"
 symbol = "iec/coils/contactor"
 tag = "=GNT+CAB-K29"
-at = [412.0, 100.0]
+at = [412.0, 144.0]
 
 [[element]]
 kind = "feed"
 page = "5"
 id = "gk29f"
 potential = "0V48"
-at = [412.0, 124.0]
+at = [412.0, 168.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "glt"
+name = "LT_OK"
+at = [330.0, 136.0]
 
 [[element]]
 kind = "feed"
@@ -2260,3 +2283,175 @@ id = "w14"
 potential = "0V48"
 at = [200.0, 100.0]
 down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c1"
+potential = "48V"
+at = [200.0, 20.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2"
+symbol = "iec/contacts/no"
+tag = "=GNT+CAB-K31"
+at = [200.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "8"
+id = "c3"
+at = [200.0, 76.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c4"
+symbol = "iec/coils/brake"
+tag = "=GNT+FLD-Y31"
+at = [200.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c5"
+potential = "0V48"
+at = [200.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c6"
+symbol = "iec/coils/brake"
+tag = "=GNT+FLD-Y32"
+at = [260.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c7"
+potential = "0V48"
+at = [260.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "r0"
+name = "LT_OK"
+at = [340.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "r00"
+symbol = "iec/coils/contactor"
+tag = "=GNT+CAB-K41"
+at = [340.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "r01"
+potential = "0V48"
+at = [340.0, 64.0]
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "r1"
+name = "L1.1"
+at = [40.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "r2"
+name = "L2.1"
+at = [48.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "r3"
+name = "L3.1"
+at = [56.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "r4"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=GNT+CAB-Q41"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "r5"
+symbol = "iec/contactors/main_3p"
+tag = "=GNT+CAB-K41"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "r6"
+symbol = "terminal"
+strip = "=GNT+CAB-X2"
+name = "41U"
+at = [40.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "r7"
+symbol = "terminal"
+strip = "=GNT+CAB-X2"
+name = "41V"
+at = [56.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "r8"
+symbol = "terminal"
+strip = "=GNT+CAB-X2"
+name = "41W"
+at = [72.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "r9"
+symbol = "terminal_pe"
+strip = "=GNT+CAB-X2"
+name = "41PE"
+at = [88.0, 140.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "r10"
+potential = "PE"
+at = [88.0, 116.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "r11"
+symbol = "iec/motors/motor_3ph"
+tag = "=GNT+FLD-M41"
+at = [40.0, 196.0]
+
+[[element]]
+kind = "junction"
+page = "8"
+id = "r12"
+at = [64.0, 178.0]

@@ -534,7 +534,110 @@
       }
     },
     {
+      "t": 31.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-Y31",
+        "on": true
+      },
+      "note": "rail clamp leg A released"
+    },
+    {
       "t": 31.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-Y32",
+        "on": true
+      },
+      "note": "rail clamp leg B released"
+    },
+    {
+      "t": 32.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K41",
+        "on": true
+      },
+      "note": "cable reel runs with long travel"
+    },
+    {
+      "t": 33.0,
+      "do": "operate",
+      "device": "-B2",
+      "operated": true,
+      "note": "storm: the wind switch opens again"
+    },
+    {
+      "t": 33.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-Y31",
+        "on": false
+      },
+      "note": "rail clamps close (spring applied)"
+    },
+    {
+      "t": 34.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-Y32",
+        "on": false
+      }
+    },
+    {
+      "t": 34.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K41",
+        "on": false
+      },
+      "note": "cable reel stops"
+    },
+    {
+      "t": 35.5,
+      "do": "operate",
+      "device": "-B2",
+      "operated": false
+    },
+    {
+      "t": 36.5,
+      "do": "operate",
+      "device": "-S32",
+      "operated": true,
+      "note": "clamp A reports applied: long travel blocked"
+    },
+    {
+      "t": 37.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K21",
+        "on": false
+      }
+    },
+    {
+      "t": 37.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K29",
+        "on": false
+      }
+    },
+    {
+      "t": 38.5,
+      "do": "operate",
+      "device": "-S32",
+      "operated": false
+    },
+    {
+      "t": 39.5,
       "do": "operate",
       "device": "-A2",
       "operated": false,

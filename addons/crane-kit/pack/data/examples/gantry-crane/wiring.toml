@@ -1731,6 +1731,18 @@ mm2 = 0.75
 [[wire]]
 page = "5"
 from = "gsk:22"
+to = "gcl1:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "gcl1:22"
+to = "gcl2:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "gcl2:22"
 to = "gj1"
 mm2 = 0.75
 
@@ -1745,7 +1757,13 @@ page = "5"
 from = "gj1"
 to = "gk29:A1"
 mm2 = 0.75
-via = [[412.0, 92.0]]
+via = [[412.0, 136.0]]
+
+[[wire]]
+page = "5"
+from = "gj1"
+to = "glt:1"
+mm2 = 0.75
 
 [[wire]]
 page = "5"
@@ -1861,6 +1879,161 @@ from = "w13:X2"
 to = "w14:1"
 mm2 = 0.75
 
+[[wire]]
+page = "8"
+from = "c1:1"
+to = "c2:43"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2:44"
+to = "c3"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c3"
+to = "c4:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c3"
+to = "c6:A1"
+mm2 = 0.75
+via = [[260.0, 76.0]]
+
+[[wire]]
+page = "8"
+from = "c4:A2"
+to = "c5:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c6:A2"
+to = "c7:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "r0:1"
+to = "r00:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "r00:A2"
+to = "r01:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "r1:1"
+to = "r4:1"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r2:1"
+to = "r4:3"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r3:1"
+to = "r4:5"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r4:2"
+to = "r5:1"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r4:4"
+to = "r5:3"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r4:6"
+to = "r5:5"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r5:2"
+to = "r6:1"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r5:4"
+to = "r7:1"
+mm2 = 1.5
+via = [[48.0, 130.0], [56.0, 130.0]]
+
+[[wire]]
+page = "8"
+from = "r5:6"
+to = "r8:1"
+mm2 = 1.5
+via = [[56.0, 126.0], [72.0, 126.0]]
+
+[[wire]]
+page = "8"
+from = "r10:1"
+to = "r9:1"
+mm2 = 1.5
+
+[[wire]]
+page = "8"
+from = "r6:2"
+to = "r11:U1"
+mm2 = 1.5
+cable = "=GNT-W41"
+
+[[wire]]
+page = "8"
+from = "r7:2"
+to = "r11:V1"
+mm2 = 1.5
+via = [[48.0, 156.0]]
+cable = "=GNT-W41"
+
+[[wire]]
+page = "8"
+from = "r8:2"
+to = "r11:W1"
+mm2 = 1.5
+via = [[72.0, 160.0], [56.0, 160.0]]
+cable = "=GNT-W41"
+
+[[wire]]
+page = "8"
+from = "r9:2"
+to = "r12"
+mm2 = 1.5
+via = [[88.0, 164.0], [64.0, 164.0]]
+cable = "=GNT-W41"
+
+[[wire]]
+page = "8"
+from = "r12"
+to = "r11:PE"
+mm2 = 1.5
+
+
+[[cable]]
+tag = "=GNT-W41"
+cores = ["U", "V", "W", "GNYE"]
+mm2 = 1.5
+length_m = 60.0
+description = "Cable reel motor cable 4G1.5"
 
 [[cable]]
 tag = "=GNT-W23"

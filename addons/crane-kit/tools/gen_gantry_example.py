@@ -81,15 +81,18 @@ def main():
                 lines.append(f"{k} = true")
         return "\n".join(lines) + "\n\n"
 
-    # page 5: long travel contactors behind wind and skew
+    # page 5: long travel contactors behind wind, skew and the two rail clamp sensors
     new.append(el(kind="interruption", page="5", id="s502", name="E48", at=(352.0, 32.0), leaves_down=True))
     new.append(el(kind="symbol", page="5", id="gw1", symbol="iec/contacts/no", at=(352.0, 40.0), tag="=GNT+CAB-K31"))
     new.append(el(kind="symbol", page="5", id="gsk", symbol="iec/sensors/proximity_nc", at=(352.0, 64.0), tag="=GNT+FLD-S31"))
-    new.append(el(kind="junction", page="5", id="gj1", at=(352.0, 92.0)))
-    new.append(el(kind="symbol", page="5", id="s503", symbol="iec/coils/contactor", at=(352.0, 100.0), tag="=GNT+CAB-K21"))
-    new.append(el(kind="feed", page="5", id="s505", potential="0V48", at=(352.0, 124.0)))
-    new.append(el(kind="symbol", page="5", id="gk29", symbol="iec/coils/contactor", at=(412.0, 100.0), tag="=GNT+CAB-K29"))
-    new.append(el(kind="feed", page="5", id="gk29f", potential="0V48", at=(412.0, 124.0)))
+    new.append(el(kind="symbol", page="5", id="gcl1", symbol="iec/sensors/proximity_nc", at=(352.0, 88.0), tag="=GNT+FLD-S32"))
+    new.append(el(kind="symbol", page="5", id="gcl2", symbol="iec/sensors/proximity_nc", at=(352.0, 112.0), tag="=GNT+FLD-S33"))
+    new.append(el(kind="junction", page="5", id="gj1", at=(352.0, 136.0)))
+    new.append(el(kind="symbol", page="5", id="s503", symbol="iec/coils/contactor", at=(352.0, 144.0), tag="=GNT+CAB-K21"))
+    new.append(el(kind="feed", page="5", id="s505", potential="0V48", at=(352.0, 168.0)))
+    new.append(el(kind="symbol", page="5", id="gk29", symbol="iec/coils/contactor", at=(412.0, 144.0), tag="=GNT+CAB-K29"))
+    new.append(el(kind="feed", page="5", id="gk29f", potential="0V48", at=(412.0, 168.0)))
+    new.append(el(kind="interruption", page="5", id="glt", name="LT_OK", at=(330.0, 136.0)))
     # page 6: leg B takes the long-travel commands of leg A
     for n, (cmd, x) in enumerate([("FWD", 280.0), ("REV", 320.0), ("FAST", 360.0)]):
         new.append(el(kind="feed", page="6", id=f"gc{n}a", potential=f"U21:{cmd}", at=(x, 24.0)))
@@ -111,6 +114,27 @@ def main():
     new.append(el(kind="symbol", page="7", id="w12", symbol="iec/contacts/no", at=(200.0, 40.0), tag="=GNT+CAB-K31"))
     new.append(el(kind="symbol", page="7", id="w13", symbol="iec/signalling/lamp_green", at=(200.0, 72.0), tag="=GNT+CAB-H4"))
     new.append(el(kind="feed", page="7", id="w14", potential="0V48", at=(200.0, 100.0), down=True))
+    # page 8: rail clamps (spring applied, released while the wind monitor is healthy) and cable reel
+    new.append(el(kind="feed", page="8", id="c1", potential="48V", at=(200.0, 20.0)))
+    new.append(el(kind="symbol", page="8", id="c2", symbol="iec/contacts/no", at=(200.0, 40.0), tag="=GNT+CAB-K31"))
+    new.append(el(kind="junction", page="8", id="c3", at=(200.0, 76.0)))
+    new.append(el(kind="symbol", page="8", id="c4", symbol="iec/coils/brake", at=(200.0, 88.0), tag="=GNT+FLD-Y31"))
+    new.append(el(kind="feed", page="8", id="c5", potential="0V48", at=(200.0, 120.0)))
+    new.append(el(kind="symbol", page="8", id="c6", symbol="iec/coils/brake", at=(260.0, 88.0), tag="=GNT+FLD-Y32"))
+    new.append(el(kind="feed", page="8", id="c7", potential="0V48", at=(260.0, 120.0)))
+    new.append(el(kind="interruption", page="8", id="r0", name="LT_OK", at=(340.0, 32.0), leaves_down=True))
+    new.append(el(kind="symbol", page="8", id="r00", symbol="iec/coils/contactor", at=(340.0, 40.0), tag="=GNT+CAB-K41"))
+    new.append(el(kind="feed", page="8", id="r01", potential="0V48", at=(340.0, 64.0)))
+    for i, n in enumerate(["L1.1", "L2.1", "L3.1"]):
+        new.append(el(kind="interruption", page="8", id=f"r{i + 1}", name=n, at=(40.0 + 8.0 * i, 32.0), leaves_down=True))
+    new.append(el(kind="symbol", page="8", id="r4", symbol="iec/protection/motor_protection_breaker", at=(40.0, 48.0), tag="=GNT+CAB-Q41"))
+    new.append(el(kind="symbol", page="8", id="r5", symbol="iec/contactors/main_3p", at=(40.0, 84.0), tag="=GNT+CAB-K41"))
+    for i, n in enumerate(["41U", "41V", "41W"]):
+        new.append(el(kind="terminal", page="8", id=f"r{6 + i}", strip="=GNT+CAB-X2", name=n, symbol="terminal", at=(40.0 + 16.0 * i, 140.0)))
+    new.append(el(kind="terminal", page="8", id="r9", strip="=GNT+CAB-X2", name="41PE", symbol="terminal_pe", at=(88.0, 140.0)))
+    new.append(el(kind="feed", page="8", id="r10", potential="PE", at=(88.0, 116.0), pe=True))
+    new.append(el(kind="symbol", page="8", id="r11", symbol="iec/motors/motor_3ph", at=(40.0, 196.0), tag="=GNT+FLD-M41"))
+    new.append(el(kind="junction", page="8", id="r12", at=(64.0, 178.0)))
     drawing = (pre + "".join(new)).replace("=CRN", "=GNT")
     open(f"{OUT}/drawing.toml", "w").write(drawing.rstrip("\n") + "\n")
 
@@ -142,9 +166,12 @@ def main():
     new += [
         wire(5, "s502:1", "gw1:13"),
         wire(5, "gw1:14", "gsk:21"),
-        wire(5, "gsk:22", "gj1"),
+        wire(5, "gsk:22", "gcl1:21"),
+        wire(5, "gcl1:22", "gcl2:21"),
+        wire(5, "gcl2:22", "gj1"),
         wire(5, "gj1", "s503:A1"),
-        wire(5, "gj1", "gk29:A1", via=[(412.0, 92.0)]),
+        wire(5, "gj1", "gk29:A1", via=[(412.0, 136.0)]),
+        wire(5, "gj1", "glt:1"),
         wire(5, "s503:A2", "s505:1"),
         wire(5, "gk29:A2", "gk29f:1"),
     ]
@@ -156,10 +183,33 @@ def main():
         wire(7, "w7:1", "w8:21"), wire(7, "w8:22", "w9:X1"), wire(7, "w9:X2", "w10:1"),
         wire(7, "w11:1", "w12:33"), wire(7, "w12:34", "w13:X1"), wire(7, "w13:X2", "w14:1"),
     ]
+    new += [
+        wire(8, "c1:1", "c2:43"), wire(8, "c2:44", "c3"), wire(8, "c3", "c4:A1"),
+        wire(8, "c3", "c6:A1", via=[(260.0, 76.0)]), wire(8, "c4:A2", "c5:1"), wire(8, "c6:A2", "c7:1"),
+        wire(8, "r0:1", "r00:A1"), wire(8, "r00:A2", "r01:1"),
+        wire(8, "r1:1", "r4:1", 1.5), wire(8, "r2:1", "r4:3", 1.5), wire(8, "r3:1", "r4:5", 1.5),
+        wire(8, "r4:2", "r5:1", 1.5), wire(8, "r4:4", "r5:3", 1.5), wire(8, "r4:6", "r5:5", 1.5),
+        wire(8, "r5:2", "r6:1", 1.5), wire(8, "r5:4", "r7:1", 1.5, via=[(48.0, 130.0), (56.0, 130.0)]),
+        wire(8, "r5:6", "r8:1", 1.5, via=[(56.0, 126.0), (72.0, 126.0)]),
+        wire(8, "r10:1", "r9:1", 1.5),
+    ]
+    reel = [("r6:2", "r11:U1", None), ("r7:2", "r11:V1", [(48.0, 156.0)]), ("r8:2", "r11:W1", [(72.0, 160.0), (56.0, 160.0)]),
+            ("r9:2", "r12", [(88.0, 164.0), (64.0, 164.0)])]
+    for a, b, v in reel:
+        t = wire(8, a, b, 1.5, via=v)
+        new.append(t.replace("mm2 = 1.5\n", "mm2 = 1.5\n", 1).rstrip("\n") + '\ncable = "=CRN-W41"\n\n')
+    new.append(wire(8, "r12", "r11:PE", 1.5))
     wiring = (pre + "".join(new)).replace("=CRN", "=GNT")
     wiring = wiring.replace("Bridge motor cable, screened", "Long travel leg A motor cable, screened")
     wiring = wiring.replace("Crab motor cable, screened", "Trolley motor cable, screened")
     wiring += '''
+[[cable]]
+tag = "=GNT-W41"
+cores = ["U", "V", "W", "GNYE"]
+mm2 = 1.5
+length_m = 60.0
+description = "Cable reel motor cable 4G1.5"
+
 [[cable]]
 tag = "=GNT-W23"
 cores = ["U", "V", "W", "GNYE", "SH"]
@@ -192,7 +242,7 @@ shields = ["SH"]
     for a, b in renames:
         d = d.replace(a, b)
     d = d.replace("=CRN", "=GNT")
-    d = d.replace('[[cable_part]]\ntag = "=GNT-W22"', '[[cable_part]]\ntag = "=GNT-W23"\narticle = "CABLE-4G1.5-SH"\n\n[[cable_part]]\ntag = "=GNT-W22"', 1)
+    d = d.replace('[[cable_part]]\ntag = "=GNT-W22"', '[[cable_part]]\ntag = "=GNT-W23"\narticle = "CABLE-4G1.5-SH"\n\n[[cable_part]]\ntag = "=GNT-W41"\narticle = "CABLE-4G1.5-SH"\n\n[[cable_part]]\ntag = "=GNT-W22"', 1)
     d += '''
 [[device]]
 tag = "=GNT+CAB-Q23"
@@ -223,7 +273,7 @@ power_kw = 3.0
 
 [[device]]
 tag = "=GNT+FLD-S31"
-description = "Skew switch (drops long travel when the legs run apart)"
+description = "Skew switch (drops long travel when the legs run 30 mm apart, planning value, estimate)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -249,9 +299,78 @@ article = "LAMP-22-R-48VAC"
 tag = "=GNT+CAB-H4"
 description = "Wind monitor healthy lamp"
 article = "LAMP-22-G-48VAC"
+
+
+[[device]]
+tag = "=GNT+FLD-Y31"
+description = "Rail clamp leg A (spring applied, released by the coil)"
+article = "RAIL-CLAMP-48VAC"
+
+
+[[device]]
+tag = "=GNT+FLD-Y32"
+description = "Rail clamp leg B (spring applied, released by the coil)"
+article = "RAIL-CLAMP-48VAC"
+
+
+[[device]]
+tag = "=GNT+FLD-S32"
+description = "Rail clamp leg A sensor (opens when the clamp is applied)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=GNT+FLD-S33"
+description = "Rail clamp leg B sensor (opens when the clamp is applied)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=GNT+CAB-Q41"
+description = "Cable reel motor protection"
+catalog = ["Siemens", "3RV2011-1GA10"]
+
+
+[[device]]
+tag = "=GNT+CAB-K41"
+description = "Cable reel contactor (runs while long travel is allowed)"
+catalog = ["Siemens", "3RT2016-1AH02"]
+
+
+[[device]]
+tag = "=GNT+FLD-M41"
+description = "Cable reel torque motor 2.2 kW"
+article = "MOTOR-REEL-2.2KW"
+
+[device.props]
+power_kw = 2.2
 '''
     # new articles go before the first device
     art = '''[[article]]
+id = "RAIL-CLAMP-48VAC"
+description = "Rail clamp (storm anchor), spring applied, released by a 48 V AC coil"
+size = [300.0, 200.0, 250.0]
+loss_w = 0.0
+generic = true
+reason = "rail clamp: the starter catalogue has no crane rail clamps"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MOTOR-REEL-2.2KW"
+description = "Cable reel torque motor 2.2 kW, 4 pole"
+size = [200.0, 160.0, 280.0]
+loss_w = 0.0
+generic = true
+reason = "cable reel drive: the starter catalogue has no torque motor for reels"
+
+[article.props]
+max_ambient_c = 40.0
+rated_current_a = 5.0
+rated_power_kw = 2.2
+
+[[article]]
 id = "WIND-SWITCH-1NC"
 description = "Wind speed switch, cup anemometer with 1 NC contact, adjustable limit"
 size = [120.0, 120.0, 180.0]
@@ -281,20 +400,69 @@ max_ambient_c = 55.0
     e = read("example.toml")
     e = e.replace('id = "crane-cabinet"', 'id = "gantry-crane"')
     e = e.replace('name = "Overhead crane cabinet (example)"', 'name = "Gantry crane cabinet (example)"')
-    e = re.sub(r'description = "[^"]*"', 'description = "Gantry crane control cabinet: 2-speed hoist with spring brake, a trolley and long travel on two legs (one frequency drive and motor per leg, one radio command for both), 48 V AC control, a radio receiver with two steps per motion, a wind monitor and a skew switch that drop long travel, over seven pages and a laid-out cabinet. Ratings, parts without a maker and the 400 V / 10 kA supply are planning values to replace with your own."', e, count=1)
+    e = re.sub(r'description = "[^"]*"', 'description = "Gantry crane control cabinet: 2-speed hoist with spring brake, a trolley and long travel on two legs (one frequency drive and motor per leg, one radio command for both), 48 V AC control, a radio receiver with two steps per motion, a wind monitor, a skew switch and two rail clamps that stop long travel, a cable reel, over eight pages and a laid-out cabinet. Ratings, parts without a maker and the 400 V / 10 kA supply are planning values to replace with your own. Illustration only: sizing, heat and simulation figures are estimates."', e, count=1)
     e = e.replace('plant = "=CRN"', 'plant = "=GNT"')
     e = e.replace("=CRN", "=GNT")
     e = e.replace('title = "Travel: bridge and crab drives"', 'title = "Travel: long travel legs A and B, trolley"')
     e = e.replace('title = "Control 48 V: travel relays"', 'title = "Control 48 V: long travel and trolley relays"')
     e = e.replace('[[page]]\nname = "6"\ntitle = "Drive commands"\nstructure = "=GNT+CAB"\n',
-                  '[[page]]\nname = "6"\ntitle = "Drive commands"\nstructure = "=GNT+CAB"\n\n[[page]]\nname = "7"\ntitle = "Wind monitor"\nstructure = "=GNT+CAB"\n')
-    e = e.replace('tag = "=GNT+CAB-X2"\nblocks = 8', 'tag = "=GNT+CAB-X2"\nblocks = 13')
+                  '[[page]]\nname = "6"\ntitle = "Drive commands"\nstructure = "=GNT+CAB"\n\n[[page]]\nname = "7"\ntitle = "Wind monitor"\nstructure = "=GNT+CAB"\n\n[[page]]\nname = "8"\ntitle = "Rail clamps and cable reel"\nstructure = "=GNT+CAB"\n')
+    e = e.replace('tag = "=GNT+CAB-X2"\nblocks = 8', 'tag = "=GNT+CAB-X2"\nblocks = 17')
     e = e.replace('tag = "=GNT+CAB-X3"\nblocks = 6', 'tag = "=GNT+CAB-X3"\nblocks = 9')
     e = e.replace("[[strip]]\ntag = \"=GNT+CAB-X0\"", '[[strip]]\ntag = "=GNT+CAB-X4"\nblocks = 2\n\n[[strip]]\ntag = "=GNT+CAB-X0"', 1)
+    e = e.replace("safety_function = []\n", "", 1)
+    e = e.replace("[[potential]]", safety_functions() + "[[potential]]", 1)
     open(f"{OUT}/example.toml", "w").write(e)
 
-    open(f"{OUT}/cabinet.toml", "w").write(read("cabinet.toml"))
+    open(f"{OUT}/cabinet.toml", "w").write(read("cabinet.toml").rstrip("\n") + "\nauto_entries = true\n")
     walkthrough()
+
+
+def safety_functions():
+    """Functions of the crane kit's safety set, bound to this cabinet's devices, plus wind and skew.
+
+    B10d and MTTFd values are planning figures (estimates), as the set's own starting values are."""
+
+    def part(name, device, basis, value):
+        return f'[[safety_function.blocks.channel{{ch}}]]\nname = "{name}"\ndevice = "{device}"\nbasis = "{basis}"\nvalue = {value}\n\n'
+
+    def func(name, kind, sev, freq, avoid, cat, reset, blocks):
+        t = (f'[[safety_function]]\nname = "{name}"\nseverity = "{sev}"\nfrequency = "{freq}"\navoidance = "{avoid}"\n'
+             f'days = 220.0\nhours = 16.0\ncycle_s = 600.0\nroute = "pl"\nkind = "{kind}"\nstop_category = {cat}\n' +
+             (f"stop_delay_s = 2.0\n" if cat == 1 else "") + f'reset = "{reset}"\nrestart_on_reset = false\nlatching = true\n\n')
+        for role, bname, category, dc, ch1, ch2 in blocks:
+            t += f'[[safety_function.blocks]]\nrole = "{role}"\nname = "{bname}"\ncategory = "{category}"\ndc_percent = {dc}\nccf = 65\n'
+            if not ch2:
+                t += "channel2 = []\n"
+            t += "\n"
+            for ch, parts in ((1, ch1), (2, ch2)):
+                for pt in parts:
+                    t += part(*pt).replace("{ch}", str(ch))
+        return t
+
+    b10 = lambda n, d, v: (n, d, "b10d", v)
+    mt = lambda n, d, v: (n, d, "mttfd", v)
+    out = func("Emergency stop", "estop", "S2", "F1", "P2", 0, "manual", [
+        ("sensor", "Emergency stop buttons", "4", 99.0, [b10("Emergency stop", "=GNT+CAB-S0", 100000.0)], [b10("Emergency stop", "=GNT+CAB-S0", 100000.0)]),
+        ("logic", "Safety relay", "4", 99.0, [mt("Safety relay", "=GNT+CAB-K1", 100.0)], [mt("Safety relay", "=GNT+CAB-K1", 100.0)]),
+        ("actuator", "Main and motion contactors", "3", 90.0, [b10("Main contactor", "=GNT+CAB-K0", 1300000.0)], [b10("Main contactor", "=GNT+CAB-K0", 1300000.0)]),
+    ])
+    out += func("Travel end limit", "protective", "S2", "F1", "P1", 1, "manual", [
+        ("sensor", "Travel end limit switch", "3", 60.0, [b10("Long travel end limit forward", "=GNT+FLD-S21", 1000000.0)], [b10("Long travel end limit back", "=GNT+FLD-S22", 1000000.0)]),
+        ("logic", "Travel relays", "3", 90.0, [b10("Forward relay", "=GNT+CAB-K23", 10000000.0)], [b10("Back relay", "=GNT+CAB-K24", 10000000.0)]),
+        ("actuator", "Travel contactors", "3", 90.0, [b10("Leg A contactor", "=GNT+CAB-K21", 1300000.0)], [b10("Leg B contactor", "=GNT+CAB-K29", 1300000.0)]),
+    ])
+    out += func("Radio loss", "protective", "S2", "F2", "P1", 0, "auto", [
+        ("sensor", "Radio receiver safety output", "3", 90.0, [mt("Radio receiver", "=GNT+CAB-A1", 50.0)], [mt("Radio receiver", "=GNT+CAB-A1", 50.0)]),
+        ("logic", "Safety relay", "3", 90.0, [mt("Safety relay", "=GNT+CAB-K1", 100.0)], [mt("Safety relay", "=GNT+CAB-K1", 100.0)]),
+        ("actuator", "Motion contactors", "3", 90.0, [b10("Main contactor", "=GNT+CAB-K0", 1300000.0)], [b10("Main contactor", "=GNT+CAB-K0", 1300000.0)]),
+    ])
+    out += func("Wind and skew stop (long travel, not in the kit set)", "protective", "S2", "F1", "P1", 0, "auto", [
+        ("sensor", "Wind switch and skew switch", "3", 60.0, [b10("Wind switch", "=GNT+FLD-B2", 1000000.0)], [b10("Skew switch", "=GNT+FLD-S31", 1000000.0)]),
+        ("logic", "Wind relay", "3", 90.0, [b10("Wind relay", "=GNT+CAB-K31", 10000000.0)], [b10("Wind relay", "=GNT+CAB-K31", 10000000.0)]),
+        ("actuator", "Leg contactors", "3", 90.0, [b10("Leg A contactor", "=GNT+CAB-K21", 1300000.0)], [b10("Leg B contactor", "=GNT+CAB-K29", 1300000.0)]),
+    ])
+    return out
 
 
 def walkthrough():
@@ -365,6 +533,18 @@ def walkthrough():
         op("-S31", False, "legs squared and reset"),
         ex(coil("-K21", True)),
         ex(coil("-K29", True)),
+        ex(coil("-Y31", True), "rail clamp leg A released"),
+        ex(coil("-Y32", True), "rail clamp leg B released"),
+        ex(coil("-K41", True), "cable reel runs with long travel"),
+        op("-B2", True, "storm: the wind switch opens again"),
+        ex(coil("-Y31", False), "rail clamps close (spring applied)"),
+        ex(coil("-Y32", False)),
+        ex(coil("-K41", False), "cable reel stops"),
+        op("-B2", False),
+        op("-S32", True, "clamp A reports applied: long travel blocked"),
+        ex(coil("-K21", False)),
+        ex(coil("-K29", False)),
+        op("-S32", False),
         radio("1", False),
     ]
     json.dump(w, open(f"{OUT}/walkthroughs/radio-drive.json", "w"), indent=2)

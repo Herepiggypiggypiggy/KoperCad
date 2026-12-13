@@ -215,6 +215,30 @@ rated_current_a = 6.5
 rated_power_kw = 3.0
 
 [[article]]
+id = "RAIL-CLAMP-48VAC"
+description = "Rail clamp (storm anchor), spring applied, released by a 48 V AC coil"
+size = [300.0, 200.0, 250.0]
+loss_w = 0.0
+generic = true
+reason = "rail clamp: the starter catalogue has no crane rail clamps"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MOTOR-REEL-2.2KW"
+description = "Cable reel torque motor 2.2 kW, 4 pole"
+size = [200.0, 160.0, 280.0]
+loss_w = 0.0
+generic = true
+reason = "cable reel drive: the starter catalogue has no torque motor for reels"
+
+[article.props]
+max_ambient_c = 40.0
+rated_current_a = 5.0
+rated_power_kw = 2.2
+
+[[article]]
 id = "WIND-SWITCH-1NC"
 description = "Wind speed switch, cup anemometer with 1 NC contact, adjustable limit"
 size = [120.0, 120.0, 180.0]
@@ -517,6 +541,10 @@ tag = "=GNT-W23"
 article = "CABLE-4G1.5-SH"
 
 [[cable_part]]
+tag = "=GNT-W41"
+article = "CABLE-4G1.5-SH"
+
+[[cable_part]]
 tag = "=GNT-W22"
 article = "CABLE-4G1.5-SH"
 
@@ -580,7 +608,7 @@ power_kw = 3.0
 
 [[device]]
 tag = "=GNT+FLD-S31"
-description = "Skew switch (drops long travel when the legs run apart)"
+description = "Skew switch (drops long travel when the legs run 30 mm apart, planning value, estimate)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -606,3 +634,48 @@ article = "LAMP-22-R-48VAC"
 tag = "=GNT+CAB-H4"
 description = "Wind monitor healthy lamp"
 article = "LAMP-22-G-48VAC"
+
+
+[[device]]
+tag = "=GNT+FLD-Y31"
+description = "Rail clamp leg A (spring applied, released by the coil)"
+article = "RAIL-CLAMP-48VAC"
+
+
+[[device]]
+tag = "=GNT+FLD-Y32"
+description = "Rail clamp leg B (spring applied, released by the coil)"
+article = "RAIL-CLAMP-48VAC"
+
+
+[[device]]
+tag = "=GNT+FLD-S32"
+description = "Rail clamp leg A sensor (opens when the clamp is applied)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=GNT+FLD-S33"
+description = "Rail clamp leg B sensor (opens when the clamp is applied)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=GNT+CAB-Q41"
+description = "Cable reel motor protection"
+catalog = ["Siemens", "3RV2011-1GA10"]
+
+
+[[device]]
+tag = "=GNT+CAB-K41"
+description = "Cable reel contactor (runs while long travel is allowed)"
+catalog = ["Siemens", "3RT2016-1AH02"]
+
+
+[[device]]
+tag = "=GNT+FLD-M41"
+description = "Cable reel torque motor 2.2 kW"
+article = "MOTOR-REEL-2.2KW"
+
+[device.props]
+power_kw = 2.2
