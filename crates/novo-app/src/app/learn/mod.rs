@@ -1395,7 +1395,21 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
-                    other => return Err(format!("no shipped example `{other}`")),
+                    // An example an installed add-on carries (the crane kit's lessons start from
+                    // its crane examples).
+                    other => {
+                        let found = self
+                            .wb
+                            .addons
+                            .examples
+                            .iter()
+                            .find(|e| e.id == other)
+                            .map(|e| e.addon.clone());
+                        match found {
+                            Some(addon) => self.open_addon_example(&addon, other),
+                            None => return Err(format!("no shipped example `{other}`")),
+                        }
+                    }
                 }
                 return Ok(());
             }
