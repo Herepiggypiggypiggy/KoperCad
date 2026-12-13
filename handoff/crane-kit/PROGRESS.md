@@ -68,3 +68,7 @@
 - Kit: addons/crane-kit/pack/data/lessons/ (lesson-pack.toml, tracks.toml track "crane-kit", crane-drive-hoist-tour, 6 steps, Dutch twins, status early). Scenario 27880/b.
 - FOLLOW-UP LANE (coordinator 2026-12-13): the live view has no drive (frequency converter) model, so a drive hoist/travel shows no motor speed; walkthroughs check relays, brake and command nets only, and the lesson says so. Needs a drive model in novo-sim (run/direction/fast inputs to output frequency and motor state, ramp, STO) before drive examples can check the motor.
 - More lessons by track (K15b..): sizing a crane with the configurator, duty class and motor check, safety set and Set coverage, reading the monorail example.
+
+## K15b (second crane lesson)
+- crane-safety-set-coverage: starts from the monorail example, opens Check > Safety functions, reads the rating and uses Set coverage as the to-do list (Dutch twins, needs crane-drive-hoist-tour). Scenario 27881/b, test the_crane_safety_lesson_starts_from_the_monorail_example.
+- Still to write: sizing with the configurator, duty class and motor check, jib and gantry reading lessons.
