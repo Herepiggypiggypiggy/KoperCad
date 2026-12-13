@@ -1152,6 +1152,7 @@ struct Resolved {
     rule_ids: Vec<Option<usize>>,
 }
 
+#[allow(clippy::too_many_arguments)] // the region, the whole plate and the plan's inputs
 fn plan_once(
     area: Rect,
     outer: Rect,

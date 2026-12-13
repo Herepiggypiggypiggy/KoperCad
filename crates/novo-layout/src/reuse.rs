@@ -99,12 +99,14 @@ pub fn reuse_empty_rails(
         // runs under the trunk duct is cut back to where the row starts.
         let start = target.x.max(planned.x);
         let end = (target.x + target.length).min(planned.x + planned.length);
-        shifted.push(Rect {
+        let band = Rect {
             x: start,
             y: target.y - RAIL_BAND_MM / 2.0,
             w: end - start,
             h: RAIL_BAND_MM,
-        });
+        };
+        let device_count = shifted.len();
+        shifted.push(band);
         let inside = shifted.iter().all(|r| usable.contains(r));
         let others: Vec<Rect> = plan
             .placements
@@ -134,10 +136,17 @@ pub fn reuse_empty_rails(
                 }
             })
             .collect();
-        let clear = shifted.iter().all(|r| {
-            fixed.iter().all(|f| f.gap(r) >= DUCT_CLEAR_MM)
+        // A rail may run up to RAIL_DUCT_CLEAR_MM from a duct (the planner's own rails do), a
+        // device keeps DUCT_CLEAR_MM.
+        let clear = shifted.iter().enumerate().all(|(n, r)| {
+            let to_duct = if n < device_count {
+                DUCT_CLEAR_MM
+            } else {
+                crate::rules::RAIL_DUCT_CLEAR_MM
+            };
+            fixed.iter().all(|f| f.gap(r) >= to_duct)
                 && others.iter().all(|o| o.gap(r) >= DUCT_CLEAR_MM)
-                && duct_rects.iter().all(|d| d.gap(r) >= DUCT_CLEAR_MM)
+                && duct_rects.iter().all(|d| d.gap(r) >= to_duct)
         });
         if !inside || !clear {
             let note = format!(

@@ -29,7 +29,11 @@ fn check(plan: &Plan, specs: &[Spec], plate: &Plate, what: &str) {
             rail.x >= usable.x - 5.0 - 1e-6 && rail.x + rail.length <= usable.right() + 5.0 + 1e-6,
             "{what}: rail {rail:?} leaves the plate"
         );
-        let devices: Vec<_> = plan.placements.iter().filter(|p| p.rail == rail.id).collect();
+        let devices: Vec<_> = plan
+            .placements
+            .iter()
+            .filter(|p| p.rail == rail.id)
+            .collect();
         for p in devices {
             let w = specs.iter().find(|s| s.id == p.id).unwrap().size.width;
             assert!(
