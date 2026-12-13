@@ -595,6 +595,7 @@ fn selector(
     let index = positions.iter().position(|q| *q == at).unwrap_or(0);
     ui.horizontal(|ui| {
         let (rect, response) = ui.allocate_exact_size(Vec2::splat(48.0), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
         paint_knob(ui.painter(), rect.center(), n, index);
         if response.clicked() {
             let next = &positions[(index + 1) % n];
@@ -627,6 +628,7 @@ fn estop(ui: &mut egui::Ui, ctl: &mut ControllerLive, frame: &Frame, control: &s
     ui.horizontal(|ui| {
         let size = Vec2::splat(MUSHROOM * 2.0 + 6.0);
         let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
         let painter = ui.painter();
         let centre = rect.center();
         // A yellow collar and a red cap; pressed it sinks and darkens.
@@ -699,6 +701,7 @@ fn latch(
     let on = at != rest;
     ui.horizontal(|ui| {
         let (rect, response) = ui.allocate_exact_size(Vec2::new(54.0, 26.0), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
         let painter = ui.painter();
         painter.rect_filled(rect, 13.0, if on { p.success } else { p.control });
         painter.rect_stroke(
@@ -756,6 +759,7 @@ fn button(
     ui.horizontal(|ui| {
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(104.0, 28.0), Sense::click_and_drag());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
         let fill = match (held, role) {
             (true, ButtonRole::Stop) => p.error,
             (true, _) => p.accent,
