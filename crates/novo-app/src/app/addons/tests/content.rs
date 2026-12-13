@@ -427,3 +427,31 @@ fn a_crane_kit_lesson_starts_from_the_kits_own_example() {
         tags.len()
     );
 }
+
+#[test]
+fn the_crane_safety_lesson_starts_from_the_monorail_example() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    assert!(
+        d.app
+            .learn
+            .catalog
+            .get("crane-safety-set-coverage")
+            .is_some(),
+        "{:?}",
+        d.app.learn.notes
+    );
+    d.app.start_lesson_now("crane-safety-set-coverage");
+    d.frame();
+    let has_stop = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .any(|dev| dev.tag.to_string().ends_with("-K2"));
+    assert!(
+        has_stop,
+        "the monorail hoist (with its second main contactor K2) is open"
+    );
+}
