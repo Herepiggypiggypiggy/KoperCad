@@ -1,0 +1,44 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,BRAKE-SPRING-180VDC,BRAKE-SPRING-180VDC,"Spring-applied holding brake, coil 180 V DC",,"=""=GNT+FLD-Y11"""
+2,1,Generic,CABLE-2X1.5,CABLE-2X1.5,Brake cable 2x1.5 mm²,20,"=""=GNT-W12"""
+3,4,Generic,CABLE-4G1.5-SH,CABLE-4G1.5-SH,"Screened motor cable 4G1.5 mm² for drives, copper braid screen",145,"=""=GNT-W21, =GNT-W22, =GNT-W23, =GNT-W41"""
+4,1,Generic,CABLE-4G6,CABLE-4G6,Power cable 4G6 mm²,30,"=""=GNT-W0"""
+5,1,Generic,CABLE-7G1.5,CABLE-7G1.5,Motor cable 7G1.5 mm² (two speeds and PE),20,"=""=GNT-W11"""
+6,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC (two channels)",,"=""=GNT+CAB-S0"""
+7,1,Generic,LAMP-22-G-48VAC,LAMP-22-G-48VAC,"Indicator lamp 22 mm, green, LED, 48 V AC",,"=""=GNT+CAB-H4"""
+8,3,Generic,LAMP-22-R-48VAC,LAMP-22-R-48VAC,"Indicator lamp 22 mm, red, LED, 48 V AC",,"=""=GNT+CAB-H1, =GNT+CAB-H2, =GNT+CAB-H3"""
+9,9,Generic,LIMIT-ROT-1NC,LIMIT-ROT-1NC,"Rotary limit switch, 1 NC, for hoist end position",,"=""=GNT+CAB-S11, =GNT+CAB-S12, =GNT+FLD-S21, =GNT+FLD-S22, =GNT+FLD-S23, =GNT+FLD-S24, =GNT+FLD-S31, =GNT+FLD-S32, =GNT+FLD-S33"""
+10,3,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=GNT+CAB-Q1, =GNT+CAB-Q2, =GNT+CAB-Q12"""
+11,1,Generic,MOTOR-2SPEED-4/16P,MOTOR-2SPEED-4/16P,"Pole-changing motor 4/16 pole, 5.5 / 1.4 kW, with spring brake",,"=""=GNT+FLD-M11"""
+12,3,Generic,MOTOR-3KW-4P-IE3,MOTOR-3KW-4P-IE3,"Three phase induction motor 3 kW, 4 pole, IE3, for drive operation",,"=""=GNT+FLD-M21, =GNT+FLD-M22, =GNT+FLD-M23"""
+13,1,Generic,MOTOR-REEL-2.2KW,MOTOR-REEL-2.2KW,"Cable reel torque motor 2.2 kW, 4 pole",,"=""=GNT+FLD-M41"""
+14,1,Generic,PB-22MM-1NO,PB-22MM-1NO,"Push button 22 mm, black, momentary, 1 NO (reset)",,"=""=GNT+CAB-S1"""
+15,2,Generic,RADIO-OUT-48VAC-6R,RADIO-OUT-48VAC-6R,"Radio receiver output module, 6 relay outputs, 48 V AC",,"=""=GNT+CAB-A2, =GNT+CAB-A3"""
+16,1,Generic,RADIO-RX-48VAC-14R,RADIO-RX-48VAC-14R,"Radio remote receiver, 48 V AC supply, 14 relay outputs",,"=""=GNT+CAB-A1"""
+17,2,Generic,RAIL-CLAMP-48VAC,RAIL-CLAMP-48VAC,"Rail clamp (storm anchor), spring applied, released by a 48 V AC coil",,"=""=GNT+FLD-Y31, =GNT+FLD-Y32"""
+18,1,Generic,RECT-BRAKE-400V,RECT-BRAKE-400V,"Brake rectifier, 400 V AC to 180 V DC, 1 A",,"=""=GNT+CAB-G2"""
+19,7,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"=""=GNT+CAB-K23, =GNT+CAB-K24, =GNT+CAB-K25, =GNT+CAB-K26, =GNT+CAB-K27, =GNT+CAB-K28, =GNT+CAB-K31"""
+20,1,Generic,SD-3P-32A,SD-3P-32A,"Switch-disconnector 3 pole, 32 A, lockable handle",,"=""=GNT+CAB-Q0"""
+21,1,Generic,TRAFO-400-48-400VA,TRAFO-400-48-400VA,"Control transformer 400 V / 48 V, 400 VA",,"=""=GNT+CAB-T1"""
+22,3,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, 3 phase, built-in brake chopper",,"=""=GNT+CAB-U21, =GNT+CAB-U22, =GNT+CAB-U23"""
+23,1,Generic,WIND-SWITCH-1NC,WIND-SWITCH-1NC,"Wind speed switch, cup anemometer with 1 NC contact, adjustable limit",,"=""=GNT+FLD-B2"""
+24,34,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=GNT+CAB-X0:L1, =GNT+CAB-X0:L2, =GNT+CAB-X0:L3, =GNT+CAB-X2:21U, =GNT+CAB-X2:21V, =GNT+CAB-X2:21W, =GNT+CAB-X2:22U, =GNT+CAB-X2:22V, =GNT+CAB-X2:22W, =GNT+CAB-X2:23U, =GNT+CAB-X2:23V, =GNT+CAB-X2:23W, =GNT+CAB-X2:41U, =GNT+CAB-X2:41V, =GNT+CAB-X2:41W, =GNT+CAB-X3:U21.FAST, =GNT+CAB-X3:U21.FWD, =GNT+CAB-X3:U21.REV, =GNT+CAB-X3:U22.FAST, =GNT+CAB-X3:U22.FWD, =GNT+CAB-X3:U22.REV, =GNT+CAB-X3:U23.FAST, =GNT+CAB-X3:U23.FWD, =GNT+CAB-X3:U23.REV, =GNT+CAB-X4:B2.1, =GNT+CAB-X4:B2.2, =GNT+CAB-X11:1U, =GNT+CAB-X11:1V, =GNT+CAB-X11:1W, =GNT+CAB-X11:2U, =GNT+CAB-X11:2V, =GNT+CAB-X11:2W, =GNT+CAB-X11:B1, =GNT+CAB-X11:B2"
+25,9,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=GNT+CAB-X0:PE, =GNT+CAB-X2:21PE, =GNT+CAB-X2:21SH, =GNT+CAB-X2:22PE, =GNT+CAB-X2:22SH, =GNT+CAB-X2:23PE, =GNT+CAB-X2:23SH, =GNT+CAB-X2:41PE, =GNT+CAB-X11:PE"""
+26,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 240 V AC/DC",,"=""=GNT+CAB-K1"""
+27,5,Siemens,3RT2016-1AH02,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 48 V AC, 1 NC",,"=""=GNT+CAB-K16, =GNT+CAB-K21, =GNT+CAB-K22, =GNT+CAB-K29, =GNT+CAB-K41"""
+28,5,Siemens,3RT2018-1AH02,3RT2018,"Contactor S00, 3 pole, AC-3 16 A / 7.5 kW at 400 V, coil 48 V AC, 1 NC",,"=""=GNT+CAB-K11, =GNT+CAB-K12, =GNT+CAB-K13, =GNT+CAB-K14, =GNT+CAB-K15"""
+29,1,Siemens,3RT2026-1AH00,3RT2026,"Contactor S0, 3 pole, AC-3 25 A / 11 kW at 400 V, coil 48 V AC",,"=""=GNT+CAB-K0"""
+30,4,Siemens,3RV2011-1GA10,3RV2011,"Motor protection circuit breaker S00, 4.5 to 6.3 A",,"=""=GNT+CAB-Q21, =GNT+CAB-Q22, =GNT+CAB-Q23, =GNT+CAB-Q41"""
+31,1,Siemens,3RV2011-1KA10,3RV2011,"Motor protection circuit breaker S00, 9 to 12.5 A",,"=""=GNT+CAB-Q11"""
+32,1,Siemens,3UG4513-1BR20,3UG4513,"Phase monitoring relay, phase failure and sequence, 3 x 160 to 690 V AC, 2 changeover contacts",,"=""=GNT+CAB-B1"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",2,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e7"
+"=""+CAB""",5,,"Lock nut M20, 24 mm across flats",typical,"e1, e4, e5, e6, e7"
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e2
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e2
+"=""+CAB""",1,,"Cable gland M12, clamps 3 to 6.5 mm, pitch 1.5 mm",typical,e3
+"=""+CAB""",1,,"Lock nut M12, 15 mm across flats",typical,e3
+"=""+CAB""",3,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e4, e5, e6"

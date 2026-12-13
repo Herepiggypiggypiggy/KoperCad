@@ -43,6 +43,10 @@
 - Core: novo-checks safety_set::coverage compares any add-on set with the project's functions (not added, parts not bound to a device, level not met/unrated); shown as "Set coverage" lines in Check > Safety functions, only for sets with at least one function added.
 - Scenario 27860/27860b (fails on main). Not done: deeper wiring checks (channel separation, feedback contacts, reset bypass) stay with the safety circuits lane.
 
+## K14e (two cranes on one runway, anti-collision example)
+- Kit example `addons/crane-kit/pack/data/examples/two-crane-runway/` (spec folder, walkthrough `anti-collision.json` 38 checks, goldens, README), written by `addons/crane-kit/tools/gen_two_crane_runway.py` from the crane-cabinet folder: two crane cabinets (+CAB1/+CAB2, field +FLD1/+FLD2, nets and interruption names prefixed `C1.`/`C2.`, shared L1 L2 L3 PE) plus pages 7 and 14: distance unit -B2 (fail-safe relay outputs, closed = clear), relays -K91 (slow-down), -K92/-K93 (stop, two channels in series), lamp -H3, strip -X4, cable W130/W230. Crane 1 is cut forward, crane 2 backward. Safety functions "Anti-collision" and "Anti-collision (2)" (PL d, P1 avoidance differs from the set's P2 on purpose, bound to devices).
+- Gates: 11 of 12 (G-visual needs a QA scenario, outside a kit-only diff). Kit fixture rebuilt.
+- Not done: 3D runway scene with two bridges (the 3D machine view takes one crane), a defect project for fault-finding, a lesson.
 ## K14b (jib crane example: hoist and slewing)
 - Example `jib-crane` (generator addons/crane-kit/tools/gen_jib_crane.py, from crane-simulation): hoist + slew drive, slew brake (Q23, K27, G3, Y21, drawn brake contact on the drive), slip ring strip X5 with cables W13/W14, slew end limits, walkthrough with 26 checks. Ids in crane_kit_examples.rs and examples/baseline.txt.
 - Slew is rotational: `slew_inertia_kgm2`, `slew_ring_radius_m`, `slew_friction_nm`, limits in degrees (novo-machine travel_spec `slew_overlay`, exact equivalent linear axis at the ring pitch circle; test against hand numbers in tests/slew_axis.rs).
