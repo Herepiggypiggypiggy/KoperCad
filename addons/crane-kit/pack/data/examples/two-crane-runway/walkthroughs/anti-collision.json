@@ -1,0 +1,713 @@
+{
+  "format": 1,
+  "name": "Two cranes: fast step dropped and travel stopped towards each other, backward free, fail-safe",
+  "description": "Both cranes start through the radio and the monitored reset. The anti-collision units report the other crane far away (outputs closed). Crane 1 drives forward at the fast step: the slow-down zone drops the fast step, either stop output alone stops the travel, backward stays free. Crane 2 does the same backward. A dead unit opens every output and the crane stops. The emergency stop of crane 1 takes only crane 1 out. A model of the wiring, not a safety function.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-S1",
+      "operated": true,
+      "note": "crane 1: reset button pressed once (monitored start)"
+    },
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=CRN+CAB2-S1",
+      "operated": true
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=CRN+CAB1-S1",
+      "operated": false
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=CRN+CAB2-S1",
+      "operated": false
+    },
+    {
+      "t": 1.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A1",
+      "operated": true,
+      "pin": "E1",
+      "note": "emergency-stop chain of the radio closes"
+    },
+    {
+      "t": 1.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A1",
+      "operated": true,
+      "pin": "M1",
+      "note": "main key on the radio"
+    },
+    {
+      "t": 1.5,
+      "do": "operate",
+      "device": "=CRN+CAB2-A1",
+      "operated": true,
+      "pin": "E1"
+    },
+    {
+      "t": 1.5,
+      "do": "operate",
+      "device": "=CRN+CAB2-A1",
+      "operated": true,
+      "pin": "M1"
+    },
+    {
+      "t": 2.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K0",
+        "on": true
+      },
+      "note": "crane 1: main contactor in"
+    },
+    {
+      "t": 2.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K0",
+        "on": true
+      },
+      "note": "crane 2: main contactor in"
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "1",
+      "note": "the anti-collision units report the other crane far away: all three outputs closed"
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "2"
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "3"
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "=CRN+FLD2-B2",
+      "operated": true,
+      "pin": "1"
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "=CRN+FLD2-B2",
+      "operated": true,
+      "pin": "2"
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "=CRN+FLD2-B2",
+      "operated": true,
+      "pin": "3"
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K91",
+        "on": true
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K92",
+        "on": true
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K93",
+        "on": true
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "=CRN+CAB1-H3",
+        "lit": false
+      },
+      "note": "crane 1: zone lamp dark"
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K91",
+        "on": true
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K92",
+        "on": true
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K93",
+        "on": true
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "=CRN+CAB2-H3",
+        "lit": false
+      },
+      "note": "crane 2: zone lamp dark"
+    },
+    {
+      "t": 4.0,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": true,
+      "pin": "1",
+      "note": "crane 1: bridge forward, fast step (both receiver outputs)"
+    },
+    {
+      "t": 4.0,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": true,
+      "pin": "2"
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": true
+      },
+      "note": "bridge forward relay"
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K25",
+        "on": true
+      },
+      "note": "bridge fast relay"
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K23",
+        "on": false
+      },
+      "note": "crane 2 stands still"
+    },
+    {
+      "t": 5.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "1",
+      "note": "crane 1: the other crane is inside the slow-down distance"
+    },
+    {
+      "t": 5.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K91",
+        "on": false
+      }
+    },
+    {
+      "t": 5.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "=CRN+CAB1-H3",
+        "lit": true
+      },
+      "note": "zone lamp lights"
+    },
+    {
+      "t": 5.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K25",
+        "on": false
+      },
+      "note": "the fast step is dropped"
+    },
+    {
+      "t": 5.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": true
+      },
+      "note": "the slow step keeps running"
+    },
+    {
+      "t": 6.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "2",
+      "note": "stop distance, output A only (the other output stuck closed)"
+    },
+    {
+      "t": 6.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K92",
+        "on": false
+      }
+    },
+    {
+      "t": 6.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K93",
+        "on": true
+      }
+    },
+    {
+      "t": 6.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": false
+      },
+      "note": "one channel is enough to stop the forward travel"
+    },
+    {
+      "t": 7.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "2"
+    },
+    {
+      "t": 7.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "3",
+      "note": "stop distance, output B only"
+    },
+    {
+      "t": 7.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K92",
+        "on": true
+      }
+    },
+    {
+      "t": 7.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K93",
+        "on": false
+      }
+    },
+    {
+      "t": 7.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": false
+      },
+      "note": "the other channel stops it as well"
+    },
+    {
+      "t": 8.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "2",
+      "note": "both stop outputs open"
+    },
+    {
+      "t": 8.0,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": false,
+      "pin": "1"
+    },
+    {
+      "t": 8.0,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": false,
+      "pin": "2"
+    },
+    {
+      "t": 8.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": true,
+      "pin": "3",
+      "note": "crane 1: bridge backward, slow step (away from crane 2)"
+    },
+    {
+      "t": 9.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K24",
+        "on": true
+      },
+      "note": "backward travel is not cut"
+    },
+    {
+      "t": 9.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": false
+      }
+    },
+    {
+      "t": 9.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": false,
+      "pin": "3"
+    },
+    {
+      "t": 9.5,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "1",
+      "note": "crane 2 has moved away: all outputs closed again"
+    },
+    {
+      "t": 9.5,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "2"
+    },
+    {
+      "t": 9.5,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "3"
+    },
+    {
+      "t": 10.0,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": true,
+      "pin": "1",
+      "note": "forward again"
+    },
+    {
+      "t": 10.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": true
+      }
+    },
+    {
+      "t": 10.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K25",
+        "on": false
+      },
+      "note": "slow step only, as commanded"
+    },
+    {
+      "t": 10.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": false,
+      "pin": "1"
+    },
+    {
+      "t": 11.0,
+      "do": "operate",
+      "device": "=CRN+CAB2-A2",
+      "operated": true,
+      "pin": "3",
+      "note": "crane 2: bridge backward, fast step"
+    },
+    {
+      "t": 11.0,
+      "do": "operate",
+      "device": "=CRN+CAB2-A2",
+      "operated": true,
+      "pin": "4"
+    },
+    {
+      "t": 11.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K24",
+        "on": true
+      }
+    },
+    {
+      "t": 11.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K25",
+        "on": true
+      }
+    },
+    {
+      "t": 12.0,
+      "do": "operate",
+      "device": "=CRN+FLD2-B2",
+      "operated": false,
+      "pin": "1",
+      "note": "crane 2: crane 1 is inside the slow-down distance"
+    },
+    {
+      "t": 12.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "=CRN+CAB2-H3",
+        "lit": true
+      }
+    },
+    {
+      "t": 12.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K25",
+        "on": false
+      },
+      "note": "fast step dropped"
+    },
+    {
+      "t": 12.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K24",
+        "on": true
+      }
+    },
+    {
+      "t": 13.0,
+      "do": "operate",
+      "device": "=CRN+FLD2-B2",
+      "operated": false,
+      "pin": "2",
+      "note": "stop distance, both outputs"
+    },
+    {
+      "t": 13.0,
+      "do": "operate",
+      "device": "=CRN+FLD2-B2",
+      "operated": false,
+      "pin": "3"
+    },
+    {
+      "t": 13.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K24",
+        "on": false
+      },
+      "note": "backward travel of crane 2 stopped"
+    },
+    {
+      "t": 14.0,
+      "do": "operate",
+      "device": "=CRN+CAB2-A2",
+      "operated": false,
+      "pin": "3"
+    },
+    {
+      "t": 14.0,
+      "do": "operate",
+      "device": "=CRN+CAB2-A2",
+      "operated": false,
+      "pin": "4"
+    },
+    {
+      "t": 14.0,
+      "do": "operate",
+      "device": "=CRN+CAB2-A2",
+      "operated": true,
+      "pin": "1",
+      "note": "crane 2: bridge forward, away from crane 1"
+    },
+    {
+      "t": 14.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K23",
+        "on": true
+      },
+      "note": "forward travel is not cut"
+    },
+    {
+      "t": 14.5,
+      "do": "operate",
+      "device": "=CRN+CAB2-A2",
+      "operated": false,
+      "pin": "1"
+    },
+    {
+      "t": 15.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "1"
+    },
+    {
+      "t": 15.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "2"
+    },
+    {
+      "t": 15.0,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": true,
+      "pin": "3"
+    },
+    {
+      "t": 15.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A2",
+      "operated": true,
+      "pin": "1",
+      "note": "crane 1 forward"
+    },
+    {
+      "t": 16.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": true
+      }
+    },
+    {
+      "t": 16.5,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "1",
+      "note": "unit lost or its cable cut: every output opens"
+    },
+    {
+      "t": 16.5,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "2"
+    },
+    {
+      "t": 16.5,
+      "do": "operate",
+      "device": "=CRN+FLD1-B2",
+      "operated": false,
+      "pin": "3"
+    },
+    {
+      "t": 17.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K23",
+        "on": false
+      },
+      "note": "fail-safe: crane 1 stops, it does not drive on blind"
+    },
+    {
+      "t": 17.5,
+      "do": "operate",
+      "device": "=CRN+CAB1-A1",
+      "operated": false,
+      "pin": "E1",
+      "note": "emergency-stop chain of crane 1 opens"
+    },
+    {
+      "t": 18.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB1-K0",
+        "on": false
+      }
+    },
+    {
+      "t": 18.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=CRN+CAB2-K0",
+        "on": true
+      },
+      "note": "crane 2 is not affected"
+    }
+  ]
+}
