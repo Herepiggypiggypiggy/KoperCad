@@ -1,0 +1,73 @@
+Info check.ambiguous_interruption: Interruption point C1.E48 joins 11 points (pages 4, 5, 7) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C1.HU joins 4 points (pages 2) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C1.HV joins 4 points (pages 2) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C1.HW joins 4 points (pages 2) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C1.L1.1 joins 5 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C1.L2.1 joins 5 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C1.L3.1 joins 4 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.E48 joins 11 points (pages 11, 12, 14) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.HU joins 4 points (pages 9) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.HV joins 4 points (pages 9) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.HW joins 4 points (pages 9) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.L1.1 joins 5 points (pages 8, 9, 10) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.L2.1 joins 5 points (pages 8, 9, 10) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point C2.L3.1 joins 4 points (pages 8, 9, 10) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.power_converter_voltage: Power converter =CRN+CAB1-G2 has no output voltage assigned
+Info check.power_converter_voltage: Power converter =CRN+CAB2-G2 has no output voltage assigned
+Info check.same_short_tag: -A1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -A2 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -A3 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -B1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -B2 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -G2 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -H1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -H2 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -H3 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K0 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K11 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K12 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K13 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K14 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K15 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K16 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K21 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K22 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K23 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K24 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K25 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K26 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K27 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K28 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K91 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K92 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K93 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -M11 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -M21 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -M22 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -Q0 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Q1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Q11 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Q12 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Q2 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Q21 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Q22 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -S0 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -S1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -S11 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -S12 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -S21 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -S22 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -S23 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -S24 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.same_short_tag: -T1 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -U21 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -U22 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -X0 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -X11 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -X2 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -X3 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -X4 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -Y11 is used under =CRN+FLD1, =CRN+FLD2: separate devices
+Info check.unplaced_device: =CRN+FLD1-B2 is not placed on a mounting plate
+Info check.unplaced_device: =CRN+FLD2-B2 is not placed on a mounting plate
