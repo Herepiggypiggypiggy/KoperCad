@@ -835,8 +835,13 @@ impl Ctx<'_> {
         let want = need(1, "the label")?.to_lowercase();
         let mut role = None;
         let mut nth = 1usize;
+        // `@0.8`: press at that fraction of the widget's height (a rocker stack: 0.42 is its first
+        // zone, 0.81 its second), instead of its centre.
+        let mut down = 0.5f64;
         for w in &words[2..] {
-            if let Some(n) = w.strip_prefix('#') {
+            if let Some(f) = w.strip_prefix('@') {
+                down = f.parse().map_err(|_| format!("bad height {w}"))?;
+            } else if let Some(n) = w.strip_prefix('#') {
                 nth = n.parse().map_err(|_| format!("bad index {w}"))?;
             } else {
                 role = Some(w.to_lowercase());
@@ -865,7 +870,7 @@ impl Ctx<'_> {
             .get(nth - 1)
             .ok_or_else(|| format!("no enabled widget labelled `{}` (match {nth})", words[1]))?;
         let r = rect(n).ok_or("widget has no rect")?;
-        Ok(((r[0] + r[2]) / 2.0, (r[1] + r[3]) / 2.0))
+        Ok(((r[0] + r[2]) / 2.0, r[1] + (r[3] - r[1]) * down))
     }
 
     /// Steps that drive the mouse, the keyboard and dialogs Returns whether the step was one of these.
