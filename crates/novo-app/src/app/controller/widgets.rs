@@ -163,16 +163,18 @@ fn motion(
     let at = at_of(ctl, frame.id, control);
     ui.horizontal_top(|ui| {
         for dir in directions {
-            stack(ui, ctl, frame, control, dir, spring, &at);
+            stack(ui, ctl, frame, control, label, dir, spring, &at);
         }
     });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn stack(
     ui: &mut egui::Ui,
     ctl: &mut ControllerLive,
     frame: &Frame,
     control: &str,
+    label: &str,
     dir: &Direction,
     spring: bool,
     at: &str,
@@ -182,6 +184,14 @@ fn stack(
     let header = 18.0;
     let size = Vec2::new(STACK_W, header + n as f32 * ZONE_H);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
+    // Named for screen readers and the QA runner: "Hoist Up", the control and its direction.
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(
+            egui::WidgetType::Button,
+            true,
+            format!("{label} {}", capitalise(&dir.name)),
+        )
+    });
     let zones = Rect::from_min_max(
         Pos2::new(rect.left(), rect.top() + header),
         rect.right_bottom(),
