@@ -360,6 +360,30 @@ crane-simulation	9 Heat and airflow	done
 crane-simulation	10 Simulation	done
 crane-simulation	11 Norms and checks	done
 crane-simulation	12 Outputs and teaching	done
+monorail-hoist	G-build	done
+monorail-hoist	G-checks	done
+monorail-hoist	G-wiring	done
+monorail-hoist	G-parts	done
+monorail-hoist	G-cabinet	partial
+monorail-hoist	G-heat	done
+monorail-hoist	G-sim	done
+monorail-hoist	G-plc	n/a
+monorail-hoist	G-golden	done
+monorail-hoist	G-outputs	done
+monorail-hoist	G-visual	partial
+monorail-hoist	G-docs	done
+monorail-hoist	1 Structure	done
+monorail-hoist	2 Pages	partial
+monorail-hoist	3 Symbols and devices	done
+monorail-hoist	4 Wiring	done
+monorail-hoist	5 Terminals and cables	done
+monorail-hoist	6 PLC and I/O	n/a
+monorail-hoist	7 Parts	done
+monorail-hoist	8 Cabinet	partial
+monorail-hoist	9 Heat and airflow	done
+monorail-hoist	10 Simulation	done
+monorail-hoist	11 Norms and checks	done
+monorail-hoist	12 Outputs and teaching	done
 two-crane-runway	G-build	done
 two-crane-runway	G-checks	done
 two-crane-runway	G-wiring	done

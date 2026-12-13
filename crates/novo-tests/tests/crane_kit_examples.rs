@@ -7,7 +7,13 @@ use std::path::{Path, PathBuf};
 use novo_core::{Document, Project};
 use novo_examples::{build::build_spec, external};
 
-const IDS: [&str; 3] = ["crane-cabinet", "crane-simulation", "two-crane-runway"];
+const IDS: [&str; 5] = [
+    "crane-cabinet",
+    "crane-cabinet-vfd-hoist",
+    "crane-simulation",
+    "monorail-hoist",
+    "two-crane-runway",
+];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
