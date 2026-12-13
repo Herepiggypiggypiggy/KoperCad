@@ -23,5 +23,3 @@ fn no_example_rail_is_shorter_than_its_devices_plus_the_end_allowance() {
         }
     }
 }
-
-
