@@ -923,7 +923,7 @@ pub(crate) fn plan_around(
             }
             used_regions += 1;
             let first = first_rail_id + plan.rails.len() as u64;
-            let (p, w) = plan_region(region, &cands, rules, first, top, tw);
+            let (p, w) = plan_region(region, plate.usable(), &cands, rules, first, top, tw);
             let unplaced = p.unplaced.clone();
             // What the region took is taken off the free area: the rest of the
             // region is for the zones that come next.
@@ -1061,13 +1061,14 @@ fn free_regions(area: Rect, blocked: &[Rect]) -> Vec<Rect> {
 /// is left off (see [`place_all_explained`]).
 fn plan_region(
     area: Rect,
+    outer: Rect,
     specs: &[Spec],
     rules: &RuleSet,
     first_rail_id: u64,
     top: f64,
     tw: &Tweaks,
 ) -> (Plan, Explanation) {
-    let (plan, why) = plan_with_trunk(area, specs, rules, first_rail_id, top, tw);
+    let (plan, why) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, tw);
     if plan.unplaced.is_empty() || rules.separation <= 0.0 {
         return (plan, why);
     }
@@ -1075,7 +1076,7 @@ fn plan_region(
         separation: 0.0,
         ..rules.clone()
     };
-    let (plan2, mut why2) = plan_with_trunk(area, specs, &relaxed, first_rail_id, top, tw);
+    let (plan2, mut why2) = plan_with_trunk(area, outer, specs, &relaxed, first_rail_id, top, tw);
     if plan2.unplaced.len() < plan.unplaced.len() {
         why2.separation_relaxed = true;
         (plan2, why2)
@@ -1100,17 +1101,18 @@ fn plan_region(
 /// kept and [`Explanation::trunk_dropped`] says so.
 fn plan_with_trunk(
     area: Rect,
+    outer: Rect,
     specs: &[Spec],
     rules: &RuleSet,
     first_rail_id: u64,
     top: f64,
     tw: &Tweaks,
 ) -> (Plan, Explanation) {
-    let (plan, why) = plan_once(area, specs, rules, first_rail_id, top, false, tw);
+    let (plan, why) = plan_once(area, outer, specs, rules, first_rail_id, top, false, tw);
     if plan.rails.len() < 2 {
         return (plan, why);
     }
-    let (with, mut why_with) = plan_once(area, specs, rules, first_rail_id, top, true, tw);
+    let (with, mut why_with) = plan_once(area, outer, specs, rules, first_rail_id, top, true, tw);
     if with.unplaced.len() <= plan.unplaced.len() {
         (with, why_with)
     } else {
@@ -1129,6 +1131,8 @@ struct Cx<'a> {
     rules: &'a RuleSet,
     tw: &'a Tweaks,
     usable: Rect,
+    /// How far a row's rail may run past the usable area on the left and the right (mm).
+    room: (f64, f64),
     full: Rect,
     strip: f64,
     trunk: bool,
@@ -1150,6 +1154,7 @@ struct Resolved {
 
 fn plan_once(
     area: Rect,
+    outer: Rect,
     specs: &[Spec],
     rules: &RuleSet,
     first_rail_id: u64,
@@ -1167,11 +1172,27 @@ fn plan_once(
     }
     let mut plan = Plan::default();
     let mut why = Explanation::default();
+    // A rail may run into the clearance a duct keeps around its region, up to the rail's own
+    // clearance to the duct; at the plate's edge it may not.
+    let into_duct = DUCT_CLEAR_MM - RAIL_DUCT_CLEAR_MM;
+    let room = (
+        if usable.x > outer.x + 1e-6 {
+            into_duct
+        } else {
+            0.0
+        },
+        if usable.right() < outer.right() - 1e-6 {
+            into_duct
+        } else {
+            0.0
+        },
+    );
     let cx = Cx {
         specs,
         rules,
         tw,
         usable,
+        room,
         full,
         strip,
         trunk,
@@ -1282,6 +1303,7 @@ fn build_rows(
         rules,
         tw,
         usable,
+        room,
         ..
     } = *cx;
     let hot_flags = &res.hot_flags;
@@ -1347,12 +1369,18 @@ fn build_rows(
                 } else {
                     (left, left_src)
                 };
-                if x + gap_before.0 + pad + w > usable.w {
+                // The row's rail reaches RAIL_END_MM past the first and the last device, so the
+                // devices stop that far short of the plate edge.
+                if x + gap_before.0 + pad + w > usable.w + room.1 - crate::stock::RAIL_END_MM {
                     rows.push((group.zone, current.take().expect("row is open")));
                 }
             }
             let row = current.get_or_insert_with(|| {
-                x = 0.0;
+                // A row starts RAIL_END_MM in, where its rail starts (less when the device is
+                // nearly as wide as the plate).
+                x = (crate::stock::RAIL_END_MM - room.0)
+                    .max(0.0)
+                    .min((usable.w - w).max(0.0));
                 gap_before = (0.0, GapSource::Start);
                 Row {
                     items: Vec::new(),
@@ -1584,7 +1612,7 @@ fn emit(
             .map(|(_, at)| *at)
             .fold(f64::INFINITY, f64::min);
         let start = if first.is_finite() {
-            (first - crate::stock::RAIL_END_MM).max(0.0)
+            (first - crate::stock::RAIL_END_MM).max(-cx.room.0)
         } else {
             0.0
         };
@@ -1595,7 +1623,7 @@ fn emit(
             .fold(0.0, f64::max);
         let first = if first.is_finite() { first } else { 0.0 };
         let length = crate::stock::round_up(used - first + 2.0 * crate::stock::RAIL_END_MM)
-            .min(usable.w - start);
+            .min(usable.w + cx.room.1 - start);
         plan.rails.push(Rail {
             id: rail,
             x: usable.x + start,

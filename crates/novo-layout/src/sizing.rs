@@ -258,8 +258,9 @@ impl EnclosureKind {
 /// planning value. Type the real size and wall of the box you buy.
 pub fn starter_sizes() -> Vec<EnclosureSize> {
     // Width, height, depth, plate width, plate height, material, IP.
-    const STEEL: [(f64, f64, f64, f64, f64); 10] = [
+    const STEEL: [(f64, f64, f64, f64, f64); 11] = [
         (400.0, 600.0, 200.0, 350.0, 500.0),
+        (450.0, 600.0, 200.0, 400.0, 550.0),
         (600.0, 600.0, 250.0, 550.0, 500.0),
         (600.0, 800.0, 250.0, 550.0, 700.0),
         (600.0, 1000.0, 300.0, 550.0, 900.0),
@@ -307,6 +308,7 @@ pub fn starter_sizes() -> Vec<EnclosureSize> {
         (300.0, 400.0, 200.0, 250.0, 350.0),
         (400.0, 500.0, 200.0, 350.0, 450.0),
         (500.0, 600.0, 250.0, 450.0, 550.0),
+        (600.0, 600.0, 250.0, 550.0, 550.0),
     ] {
         out.push(EnclosureSize {
             name: format!("Polyester {w:.0} x {h:.0} x {d:.0}"),
