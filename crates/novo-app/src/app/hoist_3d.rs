@@ -705,28 +705,13 @@ impl NovoApp {
                     let (bridge_end, trolley_end) = g.travel_ends();
                     if let Some(j) = g.jib.as_mut() {
                         ui.label("Outreach");
-                        ui.add(
-                            egui::DragValue::new(&mut j.outreach_m)
-                                .range(0.5..=j.reach_m)
-                                .speed(0.05)
-                                .suffix(" m"),
-                        )
-                        .on_hover_text("Where the hoist stands along the jib, from the mast axis");
+                        let top = j.reach_m;
+                        number_f32(ui, &mut j.outreach_m, 0.5..=top, "m")
+                            .on_hover_text("Where the hoist stands along the jib, from the mast axis");
                         ui.label("Jib");
-                        refit |= ui
-                            .add(
-                                egui::DragValue::new(&mut j.reach_m)
-                                    .range(2.0..=30.0)
-                                    .suffix(" m"),
-                            )
-                            .changed();
+                        refit |= number_f32(ui, &mut j.reach_m, 2.0..=30.0, "m").changed();
                         ui.label("Mast");
-                        refit |= ui
-                            .add(
-                                egui::DragValue::new(&mut j.mast_m)
-                                    .range(2.0..=30.0)
-                                    .suffix(" m"),
-                            )
+                        refit |= number_f32(ui, &mut j.mast_m, 2.0..=30.0, "m")
                             .on_hover_text("Height of the underside of the jib")
                             .changed();
                         ui.label(if j.slew_axis.is_some() {
@@ -734,20 +719,11 @@ impl NovoApp {
                         } else {
                             "Slew"
                         });
-                        ui.add(
-                            egui::DragValue::new(&mut j.start_deg)
-                                .range(-720.0..=720.0)
-                                .speed(0.5)
-                                .suffix("\u{b0}"),
-                        )
-                        .on_hover_text("Clockwise seen from above; 0 is along +z");
+                        number_f32(ui, &mut j.start_deg, -720.0..=720.0, "\u{b0}")
+                            .on_hover_text("Clockwise seen from above; 0 is along +z");
                         j.outreach_m = j.outreach_m.min(j.reach_m);
                         ui.label("Hook start");
-                        ui.add(
-                            egui::DragValue::new(&mut g.layout.hook_start_m)
-                                .range(0.5..=25.0)
-                                .suffix(" m"),
-                        );
+                        number_f32(ui, &mut g.layout.hook_start_m, 0.5..=25.0, "m");
                     } else {
                         ui.label(if g.bridge_axis.is_some() {
                             "Bridge start"
@@ -1137,6 +1113,25 @@ impl Hoist3d {
         self.built = Some((self.layout, state.clone(), scene.clone()));
         scene
     }
+}
+
+/// A kit number field for an `f32` value (unit outside the text, outline when out of range).
+fn number_f32(
+    ui: &mut egui::Ui,
+    value: &mut f32,
+    range: std::ops::RangeInclusive<f32>,
+    unit: &str,
+) -> egui::Response {
+    let mut v = f64::from(*value);
+    let r = ui.add(
+        novo_theme::kit::NumberField::new(&mut v)
+            .range(f64::from(*range.start())..=f64::from(*range.end()))
+            .unit(unit),
+    );
+    if r.changed() {
+        *value = v as f32;
+    }
+    r
 }
 
 #[cfg(test)]
