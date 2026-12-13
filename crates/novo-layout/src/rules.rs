@@ -1133,6 +1133,8 @@ struct Cx<'a> {
     usable: Rect,
     /// How far a row's rail may run past the usable area on the left and the right (mm).
     room: (f64, f64),
+    /// Whether this area is narrower than the plate (beside a duct or a trunk).
+    sub: bool,
     full: Rect,
     strip: f64,
     trunk: bool,
@@ -1194,6 +1196,7 @@ fn plan_once(
         tw,
         usable,
         room,
+        sub: usable.w + room.0 + room.1 < outer.w - 1e-6,
         full,
         strip,
         trunk,
@@ -1305,6 +1308,7 @@ fn build_rows(
         tw,
         usable,
         room,
+        sub,
         ..
     } = *cx;
     let hot_flags = &res.hot_flags;
@@ -1351,7 +1355,10 @@ fn build_rows(
         let mut x = 0.0;
         for &i in &group.members {
             let (w, h) = (specs[i].size.width, specs[i].size.height);
-            if w > usable.w || h > usable.h {
+            // Beside a duct a device must leave its rail the end allowance too: a narrower
+            // region than the plate does not take it (another region or the plate does).
+            let ends = crate::stock::RAIL_END_MM * 2.0 - room.0 - room.1;
+            if w > usable.w || h > usable.h || (sub && w + ends > usable.w) {
                 plan.unplaced.push(specs[i].id);
                 why.unplaced.push((specs[i].id, UnplacedWhy::TooLarge));
                 continue;
@@ -1393,7 +1400,9 @@ fn build_rows(
                     class: group.class,
                 }
             });
-            let pad = pad.min((usable.w - x - gap_before.0 - w).max(0.0));
+            let pad = pad.min(
+                (usable.w + room.1 - crate::stock::RAIL_END_MM - x - gap_before.0 - w).max(0.0),
+            );
             if pad > 0.5 {
                 gap_before = (gap_before.0 + pad, GapSource::Heat);
             }

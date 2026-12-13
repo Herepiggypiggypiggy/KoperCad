@@ -4695,9 +4695,9 @@
     {
       "id": 194,
       "structure": 192,
-      "x": 423.0,
+      "x": 413.0,
       "y": 302.5,
-      "length": 117.0,
+      "length": 127.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -4862,7 +4862,7 @@
       "id": 209,
       "device": 100,
       "structure": 192,
-      "x": 433.0,
+      "x": 423.0,
       "y": 180.0,
       "rail": 194,
       "rail_offset": 10.0,
