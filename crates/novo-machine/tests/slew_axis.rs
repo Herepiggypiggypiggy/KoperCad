@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use novo_machine::cosim::StepConfig;
 use novo_machine::port::FakeCircuit;
 use novo_machine::travel_loop::TravelLoop;
-use novo_machine::travel_spec::{is_axis, slew_overlay, slew_ring_radius_m, travel_from_properties};
+use novo_machine::travel_spec::{
+    is_axis, slew_overlay, slew_ring_radius_m, travel_from_properties,
+};
 
 const DT: f64 = 0.005;
 
@@ -109,7 +111,10 @@ fn the_ring_turns_at_the_synchronous_speed_over_the_ratio_and_stops_on_release()
     let a1 = lp.modules[0].position_m() / 0.9;
     let omega = (a1 - a0) / 2.0;
     let sync = 2.0 * std::f64::consts::PI * 25.0 / 1200.0;
-    assert!(omega < sync * 1.001 && omega > sync * 0.98, "{omega} vs {sync}");
+    assert!(
+        omega < sync * 1.001 && omega > sync * 0.98,
+        "{omega} vs {sync}"
+    );
     // Let go: the drive ramps down in 6 s, the ring stops and the angle stays.
     c.energised.remove("=K-FWD");
     c.energised.remove("=K-HI");
