@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Writes addons/crane-kit/pack/data/examples/gantry-crane/ from the crane-cabinet spec.
+
+The gantry shares the radio, hoist, main contactor and emergency-stop chain of the crane cabinet
+and differs in what a gantry is: long travel on two legs (one drive and motor per leg, one radio
+command for both), a trolley, a wind monitor that drops long travel in a storm, and a skew switch
+that does the same when the two legs run apart. This script saves typing the repeated leg; the
+spec folder is the source. Run from the repository root:
+    python3 addons/crane-kit/tools/gen_gantry_example.py
+    kopercad-cli example update-golden gantry-crane
+"""
+import os
+import re
+
+KIT = "addons/crane-kit/pack/data/examples"
+SRC = f"{KIT}/crane-cabinet"
+OUT = f"{KIT}/gantry-crane"
+DX = 300.0  # leg B column on page 3, relative to leg A
+
+
+def read(name):
+    return open(f"{SRC}/{name}").read().replace("\r\n", "\n")
+
+
+def blocks(text, head):
+    """Splits a spec file into its preamble and the text blocks that start with `head`."""
+    parts = re.split(rf"(?m)^(?={re.escape(head)}\n)", text)
+    return parts[0], parts[1:]
+
+
+def field(block, key):
+    m = re.search(rf'(?m)^{key} = "?([^"\n]*)"?$', block)
+    return m.group(1) if m else None
+
+
+def shift(block, dx):
+    def f(m):
+        return f"[{float(m.group(1)) + dx:.1f}, {m.group(2)}]"
+
+    return re.sub(r"\[(-?[\d.]+), (-?[\d.]+)\]", f, block)
+
+
+def leg(text):
+    """Leg A's identifiers become leg B's."""
+    for a, b in [("Q21", "Q23"), ("K21", "K29"), ("U21", "U23"), ("M21", "M23"), ("W21", "W23"),
+                 ('"21', '"23'), ("21SH", "23SH")]:
+        text = text.replace(a, b)
+    return text
+
+
+def main():
+    os.makedirs(f"{OUT}/golden", exist_ok=True)
+    os.makedirs(f"{OUT}/walkthroughs", exist_ok=True)
+
+    # ---- drawing
+    pre, els = blocks(read("drawing.toml"), "[[element]]")
+    new = []
+    page3_a = [e for e in els if field(e, "page") == "3" and float(re.search(r"at = \[([\d.]+),", e).group(1)) < 150]
+    ids = {}
+    for e in els:
+        i = field(e, "id")
+        if field(e, "page") == "5" and i in ("s502", "s503", "s505"):
+            continue  # rebuilt below
+        new.append(e)
+    # leg B on page 3
+    for e in page3_a:
+        i = field(e, "id")
+        b = leg(shift(e, DX)).replace(f'id = "{i}"', f'id = "L{i}"')
+        ids[i] = f"L{i}"
+        new.append(b)
+
+    def el(**kw):
+        keys = ["kind", "page", "id", "symbol", "strip", "name", "potential", "tag", "at"]
+        lines = ["[[element]]"]
+        for k in keys:
+            if k in kw:
+                v = kw[k]
+                lines.append(f"{k} = [{v[0]:.1f}, {v[1]:.1f}]" if k == "at" else f'{k} = "{v}"')
+        for k in ("leaves_down", "down", "pe"):
+            if kw.get(k):
+                lines.append(f"{k} = true")
+        return "\n".join(lines) + "\n\n"
+
+    # page 5: long travel contactors behind wind and skew
+    new.append(el(kind="interruption", page="5", id="s502", name="E48", at=(352.0, 32.0), leaves_down=True))
+    new.append(el(kind="symbol", page="5", id="gw1", symbol="iec/contacts/no", at=(352.0, 40.0), tag="=GNT+CAB-K31"))
+    new.append(el(kind="symbol", page="5", id="gsk", symbol="iec/sensors/proximity_nc", at=(352.0, 64.0), tag="=GNT+FLD-S31"))
+    new.append(el(kind="junction", page="5", id="gj1", at=(352.0, 92.0)))
+    new.append(el(kind="symbol", page="5", id="s503", symbol="iec/coils/contactor", at=(352.0, 100.0), tag="=GNT+CAB-K21"))
+    new.append(el(kind="feed", page="5", id="s505", potential="0V48", at=(352.0, 124.0)))
+    new.append(el(kind="symbol", page="5", id="gk29", symbol="iec/coils/contactor", at=(412.0, 100.0), tag="=GNT+CAB-K29"))
+    new.append(el(kind="feed", page="5", id="gk29f", potential="0V48", at=(412.0, 124.0)))
+    # page 6: leg B takes the long-travel commands of leg A
+    for n, (cmd, x) in enumerate([("FWD", 280.0), ("REV", 320.0), ("FAST", 360.0)]):
+        new.append(el(kind="feed", page="6", id=f"gc{n}a", potential=f"U21:{cmd}", at=(x, 24.0)))
+        new.append(el(kind="terminal", page="6", id=f"gc{n}t", strip="=GNT+CAB-X3", name=f"U23.{cmd}", symbol="terminal", at=(x, 64.0)))
+    for n, cmd in enumerate(["FWD", "REV", "FAST"]):
+        new.append(el(kind="feed", page="6", id=f"gc{n}b", potential=f"U21:{cmd}", at=(280.0 + 40.0 * n, 88.0), down=True))
+    # page 7: wind monitor
+    new.append(el(kind="feed", page="7", id="w1", potential="48V", at=(40.0, 20.0)))
+    new.append(el(kind="terminal", page="7", id="w2", strip="=GNT+CAB-X4", name="B2.1", symbol="terminal", at=(40.0, 44.0)))
+    new.append(el(kind="symbol", page="7", id="w3", symbol="iec/sensors/proximity_nc", at=(40.0, 70.0), tag="=GNT+FLD-B2"))
+    new.append(el(kind="terminal", page="7", id="w4", strip="=GNT+CAB-X4", name="B2.2", symbol="terminal", at=(40.0, 100.0)))
+    new.append(el(kind="symbol", page="7", id="w5", symbol="iec/coils/relay", at=(40.0, 126.0), tag="=GNT+CAB-K31"))
+    new.append(el(kind="feed", page="7", id="w6", potential="0V48", at=(40.0, 152.0)))
+    new.append(el(kind="feed", page="7", id="w7", potential="48V", at=(120.0, 20.0)))
+    new.append(el(kind="symbol", page="7", id="w8", symbol="iec/contacts/nc", at=(120.0, 40.0), tag="=GNT+CAB-K31"))
+    new.append(el(kind="symbol", page="7", id="w9", symbol="iec/signalling/lamp_red", at=(120.0, 72.0), tag="=GNT+CAB-H3"))
+    new.append(el(kind="feed", page="7", id="w10", potential="0V48", at=(120.0, 100.0), down=True))
+    new.append(el(kind="feed", page="7", id="w11", potential="48V", at=(200.0, 20.0)))
+    new.append(el(kind="symbol", page="7", id="w12", symbol="iec/contacts/no", at=(200.0, 40.0), tag="=GNT+CAB-K31"))
+    new.append(el(kind="symbol", page="7", id="w13", symbol="iec/signalling/lamp_green", at=(200.0, 72.0), tag="=GNT+CAB-H4"))
+    new.append(el(kind="feed", page="7", id="w14", potential="0V48", at=(200.0, 100.0), down=True))
+    drawing = (pre + "".join(new)).replace("=CRN", "=GNT")
+    open(f"{OUT}/drawing.toml", "w").write(drawing.rstrip("\n") + "\n")
+
+    # ---- wiring
+    pre, ws = blocks(read("wiring.toml"), "[[wire]]")
+    new = []
+    for w in ws:
+        if field(w, "page") == "5" and field(w, "from") == "s502:1":
+            continue
+        if field(w, "page") == "5" and field(w, "from") == "s503:A2":
+            continue
+        new.append(w)
+    for w in ws:
+        if field(w, "page") != "3":
+            continue
+        fr, to = field(w, "from"), field(w, "to")
+        if fr.split(":")[0] in ids or to.split(":")[0] in ids:
+            b = leg(shift(w, DX))
+            for old, nw in ids.items():
+                b = re.sub(rf'"{old}([":])', rf'"{nw}\1', b)
+            new.append(b)
+
+    def wire(page, a, b, mm2=0.75, via=None):
+        t = f'[[wire]]\npage = "{page}"\nfrom = "{a}"\nto = "{b}"\nmm2 = {mm2}\n'
+        if via:
+            t += "via = [" + ", ".join(f"[{x:.1f}, {y:.1f}]" for x, y in via) + "]\n"
+        return t + "\n"
+
+    new += [
+        wire(5, "s502:1", "gw1:13"),
+        wire(5, "gw1:14", "gsk:21"),
+        wire(5, "gsk:22", "gj1"),
+        wire(5, "gj1", "s503:A1"),
+        wire(5, "gj1", "gk29:A1", via=[(412.0, 92.0)]),
+        wire(5, "s503:A2", "s505:1"),
+        wire(5, "gk29:A2", "gk29f:1"),
+    ]
+    for n in range(3):
+        new += [wire(6, f"gc{n}a:1", f"gc{n}t:1"), wire(6, f"gc{n}t:2", f"gc{n}b:1")]
+    new += [
+        wire(7, "w1:1", "w2:1"), wire(7, "w2:2", "w3:21"), wire(7, "w3:22", "w4:1"),
+        wire(7, "w4:2", "w5:A1"), wire(7, "w5:A2", "w6:1"),
+        wire(7, "w7:1", "w8:21"), wire(7, "w8:22", "w9:X1"), wire(7, "w9:X2", "w10:1"),
+        wire(7, "w11:1", "w12:33"), wire(7, "w12:34", "w13:X1"), wire(7, "w13:X2", "w14:1"),
+    ]
+    wiring = (pre + "".join(new)).replace("=CRN", "=GNT")
+    wiring = wiring.replace("Bridge motor cable, screened", "Long travel leg A motor cable, screened")
+    wiring = wiring.replace("Crab motor cable, screened", "Trolley motor cable, screened")
+    wiring += '''
+[[cable]]
+tag = "=GNT-W23"
+cores = ["U", "V", "W", "GNYE", "SH"]
+mm2 = 1.5
+length_m = 35.0
+description = "Long travel leg B motor cable, screened"
+shields = ["SH"]
+'''
+    open(f"{OUT}/wiring.toml", "w").write(wiring.rstrip("\n") + "\n")
+
+    # ---- devices
+    d = read("devices.toml")
+    renames = [("Bridge drive protection", "Long travel leg A drive protection"),
+               ("Bridge drive line contactor", "Long travel leg A drive line contactor"),
+               ("Bridge travel drive 3 kW", "Long travel leg A drive 3 kW"),
+               ("Bridge travel motor 3 kW", "Long travel leg A motor 3 kW"),
+               ("Crab drive protection", "Trolley drive protection"),
+               ("Crab drive line contactor", "Trolley drive line contactor"),
+               ("Crab travel drive 3 kW", "Trolley travel drive 3 kW"),
+               ("Crab travel motor 3 kW", "Trolley travel motor 3 kW"),
+               ("Radio receiver output module: bridge travel", "Radio receiver output module: long travel (both legs)"),
+               ("Radio receiver output module: crab travel", "Radio receiver output module: trolley travel"),
+               ("Bridge back end limit", "Long travel back end limit"),
+               ("Bridge forward end limit", "Long travel forward end limit"),
+               ("Crab back end limit", "Trolley back end limit"),
+               ("Crab forward end limit", "Trolley forward end limit"),
+               ("Bridge back", "Long travel back"), ("Bridge forward", "Long travel forward"),
+               ("Bridge fast", "Long travel fast"), ("Crab back", "Trolley back"),
+               ("Crab forward", "Trolley forward"), ("Crab fast", "Trolley fast")]
+    for a, b in renames:
+        d = d.replace(a, b)
+    d = d.replace("=CRN", "=GNT")
+    d = d.replace('[[cable_part]]\ntag = "=GNT-W22"', '[[cable_part]]\ntag = "=GNT-W23"\narticle = "CABLE-4G1.5-SH"\n\n[[cable_part]]\ntag = "=GNT-W22"', 1)
+    d += '''
+[[device]]
+tag = "=GNT+CAB-Q23"
+description = "Long travel leg B drive protection"
+catalog = ["Siemens", "3RV2011-1GA10"]
+
+
+[[device]]
+tag = "=GNT+CAB-K29"
+description = "Long travel leg B drive line contactor"
+catalog = ["Siemens", "3RT2016-1AH02"]
+
+
+[[device]]
+tag = "=GNT+CAB-U23"
+description = "Long travel leg B drive 3 kW"
+article = "VFD-3KW-400V"
+
+
+[[device]]
+tag = "=GNT+FLD-M23"
+description = "Long travel leg B motor 3 kW"
+article = "MOTOR-3KW-4P-IE3"
+
+[device.props]
+power_kw = 3.0
+
+
+[[device]]
+tag = "=GNT+FLD-S31"
+description = "Skew switch (drops long travel when the legs run apart)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=GNT+FLD-B2"
+description = "Wind speed switch on the girder (opens at the wind limit or on a broken cable)"
+article = "WIND-SWITCH-1NC"
+
+
+[[device]]
+tag = "=GNT+CAB-K31"
+description = "Wind relay (drops long travel at the wind limit)"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=GNT+CAB-H3"
+description = "Wind limit lamp"
+article = "LAMP-22-R-48VAC"
+
+
+[[device]]
+tag = "=GNT+CAB-H4"
+description = "Wind monitor healthy lamp"
+article = "LAMP-22-G-48VAC"
+'''
+    # new articles go before the first device
+    art = '''[[article]]
+id = "WIND-SWITCH-1NC"
+description = "Wind speed switch, cup anemometer with 1 NC contact, adjustable limit"
+size = [120.0, 120.0, 180.0]
+loss_w = 0.0
+generic = true
+reason = "wind monitor: the starter catalogue has no anemometer or wind switch"
+
+[article.props]
+max_ambient_c = 70.0
+
+[[article]]
+id = "LAMP-22-G-48VAC"
+description = "Indicator lamp 22 mm, green, LED, 48 V AC"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.5
+generic = true
+reason = "48 V AC lamp: the starter catalogue lamps are 24 V AC/DC"
+
+[article.props]
+max_ambient_c = 55.0
+
+'''
+    d = d.replace("[[device]]", art + "[[device]]", 1)
+    open(f"{OUT}/devices.toml", "w").write(d.rstrip("\n") + "\n")
+
+    # ---- example.toml
+    e = read("example.toml")
+    e = e.replace('id = "crane-cabinet"', 'id = "gantry-crane"')
+    e = e.replace('name = "Overhead crane cabinet (example)"', 'name = "Gantry crane cabinet (example)"')
+    e = re.sub(r'description = "[^"]*"', 'description = "Gantry crane control cabinet: 2-speed hoist with spring brake, a trolley and long travel on two legs (one frequency drive and motor per leg, one radio command for both), 48 V AC control, a radio receiver with two steps per motion, a wind monitor and a skew switch that drop long travel, over seven pages and a laid-out cabinet. Ratings, parts without a maker and the 400 V / 10 kA supply are planning values to replace with your own."', e, count=1)
+    e = e.replace('plant = "=CRN"', 'plant = "=GNT"')
+    e = e.replace("=CRN", "=GNT")
+    e = e.replace('title = "Travel: bridge and crab drives"', 'title = "Travel: long travel legs A and B, trolley"')
+    e = e.replace('title = "Control 48 V: travel relays"', 'title = "Control 48 V: long travel and trolley relays"')
+    e = e.replace('[[page]]\nname = "6"\ntitle = "Drive commands"\nstructure = "=GNT+CAB"\n',
+                  '[[page]]\nname = "6"\ntitle = "Drive commands"\nstructure = "=GNT+CAB"\n\n[[page]]\nname = "7"\ntitle = "Wind monitor"\nstructure = "=GNT+CAB"\n')
+    e = e.replace('tag = "=GNT+CAB-X2"\nblocks = 8', 'tag = "=GNT+CAB-X2"\nblocks = 13')
+    e = e.replace('tag = "=GNT+CAB-X3"\nblocks = 6', 'tag = "=GNT+CAB-X3"\nblocks = 9')
+    e = e.replace("[[strip]]\ntag = \"=GNT+CAB-X0\"", '[[strip]]\ntag = "=GNT+CAB-X4"\nblocks = 2\n\n[[strip]]\ntag = "=GNT+CAB-X0"', 1)
+    open(f"{OUT}/example.toml", "w").write(e)
+
+    open(f"{OUT}/cabinet.toml", "w").write(read("cabinet.toml"))
+    walkthrough()
+
+
+def walkthrough():
+    import json
+
+    w = json.loads(read("walkthroughs/radio-drive.json"))
+    text = json.dumps(w)
+    for a, b in [("bridge", "long travel"), ("crab", "trolley")]:
+        text = text.replace(a, b)
+    w = json.loads(text)
+    w["name"] = "Radio: reset, main on, hoist, long travel on two legs, trolley, wind and skew trips, emergency stops, phase failure"
+    w["description"] = (
+        w["description"]
+        + " Then long travel forward pulls in both leg contactors; the wind switch opening drops both legs"
+        " and lights the wind limit lamp while the trolley and the hoist keep running; the skew switch drops"
+        " the legs the same way."
+    )
+
+    def coil(d, on):
+        return {"what": "coil", "device": d, "on": on}
+
+    def lamp(d, lit):
+        return {"what": "lamp", "device": d, "lit": lit}
+
+    clock = [w["steps"][-1]["t"]]
+
+    def tick(dt):
+        clock[0] += dt
+        return clock[0]
+
+    def op(d, on, note=None):
+        s = {"t": tick(1.0), "do": "operate", "device": d, "operated": on}
+        if note:
+            s["note"] = note
+        return s
+
+    def ex(c, note=None):
+        s = {"t": tick(0.5), "do": "expect", "check": c}
+        if note:
+            s["note"] = note
+        return s
+
+    def radio(pin, on, note=None):
+        s = op("-A2", on, note)
+        s["pin"] = pin
+        return s
+
+    w["steps"] += [
+        radio("1", True, "long travel forward, slow step"),
+        ex(coil("-K21", True), "leg A line contactor in"),
+        ex(coil("-K29", True), "leg B line contactor in"),
+        ex(lamp("-H4", True), "wind monitor healthy"),
+        op("-B2", True, "wind limit reached: the wind switch opens"),
+        ex(coil("-K31", False), "wind relay drops"),
+        ex(coil("-K21", False), "leg A out"),
+        ex(coil("-K29", False), "leg B out"),
+        ex(coil("-K22", True), "the trolley is not stopped by wind"),
+        ex(lamp("-H3", True), "wind limit lamp"),
+        ex(lamp("-H4", False)),
+        op("-B2", False, "wind drops"),
+        ex(coil("-K21", True), "both legs back in"),
+        ex(coil("-K29", True)),
+        ex(lamp("-H3", False)),
+        op("-S31", True, "skew switch opens: the legs run apart"),
+        ex(coil("-K21", False)),
+        ex(coil("-K29", False)),
+        ex(coil("-K31", True), "wind relay stays in"),
+        op("-S31", False, "legs squared and reset"),
+        ex(coil("-K21", True)),
+        ex(coil("-K29", True)),
+        radio("1", False),
+    ]
+    json.dump(w, open(f"{OUT}/walkthroughs/radio-drive.json", "w"), indent=2)
+    open(f"{OUT}/walkthroughs/radio-drive.json", "a").write("\n")
+
+
+if __name__ == "__main__":
+    main()
