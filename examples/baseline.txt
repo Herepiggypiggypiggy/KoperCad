@@ -456,6 +456,30 @@ crane-simulation	9 Heat and airflow	done
 crane-simulation	10 Simulation	done
 crane-simulation	11 Norms and checks	done
 crane-simulation	12 Outputs and teaching	done
+two-crane-runway	G-build	done
+two-crane-runway	G-checks	done
+two-crane-runway	G-wiring	done
+two-crane-runway	G-parts	done
+two-crane-runway	G-cabinet	done
+two-crane-runway	G-heat	done
+two-crane-runway	G-sim	done
+two-crane-runway	G-plc	n/a
+two-crane-runway	G-golden	done
+two-crane-runway	G-outputs	done
+two-crane-runway	G-visual	partial
+two-crane-runway	G-docs	done
+two-crane-runway	1 Structure	done
+two-crane-runway	2 Pages	partial
+two-crane-runway	3 Symbols and devices	done
+two-crane-runway	4 Wiring	done
+two-crane-runway	5 Terminals and cables	done
+two-crane-runway	6 PLC and I/O	n/a
+two-crane-runway	7 Parts	done
+two-crane-runway	8 Cabinet	done
+two-crane-runway	9 Heat and airflow	done
+two-crane-runway	10 Simulation	done
+two-crane-runway	11 Norms and checks	done
+two-crane-runway	12 Outputs and teaching	done
 jib-crane	G-build	done
 jib-crane	G-checks	done
 jib-crane	G-wiring	done
