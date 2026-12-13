@@ -65,3 +65,8 @@
 
 ## K14e follow-up: design review project (defects)
 The two-crane example now has `defects.toml` (9 planted defects: cable sizes, a jumpered K92, a cut PE wire, a tag clash, an unplaced K93, a hot ambient, an unbonded drive, an unexplained distance unit). `novo_examples::defects` gained the `add_wire` edit and `from_folder`; `ExternalExample` carries the defects of an add-on example; `kopercad-cli example defects <id>` and Check > Design review list add-on projects. Scenario 27866/b. Next: 3D runway with two bridges (lanes: view3d scene, Hoist 3D window, sim binding).
+## K15a (first crane lesson, lessons from add-on examples)
+- Core: a lesson with `project = "@example:<id>"` now also opens an example an installed add-on carries (learn/mod.rs, falls back to the add-on examples when the id is not roller-door). The program's lint and replay gates do not read pack lessons: the pack author's gate does.
+- Kit: addons/crane-kit/pack/data/lessons/ (lesson-pack.toml, tracks.toml track "crane-kit", crane-drive-hoist-tour, 6 steps, Dutch twins, status early). Scenario 27880/b.
+- FOLLOW-UP LANE (coordinator 2026-12-13): the live view has no drive (frequency converter) model, so a drive hoist/travel shows no motor speed; walkthroughs check relays, brake and command nets only, and the lesson says so. Needs a drive model in novo-sim (run/direction/fast inputs to output frequency and motor state, ramp, STO) before drive examples can check the motor.
+- More lessons by track (K15b..): sizing a crane with the configurator, duty class and motor check, safety set and Set coverage, reading the monorail example.

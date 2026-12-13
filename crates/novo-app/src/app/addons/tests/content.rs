@@ -399,3 +399,31 @@ fn typed_answers_run_the_duty_check_without_touching_the_project() {
             .any(|m| m.text.contains("could not run"))
     );
 }
+
+#[test]
+fn a_crane_kit_lesson_starts_from_the_kits_own_example() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let learn = &d.app.learn;
+    assert!(
+        learn.catalog.get("crane-drive-hoist-tour").is_some(),
+        "the lesson pack of the kit is read: {:?}",
+        learn.notes
+    );
+    d.app.start_lesson_now("crane-drive-hoist-tour");
+    d.frame();
+    // The lesson's base is the kit's drive hoist example, not an empty project.
+    let tags: Vec<String> = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    assert!(
+        tags.iter().any(|t| t.ends_with("-U11")),
+        "the hoist drive U11 is in the project: {} devices",
+        tags.len()
+    );
+}

@@ -11,8 +11,8 @@
 use std::collections::BTreeMap;
 
 use novo_core::{
-    AnyId, PotentialId, PotentialSource, Project, Result, SymbolInstance, SymbolRole, Terminal, Tx,
-    Wire,
+    AnyId, NetId, PotentialId, PotentialSource, Project, Result, SymbolInstance, SymbolRole,
+    Terminal, Tx, Wire,
 };
 
 use crate::geometry::Target;
@@ -143,7 +143,47 @@ pub fn clash_between(project: &Project, start: Target, end: Target) -> Option<Po
     }
     let mut all = sources_at(project, start);
     all.extend(sources_at(project, end));
-    clash_in(project, &all)
+    if let Some(clash) = clash_in(project, &all) {
+        return Some(clash);
+    }
+    // No two definitions meet, but the poles of one device may carry two
+    // conductors onto the wire (L1.1 and L3.1 below one contactor): a short
+    // whenever it closes, refused the same way.
+    pole_clash(project, net(start)?, net(end)?)
+}
+
+/// The clash two nets would make through the poles of one device (see
+/// [`crate::poles::pole_short_between`]), read from the nets as they are.
+pub fn pole_clash(project: &Project, a: NetId, b: NetId) -> Option<PotentialClash> {
+    let netlist = project.netlist();
+    let (c1, c2) = crate::poles::pole_short_between(project, &netlist, a, b)?;
+    Some(PotentialClash {
+        a: carried_side(project, c1),
+        b: carried_side(project, c2),
+    })
+}
+
+/// A side for a conductor that reaches a net through poles: named from where
+/// it is defined (the first net that defines it).
+fn carried_side(project: &Project, potential: PotentialId) -> ClashSide {
+    let netlist = project.netlist();
+    let source = netlist
+        .nets()
+        .iter()
+        .flat_map(|n| n.sources.iter())
+        .find(|s| s.potential == potential);
+    match source {
+        Some(s) => side(project, s),
+        None => ClashSide {
+            potential,
+            name: project
+                .potential(potential)
+                .map_or_else(|| "?".to_owned(), |p| p.name.clone()),
+            source: "a definition".to_owned(),
+            by: None,
+            owned: false,
+        },
+    }
 }
 
 /// Merges potential `from` into `into`: every feed, label, supply terminal,
