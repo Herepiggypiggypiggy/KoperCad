@@ -257,6 +257,102 @@ pub fn unique_name(list: &[SafetyFunction], name: &str) -> String {
         .unwrap_or_else(|| name.to_owned())
 }
 
+/// Where one function of a set stands in a project.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Standing {
+    /// No function of the project carries the set function's name.
+    NotAdded,
+    /// Added; `unbound` parts have no device of the drawing yet, `met` is the rating result
+    /// (`None` while it cannot be rated).
+    Added { unbound: usize, met: Option<bool> },
+}
+
+/// One row of the set coverage.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CoverageRow {
+    pub name: String,
+    pub standing: Standing,
+}
+
+impl CoverageRow {
+    /// True when the function is added, fully bound and its level is met.
+    pub fn done(&self) -> bool {
+        matches!(
+            self.standing,
+            Standing::Added {
+                unbound: 0,
+                met: Some(true)
+            }
+        )
+    }
+
+    /// One sentence for the person.
+    pub fn text(&self) -> String {
+        match &self.standing {
+            Standing::NotAdded => "not added yet".into(),
+            Standing::Added { unbound, .. } if *unbound > 0 => {
+                format!("{unbound} part(s) not bound to a device")
+            }
+            Standing::Added { met: None, .. } => "level cannot be rated yet".into(),
+            Standing::Added {
+                met: Some(false), ..
+            } => "required level not met".into(),
+            Standing::Added { .. } => "bound, required level met".into(),
+        }
+    }
+}
+
+fn is_copy_of(name: &str, base: &str) -> bool {
+    name == base
+        || name
+            .strip_prefix(base)
+            .and_then(|r| r.strip_prefix(" ("))
+            .and_then(|r| r.strip_suffix(')'))
+            .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// Compares a set with the project's safety functions. `None` when no function of the set has
+/// been added yet, so a project that does not use the set is not nagged. A set function counts
+/// as covered by the best of the project functions made from it (`name` or `name (2)`).
+/// A calculation aid: the levels come from [`crate::safety::rate`].
+pub fn coverage(
+    project: &novo_core::Project,
+    set: &SafetySet,
+    list: &[SafetyFunction],
+) -> Option<Vec<CoverageRow>> {
+    let rows: Vec<CoverageRow> = set
+        .functions
+        .iter()
+        .map(|sf| {
+            let name = sf.function.name.clone();
+            let best = list
+                .iter()
+                .filter(|f| is_copy_of(&f.name, &name))
+                .map(|f| {
+                    let unbound = f
+                        .blocks
+                        .iter()
+                        .flat_map(|b| b.channel1.iter().chain(b.channel2.iter()))
+                        .filter(|p| p.device.as_deref().is_none_or(|t| t.trim().is_empty()))
+                        .count();
+                    let met = crate::safety::rate(project, f).met();
+                    Standing::Added { unbound, met }
+                })
+                .max_by_key(|s| match s {
+                    Standing::Added { unbound, met } => (*met == Some(true), usize::MAX - unbound),
+                    Standing::NotAdded => (false, 0),
+                });
+            CoverageRow {
+                name,
+                standing: best.unwrap_or(Standing::NotAdded),
+            }
+        })
+        .collect();
+    rows.iter()
+        .any(|r| r.standing != Standing::NotAdded)
+        .then_some(rows)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -352,5 +448,31 @@ kind = "estop"
         ];
         assert_eq!(unique_name(&list, "E-stop"), "E-stop (3)");
         assert_eq!(unique_name(&list, "Guard"), "Guard");
+    }
+
+    #[test]
+    fn coverage_follows_the_added_functions() {
+        let set = parse(GOOD, "crane-kit", "Crane kit").unwrap();
+        let project = novo_core::Project::default();
+        // Nothing added: not shown at all.
+        assert!(coverage(&project, &set, &[]).is_none());
+        let mut list = vec![set.functions[1].function.clone()];
+        list.push({
+            let mut f = set.functions[0].function.clone();
+            f.name = "Hoist upper ultimate limit (2)".into();
+            f
+        });
+        let rows = coverage(&project, &set, &list).unwrap();
+        assert_eq!(rows.len(), 2);
+        // Set parts carry no device: all unbound.
+        let Standing::Added { unbound, .. } = rows[0].standing else {
+            panic!("{rows:?}")
+        };
+        assert_eq!(unbound, 5);
+        assert!(!rows[0].done());
+        assert!(rows[0].text().contains("not bound"));
+        let none = coverage(&project, &set, &list[..1]).unwrap();
+        assert_eq!(none[0].standing, Standing::NotAdded);
+        assert_eq!(none[0].text(), "not added yet");
     }
 }

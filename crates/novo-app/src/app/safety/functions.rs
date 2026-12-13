@@ -199,6 +199,21 @@ fn add_from_sets(ui: &mut egui::Ui, state: &mut BoundFunctions) {
     }
 }
 
+/// "Set coverage": for each add-on set with at least one function added, what is still open.
+fn set_coverage(ui: &mut egui::Ui, project: &Project, state: &BoundFunctions) {
+    for set in &state.sets {
+        let Some(rows) = novo_checks::safety_set::coverage(project, set, &state.list) else {
+            continue;
+        };
+        let done = rows.iter().filter(|r| r.done()).count();
+        let title = format!("Set coverage: {} ({done} of {})", set.title, rows.len());
+        crate::app::dialog_ui::hint(ui, &title);
+        for r in rows.iter().filter(|r| !r.done()) {
+            crate::app::dialog_ui::hint(ui, &format!("{}: {}", r.name, r.text()));
+        }
+    }
+}
+
 /// Draws the section. `copy` receives the text for the clipboard.
 pub(in crate::app) fn section(
     ui: &mut egui::Ui,
@@ -255,6 +270,7 @@ pub(in crate::app) fn section(
     });
     if !state.sets.is_empty() {
         add_from_sets(ui, state);
+        set_coverage(ui, project, state);
     }
     for n in &state.notes {
         crate::app::dialog_ui::hint(ui, n);

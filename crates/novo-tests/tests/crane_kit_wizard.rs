@@ -123,3 +123,26 @@ fn the_duty_check_wizard_and_its_template_are_accepted_and_every_parameter_is_as
     let params = w.params(&answers, GENERATORS).unwrap();
     assert_eq!(params["from_project"], json!(true));
 }
+
+#[test]
+fn the_crane_safety_set_is_accepted_and_every_function_has_words_and_three_blocks() {
+    let set = novo_checks::safety_set::parse(
+        &kit("safety/crane.safety-set.toml"),
+        "crane-kit",
+        "Crane kit",
+    )
+    .unwrap();
+    assert_eq!(set.id, "crane");
+    assert_eq!(set.functions.len(), 11);
+    for f in &set.functions {
+        assert!(
+            f.requirement.len() > 20,
+            "{} has no requirement",
+            f.function.name
+        );
+        assert_eq!(f.function.blocks.len(), 3, "{}", f.function.name);
+    }
+    for name in ["Emergency stop", "Hoist upper ultimate limit", "Radio loss"] {
+        assert!(set.functions.iter().any(|f| f.function.name == name));
+    }
+}
