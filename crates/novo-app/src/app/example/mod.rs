@@ -196,6 +196,8 @@ impl NovoApp {
         let (span, runway) = (inputs.span_m, inputs.runway_m);
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
+        let answers = inputs.to_pairs();
+        let motor_kw = sizing.value("hoist.motor_kw").unwrap_or(0.0);
         self.open_built(
             super::template::crane::CRANE_TEMPLATE_NAME,
             |doc| {
@@ -206,6 +208,10 @@ impl NovoApp {
                     set(tx, "crane3d.span_m", Some(span.into()))?;
                     set(tx, "crane3d.runway_m", Some(runway.into()))?;
                     set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    for (key, value) in answers {
+                        set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
+                    }
+                    set(tx, "crane.config.hoist_motor_kw", Some(motor_kw.into()))?;
                     set(tx, "crane.config.group", Some(i64::from(group).into()))?;
                     set(tx, "crane.config.report", Some(kept.clone().into()))
                 })?;
@@ -215,6 +221,7 @@ impl NovoApp {
             "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. Each page carries a circuit; the open points in Issues are where you connect the supply.",
             false,
         );
+        self.wb.addons.sizing_title = None;
         self.wb.addons.sizing_report = Some(report);
     }
 

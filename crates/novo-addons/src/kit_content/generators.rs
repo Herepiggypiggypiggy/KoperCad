@@ -58,6 +58,8 @@ pub struct GeneratorSpec {
     pub id: &'static str,
     /// What it makes, in a few words (shown in the add-on's details).
     pub makes: &'static str,
+    /// False for a generator that only shows a report (a check) and opens no project.
+    pub opens_project: bool,
     pub params: &'static [ParamSpec],
 }
 
@@ -74,6 +76,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     GeneratorSpec {
         id: "generate.crane_project",
         makes: "A new overhead crane project: structure, pages and circuits",
+        opens_project: true,
         params: &[
             ParamSpec {
                 name: "hoist_units",
@@ -102,6 +105,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     GeneratorSpec {
         id: "generate.crane_configured",
         makes: "A new overhead crane project sized from the answers (rope, motors, brake, wheel loads, duty group)",
+        opens_project: true,
         params: &[
             ParamSpec {
                 name: "capacity_kg",
@@ -221,8 +225,90 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_duty_check",
+        makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
+        opens_project: false,
+        params: &[
+            ParamSpec {
+                name: "from_project",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "capacity_kg",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 200000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_height_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 80.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_speed_m_min",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 60.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "falls",
+                kind: ParamKind::Choice {
+                    values: &["2", "4", "6", "8"],
+                    default: "4",
+                },
+            },
+            ParamSpec {
+                name: "spectrum",
+                kind: ParamKind::Choice {
+                    values: &["light", "moderate", "heavy", "very_heavy"],
+                    default: "moderate",
+                },
+            },
+            ParamSpec {
+                name: "lifts_per_hour",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 120.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "hours_per_day",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 24.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "years",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "motor_kw",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 200.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plant_project",
         makes: "A new pump station or motor control centre project",
+        opens_project: true,
         params: &[
             ParamSpec {
                 name: "plant",
