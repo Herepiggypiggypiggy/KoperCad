@@ -61,3 +61,44 @@ fn the_kit_examples_build_through_the_add_on_reader_and_are_on_the_scorecard() {
         assert!(ids.contains(&id), "{id} is not on the scorecard");
     }
 }
+
+/// Two phases that only reach the hoist page through the poles of the main contactor (L1.1 and
+/// L3.1) are refused by the wire tool before the wire is drawn, like two defined feeds.
+#[test]
+fn the_wire_tool_refuses_joining_two_carried_phases_on_the_hoist_page() {
+    use novo_core::{Endpoint, Point};
+    use novo_editor::{clash::clash_between, geometry::Target};
+    let id = "crane-cabinet";
+    let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+            .map_err(|e| e.to_string())
+    };
+    let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read).unwrap();
+    let mut doc = Document::new(Project::new(""));
+    build_spec(&mut doc, &ex.spec).unwrap();
+    let project = doc.project();
+    let q11 = project
+        .symbols()
+        .find(|s| {
+            s.device()
+                .and_then(|d| project.device(d))
+                .is_some_and(|d| d.tag.to_string().ends_with("-Q11"))
+        })
+        .expect("Q11")
+        .id;
+    let pin = |n: u16| Target::Endpoint(Endpoint::pin(q11, n), Point::new(0.0, 0.0));
+    let nl = project.netlist();
+    for n in [0, 2, 4] {
+        let net = nl.net_of(Endpoint::pin(q11, n)).unwrap();
+        eprintln!(
+            "pin {n}: {:?} {:?}",
+            nl.net(net).potentials,
+            nl.net(net).endpoints.len()
+        );
+    }
+    let clash = clash_between(project, pin(0), pin(4)).expect("L1.1 to L3.1 is refused");
+    let mut names = [clash.a.name.clone(), clash.b.name.clone()];
+    names.sort();
+    assert_eq!(names, ["L1", "L3"]);
+}
