@@ -403,5 +403,6 @@ mod tests {
     mod crane_sim;
     mod gallery;
     mod general;
+    mod jib_crane;
     mod new;
 }
