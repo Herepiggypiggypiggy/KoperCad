@@ -522,8 +522,15 @@ struct Hook {
     bottom: f32,
 }
 
+pub mod jib;
+
 /// The scene for one frame.
 pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
+    build_generic(layout, state)
+}
+
+/// The bridge crane scene (also what the jib picture takes its hoist parts from).
+fn build_generic(layout: &CraneLayout, state: &CraneState) -> Scene {
     let cx = Cx::new(layout, state);
     let mut scene = Scene::new(PlateFrame {
         width: cx.runway,

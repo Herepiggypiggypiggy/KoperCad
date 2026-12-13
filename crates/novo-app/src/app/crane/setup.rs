@@ -28,6 +28,34 @@ impl ModelRef {
     }
 }
 
+/// A slewing jib crane instead of a bridge crane: its size and the slew axis that turns it. The
+/// bridge and trolley numbers of the setup are not used then.
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::app) struct JibSetup {
+    /// Length of the jib from the mast axis, m.
+    pub reach_m: f32,
+    /// Where the hoist stands along the jib from the mast axis, m.
+    pub outreach_m: f32,
+    /// Height of the jib's underside above the floor, m.
+    pub mast_m: f32,
+    /// The motor (by tag) of a Drive run slew axis that turns the jib.
+    pub slew_axis: Option<String>,
+    /// The jib's angle at the start of a run, degrees clockwise seen from above.
+    pub start_deg: f32,
+}
+
+impl Default for JibSetup {
+    fn default() -> Self {
+        Self {
+            reach_m: 7.0,
+            outreach_m: 5.0,
+            mast_m: 6.0,
+            slew_axis: None,
+            start_deg: 0.0,
+        }
+    }
+}
+
 /// Everything about the picture that the project remembers.
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::app) struct CraneSetup {
@@ -37,6 +65,8 @@ pub(in crate::app) struct CraneSetup {
     pub bridge_axis: Option<String>,
     pub trolley_axis: Option<String>,
     pub model: Option<ModelRef>,
+    /// A slewing jib crane; `None` is the bridge crane.
+    pub jib: Option<JibSetup>,
 }
 
 impl Default for CraneSetup {
@@ -50,6 +80,7 @@ impl Default for CraneSetup {
             bridge_axis: None,
             trolley_axis: None,
             model: None,
+            jib: None,
         }
     }
 }
@@ -82,6 +113,28 @@ fn text(props: &Properties, name: &str) -> Option<String> {
         Value::Text(t) if !t.trim().is_empty() => Some(t.clone()),
         _ => None,
     }
+}
+
+/// The jib the properties describe (`crane3d.kind` is `jib`), numbers outside what the window
+/// allows falling back to the defaults.
+fn jib_of(props: &Properties) -> Option<JibSetup> {
+    if text(props, "kind").as_deref() != Some("jib") {
+        return None;
+    }
+    let d = JibSetup::default();
+    let pick = |name: &str, default: f32, lo: f32, hi: f32| {
+        number(props, name)
+            .filter(|v| (lo..=hi).contains(v))
+            .unwrap_or(default)
+    };
+    let reach_m = pick("reach_m", d.reach_m, 2.0, 30.0);
+    Some(JibSetup {
+        reach_m,
+        outreach_m: pick("outreach_m", d.outreach_m.min(reach_m - 1.0), 0.5, reach_m),
+        mast_m: pick("mast_m", d.mast_m, 2.0, 30.0),
+        slew_axis: text(props, "slew_axis"),
+        start_deg: pick("slew_start_deg", 0.0, -720.0, 720.0),
+    })
 }
 
 /// The model the properties name, with how it lies and the roles the user set.
@@ -136,6 +189,7 @@ impl CraneSetup {
             bridge_axis: text(props, "bridge_axis"),
             trolley_axis: text(props, "trolley_axis"),
             model: model_of(props),
+            jib: jib_of(props),
         }
     }
 
@@ -163,6 +217,20 @@ impl CraneSetup {
                 props.insert(key(name), Value::Text(a.clone()));
             }
         }
+        if let Some(j) = &self.jib {
+            props.insert(key("kind"), Value::Text("jib".into()));
+            for (name, v) in [
+                ("reach_m", j.reach_m),
+                ("outreach_m", j.outreach_m),
+                ("mast_m", j.mast_m),
+                ("slew_start_deg", j.start_deg),
+            ] {
+                props.insert(key(name), Value::Float(f64::from(v)));
+            }
+            if let Some(a) = &j.slew_axis {
+                props.insert(key("slew_axis"), Value::Text(a.clone()));
+            }
+        }
         if let Some(m) = &self.model {
             props.insert(key("model"), Value::Text(m.path.clone()));
             let up = match m.orientation.up {
@@ -187,6 +255,11 @@ impl CraneSetup {
             if a.as_ref().is_some_and(|t| !axes.contains(t)) {
                 *a = None;
             }
+        }
+        if let Some(j) = &mut self.jib
+            && j.slew_axis.as_ref().is_some_and(|t| !axes.contains(t))
+        {
+            j.slew_axis = None;
         }
         self
     }
@@ -214,6 +287,27 @@ mod tests {
         let mut props = Properties::new();
         sample().write_properties(&mut props);
         assert_eq!(CraneSetup::from_properties(&props), sample());
+    }
+
+    #[test]
+    fn a_jib_setup_travels_with_the_project_and_a_bridge_setup_has_none() {
+        let mut s = sample();
+        s.jib = Some(JibSetup {
+            reach_m: 8.0,
+            outreach_m: 6.0,
+            mast_m: 5.5,
+            slew_axis: Some("=CRN+FLD-M21".into()),
+            start_deg: -30.0,
+        });
+        let mut props = Properties::new();
+        s.write_properties(&mut props);
+        assert_eq!(CraneSetup::from_properties(&props), s);
+        let mut plain = s.clone();
+        plain.jib = None;
+        plain.write_properties(&mut props);
+        assert!(!props.contains_key(&key("kind")) && !props.contains_key(&key("slew_axis")));
+        // An axis the project no longer has is dropped from the jib too.
+        assert_eq!(s.without_missing_axes(&[]).jib.unwrap().slew_axis, None);
     }
 
     #[test]
