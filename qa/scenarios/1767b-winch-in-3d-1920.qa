@@ -15,6 +15,9 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
+# The Drive run window floats over the Live card, which is docked in the right strip: close it (the run goes on).
+click 1886 82
+wait 10
 key ctrl+k
 wait 3
 text Hoist in 3D
@@ -23,15 +26,18 @@ key Enter
 wait 40
 key Home
 wait 30
+# The Hoist window floats over the docked Live card too: move it left.
+drag 1000 102 400 102
+wait 20
 shot picture-before-lifting
 expect "Hoist in 3D"
 expect "hook +0.00 m from its start"
 # Radio step 2 (S2) lifts the hook; the line follows it.
-mouse_down 371 370
+hold_text "Hold to press" #2
 wait 3000
 expect "rising"
 shot hook-rising-in-the-picture
-mouse_up 371 370
+release
 wait 800
 expect "Picture, not measurement"
 check_layout
