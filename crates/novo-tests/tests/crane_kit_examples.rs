@@ -7,11 +7,12 @@ use std::path::{Path, PathBuf};
 use novo_core::{Document, Project};
 use novo_examples::{build::build_spec, external};
 
-const IDS: [&str; 5] = [
+const IDS: [&str; 6] = [
     "crane-cabinet",
     "crane-cabinet-vfd-hoist",
     "crane-simulation",
     "gantry-crane",
+    "jib-crane",
     "monorail-hoist",
 ];
 

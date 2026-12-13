@@ -43,6 +43,12 @@
 - Core: novo-checks safety_set::coverage compares any add-on set with the project's functions (not added, parts not bound to a device, level not met/unrated); shown as "Set coverage" lines in Check > Safety functions, only for sets with at least one function added.
 - Scenario 27860/27860b (fails on main). Not done: deeper wiring checks (channel separation, feedback contacts, reset bypass) stay with the safety circuits lane.
 
+## K14b (jib crane example: hoist and slewing)
+- Example `jib-crane` (generator addons/crane-kit/tools/gen_jib_crane.py, from crane-simulation): hoist + slew drive, slew brake (Q23, K27, G3, Y21, drawn brake contact on the drive), slip ring strip X5 with cables W13/W14, slew end limits, walkthrough with 26 checks. Ids in crane_kit_examples.rs and examples/baseline.txt.
+- Slew is rotational: `slew_inertia_kgm2`, `slew_ring_radius_m`, `slew_friction_nm`, limits in degrees (novo-machine travel_spec `slew_overlay`, exact equivalent linear axis at the ring pitch circle; test against hand numbers in tests/slew_axis.rs).
+- 3D: crane3d.kind="jib" (novo-view3d crane/jib.rs; window shows Outreach, Jib, Mast, Slew start, "Slew driven by"). Inspector has a Slew drive section.
+- QA 27872/b (opens and runs), 27873/b (3D jib). Gates: all pass except G-cabinet fill 16 % (warning; 600x1800 is already the smallest standard enclosure).
+- Evidence: /mnt/project-files/qa/pr2828-65cf83dc (selective gate on c1264899 plus delta run on 65cf83dc). 8 crane runs (1809, 2270, 2271, 26103) are red on main too.
 ## K14a (drive hoist example) 
 - New kit example crane-cabinet-vfd-hoist ("Overhead crane with drive hoist (example)"): the crane cabinet with a 5.5 kW frequency drive on the hoist (Q11, line contactor K15, U11, screened W11 4G2.5, motor M11), brake contactor K16 following the up/down relays, up/down/fast relays K11/K12/K14 closing U11 inputs on the drive commands page. Derived from crane-cabinet by script; the spec folder is the source from now on. Walkthrough checks relays, brake and the command net (the live view has no drive model, so no motor check). Scenario 27870/b. K14b-e (jib, gantry, monorail, two cranes) are separate threads.
 - Contact pins are numbered per device in file order (first contact 11/13, next 23, 33, ...): a moved contact changes its pin names.
