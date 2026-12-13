@@ -399,58 +399,6 @@ mm2 = 2.5
 
 [[wire]]
 page = "2"
-from = "s130:2"
-to = "s176:1U"
-mm2 = 2.5
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
-from = "s132:2"
-to = "s176:1V"
-mm2 = 2.5
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
-from = "s134:2"
-to = "s176:1W"
-mm2 = 2.5
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
-from = "s136:2"
-to = "s176:2W"
-mm2 = 0.75
-via = [[110.0, 266.0], [56.0, 266.0]]
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
-from = "s138:2"
-to = "s176:2V"
-mm2 = 0.75
-via = [[118.0, 270.0], [48.0, 270.0]]
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
-from = "s140:2"
-to = "s176:2U"
-mm2 = 0.75
-via = [[126.0, 274.0], [40.0, 274.0]]
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
-from = "s142:2"
-to = "s176:PE"
-mm2 = 2.5
-cable = "=CRN-W11"
-
-[[wire]]
-page = "2"
 from = "s185:1"
 to = "s188:1"
 mm2 = 1.5
@@ -496,22 +444,6 @@ page = "2"
 from = "s196:-"
 to = "s204:1"
 mm2 = 1.5
-
-[[wire]]
-page = "2"
-from = "s202:2"
-to = "s208:A1"
-mm2 = 1.5
-via = [[210.0, 184.0], [250.0, 184.0]]
-cable = "=CRN-W12"
-
-[[wire]]
-page = "2"
-from = "s204:2"
-to = "s208:A2"
-mm2 = 0.75
-via = [[218.0, 248.0], [250.0, 248.0]]
-cable = "=CRN-W12"
 
 [[wire]]
 page = "3"
@@ -1232,6 +1164,220 @@ from = "sr6:1"
 to = "sr:41"
 mm2 = 0.75
 
+[[wire]]
+page = "2"
+from = "s130:2"
+to = "jsr0:1"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr0:2"
+to = "s176:1U"
+mm2 = 2.5
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s132:2"
+to = "jsr1:1"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr1:2"
+to = "s176:1V"
+mm2 = 2.5
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s134:2"
+to = "jsr2:1"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr2:2"
+to = "s176:1W"
+mm2 = 2.5
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s136:2"
+to = "jsr3:1"
+mm2 = 0.75
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr3:2"
+to = "s176:2W"
+mm2 = 0.75
+via = [[110.0, 266.0], [56.0, 266.0]]
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s138:2"
+to = "jsr4:1"
+mm2 = 0.75
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr4:2"
+to = "s176:2V"
+mm2 = 0.75
+via = [[118.0, 270.0], [48.0, 270.0]]
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s140:2"
+to = "jsr5:1"
+mm2 = 0.75
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr5:2"
+to = "s176:2U"
+mm2 = 0.75
+via = [[126.0, 274.0], [40.0, 274.0]]
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s142:2"
+to = "jsr6:1"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "jsr6:2"
+to = "s176:PE"
+mm2 = 2.5
+cable = "=CRN-W13"
+
+[[wire]]
+page = "2"
+from = "s202:2"
+to = "jsr7:1"
+mm2 = 1.5
+cable = "=CRN-W12"
+
+[[wire]]
+page = "2"
+from = "jsr7:2"
+to = "s208:A1"
+mm2 = 1.5
+via = [[210.0, 184.0], [250.0, 184.0]]
+cable = "=CRN-W14"
+
+[[wire]]
+page = "2"
+from = "s204:2"
+to = "jsr8:1"
+mm2 = 0.75
+cable = "=CRN-W12"
+
+[[wire]]
+page = "2"
+from = "jsr8:2"
+to = "s208:A2"
+mm2 = 0.75
+via = [[218.0, 248.0], [250.0, 248.0]]
+cable = "=CRN-W14"
+
+[[wire]]
+page = "3"
+from = "jbs185:1"
+to = "jbs188:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs186:1"
+to = "jbs188:3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs188:2"
+to = "jbs192:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs188:4"
+to = "jbs192:3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs192:2"
+to = "jbs196:~1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs192:4"
+to = "jbs196:~2"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs196:+"
+to = "jbs202:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs196:-"
+to = "jbs204:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "jbs202:2"
+to = "jbs208:A1"
+mm2 = 1.5
+via = [[170.0, 184.0], [210.0, 184.0]]
+cable = "=CRN-W23"
+
+[[wire]]
+page = "3"
+from = "jbs204:2"
+to = "jbs208:A2"
+mm2 = 0.75
+via = [[178.0, 248.0], [210.0, 248.0]]
+cable = "=CRN-W23"
+
+[[wire]]
+page = "5"
+from = "jbr1:1"
+to = "jbr2:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "jbr2:14"
+to = "jbr3:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "jbr3:A2"
+to = "jbr4:1"
+mm2 = 0.75
+via = [[250.0, 84.0], [258.0, 84.0], [258.0, 100.0], [250.0, 100.0]]
+
 [[cable]]
 tag = "=CRN-W0"
 cores = ["L1", "L2", "L3", "PE"]
@@ -1244,14 +1390,14 @@ tag = "=CRN-W11"
 cores = ["1U", "1V", "1W", "2W", "2V", "2U", "GNYE"]
 mm2 = 2.5
 length_m = 20.0
-description = "Hoist motor cable 7G2.5"
+description = "Hoist motor cable to the slip ring 7G2.5"
 
 [[cable]]
 tag = "=CRN-W12"
 cores = ["B1", "B2"]
 mm2 = 1.5
 length_m = 20.0
-description = "Hoist brake cable 2x1.5"
+description = "Hoist brake cable to the slip ring 2x1.5"
 
 [[cable]]
 tag = "=CRN-W21"
@@ -1260,4 +1406,25 @@ mm2 = 1.5
 length_m = 12.0
 description = "Slew motor cable, screened"
 shields = ["SH"]
+
+[[cable]]
+tag = "=CRN-W13"
+cores = ["1U", "1V", "1W", "2W", "2V", "2U", "GNYE"]
+mm2 = 2.5
+length_m = 6.0
+description = "Hoist motor cable on the jib, from the slip ring 7G2.5"
+
+[[cable]]
+tag = "=CRN-W14"
+cores = ["B1", "B2"]
+mm2 = 1.5
+length_m = 6.0
+description = "Hoist brake cable on the jib, from the slip ring 2x1.5"
+
+[[cable]]
+tag = "=CRN-W23"
+cores = ["B1", "B2"]
+mm2 = 1.5
+length_m = 8.0
+description = "Slew brake cable 2x1.5"
 

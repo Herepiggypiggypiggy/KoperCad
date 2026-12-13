@@ -152,7 +152,11 @@ blocks = 14
 
 [[strip]]
 tag = "=CRN+CAB-X2"
-blocks = 4
+blocks = 6
+
+[[strip]]
+tag = "=CRN+FLD-X5"
+blocks = 9
 
 [[strip]]
 tag = "=CRN+CAB-X3"
@@ -242,6 +246,12 @@ fault := NOT timer.Q;
 END_PROGRAM
 '''
 "crane3d.hook_start_m" = 3.0
+"crane3d.kind" = "jib"
+"crane3d.mast_m" = 6.0
+"crane3d.outreach_m" = 5.5
+"crane3d.reach_m" = 7.0
+"crane3d.slew_axis" = "=CRN+FLD-M21"
+"crane3d.slew_start_deg" = 0.0
 "crane3d.load" = true
 
 [[addon_block]]

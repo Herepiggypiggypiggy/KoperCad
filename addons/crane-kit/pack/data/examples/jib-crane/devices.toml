@@ -355,16 +355,22 @@ article = "MOTOR-3KW-4P-IE3"
 
 [device.props]
 power_kw = 3.0
-trav_gear_ratio = 150.0
-trav_limit_fwd_m = 4.5
-trav_limit_rev_m = -4.5
-trav_mass_kg = 50000.0
+slew_inertia_kgm2 = 51400.0
+slew_ring_radius_m = 0.9
+slew_friction_nm = 150.0
+slew_limit_cw_deg = 258.0
+slew_limit_ccw_deg = -258.0
+trav_gear_ratio = 120.0
+trav_accel_s = 6.0
+trav_decel_s = 6.0
+trav_driven_share = 1.0
 trav_motor_a = 6.5
 trav_motor_kw = 3.0
 trav_motor_rpm = 1440.0
 trav_step1_hz = 10.0
 trav_step2_hz = 50.0
-trav_wheel_radius_m = 0.1
+trav_wheel_radius_m = 0.09
+trav_brake_torque_nm = 40.0
 
 [device.text_props]
 trav_in_fwd = "=CRN+CAB-K23"
@@ -373,6 +379,9 @@ trav_in_rev = "=CRN+CAB-K24"
 trav_limit_fwd = "=CRN+FLD-S21"
 trav_limit_rev = "=CRN+FLD-S22"
 trav_mains = "=CRN+CAB-K21"
+trav_brake_relay = "=CRN+CAB-U21"
+trav_brake_feed = "=CRN+CAB-K27"
+trav_brake_switching = "dc"
 
 [[device]]
 tag = "=CRN+CAB-A1"
@@ -489,3 +498,35 @@ article = "PB-22MM-1NO"
 tag = "=CRN+CAB-H2"
 description = "Safety circuit off lamp"
 article = "LAMP-22-R-48VAC"
+
+[[device]]
+tag = "=CRN+CAB-Q23"
+description = "Slew brake supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=CRN+CAB-K27"
+description = "Slew brake contactor (follows the drive brake output R2)"
+catalog = ["Siemens", "3RT2016-1AH02"]
+
+[[device]]
+tag = "=CRN+CAB-G3"
+description = "Slew brake rectifier"
+article = "RECT-BRAKE-400V"
+
+[[device]]
+tag = "=CRN+FLD-Y21"
+description = "Slew holding brake"
+article = "BRAKE-SPRING-180VDC"
+
+[[cable_part]]
+tag = "=CRN-W13"
+article = "CABLE-7G1.5"
+
+[[cable_part]]
+tag = "=CRN-W14"
+article = "CABLE-2X1.5"
+
+[[cable_part]]
+tag = "=CRN-W23"
+article = "CABLE-2X1.5"

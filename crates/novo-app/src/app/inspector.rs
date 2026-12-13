@@ -915,6 +915,7 @@ to see where it is drawn, its part and its properties.",
         let is_text = novo_machine::spec::KEYS
             .iter()
             .chain(novo_machine::travel_spec::KEYS)
+            .chain(novo_machine::travel_spec::SLEW_KEYS)
             .chain(novo_machine::drive_hoist_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::PAIR_KEYS)
@@ -1163,6 +1164,7 @@ fn inspector_body(
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
+    slew_section(ui, info, actions);
     drive_hoist_section(ui, info, actions);
     closed_winch_section(ui, info, actions);
     closed_pair_section(ui, info, actions);
@@ -1628,6 +1630,29 @@ fn travel_drive_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<
             help: "Moving mass turns the motor into a travel axis behind a frequency drive. \
                    Blank rows use generic values, not a manufacturer's data. Run it: \
                    Simulate > Drive run.",
+        },
+    );
+}
+
+/// The "Slew drive" section of a motor: the rotational numbers of a jib or column crane (inertia
+/// about the slew axis, ring radius, bearing friction, wind torque, end limits as angles). The
+/// drive, motor, brake and input rows are the Travel drive rows above; they turn the load into the
+/// equivalent travel axis at the slew ring, see `novo_machine::travel_spec::slew_overlay`.
+fn slew_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    spec_section(
+        ui,
+        info,
+        actions,
+        SpecSection {
+            id: "inspector_slew_drive",
+            title: "Slew drive",
+            keys: novo_machine::travel_spec::SLEW_KEYS,
+            marker: novo_machine::travel_spec::SLEW_KEY,
+            summary: "slew",
+            comma_note: "A comma is a decimal comma: 1,5 means 1.5. A comma before three digits (5,000) is refused: type 5000.",
+            help: "Slewing inertia turns the motor into a slewing axis: the Travel drive rows give \
+                   the drive, motor and brake (gearbox ratio motor to pinion, wheel radius is the \
+                   pinion pitch radius). Run it: Simulate > Drive run.",
         },
     );
 }

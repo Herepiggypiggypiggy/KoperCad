@@ -1500,3 +1500,181 @@ potential = "48V"
 at = [294.0, 110.0]
 down = true
 
+[[element]]
+kind = "interruption"
+page = "3"
+id = "jbs185"
+name = "L1.1"
+at = [170.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "jbs186"
+name = "L2.1"
+at = [178.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "jbs188"
+symbol = "iec/protection/mcb_2p"
+at = [170.0, 48.0]
+tag = "=CRN+CAB-Q23"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "jbs192"
+symbol = "iec/contactors/main_2p"
+at = [170.0, 84.0]
+tag = "=CRN+CAB-K27"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "jbs196"
+symbol = "iec/passive/bridge_rectifier"
+at = [170.0, 112.0]
+tag = "=CRN+CAB-G3"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "jbs202"
+strip = "=CRN+CAB-X2"
+name = "21B1"
+symbol = "terminal"
+at = [170.0, 144.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "jbs204"
+strip = "=CRN+CAB-X2"
+name = "21B2"
+symbol = "terminal"
+at = [178.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "jbs208"
+symbol = "iec/coils/brake"
+at = [210.0, 216.0]
+tag = "=CRN+FLD-Y21"
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "jbr1"
+name = "E48"
+at = [250.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "jbr2"
+symbol = "iec/contacts/no"
+at = [250.0, 40.0]
+tag = "=CRN+CAB-U21"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "jbr3"
+symbol = "iec/coils/contactor"
+at = [250.0, 64.0]
+tag = "=CRN+CAB-K27"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "jbr4"
+potential = "0V48"
+at = [250.0, 88.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr0"
+strip = "=CRN+FLD-X5"
+name = "1U"
+symbol = "terminal"
+at = [40.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr1"
+strip = "=CRN+FLD-X5"
+name = "1V"
+symbol = "terminal"
+at = [48.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr2"
+strip = "=CRN+FLD-X5"
+name = "1W"
+symbol = "terminal"
+at = [56.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr3"
+strip = "=CRN+FLD-X5"
+name = "2W"
+symbol = "terminal"
+at = [110.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr4"
+strip = "=CRN+FLD-X5"
+name = "2V"
+symbol = "terminal"
+at = [118.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr5"
+strip = "=CRN+FLD-X5"
+name = "2U"
+symbol = "terminal"
+at = [126.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr6"
+strip = "=CRN+FLD-X5"
+name = "PE"
+symbol = "terminal_pe"
+at = [64.0, 196.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr7"
+strip = "=CRN+FLD-X5"
+name = "B1"
+symbol = "terminal"
+at = [210.0, 164.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "jsr8"
+strip = "=CRN+FLD-X5"
+name = "B2"
+symbol = "terminal"
+at = [218.0, 164.0]
+

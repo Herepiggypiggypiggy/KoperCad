@@ -3,7 +3,7 @@
 //! the Hoist run window (hook height, the conditions it reports, the heights of the bound limit
 //! switches); the crane around them is a generic picture, see `CRANE_PICTURE_LEAVES_OUT`.
 
-use super::crane::setup::CraneSetup;
+use super::crane::setup::{CraneSetup, JibSetup};
 use super::crane::state::{ModelSlot, Status};
 use super::hoist_run::conditions;
 use super::{Level, NovoApp};
@@ -12,6 +12,7 @@ use novo_machine::cl_winch_loop::ClWinchModule;
 use novo_machine::hoist_loop::{HoistModule, LimitKind};
 use novo_machine::swing::{DEFAULT_DAMPING_RATIO, SWING_MODEL_LEAVES_OUT, Swing};
 use novo_view3d::camera::ViewPreset;
+use novo_view3d::crane::jib::{self, JibLayout, JibState};
 use novo_view3d::crane::{
     CRANE_PICTURE_LEAVES_OUT, CraneLayout, CraneState, Lamp, LimitFlag, LimitMark, TravelMark,
     build, hook_bounds, machine_bounds, rope_length_mm,
@@ -46,6 +47,10 @@ pub(crate) struct Hoist3d {
     /// The scene of the last frame and what it was built from, so an unchanged picture is not
     /// uploaded again.
     built: Option<(CraneLayout, CraneState, Arc<Scene>)>,
+    /// A slewing jib crane instead of the bridge crane, when the project is one.
+    pub(super) jib: Option<JibSetup>,
+    /// The jib scene of the last frame and what it was built from.
+    jib_built: Option<JibFrame>,
     revision: u64,
     needs_fit: bool,
     pending_preset: Option<ViewPreset>,
@@ -60,6 +65,17 @@ pub(crate) struct Hoist3d {
     pub(super) flags_clear: Option<bool>,
     /// Whether the trolley cleared the end trucks in the last frame of the generic crane.
     pub(super) ends_clear: Option<bool>,
+}
+
+/// One frame of the jib picture: what it was built from, so an unchanged picture is not built and
+/// uploaded again.
+struct JibFrame {
+    layout: CraneLayout,
+    jib: JibLayout,
+    outreach_m: f32,
+    state: CraneState,
+    turn: JibState,
+    scene: Arc<Scene>,
 }
 
 /// One frame of the moving model: what it was built from, so an unchanged picture is not built
@@ -92,6 +108,8 @@ impl Default for Hoist3d {
             last_speed: [0.0; 2],
             synced: CraneSetup::default(),
             built: None,
+            jib: None,
+            jib_built: None,
             revision: 0,
             needs_fit: true,
             pending_preset: None,
@@ -123,6 +141,8 @@ pub(super) struct Travel {
     /// An axis ran past the end of the runway or the span and the picture holds at the end.
     pub bridge_at_end: bool,
     pub trolley_at_end: bool,
+    /// The jib's angle, radians clockwise seen from above (a jib crane; 0 for a bridge crane).
+    pub slew_rad: f32,
 }
 
 impl Hoist3d {
@@ -135,6 +155,7 @@ impl Hoist3d {
             bridge_axis: self.bridge_axis.clone(),
             trolley_axis: self.trolley_axis.clone(),
             model: self.model.want().cloned(),
+            jib: self.jib.clone(),
         }
     }
 
@@ -146,6 +167,7 @@ impl Hoist3d {
         self.bridge_axis = s.bridge_axis.clone();
         self.trolley_axis = s.trolley_axis.clone();
         self.model.set_want(s.model.clone());
+        self.jib = s.jib.clone();
         self.needs_fit = true;
     }
 
@@ -193,7 +215,87 @@ impl Hoist3d {
             ],
             bridge_at_end: at_end[0],
             trolley_at_end: at_end[1],
+            slew_rad: 0.0,
         }
+    }
+
+    /// One frame of a slewing jib: the slew axis gives its position (m along the pitch circle of
+    /// the slew ring, radius `ring_m`) and speed, the angle is the start plus position over radius,
+    /// and the hook leans against the tangential acceleration of the outreach (the same one
+    /// pendulum as for a travel axis, across the jib: the picture's x).
+    pub(super) fn jib_travel(
+        &mut self,
+        dt_s: f64,
+        slew: Option<(f64, f64)>,
+        ring_m: f64,
+        rope_m: f64,
+    ) -> Travel {
+        let Some(j) = self.jib.clone() else {
+            return self.travel(dt_s, [None, None], rope_m);
+        };
+        let (p, v) = slew.unwrap_or((0.0, 0.0));
+        let angle = f64::from(j.start_deg).to_radians() + p / ring_m;
+        // Clockwise carries the hook towards -x at angle 0.
+        let tangential = -v / ring_m * f64::from(j.outreach_m);
+        if dt_s > 0.0 {
+            let jump = slew.is_some() && self.last_speed[0] == 0.0 && tangential.abs() > 3.0;
+            let accel = if slew.is_some() && !jump {
+                ((tangential - self.last_speed[0]) / dt_s).clamp(-10.0, 10.0)
+            } else {
+                0.0
+            };
+            self.swing[0].set_length_m(rope_m);
+            self.swing[0].step(dt_s, accel);
+            self.swing[1].set_length_m(rope_m);
+            self.swing[1].step(dt_s, 0.0);
+        }
+        self.last_speed[0] = tangential;
+        Travel {
+            bridge_m: 0.0,
+            trolley_m: j.outreach_m,
+            swing_rad: [
+                self.swing[0].angle_rad() as f32,
+                self.swing[1].angle_rad() as f32,
+            ],
+            bridge_at_end: false,
+            trolley_at_end: false,
+            slew_rad: angle as f32,
+        }
+    }
+
+    /// The jib scene for `state`, rebuilt only when something it is built from changed.
+    fn jib_scene(&mut self, state: &CraneState, turn: &JibState) -> Arc<Scene> {
+        let (Some(j), layout) = (self.jib.as_ref(), self.layout) else {
+            return self.scene_for(state);
+        };
+        let jl = JibLayout {
+            reach_m: j.reach_m,
+            mast_m: j.mast_m,
+        };
+        let outreach = j.outreach_m;
+        if let Some(f) = &self.jib_built
+            && f.layout == layout
+            && f.jib == jl
+            && f.outreach_m == outreach
+            && f.state == *state
+            && f.turn == *turn
+        {
+            return f.scene.clone();
+        }
+        self.revision += 1;
+        let mut scene = jib::build(&layout, &jl, outreach, state, turn);
+        scene.revision = self.revision;
+        novo_view3d::crane_parts::ensure(Arc::make_mut(&mut self.library), &scene);
+        let scene = Arc::new(scene);
+        self.jib_built = Some(JibFrame {
+            layout,
+            jib: jl,
+            outreach_m: outreach,
+            state: state.clone(),
+            turn: turn.clone(),
+            scene: scene.clone(),
+        });
+        scene
     }
 
     /// How close the trolley may come to either end of the girder, m. The generic crane keeps its
@@ -503,7 +605,46 @@ impl NovoApp {
                 _ => rope_length_mm(&g.layout, hook_m),
             }) / 1000.0
         };
-        let travel = self.wb.sim_windows.hoist.three_d.travel(dt, driven, rope_m);
+        let jib = self.wb.sim_windows.hoist.three_d.jib.clone();
+        let travel = if let Some(j) = &jib {
+            let ring_m = match (&j.slew_axis, self.backend.document()) {
+                (Some(tag), Some(d)) => super::drive_run::slew_ring_m(d.project(), tag),
+                _ => 1.0,
+            };
+            let slew = j
+                .slew_axis
+                .as_deref()
+                .and_then(|id| self.wb.sim_windows.drive_run.travel_of(id));
+            self.wb
+                .sim_windows
+                .hoist
+                .three_d
+                .jib_travel(dt, slew, ring_m, rope_m)
+        } else {
+            self.wb.sim_windows.hoist.three_d.travel(dt, driven, rope_m)
+        };
+        // The slew end limits as angles at the jib's start angle, for the flags on the foundation.
+        let slew_marks: Vec<TravelMark> = match (&jib, self.backend.document()) {
+            (Some(j), Some(d)) => j
+                .slew_axis
+                .as_deref()
+                .map(|tag| {
+                    let ring_m = super::drive_run::slew_ring_m(d.project(), tag);
+                    super::drive_run::travel_limits_of(d.project(), tag)
+                        .into_iter()
+                        .map(|(forward, m)| TravelMark {
+                            position_m: j.start_deg.to_radians() + (m / ring_m) as f32,
+                            kind: if forward {
+                                LimitFlag::Upper
+                            } else {
+                                LimitFlag::Lower
+                            },
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
+            _ => Vec::new(),
+        };
         let hoist_state = match follow.checked_sub(hoist_count) {
             None => self
                 .wb
@@ -562,7 +703,52 @@ impl NovoApp {
                     let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
                     let model_on = g.model.shown() && !unit;
                     let (bridge_end, trolley_end) = g.travel_ends();
-                    {
+                    if let Some(j) = g.jib.as_mut() {
+                        ui.label("Outreach");
+                        ui.add(
+                            egui::DragValue::new(&mut j.outreach_m)
+                                .range(0.5..=j.reach_m)
+                                .speed(0.05)
+                                .suffix(" m"),
+                        )
+                        .on_hover_text("Where the hoist stands along the jib, from the mast axis");
+                        ui.label("Jib");
+                        refit |= ui
+                            .add(
+                                egui::DragValue::new(&mut j.reach_m)
+                                    .range(2.0..=30.0)
+                                    .suffix(" m"),
+                            )
+                            .changed();
+                        ui.label("Mast");
+                        refit |= ui
+                            .add(
+                                egui::DragValue::new(&mut j.mast_m)
+                                    .range(2.0..=30.0)
+                                    .suffix(" m"),
+                            )
+                            .on_hover_text("Height of the underside of the jib")
+                            .changed();
+                        ui.label(if j.slew_axis.is_some() {
+                            "Slew start"
+                        } else {
+                            "Slew"
+                        });
+                        ui.add(
+                            egui::DragValue::new(&mut j.start_deg)
+                                .range(-720.0..=720.0)
+                                .speed(0.5)
+                                .suffix("\u{b0}"),
+                        )
+                        .on_hover_text("Clockwise seen from above; 0 is along +z");
+                        j.outreach_m = j.outreach_m.min(j.reach_m);
+                        ui.label("Hook start");
+                        ui.add(
+                            egui::DragValue::new(&mut g.layout.hook_start_m)
+                                .range(0.5..=25.0)
+                                .suffix(" m"),
+                        );
+                    } else {
                         ui.label(if g.bridge_axis.is_some() {
                             "Bridge start"
                         } else {
@@ -586,7 +772,7 @@ impl NovoApp {
                                 .suffix(" m"),
                         );
                     }
-                    if !model_on {
+                    if !model_on && g.jib.is_none() {
                         ui.label("Runway");
                         refit |= ui
                             .add(
@@ -655,11 +841,23 @@ impl NovoApp {
                 let model_on = g.model.shown() && !unit;
                 {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label("Bridge driven by");
-                    axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
-                    ui.label("Trolley driven by");
-                    axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
-                    if g.bridge_axis.is_some() || g.trolley_axis.is_some() {
+                    if let Some(j) = g.jib.as_mut() {
+                        ui.label("Slew driven by");
+                        axis_picker(ui, "hoist3d_slew_axis", &axes, &mut j.slew_axis);
+                        if j.slew_axis.is_some() {
+                            ui.weak(format!(
+                                "Jib {:+.1}\u{b0}, swing {:+.1}\u{b0} across the jib",
+                                travel.slew_rad.to_degrees(),
+                                travel.swing_rad[0].to_degrees()
+                            ));
+                        }
+                    } else {
+                        ui.label("Bridge driven by");
+                        axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
+                        ui.label("Trolley driven by");
+                        axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
+                    }
+                    if g.jib.is_none() && (g.bridge_axis.is_some() || g.trolley_axis.is_some()) {
                         let deg = |r: f32| r.to_degrees();
                         ui.weak(format!(
                             "Swing {:+.1}\u{b0} along the runway, {:+.1}\u{b0} across",
@@ -676,14 +874,23 @@ impl NovoApp {
                          in a motor's property sheet, run it in Simulate > Drive run, then pick \
                          it here.",
                     );
-                } else if (g.bridge_axis.is_some() || g.trolley_axis.is_some()) && !drive_running {
+                } else if (g.bridge_axis.is_some()
+                    || g.trolley_axis.is_some()
+                    || g.jib.as_ref().is_some_and(|j| j.slew_axis.is_some()))
+                    && !drive_running
+                {
                     super::window_help::add(ui.ctx(), "The axes move while Drive run runs.");
                     if ui.button("Drive run").clicked() {
                         open_drive = true;
                     }
                 }
-                for status in [g.bridge_axis.as_deref(), g.trolley_axis.as_deref()]
-                    .into_iter()
+                let slew_axis = g.jib.as_ref().and_then(|j| j.slew_axis.clone());
+                for status in [
+                    g.bridge_axis.as_deref(),
+                    g.trolley_axis.as_deref(),
+                    slew_axis.as_deref(),
+                ]
+                .into_iter()
                     .flatten()
                     .filter_map(axis_status)
                 {
@@ -743,15 +950,26 @@ impl NovoApp {
                         .clone()
                         .unwrap_or_else(|| state_of(None, travel.bridge_m, travel.trolley_m))
                 };
-                let (scene, library) = g.picture(&state);
+                let (scene, library) = if g.jib.is_some() {
+                    let turn = JibState {
+                        slew_rad: travel.slew_rad,
+                        limits: slew_marks.clone(),
+                    };
+                    let scene = g.jib_scene(&state, &turn);
+                    (scene, g.library.clone())
+                } else {
+                    g.picture(&state)
+                };
                 g.flags_clear = match g.model.motion() {
+                    _ if g.jib.is_some() => None,
                     Some(m) if state.user.is_none() => {
                         novo_view3d::crane_motion::trolley_clear_of_limit_flags(&scene, m.rig)
                     }
                     _ => novo_view3d::crane::trolley_clear_of_limit_flags(&scene),
                 };
-                g.ends_clear = (g.model.motion().is_none() || state.user.is_some())
-                    .then(|| novo_view3d::crane::trolley_clear_of_end_trucks(&scene));
+                g.ends_clear = (g.jib.is_none()
+                    && (g.model.motion().is_none() || state.user.is_some()))
+                .then(|| novo_view3d::crane::trolley_clear_of_end_trucks(&scene));
                 let theme = if dark {
                     View3dTheme::Dark
                 } else {
@@ -770,10 +988,16 @@ impl NovoApp {
                     let b = g
                         .model
                         .motion()
-                        .filter(|m| m.unit.is_none())
+                        .filter(|m| m.unit.is_none() && g.jib.is_none())
                         .and_then(|m| m.rig.hook_view(state.hook_m))
                         .or_else(|| g.model.hook_bounds())
-                        .unwrap_or_else(|| hook_bounds(&g.layout, &state));
+                        .unwrap_or_else(|| {
+                            if g.jib.is_some() {
+                                machine_bounds(&scene)
+                            } else {
+                                hook_bounds(&g.layout, &state)
+                            }
+                        });
                     g.view.frame_bounds(&b, now, reduced);
                 }
                 let height = (ui.available_height() - 36.0).max(200.0);
@@ -982,6 +1206,66 @@ mod tests {
         let t = g.travel(0.016, [Some((pos, 0.0)), None], 4.0);
         assert!(t.swing_rad[0] != 0.0);
         assert!(g.swinging());
+    }
+
+    fn jib_window() -> Hoist3d {
+        Hoist3d {
+            jib: Some(JibSetup {
+                start_deg: 10.0,
+                ..JibSetup::default()
+            }),
+            ..Hoist3d::default()
+        }
+    }
+
+    #[test]
+    fn a_slew_position_is_the_arc_over_the_ring_radius_added_to_the_start_angle() {
+        let mut g = jib_window();
+        // A quarter turn at a ring radius of 0.9 m is an arc of 0.9 pi / 2 m.
+        let arc = 0.9 * std::f64::consts::FRAC_PI_2;
+        let t = g.jib_travel(0.016, Some((arc, 0.0)), 0.9, 4.0);
+        let want = 10.0_f32.to_radians() + std::f32::consts::FRAC_PI_2;
+        assert!((t.slew_rad - want).abs() < 1e-5, "{}", t.slew_rad);
+        // No run: the jib stands at its start and the hook hangs straight.
+        let still = jib_window().jib_travel(0.016, None, 0.9, 4.0);
+        assert!((still.slew_rad - 10.0_f32.to_radians()).abs() < 1e-6);
+        assert_eq!(still.swing_rad, [0.0, 0.0]);
+        // The trolley stands at the outreach.
+        assert_eq!(still.trolley_m, 5.0);
+    }
+
+    #[test]
+    fn turning_clockwise_leans_the_hook_the_other_way_across_the_jib() {
+        let mut g = jib_window();
+        // 0.05 rad/s^2 for 2 s at a 5 m outreach: 0.25 m/s^2 along the circle.
+        let (mut w, mut a) = (0.0, 0.0);
+        let mut lean = 0.0_f32;
+        for _ in 0..125 {
+            w += 0.05 * 0.016;
+            a += w * 0.016;
+            let t = g.jib_travel(0.016, Some((a * 0.9, w * 0.9)), 0.9, 4.0);
+            lean = lean.max(t.swing_rad[0]);
+        }
+        // A bridge axis speeding up towards +x leans the hook to -x; clockwise at angle 0 goes
+        // towards -x, so the hook leans to +x.
+        assert!(lean > 0.01, "{lean}");
+        assert!(g.swinging());
+    }
+
+    #[test]
+    fn the_jib_scene_is_rebuilt_only_when_something_it_is_built_from_changes() {
+        let mut g = jib_window();
+        let state = CraneState::default();
+        let turn = JibState::default();
+        let a = g.jib_scene(&state, &turn);
+        let b = g.jib_scene(&state, &turn);
+        assert!(Arc::ptr_eq(&a, &b));
+        let turned = JibState {
+            slew_rad: 0.5,
+            ..JibState::default()
+        };
+        let c = g.jib_scene(&state, &turned);
+        assert!(!Arc::ptr_eq(&a, &c));
     }
 
     #[test]

@@ -108,6 +108,7 @@ def keep_block(b):
 
 def main():
     out = EX / "jib-crane"
+    readme = (out / "README.md").read_text() if (out / "README.md").exists() else None
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -145,6 +146,72 @@ def main():
         wires = [w for w in wires if not set(ref(w)) & drop]
     els = [e for e in els if e["id"] not in drop]
 
+    # --- jib additions: slew brake block (copied from the hoist brake), slip ring, brake rung
+    bk_ids = {"s185", "s186", "s188", "s192", "s196", "s202", "s204", "s208"}
+    ren = {"=CRN+CAB-Q12": "=CRN+CAB-Q23", "=CRN+CAB-K16": "=CRN+CAB-K27",
+           "=CRN+CAB-G2": "=CRN+CAB-G3", "=CRN+FLD-Y11": "=CRN+FLD-Y21"}
+    allels = {e["id"]: e for e in draw["element"]}
+    dx = -40.0
+    new_els, new_wires = [], []
+    for i in sorted(bk_ids):
+        e = dict(allels[i])
+        e["page"] = "3"
+        e["id"] = "jb" + i
+        e["at"] = [e["at"][0] + dx, e["at"][1]]
+        if "tag" in e:
+            e["tag"] = ren[e["tag"]]
+        if e["kind"] == "terminal":
+            e["strip"] = "=CRN+CAB-X2"
+            e["name"] = "21" + e["name"]
+        new_els.append(e)
+    allw = wire["wire"]
+    for x in allw:
+        a, b = x["from"].split(":")[0], x["to"].split(":")[0]
+        if a in bk_ids and b in bk_ids:
+            y = dict(x)
+            y["page"] = "3"
+            y["from"] = "jb" + x["from"]
+            y["to"] = "jb" + x["to"]
+            if "via" in y:
+                y["via"] = [[p[0] + dx, p[1]] for p in y["via"]]
+            if y.get("cable") == "=CRN-W12":
+                y["cable"] = "=CRN-W23"
+            new_wires.append(y)
+    # brake rung on page 5: E48 -> drive brake output R2 (a contact of the drive U21) -> brake contactor
+    new_els += [
+        {"kind": "interruption", "page": "5", "id": "jbr1", "name": "E48", "at": [250.0, 32.0], "leaves_down": True},
+        {"kind": "symbol", "page": "5", "id": "jbr2", "symbol": "iec/contacts/no", "at": [250.0, 40.0], "tag": "=CRN+CAB-U21"},
+        {"kind": "symbol", "page": "5", "id": "jbr3", "symbol": "iec/coils/contactor", "at": [250.0, 64.0], "tag": "=CRN+CAB-K27"},
+        {"kind": "feed", "page": "5", "id": "jbr4", "potential": "0V48", "at": [250.0, 88.0]},
+    ]
+    new_wires += [
+        {"page": "5", "from": "jbr1:1", "to": "jbr2:13", "mm2": 0.75},
+        {"page": "5", "from": "jbr2:14", "to": "jbr3:A1", "mm2": 0.75},
+        {"page": "5", "from": "jbr3:A2", "to": "jbr4:1", "mm2": 0.75, "via": [[250.0, 84.0], [258.0, 84.0], [258.0, 100.0], [250.0, 100.0]]},
+    ]
+    # slip ring on the slew column (strip -X5): the hoist motor and hoist brake cables pass through it
+    ring = []
+    for k, w in enumerate(list(wires)):
+        if w.get("cable") not in ("=CRN-W11", "=CRN-W12") or w["page"] != "2":
+            continue
+        a = w["from"].split(":")[0]
+        src = allels[a]
+        x0, y0 = src["at"]
+        y1 = y0 + (20.0 if w["cable"] == "=CRN-W11" else 20.0)
+        rid = f"jsr{len(ring)}"
+        ring.append({"kind": "terminal", "page": "2", "id": rid, "strip": "=CRN+FLD-X5", "name": src["name"], "symbol": "terminal_pe" if src["name"] == "PE" else "terminal", "at": [x0, y1]})
+        w1 = {"page": "2", "from": w["from"], "to": rid + ":1", "mm2": w["mm2"], "cable": w["cable"]}
+        w2 = dict(w)
+        w2["from"] = rid + ":2"
+        w2["cable"] = "=CRN-W13" if w["cable"] == "=CRN-W11" else "=CRN-W14"
+        if "via" in w2 and w["cable"] == "=CRN-W12":
+            w2["via"] = [list(p) for p in w2["via"]]
+        wires.remove(w)
+        wires += [w1, w2]
+    new_els += ring
+    els = els + new_els
+    wires = wires + new_wires
+
     def dump_value(v):
         if isinstance(v, bool):
             return "true" if v else "false"
@@ -165,6 +232,16 @@ def main():
         if c["tag"] == "=CRN-W21":
             c["description"] = "Slew motor cable, screened"
             c["length_m"] = 12.0
+    cables += [
+        {"tag": "=CRN-W13", "cores": ["1U", "1V", "1W", "2W", "2V", "2U", "GNYE"], "mm2": 2.5, "length_m": 6.0, "description": "Hoist motor cable on the jib, from the slip ring 7G2.5"},
+        {"tag": "=CRN-W14", "cores": ["B1", "B2"], "mm2": 1.5, "length_m": 6.0, "description": "Hoist brake cable on the jib, from the slip ring 2x1.5"},
+        {"tag": "=CRN-W23", "cores": ["B1", "B2"], "mm2": 1.5, "length_m": 8.0, "description": "Slew brake cable 2x1.5"},
+    ]
+    for c in cables:
+        if c["tag"] == "=CRN-W11":
+            c["description"] = "Hoist motor cable to the slip ring 7G2.5"
+        if c["tag"] == "=CRN-W12":
+            c["description"] = "Hoist brake cable to the slip ring 2x1.5"
     (out / "wiring.toml").write_text(
         "".join(table("wire", w) for w in wires) + "".join(table("cable", c) for c in cables)
     )
@@ -181,12 +258,49 @@ def main():
     text = text.replace("Bridge forward end limit (drops the fast step)", "Slew clockwise end limit (drops the fast step)")
     text = text.replace("Bridge back end limit (drops the fast step)", "Slew counter-clockwise end limit (drops the fast step)")
     text = text.replace("Radio receiver output module: bridge travel", "Radio receiver output module: slew")
-    # Slew machine data: an equivalent linear model at the pitch circle of the slew ring (radius 1.0 m).
-    text = text.replace("trav_gear_ratio = 45.0", "trav_gear_ratio = 150.0")
-    text = text.replace("trav_limit_fwd_m = 15.0", "trav_limit_fwd_m = 4.5")
-    text = text.replace("trav_limit_rev_m = -2.0", "trav_limit_rev_m = -4.5")
-    text = text.replace("trav_mass_kg = 12000.0", "trav_mass_kg = 50000.0")
-    text = text.replace("trav_wheel_radius_m = 0.125", "trav_wheel_radius_m = 0.1")
+    # Slew machine data (rotational, read by novo_machine::travel_spec::slew_overlay): inertia of the
+    # jib (600 kg, centre 3 m), hoist and trolley (400 kg at 5 m) and 1 t load at 6 m about the axis,
+    # slew ring pitch radius 0.9 m, pinion pitch radius 0.09 m, gear 120 from the motor to the pinion.
+    text = text.replace("trav_gear_ratio = 45.0", "slew_inertia_kgm2 = 51400.0\nslew_ring_radius_m = 0.9\nslew_friction_nm = 150.0\nslew_limit_cw_deg = 258.0\nslew_limit_ccw_deg = -258.0\ntrav_gear_ratio = 120.0\ntrav_accel_s = 6.0\ntrav_decel_s = 6.0\ntrav_driven_share = 1.0")
+    text = re.sub(r"trav_limit_fwd_m = .*\n", "", text)
+    text = re.sub(r"trav_limit_rev_m = .*\n", "", text)
+    text = re.sub(r"trav_mass_kg = .*\n", "", text)
+    text = text.replace("trav_wheel_radius_m = 0.125", "trav_wheel_radius_m = 0.09")
+    text += """
+[[device]]
+tag = "=CRN+CAB-Q23"
+description = "Slew brake supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=CRN+CAB-K27"
+description = "Slew brake contactor (follows the drive brake output R2)"
+catalog = ["Siemens", "3RT2016-1AH02"]
+
+[[device]]
+tag = "=CRN+CAB-G3"
+description = "Slew brake rectifier"
+article = "RECT-BRAKE-400V"
+
+[[device]]
+tag = "=CRN+FLD-Y21"
+description = "Slew holding brake"
+article = "BRAKE-SPRING-180VDC"
+
+[[cable_part]]
+tag = "=CRN-W13"
+article = "CABLE-7G1.5"
+
+[[cable_part]]
+tag = "=CRN-W14"
+article = "CABLE-2X1.5"
+
+[[cable_part]]
+tag = "=CRN-W23"
+article = "CABLE-2X1.5"
+"""
+    text = text.replace('trav_mains = "=CRN+CAB-K21"', 'trav_mains = "=CRN+CAB-K21"\ntrav_brake_relay = "=CRN+CAB-U21"\ntrav_brake_feed = "=CRN+CAB-K27"\ntrav_brake_switching = "dc"')
+    text = text.replace("trav_wheel_radius_m = 0.09\n", "trav_wheel_radius_m = 0.09\ntrav_brake_torque_nm = 40.0\n")
     (out / "devices.toml").write_text(text)
 
     # --- example.toml: potentials, strips, texts, 3D setup, radio
@@ -210,10 +324,12 @@ def main():
     for e in els:
         if e["kind"] == "terminal":
             counts[e["strip"]] = counts.get(e["strip"], 0) + 1
-    ex = re.sub(r'(tag = "=CRN\+CAB-X2"\nblocks = )8', r"\g<1>4", ex)
+    ex = re.sub(r'(tag = "=CRN\+CAB-X2"\nblocks = )8', r"\g<1>6", ex)
+    ex = ex.replace('[[strip]]\ntag = "=CRN+CAB-X3"', '[[strip]]\ntag = "=CRN+FLD-X5"\nblocks = 9\n\n[[strip]]\ntag = "=CRN+CAB-X3"')
     ex = re.sub(r'(tag = "=CRN\+CAB-X3"\nblocks = )6', r"\g<1>3", ex)
     # crane3d: the picture has no slew, only the hoist
     ex = re.sub(r'(?m)^"crane3d\.(bridge_axis|bridge_m|trolley_axis|trolley_m|span_m|runway_m|rail_m)" = .*\n', "", ex)
+    ex = ex.replace('"crane3d.hook_start_m" = 3.0\n', '"crane3d.hook_start_m" = 3.0\n"crane3d.kind" = "jib"\n"crane3d.mast_m" = 6.0\n"crane3d.outreach_m" = 5.5\n"crane3d.reach_m" = 7.0\n"crane3d.slew_axis" = "=CRN+FLD-M21"\n"crane3d.slew_start_deg" = 0.0\n')
     # radio profile: two motions (hoist, slew)
     ex = ex.replace("generic-radio-3x2", "generic-radio-2x2").replace("Radio, 3 motions, 2-step", "Radio, hoist and slew, 2-step")
     ex = ex.replace('bridge = "off"\n', 'slew = "off"\n').replace('trolley = "off"\n', "")
@@ -241,7 +357,9 @@ def main():
         nb.append(b)
     ex = ex_head + "".join(nb)
     (out / "example.toml").write_text(ex)
-    (out / "cabinet.toml").write_text((SRC / "cabinet.toml").read_text())
+    if readme:
+        (out / "README.md").write_text(readme)
+    (out / "cabinet.toml").write_text((SRC / "cabinet.toml").read_text() + "auto_entries = true\n")
     (out / "walkthroughs").mkdir()
     (out / "walkthroughs" / "radio-drive.json").write_text(json.dumps(walkthrough(), indent=2) + "\n")
     print("elements", len(els), "wires", len(wires), "strips", counts)

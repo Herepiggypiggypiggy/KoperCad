@@ -16,11 +16,31 @@ A simulation aid, not a safety function.
 
 A virtual radio (Simulate > Controller) is bound to the pins of the two receiver blocks; the drawn relays
 and contactors answer, the hoist and the slew move. The hoist motor `-M11` carries a hook load and the
-links to its main contactor, brake feed, limits and overload contact. The slew motor `-M21` carries an
-equivalent mass at the pitch circle of the slew ring (radius 1.0 m, about 50 t, from the inertia of the
-jib and the load at 6 m outreach) and its drive inputs, for Simulate > Drive run: the position in metres
-along that circle is the slew angle in radians. The mass, the gear ratio (150) and the end positions
-(plus and minus 4.5 m, about 258 degrees) are planning values and an estimate.
+links to its main contactor, brake feed, limits and overload contact.
+
+The slew is modelled in rotational numbers (Inspector, motor `-M21`, "Slew drive"): inertia about the
+slew axis 51 400 kg m² (jib 600 kg with its centre at 3 m, hoist and trolley 400 kg at 5 m, the 1 t load at
+6 m), slew ring pitch radius 0.9 m, pinion pitch radius 0.09 m, gear 120 from the motor to the pinion,
+bearing friction 150 N m, end limits at plus and minus 258 degrees. The engine runs it through its exact
+equivalent at the pitch circle of the ring (mass J / R², friction and wind force as torque over R, an
+angle as an arc), so the position in Drive run is metres along the ring: divide by 0.9 for radians. The
+numbers are checked against a hand calculation in `crates/novo-machine/tests/slew_axis.rs` (inertia on the
+motor shaft, friction torque, synchronous ring speed 7.5 degrees per second). They are planning values;
+no wind and no rope-induced load swing torque are in the run, the hook swing in the 3D picture is a
+pendulum model.
+
+The slew has a spring brake (`-Y21`, 40 N m on the motor shaft) on a rectifier `-G3` behind the contactor
+`-K27`; the drive's brake output R2 (a contact of `-U21`, page 5) closes `-K27`, so the brake opens when
+the drive runs and applies when it stops (a test shows the jib does not turn without that path). The
+hoist motor and the hoist brake reach the jib through the slip ring `-X5` on the slew column: cables
+`-W11` and `-W12` up to the ring, `-W13` and `-W14` on the jib. The slew end limits `-S21` and `-S22`
+stop the working sector, not the cable: the slip ring allows full turns.
+
+Simulate > Hoist in 3D shows the jib: mast on its foundation, slew ring, jib with counterweight, the
+hoist at its outreach, the hook and the load; it turns with the slew axis picked under "Slew driven by"
+(set in this example) and the two slew limits stand as flags on the foundation (red clockwise, amber the
+other way). The hook leans against the turn (pendulum). Not drawn: the jib's tie rod, the slew drive's
+real size, the wall.
 
 Safety: Check > Safety functions > From add-on set offers the crane safety set of this kit
 (emergency stop, hoist ultimate limits, brake monitoring, safe torque off, radio loss); its "Travel end limit" function is the one the slew end limits `-S21` and `-S22` stand for.
@@ -35,5 +55,5 @@ Parts: as in the crane cabinet example; the starter catalogue has no maker data 
 contactors, the pole-changing motor, the brake rectifier, the slew drive or the radio blocks.
 
 Limits: a model of the wiring and the mechanics for a lesson or a trial run, not a safety function.
-Masses, gear ratios, speeds and the 400 V / 10 kA supply are planning values. The 3D crane picture
-shows the hoist only; the slew has no picture yet.
+Masses, gear ratios, speeds and the 400 V / 10 kA supply are planning values. The plate is the
+smallest standard floor box the fit engine finds for these devices (fill 16 %, a warning, not an error).

@@ -585,7 +585,7 @@ impl DriveRun {
 pub(super) fn travel_ids(project: &Project) -> Vec<String> {
     project
         .devices()
-        .filter(|d| d.properties.contains_key(travel_spec::TRAVEL_KEY))
+        .filter(|d| travel_spec::is_axis(&|k| d.properties.contains_key(k)))
         .map(|d| d.tag.to_string())
         .collect()
 }
@@ -597,11 +597,17 @@ pub(super) fn travel_limits_of(project: &Project, tag: &str) -> Vec<(bool, f64)>
     let Some(device) = project.devices().find(|d| d.tag.to_string() == tag) else {
         return Vec::new();
     };
+    // A slewing axis gives its limits as angles: the overlay turns them into the arc at the ring.
+    let get = |key: &str| device.properties.get(key).map(|v: &Value| v.to_string());
+    let overlay = travel_spec::slew_overlay(&get)
+        .ok()
+        .flatten()
+        .unwrap_or_default();
     let text = |key: &str| {
-        device
-            .properties
+        overlay
             .get(key)
-            .map(|v: &Value| v.to_string())
+            .cloned()
+            .or_else(|| get(key))
             .filter(|t| !t.trim().is_empty())
     };
     let mut out = Vec::new();
@@ -619,13 +625,23 @@ pub(super) fn travel_limits_of(project: &Project, tag: &str) -> Vec<(bool, f64)>
     out
 }
 
+/// The pitch radius of the slew ring of a slewing axis, m; 1 for any other motor (the position of
+/// a travel axis is then the arc at a radius of one metre, never used as an angle).
+pub(super) fn slew_ring_m(project: &Project, tag: &str) -> f64 {
+    let Some(device) = project.devices().find(|d| d.tag.to_string() == tag) else {
+        return 1.0;
+    };
+    let get = |key: &str| device.properties.get(key).map(|v: &Value| v.to_string());
+    travel_spec::slew_ring_radius_m(&get).unwrap_or(1.0)
+}
+
 /// The travel axes of a project: every motor with a moving mass set. An axis whose numbers the
 /// engine refuses is reported and left out. The notes are what the motor fit assumed.
 pub(super) fn axes_of(project: &Project) -> (Vec<TravelModule>, Vec<(Level, String)>) {
     let mut modules = Vec::new();
     let mut notes = Vec::new();
     for device in project.devices() {
-        if !device.properties.contains_key(travel_spec::TRAVEL_KEY) {
+        if !travel_spec::is_axis(&|k| device.properties.contains_key(k)) {
             continue;
         }
         let tag = device.tag.to_string();
