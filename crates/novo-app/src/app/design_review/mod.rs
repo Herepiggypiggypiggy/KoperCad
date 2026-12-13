@@ -13,6 +13,9 @@ use novo_examples::defects::{self, DefectKind, Findings, Grade, Reported};
 
 use super::{Level, NovoApp};
 
+/// How a review project builds its clean example into a document.
+type Builder = Box<dyn Fn(&mut Document) -> Result<(), String>>;
+
 #[cfg(test)]
 mod tests;
 
@@ -372,34 +375,31 @@ impl NovoApp {
             return;
         };
         let id = entry.id.as_str();
-        let built_by: Option<(String, Box<dyn Fn(&mut Document) -> Result<(), String>>)> =
-            match &entry.addon {
-                None => novo_examples::registry()
-                    .into_iter()
-                    .find(|s| s.id == id)
-                    .map(|s| {
-                        let name = s.name.to_owned();
-                        let build: Box<dyn Fn(&mut Document) -> Result<(), String>> =
-                            Box::new(move |doc| (s.build)(doc));
-                        (name, build)
-                    }),
-                Some(_) => self
-                    .wb
-                    .addons
-                    .examples
-                    .iter()
-                    .find(|e| e.id == id)
-                    .map(|e| {
-                        let spec = e.spec.clone();
-                        let build: Box<dyn Fn(&mut Document) -> Result<(), String>> =
-                            Box::new(move |doc| {
-                                novo_examples::build::build_spec(doc, &spec)
-                                    .map(|_| ())
-                                    .map_err(|e| e.to_string())
-                            });
-                        (e.name.clone(), build)
-                    }),
-            };
+        let built_by: Option<(String, Builder)> = match &entry.addon {
+            None => novo_examples::registry()
+                .into_iter()
+                .find(|s| s.id == id)
+                .map(|s| {
+                    let name = s.name.to_owned();
+                    let build: Builder = Box::new(move |doc| (s.build)(doc));
+                    (name, build)
+                }),
+            Some(_) => self
+                .wb
+                .addons
+                .examples
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| {
+                    let spec = e.spec.clone();
+                    let build: Builder = Box::new(move |doc| {
+                        novo_examples::build::build_spec(doc, &spec)
+                            .map(|_| ())
+                            .map_err(|e| e.to_string())
+                    });
+                    (e.name.clone(), build)
+                }),
+        };
         let (Some(list), Some((spec_name, build))) = (defects_of(self, id), built_by) else {
             self.message(Level::Error, "That review project is not available");
             return;
