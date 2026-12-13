@@ -29,6 +29,16 @@ wait 90
 expect "Crane 1: Supply, main contactor and 48 V"
 shot opened
 check_layout
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+wait 6
+expect "Crane 1: Anti-collision, forward stops"
+shot anti-collision-page
+check_layout
 key ctrl+k
 wait 6
 text Safety functions

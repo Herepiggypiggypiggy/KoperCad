@@ -384,32 +384,32 @@ kind = "signal"
 [[page]]
 name = "1"
 title = "Crane 1: Supply, main contactor and 48 V"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB1"
 
 [[page]]
 name = "2"
 title = "Crane 1: Hoist: two-speed motor and brake"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB1"
 
 [[page]]
 name = "3"
 title = "Crane 1: Travel: bridge and crab drives"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB1"
 
 [[page]]
 name = "4"
 title = "Crane 1: Control 48 V: hoist"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB1"
 
 [[page]]
 name = "5"
 title = "Crane 1: Control 48 V: travel relays"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB1"
 
 [[page]]
 name = "6"
 title = "Crane 1: Drive commands"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB1"
 
 [[page]]
 name = "7"
@@ -419,32 +419,32 @@ structure = "=CRN+CAB1"
 [[page]]
 name = "8"
 title = "Crane 2: Supply, main contactor and 48 V"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB2"
 
 [[page]]
 name = "9"
 title = "Crane 2: Hoist: two-speed motor and brake"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB2"
 
 [[page]]
 name = "10"
 title = "Crane 2: Travel: bridge and crab drives"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB2"
 
 [[page]]
 name = "11"
 title = "Crane 2: Control 48 V: hoist"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB2"
 
 [[page]]
 name = "12"
 title = "Crane 2: Control 48 V: travel relays"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB2"
 
 [[page]]
 name = "13"
 title = "Crane 2: Drive commands"
-structure = "=CRN+CAB"
+structure = "=CRN+CAB2"
 
 [[page]]
 name = "14"

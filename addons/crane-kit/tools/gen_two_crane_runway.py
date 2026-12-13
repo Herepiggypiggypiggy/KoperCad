@@ -83,7 +83,7 @@ def clone(c, ex, dr, wr, dv, page_base):
     pages, pot, strips = [], [], []
     for p in ex["page"]:
         pages.append(dict(name=str(int(p["name"]) + page_base),
-                          title=f"Crane {c}: {p['title']}", structure=tags(p["structure"], c)))
+                          title=f"Crane {c}: {p['title']}", structure=p["structure"] + str(c)))
     for p in ex["potential"]:
         if p["name"] not in SHARED:
             pot.append(dict(name=net(p["name"], c), kind=p["kind"]))
