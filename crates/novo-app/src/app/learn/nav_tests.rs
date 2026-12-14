@@ -31,6 +31,20 @@ fn click(lv: &mut Lv, name: &str) {
     lv.click_screen(rect.center());
 }
 
+/// Clicks the lowest control with this name: the page's own button, not the
+/// top bar's chip of the same name.
+fn click_lowest(lv: &mut Lv, name: &str) {
+    lv.frames(2);
+    let rect = lv
+        .widgets()
+        .into_iter()
+        .filter(|(l, _)| plain(l) == name)
+        .map(|(_, r)| r)
+        .max_by(|a, b| a.center().y.total_cmp(&b.center().y))
+        .unwrap_or_else(|| panic!("no control named `{name}`"));
+    lv.click_screen(rect.center());
+}
+
 fn count(names: &[String], label: &str) -> usize {
     names.iter().filter(|n| n.as_str() == label).count()
 }
@@ -60,7 +74,8 @@ fn the_learn_space_has_one_way_home_on_the_lists_and_none_on_the_tiles() {
     assert_eq!(count(&n, "home"), 0, "{n:?}");
     open_window(&mut lv, None, Some(track));
     let n = names(&mut lv);
-    assert_eq!(count(&n, "home"), 1, "{n:?}");
+    // The top bar's chip and the page's one way back.
+    assert_eq!(count(&n, "learn"), 2, "{n:?}");
     assert!(
         !n.iter().any(|l| l.contains("back to home")),
         "no second way home: {n:?}"
@@ -147,8 +162,8 @@ fn all_lessons_opens_the_lists_and_home_returns_to_the_tiles() {
     click(&mut lv, "all lessons");
     assert!(lv.d.app.learn.all_lessons);
     let n = names(&mut lv);
-    assert_eq!(count(&n, "home"), 1, "{n:?}");
-    click(&mut lv, "home");
+    assert_eq!(count(&n, "learn"), 2, "{n:?}");
+    click_lowest(&mut lv, "learn");
     assert!(!lv.d.app.learn.all_lessons);
     assert!(lv.d.app.learn.window);
 }

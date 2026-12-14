@@ -238,16 +238,14 @@ impl NovoApp {
                         Page::Level(id) => self.space_level(ui, id, &metal, &mut start),
                         Page::Course(id) => self.space_course(ui, id, &metal, &mut start),
                         Page::All => {
-                            let height = ui.available_height();
-                            ui.allocate_ui(egui::vec2(ui.available_width(), height), |ui| {
-                                self.suite_body(
-                                    ui,
-                                    first_frame,
-                                    &mut start,
-                                    &mut reload,
-                                    &mut reset,
-                                );
-                            });
+                            self.space_all(
+                                ui,
+                                &metal,
+                                first_frame,
+                                &mut start,
+                                &mut reload,
+                                &mut reset,
+                            );
                         }
                     }
                 });
