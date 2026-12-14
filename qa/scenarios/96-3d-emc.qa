@@ -1,5 +1,6 @@
 @title 3D view: EMC view of the drive example (classes, keep-clear bands, hot spots, card, legend, light look)
 @area 3D
+@sizes 1366x768
 # View > EMC view (or the EMC button in the 3D toolbar): coloured cable classes, keep-clear bands, numbered hot spots and the card.
 key ctrl+k
 wait 6
@@ -14,12 +15,13 @@ click 24 464
 wait 30
 shot emc-overview
 check_layout
+# The list shows the worst first and lays out only the rows in view: scroll to the finding.
+scroll 860 480 -2100
+wait 40
 click_text "Drive without filter" #1
 wait 15
 shot emc-card
 check_layout
-click_text "Exposure map" #1
-wait 15
 shot emc-exposure
 check_layout
 key ctrl+k

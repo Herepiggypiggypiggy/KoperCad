@@ -29,14 +29,15 @@ impl NovoApp {
         if !self.modal_open() {
             self.clipboard_events(&ctx);
         }
+        // The controller's keys are read before the shell's key commands, which would take the
+        // press (Space, W, S, the arrows) out of the input first.
+        if !self.modal_open() {
+            self.controller_keys_early(&ctx);
+        }
         let mut commands = if self.modal_open() {
-            // The place key pressed again over its own wheel swaps it for
-            // the part search; every other key waits for the wheel.
-            if self.wheel_place_press(&ctx) {
-                vec!["tool.place"]
-            } else {
-                Vec::new()
-            }
+            // While the wheel is up no key opens the place menu: the two
+            // are never open together, so every key waits for the wheel.
+            Vec::new()
         } else {
             self.key_commands(&ctx)
         };
@@ -230,6 +231,7 @@ impl NovoApp {
             }
         }
         self.sync_commissioning_workspace();
+        self.open_strip_for_clicked_terminal(ui.ctx());
         self.drawer(ui);
         // Panels the person docked at an edge of the canvas take their strip here, so
         // the canvas is what is left.
@@ -403,7 +405,6 @@ impl NovoApp {
         self.company_pin_offer_dialog(&ctx);
         self.describe_recipes_dialog(&ctx);
         self.project_settings_dialog(&ctx);
-        self.crane_options_dialog(&ctx);
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
@@ -413,6 +414,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.terminal_config_window(&ctx);
         self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
@@ -427,6 +429,7 @@ impl NovoApp {
         self.controller_import_dialog(&ctx);
         self.addons_windows(&ctx);
         self.poll_dwg(&ctx);
+        self.example_job_overlay(&ctx);
         self.protection_window(&ctx);
         self.faults_window(&ctx);
         self.hoist_window(&ctx);
@@ -437,6 +440,7 @@ impl NovoApp {
         self.motor_freq_window(&ctx);
         self.add_fault_window(&ctx);
         self.calculations_window(&ctx);
+        self.design_review_window(&ctx);
         self.electrical_window(&ctx);
         self.safety_window(&ctx);
         self.risk_window(&ctx);
@@ -459,6 +463,7 @@ impl NovoApp {
         }
         self.place_hold_tick(&ctx);
         self.place_wheel(&ctx);
+        self.keep_wheel_and_place_menu_apart();
 
         for action in picked {
             self.run(&ctx, action);

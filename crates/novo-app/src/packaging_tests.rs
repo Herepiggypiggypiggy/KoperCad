@@ -271,3 +271,42 @@ fn no_script_line_starts_with_a_hash_that_is_not_a_preprocessor_directive() {
         }
     }
 }
+
+#[test]
+fn the_launcher_replaces_itself_and_never_fails_silently() {
+    // A launcher copy from October kept looking for novoelectric.exe after the rename and
+    // failed with a blank icon. The launcher now refreshes itself and the shortcuts, and every
+    // failure to start shows a message box.
+    let run = repo_file("scripts/run-latest.ps1");
+    let code = code_of(&run);
+    assert!(code.contains("$LauncherVersion = "));
+    assert!(code.contains("function Update-Launcher"));
+    assert!(code.contains("function Update-Shortcuts"));
+    assert!(code.contains("$ReleaseUrl/run-latest.ps1"));
+    // Both exe names, and a message instead of a silent exit when neither exists.
+    assert!(code.contains("'kopercad.exe', 'novoelectric.exe'"));
+    assert!(code.contains("neither kopercad.exe nor novoelectric.exe"));
+    let start = code
+        .find("Start-Process -FilePath $exe")
+        .expect("starts the exe");
+    assert!(
+        code[start..].contains("catch"),
+        "a failed start must be reported"
+    );
+    // A downloaded launcher must parse before it replaces the working one, and the running
+    // file is replaced last.
+    assert!(code.contains("Parser]::ParseFile"));
+    let builder = code
+        .find("Copy-Item -Force $newBuilder")
+        .expect("copies the builder");
+    let launcher = code
+        .find("Copy-Item -Force $newLauncher")
+        .expect("copies the launcher");
+    assert!(builder < launcher);
+    // The installer script reuses the launcher's shortcut code (one implementation).
+    let install = repo_file("scripts/install-desktop-shortcut.ps1");
+    assert!(install.contains("-RefreshShortcutsOnly"));
+    // The release carries both files the launcher fetches.
+    let workflow = repo_file(".github/workflows/experimental.yml");
+    assert!(workflow.contains("out/run-latest.ps1") && workflow.contains("out/build-local.ps1"));
+}

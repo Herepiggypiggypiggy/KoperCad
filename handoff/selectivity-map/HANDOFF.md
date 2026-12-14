@@ -5,3 +5,5 @@ Starter row: `starter_rows(study, project)`; SCPD = a non-relay protective devic
 Where users find it: Protection window (View menu or Ctrl+K "Protection") > Map tab; Issues list rows "Starter coordination".
 Traps: `ProblemKind::ALL` array length is hard coded (86 now); the new `ProjectDevice.pass_ids` field must be set by any constructor; the existing Selectivity tab (neighbour pairs, findings) is unchanged.
 Resume: `cargo test -p novo-checks --test selectivity_map`; `cargo test -p novo-app protection`.
+
+Follow-up (pair data): maker tables live on parts, see ROADMAP.md and docs/PROTECTION.md "Maker pair data on the parts and in files". `Device.name` in the engine is now the type designation, so messages that print it (back-up text) show the order number. Fixture `qa/fixtures/pair-data.kopercad` is built by `cargo run -p novo-tests --example pair_data_fixture -- qa/fixtures`; adding a fixture shifts the hostile_inputs seeds (see memory hostile-inputs-fixture-seeds).

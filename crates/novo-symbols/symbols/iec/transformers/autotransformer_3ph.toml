@@ -1,0 +1,39 @@
+format = 1
+id = "iec/transformers/autotransformer_3ph"
+name = "Three-phase autotransformer"
+description = "Three-phase autotransformer with a tap: line side on top, tap side below, star point inside."
+standard = "IEC 60617"
+category = "transformers"
+function = "transformer.3ph"
+keywords = ["autotransformer", "auto transformer", "korndorfer", "3 phase", "tap", "reduced voltage start"]
+aliases = ["atr3"]
+
+connections = [
+  { id = "1U", at = [0, 0], dir = "up" },
+  { id = "1V", at = [8, 0], dir = "up" },
+  { id = "1W", at = [16, 0], dir = "up" },
+  { id = "2U", at = [0, 40], dir = "down" },
+  { id = "2V", at = [8, 40], dir = "down" },
+  { id = "2W", at = [16, 40], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-3, 20], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 10] },
+  { kind = "line", from = [0, 30], to = [0, 40] },
+  { kind = "line", from = [8, 0], to = [8, 8.5] },
+  { kind = "line", from = [8, 31.5], to = [8, 40] },
+  { kind = "line", from = [16, 0], to = [16, 10] },
+  { kind = "line", from = [16, 30], to = [16, 40] },
+  { kind = "circle", center = [8, 20], r = 11.5 },
+  { kind = "line", from = [1, 28], to = [15, 12] },
+  { kind = "line", from = [11.5, 12], to = [15, 12] },
+  { kind = "line", from = [15, 12], to = [15, 15.5] },
+]
+
+[behavior]
+kind = "transformer"
+ports = [["1U", "1V", "1W"], ["2U", "2V", "2W"]]

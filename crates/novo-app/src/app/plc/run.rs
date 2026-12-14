@@ -134,13 +134,18 @@ impl PlcRun {
         manual: &PoleState,
         forced: &BTreeSet<SymbolId>,
         dt: f64,
+        faults: &novo_sim::Faults,
     ) -> Option<Settled> {
         let looped = self.looped.as_mut()?;
         looped.bench.clear_overrides();
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
         }
-        Some(looped.step(project, netlist, manual, forced, dt).clone())
+        Some(
+            looped
+                .step_faulted(project, netlist, manual, forced, dt, faults)
+                .clone(),
+        )
     }
 
     /// Wires the running program to the drawing again when the drawing
@@ -524,6 +529,9 @@ mod tests {
                 let di0 = put(tx, "iec/plc/digital_input", 40.0, 1, dev(card))?;
                 let di1 = put(tx, "iec/plc/digital_input", 50.0, 1, dev(card))?;
                 let dq0 = put(tx, "iec/plc/digital_output", 60.0, 1, dev(card))?;
+                for (s, n) in [(di0, "I0.0"), (di1, "I0.1"), (dq0, "Q0.0")] {
+                    tx.update::<novo_core::SymbolInstance>(s, |sym| sym.pins[0].name = n.into())?;
+                }
                 for (s, n) in [(di0, "DI 0"), (di1, "DI 1"), (dq0, "DQ 0")] {
                     tx.set_property(s, CHANNEL, Some(novo_core::Value::from(n)))?;
                 }
@@ -550,7 +558,14 @@ mod tests {
         let netlist = project.netlist();
         let mut last = None;
         for _ in 0..(seconds / 0.02).round() as usize {
-            last = plc.step(project, &netlist, hand, &BTreeSet::new(), 0.02);
+            last = plc.step(
+                project,
+                &netlist,
+                hand,
+                &BTreeSet::new(),
+                0.02,
+                &novo_sim::Faults::default(),
+            );
         }
         last.expect("the program is running")
     }
@@ -581,6 +596,46 @@ mod tests {
         );
         hand.set_all(project, p.stop, false);
         assert!(!scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+    }
+
+    #[test]
+    fn a_dead_input_channel_hides_the_button_from_the_running_program() {
+        use novo_sim::inject::{Defect, DefectSet};
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        let tag = project
+            .devices()
+            .find(|d| {
+                !project.symbols_of_device(d.id).is_empty() && d.tag.to_string().contains("A")
+            })
+            .map(|d| d.tag.to_string())
+            .expect("the card");
+        let mut set = DefectSet::new();
+        set.inject(Defect::PlcInputDead {
+            at: format!("{tag}:I0.0"),
+        });
+        let prepared = set.prepare(project);
+        assert!(prepared.problems.is_empty(), "{:?}", prepared.problems);
+        let mut hand = PoleState::all_open();
+        hand.set_all(project, p.stop, true);
+        hand.set_all(project, p.start, true);
+        let mut last = None;
+        for _ in 0..10 {
+            last = plc.step(
+                project,
+                prepared.netlist(),
+                &hand,
+                &BTreeSet::new(),
+                0.02,
+                prepared.faults(),
+            );
+        }
+        assert!(!last.unwrap().energized.contains(&p.coil));
     }
 
     #[test]

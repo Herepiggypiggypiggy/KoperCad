@@ -1,0 +1,18 @@
+@title Handover package: file 12, the safety documentation, is written when safety functions exist
+@area Reports
+# Guard for PR 2672: on main the handover folder has no file 12.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Export handover package
+wait 4
+key Enter
+wait 20
+expect "The design still has open problems"
+click_text "Hand over anyway"
+wait 40
+shot handover-done
+expect_file "~/Documents/KoperCAD/*/12 Safety documentation.pdf" 3000
+keep_file "~/Documents/KoperCAD/*/12 Safety documentation.pdf"
+keep_file "~/Documents/KoperCAD/*/0 Contents.pdf"

@@ -1,0 +1,25 @@
+@title Design review: Learn footer button opens the window, a flawed project opens, findings are graded (1920)
+@area Learn
+@sizes 1920x1080
+# P7 follow-up: the in-app side of the planted-defect projects (docs/learning/PIPELINE.md s9, P7).
+click_text "Learn…"
+wait 15
+click_text "Design review"
+wait 10
+expect "Open flawed project"
+shot review-open
+check_layout
+click_text "Open flawed project"
+wait 20
+expect "6 planted defects"
+click_text "" TextInput #2
+text "-X1"
+wait 2
+click_text "Add"
+wait 3
+click_text "Grade"
+wait 5
+expect "Found 1 of 6"
+expect "false 0"
+shot review-graded
+check_layout

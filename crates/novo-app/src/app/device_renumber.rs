@@ -126,7 +126,8 @@ impl NovoApp {
         super::panel::dialog(ctx, "Renumber devices", [420.0, 0.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.weak(
+                crate::app::window_help::add(
+                    ui.ctx(),
                     "Numbers each letter code from 1 in reading order: page, column, top to \
 bottom. Numbers used outside the scope are skipped. Terminal strips keep their tags.",
                 );

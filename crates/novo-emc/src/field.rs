@@ -325,6 +325,20 @@ pub fn sources(
 ) -> Vec<Source> {
     let by_run: HashMap<u64, &Run> = input.runs.iter().map(|r| (r.id, r)).collect();
     let laid = laid_paths(input);
+    sources_in(&by_run, &laid, currents.iter(), height_mm, image, keep)
+}
+
+/// [`sources`] with the run table and the laid paths made once by the
+/// caller: a rule that asks for the sources of every wire in turn would
+/// otherwise rebuild both for each one.
+fn sources_in<'c>(
+    by_run: &HashMap<u64, &Run>,
+    laid: &HashMap<u64, Vec<P>>,
+    currents: impl Iterator<Item = &'c Current>,
+    height_mm: f64,
+    image: bool,
+    keep: impl Fn(&Run) -> bool,
+) -> Vec<Source> {
     let mut out = Vec::new();
     let z = mm_to_m(height_mm);
     for c in currents {
@@ -407,15 +421,58 @@ pub fn map(input: &Input, setup: &FieldSetup, plate: u64, size: (f64, f64)) -> O
     let ny = ((size.1 / cell).ceil() as usize).max(1);
     let z = mm_to_m(setup.params.slice_mm);
     let r_min = 0.001;
+    // Rows are independent: every cell sums every source, which on a big
+    // plate is the slowest thing the picture does. A few threads take rows in
+    // turn; the rows are joined back in order.
+    let row = |j: usize| -> Vec<f32> {
+        (0..nx)
+            .map(|i| {
+                let (x, y) = ((i as f64 + 0.5) * cell, (j as f64 + 0.5) * cell);
+                (b_rms([mm_to_m(x), mm_to_m(y), z], &srcs, r_min) * 1.0e6) as f32
+            })
+            .collect()
+    };
+    let workers = std::thread::available_parallelism()
+        .map_or(1, std::num::NonZeroUsize::get)
+        .min(8)
+        .min(ny);
+    let rows: Vec<Vec<f32>> = if workers <= 1 || nx * ny * srcs.len() < 200_000 {
+        (0..ny).map(row).collect()
+    } else {
+        let mut slots: Vec<Option<Vec<f32>>> = vec![None; ny];
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let done: Vec<Vec<(usize, Vec<f32>)>> = std::thread::scope(|sc| {
+            let handles: Vec<_> = (0..workers)
+                .map(|_| {
+                    sc.spawn(|| {
+                        let mut mine = Vec::new();
+                        loop {
+                            let j = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            if j >= ny {
+                                break mine;
+                            }
+                            mine.push((j, row(j)));
+                        }
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| h.join().expect("a field row worker panicked"))
+                .collect()
+        });
+        for (j, r) in done.into_iter().flatten() {
+            slots[j] = Some(r);
+        }
+        slots.into_iter().map(Option::unwrap_or_default).collect()
+    };
     let mut b_ut = Vec::with_capacity(nx * ny);
     let (mut peak, mut peak_at) = (0.0f32, (0.0, 0.0));
-    for j in 0..ny {
-        for i in 0..nx {
-            let (x, y) = ((i as f64 + 0.5) * cell, (j as f64 + 0.5) * cell);
-            let v = (b_rms([mm_to_m(x), mm_to_m(y), z], &srcs, r_min) * 1.0e6) as f32;
+    for (j, row) in rows.into_iter().enumerate() {
+        for (i, v) in row.into_iter().enumerate() {
             if v > peak {
                 peak = v;
-                peak_at = (x, y);
+                peak_at = ((i as f64 + 0.5) * cell, (j as f64 + 0.5) * cell);
             }
             b_ut.push(v);
         }
@@ -747,7 +804,14 @@ fn device_field(
         .iter()
         .filter(|c| by_run.get(&c.run).is_some_and(|r| r.plate == Some(plate)))
         .map(|c| {
-            let one = sources(input, &[(*c).clone()], height, fp.image(), |_| true);
+            let one = sources_in(
+                &cx.by_run,
+                &cx.laid,
+                std::iter::once(*c),
+                height,
+                fp.image(),
+                |_| true,
+            );
             let v = b_rms(
                 [mm_to_m(at.0), mm_to_m(at.1), mm_to_m(fp.slice_mm)],
                 &one,
@@ -831,17 +895,42 @@ fn induced_in_run(
     let plate = v.plate.expect("filtered");
     let not_self =
         |r: &Run| r.id != v.id && Some(r.id) != partner.map(|p| p.id) && r.plate == Some(plate);
-    let owned = live_as_owned(live);
-    let line_src = sources(input, &owned, height, fp.image(), not_self);
-    let edge_src = sources(input, &owned, height, true, |r| {
-        not_self(r) && r.class == EmcClass::Motor
-    });
-    if line_src.is_empty() {
+    // The flux of every wire beside the signal run, one wire at a time: the
+    // total is their sum (the flux is linear in the currents), and the
+    // largest one names the wire to blame, so each is integrated once.
+    let ring = ring(v, partner, laid, height);
+    let (mut fr, mut fi) = (0.0, 0.0);
+    let mut any = false;
+    let mut best: Option<(u64, f64)> = None;
+    for c in live
+        .iter()
+        .filter(|c| by_run.get(&c.run).is_some_and(|r| not_self(r)))
+    {
+        let one = sources_in(
+            by_run,
+            laid,
+            std::iter::once(*c),
+            height,
+            fp.image(),
+            |_| true,
+        );
+        if one.is_empty() {
+            continue;
+        }
+        any = true;
+        let (a, b) = flux(&ring, &one, r_min);
+        fr += a;
+        fi += b;
+        let mag = (a * a + b * b).sqrt();
+        if best.is_none_or(|t| mag.total_cmp(&t.1).is_ge()) {
+            best = Some((c.run, mag));
+        }
+    }
+    if !any {
         return;
     }
-    let ring = ring(v, partner, laid, height);
+    let top = best.map(|t| t.0);
     let twist = if v.twisted { fp.twist_factor } else { 1.0 };
-    let (fr, fi) = flux(&ring, &line_src, r_min);
     let v_line = induced_v((fr * fr + fi * fi).sqrt() * twist, fp.hz) * 1000.0;
     let i_max = live
         .iter()
@@ -852,24 +941,20 @@ fn induced_in_run(
         })
         .map(|c| c.amps)
         .fold(0.0, f64::max);
-    let v_edge = if i_max > 0.0 && !edge_src.is_empty() {
-        let (er, ei) = flux(&ring, &edge_src, r_min);
-        // Flux per ampere of the largest conductor, times the step rate.
-        (er * er + ei * ei).sqrt() / i_max * twist * input.params.didt_a_per_us * 1.0e6 * 1000.0
+    let v_edge = if i_max > 0.0 {
+        let edge_src = sources_in(by_run, laid, live.iter().copied(), height, true, |r| {
+            not_self(r) && r.class == EmcClass::Motor
+        });
+        if edge_src.is_empty() {
+            0.0
+        } else {
+            let (er, ei) = flux(&ring, &edge_src, r_min);
+            // Flux per ampere of the largest conductor, times the step rate.
+            (er * er + ei * ei).sqrt() / i_max * twist * input.params.didt_a_per_us * 1.0e6 * 1000.0
+        }
     } else {
         0.0
     };
-    // The biggest single contributor, for the name and the nearest approach.
-    let top = live
-        .iter()
-        .filter(|c| by_run.get(&c.run).is_some_and(|r| not_self(r)))
-        .map(|c| {
-            let one = sources(input, &[(*c).clone()], height, fp.image(), |_| true);
-            let (a, b) = flux(&ring, &one, r_min);
-            (c.run, (a * a + b * b).sqrt())
-        })
-        .max_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|t| t.0);
     let limit = fp.induced_limit_mv / v.class.sensitivity().max(0.1);
     summary.victims.push(VictimRow {
         run: v.id,
@@ -1008,10 +1093,6 @@ fn rule_status(
 
 fn limit_text(limit: f64) -> String {
     fmt_mv(limit)
-}
-
-fn live_as_owned(live: &[&Current]) -> Vec<Current> {
-    live.iter().map(|c| (*c).clone()).collect()
 }
 
 /// The field of the stated currents on one plate, ready to be read at any

@@ -23,6 +23,7 @@ use novo_sim::cog::{
 };
 
 use super::{Level, NovoApp};
+use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section, switch};
 
 /// The cogs that ship with the program, as `(file, program file, texts)`.
 const EXAMPLES: [(&str, &str, &str, &str); 5] = [
@@ -63,7 +64,24 @@ pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
 }
 
-/// A copy runs when it is the one in the person's own cogs folder or they allowed it.
+/// True when the copy is byte for byte one of the cogs that ship with the program (the shipped
+/// examples carry these), so it needs no allowance. Any other text, however similar, does.
+fn is_shipped(cog: &Cog) -> bool {
+    use sha2::{Digest, Sha256};
+    // Line ends do not matter: a Windows checkout may turn the shipped texts into CRLF.
+    let id = |toml: &str, st: &str| -> String {
+        let mut h = Sha256::new();
+        h.update(toml.replace("\r\n", "\n").as_bytes());
+        h.update([0u8]);
+        h.update(st.replace("\r\n", "\n").as_bytes());
+        h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    };
+    let this = id(&cog.toml, &cog.st);
+    EXAMPLES.iter().any(|(_, _, toml, st)| id(toml, st) == this)
+}
+
+/// A copy runs when it is the one in the person's own cogs folder, it ships with the program,
+/// or they allowed it.
 fn trusted(
     library: &[(String, Result<Cog, CogError>)],
     allowed: &std::collections::BTreeSet<String>,
@@ -71,6 +89,7 @@ fn trusted(
     cog: &Cog,
 ) -> bool {
     allowed.contains(&trust_id(cog))
+        || is_shipped(cog)
         || library
             .iter()
             .any(|(n, r)| n == file && r.as_ref().is_ok_and(|c| trust_id(c) == trust_id(cog)))
@@ -124,6 +143,8 @@ pub(crate) struct CogsLive {
     allowed: std::collections::BTreeSet<String>,
     /// Cogs that came with the open project and have not been allowed yet: file, digest, summary.
     pending: Vec<(String, String, String)>,
+    /// Display section: hide the variables line under each running cog.
+    hide_variables: bool,
 }
 
 /// The file in the cogs folder that remembers which embedded copies were allowed.
@@ -344,6 +365,43 @@ impl NovoApp {
         self.wb.live.cogs.reload();
     }
 
+    /// Adds the cogs of the running add-ons to the library folder. A cog that is already there
+    /// stays as it is. They come with the usual Allow step, like any cog that is not shipped.
+    fn cogs_add_from_addons(&mut self) {
+        let Some(folder) = cog_folder() else {
+            self.wb.live.cogs.note = "No folder for cogs on this computer".into();
+            return;
+        };
+        let (mut written, mut kept) = (0, 0);
+        let mut names: Vec<String> = Vec::new();
+        for c in self.wb.addons.cogs.clone() {
+            if !names.contains(&c.addon_name) {
+                names.push(c.addon_name.clone());
+            }
+            if folder.join(&c.file).exists() {
+                kept += 1;
+            } else if let Ok(cog) = Cog::from_texts(&c.file, &c.toml, &c.st) {
+                match write_cog(&folder, &cog) {
+                    Ok(()) => written += 1,
+                    Err(e) => {
+                        self.wb.live.cogs.note = clean(&format!("{}: {e}", c.file));
+                        return;
+                    }
+                }
+            }
+        }
+        let noun = if written == 1 { "cog" } else { "cogs" };
+        self.wb.live.cogs.note = if kept == 0 {
+            format!("{written} {noun} added from {}", names.join(", "))
+        } else {
+            format!(
+                "{written} {noun} added from {}, {kept} already there",
+                names.join(", ")
+            )
+        };
+        self.wb.live.cogs.reload();
+    }
+
     /// Picks a `.cog.toml` and copies it with its program into the library.
     fn cogs_import(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -453,11 +511,14 @@ impl NovoApp {
         let live_on = self.wb.live.on;
         let mut open = true;
         let mut do_examples = false;
+        let mut do_addon_cogs = false;
+        let addon_cog_count = self.wb.addons.cogs.len();
         let mut do_import = false;
         let mut do_folder = false;
         let mut do_live = false;
         let mut assign: Option<Option<String>> = None;
         let mut allow: Option<String> = None;
+        let mut hide_variables = self.wb.live.cogs.hide_variables;
         let cogs = &self.wb.live.cogs;
         let folder_text = cogs
             .folder
@@ -472,88 +533,130 @@ impl NovoApp {
                     ui.ctx(),
                     "A cog says how a device behaves in the live view: a .cog.toml file binds its terminals to a Structured Text program. Devices that share behaviour share one file. Select a device, press Use on a cog, then run live.",
                 );
-                ui.horizontal(|ui| {
-                    if ui.button("Import…").clicked() {
-                        do_import = true;
-                    }
-                    if ui.button("Add examples").clicked() {
-                        do_examples = true;
-                    }
-                    if ui.button("Open folder").clicked() {
-                        do_folder = true;
-                    }
-                    if !live_on && ui.button("Run live").clicked() {
-                        do_live = true;
-                    }
-                });
-                ui.weak(&folder_text);
-                if !cogs.note.is_empty() {
-                    ui.label(&cogs.note);
-                }
-                for (file, id, what) in &cogs.pending {
+                // While live runs, Setup starts folded (its own fold state) so the monitor in Result is in
+                // view in the docked window; it can be opened by hand.
+                let fold = if live_on { "cogs_live" } else { "cogs" };
+                sim_section(ui, fold, SimSection::Setup, !live_on, |ui| {
                     ui.horizontal(|ui| {
-                        ui.colored_label(
-                            ui.visuals().warn_fg_color,
-                            format!("Came with this project: {} ({what})", cog_title(file)),
-                        );
-                        if ui.button("Allow").clicked() {
-                            allow = Some(id.clone());
+                        if ui.button("Import…").clicked() {
+                            do_import = true;
+                        }
+                        if ui.button("Add examples").clicked() {
+                            do_examples = true;
+                        }
+                        if addon_cog_count > 0
+                            && ui
+                                .button("Add from add-ons")
+                                .on_hover_text("Copies the cogs of your add-ons into the library")
+                                .clicked()
+                        {
+                            do_addon_cogs = true;
+                        }
+                        if ui
+                            .button("Open folder")
+                            .on_hover_text(&folder_text)
+                            .clicked()
+                        {
+                            do_folder = true;
                         }
                     });
-                }
-                ui.separator();
-                match (&tag_of, &current_of) {
-                    (Some(tag), Some(file)) => {
+                    if !cogs.note.is_empty() {
+                        ui.label(&cogs.note);
+                    }
+                    for (file, id, what) in &cogs.pending {
                         ui.horizontal(|ui| {
-                            ui.label(format!("{tag}: Cog: {}", cog_title(file)));
-                            if ui.button("Remove").clicked() {
-                                assign = Some(None);
+                            ui.colored_label(
+                                ui.visuals().warn_fg_color,
+                                format!("Came with this project: {} ({what})", cog_title(file)),
+                            );
+                            if ui.button("Allow").clicked() {
+                                allow = Some(id.clone());
                             }
                         });
-                        if let Some(warning) = cogs.provenance(file) {
-                            ui.colored_label(ui.visuals().warn_fg_color, warning);
-                        }
                     }
-                    (Some(tag), None) => {
-                        ui.label(format!("{tag}: no cog"));
-                    }
-                    _ => {
-                        ui.weak("Select a device");
-                    }
-                }
-                ui.add_space(4.0);
-                egui::ScrollArea::vertical()
-                    .id_salt("cogs_library")
-                    .max_height(170.0)
-                    .show(ui, |ui| {
-                        if cogs.library.is_empty() {
-                            ui.weak("No cogs yet: Add examples or Import");
-                        }
-                        for (file, result) in &cogs.library {
+                    ui.separator();
+                    match (&tag_of, &current_of) {
+                        (Some(tag), Some(file)) => {
                             ui.horizontal(|ui| {
-                                ui.label(cog_title(file));
-                                match result {
-                                    Ok(_) => {
-                                        if ui
-                                            .add_enabled(
-                                                selected.is_some(),
-                                                egui::Button::new("Use"),
-                                            )
-                                            .clicked()
-                                        {
-                                            assign = Some(Some(file.clone()));
-                                        }
-                                    }
-                                    Err(e) => {
-                                        ui.colored_label(ui.visuals().error_fg_color, e.to_string());
-                                    }
+                                ui.label(format!("{tag}: Cog: {}", cog_title(file)));
+                                if ui.button("Remove").clicked() {
+                                    assign = Some(None);
                                 }
                             });
+                            if let Some(warning) = cogs.provenance(file) {
+                                ui.colored_label(ui.visuals().warn_fg_color, warning);
+                            }
                         }
-                    });
-                ui.separator();
-                monitor(ui, cogs, &tags);
+                        (Some(tag), None) => {
+                            ui.label(format!("{tag}: no cog"));
+                        }
+                        _ => {
+                            ui.weak("Select a device");
+                        }
+                    }
+                    ui.add_space(4.0);
+                    // Open while the selected device has no cog (the next step is to pick one),
+                    // folded once it has, so Run stays in reach in a docked window.
+                    let assigned = current_of.is_some();
+                    let mut list = |ui: &mut egui::Ui| {
+                        egui::ScrollArea::vertical()
+                            .id_salt("cogs_library")
+                            .max_height(170.0)
+                            .show(ui, |ui| {
+                                if cogs.library.is_empty() {
+                                    ui.weak("No cogs yet: Add examples or Import");
+                                }
+                                for (file, result) in &cogs.library {
+                                    ui.horizontal(|ui| {
+                                        ui.label(cog_title(file));
+                                        match result {
+                                            Ok(_) => {
+                                                if ui
+                                                    .add_enabled(
+                                                        selected.is_some(),
+                                                        egui::Button::new("Use"),
+                                                    )
+                                                    .clicked()
+                                                {
+                                                    assign = Some(Some(file.clone()));
+                                                }
+                                            }
+                                            Err(e) => {
+                                                ui.colored_label(ui.visuals().error_fg_color, e.to_string());
+                                            }
+                                        }
+                                    });
+                                }
+                            });
+                    };
+                    if assigned {
+                        egui::CollapsingHeader::new("Library")
+                            .id_salt(("cogs_library_fold", fold))
+                            .default_open(false)
+                            .show(ui, list);
+                    } else {
+                        list(ui);
+                    }
+                });
+                sim_section(ui, fold, SimSection::Run, true, |ui| {
+                    let state = if live_on {
+                        SimRunState::Continuous { caption: "Live is on" }
+                    } else {
+                        SimRunState::Idle
+                    };
+                    let out = sim_run_bar(ui, "Run live", None, None, state);
+                    do_live |= out.run || out.cancel;
+                });
+                sim_section(ui, fold, SimSection::Result, true, |ui| {
+                    monitor(ui, cogs, &tags, hide_variables);
+                });
+                sim_section(ui, fold, SimSection::Display, true, |ui| {
+                    let mut variables = !hide_variables;
+                    switch(ui, &mut variables, "Variables under each cog");
+                    hide_variables = !variables;
+                });
             });
+        self.wb.live.cogs.hide_variables = hide_variables;
         if !open {
             self.wb.live.cogs.window = false;
         }
@@ -563,6 +666,9 @@ impl NovoApp {
         if do_examples {
             self.cogs_add_examples();
         }
+        if do_addon_cogs {
+            self.cogs_add_from_addons();
+        }
         if do_import {
             self.cogs_import();
         }
@@ -570,7 +676,7 @@ impl NovoApp {
             let _ = std::fs::create_dir_all(&folder);
             let _ = open_folder(&folder);
         }
-        if do_live && !self.wb.live.on {
+        if do_live {
             self.toggle_live();
         }
         if let (Some(change), Some(device)) = (assign, selected) {
@@ -594,6 +700,7 @@ fn monitor(
     ui: &mut egui::Ui,
     cogs: &CogsLive,
     tags: &std::collections::BTreeMap<DeviceId, String>,
+    hide_variables: bool,
 ) {
     let bench = &cogs.bench;
     let issues = bench.issues();
@@ -628,7 +735,7 @@ fn monitor(
                 };
                 ui.label(format!("in   {}", bits(&m.inputs)));
                 ui.label(format!("out  {}", bits(&m.outputs)));
-                if !m.variables.is_empty() {
+                if !hide_variables && !m.variables.is_empty() {
                     ui.weak(
                         m.variables
                             .iter()

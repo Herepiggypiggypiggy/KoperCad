@@ -81,8 +81,23 @@ pub struct Symbol {
     pub bridges: Vec<Vec<String>>,
     /// The artwork, drawn in order.
     pub graphics: Vec<Graphic>,
+    /// Colours for runs of the artwork, such as the levels of a potential
+    /// stack. Everything not covered is drawn in the symbol ink.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tints: Vec<Tint>,
     /// The behavior slot read by the simulation engine.
     pub behavior: Behavior,
+}
+
+/// A colour for the graphics `from..to` (indices into `graphics`, `to`
+/// excluded). The format stays version 1: the field is optional.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tint {
+    pub from: usize,
+    pub to: usize,
+    /// `[r, g, b]`.
+    pub color: [u8; 3],
 }
 
 /// An electrical connection point.

@@ -414,7 +414,50 @@ pub enum Block {
         page: String,
         strip: String,
         mm2: f64,
+        /// The section (`+CAB2`) the supply sits in; the example's own cabinet when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        location: Option<String>,
     },
+    /// A direct-on-line motor feeder in a column of a page: motor protection breaker `Q{n}`,
+    /// contactor `K{n}`, motor terminals `{n}U..{n}PE` on `strip`, the motor `M{n}` in the field and
+    /// its 4 core cable `{plant}-W{n}`.
+    Dol {
+        page: String,
+        strip: String,
+        /// Device number: `Q{n}`, `K{n}`, `M{n}`.
+        n: u32,
+        /// Left edge of the column on the sheet, mm.
+        x: f64,
+        /// What the motor drives (`Pump 1`).
+        what: String,
+        kw: f64,
+        /// Motor cable length, m.
+        cable_m: f64,
+        /// Cross-section of the power wires and the motor cable, mm2; 1.5 when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mm2: Option<f64>,
+        /// The section (`+CAB2`) the feeder sits in; the example's own cabinet when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        location: Option<String>,
+        /// The field location of the motor (`+FLD`); defaults to `+FLD`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        field: Option<String>,
+    },
+}
+
+impl Block {
+    /// The page the block is drawn on.
+    pub fn page(&self) -> &str {
+        match self {
+            Block::Supply { page, .. } | Block::Dol { page, .. } => page,
+        }
+    }
+    /// The terminal strip the block uses.
+    pub fn strip(&self) -> &str {
+        match self {
+            Block::Supply { strip, .. } | Block::Dol { strip, .. } => strip,
+        }
+    }
 }
 
 /// `wiring.toml`.
@@ -487,6 +530,35 @@ pub struct CabinetFile {
     /// Named cable entries (glands and holes), placed on the plate edge once the size is derived.
     #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
     pub entries: Vec<EntrySpec>,
+    /// The sections after the first (`+CAB2`, `+CAB3`, ...) of a cabinet that is several bays
+    /// bolted together. Each is its own enclosure, sized and placed on its own parts; the first
+    /// section is the example's `cabinet` and takes the settings above.
+    #[serde(default, rename = "section", skip_serializing_if = "Vec::is_empty")]
+    pub sections: Vec<SectionSpec>,
+}
+
+/// One more section (bay) of a multi-section cabinet. Parts belong to it by the location of their
+/// tag.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SectionSpec {
+    /// The section's location (`+CAB2`).
+    pub location: String,
+    /// What the section holds, for the description of its structure.
+    #[serde(default)]
+    pub description: String,
+    /// Share of the plate kept free; the cabinet's own value when absent.
+    #[serde(default)]
+    pub free_space: Option<f64>,
+    /// Gives the section one named entry per cable that reaches it.
+    #[serde(default)]
+    pub auto_entries: bool,
+    #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
+    pub entries: Vec<EntrySpec>,
+    /// A main busbar across the section's plate, rated in amperes (copper bars, one per phase).
+    /// Sections that name one share the bar: it is the inter-section busbar.
+    #[serde(default)]
+    pub busbar_a: Option<f64>,
 }
 
 /// One cable entry of the enclosure. Its position is a share along the wall, so it follows the
@@ -565,6 +637,7 @@ impl Default for CabinetFile {
             note: String::new(),
             auto_entries: false,
             entries: Vec::new(),
+            sections: Vec::new(),
         }
     }
 }
@@ -721,6 +794,18 @@ pub mod embedded {
         .expect("the embedded roller door spec parses (checked by a test)")
     }
 
+    /// The basic hoist example.
+    pub fn hoist_basic() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/hoist-basic/example.toml"),
+            devices: include_str!("../../../examples/hoist-basic/devices.toml"),
+            drawing: include_str!("../../../examples/hoist-basic/drawing.toml"),
+            wiring: include_str!("../../../examples/hoist-basic/wiring.toml"),
+            cabinet: include_str!("../../../examples/hoist-basic/cabinet.toml"),
+        })
+        .expect("the embedded hoist spec parses (checked by a test)")
+    }
+
     /// The pump station example.
     pub fn pump_station() -> Spec {
         Spec::parse(&SpecSources {
@@ -733,28 +818,28 @@ pub mod embedded {
         .expect("the embedded pump station spec parses (checked by a test)")
     }
 
-    /// The overhead crane cabinet example.
-    pub fn crane_cabinet() -> Spec {
+    /// The site cabinet example: seven sections, 36 motors.
+    pub fn site_plant() -> Spec {
         Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/crane-cabinet/example.toml"),
-            devices: include_str!("../../../examples/crane-cabinet/devices.toml"),
-            drawing: include_str!("../../../examples/crane-cabinet/drawing.toml"),
-            wiring: include_str!("../../../examples/crane-cabinet/wiring.toml"),
-            cabinet: include_str!("../../../examples/crane-cabinet/cabinet.toml"),
+            example: include_str!("../../../examples/site-plant/example.toml"),
+            devices: include_str!("../../../examples/site-plant/devices.toml"),
+            drawing: include_str!("../../../examples/site-plant/drawing.toml"),
+            wiring: include_str!("../../../examples/site-plant/wiring.toml"),
+            cabinet: include_str!("../../../examples/site-plant/cabinet.toml"),
         })
-        .expect("the embedded overhead crane cabinet spec parses (checked by a test)")
+        .expect("the embedded site cabinet spec parses (checked by a test)")
     }
 
-    /// The crane simulation example.
-    pub fn crane_simulation() -> Spec {
+    /// The process site example: ten sections, 51 motors, PLC, 24 on drives.
+    pub fn process_site() -> Spec {
         Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/crane-simulation/example.toml"),
-            devices: include_str!("../../../examples/crane-simulation/devices.toml"),
-            drawing: include_str!("../../../examples/crane-simulation/drawing.toml"),
-            wiring: include_str!("../../../examples/crane-simulation/wiring.toml"),
-            cabinet: include_str!("../../../examples/crane-simulation/cabinet.toml"),
+            example: include_str!("../../../examples/process-site/example.toml"),
+            devices: include_str!("../../../examples/process-site/devices.toml"),
+            drawing: include_str!("../../../examples/process-site/drawing.toml"),
+            wiring: include_str!("../../../examples/process-site/wiring.toml"),
+            cabinet: include_str!("../../../examples/process-site/cabinet.toml"),
         })
-        .expect("the embedded crane simulation spec parses (checked by a test)")
+        .expect("the embedded process site spec parses (checked by a test)")
     }
 
     /// The conveyor line example.

@@ -40,11 +40,21 @@ check_layout
 note step 4 hold-wheel
 expect "Open the wheel"
 shot 04-hold-wheel-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key_down q
+wait_s 2
+key_up q
+wait 6
+key Escape
+wait 6
+wait 12
 shot 04-hold-wheel-after
 check_layout
+key Escape
+wait 8
+key Escape
+wait 8
+try click_text "Close pane"
+wait 8
 note step 5 wheel-pushbutton
 expect "Pick a push button from the wheel"
 shot 05-wheel-pushbutton-card

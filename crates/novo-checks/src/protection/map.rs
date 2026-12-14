@@ -72,6 +72,15 @@ pub struct Cell {
     /// The limit the maker's table states for the pair, kA (not for `T`).
     pub table_limit_ka: Option<f64>,
     pub class: CellClass,
+    /// The upstream device has a short-time delay: where the pair is
+    /// selective it is by time, up to the upstream `Icw`.
+    pub by_delay: bool,
+    /// That `Icw` of the upstream device, kA, when entered.
+    pub icw_ka: Option<f64>,
+    /// The maker's tables for the pair are all tested at a lower voltage
+    /// than the feeder's (the highest tested, V): they do not apply and
+    /// the cell is an estimate.
+    pub table_below_v: Option<f64>,
 }
 
 impl Cell {
@@ -104,6 +113,9 @@ pub struct SelectivityMap {
 impl SelectivityMap {
     /// Builds the map for a study.
     pub fn build(study: &Study, tables: &MakerTables, settings: &Settings) -> SelectivityMap {
+        let all = tables;
+        let resolved = tables.at_voltage(study.voltage_v);
+        let tables = &resolved;
         let points = study.points();
         let mut cells = Vec::new();
         let mut seen: BTreeSet<(usize, usize)> = BTreeSet::new();
@@ -120,7 +132,13 @@ impl SelectivityMap {
                         continue;
                     }
                     if seen.insert((up, down)) {
-                        cells.push(cell(study, &points, up, down, adjacent, tables, settings));
+                        let mut c = cell(study, &points, up, down, adjacent, tables, settings);
+                        c.table_below_v = all.tested_below(
+                            &study.devices[up].device.name,
+                            &study.devices[down].device.name,
+                            study.voltage_v,
+                        );
+                        cells.push(c);
                     }
                     next.extend(study.devices[down].downstream.iter().copied());
                 }
@@ -205,6 +223,9 @@ fn cell(
                 _ => None,
             }),
         class,
+        by_delay: study.devices[up].short_time,
+        icw_ka: u.icw_a.map(|a| a / 1000.0),
+        table_below_v: None,
     }
 }
 
@@ -221,6 +242,9 @@ pub struct Claim {
     pub volts: Option<f64>,
     /// Tags of the devices the statement was read from.
     pub from: Vec<String>,
+    /// Read from a maker's table row for this exact protective device and
+    /// contactor (not a general statement on one of the parts).
+    pub exact: bool,
 }
 
 /// How a starter stands against what it must reach.
@@ -235,6 +259,9 @@ pub enum StarterVerdict {
     BelowIk,
     /// Tested at a voltage below the circuit's.
     BelowVoltage,
+    /// The maker's table lists the contactor but not with this protective
+    /// device.
+    NotInTable,
     /// The maker states nothing for this combination.
     NoData,
 }
@@ -258,6 +285,9 @@ pub struct StarterRow {
     /// `needed` is the default, nothing in the project says it.
     pub needed_assumed: bool,
     pub claim: Option<Claim>,
+    /// The maker's table lists the contactor, but not with this protective
+    /// device: the combination is not coordinated as far as the table says.
+    pub not_in_table: bool,
     pub verdict: StarterVerdict,
     /// Devices behind the row's protective device whose symbols carry the
     /// finding (the contactors), for locating it.
@@ -307,6 +337,11 @@ impl StarterRow {
                 "Starter {}{motors}: coordination type {} stated, {want}{at}",
                 self.scpd_tag, c.kind
             ),
+            (None, _) if self.not_in_table => format!(
+                "Starter {}{motors}: the maker's table has no row for this protective device with {}, {want}{at}",
+                self.scpd_tag,
+                self.parts.join(", ")
+            ),
             (None, _) => format!(
                 "Starter {}{motors}: no coordination type stated by the maker, {want}{at}",
                 self.scpd_tag
@@ -322,7 +357,9 @@ fn trim(x: f64) -> String {
 
 /// One row per short-circuit protective device that feeds a motor through
 /// contactors (and relays).
-pub fn starter_rows(study: &Study, project: &Project) -> Vec<StarterRow> {
+pub fn starter_rows(study: &Study, project: &Project, tables: &MakerTables) -> Vec<StarterRow> {
+    let resolved = tables.at_voltage(study.voltage_v);
+    let tables = &resolved;
     let points = study.points();
     let (needed, assumed) = required_type(project);
     let mut rows = Vec::new();
@@ -356,6 +393,23 @@ pub fn starter_rows(study: &Study, project: &Project) -> Vec<StarterRow> {
         motors.dedup();
         parts.sort();
         parts.dedup();
+        // A maker's row for this exact protective device and contactor is
+        // the claim. A contactor with rows for other protective devices only
+        // is not coordinated with this one as far as the maker says.
+        let scpd_name = d.device.name.clone();
+        let mut exact: Vec<(u8, Option<f64>, Option<f64>, String)> = Vec::new();
+        let mut elsewhere = false;
+        for &id in &ids {
+            let tag = project
+                .device(id)
+                .map_or_else(String::new, |x| x.tag.to_string());
+            let name = super::pairs::designation(project, id).unwrap_or_else(|| tag.clone());
+            if let Some(r) = tables.coordination(&scpd_name, &name) {
+                exact.push((r.kind, r.ka, r.volts, tag));
+            } else if tables.knows_contactor(&name) {
+                elsewhere = true;
+            }
+        }
         // The combination is as good as the weakest statement.
         let mut kind: Option<u8> = None;
         let mut ka: Option<f64> = None;
@@ -386,13 +440,30 @@ pub fn starter_rows(study: &Study, project: &Project) -> Vec<StarterRow> {
             }
         }
         let ik = points[i].max_ka;
+        let is_exact = !exact.is_empty();
+        if is_exact {
+            kind = exact.iter().map(|e| e.0).min();
+            ka = exact
+                .iter()
+                .filter_map(|e| e.1)
+                .fold(None, |a: Option<f64>, k| Some(a.map_or(k, |x| x.min(k))));
+            // The weakest tested voltage of the rows counts.
+            for v in exact.iter().filter_map(|e| e.2) {
+                volts = Some(volts.map_or(v, |a: f64| a.min(v)));
+            }
+            from = exact.iter().map(|e| e.3.clone()).collect();
+        } else if elsewhere {
+            kind = None;
+        }
         let claim = kind.map(|kind| Claim {
             kind,
             ka,
             volts,
             from,
+            exact: is_exact,
         });
         let verdict = match &claim {
+            None if elsewhere && !is_exact => StarterVerdict::NotInTable,
             None => StarterVerdict::NoData,
             Some(c) if c.kind < needed => StarterVerdict::TypeTooLow,
             Some(c) if c.volts.is_some_and(|v| v + 1e-9 < study.voltage_v) => {
@@ -413,6 +484,7 @@ pub fn starter_rows(study: &Study, project: &Project) -> Vec<StarterRow> {
             needed,
             needed_assumed: assumed,
             claim,
+            not_in_table: elsewhere && !is_exact,
             verdict,
             devices: ids,
         });

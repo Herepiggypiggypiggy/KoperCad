@@ -106,6 +106,9 @@ pub struct Rig {
     bridge: Aabb,
 }
 
+/// Free space between a trolley end-limit flag and the girder or trolley beside it, mm.
+const TRAVEL_FLAG_CLEARANCE: f32 = 30.0;
+
 fn gap(a: &Aabb, b: &Aabb) -> f32 {
     let d = |lo_a: f32, hi_a: f32, lo_b: f32, hi_b: f32| (lo_a - hi_b).max(lo_b - hi_a).max(0.0);
     Vec3::new(
@@ -379,6 +382,17 @@ pub fn scene(plan: &ModelPlan, rig: &Rig, state: &CraneState, load: Option<[f32;
     scene_with(plan, rig, state, load, None)
 }
 
+/// Whether the parts that ride with the trolley (the trolley and hook groups of `rig`) clear the
+/// trolley's end-limit flags in `scene`, a frame of [`scene`]. `None` without such a flag. The flag
+/// is a picture of the model's end limit (model), not a safety device.
+pub fn trolley_clear_of_limit_flags(scene: &Scene, rig: &Rig) -> Option<bool> {
+    crate::crane::flags_clear_of(scene, |raw| {
+        raw.checked_sub(RAW_PART)
+            .and_then(|i| rig.groups.get(i as usize))
+            .is_some_and(|g| matches!(g, Group::Trolley | Group::Hook))
+    })
+}
+
 /// [`scene`] with the `highlight`th placed solid in the highlight colour (the one the person points
 /// at in the parts list).
 pub fn scene_with(
@@ -538,9 +552,24 @@ pub fn scene_with(
         if !(0.0..=rig.extent_m[1]).contains(&mark.position_m) {
             continue;
         }
-        let x = rig.bridge.center().x + dx;
+        // The flag stands beside the girder and the trolley, not in the trolley's path (it used
+        // to stand on the girder's centre line, so the trolley drove through it), from the
+        // girder's underside up.
+        let mut side = rig.bridge.min.x;
+        if !rig.girders.is_empty() {
+            side = side.min(rig.girders.min.x);
+        }
+        if !rig.trolley.is_empty() {
+            side = side.min(rig.trolley.min.x);
+        }
+        let x = side + dx - size::TRAVEL_FLAG[2] * 0.5 - TRAVEL_FLAG_CLEARANCE;
         let z = z_start + mark.position_m * 1000.0;
-        push_travel_flag(&mut scene, false, k, mark.kind, Vec3::new(x, girder_top, z));
+        let foot = if rig.girders.is_empty() {
+            girder_top
+        } else {
+            rig.girders.min.y
+        };
+        push_travel_flag(&mut scene, false, k, mark.kind, Vec3::new(x, foot, z));
     }
     // The two state lamps sit on top of the trolley.
     if !rig.trolley.is_empty() {

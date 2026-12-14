@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::spec::{Block, Element, RungItem, Spec};
+use crate::spec::{Element, RungItem, Spec};
 
 /// One problem: the file it is in and what is wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -237,17 +237,14 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
         }
     }
     for b in &spec.drawing.blocks {
-        let Block::Supply { page, strip, .. } = b;
-        if !pages.contains(page.as_str()) {
-            add(
-                "drawing.toml",
-                format!("a supply block is on unknown page {page}"),
-            );
+        let (page, strip) = (b.page(), b.strip());
+        if !pages.contains(page) {
+            add("drawing.toml", format!("a block is on unknown page {page}"));
         }
-        if !strips.contains(strip.as_str()) {
+        if !strips.contains(strip) {
             add(
                 "drawing.toml",
-                format!("a supply block names unknown strip {strip}"),
+                format!("a block names unknown strip {strip}"),
             );
         }
     }

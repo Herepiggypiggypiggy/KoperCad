@@ -1,7 +1,8 @@
 //! Coordination type of motor starters (IEC 60947-4-1) against what the
 //! project needs. Reads the maker's statement from the devices
 //! (`coordination_type`, `coordination_ka`, see
-//! [`crate::protection::map`]); says nothing when nothing is stated.
+//! [`crate::protection::map`]) or a maker row for the exact protective
+//! device and contactor (`coordination_pairs`, see [`crate::protection::pairs`]); says nothing when nothing is stated.
 
 use novo_core::Netlist;
 
@@ -15,10 +16,16 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     if study.devices.is_empty() {
         return;
     }
-    for row in starter_rows(&study, project) {
+    // The Issues list reads what the parts of the project carry; tables a
+    // person keeps in a file are added in the Protection window only.
+    let (tables, _) = crate::protection::pairs::project_tables(project);
+    for row in starter_rows(&study, project, &tables) {
         if !matches!(
             row.verdict,
-            StarterVerdict::TypeTooLow | StarterVerdict::BelowIk | StarterVerdict::BelowVoltage
+            StarterVerdict::TypeTooLow
+                | StarterVerdict::BelowIk
+                | StarterVerdict::BelowVoltage
+                | StarterVerdict::NotInTable
         ) {
             continue;
         }

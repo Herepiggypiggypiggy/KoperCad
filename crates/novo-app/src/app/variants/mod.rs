@@ -274,13 +274,14 @@ impl NovoApp {
         super::panel::dialog(ctx, "Project options and variants", [560.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Options say what this machine can have. Pages and devices tied to an option \
+appear in the documents only when it is on. The working project, the Schematic and the Cabinet \
+always show everything.",
+                );
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     novo_theme::widgets::section_label(ui, "Options");
-                    ui.weak(
-                        "What this machine can have. Pages and devices tied to an option appear in \
-the documents only when it is on; the working project always keeps everything, and the \
-Schematic and Cabinet always show everything.",
-                    );
                     if defs.is_empty() {
                         ui.add_space(4.0);
                         ui.label("No options yet. Add one below, for example Conveyor.");

@@ -925,6 +925,12 @@ impl Control {
                                 Some("up") => &[false],
                                 _ => &[true, false],
                             };
+                            // A held key keeps its modifiers down (`key_down shift+up` is Shift held
+                            // with Up), as a real keyboard reports them: apps that read the held
+                            // modifiers (not the key event) see them; `key_up` lets them go.
+                            if req.get("phase").and_then(Value::as_str) == Some("down") {
+                                steps.push_back(Step::Events(vec![Event::ModifiersChanged(m)]));
+                            }
                             for &pressed in phases {
                                 steps.push_back(Step::Events(vec![Event::Key {
                                     key,
@@ -933,6 +939,11 @@ impl Control {
                                     repeat: false,
                                     modifiers: m,
                                 }]));
+                            }
+                            if req.get("phase").and_then(Value::as_str) == Some("up") {
+                                steps.push_back(Step::Events(vec![Event::ModifiersChanged(
+                                    Modifiers::NONE,
+                                )]));
                             }
                         }
                         None => return fail(format!("unknown key `{chord}`")),
@@ -1076,6 +1087,43 @@ mod tests {
         assert_eq!(parse_chord("ctrl+0").unwrap().0, egui::Key::Num0);
         assert!(parse_chord("hyper+k").is_none());
         assert!(parse_chord("nokey").is_none());
+    }
+
+    /// The events a `key` request with the given phase queues, flattened.
+    fn key_events(keys: &str, phase: Option<&str>) -> Vec<Event> {
+        let mut req = json!({"cmd": "key", "keys": keys});
+        if let Some(p) = phase {
+            req["phase"] = json!(p);
+        }
+        let (steps, _) = Control::default().plan(&req);
+        steps
+            .into_iter()
+            .filter_map(|s| match s {
+                Step::Events(e) => Some(e),
+                _ => None,
+            })
+            .flatten()
+            .collect()
+    }
+
+    #[test]
+    fn a_held_key_keeps_its_modifiers_held_until_it_is_let_go() {
+        let down = key_events("shift+up", Some("down"));
+        assert!(matches!(down.first(), Some(Event::ModifiersChanged(m)) if m.shift));
+        assert!(matches!(
+            down.last(),
+            Some(Event::Key { pressed: true, .. })
+        ));
+        let up = key_events("shift+up", Some("up"));
+        assert!(matches!(
+            up.first(),
+            Some(Event::Key { pressed: false, .. })
+        ));
+        assert!(matches!(up.last(), Some(Event::ModifiersChanged(m)) if !m.shift));
+        // A tap is a press and a release with no held modifiers sent.
+        let tap = key_events("ctrl+s", None);
+        assert!(tap.iter().all(|e| matches!(e, Event::Key { .. })));
+        assert_eq!(tap.len(), 2);
     }
 
     #[test]

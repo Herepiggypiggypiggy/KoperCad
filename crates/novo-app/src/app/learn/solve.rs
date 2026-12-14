@@ -71,6 +71,14 @@ impl NovoApp {
                 self.solve_cabinet(&c.cabinet_remove, |id| Ask::Remove(vec![id]))
             }
             SolveOp::Cabinet(c) => self.solve_cabinet_preview(c.cabinet),
+            SolveOp::Fault(f) => match self.document().map(|d| d.project().clone()) {
+                Some(project) => self.wb.live.defects.plant(&project, &f.fault),
+                None => Err("no project is open".to_string()),
+            },
+            SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
+                0 => Err(format!("no fault on `{}` to repair", r.repair)),
+                _ => Ok(()),
+            },
             _ => return None,
         })
     }

@@ -92,6 +92,7 @@ pub fn generic_symbol(pins: &[String], label: &str) -> Symbol {
         }],
         bridges: Vec::new(),
         graphics,
+        tints: Vec::new(),
         behavior: Behavior {
             kind: "none".into(),
             params: toml::Table::new(),

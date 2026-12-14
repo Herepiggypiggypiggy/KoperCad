@@ -1,0 +1,47 @@
+@title Custom terminal: a placed comb prints its pin names (1a to 1g) beside the leads
+@area Schematic
+@sizes 1366x768
+# Issue 2667 lane 3, Place step: the block the configurator saved is drawn as its own symbol and placed like any terminal.
+open_starter_example
+wait 20
+move 600 400
+key_down q
+wait_s 2
+key_up q
+wait 6
+key 1
+wait 8
+key 8
+wait 20
+click_text "Comb 7"
+wait 10
+click_text "Save"
+wait 12
+expect "Saved blocks"
+key Escape
+wait 8
+key q
+wait 6
+text "Comb 7"
+wait 10
+shot q-saved-comb
+expect "Comb, 7 outputs"
+check_layout
+key Return
+click_sheet 300 60
+wait 10
+key Escape
+wait 10
+move_sheet 330 200
+wait 5
+shot comb-placed
+expect_scene "iec/terminals/block_comb_7_d"
+check_layout
+scroll 920 232 150 ctrl
+wait 15
+move_sheet 330 200
+wait 5
+shot comb-pin-names
+expect_scene "text 1a x1"
+expect_scene "text 1g x1"
+check_layout

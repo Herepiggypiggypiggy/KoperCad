@@ -227,16 +227,45 @@ impl LiveView {
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
-            let netlist = match self.solved.take() {
-                Some(s) if s.revision == project.revision() && s.netlist.is_current(project) => {
-                    s.netlist
+            let previous = self.solved.take();
+            // Injected defects reach the scan: a dead channel, a welded contact, a cut wire.
+            // Nothing is copied but an `Arc`: the faulted drawing is borrowed from the set.
+            let dt = dt.min(0.1);
+            let (netlist, scanned) = match self.defects.prepare(project) {
+                Some(p) => {
+                    let netlist = p.netlist().clone();
+                    let scanned = self.plc.step(
+                        p.project(project),
+                        &netlist,
+                        &self.poles,
+                        &self.forced,
+                        dt,
+                        p.faults(),
+                    );
+                    (netlist, scanned)
                 }
-                _ => project.netlist(),
+                None => {
+                    let netlist = match previous {
+                        Some(s)
+                            if s.revision == project.revision()
+                                && s.netlist.is_current(project) =>
+                        {
+                            s.netlist
+                        }
+                        _ => project.netlist(),
+                    };
+                    let scanned = self.plc.step(
+                        project,
+                        &netlist,
+                        &self.poles,
+                        &self.forced,
+                        dt,
+                        &novo_sim::Faults::default(),
+                    );
+                    (netlist, scanned)
+                }
             };
-            if let Some(settled) =
-                self.plc
-                    .step(project, &netlist, &self.poles, &self.forced, dt.min(0.1))
-            {
+            if let Some(settled) = scanned {
                 self.solved = Some(Solved {
                     revision: project.revision(),
                     poles: self.poles.clone(),
@@ -1074,7 +1103,12 @@ impl NovoApp {
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).
         let controller_driven = live.ctl.driven().clone();
-        let solved = live.solved(project, solve_dt);
+        live.solved(project, solve_dt);
+        let input_faults = live
+            .defects
+            .prepared_for(project)
+            .map(|p| p.faults().clone());
+        let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
         let wires = lit_wires(project, page, &solved.netlist, &solved.settled.solution);
         let legend = legend(
@@ -1090,7 +1124,10 @@ impl NovoApp {
         let energized = solved.settled.energized.clone();
         let shown: BTreeSet<SymbolId> = solved.forced.union(&solved.plc_on).copied().collect();
         let coils = coil_badges(project, page, &energized, &shown);
-        let seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
+        let mut seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
+        if let Some(f) = &input_faults {
+            seen = f.read_inputs(&seen);
+        }
         let inputs = input_marks(project, page, &seen);
         let colors: BTreeMap<PotentialId, (String, egui::Color32)> = project
             .potentials()

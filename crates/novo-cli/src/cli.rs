@@ -249,8 +249,8 @@ pub(crate) enum Example {
         #[arg(long)]
         number: u32,
     },
-    /// The design-review defect project of an example (motor-starter, pump-station): build the
-    /// flawed project with `--output`, or score a findings file with `--grade`. With neither, list
+    /// The design-review defect project of an example (motor-starter, pump-station, conveyor-line,
+    /// ventilation-unit): build the flawed project with `--output`, or score a findings file with `--grade`. With neither, list
     /// how many defects of each kind are planted (not which). The clean example is not changed.
     Defects {
         /// An example id that has a defect project.
@@ -555,6 +555,20 @@ pub(crate) enum Export {
         file: PathBuf,
         /// Output: a `.stp` file for one enclosure, otherwise a directory
         /// that gets one `<tag>.stp` per enclosure.
+        #[arg(short, long)]
+        output: PathBuf,
+        /// Only this enclosure (its tag, e.g. `+CAB1`); all with a mounting
+        /// plate when left out.
+        #[arg(long, value_name = "TAG")]
+        enclosure: Option<String>,
+    },
+    /// The cabinet as a binary glTF (`.glb`, metres) for web viewers and
+    /// 3D tools: housing, plate, rails, ducts, devices, door and wires as
+    /// the 3D view shows them.
+    Glb {
+        file: PathBuf,
+        /// Output: a `.glb` file for one enclosure, otherwise a directory
+        /// that gets one `<tag>.glb` per enclosure.
         #[arg(short, long)]
         output: PathBuf,
         /// Only this enclosure (its tag, e.g. `+CAB1`); all with a mounting

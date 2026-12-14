@@ -102,6 +102,7 @@ impl Report for TerminalDiagram {
                         Column::new("build", "Build", 30.0),
                         Column::new("spare", "Spare", 10.0),
                         Column::new("torque", "Torque", 14.0),
+                        Column::new("block", "Block", 30.0),
                     ],
                 );
                 for (row, view) in screen.rows.into_iter().zip(&views.rows) {
@@ -145,6 +146,7 @@ impl Report for TerminalDiagram {
                                     .filter(|t| !t.is_empty())
                                     .collect::<Vec<_>>()
                             }))),
+                            Cell::text(row.block),
                         ],
                         vec![strip.id.into()],
                     );

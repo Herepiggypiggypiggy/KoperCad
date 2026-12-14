@@ -1,0 +1,16 @@
+@title Label sheets offer enclosure labels with the documentation designation
+@area Reports
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Lane E norms. Reports > Bench output > Labels has an "Enclosures" checkbox (IEC 60204-1 16.5: every enclosure is marked with the designation the documentation uses). On main the checkbox does not exist and this scenario fails.
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text Labels
+wait 8
+expect "Enclosures"
+shot enclosure-labels
+check_layout

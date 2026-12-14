@@ -1,0 +1,15 @@
+@title The table of contents has a Document kind column with the Annex I words
+@area Reports
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Lane E norms. Reports > Table of contents lists each page with its document kind (IEC 60204-1 Annex I: circuit diagram, terminal list, cable list, parts list). On main the column does not exist and this scenario fails.
+open_starter_example
+wait 20
+click_text Reports #2
+wait 20
+click_text "Table of contents"
+wait 20
+expect "Document kind"
+expect "Circuit diagram"
+shot contents-document-kind
+check_layout

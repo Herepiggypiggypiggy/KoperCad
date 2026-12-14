@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, crane, crane_sim, door, filling, hall, mcc, plc, pump,
-    ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, mcc, plc,
+    process_site, pump, site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -38,6 +38,24 @@ pub(in crate::app) fn heat_scenario(
 pub(in crate::app) mod gallery;
 
 use super::{Level, NovoApp};
+use eframe::egui;
+
+/// Whether an example builds on a worker. Tests and the QA harness (it starts the app with
+/// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
+/// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
+fn background_wanted() -> bool {
+    !cfg!(test)
+        && (std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_none()
+            || std::env::var_os("KOPERCAD_EXAMPLE_BACKGROUND").is_some())
+}
+
+/// An example being built on a worker thread.
+pub(in crate::app) struct ExampleJob {
+    rx: std::sync::mpsc::Receiver<Result<novo_core::Project, String>>,
+    name: String,
+    welcome: &'static str,
+    started: std::time::Instant,
+}
 
 impl NovoApp {
     /// Replaces the open project with a fresh copy of the example. It is an
@@ -61,22 +79,6 @@ impl NovoApp {
         self.open_built_example(self::mcc::MCC_EXAMPLE_NAME, self::mcc::build_mcc_example);
     }
 
-    /// The overhead crane example: two-speed hoist, drives and radio control.
-    pub(super) fn open_crane_example(&mut self) {
-        self.open_built_example(
-            self::crane::CRANE_EXAMPLE_NAME,
-            self::crane::build_crane_example,
-        );
-    }
-
-    /// The crane simulation example: the crane cabinet with a radio and a machine to run.
-    pub(super) fn open_crane_sim_example(&mut self) {
-        self.open_built_example(
-            self::crane_sim::CRANE_SIM_EXAMPLE_NAME,
-            self::crane_sim::build_crane_sim_example,
-        );
-    }
-
     /// The PLC cabinet example: CPU, I/O cards and a full cabinet.
     pub(super) fn open_plc_example(&mut self) {
         self.open_built_example(self::plc::PLC_EXAMPLE_NAME, self::plc::build_plc_example);
@@ -95,6 +97,14 @@ impl NovoApp {
         self.open_built_example(
             self::door::DOOR_EXAMPLE_NAME,
             self::door::build_door_example,
+        );
+    }
+
+    /// The basic hoist example (small): one hoist with brake and two limits, reversing starter, cabinet.
+    pub(super) fn open_hoist_basic_example(&mut self) {
+        self.open_built_example(
+            self::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
+            self::hoist_basic::build_hoist_basic_example,
         );
     }
 
@@ -138,6 +148,22 @@ impl NovoApp {
         );
     }
 
+    /// The site cabinet example (largest): a cabinet lineup of seven sections, 36 motors.
+    pub(super) fn open_site_example(&mut self) {
+        self.open_built_example(
+            self::site::SITE_EXAMPLE_NAME,
+            self::site::build_site_example,
+        );
+    }
+
+    /// The process site example (very large): a cabinet lineup of ten sections, 51 motors, PLC, 24 on drives.
+    pub(super) fn open_process_site_example(&mut self) {
+        self.open_built_example(
+            self::process_site::PROCESS_SITE_EXAMPLE_NAME,
+            self::process_site::build_process_site_example,
+        );
+    }
+
     /// File > Templates and examples > Overhead crane: a structure tree, a few
     /// empty pages and the cover pages, in a new unsaved project.
     pub(super) fn new_crane_project(&mut self, options: super::template::crane::CraneOptions) {
@@ -148,6 +174,55 @@ impl NovoApp {
             "New crane project. Each page carries a circuit; the open points in Issues are where you connect the supply. Cover pages: Project settings > Project information.",
             false,
         );
+    }
+
+    /// The crane kit's configurator: the crane template for the chosen drives, the crane picture
+    /// sized to the answers, and the first sizing (rope, motors, brake, wheel loads, duty group)
+    /// kept in the project as the property `crane.config.report` and shown in a window.
+    pub(super) fn new_crane_configured(
+        &mut self,
+        options: super::template::crane::CraneOptions,
+        inputs: &novo_drive::sizing::crane_config::CraneInputs,
+    ) {
+        let sizing = match novo_drive::sizing::crane_config::size_crane_default(inputs) {
+            Ok(s) => s,
+            Err(e) => {
+                self.message(Level::Error, format!("The crane could not be sized: {e}"));
+                return;
+            }
+        };
+        let report = sizing.report();
+        let today = super::revisions::today();
+        let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let kept = report.clone();
+        let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
+        let answers = inputs.to_pairs();
+        let motor_kw = sizing.value("hoist.motor_kw").unwrap_or(0.0);
+        self.open_built(
+            super::template::crane::CRANE_TEMPLATE_NAME,
+            |doc| {
+                let mut changes =
+                    super::template::crane::build_crane_template_on(doc, &today, options)?;
+                let ((), more) = doc.transact("Crane sizing", |tx| {
+                    use novo_checks::standards::set_info_property as set;
+                    set(tx, "crane3d.span_m", Some(span.into()))?;
+                    set(tx, "crane3d.runway_m", Some(runway.into()))?;
+                    set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    for (key, value) in answers {
+                        set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
+                    }
+                    set(tx, "crane.config.hoist_motor_kw", Some(motor_kw.into()))?;
+                    set(tx, "crane.config.group", Some(i64::from(group).into()))?;
+                    set(tx, "crane.config.report", Some(kept.clone().into()))
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. Each page carries a circuit; the open points in Issues are where you connect the supply.",
+            false,
+        );
+        self.wb.addons.sizing_title = None;
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// File > Templates and examples > Pump station / Motor control centre.
@@ -166,17 +241,125 @@ impl NovoApp {
         name: &str,
         build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
     ) {
-        self.open_built(
+        self.open_built_example_in_background(
             name,
             build,
             "This is an example. Edit freely; Ctrl+S keeps your own copy.",
-            true,
         );
+    }
+
+    /// Builds an example on a worker thread, so a big one (planning and cooling eight cabinet
+    /// sections takes tens of seconds) never freezes the window. The open project stays as it is
+    /// until the build lands. Tests and the headless harness build on the calling thread.
+    fn open_built_example_in_background(
+        &mut self,
+        name: &str,
+        build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
+        welcome: &'static str,
+    ) {
+        if !background_wanted() {
+            self.open_built(name, build, welcome, true);
+            return;
+        }
+        self.start_example_job(name, build, welcome);
+    }
+
+    /// The worker part of [`Self::open_built_example_in_background`].
+    pub(super) fn start_example_job(
+        &mut self,
+        name: &str,
+        build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
+        welcome: &'static str,
+    ) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let title = name.to_owned();
+        let spawned = std::thread::Builder::new()
+            .name("example-build".into())
+            .stack_size(64 << 20)
+            .spawn(move || {
+                let built = crate::backend::new_document(&title)
+                    .map_err(|e| e.to_string())
+                    .and_then(|mut doc| {
+                        build(&mut doc).map_err(|e| e.to_string())?;
+                        Ok(doc.project().clone())
+                    });
+                let _ = tx.send(built);
+            });
+        if let Err(e) = spawned {
+            self.message(Level::Error, format!("Could not open the example: {e}"));
+            return;
+        }
+        // A newer request replaces an older one still running: its answer is dropped.
+        self.example_job = Some(ExampleJob {
+            rx,
+            name: name.to_owned(),
+            welcome,
+            started: std::time::Instant::now(),
+        });
+    }
+
+    /// Picks up a finished example build, once per frame.
+    pub(super) fn poll_example_job(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.example_job else {
+            return;
+        };
+        let built = match job.rx.try_recv() {
+            Ok(b) => b,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                return;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                Err("the build stopped without an answer".to_owned())
+            }
+        };
+        let job = self.example_job.take().expect("checked above");
+        match built {
+            Ok(project) => {
+                if let Err(e) = self.backend.new_project_from(project) {
+                    self.message(Level::Error, format!("Could not open the project: {e}"));
+                    return;
+                }
+                self.project_path = None;
+                self.current_page = None;
+                self.document_replaced();
+                self.fix_current_page();
+                if let Some(doc) = self.backend.document_mut() {
+                    doc.mark_saved();
+                    doc.clear_history();
+                }
+                self.message(Level::Info, job.welcome);
+            }
+            Err(e) => self.message(Level::Error, format!("Could not draw the example: {e}")),
+        }
+    }
+
+    /// A small box while an example builds: the window stays alive and says what it waits for.
+    pub(super) fn example_job_overlay(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.example_job else {
+            return;
+        };
+        let text = format!(
+            "Building {} ({} s)",
+            job.name,
+            job.started.elapsed().as_secs()
+        );
+        egui::Area::new(egui::Id::new("example_job_overlay"))
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(text);
+                    });
+                });
+            });
     }
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing
     /// to ask about on close); a template is a new project the person owns.
-    fn open_built(
+    pub(in crate::app) fn open_built(
         &mut self,
         name: &str,
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,
@@ -215,9 +398,11 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests {
-    mod cabinet_fit;
+    mod background;
+    pub(super) mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;
+    mod jib_crane;
     mod new;
 }

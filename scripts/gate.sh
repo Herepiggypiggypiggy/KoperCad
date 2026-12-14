@@ -29,7 +29,7 @@ G1 build and lint    fmt, clippy -D warnings, third-party notices, headless novo
 G2 tests             tests of the changed crates and their dependants, with a pass/fail/ignored count
 G3 public surface    the pub items of every crate equal those of the base (needs scripts/public-items.sh)
 G4 QA gate           the QA restructure subset at 1366x768 and 1920x1080 (needs qa/gates/restructure.list and --out)
-G5 golden outputs    deterministic exports hash as in qa/gates/golden-outputs.sha256 (needs scripts/golden-outputs.sh)
+G5 golden outputs    deterministic exports hash as on the base commit (needs scripts/golden-outputs.sh)
 LIST
     ;;
   *) echo "usage: scripts/gate.sh g1|g2|g3|g4|g5|all|list" >&2; exit 2 ;;

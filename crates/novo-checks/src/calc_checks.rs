@@ -83,6 +83,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     breaking_capacity(cx, out);
     protected_wires_checks(cx, netlist, out);
     motor_starters(cx, netlist, out);
+    motor_start_dip(cx, netlist, out);
     protective_conductors(cx, out);
     cable_rating(cx, netlist, out);
 }
@@ -918,5 +919,125 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             let at: Vec<AnyId> = chain.iter().flat_map(|d| marks(cx, *d)).collect();
             out.push(problem(ProblemKind::MotorStarter, finding, at));
         }
+    }
+}
+
+/// A motor whose starting method drags the busbar down too far, or leaves too little torque.
+/// Uses the weakest supply the project states; see [`crate::motor_start`] for the inputs.
+fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+    use crate::calc::start::Fault;
+    let project = cx.project;
+    let mut study: Option<crate::protection::model::Study> = None;
+    let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
+    for motor in project.symbols().filter(|s| is_motor(s)) {
+        let SymbolRole::Device { device, .. } = motor.role else {
+            continue;
+        };
+        if !seen.insert(device) {
+            continue;
+        }
+        // The cable tree is read once, and only when a supply is stated.
+        if study.is_none() && supply_source(project).is_some() {
+            study = Some(crate::protection::model::Study::read(project, netlist));
+        }
+        let Some(entry) = crate::motor_start::motor_start(cx, study.as_ref(), device) else {
+            continue;
+        };
+        let o = &entry.chosen;
+        let weak: Vec<&crate::motor_start::BranchDip> =
+            entry.branches.iter().filter(|b| !b.ok).collect();
+        if o.ok() && weak.is_empty() {
+            continue;
+        }
+        let mut why = Vec::new();
+        for f in &o.faults {
+            why.push(match f {
+                // Said below, with the branch's name.
+                Fault::Branch => continue,
+                Fault::Dip => format!(
+                    "the busbar voltage steps down {:.1} % (limit {:.0} %)",
+                    o.dip_pct, entry.limits.max_dip_pct
+                ),
+                Fault::BusLow => format!(
+                    "the busbar falls to {:.0} % of nominal (contactors need {:.0} %)",
+                    o.bus_pct, entry.limits.min_bus_pct
+                ),
+                Fault::Torque => format!(
+                    "the start torque is {:.0} % of rated, {:.2} times the load (needs {:.1})",
+                    o.torque_pct,
+                    o.torque_margin.unwrap_or(0.0),
+                    entry.limits.torque_margin
+                ),
+                Fault::Stall => match o.run.as_ref().and_then(|r| r.stall_pct) {
+                    Some(at) => format!("the motor stalls at {at:.0} % of speed"),
+                    None => "the star step runs out of torque before the changeover".to_owned(),
+                },
+                Fault::Heat => format!(
+                    "the start heats the rotor to {:.0} % of the allowed share of the locked-rotor withstand time",
+                    o.run.as_ref().and_then(|r| r.heat_ratio).unwrap_or(0.0) * 100.0
+                ),
+                Fault::Starts => match o.heating.as_ref() {
+                    Some(h) if h.peak_c > h.limit_c => format!(
+                        "{:.0} starts per hour heat the winding to {:.0} \u{b0}C (class {} allows {:.0} \u{b0}C; about {} starts per hour fit)",
+                        h.starts_per_hour,
+                        h.peak_c,
+                        h.class.label(),
+                        h.limit_c,
+                        h.permissible.map_or_else(|| "no".to_owned(), |n| format!("{n:.0}"))
+                    ),
+                    Some(h) => format!(
+                        "{:.0} starts per hour are more than the {:.0} the plate allows",
+                        h.starts_per_hour,
+                        h.plate_max.unwrap_or(0.0)
+                    ),
+                    None => continue,
+                },
+                Fault::Spike => format!(
+                    "the star-delta {} reaches {:.1}x rated and steps the busbar down {:.1} % (limit {:.0} %)",
+                    if o.spike.as_ref().is_some_and(|s| s.closed) {
+                        "closed-transition changeover"
+                    } else {
+                        "changeover spike"
+                    },
+                    o.spike.as_ref().map_or(0.0, |s| s.line_x_in),
+                    o.spike.as_ref().map_or(0.0, |s| s.dip_pct),
+                    entry.limits.max_dip_pct
+                ),
+            });
+        }
+        if let Some(b) = weak.first() {
+            why.push(format!(
+                "the branch at {} falls to {:.0} % ({}; contactors need {:.0} %)",
+                b.tag,
+                b.pct,
+                if weak.len() > 1 {
+                    format!("{} branches below the level", weak.len())
+                } else {
+                    "the only one".to_owned()
+                },
+                entry.limits.min_bus_pct
+            ));
+        }
+        let hint = match entry.recommended {
+            Some(m) if m != o.method => format!("; {} passes", m.label().to_lowercase()),
+            Some(_) => String::new(),
+            None => "; no starting method passes".to_owned(),
+        };
+        out.push(Problem::new(
+            ProblemKind::MotorStart,
+            marks(cx, device),
+            format!(
+                "Motor {} started {} draws {:.1}x its rated current: {} (estimate{}){hint}",
+                entry.tag,
+                o.method.label().to_lowercase(),
+                o.line_x_in,
+                why.join(", "),
+                if entry.notes.iter().any(|n| n.contains("typical values")) {
+                    ", locked-rotor data typical"
+                } else {
+                    ""
+                }
+            ),
+        ));
     }
 }

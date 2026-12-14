@@ -86,6 +86,7 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                 size: size.clone(),
                 shot_n: 0,
                 tree_n: 0,
+                held_at: None,
                 notes: Vec::new(),
                 sweeps: &mut sweeps,
                 shots: Vec::new(),

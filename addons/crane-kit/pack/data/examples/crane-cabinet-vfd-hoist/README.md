@@ -1,0 +1,34 @@
+# Overhead crane with drive hoist
+
+The crane cabinet with a frequency drive on the hoist too: hoist, bridge and crab travel each run on a
+drive with a screened motor cable. The hoist drive (`-U11`, 5.5 kW) sits behind a motor protection
+breaker and a line contactor, its spring brake (`-Y11`) still hangs on a rectifier and a brake
+contactor that follows the up and down commands. A 48 V AC control circuit from a 400 / 48 V
+transformer and a radio receiver (three blocks) give a slow and a fast step per motion: up (`-K11`),
+down (`-K12`) and fast (`-K14`) are relays whose contacts close the drive inputs on page 6, next to
+the travel commands. The emergency-stop chain and the main key of the radio sit in the main contactor
+rung, so a dropped chain drops every motion. End limits stop the fast step only. Six pages: supply,
+hoist drive and brake, travel drives, hoist relays and brake, travel relays, drive commands.
+
+Differences from the pole-changing "Overhead crane cabinet (example)": no direction and speed
+contactors on the hoist power circuit, no star-point contactor, a 4G2.5 screened motor cable (`-W11`)
+and a drive with its own speed ramps, so the hoist can creep and run fast without switching motor
+windings.
+
+Two devices run Cogs (Simulate > Cogs): the phase monitoring relay `-B1` and the safety relay `-K1`
+behind the two-channel emergency stop `-S0` (monitored reset with `-S1`), as in the crane cabinet. A
+simulation aid, not a safety function. The live view has no drive model, so the walk-through
+`walkthroughs/radio-drive.json` checks the relays, the brake contactor and the command reaching the
+hoist drive input, not the motor speed.
+
+Built from this spec folder (`kopercad-cli example build addons/crane-kit/pack/data/examples/crane-cabinet-vfd-hoist out.kopercad`).
+Find it in the app under Start centre, "Overhead crane with drive hoist (example)", once the
+Crane kit add-on is installed.
+
+Parts: the 48 V AC relays, the hoist drive and motor, the brake rectifier, the control transformer,
+the radio blocks and the limit switches are generic planning articles with a reason in `devices.toml`;
+the starter catalogue has no maker data for them yet.
+
+Limits: illustration only. Ratings, cable lengths and the 400 V / 10 kA supply are planning values,
+the heat figures are estimates and the protection settings are not a verified design. A model of the
+wiring, not a safety function. The enclosure is derived from the parts.

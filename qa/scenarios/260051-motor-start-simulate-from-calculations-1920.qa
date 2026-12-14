@@ -1,0 +1,21 @@
+@title Motor start: Simulate in Calculations opens the motor start window on that motor, which shows the Calculations estimate beside its own result (1920)
+@area Simulate
+@sizes 1920x1080
+# The fixture is the Gate 1 starter on a 2 kA supply with a 30 kW motor. Calculations > Motor starters has a Simulate button on the Starting table; it opens Simulate motor start on that motor, set to the supply the drawing states, and the result lists the Calculations estimate beside the simulation. Guard: fails on a program without the button.
+open qa/fixtures/motor-start-weak-supply.kopercad
+wait 30
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+click_text "Motor starters"
+wait 10
+click_text "Simulate start"
+wait 20
+shot both-windows
+expect "Calculations"
+expect "Simulation"
+expect "Line current curve"
+check_layout

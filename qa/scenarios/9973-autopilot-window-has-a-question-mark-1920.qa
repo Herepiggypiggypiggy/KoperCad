@@ -1,0 +1,18 @@
+@title Windows: the Autopilot window has a "?" that explains it (1920x1080)
+@area Windows
+@sizes 1920x1080
+# Guard for the help audit: a window with no "?" leaves the person guessing. On main the Autopilot window has none.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text autopilot
+wait 8
+key Enter
+wait 15
+shot autopilot-open
+check_layout
+click 1639 71
+wait 8
+expect "Accept row by row or all at once"
+shot autopilot-help

@@ -4,19 +4,13 @@
 @env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
-click_text File #1
+# The crane examples live in the crane kit add-on: install it, then open the example from Ctrl+K.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane simulation
 wait 6
-click_text "Templates and examples..."
-wait 10
-text crane
-wait 8
-shot centre-search-crane
-expect "Open crane sim example"
-click_text "Open crane sim example"
-wait 6
-shot tile-picked
-expect "A crane you can run"
-click_text "Open"
+key Enter
 wait 60
 shot example-open
 expect "Overhead cran"
@@ -30,42 +24,46 @@ text Simulate hoist run
 wait 4
 key Enter
 wait 20
-drag 1554 100 480 100
-wait 10
+# The Controller pane gets its own window so every rocker is on screen. The controls are aimed by label
+# ("Hoist Up", "Main / start"), not by window point: the panes dock in the right strip and move.
+click_text "Float this panel" #2
+wait 20
 click_text "Start"
 wait 20
 expect "Hoists in this project: =CRN+FLD-M11"
 shot controller-bound
-# The two cogs came with the project: allow them once, then press the monitored reset (-S1).
-click_text "Allow"
-wait 4
-click_text "Allow"
-wait 4
-mouse_down 322 462
+# The two cogs ship with the program: no Allow prompt and no red errors, then press the
+# monitored reset (-S1) on the Live card.
+expect_not "Came with this project"
+expect_not "allow it in Cogs first"
+# The Live card is a short pane: scroll its Operate list until -S1 is in view.
+scroll 1750 250 -120
+wait 10
+hold_text "Hold to press"
 wait 40
-mouse_up 322 462
+release
 wait 40
 # Main on, then hold hoist up step 1 (fine winding) and step 2 (coarse winding).
-click 1082 387
+click_text "Main / start" Button
 wait 10
 expect "Signals (2 of 15 high)"
-mouse_down 1112 524
-wait 150
+hold_text "Hoist Up" @0.42
+wait 500
 expect "fine"
 expect "brake open"
 shot hoist-fine-rising
-mouse_up 1112 524
+release
 wait 10
-mouse_down 1112 554
+hold_text "Hoist Up" @0.81
 wait 150
 expect "coarse"
 shot hoist-coarse-rising
-mouse_up 1112 554
+release
 wait 150
 expect "0 rpm"
 shot hoist-stopped
-# Drive run for the bridge and the crab.
-click 1410 100
+# Drive run for the bridge and the crab: close the Hoist run pane, open the Drive run pane.
+click_text "Close pane"
 wait 6
 key ctrl+k
 wait 3
@@ -73,35 +71,33 @@ text Simulate drive run
 wait 4
 key Enter
 wait 20
-drag 1624 100 480 100
-wait 10
 click_text "Start"
 wait 20
 expect "=CRN+FLD-M21, =CRN+FLD-M22"
 shot drive-run-started
-mouse_down 1312 636
+# The Controller window shows the bridge and crab rockers lower down: scroll it, then aim by label.
+scroll 700 400 -400
+wait 10
+shot controller-scrolled
+hold_text "Bridge Forward" @0.42
 wait 200
 shot bridge-forward-slow
-mouse_up 1312 636
+release
 wait 10
-mouse_down 1312 666
+hold_text "Bridge Forward" @0.81
 wait 200
 expect "Hz"
 shot bridge-forward-fast
-mouse_up 1312 666
+release
 wait 200
-# The crab (trolley) rockers are below: scroll the Controller card.
-scroll 1704 500 -400
-wait 10
-shot controller-scrolled
-mouse_down 1739 378
+hold_text "Trolley Right" @0.81
 wait 200
 expect "Hz"
 shot crab-right-fast
-mouse_up 1739 378
+release
 wait 100
-# Hoist in 3D, set to the bridge and the crab axes of the project.
-click 767 100
+# Hoist in 3D, set to the bridge and the crab axes of the project: close the Drive run window first.
+click 1886 82
 wait 6
 key ctrl+k
 wait 3
@@ -110,12 +106,10 @@ wait 4
 key Enter
 wait 40
 expect "Hoist in 3D"
-drag 1354 119 300 119
-wait 10
 shot hoist-in-3d-before
-mouse_down 1619 236
+hold_text "Bridge Forward" @0.81
 wait 200
 shot hoist-in-3d-bridge-moving
-mouse_up 1619 236
+release
 wait 10
 check_layout

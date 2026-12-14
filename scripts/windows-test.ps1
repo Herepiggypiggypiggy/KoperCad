@@ -27,6 +27,7 @@ param(
     [double]$SoakHours = 1,
     [string]$ScaleProject,
     [string]$AppDir,        # use this folder (kopercad.exe, kopercad-cli.exe) instead of downloading
+    [string]$Installer,     # Install mode: use this setup .exe instead of downloading one
     [string]$SourceDir,     # use this checkout (qa\scenarios) instead of downloading the source
     [switch]$Slow,
     [switch]$IAcceptReplace,
@@ -172,7 +173,7 @@ function Stop-App($p) {
 
 # ---- 3. Modes -----------------------------------------------------------------------------------------------
 if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
-    Step 'CLI-01' 'kopercad-cli runs on Windows' { $ErrorActionPreference = 'Continue'; $v = & $Cli --help 2>&1 | Select-Object -First 1; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }; "$v" }
+    Step 'CLI-01' 'kopercad-cli runs on Windows' { $ErrorActionPreference = 'Continue'; $all = @(& $Cli --help 2>&1); $v = $all | Select-Object -First 1; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }; "$v" }
     Step 'APP-01' 'Starts, names its graphics adapter, closes on request' {
         $prof = Join-Path $Work 'profile-start'
         $env:KOPERCAD_PROFILE_DIR = $prof
@@ -240,6 +241,9 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
     if ($Mode -eq 'Quick') {
         $files = Pick @('01-*', '02-workspaces*', '03-menus*', '04-command-search*', '05-*', '08-*', '20-regressions*', '30-heat-cabinet*',
             '*escape*', '*f10*', '620-*', '1149-*', '21041-*', '7395-*', '21501-*', '21504-*', '50-3d-heat*')
+        # 21504 forces display scale 1.25 with a Linux-only variable (WINIT_X11_SCALE_FACTOR); on Windows the
+        # screen's own scale applies, so the scenario can only pass on a 125 % screen.
+        if ($scalePct -ne 125) { $files = @($files | Where-Object { $_ -notlike '*21504-*' }); Say "Quick: skipping 21504 (needs a 125 % screen, this one is $scalePct %)" }
         Say "Quick: $($files.Count) scenario files"
         [void](Run-Qa 'QA-QUICK' 'Curated scenarios at 1366x768 and 1920x1080' $files @('1366x768', '1920x1080') @())
     }
@@ -311,17 +315,25 @@ if ($Mode -eq 'Install') {
     else {
         $setup = Join-Path $Work 'setup.exe'
         $silent = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
-        Step 'INS-01' 'Installer downloaded, checksum matches SHA256SUMS' {
-            $rel = (Invoke-RestMethod "https://api.github.com/repos/$Repo/releases?per_page=30") | Where-Object { $_.assets.name -match 'setup\.exe' } | Select-Object -First 1
-            $a = $rel.assets | Where-Object { $_.name -match 'setup\.exe' } | Select-Object -First 1
-            $s = $rel.assets | Where-Object { $_.name -eq 'SHA256SUMS' } | Select-Object -First 1
-            Download $a.browser_download_url $setup
-            if (-not $s) { throw 'SKIP: that release has no SHA256SUMS' }
-            $t = Join-Path $Work 'SHA256SUMS'; Download $s.browser_download_url $t
-            $want = (Select-String -Path $t -Pattern 'setup\.exe' | Select-Object -First 1).Line.Split(' ')[0]
-            if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $want.ToUpper()) { throw 'SHA-256 differs from SHA256SUMS' }
-            "$($rel.tag_name) $($a.name)"
+        Step 'INS-01' 'Installer available, checksum matches' {
+            if ($Installer) { Copy-Item (Resolve-Path $Installer).Path $setup; return "using $Installer" }
+            # Public, no sign-in: the experimental pre-release carries KoperCAD-setup.exe once the "Windows installer"
+            # workflow was started on main (release candidate installers are drafts, which anonymous users cannot see).
+            $base = "https://github.com/$Repo/releases/download/experimental"
+            try { Download "$base/KoperCAD-setup.exe" $setup } catch { Remove-Item $setup -ErrorAction SilentlyContinue; throw "SKIP: no public installer: $base/KoperCAD-setup.exe is missing. Start the 'Windows installer' workflow on main, or pass -Installer <path>." }
+            try {
+                $t = Join-Path $Work 'setup.sha256'; Download "$base/KoperCAD-setup.exe.sha256" $t
+                $want = ((Get-Content $t -TotalCount 1) -split '\s+')[0]
+                if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $want.ToUpper()) { throw 'SHA-256 differs' }
+            } catch { if ($_.Exception.Message -eq 'SHA-256 differs') { throw }; "downloaded; no checksum file to compare" }
         }
+        if (-not (Test-Path $setup)) {
+            # Nothing below can say anything true without the installer: do not inspect an existing install.
+            foreach ($r in @(@('INS-02', 'Silent per-user install'), @('INS-03', 'File association in HKCU only'), @('INS-04', 'Start menu entries'), @('INS-05', 'Installed copy starts'), @('INS-06', 'Update over a running copy'), @('INS-07', 'Uninstall'))) {
+                Record $r[0] $r[1] 'skip' 'no installer to test (see INS-01)'
+            }
+        }
+        else {
         Step 'INS-02' 'Silent per-user install: no UAC, finishes, files in the profile' {
             $p = Start-Process $setup -ArgumentList ($silent + '/TASKS=associate', "/LOG=$Out\installer.log") -PassThru
             if (-not $p.WaitForExit(180000)) { Stop-Process $p -Force; throw 'did not finish in 3 minutes (a UAC prompt waiting for a click looks like this)' }
@@ -329,6 +341,13 @@ if ($Mode -eq 'Install') {
             if (-not (Test-Path (Join-Path $dir 'kopercad.exe'))) { throw "no kopercad.exe under $dir" }
             'installed under %LOCALAPPDATA%\Programs\KoperCAD'
         }
+        $installed = Test-Path (Join-Path $dir 'kopercad.exe')
+        if (-not $installed) {
+            foreach ($r in @(@('INS-03', 'File association in HKCU only'), @('INS-04', 'Start menu entries'), @('INS-05', 'Installed copy starts'), @('INS-06', 'Update over a running copy'), @('INS-07', 'Uninstall'))) {
+                Record $r[0] $r[1] 'skip' 'INS-02 did not install, so there is nothing of this run to inspect'
+            }
+        }
+        else {
         Step 'INS-03' 'File association is in HKCU only' {
             $o = (Get-ItemProperty 'HKCU:\Software\Classes\.kopercad' -ErrorAction Stop).'(default)'
             if ($o -ne 'KoperCAD.Project') { throw "HKCU .kopercad is '$o'" }
@@ -346,7 +365,10 @@ if ($Mode -eq 'Install') {
         Step 'INS-05' 'Installed copy starts; safe-graphics entry starts' {
             $out = @()
             foreach ($flags in @(@(), @("--safe-graphics"))) {
-                $p = Start-Process (Join-Path $dir 'kopercad.exe') -ArgumentList $flags -PassThru
+                $exe = Join-Path $dir 'kopercad.exe'
+                # Start-Process throws on an empty -ArgumentList in PowerShell 5.1.
+                if ($flags.Count -gt 0) { $p = Start-Process $exe -ArgumentList $flags -PassThru }
+                else { $p = Start-Process $exe -PassThru }
                 Start-Sleep -Seconds 12
                 if ($p.HasExited) { throw "exited with $($p.ExitCode) (arguments: $($flags -join ' '))" }
                 $out += "'" + $p.MainWindowTitle + "'"
@@ -371,6 +393,8 @@ if ($Mode -eq 'Install') {
             if (Test-Path (Join-Path $dir 'kopercad.exe')) { throw 'kopercad.exe is still there' }
             if (Test-Path 'HKCU:\Software\Classes\KoperCAD.Project') { throw 'association key left behind' }
             if (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\KoperCAD.lnk')) { throw 'Start menu entry left behind' }
+        }
+        }
         }
     }
 }

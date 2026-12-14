@@ -590,6 +590,49 @@ fn set_pane_height(ctx: &egui::Context, name: &str, height: Option<f32>) {
     ctx.data_mut(|d| d.insert_persisted(heights_id(), all));
 }
 
+fn pane_rect_id(name: &str) -> egui::Id {
+    egui::Id::new(("dock_pane_rect", name))
+}
+
+/// What each side slot shows, for the scene dump: the panes in order with
+/// their height, and `gap`, the empty room under the last open pane (0 when
+/// the stack fills the slot).
+pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
+    let mut out = Vec::new();
+    for slot in [Slot::Left, Slot::Right] {
+        let Some(area) = slot_rect(ctx, slot) else {
+            continue;
+        };
+        let shown = shown_before(ctx, slot);
+        let panes: Vec<(String, egui::Rect)> = list(ctx)
+            .into_iter()
+            .filter(|(n, c)| *c == slot.code() && shown.contains(n))
+            .filter_map(|(n, _)| {
+                let r: egui::Rect = ctx.data(|d| d.get_temp(pane_rect_id(&n)))?;
+                Some((n, r))
+            })
+            .collect();
+        if panes.is_empty() {
+            continue;
+        }
+        let bottom = panes
+            .iter()
+            .map(|(_, r)| r.bottom())
+            .fold(f32::MIN, f32::max);
+        let names: Vec<String> = panes
+            .iter()
+            .map(|(n, r)| format!("{n} {:.0}", r.height()))
+            .collect();
+        out.push(format!(
+            "{} panes {} gap {:.0}",
+            slot.name(),
+            names.join(", "),
+            (area.bottom() - bottom).max(0.0).round()
+        ));
+    }
+    out
+}
+
 fn scroll_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_stack_scroll", slot.code()))
 }
@@ -658,8 +701,8 @@ fn share(room: f32, asked: &[f32]) -> Vec<f32> {
 /// the top of the stack and its height, and how much the stack is taller than
 /// `total`. A folded pane is its header; the others have the height they ask
 /// for, and when they do not all fit they shrink together (each keeps
-/// [`PANE_MIN_HEIGHT`]) before the stack scrolls. Nothing is stretched: what
-/// is left below the last pane stays empty.
+/// [`PANE_MIN_HEIGHT`]) before the stack scrolls. The last open pane is
+/// stretched to the end of the slot, so nothing is left empty below it.
 /// `items` are the (asked height, folded) of the panes in order.
 fn stack_layout(total: f32, items: &[(f32, bool)]) -> (Vec<(f32, f32)>, f32) {
     let header = HEADER + 1.0;
@@ -682,6 +725,19 @@ fn stack_layout(total: f32, items: &[(f32, bool)]) -> (Vec<(f32, f32)>, f32) {
         };
         out.push((top, height));
         top += height;
+    }
+    // The last open pane takes what is left of the slot, so a docked stack
+    // fills its height and a body with its own scroll area has the room
+    // instead of a short cropped strip above an empty slot.
+    if let Some(last) = items.iter().rposition(|(_, folded)| !*folded) {
+        let spare = total - top;
+        if spare > 0.0 {
+            out[last].1 += spare;
+            for entry in &mut out[last + 1..] {
+                entry.0 += spare;
+            }
+            top += spare;
+        }
     }
     (out, (top - total).max(0.0))
 }
@@ -1042,12 +1098,26 @@ pub(super) fn show_docked<R>(
                 let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
-                ui.painter().text(
-                    header.left_center() + egui::vec2(title_x, 0.0),
-                    egui::Align2::LEFT_CENTER,
-                    shown,
-                    title_font,
-                    pal.text_strong,
+                // A label, not painted text: the title is in the widget tree (screen
+                // readers, QA `expect`), as it is on a floating panel.
+                ui.scope_builder(
+                    egui::UiBuilder::new()
+                        .max_rect(egui::Rect::from_min_size(
+                            header.min + egui::vec2(title_x, 0.0),
+                            egui::vec2(title_room, HEADER),
+                        ))
+                        .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(shown)
+                                    .font(title_font)
+                                    .color(pal.text_strong),
+                            )
+                            .selectable(false)
+                            .sense(egui::Sense::hover()),
+                        );
+                    },
                 );
                 ui.scope_builder(
                     egui::UiBuilder::new()
@@ -1169,6 +1239,7 @@ pub(super) fn show_docked<R>(
         ctx.data_mut(|d| d.insert_temp(id.with("closed"), true));
     }
     // The pane fills its share of the slot whatever its content used.
+    ctx.data_mut(|d| d.insert_temp(pane_rect_id(name), sub));
     out.response.rect = sub;
     Some(egui::InnerResponse::new(out.inner, out.response))
 }
@@ -1491,11 +1562,12 @@ mod tests {
             pane.left() < 1.0 && (pane.width() - SIDE_DEFAULT).abs() < 2.0,
             "{pane:?}"
         );
-        // Top-anchored at its default height: the rest of the strip stays empty.
+        // Top-anchored, and the only pane fills the strip to its end.
         assert!(pane.top() < 1.0, "{pane:?}");
         assert!(
-            (pane.height() - PANE_DEFAULT_HEIGHT).abs() < 2.0,
-            "{pane:?}"
+            (pane.bottom() - out.canvas.bottom()).abs() < 2.0,
+            "{pane:?} {:?}",
+            out.canvas
         );
     }
 
@@ -1555,7 +1627,7 @@ mod tests {
         assert!((pane.width() - SIDE_DEFAULT).abs() < 2.0, "{pane:?}");
         assert!(pane.top() < 1.0, "{pane:?}");
         assert!(
-            (pane.height() - PANE_DEFAULT_HEIGHT).abs() < 2.0,
+            (pane.bottom() - out.canvas.bottom()).abs() < 2.0,
             "{pane:?}"
         );
         set(&h.ctx, "dock_test_a", None);
@@ -1799,7 +1871,12 @@ mod tests {
             "{a0:?} {a1:?}"
         );
         assert!((b1.top() - b0.top() - 80.0).abs() < 3.0, "{b0:?} {b1:?}");
-        assert!((b1.height() - b0.height()).abs() < 3.0, "{b0:?} {b1:?}");
+        // The last pane fills the rest of the slot, so it gives the room up.
+        assert!(
+            (b1.height() - (b0.height() - 80.0)).abs() < 3.0,
+            "{b0:?} {b1:?}"
+        );
+        assert!((b1.bottom() - b0.bottom()).abs() < 3.0, "{b0:?} {b1:?}");
     }
 
     #[test]
@@ -1938,7 +2015,11 @@ mod tests {
         // Folded panes keep to their header.
         let (rects, _) = stack_layout(700.0, &[(340.0, true), (340.0, false), (340.0, true)]);
         assert!((rects[1].0 - (HEADER + 1.0)).abs() < 0.01);
-        assert!((rects[2].0 - (HEADER + 1.0 + 340.0)).abs() < 0.01);
+        // The open pane takes what the slot has left; the folded one sits under it.
+        assert!(
+            (rects[2].0 - (700.0 - (HEADER + 1.0))).abs() < 0.01,
+            "{rects:?}"
+        );
     }
 
     #[test]

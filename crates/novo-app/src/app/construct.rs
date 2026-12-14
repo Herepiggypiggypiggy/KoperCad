@@ -54,6 +54,7 @@ impl NovoApp {
             settings,
             project_path: None,
             opening_file: false,
+            example_job: None,
             current_page: None,
             wb,
             messages: Vec::new(),

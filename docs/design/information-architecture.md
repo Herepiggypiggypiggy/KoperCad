@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 176 |
-| rail | 89 |
-| centre | 99 |
-| drawer toolbar | 15 |
-| panel | 22 |
-| palette only | 14 |
+| menu | 177 |
+| rail | 90 |
+| centre | 105 |
+| drawer toolbar | 19 |
+| panel | 23 |
+| palette only | 16 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -43,6 +43,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `proposal.accept` | Accept proposal | Draw | Enter |
 | `proposal.accept_all` | Accept all proposals | Draw |  |
 | `proposal.next` | Next proposal | Keys | Tab |
+| `terminal.custom` | Custom terminal | Keys |  |
 | `tool.cable` | Cable | Draw | C |
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
@@ -85,11 +86,15 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.disconnect` | Disconnect terminals | Terminal right-click menu |  |
 | `terminal.join_duplicates` | Join duplicate terminals | Terminals drawer |  |
 | `terminal.order_down` | Move terminal down in strip | Terminals drawer |  |
+| `terminal.order_potential` | Order terminals by potential | Terminals drawer |  |
 | `terminal.order_up` | Move terminal up in strip | Terminals drawer |  |
+| `terminal.order_wire` | Order terminals by wire number | Terminals drawer |  |
 | `terminal.rename` | Rename terminals (find and replace) | Terminals drawer |  |
+| `terminal.rename_strip` | Rename terminal strip | Terminals drawer |  |
 | `terminal.renumber` | Renumber terminals | Terminals drawer |  |
 | `terminal.reset_pe` | Reset PE override | Terminal right-click menu |  |
 | `terminal.restore_declined` | Restore declined terminal proposals | Terminals drawer |  |
+| `terminal.set_block` | Set terminal block | Terminals drawer |  |
 | `terminal.set_jumper` | Set terminal jumper number | Terminals drawer |  |
 | `terminal.set_kind` | Set terminal kind | Terminals drawer |  |
 | `terminal.set_level` | Set terminal level | Terminals drawer |  |
@@ -118,9 +123,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.dxf_page` | Export this page as DXF | File › Export |  |
 | `export.eplan` | Export EPLAN project (PXF) | File › Export |  |
 | `export.ferrules` | Export ferrule table (PDF) | File › Export |  |
+| `export.glb` | Export the cabinet as a 3D web model (GLB) | File › Export |  |
 | `export.handover` | Export handover package (folder) | File › Export |  |
 | `export.kitting` | Export kitting list (PDF) | File › Export |  |
 | `export.labels` | Export label sheets (PDF) | File › Export |  |
+| `export.lineup_dxf` | Export cabinet lineup front view as DXF | File › Export |  |
+| `export.lineup_pdf` | Export cabinet lineup front view as PDF | File › Export |  |
 | `export.pdf` | Export PDF | File › Export |  |
 | `export.pdf_options` | Export PDF with options... | File › Export |  |
 | `export.pdf_page` | Export this page as PDF | File › Export |  |
@@ -175,18 +183,19 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.eplan_export_script` | Get the EPLAN export script | File › Import |  |
 | `file.example` | Open example | File › Open |  |
 | `file.example_conveyor` | Open example: conveyor line (medium, complete with cabinet) | File › Templates and examples |  |
-| `file.example_crane` | Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control) | File › Templates and examples |  |
-| `file.example_crane_sim` | Open example: crane simulation (hoist, bridge and crab run from the circuit) | File › Templates and examples |  |
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
-| `file.example_ventilation` | Open example: ventilation unit (small, supply fan on a drive) | File › Templates and examples |  |
-| `file.example_water` | Open example: water treatment plant (medium, six motors, two drives) | File › Templates and examples |  |
 | `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
+| `file.example_hoist_basic` | Open example: hoist (small, one hoist with brake and limits) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
+| `file.example_process_site` | Open example: process site (very large, ten sections, 51 motors, PLC, drives) | File › Templates and examples |  |
 | `file.example_pump` | Open example: pump station | File › Templates and examples |  |
+| `file.example_site` | Open example: site cabinet (largest, seven sections, 36 motors) | File › Templates and examples |  |
 | `file.example_starter` | Open example: motor starter | File › Templates and examples |  |
+| `file.example_ventilation` | Open example: ventilation unit (small, supply fan on a drive) | File › Templates and examples |  |
+| `file.example_water` | Open example: water treatment plant (medium, six motors, two drives) | File › Templates and examples |  |
 | `file.import_aml` | Import AutomationML | File › Import |  |
 | `file.import_centre` | Import... | File |  |
 | `file.import_controller` | Controller profile from I/O table | File › Import |  |
@@ -195,7 +204,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.import_dxf_background` | Import DXF as background | File › Import |  |
 | `file.import_eplan` | Import EPLAN project (PXF) | File › Import |  |
 | `file.new` | New project | File | Ctrl+N |
-| `file.new_crane` | New from template: overhead crane (structure tree, cover pages) | File › Templates and examples |  |
 | `file.new_mcc` | New motor control centre template | File › Templates and examples |  |
 | `file.new_pump` | New pump station template | File › Templates and examples |  |
 | `file.open` | Open project | File › Open | Ctrl+O |
@@ -276,6 +284,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `heat.vents` | Vents and fans | Tool rail |  |
 | `help.context` | Help for this panel | Help | F1 |
 | `help.copy_problem_report` | Copy problem report | Help |  |
+| `help.design_review` | Design review | Learn window |  |
 | `help.keymap_file` | Open keymap file | Help |  |
 | `help.learn` | Learn… | Help |  |
 | `help.manual` | User manual | Help |  |
@@ -302,6 +311,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.cables` | Cable diagram | Reports |  |
 | `report.cutlist` | Cut list | Reports |  |
 | `report.devices` | Device list | Reports |  |
+| `report.distribution` | Terminal distribution | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |
@@ -347,6 +357,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.3d_hide` | Hide the selection in 3D | 3D tools | Ctrl+H |
 | `view.3d_hints` | Show or hide the mouse and key hints in 3D | View › 3D display |  |
 | `view.3d_isolate` | Isolate the selection in 3D | 3D tools | Ctrl+I |
+| `view.3d_lineup` | Show all cabinet sections side by side in 3D | 3D tools |  |
 | `view.3d_measure` | Measure distances in 3D | 3D tools |  |
 | `view.3d_missing_data` | Mark devices without part data in 3D | 3D tools |  |
 | `view.3d_move` | Move mode in 3D: drag devices, rails and ducts | 3D tools |  |

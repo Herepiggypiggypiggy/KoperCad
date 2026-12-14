@@ -272,6 +272,15 @@ fn dispatch_export(command: Export, out: &mut dyn Write) -> Result<i32, Failure>
             interchange::export_dxf(&project, &file, &output, &pages, out)?;
             Ok(exit::OK)
         }
+        Export::Glb {
+            file,
+            output,
+            enclosure,
+        } => {
+            let project = commands::read(&file)?;
+            interchange::export_glb(&project, &file, &output, enclosure.as_deref(), out)?;
+            Ok(exit::OK)
+        }
         Export::Step {
             file,
             output,

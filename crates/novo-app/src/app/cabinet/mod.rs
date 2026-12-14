@@ -302,6 +302,8 @@ pub(super) enum Ask {
     SetWireRule(&'static str, Option<f64>),
     /// Set or clear the cabinet entry point of a plate (mm, plate coordinates).
     SetEntryPoint(StructureId, Option<(f64, f64)>),
+    /// Put a section in a cabinet row (name, place) with the side-wall passage height, or take it out.
+    SetRow(StructureId, Option<(String, i64)>, Option<f64>),
     /// Set or clear the stated wire length outside the entry (mm).
     SetEntryOutside(StructureId, Option<f64>),
     /// Set or clear the wall the gland is in (the way out is drawn through it).
@@ -654,6 +656,20 @@ impl NovoApp {
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
         }
+        // What each section holds, to tell the sections of a lineup apart in the Panel list
+        // (the generic "Control cabinet" says nothing).
+        let panel_notes: Vec<String> = locations
+            .iter()
+            .map(|l| {
+                project
+                    .structures()
+                    .find(|s| s.enclosure && &s.tag == l)
+                    .map(|s| s.description.trim())
+                    .filter(|d| !d.is_empty() && *d != "Control cabinet")
+                    .map(|d| format!("  {d}"))
+                    .unwrap_or_default()
+            })
+            .collect();
         let location = self.cabinet.location.clone();
         let structure: Option<StructureId> = location.as_ref().and_then(|l| {
             project
@@ -958,11 +974,11 @@ impl NovoApp {
                         egui::ComboBox::from_id_salt("cabinet_panel")
                             .selected_text(current)
                             .show_ui(ui, |ui| {
-                                for l in &locations {
+                                for (l, note) in locations.iter().zip(&panel_notes) {
                                     if ui
                                         .selectable_label(
                                             location.as_ref() == Some(l),
-                                            l.to_string(),
+                                            format!("{l}{note}"),
                                         )
                                         .clicked()
                                     {
@@ -3526,6 +3542,16 @@ impl NovoApp {
                         tx,
                         plate,
                         point.map(|(x, y)| novo_routing::Point::new(x, y)),
+                    )
+                });
+            }
+            Ask::SetRow(plate, row, link_y) => {
+                self.cabinet_edit("Cabinet row", move |tx| {
+                    novo_routing::lineup::set_place(
+                        tx,
+                        plate,
+                        row.as_ref().map(|(n, o)| (n.as_str(), *o)),
+                        link_y,
                     )
                 });
             }

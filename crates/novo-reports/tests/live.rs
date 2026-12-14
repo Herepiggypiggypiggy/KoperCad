@@ -40,6 +40,7 @@ fn edits_regenerate_only_affected_reports() {
             "cables",
             "cableschedule",
             "cutlist",
+            "distribution",
             "io",
             "labels",
             "plugs",
@@ -79,6 +80,7 @@ fn edits_regenerate_only_affected_reports() {
             "cableschedule",
             "cutlist",
             "devices",
+            "distribution",
             "front",
             "io",
             "labels",
@@ -177,7 +179,7 @@ fn reports_regenerate_within_a_second_on_10k_objects() {
     let slack = if cfg!(debug_assertions) { 3 } else { 1 };
     let start = Instant::now();
     let stale = reports.notify(doc.project(), &changes).len();
-    assert_eq!(stale, 15);
+    assert_eq!(stale, 16);
     let mut pages = 0;
     for output in reports.all(doc.project()) {
         let paged = paginate(output, &setup);

@@ -1,0 +1,24 @@
+@title Defects card offers the PLC channel faults (dead and stuck inputs and outputs)
+@sizes 1366x768 1920x1080
+@area Live
+@env KOPERCAD_MENU_NAMES=1
+# Fault lessons follow-up: the Inject a defect list has the four PLC channel kinds, each aimed at a pin.
+open qa/fixtures/radio-hoist.novo
+wait 20
+click_text Simulate
+wait 5
+click_text "Defects and walk-throughs"
+wait 20
+click_text "Contact welded closed"
+wait 5
+text "PLC input"
+wait 5
+expect "PLC input dead (reads off)"
+shot kinds-listed
+check_layout
+click_text "PLC input dead (reads off)"
+wait 5
+expect "PLC input dead (reads off)"
+expect_not "Contact welded closed"
+shot input-dead-chosen
+check_layout

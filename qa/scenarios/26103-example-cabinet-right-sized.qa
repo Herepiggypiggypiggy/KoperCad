@@ -10,6 +10,8 @@ click_text Cabinet #1
 wait 30
 shot starter-cabinet
 check_layout
+# The crane examples live in the crane kit add-on.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 key ctrl+k
 wait 6
 text Open example: overhead crane cabinet
@@ -27,7 +29,7 @@ wait 6
 key Enter
 wait 30
 shot crane-cut-list
-# Eight rails, each cut to its devices, fit in two stock bars; the old plan ran rails of 740 and 895 mm for one device each (three bars). The crane box is 800 x 1200 with cooling openings from the heat sweep, not a stretched box.
+# The rails, each cut to its devices, fit in two stock bars; the old plan ran rails of 740 and 895 mm for one device each (three bars). The kit example now has 11 rails and the leftover on the second bar is 1295 mm (it was 1012 mm with eight rails), so the number is not pinned here. The crane box is 800 x 1200 with cooling openings from the heat sweep, not a stretched box.
 expect "2 bars of 2000 mm"
-expect "1012 mm to keep"
+expect "1295 mm to keep"
 check_layout

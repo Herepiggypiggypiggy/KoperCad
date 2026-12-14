@@ -1,0 +1,31 @@
+@title Crane kit safety set: Safety functions > From add-on set lists the crane functions and Set coverage shows what is open
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# K13 (docs/design/crane-kit.md, section 5): the kit's safety-function-set file and the core Set coverage lines
+# (functions of a set not added, parts not bound, level not met). Fails on main: no Set coverage there, and no crane set.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Safety functions
+wait 6
+key Enter
+wait 10
+expect "Project safety functions"
+click_text "From add-on set"
+wait 4
+expect "Crane safety functions"
+expect "Hoist upper ultimate limit"
+expect "Radio loss"
+shot set-menu
+check_layout
+click_text "Hoist upper ultimate limit"
+wait 6
+expect "added from Crane safety functions"
+expect "Set coverage: Crane safety functions (0 of 11)"
+expect "Emergency stop: not added yet"
+expect "Hoist upper ultimate limit: 6 part(s) not bound to a device"
+shot coverage
+check_layout

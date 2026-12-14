@@ -39,12 +39,14 @@
 //! | [`WireWithoutDuct`](ProblemKind::WireWithoutDuct) | warning | A wire between placed devices that no duct serves |
 //! | [`WireThroughDevice`](ProblemKind::WireThroughDevice) | warning | A wire whose way from a terminal to its duct crosses a device |
 //! | [`OverfullDuct`](ProblemKind::OverfullDuct) | warning | A duct filled beyond its limit |
+//! | [`SectionBusbar`](ProblemKind::SectionBusbar) | warning | A cabinet row whose busbar is missing in a section it passes through, or whose neighbouring sections state different currents |
 //! | [`UnsizedDuct`](ProblemKind::UnsizedDuct) | info | A duct with wires through it but no cross-section, so its fill cannot be checked |
 //! | [`GuessedWire`](ProblemKind::GuessedWire) | info | Wires with no cross-section, routed with a default size (one problem for all of them) |
 //! | [`AmbiguousInterruption`](ProblemKind::AmbiguousInterruption) | info | A name used by more than two interruption points: a branch, which EPLAN would read differently |
 //! | [`WireNumber`](ProblemKind::WireNumber) | warning | A wire number used on two nets |
 //! | [`UntaggedDevice`](ProblemKind::UntaggedDevice) | warning | A device without a product level in its tag |
 //! | [`UnnamedTerminal`](ProblemKind::UnnamedTerminal) | warning | A terminal without a number or name |
+//! | [`EntryPointName`](ProblemKind::EntryPointName) | warning | Entry points of one terminal (`11.1`, `11.2`) named against the base terminal or in two conventions (IEC 61666 Annex A) |
 //! | [`DuplicatePin`](ProblemKind::DuplicatePin) | warning | One pin designation on two pins of one device (IEC 61666 4.1) |
 //! | [`SameShortTag`](ProblemKind::SameShortTag) | info | One short tag under two function or location levels |
 //! | [`DuplicatePage`](ProblemKind::DuplicatePage) | warning | Two pages with one name in one structure |
@@ -76,8 +78,10 @@
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
+//! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
+//! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
 //! | [`DeviceCollision`](ProblemKind::DeviceCollision) | error | Two devices overlapping on a mounting plate |
@@ -131,11 +135,13 @@ mod door;
 mod emc;
 mod house_rules;
 mod more_rules;
+pub mod motor_start;
 mod net_shorts;
 mod physical;
 mod pin_names;
 pub mod plant;
 pub mod potential_look;
+mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;
 mod transformer_taps;
@@ -144,10 +150,15 @@ pub mod assembly;
 pub mod protection;
 pub mod risk;
 pub mod safety;
+pub mod safety_doc;
 pub mod safety_link;
+pub mod safety_response;
+pub mod safety_set;
+pub mod safety_spec;
 pub mod single_line;
 pub mod standards;
 pub mod terminal_range;
+pub mod validation;
 mod waiver;
 pub mod wire_conductors;
 pub mod wire_size;
@@ -287,6 +298,10 @@ pub enum ProblemKind {
     /// Two pins of one device carry the same designation, so `-K1:13` would
     /// name two places (IEC 61666 clause 4.1).
     DuplicatePin,
+    /// Entry points of one terminal (`-X1:11.1`, `-X1:11.2`) conflict: the
+    /// base terminal `11` also exists on the strip, or the entries mix number
+    /// and letter suffixes (IEC 61666 Annex A, informative).
+    EntryPointName,
     /// One short tag under two function or location levels.
     SameShortTag,
     /// Two pages with one name in the same structure.
@@ -366,10 +381,18 @@ pub enum ProblemKind {
     /// or while AC contactor coils pull in, leaves what the loads need, or
     /// that carries more than its rating (`transformer_regulation`).
     TransformerRegulation,
+    /// A motor whose starting method pulls the busbar voltage down by more than the limit,
+    /// below the level control contactors need, or leaves too little torque for its load
+    /// (an estimate from the supply impedance; `motor_start`).
+    MotorStart,
     /// A motor starter whose maker-stated coordination type is below the
     /// type the project needs, or is tested below the fault current at the
     /// starter (`starter_coordination`).
     StarterCoordination,
+    /// Two contactors that feed one load from different supplies (a bypass beside a drive output,
+    /// forward and reverse) without a break contact of each in the other's coil circuit or a
+    /// stated mechanical interlock (`source_interlock`).
+    SourceInterlock,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -380,6 +403,9 @@ pub enum ProblemKind {
     WireThroughDevice,
     /// A duct carrying more wires than its fill limit (novo-routing).
     OverfullDuct,
+    /// The busbar of a cabinet row has a gap or changes its stated current between neighbouring
+    /// sections (novo-routing `lineup`).
+    SectionBusbar,
     /// A duct that wires run through but that has no width and height, so
     /// its fill cannot be checked (novo-routing).
     UnsizedDuct,
@@ -445,7 +471,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 86] = [
+    pub const ALL: [ProblemKind; 90] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -473,6 +499,7 @@ impl ProblemKind {
         ProblemKind::WireWithoutDuct,
         ProblemKind::WireThroughDevice,
         ProblemKind::OverfullDuct,
+        ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
         ProblemKind::Standard,
@@ -499,6 +526,7 @@ impl ProblemKind {
         ProblemKind::UntaggedDevice,
         ProblemKind::UnnamedTerminal,
         ProblemKind::DuplicatePin,
+        ProblemKind::EntryPointName,
         ProblemKind::SameShortTag,
         ProblemKind::DuplicatePage,
         ProblemKind::DanglingJunction,
@@ -531,7 +559,9 @@ impl ProblemKind {
         ProblemKind::PowerConverterVoltage,
         ProblemKind::TransformerTap,
         ProblemKind::TransformerRegulation,
+        ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
+        ProblemKind::SourceInterlock,
     ];
 
     pub fn severity(self) -> Severity {
@@ -567,6 +597,7 @@ impl ProblemKind {
             | ProblemKind::WireWithoutDuct
             | ProblemKind::WireThroughDevice
             | ProblemKind::OverfullDuct
+            | ProblemKind::SectionBusbar
             | ProblemKind::Standard
             | ProblemKind::DevicesTooClose
             | ProblemKind::RailOverflow
@@ -579,6 +610,7 @@ impl ProblemKind {
             | ProblemKind::UntaggedDevice
             | ProblemKind::UnnamedTerminal
             | ProblemKind::DuplicatePin
+            | ProblemKind::EntryPointName
             | ProblemKind::DuplicatePage
             | ProblemKind::DanglingJunction
             | ProblemKind::UnwiredTerminal
@@ -610,7 +642,9 @@ impl ProblemKind {
             | ProblemKind::MachiningData
             | ProblemKind::TransformerTap
             | ProblemKind::TransformerRegulation
+            | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
+            | ProblemKind::SourceInterlock
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -654,12 +688,15 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "Converter voltage",
             ProblemKind::TransformerTap => "Transformer tap",
             ProblemKind::TransformerRegulation => "Transformer regulation",
+            ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
+            ProblemKind::SourceInterlock => "Source interlock",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::UnplacedDevice => "Unplaced device",
             ProblemKind::WireWithoutDuct => "Wire without duct",
             ProblemKind::WireThroughDevice => "Wire through device",
             ProblemKind::OverfullDuct => "Overfull duct",
+            ProblemKind::SectionBusbar => "Section busbar",
             ProblemKind::UnsizedDuct => "Duct without size",
             ProblemKind::GuessedWire => "Wire size guessed",
             ProblemKind::Standard => "Standards",
@@ -686,6 +723,7 @@ impl ProblemKind {
             ProblemKind::UntaggedDevice => "Device without tag",
             ProblemKind::UnnamedTerminal => "Unnamed terminal",
             ProblemKind::DuplicatePin => "Duplicate pin designation",
+            ProblemKind::EntryPointName => "Terminal entry point name",
             ProblemKind::SameShortTag => "Same short tag",
             ProblemKind::DuplicatePage => "Duplicate page",
             ProblemKind::DanglingJunction => "Dangling junction",
@@ -746,13 +784,16 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "check.power_converter_voltage",
             ProblemKind::TransformerTap => "check.transformer_tap",
             ProblemKind::TransformerRegulation => "check.transformer_regulation",
+            ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
+            ProblemKind::SourceInterlock => "check.source_interlock",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::CableRating => "check.cable_rating",
             ProblemKind::UnplacedDevice => "check.unplaced_device",
             ProblemKind::WireWithoutDuct => "check.wire_without_duct",
             ProblemKind::WireThroughDevice => "check.wire_through_device",
             ProblemKind::OverfullDuct => "check.overfull_duct",
+            ProblemKind::SectionBusbar => "check.section_busbar",
             ProblemKind::UnsizedDuct => "check.unsized_duct",
             ProblemKind::GuessedWire => "check.guessed_wire",
             ProblemKind::Standard => "check.standard",
@@ -778,6 +819,7 @@ impl ProblemKind {
             ProblemKind::UntaggedDevice => "check.untagged_device",
             ProblemKind::UnnamedTerminal => "check.unnamed_terminal",
             ProblemKind::DuplicatePin => "check.duplicate_pin",
+            ProblemKind::EntryPointName => "check.entry_point_name",
             ProblemKind::SameShortTag => "check.same_short_tag",
             ProblemKind::DuplicatePage => "check.duplicate_page",
             ProblemKind::DanglingJunction => "check.dangling_junction",
@@ -946,6 +988,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::lone_interruptions(&cx, &mut problems);
     checks::potential_conflicts(&cx, netlist, &mut problems);
     net_shorts::run(&cx, netlist, &mut problems);
+    source_interlock::run(&cx, netlist, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
@@ -960,6 +1003,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     connection_rules::untagged_devices(&cx, &mut problems);
     connection_rules::unnamed_terminals(&cx, &mut problems);
     connection_rules::duplicate_pins(&cx, &mut problems);
+    connection_rules::entry_point_names(&cx, &mut problems);
     connection_rules::same_short_tags(&cx, &mut problems);
     connection_rules::duplicate_pages(&cx, &mut problems);
     connection_rules::dangling_junctions(&cx, &mut problems);
@@ -996,6 +1040,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);
+    physical::section_busbars(&cx, &mut problems);
     standards::problems(&cx, netlist, &mut problems);
     physical::layout(&cx, &mut problems);
     door::door(&cx, &mut problems);

@@ -1,0 +1,211 @@
+//! Fault-finding lessons (docs/learning/PIPELINE.md, P6): a fault is planted in the live
+//! circuit when a step opens, a `fault` solve op plants one on request, `repair` takes it out
+//! again, and ending the lesson leaves no fault behind. The shipped fault lessons are
+//! checked for the symptom their text promises.
+
+use novo_learn::lesson::SolveOp;
+
+use crate::app::gate1_tests::Drive;
+
+fn drive() -> (tempfile::TempDir, Drive) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    (dir, d)
+}
+
+fn op(text: &str) -> SolveOp {
+    serde_json::from_str(text).unwrap_or_else(|e| panic!("{text}: {e}"))
+}
+
+fn step(d: &Drive) -> String {
+    d.app
+        .learn
+        .run
+        .as_ref()
+        .and_then(|r| r.step())
+        .map(|s| s.id.clone())
+        .unwrap_or_default()
+}
+
+/// Starts the lesson and skips until `until` is the open step.
+fn open_at(d: &mut Drive, lesson: &str, until: &str) {
+    d.app.start_lesson(lesson);
+    d.frame();
+    d.frame();
+    let ctx = d.ctx.clone();
+    for _ in 0..12 {
+        if step(d) == until {
+            return;
+        }
+        d.app.learn_skip(&ctx);
+        d.frame();
+        d.frame();
+    }
+    assert_eq!(step(d), until, "{lesson} never reached `{until}`");
+}
+
+fn press(d: &mut Drive, device: &str) {
+    let ctx = d.ctx.clone();
+    let _ = &ctx;
+    d.replay_op(&op(&format!(
+        r#"{{"live_pole": {{"device": "{device}"}}}}"#
+    )))
+    .unwrap_or_else(|e| panic!("press {device}: {e}"));
+    d.frame();
+    d.frame();
+}
+
+fn coil_on(d: &mut Drive) -> bool {
+    d.app
+        .learn_facts()
+        .live_coils
+        .iter()
+        .any(|t| t.ends_with("-K1"))
+}
+
+fn lit(d: &mut Drive, pin: &str) -> bool {
+    d.app
+        .learn_facts()
+        .live_pins
+        .iter()
+        .any(|p| p.ends_with(pin))
+}
+
+#[test]
+fn a_fault_is_planted_when_its_step_opens_and_stays_repaired() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("fault-start-dead");
+    d.frame();
+    d.frame();
+    assert!(
+        d.app.learn_facts().faults.is_empty(),
+        "nothing is wrong yet"
+    );
+    open_at(&mut d, "fault-start-dead", "try");
+    let names = d.app.learn_facts().faults;
+    assert!(
+        names.iter().any(|n| n.ends_with("-K1:A1")),
+        "the fault sits on -K1:A1: {names:?}"
+    );
+    assert!(d.app.wb.live.on, "the live view is on");
+
+    // The learner repairs it; stepping on does not plant it again.
+    let ctx = d.ctx.clone();
+    assert!(
+        d.app
+            .solve_op(&ctx, &op(r#"{"repair": "-K1"}"#))
+            .unwrap()
+            .is_ok()
+    );
+    d.frame();
+    d.frame();
+    assert!(d.app.learn_facts().faults.is_empty());
+    assert!(
+        d.app
+            .solve_op(&ctx, &op(r#"{"repair": "-K1"}"#))
+            .unwrap()
+            .is_err(),
+        "there is nothing left to repair"
+    );
+
+    // Ending the lesson leaves no fault behind, planted or not repaired.
+    d.app
+        .solve_op(
+            &ctx,
+            &op(r#"{"fault": {"defect": "coil_open", "device": "-K1"}}"#),
+        )
+        .unwrap()
+        .unwrap();
+    assert!(
+        d.app
+            .learn_facts()
+            .faults
+            .iter()
+            .any(|n| n.ends_with("-K1"))
+    );
+    d.app.learn_project_changed();
+    assert!(
+        d.app.learn_facts().faults.is_empty(),
+        "a lesson's faults do not outlive it"
+    );
+}
+
+#[test]
+fn a_bad_fault_is_refused_not_dropped() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.start_lesson("fault-start-dead");
+    d.frame();
+    let bad = d
+        .app
+        .solve_op(
+            &ctx,
+            &op(r#"{"fault": {"defect": "gremlins", "device": "-K1"}}"#),
+        )
+        .unwrap();
+    assert!(bad.unwrap_err().contains("no fault kind"));
+    let missing = d
+        .app
+        .solve_op(&ctx, &op(r#"{"fault": {"defect": "coil_open"}}"#))
+        .unwrap();
+    assert!(missing.unwrap_err().contains("needs `device`"));
+}
+
+#[test]
+fn start_dead_shows_no_coil_and_a_dead_coil_feed() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "kind");
+    press(&mut d, "-S1");
+    assert!(!coil_on(&mut d), "the coil never pulls in");
+    assert!(
+        !lit(&mut d, "-K1:A1"),
+        "and the coil pin never gets voltage"
+    );
+}
+
+#[test]
+fn wont_hold_drops_out_when_start_is_released() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-wont-hold", "kind");
+    press(&mut d, "-S1");
+    assert!(
+        !coil_on(&mut d),
+        "the coil drops out once start is released"
+    );
+}
+
+#[test]
+fn wont_stop_keeps_the_coil_in_after_stop() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-wont-stop", "kind");
+    press(&mut d, "-S1");
+    assert!(coil_on(&mut d), "start works");
+    press(&mut d, "-S0");
+    assert!(coil_on(&mut d), "stop does not drop the coil");
+}
+
+#[test]
+fn welded_contactor_drops_the_coil_but_not_the_motor() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-welded-contactor", "kind");
+    press(&mut d, "-S1");
+    press(&mut d, "-S0");
+    assert!(!coil_on(&mut d), "stop drops the coil");
+    assert!(lit(&mut d, "-M1:U1"), "the motor is still fed");
+}
+
+#[test]
+fn lost_phase_leaves_one_motor_terminal_dead() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-lost-phase", "kind");
+    press(&mut d, "-S1");
+    assert!(coil_on(&mut d), "control works");
+    let live = ["-M1:U1", "-M1:V1", "-M1:W1"]
+        .iter()
+        .filter(|p| lit(&mut d, p))
+        .count();
+    assert_eq!(live, 2, "two of three motor terminals carry voltage");
+}

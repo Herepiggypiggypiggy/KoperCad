@@ -2,32 +2,31 @@
 @area Schematic
 @sizes 1920x1080
 # The net at Q11 pole 4 carries L2.1 and, through K11 and K12, HV: switched, not a short.
-# Draw refused it as "different potentials". Delete the example wire and draw it again.
+# Draw refused it as "different potentials". Delete the example wire and draw it again. The clicks name sheet
+# millimetres (Q11 pole 4 at 48,64 and K12 pin 3 at 100,84), so a moved view or a rebuilt example does not miss.
 @env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
-click_text File #1
+# The crane examples live in the crane kit add-on: install it, then open the example from Ctrl+K.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane cabinet
 wait 6
-click_text "Templates and examples..."
-wait 10
-text crane
-wait 8
-click_text "Open crane cabinet example"
-wait 6
-click_text "Open"
+key Enter
 wait 60
 click 206 278
 wait 20
-click 685 318
+click_sheet 79 79
 wait 6
 key Delete
 wait 6
 expect "1 warning"
 key w
 wait 3
-click 589 313
+click_sheet 48 64
 wait 3
-click 781 350
+click_sheet 100 84
 wait 10
 shot swapped-phase-drawn
 check_layout

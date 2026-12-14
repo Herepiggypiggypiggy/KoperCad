@@ -1,0 +1,247 @@
+@title Showcase: airflow v2 through a full cabinet with a filter fan at the bottom, from a low angle, warning triangles hidden
+@area 3D
+@sizes 2560x1440
+@slow
+@env KOPERCAD_MENU_NAMES=1
+# README hero picture of the CFD airflow: heat cloud and moving flow lines over a packed cabinet, seen from low down, no warning triangles. The pictures are the frames of the animation.
+open qa/fixtures/showcase-airflow-cabinet.novo
+wait 20
+click_text 3D #1
+wait 40
+click_text Heat #1
+wait 20
+click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 240
+expect_not "Preliminary"
+move 900 900
+wait 10
+shot run-done
+click_text "Cooling selection"
+wait 10
+shot proposal
+click_text "Add the filter fan and a grille to the cabinet"
+wait 20
+shot added
+# Adding the fan may start a new run by itself; if not, start one.
+wait 20
+try click_text Simulate #2
+wait_s 170
+expect "Heat done"
+expect_not "Preliminary"
+move 900 950
+click_text Layers
+wait 10
+click_text "Warning triangles"
+wait 10
+click_text Labels #1
+wait 10
+click_text Cloud
+wait 20
+shot cloud-on
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 10
+click 2350 257
+wait 10
+click_text "Tag labels"
+wait 10
+shot prefs
+click_text Done
+wait 20
+click 1298 73
+wait 10
+click 198 73
+wait 10
+move 900 1300
+wait 5
+shot nocloud
+scroll 900 800 120 line
+wait 10
+drag 900 800 900 700 8 middle
+wait 10
+move 300 1300
+wait 5
+shot framed
+wait 1
+shot f00
+wait 1
+shot f01
+wait 1
+shot f02
+wait 1
+shot f03
+wait 1
+shot f04
+wait 1
+shot f05
+wait 1
+shot f06
+wait 1
+shot f07
+wait 1
+shot f08
+wait 1
+shot f09
+wait 1
+shot f10
+wait 1
+shot f11
+wait 1
+shot f12
+wait 1
+shot f13
+wait 1
+shot f14
+wait 1
+shot f15
+wait 1
+shot f16
+wait 1
+shot f17
+wait 1
+shot f18
+wait 1
+shot f19
+wait 1
+shot f20
+wait 1
+shot f21
+wait 1
+shot f22
+wait 1
+shot f23
+wait 1
+shot f24
+wait 1
+shot f25
+wait 1
+shot f26
+wait 1
+shot f27
+wait 1
+shot f28
+wait 1
+shot f29
+wait 1
+shot f30
+wait 1
+shot f31
+wait 1
+shot f32
+wait 1
+shot f33
+wait 1
+shot f34
+wait 1
+shot f35
+wait 1
+shot f36
+wait 1
+shot f37
+wait 1
+shot f38
+wait 1
+shot f39
+wait 1
+shot f40
+wait 1
+shot f41
+wait 1
+shot f42
+wait 1
+shot f43
+wait 1
+shot f44
+wait 1
+shot f45
+wait 1
+shot f46
+wait 1
+shot f47
+wait 1
+shot f48
+wait 1
+shot f49
+wait 1
+shot f50
+wait 1
+shot f51
+wait 1
+shot f52
+wait 1
+shot f53
+wait 1
+shot f54
+wait 1
+shot f55
+wait 1
+shot f56
+wait 1
+shot f57
+wait 1
+shot f58
+wait 1
+shot f59
+wait 1
+shot f60
+wait 1
+shot f61
+wait 1
+shot f62
+wait 1
+shot f63
+wait 1
+shot f64
+wait 1
+shot f65
+wait 1
+shot f66
+wait 1
+shot f67
+wait 1
+shot f68
+wait 1
+shot f69
+wait 1
+shot f70
+wait 1
+shot f71
+wait 1
+shot f72
+wait 1
+shot f73
+wait 1
+shot f74
+wait 1
+shot f75
+wait 1
+shot f76
+wait 1
+shot f77
+wait 1
+shot f78
+wait 1
+shot f79
+wait 1
+shot f80
+wait 1
+shot f81
+wait 1
+shot f82
+wait 1
+shot f83

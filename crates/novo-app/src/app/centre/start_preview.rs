@@ -56,23 +56,17 @@ fn builder(id: &str) -> Option<Build> {
         "file.example_starter" => Box::new(example::build_example),
         "file.example_emc" => Box::new(emc::demo::build_emc_example),
         "file.example_mcc" => Box::new(example::mcc::build_mcc_example),
-        "file.example_crane" => Box::new(example::crane::build_crane_example),
-        "file.example_crane_sim" => Box::new(example::crane_sim::build_crane_sim_example),
         "file.example_plc" => Box::new(example::plc::build_plc_example),
         "file.example_pump" => Box::new(example::pump::build_pump_example),
         "file.example_door" => Box::new(example::door::build_door_example),
+        "file.example_hoist_basic" => Box::new(example::hoist_basic::build_hoist_basic_example),
         "file.example_ventilation" => Box::new(example::ventilation::build_ventilation_example),
         "file.example_water" => Box::new(example::water::build_water_example),
         "file.example_hall" => Box::new(example::hall::build_hall_example),
         "file.example_conveyor" => Box::new(example::conveyor::build_conveyor_example),
         "file.example_filling" => Box::new(example::filling::build_filling_example),
-        "file.new_crane" => Box::new(|doc| {
-            template::crane::build_crane_template_on(
-                doc,
-                "",
-                template::crane::CraneOptions::default(),
-            )
-        }),
+        "file.example_site" => Box::new(example::site::build_site_example),
+        "file.example_process_site" => Box::new(example::process_site::build_process_site_example),
         "file.new_mcc" => Box::new(|doc| {
             template::plants::build_plant_template_on(
                 doc,

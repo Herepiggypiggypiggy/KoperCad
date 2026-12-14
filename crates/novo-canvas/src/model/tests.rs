@@ -2030,7 +2030,7 @@ fn double_click_tells_text_component_and_wire_apart() {
 #[test]
 fn label_hits_name_the_owner_and_the_kind_of_text() {
     let mut doc = Document::default();
-    let ((page, sym, wire, free), _) = doc
+    let ((page, x1, sym, wire, free), _) = doc
         .transact("labels", |tx| {
             let page = tx.add_page("1")?;
             let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
@@ -2059,7 +2059,7 @@ fn label_hits_name_the_owner_and_the_kind_of_text() {
                 },
                 None,
             )?;
-            Ok((page, sym, wire, free))
+            Ok((page, x1, sym, wire, free))
         })
         .unwrap();
     let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
@@ -2079,8 +2079,9 @@ fn label_hits_name_the_owner_and_the_kind_of_text() {
         (tag.owner, tag.kind),
         (AnyId::Symbol(sym), LabelKind::TerminalName)
     );
-    // Any later label of a symbol is the canvas's own text.
-    assert_eq!(label(item_id(sym), Some(1)).unwrap().kind, LabelKind::Fixed);
+    let strip = label(item_id(sym), Some(1)).unwrap();
+    assert_eq!(strip.owner, AnyId::Device(x1));
+    assert_eq!(strip.kind, LabelKind::StripTag);
     assert_eq!(
         label(item_id(wire), Some(0)).unwrap().kind,
         LabelKind::WireNumber

@@ -9,8 +9,26 @@ fn table_of_contents_lists_pages_in_order() {
     assert_eq!(
         rows(&toc, "pages"),
         strings(&[
-            &["1", "Main circuit", "", "", "Schematic", "", ""],
-            &["2", "Control circuit", "", "", "Schematic", "", ""],
+            &[
+                "1",
+                "Main circuit",
+                "",
+                "",
+                "Schematic",
+                "Circuit diagram",
+                "",
+                ""
+            ],
+            &[
+                "2",
+                "Control circuit",
+                "",
+                "",
+                "Schematic",
+                "Circuit diagram",
+                "",
+                ""
+            ],
         ])
     );
 }
@@ -293,4 +311,36 @@ fn device_list_has_structure_parts_and_locations() {
             ],
         ])
     );
+}
+
+/// IEC 60204-1:2018 Annex I names the kinds of document: the contents list
+/// says which pages are circuit diagrams, terminal lists, cable lists and
+/// parts lists, and leaves the kind empty for the rest.
+#[test]
+fn the_contents_list_names_the_annex_i_document_kind() {
+    use novo_core::PageKind;
+    let (doc, _) = starter();
+    let base = doc.project().pages_in_order()[0].clone();
+    let page = |kind| {
+        let mut p = base.clone();
+        p.kind = kind;
+        p
+    };
+    let generated = |g: &str| {
+        page(PageKind::Generated {
+            generator: g.into(),
+        })
+    };
+    let kind = novo_reports::document_kind;
+    assert_eq!(kind(&page(PageKind::Schematic)), "Circuit diagram");
+    assert_eq!(kind(&generated("terminals")), "Terminal list");
+    assert_eq!(kind(&generated("cables")), "Cable list");
+    assert_eq!(kind(&generated("bom")), "Parts list");
+    assert_eq!(kind(&generated("devices")), "Parts list");
+    assert_eq!(
+        kind(&generated("labels")),
+        "",
+        "no Annex I word, none invented"
+    );
+    assert_eq!(kind(&page(PageKind::Overview)), "");
 }

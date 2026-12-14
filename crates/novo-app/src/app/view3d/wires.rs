@@ -250,6 +250,30 @@ pub(in crate::app) fn facts(
                 let s = project.get::<novo_core::Structure>(other)?;
                 Some(s.tag.to_string())
             });
+            let link = routed.transits.get(id).map(|t| {
+                let tag = |s: novo_core::StructureId| {
+                    project
+                        .get::<novo_core::Structure>(s)
+                        .map(|s| s.tag.to_string())
+                        .unwrap_or_default()
+                };
+                let between = if t.between.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        " and through {}",
+                        t.between.iter().map(|s| tag(*s)).collect::<Vec<_>>().join(", ")
+                    )
+                };
+                format!(
+                    "the wire crosses {} wall{}{between}, {:.2} m between the plates{}; the rest is drawn in {}",
+                    t.walls,
+                    if t.walls == 1 { "" } else { "s" },
+                    t.length_mm / 1000.0,
+                    if t.estimate { " (a width is assumed)" } else { "" },
+                    across.clone().unwrap_or_default()
+                )
+            });
             let to_entry = routed.entry_legs.contains_key(id) || across.is_some();
             Some((
                 *id,
@@ -268,11 +292,26 @@ pub(in crate::app) fn facts(
                     duct_use,
                     problems,
                     entry: to_entry.then(|| EntryFacts {
-                        at: entry,
-                        wall: novo_routing::entry::entry_wall(project, structure)
-                            .map(|w| (w.wall.label(), w.stated)),
+                        at: if link.is_some() {
+                            routed.transits.get(id).and_then(|t| {
+                                let other = t.ends.into_iter().find(|s| *s != structure)?;
+                                let up = novo_routing::lineup::leaves_toward_higher(
+                                    project, structure, other,
+                                )?;
+                                novo_routing::lineup::link_point(project, structure, up)
+                            })
+                        } else {
+                            entry
+                        },
+                        wall: if link.is_some() {
+                            None
+                        } else {
+                            novo_routing::entry::entry_wall(project, structure)
+                                .map(|w| (w.wall.label(), w.stated))
+                        },
                         outside_mm: novo_routing::entry::outside_mm(project, structure),
                         across,
+                        link,
                     }),
                     basis: None,
                     checks: Some(checks),

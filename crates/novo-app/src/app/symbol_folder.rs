@@ -52,6 +52,7 @@ pub(super) fn build_library(
     pack: Pack,
     folder: Option<&std::path::Path>,
     project: &[(String, DeviceSpec)],
+    blocks: &[novo_core::TerminalBlockDef],
 ) -> Built {
     let base = Library::builtin_pack(pack).expect("the built-in symbol library is valid");
     let before = base.len();
@@ -68,6 +69,11 @@ pub(super) fn build_library(
     let (custom, custom_problems) = cd::library_of(project);
     problems.extend(custom_problems);
     let (library, left_out) = base.layered(&custom);
+    problems.extend(left_out.iter().map(describe));
+    // The project's terminal blocks, drawn from their definitions.
+    let (block_symbols, block_problems) = novo_terminals::configurator::library_of(blocks);
+    problems.extend(block_problems);
+    let (library, left_out) = library.layered(&block_symbols);
     problems.extend(left_out.iter().map(describe));
     let Some(folder) = folder else {
         let loaded = library.len() - before;
@@ -141,6 +147,10 @@ impl NovoApp {
                 t.hash(&mut hasher);
             }
         }
+        if let Some(novo_core::Value::Text(t)) = props.get(novo_core::BLOCK_DEFS_KEY) {
+            any = true;
+            t.hash(&mut hasher);
+        }
         if any { hasher.finish() | 1 } else { 0 }
     }
 
@@ -175,7 +185,12 @@ impl NovoApp {
             return true;
         }
         let project = self.project_custom_specs();
-        let built = build_library(pack, folder.as_deref(), &project);
+        let blocks = self
+            .backend
+            .document()
+            .map(|d| d.project().block_defs())
+            .unwrap_or_default();
+        let built = build_library(pack, folder.as_deref(), &project, &blocks);
         let Some(view) = self.canvas.schematic() else {
             return true;
         };
@@ -259,7 +274,7 @@ ports = [["1", "2"]]
             loaded,
             problems,
             ..
-        } = build_library(Pack::Iec, Some(dir.path()), &[]);
+        } = build_library(Pack::Iec, Some(dir.path()), &[], &[]);
         assert_eq!(loaded, 1, "{problems:?}");
         assert!(lib.get("my/pump").is_some());
         assert!(lib.by_alias("mypump").is_some());
@@ -274,7 +289,7 @@ ports = [["1", "2"]]
             loaded,
             problems,
             ..
-        } = build_library(Pack::Iec, None, &[]);
+        } = build_library(Pack::Iec, None, &[], &[]);
         assert_eq!(loaded, 0);
         assert!(problems.is_empty());
         assert_eq!(lib.len(), Library::builtin().unwrap().len());
@@ -290,6 +305,7 @@ ports = [["1", "2"]]
         } = build_library(
             Pack::Iec,
             Some(std::path::Path::new("/no/such/folder")),
+            &[],
             &[],
         );
         assert_eq!(loaded, 0);

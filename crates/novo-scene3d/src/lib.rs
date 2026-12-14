@@ -11,6 +11,7 @@ pub mod build;
 pub mod device_shape;
 pub mod dimension;
 pub mod drag_plane;
+pub mod gltf;
 pub mod math;
 pub mod mesh;
 pub mod palette;

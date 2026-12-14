@@ -44,6 +44,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "export.glb",
+            "Export the cabinet as a 3D web model (GLB)",
+            "Export",
+            &["3d", "glb", "gltf", "web", "viewer", "blender"],
+            Needs::Project,
+        ),
+        &["export glb"],
+    ),
+    verb(
+        cmd(
             "export.aml",
             "Export the plant as AutomationML",
             "Export",
@@ -345,6 +355,39 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Project,
         ),
         &["export wiring plan"],
+    ),
+    verb(
+        cmd(
+            "export.lineup_dxf",
+            "Export cabinet lineup front view as DXF",
+            "Export",
+            &[
+                "sections",
+                "elevation",
+                "front view",
+                "switchgear",
+                "lineup",
+            ],
+            Needs::Project,
+        ),
+        &["export lineup"],
+    ),
+    verb(
+        cmd(
+            "export.lineup_pdf",
+            "Export cabinet lineup front view as PDF",
+            "Export",
+            &[
+                "sections",
+                "elevation",
+                "front view",
+                "switchgear",
+                "lineup",
+                "print",
+            ],
+            Needs::Project,
+        ),
+        &["export lineup pdf"],
     ),
     verb(
         cmd(

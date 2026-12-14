@@ -585,7 +585,14 @@ impl NovoApp {
         .top(8.0)
         .height(height)
         .fixed_open()
-        .show(ctx, |ui| self.outline(ui, picked));
+        .show(ctx, |ui| {
+            super::window_help::add(
+                ui.ctx(),
+                "The whole project in one tree: locations, function groups, pages and \
+cabinet items. Click to go there, drag to move a page, right-click for what you can do with it.",
+            );
+            self.outline(ui, picked)
+        });
         let Some(area) = area else {
             panel::reserve_left(ctx, 0.0);
             return;
@@ -713,6 +720,9 @@ impl NovoApp {
                 ui.set_max_width(width);
                 for &i in shown.iter().rev() {
                     let m = &self.messages[i];
+                    let mut button_rects: Vec<egui::Rect> = Vec::new();
+                    let mut open_rect: Option<(egui::Rect, Option<PathBuf>)> = None;
+                    let mut open_hit = false;
                     let color = match m.level {
                         Level::Info => ui.visuals().text_color(),
                         Level::Warning => ui.visuals().warn_fg_color,
@@ -735,21 +745,37 @@ impl NovoApp {
                             shown_text
                         };
                         ui.add(egui::Label::new(egui::RichText::new(text).color(color)).wrap());
-                        if let Some(file) = &m.file
-                            && ui.button("Open folder").clicked()
-                        {
-                            open = file.parent().map(Path::to_owned);
+                        if let Some(file) = &m.file {
+                            let b = ui.button("Open folder");
+                            button_rects.push(b.rect);
+                            open_rect = Some((b.rect, file.parent().map(Path::to_owned)));
+                            if b.clicked() {
+                                open_hit = true;
+                                open = file.parent().map(Path::to_owned);
+                            }
                         }
-                        if let Some(action) = m.action
-                            && ui.button("Choose parts").clicked()
-                        {
-                            act = Some((i, action));
+                        if let Some(action) = m.action {
+                            let b = ui.button("Choose parts");
+                            if b.clicked() {
+                                act = Some((i, action));
+                            }
                         }
                     });
                     let response = frame.response.interact(egui::Sense::click());
                     // The frame sits over its button and takes the click: a toast
                     // with an action runs it, any other is dismissed.
-                    if response.on_hover_text("Click to dismiss").clicked() {
+                    // The frame is added after its buttons and so lies over them: a click
+                    // on a button must not also count as a click on the toast, or "Open
+                    // folder" only dismissed the toast.
+                    let hit = response.interact_pointer_pos();
+                    let on_button = hit.is_some_and(|p| button_rects.iter().any(|r| r.contains(p)));
+                    let clicked = response.on_hover_text("Click to dismiss").clicked();
+                    if clicked
+                        && let (Some(p), Some((r, dir))) = (hit, open_rect.take())
+                        && r.contains(p)
+                    {
+                        open = dir;
+                    } else if clicked && !on_button && !open_hit {
                         match m.action {
                             Some(action) => act = Some((i, action)),
                             None => dismiss.push(i),

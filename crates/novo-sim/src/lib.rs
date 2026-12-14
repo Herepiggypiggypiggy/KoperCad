@@ -35,6 +35,7 @@ pub mod timing;
 pub mod trace;
 pub mod transformer;
 pub mod walkthrough;
+pub mod winch_build;
 pub mod winch_check;
 
 pub use coupling::{

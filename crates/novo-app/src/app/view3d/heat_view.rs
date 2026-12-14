@@ -144,6 +144,7 @@ pub(in crate::app) fn show(
     .height(view.height())
     .above_card()
     .dockable()
+    .dock_by_default()
     .own_scroll()
     .show(ctx, |ui| {
         // The same state the Cabinet strip reads: progress, stage, failure.

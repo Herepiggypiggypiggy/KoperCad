@@ -18,6 +18,7 @@ novo-xref.workspace = true
 
 [dev-dependencies]
 novo-addons.workspace = true
+novo-scene3d = { workspace = true, features = ["model"] }
 novo-app = { path = "../novo-app" }
 egui.workspace = true
 novo-theme.workspace = true

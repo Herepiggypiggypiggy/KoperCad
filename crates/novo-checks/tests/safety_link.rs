@@ -223,3 +223,93 @@ fn a_cascaded_relay_and_a_plc_input_on_a_safety_contact_are_said() {
         k10.notes
     );
 }
+
+#[test]
+fn relay_data_sets_the_input_coverage_and_the_fuse_note() {
+    let mut p = project(true, true);
+    let k10 = p
+        .devices()
+        .find(|d| d.tag.to_string() == "-K10")
+        .unwrap()
+        .id;
+    p.transact("relay data", |tx| {
+        tx.set_property(k10, "dc_input_percent", Some(Value::Float(99.0)))?;
+        tx.set_property(k10, "max_fuse_a", Some(Value::Float(6.0)))?;
+        Ok(())
+    })
+    .unwrap();
+    let found = propose(&p);
+    assert_eq!(found[0].function.blocks[0].dc_percent, 99.0);
+    assert!(
+        found[0]
+            .notes
+            .iter()
+            .any(|n| n.contains("from the data of -K10"))
+    );
+    assert!(
+        found[0]
+            .notes
+            .iter()
+            .any(|n| n.contains("No fuse or breaker"))
+    );
+}
+
+#[test]
+fn a_failsafe_plc_with_two_inputs_and_monitored_contactors_is_found() {
+    use novo_checks::safety_link::propose_plc;
+    let mut project = Project::default();
+    project
+        .transact("build", |tx| {
+            let page = tx.add_page("1")?;
+            let f = tx.add_device(tag("-A1"), "F-DI")?;
+            let q = tx.add_device(tag("-A2"), "F-DO")?;
+            let s1 = tx.add_device(tag("-S1"), "")?;
+            let s2 = tx.add_device(tag("-S2"), "")?;
+            let k1 = tx.add_device(tag("-K1"), "")?;
+            let k2 = tx.add_device(tag("-K2"), "")?;
+            let rd = tx.add_device(tag("-A3"), "standard DI")?;
+            tx.set_property(f, "failsafe", Some(Value::Bool(true)))?;
+            tx.set_property(q, "failsafe", Some(Value::Bool(true)))?;
+            let di1 = sym(tx, page, "iec/plc/digital_input", 0.0, &["1"], f);
+            let di2 = sym(tx, page, "iec/plc/digital_input", 20.0, &["1"], f);
+            let a = sym(
+                tx,
+                page,
+                "iec/operators/emergency_stop",
+                100.0,
+                &["1", "2"],
+                s1,
+            );
+            let b = sym(
+                tx,
+                page,
+                "iec/operators/emergency_stop",
+                200.0,
+                &["1", "2"],
+                s2,
+            );
+            wire(tx, (di1, 0), (a, 0));
+            wire(tx, (di2, 0), (b, 0));
+            let do1 = sym(tx, page, "iec/plc/digital_output", 300.0, &["1"], q);
+            let do2 = sym(tx, page, "iec/plc/digital_output", 320.0, &["1"], q);
+            let c1 = sym(tx, page, "iec/coils/contactor", 400.0, &["A1", "A2"], k1);
+            let c2 = sym(tx, page, "iec/coils/contactor", 500.0, &["A1", "A2"], k2);
+            wire(tx, (do1, 0), (c1, 0));
+            wire(tx, (do2, 0), (c2, 0));
+            let r = sym(tx, page, "iec/plc/digital_input", 600.0, &["1"], rd);
+            let n1 = sym(tx, page, "iec/contacts/nc", 700.0, &["21", "22"], k1);
+            let n2 = sym(tx, page, "iec/contacts/nc", 800.0, &["21", "22"], k2);
+            wire(tx, (r, 0), (n1, 0));
+            wire(tx, (n1, 1), (n2, 0));
+            Ok(())
+        })
+        .unwrap();
+    let found = propose_plc(&project);
+    assert_eq!(found.len(), 1);
+    let f = &found[0].function;
+    assert_eq!(f.kind, "estop");
+    assert_eq!(f.blocks[0].channel1[0].device.as_deref(), Some("-S1"));
+    assert_eq!(f.blocks[0].channel2[0].device.as_deref(), Some("-S2"));
+    assert_eq!(f.blocks[2].category, "4");
+    assert_eq!(f.feedback, Some(true));
+}

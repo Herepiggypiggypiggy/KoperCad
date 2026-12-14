@@ -228,6 +228,14 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "report.distribution",
+        "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
+    ),
+    (
+        "terminal.custom",
+        "the Place wheel (hold Q, Terminal, item 8) and tap Q (Terminals folder, or type comb, bar, chain)",
+    ),
+    (
         "heat.show",
         "the command field and scripts: Heat switched on, never off (the Heat button toggles)",
     ),
@@ -281,6 +289,7 @@ pub const MOVED: &[&str] = &[
     "view.3d_device_shapes",
     "view.3d_surfaces",
     "view.3d_duct_fill",
+    "view.3d_lineup",
     "view.3d_pins",
     "view.3d_ground_grid",
     "view.3d_flag_markers",

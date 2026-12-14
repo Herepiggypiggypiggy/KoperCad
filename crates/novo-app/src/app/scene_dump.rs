@@ -62,7 +62,7 @@ impl NovoApp {
         })
     }
 
-    pub(crate) fn scene_json(&self) -> Value {
+    pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
             return json!({"project": null, "workspace": format!("{:?}", self.workspace)});
         };
@@ -123,6 +123,9 @@ impl NovoApp {
                 let a = novo_canvas::text_audit::audit(s.scene());
                 json!({
                     "labels": a.labels,
+                    // How often each short text (a pin name such as `1g`) is drawn, as tokens
+                    // for `expect_scene`: `text 1g x1`.
+                    "texts_drawn": short_texts_drawn(s.scene()),
                     // How often each device tag is drawn, as tokens for `expect_scene` (a
                     // quote cannot be typed in a scenario): `drawn -K1 x1`.
                     "tags_drawn": symbols
@@ -360,6 +363,7 @@ impl NovoApp {
         );
         let mut dump = json!({
             "tool": tool,
+            "docks": super::panel_dock::dump(ctx),
             "pin_feedback": self.canvas.schematic_ref().map(|v| {
                 let (ring, landing) = v.pin_feedback();
                 format!(
@@ -391,6 +395,17 @@ impl NovoApp {
                     },
                 ),
             "editor_notice": notice,
+            // Hoist in 3D (model): whether the trolley and what it carries clear the end-limit flags.
+            "crane_3d_ends": match self.wb.sim_windows.hoist.three_d.ends_clear {
+                Some(true) => "crane ends: trolley clear",
+                Some(false) => "crane ends: trolley touches an end truck",
+                None => "crane ends: none",
+            },
+            "crane_3d_flags": match self.wb.sim_windows.hoist.three_d.flags_clear {
+                Some(true) => "crane flags: trolley clear",
+                Some(false) => "crane flags: trolley touches a flag",
+                None => "crane flags: none",
+            },
             // 3D: the triangles the last paint drew and the flags under them (crowd rule: a busy cabinet merges them into a few count badges).
             "flags_3d": flags_3d,
             "flags_plate": flags_plate,
@@ -458,6 +473,34 @@ impl NovoApp {
                 "scale": vp.zoom,
             });
         }
+        // Where the controls a lesson points at (`ui_click` anchors) are drawn now, as window
+        // points, for `click_anchor` of the QA harness: id -> [x, y] of the middle. A control
+        // folded away is listed under the control that opens it (the lesson's own fallback).
+        let mut anchors = serde_json::Map::new();
+        for id in self.learn_anchor_ids() {
+            if let Some(r) = self.learn_anchor(&id) {
+                let c = r.center();
+                anchors.insert(id, json!([c.x, c.y]));
+            }
+        }
+        if !anchors.is_empty() {
+            dump["learn_anchors"] = serde_json::Value::Object(anchors);
+        }
         dump
     }
+}
+
+/// How often each short text (a pin name such as `1g`) is drawn, as
+/// `text 1g x1` tokens for `expect_scene`.
+fn short_texts_drawn(scene: &novo_canvas::Scene) -> Vec<String> {
+    let mut counts = std::collections::BTreeMap::<&str, usize>::new();
+    for l in scene.iter().flat_map(|(_, it)| it.labels.iter()) {
+        if l.text.chars().count() <= 6 {
+            *counts.entry(l.text.as_str()).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .map(|(t, n)| format!("text {t} x{n}"))
+        .collect()
 }

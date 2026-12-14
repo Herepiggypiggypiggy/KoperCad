@@ -242,6 +242,10 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
     files: Files,
+    /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
+    packs: Vec<novo_learn::Pack>,
+    /// What each pack added, for the Learn window.
+    pub(in crate::app) pack_reports: Vec<novo_learn::PackReport>,
     pub(in crate::app) catalog: Catalog,
     /// Problems found while reading the lesson folders.
     pub(in crate::app) notes: Vec<String>,
@@ -276,6 +280,11 @@ pub(crate) struct LearnState {
     pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
     pub(in crate::app) predicted: Option<(String, String, usize)>,
+    /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
+    /// repaired fault is not planted again on the next frame.
+    pub(in crate::app) planted: Option<(String, usize)>,
+    /// Faults of a lesson are in the plant.
+    pub(in crate::app) planted_any: bool,
     /// Set by the replay gate: draws one frame, so a page shown by a solve
     /// op has its canvas before the op goes on (a person's next frame).
     #[cfg(test)]
@@ -283,8 +292,9 @@ pub(crate) struct LearnState {
     /// The Reset progress button was pressed and waits for a second click.
     pub(in crate::app) confirm_reset: bool,
 
-    /// "Open finished version" is waiting for a yes: it replaces the drawing.
-    pub(in crate::app) confirm_finished: bool,
+    /// The learner's own drawing (and where it is saved) while the finished
+    /// version is open, so the card can lead back to it.
+    pub(in crate::app) my_work: Option<(Project, Option<std::path::PathBuf>)>,
     /// Lessons whose lint has errors, so they are not offered yet.
     coming: Option<BTreeSet<String>>,
     /// Controls registered so far this frame, and last frame.
@@ -324,6 +334,8 @@ impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
             files: Files::new(),
+            packs: Vec::new(),
+            pack_reports: Vec::new(),
             catalog: Catalog::default(),
             notes: Vec::new(),
             ui: UiStrings::default(),
@@ -346,11 +358,13 @@ impl LearnState {
             point_asked: None,
             helped: false,
             predicted: None,
+            planted: None,
+            planted_any: false,
             #[cfg(test)]
             settle: None,
             confirm_reset: false,
 
-            confirm_finished: false,
+            my_work: None,
             coming: None,
             anchors: BTreeMap::new(),
             rows: BTreeMap::new(),
@@ -381,6 +395,11 @@ impl LearnState {
             files.insert((*key).to_owned(), (*text).to_owned());
         }
         let mut notes = Vec::new();
+        // Lessons of add-ons come after the built-in ones and never replace them; the person's
+        // own folders below still win.
+        let (reports, pack_notes) = novo_learn::pack::merge(&mut files, &self.packs);
+        self.pack_reports = reports;
+        notes.extend(pack_notes);
         // A debug build run from its checkout says so when its embedded lessons are stale.
         #[cfg(debug_assertions)]
         if let Some(Err(e)) = embed_check::embedded_vs_source() {
@@ -405,6 +424,15 @@ impl LearnState {
         self.files = files;
         self.notes = notes;
         self.coming = None;
+    }
+
+    /// Takes the lesson packs of the running add-ons; the lessons are read again when they
+    /// changed (an add-on installed, turned on or off, or removed).
+    pub(crate) fn set_packs(&mut self, packs: Vec<novo_learn::Pack>) {
+        if packs != self.packs {
+            self.packs = packs;
+            self.reload();
+        }
     }
 
     /// Replaces the lessons with these files, for the tests.
@@ -851,7 +879,7 @@ impl NovoApp {
     }
 
     /// How things are now.
-    fn learn_facts(&mut self) -> Facts {
+    pub(in crate::app) fn learn_facts(&mut self) -> Facts {
         let mut facts = Facts {
             tool: "select".to_owned(),
             wiring_mode: match self.settings.wiring_mode() {
@@ -907,7 +935,10 @@ impl NovoApp {
             facts.selection = plate;
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
+        facts.faults = self.wb.live.defects.fault_names();
+        facts.fault_count = self.wb.live.defects.count();
         facts.gates = self.learn.gates_for(project);
+        facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
@@ -955,6 +986,7 @@ impl NovoApp {
             self.learn_end();
             return;
         }
+        self.learn_plant();
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
             return;
@@ -987,6 +1019,38 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_reveal();
+    }
+
+    /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
+    /// once each: a fault the learner repaired stays repaired, and a step skipped before a
+    /// frame saw it still plants.
+    fn learn_plant(&mut self) {
+        let Some((id, index, faults)) = self.learn.run.as_ref().map(|r| {
+            let lesson = r.lesson();
+            let index = r.index().min(lesson.steps.len().saturating_sub(1));
+            let from = match &self.learn.planted {
+                Some((planted, n)) if *planted == lesson.id => *n,
+                _ => 0,
+            };
+            let faults: Vec<_> = lesson.steps[from.min(index + 1)..=index]
+                .iter()
+                .flat_map(|s| s.plant.iter().cloned())
+                .collect();
+            (lesson.id.clone(), index, faults)
+        }) else {
+            return;
+        };
+        self.learn.planted = Some((id, index + 1));
+        for fault in &faults {
+            let planted = match self.document().map(|d| d.project().clone()) {
+                Some(project) => self.wb.live.defects.plant(&project, fault),
+                None => Err("no project is open".to_string()),
+            };
+            match planted {
+                Ok(()) => self.learn.planted_any = true,
+                Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
+            }
+        }
     }
 
     /// The option chosen for the open step's prediction question.
@@ -1193,6 +1257,20 @@ impl NovoApp {
                 let have = symbol_tag(project, symbol.id)
                     .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
                 if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
+                    // The middle of the drawn part, not its origin: the origin
+                    // is the first pin, and a click on a pin starts a wire
+                    // instead of selecting the part.
+                    let library = self
+                        .canvas
+                        .schematic_ref()
+                        .map(|v| v.editor.catalog.library());
+                    if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
+                        let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
+                        return Some(Spot::point(
+                            symbol.page,
+                            ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0),
+                        ));
+                    }
                     let o = symbol.placement.origin;
                     return Some(Spot::point(symbol.page, (o.x, o.y)));
                 }
@@ -1258,6 +1336,10 @@ impl NovoApp {
             self.show_page(page);
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.learn.planted = None;
+        if std::mem::take(&mut self.learn.planted_any) {
+            self.wb.live.defects.repair_all();
+        }
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
@@ -1313,7 +1395,21 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
-                    other => return Err(format!("no shipped example `{other}`")),
+                    // An example an installed add-on carries (the crane kit's lessons start from
+                    // its crane examples).
+                    other => {
+                        let found = self
+                            .wb
+                            .addons
+                            .examples
+                            .iter()
+                            .find(|e| e.id == other)
+                            .map(|e| e.addon.clone());
+                        match found {
+                            Some(addon) => self.open_addon_example(&addon, other),
+                            None => return Err(format!("no shipped example `{other}`")),
+                        }
+                    }
                 }
                 return Ok(());
             }
@@ -1362,9 +1458,13 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn.run = None;
+        self.learn.planted = None;
+        if std::mem::take(&mut self.learn.planted_any) {
+            self.wb.live.defects.repair_all();
+        }
         self.learn.hidden = false;
         self.learn.confirm_restart = false;
-        self.learn.confirm_finished = false;
+        self.learn.my_work = None;
         self.learn.revealed = None;
         self.learn.ticked_at = None;
         self.learn.hints_for.clear();
@@ -1448,7 +1548,6 @@ impl NovoApp {
     /// project of its own, as a lesson's sample project does. The lesson is
     /// done when it was on its last step. Returns whether it opened.
     pub(in crate::app) fn learn_open_finished(&mut self) -> bool {
-        self.learn.confirm_finished = false;
         let Some(run) = self.learn.run.as_mut() else {
             return false;
         };
@@ -1469,6 +1568,13 @@ impl NovoApp {
             "finished_project",
             &[("title", lesson.title(self.learn.lang))],
         );
+        // The learner's own drawing is kept so the card can lead back to it.
+        let mine = self.learn.my_work.take().or_else(|| {
+            self.backend
+                .document()
+                .map(|d| (d.project().clone(), self.project_path.clone()))
+        });
+        self.learn.opening = true;
         let opened = (|| -> Result<(), String> {
             let text = self
                 .learn
@@ -1490,6 +1596,7 @@ impl NovoApp {
             }
             Ok(())
         })();
+        self.learn.opening = false;
         if let Err(why) = opened {
             self.job_flag(
                 "learn.finished",
@@ -1498,9 +1605,37 @@ impl NovoApp {
                 format!("Could not open the finished version: {why}"),
                 None,
             );
+            self.learn.my_work = mine;
             return false;
         }
-        self.learn_end();
+        // The lesson stays open (its card says how to get back); only the
+        // drawing on the page changes.
+        self.learn.my_work = mine;
+        true
+    }
+
+    /// The card's Back to my work: the learner's own drawing returns.
+    pub(in crate::app) fn learn_back_to_my_work(&mut self) -> bool {
+        let Some((project, path)) = self.learn.my_work.take() else {
+            return false;
+        };
+        // The lesson stays open while the drawing is swapped.
+        self.learn.opening = true;
+        let replaced = self.backend.new_project_from(project);
+        if replaced.is_ok() {
+            self.project_path = path;
+            self.current_page = None;
+            self.document_replaced();
+            self.fix_current_page();
+        }
+        self.learn.opening = false;
+        if let Err(why) = replaced {
+            self.message(
+                Level::Warning,
+                format!("Could not return to your drawing: {why}"),
+            );
+            return false;
+        }
         true
     }
 
@@ -1641,6 +1776,16 @@ impl NovoApp {
             .copied()
     }
 
+    /// The anchor ids of every control drawn in this or the last frame.
+    pub(in crate::app) fn learn_anchor_ids(&self) -> Vec<String> {
+        self.learn
+            .anchors
+            .keys()
+            .chain(self.learn.seen.keys())
+            .cloned()
+            .collect()
+    }
+
     /// Where a control was last drawn.
     pub(in crate::app) fn learn_anchor(&self, id: &str) -> Option<egui::Rect> {
         // A control that is folded away or inside a closed menu is pointed
@@ -1724,6 +1869,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;
+#[cfg(test)]
+mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
 #[cfg(test)]

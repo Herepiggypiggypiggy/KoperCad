@@ -125,6 +125,132 @@ pub const KEYS: &[SpecKey] = &[
     ),
 ];
 
+/// Property key that marks a motor as a slewing axis (a jib or a column crane): the load is given
+/// as a rotational inertia about the slew axis and the end limits as angles, and the axis is run
+/// by the same travel engine through its exact linear equivalent at the pitch circle of the slew
+/// ring (see [`slew_overlay`]).
+pub const SLEW_KEY: &str = "slew_inertia_kgm2";
+
+/// The slewing rows. The drive, motor, brake, input and limit-device rows are the `trav_*` rows;
+/// `trav_gear_ratio` is the ratio from the motor to the slew pinion and `trav_wheel_radius_m` the
+/// pitch radius of the pinion. With [`SLEW_KEY`] set, the rows `trav_mass_kg`, `trav_rolling`,
+/// `trav_wind_n` and the two `trav_limit_*_m` rows are worked out from these and any value typed
+/// in them is not used.
+pub const SLEW_KEYS: &[SpecKey] = &[
+    num(
+        SLEW_KEY,
+        "Slewing inertia (jib, hoist, load) about the axis",
+        "kg m\u{b2}",
+        "",
+    ),
+    num("slew_ring_radius_m", "Slew ring pitch radius", "m", "1"),
+    num(
+        "slew_friction_nm",
+        "Slew bearing friction torque",
+        "N m",
+        "0",
+    ),
+    num(
+        "slew_wind_nm",
+        "Constant wind torque, clockwise positive",
+        "N m",
+        "0",
+    ),
+    num(
+        "slew_limit_cw_deg",
+        "Clockwise end limit (degrees from the start)",
+        "deg",
+        "",
+    ),
+    num(
+        "slew_limit_ccw_deg",
+        "Counter-clockwise end limit (degrees from the start)",
+        "deg",
+        "",
+    ),
+];
+
+/// Whether a motor is a travel axis or a slewing axis, by a lookup of "is this property set".
+pub fn is_axis(has: &dyn Fn(&str) -> bool) -> bool {
+    has(TRAVEL_KEY) || has(SLEW_KEY)
+}
+
+/// The slew ring's pitch radius in metres, when the motor is a slewing axis.
+pub fn slew_ring_radius_m(get: &dyn Fn(&str) -> Option<String>) -> Option<f64> {
+    get(SLEW_KEY).filter(|t| !t.trim().is_empty())?;
+    let raw = get("slew_ring_radius_m")
+        .map(|t| t.trim().to_owned())
+        .filter(|t| !t.is_empty())
+        .unwrap_or_else(|| "1".to_owned());
+    crate::spec::decimal("slew_ring_radius_m", raw)
+        .ok()
+        .filter(|r| *r > 0.0)
+}
+
+/// The travel rows a slewing axis stands for, worked out exactly from the rotational ones, with
+/// `R` the pitch radius of the slew ring and `J` the inertia about the axis:
+///
+/// * mass `m = J / R^2`: a force `F` at the pitch circle is a torque `F R`, an acceleration `a`
+///   there is an angular acceleration `a / R`, so `F = (J / R^2) a`;
+/// * rolling coefficient `c = T_f R / (J g)`: the rolling force `m g c` is then the friction torque
+///   `T_f` divided by `R`;
+/// * wind force `T_w / R`;
+/// * an end limit of `phi` degrees sits at the arc `phi R pi / 180`.
+///
+/// `Ok(None)` when the motor has no [`SLEW_KEY`].
+pub fn slew_overlay(
+    get: &dyn Fn(&str) -> Option<String>,
+) -> Result<Option<std::collections::BTreeMap<&'static str, String>>, SpecError> {
+    let text = |key: &'static str| {
+        get(key)
+            .map(|t| t.trim().to_owned())
+            .filter(|t| !t.is_empty())
+    };
+    if text(SLEW_KEY).is_none() {
+        return Ok(None);
+    }
+    let number = |key: &'static str| -> Result<f64, SpecError> {
+        let default = SLEW_KEYS
+            .iter()
+            .find(|k| k.key == key)
+            .map_or("", |k| k.default);
+        crate::spec::decimal(key, text(key).unwrap_or_else(|| default.to_owned()))
+    };
+    let inertia = number(SLEW_KEY)?;
+    let radius = number("slew_ring_radius_m")?;
+    let friction = number("slew_friction_nm")?;
+    let wind = number("slew_wind_nm")?;
+    for (key, v) in [(SLEW_KEY, inertia), ("slew_ring_radius_m", radius)] {
+        if !(v.is_finite() && v > 0.0 && v <= 1.0e9) {
+            return Err(SpecError::NotANumber {
+                key: if key == SLEW_KEY {
+                    SLEW_KEY
+                } else {
+                    "slew_ring_radius_m"
+                },
+                text: v.to_string(),
+            });
+        }
+    }
+    let mass = inertia / (radius * radius);
+    let mut out = std::collections::BTreeMap::new();
+    out.insert(TRAVEL_KEY, mass.to_string());
+    out.insert(
+        "trav_rolling",
+        (friction.abs() * radius / (inertia * 9.80665)).to_string(),
+    );
+    out.insert("trav_wind_n", (wind / radius).to_string());
+    for (angle, key) in [
+        ("slew_limit_cw_deg", "trav_limit_fwd_m"),
+        ("slew_limit_ccw_deg", "trav_limit_rev_m"),
+    ] {
+        if text(angle).is_some() {
+            out.insert(key, (number(angle)?.to_radians() * radius).to_string());
+        }
+    }
+    Ok(Some(out))
+}
+
 /// A travel axis from properties. `get(key)` returns the property text if set. Returns
 /// `Ok(None)` when the motor is no travel axis (`trav_mass_kg` not set). The strings are the
 /// notes of the nameplate fit (what was assumed), to show next to the run.
@@ -132,6 +258,8 @@ pub fn travel_from_properties(
     id: &str,
     get: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<(TravelModule, Vec<String>)>, SpecError> {
+    let overlay = slew_overlay(get)?.unwrap_or_default();
+    let get = &|key: &str| overlay.get(key).cloned().or_else(|| get(key));
     let text = |key: &'static str| {
         get(key)
             .map(|t| t.trim().to_owned())

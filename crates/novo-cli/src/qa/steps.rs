@@ -78,6 +78,8 @@ pub(crate) struct Ctx<'a> {
     pub(crate) size: String,
     pub(crate) shot_n: usize,
     pub(crate) tree_n: usize,
+    /// Where `hold_text` pressed, for `release`.
+    pub(crate) held_at: Option<(f64, f64)>,
     pub(crate) notes: Vec<String>,
     pub(crate) sweeps: &'a mut Vec<Value>,
     pub(crate) shots: Vec<String>,
@@ -467,6 +469,17 @@ impl Ctx<'_> {
         if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
             return self.step_by_name(words);
         }
+        // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
+        // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.
+        if words[0] == "click_anchor" {
+            let id = words.get(1).ok_or("click_anchor needs an anchor id")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let at = &r["scene"]["learn_anchors"][id.as_str()];
+            let (Some(x), Some(y)) = (at[0].as_f64(), at[1].as_f64()) else {
+                return Err(format!("click_anchor: the control `{id}` is not on screen"));
+            };
+            return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
         // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
         // millimetres for the points, turned into window points from where the sheet is now.
         if let Some(base) = words[0].strip_suffix("_sheet") {
@@ -616,6 +629,36 @@ impl Ctx<'_> {
                 self.step(&w(&["wait", "4"]))?;
                 self.step(&w(&["click_text", "Open", "Button"]))?;
                 self.step(&w(&["wait", "20"]))
+            }
+            "install_addon" => {
+                // `install_addon FILE`: Ctrl+K > Add-ons > Install from file..., trusting the file
+                // and installing it, then the manager is closed (its close button sits at a fixed
+                // place per window size). The setup step of scenarios whose project comes from an
+                // add-on, such as the crane kit's examples.
+                let file = self.resolve(need(1, "a .kcaddon file")?)?;
+                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+                self.step(&w(&["key", "ctrl+k"]))?;
+                self.step(&w(&["wait", "6"]))?;
+                self.step(&w(&["text", "add-ons"]))?;
+                self.step(&w(&["wait", "8"]))?;
+                self.step(&w(&["key", "Enter"]))?;
+                self.step(&w(&["wait", "10"]))?;
+                self.step(&["answer_dialog".to_owned(), file.display().to_string()])?;
+                self.step(&w(&["click_text", "Install from file..."]))?;
+                self.step(&w(&["wait", "10"]))?;
+                self.step(&w(&["click_text", "I trust this file"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Install", "Button"]))?;
+                self.step(&w(&["wait", "12"]))?;
+                self.step(&w(&["key", "Escape"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                let x = if self.size.starts_with("1920") {
+                    "1338"
+                } else {
+                    "966"
+                };
+                self.step(&w(&["click", x, "50"]))?;
+                self.step(&w(&["wait", "4"]))
             }
             "import_table" => {
                 // `import_table FILE`: File > Import... > Import parts table,
@@ -781,6 +824,55 @@ impl Ctx<'_> {
         done.map(|()| true)
     }
 
+    /// The centre of the enabled widget a `click_text "Label" [Role] [#n]` style step names.
+    fn locate_text(&mut self, words: &[String]) -> Result<(f64, f64), String> {
+        let need = |i: usize, what: &str| {
+            words
+                .get(i)
+                .map(String::as_str)
+                .ok_or_else(|| format!("{} needs {what}", words[0]))
+        };
+        let want = need(1, "the label")?.to_lowercase();
+        let mut role = None;
+        let mut nth = 1usize;
+        // `@0.8`: press at that fraction of the widget's height (a rocker stack: 0.42 is its first
+        // zone, 0.81 its second), instead of its centre.
+        let mut down = 0.5f64;
+        for w in &words[2..] {
+            if let Some(f) = w.strip_prefix('@') {
+                down = f.parse().map_err(|_| format!("bad height {w}"))?;
+            } else if let Some(n) = w.strip_prefix('#') {
+                nth = n.parse().map_err(|_| format!("bad index {w}"))?;
+            } else {
+                role = Some(w.to_lowercase());
+            }
+        }
+        let nodes = self.tree()?;
+        let ok = |n: &&Value, exact: bool| {
+            let label = norm(n["label"].as_str().unwrap_or(""));
+            (if exact {
+                label == want
+            } else {
+                label.contains(&want)
+            }) && n["disabled"] != json!(true)
+                && role.as_ref().is_none_or(|r| {
+                    n["role"]
+                        .as_str()
+                        .is_some_and(|x| x.eq_ignore_ascii_case(r))
+                })
+                && rect(n).is_some_and(|r| r[2] > r[0] && r[3] > r[1])
+        };
+        let mut hits: Vec<&Value> = nodes.iter().filter(|n| ok(n, true)).collect();
+        if hits.is_empty() {
+            hits = nodes.iter().filter(|n| ok(n, false)).collect();
+        }
+        let n = hits
+            .get(nth - 1)
+            .ok_or_else(|| format!("no enabled widget labelled `{}` (match {nth})", words[1]))?;
+        let r = rect(n).ok_or("widget has no rect")?;
+        Ok(((r[0] + r[2]) / 2.0, r[1] + (r[3] - r[1]) * down))
+    }
+
     /// Steps that drive the mouse, the keyboard and dialogs Returns whether the step was one of these.
     fn steps_input(&mut self, words: &[String]) -> Result<bool, String> {
         let a = |i: usize| words.get(i).map(String::as_str);
@@ -792,43 +884,26 @@ impl Ctx<'_> {
         };
         let done: Result<(), String> = match words[0].as_str() {
             "click_text" => {
-                // `click_text "Reports" #2` picks the second match: the same
-                // label can be a menu and a workspace button.
-                let want = need(1, "the label")?.to_lowercase();
-                let mut role = None;
-                let mut nth = 1usize;
-                for w in &words[2..] {
-                    if let Some(n) = w.strip_prefix('#') {
-                        nth = n.parse().map_err(|_| format!("bad index {w}"))?;
-                    } else {
-                        role = Some(w.to_lowercase());
-                    }
-                }
-                let nodes = self.tree()?;
-                let ok = |n: &&Value, exact: bool| {
-                    let label = norm(n["label"].as_str().unwrap_or(""));
-                    (if exact {
-                        label == want
-                    } else {
-                        label.contains(&want)
-                    }) && n["disabled"] != json!(true)
-                        && role.as_ref().is_none_or(|r| {
-                            n["role"]
-                                .as_str()
-                                .is_some_and(|x| x.eq_ignore_ascii_case(r))
-                        })
-                        && rect(n).is_some_and(|r| r[2] > r[0] && r[3] > r[1])
-                };
-                let mut hits: Vec<&Value> = nodes.iter().filter(|n| ok(n, true)).collect();
-                if hits.is_empty() {
-                    hits = nodes.iter().filter(|n| ok(n, false)).collect();
-                }
-                let n = hits.get(nth - 1).ok_or_else(|| {
-                    format!("no enabled widget labelled `{}` (match {nth})", words[1])
-                })?;
-                let r = rect(n).ok_or("widget has no rect")?;
-                let args = json!({"x": (r[0] + r[2]) / 2.0, "y": (r[1] + r[3]) / 2.0});
-                self.srv.tool("click", &args).map(|_| ())
+                let (x, y) = self.locate_text(words)?;
+                self.srv.tool("click", &json!({"x": x, "y": y})).map(|_| ())
+            }
+            // `hold_text "Hold to press" #2` presses at the widget with that label and keeps the
+            // button down; `release` lets go where it pressed. The Live card's buttons move with
+            // the card (it docks, floats, steps aside), so a scenario aims by label, not by point.
+            "hold_text" => {
+                let (x, y) = self.locate_text(words)?;
+                self.held_at = Some((x, y));
+                // Hover first: the button sees the pointer on it before the press.
+                self.srv.tool("move", &json!({"x": x, "y": y}))?;
+                self.srv
+                    .tool("mouse_down", &json!({"x": x, "y": y}))
+                    .map(|_| ())
+            }
+            "release" => {
+                let (x, y) = self.held_at.take().ok_or("release: nothing is held")?;
+                self.srv
+                    .tool("mouse_up", &json!({"x": x, "y": y}))
+                    .map(|_| ())
             }
             "double_click" => {
                 let args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "count": 2});

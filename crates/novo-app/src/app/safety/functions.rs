@@ -24,14 +24,19 @@ pub(in crate::app) struct BoundFunctions {
     pub selected: usize,
     /// Edited and not yet written to the project.
     pub dirty: bool,
+    /// Validation plans and records of the functions.
+    pub validation: super::validation_ui::ValidationState,
     /// What the last "From drawing" assumed or could not follow.
     pub notes: Vec<String>,
+    /// Function sets of the running add-ons, offered under "From add-on set".
+    pub sets: Vec<novo_checks::safety_set::SafetySet>,
 }
 
 impl BoundFunctions {
     /// Takes the stored functions again when nothing is being edited, so
     /// undo and redo show up in the window.
     pub(in crate::app) fn sync(&mut self, project: &Project) {
+        self.validation.sync(project);
         if !self.dirty {
             let stored = functions(project);
             if stored != self.list {
@@ -42,6 +47,13 @@ impl BoundFunctions {
             self.selected = self.list.len().saturating_sub(1);
         }
     }
+}
+
+/// Test interval line of a category 2 block.
+pub(in crate::app) fn test_text(b: &novo_checks::safety::BlockRating) -> Option<String> {
+    b.test_interval_s.map(|t| {
+        format!("test channel: test at least every {t:.1} s (100 times the demand rate, estimate)")
+    })
 }
 
 /// Text of one rating for "Copy as text".
@@ -107,6 +119,14 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
         for text in &b.binding {
             let _ = writeln!(out, "    {text}");
         }
+        for text in b
+            .wear_out
+            .iter()
+            .map(String::as_str)
+            .chain(test_text(b).as_deref())
+        {
+            let _ = writeln!(out, "    {text}");
+        }
     }
     if let Some(t) = rating.sil_total.as_ref().filter(|_| rating.sil_route) {
         let _ = writeln!(
@@ -143,6 +163,55 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     }
     let _ = writeln!(out, "{}", novo_safety::DISCLAIMER);
     out
+}
+
+/// "From add-on set": one menu row per function of every set of a running add-on. Picking one
+/// adds it to the project's functions under a name that is not taken yet.
+fn add_from_sets(ui: &mut egui::Ui, state: &mut BoundFunctions) {
+    let mut picked: Option<(usize, usize)> = None;
+    ui.menu_button("From add-on set", |ui| {
+        for (si, set) in state.sets.iter().enumerate() {
+            ui.label(format!("{} ({})", set.title, set.addon_name));
+            for (fi, f) in set.functions.iter().enumerate() {
+                let row = ui.button(&f.function.name);
+                let row = if f.requirement.is_empty() {
+                    row
+                } else {
+                    row.on_hover_text(&f.requirement)
+                };
+                if row.clicked() {
+                    picked = Some((si, fi));
+                    ui.close();
+                }
+            }
+        }
+    });
+    if let Some((si, fi)) = picked {
+        let mut function = state.sets[si].functions[fi].function.clone();
+        function.name = novo_checks::safety_set::unique_name(&state.list, &function.name);
+        state.notes = vec![format!(
+            "{} added from {}. Bind its parts to the devices of the drawing; the risk graph values are a starting point to confirm",
+            function.name, state.sets[si].title
+        )];
+        state.list.push(function);
+        state.selected = state.list.len() - 1;
+        state.dirty = true;
+    }
+}
+
+/// "Set coverage": for each add-on set with at least one function added, what is still open.
+fn set_coverage(ui: &mut egui::Ui, project: &Project, state: &BoundFunctions) {
+    for set in &state.sets {
+        let Some(rows) = novo_checks::safety_set::coverage(project, set, &state.list) else {
+            continue;
+        };
+        let done = rows.iter().filter(|r| r.done()).count();
+        let title = format!("Set coverage: {} ({done} of {})", set.title, rows.len());
+        crate::app::dialog_ui::hint(ui, &title);
+        for r in rows.iter().filter(|r| !r.done()) {
+            crate::app::dialog_ui::hint(ui, &format!("{}: {}", r.name, r.text()));
+        }
+    }
 }
 
 /// Draws the section. `copy` receives the text for the clipboard.
@@ -199,6 +268,10 @@ pub(in crate::app) fn section(
             }
         }
     });
+    if !state.sets.is_empty() {
+        add_from_sets(ui, state);
+        set_coverage(ui, project, state);
+    }
     for n in &state.notes {
         crate::app::dialog_ui::hint(ui, n);
     }
@@ -317,6 +390,7 @@ pub(in crate::app) fn section(
                 .changed();
         });
     }
+    changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
         ui.label("Days per year");
         changed |= ui
@@ -443,6 +517,9 @@ pub(in crate::app) fn section(
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
                     }
+                    for text in b.wear_out.iter().cloned().chain(test_text(b)) {
+                        ui.weak(text);
+                    }
                 }
             });
     }
@@ -523,7 +600,11 @@ pub(in crate::app) fn section(
     }
     ui.horizontal(|ui| {
         if ui.button("Copy function as text").clicked() {
-            *copy = Some(rating_text(&rating));
+            *copy = Some(format!(
+                "{}{}",
+                rating_text(&rating),
+                super::spec_ui::spec_text(project, f, &rating)
+            ));
         }
         if ui
             .button("Export summary (PDF)")
@@ -542,6 +623,7 @@ pub(in crate::app) fn section(
             *export = Some(true);
         }
     });
+    super::validation_ui::section(ui, project, f, &mut state.validation, copy);
     if remove {
         let at = state.selected;
         state.list.remove(at);
@@ -551,7 +633,7 @@ pub(in crate::app) fn section(
 }
 
 /// A choice among a few short values, as a segmented control.
-fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
+pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
     if !label.is_empty() {
         ui.label(label);
     }
@@ -601,7 +683,7 @@ fn parts_ui(
     let mut changed = false;
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             changed |= ui
                 .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                 .changed();
@@ -661,6 +743,24 @@ fn parts_ui(
             } else {
                 crate::app::dialog_ui::hint(ui, "from device");
             }
+            let mut ms = p.response_ms.unwrap_or(0.0);
+            if ui
+                .add(
+                    novo_theme::kit::NumberField::new(&mut ms)
+                        .unit("ms")
+                        .range(0.0..=1.0e6)
+                        .decimals(4)
+                        .width(70.0),
+                )
+                .on_hover_text("Response time in ms; 0 takes response_ms from the device")
+                .changed()
+            {
+                p.response_ms = (ms > 0.0).then_some(ms);
+                changed = true;
+            }
+            if p.response_ms.is_none() {
+                crate::app::dialog_ui::hint(ui, "response from device");
+            }
             if ui.button("Remove").clicked() {
                 remove = Some(i);
             }
@@ -695,6 +795,24 @@ impl NovoApp {
         let ok = self.store_safety_functions(&list);
         if let Some(win) = self.wb.engineering.safety.as_mut() {
             win.bound.dirty = !ok;
+        }
+    }
+
+    /// Writes edited validation records, once nothing is being typed.
+    pub(in crate::app) fn commit_safety_validation(&mut self, ctx: &egui::Context) {
+        let Some(win) = self.wb.engineering.safety.as_ref() else {
+            return;
+        };
+        if !win.bound.validation.dirty
+            || ctx.input(|i| i.pointer.any_down())
+            || ctx.memory(|m| m.focused()).is_some()
+        {
+            return;
+        }
+        let list = win.bound.validation.list.clone();
+        let ok = self.store_safety_validation(&list);
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.dirty = !ok;
         }
     }
 

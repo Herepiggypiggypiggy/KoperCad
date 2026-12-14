@@ -48,6 +48,30 @@ roller-door	9 Heat and airflow	done
 roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
 roller-door	12 Outputs and teaching	done
+hoist-basic	G-build	done
+hoist-basic	G-checks	done
+hoist-basic	G-wiring	done
+hoist-basic	G-parts	done
+hoist-basic	G-cabinet	partial
+hoist-basic	G-heat	done
+hoist-basic	G-sim	done
+hoist-basic	G-plc	n/a
+hoist-basic	G-golden	done
+hoist-basic	G-outputs	done
+hoist-basic	G-visual	partial
+hoist-basic	G-docs	done
+hoist-basic	1 Structure	done
+hoist-basic	2 Pages	partial
+hoist-basic	3 Symbols and devices	done
+hoist-basic	4 Wiring	done
+hoist-basic	5 Terminals and cables	done
+hoist-basic	6 PLC and I/O	n/a
+hoist-basic	7 Parts	done
+hoist-basic	8 Cabinet	partial
+hoist-basic	9 Heat and airflow	done
+hoist-basic	10 Simulation	done
+hoist-basic	11 Norms and checks	done
+hoist-basic	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done
@@ -240,54 +264,54 @@ motor-control-centre	9 Heat and airflow	done
 motor-control-centre	10 Simulation	done
 motor-control-centre	11 Norms and checks	done
 motor-control-centre	12 Outputs and teaching	done
-crane-cabinet	G-build	done
-crane-cabinet	G-checks	done
-crane-cabinet	G-wiring	done
-crane-cabinet	G-parts	done
-crane-cabinet	G-cabinet	partial
-crane-cabinet	G-heat	done
-crane-cabinet	G-sim	done
-crane-cabinet	G-plc	n/a
-crane-cabinet	G-golden	done
-crane-cabinet	G-outputs	done
-crane-cabinet	G-visual	partial
-crane-cabinet	G-docs	done
-crane-cabinet	1 Structure	done
-crane-cabinet	2 Pages	partial
-crane-cabinet	3 Symbols and devices	done
-crane-cabinet	4 Wiring	done
-crane-cabinet	5 Terminals and cables	done
-crane-cabinet	6 PLC and I/O	n/a
-crane-cabinet	7 Parts	done
-crane-cabinet	8 Cabinet	partial
-crane-cabinet	9 Heat and airflow	done
-crane-cabinet	10 Simulation	done
-crane-cabinet	11 Norms and checks	done
-crane-cabinet	12 Outputs and teaching	done
-crane-simulation	G-build	done
-crane-simulation	G-checks	done
-crane-simulation	G-wiring	done
-crane-simulation	G-parts	done
-crane-simulation	G-cabinet	partial
-crane-simulation	G-heat	done
-crane-simulation	G-sim	done
-crane-simulation	G-plc	n/a
-crane-simulation	G-golden	done
-crane-simulation	G-outputs	done
-crane-simulation	G-visual	partial
-crane-simulation	G-docs	done
-crane-simulation	1 Structure	done
-crane-simulation	2 Pages	partial
-crane-simulation	3 Symbols and devices	done
-crane-simulation	4 Wiring	done
-crane-simulation	5 Terminals and cables	done
-crane-simulation	6 PLC and I/O	n/a
-crane-simulation	7 Parts	done
-crane-simulation	8 Cabinet	partial
-crane-simulation	9 Heat and airflow	done
-crane-simulation	10 Simulation	done
-crane-simulation	11 Norms and checks	done
-crane-simulation	12 Outputs and teaching	done
+site-plant	G-build	done
+site-plant	G-checks	done
+site-plant	G-wiring	done
+site-plant	G-parts	done
+site-plant	G-cabinet	partial
+site-plant	G-heat	done
+site-plant	G-sim	done
+site-plant	G-plc	n/a
+site-plant	G-golden	done
+site-plant	G-outputs	done
+site-plant	G-visual	partial
+site-plant	G-docs	done
+site-plant	1 Structure	done
+site-plant	2 Pages	partial
+site-plant	3 Symbols and devices	done
+site-plant	4 Wiring	done
+site-plant	5 Terminals and cables	done
+site-plant	6 PLC and I/O	n/a
+site-plant	7 Parts	done
+site-plant	8 Cabinet	partial
+site-plant	9 Heat and airflow	done
+site-plant	10 Simulation	done
+site-plant	11 Norms and checks	done
+site-plant	12 Outputs and teaching	done
+process-site	G-build	done
+process-site	G-checks	done
+process-site	G-wiring	done
+process-site	G-parts	done
+process-site	G-cabinet	partial
+process-site	G-heat	done
+process-site	G-sim	done
+process-site	G-plc	done
+process-site	G-golden	done
+process-site	G-outputs	done
+process-site	G-visual	partial
+process-site	G-docs	done
+process-site	1 Structure	done
+process-site	2 Pages	partial
+process-site	3 Symbols and devices	done
+process-site	4 Wiring	done
+process-site	5 Terminals and cables	done
+process-site	6 PLC and I/O	done
+process-site	7 Parts	done
+process-site	8 Cabinet	partial
+process-site	9 Heat and airflow	done
+process-site	10 Simulation	done
+process-site	11 Norms and checks	done
+process-site	12 Outputs and teaching	done
 emc	G-build	done
 emc	G-checks	done
 emc	G-wiring	done
@@ -312,30 +336,6 @@ emc	9 Heat and airflow	done
 emc	10 Simulation	done
 emc	11 Norms and checks	done
 emc	12 Outputs and teaching	done
-template-crane	G-build	done
-template-crane	G-checks	done
-template-crane	G-wiring	done
-template-crane	G-parts	done
-template-crane	G-cabinet	n/a
-template-crane	G-heat	n/a
-template-crane	G-sim	done
-template-crane	G-plc	n/a
-template-crane	G-golden	done
-template-crane	G-outputs	done
-template-crane	G-visual	partial
-template-crane	G-docs	done
-template-crane	1 Structure	done
-template-crane	2 Pages	done
-template-crane	3 Symbols and devices	done
-template-crane	4 Wiring	partial
-template-crane	5 Terminals and cables	n/a
-template-crane	6 PLC and I/O	n/a
-template-crane	7 Parts	done
-template-crane	8 Cabinet	n/a
-template-crane	9 Heat and airflow	n/a
-template-crane	10 Simulation	done
-template-crane	11 Norms and checks	done
-template-crane	12 Outputs and teaching	done
 template-pump-station	G-build	done
 template-pump-station	G-checks	done
 template-pump-station	G-wiring	done
@@ -384,3 +384,171 @@ template-motor-control-centre	9 Heat and airflow	n/a
 template-motor-control-centre	10 Simulation	done
 template-motor-control-centre	11 Norms and checks	done
 template-motor-control-centre	12 Outputs and teaching	done
+crane-cabinet	G-build	done
+crane-cabinet	G-checks	done
+crane-cabinet	G-wiring	done
+crane-cabinet	G-parts	done
+crane-cabinet	G-cabinet	partial
+crane-cabinet	G-heat	done
+crane-cabinet	G-sim	done
+crane-cabinet	G-plc	n/a
+crane-cabinet	G-golden	done
+crane-cabinet	G-outputs	done
+crane-cabinet	G-visual	partial
+crane-cabinet	G-docs	done
+crane-cabinet	1 Structure	done
+crane-cabinet	2 Pages	partial
+crane-cabinet	3 Symbols and devices	done
+crane-cabinet	4 Wiring	done
+crane-cabinet	5 Terminals and cables	done
+crane-cabinet	6 PLC and I/O	n/a
+crane-cabinet	7 Parts	done
+crane-cabinet	8 Cabinet	partial
+crane-cabinet	9 Heat and airflow	done
+crane-cabinet	10 Simulation	done
+crane-cabinet	11 Norms and checks	done
+crane-cabinet	12 Outputs and teaching	done
+crane-cabinet-vfd-hoist	G-build	done
+crane-cabinet-vfd-hoist	G-checks	done
+crane-cabinet-vfd-hoist	G-wiring	done
+crane-cabinet-vfd-hoist	G-parts	done
+crane-cabinet-vfd-hoist	G-cabinet	partial
+crane-cabinet-vfd-hoist	G-heat	done
+crane-cabinet-vfd-hoist	G-sim	done
+crane-cabinet-vfd-hoist	G-plc	n/a
+crane-cabinet-vfd-hoist	G-golden	done
+crane-cabinet-vfd-hoist	G-outputs	done
+crane-cabinet-vfd-hoist	G-visual	missing
+crane-cabinet-vfd-hoist	G-docs	done
+crane-cabinet-vfd-hoist	1 Structure	done
+crane-cabinet-vfd-hoist	2 Pages	partial
+crane-cabinet-vfd-hoist	3 Symbols and devices	done
+crane-cabinet-vfd-hoist	4 Wiring	done
+crane-cabinet-vfd-hoist	5 Terminals and cables	done
+crane-cabinet-vfd-hoist	6 PLC and I/O	n/a
+crane-cabinet-vfd-hoist	7 Parts	done
+crane-cabinet-vfd-hoist	8 Cabinet	partial
+crane-cabinet-vfd-hoist	9 Heat and airflow	done
+crane-cabinet-vfd-hoist	10 Simulation	done
+crane-cabinet-vfd-hoist	11 Norms and checks	done
+crane-cabinet-vfd-hoist	12 Outputs and teaching	done
+crane-simulation	G-build	done
+crane-simulation	G-checks	done
+crane-simulation	G-wiring	done
+crane-simulation	G-parts	done
+crane-simulation	G-cabinet	partial
+crane-simulation	G-heat	done
+crane-simulation	G-sim	done
+crane-simulation	G-plc	n/a
+crane-simulation	G-golden	done
+crane-simulation	G-outputs	done
+crane-simulation	G-visual	partial
+crane-simulation	G-docs	done
+crane-simulation	1 Structure	done
+crane-simulation	2 Pages	partial
+crane-simulation	3 Symbols and devices	done
+crane-simulation	4 Wiring	done
+crane-simulation	5 Terminals and cables	done
+crane-simulation	6 PLC and I/O	n/a
+crane-simulation	7 Parts	done
+crane-simulation	8 Cabinet	partial
+crane-simulation	9 Heat and airflow	done
+crane-simulation	10 Simulation	done
+crane-simulation	11 Norms and checks	done
+crane-simulation	12 Outputs and teaching	done
+gantry-crane	G-build	done
+gantry-crane	G-checks	done
+gantry-crane	G-wiring	done
+gantry-crane	G-parts	done
+gantry-crane	G-cabinet	done
+gantry-crane	G-heat	done
+gantry-crane	G-sim	done
+gantry-crane	G-plc	n/a
+gantry-crane	G-golden	done
+gantry-crane	G-outputs	done
+gantry-crane	G-visual	partial
+gantry-crane	G-docs	done
+gantry-crane	1 Structure	done
+gantry-crane	2 Pages	partial
+gantry-crane	3 Symbols and devices	done
+gantry-crane	4 Wiring	done
+gantry-crane	5 Terminals and cables	done
+gantry-crane	6 PLC and I/O	n/a
+gantry-crane	7 Parts	done
+gantry-crane	8 Cabinet	done
+gantry-crane	9 Heat and airflow	done
+gantry-crane	10 Simulation	done
+gantry-crane	11 Norms and checks	done
+gantry-crane	12 Outputs and teaching	done
+two-crane-runway	G-build	done
+two-crane-runway	G-checks	done
+two-crane-runway	G-wiring	done
+two-crane-runway	G-parts	done
+two-crane-runway	G-cabinet	done
+two-crane-runway	G-heat	done
+two-crane-runway	G-sim	done
+two-crane-runway	G-plc	n/a
+two-crane-runway	G-golden	done
+two-crane-runway	G-outputs	done
+two-crane-runway	G-visual	partial
+two-crane-runway	G-docs	done
+two-crane-runway	1 Structure	done
+two-crane-runway	2 Pages	partial
+two-crane-runway	3 Symbols and devices	done
+two-crane-runway	4 Wiring	done
+two-crane-runway	5 Terminals and cables	done
+two-crane-runway	6 PLC and I/O	n/a
+two-crane-runway	7 Parts	done
+two-crane-runway	8 Cabinet	done
+two-crane-runway	9 Heat and airflow	done
+two-crane-runway	10 Simulation	done
+two-crane-runway	11 Norms and checks	done
+two-crane-runway	12 Outputs and teaching	done
+jib-crane	G-build	done
+jib-crane	G-checks	done
+jib-crane	G-wiring	done
+jib-crane	G-parts	done
+jib-crane	G-cabinet	partial
+jib-crane	G-heat	done
+jib-crane	G-sim	done
+jib-crane	G-plc	n/a
+jib-crane	G-golden	done
+jib-crane	G-outputs	done
+jib-crane	G-visual	partial
+jib-crane	G-docs	done
+jib-crane	1 Structure	done
+jib-crane	2 Pages	partial
+jib-crane	3 Symbols and devices	done
+jib-crane	4 Wiring	done
+jib-crane	5 Terminals and cables	done
+jib-crane	6 PLC and I/O	n/a
+jib-crane	7 Parts	done
+jib-crane	8 Cabinet	partial
+jib-crane	9 Heat and airflow	done
+jib-crane	10 Simulation	done
+jib-crane	11 Norms and checks	done
+jib-crane	12 Outputs and teaching	done
+monorail-hoist	G-build	done
+monorail-hoist	G-checks	done
+monorail-hoist	G-wiring	done
+monorail-hoist	G-parts	done
+monorail-hoist	G-cabinet	partial
+monorail-hoist	G-heat	done
+monorail-hoist	G-sim	done
+monorail-hoist	G-plc	n/a
+monorail-hoist	G-golden	done
+monorail-hoist	G-outputs	done
+monorail-hoist	G-visual	partial
+monorail-hoist	G-docs	done
+monorail-hoist	1 Structure	done
+monorail-hoist	2 Pages	partial
+monorail-hoist	3 Symbols and devices	done
+monorail-hoist	4 Wiring	done
+monorail-hoist	5 Terminals and cables	done
+monorail-hoist	6 PLC and I/O	n/a
+monorail-hoist	7 Parts	done
+monorail-hoist	8 Cabinet	partial
+monorail-hoist	9 Heat and airflow	done
+monorail-hoist	10 Simulation	done
+monorail-hoist	11 Norms and checks	done
+monorail-hoist	12 Outputs and teaching	done

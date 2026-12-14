@@ -87,13 +87,8 @@ fn wires_with_no_potential_are_signals_not_power_or_dc() {
 }
 
 #[test]
-fn the_crane_drive_phases_come_out_as_three_different_phases() {
-    let mut doc = Document::default();
-    let entry = GALLERY
-        .iter()
-        .find(|e| e.name.starts_with("Overhead crane cabinet"))
-        .unwrap();
-    (entry.build)(&mut doc).unwrap();
+fn the_hoist_phases_come_out_as_three_different_phases() {
+    let doc = hoist();
     let p = doc.project();
     let netlist = p.netlist();
     let mut phases = std::collections::BTreeSet::new();
@@ -154,9 +149,9 @@ fn pin_of(p: &novo_core::Project, tag: &str, pin: &str) -> Endpoint {
     Endpoint::pin(s.id, s.pin_index(pin).unwrap())
 }
 
-fn crane() -> Document {
+fn hoist() -> Document {
     let mut doc = Document::default();
-    (super::example::crane::build_crane_example)(&mut doc).unwrap();
+    (super::example::hoist_basic::build_hoist_basic_example)(&mut doc).unwrap();
     doc
 }
 
@@ -180,19 +175,19 @@ fn redraw(
 
 #[test]
 fn a_reversing_starter_net_that_only_carries_two_potentials_can_be_wired() {
-    // Q11 pole 4 carries L2.1 from the breaker and HV back through K11 and K12: a switched
-    // net, not a short. Drawing the swapped phase to K12 pin 3 must work.
-    let mut doc = crane();
+    // Q1 pole 4 carries L2 from the motor breaker to the up and down contactors: a switched
+    // net, not a short. Drawing it to K2 pin 3 must work.
+    let mut doc = hoist();
     let (q11, k12) = {
         let p = doc.project();
-        (pin_of(p, "-Q11", "4"), pin_of(p, "-K12", "3"))
+        (pin_of(p, "-Q1", "4"), pin_of(p, "-K2", "3"))
     };
     let wire = doc
         .project()
         .wires()
         .find(|w| w.from == k12 || w.to == k12)
         .map(|w| w.id)
-        .expect("the example wires K12 3 (through a junction of the Q11 4 net)");
+        .expect("the example wires K2 3 (through a junction of the Q1 4 net)");
     doc.transact("Delete", |tx| tx.remove(novo_core::AnyId::Wire(wire)))
         .unwrap();
     redraw(&mut doc, q11, k12).expect("a switched net is not a short");
@@ -200,7 +195,7 @@ fn a_reversing_starter_net_that_only_carries_two_potentials_can_be_wired() {
 
 #[test]
 fn two_defined_potentials_are_refused_with_both_sources_named_and_merge_fixes_it() {
-    let mut doc = crane();
+    let mut doc = hoist();
     let (l1, l2) = {
         let p = doc.project();
         // The main breaker takes the two defined supply lines of page 1 (behind the main

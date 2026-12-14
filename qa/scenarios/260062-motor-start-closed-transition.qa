@@ -1,0 +1,20 @@
+@title Motor start: a closed-transition star-delta on the weak supply is not flagged, and Calculations shows the changeover as a closed transition
+@area Checks
+@sizes 1366x768
+# The fixture is the Gate 1 starter on a 3 kA supply, 30 kW motor starting star-delta with a closed transition (the open transition of motor-start-spike is flagged). Calculations > Motor starters shows "(closed transition)" on the changeover line and, with 10 starts per hour stated, the Starts/h column and the winding line. Guard: fails on a program without the closed-transition model.
+open qa/fixtures/motor-start-closed.kopercad
+wait 30
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+click_text "Motor starters"
+wait 10
+shot starting
+expect "(closed transition)"
+expect "Changeover to delta"
+expect "Starts/h"
+expect "starts per hour: winding"
+check_layout

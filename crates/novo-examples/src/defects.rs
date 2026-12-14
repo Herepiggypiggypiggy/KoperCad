@@ -165,13 +165,20 @@ pub fn embedded(id: &str) -> Option<Defects> {
     let text = match id {
         "motor-starter" => include_str!("../../../examples/motor-starter/defects.toml"),
         "pump-station" => include_str!("../../../examples/pump-station/defects.toml"),
+        "conveyor-line" => include_str!("../../../examples/conveyor-line/defects.toml"),
+        "ventilation-unit" => include_str!("../../../examples/ventilation-unit/defects.toml"),
         _ => return None,
     };
     Some(Defects::parse(text).expect("the embedded defects parse (checked by a test)"))
 }
 
 /// The ids of the examples that have a defect project.
-pub const IDS: [&str; 2] = ["motor-starter", "pump-station"];
+pub const IDS: [&str; 4] = [
+    "motor-starter",
+    "pump-station",
+    "conveyor-line",
+    "ventilation-unit",
+];
 
 fn tag_of(text: &str) -> Result<DeviceTag, DefectError> {
     DeviceTag::parse(text).map_err(|e| DefectError(format!("tag {text}: {e}")))

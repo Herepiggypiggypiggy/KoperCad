@@ -1,0 +1,64 @@
+# Planted defects for the design review course (KOP-401). `kopercad-cli example defects conveyor-line`
+# builds the flawed project; the clean example, its golden files and its gates do not change.
+schema = 1
+example = "conveyor-line"
+
+[[defect]]
+id = "D1"
+kind = "calculation"
+subject = "=CNV-W3"
+finding = "The belt 3 motor cable W3 is 14 m long with 0.5 mm2 cores behind a 2.2 kW motor; it needs 1.5 mm2"
+[[defect.edit]]
+op = "core_mm2"
+cable = "=CNV-W3"
+mm2 = 0.5
+
+[[defect]]
+id = "D2"
+kind = "safety"
+subject = "=CNV+FLD-M2"
+finding = "Belt 2 motor has no protective earth: the PE wire from terminal X1 to the motor is missing"
+[[defect.edit]]
+op = "remove_wire"
+from = "=CNV+CAB-X1:2PE"
+to = "=CNV+FLD-M2:PE"
+
+[[defect]]
+id = "D3"
+kind = "naming"
+subject = "=CNV+CAB-S9"
+finding = "The motor protection tripped lamp carries the tag S9, the letter of a push button; it is a signal lamp (H)"
+[[defect.edit]]
+op = "set_tag"
+device = "=CNV+CAB-H3"
+tag = "=CNV+CAB-S9"
+
+[[defect]]
+id = "D4"
+kind = "layout"
+subject = "=CNV+CAB-K10"
+finding = "The line run relay K10 is not placed on the mounting plate"
+[[defect.edit]]
+op = "unplace"
+device = "=CNV+CAB-K10"
+
+[[defect]]
+id = "D5"
+kind = "heat"
+subject = "=CNV+CAB-G1"
+finding = "The 24 V power supply G1 is given 120 W of loss, far more than the enclosure can shed"
+[[defect.edit]]
+op = "set_property"
+target = "=CNV+CAB-G1"
+key = "power_loss_w"
+value = 120.0
+
+[[defect]]
+id = "D6"
+kind = "documentation"
+subject = "=CNV+CAB-Q3"
+finding = "The belt 3 motor protection Q3 has no description, so the parts list and device list show a blank"
+[[defect.edit]]
+op = "set_description"
+device = "=CNV+CAB-Q3"
+text = ""

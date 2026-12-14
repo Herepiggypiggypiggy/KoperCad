@@ -1,0 +1,39 @@
+@title Gantry crane example: the crane kit brings it, it opens with eight pages, cabinet and 3D views
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K14c (docs/design/crane-kit.md): the gantry crane cabinet example of the crane kit (addons/crane-kit/pack/data/examples/gantry-crane).
+# Without the kit Ctrl+K has no row for it; with the kit installed (qa/fixtures/addons/crane-kit-0.1.0.kcaddon) the row opens the project.
+# Fails on main, where no gantry crane example exists.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: gantry crane
+wait 8
+shot without-kit
+expect_not "gantry crane cabinet"
+check_layout
+key Escape
+wait 4
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: gantry crane
+wait 8
+expect "gantry crane cabinet (example)"
+shot start-card
+check_layout
+key Enter
+wait 60
+expect "Supply, main contactor and 48 V"
+shot schematic
+check_layout
+click_text "Cabinet"
+wait 20
+shot cabinet
+check_layout
+click_text "3D"
+wait 30
+shot view3d
+check_layout

@@ -112,6 +112,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
     ("report.devices", "devices"),
     ("report.wires", "wires"),
     ("report.terminals", "terminals"),
+    ("report.distribution", "distribution"),
     ("report.cables", "cables"),
     ("report.cutlist", "cutlist"),
     ("report.labels", "labels"),
@@ -1532,6 +1533,7 @@ mod tests {
                 "Device list",
                 "Wire list",
                 "Terminal diagram",
+                "Terminal distribution",
                 "Cable diagram",
                 "Cut list",
                 "Labels",
@@ -1675,6 +1677,9 @@ fn empty_report_hint(id: &str) -> &'static str {
             "Nothing to list yet: no plug or socket is drawn. Place a plug or socket symbol (Q, then type \"plug\") and its pins are listed here with their wires."
         }
         "terminals" => {
+            "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
+        }
+        "distribution" => {
             "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
         }
         "cables" | "cableschedule" => {

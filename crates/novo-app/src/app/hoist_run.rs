@@ -27,6 +27,7 @@ use novo_sim::{DeviceStates, is_motor};
 
 use super::live::LiveView;
 use super::{Level, NovoApp};
+use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section, switch};
 
 /// Most ticks run in one frame, so a slow frame cannot snowball.
 const MAX_TICKS: usize = 40;
@@ -36,6 +37,8 @@ const MAX_TICKS: usize = 40;
 pub(crate) struct HoistRun {
     pub(super) open: bool,
     active: Option<Active>,
+    /// Display section: hide the controller line under each row.
+    hide_controller: bool,
     /// Why the last start did not run, or what it found.
     notice: Vec<(Level, String)>,
     /// The Hoist in 3D window, which follows this run.
@@ -411,6 +414,7 @@ impl NovoApp {
         let mut start = false;
         let mut stop = false;
         let mut live_toggle = false;
+        let mut hide_controller = self.wb.sim_windows.hoist.hide_controller;
         let hoist = &self.wb.sim_windows.hoist;
         let drivers = self.wb.live.ctl.machine_drivers();
         let rows: Vec<HoistRow> = hoist.active.as_ref().map_or_else(Vec::new, |a| {
@@ -448,102 +452,116 @@ impl NovoApp {
                      the two-speed motor and its brake move the hook, and the limit switches you \
                      bound open their contacts at their height.",
                 );
-                if names.is_empty() {
-                    ui.weak("No hoist yet");
-                    super::window_help::add(
-                        ui.ctx(),
-                        "Select a motor and enter its hook load under Mechanical load in the property sheet.",
-                    );
-                } else {
-                    ui.label(format!("Hoists in this project: {}", names.join(", ")));
-                }
-                ui.horizontal(|ui| {
-                    if !live_on && ui.button("Switch on Live").clicked() {
-                        live_toggle = true;
-                    }
-                    let can = live_on && !names.is_empty();
-                    if running {
-                        if ui.button("Stop").clicked() {
-                            stop = true;
-                        }
-                    } else if ui.add_enabled(can, egui::Button::new("Start")).clicked() {
-                        start = true;
+                sim_section(ui, "hoist_run", SimSection::Setup, true, |ui| {
+                    if names.is_empty() {
+                        ui.weak("No hoist yet");
+                        super::window_help::add(
+                            ui.ctx(),
+                            "Select a motor and enter its hook load under Mechanical load in the property sheet.",
+                        );
+                    } else {
+                        ui.label(format!("Hoists in this project: {}", names.join(", ")));
                     }
                     if !live_on {
-                        ui.weak("Live is off");
-                        super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
+                        ui.horizontal(|ui| {
+                            if ui.button("Switch on Live").clicked() {
+                                live_toggle = true;
+                            }
+                            ui.weak("Live is off");
+                            super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
+                        });
                     }
                 });
-                if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
-                    flag_click = Some(c);
-                }
-                if !rows.is_empty() {
-                    ui.separator();
-                    let warning = crate::theme::ui_palette().warning;
-                    for HoistRow {
-                        tag,
-                        text,
-                        problems,
-                        faults,
-                        heat,
-                        tripped,
-                    } in &rows
-                    {
-                        ui.horizontal(|ui| {
-                            ui.strong(tag);
-                            ui.label(text);
-                        });
-                        if let Some(list) = drivers.get(tag) {
-                            ui.weak(format!(
-                                "Controller: {}",
-                                super::controller::machine::driver_line(list)
-                            ));
-                        }
-                        if let Some(heat) = heat {
-                            ui.horizontal(|ui| {
-                                ui.weak(heat);
-                                if ui
-                                    .add_enabled(
-                                        *tripped,
-                                        egui::Button::new("Reset overload relay"),
-                                    )
-                                    .on_disabled_hover_text("The relay has not tripped")
-                                    .clicked()
-                                {
-                                    heat_action = Some((tag.clone(), true));
-                                }
-                                if ui.button("Let motors cool down").clicked() {
-                                    heat_action = Some((tag.clone(), false));
-                                }
-                            });
-                        }
-                        for line in problems {
-                            ui.colored_label(warning, format!("\u{2022} {line}"));
-                        }
-                        let title = if faults.is_none() {
-                            "Faults to try".to_owned()
-                        } else {
-                            "Faults to try (set)".to_owned()
-                        };
-                        egui::CollapsingHeader::new(title)
-                            .id_salt(("hoist_faults_header", tag))
-                            .show(ui, |ui| {
-                                let mut f = *faults;
-                                if faults_ui(ui, tag, &mut f) {
-                                    fault_change = Some((tag.clone(), f));
-                                }
-                                if ui
-                                    .add_enabled(
-                                        !faults.is_none(),
-                                        egui::Button::new("Clear faults"),
-                                    )
-                                    .clicked()
-                                {
-                                    fault_change = Some((tag.clone(), HoistFaults::NONE));
-                                }
-                            });
+                sim_section(ui, "hoist_run", SimSection::Run, true, |ui| {
+                    let state = if running {
+                        SimRunState::Continuous { caption: "Running" }
+                    } else {
+                        SimRunState::Idle
+                    };
+                    let can = live_on && !names.is_empty();
+                    ui.add_enabled_ui(running || can, |ui| {
+                        let out = sim_run_bar(ui, "Start", None, None, state);
+                        stop |= out.cancel;
+                        start |= out.run;
+                    });
+                });
+                sim_section(ui, "hoist_run", SimSection::Result, true, |ui| {
+                    if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
+                        flag_click = Some(c);
                     }
-                }
+                    if !rows.is_empty() {
+                        ui.separator();
+                        let warning = crate::theme::ui_palette().warning;
+                        for HoistRow {
+                            tag,
+                            text,
+                            problems,
+                            faults,
+                            heat,
+                            tripped,
+                        } in &rows
+                        {
+                            ui.horizontal(|ui| {
+                                ui.strong(tag);
+                                ui.label(text);
+                            });
+                            if !hide_controller && let Some(list) = drivers.get(tag) {
+                                ui.weak(format!(
+                                    "Controller: {}",
+                                    super::controller::machine::driver_line(list)
+                                ));
+                            }
+                            if let Some(heat) = heat {
+                                ui.horizontal(|ui| {
+                                    ui.weak(heat);
+                                    if ui
+                                        .add_enabled(
+                                            *tripped,
+                                            egui::Button::new("Reset overload relay"),
+                                        )
+                                        .on_disabled_hover_text("The relay has not tripped")
+                                        .clicked()
+                                    {
+                                        heat_action = Some((tag.clone(), true));
+                                    }
+                                    if ui.button("Let motors cool down").clicked() {
+                                        heat_action = Some((tag.clone(), false));
+                                    }
+                                });
+                            }
+                            for line in problems {
+                                ui.colored_label(warning, format!("\u{2022} {line}"));
+                            }
+                            let title = if faults.is_none() {
+                                "Faults to try".to_owned()
+                            } else {
+                                "Faults to try (set)".to_owned()
+                            };
+                            egui::CollapsingHeader::new(title)
+                                .id_salt(("hoist_faults_header", tag))
+                                .show(ui, |ui| {
+                                    let mut f = *faults;
+                                    if faults_ui(ui, tag, &mut f) {
+                                        fault_change = Some((tag.clone(), f));
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            !faults.is_none(),
+                                            egui::Button::new("Clear faults"),
+                                        )
+                                        .clicked()
+                                    {
+                                        fault_change = Some((tag.clone(), HoistFaults::NONE));
+                                    }
+                                });
+                        }
+                    }
+                });
+                sim_section(ui, "hoist_run", SimSection::Display, true, |ui| {
+                    let mut controller = !hide_controller;
+                    switch(ui, &mut controller, "Controller line under each row");
+                    hide_controller = !controller;
+                });
                 ui.separator();
                 ui.label(egui::RichText::new("Model, not measurement. Not a safety function.").strong());
                 let mut model = String::from("Model, not measurement:");
@@ -564,6 +582,7 @@ impl NovoApp {
                 );
                 super::window_help::add(ui.ctx(), model);
             });
+        self.wb.sim_windows.hoist.hide_controller = hide_controller;
         if flag_click.is_some() {
             self.wb.flags.open = flag_click;
         }
