@@ -133,7 +133,13 @@ fn every_example_has_a_parts_list_without_gaps() {
             .iter()
             .find(|(id, _)| id == "parts")
             .map_or(0, |s| s.1);
-        assert!(parts >= 10, "{}: {sections:?}", entry.name);
+        // The one-sheet live demo is small on purpose; it still must have no gaps.
+        let floor = if entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME {
+            6
+        } else {
+            10
+        };
+        assert!(parts >= floor, "{}: {sections:?}", entry.name);
         assert!(
             sections.iter().all(|(id, _)| id != "without_parts"),
             "{}: {sections:?}",
