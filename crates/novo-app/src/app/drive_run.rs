@@ -710,7 +710,7 @@ pub(super) fn advance(
 /// "-K0 (for Main / start)". The pole is closed, so something between the supply and the coil
 /// is open: a reset not pressed, an interlock, a tripped breaker. Words only; "Why?" on the coil
 /// finds the break.
-pub(super) fn coils_not_pulled(
+pub(in crate::app) fn coils_not_pulled(
     project: &Project,
     netlist: &novo_core::Netlist,
     circuit: &impl novo_machine::port::CircuitPort,
@@ -1024,17 +1024,6 @@ impl NovoApp {
         let mut open = true;
         let (mut start, mut stop, mut live_toggle) = (false, false, false);
         let drivers = self.wb.live.ctl.machine_drivers();
-        let mut waiting: Vec<(String, String)> = Vec::new();
-        if self.wb.sim_windows.drive_run.active.is_some() && self.wb.live.on {
-            let high = self.wb.live.ctl.high_poles();
-            if !high.is_empty() {
-                let netlist = doc.project().netlist();
-                let mut circuit = LiveCircuit::new(&mut self.wb.live, doc.project());
-                // A fresh circuit knows no coil states until it has read the frame's solution.
-                novo_machine::port::CircuitPort::settle(&mut circuit, 0.0);
-                waiting = coils_not_pulled(doc.project(), &netlist, &circuit, &high);
-            }
-        }
         let run = &self.wb.sim_windows.drive_run;
         let rows: Vec<(String, String)> = run.active.as_ref().map_or_else(Vec::new, |a| {
             a.lp.modules
@@ -1216,20 +1205,6 @@ impl NovoApp {
                                 });
                             });
                         }
-                    }
-                    if !waiting.is_empty() {
-                        ui.separator();
-                        let list: Vec<String> = waiting
-                            .iter()
-                            .map(|(tag, signal)| format!("{tag} (for {signal})"))
-                            .collect();
-                        ui.colored_label(
-                            crate::theme::ui_palette().warning,
-                            format!(
-                                "Waiting: not pulled in although its control is on: {}. Is the reset pressed? Why? on the coil shows the break.",
-                                list.join(", ")
-                            ),
-                        );
                     }
                     if !findings.is_empty() {
                         ui.separator();

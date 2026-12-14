@@ -1,9 +1,9 @@
-@title Drive run: with Main on but no reset the window names the coil that is not pulled in
+@title Drive run: with Main on but no reset the Controller card says -K0 is not pulled in
 @area Simulate
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
 # Without the monitored reset -S1 the main contactors never pull in: the Controller lights and its
-# signals go high but the crane stands. The Drive run row says why. After the reset the line is gone
+# signals go high but the crane stands. The Controller card says why (a flag). After the reset the flag is gone
 # and the bridge runs. Fails on main, where the row stays silent.
 open_starter_example
 wait 20
@@ -32,12 +32,12 @@ click_text "Main / start" Button
 wait 20
 scroll 1750 880 -500
 wait 10
-expect "Waiting: not pulled in"
+expect "not pulled in (reset?)"
 expect "-K0"
 shot main-on-without-reset
 hold_text "Bridge Forward" @0.81
 wait 120
-expect "Waiting: not pulled in"
+expect "not pulled in (reset?)"
 shot waiting-for-the-contactor
 check_layout
 release
@@ -50,7 +50,7 @@ release
 wait 40
 hold_text "Bridge Forward" @0.81
 wait 200
-expect_not "Waiting: not pulled in"
+expect_not "not pulled in (reset?)"
 expect "50.0 Hz"
 shot after-the-reset
 release
