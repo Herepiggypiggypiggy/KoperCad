@@ -583,6 +583,36 @@ impl LearnState {
             .cloned()
     }
 
+    /// The level (Lead, Tin, Aluminium, Koper) the person is working on: the first one that
+    /// still has a next lesson, with that lesson.
+    pub(in crate::app) fn level_current(&self) -> Option<(&'static str, Entry)> {
+        for m in novo_theme::metals::METALS.iter() {
+            let Some(programme) = self.catalog.programme(m.id) else {
+                continue;
+            };
+            let standing =
+                self.catalog
+                    .programme_standing(&self.progress, programme, self.show_drafts);
+            if let Some(next) = standing.next
+                && let Some(e) = self.catalog.get(next.lesson_id())
+            {
+                return Some((m.id, e.clone()));
+            }
+        }
+        None
+    }
+
+    /// What Continue offers in the Learn space: the lesson on the card, else the next lesson of
+    /// the level being worked on, else [`Self::offered`].
+    pub(in crate::app) fn level_offer(&self) -> Option<Entry> {
+        if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
+            return Some(e.clone());
+        }
+        self.level_current()
+            .map(|(_, e)| e)
+            .or_else(|| self.offered())
+    }
+
     /// The lessons the command field searches: title, and the summary and
     /// topics in both languages as the words a person may type.
     pub(in crate::app) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {

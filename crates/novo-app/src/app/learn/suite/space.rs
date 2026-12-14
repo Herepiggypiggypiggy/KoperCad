@@ -263,7 +263,7 @@ impl NovoApp {
             self.learn.all_lessons = true;
         }
         if to_continue {
-            match self.learn.offered() {
+            match self.learn.level_offer() {
                 Some(entry) if self.learn.running() == Some(entry.lesson.id.as_str()) => {
                     start = Some((entry.lesson.id.clone(), true));
                 }
@@ -335,7 +335,7 @@ impl NovoApp {
                 if let Some(help) = crate::app::window_help::text(&ctx, "learn_space") {
                     crate::app::window_help::mark(ui, &help);
                 }
-                let offered = self.learn.offered().is_some();
+                let offered = self.learn.level_offer().is_some();
                 let label = format!("{} {}", icons::PLAY, self.learn.say("continue"));
                 let r = ui.add_enabled(
                     offered,
@@ -382,7 +382,7 @@ impl NovoApp {
 
     fn space_home(&mut self, ui: &mut egui::Ui, start: &mut Start) {
         let lang = self.learn.lang;
-        if let Some(entry) = self.learn.offered() {
+        if let Some(entry) = self.learn.level_offer() {
             ui.label(
                 egui::RichText::new(entry.lesson.title(lang)).color(metals::metal("lead").text),
             );
@@ -714,59 +714,97 @@ impl NovoApp {
         self.learn.window = true;
     }
 
-    /// The Learn band of the start screen: where you stopped, and the four
-    /// levels as small tiles in their metals. Clicking one opens that level.
+    /// The Learn band of the start screen: the title, what Continue resumes, and the four levels
+    /// as small cards in their metals. Clicking a card opens that level. All four are dark, the
+    /// metal is only the accent; the level being worked on has its metal edge.
     pub(in crate::app) fn start_learn_card(&mut self, ui: &mut egui::Ui) {
         let lang = self.learn.lang;
         let width = ui.available_width();
-        let height = 132.0;
+        let height = 236.0;
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::click());
         let top = metals::metal("koper");
-        let painter = ui.painter();
         let round = egui::CornerRadius::same(6);
-        painter.rect_filled(rect, round, top.panel);
-        painter.rect_stroke(
-            rect,
-            round,
-            egui::Stroke::new(1.0, if resp.hovered() { top.accent } else { top.edge }),
-            egui::StrokeKind::Inside,
-        );
-        painter.text(
-            rect.left_top() + egui::vec2(20.0, 16.0),
-            egui::Align2::LEFT_TOP,
-            self.learn.say("learn"),
-            egui::FontId::proportional(20.0),
-            top.ink,
-        );
-        let next = self
-            .learn
-            .offered()
-            .map(|e| e.lesson.title(lang).to_owned())
-            .unwrap_or_default();
-        painter.text(
-            rect.left_top() + egui::vec2(20.0, 44.0),
-            egui::Align2::LEFT_TOP,
-            next,
-            egui::FontId::proportional(12.5),
-            top.text,
-        );
+        let hovered_band = resp.hovered();
+        {
+            let painter = ui.painter();
+            painter.rect_filled(rect, round, top.panel);
+            painter.rect_stroke(
+                rect,
+                round,
+                egui::Stroke::new(1.0, if hovered_band { top.accent } else { top.edge }),
+                egui::StrokeKind::Inside,
+            );
+            painter.text(
+                rect.left_top() + egui::vec2(20.0, 16.0),
+                egui::Align2::LEFT_TOP,
+                self.learn.say("learn"),
+                egui::FontId::proportional(20.0),
+                top.ink,
+            );
+        }
+        let current = self.learn.level_current().map(|(id, _)| id);
+        let offer = self.learn.level_offer();
+        painter_text_next(ui, rect, offer.as_ref().map(|e| e.lesson.title(lang)), &top);
         resp.widget_info(|| {
             egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Learn".to_owned())
         });
         let mut open = None;
-        let gap = 8.0;
+        // Continue, top right: the lesson under way, else the next one.
+        let mut resume = None;
+        if let Some(entry) = &offer {
+            let label = format!("{} {}", icons::PLAY, self.learn.say("continue"));
+            let button = egui::Rect::from_min_size(
+                egui::pos2(rect.right() - 20.0 - 120.0, rect.top() + 14.0),
+                egui::vec2(120.0, 30.0),
+            );
+            let r = ui.interact(
+                button,
+                egui::Id::new("start_learn_continue"),
+                egui::Sense::click(),
+            );
+            r.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Continue".to_owned())
+            });
+            let p = ui.painter();
+            p.rect_filled(
+                button,
+                egui::CornerRadius::same(4),
+                if r.hovered() {
+                    top.accent_light
+                } else {
+                    top.accent
+                },
+            );
+            p.text(
+                button.center(),
+                egui::Align2::CENTER_CENTER,
+                label,
+                egui::FontId::proportional(13.5),
+                top.on_accent,
+            );
+            if r.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            if r.clicked() {
+                resume = Some((
+                    entry.lesson.id.clone(),
+                    self.learn.running() == Some(entry.lesson.id.as_str()),
+                ));
+            }
+        }
+        let gap = 10.0;
         let inner = egui::Rect::from_min_max(
-            egui::pos2(rect.left() + 20.0, rect.bottom() - 64.0),
-            egui::pos2(rect.right() - 20.0, rect.bottom() - 14.0),
+            egui::pos2(rect.left() + 20.0, rect.top() + 68.0),
+            egui::pos2(rect.right() - 20.0, rect.bottom() - 16.0),
         );
         let w = (inner.width() - 3.0 * gap) / 4.0;
         for (n, m) in metals::METALS.iter().enumerate() {
-            let chip = egui::Rect::from_min_size(
+            let card = egui::Rect::from_min_size(
                 inner.min + egui::vec2(n as f32 * (w + gap), 0.0),
                 egui::vec2(w, inner.height()),
             );
             let r = ui.interact(
-                chip,
+                card,
                 egui::Id::new(("start_learn_chip", m.id)),
                 egui::Sense::click(),
             );
@@ -779,64 +817,112 @@ impl NovoApp {
             r.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name.clone())
             });
+            let counts = self
+                .learn
+                .catalog
+                .programme(m.id)
+                .cloned()
+                .map(|programme| {
+                    let standing = self.learn.catalog.programme_standing(
+                        self.learn.progress(),
+                        &programme,
+                        self.learn.show_drafts,
+                    );
+                    let done = standing.courses.iter().filter(|c| c.complete()).count();
+                    self.learn.say_with(
+                        "space_courses_done",
+                        &[
+                            ("done", &done.to_string()),
+                            ("total", &programme.courses.len().to_string()),
+                        ],
+                    )
+                })
+                .unwrap_or_default();
+            let sub = self.learn.say(&format!("space_sub_{}", m.id));
+            let active = current == Some(m.id);
             let p = ui.painter();
-            let fill = if m.light_tile {
-                novo_theme::metals::ALUMINIUM_FACE
-            } else {
-                m.ground
-            };
-            p.rect_filled(chip, egui::CornerRadius::same(4), fill);
-            p.rect_filled(
-                egui::Rect::from_min_size(chip.min, egui::vec2(chip.width(), 4.0)),
-                egui::CornerRadius {
-                    nw: 4,
-                    ne: 4,
-                    sw: 0,
-                    se: 0,
-                },
-                m.accent,
-            );
+            let rounding = egui::CornerRadius::same(5);
             if m.glows {
                 p.add(
                     egui::epaint::Shadow {
                         offset: [0, 0],
                         blur: 18,
                         spread: 1,
-                        color: m.accent.gamma_multiply(0.35),
+                        color: m.accent.gamma_multiply(0.3),
                     }
-                    .as_shape(chip, egui::CornerRadius::same(4)),
-                );
-                p.rect_filled(chip, egui::CornerRadius::same(4), fill);
-                p.rect_filled(
-                    egui::Rect::from_min_size(chip.min, egui::vec2(chip.width(), 4.0)),
-                    egui::CornerRadius::same(2),
-                    m.accent,
+                    .as_shape(card, rounding),
                 );
             }
+            p.rect_filled(card, rounding, m.ground);
+            p.rect_filled(
+                egui::Rect::from_min_size(card.min, egui::vec2(card.width(), 4.0)),
+                egui::CornerRadius {
+                    nw: 5,
+                    ne: 5,
+                    sw: 0,
+                    se: 0,
+                },
+                m.accent,
+            );
             p.rect_stroke(
-                chip,
-                egui::CornerRadius::same(4),
-                egui::Stroke::new(1.0, if r.hovered() { m.accent_light } else { m.edge }),
+                card,
+                rounding,
+                egui::Stroke::new(
+                    1.0,
+                    if r.hovered() || active {
+                        m.accent_light
+                    } else {
+                        m.edge
+                    },
+                ),
                 egui::StrokeKind::Inside,
             );
-            let ink = if m.light_tile {
-                m.on_accent
-            } else {
-                m.accent_light
-            };
+            // Atomic number top left, the level as dashes top right.
             p.text(
-                chip.left_center() + egui::vec2(12.0, 2.0),
-                egui::Align2::LEFT_CENTER,
+                card.left_top() + egui::vec2(12.0, 14.0),
+                egui::Align2::LEFT_TOP,
+                m.number.to_string(),
+                egui::FontId::monospace(11.0),
+                m.text,
+            );
+            for k in 0..4u8 {
+                let x = card.right() - 12.0 - (3 - k) as f32 * 11.0 - 8.0;
+                p.rect_filled(
+                    egui::Rect::from_min_size(
+                        egui::pos2(x, card.top() + 18.0),
+                        egui::vec2(8.0, 3.0),
+                    ),
+                    1.0,
+                    if k < m.level { m.accent_light } else { m.edge },
+                );
+            }
+            p.text(
+                card.left_top() + egui::vec2(12.0, 32.0),
+                egui::Align2::LEFT_TOP,
                 m.symbol,
-                egui::FontId::proportional(22.0),
-                if m.light_tile { m.on_accent } else { m.accent },
+                egui::FontId::proportional(40.0),
+                m.accent,
             );
             p.text(
-                chip.right_center() - egui::vec2(12.0, -2.0),
-                egui::Align2::RIGHT_CENTER,
+                card.left_bottom() + egui::vec2(12.0, -46.0),
+                egui::Align2::LEFT_BOTTOM,
                 &name,
-                egui::FontId::proportional(12.5),
-                ink,
+                egui::FontId::proportional(15.0),
+                m.accent_light,
+            );
+            p.text(
+                card.left_bottom() + egui::vec2(12.0, -30.0),
+                egui::Align2::LEFT_BOTTOM,
+                sub,
+                egui::FontId::proportional(11.5),
+                m.text,
+            );
+            p.text(
+                card.left_bottom() + egui::vec2(12.0, -10.0),
+                egui::Align2::LEFT_BOTTOM,
+                counts,
+                egui::FontId::proportional(11.5),
+                m.text,
             );
             if r.hovered() {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -845,10 +931,27 @@ impl NovoApp {
                 open = Some(m.id);
             }
         }
-        if let Some(id) = open {
+        if let Some((id, running)) = resume {
+            if running {
+                self.continue_lesson();
+            } else {
+                self.start_lesson(&id);
+            }
+        } else if let Some(id) = open {
             self.open_learn_level(id);
         } else if resp.clicked() {
             self.learn.window = true;
         }
     }
+}
+
+/// The line under the band's title: what Continue resumes.
+fn painter_text_next(ui: &egui::Ui, rect: egui::Rect, next: Option<&str>, top: &metals::Metal) {
+    ui.painter().text(
+        rect.left_top() + egui::vec2(20.0, 44.0),
+        egui::Align2::LEFT_TOP,
+        next.unwrap_or_default(),
+        egui::FontId::proportional(12.5),
+        top.text,
+    );
 }
