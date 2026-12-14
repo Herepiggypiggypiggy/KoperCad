@@ -842,18 +842,7 @@ impl NovoApp {
             let active = current == Some(m.id);
             let p = ui.painter();
             let rounding = egui::CornerRadius::same(5);
-            if m.glows {
-                p.add(
-                    egui::epaint::Shadow {
-                        offset: [0, 0],
-                        blur: 18,
-                        spread: 1,
-                        color: m.accent.gamma_multiply(0.3),
-                    }
-                    .as_shape(card, rounding),
-                );
-            }
-            p.rect_filled(card, rounding, m.ground);
+            p.rect_filled(card, rounding, if r.hovered() { m.panel } else { m.ground });
             p.rect_filled(
                 egui::Rect::from_min_size(card.min, egui::vec2(card.width(), 4.0)),
                 egui::CornerRadius {
@@ -867,14 +856,7 @@ impl NovoApp {
             p.rect_stroke(
                 card,
                 rounding,
-                egui::Stroke::new(
-                    1.0,
-                    if r.hovered() || active {
-                        m.accent_light
-                    } else {
-                        m.edge
-                    },
-                ),
+                egui::Stroke::new(1.0, if active { m.accent_light } else { m.edge }),
                 egui::StrokeKind::Inside,
             );
             // Atomic number top left, the level as dashes top right.

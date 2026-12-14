@@ -438,9 +438,11 @@ impl NovoApp {
                             egui::pos2(ui.max_rect().right() - 48.0, f32::INFINITY),
                         );
                         ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-                            self.start_recent(ui, picked);
-                            ui.add_space(24.0);
+                            // Learn first: with a few recent projects it would sit below the
+                            // fold of a 1366x768 window.
                             self.start_learn_card(ui);
+                            ui.add_space(24.0);
+                            self.start_recent(ui, picked);
                             ui.add_space(24.0);
                             self.start_more(ui);
                             ui.add_space(32.0);
@@ -460,9 +462,9 @@ impl NovoApp {
                     ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                         self.start_ways_in(ui, picked);
                         ui.add_space(24.0);
-                        self.start_recent(ui, picked);
-                        ui.add_space(24.0);
                         self.start_learn_card(ui);
+                        ui.add_space(24.0);
+                        self.start_recent(ui, picked);
                         ui.add_space(24.0);
                         self.start_more(ui);
                         ui.add_space(32.0);
