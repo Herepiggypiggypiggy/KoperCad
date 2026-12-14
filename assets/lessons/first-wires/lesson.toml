@@ -35,24 +35,24 @@ id = "spread"
 title = "Lay out four parts"
 title_nl = "Zet vier onderdelen neer"
 text = """
-The numbered rings show where each part goes. They are staggered on purpose, so no pins face each other and nothing is wired yet.
+The numbered rings show where the parts go. They are staggered on purpose, so no pins face each other and nothing is wired yet.
 """
 text_nl = """
-De genummerde ringen tonen waar elk onderdeel komt. Ze staan bewust verspringend, zodat geen pennen naar elkaar wijzen en er nog niets bedraad is.
+De genummerde ringen tonen waar de onderdelen komen. Ze staan bewust verspringend, zodat geen pennen naar elkaar wijzen en er nog niets bedraad is.
 """
 how = [
-  "Place **mcb** at ring 1, then **pb** at ring 2 and ring 3, then **coil** at ring 4. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} after each.",
+  "Place **mcb** at ring 1, **pb** at ring 2, a second **pb** halfway between ring 2 and ring 3, and **coil** at ring 3. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} after each.",
   "You end with **-F1**, **-S1**, **-S2** and **-K1**, and no wires.",
 ]
 how_nl = [
-  "Plaats **mcb** op ring 1, dan **pb** op ring 2 en ring 3, dan **coil** op ring 4. Tik op {key:tool.place}, typ de naam, druk op Enter, klik en druk na elk op {key:edit.escape}.",
+  "Plaats **mcb** op ring 1, **pb** op ring 2, een tweede **pb** halverwege ring 2 en ring 3, en **coil** op ring 3. Tik op {key:tool.place}, typ de naam, druk op Enter, klik en druk na elk op {key:edit.escape}.",
   "Je eindigt met **-F1**, **-S1**, **-S2** en **-K1**, en geen draden.",
 ]
 point = { at = { page = "1", x = 60, y = 48 } }
 note = [
-  { at = { page = "1", x = 60, y = 48 }, text = "1 breaker", text_nl = "1 automaat" },
-  { at = { page = "1", x = 96, y = 72 }, text = "2 and 3 push buttons", text_nl = "2 en 3 drukknoppen" },
-  { at = { page = "1", x = 168, y = 128 }, text = "4 coil", text_nl = "4 spoel" },
+  { at = { page = "1", x = 60, y = 48 }, text = "Breaker", text_nl = "Automaat" },
+  { at = { page = "1", x = 96, y = 72 }, text = "Push button", text_nl = "Drukknop" },
+  { at = { page = "1", x = 168, y = 128 }, text = "Coil", text_nl = "Spoel" },
 ]
 expect = { all = [
   { device = { symbol = "iec/protection/mcb_1p" } },

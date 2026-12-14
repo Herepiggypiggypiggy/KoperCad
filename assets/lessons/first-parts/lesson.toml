@@ -169,30 +169,30 @@ id = "open-panel"
 title = "Browse the library when you do not know the name"
 title_nl = "Blader door de bibliotheek als je de naam niet weet"
 text = """
-Hold the place key a moment longer and the library opens: groups on the left, your favourites on top, each favourite with a digit. One look shows what exists, and the part you pick lands on your pointer.
+Under the name field sits the library: groups on the left, your recent parts and favourites on top, each favourite with a digit. One look shows what exists, and the part you pick lands on your pointer.
 """
 text_nl = """
-Houd de plaatstoets iets langer vast en de bibliotheek opent: groepen links, je favorieten bovenaan, elk favoriet met een cijfer. Eén blik laat zien wat er is, en het onderdeel dat je kiest komt aan je aanwijzer.
+Onder het naamveld staat de bibliotheek: groepen links, je recente onderdelen en favorieten bovenaan, elk favoriet met een cijfer. Eén blik laat zien wat er is, en het onderdeel dat je kiest komt aan je aanwijzer.
 """
 how = [
-  "Hold {key:tool.place} down for about a second, until the library opens over the drawing.",
+  "Tap {key:tool.place}. The name field opens with the library under it.",
   "Look at the **Favourites**: each card has a digit in its corner. Find the card “Push button, make contact”.",
   "Press {key:edit.escape} to close the library again.",
 ]
 how_nl = [
-  "Houd {key:tool.place} ongeveer een seconde ingedrukt, tot de bibliotheek opent over de tekening.",
+  "Tik op {key:tool.place}. Het naamveld opent met de bibliotheek eronder.",
   "Kijk naar de **Favourites**: elke kaart heeft een cijfer in de hoek. Zoek de kaart “Push button, make contact”.",
   "Druk op {key:edit.escape} om de bibliotheek weer te sluiten.",
 ]
 demo = [
-  { hold = "tool.place", secs = 1.5 },
+  { press = "tool.place" },
   { say = "Each favourite has a digit in its corner.", say_nl = "Elk favoriet heeft een cijfer in de hoek." },
   { wait = 0.8 },
   { press = "edit.escape" },
 ]
 point = { ui = "dock.place" }
-expect = { signal = "wheel_opened" }
-solve = [ { key = "Q", hold = 0.6 } ]
+expect = { signal = "place_opened" }
+solve = [ { command = "tool.place" }, { key = "Escape" } ]
 
 [[step]]
 id = "spare-button"
@@ -255,7 +255,7 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, find one on the wheel by holding the key, turn it before it lands and undo a try.
+Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field, turn it before it lands and undo a try.
 Next: draw wires yourself, and choose how they bend.
 """
 text_nl = """

@@ -967,6 +967,7 @@
     "cabinet_plan_accepted",
     "cabinet_removed",
     "cabinet_rotated",
+    "place_opened",
     "problem_waived",
     "proposal_accept",
     "proposal_next",

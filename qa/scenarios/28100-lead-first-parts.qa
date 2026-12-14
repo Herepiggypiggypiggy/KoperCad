@@ -57,10 +57,9 @@ wait 20
 shot 06-open-panel
 check_layout
 move 400 300
-key_down q
-wait_s 1
+key q
+wait 20
 shot library
-key_up q
 wait 10
 key Escape
 wait 20
