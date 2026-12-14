@@ -231,6 +231,7 @@ impl NovoApp {
             }
         }
         self.sync_commissioning_workspace();
+        self.open_strip_for_clicked_terminal(ui.ctx());
         self.drawer(ui);
         // Panels the person docked at an edge of the canvas take their strip here, so
         // the canvas is what is left.
