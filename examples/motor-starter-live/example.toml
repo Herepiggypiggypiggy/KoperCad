@@ -35,4 +35,4 @@ structure = "=MSL+CAB"
 
 [[strip]]
 tag = "=MSL+CAB-X1"
-blocks = 4
+blocks = 3

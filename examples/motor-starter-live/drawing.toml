@@ -43,7 +43,7 @@ kind = "terminal"
 page = "1"
 id = "t0"
 strip = "=MSL+CAB-X1"
-name = "1U"
+name = "U"
 symbol = "terminal"
 at = [72.0, 156.0]
 
@@ -52,27 +52,18 @@ kind = "terminal"
 page = "1"
 id = "t1"
 strip = "=MSL+CAB-X1"
-name = "1V"
+name = "V"
 symbol = "terminal"
-at = [84.0, 156.0]
+at = [80.0, 156.0]
 
 [[element]]
 kind = "terminal"
 page = "1"
 id = "t2"
 strip = "=MSL+CAB-X1"
-name = "1W"
+name = "W"
 symbol = "terminal"
-at = [96.0, 156.0]
-
-[[element]]
-kind = "terminal"
-page = "1"
-id = "t3"
-strip = "=MSL+CAB-X1"
-name = "1PE"
-symbol = "terminal_pe"
-at = [108.0, 156.0]
+at = [88.0, 156.0]
 
 [[element]]
 kind = "feed"
@@ -80,7 +71,7 @@ page = "1"
 id = "fpe"
 potential = "PE"
 pe = true
-at = [108.0, 128.0]
+at = [96.0, 128.0]
 
 [[element]]
 kind = "symbol"

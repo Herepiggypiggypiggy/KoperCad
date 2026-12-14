@@ -50,7 +50,7 @@ fn every_example_has_pages_cross_references_and_terminals() {
         // The one-sheet live demo is small on purpose: one sheet, its own floors. Every other
         // example keeps the full ones (the small roller door is the smallest complete example).
         let live = entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME;
-        let (pages, devices, terminals, cables) = if live { (1, 8, 4, 0) } else { (4, 15, 12, 3) };
+        let (pages, devices, terminals, cables) = if live { (1, 8, 3, 0) } else { (4, 15, 12, 3) };
         assert!(drawn >= pages, "{}: {drawn} pages", entry.name);
         assert!(p.devices().count() >= devices, "{}", entry.name);
         assert!(p.terminals().count() >= terminals, "{}", entry.name);
