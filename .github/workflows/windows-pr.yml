@@ -37,6 +37,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # The example builders ask the heat engine the same few questions in every test process (nextest
+  # runs one process per test); the answers are shared through this folder (gallery::disk_cache).
+  KOPERCAD_EXAMPLE_CACHE: ${{ github.workspace }}/example-cache
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_INCREMENTAL: 0
 
