@@ -490,21 +490,27 @@ fn junction_tree(at: &[Option<(StructureId, Point)>]) -> Vec<(usize, usize)> {
         return links;
     }
     joined[0] = true;
+    // For every pin outside the tree, its cheapest link into it (distance, then the later pin).
+    let mut near: Vec<(f64, usize)> = (0..n).map(|c| (dist(c, 0), 0)).collect();
     while links.len() + 1 < n {
         // Cheapest link from the tree to a pin outside it; ties go to the lowest
         // pin outside and, for it, the nearest earlier pin (the chain in id order).
-        let mut best: Option<(f64, usize, usize)> = None;
+        let mut best: Option<(f64, usize)> = None;
         for c in (0..n).filter(|&c| !joined[c]) {
-            for p in (0..n).filter(|&p| joined[p]) {
-                let d = dist(c, p);
-                if best.is_none_or(|(bd, bc, bp)| (d, c, n - p) < (bd, bc, n - bp)) {
-                    best = Some((d, c, p));
-                }
+            if best.is_none_or(|(bd, _)| near[c].0 < bd) {
+                best = Some((near[c].0, c));
             }
         }
-        let Some((_, c, p)) = best else { break };
+        let Some((_, c)) = best else { break };
         joined[c] = true;
-        links.push((c, p));
+        links.push((c, near[c].1));
+        for o in (0..n).filter(|&o| !joined[o]) {
+            let d = dist(o, c);
+            // Among equal distances the pin with the higher index wins.
+            if d < near[o].0 || (d == near[o].0 && c > near[o].1) {
+                near[o] = (d, c);
+            }
+        }
     }
     links
 }
