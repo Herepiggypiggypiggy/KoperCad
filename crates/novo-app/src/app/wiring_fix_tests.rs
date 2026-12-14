@@ -129,3 +129,19 @@ fn a_placed_circuit_has_numbered_wires() {
         .count();
     assert_eq!(unnumbered, 0, "every wire has a number");
 }
+
+#[test]
+fn clicking_a_terminal_opens_its_strip_in_the_drawer() {
+    let (_dir, mut d) = drive();
+    let (symbol, terminal) = lone_terminal(&mut d);
+    assert_eq!(d.app.wb.drawer, None);
+    d.select(symbol);
+    d.frame();
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Terminals));
+    let strip = d.doc().project().terminal(terminal).unwrap().strip;
+    assert_eq!(d.app.wb.terminal_edit.picked, Some(strip));
+    // Closing the drawer sticks while the same terminal stays selected.
+    d.app.wb.drawer = None;
+    d.frame();
+    assert_eq!(d.app.wb.drawer, None);
+}

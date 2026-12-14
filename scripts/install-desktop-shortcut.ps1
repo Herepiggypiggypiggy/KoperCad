@@ -16,29 +16,7 @@ catch {
     exit 1
 }
 
-$Desktop = [Environment]::GetFolderPath('Desktop')
-# The shortcuts had the earlier product name (NovoElectric); replace them.
-foreach ($old in 'NovoElectric (latest).lnk', 'NovoElectric (build here).lnk') {
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $Desktop $old)
-}
-$Shell = New-Object -ComObject WScript.Shell
-$Link = $Shell.CreateShortcut((Join-Path $Desktop 'KoperCAD (latest).lnk'))
-$Link.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$Link.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Launcher`""
-$Link.WorkingDirectory = $Root
-$Link.Description = 'Start the newest experimental KoperCAD build'
-$Exe = Join-Path $Root 'current\kopercad.exe'
-if (-not (Test-Path $Exe)) { $Exe = Join-Path $Root 'current\novoelectric.exe' }
-if (Test-Path $Exe) { $Link.IconLocation = "$Exe,0" }
-$Link.Save()
-
-# A second shortcut builds main on this PC (no GitHub Actions needed) and
-# starts it. It shows a window because a first build takes many minutes.
-$Build = $Shell.CreateShortcut((Join-Path $Desktop 'KoperCAD (build here).lnk'))
-$Build.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$Build.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$Builder`""
-$Build.WorkingDirectory = $Root
-$Build.Description = 'Build the newest main on this PC and start it'
-if (Test-Path $Exe) { $Build.IconLocation = "$Exe,0" }
-$Build.Save()
+# One implementation of the shortcuts, in the launcher itself (it also refreshes them on
+# every start, so a renamed exe or a moved profile never leaves a blank icon behind).
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Launcher -RefreshShortcutsOnly
 Write-Host "Shortcuts created on the desktop; launcher at $Launcher"
