@@ -65,6 +65,10 @@ pub(crate) struct Run {
     /// Include the long sweeps (every command, every lesson).
     #[arg(long)]
     slow: bool,
+    /// Run only part of the list: `N/M` is shard N of M (1 to M). The scenarios, in name order,
+    /// are dealt out like cards, so M machines together run each scenario once.
+    #[arg(long)]
+    shard: Option<String>,
     /// Folder that scenario paths such as `crates/...` are relative to
     /// (default: the repository root found from the current folder).
     #[arg(long)]
