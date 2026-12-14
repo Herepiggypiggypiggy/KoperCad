@@ -101,6 +101,11 @@ fn press(at: egui::Pos2, pressed: bool) -> egui::Event {
 /// Holds the button 400 frames; `drift` moves the pointer that many points down at frame 100.
 fn hold_survives(size: egui::Vec2, drift: f32) {
     let mut rig = Rig::new(size);
+    rig.find("Hold to press").expect("a Hold to press button");
+    // The card sits at the right edge: let its width settle before taking the button's place.
+    for _ in 0..10 {
+        rig.frame(Vec::new());
+    }
     let at = rig.find("Hold to press").expect("a Hold to press button");
     rig.frame(vec![egui::Event::PointerMoved(at)]);
     rig.frame(vec![press(at, true)]);
