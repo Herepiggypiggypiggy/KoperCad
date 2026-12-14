@@ -129,37 +129,28 @@ fn clicking_a_recent_card_whose_file_is_gone_removes_it_from_the_list() {
     );
 }
 
-fn learn_rect(d: &Drive) -> egui::Rect {
-    let ids = d.ctx.memory(|m| m.areas().visible_layer_ids());
-    let layer = ids
-        .into_iter()
-        .find(|l| format!("{l:?}").contains("learn_window"))
-        .expect("the Learn window is shown");
-    d.ctx.memory(|m| m.area_rect(layer.id)).unwrap()
-}
-
 #[test]
-fn the_learn_window_regrows_after_the_app_window_shrinks_and_grows() {
+fn the_learn_space_draws_at_every_size() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
     d.app.learn.window = true;
-    for _ in 0..4 {
-        frame(&mut d, 1366.0, 768.0);
+    for (w, h) in [
+        (1366.0, 768.0),
+        (683.0, 384.0),
+        (1920.0, 1080.0),
+        (1366.0, 768.0),
+    ] {
+        for _ in 0..4 {
+            frame(&mut d, w, h);
+        }
+        assert!(d.app.learn.window, "still open at {w}x{h}");
     }
-    let before = learn_rect(&d);
-    for _ in 0..6 {
-        frame(&mut d, 683.0, 384.0);
+    d.app.learn.programme = Some("koper".to_owned());
+    for (w, h) in [(1366.0, 768.0), (683.0, 384.0)] {
+        for _ in 0..4 {
+            frame(&mut d, w, h);
+        }
     }
-    for _ in 0..6 {
-        frame(&mut d, 1366.0, 768.0);
-    }
-    let after = learn_rect(&d);
-    assert!(
-        after.width() >= before.width() * 0.9 && after.height() >= before.height() * 0.9,
-        "the Learn window stayed {after:?}, it was {before:?}"
-    );
-    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1366.0, 768.0));
-    assert!(screen.contains_rect(after), "{after:?} outside {screen:?}");
 }

@@ -810,26 +810,11 @@ impl<'a> Dialog<'a> {
         self
     }
 
-    pub(super) fn collapsible(mut self, on: bool) -> Self {
-        self.window = self.window.collapsible(on);
-        self
-    }
-
     /// Which layer it floats on; a window drawn above the live view's marks
     /// stays a floating one (a pane cannot be above the canvas marks).
     pub(super) fn order(mut self, order: egui::Order) -> Self {
         self.window = self.window.order(order);
         self.floats = true;
-        self
-    }
-
-    pub(super) fn fixed_size(mut self, size: impl Into<egui::Vec2>) -> Self {
-        self.window = self.window.fixed_size(size);
-        self
-    }
-
-    pub(super) fn pivot(mut self, pivot: egui::Align2) -> Self {
-        self.window = self.window.pivot(pivot);
         self
     }
 
@@ -1031,16 +1016,6 @@ fn below_bar_id() -> egui::Id {
 /// The next [`dialog`] built on this context is kept under the top bar.
 pub(super) fn keep_below_bar(ctx: &egui::Context) {
     ctx.data_mut(|d| d.insert_temp(below_bar_id(), true));
-}
-
-/// The size [`dialog`] opens at for this screen, the one a dialog that has
-/// been squeezed by a smaller window goes back to.
-pub(super) fn dialog_default_size(ctx: &egui::Context, size: [f32; 2]) -> Option<egui::Vec2> {
-    let full = ctx.content_rect().shrink(MARGIN);
-    let g = grow(full.width());
-    let width = (size[0] * g).max(DIALOG_MIN_WIDTH).min(full.width());
-    let height = (size[1] * g).min((full.height() - TOP).max(MIN_HEIGHT));
-    (size[1] > 0.0).then(|| egui::vec2(width, height))
 }
 
 /// For a dialog that sets its own window id: pass the id through here so
