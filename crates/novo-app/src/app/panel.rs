@@ -810,26 +810,11 @@ impl<'a> Dialog<'a> {
         self
     }
 
-    pub(super) fn collapsible(mut self, on: bool) -> Self {
-        self.window = self.window.collapsible(on);
-        self
-    }
-
     /// Which layer it floats on; a window drawn above the live view's marks
     /// stays a floating one (a pane cannot be above the canvas marks).
     pub(super) fn order(mut self, order: egui::Order) -> Self {
         self.window = self.window.order(order);
         self.floats = true;
-        self
-    }
-
-    pub(super) fn fixed_size(mut self, size: impl Into<egui::Vec2>) -> Self {
-        self.window = self.window.fixed_size(size);
-        self
-    }
-
-    pub(super) fn pivot(mut self, pivot: egui::Align2) -> Self {
-        self.window = self.window.pivot(pivot);
         self
     }
 

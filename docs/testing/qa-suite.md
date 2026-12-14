@@ -8,11 +8,12 @@ a machine-readable result plus an audit report.
 scripts/qa.sh                                  # quick scenarios, 1366x768 and 1920x1080
 scripts/qa.sh --only workspaces --size 1366x768
 scripts/qa.sh --slow --out /mnt/project-files/qa/2026-10-21-sweep
+scripts/qa.sh --shard 2/6 --out /tmp/qa-shard-2   # every 6th scenario from the 2nd: six machines together run the whole list once
 scripts/qa.sh list
 ```
 
 Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH]...
-[--out DIR] [--only TEXT] [--slow] [--app PATH]`. Exit code 0 when every run passed,
+[--out DIR] [--only TEXT] [--slow] [--shard N/M] [--app PATH]`. Exit code 0 when every run passed,
 1 when a step failed or a finding of severity S1 to S3 was raised, 2 for a usage error
 (an unknown `--size`, no scenario file found) or when a scenario file was skipped because
 it does not parse (the run reports which file and why, and runs the others).
