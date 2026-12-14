@@ -4,6 +4,8 @@
 # Heat is Shift+H; at 1366 its button sits under More. In 3D the F key fits the view.
 click_text "Learn…"
 wait 15
+click_text "All lessons"
+wait 15
 text PLC panel
 wait 8
 shot learn-search
