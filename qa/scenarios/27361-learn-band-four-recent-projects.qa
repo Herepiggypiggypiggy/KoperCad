@@ -1,0 +1,33 @@
+@title Start screen Learn band with four recent projects
+@area Learn
+@sizes 1366x768
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 20
+answer_dialog qa/fixtures/cabinet-cooling-advice.novo
+key ctrl+o
+wait 10
+try click_text "Don't save"
+wait 30
+answer_dialog qa/fixtures/cabinet-cooling-fans.novo
+key ctrl+o
+wait 10
+try click_text "Don't save"
+wait 30
+answer_dialog qa/fixtures/cabinet-crossing-ducts.novo
+key ctrl+o
+wait 10
+try click_text "Don't save"
+wait 30
+key ctrl+k
+wait 6
+text close project
+wait 8
+key Enter
+wait 10
+try click_text "Don't save"
+wait 40
+shot band-with-four-recent
+check_layout
+expect "Recent projects"
+expect "Continue"
+expect "Aluminium"

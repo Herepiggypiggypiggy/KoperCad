@@ -363,9 +363,26 @@ impl NovoApp {
                 "many"
             }
         );
+        // The Drive run window over the docked Live card hides its buttons.
+        let live_covered = {
+            let run = ctx.memory(|m| m.area_rect(eframe::egui::Id::new(Some("Drive run"))));
+            match (super::drive_run::live_card_left(ctx), run) {
+                (Some(left), Some(run))
+                    if self.wb.live.on && self.wb.sim_windows.drive_run.open =>
+                {
+                    if run.right() > left {
+                        "drive run covers the live card"
+                    } else {
+                        "drive run beside the live card"
+                    }
+                }
+                _ => "drive run and live card not both open",
+            }
+        };
         let mut dump = json!({
             "tool": tool,
             "docks": super::panel_dock::dump(ctx),
+            "live_card_cover": live_covered,
             "pin_feedback": self.canvas.schematic_ref().map(|v| {
                 let (ring, landing) = v.pin_feedback();
                 format!(

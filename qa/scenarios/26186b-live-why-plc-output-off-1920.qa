@@ -23,7 +23,7 @@ shot outputs-live
 # The card lists each pin of K2: A1 (fed by output A3, off) and A2 (0 V).
 click_text "Why?"
 wait 5
-click 674 302
+click 514 302
 wait 8
 shot why-k2
 expect "PLC output"
