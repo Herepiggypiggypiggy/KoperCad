@@ -600,43 +600,11 @@ fn finish_section(
     sec: &Section<'_>,
     cab: novo_core::StructureId,
 ) -> ModelResult<SectionBuilt> {
-    // The entries bring wires into the ducts that the fit did not count: when a duct of the
-    // finished plate is over its limit the section is planned again with more room for ducts.
-    let mut built = finish_section_with(tx, spec, sec, cab, 0.0)?;
-    for step in 1..=4 {
-        if !duct_overfull(tx.project(), cab) {
-            break;
-        }
-        built = finish_section_with(tx, spec, sec, cab, 0.05 * f64::from(step))?;
-    }
-    Ok(built)
-}
-
-/// True when a duct of the plate of `cab` carries more than its limit.
-fn duct_overfull(project: &novo_core::Project, cab: novo_core::StructureId) -> bool {
-    novo_routing::model::route_project(project)
-        .plans
-        .iter()
-        .filter(|(id, _)| *id == cab)
-        .any(|(_, plan)| {
-            plan.problems
-                .iter()
-                .any(|p| matches!(p, novo_routing::Problem::OverfullDuct { .. }))
-        })
-}
-
-fn finish_section_with(
-    tx: &mut Tx<'_>,
-    spec: &Spec,
-    sec: &Section<'_>,
-    cab: novo_core::StructureId,
-    extra_duct: f64,
-) -> ModelResult<SectionBuilt> {
     let mut catalog = EnclosureCatalog::new();
     catalog.add_starter();
     let request = SizingRequest {
         free_space: sec.free_space,
-        duct_allowance: spec.cabinet.duct_allowance + extra_duct,
+        duct_allowance: spec.cabinet.duct_allowance,
         ambient_max: spec.cabinet.ambient_max_c,
         inside_max: spec.cabinet.inside_max_c,
         ..SizingRequest::default()

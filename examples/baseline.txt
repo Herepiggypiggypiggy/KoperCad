@@ -196,7 +196,7 @@ production-hall-mcc	G-build	done
 production-hall-mcc	G-checks	done
 production-hall-mcc	G-wiring	done
 production-hall-mcc	G-parts	done
-production-hall-mcc	G-cabinet	partial
+production-hall-mcc	G-cabinet	done
 production-hall-mcc	G-heat	done
 production-hall-mcc	G-sim	done
 production-hall-mcc	G-plc	n/a
@@ -211,7 +211,7 @@ production-hall-mcc	4 Wiring	done
 production-hall-mcc	5 Terminals and cables	done
 production-hall-mcc	6 PLC and I/O	n/a
 production-hall-mcc	7 Parts	done
-production-hall-mcc	8 Cabinet	partial
+production-hall-mcc	8 Cabinet	done
 production-hall-mcc	9 Heat and airflow	done
 production-hall-mcc	10 Simulation	done
 production-hall-mcc	11 Norms and checks	done
@@ -392,7 +392,7 @@ crane-cabinet	G-cabinet	partial
 crane-cabinet	G-heat	done
 crane-cabinet	G-sim	done
 crane-cabinet	G-plc	n/a
-crane-cabinet	G-golden	missing
+crane-cabinet	G-golden	done
 crane-cabinet	G-outputs	done
 crane-cabinet	G-visual	partial
 crane-cabinet	G-docs	done
@@ -440,7 +440,7 @@ crane-simulation	G-cabinet	partial
 crane-simulation	G-heat	done
 crane-simulation	G-sim	done
 crane-simulation	G-plc	n/a
-crane-simulation	G-golden	missing
+crane-simulation	G-golden	done
 crane-simulation	G-outputs	done
 crane-simulation	G-visual	partial
 crane-simulation	G-docs	done

@@ -98,7 +98,7 @@ const FILL_LIMIT: f64 = 0.5;
 /// does not push wires out of it.
 const HEADROOM: f64 = 1.2;
 /// The share of a wire's room that a wire to a potential feed takes in the trunk.
-const FEED_LINK_SHARE: f64 = 0.45;
+const FEED_LINK_SHARE: f64 = 0.35;
 /// Diameter of a wire without a size, mm (the router's default).
 const GUESSED_WIRE_MM: f64 = 3.0;
 /// Standard duct widths and the deepest standard duct, mm.
@@ -191,7 +191,11 @@ pub fn plan(
     let sized;
     let rules = if need > own {
         let mut r = rules.clone();
-        r.trunk = Some(trunk_section(need, (rules.duct_width, rules.duct_height)));
+        let trunk = trunk_section(need, (rules.duct_width, rules.duct_height));
+        r.trunk = Some(trunk);
+        // The row ducts take the wires of the rows and of the entries: they get the depth of the
+        // trunk (deeper costs no plate area, wider would).
+        r.duct_height = r.duct_height.max(trunk.1);
         sized = r;
         &sized
     } else {
