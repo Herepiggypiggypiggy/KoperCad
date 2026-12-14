@@ -474,13 +474,10 @@ impl NovoApp {
                     if novo_theme::widgets::primary_button(ui, &next).clicked() {
                         action = Some(CardAction::Move(Move::Next));
                     }
-                } else if ui
-                    .button(if card.skip_does_it {
-                        format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                    } else {
-                        format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                    })
-                    .clicked()
+                } else if !card.skip_does_it
+                    && ui
+                        .button(format!("{} {}", icons::SKIP_FORWARD, card.words.skip))
+                        .clicked()
                 {
                     action = Some(CardAction::Move(Move::Skip));
                 }
@@ -579,15 +576,29 @@ impl NovoApp {
                         action = Some(CardAction::CancelRestart);
                     }
                 });
-            } else if ui
-                .small_button(format!(
-                    "{} {}",
-                    icons::ARROW_COUNTER_CLOCKWISE,
-                    card.words.restart
-                ))
-                .clicked()
-            {
-                action = Some(CardAction::Restart);
+            } else {
+                ui.horizontal(|ui| {
+                    // Do it for me never takes the place of Next, which moves on by itself a
+                    // moment after a tick: it lives down here, away from the way on.
+                    if card.skip_does_it
+                        && !card.can_next
+                        && ui
+                            .small_button(format!("{} {}", icons::MAGIC_WAND, card.words.do_it))
+                            .clicked()
+                    {
+                        action = Some(CardAction::Move(Move::Skip));
+                    }
+                    if ui
+                        .small_button(format!(
+                            "{} {}",
+                            icons::ARROW_COUNTER_CLOCKWISE,
+                            card.words.restart
+                        ))
+                        .clicked()
+                    {
+                        action = Some(CardAction::Restart);
+                    }
+                });
             }
         }
         if card.viewing_finished {
