@@ -804,6 +804,26 @@ impl NovoApp {
         let lang = self.learn.lang;
         let levels = self.lesson_levels();
         let mut enter = false;
+        // The Learn space is dark in every theme: its own text colour.
+        {
+            let dark = egui::Visuals::dark();
+            let v = ui.visuals_mut();
+            v.widgets = dark.widgets;
+            v.selection = dark.selection;
+            v.extreme_bg_color = m.panel;
+            v.text_edit_bg_color = Some(m.panel);
+            v.selection.bg_fill = m.accent.gamma_multiply(0.35);
+            v.selection.stroke = egui::Stroke::new(1.0, m.accent_light);
+            v.override_text_color = None;
+        }
+        // Typing starts the search when the page has just opened.
+        let seen = egui::Id::new("space_all_seen");
+        let pass = ui.ctx().cumulative_pass_nr();
+        let opened = ui
+            .data(|d| d.get_temp::<u64>(seen))
+            .is_none_or(|last| last + 2 < pass);
+        ui.data_mut(|d| d.insert_temp(seen, pass));
+        let first_frame = first_frame || opened;
         ui.horizontal_wrapped(|ui| {
             let hint = self.learn.say("search");
             let field = ui.add(
