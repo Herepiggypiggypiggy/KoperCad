@@ -72,6 +72,30 @@ hoist-basic	9 Heat and airflow	done
 hoist-basic	10 Simulation	done
 hoist-basic	11 Norms and checks	done
 hoist-basic	12 Outputs and teaching	done
+motor-starter-live	G-build	done
+motor-starter-live	G-checks	done
+motor-starter-live	G-wiring	done
+motor-starter-live	G-parts	done
+motor-starter-live	G-cabinet	partial
+motor-starter-live	G-heat	done
+motor-starter-live	G-sim	done
+motor-starter-live	G-plc	n/a
+motor-starter-live	G-golden	done
+motor-starter-live	G-outputs	done
+motor-starter-live	G-visual	partial
+motor-starter-live	G-docs	done
+motor-starter-live	1 Structure	done
+motor-starter-live	2 Pages	partial
+motor-starter-live	3 Symbols and devices	done
+motor-starter-live	4 Wiring	done
+motor-starter-live	5 Terminals and cables	partial
+motor-starter-live	6 PLC and I/O	n/a
+motor-starter-live	7 Parts	done
+motor-starter-live	8 Cabinet	partial
+motor-starter-live	9 Heat and airflow	done
+motor-starter-live	10 Simulation	done
+motor-starter-live	11 Norms and checks	done
+motor-starter-live	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done
