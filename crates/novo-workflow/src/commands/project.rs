@@ -126,6 +126,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.example_live_demo",
+        "Open example: demo starter (motor starter, one clean sheet)",
+        "Project",
+        &[
+            "live",
+            "demo",
+            "motor",
+            "starter",
+            "start",
+            "stop",
+            "simulation",
+            "example",
+            "small",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "file.example_hoist_basic",
         "Open example: hoist (small, one hoist with brake and limits)",
         "Project",

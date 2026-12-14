@@ -32,6 +32,6 @@ click_text "All lessons"
 wait 20
 shot all-lessons
 check_layout
-click_text Home
+click_text Learn #2
 wait 10
 shot home-again

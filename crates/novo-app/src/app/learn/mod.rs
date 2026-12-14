@@ -263,6 +263,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) window: bool,
     /// The Learn space shows the All lessons page.
     pub(in crate::app) all_lessons: bool,
+    /// The All lessons page: the level (Lead, Tin, Aluminium, Koper) it is narrowed to.
+    pub(in crate::app) all_level: Option<&'static str>,
     /// The course picked on the level page (index in its programme).
     pub(in crate::app) space_sel: Option<usize>,
     /// The lesson picked on the course page.
@@ -357,6 +359,7 @@ impl LearnState {
             hidden: false,
             window: false,
             all_lessons: false,
+            all_level: None,
             space_sel: None,
             space_lesson: None,
             space_pending: (None, false, false),
