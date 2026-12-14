@@ -12,7 +12,7 @@ level = "beginner"
 minutes = 8
 topics = ["simulation", "live", "troubleshooting", "lead"]
 needs = ["first-predict"]
-next = ["fault-wont-hold"]
+next = ["first-control"]
 project = "@example"
 page = "Control circuit"
 

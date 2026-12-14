@@ -138,3 +138,12 @@ fn first_fault_names_the_pin_the_planted_defect_opens() {
         assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
     }
 }
+
+#[test]
+fn first_control_draws_the_stop_start_coil_and_a_supply() {
+    let d = replayed("first-control");
+    let t = tags(d.doc().project());
+    for want in ["-F1", "-S1", "-S2", "-K1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}

@@ -1,0 +1,212 @@
+format = 1
+id = "first-control"
+version = 1
+status = "ready"
+title = "Draw it yourself: the stop and start circuit"
+title_nl = "Teken het zelf: het stop- en startcircuit"
+summary = "Draw the control circuit of the starter from nothing: stop, start, coil and the self-hold contact, then prove it holds."
+summary_nl = "Teken het stuurcircuit van de starter vanaf niets: stop, start, spoel en het houdcontact, en bewijs dat het vasthoudt."
+track = "start"
+order = 18
+level = "beginner"
+minutes = 10
+topics = ["control circuit", "self-hold", "wiring", "lead"]
+needs = ["first-fault"]
+next = ["motor-starter"]
+project = "@blank"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "The circuit you have been pressing"
+title_nl = "Het circuit waar je op drukte"
+text = """
+You pressed start, watched the coil hold itself in, and found a loose conductor in the example. Now you draw that circuit yourself, on an empty page: a breaker, a stop button, a start button and the coil **-K1**, then a contact of the same contactor beside the start button. The tags are handed out in order, so here the stop button becomes **-S1** and the start button **-S2**; the example numbered them from 0.
+"""
+text_nl = """
+Je drukte op start, zag de spoel zichzelf vasthouden en vond een losse geleider in het voorbeeld. Nu teken je dat circuit zelf op een lege pagina: een automaat, een stopknop, een startknop en de spoel **-K1**, en daarnaast een contact van dezelfde contactor naast de startknop. De tags worden op volgorde uitgedeeld, dus hier wordt de stopknop **-S1** en de startknop **-S2**; het voorbeeld telde vanaf 0.
+"""
+point = { area = { page = "1", x = 50, y = 30, w = 100, h = 130 } }
+pause = true
+
+[[step]]
+id = "column"
+title = "Four parts in a column"
+title_nl = "Vier onderdelen in een kolom"
+text = """
+Place them straight under each other, as in the ring marks. Facing pins are wired for you, so the column comes out already joined.
+"""
+text_nl = """
+Plaats ze recht onder elkaar, zoals de ringen tonen. Pennen die naar elkaar wijzen worden voor je bedraad, dus de kolom komt al verbonden uit.
+"""
+how = [
+  "Place **mcb**, then **pbnc** (the stop button), then **pb** (the start button), then **coil**, each a step below the last. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} each time.",
+  "You end with **-F1**, **-S1**, **-S2** and **-K1**, joined in a row.",
+]
+how_nl = [
+  "Plaats **mcb**, dan **pbnc** (de stopknop), dan **pb** (de startknop), dan **coil**, elk een stap onder de vorige. Tik op {key:tool.place}, typ de naam, druk op Enter, klik en druk elke keer op {key:edit.escape}.",
+  "Je eindigt met **-F1**, **-S1**, **-S2** en **-K1**, in een rij verbonden.",
+]
+point = { at = { page = "1", x = 80, y = 40 } }
+note = [
+  { at = { page = "1", x = 80, y = 40 }, text = "Breaker", text_nl = "Automaat" },
+  { at = { page = "1", x = 80, y = 104 }, text = "Start", text_nl = "Start" },
+  { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" },
+]
+expect = { all = [
+  { device = { symbol = "iec/protection/mcb_1p" } },
+  { device = { symbol = "iec/operators/pushbutton_nc" } },
+  { device = { symbol = "iec/operators/pushbutton_no" } },
+  { device = { tag = "-K1", symbol = "iec/coils/relay" } },
+] }
+solve = [
+  { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 80, y = 40 } },
+  { place = { symbol = "iec/operators/pushbutton_nc", page = "1", x = 80, y = 72 } },
+  { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 80, y = 104 } },
+  { place = { symbol = "iec/coils/relay", page = "1", x = 80, y = 136 } },
+]
+
+[[step]]
+id = "hold-contact"
+title = "The contact that holds it"
+title_nl = "Het contact dat vasthoudt"
+text = """
+A contact of the same contactor is the next contact of **-K1**, numbered 13-14. You ask for it by the name of its coil.
+"""
+text_nl = """
+Een contact van dezelfde contactor is het volgende contact van **-K1**, genummerd 13-14. Je vraagt het met de naam van zijn spoel.
+"""
+how = [
+  "Tap {key:tool.place}, type **no K1** and press Enter.",
+  "Click on the empty page to the right of the start button **-S2**, then press {key:edit.escape}.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
+  "Klik op de lege pagina rechts van de startknop **-S2** en druk op {key:edit.escape}.",
+]
+point = { at = { page = "1", x = 96, y = 104 } }
+expect = { count = { kind = "symbol", page = "1", at_least = 5 } }
+solve = [ { place = { symbol = "iec/contacts/no", parent = "-K1", page = "1", x = 96, y = 104 } } ]
+
+[[step]]
+id = "hold-top"
+title = "Join its top to the start button's top"
+title_nl = "Verbind de bovenkant met de bovenkant van de startknop"
+text = """
+In parallel means both ends meet the start button's ends. Top first: drop the contact's upper pin on the short wire above the start button.
+"""
+text_nl = """
+Parallel betekent dat beide uiteinden bij de uiteinden van de startknop komen. Eerst de bovenkant: laat de bovenste pen van het contact vallen op de korte draad boven de startknop.
+"""
+how = [
+  "Press on the upper pin (13) of the contact.",
+  "Drag left and let go on the short wire between the stop button and the start button. A dot appears.",
+]
+how_nl = [
+  "Druk op de bovenste pen (13) van het contact.",
+  "Sleep naar links en laat los op de korte draad tussen de stopknop en de startknop. Er verschijnt een punt.",
+]
+point = { at = { page = "1", x = 80, y = 96 } }
+expect = { wire = { from = "-K1:13", to = "-S2:13" } }
+solve = [ { tee = { from = "-K1:13", onto = "-S2:13", at = [80, 96] } } ]
+
+[[step]]
+id = "hold-bottom"
+title = "Join its bottom to the coil's top"
+title_nl = "Verbind de onderkant met de bovenkant van de spoel"
+text = """
+The other end goes where the start button's lower end goes: to the coil. Now the contact bypasses the start button.
+"""
+text_nl = """
+Het andere uiteinde gaat waar het onderste uiteinde van de startknop heen gaat: naar de spoel. Nu overbrugt het contact de startknop.
+"""
+how = [
+  "Press on the lower pin (14) of the contact.",
+  "Drag left and let go on the short wire between the start button and the coil. A second dot appears.",
+]
+how_nl = [
+  "Druk op de onderste pen (14) van het contact.",
+  "Sleep naar links en laat los op de korte draad tussen de startknop en de spoel. Er verschijnt een tweede punt.",
+]
+point = { at = { page = "1", x = 80, y = 128 } }
+expect = { wire = { from = "-K1:14", to = "-K1:A1" } }
+solve = [ { tee = { from = "-K1:14", onto = "-K1:A1", at = [80, 128] } } ]
+
+[[step]]
+id = "supply"
+title = "Give it a supply"
+title_nl = "Geef het een voeding"
+text = """
+A circuit with no supply does nothing, as you saw with the feeders. The circuit needs two supplies: **L1** above the breaker and a second one below the coil, which lands as **N**, neutral, as in the example.
+"""
+text_nl = """
+Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het circuit heeft twee voedingen nodig: **L1** boven de automaat en een tweede onder de spoel, die als **N**, nul, landt, zoals in het voorbeeld.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed**, press Enter, click just above the breaker **-F1** and press {key:edit.escape}.",
+  "Do the same just below the coil **-K1**.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik net boven de automaat **-F1** en druk op {key:edit.escape}.",
+  "Doe hetzelfde net onder de spoel **-K1**.",
+]
+point = { at = { device = "-F1", pin = "1" } }
+note = [ { at = { device = "-K1", pin = "A2" }, text = "Second supply here", text_nl = "Hier komt de tweede voeding" } ]
+expect = { count = { kind = "feed", page = "1", at_least = 2 } }
+solve = [
+  { feed_row = { names = ["L1"], page = "1", x = 80, y = 28 } },
+  { feed_row = { names = ["N"], page = "1", x = 80, y = 144 } },
+]
+
+[[step]]
+id = "live"
+title = "Switch it on"
+title_nl = "Zet hem aan"
+text = """
+Same as before: the live view, then start.
+"""
+text_nl = """
+Net als eerder: de live-weergave en dan start.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "prove"
+title = "Press start and let go"
+title_nl = "Druk op start en laat los"
+text = """
+If your contact is wired right, the coil stays on after you let go of start. If it drops out, one of the two dots is missing.
+"""
+text_nl = """
+Als je contact goed is aangesloten, blijft de spoel aan nadat je start loslaat. Valt hij af, dan ontbreekt een van de twee punten.
+"""
+how = [
+  "Click the round badge on the start button **-S2**.",
+  "The coil **-K1** turns green and stays green after the click.",
+]
+how_nl = [
+  "Klik op de ronde knop van de startknop **-S2**.",
+  "De spoel **-K1** wordt groen en blijft groen na de klik.",
+]
+point = { at = { device = "-S2" } }
+expect = { coil_on = "-K1" }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "done"
+title = "You drew a starter circuit"
+title_nl = "Je tekende een startercircuit"
+text = """
+That is the whole idea of the control circuit: stop in series, start in parallel with the holding contact, all feeding one coil. Next you draw the motor side that this coil switches.
+"""
+text_nl = """
+Dat is het hele idee van het stuurcircuit: stop in serie, start parallel aan het houdcontact, alles voedt één spoel. Hierna teken je de motorkant die deze spoel schakelt.
+"""
+pause = true

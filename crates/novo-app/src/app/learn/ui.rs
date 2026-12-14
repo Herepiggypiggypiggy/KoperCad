@@ -405,6 +405,19 @@ impl NovoApp {
         crate::app::learn::suite::progress_bar(ui, card.fraction);
         ui.add_space(4.0);
         if card.finished {
+            // The two buttons sit right under the title, so a pane squeezed by the other
+            // cards never clips them below a long explanation or list of next lessons.
+            ui.horizontal_wrapped(|ui| {
+                let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
+                if novo_theme::widgets::primary_button(ui, &all).clicked() {
+                    action = Some(CardAction::Contents);
+                }
+                let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
+                if ui.button(again).clicked() {
+                    action = Some(CardAction::Restart);
+                }
+            });
+            ui.add_space(2.0);
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
                 crate::app::window_help::mark(ui, &card.words.done_text);
@@ -428,17 +441,6 @@ impl NovoApp {
                     }
                 }
             }
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
-                if novo_theme::widgets::primary_button(ui, &all).clicked() {
-                    action = Some(CardAction::Contents);
-                }
-                let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
-                if ui.button(again).clicked() {
-                    action = Some(CardAction::Restart);
-                }
-            });
         } else {
             // The way on sits under the header, so a pane squeezed by the others
             // never hides Back, Show me how and Next below the text.
