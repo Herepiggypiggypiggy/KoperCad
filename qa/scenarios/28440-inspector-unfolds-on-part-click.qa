@@ -1,0 +1,39 @@
+@title Clicking a part opens the Inspector unfolded, even if it was folded before; the part picker has no warning rows
+@sizes 1366x768 1920x1080
+@area Schematic
+# Where it is: select a part, the Inspector docks at the side with Part and its sections open. Fold it to its header,
+# click away and select the part again: it opens in full.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 5
+text mcb3
+wait 5
+key Enter
+wait 5
+click 600 250
+wait 5
+key Escape
+wait 3
+key Escape
+wait 3
+key ctrl+a
+wait 10
+expect "Relations"
+shot selected
+click_text "Fold up"
+wait 20
+expect_not "Relations"
+shot folded
+click 900 500
+wait 10
+key ctrl+a
+wait 10
+expect "Relations"
+shot unfolded-again
+click_text "Choose..."
+wait 15
+expect "Siemens 5SY6316-7"
+expect_not "Match not certain"
+shot picker
+check_layout
