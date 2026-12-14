@@ -1,0 +1,15 @@
+@title Live card docked above the Controller takes only the height it needs
+@area Live
+@sizes 1366x768
+# Follow-up to PR 2850: the docked Live card kept a default height of 340 and left an empty gap,
+# so the Controller pane under it got about 300 px and only showed its E-stop and Main toggle.
+open qa/fixtures/radio-hoist.novo
+wait 20
+key shift+l
+wait 20
+click_text "Controller…"
+wait 30
+shot live-and-controller
+# Scene dump: "right panes live_card <height>, ...": a card under 200 px high, not the old 340.
+expect_scene "live_card 1"
+check_layout
