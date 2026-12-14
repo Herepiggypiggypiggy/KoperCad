@@ -353,10 +353,7 @@ impl NovoApp {
             }
         );
         // Every flag the store holds, drawn or not (a triangle out of the camera's frame still counts).
-        let flags_store = format!(
-            "flags in store: {}",
-            self.wb.flags.store.list(false).len()
-        );
+        let flags_store = format!("flags in store: {}", self.wb.flags.store.list(false).len());
         let (plate_n, plate_flags) = crate::app::cabinet::flags::drawn();
         let flags_plate = format!(
             "plate flags: {plate_n} badges for {plate_flags} flags ({})",
