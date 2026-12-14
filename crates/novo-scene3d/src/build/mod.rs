@@ -146,6 +146,10 @@ pub struct WireInput {
     pub id: u64,
     pub kind: WireKind,
     pub points: Vec<(f64, f64)>,
+    /// The height above the plate of each point, mm, when it is known (the terminal's height at the
+    /// ends, the duct's between): the wire then rises and falls from its terminals into the duct
+    /// instead of lying at one height. Empty, or not one per point, draws it at duct height.
+    pub heights: Vec<f64>,
     pub ducts: Vec<u64>,
     pub diameter_mm: Option<f64>,
     /// The wire's own colour; `None` draws it in the neutral grey of a wire
@@ -479,7 +483,14 @@ fn push_wire(scene: &mut Scene, w: &WireInput, ducts: &[DuctShape]) {
         points: w
             .points
             .iter()
-            .map(|&(x, y)| frame.world(x, y, z))
+            .enumerate()
+            .map(|(i, &(x, y))| {
+                let z = match (w.kind, w.heights.len() == w.points.len()) {
+                    (WireKind::Ducted, true) => w.heights[i],
+                    _ => z,
+                };
+                frame.world(x, y, z)
+            })
             .collect(),
         radius: (dia / 2.0) as f32,
         tint: w.colour.map(|c| c.body),

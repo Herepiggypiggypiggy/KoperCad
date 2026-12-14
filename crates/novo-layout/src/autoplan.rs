@@ -98,7 +98,7 @@ const FILL_LIMIT: f64 = 0.5;
 /// does not push wires out of it.
 const HEADROOM: f64 = 1.2;
 /// The share of a wire's room that a wire to a potential feed takes in the trunk.
-const FEED_LINK_SHARE: f64 = 0.25;
+const FEED_LINK_SHARE: f64 = 0.45;
 /// Diameter of a wire without a size, mm (the router's default).
 const GUESSED_WIRE_MM: f64 = 3.0;
 /// Standard duct widths and the deepest standard duct, mm.

@@ -68,9 +68,9 @@ fn the_motor_control_centre_has_no_unconnected_device() {
 /// supply, so the lead from outside has nowhere to go, and some have a lamp on the door). The numbers may only go down.
 const OPEN: &[(&str, usize)] = &[
     ("motor-starter", 6),
-    ("roller-door", 10),
-    ("hoist-basic", 9),
-    ("pump-station", 16),
+    ("roller-door", 5),
+    ("hoist-basic", 4),
+    ("pump-station", 11),
     ("conveyor-line", 2),
     ("bottle-filling-line", 9),
     ("ventilation-unit", 4),

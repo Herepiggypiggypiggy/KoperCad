@@ -28,7 +28,7 @@ roller-door	G-build	done
 roller-door	G-checks	done
 roller-door	G-wiring	done
 roller-door	G-parts	done
-roller-door	G-cabinet	partial
+roller-door	G-cabinet	done
 roller-door	G-heat	done
 roller-door	G-sim	done
 roller-door	G-plc	n/a
@@ -43,7 +43,7 @@ roller-door	4 Wiring	done
 roller-door	5 Terminals and cables	done
 roller-door	6 PLC and I/O	n/a
 roller-door	7 Parts	done
-roller-door	8 Cabinet	partial
+roller-door	8 Cabinet	done
 roller-door	9 Heat and airflow	done
 roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
@@ -52,7 +52,7 @@ hoist-basic	G-build	done
 hoist-basic	G-checks	done
 hoist-basic	G-wiring	done
 hoist-basic	G-parts	done
-hoist-basic	G-cabinet	partial
+hoist-basic	G-cabinet	done
 hoist-basic	G-heat	done
 hoist-basic	G-sim	done
 hoist-basic	G-plc	n/a
@@ -67,7 +67,7 @@ hoist-basic	4 Wiring	done
 hoist-basic	5 Terminals and cables	done
 hoist-basic	6 PLC and I/O	n/a
 hoist-basic	7 Parts	done
-hoist-basic	8 Cabinet	partial
+hoist-basic	8 Cabinet	done
 hoist-basic	9 Heat and airflow	done
 hoist-basic	10 Simulation	done
 hoist-basic	11 Norms and checks	done
@@ -193,10 +193,10 @@ water-treatment-plant	10 Simulation	done
 water-treatment-plant	11 Norms and checks	done
 water-treatment-plant	12 Outputs and teaching	done
 production-hall-mcc	G-build	done
-production-hall-mcc	G-checks	partial
+production-hall-mcc	G-checks	done
 production-hall-mcc	G-wiring	done
 production-hall-mcc	G-parts	done
-production-hall-mcc	G-cabinet	done
+production-hall-mcc	G-cabinet	partial
 production-hall-mcc	G-heat	done
 production-hall-mcc	G-sim	done
 production-hall-mcc	G-plc	n/a
@@ -211,10 +211,10 @@ production-hall-mcc	4 Wiring	done
 production-hall-mcc	5 Terminals and cables	done
 production-hall-mcc	6 PLC and I/O	n/a
 production-hall-mcc	7 Parts	done
-production-hall-mcc	8 Cabinet	done
+production-hall-mcc	8 Cabinet	partial
 production-hall-mcc	9 Heat and airflow	done
 production-hall-mcc	10 Simulation	done
-production-hall-mcc	11 Norms and checks	partial
+production-hall-mcc	11 Norms and checks	done
 production-hall-mcc	12 Outputs and teaching	done
 plc-cabinet	G-build	done
 plc-cabinet	G-checks	done
@@ -392,7 +392,7 @@ crane-cabinet	G-cabinet	partial
 crane-cabinet	G-heat	done
 crane-cabinet	G-sim	done
 crane-cabinet	G-plc	n/a
-crane-cabinet	G-golden	done
+crane-cabinet	G-golden	missing
 crane-cabinet	G-outputs	done
 crane-cabinet	G-visual	partial
 crane-cabinet	G-docs	done
@@ -440,7 +440,7 @@ crane-simulation	G-cabinet	partial
 crane-simulation	G-heat	done
 crane-simulation	G-sim	done
 crane-simulation	G-plc	n/a
-crane-simulation	G-golden	done
+crane-simulation	G-golden	missing
 crane-simulation	G-outputs	done
 crane-simulation	G-visual	partial
 crane-simulation	G-docs	done
@@ -536,7 +536,7 @@ two-crane-runway	G-cabinet	done
 two-crane-runway	G-heat	done
 two-crane-runway	G-sim	done
 two-crane-runway	G-plc	n/a
-two-crane-runway	G-golden	done
+two-crane-runway	G-golden	missing
 two-crane-runway	G-outputs	done
 two-crane-runway	G-visual	partial
 two-crane-runway	G-docs	done
