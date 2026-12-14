@@ -352,6 +352,8 @@ impl NovoApp {
                 "many"
             }
         );
+        // Every flag the store holds, drawn or not (a triangle out of the camera's frame still counts).
+        let flags_store = format!("flags in store: {}", self.wb.flags.store.list(false).len());
         let (plate_n, plate_flags) = crate::app::cabinet::flags::drawn();
         let flags_plate = format!(
             "plate flags: {plate_n} badges for {plate_flags} flags ({})",
@@ -409,6 +411,7 @@ impl NovoApp {
             // 3D: the triangles the last paint drew and the flags under them (crowd rule: a busy cabinet merges them into a few count badges).
             "flags_3d": flags_3d,
             "flags_plate": flags_plate,
+            "flags_store": flags_store,
             // How many problem triangles the page draws (quiet policy: none for unfinished work until asked).
             "problem_marks": self
                 .canvas

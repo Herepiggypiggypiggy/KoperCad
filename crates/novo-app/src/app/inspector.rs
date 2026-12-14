@@ -703,6 +703,8 @@ impl NovoApp {
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
         if state.device != Some(device) {
+            // Clicking a part opens the Inspector in full, even if it was folded to its header.
+            super::panel_dock::set_folded(ctx, "inspector", false);
             *state = InspectorState {
                 device: Some(device),
                 pinned: state.pinned,
@@ -1366,7 +1368,7 @@ fn properties_section(
         "inspector_properties",
         "All properties",
         &info.properties.len().to_string(),
-        !many,
+        true,
         |ui| {
             if many {
                 ui.add(
@@ -1907,7 +1909,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         "inspector_calc_inputs",
         "Calculation inputs",
         &summary,
-        set > 0,
+        true,
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));

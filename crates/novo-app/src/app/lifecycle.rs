@@ -438,6 +438,8 @@ impl NovoApp {
         self.forget_jobs();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
+        // Flags built from the old project's problems and Cabinet rules.
+        self.wb.flags.forget_project();
         self.learn_project_changed();
         self.canvas.document_replaced();
         self.wb.reports = Default::default();
