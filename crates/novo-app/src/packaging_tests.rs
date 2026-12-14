@@ -303,6 +303,9 @@ fn the_launcher_replaces_itself_and_never_fails_silently() {
         .find("Copy-Item -Force $newLauncher")
         .expect("copies the launcher");
     assert!(builder < launcher);
+    // The scratch folder is removed in a finally, so a failed download leaves nothing behind.
+    let update = &code[code.find("function Update-Launcher").expect("function")..];
+    assert!(update.contains("finally") && update.contains("Remove-Item -Recurse -Force $scratch"));
     // The installer script reuses the launcher's shortcut code (one implementation).
     let install = repo_file("scripts/install-desktop-shortcut.ps1");
     assert!(install.contains("-RefreshShortcutsOnly"));
