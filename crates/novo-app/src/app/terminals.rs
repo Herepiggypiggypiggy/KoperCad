@@ -336,6 +336,16 @@ pub(super) fn strip_table(
                             if name.clicked() {
                                 go = Some(first.clone());
                             }
+                            if on
+                                && ui.data_mut(|d| {
+                                    d.remove_temp::<bool>(egui::Id::new(
+                                        "strip_scroll_to_selection",
+                                    ))
+                                    .unwrap_or(false)
+                                })
+                            {
+                                name.scroll_to_me(Some(egui::Align::Center));
+                            }
                             name.context_menu(|ui| row_menu(ui, out));
                         }
                         None => {
@@ -645,7 +655,7 @@ impl NovoApp {
     }
 
     /// Whether the selection holds drawn terminals and nothing else.
-    fn only_terminals_selected(&self) -> bool {
+    pub(super) fn only_terminals_selected(&self) -> bool {
         let Some(doc) = self.backend.document() else {
             return false;
         };

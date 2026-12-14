@@ -80,6 +80,9 @@ pub(super) struct TerminalEdit {
     /// How many spares "Add spares" adds from the toolbar.
     pub spares: usize,
     pub window: Option<EditWindow>,
+    /// The drawn terminals the last frame saw selected, to tell a new click
+    /// from a selection that stayed.
+    seen_terminals: Vec<TerminalId>,
 }
 
 impl Default for TerminalEdit {
@@ -90,6 +93,7 @@ impl Default for TerminalEdit {
             rows: Vec::new(),
             spares: 1,
             window: None,
+            seen_terminals: Vec::new(),
         }
     }
 }
@@ -136,6 +140,27 @@ impl NovoApp {
             AnyId::Device(d) => Some(d),
             _ => None,
         })
+    }
+
+    /// Clicking a drawn terminal opens the Terminals drawer on its strip,
+    /// with the clicked row in view. Only a new selection of terminals does
+    /// it, so closing the drawer sticks until the next click.
+    pub(super) fn open_strip_for_clicked_terminal(&mut self, ctx: &egui::Context) {
+        let now = if self.only_terminals_selected() {
+            self.selected_terminals()
+        } else {
+            Vec::new()
+        };
+        if now == self.wb.terminal_edit.seen_terminals {
+            return;
+        }
+        self.wb.terminal_edit.seen_terminals = now.clone();
+        if now.is_empty() || !self.is_open() {
+            return;
+        }
+        self.wb.drawer = Some(super::workbench::Drawer::Terminals);
+        self.wb.terminal_edit.picked = self.selection_strip();
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("strip_scroll_to_selection"), true));
     }
 
     /// Moving the selection to another strip moves the drawer along; the
