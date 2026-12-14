@@ -756,7 +756,6 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
                         }
                         if let Some(action) = m.action {
                             let b = ui.button("Choose parts");
-                            button_rects.push(b.rect);
                             if b.clicked() {
                                 act = Some((i, action));
                             }
