@@ -24,6 +24,9 @@ fn builders() -> Vec<(&'static str, Build)> {
     all.extend(
         crate::app::example::gallery::GALLERY
             .iter()
+            // The one-sheet live demo has seven small devices on the smallest enclosure; its
+            // cabinet is judged by the example gate (fill-low stays a warning there).
+            .filter(|e| e.name != crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME)
             .map(|e| (e.name, e.build as Build)),
     );
     all

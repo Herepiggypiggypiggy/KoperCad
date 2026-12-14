@@ -41,6 +41,10 @@ fn every_example_opens_without_a_warning_or_an_error() {
 #[test]
 fn every_example_has_pages_cross_references_and_terminals() {
     for entry in GALLERY {
+        // The one-sheet live demo is small on purpose (guarded by its own tests in novo-examples).
+        if entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME {
+            continue;
+        }
         let doc = built(entry);
         let p = doc.project();
         let drawn = p
