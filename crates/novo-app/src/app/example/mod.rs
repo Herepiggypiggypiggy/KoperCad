@@ -9,7 +9,7 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, mcc, plc,
+    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, live_demo, mcc, plc,
     process_site, pump, site, ventilation, water,
 };
 
@@ -105,6 +105,14 @@ impl NovoApp {
         self.open_built_example(
             self::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
             self::hoist_basic::build_hoist_basic_example,
+        );
+    }
+
+    /// The live demo example: a clean one-sheet motor starter for the live view.
+    pub(super) fn open_live_demo_example(&mut self) {
+        self.open_built_example(
+            self::live_demo::LIVE_DEMO_EXAMPLE_NAME,
+            self::live_demo::build_live_demo_example,
         );
     }
 

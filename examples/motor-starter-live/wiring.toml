@@ -1,0 +1,148 @@
+[[wire]]
+page = "1"
+from = "ft0:1"
+to = "q1:1"
+
+[[wire]]
+page = "1"
+from = "ft1:1"
+to = "q1:3"
+
+[[wire]]
+page = "1"
+from = "ft2:1"
+to = "q1:5"
+
+[[wire]]
+page = "1"
+from = "q1:2"
+to = "k1:1"
+
+[[wire]]
+page = "1"
+from = "q1:4"
+to = "k1:3"
+
+[[wire]]
+page = "1"
+from = "q1:6"
+to = "k1:5"
+
+[[wire]]
+page = "1"
+from = "k1:2"
+to = "t0:1"
+
+[[wire]]
+page = "1"
+from = "k1:4"
+to = "t1:1"
+
+[[wire]]
+page = "1"
+from = "k1:6"
+to = "t2:1"
+
+[[wire]]
+page = "1"
+from = "fpe:1"
+to = "t3:1"
+
+[[wire]]
+page = "1"
+from = "t0:2"
+to = "m1:U1"
+cable = "=MSL-W1"
+
+[[wire]]
+page = "1"
+from = "t1:2"
+to = "m1:V1"
+cable = "=MSL-W1"
+
+[[wire]]
+page = "1"
+from = "t2:2"
+to = "m1:W1"
+cable = "=MSL-W1"
+
+[[wire]]
+page = "1"
+from = "t3:2"
+to = "m1:PE"
+via = [[108.0, 192.0], [96.0, 192.0]]
+cable = "=MSL-W1"
+
+[[wire]]
+page = "1"
+from = "fc:1"
+to = "f3:1"
+
+[[wire]]
+page = "1"
+from = "f3:2"
+to = "s0:#0"
+
+[[wire]]
+page = "1"
+from = "s0:#1"
+to = "q1c:#0"
+
+[[wire]]
+page = "1"
+from = "q1c:#1"
+to = "jt"
+
+[[wire]]
+page = "1"
+from = "jt"
+to = "s1:#0"
+
+[[wire]]
+page = "1"
+from = "jt"
+to = "k1h:#0"
+via = [[224.0, 144.0]]
+
+[[wire]]
+page = "1"
+from = "s1:#1"
+to = "jb"
+
+[[wire]]
+page = "1"
+from = "k1h:#1"
+to = "jb"
+via = [[224.0, 176.0]]
+
+[[wire]]
+page = "1"
+from = "jb"
+to = "k1c:#0"
+
+[[wire]]
+page = "1"
+from = "k1c:#1"
+to = "fn:1"
+
+[[wire]]
+page = "1"
+from = "fl:1"
+to = "k1l:#0"
+
+[[wire]]
+page = "1"
+from = "k1l:#1"
+to = "h1:#0"
+
+[[wire]]
+page = "1"
+from = "h1:#1"
+to = "fn2:1"
+
+[[cable]]
+tag = "=MSL-W1"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 6.0
+description = "Motor cable 4G1.5"

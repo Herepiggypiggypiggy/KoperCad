@@ -18,6 +18,7 @@ CommandInfo { id: "file.example_mcc", label: "Open example: motor control centre
 CommandInfo { id: "file.example_plc", label: "Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet)", group: "Project", keywords: ["plc", "plc cabinet", "i/o", "io list", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_pump", label: "Open example: pump station", group: "Project", keywords: ["pump", "vfd", "frequency drive", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_door", label: "Open example: roller door (small, complete with cabinet)", group: "Project", keywords: ["door", "gate", "reversing", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_live_demo", label: "Open example: live demo (motor starter, one clean sheet)", group: "Project", keywords: ["live", "demo", "motor", "starter", "start", "stop", "simulation", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_hoist_basic", label: "Open example: hoist (small, one hoist with brake and limits)", group: "Project", keywords: ["hoist", "lift", "brake", "limit", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
@@ -504,6 +505,7 @@ Aliases { command: "file.example_mcc", verbs: [], words: ["motorgroepenkast voor
 Aliases { command: "file.example_plc", verbs: [], words: ["plc kast voorbeeld", "plc voorbeeld"] }
 Aliases { command: "file.example_pump", verbs: [], words: ["pomp voorbeeld", "pompen voorbeeld"] }
 Aliases { command: "file.example_door", verbs: [], words: ["deur voorbeeld", "rolpoort voorbeeld"] }
+Aliases { command: "file.example_live_demo", verbs: [], words: ["live voorbeeld", "demo voorbeeld"] }
 Aliases { command: "file.example_hoist_basic", verbs: [], words: ["hijs voorbeeld", "lier voorbeeld"] }
 Aliases { command: "file.example_conveyor", verbs: [], words: ["transportband voorbeeld", "band voorbeeld"] }
 Aliases { command: "file.example_filling", verbs: [], words: ["vullijn voorbeeld", "bottelarij voorbeeld"] }

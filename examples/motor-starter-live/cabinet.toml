@@ -1,0 +1,5 @@
+# The enclosure is derived from the placed parts: the smallest standard size with 20 % free plate.
+free_space = 0.2
+duct_allowance = 0.2
+auto_entries = true
+note = "Seven small devices on the smallest standard enclosure: the plate stays mostly free, so fill-low stays as a warning. The one cable leaves to the field motor; its entry is proposed from the cable diameter."

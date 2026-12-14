@@ -70,6 +70,7 @@ impl NovoApp {
             Leaving::PumpExample => self.open_pump_example(),
             Leaving::DoorExample => self.open_door_example(),
             Leaving::HoistBasicExample => self.open_hoist_basic_example(),
+            Leaving::LiveDemoExample => self.open_live_demo_example(),
             Leaving::ConveyorExample => self.open_conveyor_example(),
             Leaving::FillingExample => self.open_filling_example(),
             Leaving::SiteExample => self.open_site_example(),
