@@ -207,6 +207,8 @@ mod scale_tests;
 mod small_window_tests;
 mod state;
 #[cfg(test)]
+mod toast_open_folder_tests;
+#[cfg(test)]
 mod ui_gaps_tests;
 #[cfg(test)]
 mod wire_size_tests;
