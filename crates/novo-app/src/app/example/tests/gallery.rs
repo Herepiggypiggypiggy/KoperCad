@@ -41,21 +41,20 @@ fn every_example_opens_without_a_warning_or_an_error() {
 #[test]
 fn every_example_has_pages_cross_references_and_terminals() {
     for entry in GALLERY {
-        // The one-sheet live demo is small on purpose (guarded by its own tests in novo-examples).
-        if entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME {
-            continue;
-        }
         let doc = built(entry);
         let p = doc.project();
         let drawn = p
             .pages()
             .filter(|p| !matches!(p.kind, PageKind::Generated { .. }))
             .count();
-        assert!(drawn >= 4, "{}: {drawn} pages", entry.name);
-        // The small roller door is the smallest complete example.
-        assert!(p.devices().count() >= 15, "{}", entry.name);
-        assert!(p.terminals().count() >= 12, "{}", entry.name);
-        assert!(p.cables().count() >= 3, "{}", entry.name);
+        // The one-sheet live demo is small on purpose: one sheet, its own floors. Every other
+        // example keeps the full ones (the small roller door is the smallest complete example).
+        let live = entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME;
+        let (pages, devices, terminals, cables) = if live { (1, 8, 4, 0) } else { (4, 15, 12, 3) };
+        assert!(drawn >= pages, "{}: {drawn} pages", entry.name);
+        assert!(p.devices().count() >= devices, "{}", entry.name);
+        assert!(p.terminals().count() >= terminals, "{}", entry.name);
+        assert!(p.cables().count() >= cables, "{}", entry.name);
     }
 }
 

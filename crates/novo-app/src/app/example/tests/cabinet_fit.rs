@@ -24,9 +24,6 @@ fn builders() -> Vec<(&'static str, Build)> {
     all.extend(
         crate::app::example::gallery::GALLERY
             .iter()
-            // The one-sheet live demo has seven small devices on the smallest enclosure; its
-            // cabinet is judged by the example gate (fill-low stays a warning there).
-            .filter(|e| e.name != crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME)
             .map(|e| (e.name, e.build as Build)),
     );
     all
@@ -59,11 +56,13 @@ fn every_example_cabinet_fits_its_contents() {
                 "{line}; plate {:?}",
                 novo_layout::model::load(p, s.id).unwrap().plate
             );
-            if r.defects() > 0
-                || r.overlong_rails > 0
-                || r.device_fill < MIN_DEVICE_FILL
-                || !(MIN_OCCUPIED..=MAX_OCCUPIED).contains(&r.occupied)
-            {
+            // The one-sheet live demo has seven small devices on the smallest stock enclosure, so
+            // low fill is allowed for it (the example gate reports it as a warning). It is still held
+            // to everything else: no defects, no overlong rails and never oversize (MAX_OCCUPIED).
+            let small_on_purpose = name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME;
+            let too_empty =
+                !small_on_purpose && (r.device_fill < MIN_DEVICE_FILL || r.occupied < MIN_OCCUPIED);
+            if r.defects() > 0 || r.overlong_rails > 0 || too_empty || r.occupied > MAX_OCCUPIED {
                 bad.push(line);
             }
         }
