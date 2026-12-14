@@ -1,6 +1,6 @@
 name: Full QA
 
-# Every scenario of qa/scenarios at 1366x768 and 1920x1080 on main, split over six machines with
+# Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split over six machines with
 # `scripts/qa.sh --shard N/6` (the whole list is about 1,500 runs; one machine needs about 9 hours,
 # each shard about 1.5 to 2.5). A red shard names the scenarios that fail on main: the selective
 # gate (docs/testing/selective-gate.md) only runs the areas a change touches, this is the net
@@ -52,7 +52,7 @@ jobs:
           sudo apt-get install -y xvfb openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
       # 1,500 scenarios divided by six is far from empty; an empty shard would exit with code 2.
       - name: Run the shard
-        run: scripts/qa.sh --shard ${{ matrix.shard }}/6 --out "$RUNNER_TEMP/qa-shard"
+        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/6 --out "$RUNNER_TEMP/qa-shard"
       - name: Result in the job summary
         if: always()
         run: |

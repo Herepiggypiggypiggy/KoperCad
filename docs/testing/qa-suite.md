@@ -18,7 +18,7 @@ Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH
 (an unknown `--size`, no scenario file found) or when a scenario file was skipped because
 it does not parse (the run reports which file and why, and runs the others).
 The whole list (about 1,500 runs, roughly 9 hours on one 4-core machine) runs every night on main as six shards
-(`.github/workflows/full-qa.yml`, `--shard N/6`; by hand: Actions > Full QA). A red shard names scenarios that fail
+(`.github/workflows/full-qa.yml`, `--slow --shard N/6`, so the sweeps too; by hand: Actions > Full QA). A red shard names scenarios that fail
 on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
 `--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
 `wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped
