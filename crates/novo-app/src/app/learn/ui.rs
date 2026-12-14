@@ -148,9 +148,10 @@ impl NovoApp {
         } else {
             crate::app::panel::Side::BottomRight
         };
-        // Docked, the card opens tall enough for its text and the Next, Skip
-        // and Show me buttons (a person's own height stays).
-        crate::app::panel_dock::open_at(ctx, "lesson_card", 520.0);
+        // Docked, the card asks for the whole strip: next to the Inspector, Live and Defects it keeps at
+        // least the larger share, so its text and the Next, Skip
+        // and Show me buttons stay on screen (a person's own height stays).
+        crate::app::panel_dock::open_tall(ctx, "lesson_card");
         let card_rect = crate::app::panel::Panel::new(
             "lesson_card",
             self.learn.say("learn"),
