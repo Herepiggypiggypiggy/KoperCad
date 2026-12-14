@@ -37,6 +37,10 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
     if !r.slow {
         scenarios.retain(|s| !s.slow);
     }
+    if let Some(shard) = r.shard.as_deref() {
+        let (n, m) = parse_shard(shard).map_err(usage)?;
+        scenarios = take_shard(scenarios, n, m);
+    }
     if scenarios.is_empty() {
         return Err(usage("no scenario to run (the sweeps need --slow)".into()));
     }
@@ -304,5 +308,52 @@ pub(crate) fn repo_root() -> Option<PathBuf> {
         if !d.pop() {
             return None;
         }
+    }
+}
+
+/// `N/M` with 1 <= N <= M.
+fn parse_shard(text: &str) -> Result<(usize, usize), String> {
+    let bad = || format!("`{text}` is not a shard (write N/M, like 2/4, with N from 1 to M)");
+    let (n, m) = text.split_once('/').ok_or_else(bad)?;
+    let (n, m): (usize, usize) = (
+        n.trim().parse().map_err(|_| bad())?,
+        m.trim().parse().map_err(|_| bad())?,
+    );
+    if n == 0 || m == 0 || n > m {
+        return Err(bad());
+    }
+    Ok((n, m))
+}
+
+/// Every M-th scenario starting at the N-th, so slow neighbours spread over the shards.
+fn take_shard<T>(list: Vec<T>, n: usize, m: usize) -> Vec<T> {
+    list.into_iter()
+        .enumerate()
+        .filter(|(i, _)| i % m == n - 1)
+        .map(|(_, s)| s)
+        .collect()
+}
+
+#[cfg(test)]
+mod shard_tests {
+    use super::*;
+
+    #[test]
+    fn shards_cover_the_list_once() {
+        let all: Vec<u32> = (0..10).collect();
+        let mut got: Vec<u32> = (1..=3)
+            .flat_map(|n| take_shard(all.clone(), n, 3))
+            .collect();
+        got.sort_unstable();
+        assert_eq!(got, all);
+        assert_eq!(take_shard(all, 2, 3), vec![1, 4, 7]);
+    }
+
+    #[test]
+    fn bad_shards_are_refused() {
+        for t in ["", "2", "0/3", "4/3", "a/b", "1/0"] {
+            assert!(parse_shard(t).is_err(), "{t}");
+        }
+        assert_eq!(parse_shard("2/4"), Ok((2, 4)));
     }
 }
