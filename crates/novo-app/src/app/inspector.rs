@@ -703,6 +703,8 @@ impl NovoApp {
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
         if state.device != Some(device) {
+            // Clicking a part opens the Inspector in full, even if it was folded to its header.
+            super::panel_dock::set_folded(ctx, "inspector", false);
             *state = InspectorState {
                 device: Some(device),
                 pinned: state.pinned,
