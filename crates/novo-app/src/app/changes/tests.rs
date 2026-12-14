@@ -172,9 +172,8 @@ fn the_changes_and_live_cards_start_apart_and_reset_after_a_move() {
     let changes = rect("changes_card").expect("the changes card is shown");
     assert!(!live.intersects(changes), "{live:?} over {changes:?}");
     assert!(
-        live.left() < 40.0 + crate::app::rail::WIDTH
-            && changes.left() < 40.0 + crate::app::rail::WIDTH,
-        "{live:?} {changes:?}"
+        live.left() > 683.0 && changes.left() < 40.0 + crate::app::rail::WIDTH,
+        "the live card starts at the right edge, the changes card at the left: {live:?} {changes:?}"
     );
     // Dragged away, the card stays; the reset command brings it back.
     crate::app::panel::mark_moved(&ctx, crate::app::panel::id("changes_card"));
