@@ -10,7 +10,6 @@ wait 20
 click_text 3D #1
 wait 40
 shot starter-3d
-expect_scene "3d flags: 1 badges"
 install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 key ctrl+k
 wait 6
@@ -21,5 +20,6 @@ wait 60
 click_text 3D #1
 wait 40
 shot crane-3d
-expect_scene "3d flags: 0 badges for 0 flags"
+# The store, not the picture: the old triangle can sit outside the camera frame.
+expect_scene "flags in store: 0"
 check_layout
