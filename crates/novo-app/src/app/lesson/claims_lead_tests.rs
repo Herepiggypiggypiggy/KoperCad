@@ -101,3 +101,22 @@ fn first_reading_names_pages_and_devices_the_example_has() {
         assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
     }
 }
+
+#[test]
+fn first_live_names_the_buttons_and_the_coil_the_example_has() {
+    let d = replayed("first-live");
+    let t = tags(d.doc().project());
+    for want in ["-K1", "-S0", "-S1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+    let titles: Vec<String> = d
+        .doc()
+        .project()
+        .pages_in_order()
+        .iter()
+        .map(|g| g.title.clone())
+        .collect();
+    for want in ["Main circuit", "Control circuit"] {
+        assert!(titles.iter().any(|t| t == want), "no page {want}");
+    }
+}

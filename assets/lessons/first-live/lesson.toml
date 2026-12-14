@@ -1,0 +1,183 @@
+format = 1
+id = "first-live"
+version = 1
+status = "ready"
+title = "Switch it on: run the starter live"
+title_nl = "Zet hem aan: draai de starter live"
+summary = "Switch on the live view, press start, see the coil hold itself in, then press stop."
+summary_nl = "Zet de live-weergave aan, druk op start, zie de spoel zichzelf vasthouden en druk dan op stop."
+track = "start"
+order = 15
+level = "beginner"
+minutes = 6
+topics = ["simulation", "live", "self-hold", "lead"]
+needs = ["first-reading"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "From reading to running"
+title_nl = "Van lezen naar draaien"
+text = """
+You have read this starter: power on **Main circuit**, control on **Control circuit**, joined by the contactor **-K1**. The live view lets you operate it like a bench, to see that it behaves as you read it. It never changes the drawing.
+"""
+text_nl = """
+Je hebt deze starter gelezen: vermogen op **Main circuit**, besturing op **Control circuit**, verbonden door de contactor **-K1**. Met de live-weergave bedien je hem als een proefopstelling, om te zien dat hij doet wat je las. De tekening zelf verandert nooit.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 14, w = 40, h = 110 } }
+pause = true
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+One key switches it on. A card appears, and the wires take the colour of the potential they carry.
+"""
+text_nl = """
+Eén toets zet hem aan. Er verschijnt een kaart en de draden krijgen de kleur van de potentiaal die ze voeren.
+"""
+how = [
+  "Press {key:sim.live}.",
+  "The card **Live potentials** opens. It says nothing is switched on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+  "De kaart **Live potentials** opent. Hij zegt dat er nog niets aan staat.",
+]
+demo = [
+  { press = "sim.live" },
+  { say = "The card Live potentials opens.", say_nl = "De kaart Live potentials opent." },
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "at-rest"
+title = "A plant at rest"
+title_nl = "Een installatie in rust"
+text = """
+The status line at the bottom says it: the plant is at rest. The breakers are on and the stop button, which is a break contact, is closed. The start button is open, so the coil gets nothing and the motor does not run.
+"""
+text_nl = """
+De statusregel onderaan zegt het: de installatie is in rust. De automaten staan aan en de stopknop, een verbreekcontact, is gesloten. De startknop is open, dus de spoel krijgt niets en de motor draait niet.
+"""
+how = [
+  "Read the status line at the bottom of the window.",
+  "A round badge sits on every switch: empty is open, green is closed.",
+]
+how_nl = [
+  "Lees de statusregel onderaan het venster.",
+  "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
+]
+pause = true
+
+[[step]]
+id = "to-control"
+title = "Go to the control circuit"
+title_nl = "Ga naar het stuurcircuit"
+text = """
+Start and stop live on the control page, so that is where you operate.
+"""
+text_nl = """
+Start en stop staan op de stuurpagina, dus daar bedien je.
+"""
+how = [
+  "Press {key:nav.next_page}. The page **Control circuit** opens.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page}. De pagina **Control circuit** opent.",
+]
+demo = [
+  { press = "nav.next_page" },
+]
+expect = { page = "Control circuit" }
+solve = [ { page = "Control circuit" } ]
+
+[[step]]
+id = "press-start"
+title = "Press start"
+title_nl = "Druk op start"
+text = """
+Closing the start button **-S1** feeds the coil. The coil pulls in the contactor: its contacts follow it and the motor gets power.
+"""
+text_nl = """
+Het sluiten van de startknop **-S1** voedt de spoel. De spoel trekt de contactor aan: zijn contacten volgen en de motor krijgt stroom.
+"""
+how = [
+  "Click the round badge on the start button **-S1**.",
+  "The coil **-K1** turns green. The card says **-K1** pulled in and the motor runs.",
+]
+how_nl = [
+  "Klik op de ronde knop van de startknop **-S1**.",
+  "De spoel **-K1** wordt groen. De kaart zegt dat **-K1** is aangetrokken en de motor draait.",
+]
+demo = [
+  { move = { at = { device = "-S1" } } },
+  { click = true },
+]
+point = { at = { device = "-S1" } }
+expect = { coil_on = "-K1" }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "let-go"
+title = "It holds itself"
+title_nl = "Hij houdt zichzelf vast"
+text = """
+A start button springs back when you let go, and so did this one: its badge is empty again. The coil stays on, because the contact of **-K1** beside the start button closed and now feeds the coil itself. That is the {tip:self-hold}.
+"""
+text_nl = """
+Een startknop veert terug als je loslaat, en deze ook: zijn knop is weer leeg. De spoel blijft aan, omdat het contact van **-K1** naast de startknop is gesloten en de spoel nu zelf voedt. Dat is de {tip:self-hold}.
+"""
+how = [
+  "Look at the start button: empty again, as the real one would be.",
+  "Look at the contact of **-K1** next to it: green. It carries the coil now.",
+]
+how_nl = [
+  "Kijk naar de startknop: weer leeg, zoals de echte.",
+  "Kijk naar het contact van **-K1** ernaast: groen. Het voedt nu de spoel.",
+]
+point = { at = { device = "-S1" } }
+pause = true
+
+[[step]]
+id = "press-stop"
+title = "Press stop"
+title_nl = "Druk op stop"
+text = """
+Only one thing can drop the coil now: opening the circuit. The stop button **-S0** is a break contact, and pressing it opens the branch.
+"""
+text_nl = """
+Nu kan nog maar één ding de spoel laten loslaten: het circuit openen. De stopknop **-S0** is een verbreekcontact en indrukken opent de tak.
+"""
+how = [
+  "Click the round badge on the stop button **-S0**.",
+  "The coil **-K1** goes out and the motor stops. It stays off after you let go, because the holding contact opened with it.",
+]
+how_nl = [
+  "Klik op de ronde knop van de stopknop **-S0**.",
+  "De spoel **-K1** gaat uit en de motor stopt. Hij blijft uit als je loslaat, omdat het houdcontact mee openging.",
+]
+demo = [
+  { move = { at = { device = "-S0" } } },
+  { click = true },
+]
+point = { at = { device = "-S0" } }
+expect = { not = { coil_on = "-K1" } }
+solve = [ { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can switch the live view on, read a plant at rest, start and stop a motor, and say why the coil keeps itself on. Press {key:sim.live} to switch the live view off again; the drawing is exactly as it was.
+Next: draw a control circuit of your own.
+"""
+text_nl = """
+Je kunt de live-weergave aanzetten, een installatie in rust lezen, een motor starten en stoppen en zeggen waarom de spoel zichzelf aan houdt. Druk op {key:sim.live} om de live-weergave weer uit te zetten; de tekening is precies zoals hij was.
+Hierna: teken een eigen stuurcircuit.
+"""
+pause = true

@@ -34,3 +34,4 @@ first-parts = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_parts
 first-wires = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_wires_leaves_four_parts_and_three_wires"]
 first-supply = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_supply_names_l1_l2_l3_and_pe"]
 first-reading = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_reading_names_pages_and_devices_the_example_has"]
+first-live = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_live_names_the_buttons_and_the_coil_the_example_has"]

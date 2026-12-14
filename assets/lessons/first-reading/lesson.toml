@@ -12,7 +12,7 @@ level = "beginner"
 minutes = 6
 topics = ["cross references", "contacts", "example", "lead"]
 needs = ["first-supply"]
-next = ["live-view"]
+next = ["first-live"]
 project = "@example"
 page = "Main circuit"
 
