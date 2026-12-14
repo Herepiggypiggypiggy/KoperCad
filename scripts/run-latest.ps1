@@ -14,7 +14,7 @@ param([switch]$RefreshShortcutsOnly)
 # Bump when this file changes: the experimental release carries a copy, and an installed
 # launcher replaces itself with it when the number there is higher (a stale copy used to
 # keep running for weeks and look for an exe name that no longer exists).
-$LauncherVersion = 2
+$LauncherVersion = 3
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue' # Invoke-WebRequest is very slow with it
@@ -103,9 +103,12 @@ function Update-Launcher {
             # Copy last: the running copy is only replaced once everything else worked.
             Copy-Item -Force $newLauncher (Join-Path $Root 'run-latest.ps1')
         }
-        Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue
     }
     catch { }
+    finally {
+        # Also after a failed download (release without the files yet, proxy page): no empty folder left.
+        if ($scratch) { Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue }
+    }
 }
 
 # Replaces $Current with $Next without ever leaving a half-emptied folder.
