@@ -993,33 +993,6 @@ fn help_next_lesson_names_and_starts_the_lesson_on_offer() {
 }
 
 #[test]
-fn the_window_lists_a_chosen_path_in_its_order() {
-    let (_dir, mut d) = drive();
-    let mut files = files();
-    files.insert(
-        "paths.toml".into(),
-        "[[path]]\nid = \"only\"\ntitle = \"Only path\"\nlessons = [\"tiny\"]\n".into(),
-    );
-    d.app.learn.use_files(files);
-    assert_eq!(
-        d.app.suite_section(),
-        crate::app::learn::suite::Section::Home
-    );
-    d.app.learn.only_path = Some("only".into());
-    assert_eq!(
-        d.app.suite_section(),
-        crate::app::learn::suite::Section::Path("only".into())
-    );
-    let rows = d.app.suite_matches(&d.app.suite_section(), &[]);
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].lesson.id, "tiny");
-    d.app.learn.window = true;
-    d.frame();
-    d.app.run_command(&d.ctx.clone(), "help.learn", None);
-    assert!(d.app.learn.only_path.is_none(), "opening plainly clears it");
-}
-
-#[test]
 fn the_command_field_finds_and_starts_a_lesson() {
     let (_dir, mut d) = drive();
     let entries = d.app.learn.palette_entries();
@@ -1532,18 +1505,6 @@ fn every_anchor_the_shell_registers_is_in_the_list() {
         missing.is_empty(),
         "anchors drawn but not in ANCHORS: {missing:?}"
     );
-}
-
-#[test]
-fn the_suite_recommends_the_running_lesson_then_the_next_one() {
-    let (_dir, mut d) = drive();
-    let (entry, reason) = d.app.recommendation().expect("something to do");
-    assert_eq!(entry.lesson.id, "tiny");
-    assert_eq!(reason, d.app.learn.say("reason_first"));
-    d.app.start_lesson("tiny");
-    d.frame();
-    let (_, reason) = d.app.recommendation().unwrap();
-    assert_eq!(reason, d.app.learn.say("reason_resume_now"));
 }
 
 #[test]

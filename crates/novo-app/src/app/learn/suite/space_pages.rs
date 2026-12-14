@@ -4,6 +4,7 @@ use eframe::egui;
 use novo_learn::lesson::Level;
 use novo_learn::programme::CourseStanding;
 use novo_learn::{Entry, Standing};
+use novo_theme::icons;
 use novo_theme::metals::Metal;
 
 use super::space::{layout, rows};
@@ -397,6 +398,16 @@ impl NovoApp {
                         .color(m.text),
                     );
                 }
+                let capstone = self
+                    .learn
+                    .programme
+                    .as_deref()
+                    .and_then(|id| self.learn.catalog.programme(id))
+                    .and_then(|g| g.capstone.clone())
+                    .and_then(|id| self.learn.catalog.get(&id).map(|e| e.lesson.clone()));
+                if let Some(lesson) = capstone.filter(|l| !l.grade.is_empty()) {
+                    self.gate_list(ui, m, &lesson);
+                }
                 ui.add_space(14.0);
                 let list_h = (ui.available_height() - 64.0).max(80.0);
                 egui::ScrollArea::vertical()
@@ -755,4 +766,293 @@ fn lane_tag(painter: &egui::Painter, c: egui::Pos2, name: &str, m: &Metal, left:
         egui::StrokeKind::Inside,
     );
     painter.galley(rect.center() - galley.size() / 2.0, galley, m.ink);
+}
+
+impl NovoApp {
+    /// The level of each lesson: the first of Lead, Tin, Aluminium, Koper whose courses list it.
+    fn lesson_levels(&self) -> std::collections::HashMap<String, &'static str> {
+        let catalog = &self.learn.catalog;
+        let drafts = self.learn.show_drafts;
+        let mut map = std::collections::HashMap::new();
+        for m in novo_theme::metals::METALS.iter() {
+            let Some(programme) = catalog.programme(m.id) else {
+                continue;
+            };
+            for pid in programme.courses.iter().filter_map(|c| c.path.as_deref()) {
+                let Some(path) = catalog.paths.iter().find(|p| p.id == pid) else {
+                    continue;
+                };
+                for e in catalog.path_lessons(path, drafts) {
+                    map.entry(e.lesson.id.clone()).or_insert(m.id);
+                }
+            }
+        }
+        map
+    }
+
+    /// All lessons: search and level chips on top, then every lesson grouped by topic. Each row
+    /// carries the dot and name of its level.
+    pub(super) fn space_all(
+        &mut self,
+        ui: &mut egui::Ui,
+        m: &Metal,
+        first_frame: bool,
+        start: &mut Start,
+        reload: &mut bool,
+        reset: &mut bool,
+    ) {
+        let lang = self.learn.lang;
+        let levels = self.lesson_levels();
+        let mut enter = false;
+        // The Learn space is dark in every theme: its own text colour.
+        {
+            let dark = egui::Visuals::dark();
+            let v = ui.visuals_mut();
+            v.widgets = dark.widgets;
+            v.selection = dark.selection;
+            v.extreme_bg_color = m.panel;
+            v.text_edit_bg_color = Some(m.panel);
+            v.selection.bg_fill = m.accent.gamma_multiply(0.35);
+            v.selection.stroke = egui::Stroke::new(1.0, m.accent_light);
+            v.override_text_color = None;
+        }
+        // Typing starts the search when the page has just opened.
+        let seen = egui::Id::new("space_all_seen");
+        let pass = ui.ctx().cumulative_pass_nr();
+        let opened = ui
+            .data(|d| d.get_temp::<u64>(seen))
+            .is_none_or(|last| last + 2 < pass);
+        ui.data_mut(|d| d.insert_temp(seen, pass));
+        let first_frame = first_frame || opened;
+        ui.horizontal_wrapped(|ui| {
+            let hint = self.learn.say("search");
+            let field = ui.add(
+                egui::TextEdit::singleline(&mut self.learn.filter)
+                    .id(egui::Id::new("learn_search"))
+                    .hint_text(hint)
+                    .desired_width(260.0),
+            );
+            if first_frame {
+                field.request_focus();
+            }
+            enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            ui.add_space(8.0);
+            let all_on = self.learn.all_level.is_none();
+            if ui
+                .selectable_label(all_on, self.learn.say("level_all"))
+                .clicked()
+            {
+                self.learn.all_level = None;
+            }
+            for lm in novo_theme::metals::METALS.iter() {
+                let on = self.learn.all_level == Some(lm.id);
+                let name = self
+                    .learn
+                    .catalog
+                    .programme(lm.id)
+                    .map(|p| p.title(lang).to_owned())
+                    .unwrap_or_else(|| lm.id.to_owned());
+                let r = ui.add(egui::Button::selectable(
+                    on,
+                    egui::RichText::new(format!("     {name}")),
+                ));
+                let dot = egui::pos2(r.rect.left() + 14.0, r.rect.center().y);
+                ui.painter().circle_filled(dot, 4.5, lm.accent);
+                if r.clicked() {
+                    self.learn.all_level = if on { None } else { Some(lm.id) };
+                }
+            }
+        });
+        ui.add_space(8.0);
+        let words: Vec<String> = self
+            .learn
+            .filter
+            .to_lowercase()
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect();
+        let rows: Vec<Entry> = self
+            .suite_matches(&Section::Home, &words)
+            .into_iter()
+            .filter(|e| {
+                self.learn
+                    .all_level
+                    .is_none_or(|id| levels.get(&e.lesson.id).copied() == Some(id))
+            })
+            .collect();
+        if enter && let Some(first) = rows.first() {
+            let running = self.learn.running() == Some(first.lesson.id.as_str());
+            if !self.learn.is_coming_soon(&first.lesson.id) {
+                *start = Some((first.lesson.id.clone(), running));
+            }
+        }
+        let height = (ui.available_height() - 48.0).max(140.0);
+        egui::ScrollArea::vertical()
+            .id_salt("space_all")
+            .max_height(height)
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                if rows.is_empty() {
+                    ui.weak(self.learn.say(if words.is_empty() {
+                        "no_level"
+                    } else {
+                        "no_match"
+                    }));
+                    return;
+                }
+                let tracks = self.learn.catalog.tracks.clone();
+                for track in &tracks {
+                    let of_track: Vec<&Entry> =
+                        rows.iter().filter(|e| e.lesson.track == track.id).collect();
+                    if of_track.is_empty() {
+                        continue;
+                    }
+                    ui.add_space(10.0);
+                    ui.label(
+                        egui::RichText::new(track.title(lang).to_uppercase())
+                            .size(11.5)
+                            .strong()
+                            .color(m.text),
+                    );
+                    ui.add_space(4.0);
+                    for entry in of_track {
+                        let level = levels.get(&entry.lesson.id).copied();
+                        self.space_all_row(ui, m, entry, level, start);
+                        ui.add_space(4.0);
+                    }
+                }
+                ui.add_space(8.0);
+            });
+        ui.separator();
+        self.suite_footer(ui, reload, reset);
+    }
+
+    /// One lesson: status, title, the level dot and name, minutes and the button.
+    fn space_all_row(
+        &mut self,
+        ui: &mut egui::Ui,
+        m: &Metal,
+        entry: &Entry,
+        level: Option<&'static str>,
+        start: &mut Start,
+    ) {
+        let lang = self.learn.lang;
+        let lesson = entry.lesson.clone();
+        let lm = level.map(novo_theme::metals::metal);
+        let coming = self.learn.is_coming_soon(&lesson.id) || entry.project.is_none();
+        let standing = self.learn.progress().standing(&lesson);
+        let running = self.learn.running() == Some(lesson.id.as_str());
+        egui::Frame::new()
+            .fill(m.panel)
+            .stroke(egui::Stroke::new(
+                1.0,
+                if running { m.accent } else { m.edge },
+            ))
+            .corner_radius(egui::CornerRadius::same(6))
+            .inner_margin(egui::Margin::symmetric(12, 8))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.horizontal(|ui| {
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
+                    let c = rect.center();
+                    match standing {
+                        Standing::Completed => {
+                            ui.painter().circle_filled(c, 8.0, m.accent);
+                            ui.painter().add(egui::Shape::line(
+                                vec![
+                                    c + egui::vec2(-3.5, 0.5),
+                                    c + egui::vec2(-1.0, 3.0),
+                                    c + egui::vec2(4.0, -2.5),
+                                ],
+                                egui::Stroke::new(1.8, m.on_accent),
+                            ));
+                        }
+                        Standing::InProgress { .. } => {
+                            ui.painter()
+                                .circle_stroke(c, 8.0, egui::Stroke::new(1.8, m.accent));
+                            ui.painter().circle_filled(c, 3.5, m.accent);
+                        }
+                        _ => {
+                            ui.painter()
+                                .circle_stroke(c, 8.0, egui::Stroke::new(1.2, m.edge));
+                        }
+                    }
+                    ui.add_space(6.0);
+                    let title = egui::RichText::new(lesson.title(lang)).color(if coming {
+                        m.text
+                    } else {
+                        m.ink
+                    });
+                    ui.label(title).on_hover_text(lesson.summary(lang));
+                    if let Some(lm) = &lm {
+                        let name = self
+                            .learn
+                            .catalog
+                            .programme(lm.id)
+                            .map(|p| p.title(lang).to_owned())
+                            .unwrap_or_default();
+                        ui.add_space(8.0);
+                        let (dot, _) =
+                            ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                        ui.painter().circle_filled(dot.center(), 4.5, lm.accent);
+                        ui.label(egui::RichText::new(name).size(11.5).color(lm.accent_light));
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let label = if running || matches!(standing, Standing::InProgress { .. }) {
+                            format!("{} {}", icons::PLAY, self.learn.say("continue"))
+                        } else if standing == Standing::Completed {
+                            format!(
+                                "{} {}",
+                                icons::ARROW_COUNTER_CLOCKWISE,
+                                self.learn.say("do_again")
+                            )
+                        } else {
+                            format!("{} {}", icons::PLAY, self.learn.say("start"))
+                        };
+                        let button = egui::Button::new(label).min_size(egui::vec2(96.0, 26.0));
+                        if ui.add_enabled(!coming, button).clicked() {
+                            *start = Some((lesson.id.clone(), running));
+                        }
+                        if lesson.minutes > 0 {
+                            let minutes = self
+                                .learn
+                                .say_with("space_minutes", &[("n", &lesson.minutes.to_string())]);
+                            ui.label(egui::RichText::new(minutes).size(11.5).color(m.text));
+                        }
+                    });
+                });
+            });
+    }
+}
+
+impl NovoApp {
+    /// The capstone's gates: how many are met, each with a tick.
+    fn gate_list(&self, ui: &mut egui::Ui, m: &Metal, lesson: &novo_learn::Lesson) {
+        let p = crate::theme::ui_palette();
+        let record = self.learn.progress().grades.get(&lesson.id);
+        let (met, total) = record.map_or((0, lesson.grade.len()), |r| r.score());
+        ui.add_space(6.0);
+        ui.label(
+            egui::RichText::new(self.learn.say_with(
+                "gates_met",
+                &[("met", &met.to_string()), ("total", &total.to_string())],
+            ))
+            .color(m.text),
+        );
+        ui.horizontal_wrapped(|ui| {
+            for gate in &lesson.grade {
+                let ok = record.is_some_and(|r| r.met.contains(gate));
+                let (icon, colour) = if ok {
+                    (icons::CHECK_CIRCLE, p.success)
+                } else {
+                    (icons::CIRCLE, p.text_tertiary)
+                };
+                ui.colored_label(colour, icon);
+                ui.label(self.learn.say(&novo_learn::grade::gate_key(gate)));
+                ui.add_space(6.0);
+            }
+        });
+    }
 }

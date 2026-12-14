@@ -14,7 +14,7 @@ click_text "All lessons"
 wait 15
 shot 02-list-opens-topic
 check_layout
-expect "Topic"
+expect "All levels"
 # One Escape goes from the list to the home of the space, the next leaves the space.
 key Escape
 wait 6
