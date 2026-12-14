@@ -344,7 +344,7 @@ pub(super) fn strip_table(
                                     .unwrap_or(false)
                                 })
                             {
-                                name.scroll_to_me(Some(egui::Align::Center));
+                                ui.scroll_to_rect(name.rect, None);
                             }
                             name.context_menu(|ui| row_menu(ui, out));
                         }
