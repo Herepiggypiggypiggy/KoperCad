@@ -21,7 +21,7 @@ id = "intro"
 title = "Guess first, then test"
 title_nl = "Eerst raden, dan testen"
 text = """
-Last lesson you started and stopped this starter. Now you will do what good fault finders do: say what a change will do **before** you make it. A wrong guess is the most useful result, because it shows where your picture of the circuit is off.
+Last lesson you started and stopped this starter. Now you will do what good fault finders do: say what a change will do before you make it. A wrong guess is the most useful result, because it shows where your picture of the circuit is off.
 """
 text_nl = """
 Vorige les startte en stopte je deze starter. Nu doe je wat goede storingzoekers doen: zeggen wat een wijziging gaat doen **voordat** je haar maakt. Een verkeerde gok is het nuttigste resultaat, want hij laat zien waar je beeld van het circuit afwijkt.

@@ -60,11 +60,11 @@ Druk op start zoals de bediener deed en kijk naar de spoel **-K1**. Geloof je og
 """
 how = [
   "Click the round badge on the start button **-S1**.",
-  "The coil **-K1** does not pull in. Press **Next** when you have seen it.",
+  "The coil **-K1** does not pull in. Press {ui:build_order.next} when you have seen it.",
 ]
 how_nl = [
   "Klik op de ronde knop van de startknop **-S1**.",
-  "De spoel **-K1** trekt niet aan. Druk op **Next** als je het gezien hebt.",
+  "De spoel **-K1** trekt niet aan. Druk op {ui:build_order.next} als je het gezien hebt.",
 ]
 point = { at = { device = "-S1" } }
 pause = true
@@ -80,14 +80,14 @@ text_nl = """
 Houd start ingedrukt en kijk de tak af van boven. De draden die spanning voeren zijn gekleurd. Zoek de laatste draad die hem voert: de onderbreking zit er vlak achter.
 """
 how = [
-  "Press and hold the mouse button on **Hold to press** beside **-S1** in the card **Live potentials**.",
+  "Press and hold the mouse button on **Hold to press** beside **-S1** in the card {ui:live.card}.",
   "Follow the coloured wires down from the breaker **-F3**. Where do they stop?",
-  "Press **Next** when you know.",
+  "Press {ui:build_order.next} when you know.",
 ]
 how_nl = [
-  "Houd de muisknop ingedrukt op **Hold to press** naast **-S1** in de kaart **Live potentials**.",
+  "Houd de muisknop ingedrukt op **Hold to press** naast **-S1** in de kaart {ui:live.card}.",
   "Volg de gekleurde draden omlaag vanaf de automaat **-F3**. Waar stoppen ze?",
-  "Druk op **Next** als je het weet.",
+  "Druk op {ui:build_order.next} als je het weet.",
 ]
 pause = true
 
@@ -120,18 +120,18 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-The conductor at the top pin of the coil was loose. In this program the **Defects** card lists what is wrong in the live circuit, and **Repair** puts it right.
+The conductor at the top pin of the coil was loose. In this program the Defects card lists what is wrong in the live circuit, and Repair puts it right.
 """
 text_nl = """
-De geleider op de bovenste pen van de spoel zat los. In dit programma toont de kaart **Defects** wat er stuk is in het live circuit en met **Repair** maak je het goed.
+De geleider op de bovenste pen van de spoel zat los. In dit programma toont de kaart Defects wat er stuk is in het live circuit en met Repair maak je het goed.
 """
 how = [
-  "Open the menu {ui:menu.Simulate} and choose {ui:cmd.sim.defects}. The card **Defects** opens.",
-  "The card is small here: press its expand button at the top right, then press **Repair** under **In the plant now**.",
+  "Open the menu {ui:menu.Simulate} and choose {ui:cmd.sim.defects}. The card Defects opens.",
+  "The card is small here: press its expand button at the top right, then press Repair under **In the plant now**.",
 ]
 how_nl = [
-  "Open het menu {ui:menu.Simulate} en kies {ui:cmd.sim.defects}. De kaart **Defects** opent.",
-  "De kaart is hier klein: druk op de knop om uit te vouwen rechtsboven en druk dan op **Repair** onder **In the plant now**.",
+  "Open het menu {ui:menu.Simulate} en kies {ui:cmd.sim.defects}. De kaart Defects opent.",
+  "De kaart is hier klein: druk op de knop om uit te vouwen rechtsboven en druk dan op Repair onder **In the plant now**.",
 ]
 hints = ["The card lists every fault that is in the circuit right now, each with a Repair button."]
 hints_nl = ["De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair."]

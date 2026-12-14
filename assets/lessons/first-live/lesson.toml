@@ -41,11 +41,11 @@ Eén toets zet hem aan. Er verschijnt een kaart en de draden krijgen de kleur va
 """
 how = [
   "Press {key:sim.live}.",
-  "The card **Live potentials** opens. It says nothing is switched on yet.",
+  "The card {ui:live.card} opens. It says nothing is switched on yet.",
 ]
 how_nl = [
   "Druk op {key:sim.live}.",
-  "De kaart **Live potentials** opent. Hij zegt dat er nog niets aan staat.",
+  "De kaart {ui:live.card} opent. Hij zegt dat er nog niets aan staat.",
 ]
 demo = [
   { press = "sim.live" },
