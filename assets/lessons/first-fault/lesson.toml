@@ -1,0 +1,173 @@
+format = 1
+id = "first-fault"
+version = 1
+status = "ready"
+title = "Your first fault: the motor will not start"
+title_nl = "Je eerste storing: de motor start niet"
+summary = "Press start on a starter that does nothing, follow the voltage to where it stops, and repair the fault."
+summary_nl = "Druk op start bij een starter die niets doet, volg de spanning tot waar hij stopt en herstel de storing."
+track = "start"
+order = 17
+level = "beginner"
+minutes = 8
+topics = ["simulation", "live", "troubleshooting", "lead"]
+needs = ["first-predict"]
+next = ["fault-wont-hold"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Until now the starter always worked. Real ones do not, so this lesson is a fault. You will find it the way a technician does: by trying the circuit and following the voltage. Start with the live view.
+"""
+text_nl = """
+Tot nu toe werkte de starter altijd. Echte doen dat niet, dus deze les is een storing. Je vindt hem zoals een monteur: door het circuit te proberen en de spanning te volgen. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "I press start and nothing happens." Something in the circuit is broken. You are not told what.
+"""
+text_nl = """
+Een bediener zegt: "Ik druk op start en er gebeurt niets." Er is iets stuk in het circuit. Je hoort niet wat.
+"""
+plant = [ { defect = "conductor_open", at = "-K1:A1" } ]
+pause = true
+
+[[step]]
+id = "try"
+title = "Try it yourself"
+title_nl = "Probeer het zelf"
+text = """
+Press start like the operator did, and watch the coil **-K1**. Believe your eyes, not the drawing.
+"""
+text_nl = """
+Druk op start zoals de bediener deed en kijk naar de spoel **-K1**. Geloof je ogen, niet de tekening.
+"""
+how = [
+  "Click the round badge on the start button **-S1**.",
+  "The coil **-K1** does not pull in. Press **Next** when you have seen it.",
+]
+how_nl = [
+  "Klik op de ronde knop van de startknop **-S1**.",
+  "De spoel **-K1** trekt niet aan. Druk op **Next** als je het gezien hebt.",
+]
+point = { at = { device = "-S1" } }
+pause = true
+
+[[step]]
+id = "follow"
+title = "Follow the voltage"
+title_nl = "Volg de spanning"
+text = """
+Hold start down and look along the branch from the top. The wires that carry voltage are coloured. Find the last wire that carries it: the break is right after it.
+"""
+text_nl = """
+Houd start ingedrukt en kijk de tak af van boven. De draden die spanning voeren zijn gekleurd. Zoek de laatste draad die hem voert: de onderbreking zit er vlak achter.
+"""
+how = [
+  "Press and hold the mouse button on **Hold to press** beside **-S1** in the card **Live potentials**.",
+  "Follow the coloured wires down from the breaker **-F3**. Where do they stop?",
+  "Press **Next** when you know.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op **Hold to press** naast **-S1** in de kaart **Live potentials**.",
+  "Volg de gekleurde draden omlaag vanaf de automaat **-F3**. Waar stoppen ze?",
+  "Druk op **Next** als je het weet.",
+]
+pause = true
+
+[[step]]
+id = "find"
+title = "Select the device where it stops"
+title_nl = "Selecteer het apparaat waar het stopt"
+text = """
+The voltage comes all the way down to the top of the coil **-K1**, and the coil still does not pull in. So the fault is in the coil's own connection: select the coil.
+"""
+text_nl = """
+De spanning komt helemaal omlaag tot bovenaan de spoel **-K1** en de spoel trekt toch niet aan. De fout zit dus in de eigen aansluiting van de spoel: selecteer de spoel.
+"""
+how = [
+  "Click the tag **-K1** just left of the coil, not the round badge on the coil: in the live view the badge operates the coil.",
+  "The inspector shows **-K1**.",
+]
+how_nl = [
+  "Klik op de tag **-K1** net links van de spoel, niet op de ronde knop op de spoel: in de live-weergave bedient die knop de spoel.",
+  "De inspecteur toont **-K1**.",
+]
+hints = ["The coil is the square at the bottom of the branch, labelled -K1."]
+hints_nl = ["De spoel is het vierkant onderaan de tak, met het label -K1."]
+point = { at = { page = "Control circuit", x = 40, y = 176 } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+The conductor at the top pin of the coil was loose. In this program the **Defects** card lists what is wrong in the live circuit, and **Repair** puts it right.
+"""
+text_nl = """
+De geleider op de bovenste pen van de spoel zat los. In dit programma toont de kaart **Defects** wat er stuk is in het live circuit en met **Repair** maak je het goed.
+"""
+how = [
+  "Open the menu {ui:menu.Simulate} and choose {ui:cmd.sim.defects}. The card **Defects** opens.",
+  "The card is small here: press its expand button at the top right, then press **Repair** under **In the plant now**.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Simulate} en kies {ui:cmd.sim.defects}. De kaart **Defects** opent.",
+  "De kaart is hier klein: druk op de knop om uit te vouwen rechtsboven en druk dan op **Repair** onder **In the plant now**.",
+]
+hints = ["The card lists every fault that is in the circuit right now, each with a Repair button."]
+hints_nl = ["De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+A repair is not done until you have tried it. Press start again.
+"""
+text_nl = """
+Een herstelling is pas klaar als je hem hebt geprobeerd. Druk nog eens op start.
+"""
+how = [
+  "Click the round badge on the start button **-S1**.",
+  "The coil **-K1** pulls in and holds itself.",
+]
+how_nl = [
+  "Klik op de ronde knop van de startknop **-S1**.",
+  "De spoel **-K1** trekt aan en houdt zichzelf vast.",
+]
+point = { at = { device = "-S1" } }
+expect = { coil_on = "-K1" }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can try a circuit, follow the voltage to where it stops, name the device, repair the fault and prove it. That is the order a technician works in: try, follow, find, repair, prove. The fault-finding track has harder ones.
+"""
+text_nl = """
+Je kunt een circuit proberen, de spanning volgen tot waar hij stopt, het apparaat noemen, de storing herstellen en het bewijzen. Zo werkt een monteur: proberen, volgen, vinden, herstellen, bewijzen. In het spoor Storingzoeken staan zwaardere.
+"""
+pause = true

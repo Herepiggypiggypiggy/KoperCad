@@ -129,3 +129,12 @@ fn first_predict_names_the_breaker_button_and_coil_the_example_has() {
         assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
     }
 }
+
+#[test]
+fn first_fault_names_the_pin_the_planted_defect_opens() {
+    let d = replayed("first-fault");
+    let t = tags(d.doc().project());
+    for want in ["-K1", "-S1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}

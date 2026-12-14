@@ -36,3 +36,4 @@ first-supply = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_supp
 first-reading = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_reading_names_pages_and_devices_the_example_has"]
 first-live = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_live_names_the_buttons_and_the_coil_the_example_has"]
 first-predict = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_predict_names_the_breaker_button_and_coil_the_example_has"]
+first-fault = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_fault_names_the_pin_the_planted_defect_opens"]
