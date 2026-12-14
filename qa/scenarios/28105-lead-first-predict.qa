@@ -1,0 +1,49 @@
+@title Lesson walk: first-predict
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Predict, then test
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-live-on
+check_layout
+key shift+l
+wait 20
+shot 03-start
+check_layout
+click_sheet 40 112
+wait 20
+shot 04-guess-drop
+check_layout
+click_text "It drops out"
+wait 20
+shot 05-answer-drop
+check_layout
+click_text "Next"
+wait 20
+shot 06-see-drop
+check_layout
+click_sheet 40 48
+wait 20
+shot 07-guess-return
+check_layout
+click_text "No, it stays off"
+wait 20
+shot 08-answer-return
+check_layout
+click_text "Next"
+wait 20
+shot 09-see-return
+check_layout
+click_sheet 40 48
+wait 20
+shot 10-done
+check_layout

@@ -31,6 +31,7 @@ fault-wont-hold early done done done done done n/a done partial n/a
 fault-wont-stop early done done done done done n/a done partial n/a
 first-live ready done done partial partial partial missing done done n/a
 first-parts ready done done done done done done done done n/a
+first-predict ready done done partial done done missing done done n/a
 first-reading ready done done done done done missing done done n/a
 first-supply ready done done done partial partial done done done n/a
 first-wires ready done done done done done done done done n/a

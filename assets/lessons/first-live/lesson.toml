@@ -12,6 +12,7 @@ level = "beginner"
 minutes = 6
 topics = ["simulation", "live", "self-hold", "lead"]
 needs = ["first-reading"]
+next = ["first-predict"]
 project = "@example"
 page = "Main circuit"
 
@@ -174,10 +175,10 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can switch the live view on, read a plant at rest, start and stop a motor, and say why the coil keeps itself on. Press {key:sim.live} to switch the live view off again; the drawing is exactly as it was.
-Next: draw a control circuit of your own.
+Next: predict what a change will do, then test it.
 """
 text_nl = """
 Je kunt de live-weergave aanzetten, een installatie in rust lezen, een motor starten en stoppen en zeggen waarom de spoel zichzelf aan houdt. Druk op {key:sim.live} om de live-weergave weer uit te zetten; de tekening is precies zoals hij was.
-Hierna: teken een eigen stuurcircuit.
+Hierna: voorspel wat een wijziging doet en test het dan.
 """
 pause = true

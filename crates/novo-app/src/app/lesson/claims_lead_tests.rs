@@ -120,3 +120,12 @@ fn first_live_names_the_buttons_and_the_coil_the_example_has() {
         assert!(titles.iter().any(|t| t == want), "no page {want}");
     }
 }
+
+#[test]
+fn first_predict_names_the_breaker_button_and_coil_the_example_has() {
+    let d = replayed("first-predict");
+    let t = tags(d.doc().project());
+    for want in ["-F3", "-S1", "-K1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}
