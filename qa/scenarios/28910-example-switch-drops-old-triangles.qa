@@ -1,0 +1,25 @@
+@title Opening another example leaves none of the first example's problem triangles in 3D
+@area 3D
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Laptop test 2026-12-14: after the Motor starter example, the crane cabinet showed the starter's
+# "Door swing: the door needs 142 mm more room in front" triangle at the top of its 3D view, while the top bar said
+# "No issues". The flag caches are keyed by project revision, which two examples share. Fails on main.
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+shot starter-3d
+expect_scene "3d flags: 1 badges"
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane cabinet
+wait 8
+key Enter
+wait 60
+click_text 3D #1
+wait 40
+shot crane-3d
+expect_scene "3d flags: 0 badges for 0 flags"
+check_layout
