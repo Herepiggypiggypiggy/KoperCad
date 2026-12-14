@@ -210,3 +210,13 @@ by the other test processes of the same test executable (size and modified time 
 file name, so a changed solver never reads an old answer). `cabinet_gate::the_gate_runs_on_every_registered_example...`
 on Linux: 193 s with an empty folder, 106 s with a full one. What is left is the heat-aware placement search
 (`novo_layout::heat::optimise`) that every example build still runs.
+Windows, after the dev-profile change and three PR shards (main run 49298805138, 2026-12-14, nextest times with several tests running at once):
+
+| test | before (s) | after (s) |
+| --- | ---: | ---: |
+| `novo-tests::route_through_ducts::example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices` | 841 | 279 |
+| `novo-examples::cabinet_gate::the_gate_runs_on_every_registered_example_and_passes_with_only_warnings` | 659 | 392 |
+| `novo-tests::route_through_ducts::drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts` | 434 | 295 |
+| `novo-app::gallery::every_example_opens_from_its_command_with_generated_pages` | 429 | 285 |
+
+The three Windows test shards took 31 to 34 minutes each (before: the shards of the same runs were timing out at 60 minutes on large PRs). The slowest test now is `novo-examples::cabinet_gate` at 392 s.

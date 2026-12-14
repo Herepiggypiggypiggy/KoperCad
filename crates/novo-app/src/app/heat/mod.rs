@@ -374,6 +374,8 @@ impl HeatState {
     pub(super) fn forget_results(&mut self) {
         self.cancel();
         self.run = None;
+        // The run it was told to stop is gone: a run started later is not "stopping".
+        self.cancel_at = None;
         self.pending = None;
         self.solution = None;
         self.clear_kept();
@@ -588,6 +590,13 @@ impl HeatState {
                     }
                     crate::app::heat::progress::push(&mut self.history, &p);
                     self.progress = Some(p);
+                }
+                Event::LevelDone => {
+                    // The next level meshes and builds its model before it reports
+                    // an iteration: say so instead of showing the finished level
+                    // at its last percentage.
+                    self.progress = None;
+                    self.history.clear();
                 }
                 Event::Lost => {
                     done = true;

@@ -44,6 +44,9 @@ pub(in crate::app) enum Event {
     /// Iteration and residuals of the level that is running.
     Progress(Progress),
     Finished(Outcome),
+    /// A level ended and the next one sets up: the last iteration report
+    /// belongs to the finished level.
+    LevelDone,
     /// The worker ended without reporting.
     Lost,
 }
@@ -118,7 +121,8 @@ impl Runner {
                 SchedEvent::Snapshot(s) => Some(Event::Snapshot(s)),
                 SchedEvent::Progress(p) => Some(Event::Progress(p)),
                 SchedEvent::Finished(o) => Some(Event::Finished(o)),
-                SchedEvent::LevelDone { .. } | SchedEvent::LevelSkipped(_) => None,
+                SchedEvent::LevelDone { .. } => Some(Event::LevelDone),
+                SchedEvent::LevelSkipped(_) => None,
             })
             .collect();
         if finished && !matches!(out.last(), Some(Event::Finished(_))) {
