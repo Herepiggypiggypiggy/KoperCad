@@ -1859,31 +1859,32 @@ impl NovoApp {
                             }
                         }
                     }
-                    ui.horizontal(|ui| {
-                        if ui
+                }
+                ui.horizontal(|ui| {
+                    if !badges.is_empty()
+                        && ui
                             .small_button("Reset")
                             .on_hover_text("Back to the plant at rest")
                             .clicked()
-                        {
-                            open_all = true;
-                        }
-                        if ui
-                            .selectable_label(why_mode, "Why?")
-                            .on_hover_text(
-                                "Then click a wire or a device to see why it is lit or dead. Holding Alt while you click does the same at any time",
-                            )
-                            .clicked()
-                        {
-                            toggle_why = true;
-                        }
-                        if answer.is_some() && ui.small_button("Clear").clicked() {
-                            clear_why = true;
-                        }
-                        if let Some(left) = timing {
-                            ui.weak(format!("{left:.1} s"));
-                        }
-                    });
-                }
+                    {
+                        open_all = true;
+                    }
+                    if ui
+                        .selectable_label(why_mode, "Why?")
+                        .on_hover_text(
+                            "Then click a wire or a device to see why it is lit or dead. Holding Alt while you click does the same at any time",
+                        )
+                        .clicked()
+                    {
+                        toggle_why = true;
+                    }
+                    if answer.is_some() && ui.small_button("Clear").clicked() {
+                        clear_why = true;
+                    }
+                    if let Some(left) = timing {
+                        ui.weak(format!("{left:.1} s"));
+                    }
+                });
             });
             head_seen = head.response.rect.height();
             if !operators.is_empty() {
@@ -1907,7 +1908,7 @@ impl NovoApp {
                                 ));
                                 // An explicit id: an id from the widget count shifts
                                 // when the lines above change, which drops a held press.
-                                ui
+                                let button = ui
                                     .scope_builder(
                                         egui::UiBuilder::new().id(egui::Id::new((
                                             "live_operate_button",
@@ -1924,7 +1925,11 @@ impl NovoApp {
                                             )
                                         },
                                     )
-                                    .inner
+                                    .inner;
+                                if op.active {
+                                    ui.weak(op.state);
+                                }
+                                button
                             })
                             .inner;
                             let tip = if op.momentary {
