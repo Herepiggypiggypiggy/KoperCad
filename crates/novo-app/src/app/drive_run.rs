@@ -1055,10 +1055,17 @@ impl NovoApp {
             )
             .collect();
         // The Live potentials card docks at the right edge: the window opens beside it, not on it.
-        let drive_run_x = if self.wb.live.on {
-            (ctx.content_rect().max.x - 760.0 - 270.0).max(0.0)
-        } else {
-            ctx.content_rect().max.x
+        let drive_run_x = match ctx
+            .memory(|m| m.area_rect(super::panel::id("live_card")))
+            .filter(|_| self.wb.live.on)
+        {
+            Some(card) => {
+                // The window grows with the screen: use the width it will really get.
+                let width = super::panel::dialog_default_size(ctx, [560.0, 560.0])
+                    .map_or(560.0, |size| size.x);
+                (card.left() - width - 8.0).max(0.0)
+            }
+            None => ctx.content_rect().max.x,
         };
         // Foreground: the marks of the live view (contacts, coil rings) are painted on the Middle
         // layer and must not run through the notes.

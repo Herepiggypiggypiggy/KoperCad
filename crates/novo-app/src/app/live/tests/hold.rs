@@ -166,3 +166,21 @@ fn the_button_does_not_move_while_it_is_held() {
         now.y
     );
 }
+
+#[test]
+fn the_drive_run_window_opens_beside_the_live_card() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let mut rig = Rig::new(size);
+        for _ in 0..30 {
+            rig.frame(Vec::new());
+        }
+        let rect = |name: &str| rig.d.ctx.memory(|m| m.area_rect(crate::app::panel::id(name)));
+        let live = rect("live_card").expect("the live card is shown");
+        let run = rig
+            .d
+            .ctx
+            .memory(|m| m.area_rect(egui::Id::new(Some("Drive run"))))
+            .expect("the drive run window is shown");
+        assert!(!live.intersects(run), "{run:?} over the card {live:?} at {size:?}");
+    }
+}
