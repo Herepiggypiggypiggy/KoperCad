@@ -188,3 +188,14 @@ for the what-if tests (their time is in `novo-thermal`, already at 3), so those 
 
 Full workspace nextest, same container, 8992 tests (main moved) all passed: wall 457 s (468 s before, with 159 fewer tests), sum of test
 times 1819 s, `text_conflicts` 231 s to about 35 s. On the Windows runner these two tests were the longest of the whole job.
+
+## Example tests (2026-12-14)
+
+`novo-tests::route_through_ducts::example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices` alone (no
+other test running, 4 cores, Linux, debug info off): 277 s. With `novo-routing`, `novo-layout`, `novo-wiring`,
+`novo-editor` and `novo-examples` at `opt-level = 2` in `[profile.dev.package.*]`: 131 s. What is left is the
+thermal sweeps and the heat-aware placement that every example build runs for its cabinet (`cooling_for`,
+`heat::optimise`); each test builds every example again, and nextest runs each test in its own process, so
+a shared cache between tests does not help in CI. Windows runs of the same tests took 5 to 14 minutes
+(Windows PR check, 2026-12-14); the next step would be building each example once per test run or a
+cheaper placement search for the examples.
