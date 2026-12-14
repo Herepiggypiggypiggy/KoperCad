@@ -282,12 +282,13 @@ fn the_site_cabinet_sections_are_one_row_and_the_control_link_crosses_the_walls(
     }
     let far = novo_routing::lineup::transit(p, rows[0].1[0].1, rows[0].1[6].1).unwrap();
     assert_eq!((far.walls, far.between.len()), (6, 5));
-    // The 24 V control link: every feeder section is fed from the incoming one through the walls.
+    // The feeds: every feeder section is fed from the incoming one through the walls (the plate
+    // shows the wires of every potential, not only the 24 V control link).
     let routed = novo_routing::model::route_project(p);
     assert_eq!(
         routed.transits.len(),
-        12,
-        "a 24 V and a 0 V wire to each of six sections"
+        48,
+        "eight wires (supply and the 24 V control link) to each of six sections"
     );
     for (id, t) in &routed.transits {
         assert!(!routed.unrouted.contains(id), "wire {id} is routed");

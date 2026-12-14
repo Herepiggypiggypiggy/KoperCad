@@ -1685,6 +1685,31 @@ pub fn duct_bands(project: &Project, structure: StructureId) -> Vec<crate::look:
         .collect()
 }
 
+/// How many wires of the schematic no route was made for although a placed device is at one end
+/// and the other end is a placed device or a potential feed: wires the cabinet shows missing
+/// (a device standing unconnected). The scene dump reports it, and the example guard tests count it.
+pub fn undrawn_wires(project: &Project) -> usize {
+    let routed = route_project(project);
+    let placed: std::collections::BTreeSet<_> = project
+        .all::<novo_core::CabinetPlacement>()
+        .map(|p| p.device)
+        .collect();
+    let feed = |pin: PinRef| {
+        project
+            .symbol(pin.symbol)
+            .is_some_and(|s| matches!(s.role, novo_core::SymbolRole::PotentialFeed { .. }))
+    };
+    let device = |pin: PinRef| device_of_pin(project, pin).filter(|d| placed.contains(d));
+    let ends_ok = |p: PinRef| feed(p) || device(p).is_some();
+    wire_connections(project)
+        .into_iter()
+        .filter(|c| routed.unrouted.contains(&c.id))
+        .filter(|c| {
+            ends_ok(c.from) && ends_ok(c.to) && (device(c.from).is_some() || device(c.to).is_some())
+        })
+        .count()
+}
+
 #[cfg(test)]
 mod category_tests {
     use super::*;
@@ -1723,29 +1748,4 @@ mod category_tests {
         assert_eq!(category_avoided(RouteClass::Earth, &carries), vec![1, 2]);
         assert!(category_avoided(RouteClass::Signal, &BTreeMap::new()).is_empty());
     }
-}
-
-/// How many wires of the schematic no route was made for although a placed device is at one end
-/// and the other end is a placed device or a potential feed: wires the cabinet shows missing
-/// (a device standing unconnected). The scene dump reports it, and the example guard tests count it.
-pub fn undrawn_wires(project: &Project) -> usize {
-    let routed = route_project(project);
-    let placed: std::collections::BTreeSet<_> = project
-        .all::<novo_core::CabinetPlacement>()
-        .map(|p| p.device)
-        .collect();
-    let feed = |pin: PinRef| {
-        project
-            .symbol(pin.symbol)
-            .is_some_and(|s| matches!(s.role, novo_core::SymbolRole::PotentialFeed { .. }))
-    };
-    let device = |pin: PinRef| device_of_pin(project, pin).filter(|d| placed.contains(d));
-    let ends_ok = |p: PinRef| feed(p) || device(p).is_some();
-    wire_connections(project)
-        .into_iter()
-        .filter(|c| routed.unrouted.contains(&c.id))
-        .filter(|c| {
-            ends_ok(c.from) && ends_ok(c.to) && (device(c.from).is_some() || device(c.to).is_some())
-        })
-        .count()
 }

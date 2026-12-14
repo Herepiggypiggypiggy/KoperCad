@@ -214,10 +214,8 @@ fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
                 .map(|b| (b.x0, b.y0, b.x1, b.y1))
                 .collect();
             for f in &plan.fill {
-                // The production hall's bottom duct, where 22 cables gather, is 1 percent over
-                // its (conservative) limit in the smallest standard box; the checks warn of it.
                 assert!(
-                    f.ratio <= 1.02,
+                    f.ratio <= 1.0,
                     "{}: duct {} is over its limit",
                     spec.id,
                     f.duct
@@ -238,9 +236,13 @@ fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
                     let (Some(f), Some(l)) =
                         (ins.iter().position(|b| *b), ins.iter().rposition(|b| *b))
                     else {
-                        // A short link between rows may only cross a duct, with no corner in it.
+                        // A link inside one row (its ends level, under 150 mm apart) may only cross
+                        // a duct, with no corner in it.
+                        let (lo, hi) = r.points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+                            (lo.min(p.y), hi.max(p.y))
+                        });
                         assert!(
-                            !r.ducts.is_empty(),
+                            !r.ducts.is_empty() && hi - lo < 150.0,
                             "{}: wire {} touches no duct",
                             spec.id,
                             r.job
