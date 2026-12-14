@@ -1,8 +1,7 @@
 # Motor starter, live demo
 
 A clean one-sheet motor starter made for the live view, for clips and for screenshots. A 0.75 kW motor
-runs on a direct-on-line starter: motor protection breaker `-Q1`, contactor `-K1`, a four-core motor
-cable `-W1` from the terminal strip `-X1`, start `-S1` and stop `-S0` buttons with the contactor's own
+runs on a direct-on-line starter: motor protection breaker `-Q1`, contactor `-K1`, the motor terminal strip `-X1`, start `-S1` and stop `-S0` buttons with the contactor's own
 holding contact, and a run lamp `-H1`. The power circuit is on the left, the control circuit in the
 middle and the lamp on the right.
 

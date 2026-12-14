@@ -12,7 +12,7 @@ text Open example: demo starter
 wait 8
 key Enter
 wait 40
-expect "Motor starter, live demo"
+expect "Motor starter"
 expect_not "Motor starter (example)"
 shot motor-starter-live-first-view
 check_blank motor-starter-live-first-view

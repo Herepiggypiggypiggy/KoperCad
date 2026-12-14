@@ -54,7 +54,7 @@ id = "t1"
 strip = "=MSL+CAB-X1"
 name = "1V"
 symbol = "terminal"
-at = [80.0, 156.0]
+at = [84.0, 156.0]
 
 [[element]]
 kind = "terminal"
@@ -63,7 +63,7 @@ id = "t2"
 strip = "=MSL+CAB-X1"
 name = "1W"
 symbol = "terminal"
-at = [88.0, 156.0]
+at = [96.0, 156.0]
 
 [[element]]
 kind = "terminal"

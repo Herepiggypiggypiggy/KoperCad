@@ -43,12 +43,6 @@ props = { "rated_current_a" = 1.9, "rated_power_kw" = 0.75 }
 generic = true
 reason = "illustrative planning article, no maker part chosen"
 
-[[article]]
-id = "CABLE-4G1.5"
-description = "Motor cable 4G1.5 mm²"
-generic = true
-reason = "illustrative planning article, no maker part chosen"
-
 [[device]]
 tag = "=MSL+CAB-F3"
 article = "MCB-1P-C2"
@@ -84,7 +78,3 @@ tag = "=MSL+FLD-M1"
 article = "MOTOR-0.75KW-4P-IE3"
 description = "Motor 0.75 kW"
 props = { "power_kw" = 0.75 }
-
-[[cable_part]]
-tag = "=MSL-W1"
-article = "CABLE-4G1.5"

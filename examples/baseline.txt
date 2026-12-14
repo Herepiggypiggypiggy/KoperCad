@@ -88,7 +88,7 @@ motor-starter-live	1 Structure	done
 motor-starter-live	2 Pages	partial
 motor-starter-live	3 Symbols and devices	done
 motor-starter-live	4 Wiring	done
-motor-starter-live	5 Terminals and cables	done
+motor-starter-live	5 Terminals and cables	partial
 motor-starter-live	6 PLC and I/O	n/a
 motor-starter-live	7 Parts	done
 motor-starter-live	8 Cabinet	partial

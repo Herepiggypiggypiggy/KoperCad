@@ -1,17 +1,10 @@
-Bill of materials
 Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
-1,1,Generic,CABLE-4G1.5,CABLE-4G1.5,Motor cable 4G1.5 mm²,6,"=""=MSL-W1"""
-2,1,Generic,LAMP-22MM-GN-230V,LAMP-22MM-GN-230V,"Pilot light 22 mm, green, LED, 230 V AC",,"=""=MSL+CAB-H1"""
-3,1,Generic,MCB-1P-C2,MCB-1P-C2,"Miniature circuit breaker 1 pole, C 2 A, 6 kA",,"=""=MSL+CAB-F3"""
-4,1,Generic,MOTOR-0.75KW-4P-IE3,MOTOR-0.75KW-4P-IE3,"Three phase induction motor 0.75 kW, 4 pole, IE3",,"=""=MSL+FLD-M1"""
-5,1,Generic,MPCB-1.6-2.5A,MPCB-1.6-2.5A,"Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact",,"=""=MSL+CAB-Q1"""
-6,1,Generic,STOP-22MM-1NC,STOP-22MM-1NC,"Push button 22 mm, red, 1 NC",,"=""=MSL+CAB-S0"""
-7,3,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=MSL+CAB-X1:1U, =MSL+CAB-X1:1V, =MSL+CAB-X1:1W"""
-8,1,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=MSL+CAB-X1:1PE"""
-9,1,Siemens,3RT2016-1AP01,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO",,"=""=MSL+CAB-K1"""
-10,1,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=MSL+CAB-S1"""
-
-Cable entries
-Cabinet,Qty,Article,Description,Source,Used by
-"=""+CAB""",1,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,e1
-"=""+CAB""",1,,"Lock nut M20, 24 mm across flats",typical,e1
+1,1,Generic,LAMP-22MM-GN-230V,LAMP-22MM-GN-230V,"Pilot light 22 mm, green, LED, 230 V AC",,"=""=MSL+CAB-H1"""
+2,1,Generic,MCB-1P-C2,MCB-1P-C2,"Miniature circuit breaker 1 pole, C 2 A, 6 kA",,"=""=MSL+CAB-F3"""
+3,1,Generic,MOTOR-0.75KW-4P-IE3,MOTOR-0.75KW-4P-IE3,"Three phase induction motor 0.75 kW, 4 pole, IE3",,"=""=MSL+FLD-M1"""
+4,1,Generic,MPCB-1.6-2.5A,MPCB-1.6-2.5A,"Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact",,"=""=MSL+CAB-Q1"""
+5,1,Generic,STOP-22MM-1NC,STOP-22MM-1NC,"Push button 22 mm, red, 1 NC",,"=""=MSL+CAB-S0"""
+6,3,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=MSL+CAB-X1:1U, =MSL+CAB-X1:1V, =MSL+CAB-X1:1W"""
+7,1,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=MSL+CAB-X1:1PE"""
+8,1,Siemens,3RT2016-1AP01,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO",,"=""=MSL+CAB-K1"""
+9,1,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=MSL+CAB-S1"""
