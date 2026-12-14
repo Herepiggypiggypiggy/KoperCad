@@ -208,8 +208,8 @@ impl NovoApp {
                     && self
                         .learn
                         .step_opened
-                    .as_ref()
-                    .is_some_and(|(_, at)| at.elapsed() < Duration::from_millis(1200));
+                        .as_ref()
+                        .is_some_and(|(_, at)| at.elapsed() < Duration::from_millis(1200));
                 if fresh {
                     ctx.request_repaint_after(Duration::from_millis(1200));
                 } else {
