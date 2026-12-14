@@ -352,7 +352,10 @@ pub(super) fn picker_ui(
                             .on_hover_text(data_tooltip(c));
                             super::parts::quality::trust_badge(ui, &c.trust);
                             if !c.detail.is_empty() {
-                                ui.small(&c.detail);
+                                ui.add(
+                                    egui::Label::new(egui::RichText::new(&c.detail).small())
+                                        .truncate(),
+                                );
                             }
                         });
                     });
