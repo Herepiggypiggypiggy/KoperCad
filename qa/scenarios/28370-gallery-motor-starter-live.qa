@@ -10,6 +10,7 @@ key ctrl+k
 wait 6
 text Open example: demo starter
 wait 8
+expect "one clean sheet"
 key Enter
 wait 40
 expect "Motor starter"
