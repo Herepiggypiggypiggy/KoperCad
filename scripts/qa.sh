@@ -6,6 +6,7 @@
 #   scripts/qa.sh --slow              also the sweeps (every command, every lesson)
 #   scripts/qa.sh --only cabinet      scenarios whose name or title contains "cabinet"
 #   scripts/qa.sh --size 1366x768 --out /mnt/project-files/qa/my-run
+#   scripts/qa.sh --shard 2/4         every 4th scenario starting at the 2nd (run the 4 shards on 4 machines)
 #   scripts/qa.sh list                what scenarios exist
 set -euo pipefail
 cd "$(dirname "$0")/.."
