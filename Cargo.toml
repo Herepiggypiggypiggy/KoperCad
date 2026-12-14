@@ -145,3 +145,22 @@ opt-level = 2
 # novo-core at 2 they take 17 s (docs/testing/test-speed.md).
 [profile.dev.package.novo-core]
 opt-level = 2
+
+# The example projects are built by tests that run every example (route through ducts, cabinet fit,
+# gallery, potential audit), and one test builds all of them: unoptimised, the layout, routing and
+# builder crates made a single such test take 277 s on a 4-core Linux box, 131 s with these at 2
+# (docs/testing/test-speed.md). On Windows the same tests ran 5 to 14 minutes and timed out the PR check.
+[profile.dev.package.novo-routing]
+opt-level = 2
+
+[profile.dev.package.novo-layout]
+opt-level = 2
+
+[profile.dev.package.novo-wiring]
+opt-level = 2
+
+[profile.dev.package.novo-editor]
+opt-level = 2
+
+[profile.dev.package.novo-examples]
+opt-level = 2
