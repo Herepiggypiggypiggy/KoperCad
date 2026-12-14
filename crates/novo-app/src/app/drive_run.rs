@@ -1054,10 +1054,20 @@ impl NovoApp {
                     .map(|p| format!("{} + {}", p.names[0], p.names[1])),
             )
             .collect();
+        // The Live potentials card docks at the right edge: the window opens beside it, not on it.
+        let drive_run_x = match live_card_left(ctx).filter(|_| self.wb.live.on) {
+            Some(left) => {
+                // The window grows with the screen: use the width it will really get.
+                let width = super::panel::dialog_default_size(ctx, [560.0, 560.0])
+                    .map_or(560.0, |size| size.x);
+                (left - width - 8.0).max(0.0)
+            }
+            None => ctx.content_rect().max.x,
+        };
         // Foreground: the marks of the live view (contacts, coil rings) are painted on the Middle
         // layer and must not run through the notes.
         super::panel::dialog(ctx, "Drive run", [560.0, 560.0])
-            .default_pos([ctx.content_rect().max.x, 60.0])
+            .default_pos([drive_run_x, 60.0])
             .order(egui::Order::Foreground)
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -1384,6 +1394,15 @@ impl NovoApp {
             acc: 0.0,
         });
     }
+}
+
+/// The left edge of the Live potentials card: the right strip it docks in, or the card itself
+/// when it floats. `None` when neither is shown.
+pub(super) fn live_card_left(ctx: &eframe::egui::Context) -> Option<f32> {
+    super::panel_dock::right_strip_left(ctx).or_else(|| {
+        ctx.memory(|m| m.area_rect(super::panel::id("live_card")))
+            .map(|card| card.left())
+    })
 }
 
 #[cfg(test)]

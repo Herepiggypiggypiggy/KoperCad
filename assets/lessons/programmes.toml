@@ -31,21 +31,25 @@ title_nl = "Een tekening lezen"
 
 [[programme.course]]
 code = "LEA-103"
+lane = 1
 title = "A motor starter"
 title_nl = "Een motorstarter"
 
 [[programme.course]]
 code = "LEA-104"
+lane = 1
 title = "Terminals and cables"
 title_nl = "Klemmen en kabels"
 
 [[programme.course]]
 code = "LEA-105"
+lane = 2
 title = "Checks and issue"
 title_nl = "Controles en uitgifte"
 
 [[programme.course]]
 code = "LEA-106"
+lane = 2
 title = "Try it live"
 title_nl = "Live proberen"
 
@@ -79,26 +83,31 @@ title_nl = "Elegant ontwerpen I"
 
 [[programme.course]]
 code = "TIN-202"
+lane = 1
 title = "Cabinet and panel building"
 title_nl = "Kast en paneel bouwen"
 
 [[programme.course]]
 code = "TIN-203"
+lane = 1
 title = "The workshop"
 title_nl = "De werkplaats"
 
 [[programme.course]]
 code = "TIN-204"
+lane = 1
 title = "3D and review"
 title_nl = "3D en controle"
 
 [[programme.course]]
 code = "TIN-205"
+lane = 2
 title = "PLC fundamentals"
 title_nl = "PLC: de basis"
 
 [[programme.course]]
 code = "TIN-206"
+lane = 2
 title = "PLC programming with the simulator"
 title_nl = "PLC programmeren met de simulator"
 
@@ -124,21 +133,25 @@ title_nl = "EMC I"
 
 [[programme.course]]
 code = "TIN-211"
+lane = 1
 title = "Fault scenarios"
 title_nl = "Storingsscenario's"
 
 [[programme.course]]
 code = "TIN-212"
+lane = 1
 title = "Documentation craft"
 title_nl = "Documentatie als vak"
 
 [[programme.course]]
 code = "TIN-213"
+lane = 2
 title = "Standards and numbering"
 title_nl = "Normen en nummering"
 
 [[programme.course]]
 code = "TIN-214"
+lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
 
@@ -162,26 +175,31 @@ title_nl = "Machineveiligheid II: berekening"
 
 [[programme.course]]
 code = "ALU-302"
+lane = 1
 title = "Machine safety III: devices and circuits"
 title_nl = "Machineveiligheid III: componenten en schakelingen"
 
 [[programme.course]]
 code = "ALU-303"
+lane = 1
 title = "Drives and safe motion"
 title_nl = "Aandrijvingen en veilige beweging"
 
 [[programme.course]]
 code = "ALU-304"
+lane = 1
 title = "Validation and documentation"
 title_nl = "Validatie en documentatie"
 
 [[programme.course]]
 code = "ALU-305"
+lane = 2
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"
 
 [[programme.course]]
 code = "ALU-306"
+lane = 2
 title = "PLC safety and structure"
 title_nl = "PLC-veiligheid en structuur"
 
@@ -202,26 +220,31 @@ title_nl = "Aandrijvingen en motoren"
 
 [[programme.course]]
 code = "ALU-310"
+lane = 1
 title = "Heat II"
 title_nl = "Warmte II"
 
 [[programme.course]]
 code = "ALU-311"
+lane = 1
 title = "EMC deep dive"
 title_nl = "EMC verdieping"
 
 [[programme.course]]
 code = "ALU-312"
+lane = 2
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
 
 [[programme.course]]
 code = "ALU-313"
+lane = 2
 title = "Retrofit"
 title_nl = "Retrofit"
 
 [[programme.course]]
 code = "ALU-314"
+lane = 2
 title = "Cost-smart design"
 title_nl = "Kostenbewust ontwerpen"
 
@@ -247,21 +270,25 @@ title_nl = "Documentatie en normen II"
 
 [[programme.course]]
 code = "ALU-320"
+lane = 1
 title = "Panel building II"
 title_nl = "Kast bouwen II"
 
 [[programme.course]]
 code = "ALU-321"
+lane = 1
 title = "Energy efficiency II"
 title_nl = "Energie-efficiëntie II"
 
 [[programme.course]]
 code = "ALU-322"
+lane = 1
 title = "Elegant design II"
 title_nl = "Elegant ontwerpen II"
 
 [[programme.course]]
 code = "ALU-323"
+lane = 2
 title = "Fault scenarios II"
 title_nl = "Storingsscenario's II"
 
@@ -290,26 +317,31 @@ title_nl = "Storingsonderzoek"
 
 [[programme.course]]
 code = "KOP-403"
+lane = 1
 title = "Co-design"
 title_nl = "Co-design"
 
 [[programme.course]]
 code = "KOP-404"
+lane = 1
 title = "Whole-site design under constraints"
 title_nl = "Ontwerp van een hele fabriek onder randvoorwaarden"
 
 [[programme.course]]
 code = "KOP-405"
+lane = 1
 title = "Optimisation and trade-offs"
 title_nl = "Optimalisatie en afwegingen"
 
 [[programme.course]]
 code = "KOP-406"
+lane = 2
 title = "Honest numbers"
 title_nl = "Eerlijke getallen"
 
 [[programme.course]]
 code = "KOP-407"
+lane = 2
 title = "Standards judgement"
 title_nl = "Normen beoordelen"
 

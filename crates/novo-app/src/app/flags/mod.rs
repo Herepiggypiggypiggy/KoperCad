@@ -67,6 +67,31 @@ pub(super) struct FlagUi {
     layout_synced: Option<(u64, novo_layout::rules::RuleSet)>,
 }
 
+impl FlagUi {
+    /// A different project was opened: nothing built from the old one stays.
+    /// The caches are keyed by project revision, which two projects can share
+    /// (the starter example and an add-on example both open at the same one), so
+    /// without this the first project's door-swing triangle stayed on the second.
+    pub(super) fn forget_project(&mut self) {
+        self.synced = None;
+        self.layout_synced = None;
+        self.revealed_at = None;
+        self.index.clear();
+        self.open = None;
+        self.group.clear();
+        self.emc_fix = None;
+        for source in [
+            Source::Issues(String::new()),
+            Source::Emc,
+            Source::Safety,
+            Source::Calc,
+            Source::Layout,
+        ] {
+            self.store.replace_source(&source, Vec::new());
+        }
+    }
+}
+
 impl Default for FlagUi {
     fn default() -> Self {
         Self {
