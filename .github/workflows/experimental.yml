@@ -214,6 +214,8 @@ jobs:
           cp dist/BUILD_INFO.txt out/
           printf '{"built":"%s","run":"%s","tree":"%s","inputs":"%s"}\n' "$stamp" "${{ github.run_id }}" "$(git rev-parse HEAD)" "${{ needs.plan.outputs.inputs }}" > out/build-info.json
           (cd dist && 7z a -tzip ../out/novoelectric-experimental-windows.zip . > /dev/null)
+          # The installed launcher replaces itself from these two files (see Update-Launcher).
+          cp scripts/run-latest.ps1 scripts/build-local.ps1 out/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -285,7 +287,8 @@ jobs:
               --title "Experimental (latest, unverified)" --notes "Rolling build of main plus all open pull requests."
           fi
           gh release upload experimental --repo "$REPO" --clobber \
-            out/novoelectric-experimental-windows.zip out/build-info.json
+            out/novoelectric-experimental-windows.zip out/build-info.json \
+            out/run-latest.ps1 out/build-local.ps1
           if [ -f out/canvas-demo.exe ]; then
             gh release upload experimental --repo "$REPO" --clobber out/canvas-demo.exe
           fi
