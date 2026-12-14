@@ -1054,10 +1054,16 @@ impl NovoApp {
                     .map(|p| format!("{} + {}", p.names[0], p.names[1])),
             )
             .collect();
+        // The Live potentials card docks at the right edge: the window opens beside it, not on it.
+        let drive_run_x = if self.wb.live.on {
+            (ctx.content_rect().max.x - 760.0 - 270.0).max(0.0)
+        } else {
+            ctx.content_rect().max.x
+        };
         // Foreground: the marks of the live view (contacts, coil rings) are painted on the Middle
         // layer and must not run through the notes.
         super::panel::dialog(ctx, "Drive run", [560.0, 560.0])
-            .default_pos([ctx.content_rect().max.x, 60.0])
+            .default_pos([drive_run_x, 60.0])
             .order(egui::Order::Foreground)
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
