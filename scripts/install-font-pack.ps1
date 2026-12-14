@@ -58,9 +58,12 @@ foreach ($f in $files) {
     $target = Join-Path $dir $f.Name
     $tmp = "$target.part"
     $pinned = $false
+    $got = $false
     $lastError = ""
     foreach ($url in $f.Urls) {
         Write-Host "Downloading $url"
+        # A half-written file of an earlier failed try or run must never pass for this download.
+        Remove-Item -Force -ErrorAction SilentlyContinue $tmp
         $ok = $false
         # A dropped connection ("closed unexpectedly") is common on company networks: retry with backoff.
         # A 404 is final for that address: go straight to the next one.
@@ -76,9 +79,9 @@ foreach ($f in $files) {
                 Start-Sleep -Seconds $wait
             }
         }
-        if ($ok) { $pinned = ($url -eq $f.Urls[0]); break }
+        if ($ok) { $got = $true; $pinned = ($url -eq $f.Urls[0]); break }
     }
-    if (-not (Test-Path $tmp)) { throw "Could not download $($f.Name) from any address ($($f.Urls -join ', ')). Last error: $lastError. Nothing installed for it. If your network blocks github.com, download the file by hand into $dir." }
+    if (-not $got) { Remove-Item -Force -ErrorAction SilentlyContinue $tmp; throw "Could not download $($f.Name) from any address ($($f.Urls -join ', ')). Last error: $lastError. Nothing installed for it. If your network blocks github.com, download the file by hand into $dir." }
     $len = (Get-Item $tmp).Length
     if ($len -lt $f.MinBytes) { Remove-Item $tmp; throw "$($f.Name) is only $len bytes; not a font. Nothing installed for it." }
     if ($pinned) {
