@@ -5,12 +5,11 @@
 
 pub mod blocks;
 pub mod conveyor;
-pub mod crane;
-pub mod crane_sim;
 pub mod door;
 pub mod emc_demo;
 pub mod filling;
 pub mod hall;
+pub mod hoist_basic;
 pub mod kit;
 pub mod mcc;
 pub mod plc;
@@ -410,25 +409,43 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
         return Cooled::Not;
     };
     let bare = bridge.scenario;
-    if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
-        return Cooled::Not;
-    }
-    // The sweep is a pure function of the scenario and costs seconds per cabinet (a section of
-    // drives: 15 to 45 s in a debug build). Sections with the same parts, and every later build of
-    // the same example in this process (the gates build each example several times), reuse it.
+    // The answer is a pure function of the scenario and costs seconds per cabinet: a fine-grid
+    // solve of the bare box (3 to 4 s on a drive section), and for a hot one a sweep (7 to 12 s).
+    // Sections with the same parts, and every later build of the same example in this process
+    // (the gates build each example several times), reuse it, "no cooling needed" included. The
+    // key leaves out the device ids, which differ from section to section, so CAB2 and CAB3 with
+    // the same parts share one answer.
     use std::sync::{LazyLock, Mutex};
     static MEMO: LazyLock<Mutex<std::collections::HashMap<u64, Cooled>>> =
         LazyLock::new(Default::default);
     let key = {
-        let text = format!("{bare:?}");
+        let mut anonymous = bare.clone();
+        for (i, d) in anonymous.devices.iter_mut().enumerate() {
+            d.id = i as u64;
+        }
+        let text = format!("{anonymous:?}");
         text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
             (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
         }) ^ (text.len() as u64).rotate_left(32)
     };
     if let Some(hit) = MEMO.lock().ok().and_then(|m| m.get(&key).cloned()) {
-        return hit;
+        return match hit {
+            // The pair only adds vents and fans: put them on this cabinet's own scenario, so the
+            // device ids are its own.
+            Cooled::Pair(openings, found) => {
+                let mut own = bare;
+                own.vents = found.vents;
+                own.fans = found.fans;
+                Cooled::Pair(openings, Box::new(own))
+            }
+            other => other,
+        };
     }
-    let result = sweep_for(&bare);
+    let result = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+        Cooled::Not
+    } else {
+        sweep_for(&bare)
+    };
     if let Ok(mut m) = MEMO.lock() {
         m.insert(key, result.clone());
     }

@@ -1,0 +1,31 @@
+@title Crane kit lesson: Learn lists the kit's crane track and a lesson opens the kit's drive hoist example
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# K15 (docs/design/crane-kit.md): a lesson pack of the kit, whose lesson starts from an add-on example
+# (project = "@example:crane-cabinet-vfd-hoist"). Fails on main: no such track, and a lesson cannot start
+# from an add-on example there.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Learn
+wait 6
+key Enter
+wait 15
+scroll 300 500 -900
+wait 4
+expect "Cranes (Crane kit)"
+shot track
+check_layout
+click_text "Cranes (Crane kit)"
+wait 10
+expect "Read a crane with a drive hoist"
+shot lesson-listed
+check_layout
+click_text "Start" Button
+wait 40
+shot lesson-open
+expect "Three drives, one radio"
+check_layout

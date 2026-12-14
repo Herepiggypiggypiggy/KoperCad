@@ -8,11 +8,9 @@ open qa/fixtures/cog-safety-relay.novo
 wait 30
 key shift+l
 wait 30
-# The cog came with the project: the Cogs window asks before it runs.
-shot 0-asked
-expect "Came with this project"
-click_text Allow
-wait 30
+# The cog is one that ships with the program, so it runs without the Allow question.
+shot 0-opened
+expect_not "Came with this project"
 shot 1-rest
 expect "1 lamp lit"
 # The Cogs window shows what the cog senses and does.
@@ -35,14 +33,14 @@ wait 20
 shot 4-held-after-release
 expect "%QX0.0 1"
 # Open channel 1 of the emergency stop: the relay drops out and the red lamp is back.
-click 561 225
+click 522 158
 wait 20
 shot 5-estop-open
 expect "%QX0.0 0"
 expect "%QX0.1 1"
 expect "active = FALSE"
 # Close the channel again: nothing restarts by itself, the start must be pressed again.
-click 561 225
+click 522 158
 wait 20
 shot 6-estop-closed-no-restart
 expect "%QX0.0 0"

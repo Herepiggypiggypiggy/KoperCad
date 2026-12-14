@@ -13,6 +13,9 @@ use novo_view3d::{Overlay, OverlayLines, OverlayMesh, PlateFrame};
 /// What the 3D view shows of the result.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Heat3d {
+    /// The colour map in use (mirrors `novo_theme::heat::map`, set before each
+    /// draw so a change repaints what is cached).
+    pub palette: heat::HeatMap,
     pub slice: bool,
     pub axis: Axis,
     /// Position of the slice plane along its axis, 0 to 1.
@@ -107,6 +110,7 @@ impl Heat3d {
 impl Default for Heat3d {
     fn default() -> Self {
         Heat3d {
+            palette: heat::HeatMap::default(),
             slice: true,
             axis: Axis::Z,
             slice_at: 0.25,
@@ -834,27 +838,11 @@ pub(crate) fn flow_from(snap: &CfdSnapshot, place: Place, extra: &[[f64; 3]]) ->
     out
 }
 
-/// The colour of air at `t` (0 to 1) of the fastest air: still air is a
-/// medium blue, the fastest a saturated lime, through cyan and green (no white
-/// end: it vanished on the light look). It stays
-/// clear of the temperature ramp (purple to yellow) so the two never read as
-/// one scale, and every step is readable on the dark and on the light view.
+/// The colour of air at `t` (0 to 1) of the fastest air, on the map in use
+/// (`novo_theme::heat::HeatMap::speed`): always clear of the temperature scale
+/// so the two never read as one scale.
 pub(crate) fn speed_rgb(t: f32) -> [u8; 3] {
-    const STOPS: [(f32, [f32; 3]); 4] = [
-        (0.0, [60.0, 120.0, 255.0]),
-        (0.4, [20.0, 200.0, 230.0]),
-        (0.75, [60.0, 215.0, 110.0]),
-        (1.0, [205.0, 240.0, 40.0]),
-    ];
-    let t = if t.is_nan() { 0.0 } else { t.clamp(0.0, 1.0) };
-    let k = STOPS
-        .windows(2)
-        .position(|w| t <= w[1].0)
-        .unwrap_or(STOPS.len() - 2);
-    let (a, b) = (STOPS[k], STOPS[k + 1]);
-    let f = (t - a.0) / (b.0 - a.0);
-    let mix = |i: usize| (a.1[i] + (b.1[i] - a.1[i]) * f).round() as u8;
-    [mix(0), mix(1), mix(2)]
+    heat::speed(t)
 }
 
 /// Distance between arrowheads on a line, mm, and the size of one.

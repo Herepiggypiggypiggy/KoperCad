@@ -29,8 +29,7 @@ enum CardAction {
     Hint,
     Predict(usize),
     OpenFinished,
-    ConfirmFinished,
-    CancelFinished,
+    BackToMine,
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -73,7 +72,8 @@ pub(in crate::app) struct Card {
     skip_does_it: bool,
     /// The lesson ships a finished drawing and the learner is at its end.
     pub(in crate::app) can_open_finished: bool,
-    confirm_finished: bool,
+    /// The finished version is on the page and the learner's own drawing is kept.
+    pub(in crate::app) viewing_finished: bool,
     words: Words,
 }
 
@@ -115,7 +115,7 @@ struct Words {
     predict_wrong: String,
     shown: String,
     open_finished: String,
-    finished_confirm: String,
+    back_to_mine: String,
 }
 
 impl NovoApp {
@@ -210,11 +210,16 @@ impl NovoApp {
             Some(CardAction::Predict(choice)) => {
                 let _ = self.learn_predict(choice);
             }
-            Some(CardAction::OpenFinished) => self.learn.confirm_finished = true,
-            Some(CardAction::ConfirmFinished) => {
-                self.learn_open_finished();
+            // A drawing with unsaved changes is asked about first, as for any other
+            // project that replaces it.
+            Some(CardAction::OpenFinished) => {
+                if !self.leave_later(super::super::Leaving::Finished) {
+                    self.learn_open_finished();
+                }
             }
-            Some(CardAction::CancelFinished) => self.learn.confirm_finished = false,
+            Some(CardAction::BackToMine) => {
+                self.learn_back_to_my_work();
+            }
             None => {}
         }
     }
@@ -252,7 +257,7 @@ impl NovoApp {
             predict_wrong: say("predict_wrong"),
             shown: say("challenge_shown"),
             open_finished: say("open_finished"),
-            finished_confirm: say("open_finished_confirm"),
+            back_to_mine: say("back_to_mine"),
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
@@ -334,7 +339,7 @@ impl NovoApp {
                     .catalog
                     .get(&lesson.id)
                     .is_some_and(|e| e.finished.is_some()),
-            confirm_finished: self.learn.confirm_finished,
+            viewing_finished: self.learn.my_work.is_some(),
             words,
         })
     }
@@ -563,23 +568,15 @@ impl NovoApp {
                 action = Some(CardAction::Restart);
             }
         }
-        if card.can_open_finished {
+        if card.viewing_finished {
             ui.add_space(2.0);
-            if card.confirm_finished {
-                ui.label(&card.words.finished_confirm);
-                ui.horizontal(|ui| {
-                    if ui.button(&card.words.open_finished).clicked() {
-                        action = Some(CardAction::ConfirmFinished);
-                    }
-                    if ui.button(&card.words.cancel).clicked() {
-                        action = Some(CardAction::CancelFinished);
-                    }
-                });
-            } else {
-                let button = ui.small_button(&card.words.open_finished);
-                if button.clicked() {
-                    action = Some(CardAction::OpenFinished);
-                }
+            if ui.button(&card.words.back_to_mine).clicked() {
+                action = Some(CardAction::BackToMine);
+            }
+        } else if card.can_open_finished {
+            ui.add_space(2.0);
+            if ui.small_button(&card.words.open_finished).clicked() {
+                action = Some(CardAction::OpenFinished);
             }
         }
         action

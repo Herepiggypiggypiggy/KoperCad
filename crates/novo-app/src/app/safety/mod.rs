@@ -244,6 +244,7 @@ impl NovoApp {
             return;
         };
         win.bound.sync(&project);
+        win.bound.sets.clone_from(&self.wb.addons.safety_sets);
         let mut open = true;
         let mut copy = None;
         let mut export = None;

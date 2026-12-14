@@ -1,0 +1,61 @@
+@title Add-on content: a lesson pack adds a lesson to Learn and a function set adds functions to Safety functions
+@area Add-ons
+# Add-on API 3 content kinds read by the program (docs/design/addons.md). Fixture: qa/fixtures/addons/src/kit-content.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+answer_dialog qa/fixtures/addons/kit-content-0.1.0.kcaddon
+click_text "Install from file..."
+wait 10
+expect "Kit content demo"
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+expect "Kit content demo"
+shot installed
+check_layout
+key Escape
+wait 4
+# The function set is offered in Safety functions.
+key ctrl+k
+wait 6
+text Safety functions
+wait 6
+key Enter
+wait 10
+click_text "From add-on set"
+wait 4
+expect "Hoist demo set"
+expect "Hoist upper limit demo"
+shot set-menu
+check_layout
+click_text "Hoist upper limit demo"
+wait 6
+expect "added from Hoist demo set"
+shot function-added
+check_layout
+key Escape
+wait 4
+# The lesson pack's lesson is listed in Learn, in its own track.
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text Learn
+wait 6
+key Enter
+wait 15
+expect "Kit demo track"
+scroll 300 500 -600
+wait 4
+click_text "Kit demo track"
+wait 10
+expect "Kit demo: a lesson from an add-on"
+shot learn-pack-lesson
+check_layout

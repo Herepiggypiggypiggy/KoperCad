@@ -116,6 +116,12 @@ Limits, all checked at install with a plain message: 200 widgets in a panel (nes
 
 **Versions.** The kinds marked API 2 need `api_version = 2` in the manifest; a layout that uses one under `api_version = 1` is refused ("a rocker needs add-on API 2, but this add-on declares API 1"). This program speaks API 1 to 3. API 3 adds the content kinds `example`, `template`, `lesson-pack`, `cogs-library`, `parts`, `wizard`, `safety-function-set` and `simulation` (a scene and its simulation model, run by the program's engines) for `[[contribute]]` (each file has a required name suffix, see `manifest::CONTENT_KINDS`; the folder of the listed file comes along; design in [crane-kit.md](crane-kit.md)). A program that does not read a kind yet ignores it; the manifest check already refuses a kind under API below 3. A program that only speaks API 1 refuses an API 2 add-on whole ("built for add-on API 2; this KoperCAD speaks API ..., update KoperCAD"), and an unknown kind is refused at install, so an older program never shows half a panel.
 
+### Lesson packs and safety function sets (API 3, read by the program)
+
+**Lesson pack** (`kind = "lesson-pack"`, listed file `lesson-pack.toml`). The folder of that file has the layout of the program's lessons folder: `lesson-pack.toml` (`[pack] id, title, summary`), optional `tracks.toml`, `paths.toml`, `glossary.toml`, and one folder per lesson (`<id>/lesson.toml`, `<id>/project.json`). Learn lists the lessons of every running pack next to the built-in ones, in the pack's own tracks. A pack only adds: a lesson, track, path or glossary word the program (or an earlier pack) already has is refused with a note in the Learn window, a file such as `programmes.toml` or `ui.toml` is not read, and the person's own lessons folder still wins. Turn the add-on off and its lessons leave Learn; progress already made stays in the progress file. Lessons of a pack are checked by the pack's own gate, not by the program's lesson baseline. Code: `novo_addons::AddonSet::content`, `novo_learn::pack::merge`.
+
+**Safety function set** (`kind = "safety-function-set"`, a file ending `.safety-set.toml`). `[set] id, title` and `[[function]]` rows (name, kind estop/protective/other, severity, frequency, avoidance, stop_category, stop_delay_s, reset, latching, feedback, series_devices, test_interval_days, a `requirement` sentence in the author's words, and `[[function.block]]` rows with role, name, category, dc_percent, ccf, channels). It carries structure only: no part data, so B10d and MTTFd still come from the devices the person binds. Check > Safety functions > **From add-on set** adds one row as a new function (name made unique); it is a calculation aid, never a certification. Code: `novo_checks::safety_set`. An add-on whose engine stopped this run (see Details) adds no lessons and no function sets either, like its commands and panels, until it is turned off and on again.
+
 ### Icons
 
 `data/icons.toml` (optional): icons as shape data on the 24 grid (`line`, `poly`, `rect`, `circle`, `arc`), named `<add-on id>.<name>`. Never pixels or SVG. Until lane V0's painter lands the program shows the add-on glyph (a puzzle piece) in their place; nothing else changes.
@@ -174,6 +180,46 @@ Request `{"api":1,"op":"<name>","data":{...}}`, reply `{"ok":true,"data":{...}}`
 - Data files for a `kind` your feature understands: `AddonSet::contributions(kind)` then `AddonSet::read_file(id, path)` (hash checked again on every read).
 - Tests: `crates/novo-addons/tests/` (hostile packages, install flow), `crates/novo-tests/tests/addons_fixtures.rs` (the fixtures and the CLI), `crates/novo-app/src/app/addons_tests.rs` (the window), QA scenarios `qa/scenarios/560-addons-manager.qa` and `561-addons-engine.qa`.
 - Fixtures: sources in `qa/fixtures/addons/src/<name>/`, packed files beside them. Rebuild with `KOPERCAD_REGENERATE=1 cargo test -p novo-tests --test addons_fixtures`.
+
+## Content: templates, wizards and parts (API 3)
+
+Three of the content kinds of API 3 are read by `novo_addons::kit_content` and `novo_parts::addon_rows`. A file that fails its checks is left out and the reason is logged (`add-ons: <name>: <file>: <why>`); the add-on's other rows stay.
+
+| Kind | File | What the program does with it |
+| --- | --- | --- |
+| `template` | `*.template.toml` | A card under the add-on's name in File > Templates and examples (after the program's own), and a Ctrl K row "New from template: ...". It opens one of the add-on's wizards (`wizard = "<id>"`) or runs a generator at once (`generator` and `[template.params]`). |
+| `wizard` | `*.wizard.toml` | A form drawn with the program's UI kit. Field kinds: `number` (unit, min, max, step; a short whole range is drawn as segments), `choice`, `toggle`, `table` (repeating rows with typed columns). A field can be shown only when an earlier answer says so (`visible_if`). The button hands the answers to **one generator the program exposes**; the wizard has no code. |
+| `parts` | `*.parts.toml` | Rows in the parts catalogue, between the starter parts and the user's own file (the user's edits win). **Every `data` value needs a source** (`maker_datasheet`, `typed` or `estimated`) and every row a `provenance`, so no number arrives without its origin. A removed or turned-off add-on leaves no row behind. |
+
+Generators of this program version (`novo_addons::kit_content::generators::GENERATORS`): `generate.crane_project` (`hoist_units` 1 to 4, `hoist_drive`, `travel_drive`: `two_speed` or `frequency`) and `generate.plant_project` (`plant`, `count` 1 to 8, `frequency`, `extra`). A wizard is checked when the add-on is read: every field fills a parameter of its generator, ranges lie inside what the generator accepts, every choice is one the generator knows, `visible_if` names an earlier field. Adding a parameter later is additive (it has a default); a generator the program lacks makes the wizard unavailable instead of half-working. The optional `engine` field of a wizard is reserved for a later sandboxed step; this program refuses a wizard that sets it.
+
+```toml
+# overhead.template.toml
+format = 1
+[template]
+id = "overhead-crane"
+name = "Overhead crane"
+description = "Girder, hoists and radio."
+wizard = "configure"
+keywords = ["crane"]
+
+# configure.wizard.toml
+format = 1
+[wizard]
+id = "configure"
+title = "New crane project"
+generator = "generate.crane_project"
+[[field]]
+id = "units"
+label = "Hoist units"
+kind = "number"
+param = "hoist_units"
+min = 1
+max = 4
+default = 1
+```
+
+Where the person finds it: **File > Templates and examples** (the add-on's own section at the foot of the list), Ctrl K ("New from template: ..."), and for parts the usual part search and pickers. Fixture: `qa/fixtures/addons/src/kit-demo` (rebuild with `KOPERCAD_REGENERATE=1 cargo test -p novo-tests --test addons_fixtures`). Tests: `crates/novo-addons/tests/content.rs`, the unit tests in `kit_content/`, `crates/novo-parts/src/addon_rows.rs`, `crates/novo-app/src/app/addons/tests/content.rs`.
 
 ## Project data
 

@@ -60,14 +60,16 @@ impl NovoApp {
             Leaving::OpenReadOnlyPath(path) => self.open_path_as(&path, true),
             Leaving::RecoverPath(path) => self.recover_path(&path),
             Leaving::OpenPath(path) => self.open_path(&path),
+            Leaving::Finished => {
+                self.learn_open_finished();
+            }
             Leaving::Example => self.open_example(),
             Leaving::EmcExample => self.open_emc_example(),
             Leaving::MccExample => self.open_mcc_example(),
-            Leaving::CraneExample => self.open_crane_example(),
-            Leaving::CraneSimExample => self.open_crane_sim_example(),
             Leaving::PlcExample => self.open_plc_example(),
             Leaving::PumpExample => self.open_pump_example(),
             Leaving::DoorExample => self.open_door_example(),
+            Leaving::HoistBasicExample => self.open_hoist_basic_example(),
             Leaving::ConveyorExample => self.open_conveyor_example(),
             Leaving::FillingExample => self.open_filling_example(),
             Leaving::SiteExample => self.open_site_example(),
@@ -75,11 +77,12 @@ impl NovoApp {
             Leaving::VentilationExample => self.open_ventilation_example(),
             Leaving::WaterExample => self.open_water_example(),
             Leaving::HallExample => self.open_hall_example(),
-            Leaving::CraneTemplate => self.open_crane_options(),
             Leaving::PumpTemplate => self.open_plant_options(template::plants::Plant::PumpStation),
             Leaving::MccTemplate => self.open_plant_options(template::plants::Plant::ControlCentre),
+            Leaving::AddonTemplate(id) => self.open_addon_template(&id),
             Leaving::Practice => self.start_practice(),
             Leaving::Lesson(id) => self.start_lesson_now(&id),
+            Leaving::AddonExample(addon, id) => self.open_addon_example(&addon, &id),
             Leaving::Close => self.close_project(),
             Leaving::Quit => {
                 self.quitting = true;
@@ -529,6 +532,7 @@ impl NovoApp {
     pub(super) fn tick(&mut self, ctx: &egui::Context) {
         self.keep_heat_summary();
         self.poll_pdf_export(ctx);
+        self.poll_example_job(ctx);
         let now = Instant::now();
         if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
             self.view3d.models.observe(depth);

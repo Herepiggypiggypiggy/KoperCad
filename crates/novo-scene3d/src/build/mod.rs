@@ -11,6 +11,7 @@
 mod door_devices;
 #[cfg(test)]
 mod door_devices_tests;
+pub mod lineup;
 pub mod model;
 
 use std::collections::BTreeMap;

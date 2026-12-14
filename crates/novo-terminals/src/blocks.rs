@@ -16,10 +16,17 @@
 //!   [`Block::partial`], so the order is rounded up and the user is told.
 //! - A clamp outside a jumper group, or of a one position article, is one
 //!   block of its own.
+//! - A record built as a bar with several positions (`Terminal.positions`),
+//!   a comb or a stack (`Terminal.block`, a `TerminalBlockDef`) is one block
+//!   by itself, whatever its jumper group: all its pins are one device. Its
+//!   article is the record's own part, else the part of its definition,
+//!   else the strip's.
 //!
 //! Nothing here changes the model: the blocks are derived on demand.
 
-use novo_core::{DeviceId, PartId, Project, TerminalId, Value};
+use novo_core::{
+    BlockShape, DeviceId, PartId, Project, Terminal, TerminalBlockId, TerminalId, Value,
+};
 
 /// The part property that holds the number of positions of the article.
 pub const POSITIONS_KEY: &str = "positions";
@@ -39,6 +46,14 @@ pub struct Block {
     pub positions: u32,
     /// The block has fewer clamps than the article has positions.
     pub partial: bool,
+    /// The shape when the record is built from a definition (or a bar with
+    /// several positions); `None` for ordinary clamps.
+    pub shape: Option<BlockShape>,
+    /// The definition the record uses, if any.
+    pub def: Option<TerminalBlockId>,
+    /// The block is one record that carries all its pins (bar with
+    /// positions, comb, stack); such a block never takes neighbours.
+    pub single: bool,
 }
 
 impl Block {
@@ -80,18 +95,49 @@ pub fn article_positions(project: &Project, part: PartId) -> u32 {
 
 /// The physical blocks of a strip, in strip order.
 pub fn blocks(project: &Project, strip: DeviceId) -> Vec<Block> {
+    let defs = project.block_defs();
     let mut out: Vec<Block> = Vec::new();
-    // The block being filled: still open while the next clamp may join it.
-    let mut open = false;
     let mut last_group: Option<u32> = None;
     for t in project.terminals_of_strip(strip) {
-        let part = crate::terminal_part(project, t.id);
-        let positions = part.map_or(1, |p| article_positions(project, p));
-        let joins = open
-            && t.jumper.is_some()
+        let def = t.block.and_then(|id| defs.iter().find(|d| d.id == id));
+        // The record's own article, else its definition's, else the strip's
+        // default for the kind.
+        let part = t
+            .part
+            .filter(|&p| project.part(p).is_some())
+            .or_else(|| {
+                def.and_then(|d| d.part)
+                    .filter(|&p| project.part(p).is_some())
+            })
+            .or_else(|| crate::terminal_part(project, t.id));
+        let shape = def.map(|d| d.shape);
+        // Bars with several positions, combs and stacks are one device each.
+        let standalone = !(matches!(shape, Some(BlockShape::Chain) | None) && t.positions == 1);
+        if standalone {
+            out.push(Block {
+                strip,
+                terminals: vec![t.id],
+                part,
+                positions: pins_of(t, def),
+                partial: false,
+                shape: shape.or(Some(BlockShape::Bar)),
+                def: t.block,
+                single: true,
+            });
+            last_group = None;
+            continue;
+        }
+        let mut positions = part.map_or(1, |p| article_positions(project, p));
+        if let Some(d) = def.filter(|d| d.shape == BlockShape::Chain) {
+            positions = positions.max(u32::from(d.levels[0].outputs));
+        }
+        let joins = t.jumper.is_some()
             && t.jumper == last_group
             && out.last().is_some_and(|b| {
-                b.part == part && b.positions > 1 && (b.terminals.len() as u32) < b.positions
+                !b.single
+                    && b.part == part
+                    && b.positions > 1
+                    && (b.terminals.len() as u32) < b.positions
             });
         if joins {
             out.last_mut().expect("open block").terminals.push(t.id);
@@ -102,15 +148,26 @@ pub fn blocks(project: &Project, strip: DeviceId) -> Vec<Block> {
                 part,
                 positions,
                 partial: false,
+                shape,
+                def: t.block,
+                single: false,
             });
         }
-        open = true;
         last_group = t.jumper;
     }
     for b in &mut out {
-        b.partial = b.positions > 1 && (b.terminals.len() as u32) < b.positions;
+        b.partial = !b.single && b.positions > 1 && (b.terminals.len() as u32) < b.positions;
     }
     out
+}
+
+/// Pins of a standalone record: its positions for a bar, every pin of the
+/// definition for a comb or stack.
+fn pins_of(t: &Terminal, def: Option<&novo_core::TerminalBlockDef>) -> u32 {
+    match def {
+        Some(d) if matches!(d.shape, BlockShape::Comb | BlockShape::Stack) => d.pin_count() as u32,
+        _ => u32::from(t.positions).max(1),
+    }
 }
 
 /// The block a clamp belongs to.

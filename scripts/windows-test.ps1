@@ -173,7 +173,7 @@ function Stop-App($p) {
 
 # ---- 3. Modes -----------------------------------------------------------------------------------------------
 if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
-    Step 'CLI-01' 'kopercad-cli runs on Windows' { $ErrorActionPreference = 'Continue'; $v = & $Cli --help 2>&1 | Select-Object -First 1; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }; "$v" }
+    Step 'CLI-01' 'kopercad-cli runs on Windows' { $ErrorActionPreference = 'Continue'; $all = @(& $Cli --help 2>&1); $v = $all | Select-Object -First 1; if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }; "$v" }
     Step 'APP-01' 'Starts, names its graphics adapter, closes on request' {
         $prof = Join-Path $Work 'profile-start'
         $env:KOPERCAD_PROFILE_DIR = $prof
@@ -241,6 +241,9 @@ if ($Mode -eq 'Quick' -or $Mode -eq 'Full') {
     if ($Mode -eq 'Quick') {
         $files = Pick @('01-*', '02-workspaces*', '03-menus*', '04-command-search*', '05-*', '08-*', '20-regressions*', '30-heat-cabinet*',
             '*escape*', '*f10*', '620-*', '1149-*', '21041-*', '7395-*', '21501-*', '21504-*', '50-3d-heat*')
+        # 21504 forces display scale 1.25 with a Linux-only variable (WINIT_X11_SCALE_FACTOR); on Windows the
+        # screen's own scale applies, so the scenario can only pass on a 125 % screen.
+        if ($scalePct -ne 125) { $files = @($files | Where-Object { $_ -notlike '*21504-*' }); Say "Quick: skipping 21504 (needs a 125 % screen, this one is $scalePct %)" }
         Say "Quick: $($files.Count) scenario files"
         [void](Run-Qa 'QA-QUICK' 'Curated scenarios at 1366x768 and 1920x1080' $files @('1366x768', '1920x1080') @())
     }

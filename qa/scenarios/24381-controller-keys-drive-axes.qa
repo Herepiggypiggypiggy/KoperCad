@@ -1,0 +1,27 @@
+@title Controller card: with Keyboard on, Space switches Main on and held keys drive bridge, trolley and hoist together
+@area Live
+open qa/fixtures/radio-hoist.novo
+wait 20
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+click_text "Keyboard here"
+wait 10
+key space
+wait 20
+expect_not "Repeat last tool"
+expect "1 lamp lit"
+shot main-on
+key_down up
+key_down right
+key_down w
+wait 20
+shot three-axes-held
+key_up up
+key_up right
+key_up w
+wait 20
+shot axes-released

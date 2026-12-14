@@ -1,0 +1,562 @@
+schema = 1
+id = "gantry-crane"
+name = "Gantry crane cabinet (example)"
+description = "Gantry crane control cabinet: 2-speed hoist with spring brake, a trolley and long travel on two legs (one frequency drive and motor per leg, one radio command for both), 48 V AC control, a radio receiver with two steps per motion, a wind monitor, a skew switch and two rail clamps that stop long travel, a cable reel, over eight pages and a laid-out cabinet. Ratings, parts without a maker and the 400 V / 10 kA supply are planning values to replace with your own. Illustration only: sizing, heat and simulation figures are estimates."
+plant = "=GNT"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+
+[[safety_function]]
+name = "Emergency stop"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+days = 220.0
+hours = 16.0
+cycle_s = 600.0
+route = "pl"
+kind = "estop"
+stop_category = 0
+reset = "manual"
+restart_on_reset = false
+latching = true
+
+[[safety_function.blocks]]
+role = "sensor"
+name = "Emergency stop buttons"
+category = "4"
+dc_percent = 99.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Emergency stop"
+device = "=GNT+CAB-S0"
+basis = "b10d"
+value = 100000.0
+
+[[safety_function.blocks.channel2]]
+name = "Emergency stop"
+device = "=GNT+CAB-S0"
+basis = "b10d"
+value = 100000.0
+
+[[safety_function.blocks]]
+role = "logic"
+name = "Safety relay"
+category = "4"
+dc_percent = 99.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Safety relay"
+device = "=GNT+CAB-K1"
+basis = "mttfd"
+value = 100.0
+
+[[safety_function.blocks.channel2]]
+name = "Safety relay"
+device = "=GNT+CAB-K1"
+basis = "mttfd"
+value = 100.0
+
+[[safety_function.blocks]]
+role = "actuator"
+name = "Main and motion contactors"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Main contactor"
+device = "=GNT+CAB-K0"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function.blocks.channel2]]
+name = "Main contactor"
+device = "=GNT+CAB-K0"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function]]
+name = "Travel end limit"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+days = 220.0
+hours = 16.0
+cycle_s = 600.0
+route = "pl"
+kind = "protective"
+stop_category = 1
+stop_delay_s = 2.0
+reset = "manual"
+restart_on_reset = false
+latching = true
+
+[[safety_function.blocks]]
+role = "sensor"
+name = "Travel end limit switch"
+category = "3"
+dc_percent = 60.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Long travel end limit forward"
+device = "=GNT+FLD-S21"
+basis = "b10d"
+value = 1000000.0
+
+[[safety_function.blocks.channel2]]
+name = "Long travel end limit back"
+device = "=GNT+FLD-S22"
+basis = "b10d"
+value = 1000000.0
+
+[[safety_function.blocks]]
+role = "logic"
+name = "Travel relays"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Forward relay"
+device = "=GNT+CAB-K23"
+basis = "b10d"
+value = 10000000.0
+
+[[safety_function.blocks.channel2]]
+name = "Back relay"
+device = "=GNT+CAB-K24"
+basis = "b10d"
+value = 10000000.0
+
+[[safety_function.blocks]]
+role = "actuator"
+name = "Travel contactors"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Leg A contactor"
+device = "=GNT+CAB-K21"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function.blocks.channel2]]
+name = "Leg B contactor"
+device = "=GNT+CAB-K29"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function]]
+name = "Radio loss"
+severity = "S2"
+frequency = "F2"
+avoidance = "P1"
+days = 220.0
+hours = 16.0
+cycle_s = 600.0
+route = "pl"
+kind = "protective"
+stop_category = 0
+reset = "auto"
+restart_on_reset = false
+latching = true
+
+[[safety_function.blocks]]
+role = "sensor"
+name = "Radio receiver safety output"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Radio receiver"
+device = "=GNT+CAB-A1"
+basis = "mttfd"
+value = 50.0
+
+[[safety_function.blocks.channel2]]
+name = "Radio receiver"
+device = "=GNT+CAB-A1"
+basis = "mttfd"
+value = 50.0
+
+[[safety_function.blocks]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Safety relay"
+device = "=GNT+CAB-K1"
+basis = "mttfd"
+value = 100.0
+
+[[safety_function.blocks.channel2]]
+name = "Safety relay"
+device = "=GNT+CAB-K1"
+basis = "mttfd"
+value = 100.0
+
+[[safety_function.blocks]]
+role = "actuator"
+name = "Motion contactors"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Main contactor"
+device = "=GNT+CAB-K0"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function.blocks.channel2]]
+name = "Main contactor"
+device = "=GNT+CAB-K0"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function]]
+name = "Wind and skew stop (long travel, not in the kit set)"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+days = 220.0
+hours = 16.0
+cycle_s = 600.0
+route = "pl"
+kind = "protective"
+stop_category = 0
+reset = "auto"
+restart_on_reset = false
+latching = true
+
+[[safety_function.blocks]]
+role = "sensor"
+name = "Wind switch and skew switch"
+category = "3"
+dc_percent = 60.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Wind switch"
+device = "=GNT+FLD-B2"
+basis = "b10d"
+value = 1000000.0
+
+[[safety_function.blocks.channel2]]
+name = "Skew switch"
+device = "=GNT+FLD-S31"
+basis = "b10d"
+value = 1000000.0
+
+[[safety_function.blocks]]
+role = "logic"
+name = "Wind relay"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Wind relay"
+device = "=GNT+CAB-K31"
+basis = "b10d"
+value = 10000000.0
+
+[[safety_function.blocks.channel2]]
+name = "Wind relay"
+device = "=GNT+CAB-K31"
+basis = "b10d"
+value = 10000000.0
+
+[[safety_function.blocks]]
+role = "actuator"
+name = "Leg contactors"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+
+[[safety_function.blocks.channel1]]
+name = "Leg A contactor"
+device = "=GNT+CAB-K21"
+basis = "b10d"
+value = 1300000.0
+
+[[safety_function.blocks.channel2]]
+name = "Leg B contactor"
+device = "=GNT+CAB-K29"
+basis = "b10d"
+value = 1300000.0
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "L1.1"
+kind = "line"
+
+[[potential]]
+name = "L2.1"
+kind = "line"
+
+[[potential]]
+name = "L3.1"
+kind = "line"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "48V"
+kind = "line"
+
+[[potential]]
+name = "0V48"
+kind = "neutral"
+
+[[potential]]
+name = "HU"
+kind = "signal"
+
+[[potential]]
+name = "HV"
+kind = "signal"
+
+[[potential]]
+name = "HW"
+kind = "signal"
+
+[[potential]]
+name = "M1U"
+kind = "signal"
+
+[[potential]]
+name = "M1V"
+kind = "signal"
+
+[[potential]]
+name = "M1W"
+kind = "signal"
+
+[[potential]]
+name = "24V.U21"
+kind = "dc_positive"
+
+[[potential]]
+name = "24V.U22"
+kind = "dc_positive"
+
+[[potential]]
+name = "=GNT+CAB-T1:L+"
+kind = "line"
+
+[[potential]]
+name = "=GNT+CAB-T1:L-"
+kind = "neutral"
+
+[[potential]]
+name = "=GNT+CAB-G2:+"
+kind = "dc_positive"
+
+[[potential]]
+name = "=GNT+CAB-G2:-"
+kind = "dc_negative"
+
+[[potential]]
+name = "U"
+kind = "line"
+
+[[potential]]
+name = "V"
+kind = "line"
+
+[[potential]]
+name = "W"
+kind = "line"
+
+[[potential]]
+name = "U21:FWD"
+kind = "signal"
+
+[[potential]]
+name = "U21:REV"
+kind = "signal"
+
+[[potential]]
+name = "U21:FAST"
+kind = "signal"
+
+[[potential]]
+name = "U22:FWD"
+kind = "signal"
+
+[[potential]]
+name = "U22:REV"
+kind = "signal"
+
+[[potential]]
+name = "U22:FAST"
+kind = "signal"
+
+[[page]]
+name = "1"
+title = "Supply, main contactor and 48 V"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "2"
+title = "Hoist: two-speed motor and brake"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "3"
+title = "Travel: long travel legs A and B, trolley"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "4"
+title = "Control 48 V: hoist"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "5"
+title = "Control 48 V: long travel and trolley relays"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "6"
+title = "Drive commands"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "7"
+title = "Wind monitor"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "8"
+title = "Rail clamps and cable reel"
+structure = "=GNT+CAB"
+
+[[strip]]
+tag = "=GNT+CAB-X4"
+blocks = 2
+
+[[strip]]
+tag = "=GNT+CAB-X0"
+blocks = 4
+
+[[strip]]
+tag = "=GNT+CAB-X11"
+blocks = 14
+
+[[strip]]
+tag = "=GNT+CAB-X2"
+blocks = 17
+
+[[strip]]
+tag = "=GNT+CAB-X3"
+blocks = 9
+
+[properties]
+"cog:safety-relay-2ch.cog.toml" = '''
+# For the built-in "Safety relay, 2-channel" symbol: two input channels, a monitored start on S34.
+[behavior]
+kind = "plc_program"
+program = "safety-relay-2ch.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["S11", "S12"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["S21", "S22"]] }
+"%IX0.3" = { sense = "powered", terminals = ["S34", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"], ["23", "24"], ["33", "34"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["41", "42"]], rest = "closed" }
+'''
+"cog:safety-relay-2ch.cog.toml:st" = '''
+(* Two-channel safety relay with monitored start on S34. Simulation aid, not a safety function. *)
+PROGRAM SafetyRelay2ch
+VAR
+    supply_ok   AT %IX0.0 : BOOL;
+    channel_1   AT %IX0.1 : BOOL;
+    channel_2   AT %IX0.2 : BOOL;
+    start_input AT %IX0.3 : BOOL;
+    safety_on   AT %QX0.0 : BOOL;
+    monitor_on  AT %QX0.1 : BOOL;
+    ready       : BOOL;
+    armed       : BOOL := FALSE;
+    active      : BOOL := FALSE;
+END_VAR
+
+ready := supply_ok AND channel_1 AND channel_2;
+
+IF NOT ready THEN
+    active := FALSE;
+ELSIF armed AND start_input THEN
+    active := TRUE;
+END_IF;
+
+armed := ready AND NOT start_input;
+
+safety_on := active;
+monitor_on := NOT active;
+END_PROGRAM
+'''
+"cog:phase-monitor-relay.cog.toml" = '''
+# For the built-in "Phase monitoring relay": the changeover 15-18 / 15-16 follows the supply.
+# Healthy after both phase pairs were present for `settle` seconds; a phase failure drops it at once.
+[behavior]
+kind = "plc_program"
+program = "phase-monitor-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["L1", "L2"] }
+"%IX0.1" = { sense = "powered", terminals = ["L2", "L3"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["15", "18"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["15", "16"]], rest = "closed" }
+
+[behavior.params]
+settle = 1
+'''
+"cog:phase-monitor-relay.cog.toml:st" = '''
+(* Phase monitoring relay: healthy after all phases were present for `settle` seconds. *)
+PROGRAM PhaseMonitorRelay
+VAR
+    l1_l2   AT %IX0.0 : BOOL;
+    l2_l3   AT %IX0.1 : BOOL;
+    healthy AT %QX0.0 : BOOL;
+    fault   AT %QX0.1 : BOOL;
+    settle  : TIME := T#1s;
+    all_ok  : BOOL;
+    timer   : TON;
+END_VAR
+
+all_ok := l1_l2 AND l2_l3;
+timer(IN := all_ok, PT := settle);
+healthy := timer.Q;
+fault := NOT timer.Q;
+END_PROGRAM
+'''
+

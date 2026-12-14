@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 42] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -108,6 +108,32 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 36] = [
     ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
     ("load_inertia_kgm2", "Load inertia", "kg m2", "0.5"),
     ("changeover_ms", "Star-delta changeover time", "ms", "80"),
+    (
+        "changeover_type",
+        "Star-delta transition",
+        "open closed",
+        "closed",
+    ),
+    (
+        "transition_resistor_pu",
+        "Transition resistors",
+        "x Z locked",
+        "0.5",
+    ),
+    ("starts_per_hour", "Starts per hour", "1/h", "10"),
+    (
+        "cyclic_duration_pct",
+        "Running share of the cycle",
+        "%",
+        "50",
+    ),
+    ("thermal_class", "Insulation thermal class", "B F H", "F"),
+    (
+        "max_starts_per_hour",
+        "Starts per hour allowed (plate)",
+        "1/h",
+        "20",
+    ),
     // The maker's pair tables and the settings of an electronic trip unit
     // (Check > Protection > Map reads them).
     ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
@@ -167,7 +193,13 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "locked_torque_ratio"
         | "load_torque_ratio"
         | "load_inertia_kgm2"
-        | "changeover_ms" => letter.starts_with('M'),
+        | "changeover_ms"
+        | "changeover_type"
+        | "transition_resistor_pu"
+        | "starts_per_hour"
+        | "cyclic_duration_pct"
+        | "thermal_class"
+        | "max_starts_per_hour" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -232,6 +264,12 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             None => Err(format!(
                 "\"{text}\" is not a starting method: use dol, star-delta, autotransformer, soft or drive"
             )),
+        };
+    }
+    if key == "thermal_class" {
+        return match novo_checks::calc::start_heat::ThermalClass::parse(text) {
+            Some(c) => Ok(Some(Value::Text(c.label().to_owned()))),
+            None => Err(format!("\"{text}\" is not a thermal class: use B, F or H")),
         };
     }
     if key == "selectivity_pairs" || key == "backup_pairs" {
@@ -877,6 +915,7 @@ to see where it is drawn, its part and its properties.",
         let is_text = novo_machine::spec::KEYS
             .iter()
             .chain(novo_machine::travel_spec::KEYS)
+            .chain(novo_machine::travel_spec::SLEW_KEYS)
             .chain(novo_machine::drive_hoist_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::PAIR_KEYS)
@@ -1125,6 +1164,7 @@ fn inspector_body(
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
+    slew_section(ui, info, actions);
     drive_hoist_section(ui, info, actions);
     closed_winch_section(ui, info, actions);
     closed_pair_section(ui, info, actions);
@@ -1590,6 +1630,29 @@ fn travel_drive_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<
             help: "Moving mass turns the motor into a travel axis behind a frequency drive. \
                    Blank rows use generic values, not a manufacturer's data. Run it: \
                    Simulate > Drive run.",
+        },
+    );
+}
+
+/// The "Slew drive" section of a motor: the rotational numbers of a jib or column crane (inertia
+/// about the slew axis, ring radius, bearing friction, wind torque, end limits as angles). The
+/// drive, motor, brake and input rows are the Travel drive rows above; they turn the load into the
+/// equivalent travel axis at the slew ring, see `novo_machine::travel_spec::slew_overlay`.
+fn slew_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    spec_section(
+        ui,
+        info,
+        actions,
+        SpecSection {
+            id: "inspector_slew_drive",
+            title: "Slew drive",
+            keys: novo_machine::travel_spec::SLEW_KEYS,
+            marker: novo_machine::travel_spec::SLEW_KEY,
+            summary: "slew",
+            comma_note: "A comma is a decimal comma: 1,5 means 1.5. A comma before three digits (5,000) is refused: type 5000.",
+            help: "Slewing inertia turns the motor into a slewing axis: the Travel drive rows give \
+                   the drive, motor and brake (gearbox ratio motor to pinion, wheel radius is the \
+                   pinion pitch radius). Run it: Simulate > Drive run.",
         },
     );
 }
@@ -2361,6 +2424,12 @@ mod start_input_tests {
             "load_torque_ratio",
             "load_inertia_kgm2",
             "changeover_ms",
+            "changeover_type",
+            "transition_resistor_pu",
+            "starts_per_hour",
+            "cyclic_duration_pct",
+            "thermal_class",
+            "max_starts_per_hour",
         ] {
             assert!(input_applies(key, "M", false), "{key}");
             assert!(!input_applies(key, "Q", true), "{key}");

@@ -26,18 +26,6 @@ pub(crate) const GALLERY: &[Entry] = &[
         build: super::mcc::build_mcc_example,
     },
     Entry {
-        action: Action::OpenCraneExample,
-        name: super::crane::CRANE_EXAMPLE_NAME,
-        cabinet: "+CAB",
-        build: super::crane::build_crane_example,
-    },
-    Entry {
-        action: Action::OpenCraneSimExample,
-        name: super::crane_sim::CRANE_SIM_EXAMPLE_NAME,
-        cabinet: "+CAB",
-        build: super::crane_sim::build_crane_sim_example,
-    },
-    Entry {
         action: Action::OpenPlcExample,
         name: super::plc::PLC_EXAMPLE_NAME,
         cabinet: "+CAB",
@@ -54,6 +42,12 @@ pub(crate) const GALLERY: &[Entry] = &[
         name: super::door::DOOR_EXAMPLE_NAME,
         cabinet: "+CAB",
         build: super::door::build_door_example,
+    },
+    Entry {
+        action: Action::OpenHoistBasicExample,
+        name: super::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::hoist_basic::build_hoist_basic_example,
     },
     Entry {
         action: Action::OpenConveyorExample,

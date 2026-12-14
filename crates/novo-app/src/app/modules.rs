@@ -126,6 +126,7 @@ mod symbol_folder;
 mod symbol_preview;
 mod system_open;
 mod template;
+mod terminal_configurator;
 mod terminal_edit;
 mod terminals;
 #[cfg(test)]
@@ -205,6 +206,8 @@ mod scale_tests;
 #[cfg(test)]
 mod small_window_tests;
 mod state;
+#[cfg(test)]
+mod toast_open_folder_tests;
 #[cfg(test)]
 mod ui_gaps_tests;
 #[cfg(test)]

@@ -562,6 +562,20 @@ pub(crate) enum Export {
         #[arg(long, value_name = "TAG")]
         enclosure: Option<String>,
     },
+    /// The cabinet as a binary glTF (`.glb`, metres) for web viewers and
+    /// 3D tools: housing, plate, rails, ducts, devices, door and wires as
+    /// the 3D view shows them.
+    Glb {
+        file: PathBuf,
+        /// Output: a `.glb` file for one enclosure, otherwise a directory
+        /// that gets one `<tag>.glb` per enclosure.
+        #[arg(short, long)]
+        output: PathBuf,
+        /// Only this enclosure (its tag, e.g. `+CAB1`); all with a mounting
+        /// plate when left out.
+        #[arg(long, value_name = "TAG")]
+        enclosure: Option<String>,
+    },
     /// The plant (structure, devices, terminals, cables, nets) as
     /// AutomationML (IEC 62714, CAEX 2.15).
     Aml {

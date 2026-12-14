@@ -4,8 +4,9 @@
 use std::collections::HashMap;
 
 use novo_core::{
-    DeviceId, DeviceKind, JoinLink, ModelError, PartId, Project, Result, SameName, SymbolInstance,
-    SymbolRole, Terminal, TerminalId, TerminalKind, TerminalRules, Tx, natural_cmp,
+    BlockLevel, BlockShape, DeviceId, DeviceKind, JoinLink, ModelError, PartId, Project, Result,
+    SameName, SymbolInstance, SymbolRole, Terminal, TerminalBlockId, TerminalId, TerminalKind,
+    TerminalRules, Tx, natural_cmp,
 };
 
 use crate::geometry::redraw;
@@ -26,6 +27,83 @@ pub struct Build {
     pub link: JoinLink,
 }
 
+/// The block a strip row is built as: a bar with N pins, a chain, a comb
+/// or a stack of levels. Electrically it is still the netlist's one node
+/// per level; this says how the physical block looks and what it holds.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlockInfo {
+    pub id: TerminalBlockId,
+    pub name: String,
+    pub shape: BlockShape,
+    /// Clamps on the record's bar (bar and chain), 1 otherwise.
+    pub positions: u8,
+    pub levels: Vec<BlockLevel>,
+    /// Physical pins of the whole block, counting every level.
+    pub pins: usize,
+    /// Pin names per level, in drawing order: `1a`, `L2.c`, or the clamp
+    /// numbers of a chain (the symbols lane's contract, `novo_symbols::terminal_block`).
+    pub pin_names: Vec<LevelPinNames>,
+    /// One plain line, e.g. `Comb: 1 in, 7 out (a to g)`.
+    pub label: String,
+}
+
+/// The article block a clamp is one of (consecutive clamps of one jumper
+/// group and one article, counted as one physical block by the reports).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhysicalBlock {
+    /// `1-3` for the first and last clamp of the block.
+    pub designation: String,
+    /// Clamps of the strip that sit in the block.
+    pub clamps: usize,
+    /// Positions of the article.
+    pub positions: u32,
+    /// Fewer clamps than positions: the order is rounded up.
+    pub partial: bool,
+}
+
+/// The pin names of one level of a block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LevelPinNames {
+    /// The feed pin; empty for a chain, which has none.
+    pub feed: String,
+    pub outputs: Vec<String>,
+}
+
+/// Pin names of a block as built on a record with `positions` clamps, from
+/// the symbols' contract (`novo_symbols::terminal_block::level_pins`): the
+/// feed is the level prefix, outputs are `1a` or `L2.c`, and a chain has no
+/// feed, only clamp numbers. A bar takes its pins from the record's
+/// positions, a chain too.
+pub fn block_pin_names(def: &novo_core::TerminalBlockDef, positions: u8) -> Vec<LevelPinNames> {
+    use novo_symbols::terminal_block as sym;
+    let shape = match def.shape {
+        BlockShape::Bar => sym::BlockShape::Bar,
+        BlockShape::Chain => sym::BlockShape::Chain,
+        BlockShape::Comb => sym::BlockShape::Comb,
+        BlockShape::Stack => sym::BlockShape::Stack,
+    };
+    def.levels
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            let outputs = match def.shape {
+                BlockShape::Bar | BlockShape::Chain => positions.max(1),
+                _ => l.outputs,
+            };
+            let spec = sym::LevelSpec {
+                label: l.label.clone(),
+                outputs: outputs.clamp(1, sym::MAX_OUTPUTS),
+                colour: l.colour,
+            };
+            let pins = sym::level_pins(shape, &spec, i);
+            LevelPinNames {
+                feed: pins.feed,
+                outputs: pins.outputs,
+            }
+        })
+        .collect()
+}
+
 /// One row of the strip editor: one terminal as it is built.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Row {
@@ -41,6 +119,12 @@ pub struct Row {
     /// Drawings on pages, in page order.
     pub occurrences: Vec<Occurrence>,
     pub build: Build,
+    /// The multi-position block, when the terminal is built as one. A block
+    /// is one physical device and one row, however many pins it has.
+    pub block: Option<BlockInfo>,
+    /// The multi-position article this clamp is bought in, when it is one
+    /// of several clamps of a block.
+    pub physical: Option<PhysicalBlock>,
 }
 
 impl Row {
@@ -100,7 +184,12 @@ pub fn strips(project: &Project) -> Vec<DeviceId> {
     strips.into_iter().map(|(_, id)| id).collect()
 }
 
-fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
+fn row(
+    project: &Project,
+    rules: TerminalRules,
+    group: &[&Terminal],
+    physical: &HashMap<TerminalId, PhysicalBlock>,
+) -> Row {
     let first = group[0];
     let occurrences: Vec<Occurrence> = group
         .iter()
@@ -111,6 +200,8 @@ fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
     } else {
         occurrences.iter().map(Occurrence::clamps).sum()
     };
+    let block = block_info(project, first);
+    let physical = physical.get(&first.id).cloned();
     Row {
         name: first.name.clone(),
         level: first.level,
@@ -124,7 +215,25 @@ fn row(project: &Project, rules: TerminalRules, group: &[&Terminal]) -> Row {
             links: clamps.saturating_sub(1),
             link: rules.join_link,
         },
+        block,
+        physical,
     }
+}
+
+/// The block of a terminal record, when its definition still exists. A
+/// record that points at a missing definition shows as an ordinary terminal.
+pub fn block_info(project: &Project, t: &Terminal) -> Option<BlockInfo> {
+    let def = project.block_def(t.block?)?;
+    Some(BlockInfo {
+        id: def.id,
+        positions: t.positions.max(1),
+        pins: def.pin_count(),
+        pin_names: block_pin_names(&def, t.positions.max(1)),
+        label: strings::block_label(&def, t.positions.max(1)),
+        name: def.name,
+        shape: def.shape,
+        levels: def.levels,
+    })
 }
 
 /// The strip editor rows of a strip. Under the Join rule, records that
@@ -151,13 +260,32 @@ pub fn strip_view(project: &Project, strip: DeviceId) -> StripView {
             }
         }
     }
+    let mut physical: HashMap<TerminalId, PhysicalBlock> = HashMap::new();
+    for b in crate::blocks::blocks(project, strip) {
+        // A record that is a block by itself (bar, comb, stack) shows its own
+        // block, not a run of clamps.
+        if !b.single && b.positions > 1 {
+            let info = PhysicalBlock {
+                designation: b.designation(project),
+                clamps: b.terminals.len(),
+                positions: b.positions,
+                partial: b.partial,
+            };
+            for t in &b.terminals {
+                physical.insert(*t, info.clone());
+            }
+        }
+    }
     StripView {
         strip,
         tag: project
             .device(strip)
             .map(|d| d.tag.to_string())
             .unwrap_or_default(),
-        rows: groups.iter().map(|g| row(project, rules, g)).collect(),
+        rows: groups
+            .iter()
+            .map(|g| row(project, rules, g, &physical))
+            .collect(),
     }
 }
 
@@ -183,7 +311,7 @@ pub fn explain(project: &Project, terminal: TerminalId) -> Vec<String> {
     } else {
         vec![t]
     };
-    let row = row(project, rules, &group);
+    let row = row(project, rules, &group, &HashMap::new());
     let page_name = |o: &Occurrence| {
         project
             .page(o.page)

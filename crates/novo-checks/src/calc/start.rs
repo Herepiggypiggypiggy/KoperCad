@@ -193,6 +193,8 @@ pub enum Fault {
     Heat,
     /// The star-delta changeover spike pulls the busbar down too far.
     Spike,
+    /// The stated starts per hour heat the winding beyond its thermal class (or the plate value).
+    Starts,
 }
 
 /// One method judged.
@@ -225,6 +227,8 @@ pub struct Outcome {
     pub run: Option<super::start_time::Run>,
     /// The star-delta changeover spike, filled in by the reader.
     pub spike: Option<super::start_time::Spike>,
+    /// The winding temperature of repeated starts ([`super::start_heat`]), filled in by the reader.
+    pub heating: Option<super::start_heat::Heating>,
 }
 
 /// A point behind the busbar: its voltage while the motor starts.
@@ -411,6 +415,7 @@ pub fn evaluate(
         current_a: (current.re, current.im),
         run: None,
         spike: None,
+        heating: None,
     })
 }
 

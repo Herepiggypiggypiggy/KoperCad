@@ -222,11 +222,7 @@ fn worst(p: &Project, ids: &[StructureId], one: impl Fn(StructureId) -> Cell) ->
 fn cabinet(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
     let mut cell = cabinet_cell(spec, p);
     // The example's own words on why a warning stays (examples/<id>/cabinet.toml, `note`).
-    let file = roots
-        .repo
-        .join("examples")
-        .join(spec.id)
-        .join("cabinet.toml");
+    let file = spec.folder(roots).join("cabinet.toml");
     if cell.status != Status::Done
         && let Ok(text) = std::fs::read_to_string(&file)
         && let Ok(c) = toml::from_str::<crate::spec::CabinetFile>(&text)
@@ -316,11 +312,7 @@ fn sim(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
     use novo_sim::PoleState;
     let net = p.netlist();
     let _ = novo_sim::solve(p, &net, &PoleState::all_open());
-    let dir = roots
-        .repo
-        .join("examples")
-        .join(spec.id)
-        .join("walkthroughs");
+    let dir = spec.folder(roots).join("walkthroughs");
     let mut files: Vec<_> = std::fs::read_dir(&dir)
         .map(|d| {
             d.filter_map(Result::ok)
@@ -427,18 +419,17 @@ fn outputs(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
 }
 
 fn docs(spec: &ExampleSpec, roots: &Roots) -> Cell {
-    let readme = roots
-        .repo
-        .join("examples")
-        .join(spec.id)
-        .join("README.md")
-        .exists();
-    let entry = spec.command.is_some();
+    let readme = spec.folder(roots).join("README.md").exists();
+    // An example an add-on carries has its Start centre card from the add-on (kit example cards).
+    let entry = spec.command.is_some() || spec.dir.is_some();
     let detail = format!(
         "README {}, Start centre entry {}",
         if readme { "yes" } else { "no" },
-        spec.command
-            .map_or("no".to_owned(), |c| format!("yes ({c})"))
+        match (spec.command, &spec.dir) {
+            (Some(c), _) => format!("yes ({c})"),
+            (None, Some(_)) => "yes (add-on card)".to_owned(),
+            (None, None) => "no".to_owned(),
+        }
     );
     match (readme, entry) {
         (true, true) => Cell::new(Status::Done, detail),

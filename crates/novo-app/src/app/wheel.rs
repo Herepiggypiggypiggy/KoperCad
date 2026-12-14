@@ -29,6 +29,10 @@ const DWELL: f64 = 0.3;
 /// What a wedge puts down: the library key and the short name drawn.
 type Item = (&'static str, &'static str);
 
+/// The last item of the Terminal wedge: it opens the custom terminal
+/// configurator instead of placing a symbol. It is never reordered.
+pub(super) const CUSTOM_TERMINAL: Item = ("@custom_terminal", "Custom");
+
 /// The categories are fixed so muscle memory forms; the items inside
 /// follow use. The centre of the wheel (Other…) opens the place surface.
 const CATEGORIES: [(&str, &[Item]); 5] = [
@@ -193,32 +197,13 @@ impl NovoApp {
         ctx.request_repaint_after(std::time::Duration::from_secs_f64(HOLD));
     }
 
-    /// A fresh press of the place key while only the wheel is up. Looked at,
-    /// not taken: the wheel reads its own keys.
-    pub(super) fn wheel_place_press(&self, ctx: &egui::Context) -> bool {
-        if self.wb.pointer.wheel.is_none() || self.modal_open_but_wheel() {
-            return false;
+    /// The wheel and the place menu are never open together: the wheel
+    /// wins. Whatever opened the menu (a repeat Windows delivers as a fresh
+    /// press, the rail, the palette) it is closed while the wheel is up.
+    pub(super) fn keep_wheel_and_place_menu_apart(&mut self) {
+        if self.wb.pointer.wheel.is_some() && self.wb.field.is_place_open() {
+            self.wb.field.close();
         }
-        ctx.input(|i| {
-            i.events.iter().any(|e| {
-                let egui::Event::Key {
-                    key,
-                    pressed: true,
-                    repeat: false,
-                    modifiers,
-                    ..
-                } = e
-                else {
-                    return false;
-                };
-                crate::keys::chord_of(*key, *modifiers).is_some_and(|c| {
-                    self.wb
-                        .keymap
-                        .resolve(c, novo_workflow::keymap::Focus::Canvas)
-                        == Some("tool.place")
-                })
-            })
-        })
     }
 
     pub(super) fn place_hold_tick(&mut self, ctx: &egui::Context) {
@@ -313,6 +298,9 @@ impl NovoApp {
             })
             .collect();
         items.sort_by_key(|(key, _)| std::cmp::Reverse(used(key)));
+        if sector == 0 {
+            items.push(CUSTOM_TERMINAL);
+        }
         items
     }
 
@@ -419,6 +407,10 @@ impl NovoApp {
             && let Some(&(key, _)) = items.get(j)
         {
             self.wb.pointer.wheel = None;
+            if key == CUSTOM_TERMINAL.0 {
+                self.run_command(ctx, "terminal.custom", None);
+                return;
+            }
             if let Some(view) = self.canvas.schematic() {
                 // The catalog's pack (the project's drawing standard) says
                 // which twin of the item is placed.

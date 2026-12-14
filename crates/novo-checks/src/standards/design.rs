@@ -216,6 +216,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WrongTerminalBlock,
             ProblemKind::UnnamedTerminal,
             ProblemKind::DuplicatePin,
+            ProblemKind::EntryPointName,
             ProblemKind::UnwiredTerminal,
             ProblemKind::PlugPinOneSided,
             ProblemKind::PlugPins,

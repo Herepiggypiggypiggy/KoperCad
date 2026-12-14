@@ -64,7 +64,24 @@ pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
 }
 
-/// A copy runs when it is the one in the person's own cogs folder or they allowed it.
+/// True when the copy is byte for byte one of the cogs that ship with the program (the shipped
+/// examples carry these), so it needs no allowance. Any other text, however similar, does.
+fn is_shipped(cog: &Cog) -> bool {
+    use sha2::{Digest, Sha256};
+    // Line ends do not matter: a Windows checkout may turn the shipped texts into CRLF.
+    let id = |toml: &str, st: &str| -> String {
+        let mut h = Sha256::new();
+        h.update(toml.replace("\r\n", "\n").as_bytes());
+        h.update([0u8]);
+        h.update(st.replace("\r\n", "\n").as_bytes());
+        h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    };
+    let this = id(&cog.toml, &cog.st);
+    EXAMPLES.iter().any(|(_, _, toml, st)| id(toml, st) == this)
+}
+
+/// A copy runs when it is the one in the person's own cogs folder, it ships with the program,
+/// or they allowed it.
 fn trusted(
     library: &[(String, Result<Cog, CogError>)],
     allowed: &std::collections::BTreeSet<String>,
@@ -72,6 +89,7 @@ fn trusted(
     cog: &Cog,
 ) -> bool {
     allowed.contains(&trust_id(cog))
+        || is_shipped(cog)
         || library
             .iter()
             .any(|(n, r)| n == file && r.as_ref().is_ok_and(|c| trust_id(c) == trust_id(cog)))
@@ -347,6 +365,43 @@ impl NovoApp {
         self.wb.live.cogs.reload();
     }
 
+    /// Adds the cogs of the running add-ons to the library folder. A cog that is already there
+    /// stays as it is. They come with the usual Allow step, like any cog that is not shipped.
+    fn cogs_add_from_addons(&mut self) {
+        let Some(folder) = cog_folder() else {
+            self.wb.live.cogs.note = "No folder for cogs on this computer".into();
+            return;
+        };
+        let (mut written, mut kept) = (0, 0);
+        let mut names: Vec<String> = Vec::new();
+        for c in self.wb.addons.cogs.clone() {
+            if !names.contains(&c.addon_name) {
+                names.push(c.addon_name.clone());
+            }
+            if folder.join(&c.file).exists() {
+                kept += 1;
+            } else if let Ok(cog) = Cog::from_texts(&c.file, &c.toml, &c.st) {
+                match write_cog(&folder, &cog) {
+                    Ok(()) => written += 1,
+                    Err(e) => {
+                        self.wb.live.cogs.note = clean(&format!("{}: {e}", c.file));
+                        return;
+                    }
+                }
+            }
+        }
+        let noun = if written == 1 { "cog" } else { "cogs" };
+        self.wb.live.cogs.note = if kept == 0 {
+            format!("{written} {noun} added from {}", names.join(", "))
+        } else {
+            format!(
+                "{written} {noun} added from {}, {kept} already there",
+                names.join(", ")
+            )
+        };
+        self.wb.live.cogs.reload();
+    }
+
     /// Picks a `.cog.toml` and copies it with its program into the library.
     fn cogs_import(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -456,6 +511,8 @@ impl NovoApp {
         let live_on = self.wb.live.on;
         let mut open = true;
         let mut do_examples = false;
+        let mut do_addon_cogs = false;
+        let addon_cog_count = self.wb.addons.cogs.len();
         let mut do_import = false;
         let mut do_folder = false;
         let mut do_live = false;
@@ -486,6 +543,14 @@ impl NovoApp {
                         }
                         if ui.button("Add examples").clicked() {
                             do_examples = true;
+                        }
+                        if addon_cog_count > 0
+                            && ui
+                                .button("Add from add-ons")
+                                .on_hover_text("Copies the cogs of your add-ons into the library")
+                                .clicked()
+                        {
+                            do_addon_cogs = true;
                         }
                         if ui
                             .button("Open folder")
@@ -600,6 +665,9 @@ impl NovoApp {
         }
         if do_examples {
             self.cogs_add_examples();
+        }
+        if do_addon_cogs {
+            self.cogs_add_from_addons();
         }
         if do_import {
             self.cogs_import();

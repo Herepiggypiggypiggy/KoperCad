@@ -1,0 +1,29 @@
+@title Opening a big example shows a Building box and the window stays alive
+@area Examples
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+@env KOPERCAD_QA_READ_TIMEOUT_S=300
+# The process site takes tens of seconds to build. It must build on a worker: the Building
+# box shows, the open project stays, and the finished example replaces it.
+fresh
+wait 10
+open_starter_example
+wait 20
+expect "Motor sta"
+key ctrl+k
+wait 6
+text Open example: process site
+wait 8
+key Enter
+wait_s 3
+expect "Building"
+expect "Motor sta"
+shot big-example-building
+check_layout
+wait_s 150
+expect "Process s"
+expect_not "Building"
+shot big-example-built
+check_blank big-example-built
+check_layout

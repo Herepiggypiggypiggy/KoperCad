@@ -57,6 +57,8 @@ pub struct Facts {
     /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
     /// sit on (`FaultSpec::names`).
     pub faults: BTreeSet<String>,
+    /// How many faults sit in the live circuit (a lesson with two faults counts them down).
+    pub fault_count: usize,
     /// Inside depth in mm of the enclosure stored for the cabinet shown, if
     /// one is stored (Inside and door, Apply).
     pub enclosure_depth: Option<f64>,
@@ -89,6 +91,8 @@ pub enum Check {
     CoilOn(String),
     /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
     Fault(String),
+    /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
+    FaultsLeft(usize),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
@@ -317,6 +321,7 @@ impl Check {
                         .any(|have| have == name || tag_matches_text(have, name))
                 }
             }
+            Check::FaultsLeft(n) => cx.facts.fault_count == *n,
             Check::PoleClosed(tag) => cx
                 .facts
                 .live_closed
@@ -733,6 +738,7 @@ mod tests {
         assert!(!yes("{ fault = \"*\" }", &[]));
         let faulted = Facts {
             faults: ["=A1+CAB-K1".to_owned(), "=A1+CAB-K1:13".to_owned()].into(),
+            fault_count: 2,
             ..Facts::default()
         };
         let fault = |text: &str| holds(&check(text), &doc, &faulted, &[]);
@@ -741,6 +747,9 @@ mod tests {
         assert!(fault("{ fault = \"=A1+CAB-K1:13\" }"));
         assert!(!fault("{ fault = \"-F1\" }"));
         assert!(fault("{ not = { fault = \"-F1\" } }"));
+        assert!(fault("{ faults_left = 2 }"));
+        assert!(!fault("{ faults_left = 1 }"));
+        assert!(yes("{ faults_left = 0 }", &[]));
         assert!(yes("{ zoom_at_least = 1.5 }", &[]));
         assert!(yes("{ wiring_mode = \"lines\" }", &[]));
         assert!(yes("{ live = true }", &[]));

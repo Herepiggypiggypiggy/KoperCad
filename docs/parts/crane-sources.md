@@ -17,3 +17,10 @@ Coil power consumption and auxiliary contact types are not copied where the exac
 
 Not yet replaced: 2-pole MCB (5SY6206-7 data sheet not seen, only a 5SL6 sheet), motor, rectifier, radio parts,
 drive: no manufacturer data sheet was reached; the 48 V AC interposing relay (2 changeover) has no matching part that keeps its symbol.
+
+## The same rows in the crane kit
+
+`addons/crane-kit/pack/data/parts/crane.parts.toml` (K7) carries these seven rows for the crane kit add-on. The add-on reader asks
+for a source on every value, so the values the starter catalogue left unmarked got one: numbers from the same data sheet as the
+values beside them are `maker_datasheet`; the coil voltage, auxiliary contacts, mounting and input range, which were read off the
+order number or a shop listing and not off a data sheet, are `typed`. Core keeps its own copies until the crane parts leave core (K10).

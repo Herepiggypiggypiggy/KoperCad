@@ -1,5 +1,6 @@
 # Section wiring roadmap
-Done: lineup model (novo-routing), routing through side walls, whole lengths in reports, wall fill
-check, Cabinet Routes Row fields, 3D facts, design doc docs/design/section-wiring.md.
-Next: busbar connections between sections; roof cable duct route; Site example with real
-inter-section wires (its sections link only by potentials today); 3D view of the whole row.
+Done: rows of sections (novo-routing lineup), side-wall routing with whole lengths (#2725), wall fill check (#2725),
+busbar continuity finding SectionBusbar (#2751), Site example 24 V / 0 V control link between sections (#2768).
+Next (not started): busbar potentials as real connections (turn a shared bar into a connection, not only a check);
+a roof cable duct route for wires that do not run through the walls; whole-row 3D view; a UI to add a link wire
+between sections without drawing it on a schematic page.

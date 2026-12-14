@@ -1,0 +1,27 @@
+@title Safety functions > Safe distance and stop on the simulation panel: Setup, Run, Result, Display
+@area Check
+@env KOPERCAD_MENU_NAMES=1
+# The safe distance view follows the simulation panel contract: Setup (stop function, axis, device, times, the hoist for the drive simulation), Run (the drive simulation of a crane hoist stop), Result (the verdict lines and Copy as text) and Display (use the simulated stop in the distance). Display stays off until a run exists.
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "Safe distance and stop"
+wait 5
+expect "Setup"
+expect "Result"
+expect "Display"
+expect "Use for the distance"
+expect_disabled "Use for the distance"
+shot before-run
+check_layout
+click_text "Run" #2
+wait 10
+expect "Drive simulation: stop"
+expect_enabled "Use for the distance"
+shot after-run
+check_layout

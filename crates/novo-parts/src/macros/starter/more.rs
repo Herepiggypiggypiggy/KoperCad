@@ -402,15 +402,13 @@ fn drive_with_bypass() -> Result<MacroFile> {
     )
 }
 
-/// Reduced-voltage starter with a start transformer: line contactor, a transformer contactor
-/// that feeds the motor at the tap, and a run contactor that takes over after the delay.
-/// The two are interlocked both ways. The symbol is a three-phase transformer with the tap as
-/// its secondary: the library has no autotransformer symbol, and for the start current and
-/// torque the two behave alike (tap squared). Open points as for the star-delta starter.
+/// Autotransformer starter: line contactor, an autotransformer contactor that feeds the motor
+/// at the tap, and a run contactor that takes over after the delay. The two are interlocked
+/// both ways. Open points as for the star-delta starter.
 fn autotransformer_starter() -> Result<MacroFile> {
     capture(
         "Autotransformer starter",
-        "Reduced-voltage starter: line contactor, start transformer contactor, run contactor, overload relay, on-delay timer and the interlock between start and run",
+        "Autotransformer starter: line contactor, autotransformer contactor, run contactor, overload relay, on-delay timer and the interlock between start and run",
         vec![
             parameter("power", Value::Float(37.0), "Motor power in kW"),
             parameter("time", Value::Float(8.0), "Start time in seconds"),
@@ -426,8 +424,8 @@ fn autotransformer_starter() -> Result<MacroFile> {
         |s| {
             let f1 = s.device("-F1", "Main circuit fuses")?;
             let k3 = s.device("-K3", "Line contactor")?;
-            let k2 = s.device("-K2", "Start transformer contactor")?;
-            let t1 = s.device("-T1", "Start transformer, tap 65 %")?;
+            let k2 = s.device("-K2", "Autotransformer contactor")?;
+            let t1 = s.device("-T1", "Autotransformer, tap 65 %")?;
             let k1 = s.device("-K1", "Run contactor")?;
             let f2 = s.device("-F2", "Overload relay")?;
             let k4 = s.device("-K4", "Start time relay {time} s")?;
@@ -442,7 +440,13 @@ fn autotransformer_starter() -> Result<MacroFile> {
             let f1s = s.put("iec/protection/fuse_3p", 40.0, 40.0, f1, true)?;
             let k3m = s.put("iec/contactors/main_3p", 40.0, 72.0, k3, false)?;
             let k2m = s.put("iec/contactors/main_3p", 40.0, 104.0, k2, false)?;
-            let t1s = s.put("iec/transformers/transformer_3ph", 40.0, 136.0, t1, true)?;
+            let t1s = s.put(
+                "iec/transformers/autotransformer_3ph",
+                40.0,
+                136.0,
+                t1,
+                true,
+            )?;
             let k1m = s.put("iec/contactors/main_3p", 88.0, 136.0, k1, false)?;
             let f2s = s.put("iec/protection/overload_relay", 40.0, 208.0, f2, true)?;
             let m1s = s.put("iec/motors/motor_3ph", 40.0, 248.0, m1, true)?;

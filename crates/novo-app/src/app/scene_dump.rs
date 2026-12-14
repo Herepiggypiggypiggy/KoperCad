@@ -123,6 +123,9 @@ impl NovoApp {
                 let a = novo_canvas::text_audit::audit(s.scene());
                 json!({
                     "labels": a.labels,
+                    // How often each short text (a pin name such as `1g`) is drawn, as tokens
+                    // for `expect_scene`: `text 1g x1`.
+                    "texts_drawn": short_texts_drawn(s.scene()),
                     // How often each device tag is drawn, as tokens for `expect_scene` (a
                     // quote cannot be typed in a scenario): `drawn -K1 x1`.
                     "tags_drawn": symbols
@@ -392,6 +395,17 @@ impl NovoApp {
                     },
                 ),
             "editor_notice": notice,
+            // Hoist in 3D (model): whether the trolley and what it carries clear the end-limit flags.
+            "crane_3d_ends": match self.wb.sim_windows.hoist.three_d.ends_clear {
+                Some(true) => "crane ends: trolley clear",
+                Some(false) => "crane ends: trolley touches an end truck",
+                None => "crane ends: none",
+            },
+            "crane_3d_flags": match self.wb.sim_windows.hoist.three_d.flags_clear {
+                Some(true) => "crane flags: trolley clear",
+                Some(false) => "crane flags: trolley touches a flag",
+                None => "crane flags: none",
+            },
             // 3D: the triangles the last paint drew and the flags under them (crowd rule: a busy cabinet merges them into a few count badges).
             "flags_3d": flags_3d,
             "flags_plate": flags_plate,
@@ -474,4 +488,19 @@ impl NovoApp {
         }
         dump
     }
+}
+
+/// How often each short text (a pin name such as `1g`) is drawn, as
+/// `text 1g x1` tokens for `expect_scene`.
+fn short_texts_drawn(scene: &novo_canvas::Scene) -> Vec<String> {
+    let mut counts = std::collections::BTreeMap::<&str, usize>::new();
+    for l in scene.iter().flat_map(|(_, it)| it.labels.iter()) {
+        if l.text.chars().count() <= 6 {
+            *counts.entry(l.text.as_str()).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .map(|(t, n)| format!("text {t} x{n}"))
+        .collect()
 }

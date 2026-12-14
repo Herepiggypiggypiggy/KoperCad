@@ -11,7 +11,7 @@ key Enter
 wait 10
 click_text "Safe distance and stop"
 wait 5
-click_text "Run"
+click_text "Run" #2
 wait 10
 expect "Drive simulation: stop"
 expect "used below"

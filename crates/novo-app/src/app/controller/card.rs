@@ -183,6 +183,14 @@ impl NovoApp {
             .any(|b| b.key == egui::Key::Space)
     }
 
+    /// The controller's keys, once per frame ahead of the shell's key commands, while its card or
+    /// a panel of it is open.
+    pub(in crate::app) fn controller_keys_early(&mut self, ctx: &egui::Context) {
+        if self.wb.live.on && (self.wb.live.ctl.open || !self.wb.live.ctl.popped.is_empty()) {
+            self.controller_keys(ctx);
+        }
+    }
+
     /// Keys of the selected controller while the keyboard is switched on.
     fn controller_keys(&mut self, ctx: &egui::Context) {
         let ctl = &mut self.wb.live.ctl;
@@ -196,7 +204,10 @@ impl NovoApp {
         else {
             return;
         };
-        let typing = ctx.egui_wants_keyboard_input();
+        // Only a text field being edited keeps the keys: a clicked checkbox or button holds the
+        // focus too (the Keyboard switch itself), and that must not shut the keys out.
+        let typing = ctx.text_edit_focused();
+        let mut held: Vec<(String, Option<String>)> = Vec::new();
         for binding in key_map(&profile) {
             let (down, pressed, mods) = ctx.input(|i| {
                 (
@@ -223,12 +234,17 @@ impl NovoApp {
                         })
                         .or(steps.first())
                         .map(|(_, p)| p.as_str());
-                    ctl.hold(
-                        &id,
-                        &binding.control,
-                        HoldBy::Key,
-                        if active && down { want } else { None },
-                    );
+                    // A control has one binding per direction: the keys of one control are
+                    // combined, so a direction that is not down does not let go of the other.
+                    let wanted = if active && down { want } else { None };
+                    match held.iter_mut().find(|(c, _)| *c == binding.control) {
+                        Some((_, slot)) => {
+                            if slot.is_none() {
+                                *slot = wanted.map(str::to_owned);
+                            }
+                        }
+                        None => held.push((binding.control.clone(), wanted.map(str::to_owned))),
+                    }
                 }
                 KeyAction::Toggle | KeyAction::Press | KeyAction::Reset if active && pressed => {
                     let action = match binding.action {
@@ -252,6 +268,9 @@ impl NovoApp {
                 });
             }
         }
+        for (control, position) in held {
+            ctl.hold(&id, &control, HoldBy::Key, position.as_deref());
+        }
     }
 
     /// The Controller card, drawn over the live view while it is open.
@@ -265,7 +284,6 @@ impl NovoApp {
             );
             return;
         }
-        self.controller_keys(ctx);
         let Some(doc) = self.backend.document() else {
             return;
         };

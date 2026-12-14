@@ -1384,6 +1384,7 @@ fn label_tab(
             ("cuts", "Cut pieces"),
             ("terminals", "Terminals"),
             ("devices", "Devices"),
+            ("enclosures", "Enclosures"),
             ("cables", "Cables"),
         ] {
             let count = state

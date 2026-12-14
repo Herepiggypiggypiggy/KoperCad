@@ -46,6 +46,7 @@
 //! | [`WireNumber`](ProblemKind::WireNumber) | warning | A wire number used on two nets |
 //! | [`UntaggedDevice`](ProblemKind::UntaggedDevice) | warning | A device without a product level in its tag |
 //! | [`UnnamedTerminal`](ProblemKind::UnnamedTerminal) | warning | A terminal without a number or name |
+//! | [`EntryPointName`](ProblemKind::EntryPointName) | warning | Entry points of one terminal (`11.1`, `11.2`) named against the base terminal or in two conventions (IEC 61666 Annex A) |
 //! | [`DuplicatePin`](ProblemKind::DuplicatePin) | warning | One pin designation on two pins of one device (IEC 61666 4.1) |
 //! | [`SameShortTag`](ProblemKind::SameShortTag) | info | One short tag under two function or location levels |
 //! | [`DuplicatePage`](ProblemKind::DuplicatePage) | warning | Two pages with one name in one structure |
@@ -152,6 +153,7 @@ pub mod safety;
 pub mod safety_doc;
 pub mod safety_link;
 pub mod safety_response;
+pub mod safety_set;
 pub mod safety_spec;
 pub mod single_line;
 pub mod standards;
@@ -296,6 +298,10 @@ pub enum ProblemKind {
     /// Two pins of one device carry the same designation, so `-K1:13` would
     /// name two places (IEC 61666 clause 4.1).
     DuplicatePin,
+    /// Entry points of one terminal (`-X1:11.1`, `-X1:11.2`) conflict: the
+    /// base terminal `11` also exists on the strip, or the entries mix number
+    /// and letter suffixes (IEC 61666 Annex A, informative).
+    EntryPointName,
     /// One short tag under two function or location levels.
     SameShortTag,
     /// Two pages with one name in the same structure.
@@ -465,7 +471,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 89] = [
+    pub const ALL: [ProblemKind; 90] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -520,6 +526,7 @@ impl ProblemKind {
         ProblemKind::UntaggedDevice,
         ProblemKind::UnnamedTerminal,
         ProblemKind::DuplicatePin,
+        ProblemKind::EntryPointName,
         ProblemKind::SameShortTag,
         ProblemKind::DuplicatePage,
         ProblemKind::DanglingJunction,
@@ -603,6 +610,7 @@ impl ProblemKind {
             | ProblemKind::UntaggedDevice
             | ProblemKind::UnnamedTerminal
             | ProblemKind::DuplicatePin
+            | ProblemKind::EntryPointName
             | ProblemKind::DuplicatePage
             | ProblemKind::DanglingJunction
             | ProblemKind::UnwiredTerminal
@@ -715,6 +723,7 @@ impl ProblemKind {
             ProblemKind::UntaggedDevice => "Device without tag",
             ProblemKind::UnnamedTerminal => "Unnamed terminal",
             ProblemKind::DuplicatePin => "Duplicate pin designation",
+            ProblemKind::EntryPointName => "Terminal entry point name",
             ProblemKind::SameShortTag => "Same short tag",
             ProblemKind::DuplicatePage => "Duplicate page",
             ProblemKind::DanglingJunction => "Dangling junction",
@@ -810,6 +819,7 @@ impl ProblemKind {
             ProblemKind::UntaggedDevice => "check.untagged_device",
             ProblemKind::UnnamedTerminal => "check.unnamed_terminal",
             ProblemKind::DuplicatePin => "check.duplicate_pin",
+            ProblemKind::EntryPointName => "check.entry_point_name",
             ProblemKind::SameShortTag => "check.same_short_tag",
             ProblemKind::DuplicatePage => "check.duplicate_page",
             ProblemKind::DanglingJunction => "check.dangling_junction",
@@ -993,6 +1003,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     connection_rules::untagged_devices(&cx, &mut problems);
     connection_rules::unnamed_terminals(&cx, &mut problems);
     connection_rules::duplicate_pins(&cx, &mut problems);
+    connection_rules::entry_point_names(&cx, &mut problems);
     connection_rules::same_short_tags(&cx, &mut problems);
     connection_rules::duplicate_pages(&cx, &mut problems);
     connection_rules::dangling_junctions(&cx, &mut problems);
