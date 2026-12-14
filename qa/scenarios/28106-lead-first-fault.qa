@@ -1,5 +1,6 @@
 @title Lesson walk: first-fault
 @area Learn
+@env KOPERCAD_MENU_NAMES=1
 fresh
 wait 30
 key ctrl+k
