@@ -13,10 +13,6 @@ text_nl = "Leren…"
 text = "Learn KoperCAD"
 text_nl = "KoperCAD leren"
 
-[early_note]
-text = "Lessons are early access: a step may still be rough."
-text_nl = "Lessen zijn in vroege toegang: een stap kan nog ruw zijn."
-
 [learn_hint]
 text = "Short lessons on a small drawing, with a pointer on the control."
 text_nl = "Korte lessen op een kleine tekening, met een aanwijzer op het bedieningselement."
@@ -522,9 +518,9 @@ text_nl = "Niveau {n}"
 text = "{n} courses"
 text_nl = "{n} cursussen"
 
-[space_lessons_done]
-text = "{done} of {total} lessons"
-text_nl = "{done} van {total} lessen"
+[space_courses_done]
+text = "{done} of {total} courses"
+text_nl = "{done} van {total} cursussen"
 
 [space_course_of]
 text = "COURSE {n} OF {total}"

@@ -411,27 +411,22 @@ impl NovoApp {
                 &programme,
                 self.learn.show_drafts,
             );
+            // Courses, the same count as the list on the Programmes page.
+            let courses_done = standing.courses.iter().filter(|c| c.complete()).count();
             let done: usize = standing.courses.iter().map(|c| c.done).sum();
-            let lessons: usize = standing.courses.iter().map(|c| c.total).sum();
-            let written = standing.courses.iter().filter(|c| !c.planned).count();
-            let counts = if lessons > 0 {
-                self.learn.say_with(
-                    "space_lessons_done",
-                    &[("done", &done.to_string()), ("total", &lessons.to_string())],
-                )
-            } else {
-                self.learn.say_with(
-                    "space_courses_n",
-                    &[("n", &programme.courses.len().to_string())],
-                )
-            };
+            let counts = self.learn.say_with(
+                "space_courses_done",
+                &[
+                    ("done", &courses_done.to_string()),
+                    ("total", &programme.courses.len().to_string()),
+                ],
+            );
             let action = if done > 0 {
                 self.learn.say("continue")
             } else {
                 self.learn.say("space_open")
             };
             let sub = self.learn.say(&format!("space_sub_{}", m.id));
-            let _ = written;
             let resp = ui.interact(
                 rect,
                 egui::Id::new(("learn_tile", m.id)),

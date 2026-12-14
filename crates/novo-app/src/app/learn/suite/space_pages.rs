@@ -132,8 +132,7 @@ impl NovoApp {
             .filter(|i| *i < programme.courses.len())
             .or(current)
             .unwrap_or(0);
-        let done: usize = standing.courses.iter().map(|c| c.done).sum();
-        let total: usize = standing.courses.iter().map(|c| c.total).sum();
+        let courses_done = standing.courses.iter().filter(|c| c.complete()).count();
         // The symbol, the name and what the level is.
         ui.horizontal(|ui| {
             ui.label(
@@ -150,21 +149,17 @@ impl NovoApp {
                 );
                 ui.label(
                     egui::RichText::new(format!(
-                        "{} · {}{}",
+                        "{} · {} · {}",
                         self.learn.say(&format!("space_sub_{}", m.id)),
                         self.learn
                             .say_with("space_level_n", &[("n", &m.level.to_string())]),
-                        if total > 0 {
-                            format!(
-                                " · {}",
-                                self.learn.say_with(
-                                    "space_lessons_done",
-                                    &[("done", &done.to_string()), ("total", &total.to_string())],
-                                )
-                            )
-                        } else {
-                            String::new()
-                        },
+                        self.learn.say_with(
+                            "space_courses_done",
+                            &[
+                                ("done", &courses_done.to_string()),
+                                ("total", &programme.courses.len().to_string()),
+                            ],
+                        ),
                     ))
                     .color(m.text),
                 );

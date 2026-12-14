@@ -166,20 +166,11 @@ impl NovoApp {
         early * 2 > all
     }
 
-    /// The one line that says lessons are early access, on every Learn page
-    /// where the per-lesson tag is left off (see [`Self::early_is_the_norm`]).
-    fn early_note(&self, ui: &mut egui::Ui) {
-        if self.early_is_the_norm() {
-            ui.weak(self.learn.say("early_note"));
-        }
-    }
-
     /// A page heading; what the page is about goes into the window's one "?"
-    /// instead of lines of text under it. The early-access note stays.
+    /// instead of lines of text under it.
     fn heading_row(&self, ui: &mut egui::Ui, title: &str, about: &str) {
         ui.heading(title);
         crate::app::window_help::add(ui.ctx(), about);
-        self.early_note(ui);
     }
 
     /// Search and the level chips. Returns whether Enter was pressed in the
@@ -483,7 +474,6 @@ impl NovoApp {
         start: &mut Start,
     ) {
         let rows = self.suite_matches(section, words);
-        self.early_note(ui);
         ui.horizontal(|ui| {
             ui.label(
                 egui::RichText::new(
