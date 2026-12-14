@@ -1,0 +1,74 @@
+name: Full QA
+
+# Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split over six machines with
+# `scripts/qa.sh --shard N/6` (the whole list is about 1,500 runs; one machine needs about 9 hours,
+# each shard about 1.5 to 2.5). A red shard names the scenarios that fail on main: the selective
+# gate (docs/testing/selective-gate.md) only runs the areas a change touches, this is the net
+# behind it, including the red-on-main scenarios nobody's change touched.
+#
+#   - every night on main (01:00 UTC)
+#   - by hand: Actions > Full QA > Run workflow, on any branch
+#
+# Results: the job summary of each shard and the artifact `full-qa-shard-N` (summary.md, report.md,
+# kept 14 days). Nothing is written into the repository: evidence belongs on the project mount.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 1 * * *'
+
+concurrency:
+  group: full-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
+jobs:
+  shard:
+    name: QA shard ${{ matrix.shard }} of 6
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # The controller add-on scenarios build their package for WebAssembly (scripts/qa.sh).
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-full-qa
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Packages for the virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
+      # 1,500 scenarios divided by six is far from empty; an empty shard would exit with code 2.
+      - name: Run the shard
+        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/6 --out "$RUNNER_TEMP/qa-shard"
+      - name: Result in the job summary
+        if: always()
+        run: |
+          d="$RUNNER_TEMP/qa-shard"
+          [ -d "$d" ] || exit 0
+          {
+            echo "### Full QA, shard ${{ matrix.shard }} of 6, commit $GITHUB_SHA"
+            [ -f "$d/summary.md" ] && cat "$d/summary.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Shard evidence (artifact, not committed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-qa-shard-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/qa-shard/summary.md
+            ${{ runner.temp }}/qa-shard/report.md
+          if-no-files-found: warn
+          retention-days: 14
