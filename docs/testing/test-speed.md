@@ -200,6 +200,16 @@ a shared cache between tests does not help in CI. Windows runs of the same tests
 (Windows PR check, 2026-12-14); the next step would be building each example once per test run or a
 cheaper placement search for the examples.
 
+### Cooling answers shared between test processes (2026-12-14)
+
+Building the examples costs about 139 s on Linux, and two thirds of that is the cooling sweeps of
+`gallery::cooling_for` (a pure function of the cabinet's heat scenario, already memoised inside one process).
+Every test that builds all examples ran them again in its own process. With `KOPERCAD_EXAMPLE_CACHE` set
+to a folder (CI sets it in `ci.yml` and `windows-pr.yml`), the answers are also written there as JSON and read
+by the other test processes of the same test executable (size and modified time of the executable are in the
+file name, so a changed solver never reads an old answer). `cabinet_gate::the_gate_runs_on_every_registered_example...`
+on Linux: 193 s with an empty folder, 106 s with a full one. What is left is the heat-aware placement search
+(`novo_layout::heat::optimise`) that every example build still runs.
 Windows, after the dev-profile change and three PR shards (main run 49298805138, 2026-12-14, nextest times with several tests running at once):
 
 | test | before (s) | after (s) |
