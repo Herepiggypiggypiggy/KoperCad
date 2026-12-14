@@ -6,7 +6,7 @@
 
 Website and downloads: [kopercad.com](https://kopercad.com)
 
-KoperCAD is an electrical CAD program for people who design control cabinets and machines. One project
+KoperCAD is open source electrical CAD software, an alternative to EPLAN and AutoCAD Electrical for people who design control cabinets and machines. One project
 carries the design from the first schematic to the workshop:
 
 - **Draw** schematics with the keyboard; tags, wire numbers, potentials, cross references, terminal strips,
