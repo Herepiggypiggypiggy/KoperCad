@@ -12,6 +12,9 @@ key shift+l
 wait 20
 click_text "Controller…"
 wait 20
+# Both cards open first: the layout is checked and pictured as the user sees it.
+shot cards-unfolded
+check_layout
 # The Live potentials card above is folded so the Controller panel gets the height of the right strip.
 click 1058 72
 wait 20
