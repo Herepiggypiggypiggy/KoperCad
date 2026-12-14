@@ -267,7 +267,7 @@ pub const TABLE: &[Presentation] = &[
     row(
         "file.example_live_demo",
         d(&drawn::MOTOR),
-        "Open live demo example",
+        "Open demo starter example",
     ),
     row(
         "file.example_hoist_basic",

@@ -175,7 +175,7 @@ impl Action {
                 "Open example: hoist (small, one hoist with brake and limits)"
             }
             Action::OpenLiveDemoExample => {
-                "Open example: live demo (motor starter, one clean sheet)"
+                "Open example: demo starter (motor starter, one clean sheet)"
             }
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",

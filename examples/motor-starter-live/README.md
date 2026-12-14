@@ -14,8 +14,8 @@ title block, and leaves clear room around the contactor's contact image.
 
 Built from this spec folder (`kopercad-cli example build examples/motor-starter-live out.kopercad`); the
 app builds the same spec from the copy embedded in the program. Find it in the app under Start centre,
-example gallery, "Motor starter, live demo (example)", or in the command search as "Open example: live
-demo". The walk-through `walkthroughs/start-hold-stop.json` is checked by the example gate.
+example gallery, "Motor starter, live demo (example)", or in the command search as "Open example: demo
+starter". The walk-through `walkthroughs/start-hold-stop.json` is checked by the example gate.
 
 The teaching motor starter ("Motor starter (example)") is a different example and keeps its deliberate
 flaws for the lessons and the design-review course.

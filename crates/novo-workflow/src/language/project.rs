@@ -61,11 +61,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &[],
         &["deur voorbeeld", "rolpoort voorbeeld"],
     ),
-    nl(
-        "file.example_live_demo",
-        &[],
-        &["live voorbeeld", "demo voorbeeld"],
-    ),
+    nl("file.example_live_demo", &[], &["demo voorbeeld"]),
     nl(
         "file.example_hoist_basic",
         &[],
