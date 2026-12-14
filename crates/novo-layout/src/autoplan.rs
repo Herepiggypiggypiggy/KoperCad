@@ -97,6 +97,8 @@ const FILL_LIMIT: f64 = 0.5;
 /// Spare room kept in the trunk beyond the estimate, so the router's fill penalty (from 80 percent)
 /// does not push wires out of it.
 const HEADROOM: f64 = 1.2;
+/// The share of a wire's room that a wire to a potential feed takes in the trunk.
+const FEED_LINK_SHARE: f64 = 0.25;
 /// Diameter of a wire without a size, mm (the router's default).
 const GUESSED_WIRE_MM: f64 = 3.0;
 /// Standard duct widths and the deepest standard duct, mm.
@@ -124,12 +126,20 @@ fn wire_demand_mm2(project: &Project, ids: &std::collections::BTreeSet<u64>) -> 
     };
     let mut area = 0.0;
     for w in project.wires() {
-        let (Some(a), Some(b)) = (device_of(&w.from), device_of(&w.to)) else {
-            continue;
+        // A wire to a potential feed is joined to the other pins of its potential on the plate
+        // (the router's `wire_connections`). Those links run mostly inside a row and only a few
+        // pass the trunk, so such a wire counts for a quarter of a wire.
+        let feed = |e: &novo_core::Endpoint| {
+            e.as_pin()
+                .and_then(|p| project.symbol(p.symbol))
+                .is_some_and(|s| matches!(s.role, novo_core::SymbolRole::PotentialFeed { .. }))
         };
-        if a == b || !ids.contains(&a) || !ids.contains(&b) {
-            continue;
-        }
+        let weight = match (device_of(&w.from), device_of(&w.to)) {
+            (Some(a), Some(b)) if a != b && ids.contains(&a) && ids.contains(&b) => 1.0,
+            (Some(a), None) if feed(&w.to) && ids.contains(&a) => FEED_LINK_SHARE,
+            (None, Some(b)) if feed(&w.from) && ids.contains(&b) => FEED_LINK_SHARE,
+            _ => continue,
+        };
         let section = w.cross_section_mm2.or_else(|| {
             let (cable, core) = project.core_of_wire(w.id)?;
             project.cable(cable)?.cores.get(core)?.cross_section_mm2
@@ -139,7 +149,7 @@ fn wire_demand_mm2(project: &Project, ids: &std::collections::BTreeSet<u64>) -> 
             .map_or(GUESSED_WIRE_MM, |s| {
                 2.0 * (s / std::f64::consts::PI).sqrt() + 1.6
             });
-        area += std::f64::consts::FRAC_PI_4 * d * d;
+        area += weight * std::f64::consts::FRAC_PI_4 * d * d;
     }
     area / FILL_LIMIT * HEADROOM
 }

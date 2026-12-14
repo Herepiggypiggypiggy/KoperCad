@@ -553,6 +553,13 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
     routes_clean_where(project, |id| id == cab)
 }
 
+/// How far past its limit a duct may be while an example is sized. The sections of an example are
+/// planned one after the other, and while the later ones are not placed their wires to this one
+/// are routed to its cabinet entry, which crowds the ducts more than the finished line-up does (a
+/// duct at 104 percent while sized came out at 65 percent). The checks still judge the finished
+/// example against the exact limit.
+const DUCT_FILL_SLACK: f64 = 1.05;
+
 fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
     use novo_routing::Problem as P;
     let routed = novo_routing::model::route_project(project);
@@ -562,10 +569,8 @@ fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -
         .filter(|(id, _)| only(*id))
         .all(|(_, plan)| {
             plan.problems.iter().all(|p| {
-                !matches!(
-                    p,
-                    P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-                )
+                !matches!(p, P::FreeAir { .. } | P::StubThroughDevice { .. })
+                    && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > DUCT_FILL_SLACK)
             })
         })
 }

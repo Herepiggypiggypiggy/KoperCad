@@ -1,5 +1,5 @@
 Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length basis,Needs mm²,Sizing,Torque
-1,"=""=SITE+CAB1-X0:L1""","=""=SITE+CAB1-Q0:1""",L1,,120,,"=""=SITE+CAB1/1.1""",563,"routed, no depth",,,
+1,"=""=SITE+CAB1-X0:L1""","=""=SITE+CAB1-Q0:1""",L1,,120,,"=""=SITE+CAB1/1.1""",603,"routed, no depth",,,
 4,"=""=SITE+CAB1-X0:L2""","=""=SITE+CAB1-Q0:3""",L2,,120,,"=""=SITE+CAB1/1.2""",619,"routed, no depth",,,
 6,"=""=SITE+CAB1-X0:L3""","=""=SITE+CAB1-Q0:5""",L3,,120,,"=""=SITE+CAB1/1.2""",676,"routed, no depth",,,
 10,"=""=SITE+CAB1-Q10:2""","=""=SITE+CAB1-G1:L""",L1,,1.5,,"=""=SITE+CAB1/1.3""",396,routed,1.5 (estimate),ok (estimate),

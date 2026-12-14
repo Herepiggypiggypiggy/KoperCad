@@ -286,6 +286,13 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
 
     let diameter = |w: &novo_core::Wire| wire_diameter_mm(wire_section_mm2(project, w));
     let mut out: Vec<Connection> = Vec::new();
+    let placements: HashMap<DeviceId, &CabinetPlacement> = project
+        .all::<CabinetPlacement>()
+        .map(|p| (p.device, p))
+        .collect();
+    // The placed pins that wires tie to a potential feed, by potential: (wire id, pin, diameter).
+    type Ends = Vec<(u64, novo_core::PinRef, Option<f64>)>;
+    let mut feeds: BTreeMap<novo_core::PotentialId, Ends> = BTreeMap::new();
     // Junctions grouped by the wires between them; each group's pin ends.
     let mut parent: BTreeMap<JunctionId, JunctionId> = BTreeMap::new();
     fn find(parent: &mut BTreeMap<JunctionId, JunctionId>, j: JunctionId) -> JunctionId {
@@ -297,10 +304,71 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
         parent.insert(j, root);
         root
     }
+    // The supply of a potential arrives at a terminal strip from outside the cabinet, by the
+    // first wire (lowest id) from its feed to a terminal; that wire stays a leg to the cabinet
+    // entry and its terminal is where the potential's pins are joined to.
+    let mut supply: BTreeMap<novo_core::PotentialId, u64> = BTreeMap::new();
+    for w in project.wires() {
+        if let (Some(from), Some(to)) = (w.from.as_pin(), w.to.as_pin())
+            && let Some(net) = feed_potential(project, from)
+            && is_terminal_pin(project, to)
+        {
+            let id = supply.entry(net).or_insert(w.id.raw());
+            *id = (*id).min(w.id.raw());
+        }
+    }
+    let mut anchors: std::collections::BTreeSet<u64> = Default::default();
+    // The two pins of each wire to a feed that is joined to its net instead (feed end included).
+    // The wires of a pin of a power supply or transformer to a feed: that device drives the net.
+    let mut sources: std::collections::BTreeSet<u64> = Default::default();
+    let mut leads: BTreeMap<u64, (novo_core::PinRef, novo_core::PinRef)> = BTreeMap::new();
     for w in project.wires() {
         match (w.from, w.to) {
             (Endpoint::Pin { .. }, Endpoint::Pin { .. }) => {
                 if let (Some(from), Some(to)) = (w.from.as_pin(), w.to.as_pin()) {
+                    // A wire to a potential feed is the schematic's way to say "this pin is on that
+                    // net": on the plate the pins of a net are joined to each other (below).
+                    let feed = |pin: novo_core::PinRef| feed_potential(project, pin);
+                    let placed =
+                        |pin: novo_core::PinRef| anchor_of(project, &placements, pin).is_some();
+                    match (feed(from), feed(to)) {
+                        (Some(net), None)
+                            if is_terminal_pin(project, to)
+                                && supply.get(&net) == Some(&w.id.raw()) =>
+                        {
+                            // Stays a leg to the cabinet entry, and is where the net starts.
+                            if placed(to) {
+                                anchors.insert(w.id.raw());
+                                feeds
+                                    .entry(net)
+                                    .or_default()
+                                    .push((w.id.raw(), to, diameter(w)));
+                            }
+                        }
+                        (Some(net), None) if placed(to) => {
+                            feeds
+                                .entry(net)
+                                .or_default()
+                                .push((w.id.raw(), to, diameter(w)));
+                            leads.insert(w.id.raw(), (from, to));
+                            if supplies(project, to) {
+                                sources.insert(w.id.raw());
+                            }
+                            continue;
+                        }
+                        (None, Some(net)) if placed(from) => {
+                            feeds
+                                .entry(net)
+                                .or_default()
+                                .push((w.id.raw(), from, diameter(w)));
+                            leads.insert(w.id.raw(), (from, to));
+                            if supplies(project, from) {
+                                sources.insert(w.id.raw());
+                            }
+                            continue;
+                        }
+                        _ => {}
+                    }
                     out.push(Connection {
                         id: w.id.raw(),
                         from,
@@ -322,8 +390,7 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
         }
     }
     // The pin ends per junction group, with the wire that reaches each.
-    let mut groups: BTreeMap<JunctionId, Vec<(u64, novo_core::PinRef, Option<f64>)>> =
-        BTreeMap::new();
+    let mut groups: BTreeMap<JunctionId, Ends> = BTreeMap::new();
     for w in project.wires() {
         let (pin, junction) = match (w.from, w.to) {
             (Endpoint::Pin { .. }, Endpoint::Junction { junction }) => (w.from.as_pin(), junction),
@@ -338,18 +405,36 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
                 .push((w.id.raw(), pin, diameter(w)));
         }
     }
-    let placements: HashMap<DeviceId, &CabinetPlacement> = project
-        .all::<CabinetPlacement>()
-        .map(|p| (p.device, p))
-        .collect();
-    for (_, mut pins) in groups {
-        pins.sort_by_key(|p| p.0);
+    let feed_groups = feeds.into_values().map(|pins| (true, pins));
+    for (feed_net, mut pins) in groups.into_values().map(|g| (false, g)).chain(feed_groups) {
+        // The supply terminal of a net comes first: it is the root, and its own wire is the
+        // entry leg, so it is never a link's far end.
+        pins.sort_by_key(|p| (!(anchors.contains(&p.0) || sources.contains(&p.0)), p.0));
+        // A net that nothing on the plate drives (no supply terminal, no device output) is
+        // supplied from outside at its first pin: that pin keeps its wire to the feed, a leg to
+        // the cabinet entry (or none when the cabinet has no entry), and the other pins are
+        // joined to it.
+        if feed_net
+            && !anchors.contains(&pins[0].0)
+            && !sources.contains(&pins[0].0)
+            && let Some((from, to)) = leads.get(&pins[0].0).copied()
+        {
+            out.push(Connection {
+                id: pins[0].0,
+                from,
+                to,
+                diameter_mm: pins[0].2,
+            });
+        }
         // Where each pin sits on its plate; `None` when its device is not placed.
         let at: Vec<Option<(StructureId, Point)>> = pins
             .iter()
             .map(|p| anchor_of(project, &placements, p.1).map(|(s, a)| (s, a.pos)))
             .collect();
         for (child, parent) in junction_tree(&at) {
+            if anchors.contains(&pins[child].0) {
+                continue;
+            }
             out.push(Connection {
                 id: pins[child].0,
                 from: pins[parent].1,
@@ -360,6 +445,28 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
     }
     out.sort_by_key(|c| c.id);
     out
+}
+
+/// Whether a pin is on a power supply or a transformer (tag letter G or T): a device that makes
+/// the potential it is wired to, not only takes it.
+fn supplies(project: &Project, pin: novo_core::PinRef) -> bool {
+    device_of_pin(project, pin)
+        .and_then(|d| project.device(d))
+        .is_some_and(|d| matches!(d.tag.letter_code().to_ascii_uppercase().as_str(), "G" | "T"))
+}
+
+fn is_terminal_pin(project: &Project, pin: novo_core::PinRef) -> bool {
+    project
+        .symbol(pin.symbol)
+        .is_some_and(|s| matches!(s.role, SymbolRole::Terminal { .. }))
+}
+
+/// The potential a feed symbol's pin stands for; `None` for any other pin.
+fn feed_potential(project: &Project, pin: novo_core::PinRef) -> Option<novo_core::PotentialId> {
+    match &project.symbol(pin.symbol)?.role {
+        novo_core::SymbolRole::PotentialFeed { potential } => Some(*potential),
+        _ => None,
+    }
 }
 
 /// The links that join the pins of one junction: `(child, parent)` indices into

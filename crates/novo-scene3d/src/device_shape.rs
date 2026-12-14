@@ -363,13 +363,15 @@ fn in_runs(runs: &[(f32, f32)], f: f32) -> bool {
 }
 
 /// A terminal block: base, stepped body and the screw tier, one rib per
-/// 6 mm of the wider side up to a limit, so a wide strip reads as terminals.
-/// A rib inside `pe_runs` (fractions of the long side, in reading order:
-/// left to right, top to bottom) is a protective-earth terminal: a yellow
+/// 6 mm of its length up to a limit, so a wide strip reads as terminals.
+/// A rib inside `pe_runs` (fractions of its length, in reading order:
+/// left to right) is a protective-earth terminal: a yellow
 /// body with a green band across it, the colours of the conductor.
 fn terminal_blocks(w: f32, h: f32, d: f32, pe_runs: &[(f32, f32)]) -> Vec<Block> {
-    let along_x = w >= h;
-    let long = if along_x { w } else { h };
+    // A strip's width is its length along the rail (terminals side by side) and its height the
+    // block's own height, whatever the two numbers say: a strip on a vertical rail is turned by
+    // the item's pose, not by the shape. (Judging by the longer side drew short strips sideways.)
+    let long = w;
     let ribs = ((long / 6.0).round() as usize).clamp(1, MAX_RIBS);
     let pitch = long / ribs as f32;
     let gap = (pitch * 0.06).min(0.5);
@@ -384,18 +386,13 @@ fn terminal_blocks(w: f32, h: f32, d: f32, pe_runs: &[(f32, f32)]) -> Vec<Block>
     }];
     for i in 0..ribs {
         let at = -long / 2.0 + pitch * (i as f32 + 0.5);
-        let across = |f: f32| if along_x { h * f } else { w * f };
-        // Along x the strip reads left to right; down a vertical strip the
-        // first terminal is the top one, and +y is up.
+        let across = |f: f32| h * f;
+        // The strip reads left to right.
         let frac = (i as f32 + 0.5) / ribs as f32;
-        let pe = in_runs(pe_runs, if along_x { frac } else { 1.0 - frac });
+        let pe = in_runs(pe_runs, frac);
         // `shift` moves a piece along the strip from the middle of the rib.
         let place = |len: f32, shift: f32, wide: f32, z0: f32, z1: f32, rgb| {
-            let (cx, cy, sx, sy) = if along_x {
-                (at + shift, 0.0, len, wide)
-            } else {
-                (0.0, at + shift, wide, len)
-            };
+            let (cx, cy, sx, sy) = (at + shift, 0.0, len, wide);
             Block {
                 cx,
                 cy,
@@ -618,9 +615,9 @@ mod tests {
         // First terminal of eight on a horizontal strip: the left end.
         let left = green_centres(Vec3::new(48.0, 20.0, 40.0), vec![(0.0, 0.125)]);
         assert!(!left.is_empty() && left.iter().all(|p| p.x < -24.0 + 6.0));
-        // First terminal of a vertical strip is the top one.
-        let top = green_centres(Vec3::new(20.0, 48.0, 40.0), vec![(0.0, 0.125)]);
-        assert!(!top.is_empty() && top.iter().all(|p| p.y > 24.0 - 6.0));
+        // A short strip, shorter along the rail than the block is tall, still runs along x.
+        let short = green_centres(Vec3::new(30.0, 48.0, 40.0), vec![(0.0, 0.2)]);
+        assert!(!short.is_empty() && short.iter().all(|p| p.x < -15.0 + 6.0));
     }
 
     #[test]
