@@ -1366,7 +1366,7 @@ fn properties_section(
         "inspector_properties",
         "All properties",
         &info.properties.len().to_string(),
-        !many,
+        true,
         |ui| {
             if many {
                 ui.add(
@@ -1907,7 +1907,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         "inspector_calc_inputs",
         "Calculation inputs",
         &summary,
-        set > 0,
+        true,
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));

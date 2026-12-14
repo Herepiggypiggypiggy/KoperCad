@@ -312,20 +312,10 @@ pub(super) fn picker_ui(
                             if let Some(fit) = &c.fit {
                                 let p = crate::theme::ui_palette();
                                 let strong = match_color(fit) == p.success;
-                                if !strong {
-                                    let severity = if fit.percent < 55 {
-                                        novo_flags::Severity::Red
-                                    } else {
-                                        novo_flags::Severity::Yellow
-                                    };
-                                    let title = if fit.percent < 55 {
-                                        "Weak match"
-                                    } else {
-                                        "Match not certain"
-                                    };
+                                if fit.percent < 55 {
                                     let flag = super::parts::flags::RowFlag::new(
-                                        severity,
-                                        title,
+                                        novo_flags::Severity::Red,
+                                        "Weak match",
                                         [format!(
                                             "Match {}% from {} check(s): {}",
                                             fit.percent,
@@ -344,15 +334,6 @@ pub(super) fn picker_ui(
                                     fit.checks,
                                     fit.reasons.join(", ")
                                 ));
-                            }
-                            if c.grade != Grade::Good {
-                                let flag = super::parts::flags::RowFlag::new(
-                                    novo_flags::Severity::Yellow,
-                                    "Thin catalog data",
-                                    [data_tooltip(c)],
-                                )
-                                .unchecked();
-                                super::parts::flags::inline(ui, &flag);
                             }
                             ui.small(
                                 egui::RichText::new(format!(
