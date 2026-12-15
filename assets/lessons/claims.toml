@@ -30,3 +30,7 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
+alu301-pl-calc = [
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_pl_calc_lesson_quotes_the_stop_function_and_its_numbers",
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_pl_calc_lesson_start_matches_what_the_first_steps_say",
+]
