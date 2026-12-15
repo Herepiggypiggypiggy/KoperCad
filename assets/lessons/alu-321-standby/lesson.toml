@@ -102,8 +102,8 @@ text_nl = "Sommige stilstandsbelastingen kunnen uit als de machine lang stilstaa
 id = "norm-note"
 title = "What the standard neglects"
 title_nl = "Wat de norm verwaarloost"
-text = "NEN 1010-8 (81.10.2.2.3) treats the own consumption of switchgear, relays and monitors as under one per mille of the load energy, and neglects it. Drives and power supplies are not named there, so count those yourself."
-text_nl = "NEN 1010-8 (81.10.2.2.3) rekent het eigen verbruik van schakelmaterieel, relais en bewakers tot minder dan een promille van de belastingenergie en verwaarloost het. Regelaars en voedingen worden daar niet genoemd, dus tel die zelf mee."
+text = "NEN 1010-8 (81.10.2.2.3) treats the own consumption of switchgear, relays and monitors as under one per mille of the load energy, and neglects it. The note names only those three; for drives and power supplies count the figure yourself."
+text_nl = "NEN 1010-8 (81.10.2.2.3) rekent het eigen verbruik van schakelmaterieel, relais en bewakers tot minder dan een promille van de belastingenergie en verwaarloost het. De norm noemt alleen die drie; tel bij regelaars en voedingen het cijfer zelf mee."
 
 [[step]]
 id = "done"

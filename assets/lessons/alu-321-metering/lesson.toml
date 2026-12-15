@@ -124,8 +124,8 @@ options_nl = [
   "Elke kWh-meter",
 ]
 answer = 1
-why = "PMD-I measures active energy only. PMD-II adds power, reactive and apparent power, energies, frequency, current, voltage and power factor. PMD-III also adds neutral current and voltage and the current and voltage distortion."
-why_nl = "PMD-I meet alleen werkzame energie. PMD-II voegt vermogen, blind- en schijnbaar vermogen, energieën, frequentie, stroom, spanning en arbeidsfactor toe. PMD-III voegt ook nulstroom en -spanning en de vervorming van stroom en spanning toe."
+why = "PMD-I measures active energy only. PMD-II adds power, reactive and apparent power, energies, frequency, current, voltage and power factor. PMD-III also adds neutral current and voltage and the distortion of the current."
+why_nl = "PMD-I meet alleen werkzame energie. PMD-II voegt vermogen, blind- en schijnbaar vermogen, energieën, frequentie, stroom, spanning en arbeidsfactor toe. PMD-III voegt ook nulstroom en -spanning en de vervorming van de stroom toe."
 
 [[step]]
 id = "place-meter"
