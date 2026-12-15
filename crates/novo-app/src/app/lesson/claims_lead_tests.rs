@@ -149,6 +149,15 @@ fn first_overload_names_the_relay_and_buttons_the_example_has() {
 }
 
 #[test]
+fn first_copy_leaves_two_coils_k1_and_k2() {
+    let d = replayed("first-copy");
+    let t = tags(d.doc().project());
+    for want in ["-K1", "-K2"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}
+
+#[test]
 fn first_control_draws_the_stop_start_coil_and_a_supply() {
     let d = replayed("first-control");
     keep_finished("first-control", d.doc().project());

@@ -12,7 +12,7 @@ level = "beginner"
 minutes = 8
 topics = ["overload relay", "protection", "live", "troubleshooting", "lead"]
 needs = ["first-control"]
-next = ["motor-starter"]
+next = ["first-copy"]
 project = "@example"
 page = "Control circuit"
 

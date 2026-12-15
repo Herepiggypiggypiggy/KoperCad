@@ -41,7 +41,7 @@ title = "Lead 103: A motor starter"
 title_nl = "Lead 103: Een motorstarter"
 summary = "Draw the control circuit of a starter yourself: stop, start, coil and the self-hold contact, then power it and prove it holds."
 summary_nl = "Teken zelf het stuurcircuit van een starter: stop, start, spoel en het houdcontact, geef het voeding en bewijs dat het vasthoudt."
-lessons = ["first-control", "first-overload"]
+lessons = ["first-control", "first-overload", "first-copy"]
 
 [[path]]
 id = "first-hour"
@@ -49,7 +49,7 @@ title = "First hour"
 title_nl = "Eerste uur"
 summary = "Anyone new: place parts, wire them, give them a supply, draw a motor starter, follow its contacts, watch it run."
 summary_nl = "Voor wie nieuw is: onderdelen plaatsen, bedraden, voeden, een motorstarter tekenen, contacten volgen, laten draaien."
-lessons = ["first-parts", "first-wires", "first-supply", "first-reading", "first-live", "first-predict", "first-fault", "first-control", "first-overload", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
+lessons = ["first-parts", "first-wires", "first-supply", "first-reading", "first-live", "first-predict", "first-fault", "first-control", "first-overload", "first-copy", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
 
 [[path]]
 id = "draftsperson"
