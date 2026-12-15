@@ -16,7 +16,7 @@ wait 5
 click 500 205 right
 wait 10
 shot feed-menu
-expect "Number automatically"
+expect "Number feeds"
 expect "Rename"
 check_layout
 key Escape
