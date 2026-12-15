@@ -251,12 +251,6 @@ impl NovoApp {
         let chips = Workspace::ALL.map(Some).into_iter().chain([None]);
         // With every name shown, all tiles share the width of the longest name
         // plus a margin, so Commissioning does not dwarf the others.
-        // The margin is roomy where the bar has space and tight at 1366, where the menu words need it.
-        let margin = if self.bar_width() >= 1500.0 {
-            20.0
-        } else {
-            4.0
-        };
         let equal_width = (names == SegmentNames::All).then(|| {
             let font = egui::FontId::proportional(11.5);
             let widest = chips
@@ -455,6 +449,8 @@ mod tests {
     #[test]
     fn tiles_share_one_width_with_more_margin_on_a_wide_bar() {
         assert_eq!(equal_tile_width(83.0, 1920.0), 103.0);
+        assert_eq!(equal_tile_width(83.0, 1500.0), 103.0);
+        assert_eq!(equal_tile_width(83.0, 1499.0), 87.0);
         assert_eq!(equal_tile_width(83.0, 1366.0), 87.0);
         assert!(equal_tile_width(10.0, 1366.0) >= 56.0);
     }
