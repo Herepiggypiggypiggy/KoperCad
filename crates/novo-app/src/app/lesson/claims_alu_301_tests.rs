@@ -80,3 +80,57 @@ fn the_pl_calc_lesson_start_matches_what_the_first_steps_say() {
     let r = rate(project, &f).blocks[0].result.clone().unwrap();
     assert_eq!(r.pl.to_string(), "PL below a");
 }
+
+/// ISO 13849-1:2016 Table 6 (category, DCavg: low, medium, high MTTFd), copied from the reading
+/// notes of the held norm. `None` is a cell the table does not have. The lessons may only quote a
+/// level the table gives for their cell; where the engine and the table differ, the table governs
+/// and the lesson leaves the cell out.
+fn table_6(category: &str, dc_percent: f64, mttfd_years: f64) -> Option<&'static str> {
+    let band = if mttfd_years >= 30.0 {
+        2
+    } else if mttfd_years >= 10.0 {
+        1
+    } else if mttfd_years >= 3.0 {
+        0
+    } else {
+        return None;
+    };
+    let row: [Option<&'static str>; 3] = match (category, dc_percent) {
+        ("1", dc) if dc < 60.0 => [None, None, Some("PL c")],
+        ("3", dc) if (60.0..90.0).contains(&dc) => [Some("PL b"), Some("PL c"), Some("PL d")],
+        ("3", dc) if (90.0..99.0).contains(&dc) => [Some("PL c"), Some("PL d"), Some("PL d")],
+        _ => return None,
+    };
+    row[band]
+}
+
+#[test]
+fn every_level_the_pl_calc_lesson_quotes_is_the_one_table_6_gives() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame();
+    novo_examples::gallery::build_example(d.app.backend.document_mut().unwrap()).unwrap();
+    let project = d.doc().project();
+    let mut f = functions(project).remove(0);
+    // The cells the text names: category 1 with high MTTFd (PL c, both blocks at the start) and
+    // category 3 with DCavg 90 and high MTTFd (PL d, the Sensor at the end).
+    for (category, dc, ccf) in [("1", 0.0, 0), ("3", 90.0, 65)] {
+        f.blocks[0].category = category.into();
+        f.blocks[0].dc_percent = dc;
+        f.blocks[0].ccf = ccf;
+        let shown = rate(project, &f).blocks[0].result.clone().unwrap();
+        let wanted = table_6(category, dc, shown.mttfd_years)
+            .unwrap_or_else(|| panic!("Table 6 has no cell for category {category} DCavg {dc}"));
+        assert_eq!(
+            shown.pl.to_string(),
+            wanted,
+            "category {category}, DCavg {dc}"
+        );
+    }
+    // The cell the text calls "below a": category 3 with no diagnostics has no column in Table 6
+    // (category 3 needs DCavg of at least low), so the lesson says what the program shows and
+    // quotes the norm only for the requirement.
+    assert_eq!(table_6("3", 0.0, 71.0), None);
+}

@@ -33,4 +33,5 @@ wire-test = [
 alu301-pl-calc = [
   "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_pl_calc_lesson_quotes_the_stop_function_and_its_numbers",
   "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_pl_calc_lesson_start_matches_what_the_first_steps_say",
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::every_level_the_pl_calc_lesson_quotes_is_the_one_table_6_gives",
 ]
