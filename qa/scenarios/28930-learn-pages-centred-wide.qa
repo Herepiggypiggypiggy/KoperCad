@@ -1,0 +1,24 @@
+@title Learn space: level, course and all lessons stay centred and do not hug the left edge on a wide window
+@area Learn
+@sizes 1366x768 1920x1080 2560x1305
+@env KOPERCAD_MENU_NAMES=1
+# Tadjiro 2026-12-15: on his wide screen everything sat at the left and the rest was empty.
+# Guard (look at the shots at 2560x1305): the path and the course panel form one centred block,
+# the course panel does not stretch over empty space, All lessons is a centred column.
+click_text Learn
+wait 20
+click_text Lead
+wait 20
+shot level-wide
+check_layout
+expect "Open course"
+click_text "Open course"
+wait 20
+shot course-wide
+check_layout
+key Escape
+wait 10
+click_text "All lessons"
+wait 20
+shot all-lessons-wide
+check_layout
