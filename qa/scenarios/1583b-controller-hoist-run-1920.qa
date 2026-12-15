@@ -59,6 +59,10 @@ wait 60
 key x
 wait 60
 expect "brake closed"
+move 1700 500
+scroll 1700 500 2000
+wait 10
+expect "Signals (0 of 15 high)"
 shot e-stop
 key_up shift+up
 check_layout

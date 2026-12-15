@@ -21,7 +21,6 @@ click_text "Controller…"
 wait 20
 expect "Hoists in this project: -M1"
 expect "0 rpm · off · brake closed"
-expect "0 rpm · off · brake closed"
 # The Live card is folded and the Controller scrolled to its Keyboard switch (Hoist run folded meanwhile), then the Hoist run card is opened again.
 click 906 72
 wait 10
@@ -62,6 +61,10 @@ wait 60
 key x
 wait 60
 expect "brake closed"
+move 1100 500
+scroll 1100 500 2000
+wait 10
+expect "Signals (0 of 15 high)"
 shot e-stop
 key_up shift+up
 check_layout
