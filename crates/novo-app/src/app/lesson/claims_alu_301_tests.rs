@@ -176,3 +176,55 @@ fn the_parts_data_lesson_start_reads_seven_point_one_years() {
     let rating = rate(project, &f);
     assert!(rating.blocks[0].wear_out[0].contains("wear-out 7.1 y"));
 }
+
+#[test]
+fn the_sil_route_lesson_quotes_the_claim_limits_and_levels() {
+    let d = replayed("alu301-sil-route");
+    let project = d.doc().project();
+    let f = functions(project).remove(0);
+    assert_eq!(f.route, "sil");
+    let rating = rate(project, &f);
+    assert_eq!(
+        rating.required_sil.to_string(),
+        "SIL 2",
+        "PL d relates to SIL 2"
+    );
+    // The sensor at the end: SIL 3, from beta 2 % at a score of 65 and SFF 95 % at DCavg 90.
+    let sensor = rating.sil_blocks[0].as_ref().unwrap();
+    assert_eq!(sensor.sil.to_string(), "SIL 3");
+    assert_eq!(sensor.beta, 0.02);
+    // The actuator is one channel with no diagnostics: no claim, so the function claims none.
+    assert_eq!(
+        rating.sil_blocks[1].as_ref().unwrap().sil.to_string(),
+        "below SIL 1"
+    );
+    assert_eq!(rating.sil_total.as_ref().unwrap().sil.number(), 0);
+    assert_eq!(rating.met(), Some(false));
+}
+
+/// The steps between start and end, one block at a time: IEC 62061 table 5 caps two channels with
+/// no diagnostics at SIL 1, DCavg 90 lifts the cap and the level to SIL 2, beta 2 % gives SIL 3.
+#[test]
+fn the_sil_route_lesson_start_claims_no_sil() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame();
+    novo_examples::gallery::build_example(d.app.backend.document_mut().unwrap()).unwrap();
+    let project = d.doc().project();
+    let mut f = functions(project).remove(0);
+    f.route = "sil".into();
+    f.avoidance = "P2".into();
+    let total = |f: &novo_checks::safety::SafetyFunction| rate(project, f).sil_total.unwrap();
+    assert_eq!(total(&f).sil.number(), 0, "the start claims no SIL");
+    let sensor =
+        |f: &novo_checks::safety::SafetyFunction| rate(project, f).sil_blocks[0].clone().unwrap();
+    f.blocks[0].category = "3".into();
+    assert_eq!(sensor(&f).sil.to_string(), "SIL 1", "table 5 caps it");
+    f.blocks[0].dc_percent = 90.0;
+    assert_eq!(sensor(&f).sil.to_string(), "SIL 2");
+    assert_eq!(sensor(&f).beta, 0.1, "score 0 is below 35");
+    f.blocks[0].ccf = 65;
+    assert_eq!(sensor(&f).sil.to_string(), "SIL 3");
+}

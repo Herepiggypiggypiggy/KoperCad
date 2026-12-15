@@ -39,3 +39,7 @@ alu301-parts-data = [
   "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_parts_data_lesson_quotes_the_wear_out_and_test_lines",
   "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_parts_data_lesson_start_reads_seven_point_one_years",
 ]
+alu301-sil-route = [
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_sil_route_lesson_quotes_the_claim_limits_and_levels",
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_sil_route_lesson_start_claims_no_sil",
+]

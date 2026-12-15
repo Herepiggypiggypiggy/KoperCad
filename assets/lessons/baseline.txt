@@ -2,6 +2,7 @@
 # Columns: base shape teaching checks scripted finished dutch current claims
 alu301-parts-data draft done done partial partial done missing done missing n/a
 alu301-pl-calc draft done done partial partial done missing done missing n/a
+alu301-sil-route draft done done partial partial done missing done missing done
 autopilot-wires early done done partial partial partial missing done partial missing
 blocks-and-macros early missing done missing partial partial done done partial n/a
 build-mode early done done done done done n/a done partial missing
