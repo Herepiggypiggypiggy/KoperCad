@@ -109,8 +109,28 @@ fn reuse_macros_selects_three_parts_and_places_a_copy_with_new_tags() {
             novo_parts::MacroLibrary::new(dir.join("Macros"), "user"),
         ));
     });
-    // The step ticks when the learner presses Save: the window is closed and the macro is saved.
+    // The step is manual: open the Save window and confirm it as the Save button does, with the three
+    // parts still selected on the first page.
+    let here = d.app.current_page;
+    d.app.solve_page("Main circuit").unwrap();
+    d.frame();
+    d.app.solve_select("-F1", false).unwrap();
+    d.app.solve_select("-K1", true).unwrap();
+    d.app.solve_select("-F2", true).unwrap();
+    d.frame();
+    d.app.open_macro_save(Some("dol-main"));
+    d.frame();
+    let draft = d
+        .app
+        .wb
+        .macro_windows
+        .save
+        .take()
+        .expect("the Save window is open");
+    assert_eq!(draft.name, "dol-main");
+    d.app.submit_macro_save(draft);
     assert!(d.app.wb.macro_windows.save.is_none(), "the macro saved");
+    d.app.solve_page_id(here.expect("a page is open"));
     // The Place button has no anchor a replay can click: place what the window previews, as the
     // button does, on the page the lesson added.
     d.app.open_macro_place(Some("dol-main"));

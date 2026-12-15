@@ -59,8 +59,7 @@ how_nl = [
   "Open {ui:menu.Draw}, dan Macros, dan Save selection as macro.",
   "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
 ]
-expect = { clicked = "macro.save_confirm" }
-solve = [ { command = "macro.save", arg = "dol-main" }, { ui_click = "macro.save_confirm" } ]
+manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"
 
 [[step]]
 id = "new-page"
