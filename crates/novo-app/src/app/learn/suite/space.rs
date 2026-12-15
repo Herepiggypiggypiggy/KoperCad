@@ -797,9 +797,14 @@ impl NovoApp {
         );
         let w = (inner.width() - 3.0 * gap) / 4.0;
         for (n, m) in metals::METALS.iter().enumerate() {
+            // The cards rise a little from Lead to Koper, bottoms level.
+            let h = inner.height() * [0.90, 0.93, 0.96, 1.0][n];
             let card = egui::Rect::from_min_size(
-                inner.min + egui::vec2(n as f32 * (w + gap), 0.0),
-                egui::vec2(w, inner.height()),
+                egui::pos2(
+                    inner.left() + n as f32 * (w + gap),
+                    inner.bottom() - h,
+                ),
+                egui::vec2(w, h),
             );
             let r = ui.interact(
                 card,
@@ -840,16 +845,18 @@ impl NovoApp {
             let active = current == Some(m.id);
             let p = ui.painter();
             let rounding = egui::CornerRadius::same(5);
-            p.rect_filled(card, rounding, if r.hovered() { m.panel } else { m.ground });
+            // The metal edge is the card itself in the accent colour, the body drawn below it with
+            // only its bottom corners rounded, so the edge follows the card's rounded corners.
+            p.rect_filled(card, rounding, m.accent);
             p.rect_filled(
-                egui::Rect::from_min_size(card.min, egui::vec2(card.width(), 4.0)),
+                egui::Rect::from_min_max(card.min + egui::vec2(0.0, 4.0), card.max),
                 egui::CornerRadius {
-                    nw: 5,
-                    ne: 5,
-                    sw: 0,
-                    se: 0,
+                    nw: 0,
+                    ne: 0,
+                    sw: 5,
+                    se: 5,
                 },
-                m.accent,
+                if r.hovered() { m.panel } else { m.ground },
             );
             p.rect_stroke(
                 card,
