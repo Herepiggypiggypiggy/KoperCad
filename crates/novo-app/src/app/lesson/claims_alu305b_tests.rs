@@ -215,3 +215,26 @@ fn a_new_station_counts_its_own_bytes_from_zero() {
         "Byte 0 again: every station has its own address space",
     );
 }
+
+#[test]
+fn a_lesson_on_the_plc_cabinet_or_the_emc_example_opens_that_example() {
+    // `@example:plc-cabinet` and `@example:emc` used to open nothing in `open_lesson_project`.
+    use crate::app::gate1_tests::Drive;
+    for (lesson, tag_end) in [
+        ("alu-305-io-list-spares", "-A2"),
+        ("alu-305-profinet-topology", "-A3"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.start_lesson_now(lesson);
+        d.frame();
+        d.frame();
+        let project = d.app.backend.document().unwrap().project();
+        assert!(
+            project
+                .devices()
+                .any(|x| x.tag.to_string().ends_with(tag_end)),
+            "{lesson} did not open its example (no device {tag_end})"
+        );
+    }
+}
