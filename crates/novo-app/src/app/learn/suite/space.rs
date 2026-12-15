@@ -800,10 +800,7 @@ impl NovoApp {
             // The cards rise a little from Lead to Koper, bottoms level.
             let h = inner.height() * [0.90, 0.93, 0.96, 1.0][n];
             let card = egui::Rect::from_min_size(
-                egui::pos2(
-                    inner.left() + n as f32 * (w + gap),
-                    inner.bottom() - h,
-                ),
+                egui::pos2(inner.left() + n as f32 * (w + gap), inner.bottom() - h),
                 egui::vec2(w, h),
             );
             let r = ui.interact(
