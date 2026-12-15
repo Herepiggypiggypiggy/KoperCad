@@ -58,11 +58,11 @@ text_nl = """
 Je hebt een draaiende motor nodig om iets te testen. Druk op start zoals vorige les.
 """
 how = [
-  "Click the round badge on the start button **-S1**.",
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** pulls in and holds itself.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de startknop **-S1**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]
 point = { at = { device = "-S1" } }

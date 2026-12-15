@@ -34,10 +34,10 @@ id = "column"
 title = "Four parts in a column"
 title_nl = "Vier onderdelen in een kolom"
 text = """
-Place them straight under each other, as in the ring marks. Facing pins are wired for you, so the column comes out already joined.
+Place them straight under each other: the ring marks the breaker, and the notes label the stop button, the start button and the coil. Facing pins are wired for you, so the column comes out already joined.
 """
 text_nl = """
-Plaats ze recht onder elkaar, zoals de ringen tonen. Pennen die naar elkaar wijzen worden voor je bedraad, dus de kolom komt al verbonden uit.
+Plaats ze recht onder elkaar: de ring markeert de automaat en de labels tonen de stopknop, de startknop en de spoel. Pennen die naar elkaar wijzen worden voor je bedraad, dus de kolom komt al verbonden uit.
 """
 how = [
   "Place **mcb**, then **pbnc** (the stop button), then **pb** (the start button), then **coil**, each a step below the last. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} each time.",
@@ -49,7 +49,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 80, y = 40 } }
 note = [
-  { at = { page = "1", x = 80, y = 40 }, text = "Breaker", text_nl = "Automaat" },
+  { at = { page = "1", x = 80, y = 72 }, text = "Stop", text_nl = "Stop" },
   { at = { page = "1", x = 80, y = 104 }, text = "Start", text_nl = "Start" },
   { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" },
 ]
@@ -122,11 +122,11 @@ Het andere uiteinde gaat waar het onderste uiteinde van de startknop heen gaat: 
 """
 how = [
   "Press on the lower pin (14) of the contact.",
-  "Drag left and let go on the short wire between the start button and the coil. A second dot appears.",
+  "Drag left and let go on the short wire between the start button and the coil. A second dot appears. If a warning says the route would run along another wire, let go on the short wire itself, just above the coil.",
 ]
 how_nl = [
   "Druk op de onderste pen (14) van het contact.",
-  "Sleep naar links en laat los op de korte draad tussen de startknop en de spoel. Er verschijnt een tweede punt.",
+  "Sleep naar links en laat los op de korte draad tussen de startknop en de spoel. Er verschijnt een tweede punt. Zegt een waarschuwing dat de route langs een andere draad loopt, laat dan los op de korte draad zelf, vlak boven de spoel.",
 ]
 point = { at = { page = "1", x = 80, y = 128 } }
 expect = { wire = { from = "-K1:14", to = "-K1:A1" } }
@@ -143,14 +143,14 @@ text_nl = """
 Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het circuit heeft twee voedingen nodig: **L1** boven de automaat en een tweede onder de spoel, die als **N**, nul, landt, zoals in het voorbeeld.
 """
 how = [
-  "Tap {key:tool.place}, type **feed**, press Enter, click just above the breaker **-F1** and press {key:edit.escape}.",
-  "Do the same just below the coil **-K1**.",
+  "Tap {key:tool.place}, type **feed**, press Enter, click just above the breaker **-F1** and press {key:edit.escape}. It is named **L1**.",
+  "Do the same close under the coil **-K1**, next to its lower pin. The feed is named **N**; if it says **L2**, press {key:edit.undo} and click closer to the pin.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik net boven de automaat **-F1** en druk op {key:edit.escape}.",
-  "Doe hetzelfde net onder de spoel **-K1**.",
+  "Doe hetzelfde vlak onder de spoel **-K1**, tegen zijn onderste pen. De feed heet **N**; staat er **L2**, druk dan op {key:edit.undo} en klik dichter bij de pen.",
 ]
-point = { at = { device = "-F1", pin = "1" } }
+point = { at = { device = "-K1", pin = "A2" } }
 note = [ { at = { device = "-K1", pin = "A2" }, text = "Second supply here", text_nl = "Hier komt de tweede voeding" } ]
 expect = { count = { kind = "feed", page = "1", at_least = 2 } }
 solve = [
@@ -188,11 +188,11 @@ text_nl = """
 Als je contact goed is aangesloten, blijft de spoel aan nadat je start loslaat. Valt hij af, dan ontbreekt een van de twee punten.
 """
 how = [
-  "Click the round badge on the start button **-S2**.",
+  "Press and hold the mouse button on the round badge of the start button **-S2**; a quick click only selects it, and a push button springs back when you let go.",
   "The coil **-K1** turns green and stays green after the click.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de startknop **-S2**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S2**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** wordt groen en blijft groen na de klik.",
 ]
 point = { at = { device = "-S2" } }

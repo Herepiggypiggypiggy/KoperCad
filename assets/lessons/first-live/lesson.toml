@@ -107,11 +107,11 @@ text_nl = """
 Het sluiten van de startknop **-S1** voedt de spoel. De spoel trekt de contactor aan: zijn contacten volgen en de motor krijgt stroom.
 """
 how = [
-  "Click the round badge on the start button **-S1**.",
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** turns green. The card says **-K1** pulled in and the motor runs.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de startknop **-S1**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** wordt groen. De kaart zegt dat **-K1** is aangetrokken en de motor draait.",
 ]
 demo = [
@@ -154,11 +154,11 @@ text_nl = """
 Nu kan nog maar één ding de spoel laten loslaten: het circuit openen. De stopknop **-S0** is een verbreekcontact en indrukken opent de tak.
 """
 how = [
-  "Click the round badge on the stop button **-S0**.",
+  "Press and hold the mouse button on the round badge of the stop button **-S0**; a push button springs back when you let go.",
   "The coil **-K1** goes out and the motor stops. It stays off after you let go, because the holding contact opened with it.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de stopknop **-S0**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** gaat uit en de motor stopt. Hij blijft uit als je loslaat, omdat het houdcontact mee openging.",
 ]
 demo = [

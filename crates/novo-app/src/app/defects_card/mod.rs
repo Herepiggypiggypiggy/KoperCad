@@ -95,7 +95,7 @@ impl DefectsLive {
     }
 
     /// Whether a lesson keeps any present defect hidden.
-    fn any_masked(&self) -> bool {
+    pub(in crate::app) fn any_masked(&self) -> bool {
         self.set.defects().iter().any(|d| self.is_masked(d))
     }
 

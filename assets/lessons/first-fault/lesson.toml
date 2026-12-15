@@ -59,11 +59,11 @@ text_nl = """
 Druk op start zoals de bediener deed en kijk naar de spoel **-K1**. Geloof je ogen, niet de tekening.
 """
 how = [
-  "Click the round badge on the start button **-S1**.",
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** does not pull in. Press {ui:build_order.next} when you have seen it.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de startknop **-S1**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt niet aan. Druk op {ui:build_order.next} als je het gezien hebt.",
 ]
 point = { at = { device = "-S1" } }
@@ -126,11 +126,11 @@ text_nl = """
 De geleider op de bovenste pen van de spoel zat los. In dit programma toont de kaart Defects wat er stuk is in het live circuit en met Repair maak je het goed.
 """
 how = [
-  "Open the menu {ui:menu.Simulate} and choose {ui:cmd.sim.defects}. The card Defects opens.",
+  "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it. The card Defects opens.",
   "The card is small here: press its expand button at the top right, then press Repair under **In the plant now**.",
 ]
 how_nl = [
-  "Open het menu {ui:menu.Simulate} en kies {ui:cmd.sim.defects}. De kaart Defects opent.",
+  "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}. De kaart Defects opent.",
   "De kaart is hier klein: druk op de knop om uit te vouwen rechtsboven en druk dan op Repair onder **In the plant now**.",
 ]
 hints = ["The card lists every fault that is in the circuit right now, each with a Repair button."]
@@ -149,11 +149,11 @@ text_nl = """
 Een herstelling is pas klaar als je hem hebt geprobeerd. Druk nog eens op start.
 """
 how = [
-  "Click the round badge on the start button **-S1**.",
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** pulls in and holds itself.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de startknop **-S1**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]
 point = { at = { device = "-S1" } }

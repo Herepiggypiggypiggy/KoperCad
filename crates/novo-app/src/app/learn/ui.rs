@@ -69,6 +69,8 @@ pub(in crate::app) struct Card {
     /// What was wrong, for the end of a challenge, and whether "Do it for
     /// me" did the repair.
     pub(in crate::app) explain: String,
+    /// The lesson's one-line summary, shown on the finished card when it has no explanation.
+    pub(in crate::app) summary: String,
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
@@ -352,6 +354,7 @@ impl NovoApp {
                 why: p.why(lang).to_owned(),
             }),
             explain: lesson.explain(lang).to_owned(),
+            summary: lesson.summary(lang).to_owned(),
             helped: self.learn.helped || !run.skipped().is_empty(),
             next_lessons,
             skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
@@ -420,7 +423,10 @@ impl NovoApp {
             ui.add_space(2.0);
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
-                crate::app::window_help::mark(ui, &card.words.done_text);
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::Label::new(&card.summary).wrap());
+                    crate::app::window_help::mark(ui, &card.words.done_text);
+                });
             } else {
                 ui.label(
                     egui::RichText::new(if card.helped {
@@ -436,7 +442,10 @@ impl NovoApp {
                 ui.add_space(4.0);
                 ui.weak(&card.words.next_lessons);
                 for (id, title) in &card.next_lessons {
-                    if ui.link(title).clicked() {
+                    if ui
+                        .button(format!("{} {title}", icons::ARROW_RIGHT))
+                        .clicked()
+                    {
                         action = Some(CardAction::Open(id.clone()));
                     }
                 }

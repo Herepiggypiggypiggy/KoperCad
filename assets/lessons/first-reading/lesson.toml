@@ -106,16 +106,15 @@ Als een apparaat veel delen heeft, wint een lijst het van een voor een springen.
 """
 how = [
   "With **-K1** selected, press {key:nav.all_references}.",
-  "A list opens with every place **-K1** appears. Click a line to jump there.",
+  "A list opens with every place **-K1** appears. Click a line to jump there, then press {ui:build_order.next}.",
 ]
 how_nl = [
   "Druk met **-K1** geselecteerd op {key:nav.all_references}.",
-  "Er opent een lijst met elke plek waar **-K1** voorkomt. Klik op een regel om erheen te springen.",
+  "Er opent een lijst met elke plek waar **-K1** voorkomt. Klik op een regel om erheen te springen en druk dan op {ui:build_order.next}.",
 ]
 hints = ["Select the contactor first (click it), then press the key in the How list."]
 hints_nl = ["Selecteer eerst de contactor (klik erop) en druk dan op de toets uit de lijst Hoe."]
-expect = { command = "nav.all_references" }
-solve = [ { select = "-K1" }, { command = "nav.all_references" } ]
+pause = true
 
 [[step]]
 id = "problems"

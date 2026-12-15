@@ -437,10 +437,16 @@ impl NovoApp {
         if self.wb.live.on
             && let Some((count, first)) = self.wb.live.defects.summary()
         {
-            let mut label = format!(
-                "{} DEFECT INJECTED ({count})",
-                novo_theme::icons::status::WARNING
-            );
+            // A lesson's hidden fault is not "injected" by the learner: the chip must not give
+            // away that someone planted it.
+            let mut label = if self.wb.live.defects.any_masked() {
+                format!("{} FAULT IN THE PLANT", novo_theme::icons::status::WARNING)
+            } else {
+                format!(
+                    "{} DEFECT INJECTED ({count})",
+                    novo_theme::icons::status::WARNING
+                )
+            };
             if count > 1 {
                 label.push_str(&format!(": {first}"));
             }
