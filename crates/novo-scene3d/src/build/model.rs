@@ -364,26 +364,41 @@ pub fn wires_with(
                 } else {
                     Vec::new()
                 };
+            // A wire lies inside the plate's rectangle, whole tube: a lane of a bundle along the
+            // plate's edge (the top and bottom ducts sit on it) was drawn up to 10 mm past it, out of
+            // the cabinet, and a wire on the very edge half out.
+            let radius = drawn
+                .get(&r.job)
+                .copied()
+                .flatten()
+                .unwrap_or(super::WIRE_DIAMETER_MM)
+                / 2.0;
+            if let Some(plate) = plate {
+                let (w, h) = (plate.width, plate.height);
+                for p in points.iter_mut() {
+                    p.0 = p.0.clamp(radius.min(w / 2.0), (w - radius).max(w / 2.0));
+                    p.1 = p.1.clamp(radius.min(h / 2.0), (h - radius).max(h / 2.0));
+                }
+            }
             // A cable that leaves by an entry goes on to the gland in the wall, not into the air at
             // the plate's edge.
             if routed.entry_legs.contains_key(&r.job)
                 && let (Some(plate), Some(body)) = (plate, body)
-                && let Some(end) = [points.first().copied(), points.last().copied()]
-                    .into_iter()
-                    .flatten()
-                    .find(|p| at_edge(&plate, *p))
+                && let Some(end) = entry_end(project, id, routed, r.job, &points)
+                && at_edge(&plate, end, radius + 0.5)
             {
                 let gap = |room: f64, plate_side: f64| {
                     ((room - 2.0 * body.wall - plate_side) / 2.0).max(0.0)
                 };
-                let (dx, dy) = if (end.1 - plate.height).abs() < 0.5 {
-                    (0.0, gap(body.height, plate.height))
-                } else if end.1.abs() < 0.5 {
-                    (0.0, -gap(body.height, plate.height))
-                } else if end.0.abs() < 0.5 {
-                    (-gap(body.width, plate.width), 0.0)
+                let m = radius + 0.5;
+                let (dx, dy) = if (end.1 - plate.height).abs() < m {
+                    (0.0, gap(body.height, plate.height) + radius)
+                } else if end.1.abs() < m {
+                    (0.0, -gap(body.height, plate.height) - radius)
+                } else if end.0.abs() < m {
+                    (-gap(body.width, plate.width) - radius, 0.0)
                 } else {
-                    (gap(body.width, plate.width), 0.0)
+                    (gap(body.width, plate.width) + radius, 0.0)
                 };
                 if (dx, dy) != (0.0, 0.0) {
                     let at_start = points.first().copied() == Some(end);
@@ -422,12 +437,39 @@ pub fn wires_with(
         .collect()
 }
 
+/// The end of an entry leg that sits at the cabinet entry (the other end is a terminal or device
+/// pin, which may also lie on the plate's edge and must not grow a leg to the wall). The entry is
+/// the named one the engine chose for the wire, else the plate's single entry point; of the two
+/// ends the one nearest to it is the entry end.
+fn entry_end(
+    project: &Project,
+    id: StructureId,
+    routed: &novo_routing::model::Routed,
+    job: u64,
+    points: &[(f64, f64)],
+) -> Option<(f64, f64)> {
+    let (first, last) = (points.first().copied()?, points.last().copied()?);
+    let at = routed
+        .entry_names
+        .get(&job)
+        .and_then(|name| {
+            novo_routing::entry::entries(project, id)
+                .0
+                .into_iter()
+                .find(|e| &e.name == name)
+                .map(|e| (e.x, e.y))
+        })
+        .or_else(|| novo_routing::entry::entry_point(project, id).map(|p| (p.x, p.y)))?;
+    let d = |p: (f64, f64)| (p.0 - at.0).hypot(p.1 - at.1);
+    Some(if d(first) <= d(last) { first } else { last })
+}
+
 /// Whether a plate point lies on the plate's edge.
-fn at_edge(plate: &novo_core::MountingPlate, p: (f64, f64)) -> bool {
-    p.0.abs() < 0.5
-        || p.1.abs() < 0.5
-        || (p.0 - plate.width).abs() < 0.5
-        || (p.1 - plate.height).abs() < 0.5
+fn at_edge(plate: &novo_core::MountingPlate, p: (f64, f64), margin: f64) -> bool {
+    p.0.abs() < margin
+        || p.1.abs() < margin
+        || (p.0 - plate.width).abs() < margin
+        || (p.1 - plate.height).abs() < margin
 }
 
 /// The builder options of an enclosure: its own shell, and its routed wires

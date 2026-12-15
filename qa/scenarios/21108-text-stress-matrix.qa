@@ -12,7 +12,7 @@ click_text "" TextInput
 key ctrl+a
 text symbols r0 part 1
 wait 10
-click 120 253
+click_text "symbols r0 part 1" Button
 wait 20
 key Escape
 wait 4
@@ -32,7 +32,7 @@ click_text "" TextInput
 key ctrl+a
 text symbols r0m part 1
 wait 10
-click 120 253
+click_text "symbols r0m part 1" Button
 wait 20
 key Escape
 wait 4
@@ -52,7 +52,7 @@ click_text "" TextInput
 key ctrl+a
 text symbols r180 part 1
 wait 10
-click 120 253
+click_text "symbols r180 part 1" Button
 wait 20
 key Escape
 wait 4
@@ -72,7 +72,7 @@ click_text "" TextInput
 key ctrl+a
 text symbols r90 part 3
 wait 10
-click 120 253
+click_text "symbols r90 part 3" Button
 wait 20
 key Escape
 wait 4
@@ -92,7 +92,7 @@ click_text "" TextInput
 key ctrl+a
 text symbols r270m part 3
 wait 10
-click 120 253
+click_text "symbols r270m part 3" Button
 wait 20
 key Escape
 wait 4
@@ -112,7 +112,7 @@ click_text "" TextInput
 key ctrl+a
 text dense 32mm part 1
 wait 10
-click 120 253
+click_text "dense 32mm part 1" Button
 wait 20
 key Escape
 wait 4
@@ -132,7 +132,7 @@ click_text "" TextInput
 key ctrl+a
 text dense 16mm part 3
 wait 10
-click 120 253
+click_text "dense 16mm part 3" Button
 wait 20
 key Escape
 wait 4
@@ -152,7 +152,7 @@ click_text "" TextInput
 key ctrl+a
 text dense 10mm part 1
 wait 10
-click 120 253
+click_text "dense 10mm part 1" Button
 wait 20
 key Escape
 wait 4
@@ -172,7 +172,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals row
 wait 10
-click 120 253
+click_text "terminals row" Button
 wait 20
 key Escape
 wait 4
@@ -192,7 +192,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals row mirrored
 wait 10
-click 120 253
+click_text "terminals row mirrored" Button
 wait 20
 key Escape
 wait 4
@@ -212,7 +212,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals row rotated
 wait 10
-click 120 253
+click_text "terminals row rotated" Button
 wait 20
 key Escape
 wait 4
@@ -232,7 +232,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals placed left of strip 0
 wait 10
-click 120 253
+click_text "terminals placed left of strip 0" Button
 wait 20
 key Escape
 wait 4
@@ -252,7 +252,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals placed left of strip 0 mirrored
 wait 10
-click 120 253
+click_text "terminals placed left of strip 0 mirrored" Button
 wait 20
 key Escape
 wait 4
@@ -272,7 +272,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals placed left of strip 90
 wait 10
-click 120 253
+click_text "terminals placed left of strip 90" Button
 wait 20
 key Escape
 wait 4
@@ -292,7 +292,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals placed left of strip 180
 wait 10
-click 120 253
+click_text "terminals placed left of strip 180" Button
 wait 20
 key Escape
 wait 4
@@ -312,7 +312,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals placed left of strip 270
 wait 10
-click 120 253
+click_text "terminals placed left of strip 270" Button
 wait 20
 key Escape
 wait 4
@@ -332,7 +332,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals PE N mixed and stacked strips
 wait 10
-click 120 253
+click_text "terminals PE N mixed and stacked strips" Button
 wait 20
 key Escape
 wait 4
@@ -352,7 +352,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals long names
 wait 10
-click 120 253
+click_text "terminals long names" Button
 wait 20
 key Escape
 wait 4
@@ -372,7 +372,7 @@ click_text "" TextInput
 key ctrl+a
 text terminals side by side strips
 wait 10
-click 120 253
+click_text "terminals side by side strips" Button
 wait 20
 key Escape
 wait 4
@@ -392,7 +392,7 @@ click_text "" TextInput
 key ctrl+a
 text wire numbers lengths
 wait 10
-click 120 253
+click_text "wire numbers lengths" Button
 wait 20
 key Escape
 wait 4
@@ -412,7 +412,7 @@ click_text "" TextInput
 key ctrl+a
 text wire numbers long text
 wait 10
-click 120 253
+click_text "wire numbers long text" Button
 wait 20
 key Escape
 wait 4
@@ -432,7 +432,7 @@ click_text "" TextInput
 key ctrl+a
 text wire bundles
 wait 10
-click 120 253
+click_text "wire bundles" Button
 wait 20
 key Escape
 wait 4
@@ -452,7 +452,7 @@ click_text "" TextInput
 key ctrl+a
 text wires crossing
 wait 10
-click 120 253
+click_text "wires crossing" Button
 wait 20
 key Escape
 wait 4
@@ -472,7 +472,7 @@ click_text "" TextInput
 key ctrl+a
 text feeds pitch 8mm
 wait 10
-click 120 253
+click_text "feeds pitch 8mm" Button
 wait 20
 key Escape
 wait 4
@@ -492,7 +492,7 @@ click_text "" TextInput
 key ctrl+a
 text feeds pitch 4mm
 wait 10
-click 120 253
+click_text "feeds pitch 4mm" Button
 wait 20
 key Escape
 wait 4
@@ -512,7 +512,7 @@ click_text "" TextInput
 key ctrl+a
 text cables and cores
 wait 10
-click 120 253
+click_text "cables and cores" Button
 wait 20
 key Escape
 wait 4
@@ -532,7 +532,7 @@ click_text "" TextInput
 key ctrl+a
 text long tags and descriptions
 wait 10
-click 120 253
+click_text "long tags and descriptions" Button
 wait 20
 key Escape
 wait 4
@@ -552,7 +552,7 @@ click_text "" TextInput
 key ctrl+a
 text symbols on top of each other
 wait 10
-click 120 253
+click_text "symbols on top of each other" Button
 wait 20
 key Escape
 wait 4
@@ -572,7 +572,7 @@ click_text "" TextInput
 key ctrl+a
 text xref coil with 6 contacts
 wait 10
-click 120 253
+click_text "xref coil with 6 contacts" Button
 wait 20
 key Escape
 wait 4
@@ -592,7 +592,7 @@ click_text "" TextInput
 key ctrl+a
 text xref coil with 12 contacts
 wait 10
-click 120 253
+click_text "xref coil with 12 contacts" Button
 wait 20
 key Escape
 wait 4
@@ -612,7 +612,7 @@ click_text "" TextInput
 key ctrl+a
 text free text next to devices
 wait 10
-click 120 253
+click_text "free text next to devices" Button
 wait 20
 key Escape
 wait 4
@@ -632,7 +632,7 @@ click_text "" TextInput
 key ctrl+a
 text content at the frame and title block
 wait 10
-click 120 253
+click_text "content at the frame and title block" Button
 wait 20
 key Escape
 wait 4
