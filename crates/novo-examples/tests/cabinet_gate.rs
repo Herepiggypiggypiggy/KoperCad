@@ -88,7 +88,25 @@ fn an_overlap_and_an_off_plate_device_are_named() {
 
 #[test]
 fn no_entries_is_a_warning_not_a_failure() {
-    let (doc, cab) = door();
+    let (mut doc, cab) = door();
+    let keys: Vec<String> = doc
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .map(|s| {
+            s.properties
+                .keys()
+                .filter(|k| k.starts_with("entry."))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    doc.transact("no entries", |tx| {
+        for k in &keys {
+            tx.set_property(cab, k, None)?;
+        }
+        Ok(())
+    })
+    .unwrap();
     let r = run(doc.project(), cab, &Rules::default());
     let f = r.findings.iter().find(|f| f.code == "no-entries").unwrap();
     assert_eq!(f.level, Level::Warn);

@@ -224,6 +224,7 @@ impl NovoApp {
             )
         });
         let mut cabinets = Vec::new();
+        let undrawn = novo_routing::model::undrawn_wires(p);
         for s in p.structures().filter(|s| s.plate.is_some()) {
             let Some(layout) = novo_layout::model::load(p, s.id) else {
                 continue;
@@ -246,6 +247,7 @@ impl NovoApp {
             let (wires_drawn, wires_outside_ducts) =
                 crate::app::cabinet::routes::drawn_in_ducts(p, s.id);
             cabinets.push(json!({
+                "undrawn": format!("not drawn {undrawn};"),
                 "wires": format!(
                     "drawn in ducts {wires_drawn}, outside ducts {wires_outside_ducts};"
                 ),

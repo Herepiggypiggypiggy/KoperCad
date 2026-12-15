@@ -649,13 +649,18 @@ fn finish_section(
         .unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
+        // The entries sit on the plate that was planned, not on the catalog's nominal plate of
+        // that size (they differ): an entry off the real plate edge leaves wires ending in the air.
+        let (w, h) = tx
+            .project()
+            .get::<novo_core::Structure>(cab)
+            .and_then(|s| s.plate)
+            .map_or((c.plate_width, c.plate_height), |p| (p.width, p.height));
         for e in sec.entries {
             tx.set_property(
                 cab,
                 novo_layout::entries::key(&e.name),
-                Some(novo_core::Value::Text(
-                    e.text(c.plate_width, c.plate_height),
-                )),
+                Some(novo_core::Value::Text(e.text(w, h))),
             )?;
         }
         if let Some(amps) = sec.busbar_a {

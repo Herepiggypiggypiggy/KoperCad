@@ -670,19 +670,40 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
     routes_clean_where(project, |id| id == cab)
 }
 
+/// How far past its limit a duct may be while an example is sized. The sections of an example are
+/// planned one after the other, and while the later ones are not placed their wires to this one
+/// are routed to its cabinet entry, which crowds the ducts more than the finished line-up does (a
+/// duct at 104 percent while sized came out at 65 percent). The checks still judge the finished
+/// example against the exact limit.
+const DUCT_FILL_SLACK: f64 = 1.05;
+
 fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
     use novo_routing::Problem as P;
     let routed = novo_routing::model::route_project(project);
+    // The slack is only for a line-up that is still being planned: with every part placed the
+    // exact limit holds (the entries added afterwards fill the ducts further).
+    let unfinished = routed.plans.iter().any(|(id, _)| {
+        !only(*id) && {
+            let Some(layout) = load(project, *id) else {
+                return true;
+            };
+            let placed: std::collections::BTreeSet<u64> =
+                layout.placements.iter().map(|q| q.id).collect();
+            let off = novo_layout::model::off_plate_devices(project, *id);
+            novo_layout::model::belonging(project, *id)
+                .into_iter()
+                .any(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
+        }
+    });
+    let slack = if unfinished { DUCT_FILL_SLACK } else { 1.0 };
     routed
         .plans
         .iter()
         .filter(|(id, _)| only(*id))
         .all(|(_, plan)| {
             plan.problems.iter().all(|p| {
-                !matches!(
-                    p,
-                    P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-                )
+                !matches!(p, P::FreeAir { .. } | P::StubThroughDevice { .. })
+                    && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > slack)
             })
         })
 }
