@@ -16,6 +16,8 @@ wait 5
 click 500 300
 wait 20
 expect "Placed Maintenance socket with RCBO"
+click 700 200
+wait 6
 key ctrl+k
 wait 4
 text macros
