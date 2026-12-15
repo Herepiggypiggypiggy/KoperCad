@@ -143,6 +143,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.example_feeder_chain",
+        "Open example: feeder chain (three breakers in series, selectivity)",
+        "Project",
+        &[
+            "feeder",
+            "chain",
+            "breaker",
+            "selectivity",
+            "discrimination",
+            "cascading",
+            "protection",
+            "example",
+            "small",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "file.example_hoist_basic",
         "Open example: hoist (small, one hoist with brake and limits)",
         "Project",

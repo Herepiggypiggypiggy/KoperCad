@@ -19,6 +19,7 @@ pub enum Action {
     OpenDoorExample,
     OpenHoistBasicExample,
     OpenLiveDemoExample,
+    OpenFeederChainExample,
     OpenConveyorExample,
     OpenFillingExample,
     OpenSiteExample,
@@ -68,6 +69,7 @@ impl Action {
         Action::OpenDoorExample,
         Action::OpenHoistBasicExample,
         Action::OpenLiveDemoExample,
+        Action::OpenFeederChainExample,
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
         Action::OpenSiteExample,
@@ -119,6 +121,7 @@ impl Action {
             Action::OpenDoorExample => "file.example_door",
             Action::OpenHoistBasicExample => "file.example_hoist_basic",
             Action::OpenLiveDemoExample => "file.example_live_demo",
+            Action::OpenFeederChainExample => "file.example_feeder_chain",
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenSiteExample => "file.example_site",
@@ -177,6 +180,9 @@ impl Action {
             Action::OpenLiveDemoExample => {
                 "Open example: demo starter (motor starter, one clean sheet)"
             }
+            Action::OpenFeederChainExample => {
+                "Open example: feeder chain (three breakers in series, selectivity)"
+            }
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
@@ -231,6 +237,7 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenHoistBasicExample
             | Action::OpenLiveDemoExample
+            | Action::OpenFeederChainExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
@@ -296,6 +303,7 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenHoistBasicExample
             | Action::OpenLiveDemoExample
+            | Action::OpenFeederChainExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample

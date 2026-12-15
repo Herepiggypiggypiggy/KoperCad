@@ -96,6 +96,30 @@ motor-starter-live	9 Heat and airflow	done
 motor-starter-live	10 Simulation	done
 motor-starter-live	11 Norms and checks	done
 motor-starter-live	12 Outputs and teaching	done
+feeder-chain	G-build	done
+feeder-chain	G-checks	partial
+feeder-chain	G-wiring	done
+feeder-chain	G-parts	done
+feeder-chain	G-cabinet	partial
+feeder-chain	G-heat	done
+feeder-chain	G-sim	done
+feeder-chain	G-plc	n/a
+feeder-chain	G-golden	done
+feeder-chain	G-outputs	done
+feeder-chain	G-visual	missing
+feeder-chain	G-docs	done
+feeder-chain	1 Structure	done
+feeder-chain	2 Pages	partial
+feeder-chain	3 Symbols and devices	done
+feeder-chain	4 Wiring	done
+feeder-chain	5 Terminals and cables	partial
+feeder-chain	6 PLC and I/O	n/a
+feeder-chain	7 Parts	done
+feeder-chain	8 Cabinet	partial
+feeder-chain	9 Heat and airflow	done
+feeder-chain	10 Simulation	done
+feeder-chain	11 Norms and checks	partial
+feeder-chain	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done

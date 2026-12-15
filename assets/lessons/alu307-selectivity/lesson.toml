@@ -1,0 +1,159 @@
+# ALU-307 Power and protection II, lesson 1. Base: the feeder-chain example (three breakers in a row).
+# Norm content comes only from norms we hold (NEN 1010 chapter 53); the numbers are the app's own
+# estimates from generic trip bands and are marked so.
+format = 1
+id = "alu307-selectivity"
+version = 1
+status = "ready"
+title = "Why breakers trip together"
+title_nl = "Waarom automaten samen uitschakelen"
+summary = "Read the Protection window on three breakers in a row and see where a short circuit opens only the nearest one and where it opens several, and why the maker's table has the last word."
+summary_nl = "Lees het venster Protection bij drie automaten achter elkaar en zie waar een kortsluiting alleen de dichtstbijzijnde opent en waar meerdere, en waarom de tabel van de fabrikant het laatste woord heeft."
+track = "power"
+order = 10
+level = "advanced"
+minutes = 12
+topics = ["protection", "selectivity", "short circuit", "breakers"]
+needs = []
+next = ["alu307-backup"]
+project = "@example:feeder-chain"
+
+[[step]]
+id = "why"
+title = "One fault, one breaker"
+title_nl = "Eén fout, één automaat"
+text = """
+A short circuit at the motor should open only the breaker next to it, so the rest of the plant keeps running. That is **selectivity**.
+This starter has three breakers in a row: the main **-Q10**, the distribution breaker **-Q11** and the motor breaker **-Q1**.
+"""
+text_nl = """
+Een kortsluiting bij de motor moet alleen de automaat ernaast openen, zodat de rest van de installatie blijft draaien. Dat is **selectiviteit**.
+Deze starter heeft drie automaten achter elkaar: de hoofdautomaat **-Q10**, de verdeelautomaat **-Q11** en de motorautomaat **-Q1**.
+"""
+
+[[step]]
+id = "find-main"
+title = "Find the main breaker"
+title_nl = "Zoek de hoofdautomaat"
+text = "Everything on this sheet is fed through the main breaker **-Q10**. Its rating is 63 A. The next one down is 25 A, then the motor breaker."
+text_nl = "Alles op dit blad wordt gevoed via de hoofdautomaat **-Q10**. Die is 63 A. De volgende is 25 A, daarna de motorautomaat."
+how = [
+  "Click the breaker at the top of the power column: -Q10.",
+]
+how_nl = [
+  "Klik op de automaat bovenaan de vermogenskolom: -Q10.",
+]
+point = { at = { device = "-Q10" } }
+expect = { selected = "-Q10" }
+solve = [ { select = "-Q10" } ]
+
+[[step]]
+id = "open"
+title = "Open the Protection window"
+title_nl = "Open het venster Protection"
+text = "The window reads the breakers of the project and compares them. It shows what the generic trip bands allow and says so: those numbers are estimates."
+text_nl = "Het venster leest de automaten van het project en vergelijkt ze. Het toont wat de generieke uitschakelbanden toestaan en zegt dat erbij: die getallen zijn schattingen."
+how = [
+  "Open {ui:menu.View} and choose {ui:cmd.view.protection}.",
+]
+how_nl = [
+  "Open {ui:menu.View} en kies {ui:cmd.view.protection}.",
+]
+point = { ui = "cmd.view.protection" }
+expect = { command = "view.protection" }
+solve = [ { command = "view.protection" } ]
+
+[[step]]
+id = "guess"
+title = "Predict: a short circuit at the motor"
+title_nl = "Voorspel: een kortsluiting bij de motor"
+text = "The supply can push up to 10 kA into a short circuit at the motor terminals. All three breakers see that current, one behind the other. Which of them open?"
+text_nl = "De voeding kan tot 10 kA in een kortsluiting bij de motorklemmen duwen. Alle drie de automaten zien die stroom, achter elkaar. Welke openen er?"
+how = [
+  "Choose the answer you expect.",
+]
+how_nl = [
+  "Kies het antwoord dat je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Only -Q1, the one next to the motor", "-Q1 opens, and -Q11 and -Q10 may open as well", "Only -Q10, the main breaker"]
+options_nl = ["Alleen -Q1, die naast de motor", "-Q1 opent en -Q11 en -Q10 kunnen ook openen", "Alleen -Q10, de hoofdautomaat"]
+answer = 1
+why = "At a high current all three breakers are inside their fast trip range, so they race each other. Only below a certain current is the downstream one guaranteed to win. The next steps show where that limit lies."
+why_nl = "Bij een hoge stroom zitten alle drie de automaten in hun snelle uitschakelgebied, dus ze racen tegen elkaar. Alleen onder een bepaalde stroom wint de onderste gegarandeerd. De volgende stappen tonen waar die grens ligt."
+
+[[step]]
+id = "selectivity"
+title = "The limit of each pair"
+title_nl = "De grens van elk paar"
+text = """
+Each row pairs a breaker with the one behind it. Behind **-Q10**, **-Q11** is selective only up to about **315 A**. Behind **-Q11**, **-Q1** is selective up to about **125 A**.
+The short-circuit current can reach 10 kA, far above both limits.
+"""
+text_nl = """
+Elke rij koppelt een automaat aan degene erachter. Achter **-Q10** is **-Q11** alleen selectief tot ongeveer **315 A**. Achter **-Q11** is **-Q1** selectief tot ongeveer **125 A**.
+De kortsluitstroom kan 10 kA bereiken, ver boven beide grenzen.
+"""
+how = [
+  "Press the {ui:protection.tab.selectivity}.",
+]
+how_nl = [
+  "Druk op het {ui:protection.tab.selectivity}.",
+]
+point = { ui = "protection.tab.selectivity" }
+expect = { clicked = "protection.tab.selectivity" }
+solve = [ { ui_click = "protection.tab.selectivity" } ]
+
+[[step]]
+id = "map"
+title = "Every pair at once"
+title_nl = "Elk paar in één keer"
+text = """
+The Map lists every breaker against every breaker behind it. A cell reads the limit **of** the current that can flow, for example “315 A of 10.0 kA”.
+All three pairs here are **Gap**: selective below the limit, not above it.
+"""
+text_nl = """
+De Map zet elke automaat tegenover elke automaat erachter. Een cel toont de grens **van** de stroom die kan vloeien, bijvoorbeeld “315 A of 10.0 kA”.
+Alle drie de paren zijn hier **Gap**: selectief onder de grens, niet erboven.
+"""
+how = [
+  "Press the {ui:protection.tab.map}.",
+]
+how_nl = [
+  "Druk op het {ui:protection.tab.map}.",
+]
+point = { ui = "protection.tab.map" }
+expect = { clicked = "protection.tab.map" }
+solve = [ { ui_click = "protection.tab.map" } ]
+
+[[step]]
+id = "curves"
+title = "Why the curves cross"
+title_nl = "Waarom de krommen kruisen"
+text = "The Curves tab draws every breaker's trip time against current. Where two curves meet, both breakers see the same current for the same time: neither is sure to win. A curve left of and below another trips first."
+text_nl = "Het tabblad Curves tekent van elke automaat de uitschakeltijd tegen de stroom. Waar twee krommen elkaar raken zien beide automaten dezelfde stroom even lang: geen van beide wint zeker. Een kromme links en onder een andere schakelt eerst."
+how = [
+  "Press the {ui:protection.tab.curves}.",
+]
+how_nl = [
+  "Druk op het {ui:protection.tab.curves}.",
+]
+point = { ui = "protection.tab.curves" }
+expect = { clicked = "protection.tab.curves" }
+solve = [ { ui_click = "protection.tab.curves" } ]
+
+[[step]]
+id = "done"
+title = "What the numbers are worth"
+title_nl = "Wat de getallen waard zijn"
+text = """
+These limits come from generic trip bands, so the Map marks them as estimates. NEN 1010 leaves the proof of selectivity to the maker's own tables for the exact pair of breakers.
+You can now read where a pair stops being selective, and know which numbers to ask the maker for.
+"""
+text_nl = """
+Deze grenzen komen uit generieke uitschakelbanden, dus de Map markeert ze als schatting. NEN 1010 laat het bewijs van selectiviteit over aan de eigen tabellen van de fabrikant voor het exacte paar automaten.
+Je kunt nu lezen waar een paar ophoudt selectief te zijn en weet welke getallen je bij de fabrikant moet vragen.
+"""

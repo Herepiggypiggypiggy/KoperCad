@@ -1,0 +1,38 @@
+schema = 1
+id = "feeder-chain"
+name = "Feeder chain (example)"
+description = """Two breakers in series ahead of a motor starter: a 63 A main breaker (25 kA), a 25 A distribution breaker (10 kA) and a motor protection breaker, a contactor and a 0.75 kW motor, on one sheet. It is the small example for selectivity, cascading and starter coordination: the Protection window has three devices in a row to compare. Illustration only: ratings are planning values, not a verified design."""
+plant = "=FEE"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 1.5
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[page]]
+name = "1"
+title = "Feeder chain and motor starter"
+structure = "=FEE+CAB"
+
+[[strip]]
+tag = "=FEE+CAB-X1"
+blocks = 3

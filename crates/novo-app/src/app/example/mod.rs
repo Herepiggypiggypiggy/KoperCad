@@ -9,7 +9,7 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, live_demo, mcc, plc,
+    EXAMPLE_NAME, build_example, conveyor, door, feeder_chain, filling, hall, hoist_basic, live_demo, mcc, plc,
     process_site, pump, site, ventilation, water,
 };
 
@@ -113,6 +113,14 @@ impl NovoApp {
         self.open_built_example(
             self::live_demo::LIVE_DEMO_EXAMPLE_NAME,
             self::live_demo::build_live_demo_example,
+        );
+    }
+
+    /// The feeder chain example: three breakers in series ahead of a motor starter.
+    pub(super) fn open_feeder_chain_example(&mut self) {
+        self.open_built_example(
+            self::feeder_chain::FEEDER_CHAIN_EXAMPLE_NAME,
+            self::feeder_chain::build_feeder_chain_example,
         );
     }
 

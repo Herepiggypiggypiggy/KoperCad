@@ -270,6 +270,11 @@ pub const TABLE: &[Presentation] = &[
         "Open demo starter example",
     ),
     row(
+        "file.example_feeder_chain",
+        d(&drawn::MOTOR),
+        "Open feeder chain example",
+    ),
+    row(
         "file.example_hoist_basic",
         d(&drawn::BRIDGE),
         "Open hoist example",

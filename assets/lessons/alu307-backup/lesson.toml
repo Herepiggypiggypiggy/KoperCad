@@ -1,0 +1,165 @@
+# ALU-307 Power and protection II, lesson 2. Base: the feeder-chain example.
+# Norm content only from norms we hold (NEN 1010 chapters 43 and 53): a breaker must break the
+# fault current where it sits; a smaller one is allowed only with a back-up device and the maker's
+# tested data for the pair. The numbers are the app's own estimates.
+format = 1
+id = "alu307-backup"
+version = 1
+status = "ready"
+title = "When a breaker is too small for the fault"
+title_nl = "Als een automaat te klein is voor de fout"
+summary = "Raise the fault current at the supply, see a breaker that cannot break it, and learn what back-up protection is, what it costs in selectivity and why only the maker's tested table can prove it."
+summary_nl = "Verhoog de foutstroom bij de voeding, zie een automaat die hem niet kan onderbreken en leer wat back-upbeveiliging is, wat het kost aan selectiviteit en waarom alleen de geteste tabel van de fabrikant het kan bewijzen."
+track = "power"
+order = 20
+level = "advanced"
+minutes = 12
+topics = ["protection", "back-up", "cascading", "breaking capacity"]
+needs = ["alu307-selectivity"]
+next = []
+project = "@example:feeder-chain"
+
+[[step]]
+id = "why"
+title = "Break what can flow"
+title_nl = "Onderbreek wat kan vloeien"
+text = """
+A breaker must be able to break the largest short-circuit current that can flow where it sits. Here the main breaker **-Q10** can break 25 kA and the distribution breaker **-Q11** 10 kA. The supply is 10 kA, so both are fine.
+What if the supply gets stiffer?
+"""
+text_nl = """
+Een automaat moet de grootste kortsluitstroom kunnen onderbreken die kan vloeien waar hij zit. Hier kan de hoofdautomaat **-Q10** 25 kA aan en de verdeelautomaat **-Q11** 10 kA. De voeding is 10 kA, dus beide zijn goed.
+Wat als de voeding stijver wordt?
+"""
+
+[[step]]
+id = "open"
+title = "Open the Protection window"
+title_nl = "Open het venster Protection"
+text = "The window starts from the fault current of the supply, stated in the project as 10 kA. The box at the top holds it, and everything below follows when it changes."
+text_nl = "Het venster begint bij de foutstroom van de voeding, in het project opgegeven als 10 kA. Het vak bovenaan bevat hem en alles eronder volgt als hij verandert."
+how = [
+  "Open {ui:menu.View} and choose {ui:cmd.view.protection}.",
+]
+how_nl = [
+  "Open {ui:menu.View} en kies {ui:cmd.view.protection}.",
+]
+point = { ui = "cmd.view.protection" }
+expect = { command = "view.protection" }
+solve = [ { command = "view.protection" } ]
+
+[[step]]
+id = "supply"
+title = "Raise the fault current to 25 kA"
+title_nl = "Verhoog de foutstroom naar 25 kA"
+text = "A transformer closer to the plant would give a stiffer supply. Try 25 kA. A change is saved in the project when you let go, as one undo step, and every result updates."
+text_nl = "Een transformator dichter bij de installatie geeft een stijvere voeding. Probeer 25 kA. Een wijziging wordt bewaard in het project zodra je loslaat, als een undo-stap, en alle uitkomsten werken bij."
+how = [
+  "Drag the {ui:protection.supply} up to 25 kA, then let go.",
+]
+how_nl = [
+  "Sleep het {ui:protection.supply} naar 25 kA en laat los.",
+]
+point = { ui = "protection.supply" }
+expect = { signal = "supply_current_set" }
+manual = "a number dragged in a box; no script drags a value"
+
+[[step]]
+id = "finding"
+title = "A breaker that cannot break it"
+title_nl = "Een automaat die het niet aankan"
+text = """
+**-Q11** breaks 10 kA but 25 kA can now flow at it. The Back-up column of its row says **not covered**: nothing proves that **-Q10** above it can help.
+The hover text gives the reason.
+"""
+text_nl = """
+**-Q11** onderbreekt 10 kA maar nu kan er 25 kA vloeien. De kolom Back-up van zijn rij zegt **not covered**: niets bewijst dat **-Q10** erboven kan helpen.
+De hovertekst geeft de reden.
+"""
+how = [
+  "Press the {ui:protection.tab.selectivity}.",
+]
+how_nl = [
+  "Druk op het {ui:protection.tab.selectivity}.",
+]
+point = { ui = "protection.tab.selectivity" }
+expect = { clicked = "protection.tab.selectivity" }
+solve = [ { ui_click = "protection.tab.selectivity" } ]
+
+[[step]]
+id = "guess"
+title = "Predict: what would clear it"
+title_nl = "Voorspel: wat lost het op"
+text = "-Q11 is too small at 25 kA. You want the project to pass without redrawing the whole plant. Which of these would the installation rules accept?"
+text_nl = "-Q11 is te klein bij 25 kA. Je wilt dat het project slaagt zonder de hele installatie opnieuw te tekenen. Wat zouden de installatieregels accepteren?"
+how = [
+  "Choose the answer you expect.",
+]
+how_nl = [
+  "Kies het antwoord dat je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing is needed: -Q10 will certainly help", "The maker's tested back-up value for -Q10 above -Q11, or a -Q11 that breaks 25 kA", "A longer cable, so the current falls by itself"]
+options_nl = ["Niets nodig: -Q10 helpt vast wel", "De geteste back-upwaarde van de fabrikant voor -Q10 boven -Q11, of een -Q11 die 25 kA onderbreekt", "Een langere kabel, zodat de stroom vanzelf daalt"]
+answer = 1
+why = "A smaller breaker is allowed only with a back-up device above it and the maker's tested data for that exact pair. It cannot be calculated from curves. Or choose a breaker that breaks the full current."
+why_nl = "Een kleinere automaat mag alleen met een back-upapparaat erboven en de geteste gegevens van de fabrikant voor precies dat paar. Het is niet uit krommen te berekenen. Of kies een automaat die de volle stroom onderbreekt."
+
+[[step]]
+id = "cascade"
+title = "What back-up costs"
+title_nl = "Wat back-up kost"
+text = """
+With back-up, **-Q10** opens too, on purpose, and takes some of the fault so **-Q11** survives. The Map calls such a pair **Cascading**: not selective above the limit, but covered as back-up.
+So back-up buys safety at the price of selectivity.
+"""
+text_nl = """
+Met back-up opent **-Q10** ook, met opzet, en neemt een deel van de fout over zodat **-Q11** het overleeft. De Map noemt zo'n paar **Cascading**: niet selectief boven de grens, maar gedekt als back-up.
+Back-up koopt dus veiligheid ten koste van selectiviteit.
+"""
+how = [
+  "Press the {ui:protection.tab.map}.",
+]
+how_nl = [
+  "Druk op het {ui:protection.tab.map}.",
+]
+point = { ui = "protection.tab.map" }
+expect = { clicked = "protection.tab.map" }
+solve = [ { ui_click = "protection.tab.map" } ]
+
+[[step]]
+id = "undo"
+title = "Put the supply back"
+title_nl = "Zet de voeding terug"
+text = "You changed the supply of this practice project. Undo restores 10 kA, and the finding disappears with it."
+text_nl = "Je hebt de voeding van dit oefenproject veranderd. Ongedaan maken zet 10 kA terug en de bevinding verdwijnt mee."
+how = [
+  "Press {key:edit.undo}.",
+]
+how_nl = [
+  "Druk op {key:edit.undo}.",
+]
+hints = [
+  "Undo is in the Edit menu, and it has a key.",
+]
+hints_nl = [
+  "Ongedaan maken staat in het menu Edit en heeft een toets.",
+]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can now judge"
+title_nl = "Wat je nu kunt beoordelen"
+text = """
+A breaker too small for the fault current needs a bigger one or a back-up above it, and the back-up must be proved by the maker's tested table for that pair. KoperCAD flags the gap; it cannot supply the proof.
+You can now tell a missing breaking capacity from a selectivity gap, and say what each one needs.
+"""
+text_nl = """
+Een automaat die te klein is voor de foutstroom heeft een grotere nodig of een back-up erboven, en de back-up moet bewezen zijn met de geteste tabel van de fabrikant voor dat paar. KoperCAD wijst het gat aan; het kan het bewijs niet leveren.
+Je kunt nu een ontbrekend afschakelvermogen onderscheiden van een selectiviteitsgat en zeggen wat elk nodig heeft.
+"""

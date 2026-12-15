@@ -12,6 +12,7 @@ pub mod hall;
 pub mod hoist_basic;
 pub mod kit;
 pub mod live_demo;
+pub mod feeder_chain;
 pub mod mcc;
 pub mod plc;
 pub mod process_site;

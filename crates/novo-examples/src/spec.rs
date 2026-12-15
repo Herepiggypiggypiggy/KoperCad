@@ -806,6 +806,18 @@ pub mod embedded {
         .expect("the embedded live demo spec parses (checked by a test)")
     }
 
+    /// The feeder chain example: three breakers in series ahead of a motor starter.
+    pub fn feeder_chain() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/feeder-chain/example.toml"),
+            devices: include_str!("../../../examples/feeder-chain/devices.toml"),
+            drawing: include_str!("../../../examples/feeder-chain/drawing.toml"),
+            wiring: include_str!("../../../examples/feeder-chain/wiring.toml"),
+            cabinet: include_str!("../../../examples/feeder-chain/cabinet.toml"),
+        })
+        .expect("the embedded feeder chain spec parses (checked by a test)")
+    }
+
     /// The basic hoist example.
     pub fn hoist_basic() -> Spec {
         Spec::parse(&SpecSources {

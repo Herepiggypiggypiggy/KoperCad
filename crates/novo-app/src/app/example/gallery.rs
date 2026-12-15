@@ -56,6 +56,12 @@ pub(crate) const GALLERY: &[Entry] = &[
         build: super::live_demo::build_live_demo_example,
     },
     Entry {
+        action: Action::OpenFeederChainExample,
+        name: super::feeder_chain::FEEDER_CHAIN_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::feeder_chain::build_feeder_chain_example,
+    },
+    Entry {
         action: Action::OpenConveyorExample,
         name: super::conveyor::CONVEYOR_EXAMPLE_NAME,
         cabinet: "+CAB",

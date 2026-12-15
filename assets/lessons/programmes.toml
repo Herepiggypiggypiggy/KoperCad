@@ -207,6 +207,7 @@ title_nl = "PLC-veiligheid en structuur"
 code = "ALU-307"
 title = "Power and protection II"
 title_nl = "Vermogen en beveiliging II"
+path = "power-protection-ii"
 
 [[programme.course]]
 code = "ALU-308"

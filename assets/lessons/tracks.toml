@@ -59,3 +59,10 @@ title = "Fault finding"
 title_nl = "Storingzoeken"
 summary = "A fault is hidden in a live circuit and you are not told where. Try it, decide what kind of fault it is, find the device, repair it and prove the repair."
 summary_nl = "In een live schema zit een verborgen fout en je hoort niet waar. Probeer het, bepaal wat voor fout het is, zoek het apparaat, herstel het en bewijs het herstel."
+
+[[track]]
+id = "power"
+title = "Power and protection"
+title_nl = "Vermogen en beveiliging"
+summary = "Selectivity, back-up protection and the numbers behind the breakers of a feeder, with the maker's tables as the last word."
+summary_nl = "Selectiviteit, back-upbeveiliging en de getallen achter de automaten van een groep, met de tabellen van de fabrikant als laatste woord."

@@ -289,3 +289,133 @@ fn maker_data_on_the_parts_reaches_the_map_and_a_bad_entry_is_shown() {
         d.app.protection.parts_rows == 0 || d.app.protection.project_notes[0].contains("broken")
     );
 }
+
+// ---------------------------------------------------------------------------------------------
+// Claims of the ALU-307 lessons (`alu307-selectivity`, `alu307-backup`), read against the window.
+// ---------------------------------------------------------------------------------------------
+
+fn feeder_chain() -> (tempfile::TempDir, Drive) {
+    let (dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenFeederChainExample);
+    d.frame();
+    (dir, d)
+}
+
+fn pair_of<'a>(
+    d: &'a Drive,
+    up: &str,
+    down: &str,
+) -> (
+    &'a novo_checks::protection::model::StudyPair,
+    &'a novo_checks::protection::model::Study,
+) {
+    let (_, study) = d.app.protection.study.as_ref().expect("study");
+    let results = d.app.protection.results.as_ref().expect("analysed");
+    let pair = results
+        .chain
+        .pairs
+        .iter()
+        .find(|p| {
+            study.devices[p.upstream].tag.ends_with(up)
+                && study.devices[p.downstream].tag.ends_with(down)
+        })
+        .unwrap_or_else(|| panic!("no pair {up} -> {down}"));
+    (pair, study)
+}
+
+#[test]
+fn alu307_selectivity_quotes_the_ratings_and_the_limits_the_window_shows() {
+    use novo_checks::protection::map::CellClass;
+    use novo_checks::protection::selectivity::Verdict as Sel;
+    let (_dir, mut d) = feeder_chain();
+    let ctx = d.ctx.clone();
+    // The lesson says: 63 A main breaker, 25 A distribution breaker, 10 kA supply.
+    let rating = |tag_end: &str| {
+        let p = d.doc().project();
+        let dev = p
+            .devices()
+            .find(|dev| dev.tag.to_string().ends_with(tag_end))
+            .unwrap_or_else(|| panic!("no device {tag_end}"));
+        p.rated_current_a(dev.id)
+    };
+    assert_eq!(rating("-Q10"), Some(63.0));
+    assert_eq!(rating("-Q11"), Some(25.0));
+    assert_eq!(supply_property(&d), Some(Value::Float(10.0)));
+    d.app.run(&ctx, Action::Protection);
+    d.frame();
+    // "Behind -Q10, -Q11 is selective only up to about 315 A; behind -Q11, -Q1 up to about 125 A."
+    let (up_down, study) = pair_of(&d, "-Q10", "-Q11");
+    assert_eq!(up_down.selectivity.verdict, Sel::Partial);
+    assert_eq!(super::fmt_current(up_down.selectivity.limit_a), "315 A");
+    let (down_motor, _) = pair_of(&d, "-Q11", "-Q1");
+    assert_eq!(down_motor.selectivity.verdict, Sel::Partial);
+    assert_eq!(super::fmt_current(down_motor.selectivity.limit_a), "125 A");
+    assert_eq!(study.supply_ka, Some(10.0));
+    // "All three pairs here are Gap", each shown as the limit "of" the current, as an estimate.
+    let map = &d.app.protection.results.as_ref().unwrap().map;
+    assert_eq!(map.cells.len(), 3);
+    assert_eq!(map.count(CellClass::Gap), 3);
+    let cell = map
+        .cells
+        .iter()
+        .find(|c| study.devices[c.upstream].tag.ends_with("-Q10") && study.devices[c.downstream].tag.ends_with("-Q11"))
+        .unwrap();
+    let head = format!(
+        "{} of {}",
+        super::fmt_current(cell.selectivity.limit_a),
+        super::fmt_current(cell.ik_ka.unwrap() * 1000.0)
+    );
+    assert_eq!(head, "315 A of 10.0 kA");
+    assert!(cell.is_estimate(), "generic bands: the map says (estimate)");
+    // The Selectivity, Map and Curves tabs draw.
+    for tab in [super::Tab::Selectivity, super::Tab::Map, super::Tab::Curves] {
+        d.app.protection.tab = tab;
+        d.frame();
+    }
+}
+
+#[test]
+fn alu307_backup_quotes_the_breaking_capacities_and_the_finding_at_25_ka() {
+    use super::Edit;
+    use novo_checks::protection::selectivity::Backup;
+    let (_dir, mut d) = feeder_chain();
+    let ctx = d.ctx.clone();
+    // "-Q10 can break 25 kA and -Q11 10 kA. The supply is 10 kA, so both are fine."
+    d.app.run(&ctx, Action::Protection);
+    d.frame();
+    {
+        let (_, study) = d.app.protection.study.as_ref().expect("study");
+        let icu = |tag_end: &str| {
+            study
+                .devices
+                .iter()
+                .find(|x| x.tag.ends_with(tag_end))
+                .map(|x| x.device.icu_a / 1000.0)
+        };
+        assert_eq!(icu("-Q10"), Some(25.0));
+        assert_eq!(icu("-Q11"), Some(10.0));
+    }
+    {
+        let (pair, _) = pair_of(&d, "-Q10", "-Q11");
+        assert_eq!(pair.backup, Backup::NotNeeded);
+    }
+    // The learner raises the fault current at the supply to 25 kA.
+    assert!(d.app.apply_protection_edit(Edit::Supply(Some(25.0))));
+    d.frame();
+    let (pair, study) = pair_of(&d, "-Q10", "-Q11");
+    assert!(
+        matches!(&pair.backup, Backup::NotCovered(why) if why.contains("add the maker's table")),
+        "{:?}",
+        pair.backup
+    );
+    assert_eq!(study.supply_ka, Some(25.0));
+    let findings = &d.app.protection.results.as_ref().unwrap().chain.findings;
+    assert!(
+        findings.iter().any(|f| f.message.contains("-Q11 breaks 10 kA but the prospective short-circuit current at it is 25 kA")),
+        "{findings:?}"
+    );
+    // Undo puts the 10 kA back.
+    d.app.run(&ctx, Action::Undo);
+    assert_eq!(supply_property(&d), Some(Value::Float(10.0)));
+}

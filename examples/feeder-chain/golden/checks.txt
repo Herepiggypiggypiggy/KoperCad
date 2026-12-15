@@ -1,0 +1,2 @@
+Warning check.undersized_wire: =FEE+CAB-Q10 is rated 63 A, but 6 wires on it are too thin; the thinnest, 1.5 mm², carries about 12.2 A in the basic table (planning value)
+Warning check.undersized_wire: =FEE+CAB-Q11 is rated 25 A, but 6 wires on it are too thin; the thinnest, 1.5 mm², carries about 12.2 A in the basic table (planning value)

@@ -58,3 +58,8 @@ fn live_demo_keeps_clear_of_the_border_and_title_block() {
         }
     }
 }
+
+#[test]
+fn feeder_chain_has_right_angle_wires_only() {
+    assert_eq!(diagonal_segments(&build("feeder-chain")), 0);
+}
