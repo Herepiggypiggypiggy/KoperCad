@@ -237,8 +237,11 @@ impl HeatState {
             .as_ref()
             .is_some_and(|m| m.scenario_key != now_key);
         self.live.stale = stale;
+        // Nothing solved yet and nothing running: with Auto on the first run
+        // starts by itself (started_for keeps a failed one from repeating).
+        let first = self.solution().is_none() && self.pending.is_none() && self.run.is_none();
         if !self.live.auto_on()
-            || !(stale || run_old || self.live.rerun)
+            || !(stale || run_old || self.live.rerun || first)
             || self.live.held_for == Some(now_key)
         {
             return;

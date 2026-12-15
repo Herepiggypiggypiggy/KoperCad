@@ -218,30 +218,45 @@ pub(in crate::app) fn show(
                                 .current_scenario_key()
                                 .is_some_and(|k| k != saved.scenario_key);
                             crate::app::heat::saved::show(ui, &saved, out_of_date);
-                        } else {
-                            ui.label(
-                                egui::RichText::new("No result yet")
-                                    .small()
-                                    .color(t::TEXT_MUTED),
-                            );
                         }
+                        // No result and nothing saved: the status line above
+                        // already says "not simulated"; a second "No result yet"
+                        // row only pushed the Result buttons off the pane.
                     })
                     .response
                     .rect;
                 // Then the other sections of the simulation panel contract.
-                sim_section(ui, SimSection::Setup, true, |ui| {
-                    setup_rect = ui
-                        .scope(|ui| {
-                            crate::app::view3d::vents::setup(
-                                ui,
-                                &mut state.settings,
-                                enclosure,
-                                shown,
-                            )
-                        })
-                        .response
-                        .rect;
-                });
+                // Setup is long: once a result is there it folds, so the Result and
+                // Display sections (flow lines, contours) are in reach without
+                // scrolling a short pane. Its own id gives this state its own
+                // default; opening it is kept.
+                let ran = state.solution().is_some();
+                novo_theme::kit::sim_section(
+                    ui,
+                    if ran {
+                        "view3d_heat_ran"
+                    } else {
+                        "view3d_heat"
+                    },
+                    SimSection::Setup,
+                    !ran,
+                    |ui| {
+                        setup_rect = ui
+                            .scope(|ui| {
+                                // Close rows: the Result buttons under Setup stay
+                                // inside the pane at 1366x768.
+                                ui.spacing_mut().item_spacing.y = 2.0;
+                                crate::app::view3d::vents::setup(
+                                    ui,
+                                    &mut state.settings,
+                                    enclosure,
+                                    shown,
+                                )
+                            })
+                            .response
+                            .rect;
+                    },
+                );
                 sim_section(ui, SimSection::Result, true, |ui| {
                     ui.horizontal_wrapped(|ui| heat::result_actions(ui, state));
                     if let Some(sol) = state.solution() {
