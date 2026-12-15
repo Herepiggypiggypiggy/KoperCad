@@ -5,6 +5,7 @@
 //! snap message and the devices a macro copy adds. A lesson that quotes a name, a count or a
 //! message adds its claim here.
 
+use eframe::egui;
 use novo_core::Project;
 
 use crate::app::gate1_tests::Drive;
@@ -165,5 +166,70 @@ fn review_your_own_names_the_part_information_lines() {
             .any(|x| x.kind.severity() == novo_checks::Severity::Info
                 && x.message.contains("has no part")),
         "no part information line"
+    );
+}
+
+/// The macro Save window saves by the Save button and by Enter in the name field, as the reuse-macros
+/// lesson says ("press Enter, or the Save macro button").
+#[test]
+fn the_macro_save_window_saves_by_the_button_and_by_enter() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_windows.place = crate::app::macros::actions::PlaceWindow::new(Some(
+        novo_parts::MacroLibrary::new(dir.path().join("Macros"), "user"),
+    ));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let breaker = d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let select = |d: &mut Drive| {
+        d.app
+            .canvas
+            .schematic()
+            .unwrap()
+            .select_ids(&[novo_core::AnyId::Symbol(breaker)]);
+        d.frame();
+    };
+    let saved = |name: &str| {
+        dir.path()
+            .join("Macros")
+            .join(format!("{name}.kcmacro"))
+            .is_file()
+    };
+
+    // The button.
+    select(&mut d);
+    d.app.run_command(&ctx, "macro.save", Some("by-button"));
+    d.frame();
+    d.frame();
+    let rect = d
+        .app
+        .learn_anchor("macro.save_confirm")
+        .expect("the Save button is anchored");
+    d.pointer_click(rect.center(), false);
+    assert!(saved("by-button"), "the Save button saves");
+    assert!(
+        d.app.wb.macro_windows.save.is_none(),
+        "and closes the window"
+    );
+
+    // Enter in the name field.
+    select(&mut d);
+    d.app.run_command(&ctx, "macro.save", Some("by-enter"));
+    d.frame();
+    d.frame();
+    d.frame_with(vec![egui::Event::Key {
+        key: egui::Key::Enter,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    d.frame();
+    assert!(saved("by-enter"), "Enter saves");
+    assert!(
+        d.app.wb.macro_windows.save.is_none(),
+        "and closes the window"
     );
 }
