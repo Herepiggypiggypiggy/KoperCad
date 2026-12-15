@@ -1344,7 +1344,12 @@ fn header_menu(
         ui.set_width(220.0);
         widgets::section_label(ui, "By");
         let who = ui.add(egui::TextEdit::singleline(&mut mode.who).desired_width(f32::INFINITY));
-        note_ctx(ui.ctx(), "commissioning.who", "By menu", &who);
+        note_ctx(
+            ui.ctx(),
+            "commissioning.who_name",
+            "Name box in the By menu",
+            &who,
+        );
         ui.add_space(space::S);
         widgets::section_label(ui, "Report");
         for (label, format) in [
@@ -1411,9 +1416,10 @@ fn header_menu(
         // The tablet layout always has them on.
         ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"));
     });
-    // The button stands in for the field and the PDF item until it is open.
+    // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
+    // inside has its own anchor). The PDF item stands in until the menu is open.
+    note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu.response);
     if menu.inner.is_none() {
-        note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu.response);
         note_ctx(
             ui.ctx(),
             "commissioning.report",
@@ -2131,10 +2137,16 @@ fn punch_tab(
     go: &mut Option<Place>,
 ) {
     ui.horizontal(|ui| {
-        ui.add(
+        let title = ui.add(
             egui::TextEdit::singleline(&mut mode.punch_title)
                 .hint_text("New punch item")
                 .desired_width(f32::INFINITY),
+        );
+        note_ctx(
+            ui.ctx(),
+            "commissioning.punch_title",
+            "New punch item box",
+            &title,
         );
     });
     ui.horizontal_wrapped(|ui| {
@@ -2148,7 +2160,14 @@ fn punch_tab(
             110.0,
         );
         let can_add = !mode.punch_title.trim().is_empty();
-        if ui.add_enabled(can_add, egui::Button::new("Add")).clicked() {
+        let add = ui.add_enabled(can_add, egui::Button::new("Add"));
+        note_ctx(
+            ui.ctx(),
+            "commissioning.punch_add",
+            "Add punch item button",
+            &add,
+        );
+        if add.clicked() {
             mode.store.add_punch(PunchItem {
                 id: 0,
                 title: std::mem::take(&mut mode.punch_title).trim().to_owned(),
@@ -2283,10 +2302,16 @@ fn signing_area(ui: &mut egui::Ui, mode: &mut CommissioningMode, id: u64) {
     let Some(draft) = mode.signing.as_mut() else {
         return;
     };
-    ui.add(
+    let name = ui.add(
         egui::TextEdit::singleline(&mut draft.name)
             .hint_text("Name of the person verifying")
             .desired_width(f32::INFINITY),
+    );
+    note_ctx(
+        ui.ctx(),
+        "commissioning.sign_name",
+        "Name of the person verifying",
+        &name,
     );
     signature::pad(ui, draft);
     let (mut sign, mut cancel) = (false, false);

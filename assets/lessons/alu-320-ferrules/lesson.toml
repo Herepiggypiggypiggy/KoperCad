@@ -1,0 +1,145 @@
+# ALU-320 lesson 3: ferrules. Bench output > Ferrules (crates/novo-app/src/app/bench/mod.rs ferrule_tab).
+# No colour code, no size table and no standard is quoted: the lesson says the table is editable and saved in the
+# project, as the tab's own help does. STANDARDS RULE: the DIN colour code is not restated.
+format = 1
+id = "alu-320-ferrules"
+version = 1
+status = "ready"
+title = "Ferrules: what to crimp and with which tool"
+title_nl = "Adereindhulzen: wat te krimpen en met welk gereedschap"
+summary = "Read what the Ferrules sheet counts, see why a wire with no size gets none, adjust the ferrule standard to your stock, and keep it in the project."
+summary_nl = "Lees wat het blad Ferrules telt, zie waarom een draad zonder doorsnede er geen krijgt, pas de standaard aan je voorraad aan en bewaar hem in het project."
+track = "cabinet"
+order = 322
+level = "advanced"
+minutes = 24
+topics = ["ferrules", "crimping", "bench output", "alu-320"]
+needs = ["alu-320-terminals"]
+next = ["alu-320-labels"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "A ferrule for every stripped end"
+title_nl = "Een adereindhuls voor elk gestript uiteinde"
+text = """
+A stranded wire in a clamp needs a ferrule sized to the wire. The bench sheet counts them from the drawing: how many of which size and colour to crimp, with spares, so the crimper stands at one spot and does them all.
+"""
+text_nl = """
+Een soepele draad in een klem heeft een adereindhuls nodig die bij de draad past. Het werkbankblad telt ze uit de tekening: hoeveel van welke maat en kleur te krimpen, met reserve, zodat de krimper op één plek staat en ze allemaal doet.
+"""
+point = { ui = "cmd.view.bench" }
+
+[[step]]
+id = "open"
+title = "Open the bench output"
+title_nl = "Open de werkbankuitvoer"
+text = """
+One window holds the bench sheets as tabs: Cut list, Ferrules, Labels and Kitting.
+"""
+text_nl = """
+Eén venster bevat de werkbankbladen als tabbladen: Cut list, Ferrules, Labels en Kitting.
+"""
+how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.bench}."]
+how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.view.bench}."]
+point = { ui = "cmd.view.bench" }
+expect = { command = "view.bench" }
+solve = [ { command = "view.bench" } ]
+
+[[step]]
+id = "tab"
+title = "Open the Ferrules tab"
+title_nl = "Open het tabblad Ferrules"
+text = """
+The tab starts with the ferrule standard and ends with the list to crimp.
+"""
+text_nl = """
+Het tabblad begint met de ferrulestandaard en eindigt met de lijst om te krimpen.
+"""
+how = ["Click {ui:bench.tab.ferrules}."]
+how_nl = ["Klik op {ui:bench.tab.ferrules}."]
+point = { ui = "bench.tab.ferrules" }
+expect = { signal = "bench_ferrules" }
+solve = [ { ui_click = "bench.tab.ferrules" } ]
+
+[[step]]
+id = "before"
+title = "What is missing first"
+title_nl = "Wat er eerst ontbreekt"
+text = """
+Before you print lists the gaps that would put a wrong number on paper: wires without a number, wires without a size, lengths never routed, no mounting plate. Most have a button that fixes them. A wire with no size gets no ferrule.
+"""
+text_nl = """
+Before you print toont de hiaten die een verkeerd getal op papier zouden zetten: draden zonder nummer, draden zonder doorsnede, lengtes die nooit gerouteerd zijn, geen montageplaat. De meeste hebben een knop die ze herstelt. Een draad zonder doorsnede krijgt geen adereindhuls.
+"""
+how = ["Pick what happens to a wire with no size."]
+how_nl = ["Kies wat er gebeurt met een draad zonder doorsnede."]
+point = { ui = "bench.window" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It gets no ferrule and the sheet is short by exactly those wires", "It gets the smallest ferrule, to be safe", "It gets the ferrule of the wire next to it"]
+options_nl = ["Hij krijgt geen adereindhuls en het blad is precies die draden te kort", "Hij krijgt de kleinste adereindhuls, voor de zekerheid", "Hij krijgt de adereindhuls van de draad ernaast"]
+answer = 0
+why = "Nothing is assumed: a wire with no size gets no ferrule and sits in one group. Fix the size first, or the sheet is short by exactly those wires."
+why_nl = "Er wordt niets aangenomen: een draad zonder doorsnede krijgt geen adereindhuls en staat in één groep. Los eerst de doorsnede op, anders is het blad precies die draden te kort."
+
+[[step]]
+id = "to-crimp"
+title = "The list to crimp"
+title_nl = "De lijst om te krimpen"
+text = """
+Under To crimp each line says the ferrule size, the colour, the crimp profile and tool die, how many pieces, and how many to prepare with spares. Twin ferrules are used where two wires of one size end on one clamp, up to a size you set.
+"""
+text_nl = """
+Onder To crimp zegt elke regel de maat van de adereindhuls, de kleur, het krimpprofiel en de matrijs, hoeveel stuks, en hoeveel je met reserve voorbereidt. Dubbele adereindhulzen gelden waar twee draden van één maat op één klem eindigen, tot een maat die je instelt.
+"""
+point = { ui = "bench.tab.ferrules" }
+
+[[step]]
+id = "standard"
+title = "The ferrule standard is yours"
+title_nl = "De ferrulestandaard is van jou"
+text = """
+Colour, contact length, overall length, crimp profile and tool die are listed per cross-section. The default is a common table, and makers differ, so edit it to match the stock on your shelf. A size listed twice or with a bad length shows a red flag.
+"""
+text_nl = """
+Kleur, contactlengte, totale lengte, krimpprofiel en matrijs staan per doorsnede. De standaard is een gangbare tabel, en fabrikanten verschillen, dus pas hem aan je voorraad op de plank aan. Een maat die twee keer staat of een onjuiste lengte toont een rode vlag.
+"""
+point = { ui = "bench.tab.ferrules" }
+
+[[step]]
+id = "save"
+title = "Keep it in the project"
+title_nl = "Bewaar het in het project"
+text = """
+Save to project keeps the standard in the project file as one undo step, so the next person prints the same sheet. Until then the tab says not saved yet. Spares and the twin size are saved with it.
+"""
+text_nl = """
+Save to project bewaart de standaard in het projectbestand als één ongedaan-maakstap, zodat de volgende persoon hetzelfde blad print. Tot dan zegt het tabblad not saved yet. Reserve en de maat voor dubbele zitten erbij.
+"""
+point = { ui = "bench.tab.ferrules" }
+
+[[step]]
+id = "walk"
+title = "The ferrule is on the wire card"
+title_nl = "De adereindhuls staat op de draadkaart"
+text = """
+At the cabinet the commissioning card of each wire shows the ferrule at its FROM and TO end, or says ferrule not set. The sheet you crimp from and the card you test from read the same table.
+"""
+text_nl = """
+Bij de kast toont de inbedrijfstellingskaart van elke draad de adereindhuls aan het uiteinde FROM en TO, of zegt ferrule not set. Het blad waarvan je krimpt en de kaart waarmee je test lezen dezelfde tabel.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read what the Ferrules sheet counts, say why a wire without a size is not on it, set the ferrule standard to your own stock, keep it in the project and find the same ferrule on the commissioning card. Next: labels.
+"""
+text_nl = """
+Je kunt lezen wat het blad Ferrules telt, zeggen waarom een draad zonder doorsnede er niet op staat, de ferrulestandaard op je eigen voorraad zetten, hem in het project bewaren en dezelfde adereindhuls op de inbedrijfstellingskaart vinden. Hierna: labels.
+"""

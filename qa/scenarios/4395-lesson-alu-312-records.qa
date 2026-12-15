@@ -1,0 +1,100 @@
+@title Lesson walk by real input: The papers behind a factory and a site test (alu-312-records)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-312-records`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #6
+wait 40
+note step 1 why
+expect "Two tests, two sets of papers"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open Commissioning"
+shot 02-open-card
+key ctrl+7
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 report
+expect "Write the commissioning report"
+shot 03-report-card
+click_anchor commissioning.who
+wait 6
+answer_dialog ~/Documents/KoperCAD/alu-312-records.kcad
+click_text "Write PDF report"
+wait 20
+shot 03-report-after
+check_layout
+note step 4 cli
+expect "The same report from a script"
+shot 04-cli-card
+wait 12
+shot 04-cli-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 assembly
+expect "Open the assembly records"
+shot 05-assembly-card
+key ctrl+k
+wait 4
+text "Assembly (IEC 61439)"
+wait 6
+key Enter
+wait 6
+drag 700 49 300 49
+wait 4
+wait 12
+shot 05-assembly-after
+check_layout
+note step 6 routine
+expect "The routine tab, per unit"
+shot 06-routine-card
+wait 12
+shot 06-routine-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 honest
+expect "What the sheet is and is not"
+shot 07-honest-card
+click_text "Check them against your licensed edition of the standard"
+wait 8
+wait 12
+shot 07-honest-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 package
+expect "Where they land in the hand-over"
+shot 08-package-card
+wait 12
+shot 08-package-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

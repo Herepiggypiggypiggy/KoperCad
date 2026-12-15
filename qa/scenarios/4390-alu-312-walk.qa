@@ -1,0 +1,79 @@
+@title Walk a panel with the tick list (ALU-312), by real input
+@area Learning
+# Hand written: the lesson is a draft, so the list shows it only with "Show draft lessons" ticked; the Aluminium chip lists it first.
+# Base: the roller door example. Every step is done by clicking and typing, never "Do it for me".
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #1
+wait 40
+expect "A tick is a fact about the built machine"
+shot 01-why
+check_layout
+click_text "Next"
+wait 8
+expect "Open Commissioning"
+click_anchor switcher.commissioning
+wait 10
+shot 02-open
+check_layout
+expect "Open the By menu"
+click_anchor commissioning.who
+wait 8
+shot 03-by-menu
+check_layout
+expect "Type your name"
+text Tester
+shot 04-name-typed
+key Escape
+wait 6
+shot 04-name
+check_layout
+click_text "Next"
+wait 8
+expect "Go to the first open check"
+click_anchor commissioning.next_open
+wait 8
+shot 05-next-open
+check_layout
+expect "Choose how you walk"
+shot 06-order-card
+click_text "Have both on: Wires only and By place"
+wait 6
+shot 06-order-after
+check_layout
+click_text "Next"
+wait 8
+expect "Pass one, with its value"
+click_anchor commissioning.pass
+wait 8
+shot 07-pass
+check_layout
+expect "Fail the next one"
+click_anchor commissioning.next_open
+wait 6
+click_anchor commissioning.fail
+wait 8
+shot 08-fail
+check_layout
+expect "Say why it failed"
+shot 09-reason-card
+text loose at the strip
+click_anchor commissioning.fail
+wait 8
+shot 09-reason-after
+check_layout
+expect "What you can do now"
+shot 10-done
+check_layout
+click_text "Next"
+wait 8
+shot 99-finished
