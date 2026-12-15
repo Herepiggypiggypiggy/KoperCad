@@ -11,7 +11,8 @@ wait 10
 key Return
 wait 20
 scroll 1200 400 -600
-wait 10
+# The wheel scrolls smoothly: the row is only under the pointer once it has stopped.
+wait 40
 click_text "Load company file"
 wait 10
 shot missing
