@@ -249,6 +249,23 @@ impl NovoApp {
         // Six icons instead of five: a little narrower, so the bar still fits at 683 points.
         let icon_width = 30.0;
         let chips = Workspace::ALL.map(Some).into_iter().chain([None]);
+        // With every name shown, all tiles share the width of the longest name
+        // plus a roomy margin, so Commissioning does not dwarf the others.
+        let equal_width = (names == SegmentNames::All).then(|| {
+            let font = egui::FontId::proportional(11.5);
+            let widest = chips
+                .clone()
+                .map(|chip| {
+                    let text =
+                        chip.map_or_else(|| self.learn.say("learn"), |w| w.label().to_owned());
+                    ui.painter()
+                        .layout_no_wrap(text, font.clone(), pal.text_secondary)
+                        .size()
+                        .x
+                })
+                .fold(0.0_f32, f32::max);
+            (widest + 20.0).max(56.0)
+        });
         for chip in chips {
             let reason = chip.and_then(|w| self.workspace_unavailable(w));
             let current = match chip {
@@ -272,9 +289,11 @@ impl NovoApp {
             };
             let galley =
                 show_name.then(|| ui.painter().layout_no_wrap(label.to_owned(), font, color));
-            let width = galley
-                .as_ref()
-                .map_or(icon_width, |g| (g.size().x + 10.0).max(44.0));
+            let width = equal_width.unwrap_or_else(|| {
+                galley
+                    .as_ref()
+                    .map_or(icon_width, |g| (g.size().x + 10.0).max(44.0))
+            });
             let (rect, response) = ui.allocate_exact_size(
                 egui::vec2(width, height),
                 if reason.is_none() {
