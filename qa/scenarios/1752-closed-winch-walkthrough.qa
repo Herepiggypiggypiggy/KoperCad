@@ -12,6 +12,10 @@ click_text "Defects and walk-throughs"
 wait 30
 expect "STO channel 1 opens while lifting"
 shot card-with-the-saved-walk-through
+# The saved walk-throughs are below the fold of the card at 1366: scroll them into view.
+move 1200 500
+scroll 1200 500 -400
+wait 10
 click_text "▶ Run"
 wait 300
 expect "2 passed, 0 failed"

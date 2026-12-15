@@ -16,8 +16,12 @@ wait 5
 click_text "Coil open (never operates)"
 wait 5
 click_text "choose..."
+wait 10
+shot device-list
 wait 5
-click_text "=A1+CAB-STOC"
+text STOC
+wait 8
+click_text "=A1+CAB-STOC" Button
 wait 5
 click_text "Inject defect"
 wait 20
