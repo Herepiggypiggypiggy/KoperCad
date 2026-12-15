@@ -249,6 +249,23 @@ impl NovoApp {
         // Six icons instead of five: a little narrower, so the bar still fits at 683 points.
         let icon_width = 30.0;
         let chips = Workspace::ALL.map(Some).into_iter().chain([None]);
+        // With every name shown, all tiles share the width of the longest name
+        // plus a margin, so Commissioning does not dwarf the others.
+        let equal_width = (names == SegmentNames::All).then(|| {
+            let font = egui::FontId::proportional(11.5);
+            let widest = chips
+                .clone()
+                .map(|chip| {
+                    let text =
+                        chip.map_or_else(|| self.learn.say("learn"), |w| w.label().to_owned());
+                    ui.painter()
+                        .layout_no_wrap(text, font.clone(), pal.text_secondary)
+                        .size()
+                        .x
+                })
+                .fold(0.0_f32, f32::max);
+            equal_tile_width(widest, self.bar_width())
+        });
         for chip in chips {
             let reason = chip.and_then(|w| self.workspace_unavailable(w));
             let current = match chip {
@@ -272,9 +289,11 @@ impl NovoApp {
             };
             let galley =
                 show_name.then(|| ui.painter().layout_no_wrap(label.to_owned(), font, color));
-            let width = galley
-                .as_ref()
-                .map_or(icon_width, |g| (g.size().x + 10.0).max(44.0));
+            let width = equal_width.unwrap_or_else(|| {
+                galley
+                    .as_ref()
+                    .map_or(icon_width, |g| (g.size().x + 10.0).max(44.0))
+            });
             let (rect, response) = ui.allocate_exact_size(
                 egui::vec2(width, height),
                 if reason.is_none() {
@@ -388,6 +407,13 @@ impl NovoApp {
     }
 }
 
+/// The width every workspace tile shares when all names show: the longest name plus a margin that is
+/// roomy where the bar has space (1500 points and up) and tight at 1366, where the menu words need it.
+pub(super) fn equal_tile_width(widest_name: f32, bar_width: f32) -> f32 {
+    let margin = if bar_width >= 1500.0 { 20.0 } else { 4.0 };
+    (widest_name + margin).max(56.0)
+}
+
 /// Which workspace buttons show their name (the current one always does, except
 /// when there is no room at all).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -419,6 +445,15 @@ mod tests {
     use super::*;
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn tiles_share_one_width_with_more_margin_on_a_wide_bar() {
+        assert_eq!(equal_tile_width(83.0, 1920.0), 103.0);
+        assert_eq!(equal_tile_width(83.0, 1500.0), 103.0);
+        assert_eq!(equal_tile_width(83.0, 1499.0), 87.0);
+        assert_eq!(equal_tile_width(83.0, 1366.0), 87.0);
+        assert!(equal_tile_width(10.0, 1366.0) >= 56.0);
+    }
 
     #[test]
     fn ids_round_trip() {

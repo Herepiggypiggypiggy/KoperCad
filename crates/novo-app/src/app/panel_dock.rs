@@ -1185,15 +1185,18 @@ pub(super) fn show_docked<R>(
                         ))
                         .layout(egui::Layout::left_to_right(egui::Align::Center)),
                     |ui| {
-                        ui.add(
+                        // A click on the title folds or unfolds the pane like the
+                        // arrow at its left (people click the name).
+                        let title = ui.add(
                             egui::Label::new(
                                 egui::RichText::new(shown)
                                     .font(title_font)
                                     .color(pal.text_strong),
                             )
                             .selectable(false)
-                            .sense(egui::Sense::hover()),
+                            .sense(egui::Sense::click()),
                         );
+                        fold_clicked |= title.clicked();
                     },
                 );
                 ui.scope_builder(
