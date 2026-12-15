@@ -137,6 +137,12 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.list`: {ui:issues.list} shows **Issues list**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
+- `review.open`: {ui:review.open} shows **Open flawed project**
+- `review.subject`: {ui:review.subject} shows **Device or cable field**
+- `review.use_selection`: {ui:review.use_selection} shows **Use selection**
+- `review.add`: {ui:review.add} shows **Add finding**
+- `review.grade`: {ui:review.grade} shows **Grade**
+- `review.copy`: {ui:review.copy} shows **Copy findings**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**

@@ -15,6 +15,7 @@ topics = ["design-review","koper"]
 needs = ["kop401-numbers-safety-emc", "heat-and-sizing"]
 next = ["kop401-emc-and-documents"]
 project = "@blank"
+show_problems = true
 
 [[step]]
 id = "open"
@@ -52,14 +53,15 @@ text_nl = """
 Kies Transportband in de lijst en druk op Open flawed project. Het venster zegt nu hoeveel fouten er zitten en van welke soort. Niet waar.
 """
 how = [
-  "Pick Conveyor line in the list of the Design review window.",
-  "Press Open flawed project and wait for the drawing.",
+  "Pick Conveyor line in the list.",
+  "Press {ui:review.open}.",
 ]
 how_nl = [
-  "Kies Transportband in de lijst van het venster Design review.",
-  "Druk op Open flawed project en wacht op de tekening.",
+  "Kies Transportband in de lijst.",
+  "Druk op {ui:review.open}.",
 ]
-manual = "the review window has no anchors a script can press; the score check below is graded by the engine"
+expect = { clicked = "review.open" }
+solve = [ { ui_click = "review.open" } ]
 
 [[step]]
 id = "names"
@@ -83,12 +85,12 @@ text_nl = """
 Dien de lamp in die de letter van een drukknop draagt, met de soort Naming.
 """
 how = [
-  "Click the device or cable in the drawing, then press Use selection in the Design review window.",
-  "Pick the kind, write a few words, press Add.",
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat of de kabel in de tekening aan en druk in het venster Design review op Use selection.",
-  "Kies de soort, schrijf een paar woorden en druk op Add.",
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
   "Look for a description that says lamp but a tag that starts with S.",
@@ -100,7 +102,8 @@ hints_nl = [
   "De lamp meldt dat een motorbeveiliging is gevallen.",
   "Het is de lamp voor gevallen beveiliging, tag S9.",
 ]
-manual = "filing a finding is typed into the review window, which a script cannot reach; the grading step checks it"
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=CNV+CAB-S9" }, { ui_click = "review.add" } ]
 
 [[step]]
 id = "layout"
@@ -142,12 +145,12 @@ text_nl = """
 Dien het relais in dat geen plek op de plaat heeft, met de soort Layout.
 """
 how = [
-  "Click the device or cable in the drawing, then press Use selection in the Design review window.",
-  "Pick the kind, write a few words, press Add.",
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat of de kabel in de tekening aan en druk in het venster Design review op Use selection.",
-  "Kies de soort, schrijf een paar woorden en druk op Add.",
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
   "Look in the cabinet for a device that is listed but not drawn on the plate.",
@@ -159,7 +162,8 @@ hints_nl = [
   "Het is een relais voor de lijn.",
   "Het is K10, het looprelais.",
 ]
-manual = "filing a finding is typed into the review window, which a script cannot reach; the grading step checks it"
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=CNV+CAB-K10" }, { ui_click = "review.add" } ]
 
 [[step]]
 id = "heat"
@@ -201,12 +205,12 @@ text_nl = """
 Dien de 24 V-voeding in waarvan het verlies buiten alle verhouding is, met de soort Heat.
 """
 how = [
-  "Click the device or cable in the drawing, then press Use selection in the Design review window.",
-  "Pick the kind, write a few words, press Add.",
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat of de kabel in de tekening aan en druk in het venster Design review op Use selection.",
-  "Kies de soort, schrijf een paar woorden en druk op Add.",
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
   "Supplies and drives lose the most. Compare their losses with their size.",
@@ -218,7 +222,8 @@ hints_nl = [
   "Het is de stuurspanningsvoeding.",
   "Het is G1.",
 ]
-manual = "filing a finding is typed into the review window, which a script cannot reach; the grading step checks it"
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=CNV+CAB-G1" }, { ui_click = "review.add" } ]
 
 [[step]]
 id = "grade"
@@ -231,10 +236,10 @@ text_nl = """
 Beoordeel. Drie van zes zonder valse bevinding haalt deze stap.
 """
 how = [
-  "Press Grade in the Design review window and read Found, missed and false.",
+  "Press {ui:review.grade} and read the score.",
 ]
 how_nl = [
-  "Druk in het venster Design review op Grade en lees Found, missed en false.",
+  "Druk op {ui:review.grade} en lees de score.",
 ]
 hints = [
   "Check each tag against the drawing if a finding does not count.",

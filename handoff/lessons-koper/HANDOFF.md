@@ -1,5 +1,7 @@
-# Handoff, KOP-401
-Branch claude/project-thread-21torl. Lessons written with a generator (not committed); edit the lesson.toml files directly now.
-Facts: the Design review window has no UI anchors, so its steps are `manual`; grading steps use `review` checks (score = found percent less 10 per false). Defect projects: motor-starter, pump-station, conveyor-line, ventilation-unit only.
-Standards rule (Tadjiro 12-15): anything that should come from a norm must come from a norm we hold (handoff/norms/); otherwise leave it out. KOP-401 quotes no norm; tag letters are described as this project's rule.
-Traps: reading steps cannot have solve or pause; the track list is asserted in crates/novo-learn/tests/repo_lessons.rs.
+# Handoff, KOP-401 (PR 2896)
+Branch claude/project-thread-21torl. Five lessons kop401-* (track koper, path kop-401), walks 4415-4419 (hand-extended from `lesson qa`: they pick the project, type findings, press Grade), guard 26901.
+App changes: Design review window has anchors review.open/subject/use_selection/add/grade/copy, compact layout (score above the form, findings list below), scroll area; opening the flawed project keeps a running lesson alive (`learn_keep_through_open`); button renamed "Add finding"; `lesson qa` walks `type_text` and reading steps with a manual line.
+Facts: score = found percent (floored) less 10 per false; 1 of 6 is 16, 4 of 6 is 66, 5 of 6 is 83. Defect projects only for motor-starter, pump-station, conveyor-line, ventilation-unit.
+Standards rule (Tadjiro 12-15): anything norm-based comes from a norm we hold (handoff/norms/); KOP-401 quotes none.
+Traps: reading steps cannot have solve or pause; track list asserted in crates/novo-learn/tests/repo_lessons.rs; cloud disk fills (delete target/debug/incremental, examples and big test binaries); Xvfb+openbox die when a turn restarts: restart them before walks; never rm -rf a dir under /home/user that is a parent of the workspace.
+Open: PR 2909 fixes the same `lesson qa` reading-step bug (expect a trivial conflict in lesson_qa.rs); 1920 walks show S4 'Devices over ""' hints from the bottom bar (older, not from these lessons).
