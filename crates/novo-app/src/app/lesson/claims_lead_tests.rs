@@ -140,6 +140,15 @@ fn first_fault_names_the_pin_the_planted_defect_opens() {
 }
 
 #[test]
+fn first_overload_names_the_relay_and_buttons_the_example_has() {
+    let d = replayed("first-overload");
+    let t = tags(d.doc().project());
+    for want in ["-F2", "-K1", "-S1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}
+
+#[test]
 fn first_control_draws_the_stop_start_coil_and_a_supply() {
     let d = replayed("first-control");
     keep_finished("first-control", d.doc().project());

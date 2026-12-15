@@ -37,4 +37,5 @@ first-reading = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_rea
 first-live = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_live_names_the_buttons_and_the_coil_the_example_has"]
 first-predict = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_predict_names_the_breaker_button_and_coil_the_example_has"]
 first-fault = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_fault_names_the_pin_the_planted_defect_opens"]
+first-overload = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_overload_names_the_relay_and_buttons_the_example_has"]
 first-control = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_control_draws_the_stop_start_coil_and_a_supply"]
