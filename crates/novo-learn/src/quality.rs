@@ -130,7 +130,16 @@ fn spot(target: &Target) -> Option<(f64, f64)> {
 
 fn rings_of(step: &Step) -> Vec<Ring> {
     let mut rings = Vec::new();
-    if let Some((x, y)) = step.point.as_ref().and_then(spot) {
+    // A plain ring under a numbered one at the same spot is one ring drawn twice.
+    let covered = |x: f64, y: f64| {
+        step.note
+            .iter()
+            .filter_map(|n| spot(&n.target))
+            .any(|(nx, ny)| (nx - x).hypot(ny - y) < 1.0)
+    };
+    if let Some((x, y)) = step.point.as_ref().and_then(spot)
+        && !covered(x, y)
+    {
         rings.push(Ring {
             number: None,
             x,
