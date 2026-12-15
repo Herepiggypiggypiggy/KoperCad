@@ -289,6 +289,20 @@ impl NovoApp {
         };
         let project = doc.project();
         let flags = self.sim_flags_of(crate::app::sim::flags::CONTROLLER);
+        // A switched-on control whose coil does not pull in: the reset, an interlock, a breaker.
+        let waiting = {
+            let high = self.wb.live.ctl.high_poles();
+            if high.is_empty() {
+                Vec::new()
+            } else {
+                let netlist = project.netlist();
+                let mut circuit =
+                    crate::app::hoist_run::LiveCircuit::new(&mut self.wb.live, project);
+                // A fresh circuit knows no coil states until it has read the frame's solution.
+                novo_machine::port::CircuitPort::settle(&mut circuit, 0.0);
+                crate::app::drive_run::coils_not_pulled(project, &netlist, &circuit, &high)
+            }
+        };
         let ctl = &mut self.wb.live.ctl;
         ctl.sync(project);
         // The pad has the focus rules of a hand: a window in the background lets go.
@@ -350,6 +364,9 @@ impl NovoApp {
                 }
             }
         }
+        if let Some(draft) = waiting_draft(&waiting) {
+            drafts.push(draft);
+        }
         crate::app::sim::flags::set_flags(
             &mut self.wb.flags,
             crate::app::sim::flags::CONTROLLER,
@@ -396,6 +413,30 @@ impl NovoApp {
             Err(e) => self.message(Level::Error, format!("Controllers could not be saved: {e}")),
         }
     }
+}
+
+/// The end of the title of the waiting flag ([`waiting_draft`]).
+const WAITING_TITLE_END: &str = "not pulled in (reset?)";
+
+/// The flag for coils that a switched-on control feeds and that did not pull in: "-K0 not pulled
+/// in (reset?)", the other coils and the signal in the detail.
+fn waiting_draft(waiting: &[(String, String)]) -> Option<novo_flags::FlagDraft> {
+    let short = |tag: &str| format!("-{}", tag.rsplit('-').next().unwrap_or(tag));
+    let (first, signal) = waiting.first()?;
+    let mut lines = vec![format!(
+        "{first} should pull in with {signal}. Press the reset, or ask Why? on the coil."
+    )];
+    if waiting.len() > 1 {
+        let rest: Vec<&str> = waiting[1..].iter().map(|(t, _)| t.as_str()).collect();
+        lines.push(format!("Also not pulled in: {}", rest.join(", ")));
+    }
+    Some(crate::app::sim::flags::card_draft(
+        "waiting",
+        false,
+        &format!("{} {WAITING_TITLE_END}", short(first)),
+        lines,
+        None,
+    ))
 }
 
 fn draw_card(
@@ -480,6 +521,15 @@ fn draw_card_body(
         let high = signals.iter().filter(|s| s.is_high()).count();
         ui.weak(format!("Signals ({high} of {} high)", signals.len()));
     }
+    // A switched-on control whose coil did not pull in, up where it is seen without scrolling.
+    let waiting: Vec<novo_flags::Flag> = flags
+        .iter()
+        .filter(|f| f.title.ends_with(WAITING_TITLE_END))
+        .cloned()
+        .collect();
+    if let Some(c) = crate::app::sim::flags::strip(ui, &waiting) {
+        actions.push(CardAction::FlagOpen(c.0, c.1));
+    }
     ui.separator();
     let popped = ctl.popped.contains(&id);
     let map = key_map(&profile);
@@ -547,7 +597,11 @@ fn draw_card_body(
         ));
     }
     // Where the lines of the checks were: the rows above keep their places.
-    if let Some(c) = crate::app::sim::flags::strip(ui, &crate::app::sim::flags::card_level(flags)) {
+    let rest: Vec<novo_flags::Flag> = crate::app::sim::flags::card_level(flags)
+        .into_iter()
+        .filter(|f| !f.title.ends_with(WAITING_TITLE_END))
+        .collect();
+    if let Some(c) = crate::app::sim::flags::strip(ui, &rest) {
         actions.push(CardAction::FlagOpen(c.0, c.1));
     }
     ui.separator();

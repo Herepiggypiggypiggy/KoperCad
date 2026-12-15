@@ -1,17 +1,25 @@
-@title Learn: the Programme page shows the ladder, the courses with progress and the capstone, at both sizes
+@title Learn: a level page shows its courses on the path and the course page its lessons, at both sizes
 @area Learn
-# P5 programme layer: the rail has a Programmes section; Lead opens its page with the four rungs, its courses
-# (first-hour is written, the rest are planned) and the capstone row; Koper shows only planned courses.
+# P5 programme layer in the full-screen Learn space: the home has one tile per level; Lead opens its level page
+# with the course path and the first course; Open course lists the lessons of the course (LEA-101); Koper shows its courses.
 click_text "Learn…"
 wait 15
-expect "Programmes"
-click_text "Lead" Button
+click_text "Lead"
+wait 10
+expect "First hour"
+shot level-lead
+check_layout
+click_text "Open course"
 wait 10
 expect "LEA-101"
-shot programme-lead
+shot course-lead
 check_layout
-click_text "Koper 4xx" Button
+click_text "Lead" Button
 wait 10
-expect "KOP-401"
-shot programme-koper
+click_text "Learn" Button #2
+wait 10
+click_text "Koper"
+wait 10
+expect "Planned, not written yet"
+shot level-koper
 check_layout

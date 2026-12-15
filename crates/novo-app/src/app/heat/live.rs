@@ -224,11 +224,11 @@ impl HeatState {
         // the "Cannot simulate" line is out of date before Simulate is pressed.
         let now_key = cur.scenario_key;
         // An enclosure over the engine's limit stays refused: its line stays.
-        if !cur
+        let too_big = cur
             .scenario
             .as_ref()
-            .is_some_and(|s| crate::app::heat::too_big(&s.enclosure))
-        {
+            .is_some_and(|s| crate::app::heat::too_big(&s.enclosure));
+        if !too_big {
             self.clear_cannot_simulate();
         }
         let stale = self.solution().is_some_and(|s| s.scenario_key != now_key);
@@ -237,8 +237,14 @@ impl HeatState {
             .as_ref()
             .is_some_and(|m| m.scenario_key != now_key);
         self.live.stale = stale;
+        // Nothing solved yet and nothing running: with Auto on the first run
+        // starts by itself (started_for keeps a failed one from repeating).
+        let first = self.solution().is_none() && self.pending.is_none() && self.run.is_none();
+        // An enclosure over the engine's limit is refused by Simulate with its
+        // line; the automatic run must not try it either.
         if !self.live.auto_on()
-            || !(stale || run_old || self.live.rerun)
+            || too_big
+            || !(stale || run_old || self.live.rerun || first)
             || self.live.held_for == Some(now_key)
         {
             return;
