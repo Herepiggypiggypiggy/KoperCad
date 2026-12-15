@@ -59,3 +59,10 @@ title = "Fault finding"
 title_nl = "Storingzoeken"
 summary = "A fault is hidden in a live circuit and you are not told where. Try it, decide what kind of fault it is, find the device, repair it and prove the repair."
 summary_nl = "In een live schema zit een verborgen fout en je hoort niet waar. Probeer het, bepaal wat voor fout het is, zoek het apparaat, herstel het en bewijs het herstel."
+
+[[track]]
+id = "aluminium"
+title = "Aluminium: professional courses"
+title_nl = "Aluminium: vakcursussen"
+summary = "The 3xx courses: professional and specialist work on whole machines and plants, from retrofit to documentation and large-project design."
+summary_nl = "De 3xx-cursussen: professioneel en specialistisch werk aan hele machines en installaties, van retrofit tot documentatie en grote projecten."

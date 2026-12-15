@@ -1,0 +1,173 @@
+format = 1
+id = "alu-319-document-register"
+version = 1
+status = "ready"
+title = "The contents page as a document register"
+title_nl = "De inhoudspagina als documentregister"
+summary = "Read the Table of contents as a register of documents, add a list to the drawing set as a page and see how it is registered."
+summary_nl = "Lees de inhoudsopgave als register van documenten, voeg een lijst als pagina toe aan de tekeningenset en zie hoe hij wordt geregistreerd."
+track = "aluminium"
+order = 3191
+level = "advanced"
+minutes = 8
+topics = ["documentation", "contents", "reports", "register", "alu-319"]
+needs = []
+next = ["alu-319-marking-and-cover"]
+project = "@example:pump-station"
+
+[[step]]
+id = "intro"
+title = "Five pages are easy, a plant is not"
+title_nl = "Vijf pagina's zijn makkelijk, een installatie niet"
+text = """
+A customer or an inspector asks for the document list of a machine: what exists, of which kind, and which issue. KoperCAD keeps that list for you. It is the Table of contents.
+"""
+text_nl = """
+Een klant of inspecteur vraagt om de documentlijst van een machine: wat bestaat er, van welk soort en welke uitgave. KoperCAD houdt die lijst voor je bij. Dat is de inhoudsopgave.
+"""
+
+[[step]]
+id = "open-contents"
+title = "Open the Table of contents"
+title_nl = "Open de inhoudsopgave"
+text = """
+It lists every page of the project, one row each. The command also opens the Reports workspace, where every list the program can write has its name in the left column.
+"""
+text_nl = """
+Hij toont elke pagina van het project, één regel per pagina. De opdracht opent ook de werkruimte Reports, waar elke lijst die het programma kan schrijven links in de kolom staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type **contents** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
+]
+hints = ["The same list is the first name in the left column of the Reports workspace."]
+hints_nl = ["Dezelfde lijst is de eerste naam in de linkerkolom van de werkruimte Reports."]
+point = { ui = "cmd.report.toc" }
+expect = { command = "report.toc" }
+solve = [ { command = "report.toc" } ]
+
+[[step]]
+id = "columns"
+title = "What the columns say"
+title_nl = "Wat de kolommen zeggen"
+text = """
+Page group (=PMP) and Panel (+CAB) come from the structure of each page. Document kind is the plain word for the sort of document. **Issued** and **Locked** stay empty until a revision is issued.
+"""
+text_nl = """
+Pagina-groep (=PMP) en Paneel (+CAB) komen uit de structuur van elke pagina. Documentsoort is het gewone woord voor het soort document. **Issued** en **Locked** blijven leeg tot er een revisie is uitgegeven.
+"""
+hints = ["In a narrow window the last columns, Issued and Locked, sit behind the Learn panel: scroll the list sideways or fold the panel up."]
+hints_nl = ["In een smal venster liggen de laatste kolommen, Issued en Locked, achter het Learn-paneel: scroll de lijst opzij of vouw het paneel in."]
+manual = "A reading step: the learner reads the columns of the contents list; nothing persists to check."
+
+[[step]]
+id = "open-distribution"
+title = "Open the Terminal distribution"
+title_nl = "Open de klemmenverdeling"
+text = """
+A list is a document too. Open the Terminal distribution: one row per terminal strip connection. The contents does not list it yet, because the project does not write it by itself.
+"""
+text_nl = """
+Een lijst is ook een document. Open de klemmenverdeling: één regel per klemverbinding. De inhoud toont hem nog niet, omdat het project hem niet zelf schrijft.
+"""
+how = [
+  "Press {key:view.command_palette}, type **terminal distribution** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **terminal distribution** en druk op Enter.",
+]
+expect = { command = "report.distribution" }
+solve = [ { command = "report.distribution" } ]
+
+[[step]]
+id = "add-page"
+title = "Add it to the drawing set as a page"
+title_nl = "Voeg hem als pagina toe aan de tekeningenset"
+text = """
+Add the open report as a drawing page and it is numbered, printed, issued and locked like a schematic page.
+"""
+text_nl = """
+Voeg het geopende rapport toe als tekenpagina en het wordt genummerd, geprint, uitgegeven en vergrendeld zoals een schemapagina.
+"""
+how = [
+  "Click the button Add as drawing page, the first icon in the column of tools at the left edge.",
+  "Or press {key:view.command_palette}, type **add report as drawing page** and press Enter.",
+]
+how_nl = [
+  "Klik op de knop Add as drawing page, het eerste pictogram in de kolom met gereedschap links.",
+  "Of druk op {key:view.command_palette}, typ **add report as drawing page** en druk op Enter.",
+]
+hints = ["The Terminal distribution must be open in the Reports workspace first; the button adds the report that is open."]
+hints_nl = ["De klemmenverdeling moet eerst open staan in de werkruimte Reports; de knop voegt het geopende rapport toe."]
+expect = { command = "report.add_page" }
+solve = [ { command = "report.add_page", arg = "distribution" } ]
+
+[[step]]
+id = "register"
+title = "Open the contents again"
+title_nl = "Open de inhoud opnieuw"
+text = """
+Open the contents again. The new page has a row, with the document kind **Terminal list**.
+"""
+text_nl = """
+Open de inhoud opnieuw. De nieuwe pagina heeft een regel, met de documentsoort **Terminal list**.
+"""
+how = [
+  "Press {key:view.command_palette}, type **contents** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
+]
+point = { ui = "cmd.report.toc" }
+expect = { command = "report.toc" }
+solve = [ { command = "report.toc" } ]
+
+[[step]]
+id = "honest-kind"
+title = "A blank kind is honest"
+title_nl = "Een lege soort is eerlijk"
+text = """
+Only pages that are a circuit diagram, terminal list, cable list or parts list get a kind. A wire list page stays blank, because the program does not invent a kind.
+"""
+text_nl = """
+Alleen pagina's die een schema, klemmenlijst, kabellijst of onderdelenlijst zijn krijgen een soort. Een draadlijstpagina blijft leeg, omdat het programma geen soort verzint.
+"""
+manual = "A reading step about the Document kind column; nothing persists to check."
+
+[[step]]
+id = "rules"
+title = "Decide which pages are written for you"
+title_nl = "Bepaal welke pagina's voor je worden geschreven"
+text = """
+The project rules say which generated pages this project wants at all. A page the project does not want is never added again by itself.
+"""
+text_nl = """
+De projectregels bepalen welke gegenereerde pagina's dit project wil. Een pagina die het project niet wil, wordt niet meer vanzelf toegevoegd.
+"""
+how = [
+  "Press {key:view.command_palette}, type rules and press Enter.",
+  "Tick or untick a page kind, then press {ui:build_order.next} here.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ rules en druk op Enter.",
+  "Vink een paginasoort aan of uit en druk hier op {ui:build_order.next}.",
+]
+point = { ui = "cmd.project.rules" }
+expect = { command = "project.rules" }
+pause = true
+solve = [ { command = "project.rules" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read the contents as a register, add any list to the drawing set as a numbered page, tell which pages carry a document kind, and decide which pages the project writes by itself.
+Next: the marking and cover pages.
+"""
+text_nl = """
+Je kunt de inhoud lezen als register, elke lijst als genummerde pagina aan de tekeningenset toevoegen, zien welke pagina's een documentsoort dragen en bepalen welke pagina's het project zelf schrijft.
+Hierna: de markering en de voorpagina's.
+"""

@@ -1,0 +1,63 @@
+@title Lesson walk by real input: Retrofit: give surveyed devices their parts (alu-313-reuse-parts)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa alu-313-reuse-parts` (click_device -M1 dx=-5.5 dy=14.5: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Retrofit: give surveyed devices their parts"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A survey gives tags, not part numbers"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-contactor
+expect "Select a motor without a part"
+shot 02-select-contactor-card
+click_device -M1 dx=-5.5 dy=14.5
+wait 6
+wait 12
+shot 02-select-contactor-after
+check_layout
+note step 3 open-assign
+expect "Ask for part proposals"
+shot 03-open-assign-card
+key ctrl+k
+wait 4
+text "Assign parts to all devices"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-assign-after
+check_layout
+note step 4 assign
+expect "Assign the certain parts"
+shot 04-assign-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 04-assign-after
+check_layout
+note step 5 still-open
+expect "Find a device that still has no part"
+shot 05-still-open-card
+click_device -Q1
+wait 6
+wait 12
+shot 05-still-open-after
+check_layout
+note step 6 done
+expect "What you can do now"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,0 +1,116 @@
+@title Lesson walk by real input: Retrofit: release the change and hand it back (alu-313-cut-over)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa alu-313-cut-over` (click_device -M1 dx=-5.5 dy=14.5: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Retrofit: release the change and hand it back"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "The night of the cut-over"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 issue-a
+expect "Issue revision A, as found"
+shot 02-issue-a-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 02-issue-a-after
+check_layout
+note step 3 unlock
+expect "Unlock the page you change"
+shot 03-unlock-card
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-unlock-after
+check_layout
+note step 4 select-motor
+expect "Select the motor"
+shot 04-select-motor-card
+click_device -M1 dx=-5.5 dy=14.5
+wait 6
+wait 12
+shot 04-select-motor-after
+check_layout
+note step 5 retag
+expect "Give the motor its new tag"
+shot 05-retag-card
+key F2
+wait 6
+text "-M10"
+wait 4
+key Enter
+wait 8
+wait 12
+shot 05-retag-after
+check_layout
+note step 6 report
+expect "Write the change report"
+shot 06-report-card
+key ctrl+k
+wait 4
+text "change report"
+wait 6
+key Enter
+wait 8
+wait 12
+shot 06-report-after
+check_layout
+note step 7 issue-b
+expect "Issue revision B, as built"
+shot 07-issue-b-card
+key ctrl+k
+wait 4
+text "issue Motor retagged"
+wait 6
+key Enter
+wait 8
+key Enter
+wait 12
+wait 12
+shot 07-issue-b-after
+check_layout
+note step 8 compare
+expect "Compare A with B"
+shot 08-compare-card
+key ctrl+k
+wait 4
+text "compare A B"
+wait 6
+key Enter
+wait 12
+shot 08-compare-after
+check_layout
+note step 9 handover
+expect "Open the handover check"
+shot 09-handover-card
+key ctrl+k
+wait 4
+text "Export handover package (folder)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 09-handover-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

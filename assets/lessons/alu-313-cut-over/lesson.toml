@@ -1,0 +1,201 @@
+format = 1
+id = "alu-313-cut-over"
+version = 1
+status = "ready"
+title = "Retrofit: release the change and hand it back"
+title_nl = "Retrofit: geef de wijziging uit en lever hem terug"
+summary = "Issue the as-found revision, make the change, issue revision B, compare A with B as the cut-over sheet, write the change report and see what is still open before handover."
+summary_nl = "Geef de revisie zoals aangetroffen uit, voer de wijziging door, schrijf het wijzigingsrapport, geef revisie B uit, vergelijk A met B en zie wat nog openstaat voor de overdracht."
+track = "aluminium"
+order = 3135
+level = "advanced"
+minutes = 9
+topics = ["retrofit", "cut-over", "revision", "change report", "handover"]
+needs = ["alu-313-change-and-compare"]
+next = []
+project = "@example:motor-starter"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "The night of the cut-over"
+title_nl = "De nacht van de overschakeling"
+text = """
+Downtime is paid for by the hour. The electrician needs one sheet that says what changes, and the owner needs a revision that matches the machine afterwards. Both come from two revisions.
+"""
+text_nl = """
+Stilstand wordt per uur betaald. De monteur heeft één lijst nodig die zegt wat er verandert, en de eigenaar een revisie die daarna bij de machine past. Beide komen uit twee revisies.
+"""
+
+[[step]]
+id = "issue-a"
+title = "Issue revision A, as found"
+title_nl = "Geef revisie A uit, zoals aangetroffen"
+text = """
+The state before the work is revision A.
+"""
+text_nl = """
+De toestand voor het werk is revisie A.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue As found** and press Enter, then Enter again.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue As found** en druk op Enter, daarna nog een keer Enter.",
+]
+point = { ui = "palette.button" }
+expect = { revisions = 1 }
+solve = [ { issue_revision = { description = "As found" } } ]
+
+[[step]]
+id = "unlock"
+title = "Unlock the page you change"
+title_nl = "Ontgrendel de pagina die je wijzigt"
+text = """
+Revision A locked the pages. Open only the one you change.
+"""
+text_nl = """
+Revisie A heeft de pagina's vergrendeld. Open alleen die je wijzigt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **unlock** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **unlock** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { not = { page_locked = "Main circuit" } }
+solve = [ { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "select-motor"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
+text = """
+The retrofit renames the motor to the plant's new tag.
+"""
+text_nl = """
+De retrofit geeft de motor de nieuwe tag van de installatie.
+"""
+how = [
+  "Click the motor **-M1** at the bottom of the page.",
+]
+how_nl = [
+  "Klik op de motor **-M1** onderaan de pagina.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "retag"
+title = "Give the motor its new tag"
+title_nl = "Geef de motor zijn nieuwe tag"
+text = """
+The new tag shows on every page where the motor is drawn.
+"""
+text_nl = """
+De nieuwe tag staat op elke pagina waar de motor getekend is.
+"""
+how = [
+  "Press {key:edit.rename}, type **-M10** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:edit.rename}, typ **-M10** en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+hints = ["With the motor selected, the rename box opens on the key in the How list."]
+hints_nl = ["Met de motor geselecteerd opent het hernoemvak met de toets uit de lijst Hoe."]
+expect = { device = { tag = "-M10" } }
+solve = [ { rename = { target = "-M1", to = "-M10" } } ]
+
+[[step]]
+id = "report"
+title = "Write the change report"
+title_nl = "Schrijf het wijzigingsrapport"
+text = """
+The change report lists what differs from the latest revision, by page, as a PDF next to the project. Write it now, while A is still the latest: after B is issued it would say nothing changed.
+"""
+text_nl = """
+Het wijzigingsrapport somt op wat afwijkt van de laatste revisie, per pagina, als pdf naast het project. Schrijf het nu, zolang A de laatste is: na het uitgeven van B zou er staan dat niets veranderd is.
+"""
+how = [
+  "Press {key:view.command_palette}, type **change report** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **change report** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.change_report" }
+manual = "Writes a PDF file next to the project; the replay never writes files into the learner's folders."
+
+[[step]]
+id = "issue-b"
+title = "Issue revision B, as built"
+title_nl = "Geef revisie B uit, zoals gebouwd"
+text = """
+After the work, issue again with the pages locked. Revision B is what the owner keeps.
+"""
+text_nl = """
+Geef na het werk opnieuw uit met vergrendelde pagina's. Revisie B bewaart de eigenaar.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue Motor retagged** and press Enter, then Enter again.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue Motor retagged** en druk op Enter, daarna nog een keer Enter.",
+]
+point = { ui = "palette.button" }
+expect = { revisions = 2 }
+solve = [ { issue_revision = { description = "Motor retagged" } } ]
+
+[[step]]
+id = "compare"
+title = "Compare A with B"
+title_nl = "Vergelijk A met B"
+text = """
+Two revisions can be compared in any order; the list is the cut-over sheet.
+"""
+text_nl = """
+Twee revisies zijn in elke volgorde te vergelijken; de lijst is de overschakellijst.
+"""
+how = [
+  "Press {key:view.command_palette}, type **compare A B** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **compare A B** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.compare" }
+solve = [ { command = "revision.compare", arg = "A B" } ]
+
+[[step]]
+id = "handover"
+title = "Open the handover check"
+title_nl = "Open de overdrachtscontrole"
+text = """
+Before the package goes out, the handover window lists what is still open, here a warning about the cabinet door. Fix it first or hand over anyway, knowing it is on the contents page.
+"""
+text_nl = """
+Voordat het pakket de deur uit gaat, toont het overdrachtsvenster wat nog openstaat, hier een waarschuwing over de kastdeur. Los het eerst op of draag toch over, wetend dat het op de inhoudspagina staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type **handover** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **handover** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.handover" }
+solve = [ { command = "export.handover" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can run a retrofit end to end: freeze, change, write the change report, issue B, compare A with B and check the handover. That is the paper trail of a shutdown.
+"""
+text_nl = """
+Je kunt een retrofit van begin tot eind uitvoeren: vastleggen, wijzigen, het wijzigingsrapport schrijven, B uitgeven, A met B vergelijken en de overdracht controleren. Dat is het papieren spoor van een stilstand.
+"""

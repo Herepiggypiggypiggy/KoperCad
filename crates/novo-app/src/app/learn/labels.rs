@@ -92,6 +92,10 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("switcher.learn", "Learn chip"),
     ("outline.pages", "Pages list"),
     ("outline.toggle", "Pages button"),
+    ("outline.rows", "Pages list rows"),
+    ("outline.new", "New menu of the Pages list"),
+    ("pages.form", "New pages window"),
+    ("outline.filter", "Filter pages field"),
     ("page.switcher", "Page switcher"),
     ("commissioning.who", "By menu"),
     ("settings.standard.nfpa", "NFPA 79 / ANSI Y32.2"),
@@ -316,7 +320,10 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         | "cabinet.rails"
         | "cabinet.plate_drawing" => Some("cabinet.more".to_owned()),
         // The list and the field are not there until their button is pressed.
-        "outline.pages" => Some("outline.toggle".to_owned()),
+        "outline.pages" | "outline.rows" | "outline.new" | "outline.filter" => {
+            Some("outline.toggle".to_owned())
+        }
+        "pages.form" => Some("outline.new".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         "heat.chips"

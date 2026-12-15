@@ -1,0 +1,130 @@
+format = 1
+id = "alu-322-several-pages"
+version = 1
+status = "ready"
+title = "Lay out a new plant in one form"
+title_nl = "Leg een nieuwe installatie vast in een formulier"
+summary = "Start a plant by its structure: one page group and three cabinets with two pages each, made in one form, before any circuit is drawn."
+summary_nl = "Begin een installatie met zijn structuur: een paginagroep en drie kasten met elk twee pagina's, gemaakt in een formulier, voordat een schema is getekend."
+track = "aluminium"
+order = 3224
+level = "advanced"
+minutes = 8
+topics = ["structure", "pages", "cabinets", "page group"]
+needs = ["alu-322-duplicate-a-starter"]
+next = ["alu-322-feeder-macro"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Structure first, circuits second"
+title_nl = "Eerst de structuur, dan de schema's"
+text = """
+On a large plant you decide the sections first. A page group, **=PLANT**, three cabinets, **+A1** to **+A3**, and two pages in each. Typing six pages one by one is slow, so one form makes them all.
+"""
+text_nl = """
+Bij een grote installatie bepaal je eerst de secties. Een paginagroep, **=PLANT**, drie kasten, **+A1** tot **+A3**, en twee pagina's in elk. Zes pagina's een voor een typen is traag, dus een formulier maakt ze allemaal.
+"""
+point = { ui = "outline.toggle" }
+
+[[step]]
+id = "open-new"
+title = "Open the New menu"
+title_nl = "Open het menu Nieuw"
+text = """
+The New menu sits at the top of the Navigator. It makes a page, a page group or a cabinet next to what you have open.
+"""
+text_nl = """
+Het menu Nieuw staat bovenaan de Navigator. Het maakt een pagina, een paginagroep of een kast naast wat je open hebt.
+"""
+how = [
+  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open.",
+  "Click {ui:outline.new} at the top of the list.",
+]
+how_nl = [
+  "Open de Navigator met {ui:outline.toggle}, of gebruik hem als hij al open staat.",
+  "Klik bovenaan de lijst op {ui:outline.new}.",
+]
+hints = ["If the Navigator is hidden, click the Pages button in the top bar first."]
+hints_nl = ["Staat de Navigator dicht, klik dan eerst op de knop Pages in de bovenbalk."]
+point = { ui = "outline.new" }
+expect = { clicked = "outline.new" }
+solve = [ { ui_click = "outline.toggle" }, { ui_click = "outline.new" } ]
+
+[[step]]
+id = "several"
+title = "Choose Several pages"
+title_nl = "Kies Several pages"
+text = """
+Several pages adds numbered pages to groups and cabinets by name.
+"""
+text_nl = """
+Several pages voegt genummerde pagina's toe aan groepen en kasten op naam.
+"""
+how = [
+  "Click Several pages… in the menu.",
+  "A window opens with the cursor in the first field.",
+]
+how_nl = [
+  "Klik in het menu op Several pages….",
+  "Er opent een venster met de cursor in het eerste veld.",
+]
+point = { ui = "outline.new" }
+expect = { opened = "pages.form" }
+solve = [ { list_row = { list = "outline.new", row = "Several pages" } } ]
+
+[[step]]
+id = "fill"
+title = "Fill in the form"
+title_nl = "Vul het formulier in"
+text = """
+Page group **PLANT**, panels **A1, A2, A3**, **2** pages per panel. Leave Title empty. Then press Enter to create.
+"""
+text_nl = """
+Page group **PLANT**, panels **A1, A2, A3**, **2** pagina's per panel. Laat Title leeg. Druk dan op Enter om te maken.
+"""
+how = [
+  "Type **PLANT**, press Tab, type **A1, A2, A3**, press Tab.",
+  "Set Pages per panel to **2**, then press Enter.",
+]
+how_nl = [
+  "Typ **PLANT**, druk op Tab, typ **A1, A2, A3**, druk op Tab.",
+  "Zet Pages per panel op **2** en druk op Enter.",
+]
+hints = ["Panels takes the names separated by commas. A panel is a cabinet or location, the + part of a tag."]
+hints_nl = ["Panels neemt de namen gescheiden door komma's. Een panel is een kast of locatie, het +-deel van een tag."]
+point = { ui = "pages.form" }
+expect = { count = { kind = "page", at_least = 7 } }
+solve = [ { type_text = "PLANT" }, { key = "Tab" }, { type_text = "A1, A2, A3" }, { key = "Tab" }, { type_text = "2" }, { key = "Enter" } ]
+
+[[step]]
+id = "read-list"
+title = "Read what the form made"
+title_nl = "Lees wat het formulier maakte"
+text = """
+The list now shows the cabinets +A1, +A2 and +A3, and in each the group =PLANT with two pages, numbered 1 and 2. The structure exists before the first circuit does.
+"""
+text_nl = """
+De lijst toont nu de kasten +A1, +A2 en +A3, en in elke de groep =PLANT met twee pagina's, genummerd 1 en 2. De structuur bestaat voordat het eerste schema er is.
+"""
+how = [
+  "Look at the Navigator, then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Kijk naar de Navigator en druk dan op {ui:build_order.next}.",
+]
+point = { ui = "outline.pages" }
+manual = "A looking step: the learner reads the new structure in the Navigator and presses Next."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can make the whole page structure of a plant in one form: a group, several cabinets and their pages. Devices you place on those pages take the group and cabinet in their tags.
+Next: reuse a finished feeder as a macro.
+"""
+text_nl = """
+Je kunt de hele paginastructuur van een installatie in een formulier maken: een groep, meerdere kasten en hun pagina's. Apparaten die je op die pagina's plaatst nemen de groep en kast in hun tags.
+Hierna: een afgemaakte groep hergebruiken als macro.
+"""

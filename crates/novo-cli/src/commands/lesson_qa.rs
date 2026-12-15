@@ -42,6 +42,12 @@ fn key_of(command: &str) -> Option<String> {
     Keymap::workflow()
         .shortcut_text(command)
         .map(|t| t.to_ascii_lowercase().replace(' ', ""))
+        // The QA key names that are not the lower-cased shortcut text.
+        .map(|t| match t.as_str() {
+            "pagedown" | "pgdn" => "PageDown".to_owned(),
+            "pageup" | "pgup" => "PageUp".to_owned(),
+            _ => t,
+        })
         // A punctuation key (`?`) cannot be typed as a key name here: the command field does it.
         .filter(|t| t.chars().any(|c| c.is_ascii_alphanumeric()))
 }
@@ -174,7 +180,13 @@ fn op_lines(
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
         SolveOp::UiClick(u) => {
-            let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
+            // A pinned Navigator (a wide window) has no toggle: nothing to press then.
+            let skip = if u.ui_click == "outline.toggle" {
+                "try "
+            } else {
+                ""
+            };
+            let _ = writeln!(out, "{skip}click_anchor {}\nwait 10", u.ui_click);
         }
         SolveOp::FeedRow(f) => {
             let a = &f.feed_row;
@@ -195,6 +207,33 @@ fn op_lines(
                 a.x, a.y, to, a.y
             );
             st.armed = false;
+        }
+        SolveOp::ListRow(l) => {
+            let a = &l.list_row;
+            // A Navigator row: where the flyout is closed the toggle opens it (a pinned one has no
+            // toggle), and a row clicked once closes the flyout again, so the second try finds nothing.
+            let navigator = a.list == "outline.rows" || a.list == "outline.pages";
+            if a.right {
+                if navigator {
+                    let _ = writeln!(out, "try click_anchor outline.toggle\nwait 8");
+                }
+                let _ = writeln!(out, "click_text {} right\nwait 8", quote(&a.row));
+                if let Some(entry) = &a.choose {
+                    let _ = writeln!(out, "click_text {}\nwait 8", quote(entry));
+                }
+            } else {
+                let _ = writeln!(out, "try click_text {}\nwait 8", quote(&a.row));
+                if navigator {
+                    let _ = writeln!(
+                        out,
+                        "try click_anchor outline.toggle\nwait 8\ntry click_text {}\nwait 8",
+                        quote(&a.row)
+                    );
+                }
+            }
+        }
+        SolveOp::TypeText(t) => {
+            let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
         }
         other => return Err(op_name(other).to_owned()),
     }
@@ -254,9 +293,13 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             let _ = writeln!(body, "click_text {}\nwait 8", quote(option));
         }
         if let Some(why) = &step.manual {
-            gaps.push(format!("step {n} {}: manual ({why})", step.id));
-            walked = false;
-            st = State::default();
+            // A looking step (reading, or paused with a Next button) is walked by pressing Next:
+            // nothing in it needs input the harness lacks.
+            if !(step.expect.is_none() || step.pause) {
+                gaps.push(format!("step {n} {}: manual ({why})", step.id));
+                walked = false;
+                st = State::default();
+            }
         } else {
             for op in &step.solve {
                 if let Err(why) = op_lines(op, &mut st, library, &mut body) {
@@ -266,6 +309,29 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                     st = State::default();
                 }
             }
+        }
+        // A step the replay cannot run but whose first `how` line is "Press Ctrl+K, type X and press
+        // Enter" is walked by exactly that: the palette is real input.
+        if !walked
+            && let Some(first) = step.how.first()
+            && first.contains("{key:view.command_palette}, type **")
+            && let Some(typed) = first
+                .split("type **")
+                .nth(1)
+                .and_then(|r| r.split("**").next())
+            && step.manual.is_some()
+            && step.expect.is_some()
+        {
+            let _ = writeln!(
+                body,
+                "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 8",
+                quote(typed)
+            );
+            if first.contains("then Enter again") {
+                let _ = writeln!(body, "key Enter\nwait 8");
+            }
+            walked = true;
+            gaps.pop();
         }
         if !walked {
             let _ = writeln!(

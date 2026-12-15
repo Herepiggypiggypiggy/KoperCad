@@ -438,6 +438,21 @@ impl Ctx<'_> {
             .get(1)
             .ok_or_else(|| format!("{} needs a pin or device name", words[0]))?;
         let [x, y] = self.find_on_sheet(name)?;
+        // `click_device -M1 dy=8`: the click lands that many millimetres lower (dx= likewise), for a
+        // device whose body is not where its pins are (a motor circle under its wires).
+        let shift = |key: &str| -> f64 {
+            words
+                .iter()
+                .find_map(|w| w.strip_prefix(key).and_then(|v| v.parse::<f64>().ok()))
+                .unwrap_or(0.0)
+        };
+        let (x, y) = (x + shift("dx="), y + shift("dy="));
+        let words: Vec<String> = words
+            .iter()
+            .filter(|w| !w.starts_with("dx=") && !w.starts_with("dy="))
+            .cloned()
+            .collect();
+        let words = &words[..];
         let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
         if words[0] == "drag_pin" {
             let to = words
@@ -884,8 +899,19 @@ impl Ctx<'_> {
         };
         let done: Result<(), String> = match words[0].as_str() {
             "click_text" => {
+                // A trailing `right` presses the right button: `click_text "Feeder 4" Button right`.
+                let right = words.last().is_some_and(|w| w == "right") && words.len() > 2;
+                let words = if right {
+                    &words[..words.len() - 1]
+                } else {
+                    words
+                };
                 let (x, y) = self.locate_text(words)?;
-                self.srv.tool("click", &json!({"x": x, "y": y})).map(|_| ())
+                let mut args = json!({"x": x, "y": y});
+                if right {
+                    args["button"] = json!("right");
+                }
+                self.srv.tool("click", &args).map(|_| ())
             }
             // `hold_text "Hold to press" #2` presses at the widget with that label and keeps the
             // button down; `release` lets go where it pressed. The Live card's buttons move with

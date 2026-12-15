@@ -97,6 +97,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
 - `outline.pages`: {ui:outline.pages} shows **Pages list**
 - `outline.toggle`: {ui:outline.toggle} shows **Pages button**
+- `outline.rows`: {ui:outline.rows} shows **Pages list rows**
+- `outline.new`: {ui:outline.new} shows **New menu of the Pages list**
+- `pages.form`: {ui:pages.form} shows **New pages window**
+- `outline.filter`: {ui:outline.filter} shows **Filter pages field**
 - `page.switcher`: {ui:page.switcher} shows **Page switcher**
 - `commissioning.who`: {ui:commissioning.who} shows **By menu**
 - `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**

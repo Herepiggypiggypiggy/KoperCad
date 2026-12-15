@@ -241,6 +241,7 @@ code = "ALU-313"
 lane = 2
 title = "Retrofit"
 title_nl = "Retrofit"
+path = "alu-313"
 
 [[programme.course]]
 code = "ALU-314"
@@ -267,6 +268,7 @@ title_nl = "Explosiegevaarlijke gebieden"
 code = "ALU-319"
 title = "Documentation and standards II"
 title_nl = "Documentatie en normen II"
+path = "alu-319"
 
 [[programme.course]]
 code = "ALU-320"
@@ -285,6 +287,7 @@ code = "ALU-322"
 lane = 1
 title = "Elegant design II"
 title_nl = "Elegant ontwerpen II"
+path = "alu-322"
 
 [[programme.course]]
 code = "ALU-323"

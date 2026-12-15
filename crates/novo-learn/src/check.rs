@@ -109,6 +109,10 @@ pub enum Check {
     Count(CountCheck),
     Field(FieldCheck),
     Cable(CableCheck),
+    /// At least this many revisions have been issued (the project keeps them).
+    Revisions(usize),
+    /// The page of this name (or title) is locked with an issued revision.
+    PageLocked(String),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
     /// [`crate::grade::GATES`]).
@@ -338,6 +342,11 @@ impl Check {
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
+            Check::Revisions(n) => cx.project.revisions().count() >= *n,
+            Check::PageLocked(name) => cx
+                .project
+                .pages()
+                .any(|p| (p.name == *name || p.title == *name) && p.locked.is_some()),
             Check::ProblemFree(id) => !cx.facts.problems.contains(id),
             Check::Gate(name) => cx.facts.gates.get(name).copied().unwrap_or(false),
             Check::Review(r) => cx.facts.reviews.get(&r.example).copied().unwrap_or(0) >= r.score,
@@ -878,6 +887,22 @@ mod tests {
                 .validate()
                 .is_err()
         );
+    }
+
+    #[test]
+    fn revision_and_page_lock_checks_read_the_project() {
+        let doc = starter();
+        let no = holds(&check("{ revisions = 1 }"), &doc, &Facts::default(), &[]);
+        assert!(!no, "a fresh project has no issued revision");
+        let page = doc.project().pages().next().expect("a page").name.clone();
+        let locked = format!("{{ page_locked = \"{page}\" }}");
+        assert!(!holds(&check(&locked), &doc, &Facts::default(), &[]));
+        assert!(holds(
+            &check("{ revisions = 0 }"),
+            &doc,
+            &Facts::default(),
+            &[]
+        ));
     }
 
     #[test]

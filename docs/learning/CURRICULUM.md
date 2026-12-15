@@ -100,16 +100,16 @@ Core (all learners take these), then one specialism of their choice before the c
 | ALU-310 | Heat II | Airflow, vents and fans, CFD, 61439 heat records | L8 | rewrite |
 | ALU-311 | EMC deep dive | Cable classes, keep-clear zones, hot spots, EMC check findings, fix-it challenges | L9 | rewrite+new |
 | ALU-312 | Commissioning and testing | Commissioning mode, punch list, wire test, insulation and continuity records, FAT and SAT sheets | L6 | rewrite+new |
-| ALU-313 | Retrofit | Document an existing machine, import and compare, reuse parts, change with revisions, minimal-downtime cut-over | new | today (imports, compare) |
+| ALU-313 | Retrofit | Document an existing machine, import and compare, reuse parts, change with revisions, minimal-downtime cut-over | new | written (alu-313-*) |
 | ALU-314 | Cost-smart design | Part choice vs cost, copper and cabinet size, standardisation, variants to save engineering hours | new | builds: cost estimate lane |
 | ALU-315 | Variants and automation | Options, spec-sheet generation, parametric macros, report designer, CLI and Python | L15 | today |
 | ALU-316 | Interchange | EPLAN, DXF/DWG, AutomationML, STEP, parts import, add-ons, Ask Claude | L16 | today |
 | ALU-317 | (IEC vs NFPA/UL for export: dropped for now, Tadjiro 2026-12-09) | | | |
 | ALU-318 | Hazardous areas | Zones, protection concepts, marking, what changes in wiring and parts (ATEX/IECEx), by method only | new | builds: zone fields in the model |
-| ALU-319 | Documentation and standards II | Technical file, instructions for use, drawing standards, naming at project scale | new | today |
+| ALU-319 | Documentation and standards II | Technical file, instructions for use, drawing standards, naming at project scale | new | written (alu-319-*) |
 | ALU-320 | Panel building II | Assembly sequence, torque and ferrules, tests, labels, shipping | L5 | rewrite+new |
 | ALU-321 | Energy efficiency II | Load profiles, drive savings, metering and monitoring | new | builds |
-| ALU-322 | Elegant design II | Large projects: structure tree, function groups, locations, templates, reuse across a plant | new | today |
+| ALU-322 | Elegant design II | Large projects: structure tree, function groups, locations, templates, reuse across a plant | new | written (alu-322-*) |
 | ALU-323 | Fault scenarios II | Intermittent faults, welded contacts, wrong phase order, earth faults, nuisance trips; build a fault set | new | builds: F1 |
 | Capstone | A machine line: safety, PLC, drive, power and cabinet co-designed to a handover pack and a validation record | | | builds |
 

@@ -1,0 +1,187 @@
+format = 1
+id = "alu-313-change-and-compare"
+version = 1
+status = "ready"
+title = "Retrofit: remove a device, compare and restore"
+title_nl = "Retrofit: verwijder een apparaat, vergelijk en herstel"
+summary = "Issue the as-found revision, remove the old main fuses, see the change marked and listed against revision A, then restore the page to what was issued."
+summary_nl = "Geef de revisie zoals aangetroffen uit, haal de oude hoofdzekeringen weg, zie de wijziging gemarkeerd en gelijst ten opzichte van revisie A en herstel de pagina naar de uitgifte."
+track = "aluminium"
+order = 3133
+level = "advanced"
+minutes = 8
+topics = ["retrofit", "revision", "compare", "restore", "delete"]
+needs = ["alu-313-as-found"]
+next = ["alu-313-cut-over"]
+project = "@example:motor-starter"
+page = "Main circuit"
+
+[[step]]
+id = "issue-a"
+title = "Issue the as-found revision"
+title_nl = "Geef de revisie zoals aangetroffen uit"
+text = """
+Everything you compare with later is a revision. Issue the machine as it stands, with its pages locked.
+"""
+text_nl = """
+Alles waarmee je later vergelijkt is een revisie. Geef de machine uit zoals hij nu is, met vergrendelde pagina's.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue As found** and press Enter, then Enter again.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue As found** en druk op Enter, daarna nog een keer Enter.",
+]
+point = { ui = "palette.button" }
+expect = { revisions = 1 }
+solve = [ { issue_revision = { description = "As found" } } ]
+
+[[step]]
+id = "unlock"
+title = "Unlock the page you change"
+title_nl = "Ontgrendel de pagina die je wijzigt"
+text = """
+The issue locked the page, so an edit would be refused. Unlock this one page. A device drawn on two pages needs both unlocked.
+"""
+text_nl = """
+De uitgifte heeft de pagina vergrendeld, dus een wijziging zou worden geweigerd. Ontgrendel deze ene pagina. Een apparaat dat op twee pagina's staat vraagt beide ontgrendeld.
+"""
+how = [
+  "Press {key:view.command_palette}, type **unlock** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **unlock** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { not = { page_locked = "Main circuit" } }
+solve = [ { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "select-f1"
+title = "Select the main fuses"
+title_nl = "Selecteer de hoofdzekeringen"
+text = """
+The retrofit replaces the old fuse block with a breaker later on. Today it starts by taking the old fuses out of the drawing.
+"""
+text_nl = """
+De retrofit vervangt het oude zekeringblok later door een automaat. Vandaag begint hij met de oude zekeringen uit de tekening te halen.
+"""
+how = [
+  "Click the fuses **-F1** at the top of the page.",
+]
+how_nl = [
+  "Klik op de zekeringen **-F1** bovenaan de pagina.",
+]
+point = { at = { device = "-F1" } }
+expect = { selected = "-F1" }
+solve = [ { select = "-F1" } ]
+
+[[step]]
+id = "remove"
+title = "Take the old fuses out"
+title_nl = "Haal de oude zekeringen weg"
+text = """
+Deleting removes the fuses from the drawing and from every list that counts them. The revision still has them.
+"""
+text_nl = """
+Verwijderen haalt de zekeringen uit de tekening en uit elke lijst die ze telt. De revisie heeft ze nog.
+"""
+how = [
+  "With **-F1** selected, press {key:edit.delete}.",
+]
+how_nl = [
+  "Druk met **-F1** geselecteerd op {key:edit.delete}.",
+]
+point = { at = { device = "-F1" } }
+hints = ["Delete works on the selection: click the fuses first, then press the key in the How list."]
+hints_nl = ["Verwijderen werkt op de selectie: klik eerst op de zekeringen en druk dan op de toets uit de lijst Hoe."]
+expect = { not = { count = { kind = "symbol", page = "Main circuit", at_least = 16 } } }
+solve = [ { command = "edit.delete" } ]
+
+[[step]]
+id = "marks"
+title = "Switch the change marks on"
+title_nl = "Zet de wijzigingsmarkeringen aan"
+text = """
+Changes mode marks everything that differs from the latest revision, so you see what a retrofit touched before you hand it over.
+"""
+text_nl = """
+De wijzigingsmodus markeert alles wat afwijkt van de laatste revisie, zodat je ziet wat een retrofit heeft geraakt voor je hem overdraagt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **changes** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **changes** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "view.changes" }
+solve = [ { command = "view.changes" } ]
+
+[[step]]
+id = "compare"
+title = "Open the comparison"
+title_nl = "Open de vergelijking"
+text = """
+The list says what changed in words, grouped by kind, with the old and the new value. It reads the two states; it never edits.
+"""
+text_nl = """
+De lijst zegt in woorden wat er veranderd is, gegroepeerd per soort, met de oude en de nieuwe waarde. Hij leest de twee toestanden en bewerkt nooit.
+"""
+how = [
+  "Press {key:view.command_palette}, type **compare** and press Enter. Revision A against now opens.",
+  "The list is long: use the expand button at the top right of the pane Compare revisions to read it.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **compare** en druk op Enter. Revisie A tegenover nu opent.",
+  "De lijst is lang: gebruik de knop om uit te vouwen rechtsboven in het paneel Compare revisions om hem te lezen.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.compare" }
+solve = [ { command = "revision.compare" } ]
+
+[[step]]
+id = "read"
+title = "Read what changed"
+title_nl = "Lees wat er veranderd is"
+text = """
+Find the line for the fuses: marked removed, with the tag they had. The list is your cut-over checklist.
+"""
+text_nl = """
+Zoek de regel van de zekeringen: gemarkeerd als verwijderd, met de tag die ze hadden. De lijst is je controlelijst voor de overschakeling.
+"""
+point = { ui = "palette.button" }
+manual = "A looking step: the learner reads the change in the Compare window and presses Next."
+
+[[step]]
+id = "restore"
+title = "Put the page back as issued"
+title_nl = "Zet de pagina terug zoals uitgegeven"
+text = """
+A change that goes wrong in the field is undone from the record, not from memory. Restore puts the drawing of the page on screen back as revision A.
+"""
+text_nl = """
+Een wijziging die in het veld misgaat maak je ongedaan vanuit de vastlegging, niet uit het hoofd. Restore zet de tekening van de pagina op het scherm terug als revisie A.
+"""
+how = [
+  "In the pane Compare revisions press the button Restore this page to A.",
+  "A question asks if you are sure. Press the button Yes, restore.",
+]
+how_nl = [
+  "Druk in het paneel Compare revisions op de knop Restore this page to A.",
+  "Er komt een vraag of je het zeker weet. Druk op de knop Yes, restore.",
+]
+point = { ui = "palette.button" }
+expect = { count = { kind = "symbol", page = "Main circuit", at_least = 16 } }
+solve = [ { command = "revision.restore_page", arg = "A" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can change an old drawing with a revision behind you: unlock one page, change it, see every difference in a list and put the page back as issued. Next: plan the cut-over.
+"""
+text_nl = """
+Je kunt een oude tekening wijzigen met een revisie achter je: één pagina ontgrendelen, wijzigen, elk verschil in een lijst zien en de pagina terugzetten zoals uitgegeven. Hierna: plan de overschakeling.
+"""

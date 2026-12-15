@@ -1,0 +1,131 @@
+format = 1
+id = "alu-322-duplicate-a-starter"
+version = 1
+status = "ready"
+title = "Copy a starter inside its section"
+title_nl = "Kopieer een starter binnen zijn sectie"
+summary = "Duplicate a whole feeder page, let the new devices take the next free tags, check them and take the copy back with one undo."
+summary_nl = "Dupliceer een hele groepspagina, laat de nieuwe apparaten de volgende vrije tags nemen, controleer ze en neem de kopie terug met een keer ongedaan maken."
+track = "aluminium"
+order = 3223
+level = "advanced"
+minutes = 7
+topics = ["duplicate", "pages", "tags", "reuse"]
+needs = ["alu-322-template-start"]
+next = ["alu-322-several-pages"]
+project = "@example:template-motor-control-centre"
+page = "Feeder 4"
+
+[[step]]
+id = "intro"
+title = "A second starter in the same section"
+title_nl = "Een tweede starter in dezelfde sectie"
+text = """
+Section **+F4** has one starter: breaker -Q1, contactor -K1, motor -M1. A plant often needs the same again. Copy the page instead of drawing it twice.
+"""
+text_nl = """
+Sectie **+F4** heeft een starter: automaat -Q1, contactor -K1, motor -M1. Een installatie heeft vaak hetzelfde nog eens nodig. Kopieer de pagina in plaats van hem twee keer te tekenen.
+"""
+point = { at = { device = "=MCC+F4-K1" } }
+
+[[step]]
+id = "select-k1"
+title = "Select the breaker"
+title_nl = "Selecteer de automaat"
+text = """
+Note its tag first, so you can tell the copy from it later.
+"""
+text_nl = """
+Noteer eerst zijn tag, zodat je de kopie er later van kunt onderscheiden.
+"""
+how = [
+  "Click the breaker **-Q1**.",
+  "The inspector shows =MCC+F4-Q1. The tag is the short part, **-Q1**.",
+]
+how_nl = [
+  "Klik op de automaat **-Q1**.",
+  "De inspecteur toont =MCC+F4-Q1. De tag is het korte deel, **-Q1**.",
+]
+point = { at = { device = "=MCC+F4-Q1" } }
+expect = { selected = "-Q1" }
+solve = [ { select = "-Q1" } ]
+
+[[step]]
+id = "duplicate"
+title = "Duplicate the page"
+title_nl = "Dupliceer de pagina"
+text = """
+The page is copied with everything on it: devices, wires and texts. The new devices get new tags, so nothing clashes.
+"""
+text_nl = """
+De pagina wordt gekopieerd met alles erop: apparaten, draden en teksten. De nieuwe apparaten krijgen nieuwe tags, dus niets botst.
+"""
+how = [
+  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open and right-click the page you are on.",
+  "Choose {ui:cmd.page.duplicate}. The copy opens right after the original.",
+]
+how_nl = [
+  "Open de Navigator met {ui:outline.toggle}, of gebruik hem als hij al open staat en klik met rechts op de pagina waar je op staat.",
+  "Kies {ui:cmd.page.duplicate}. De kopie opent direct na het origineel.",
+]
+hints = ["The right-click menu is on the row of the page in the Navigator. Duplicate page is in it."]
+hints_nl = ["Het rechtermuisknopmenu zit op de rij van de pagina in de Navigator. Duplicate page staat erin."]
+point = { ui = "cmd.page.duplicate" }
+expect = { count = { kind = "device", at_least = 20 } }
+solve = [ { command = "page.duplicate" } ]
+
+[[step]]
+id = "read-new-tag"
+title = "Select the new breaker"
+title_nl = "Selecteer de nieuwe automaat"
+text = """
+The copy is in the same section, so its devices took the next free numbers. The first starter keeps its tags.
+"""
+text_nl = """
+De kopie zit in dezelfde sectie, dus haar apparaten namen de volgende vrije nummers. De eerste starter houdt zijn tags.
+"""
+how = [
+  "Click the breaker on the new page.",
+  "The inspector shows =MCC+F4-Q2.",
+]
+how_nl = [
+  "Klik op de automaat op de nieuwe pagina.",
+  "De inspecteur toont =MCC+F4-Q2.",
+]
+point = { at = { device = "=MCC+F4-Q2" } }
+expect = { selected = "-Q2" }
+solve = [ { select = "-Q2" } ]
+
+[[step]]
+id = "undo"
+title = "Take the copy back"
+title_nl = "Neem de kopie terug"
+text = """
+A whole page, its devices and wires went in as one step, so one undo takes all of it out again.
+"""
+text_nl = """
+Een hele pagina, zijn apparaten en draden kwamen erin als een stap, dus een keer ongedaan maken haalt alles er weer uit.
+"""
+how = [
+  "Press {key:edit.undo}.",
+  "The page and the starter are gone.",
+]
+how_nl = [
+  "Druk op {key:edit.undo}.",
+  "De pagina en de starter zijn weg.",
+]
+expect = { not = { count = { kind = "device", at_least = 20 } } }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can copy a whole page with its wires, tell the copy by its next free tags, and undo it in one step. A copy stays in the section of the original.
+Next: build the structure of a new plant in one form.
+"""
+text_nl = """
+Je kunt een hele pagina met zijn draden kopiëren, de kopie herkennen aan haar volgende vrije tags en haar in een stap ongedaan maken. Een kopie blijft in de sectie van het origineel.
+Hierna: de structuur van een nieuwe installatie bouwen in een formulier.
+"""

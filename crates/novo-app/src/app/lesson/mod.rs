@@ -2,6 +2,9 @@
 //! real window and check the lesson claims against the engines. Test code only.
 //! Find the lessons in the app under Help, Learn.
 
+mod claims_alu313_tests;
+mod claims_alu319_tests;
+mod claims_alu322_tests;
 mod claims_bench_tests;
 mod claims_tests;
 #[cfg(test)]
