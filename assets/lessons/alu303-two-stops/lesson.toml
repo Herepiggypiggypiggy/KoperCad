@@ -1,0 +1,187 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu303-two-stops"
+version = 1
+status = "ready"
+title = "Two ways to stop a drive"
+title_nl = "Twee manieren om een aandrijving te stoppen"
+summary = "Measure torque off and a controlled stop on one small axis and see that a controlled stop is not a quicker stop."
+summary_nl = "Meet koppel uit en een gestuurde stop op één kleine as en zie dat een gestuurde stop geen snellere stop is."
+track = "machines"
+order = 410
+level = "advanced"
+minutes = 8
+topics = ["stop", "drive", "sto", "ss1", "safety"]
+next = ["alu303-heavy-axis"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Two ways to stop a drive"
+title_nl = "Twee manieren om een aandrijving te stoppen"
+text = """
+A drive can stop a motor in two basic ways. Torque off removes the torque at once and the axis runs down on its own, helped by a brake. A controlled stop brakes along a ramp and removes the torque when the axis stands still. You will measure both on one small axis. The window needs no drawing, so you start on a blank page.
+"""
+text_nl = """
+Een aandrijving kan een motor op twee manieren stoppen. Koppel uit haalt het koppel meteen weg en de as loopt vanzelf uit, geholpen door een rem. Een gestuurde stop remt langs een helling en haalt het koppel weg als de as stilstaat. Je meet beide op één kleine as. Het venster heeft geen tekening nodig, dus je begint op een lege pagina.
+"""
+
+[[step]]
+id = "names"
+title = "What the norms say, and what we hold"
+title_nl = "Wat de normen zeggen en wat wij hebben"
+text = """
+ISO 13850 knows two stop categories: 0, energy removed at once, and 1, a controlled stop with energy kept until standstill. Torque off acts as category 0, safe stop 1 as category 1. The function definitions are in IEC 61800-5-2, which KoperCAD does not hold: check your copy.
+"""
+text_nl = """
+ISO 13850 kent twee stopcategorieën: 0, energie meteen weg, en 1, een gestuurde stop met energie tot stilstand. Koppel uit werkt als categorie 0, veilige stop 1 als categorie 1. De definities van de functies staan in IEC 61800-5-2, die KoperCAD niet heeft: controleer je eigen exemplaar.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
+text = """
+The stop numbers live in the Safety functions window.
+"""
+text_nl = """
+De stoptijden staan in het venster Safety functions.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.safety}, or press {key:view.command_palette} and type Safety functions.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the stop tab"
+title_nl = "Ga naar het tabblad voor stoppen"
+text = """
+The tab holds one small axis and a drive. Everything on it is an estimate from a simple run-down model.
+"""
+text_nl = """
+Het tabblad bevat één kleine as en een aandrijving. Alles erop is een schatting uit een eenvoudig uitloopmodel.
+"""
+how = [
+  "Click the tab Safe distance and stop, next to Functions and calculator.",
+]
+how_nl = [
+  "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+]
+manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+hints = [
+  "The tabs sit just under the orange note and the export buttons.",
+]
+hints_nl = [
+  "De tabbladen staan net onder de oranje opmerking en de exportknoppen.",
+]
+
+[[step]]
+id = "axis"
+title = "The small axis"
+title_nl = "De kleine as"
+text = """
+Look at Setup. The axis has an inertia of 0.05 kg m2 and turns at 150 rad/s. A spring brake of 10 Nm bites 0.08 s after the torque goes off. The drive itself can brake with 15 Nm.
+"""
+text_nl = """
+Kijk naar Setup. De as heeft een traagheid van 0,05 kg m2 en draait met 150 rad/s. Een veerrem van 10 Nm pakt 0,08 s nadat het koppel weg is. De aandrijving zelf kan met 15 Nm remmen.
+"""
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+
+[[step]]
+id = "guess"
+title = "Predict: which stops first"
+title_nl = "Voorspel: wat staat eerst stil"
+text = """
+The controlled stop uses a ramp of 1 s. Torque off leaves the work to the brake. Which axis reaches standstill first?
+"""
+text_nl = """
+De gestuurde stop gebruikt een helling van 1 s. Koppel uit laat het werk aan de rem. Welke as staat eerst stil?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Torque off", "Controlled stop", "Both at the same moment"]
+options_nl = ["Koppel uit", "Gestuurde stop", "Beide op hetzelfde moment"]
+answer = 0
+why = "The 10 Nm brake and 0.5 Nm of friction stop this light axis in under a second, quicker than the 1 s ramp, which keeps the torque on to the end."
+why_nl = "De rem van 10 Nm en 0,5 Nm wrijving stoppen deze lichte as in minder dan een seconde, sneller dan de helling van 1 s, die het koppel tot het einde aanhoudt."
+
+[[step]]
+id = "sto"
+title = "Torque off"
+title_nl = "Koppel uit"
+text = """
+Press STO in Drive stop. The first line under Result reads Run-down: 0.79 s, travel 130 mm. The brake alone stops this light axis.
+"""
+text_nl = """
+Druk op STO bij Drive stop. De eerste regel onder Result is Run-down: 0.79 s, travel 130 mm. De rem alleen stopt deze lichte as.
+"""
+how = [
+  "Press STO next to Drive stop.",
+  "Read the first line under Result.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Druk op STO naast Drive stop.",
+  "Lees de eerste regel onder Result.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "ss1"
+title = "Controlled stop"
+title_nl = "Gestuurde stop"
+text = """
+Press SS1. Now the line reads Run-down: 1.00 s, travel 150 mm. The drive follows its 1 s ramp, so it takes longer here, and travels a little further.
+"""
+text_nl = """
+Druk op SS1. Nu staat er Run-down: 1.00 s, travel 150 mm. De aandrijving volgt zijn helling van 1 s, dus het duurt hier langer en de as gaat iets verder.
+"""
+how = [
+  "Press SS1 next to Drive stop.",
+  "Read the first line under Result again.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Druk op SS1 naast Drive stop.",
+  "Lees de eerste regel onder Result opnieuw.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = """
+A controlled stop is not a quicker stop. It keeps the drive in charge while the axis slows, so you choose the ramp; torque off hands the stop to the brake and to friction. Next lesson: what happens when the axis is heavy. Ignore the line starting with S = for now: it waits on a norm we do not hold.
+"""
+text_nl = """
+Een gestuurde stop is geen snellere stop. De aandrijving houdt de leiding terwijl de as afremt, dus jij kiest de helling; koppel uit geeft de stop aan de rem en de wrijving. Volgende les: wat gebeurt er als de as zwaar is. Negeer de regel die met S = begint: die wacht op een norm die we niet hebben.
+"""

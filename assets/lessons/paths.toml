@@ -50,3 +50,11 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "alu-303"
+title = "ALU-303 Drives and safe motion"
+title_nl = "ALU-303 Aandrijvingen en veilige beweging"
+summary = "How a drive stops an axis, torque off against a controlled stop, what the brake and the load do to the stop and the wiring checks behind it."
+summary_nl = "Hoe een aandrijving een as stopt, koppel uit tegenover een gestuurde stop, wat de rem en de last met de stop doen en de bedradingscontroles erachter."
+lessons = ["alu303-two-stops", "alu303-heavy-axis", "alu303-brake-delay", "alu303-hanging-load", "alu303-drive-stop-wiring", "alu303-hoist-stop-sim"]
