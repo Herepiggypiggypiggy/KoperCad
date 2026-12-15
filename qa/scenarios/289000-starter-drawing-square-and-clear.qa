@@ -1,0 +1,17 @@
+@title Motor starter example: square wires, clear labels, drawing fills the sheet
+@area Examples
+@sizes 1366x768 1920x1080
+# The example the Lead lessons draw over: every wire runs along the grid, labels do not overlap, and the drawing is large enough on the sheet to read.
+fresh
+wait 10
+open_starter_example
+wait 20
+shot starter-main-page
+check_layout
+check_blank starter-main-page
+click_text "1 Main circuit"
+wait 20
+click 132 278
+wait 20
+shot starter-control-page
+check_layout

@@ -171,8 +171,11 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     let s1 = device(tx, "=A1+CAB-S1", "Start")?;
 
     // ----- page 1: main circuit ------------------------------------------
+    // With the incoming strip the devices sit 24 mm lower: the feeds clear the sheet frame and the
+    // feed arrows, their names and the supply cable core have room above the strip.
+    let shift = if with_supply { 24.0 } else { 0.0 };
     // With the incoming strip the feeds sit higher to make room for it.
-    let feed_y = if with_supply { 10.0 } else { 20.0 };
+    let feed_y = if with_supply { 24.0 } else { 20.0 };
     let feed = |tx: &mut Tx<'_>, page, potential, x| {
         tx.place_symbol(
             page,
@@ -192,21 +195,21 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     let f1_sym = tx.place_symbol(
         main_page,
         "iec/protection/fuse_3p",
-        at(40.0, 40.0),
+        at(40.0, 40.0 + shift),
         three_pole(),
         role(f1, true),
     )?;
     let k1_main = tx.place_symbol(
         main_page,
         "iec/contactors/main_3p",
-        at(40.0, 72.0),
+        at(40.0, 72.0 + shift),
         three_pole(),
         role(k1, false),
     )?;
     let f2_main = tx.place_symbol(
         main_page,
         "iec/protection/overload_relay",
-        at(40.0, 104.0),
+        at(40.0, 104.0 + shift),
         three_pole(),
         role(f2, true),
     )?;
@@ -233,7 +236,7 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
         x1_syms.push(tx.place_symbol(
             main_page,
             key,
-            at(x, 136.0),
+            at(x, 136.0 + shift),
             pins(&[("1", 0.0, 0.0), ("2", 0.0, 8.0)]),
             SymbolRole::Terminal {
                 terminals: vec![terminal],
@@ -245,7 +248,7 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     let m1_sym = tx.place_symbol(
         main_page,
         "iec/motors/motor_3ph",
-        at(40.0, 180.0),
+        at(40.0, 180.0 + shift),
         pins(&[
             ("U1", 0.0, 0.0),
             ("V1", 8.0, 0.0),
@@ -275,7 +278,7 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
                 } else {
                     "iec/terminals/terminal"
                 },
-                at(x, 24.0),
+                at(x, 24.0 + shift),
                 pins(&[("1", 0.0, 0.0), ("2", 0.0, 8.0)]),
                 SymbolRole::Terminal {
                     terminals: vec![terminal],
@@ -353,46 +356,46 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     let f3_sym = tx.place_symbol(
         control_page,
         "iec/protection/mcb_1p",
-        at(40.0, 40.0),
+        at(40.0, 40.0 + shift),
         two_pin("1", "2"),
         role(f3, true),
     )?;
     let s0_sym = tx.place_symbol(
         control_page,
         "iec/operators/pushbutton_nc",
-        at(40.0, 72.0),
+        at(40.0, 72.0 + shift),
         two_pin("11", "12"),
         role(s0, true),
     )?;
     let s1_sym = tx.place_symbol(
         control_page,
         "iec/operators/pushbutton_no",
-        at(40.0, 104.0),
+        at(40.0, 104.0 + shift),
         two_pin("13", "14"),
         role(s1, true),
     )?;
     let k1_aux = tx.place_symbol(
         control_page,
         "iec/contacts/no",
-        at(56.0, 104.0),
+        at(56.0, 104.0 + shift),
         two_pin("13", "14"),
         role(k1, false),
     )?;
     let f2_aux = tx.place_symbol(
         control_page,
         "iec/contacts/thermal_nc",
-        at(40.0, 136.0),
+        at(40.0, 136.0 + shift),
         two_pin("95", "96"),
         role(f2, false),
     )?;
     let k1_coil = tx.place_symbol(
         control_page,
         "iec/coils/relay",
-        at(40.0, 168.0),
+        at(40.0, 168.0 + shift),
         two_pin("A1", "A2"),
         role(k1, true),
     )?;
-    let feed_n_y = if with_supply { 204.0 } else { 192.0 };
+    let feed_n_y = if with_supply { 204.0 + shift } else { 192.0 };
     let feed_n = tx.place_symbol(
         control_page,
         "iec/connectivity/potential_feed",
@@ -404,7 +407,7 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     // The control supply L and N enters at -X0 as well.
     let mut x0_control: Vec<SymbolId> = Vec::new();
     if let Some(x0) = x0_dev {
-        for (name, y) in [("L", 24.0), ("N", 188.0)] {
+        for (name, y) in [("L", 24.0 + shift), ("N", 188.0 + shift)] {
             let terminal = tx.add_terminal(x0, name)?;
             let neutral = name == "N";
             if neutral {
@@ -430,17 +433,17 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
         tx.connect(Endpoint::pin(feed_l, 0), Endpoint::pin(f3_sym, 0))?;
     }
     tx.connect(Endpoint::pin(f3_sym, 1), Endpoint::pin(s0_sym, 0))?;
-    let hold_split = tx.add_junction(control_page, Point::new(40.0, 96.0))?;
+    let hold_split = tx.add_junction(control_page, Point::new(40.0, 96.0 + shift))?;
     tx.connect(Endpoint::pin(s0_sym, 1), Endpoint::junction(hold_split))?;
     tx.connect(Endpoint::junction(hold_split), Endpoint::pin(s1_sym, 0))?;
     // The self-hold branch leaves each junction sideways and runs square to the contact, so the
     // branch is a rectangle beside the start button and shares no stretch with the main column.
     let hold_top = tx.connect(Endpoint::junction(hold_split), Endpoint::pin(k1_aux, 0))?;
-    tx.update::<novo_core::Wire>(hold_top, |w| w.route = vec![Point::new(56.0, 96.0)])?;
-    let hold_join = tx.add_junction(control_page, Point::new(40.0, 128.0))?;
+    tx.update::<novo_core::Wire>(hold_top, |w| w.route = vec![Point::new(56.0, 96.0 + shift)])?;
+    let hold_join = tx.add_junction(control_page, Point::new(40.0, 128.0 + shift))?;
     tx.connect(Endpoint::pin(s1_sym, 1), Endpoint::junction(hold_join))?;
     let hold_bottom = tx.connect(Endpoint::pin(k1_aux, 1), Endpoint::junction(hold_join))?;
-    tx.update::<novo_core::Wire>(hold_bottom, |w| w.route = vec![Point::new(56.0, 128.0)])?;
+    tx.update::<novo_core::Wire>(hold_bottom, |w| w.route = vec![Point::new(56.0, 128.0 + shift)])?;
     tx.connect(Endpoint::junction(hold_join), Endpoint::pin(f2_aux, 0))?;
     tx.connect(Endpoint::pin(f2_aux, 1), Endpoint::pin(k1_coil, 0))?;
     if x0_control.is_empty() {
