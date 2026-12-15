@@ -113,15 +113,7 @@ pub(in crate::app) fn ghost_landing(
     (origin, moved)
 }
 
-/// The sentence of a circuit's notes that says what the person connects
-/// ("You connect: ..."), else the first sentence; one short line, no more.
-fn connect_note(notes: &str) -> String {
-    let notes = notes.trim();
-    let from = notes.find("You connect").unwrap_or(0);
-    let tail = &notes[from..];
-    let end = tail.find(". ").map_or(tail.len(), |i| i + 1);
-    tail[..end].trim().to_owned()
-}
+use novo_parts::connect_note;
 
 impl PlaceWindow {
     /// The macros as the command field searches them. The starters are put
@@ -752,6 +744,14 @@ impl NovoApp {
                                 ui.add(
                                     egui::Label::new(egui::RichText::new(&win.connect).weak())
                                         .wrap(),
+                                );
+                                // An example to start from, said where the circuit is
+                                // chosen, not only in a note nobody opens.
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(novo_parts::EXAMPLE_CAVEAT).weak(),
+                                    )
+                                    .wrap(),
                                 );
                             }
                             for parameter in &shown.definition.parameters {
@@ -1416,7 +1416,7 @@ fn ghost_outline(
 
 #[cfg(test)]
 mod connect_note_tests {
-    use super::connect_note;
+    use novo_parts::connect_note;
 
     #[test]
     fn the_connect_sentence_is_picked_out_of_the_notes() {

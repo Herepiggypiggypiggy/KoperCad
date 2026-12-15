@@ -7,7 +7,7 @@ tags = ["travel", "bridge", "trolley", "vfd", "frequency converter", "inverter",
 notes = """The converter's control terminals are drawn as device pins of -T1 with generic names (+24, FWD, REV, SP2, RA, RC): rename them to your drive's terminals. \
 S1 and S2 command forward and reverse, S3 selects the fast step; B2 and B3 are the end limits, B4 and B5 take the drive back to slow speed before the end; B1 is the motor thermal contact. \
 When the converter releases the brake (relay RA to RC), K2 feeds the rectifier V1 and the spring brake Y1 lifts. \
-You connect: L1 L2 L3 above Q1, PE above the PE terminal, the brake supply above K2, 48 V above RA, 0 V below the K2 coil, the K1 coil from your emergency stop chain."""
+You connect: L1 L2 L3, PE, brake supply above K2, 48 V above RA, 0 V below K2, K1 coil."""
 
 parameter = [
   { name = "power", default = 2.2, description = "Motor power in kW" },
