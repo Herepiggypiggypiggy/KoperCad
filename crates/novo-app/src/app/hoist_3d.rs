@@ -815,7 +815,6 @@ impl NovoApp {
                 g.trolley_m = g.trolley_m.clamp(0.0, trolley_end);
                 let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
                 let model_on = g.model.shown() && !unit;
-                {
                 ui.horizontal_wrapped(|ui| {
                     if let Some(j) = g.jib.as_mut() {
                         ui.label("Slew driven by");
@@ -832,14 +831,6 @@ impl NovoApp {
                         axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
                         ui.label("Trolley driven by");
                         axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
-                    }
-                    if g.jib.is_none() && (g.bridge_axis.is_some() || g.trolley_axis.is_some()) {
-                        let deg = |r: f32| r.to_degrees();
-                        ui.weak(format!(
-                            "Swing {:+.1}\u{b0} along the runway, {:+.1}\u{b0} across",
-                            deg(travel.swing_rad[0]),
-                            deg(travel.swing_rad[1])
-                        ));
                     }
                 });
                 if axes.is_empty() {
@@ -861,26 +852,24 @@ impl NovoApp {
                     }
                 }
                 let slew_axis = g.jib.as_ref().and_then(|j| j.slew_axis.clone());
-                for status in [
+                // Every line that comes and goes with the run (the hook line, the axis states, the
+                // ends reached, the swing) stands in one block of fixed height, one row each, cut
+                // at the window edge: a line appearing at an end stop must not push the picture
+                // down or widen the window.
+                let axis_states: Vec<String> = [
                     g.bridge_axis.as_deref(),
                     g.trolley_axis.as_deref(),
                     slew_axis.as_deref(),
                 ]
                 .into_iter()
-                    .flatten()
-                    .filter_map(axis_status)
-                {
-                    ui.weak(status);
-                }
-                for (at_end, what) in [
-                    (travel.bridge_at_end, "bridge"),
-                    (travel.trolley_at_end, "trolley"),
-                ] {
+                .flatten()
+                .filter_map(axis_status)
+                .collect();
+                let swing = (g.jib.is_none() && (g.bridge_axis.is_some() || g.trolley_axis.is_some()))
+                    .then_some(travel.swing_rad);
+                let ends = [travel.bridge_at_end, travel.trolley_at_end];
+                for (at_end, what) in ends.into_iter().zip(["bridge", "trolley"]) {
                     if at_end {
-                        ui.colored_label(
-                            crate::theme::ui_palette().warning,
-                            format!("\u{2022} The {what} is at the end of the picture"),
-                        );
                         super::window_help::add(
                             ui.ctx(),
                             format!(
@@ -890,32 +879,44 @@ impl NovoApp {
                     }
                 }
                 if outside > 0 {
-                    ui.weak(format!("\u{2022} {outside} end limit(s) not drawn"));
                     super::window_help::add(
                         ui.ctx(),
                         format!("{outside} end limit(s) lie outside the picture and are not drawn."),
                     );
                 }
-                }
-                match &line {
-                    Some(text) => {
-                        ui.label(text);
+                let rows = status_rows(
+                    line.as_deref(),
+                    running,
+                    ends,
+                    outside,
+                    &axis_states,
+                    swing,
+                );
+                let slots = STATUS_SLOTS;
+                let row_h = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
+                ui.allocate_ui(egui::vec2(ui.available_width(), row_h * slots as f32), |ui| {
+                    ui.set_min_height(row_h * slots as f32);
+                    ui.set_max_height(row_h * slots as f32);
+                    for (text, warn) in rows {
+                        let rich = if warn {
+                            egui::RichText::new(text).color(crate::theme::ui_palette().warning)
+                        } else {
+                            egui::RichText::new(text)
+                        };
+                        ui.add(egui::Label::new(rich).truncate());
                     }
-                    None if running => {
-                        ui.weak("This run has no hoist.");
-                    }
-                    None => {
-                        ui.horizontal(|ui| {
-                            ui.weak("No run");
-                            if ui.button("Hoist run").clicked() {
-                                start = true;
-                            }
-                        });
-                        super::window_help::add(
-                            ui.ctx(),
-                            "No run: the hook stands at its start. Press Start in Hoist run.",
-                        );
-                    }
+                });
+                if line.is_none() && !running {
+                    ui.horizontal(|ui| {
+                        ui.weak("No run");
+                        if ui.button("Hoist run").clicked() {
+                            start = true;
+                        }
+                    });
+                    super::window_help::add(
+                        ui.ctx(),
+                        "No run: the hook stands at its start. Press Start in Hoist run.",
+                    );
                 }
                 let state = CraneState {
                     user: g.model.motion().and_then(|m| m.unit.cloned()),
@@ -1035,6 +1036,59 @@ impl NovoApp {
 }
 
 /// A combo box over the travel axes with "none" first.
+/// Rows of the status block in Hoist in 3D: the most that can show at once (hook line, end note,
+/// limits not drawn, two axis states, swing; a jib has the slew state and no swing).
+const STATUS_SLOTS: usize = 6;
+
+/// The lines that come and go with the run, in the order of what matters: the hook line, the end
+/// note, the limits not drawn, the axis states, the swing. Never more than `STATUS_SLOTS`.
+fn status_rows(
+    line: Option<&str>,
+    running: bool,
+    at_end: [bool; 2],
+    outside: usize,
+    axis_states: &[String],
+    swing_rad: Option<[f32; 2]>,
+) -> Vec<(String, bool)> {
+    let mut rows: Vec<(String, bool)> = Vec::new();
+    match line {
+        Some(text) => rows.push((text.to_string(), false)),
+        None if running => rows.push(("This run has no hoist.".into(), false)),
+        None => {}
+    }
+    let ends: Vec<&str> = [(at_end[0], "bridge"), (at_end[1], "trolley")]
+        .into_iter()
+        .filter_map(|(e, what)| e.then_some(what))
+        .collect();
+    if !ends.is_empty() {
+        let who = if ends.len() == 2 {
+            "bridge and the trolley are".to_string()
+        } else {
+            format!("{} is", ends[0])
+        };
+        rows.push((
+            format!("\u{2022} The {who} at the end of the picture"),
+            true,
+        ));
+    }
+    if outside > 0 {
+        rows.push((format!("\u{2022} {outside} end limit(s) not drawn"), false));
+    }
+    rows.extend(axis_states.iter().map(|t| (t.clone(), false)));
+    if let Some(swing) = swing_rad {
+        rows.push((
+            format!(
+                "Swing {:+.1}\u{b0} along the runway, {:+.1}\u{b0} across",
+                swing[0].to_degrees(),
+                swing[1].to_degrees()
+            ),
+            false,
+        ));
+    }
+    rows.truncate(STATUS_SLOTS);
+    rows
+}
+
 fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option<String>) {
     egui::ComboBox::from_id_salt(id)
         .selected_text(choice.clone().unwrap_or_else(|| "none".to_owned()))
@@ -1137,6 +1191,43 @@ fn number_f32(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_status_block_keeps_the_most_important_rows_in_order_and_holds_the_fullest_case() {
+        let states = vec!["bridge state".to_string(), "trolley state".to_string()];
+        let rows = status_rows(
+            Some("hook line"),
+            true,
+            [true, true],
+            2,
+            &states,
+            Some([0.1, 0.2]),
+        );
+        let text: Vec<&str> = rows.iter().map(|r| r.0.as_str()).collect();
+        assert_eq!(rows.len(), 6, "{text:?}");
+        assert_eq!(text[0], "hook line");
+        assert!(
+            text[1].contains("bridge and the trolley are at the end"),
+            "{text:?}"
+        );
+        assert!(rows[1].1, "the end note is the warning row");
+        assert!(text[2].contains("2 end limit(s) not drawn"));
+        assert_eq!(&text[3..5], ["bridge state", "trolley state"]);
+        assert!(text[5].starts_with("Swing"));
+        // No run, nothing to show; a run without a hoist says so.
+        assert!(status_rows(None, false, [false; 2], 0, &[], None).is_empty());
+        assert_eq!(
+            status_rows(None, true, [false; 2], 0, &[], None)[0].0,
+            "This run has no hoist."
+        );
+        // One axis at its end names it.
+        let one = status_rows(None, false, [false, true], 0, &[], None);
+        assert!(
+            one[0].0.contains("The trolley is at the end"),
+            "{:?}",
+            one[0]
+        );
+    }
 
     #[test]
     fn without_a_driven_axis_the_picture_stands_where_it_was_typed_and_does_not_swing() {
