@@ -30,3 +30,10 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
+alu-311-class-gaps = [
+  "crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_finding",
+  "crates/novo-app/src/app/emc/adapter.rs::classes_findings_and_provenance_come_from_the_engine",
+]
+alu-311-motor-cable = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail"]
+alu-311-hot-spots = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit"]
+alu-311-fix-it = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs"]

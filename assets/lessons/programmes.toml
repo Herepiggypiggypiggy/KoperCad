@@ -227,6 +227,7 @@ title_nl = "Warmte II"
 [[programme.course]]
 code = "ALU-311"
 lane = 1
+path = "alu-311"
 title = "EMC deep dive"
 title_nl = "EMC verdieping"
 

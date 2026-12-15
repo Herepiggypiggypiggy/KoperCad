@@ -123,6 +123,11 @@ pub(crate) const ANCHORS: &[&str] = &[
     "wire_it.next_open",
     "wire_it.print",
     "wire_it.show_all",
+    "emc.plate.classes",
+    "emc.plate.keepclear",
+    "emc.plate.hotspots",
+    "emc.plate.exposure",
+    "emc.hotspot.worst",
     "emc.plate.bonding",
     "emc.plate.shields",
     "emc.nets.motor",
@@ -338,6 +343,9 @@ pub(crate) struct LearnState {
     /// The gates of the open graded lesson, measured at this project
     /// revision: lesson id, revision, gate to met.
     gates: Option<(String, u64, BTreeMap<String, bool>)>,
+    /// The EMC findings per rule of the open project, measured again only when the project
+    /// changed (an `emc` check of the open lesson reads them): lesson, revision, counts.
+    emc: Option<(String, u64, BTreeMap<String, usize>)>,
     /// The programme the Programme page shows.
     pub(in crate::app) programme: Option<String>,
 }
@@ -397,6 +405,7 @@ impl LearnState {
             opening: false,
             advance_after: TICK_SHOWN,
             gates: None,
+            emc: None,
             programme: None,
         };
         state.reload();
@@ -549,6 +558,26 @@ impl LearnState {
         let gates = gates::measure(project, &wanted);
         self.gates = Some((id, revision, gates.clone()));
         gates
+    }
+
+    /// The number of findings per EMC rule of the open project, for a lesson with an `emc` check;
+    /// `None` for any other lesson. Measured again only when the project changed.
+    fn emc_for(&mut self, project: &Project) -> Option<BTreeMap<String, usize>> {
+        let run = self.run.as_ref().filter(|r| r.lesson().needs_emc())?;
+        let id = run.lesson().id.clone();
+        let revision = project.revision();
+        if let Some((cached, rev, counts)) = &self.emc
+            && *cached == id
+            && *rev == revision
+        {
+            return Some(counts.clone());
+        }
+        let mut counts = BTreeMap::new();
+        for f in &novo_emc::project::analyse_project(project).findings {
+            *counts.entry(f.rule.to_owned()).or_insert(0) += 1;
+        }
+        self.emc = Some((id, revision, counts.clone()));
+        Some(counts)
     }
 
     /// Records where the run is, and saves.
@@ -985,6 +1014,11 @@ impl NovoApp {
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
         facts.gates = self.learn.gates_for(project);
+        if let Some(counts) = self.learn.emc_for(project) {
+            facts.emc = counts;
+            facts.emc_measured = true;
+        }
+        facts.openings = self.learn_openings(project);
         facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
@@ -1003,6 +1037,14 @@ impl NovoApp {
             .filter(|s| s.enclosure)
             .find_map(|s| novo_layout::model::load(project, s.id))
             .and_then(|layout| layout.enclosure.map(|e| e.depth))
+    }
+
+    /// How many vents and fans the cabinet shown has stored in its Vents and fans list: what an
+    /// `openings` check reads.
+    fn learn_openings(&self, project: &Project) -> Option<usize> {
+        let id = crate::app::view3d::enclosure(project, self.cabinet.location.as_ref())?;
+        let stored = crate::app::heat::openings_store::stored_text(project, id);
+        Some(crate::app::heat::openings_store::parse(&stored).0.len())
     }
 
     /// The zoom that fits the page, so `zoom_at_least` reads 1.0 at fit.
@@ -1205,9 +1247,16 @@ impl NovoApp {
         // class chips scroll into view.
         self.cabinet.emc.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
-            ["emc.plate.bonding", "emc.plate.shields"]
-                .into_iter()
-                .find(|id| ids.contains(id))
+            [
+                "emc.plate.bonding",
+                "emc.plate.shields",
+                "emc.hotspot.worst",
+                "emc.whatif.before",
+                "emc.whatif.after",
+                "emc.whatif.apply",
+            ]
+            .into_iter()
+            .find(|id| ids.contains(id))
         });
         self.wb.emc_sch.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
@@ -1442,6 +1491,10 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    "emc" => self.open_emc_example(),
+                    "ventilation-unit" => self.open_ventilation_example(),
+                    "pump-station" => self.open_pump_example(),
+                    "motor-control-centre" => self.open_mcc_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
