@@ -5,7 +5,7 @@ Four lessons, path `kop-408` (Learn window > Koper programme > KOP-408):
 - kop408-spares-and-obsolescence (10, order 20)
 - kop408-retrofit (10, order 30)
 - kop408-documentation-that-survives-the-author (8, order 40)
-QA numbers 4480-4486: 4480 fault finding, 4481 spares, 4485 retrofit, 4486 documentation (all hand-written real-input walks, pass at 1366 and 1920); 4484 is a companion (why answer, repair). 4482/4483 generated walks were removed: the generator cannot advance manual reading steps and uses the old "Do it for me" label.
+QA numbers 4480-4486: 4480 fault finding, 4481 spares, 4485 retrofit, 4486 documentation (all hand-written real-input walks, pass at 1366 and 1920); 4484 is a companion walk (Why answer by real click, repair); it ran in the selective gate and passed at both sizes. 4482/4483 generated walks were removed because the generator (before PR 2909) could not advance manual reading steps; the hand-written 4485/4486 cover those lessons and 4480/4481 are hand-edited, so they carry no generated header.
 
 ## Norms (W37)
 None cited. No statement in these lessons rests on a standard.
