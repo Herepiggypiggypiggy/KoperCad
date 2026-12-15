@@ -44,7 +44,6 @@
 1700-parts-database-import.qa 21034-parts-database-import.qa
 1710-connection-points.qa 21035-connection-points.qa
 1720-cabinet-arrange-tools-1920.qa 1720b-cabinet-arrange-tools-1920.qa
-1722-crane-template-options.qa 21036-crane-template-options.qa
 1722-cabinet-auto-ducts-1920.qa 1722b-cabinet-auto-ducts-1920.qa
 1735-mcc-template.qa 21037-mcc-template.qa
 1750-hoist-3d-saved.qa 21038-hoist-3d-saved.qa
