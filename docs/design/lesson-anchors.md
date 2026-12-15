@@ -149,6 +149,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
 - `safety.stop.other`: {ui:safety.stop.other} shows **Other**
 - `safety.stop.category`: {ui:safety.stop.category} shows **Stop category**
+- `safety.stop.category.none`: {ui:safety.stop.category.none} shows **Stop category not stated**
+- `safety.stop.category.c0`: {ui:safety.stop.category.c0} shows **Stop category 0**
+- `safety.stop.category.c1`: {ui:safety.stop.category.c1} shows **Stop category 1**
+- `safety.stop.category.c2`: {ui:safety.stop.category.c2} shows **Stop category 2**
 - `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
 - `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
 - `safety.latching`: {ui:safety.latching} shows **Latching**

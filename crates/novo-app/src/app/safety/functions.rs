@@ -413,6 +413,18 @@ pub(in crate::app) fn section(
         state
             .anchors
             .push(("safety.stop.category", category_box.rect, "Stop category"));
+        // The entries are drawn only while the list is open.
+        for (index, rect) in
+            novo_theme::kit::dropdown_entry_rects(ui, ("safety_stop_cat", 0, 0, "cat"))
+        {
+            let (id, name) = [
+                ("safety.stop.category.none", "Stop category not stated"),
+                ("safety.stop.category.c0", "Stop category 0"),
+                ("safety.stop.category.c1", "Stop category 1"),
+                ("safety.stop.category.c2", "Stop category 2"),
+            ][index];
+            state.anchors.push((id, rect, name));
+        }
         if category_changed {
             f.stop_category = at.checked_sub(1).map(|n| n as u8);
             changed = true;

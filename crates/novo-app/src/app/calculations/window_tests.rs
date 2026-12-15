@@ -343,6 +343,22 @@ fn the_safety_window_registers_its_controls_and_a_click_changes_the_stored_funct
     d.frame();
     let stored = functions(d.app.backend.document().unwrap().project());
     assert!(stored.last().unwrap().restart_on_reset);
+    // The stop category list opens on a click and its entries are anchored while it is open.
+    assert!(d.app.learn_drawn("safety.stop.category.c2").is_none());
+    let rect = d.app.learn_drawn("safety.stop.category").unwrap();
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    let rect = d
+        .app
+        .learn_drawn("safety.stop.category.c2")
+        .expect("the entries of the open list are anchored");
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    d.frame();
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.last().unwrap().stop_category, Some(2));
 }
 
 #[test]
