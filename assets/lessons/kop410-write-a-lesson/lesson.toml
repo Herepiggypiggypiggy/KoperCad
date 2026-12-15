@@ -1,6 +1,6 @@
 # KOP-410 Teach it, lesson 1 (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W1-W37).
 # Facts come from the lesson engine and CLI of this build: crates/novo-learn, assets/lessons/README.md,
-# `kopercad-cli lesson new|steps|lint|preview`. No norm is quoted (W37).
+# **kopercad-cli lesson new|steps|lint|preview**. No norm is quoted (W37).
 format = 1
 id = "kop410-write-a-lesson"
 version = 1
@@ -39,12 +39,12 @@ text_nl = """
 KoperCAD leest je lessen uit één map per les, zonder beheerdersrechten. Een mapnaam die KoperCAD al meelevert wordt genegeerd. Je map kan geen leerlijn toevoegen, dus noem er een die bestaat.
 """
 how = [
-  "Make the folder `%APPDATA%\\KoperCAD\\lessons` if it is not there yet.",
-  "Each lesson is a folder inside it with its own `lesson.toml`.",
+  "Make the folder **%APPDATA%\\KoperCAD\\lessons** if it is not there yet.",
+  "Each lesson is a folder inside it with its own **lesson.toml**.",
 ]
 how_nl = [
-  "Maak de map `%APPDATA%\\KoperCAD\\lessons` aan als hij er nog niet is.",
-  "Elke les is een map daarin met een eigen `lesson.toml`.",
+  "Maak de map **%APPDATA%\\KoperCAD\\lessons** aan als hij er nog niet is.",
+  "Elke les is een map daarin met een eigen **lesson.toml**.",
 ]
 hints = [
   "Type the path into the Explorer address bar to get there.",
@@ -65,12 +65,12 @@ text_nl = """
 De opdracht schrijft een concept met elk veld dat je nodig hebt en TODO erin. Hij overschrijft nooit een bestaande map. Het skelet noemt een finished.json die niet bestaat: verwijder die regel, anders meldt de lint een fout.
 """
 how = [
-  "Open a terminal in that folder and run `kopercad-cli lesson new live-first --track koper --example motor-starter --dir .`.",
-  "Open the new `lesson.toml` in a text editor and delete the `finished = ...` line.",
+  "Open a terminal in that folder and run **kopercad-cli lesson new live-first --track koper --example motor-starter --dir .**.",
+  "Open the new **lesson.toml** in a text editor and delete the **finished = ...** line.",
 ]
 how_nl = [
-  "Open een terminal in die map en voer `kopercad-cli lesson new live-first --track koper --example motor-starter --dir .` uit.",
-  "Open de nieuwe `lesson.toml` in een teksteditor en verwijder de regel `finished = ...`.",
+  "Open een terminal in die map en voer **kopercad-cli lesson new live-first --track koper --example motor-starter --dir .** uit.",
+  "Open de nieuwe **lesson.toml** in een teksteditor en verwijder de regel **finished = ...**.",
 ]
 hints = [
   "The folder name is the lesson id: lowercase letters, digits and hyphens.",
@@ -124,11 +124,11 @@ Vervang elke TODO. Houd elke staptekst op ongeveer drie regels en noem een bedie
 """
 how = [
   "Make the lesson teach one command, for example switching the live view on with {key:sim.live}.",
-  "Give the lesson a `summary` of one real sentence: the done card shows it.",
+  "Give the lesson a **summary** of one real sentence: the done card shows it.",
 ]
 how_nl = [
   "Laat de les één opdracht leren, bijvoorbeeld de live-weergave aanzetten met {key:sim.live}.",
-  "Geef de les een `summary` van één echte zin: de afrondkaart toont hem.",
+  "Geef de les een **summary** van één echte zin: de afrondkaart toont hem.",
 ]
 hints = [
   "Read a finished lesson of the Koper track for the shape of a good step.",
@@ -157,13 +157,13 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "An `expect` on the state live view is on, which ticks while it is on",
-  "An `expect` on the command sim.live, which ticks on a press after the step opened",
+  "An expect on the state live view is on, which ticks while it is on",
+  "An expect on the command sim.live, which ticks on a press after the step opened",
   "No check at all, so the learner always sees Next",
 ]
 options_nl = [
-  "Een `expect` op de toestand live-weergave aan, die afvinkt zolang hij aan staat",
-  "Een `expect` op de opdracht sim.live, die afvinkt bij een druk nadat de stap openging",
+  "Een expect op de toestand live-weergave aan, die afvinkt zolang hij aan staat",
+  "Een expect op de opdracht sim.live, die afvinkt bij een druk nadat de stap openging",
   "Helemaal geen controle, zodat de leerling altijd Next ziet",
 ]
 answer = 1
@@ -175,18 +175,18 @@ id = "solve"
 title = "Script the answer"
 title_nl = "Script het antwoord"
 text = """
-Give every action step a `solve`, so Show me how and the replay test can do it. Where no script can do the step, write a `manual` reason instead. Never give both.
+Give every action step a **solve**, so Show me how and the replay test can do it. Where no script can do the step, write a **manual** reason instead. Never give both.
 """
 text_nl = """
-Geef elke actiestap een `solve`, zodat Show me how en de replaytest hem kunnen doen. Waar geen script de stap kan doen, schrijf je een `manual`-reden. Geef nooit beide.
+Geef elke actiestap een **solve**, zodat Show me how en de replaytest hem kunnen doen. Waar geen script de stap kan doen, schrijf je een **manual**-reden. Geef nooit beide.
 """
 how = [
-  "For the live view step write a `solve` list with one `command` entry that names `sim.live`.",
-  "Run `kopercad-cli lesson steps live-first --dir .` in the same folder and read the last column.",
+  "For the live view step write a **solve** list with one **command** entry that names **sim.live**.",
+  "Run **kopercad-cli lesson steps live-first --dir .** in the same folder and read the last column.",
 ]
 how_nl = [
-  "Schrijf voor de live-stap een `solve`-lijst met één `command`-regel die `sim.live` noemt.",
-  "Voer `kopercad-cli lesson steps live-first --dir .` in dezelfde map uit en lees de laatste kolom.",
+  "Schrijf voor de live-stap een **solve**-lijst met één **command**-regel die **sim.live** noemt.",
+  "Voer **kopercad-cli lesson steps live-first --dir .** in dezelfde map uit en lees de laatste kolom.",
 ]
 hints = [
   "A step that only reads needs neither a solve nor a manual reason.",
@@ -233,10 +233,10 @@ id = "dutch"
 title = "Give every text its Dutch twin"
 title_nl = "Geef elke tekst zijn Nederlandse tegenhanger"
 text = """
-Every text field takes a `_nl` twin: `title_nl`, `text_nl`, `summary_nl` and each `how_nl` line. A twin without its English field is an error. A lesson without twins still runs and is counted.
+Every text field takes a **_nl** twin: **title_nl**, **text_nl**, **summary_nl** and each **how_nl** line. A twin without its English field is an error. A lesson without twins still runs and is counted.
 """
 text_nl = """
-Elk tekstveld krijgt een `_nl`-tegenhanger: `title_nl`, `text_nl`, `summary_nl` en elke `how_nl`-regel. Een tegenhanger zonder Engels veld is een fout. Een les zonder tegenhangers draait nog en wordt geteld.
+Elk tekstveld krijgt een **_nl**-tegenhanger: **title_nl**, **text_nl**, **summary_nl** en elke **how_nl**-regel. Een tegenhanger zonder Engels veld is een fout. Een les zonder tegenhangers draait nog en wordt geteld.
 """
 how = [
   "Write the Dutch twin of every field as you finish its English one.",

@@ -18,19 +18,19 @@ wait 12
 note step 2 folder
 expect "Where your lesson lives"
 shot 02-folder-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 02-folder-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 skeleton
 expect "Start from the skeleton"
 shot 03-skeleton-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 03-skeleton-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 split
 expect "One action per step"
 shot 04-split-card
@@ -44,15 +44,15 @@ wait 12
 note step 5 fields
 expect "Fill in the fields"
 shot 05-fields-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 05-fields-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 honest
 expect "A tick must be honest"
 shot 06-honest-card
-click_text "An `expect` on the command sim.live, which ticks on a press after the step opened"
+click_text "An expect on the command sim.live, which ticks on a press after the step opened"
 wait 8
 wait 12
 shot 06-honest-after
@@ -62,11 +62,11 @@ wait 12
 note step 7 solve
 expect "Script the answer"
 shot 07-solve-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 07-solve-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 hold
 expect "Say what the input really is"
 shot 08-hold-card
@@ -80,19 +80,19 @@ wait 12
 note step 9 dutch
 expect "Give every text its Dutch twin"
 shot 09-dutch-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 09-dutch-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 see
 expect "See it in the Learn window"
 shot 10-see-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 10-see-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "What you can do now"
 shot 11-done-card

@@ -1,5 +1,5 @@
 # KOP-410 Teach it, lesson 2 (docs/learning/CURRICULUM.md). Rules: PIPELINE.md sections 3 and 10 (W1-W37).
-# Gate facts from `kopercad-cli lesson steps|lint|quality|drift|scorecard|baseline|qa` of this build.
+# Gate facts from **kopercad-cli lesson steps|lint|quality|drift|scorecard|baseline|qa** of this build.
 # No norm is quoted (W37). Text must not contain curly braces except real markup.
 format = 1
 id = "kop410-pass-the-gates"
@@ -34,24 +34,24 @@ id = "where"
 title = "Point the tools at a lessons folder"
 title_nl = "Wijs de gereedschappen naar een lessenmap"
 text = """
-The tools read `tracks.toml` and `registry.json` from the folder you give them. In a KoperCAD checkout that is `assets/lessons`. Copy your lesson folder in there for the gates, and keep working there.
+The tools read **tracks.toml** and **registry.json** from the folder you give them. In a KoperCAD checkout that is **assets/lessons**. Copy your lesson folder in there for the gates, and keep working there.
 """
 text_nl = """
-De gereedschappen lezen `tracks.toml` en `registry.json` uit de map die je opgeeft. In een KoperCAD-checkout is dat `assets/lessons`. Kopieer je lesmap daarheen voor de poorten en werk daar verder.
+De gereedschappen lezen **tracks.toml** en **registry.json** uit de map die je opgeeft. In een KoperCAD-checkout is dat **assets/lessons**. Kopieer je lesmap daarheen voor de poorten en werk daar verder.
 """
 how = [
-  "Copy your `live-first` folder into `assets/lessons` of a checkout.",
-  "A folder with no `tracks.toml` reports that the track is not in tracks.toml.",
+  "Copy your **live-first** folder into **assets/lessons** of a checkout.",
+  "A folder with no **tracks.toml** reports that the track is not in tracks.toml.",
 ]
 how_nl = [
-  "Kopieer je map `live-first` naar `assets/lessons` van een checkout.",
-  "Een map zonder `tracks.toml` meldt dat de leerlijn niet in tracks.toml staat.",
+  "Kopieer je map **live-first** naar **assets/lessons** van een checkout.",
+  "Een map zonder **tracks.toml** meldt dat de leerlijn niet in tracks.toml staat.",
 ]
 hints = [
-  "Run the command from the folder that holds `tracks.toml`, or pass it with `--dir`.",
+  "Run the command from the folder that holds **tracks.toml**, or pass it with **--dir**.",
 ]
 hints_nl = [
-  "Voer de opdracht uit vanuit de map met `tracks.toml`, of geef hem mee met `--dir`.",
+  "Voer de opdracht uit vanuit de map met **tracks.toml**, of geef hem mee met **--dir**.",
 ]
 manual = "files on the learner's disk and a checkout; the program cannot see either"
 
@@ -60,22 +60,22 @@ id = "steps"
 title = "Read what is scripted"
 title_nl = "Lees wat gescript is"
 text = """
-`lesson steps` prints one line per step: its kind, what ticks it, and how it is scripted. A step with neither a script nor a reason says NOT SCRIPTED, and the replay cannot check it.
+**lesson steps** prints one line per step: its kind, what ticks it, and how it is scripted. A step with neither a script nor a reason says NOT SCRIPTED, and the replay cannot check it.
 """
 text_nl = """
-`lesson steps` print één regel per stap: de soort, wat hem afvinkt en hoe hij gescript is. Een stap zonder script en zonder reden meldt NOT SCRIPTED, en de replay kan hem niet controleren.
+**lesson steps** print één regel per stap: de soort, wat hem afvinkt en hoe hij gescript is. Een stap zonder script en zonder reden meldt NOT SCRIPTED, en de replay kan hem niet controleren.
 """
 how = [
-  "Run `kopercad-cli lesson steps live-first`.",
+  "Run **kopercad-cli lesson steps live-first**.",
 ]
 how_nl = [
-  "Voer `kopercad-cli lesson steps live-first` uit.",
+  "Voer **kopercad-cli lesson steps live-first** uit.",
 ]
 hints = [
-  "Add `--dir` when the lessons are not in `assets/lessons`.",
+  "Add **--dir** when the lessons are not in **assets/lessons**.",
 ]
 hints_nl = [
-  "Voeg `--dir` toe als de lessen niet in `assets/lessons` staan.",
+  "Voeg **--dir** toe als de lessen niet in **assets/lessons** staan.",
 ]
 manual = "a terminal command; the output is read by the learner"
 
@@ -84,16 +84,16 @@ id = "lint"
 title = "Run the lint"
 title_nl = "Draai de lint"
 text = """
-`lesson lint` parses the file and checks every command, anchor and signal a step names against this build. An error makes the Learn window list the lesson as Coming soon; a warning only reports.
+**lesson lint** parses the file and checks every command, anchor and signal a step names against this build. An error makes the Learn window list the lesson as Coming soon; a warning only reports.
 """
 text_nl = """
-`lesson lint` leest het bestand en toetst elke opdracht, anker en signaal die een stap noemt aan deze build. Een fout laat het Learn-venster de les als Coming soon tonen; een waarschuwing meldt alleen.
+**lesson lint** leest het bestand en toetst elke opdracht, anker en signaal die een stap noemt aan deze build. Een fout laat het Learn-venster de les als Coming soon tonen; een waarschuwing meldt alleen.
 """
 how = [
-  "Run `kopercad-cli lesson lint --warnings` and read every line that names your lesson.",
+  "Run **kopercad-cli lesson lint --warnings** and read every line that names your lesson.",
 ]
 how_nl = [
-  "Voer `kopercad-cli lesson lint --warnings` uit en lees elke regel die je les noemt.",
+  "Voer **kopercad-cli lesson lint --warnings** uit en lees elke regel die je les noemt.",
 ]
 hints = [
   "The registry file must be the one of the build you test with.",
@@ -140,17 +140,17 @@ id = "quality"
 title = "Run the quality check"
 title_nl = "Draai de kwaliteitscontrole"
 text = """
-`lesson quality` reads what a literal learner meets. Five rules, each finding starting with its rule in brackets: rings, hold, names, ticks and done. With `--strict` no finding is allowed.
+**lesson quality** reads what a literal learner meets. Five rules, each finding starting with its rule in brackets: rings, hold, names, ticks and done. With **--strict** no finding is allowed.
 """
 text_nl = """
-`lesson quality` leest wat een letterlijke leerling tegenkomt. Vijf regels, elke bevinding begint met haar regel tussen haakjes: rings, hold, names, ticks en done. Met `--strict` is geen enkele bevinding toegestaan.
+**lesson quality** leest wat een letterlijke leerling tegenkomt. Vijf regels, elke bevinding begint met haar regel tussen haakjes: rings, hold, names, ticks en done. Met **--strict** is geen enkele bevinding toegestaan.
 """
 how = [
-  "Run `kopercad-cli lesson quality live-first --strict`.",
+  "Run **kopercad-cli lesson quality live-first --strict**.",
   "Fix each finding in the file and run it again until it says 0 findings.",
 ]
 how_nl = [
-  "Voer `kopercad-cli lesson quality live-first --strict` uit.",
+  "Voer **kopercad-cli lesson quality live-first --strict** uit.",
   "Herstel elke bevinding in het bestand en voer hem opnieuw uit tot hij 0 findings meldt.",
 ]
 hints = [
@@ -198,13 +198,13 @@ id = "stale"
 title = "When the example changes under the lesson"
 title_nl = "Als het voorbeeld onder de les verandert"
 text = """
-`lesson drift` rebuilds the example and names the step and the device that is gone. An example moved a part and the replay fails at step 5. What is the right fix?
+**lesson drift** rebuilds the example and names the step and the device that is gone. An example moved a part and the replay fails at step 5. What is the right fix?
 """
 text_nl = """
-`lesson drift` bouwt het voorbeeld opnieuw en noemt de stap en het apparaat dat weg is. Een voorbeeld verplaatste een onderdeel en de replay faalt bij stap 5. Wat is de goede oplossing?
+**lesson drift** bouwt het voorbeeld opnieuw en noemt de stap en het apparaat dat weg is. Een voorbeeld verplaatste een onderdeel en de replay faalt bij stap 5. Wat is de goede oplossing?
 """
-how = ["Run `kopercad-cli lesson drift live-first`, then pick the fix."]
-how_nl = ["Voer `kopercad-cli lesson drift live-first` uit en kies dan de oplossing."]
+how = ["Run **kopercad-cli lesson drift live-first**, then pick the fix."]
+how_nl = ["Voer **kopercad-cli lesson drift live-first** uit en kies dan de oplossing."]
 hints = ["The test says the lesson no longer matches the drawing."]
 hints_nl = ["De test zegt dat de les niet meer bij de tekening past."]
 expect = { predicted = true }
@@ -230,18 +230,18 @@ id = "card"
 title = "The scorecard and its ratchet"
 title_nl = "Het scorecard en zijn ratchet"
 text = """
-`lesson scorecard` grades a lesson on base, shape, teaching, checks, scripted, finished, Dutch, current and claims. The baseline ratchet fails when a shipped lesson gets worse. After a real improvement you record it.
+**lesson scorecard** grades a lesson on base, shape, teaching, checks, scripted, finished, Dutch, current and claims. The baseline ratchet fails when a shipped lesson gets worse. After a real improvement you record it.
 """
 text_nl = """
-`lesson scorecard` beoordeelt een les op base, shape, teaching, checks, scripted, finished, Dutch, current en claims. De baseline-ratchet faalt als een uitgebrachte les slechter wordt. Na een echte verbetering leg je dat vast.
+**lesson scorecard** beoordeelt een les op base, shape, teaching, checks, scripted, finished, Dutch, current en claims. De baseline-ratchet faalt als een uitgebrachte les slechter wordt. Na een echte verbetering leg je dat vast.
 """
 how = [
-  "Run `kopercad-cli lesson scorecard` and find the row of your lesson.",
-  "Run `kopercad-cli lesson baseline --update` only after a real improvement.",
+  "Run **kopercad-cli lesson scorecard** and find the row of your lesson.",
+  "Run **kopercad-cli lesson baseline --update** only after a real improvement.",
 ]
 how_nl = [
-  "Voer `kopercad-cli lesson scorecard` uit en zoek de rij van je les.",
-  "Voer `kopercad-cli lesson baseline --update` alleen uit na een echte verbetering.",
+  "Voer **kopercad-cli lesson scorecard** uit en zoek de rij van je les.",
+  "Voer **kopercad-cli lesson baseline --update** alleen uit na een echte verbetering.",
 ]
 hints = [
   "A column that says missing is a to-do, not a failure of the lesson.",
@@ -288,18 +288,18 @@ id = "walk"
 title = "Write the walk"
 title_nl = "Schrijf de wandeling"
 text = """
-`lesson qa` writes a QA scenario that walks every step by real input at both screen sizes, with a shot after each step. It lists the steps real input cannot reach yet. Run it, then view every picture.
+**lesson qa** writes a QA scenario that walks every step by real input at both screen sizes, with a shot after each step. It lists the steps real input cannot reach yet. Run it, then view every picture.
 """
 text_nl = """
-`lesson qa` schrijft een QA-scenario dat elke stap met echte invoer doorloopt bij beide schermformaten, met een opname na elke stap. Het noemt de stappen die echte invoer nog niet bereikt. Draai hem en bekijk elke afbeelding.
+**lesson qa** schrijft een QA-scenario dat elke stap met echte invoer doorloopt bij beide schermformaten, met een opname na elke stap. Het noemt de stappen die echte invoer nog niet bereikt. Draai hem en bekijk elke afbeelding.
 """
 how = [
-  "Run `kopercad-cli lesson qa live-first --number <n>`.",
-  "Run `scripts/qa.sh run qa/scenarios/<n>-lesson-live-first.qa --out <folder>` and open the pictures.",
+  "Run **kopercad-cli lesson qa live-first --number <n>**.",
+  "Run **scripts/qa.sh run qa/scenarios/<n>-lesson-live-first.qa --out <folder>** and open the pictures.",
 ]
 how_nl = [
-  "Voer `kopercad-cli lesson qa live-first --number <n>` uit.",
-  "Voer `scripts/qa.sh run qa/scenarios/<n>-lesson-live-first.qa --out <map>` uit en open de afbeeldingen.",
+  "Voer **kopercad-cli lesson qa live-first --number <n>** uit.",
+  "Voer **scripts/qa.sh run qa/scenarios/<n>-lesson-live-first.qa --out <map>** uit en open de afbeeldingen.",
 ]
 hints = [
   "Walk both sizes: the card sits differently at 1366 by 768 and at 1920 by 1080.",

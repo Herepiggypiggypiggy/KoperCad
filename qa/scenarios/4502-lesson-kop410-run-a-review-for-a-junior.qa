@@ -15,9 +15,29 @@ shot 01-intro-after
 check_layout
 try click_text "Next"
 wait 12
-note step 2 open
+note step 2 order
+expect "What does the junior hear first"
+shot 02-order-card
+click_text "What can hurt someone or overload a cable first, then wiring and names, then documents"
+wait 8
+wait 12
+shot 02-order-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 words
+expect "A finding a junior can act on"
+shot 03-words-card
+click_text "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again."
+wait 8
+wait 12
+shot 03-words-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 open
 expect "Open the Design review window"
-shot 02-open-card
+shot 04-open-card
 key ctrl+k
 wait 4
 text "Design review"
@@ -25,52 +45,32 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 02-open-after
+shot 04-open-after
 check_layout
-note step 3 project
+note step 5 project
 expect "Open the flawed Pump station"
-shot 03-project-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 03-project-after
+shot 05-project-card
+wait 12
+shot 05-project-after
 check_layout
-note step 4 sweep
+try click_text "Next"
+wait 12
+note step 6 sweep
 expect "Review it yourself first"
-shot 04-sweep-card
+shot 06-sweep-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Do it for me"
 wait 25
-shot 04-sweep-after
+shot 06-sweep-after
 check_layout
-note step 5 order
-expect "What does the junior hear first"
-shot 05-order-card
-click_text "What can hurt someone or overload a cable first, then wiring and names, then documents"
-wait 8
-wait 12
-shot 05-order-after
-check_layout
-try click_text "Next"
-wait 12
-note step 6 words
-expect "A finding a junior can act on"
-shot 06-words-card
-click_text "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again."
-wait 8
-wait 12
-shot 06-words-after
-check_layout
-try click_text "Next"
-wait 12
 note step 7 file
 expect "Grade a junior's findings file"
 shot 07-file-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 07-file-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 score
 expect "Read the junior's score"
 shot 08-score-card
@@ -94,11 +94,11 @@ wait 12
 note step 10 reveal
 expect "Show the missed list last"
 shot 10-reveal-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 10-reveal-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "What you can do now"
 shot 11-done-card

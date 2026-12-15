@@ -1,6 +1,6 @@
 # KOP-410 Teach it, lesson 3 (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W1-W37).
 # Uses the planted-defect project of the pump station (examples/pump-station/defects.toml, six defects)
-# and the sample findings file checked with `kopercad-cli example defects pump-station --grade`:
+# and the sample findings file checked with **kopercad-cli example defects pump-station --grade**:
 # found 3 of 6, false 1, score 40. No norm is quoted (W37). No curly braces except real markup.
 format = 1
 id = "kop410-run-a-review-for-a-junior"
@@ -29,6 +29,70 @@ A junior hands you a project. What you find matters, and so does how you hand it
 text_nl = """
 Een junior geeft je een project. Wat je vindt telt, en hoe je het teruggeeft ook. Hier review je een pompstation met fouten, beoordeel je daarna de bevindingen van een junior en bepaal je wat je eerst zegt.
 """
+
+[[step]]
+id = "order"
+title = "What does the junior hear first"
+title_nl = "Wat hoort de junior eerst"
+text = """
+A review gives you findings of different weight. Which order helps a junior most?
+"""
+text_nl = """
+Een review levert bevindingen van verschillend gewicht op. Welke volgorde helpt een junior het meest?
+"""
+how = ["Pick the order."]
+how_nl = ["Kies de volgorde."]
+hints = ["Ask what each finding can do if nobody fixes it."]
+hints_nl = ["Vraag wat elke bevinding kan veroorzaken als niemand haar herstelt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "In the order you found them, so nothing is left out",
+  "What can hurt someone or overload a cable first, then wiring and names, then documents",
+  "The easy ones first, so the junior feels good",
+]
+options_nl = [
+  "In de volgorde waarin je ze vond, zodat niets wegvalt",
+  "Eerst wat iemand kan verwonden of een kabel kan overbelasten, dan bedrading en namen, dan documenten",
+  "De makkelijke eerst, zodat de junior zich goed voelt",
+]
+answer = 1
+why = "A missing protective earth or an undersized supply cable is a consequence, while a blank description is a nuisance. A junior with limited time should fix by consequence. Say why each finding matters; the order alone does not teach it."
+why_nl = "Een ontbrekende beschermingsaarde of een te dunne voedingskabel is een gevolg, terwijl een lege omschrijving hinder is. Een junior met weinig tijd herstelt op gevolg. Zeg waarom elke bevinding telt; de volgorde alleen leert dat niet."
+
+[[step]]
+id = "words"
+title = "A finding a junior can act on"
+title_nl = "Een bevinding waar een junior iets mee kan"
+text = """
+Three ways to write one finding on a pump station. Which one can a junior act on without asking you anything?
+"""
+text_nl = """
+Drie manieren om één bevinding over een pompstation te schrijven. Welke kan een junior uitvoeren zonder jou iets te vragen?
+"""
+how = ["Pick the finding."]
+how_nl = ["Kies de bevinding."]
+hints = ["It names where, what is wrong and what right looks like."]
+hints_nl = ["Ze noemt waar, wat er mis is en hoe goed eruitziet."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "The wiring is wrong.",
+  "Check the safety of pump 1.",
+  "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again.",
+]
+options_nl = [
+  "De bedrading klopt niet.",
+  "Controleer de veiligheid van pomp 1.",
+  "Pomp 1 heeft geen beschermingsaarde: voeg de draad van aandrijving U1 naar de motorklem toe en draai de controles opnieuw.",
+]
+answer = 2
+why = "It names the device, says what is missing, and ends with the way to confirm the repair. The first two make the junior come back with a question, which costs you the time the review was meant to save."
+why_nl = "Ze noemt het apparaat, zegt wat ontbreekt en eindigt met de manier om het herstel te bevestigen. De eerste twee laten de junior met een vraag terugkomen, en dat kost je de tijd die de review moest besparen."
 
 [[step]]
 id = "open"
@@ -113,86 +177,24 @@ expect = { review = { example = "pump-station", score = 50 } }
 manual = "findings are typed into the review window; the engine reads the score from it, and Do it for me never passes it"
 
 [[step]]
-id = "order"
-title = "What does the junior hear first"
-title_nl = "Wat hoort de junior eerst"
-text = """
-You have six findings of different weight. Which order helps a junior most?
-"""
-text_nl = """
-Je hebt zes bevindingen van verschillend gewicht. Welke volgorde helpt een junior het meest?
-"""
-how = ["Pick the order."]
-how_nl = ["Kies de volgorde."]
-hints = ["Ask what each finding can do if nobody fixes it."]
-hints_nl = ["Vraag wat elke bevinding kan veroorzaken als niemand haar herstelt."]
-expect = { predicted = true }
-pause = true
-solve = [ { choose = 1 } ]
-[step.predict]
-options = [
-  "In the order you found them, so nothing is left out",
-  "What can hurt someone or overload a cable first, then wiring and names, then documents",
-  "The easy ones first, so the junior feels good",
-]
-options_nl = [
-  "In de volgorde waarin je ze vond, zodat niets wegvalt",
-  "Eerst wat iemand kan verwonden of een kabel kan overbelasten, dan bedrading en namen, dan documenten",
-  "De makkelijke eerst, zodat de junior zich goed voelt",
-]
-answer = 1
-why = "A missing protective earth or an undersized supply cable is a consequence, while a blank description is a nuisance. A junior with limited time should fix by consequence. Say why each finding matters; the order alone does not teach it."
-why_nl = "Een ontbrekende beschermingsaarde of een te dunne voedingskabel is een gevolg, terwijl een lege omschrijving hinder is. Een junior met weinig tijd herstelt op gevolg. Zeg waarom elke bevinding telt; de volgorde alleen leert dat niet."
-
-[[step]]
-id = "words"
-title = "A finding a junior can act on"
-title_nl = "Een bevinding waar een junior iets mee kan"
-text = """
-Three ways to write the same finding on the pump. Which one can a junior act on without asking you anything?
-"""
-text_nl = """
-Drie manieren om dezelfde bevinding over de pomp te schrijven. Welke kan een junior uitvoeren zonder jou iets te vragen?
-"""
-how = ["Pick the finding."]
-how_nl = ["Kies de bevinding."]
-hints = ["It names where, what is wrong and what right looks like."]
-hints_nl = ["Ze noemt waar, wat er mis is en hoe goed eruitziet."]
-expect = { predicted = true }
-pause = true
-solve = [ { choose = 2 } ]
-[step.predict]
-options = [
-  "The wiring is wrong.",
-  "Check the safety of pump 1.",
-  "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again.",
-]
-options_nl = [
-  "De bedrading klopt niet.",
-  "Controleer de veiligheid van pomp 1.",
-  "Pomp 1 heeft geen beschermingsaarde: voeg de draad van aandrijving U1 naar de motorklem toe en draai de controles opnieuw.",
-]
-answer = 2
-why = "It names the device, says what is missing, and ends with the way to confirm the repair. The first two make the junior come back with a question, which costs you the time the review was meant to save."
-why_nl = "Ze noemt het apparaat, zegt wat ontbreekt en eindigt met de manier om het herstel te bevestigen. De eerste twee laten de junior met een vraag terugkomen, en dat kost je de tijd die de review moest besparen."
-
-[[step]]
 id = "file"
 title = "Grade a junior's findings file"
 title_nl = "Beoordeel het bevindingenbestand van een junior"
 text = """
-A junior's findings are a text file of `[[finding]]` blocks with a `subject`, a `kind` and a `text`. The window's Copy findings writes the same file. The tool scores any such file against the planted list.
+A junior's findings are a text file of **[[finding]]** blocks with a **subject**, a **kind** and a **text**. The window's Copy findings writes the same file. The tool scores any such file against the planted list.
 """
 text_nl = """
-De bevindingen van een junior zijn een tekstbestand met `[[finding]]`-blokken met een `subject`, een `kind` en een `text`. Copy findings in het venster schrijft hetzelfde bestand. Het gereedschap beoordeelt elk zo'n bestand tegen de verborgen lijst.
+De bevindingen van een junior zijn een tekstbestand met **[[finding]]**-blokken met een **subject**, een **kind** en een **text**. Copy findings in het venster schrijft hetzelfde bestand. Het gereedschap beoordeelt elk zo'n bestand tegen de verborgen lijst.
 """
 how = [
-  "Press Copy findings in the window and paste the text into `junior.toml`.",
-  "Run `kopercad-cli example defects pump-station --grade junior.toml`.",
+  "Press Copy findings in the window and paste the text into **junior.toml**.",
+  "Run **kopercad-cli example defects pump-station --grade junior.toml**.",
+  "Close the Design review window with its cross: the next questions need the room.",
 ]
 how_nl = [
-  "Druk in het venster op Copy findings en plak de tekst in `junior.toml`.",
-  "Voer `kopercad-cli example defects pump-station --grade junior.toml` uit.",
+  "Druk in het venster op Copy findings en plak de tekst in **junior.toml**.",
+  "Voer **kopercad-cli example defects pump-station --grade junior.toml** uit.",
+  "Sluit het venster Design review met zijn kruisje: de volgende vragen hebben de ruimte nodig.",
 ]
 hints = [
   "Copy findings puts the text on the clipboard; Add must come first.",
@@ -277,10 +279,12 @@ text_nl = """
 Zet na de tweede poging van de junior de lijst met gemiste aan: ze voegt de zin toe die zegt wat er was geplant. Gebruik haar om het ene te bespreken dat de junior nog niet ziet.
 """
 how = [
-  "Tick Show what I missed in the Design review window and press Grade again.",
+  "Open the Design review window again with Design review in the Learn footer.",
+  "Tick Show what I missed and press Grade again.",
 ]
 how_nl = [
-  "Zet Show what I missed aan in het venster Design review en druk opnieuw op Grade.",
+  "Open het venster Design review opnieuw met Design review in de voet van het Learn-venster.",
+  "Zet Show what I missed aan en druk opnieuw op Grade.",
 ]
 hints = [
   "Leave it off until the junior has had a second try.",

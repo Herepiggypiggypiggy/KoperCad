@@ -1,6 +1,6 @@
 # Koper self-check: unhinted, scored as a plain list of the gates met (kind selfcheck). Two planted faults to
 # find and repair in the live circuit, a design review to score, and a question on what an estimate is.
-# The gates listed in `grade` are the ones the clean motor starter meets today (measured by
+# The gates listed in **grade** are the ones the clean motor starter meets today (measured by
 # claims_kop410_tests); a clean project meets them at the start, so the work that is graded is in the steps.
 # Skip never passes it. No norm is quoted (W37). No curly braces in text except real markup.
 format = 1

@@ -2,7 +2,7 @@
 # cost and heat budgets met, safety achieved against required recorded, a rationale of at most two pages,
 # a design review passed. Graded by the engine on the learner's own project (kind capstone).
 # GAPS (reported, not hidden): no engine gate measures cost (the parts list holds no prices) and no engine
-# gate reads the written rationale or a human review; those steps are `manual` and say so.
+# gate reads the written rationale or a human review; those steps are **manual** and say so.
 # No norm is quoted (W37). Text must not contain curly braces except real markup.
 format = 1
 id = "koper-thesis"

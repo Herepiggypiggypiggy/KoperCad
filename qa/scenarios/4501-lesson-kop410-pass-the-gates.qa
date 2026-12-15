@@ -18,27 +18,27 @@ wait 12
 note step 2 where
 expect "Point the tools at a lessons folder"
 shot 02-where-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 02-where-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 steps
 expect "Read what is scripted"
 shot 03-steps-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 03-steps-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 lint
 expect "Run the lint"
 shot 04-lint-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 04-lint-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 error
 expect "Which of these is an error"
 shot 05-error-card
@@ -52,11 +52,11 @@ wait 12
 note step 6 quality
 expect "Run the quality check"
 shot 06-quality-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 06-quality-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 ticks
 expect "Fix a ticks finding"
 shot 07-ticks-card
@@ -80,11 +80,11 @@ wait 12
 note step 9 card
 expect "The scorecard and its ratchet"
 shot 09-card-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 09-card-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 blind
 expect "What only a real walk shows"
 shot 10-blind-card
@@ -98,11 +98,11 @@ wait 12
 note step 11 walk
 expect "Write the walk"
 shot 11-walk-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 11-walk-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 done
 expect "What you can do now"
 shot 12-done-card
