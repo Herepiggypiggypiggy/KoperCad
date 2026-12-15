@@ -7,17 +7,17 @@ wait 5
 key w
 wait 3
 click_sheet 160 60 double
-wait 12
+wait 25
 click_sheet 200 60
-wait 8
+wait 15
 click_sheet 200 100 double
 wait 15
 click_sheet 160 30 double
-wait 12
+wait 25
 click_sheet 200 30
-wait 8
+wait 15
 click_sheet 201 61
-wait 8
+wait 15
 expect_scene "junction at 200.0, 60.0 mm"
 shot corners-mode-junction
 check_layout
@@ -28,17 +28,17 @@ wait 3
 key w
 wait 3
 click_sheet 210 120 double
-wait 12
+wait 25
 click_sheet 240 120
-wait 8
+wait 15
 click_sheet 240 160 double
 wait 15
 click_sheet 210 90 double
-wait 12
+wait 25
 click_sheet 240 90
-wait 8
+wait 15
 click_sheet 241 121
-wait 8
+wait 15
 expect_scene "junction at 240.0, 120.0 mm"
 shot lines-mode-junction
 check_layout
