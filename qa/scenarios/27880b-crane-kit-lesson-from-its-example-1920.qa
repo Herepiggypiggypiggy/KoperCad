@@ -14,17 +14,16 @@ text Learn
 wait 6
 key Enter
 wait 15
-scroll 300 500 -900
-wait 4
-expect "Cranes (Crane kit)"
+click_text "All lessons"
+wait 15
+text crane
+wait 8
+expect "Read a crane with a drive hoist"
 shot track
 check_layout
-click_text "Cranes (Crane kit)"
-wait 10
-expect "Read a crane with a drive hoist"
 shot lesson-listed
 check_layout
-click_text "Start" Button
+click_text "Start" Button #2
 wait 40
 shot lesson-open
 expect "Three drives, one radio"

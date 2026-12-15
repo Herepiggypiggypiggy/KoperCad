@@ -13,14 +13,14 @@ text Learn
 wait 6
 key Enter
 wait 15
-scroll 300 500 -900
-wait 4
-click_text "Cranes (Crane kit)"
-wait 10
+click_text "All lessons"
+wait 15
+text crane
+wait 8
 expect "Check a crane's emergency stop and the open safety functions"
 shot lessons-listed
 check_layout
-click_text "Start" Button #2
+click_text "Start" Button #3
 wait 50
 shot lesson-open
 expect "A crane has more than one safety function"
