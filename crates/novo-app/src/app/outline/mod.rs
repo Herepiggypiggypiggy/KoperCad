@@ -1169,6 +1169,25 @@ impl NovoApp {
             egui::vec2(ui.available_width(), ROW_H),
             egui::Sense::click_and_drag(),
         );
+        // The row is painted by hand, so it gets its name here: screen
+        // readers and the QA harness find a page or group by what it is
+        // called.
+        let name = match &row.kind {
+            RowKind::Group { function, .. } => Some(group_name(function)),
+            RowKind::Cabinet { location, .. } => Some(cabinet_name(location)),
+            RowKind::Page { label, .. } | RowKind::Item { label, .. } => Some(label.clone()),
+            RowKind::Generated { .. } | RowKind::Empty => None,
+        };
+        if let Some(name) = name {
+            resp.widget_info(|| {
+                egui::WidgetInfo::selected(
+                    egui::WidgetType::Button,
+                    true,
+                    self.ol.selected.as_deref() == Some(row.key.as_str()),
+                    name.as_str(),
+                )
+            });
+        }
         #[cfg(test)]
         self.ol.rects.insert(row.key.clone(), rect);
         if !ui.is_rect_visible(rect) {
