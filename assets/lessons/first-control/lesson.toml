@@ -257,8 +257,8 @@ hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor j
 
 [[step]]
 id = "done"
-title = "You drew a starter circuit"
-title_nl = "Je tekende een startercircuit"
+title = "The stop and start circuit"
+title_nl = "Het start-stopcircuit"
 text = """
 That is the whole idea of the control circuit: stop in series, start in parallel with the holding contact, all feeding one coil. Next the overload relay protects the motor this coil switches.
 """

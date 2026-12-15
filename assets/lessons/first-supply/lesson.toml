@@ -146,6 +146,8 @@ demo = [
 ]
 point = { at = { device = "-F1", pin = "1" } }
 expect = { count = { kind = "feed", page = "1", at_least = 3 } }
+hints = ["If the drag places only one feed, put the other two down one by one: ask for a feed again and click above each remaining pole."]
+hints_nl = ["Plaatst de sleepbeweging maar één feed, zet de andere twee dan één voor één neer: vraag opnieuw een feed en klik boven elke overgebleven pool."]
 solve = [ { feed_row = { names = ["L1", "L2", "L3"], page = "1", x = 80, y = 36 } } ]
 
 [[step]]
