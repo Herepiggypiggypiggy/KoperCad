@@ -28,9 +28,6 @@ click_text Simulate #2
 wait_s 45
 shot heat-panel-after-run
 check_layout
-# The Result buttons sit below the fold of the Heat panel: fold Setup to bring them up.
-click_text Setup
-wait 10
 click_text "Cooling advice"
 wait_s 90
 expect "Cooling advice"
