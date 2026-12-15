@@ -224,7 +224,6 @@ impl NovoApp {
             )
         });
         let mut cabinets = Vec::new();
-        let undrawn = novo_routing::model::undrawn_wires(p);
         for s in p.structures().filter(|s| s.plate.is_some()) {
             let Some(layout) = novo_layout::model::load(p, s.id) else {
                 continue;
@@ -247,7 +246,6 @@ impl NovoApp {
             let (wires_drawn, wires_outside_ducts) =
                 crate::app::cabinet::routes::drawn_in_ducts(p, s.id);
             cabinets.push(json!({
-                "undrawn": format!("not drawn {undrawn};"),
                 "wires": format!(
                     "drawn in ducts {wires_drawn}, outside ducts {wires_outside_ducts};"
                 ),
@@ -383,8 +381,6 @@ impl NovoApp {
         };
         let mut dump = json!({
             "tool": tool,
-            // The same in words a scenario can match without quotes: `expect_scene "tool is wire"`.
-            "tool_in_words": tool.map(|t| format!("tool is {t}")),
             "docks": super::panel_dock::dump(ctx),
             "live_card_cover": live_covered,
             "pin_feedback": self.canvas.schematic_ref().map(|v| {

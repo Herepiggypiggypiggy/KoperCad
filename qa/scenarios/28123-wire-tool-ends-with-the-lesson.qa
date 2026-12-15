@@ -117,7 +117,8 @@ note step 9 duplicate
 expect "Copy a part with one key"
 key w
 wait 6
-expect_scene "tool is wire"
+# The status bar names the wire tool while it is on.
+expect "Click a pin, junction or wire to start a wire"
 shot 01-wire-tool-on-at-the-last-step
 try click_text "Do it for me"
 try click_text "Skip"
@@ -128,6 +129,6 @@ shot 02-last-step
 click_text "Next"
 wait 20
 expect "Done"
-expect_scene "tool is select"
+expect_not "Click a pin, junction or wire to start a wire"
 shot 03-done-card-tool-is-select
 check_layout
