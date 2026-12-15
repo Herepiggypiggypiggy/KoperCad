@@ -1,24 +1,26 @@
-# Held lessons (standards rule, Tadjiro 2026-12-15 13:51Z)
+# Held and unblocked lessons (standards rule, Tadjiro 2026-12-15)
 
-Rule: no lesson whose content rests on a standard we have no readable copy of. Readable today (own summaries in
-`handoff/norms/`): IEC 60204-1:2018 clauses 16, 17, 18.1, Annex I, 5.1, 13.1; IEC 60204-32:2008 docs and marking;
-ISO 13850; IEC 60947-2; IEC 61439-1; NEN 1010 ch. 41-43, 44, 52-55, parts 6-8. Everything else below is held.
+Rule (13:51 and 13:52Z): norm content only from a norm we hold and have read; never guessed or taken from other sources.
+Read 2026-12-15 from the company norms folder: IEC 60204-1:2018 cl. 7.5, 9 (summary `handoff/norms/iec-60204-1-2018-control-circuits.md`),
+IEC 60204-32:2008 cl. 9, 14.6, 14.7 (`handoff/norms/iec-60204-32-2008-hoist-control.md`). Also held and not yet read for this lane: EN 15011:2020,
+ISO 13849-1/-2, ISO 13850 (own summary exists), IEC 61310.
 
-| Lesson (working id) | Level | Waits on |
-| --- | --- | --- |
-| ctl-fail-safe-stop (NC chain, stop overrides start, no automatic restart, reset edge-triggered) | TIN-216 | IEC 60204-1:2018 cl. 9 (control circuits and functions, stop categories), ISO 13849-1 |
-| ctl-interlock (electrical and mechanical interlock, reversing, dead time) | TIN-216 | IEC 60947-4-1 (mirror contact, mechanical interlock), IEC 60204-1 cl. 9 |
-| ctl-permit-chain (hoist limits, brake release, overload permits) | TIN-216 | IEC 60204-32 hoist control clauses (read only docs so far), EN 15011, EN 14492 |
-| ctl-sequencing (start order, proving feedback, stop in reverse) | TIN-216 | IEC 60204-1 cl. 9 |
-| ctl-io-list (spares, PNP/NPN, NC fail-safe inputs, naming) | TIN-216 | IEC 81346 for the naming part; IEC 61131-2 for input types |
-| ctl-24v-budget (PSU headroom, MCB vs electronic breaker, redundancy) | ALU-305 draft | IEC 60204-1 cl. 7 and 9, IEC 61131-2; also build lanes B1-B3 |
-| ctl-analog-loop (4-20 mA, burden, live zero, NE43) | ALU-305 draft | NAMUR NE43 and IEC 60381-1; build lanes B1-B3 |
-| ctl-ground-loop (earthed output into earthed input, isolator) | ALU-305 draft | IEC 60204-1 cl. 9.4.3 and 13; build lanes B1-B3 |
-| ctl-fieldbus-plan (PROFINET line and ring, 100 m, line depth) | ALU-305 draft | IEC 61158 / 61784-5, PI guidelines 8.062 and 8.072, IEC 62439-2 (MRP), EN 50174-2; build lanes B1-B3 |
-| ctl-io-link (IO-Link hub, 20 m, port classes) | ALU-305 draft | IEC 61131-9; build lanes B1-B3 |
-| ctl-remote-io (remote station, fail-safe substitute values) | ALU-305 draft | IEC 61131-2, IEC 60204-1 cl. 7; build lanes B1-B3 |
-| ctl-crane-capstone (pendant, limits, brake, radio) | KOP-403 | EN 15011, IEC 60204-32, EN 13557, ISO 13849-1/-2; lanes A5-A10 |
-| shield and segregation (A11) | ALU-311 (owned by the Aluminium EMC thread) | EN 50174-2, IEC 61000-5-2 |
+## Written (batch 1, TIN-216 Control circuit craft)
+| Lesson | Norm basis |
+| --- | --- |
+| ctl-stop-wins | 60204-1 9.2.3.3, 9.2.3.4, 7.5 |
+| ctl-reversing-interlock | 60204-1 9.3.4, 60204-32 9.3.4 |
+| ctl-end-limit | 60204-32 9.3.2, 9.2.5.1 |
+| ctl-brake-follows-drive | 60204-32 14.7, 9.2.5.3, 9.3.4 |
 
-Could go ahead without a new standard if Tadjiro agrees: a lesson that only teaches what the program does (trace a hoist circuit
-in the live view, plant a fault, find it) and states no rule from a norm. None is written yet.
+## Still held (no norm we hold covers it, or a build lane is missing)
+| Lesson | Waits on |
+| --- | --- |
+| ctl-sequencing (start order, proving feedback) | norm text on sequences is thin (60204-1 9.2.3.2 only says interlocks give the right sequence); needs an example with sequenced starts and a decision from Tadjiro |
+| ctl-io-list (spares, PNP/NPN, naming) | IEC 81346, IEC 61131-2: not in the norms folder |
+| ctl-24v-budget | IEC 61131-2 not held; vendor notes are not allowed; build lanes B1-B3 |
+| ctl-analog-loop, ctl-ground-loop | NAMUR NE43 not held; build lanes B1-B3 |
+| ctl-fieldbus-plan, ctl-io-link, ctl-remote-io | IEC 61158/61784, IEC 62439-2, EN 50174-2, IEC 61131-9 not held; build lanes B1-B3 |
+| mirror contacts / forced-guided feedback lesson | IEC 60947-4-1 and 60947-5-1 not held (60204-1 only names them) |
+| ctl-crane-capstone (KOP-403) | needs EN 15011 and 60204-32 read in full, ISO 13849-1/-2 for the safety part; lanes A5-A10 |
+| shield and segregation | ALU-311, owned by the Aluminium EMC thread |

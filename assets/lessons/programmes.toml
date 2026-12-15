@@ -155,6 +155,12 @@ lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
 
+[[programme.course]]
+code = "TIN-216"
+title = "Control circuit craft"
+title_nl = "Stuurstroomschakelingen vakkundig"
+path = "control-craft"
+
 [[programme]]
 id = "aluminium"
 title = "Aluminium"

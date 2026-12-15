@@ -15,6 +15,7 @@ cooling-advice early missing done done done done missing done partial missing
 cooling-what-if early missing partial done done done missing done partial done
 crane-hoist early missing done missing done done done done partial n/a
 cross-references early missing done partial partial partial done done partial n/a
+ctl-stop-wins early done done done done done n/a done partial n/a
 cut-lengths ready missing partial partial done done missing done done done
 design-checks early missing done missing done done done done partial n/a
 drawing-standard early missing done missing done done missing done partial n/a
