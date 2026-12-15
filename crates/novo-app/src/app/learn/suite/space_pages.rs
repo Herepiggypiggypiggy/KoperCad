@@ -134,8 +134,13 @@ impl NovoApp {
             .or(current)
             .unwrap_or(0);
         let courses_done = standing.courses.iter().filter(|c| c.complete()).count();
+        // On a wide window the path and the course panel sit centred as one block instead of
+        // hugging the left edge; the heading shares the same left margin.
+        let panel_w = (ui.available_width() - PATH_W - 8.0).clamp(0.0, 820.0);
+        let margin = ((ui.available_width() - PATH_W - 8.0 - panel_w) / 2.0).max(0.0);
         // The symbol, the name and what the level is.
         ui.horizontal(|ui| {
+            ui.add_space(margin);
             ui.label(
                 egui::RichText::new(m.symbol)
                     .size(56.0)
@@ -171,6 +176,7 @@ impl NovoApp {
         let rows = rows(&programme.courses);
         let lay = layout(&rows);
         ui.horizontal_top(|ui| {
+            ui.add_space(margin);
             ui.allocate_ui_with_layout(
                 egui::vec2(PATH_W, height),
                 egui::Layout::top_down(egui::Align::Min),
@@ -308,7 +314,7 @@ impl NovoApp {
                 },
             );
             ui.add_space(8.0);
-            let width = ui.available_width().min(640.0);
+            let width = ui.available_width().min(panel_w.max(640.0));
             ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
