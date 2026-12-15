@@ -112,6 +112,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.accept",
     "cabinet.rules",
     "cabinet.plate",
+    "cable.shields",
+    "cable.add_shield",
     "issues.waive_author",
     "issues.waive_date",
     "issues.waive_measure",

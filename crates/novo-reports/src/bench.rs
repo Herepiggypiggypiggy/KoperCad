@@ -926,3 +926,17 @@ impl Report for BenchCut {
         Self::build(project, &bench_jobs(project))
     }
 }
+
+#[cfg(test)]
+mod ferrule_wording_tests {
+    #[test]
+    fn the_ferrule_help_cites_no_standard_it_holds_no_copy_of() {
+        let src = include_str!("bench.rs");
+        let needle = ["DIN ", "46228"].concat();
+        // This test names the number in two pieces so it does not match itself.
+        assert!(
+            !src.contains(&needle),
+            "ferrule text cites a standard with no copy held"
+        );
+    }
+}
