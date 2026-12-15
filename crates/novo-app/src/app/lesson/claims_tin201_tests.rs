@@ -1,0 +1,149 @@
+//! What the TIN-201 lessons (Elegant design I) say about their sample project and about what the
+//! commands do, checked against the engines. Each lesson is replayed from its own solve on a fresh
+//! app, every step must tick, and the text's claims are read off the project: the page titles and
+//! group the starter has, the full name and description of -K1, the problems the check reports, the
+//! snap message and the devices a macro copy adds. A lesson that quotes a name, a count or a
+//! message adds its claim here.
+
+use novo_core::Project;
+
+use crate::app::gate1_tests::Drive;
+
+fn replayed(id: &str) -> Drive {
+    replayed_with(id, |_, _| ())
+}
+
+/// `setup` runs on the fresh app before the lesson starts (it may point the macro library at a
+/// temporary folder).
+fn replayed_with(id: &str, setup: impl FnOnce(&mut Drive, &std::path::Path)) -> Drive {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    setup(&mut d, dir.path());
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    let outcomes = d.replay_lesson(id);
+    assert!(!outcomes.is_empty(), "{id}: the lesson did not start");
+    for (step, outcome) in &outcomes {
+        let seen = format!("{outcome:?}");
+        assert!(
+            seen == "Ticked" || seen == "Reading" || seen.starts_with("Manual"),
+            "{id}/{step}: {seen}"
+        );
+    }
+    std::mem::forget(dir);
+    d
+}
+
+/// `WRITE_FINISHED=1 cargo test -p novo-app --lib claims_tin201` rewrites the `finished.json` of
+/// the lessons that change the drawing, from the replayed project.
+fn keep_finished(id: &str, p: &Project) {
+    if std::env::var_os("WRITE_FINISHED").is_some() {
+        let path = format!(
+            "{}/../../assets/lessons/{id}/finished.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        std::fs::write(path, p.to_json()).unwrap();
+    }
+}
+
+fn titles(p: &Project) -> Vec<String> {
+    p.pages_in_order().iter().map(|g| g.title.clone()).collect()
+}
+
+#[test]
+fn clean_schematic_says_the_example_is_already_on_the_grid() {
+    let d = replayed("tin201-clean-schematic");
+    // "A message says everything is on the grid, because the example was drawn on it."
+    assert!(
+        d.app
+            .messages
+            .iter()
+            .any(|m| m.text.contains("is on the grid")),
+        "no `is on the grid` message: {:?}",
+        d.app.messages.iter().map(|m| &m.text).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn page_structure_names_the_two_pages_the_group_and_the_new_page() {
+    let d = replayed("tin201-page-structure");
+    let p = d.doc().project();
+    keep_finished("tin201-page-structure", p);
+    let t = titles(p);
+    // "Main circuit" and "Control circuit" read in this order, then the page the learner adds.
+    let at = |name: &str| {
+        t.iter()
+            .position(|x| x == name)
+            .unwrap_or_else(|| panic!("{t:?}"))
+    };
+    assert!(at("Main circuit") < at("Control circuit"));
+    assert!(t.contains(&"Signal lamps".to_owned()), "{t:?}");
+    // "=A1 and +CAB": the pages of the example sit under group =A1+CAB.
+    let main = p
+        .pages_in_order()
+        .into_iter()
+        .find(|g| g.title == "Main circuit")
+        .unwrap();
+    assert_eq!(main.structure.to_string(), "=A1+CAB");
+}
+
+#[test]
+fn naming_names_the_full_tag_and_description_of_k1() {
+    let d = replayed("tin201-naming-and-tags");
+    let k1 = d
+        .doc()
+        .project()
+        .devices()
+        .find(|x| x.tag.to_string().ends_with("-K1"))
+        .expect("the example has -K1");
+    // "In this project the full name is =A1+CAB-K1 ... Motor contactor."
+    assert_eq!(k1.tag.to_string(), "=A1+CAB-K1");
+    assert_eq!(k1.description, "Motor contactor");
+}
+
+#[test]
+fn reuse_macros_selects_three_parts_and_places_a_copy_with_new_tags() {
+    let mut d = replayed_with("tin201-reuse-macros", |d, dir| {
+        d.app.wb.macro_windows.place = crate::app::macros::actions::PlaceWindow::new(Some(
+            novo_parts::MacroLibrary::new(dir.join("Macros"), "user"),
+        ));
+    });
+    // The step ticks when the learner presses Save: the window is closed and the macro is saved.
+    assert!(d.app.wb.macro_windows.save.is_none(), "the macro saved");
+    // The Place button has no anchor a replay can click: place what the window previews, as the
+    // button does, on the page the lesson added.
+    d.app.open_macro_place(Some("dol-main"));
+    d.frame();
+    d.frame();
+    d.app.place_picked_macro();
+    d.frame();
+    let p = d.doc().project();
+    keep_finished("tin201-reuse-macros", p);
+    let mut tags: Vec<String> = p.devices().map(|x| x.tag.to_string()).collect();
+    for want in ["-F1", "-K1", "-F2"] {
+        assert!(
+            tags.iter().any(|t| t.ends_with(want)),
+            "no {want}: {tags:?}"
+        );
+    }
+    // "the copy lands ... new tags": three more devices, no tag twice.
+    assert_eq!(p.devices().count(), 9 + 3, "{tags:?}");
+    tags.sort();
+    tags.dedup();
+    assert_eq!(tags.len(), 12, "no two devices share a tag");
+}
+
+#[test]
+fn review_your_own_names_the_part_information_lines() {
+    let d = replayed("tin201-review-your-own");
+    let problems = novo_checks::check(d.doc().project());
+    // "information lines about parts that are not chosen yet".
+    assert!(
+        problems
+            .iter()
+            .any(|x| x.kind.severity() == novo_checks::Severity::Info
+                && x.message.contains("has no part")),
+        "no part information line"
+    );
+}

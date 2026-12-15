@@ -130,3 +130,19 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "tin-201"
+title = "Elegant design I"
+title_nl = "Elegant ontwerpen I"
+summary = "Clean schematics, page structure, names that survive, reuse through macros and a self-review before anyone else sees the drawing."
+summary_nl = "Nette schema's, paginastructuur, namen die blijven kloppen, hergebruik met macro's en een eigen controle voordat een ander de tekening ziet."
+lessons = ["tin201-clean-schematic", "tin201-page-structure", "tin201-naming-and-tags", "tin201-reuse-macros", "tin201-review-your-own"]
+
+[[path]]
+id = "tin-213"
+title = "Standards and numbering"
+title_nl = "Normen en nummering"
+summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
+summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
+lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
