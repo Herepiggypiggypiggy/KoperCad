@@ -8,17 +8,17 @@ click_text 3D #1
 wait 30
 click 975 124
 wait 40
-click 376 360
+click 410 420
 wait 20
 expect "55, 210 mm"
 shot move-off
-drag 395 360 475 360
+drag 395 430 475 430
 wait 30
 expect "55, 210 mm"
 shot move-off-dragged
 click 24 116
 wait 10
-drag 395 360 475 360
+drag 395 430 475 430
 wait 30
 expect_not "55, 210 mm"
 shot move-on-dragged
