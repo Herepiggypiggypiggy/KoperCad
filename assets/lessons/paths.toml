@@ -25,7 +25,7 @@ title = "Panel builder"
 title_nl = "Kastenbouwer"
 summary = "Builds the cabinet: layout, rails and ducts, routing, cut lengths, plate drawing, labels, heat, 3D, PLC and commissioning."
 summary_nl = "Bouwt de kast: indeling, rails en kanalen, routing, snijlengtes, plaattekening, labels, warmte, 3D, PLC en inbedrijfstelling."
-lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "enclosure-door-and-depth", "panel-plate-drawing", "panel-labels", "workshop-pack", "kitting", "build-mode", "heat-and-sizing", "cooler-layout", "view-3d", "cooling-advice", "simulate-3d", "cooling-what-if", "build-order-3d", "wire-it", "work-cards", "editing-in-3d", "emc-net-classes", "emc-on-the-plate", "emc-fix-it", "plc-panel", "plc-io", "commissioning", "wire-test"]
+lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "enclosure-door-and-depth", "panel-plate-drawing", "panel-labels", "workshop-pack", "bench-output", "drill-plan", "kitting", "build-mode", "heat-and-sizing", "cooler-layout", "view-3d", "cooling-advice", "simulate-3d", "cooling-what-if", "build-order-3d", "wire-it", "work-cards", "editing-in-3d", "emc-net-classes", "emc-on-the-plate", "emc-fix-it", "plc-panel", "plc-io", "commissioning", "wire-test"]
 
 [[path]]
 id = "project-lead"
@@ -50,6 +50,22 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "tin-202"
+title = "Cabinet and panel building"
+title_nl = "Kast en paneel bouwen"
+summary = "Lay out the plate, rails and ducts, route and cut the wires, check the door, then the plate drawing and the labels."
+summary_nl = "De plaat indelen, rails en kanalen, draden routeren en afkorten, de deur controleren, dan de plaattekening en de labels."
+lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "panel-labels", "panel-plate-drawing", "enclosure-door-and-depth"]
+
+[[path]]
+id = "tin-203"
+title = "The workshop"
+title_nl = "De werkplaats"
+summary = "The workshop pack, the bench output, the hand drilling plan, work cards, kitting and the wiring pass at the bench."
+summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkkaarten, kitting en de bedradingsronde aan de werkbank."
+lessons = ["workshop-pack", "bench-output", "drill-plan", "work-cards", "kitting", "wire-it"]
 
 [[path]]
 id = "alu-318"
