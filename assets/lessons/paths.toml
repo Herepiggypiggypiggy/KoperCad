@@ -4,12 +4,52 @@
 # The plan behind the paths is docs/design/lesson-plan.md.
 
 [[path]]
+id = "lea-101"
+title = "Lead 101: First hour"
+title_nl = "Lead 101: Eerste uur"
+summary = "Start here. Place parts by name, wire them three ways and give a motor feeder its supply."
+summary_nl = "Begin hier. Plaats onderdelen bij naam, bedraad ze op drie manieren en geef een motorgroep zijn voeding."
+lessons = ["first-parts", "first-wires", "first-supply"]
+
+[[path]]
+id = "lea-102"
+title = "Lead 102: Reading a drawing"
+title_nl = "Lead 102: Een tekening lezen"
+summary = "Open a finished starter, tell power from control, follow a device to its other parts and read the problem pill."
+summary_nl = "Open een afgemaakte starter, onderscheid vermogen van sturing, volg een apparaat naar zijn andere delen en lees de probleemknop."
+lessons = ["first-reading"]
+
+[[path]]
+id = "lea-106"
+title = "Lead 106: Try it live"
+title_nl = "Lead 106: Live proberen"
+summary = "Switch the live view on, press start, watch the coil hold itself in, and predict what a change will do before you make it."
+summary_nl = "Zet de live-weergave aan, druk op start, zie de spoel zichzelf vasthouden en voorspel wat een wijziging doet voor je hem maakt."
+lessons = ["first-live", "first-predict"]
+
+[[path]]
+id = "lea-108"
+title = "Lead 108: Fault finding basics"
+title_nl = "Lead 108: Storingzoeken, de basis"
+summary = "Press start on a starter that does nothing, follow the voltage to where it stops, and repair the fault."
+summary_nl = "Druk op start bij een starter die niets doet, volg de spanning tot waar hij stopt en herstel de fout."
+lessons = ["first-fault"]
+
+[[path]]
+id = "lea-103"
+title = "Lead 103: A motor starter"
+title_nl = "Lead 103: Een motorstarter"
+summary = "Draw the control circuit of a starter yourself: stop, start, coil and the self-hold contact, then power it and prove it holds."
+summary_nl = "Teken zelf het stuurcircuit van een starter: stop, start, spoel en het houdcontact, geef het voeding en bewijs dat het vasthoudt."
+lessons = ["first-control"]
+
+[[path]]
 id = "first-hour"
 title = "First hour"
 title_nl = "Eerste uur"
 summary = "Anyone new: place parts, wire them, give them a supply, draw a motor starter, follow its contacts, watch it run."
 summary_nl = "Voor wie nieuw is: onderdelen plaatsen, bedraden, voeden, een motorstarter tekenen, contacten volgen, laten draaien."
-lessons = ["placing-parts", "wiring-modes", "potentials", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
+lessons = ["first-parts", "first-wires", "first-supply", "first-reading", "first-live", "first-predict", "first-fault", "first-control", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
 
 [[path]]
 id = "draftsperson"

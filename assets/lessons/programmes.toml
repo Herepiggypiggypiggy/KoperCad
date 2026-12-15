@@ -22,18 +22,20 @@ selfcheck = ["lead-selfcheck"]
 code = "LEA-101"
 title = "First hour"
 title_nl = "Eerste uur"
-path = "first-hour"
+path = "lea-101"
 
 [[programme.course]]
 code = "LEA-102"
 title = "Reading a drawing"
 title_nl = "Een tekening lezen"
+path = "lea-102"
 
 [[programme.course]]
 code = "LEA-103"
 lane = 1
 title = "A motor starter"
 title_nl = "Een motorstarter"
+path = "lea-103"
 
 [[programme.course]]
 code = "LEA-104"
@@ -52,6 +54,7 @@ code = "LEA-106"
 lane = 2
 title = "Try it live"
 title_nl = "Live proberen"
+path = "lea-106"
 
 [[programme.course]]
 code = "LEA-107"
@@ -62,6 +65,7 @@ title_nl = "Veiligheid: de basis"
 code = "LEA-108"
 title = "Fault finding basics"
 title_nl = "Storingzoeken: de basis"
+path = "lea-108"
 
 [[programme]]
 id = "tin"

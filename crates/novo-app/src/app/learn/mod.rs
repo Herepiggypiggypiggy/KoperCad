@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "wheel_opened",
+    "place_opened",
     "proposal_next",
     "proposal_accept",
     "problem_waived",
@@ -321,6 +322,12 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The step the card shows and since when: a click that lands within a moment of a step
+    /// opening is the click for the step before (Next moved on by itself under the pointer), so
+    /// "Do it for me" ignores it.
+    /// The replay harness runs every lesson in one app and keeps the old question.
+    pub(in crate::app) keep_save_prompt: bool,
+    pub(in crate::app) step_opened: Option<((String, usize), Instant)>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -332,7 +339,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_pos: Option<egui::Pos2>,
     /// A lesson is opening its own project; `document_replaced` must not
     /// end the run.
-    opening: bool,
+    pub(in crate::app) opening: bool,
+    /// The lesson's own project is still being built on a worker thread: when it lands, the
+    /// lesson stays open and shows its page.
+    pub(in crate::app) awaiting_project: bool,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
@@ -390,11 +400,14 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            keep_save_prompt: false,
+            step_opened: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
             card_pos: None,
             opening: false,
+            awaiting_project: false,
             advance_after: TICK_SHOWN,
             gates: None,
             programme: None,
@@ -1030,7 +1043,10 @@ impl NovoApp {
             return;
         }
         if !self.is_open() {
-            self.learn_end();
+            // The lesson's own project is still being built: the card waits for it.
+            if !self.learn.awaiting_project {
+                self.learn_end();
+            }
             return;
         }
         self.learn_plant();
@@ -1060,6 +1076,10 @@ impl NovoApp {
                 }
             }
             Phase::Finished => {}
+        }
+        let key = (run.lesson().id.clone(), run.index());
+        if self.learn.step_opened.as_ref().map(|(k, _)| k) != Some(&key) {
+            self.learn.step_opened = Some((key, Instant::now()));
         }
         self.learn.run = Some(run);
         if changed {
@@ -1344,6 +1364,13 @@ impl NovoApp {
         }
     }
 
+    /// The open project is the sample a lesson opened and has no file: changing lesson or
+    /// restarting replaces it without a "Save changes?" question, as nothing in it is the
+    /// learner's own work.
+    pub(in crate::app) fn in_lesson_sandbox(&self) -> bool {
+        self.learn.run.is_some() && self.project_path.is_none()
+    }
+
     pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
             self.job_flag(
@@ -1372,17 +1399,9 @@ impl NovoApp {
             return;
         }
         self.job_ok("learn.open");
-        if let Some(name) = &entry.lesson.page
-            && let Some(page) = self.backend.document().and_then(|d| {
-                d.project()
-                    .pages()
-                    .find(|p| p.name == *name || p.title == *name)
-                    .map(|p| p.id)
-            })
-        {
-            self.show_page(page);
-        }
+        self.learn.awaiting_project = self.example_job.is_some();
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.show_lesson_page();
         self.learn.planted = None;
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
@@ -1402,6 +1421,26 @@ impl NovoApp {
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
+        }
+    }
+
+    /// Shows the page a lesson starts on, once its project is open.
+    pub(in crate::app) fn show_lesson_page(&mut self) {
+        let Some(name) = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.lesson().page.clone())
+        else {
+            return;
+        };
+        if let Some(page) = self.backend.document().and_then(|d| {
+            d.project()
+                .pages()
+                .find(|p| p.name == name || p.title == name)
+                .map(|p| p.id)
+        }) {
+            self.show_page(page);
         }
     }
 

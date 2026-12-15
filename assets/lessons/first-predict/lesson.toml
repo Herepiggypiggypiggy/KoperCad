@@ -1,0 +1,168 @@
+format = 1
+id = "first-predict"
+version = 1
+status = "ready"
+title = "Predict, then test: what happens when the supply drops"
+title_nl = "Voorspel en test: wat gebeurt er als de voeding wegvalt"
+summary = "Run the starter, guess what each change does, then test your guess in the live view."
+summary_nl = "Laat de starter draaien, raad wat elke wijziging doet en test je gok dan in de live-weergave."
+track = "start"
+order = 16
+level = "beginner"
+minutes = 6
+topics = ["simulation", "live", "prediction", "lead"]
+needs = ["first-live"]
+next = ["first-fault"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Guess first, then test"
+title_nl = "Eerst raden, dan testen"
+text = """
+Last lesson you started and stopped this starter. Now you will do what good fault finders do: say what a change will do before you make it. A wrong guess is the most useful result, because it shows where your picture of the circuit is off.
+"""
+text_nl = """
+Vorige les startte en stopte je deze starter. Nu doe je wat goede storingzoekers doen: zeggen wat een wijziging gaat doen **voordat** je haar maakt. Een verkeerde gok is het nuttigste resultaat, want hij laat zien waar je beeld van het circuit afwijkt.
+"""
+pause = true
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The same live view as before: you operate the drawing and it never changes.
+"""
+text_nl = """
+Dezelfde live-weergave als eerder: jij bedient de tekening en die verandert nooit.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
+
+[[step]]
+id = "start"
+title = "Start the motor"
+title_nl = "Start de motor"
+text = """
+You need a running motor to test anything. Press start the way you did last lesson.
+"""
+text_nl = """
+Je hebt een draaiende motor nodig om iets te testen. Druk op start zoals vorige les.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** pulls in and holds itself.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** trekt aan en houdt zichzelf vast.",
+]
+point = { at = { device = "-S1" } }
+expect = { coil_on = "-K1" }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "guess-drop"
+title = "Predict: the control breaker opens"
+title_nl = "Voorspel: de stuurautomaat valt uit"
+text = """
+All control power comes down through the breaker **-F3** at the top of this page. The motor runs and **-K1** holds itself in. You open **-F3**. What does the coil do?
+"""
+text_nl = """
+Alle stuurspanning komt omlaag door de automaat **-F3** bovenaan deze pagina. De motor draait en **-K1** houdt zichzelf vast. Jij opent **-F3**. Wat doet de spoel?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It drops out", "It stays in, the holding contact keeps it", "It drops out for a moment and pulls in again"]
+options_nl = ["Hij valt af", "Hij blijft aan, het houdcontact houdt hem vast", "Hij valt even af en trekt weer aan"]
+answer = 0
+why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage anywhere in the branch, so the coil has nothing to hold."
+why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er nergens spanning in de tak, dus de spoel heeft niets om vast te houden."
+
+[[step]]
+id = "see-drop"
+title = "Test it: open the breaker"
+title_nl = "Test het: open de automaat"
+text = """
+Open **-F3** in the live view and watch the coil.
+"""
+text_nl = """
+Open **-F3** in de live-weergave en kijk naar de spoel.
+"""
+how = [
+  "Click the round badge on the breaker **-F3**. It turns empty.",
+  "The coil **-K1** goes out and the motor stops.",
+]
+how_nl = [
+  "Klik op de ronde knop van de automaat **-F3**. Hij wordt leeg.",
+  "De spoel **-K1** gaat uit en de motor stopt.",
+]
+point = { at = { device = "-F3" } }
+expect = { not = { coil_on = "-K1" } }
+solve = [ { live_pole = { device = "-F3" } } ]
+
+[[step]]
+id = "guess-return"
+title = "Predict: the supply comes back"
+title_nl = "Voorspel: de voeding komt terug"
+text = """
+Now you close **-F3** again, and you touch nothing else. Does the motor start again by itself?
+"""
+text_nl = """
+Nu sluit je **-F3** weer en raak je niets anders aan. Start de motor uit zichzelf weer?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes, it was running before", "No, it stays off until I press start", "Only if I press stop first"]
+options_nl = ["Ja, hij draaide eerst", "Nee, hij blijft uit tot ik op start druk", "Alleen als ik eerst op stop druk"]
+answer = 1
+why = "When the coil dropped, the holding contact opened with it, and the start button is open. Nothing feeds the coil, so the motor stays off. A starter that cannot restart by itself is what keeps people safe after a power cut."
+why_nl = "Toen de spoel afviel, ging het houdcontact mee open en de startknop is open. Niets voedt de spoel, dus de motor blijft uit. Een starter die niet uit zichzelf herstart houdt mensen veilig na een stroomuitval."
+
+[[step]]
+id = "see-return"
+title = "Test it: close the breaker"
+title_nl = "Test het: sluit de automaat"
+text = """
+Close **-F3** and look at the coil.
+"""
+text_nl = """
+Sluit **-F3** en kijk naar de spoel.
+"""
+how = [
+  "Click the round badge on **-F3** again. It turns green.",
+  "Look at the coil **-K1**: is it on or off? Compare it with your guess.",
+]
+how_nl = [
+  "Klik opnieuw op de ronde knop van **-F3**. Hij wordt groen.",
+  "Kijk naar de spoel **-K1**: is hij aan of uit? Vergelijk het met je gok.",
+]
+point = { at = { device = "-F3" } }
+expect = { all = [ { pole_closed = "-F3" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { live_pole = { device = "-F3" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say what a change will do, test it, and tell why a starter does not restart after a power cut. Predicting first is how you will find faults: next you will meet a starter that does not behave, and look for the reason.
+"""
+text_nl = """
+Je kunt zeggen wat een wijziging gaat doen, het testen en uitleggen waarom een starter na een stroomuitval niet herstart. Eerst voorspellen is hoe je storingen vindt: straks krijg je een starter die niet doet wat hij moet, en zoek je de reden.
+"""
+pause = true

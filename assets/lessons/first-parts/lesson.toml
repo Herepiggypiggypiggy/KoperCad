@@ -1,0 +1,261 @@
+format = 1
+id = "first-parts"
+version = 1
+status = "ready"
+title = "First parts: a breaker, a button and a coil"
+title_nl = "Eerste onderdelen: een automaat, een knop en een spoel"
+summary = "Start from an empty page and draw a control branch by asking for each part by name."
+summary_nl = "Begin op een lege pagina en teken een stuurstroomtak door elk onderdeel bij naam te vragen."
+track = "start"
+order = 11
+level = "beginner"
+minutes = 6
+topics = ["placing", "fast keys", "lead"]
+next = ["first-wires"]
+project = "@blank"
+finished = "finished.json"
+page = "1"
+explain = "A part you place on a page is called a symbol; the first one you place for a device gives it its tag."
+explain_nl = "Een onderdeel dat je op een pagina zet heet een symbool; het eerste symbool van een apparaat geeft het zijn tag."
+
+[[step]]
+id = "intro"
+title = "What you will have in six minutes"
+title_nl = "Wat je over zes minuten hebt"
+text = """
+An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. This is the control branch of almost every motor starter.
+You will not hunt through menus. You ask for each part by name, and the program numbers it for you.
+"""
+text_nl = """
+Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Dit is de stuurstroomtak van bijna elke motorstarter.
+Je zoekt niet door menu's. Je vraagt elk onderdeel bij naam en het programma nummert het voor je.
+"""
+point = { area = { page = "1", x = 80, y = 44, w = 40, h = 100 } }
+pause = true
+
+[[step]]
+id = "name-breaker"
+title = "Ask for the breaker by name"
+title_nl = "Vraag de automaat bij naam"
+text = """
+A short name is quicker than a menu, and it stays the same every day. The name field is the fastest way to place.
+"""
+text_nl = """
+Een korte naam is sneller dan een menu en blijft elke dag gelijk. Het naamveld is de snelste manier om te plaatsen.
+"""
+how = [
+  "Tap {key:tool.place}. A search field opens.",
+  "Type **mcb**. The single-pole breaker is the first match.",
+  "Press Enter. The breaker hangs on your pointer.",
+]
+how_nl = [
+  "Tik op {key:tool.place}. Er opent een zoekveld.",
+  "Typ **mcb**. De eenpolige automaat is de eerste treffer.",
+  "Druk op Enter. De automaat hangt aan je aanwijzer.",
+]
+demo = [
+  { press = "tool.place" },
+  { type = "mcb" },
+  { key = "Enter" },
+]
+point = { ui = "dock.place" }
+expect = { tool = "place" }
+solve = [ { command = "tool.place", arg = "mcb" }, { key = "Enter" } ]
+
+[[step]]
+id = "drop-breaker"
+title = "Drop it near the top"
+title_nl = "Zet hem bovenaan neer"
+text = """
+The first part of a device gets the next free tag for its kind, so the breaker becomes **-F1** without you typing it.
+"""
+text_nl = """
+Het eerste onderdeel van een apparaat krijgt de eerstvolgende vrije tag voor zijn soort, dus de automaat wordt **-F1** zonder dat je iets typt.
+"""
+how = [
+  "Click on the page where the ring shows, near the top.",
+  "The breaker lands on the grid and reads **-F1**.",
+  "Press {key:edit.escape} to put the breaker down. Otherwise the next click places a second breaker.",
+]
+how_nl = [
+  "Klik op de pagina waar de ring staat, bovenaan.",
+  "De automaat landt op het raster en heet **-F1**.",
+  "Druk op {key:edit.escape} om de automaat los te laten. Anders plaatst de volgende klik een tweede automaat.",
+]
+demo = [
+  { ghost = { symbol = "iec/protection/mcb_1p", page = "1", x = 100, y = 60 } },
+  { move = { at = { page = "1", x = 100, y = 60 } } },
+  { click = true },
+  { press = "edit.escape" },
+]
+point = { at = { page = "1", x = 100, y = 60 } }
+expect = { device = { symbol = "iec/protection/mcb_1p" } }
+solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 100, y = 60 } } ]
+
+[[step]]
+id = "name-button"
+title = "Place the start button under it"
+title_nl = "Plaats de startknop eronder"
+text = """
+Same move, new name. Facing pins are joined for you, so a part placed straight under another one arrives already wired to it.
+"""
+text_nl = """
+Dezelfde beweging, een nieuwe naam. Pennen die naar elkaar wijzen worden voor je verbonden, dus een onderdeel recht onder een ander komt er al aan vast.
+"""
+how = [
+  "Tap {key:tool.place}, type **pb** and press Enter.",
+  "Click just under the breaker, in line with it. The button reads **-S1** and a wire to **-F1** draws itself.",
+  "Press {key:edit.escape} to put the part down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **pb** en druk op Enter.",
+  "Klik net onder de automaat, in lijn ermee. De knop heet **-S1** en een draad naar **-F1** tekent zichzelf.",
+  "Druk op {key:edit.escape} om het onderdeel los te laten.",
+]
+demo = [
+  { press = "tool.place" },
+  { type = "pb" },
+  { key = "Enter" },
+  { ghost = { symbol = "iec/operators/pushbutton_no", page = "1", x = 100, y = 92 } },
+  { move = { at = { page = "1", x = 100, y = 92 } } },
+  { click = true },
+  { press = "edit.escape" },
+]
+point = { at = { page = "1", x = 100, y = 92 } }
+expect = { all = [
+  { device = { symbol = "iec/operators/pushbutton_no" } },
+  { count = { kind = "wire", page = "1", at_least = 1 } },
+] }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 100, y = 92 } } ]
+
+[[step]]
+id = "name-coil"
+title = "Place the relay coil under the button"
+title_nl = "Plaats de relaisspoel onder de knop"
+text = """
+The coil is the part that does the work: when current flows through it, the relay switches. It closes the branch.
+"""
+text_nl = """
+De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais. Hij sluit de tak af.
+"""
+how = [
+  "Tap {key:tool.place}, type **coil** and press Enter.",
+  "Click just under the button. The coil reads **-K1** and is wired to **-S1**.",
+  "Press {key:edit.escape} to put the part down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **coil** en druk op Enter.",
+  "Klik net onder de knop. De spoel heet **-K1** en zit vast aan **-S1**.",
+  "Druk op {key:edit.escape} om het onderdeel los te laten.",
+]
+demo = [
+  { press = "tool.place" },
+  { type = "coil" },
+  { key = "Enter" },
+  { ghost = { symbol = "iec/coils/relay", page = "1", x = 100, y = 124 } },
+  { move = { at = { page = "1", x = 100, y = 124 } } },
+  { click = true },
+  { press = "edit.escape" },
+]
+point = { at = { page = "1", x = 100, y = 124 } }
+expect = { all = [
+  { device = { symbol = "iec/coils/relay" } },
+  { count = { kind = "wire", page = "1", at_least = 2 } },
+] }
+solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 100, y = 124 } } ]
+
+[[step]]
+id = "open-panel"
+title = "Browse the library when you do not know the name"
+title_nl = "Blader door de bibliotheek als je de naam niet weet"
+text = """
+Under the name field sits the library: your recent parts and favourites on top, groups on the left. One look shows what exists.
+"""
+text_nl = """
+Onder het naamveld staat de bibliotheek: je recente onderdelen en favorieten bovenaan, groepen links. Eén blik laat zien wat er is.
+"""
+how = [
+  "Tap {key:tool.place}. The name field opens with the library under it.",
+  "Find the card “Push button, make contact”, then press {key:edit.escape} and {ui:build_order.next}.",
+]
+how_nl = [
+  "Tik op {key:tool.place}. Het naamveld opent met de bibliotheek eronder.",
+  "Zoek de kaart “Push button, make contact”, druk dan op {key:edit.escape} en {ui:build_order.next}.",
+]
+demo = [
+  { press = "tool.place" },
+  { say = "The library shows what exists.", say_nl = "De bibliotheek toont wat er is." },
+  { wait = 0.8 },
+  { press = "edit.escape" },
+]
+point = { ui = "dock.place" }
+pause = true
+manual = "A looking step: the learner reads the library and presses Next."
+
+[[step]]
+id = "spare-button"
+title = "Pick a spare button from the library"
+title_nl = "Kies een reserveknop uit de bibliotheek"
+text = """
+You can also pick a part by clicking its card, no name needed. The part lands on your pointer.
+"""
+text_nl = """
+Je kunt een onderdeel ook kiezen door op zijn kaart te klikken, zonder naam. Het onderdeel komt aan je aanwijzer.
+"""
+how = [
+  "Tap {key:tool.place} and click the card “Push button, make contact”.",
+  "Click on the empty page to the right of the column, then press {key:edit.escape}.",
+]
+how_nl = [
+  "Tik op {key:tool.place} en klik op de kaart “Push button, make contact”.",
+  "Klik op de lege pagina rechts van de kolom en druk dan op {key:edit.escape}.",
+]
+demo = [
+  { press = "tool.place" },
+  { type = "pb" },
+  { key = "Enter" },
+  { move = { at = { page = "1", x = 160, y = 92 } } },
+  { click = true },
+  { press = "edit.escape" },
+]
+point = { at = { page = "1", x = 160, y = 92 } }
+expect = { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 160, y = 92 } } ]
+
+[[step]]
+id = "undo-spare"
+title = "Take it back with undo"
+title_nl = "Haal hem terug met ongedaan maken"
+text = """
+Everything you do can be undone, one step at a time, so trying something costs nothing.
+"""
+text_nl = """
+Alles wat je doet kan ongedaan worden gemaakt, stap voor stap, dus iets proberen kost niets.
+"""
+how = [
+  "Press {key:edit.undo}. The spare button disappears.",
+]
+how_nl = [
+  "Druk op {key:edit.undo}. De reserveknop verdwijnt.",
+]
+demo = [
+  { press = "edit.undo" },
+  { say = "The spare button disappears.", say_nl = "De reserveknop verdwijnt." },
+]
+point = { ui = "dock.undo" }
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field, turn it before it lands and undo a try.
+Next: draw wires yourself, and choose how they bend.
+"""
+text_nl = """
+Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, er een op het wiel vinden door de toets vast te houden, het draaien voor het landt en een poging ongedaan maken.
+Hierna: zelf draden tekenen en kiezen hoe ze buigen.
+"""
+pause = true

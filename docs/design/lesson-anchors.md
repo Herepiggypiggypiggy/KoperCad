@@ -189,6 +189,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `wheel_opened`
+- `place_opened`
 - `proposal_next`
 - `proposal_accept`
 - `problem_waived`

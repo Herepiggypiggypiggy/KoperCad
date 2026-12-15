@@ -330,11 +330,18 @@ impl NovoApp {
                 }
                 self.project_path = None;
                 self.current_page = None;
+                // A lesson that asked for this example stays open and shows its page.
+                let for_lesson = std::mem::take(&mut self.learn.awaiting_project);
+                self.learn.opening = for_lesson;
                 self.document_replaced();
+                self.learn.opening = false;
                 self.fix_current_page();
                 if let Some(doc) = self.backend.document_mut() {
                     doc.mark_saved();
                     doc.clear_history();
+                }
+                if for_lesson {
+                    self.show_lesson_page();
                 }
                 self.message(Level::Info, job.welcome);
             }

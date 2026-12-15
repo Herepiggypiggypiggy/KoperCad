@@ -5,6 +5,8 @@
 //! The card never takes a key and never blocks input. Words come from the
 //! lesson files and `ui.toml`; nothing a person reads is typed here.
 
+use std::time::Duration;
+
 use eframe::egui;
 use novo_learn::{Demo, Phase, Span, Target, parse_markup};
 use novo_theme::icons;
@@ -67,6 +69,8 @@ pub(in crate::app) struct Card {
     /// What was wrong, for the end of a challenge, and whether "Do it for
     /// me" did the repair.
     pub(in crate::app) explain: String,
+    /// The lesson's one-line summary, shown on the finished card when it has no explanation.
+    pub(in crate::app) summary: String,
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
@@ -194,7 +198,27 @@ impl NovoApp {
             parked_left.then_some(card_rect.max.x + crate::app::panel::MARGIN),
         );
         match action {
-            Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
+            Some(CardAction::Move(Move::Skip)) => {
+                // The card moves on by itself a moment after a tick, so a second click on
+                // Next lands on the next step's Do it for me; it must not solve the step.
+                let does_it = self
+                    .learn
+                    .run
+                    .as_ref()
+                    .and_then(|r| r.step())
+                    .is_some_and(|s| s.manual.is_none() && !s.solve.is_empty());
+                let fresh = does_it
+                    && self
+                        .learn
+                        .step_opened
+                        .as_ref()
+                        .is_some_and(|(_, at)| at.elapsed() < Duration::from_millis(1200));
+                if fresh {
+                    ctx.request_repaint_after(Duration::from_millis(1200));
+                } else {
+                    self.learn_skip(ctx);
+                }
+            }
             Some(CardAction::Move(how)) => self.learn_move(how),
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
@@ -331,6 +355,7 @@ impl NovoApp {
                 why: p.why(lang).to_owned(),
             }),
             explain: lesson.explain(lang).to_owned(),
+            summary: lesson.summary(lang).to_owned(),
             helped: self.learn.helped || !run.skipped().is_empty(),
             next_lessons,
             skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
@@ -384,9 +409,25 @@ impl NovoApp {
         crate::app::learn::suite::progress_bar(ui, card.fraction);
         ui.add_space(4.0);
         if card.finished {
+            // The two buttons sit right under the title, so a pane squeezed by the other
+            // cards never clips them below a long explanation or list of next lessons.
+            ui.horizontal_wrapped(|ui| {
+                let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
+                if novo_theme::widgets::primary_button(ui, &all).clicked() {
+                    action = Some(CardAction::Contents);
+                }
+                let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
+                if ui.button(again).clicked() {
+                    action = Some(CardAction::Restart);
+                }
+            });
+            ui.add_space(2.0);
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
-                crate::app::window_help::mark(ui, &card.words.done_text);
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::Label::new(&card.summary).wrap());
+                    crate::app::window_help::mark(ui, &card.words.done_text);
+                });
             } else {
                 ui.label(
                     egui::RichText::new(if card.helped {
@@ -402,22 +443,14 @@ impl NovoApp {
                 ui.add_space(4.0);
                 ui.weak(&card.words.next_lessons);
                 for (id, title) in &card.next_lessons {
-                    if ui.link(title).clicked() {
+                    if ui
+                        .button(format!("{} {title}", icons::ARROW_RIGHT))
+                        .clicked()
+                    {
                         action = Some(CardAction::Open(id.clone()));
                     }
                 }
             }
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
-                if novo_theme::widgets::primary_button(ui, &all).clicked() {
-                    action = Some(CardAction::Contents);
-                }
-                let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
-                if ui.button(again).clicked() {
-                    action = Some(CardAction::Restart);
-                }
-            });
         } else {
             // The way on sits under the header, so a pane squeezed by the others
             // never hides Back, Show me how and Next below the text.
@@ -453,13 +486,10 @@ impl NovoApp {
                     if novo_theme::widgets::primary_button(ui, &next).clicked() {
                         action = Some(CardAction::Move(Move::Next));
                     }
-                } else if ui
-                    .button(if card.skip_does_it {
-                        format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                    } else {
-                        format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                    })
-                    .clicked()
+                } else if !card.skip_does_it
+                    && ui
+                        .button(format!("{} {}", icons::SKIP_FORWARD, card.words.skip))
+                        .clicked()
                 {
                     action = Some(CardAction::Move(Move::Skip));
                 }
@@ -558,15 +588,29 @@ impl NovoApp {
                         action = Some(CardAction::CancelRestart);
                     }
                 });
-            } else if ui
-                .small_button(format!(
-                    "{} {}",
-                    icons::ARROW_COUNTER_CLOCKWISE,
-                    card.words.restart
-                ))
-                .clicked()
-            {
-                action = Some(CardAction::Restart);
+            } else {
+                ui.horizontal(|ui| {
+                    // Do it for me never takes the place of Next, which moves on by itself a
+                    // moment after a tick: it lives down here, away from the way on.
+                    if card.skip_does_it
+                        && !card.can_next
+                        && ui
+                            .small_button(format!("{} {}", icons::MAGIC_WAND, card.words.do_it))
+                            .clicked()
+                    {
+                        action = Some(CardAction::Move(Move::Skip));
+                    }
+                    if ui
+                        .small_button(format!(
+                            "{} {}",
+                            icons::ARROW_COUNTER_CLOCKWISE,
+                            card.words.restart
+                        ))
+                        .clicked()
+                    {
+                        action = Some(CardAction::Restart);
+                    }
+                });
             }
         }
         if card.viewing_finished {

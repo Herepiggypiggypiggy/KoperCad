@@ -1,0 +1,113 @@
+@title Lesson walk: first-control
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Draw it yourself
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-breaker
+check_layout
+key q
+wait 12
+text mcb
+wait 8
+key Enter
+wait 14
+click_sheet 80 40
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text pbnc
+wait 8
+key Enter
+wait 14
+click_sheet 80 72
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text pb
+wait 8
+key Enter
+wait 14
+click_sheet 80 104
+wait 14
+key Escape
+wait 14
+key q
+wait 12
+text coil
+wait 8
+key Enter
+wait 14
+click_sheet 80 136
+wait 14
+key Escape
+wait 20
+shot 03-hold-contact
+check_layout
+key q
+wait 12
+text no K1
+wait 8
+key Enter
+wait 14
+click_sheet 96 104
+wait 14
+key Escape
+wait 20
+shot 04-hold-top
+check_layout
+drag_pin -K1:13 -S2:13 12
+wait 20
+shot 05-hold-bottom
+check_layout
+drag_pin -K1:14 -K1:A1 12
+wait 20
+shot 06-supply
+check_layout
+key q
+wait 12
+text feed
+wait 8
+key Enter
+wait 14
+click_sheet 80 28
+wait 14
+key Escape
+wait 20
+shot 06b-supply-n
+key q
+wait 12
+text feed
+wait 8
+key Enter
+wait 14
+click_sheet 80 144
+wait 14
+key Escape
+wait 20
+shot 07-live
+check_layout
+key shift+l
+wait 30
+shot 08-prove
+check_layout
+click_text "Hold to press" #2
+wait 20
+shot 09-pressed
+check_layout
+wait 20
+shot 10-held
+check_layout
+click_text "Next"
+wait 20
+shot 11-end
+check_layout
