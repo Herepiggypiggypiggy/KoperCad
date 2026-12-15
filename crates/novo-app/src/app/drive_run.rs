@@ -804,7 +804,23 @@ pub(super) fn travel_detail(module: &TravelModule) -> String {
     text
 }
 
-/// Badges on the motors of the axes, on the page shown.
+/// Where the badge under a motor goes: centred below the body, kept inside the canvas so a motor
+/// near the page edge does not cut it off (the box's 6 and 3 point margins included).
+pub(super) fn badge_pos(
+    canvas: egui::Rect,
+    centre: egui::Pos2,
+    r: f32,
+    size: egui::Vec2,
+) -> egui::Pos2 {
+    let pos = centre + egui::vec2(-size.x / 2.0, r * 3.0 + 6.0);
+    let (lo, hi) = (
+        canvas.left() + 6.0 + 2.0,
+        canvas.right() - size.x - 6.0 - 2.0,
+    );
+    let x = if lo <= hi { pos.x.clamp(lo, hi) } else { lo };
+    egui::pos2(x, pos.y)
+}
+
 /// Width of the device tag column in the Drive run window's rows.
 const ROW_TAG_WIDTH: f32 = 110.0;
 
@@ -879,7 +895,7 @@ pub(super) fn paint_badges(
                 egui::FontId::proportional(12.0),
                 palette.text_strong,
             );
-            let pos = centre + egui::vec2(-galley.size().x / 2.0, r * 3.0 + 6.0);
+            let pos = badge_pos(canvas, centre, r, galley.size());
             let rect = egui::Rect::from_min_size(pos, galley.size()).expand2(egui::vec2(6.0, 3.0));
             painter.rect_filled(rect, 4.0, palette.raised);
             painter.rect_stroke(
@@ -2365,5 +2381,28 @@ mod tests {
         let (modules, _) = axes_of(doc.project());
         assert_eq!(modules.len(), 1);
         assert_eq!(modules[0].position_m(), 0.0);
+    }
+
+    #[test]
+    fn a_badge_of_a_motor_at_the_page_edge_stays_on_the_canvas() {
+        let canvas = egui::Rect::from_min_max(egui::pos2(100.0, 50.0), egui::pos2(900.0, 700.0));
+        let size = egui::vec2(180.0, 14.0);
+        // Centred under a motor in the middle: unchanged.
+        let mid = badge_pos(canvas, egui::pos2(500.0, 300.0), 20.0, size);
+        assert_eq!(mid.x, 500.0 - 90.0);
+        // A motor at the left edge: the box (6 points of margin each side) starts inside.
+        let left = badge_pos(canvas, egui::pos2(110.0, 300.0), 20.0, size);
+        assert!(left.x - 6.0 >= canvas.left(), "{left:?}");
+        // A motor at the right edge.
+        let right = badge_pos(canvas, egui::pos2(895.0, 300.0), 20.0, size);
+        assert!(right.x + size.x + 6.0 <= canvas.right(), "{right:?}");
+        // A badge wider than the canvas starts at the left edge instead of panicking.
+        let wide = badge_pos(
+            canvas,
+            egui::pos2(500.0, 300.0),
+            20.0,
+            egui::vec2(2000.0, 14.0),
+        );
+        assert!(wide.x - 6.0 >= canvas.left(), "{wide:?}");
     }
 }
