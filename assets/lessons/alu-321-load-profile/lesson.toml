@@ -1,0 +1,138 @@
+# ALU-321 lesson 2. The hours and powers are invented for the lesson; the arithmetic is checked by a claims test.
+format = 1
+id = "alu-321-load-profile"
+version = 1
+status = "early"
+title = "The profile decides, not the plate"
+title_nl = "Het profiel beslist, niet het plaatje"
+summary = "Add up a year of a pump from its load profile, and see why sizing looks at the worst hour while energy looks at all of them."
+summary_nl = "Tel een jaar van een pomp op uit zijn belastingprofiel en zie waarom dimensioneren naar het slechtste uur kijkt en energie naar alle uren."
+track = "outputs"
+order = 3211
+level = "advanced"
+minutes = 8
+topics = ["energy", "load profile", "calculations"]
+needs = ["alu-321-plate-to-kwh"]
+next = ["alu-321-drive-savings"]
+project = "@example:pump-station"
+page = "Pump drives"
+
+[[step]]
+id = "why"
+title = "Few pumps run flat out all day"
+title_nl = "Weinig pompen draaien de hele dag vol"
+text = """
+A load profile says how many hours a load spends at each power. Energy is the sum over the profile: power times hours for each row.
+The numbers below are made up for the lesson. The way of counting is the point.
+"""
+text_nl = """
+Een belastingprofiel zegt hoeveel uur een belasting op elk vermogen doorbrengt. Energie is de som over het profiel: vermogen maal uren voor elke rij.
+De getallen hieronder zijn voor de les verzonnen. Het gaat om de manier van tellen.
+"""
+
+[[step]]
+id = "profile"
+title = "Predict the energy of the profile"
+title_nl = "Voorspel de energie van het profiel"
+text = """
+Pump -M1 over a year of 8 760 hours: 1 000 hours at 2.54 kW, 2 000 hours at 1.8 kW, 1 000 hours at 1.2 kW, and stopped for the other 4 760 hours.
+How many kWh does the supply deliver in the year?
+"""
+text_nl = """
+Pomp -M1 over een jaar van 8 760 uur: 1 000 uur op 2,54 kW, 2 000 uur op 1,8 kW, 1 000 uur op 1,2 kW en stil de overige 4 760 uur.
+Hoeveel kWh levert de voeding in dat jaar?
+"""
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "About 22 250 kWh",
+  "About 5 300 kWh",
+  "About 7 340 kWh",
+  "About 4 740 kWh",
+]
+options_nl = [
+  "Ongeveer 22 250 kWh",
+  "Ongeveer 5 300 kWh",
+  "Ongeveer 7 340 kWh",
+  "Ongeveer 4 740 kWh",
+]
+answer = 2
+why = "1 000 times 2.54 is 2 540, 2 000 times 1.8 is 3 600 and 1 000 times 1.2 is 1 200. Together 7 340 kWh. The stopped hours add nothing. At full power all year it would be 22 250 kWh."
+why_nl = "1 000 maal 2,54 is 2 540, 2 000 maal 1,8 is 3 600 en 1 000 maal 1,2 is 1 200. Samen 7 340 kWh. De stilstaande uren tellen niet mee. Op volle kracht het hele jaar zou het 22 250 kWh zijn."
+
+[[step]]
+id = "average"
+title = "Average power against the plate"
+title_nl = "Gemiddeld vermogen tegenover het plaatje"
+text = "7 340 kWh over 8 760 hours is an average of about 0.84 kW, while the plate says 2.2 kW. Which of the two should the cable and the breaker be chosen for?"
+text_nl = "7 340 kWh over 8 760 uur is gemiddeld ongeveer 0,84 kW, terwijl het plaatje 2,2 kW zegt. Voor welke van de twee kies je de kabel en de automaat?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The average, it is what the pump really uses",
+  "The worst hour, it is the most the circuit must carry",
+  "Half of the plate, a compromise",
+  "Whichever is cheaper",
+]
+options_nl = [
+  "Het gemiddelde, dat gebruikt de pomp echt",
+  "Het slechtste uur, dat is het meeste wat de groep moet dragen",
+  "De helft van het plaatje, een compromis",
+  "Wat het goedkoopst is",
+]
+answer = 1
+why = "A cable heats and a breaker trips by current at the moment it flows. Sizing is about the worst hour, energy is about all hours. They answer different questions and use different numbers from the same motor."
+why_nl = "Een kabel warmt op en een automaat valt uit door de stroom op het moment dat hij loopt. Dimensioneren gaat over het slechtste uur, energie over alle uren. Het zijn andere vragen met andere getallen van dezelfde motor."
+
+[[step]]
+id = "open-calculations"
+title = "Open the Calculations"
+title_nl = "Open de berekeningen"
+text = "The Calculations window sizes cables and breakers. Open it. The next step reads it."
+text_nl = "Het venster Calculations dimensioneert kabels en automaten. Open het. De volgende stap leest het."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "read-calculations"
+title = "Currents, not hours"
+title_nl = "Stromen, geen uren"
+text = "Each circuit asks for a rated current and a cable length. There is no row for hours or for a profile. The window judges the worst case, which is the right question for protection."
+text_nl = "Elke groep vraagt om een nominale stroom en een kabellengte. Er is geen rij voor uren of voor een profiel. Het venster oordeelt over het slechtste geval, de goede vraag voor beveiliging."
+manual = "A looking step: the missing profile row is read off the window"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can add up a year from a profile and say why sizing and energy use different numbers.
+KoperCAD does not hold a profile per load yet, so the sum stays in a spreadsheet; a profile per load and an energy figure per page are specified for the app lane. Next: what a drive does to a profile like this.
+"""
+text_nl = """
+Je kunt een jaar optellen uit een profiel en uitleggen waarom dimensioneren en energie andere getallen gebruiken.
+KoperCAD kent nog geen profiel per belasting, dus de som blijft in een spreadsheet; een profiel per belasting en een energiegetal per pagina zijn gespecificeerd voor de app-lane. Hierna: wat een frequentieregelaar met zo'n profiel doet.
+"""

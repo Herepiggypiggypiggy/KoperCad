@@ -1,0 +1,31 @@
+@title Learn card keeps its minimum height when the Inspector and Heat open beside it (1920)
+@area Learn
+@sizes 1920x1080
+# A running lesson's card is pinned in the right pane stack: it keeps at least 300 points (60 % of a short slot) and the other panes fold up or shrink first. Esc opens the Inspector, the palette opens Heat; the card stays tall enough for its buttons (the dump says "pinned ok", never "pinned SHORT").
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text cooler layout
+wait 6
+click_text "Cooler places for hot devices: cooler layout"
+wait 40
+shot 01-lesson
+check_layout
+expect_scene "pinned ok"
+key Escape
+wait 6
+shot 02-inspector-open
+check_layout
+expect_scene_not "pinned SHORT"
+expect "Next"
+key ctrl+k
+wait 4
+text heat
+wait 6
+key Enter
+wait 20
+shot 03-heat-open
+check_layout
+expect_scene_not "pinned SHORT"
+expect_scene "pinned ok"

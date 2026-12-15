@@ -92,30 +92,6 @@ impl NovoApp {
         );
     }
 
-    /// Opens a shipped example by its gallery id (`kopercad-cli example list`), the way a lesson
-    /// with `project = "@example:<id>"` asks for it. `false` when the id is not a shipped example.
-    pub(in crate::app) fn open_gallery_example(&mut self, id: &str) -> bool {
-        match id {
-            "motor-starter" => self.open_example(),
-            "roller-door" => self.open_door_example(),
-            "hoist-basic" => self.open_hoist_basic_example(),
-            "motor-starter-live" => self.open_live_demo_example(),
-            "pump-station" => self.open_pump_example(),
-            "conveyor-line" => self.open_conveyor_example(),
-            "bottle-filling-line" => self.open_filling_example(),
-            "ventilation-unit" => self.open_ventilation_example(),
-            "water-treatment-plant" => self.open_water_example(),
-            "production-hall-mcc" => self.open_hall_example(),
-            "plc-cabinet" => self.open_plc_example(),
-            "motor-control-centre" => self.open_mcc_example(),
-            "site-plant" => self.open_site_example(),
-            "process-site" => self.open_process_site_example(),
-            "emc" => self.open_emc_example(),
-            _ => return false,
-        }
-        true
-    }
-
     /// The roller door example (small): reversing starter, limit switches, cabinet.
     pub(super) fn open_door_example(&mut self) {
         self.open_built_example(

@@ -1175,11 +1175,34 @@ pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
 
 /// Scrolls a button a lesson points at into view, once, so the ring and the
 /// replayed click do not land on a control the panel's scroll area clips.
-fn reveal_when_pointed(state: &mut HeatState, id: &'static str, response: &egui::Response) {
-    if state.reveal == Some(id) {
+fn reveal_when_pointed(
+    state: &mut HeatState,
+    ui: &egui::Ui,
+    id: &'static str,
+    response: &egui::Response,
+) {
+    if state.reveal != Some(id) {
+        return;
+    }
+    // The panel's layout keeps changing for a while (a result lands, sections
+    // fold and animate), so one scroll lands a row off. Keep bringing the
+    // button into view until it has stayed fully visible for a while, and give
+    // up after a few hundred frames so it never fights the person's scrolling.
+    let ctx = &response.ctx;
+    let key = egui::Id::new(("heat_reveal", id));
+    let (stable, tries): (u32, u32) = ctx.data(|d| d.get_temp(key)).unwrap_or((0, 0));
+    let visible = ui.clip_rect().contains_rect(response.rect);
+    let stable = if visible { stable + 1 } else { 0 };
+    if stable >= 30 || tries >= 600 {
         state.reveal = None;
+        ctx.data_mut(|d| d.remove::<(u32, u32)>(key));
+        return;
+    }
+    ctx.data_mut(|d| d.insert_temp(key, (stable, tries + 1)));
+    if !visible {
         response.scroll_to_me(Some(egui::Align::Center));
     }
+    ctx.request_repaint();
 }
 
 fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Part) {
@@ -1276,7 +1299,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 .button("Simulate")
                 .on_hover_text("Simulate the heat and airflow of this cabinet");
             super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
-            reveal_when_pointed(state, "heat.simulate", &simulate);
+            reveal_when_pointed(state, ui, "heat.simulate", &simulate);
             if simulate.clicked() {
                 state.request_run();
             }
@@ -1293,7 +1316,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling advice button",
                 &advice,
             );
-            reveal_when_pointed(state, "heat.cooling_advice", &advice);
+            reveal_when_pointed(state, ui, "heat.cooling_advice", &advice);
             if advice.clicked() {
                 state.advice.request();
             }
@@ -1308,7 +1331,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooler layout button",
                 &cooler,
             );
-            reveal_when_pointed(state, "heat.cooler_layout", &cooler);
+            reveal_when_pointed(state, ui, "heat.cooler_layout", &cooler);
             if cooler.clicked() {
                 state.layout.request();
             }
@@ -1323,7 +1346,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling what-if button",
                 &whatif,
             );
-            reveal_when_pointed(state, "heat.cooling_whatif", &whatif);
+            reveal_when_pointed(state, ui, "heat.cooling_whatif", &whatif);
             if whatif.clicked() {
                 state.advice.close();
                 state.whatif.request();
@@ -3280,7 +3303,10 @@ mod tests {
         assert!(lesson.contains("Where each device's heat goes"));
         assert!(verdict.contains("Where each device's heat goes"));
         assert!(lesson.contains("Plate by U1"));
-        assert_eq!(format!("Plate by {}  {:.0} °C", "U1", 131.0), "Plate by U1  131 °C");
+        assert_eq!(
+            format!("Plate by {}  {:.0} °C", "U1", 131.0),
+            "Plate by U1  131 °C"
+        );
         assert!(!lesson.contains("Preview model from the part losses"));
     }
 
