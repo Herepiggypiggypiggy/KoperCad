@@ -815,7 +815,6 @@ impl NovoApp {
                 g.trolley_m = g.trolley_m.clamp(0.0, trolley_end);
                 let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
                 let model_on = g.model.shown() && !unit;
-                {
                 ui.horizontal_wrapped(|ui| {
                     if let Some(j) = g.jib.as_mut() {
                         ui.label("Slew driven by");
@@ -832,14 +831,6 @@ impl NovoApp {
                         axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
                         ui.label("Trolley driven by");
                         axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
-                    }
-                    if g.jib.is_none() && (g.bridge_axis.is_some() || g.trolley_axis.is_some()) {
-                        let deg = |r: f32| r.to_degrees();
-                        ui.weak(format!(
-                            "Swing {:+.1}\u{b0} along the runway, {:+.1}\u{b0} across",
-                            deg(travel.swing_rad[0]),
-                            deg(travel.swing_rad[1])
-                        ));
                     }
                 });
                 if axes.is_empty() {
@@ -861,26 +852,36 @@ impl NovoApp {
                     }
                 }
                 let slew_axis = g.jib.as_ref().and_then(|j| j.slew_axis.clone());
-                for status in [
-                    g.bridge_axis.as_deref(),
-                    g.trolley_axis.as_deref(),
-                    slew_axis.as_deref(),
-                ]
-                .into_iter()
-                    .flatten()
-                    .filter_map(axis_status)
-                {
-                    ui.weak(status);
+                // Every line that comes and goes with the run (the hook line, the axis states, the
+                // ends reached, the swing) stands in one block of fixed height, one row each, cut
+                // at the window edge: a line appearing at an end stop must not push the picture
+                // down or widen the window.
+                let mut rows: Vec<(String, bool)> = Vec::new();
+                match &line {
+                    Some(text) => rows.push((text.clone(), false)),
+                    None if running => rows.push(("This run has no hoist.".into(), false)),
+                    None => {}
                 }
-                for (at_end, what) in [
+                let ends: Vec<&str> = [
                     (travel.bridge_at_end, "bridge"),
                     (travel.trolley_at_end, "trolley"),
-                ] {
-                    if at_end {
-                        ui.colored_label(
-                            crate::theme::ui_palette().warning,
-                            format!("\u{2022} The {what} is at the end of the picture"),
-                        );
+                ]
+                .into_iter()
+                .filter_map(|(at_end, what)| at_end.then_some(what))
+                .collect();
+                if !ends.is_empty() {
+                    rows.push((
+                        format!(
+                            "\u{2022} The {} at the end of the picture",
+                            if ends.len() == 2 {
+                                "bridge and the trolley are".to_string()
+                            } else {
+                                format!("{} is", ends[0])
+                            }
+                        ),
+                        true,
+                    ));
+                    for what in &ends {
                         super::window_help::add(
                             ui.ctx(),
                             format!(
@@ -890,32 +891,59 @@ impl NovoApp {
                     }
                 }
                 if outside > 0 {
-                    ui.weak(format!("\u{2022} {outside} end limit(s) not drawn"));
+                    rows.push((format!("\u{2022} {outside} end limit(s) not drawn"), false));
                     super::window_help::add(
                         ui.ctx(),
                         format!("{outside} end limit(s) lie outside the picture and are not drawn."),
                     );
                 }
+                for status in [
+                    g.bridge_axis.as_deref(),
+                    g.trolley_axis.as_deref(),
+                    slew_axis.as_deref(),
+                ]
+                .into_iter()
+                .flatten()
+                .filter_map(axis_status)
+                {
+                    rows.push((status, false));
                 }
-                match &line {
-                    Some(text) => {
-                        ui.label(text);
+                if g.jib.is_none() && (g.bridge_axis.is_some() || g.trolley_axis.is_some()) {
+                    let deg = |r: f32| r.to_degrees();
+                    rows.push((
+                        format!(
+                            "Swing {:+.1}\u{b0} along the runway, {:+.1}\u{b0} across",
+                            deg(travel.swing_rad[0]),
+                            deg(travel.swing_rad[1])
+                        ),
+                        false,
+                    ));
+                }
+                let slots = 3usize;
+                let row_h = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
+                ui.allocate_ui(egui::vec2(ui.available_width(), row_h * slots as f32), |ui| {
+                    ui.set_min_height(row_h * slots as f32);
+                    ui.set_max_height(row_h * slots as f32);
+                    for (text, warn) in rows.into_iter().take(slots) {
+                        let rich = if warn {
+                            egui::RichText::new(text).color(crate::theme::ui_palette().warning)
+                        } else {
+                            egui::RichText::new(text)
+                        };
+                        ui.add(egui::Label::new(rich).truncate());
                     }
-                    None if running => {
-                        ui.weak("This run has no hoist.");
-                    }
-                    None => {
-                        ui.horizontal(|ui| {
-                            ui.weak("No run");
-                            if ui.button("Hoist run").clicked() {
-                                start = true;
-                            }
-                        });
-                        super::window_help::add(
-                            ui.ctx(),
-                            "No run: the hook stands at its start. Press Start in Hoist run.",
-                        );
-                    }
+                });
+                if line.is_none() && !running {
+                    ui.horizontal(|ui| {
+                        ui.weak("No run");
+                        if ui.button("Hoist run").clicked() {
+                            start = true;
+                        }
+                    });
+                    super::window_help::add(
+                        ui.ctx(),
+                        "No run: the hook stands at its start. Press Start in Hoist run.",
+                    );
                 }
                 let state = CraneState {
                     user: g.model.motion().and_then(|m| m.unit.cloned()),
