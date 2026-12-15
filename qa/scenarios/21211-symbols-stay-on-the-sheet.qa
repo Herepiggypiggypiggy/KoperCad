@@ -9,7 +9,7 @@ text lamp
 key Return
 click 600 300
 wait 10
-click 1000 640
+click 1000 615
 wait 10
 expect "It would lie on the title block"
 shot title-block

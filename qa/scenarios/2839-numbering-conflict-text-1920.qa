@@ -17,6 +17,8 @@ click_text Place Button
 wait 5
 click 500 300
 wait 20
+click 1000 200
+wait 6
 key ctrl+k
 text "wire numbering"
 wait 5
@@ -24,7 +26,7 @@ key Enter
 wait 10
 click_text "Scheme and mode"
 wait 5
-click 1690 176
+click 1662 176
 wait 3
 text W
 wait 5
