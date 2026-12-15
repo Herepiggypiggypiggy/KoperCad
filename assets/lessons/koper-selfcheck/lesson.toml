@@ -1,0 +1,126 @@
+# Koper self-check: unhinted, scored as a plain list of the gates met (kind selfcheck). Two planted faults to
+# find and repair in the live circuit, a design review to score, and a question on what an estimate is.
+# The gates listed in **grade** are the ones the clean motor starter meets today (measured by
+# claims_kop410_tests); a clean project meets them at the start, so the work that is graded is in the steps.
+# Skip never passes it. No norm is quoted (W37). No curly braces in text except real markup.
+format = 1
+id = "koper-selfcheck"
+version = 1
+status = "draft"
+kind = "selfcheck"
+grade = ["safety", "heat"]
+title = "Koper self-check"
+title_nl = "Zelftoets Koper"
+summary = "No hints: repair two faults hidden in a live motor starter, score a design review, and say what the heat gate does and does not prove."
+summary_nl = "Zonder hints: herstel twee fouten in een live motorstarter, scoor een ontwerpreview en zeg wat de warmtepoort wel en niet bewijst."
+track = "koper"
+order = 4910
+level = "advanced"
+minutes = 20
+topics = ["thesis", "koper"]
+needs = ["koper-thesis"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Live view on"
+title_nl = "Live-weergave aan"
+text = """
+Switch the live view on. From here on you are given no hints.
+"""
+text_nl = """
+Zet de live-weergave aan. Vanaf hier krijg je geen hints meer.
+"""
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says the starter is wrong and cannot say how. More than one thing is wrong, and you will not be told where. Find it the way you would on site.
+"""
+text_nl = """
+De bediener zegt dat de starter niet goed is en kan niet zeggen hoe. Er is meer dan één ding mis en je hoort niet waar. Zoek het zoals je dat ter plaatse zou doen.
+"""
+plant = [ { defect = "conductor_open", at = "-K1:A1" }, { defect = "conductor_open", at = "-F1:4" } ]
+
+[[step]]
+id = "repair"
+title = "Repair everything"
+title_nl = "Herstel alles"
+text = """
+Repair everything you find. The step ticks when nothing is left to repair.
+"""
+text_nl = """
+Herstel alles wat je vindt. De stap vinkt af als er niets meer te herstellen is.
+"""
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove it runs"
+title_nl = "Bewijs dat hij draait"
+text = """
+Start the motor the way an operator would, and show that the contactor holds.
+"""
+text_nl = """
+Start de motor zoals een bediener dat doet en toon dat de contactor vasthoudt.
+"""
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "review"
+title = "Review a flawed project"
+title_nl = "Review een project met fouten"
+text = """
+Open the Design review window, open the flawed Ventilation unit, and file findings until you score 60 or more. Each false finding costs 10.
+"""
+text_nl = """
+Open het venster Design review, open de ventilatie-unit met fouten en dien bevindingen in tot je 60 of meer scoort. Elke foute bevinding kost 10.
+"""
+expect = { review = { example = "ventilation-unit", score = 60 } }
+manual = "findings are typed into the review window; the engine reads the score from it, and Skip never passes it"
+
+[[step]]
+id = "estimate"
+title = "What the heat gate proves"
+title_nl = "Wat de warmtepoort bewijst"
+text = """
+The heat gate says met. What does that tell you?
+"""
+text_nl = """
+De warmtepoort zegt gehaald. Wat vertelt dat je?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The cabinet will stay inside its limits in the field",
+  "Every device with a limit stays inside it in the program's steady estimate, which is not a measurement",
+  "The cooling is correct and needs no check on site",
+]
+options_nl = [
+  "De kast blijft in het veld binnen zijn grenzen",
+  "Elk apparaat met een grens blijft erbinnen in de stationaire schatting van het programma, en dat is geen meting",
+  "De koeling is juist en hoeft ter plaatse niet gecontroleerd te worden",
+]
+answer = 1
+why = "The gate runs the steady heat estimate and wants every device that has a limit to keep a margin of zero or more, with at least one device that has a limit. It is an estimate and says so everywhere in the program. It is a reason to go on, not a reason to stop checking."
+why_nl = "De poort draait de stationaire warmteschatting en wil dat elk apparaat met een grens een marge van nul of meer houdt, met minstens één apparaat dat een grens heeft. Het is een schatting en het programma zegt dat overal. Het is een reden om door te gaan, geen reden om te stoppen met controleren."
+
+[[step]]
+id = "done"
+title = "The self-check is done"
+title_nl = "De zelftoets is klaar"
+text = """
+You found and repaired two faults without being told where, scored a review, and said what an estimate is worth. The Programme page lists the gates met and the ones missed.
+"""
+text_nl = """
+Je vond en herstelde twee fouten zonder te horen waar, scoorde een review en zei wat een schatting waard is. De Programme-pagina toont de gehaalde en de gemiste poorten.
+"""

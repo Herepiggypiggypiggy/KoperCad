@@ -304,6 +304,8 @@ entry_nl = "Aluminium afgerond."
 exit = "The thesis project, judged by the engine and a design review."
 exit_nl = "Het afstudeerproject, beoordeeld door de engine en een ontwerpreview."
 requires = "aluminium"
+capstone = "koper-thesis"
+selfcheck = ["koper-selfcheck"]
 
 [[programme.course]]
 code = "KOP-401"
@@ -359,3 +361,4 @@ title_nl = "Bouw je eigen gereedschap"
 code = "KOP-410"
 title = "Teach it"
 title_nl = "Leer het door"
+path = "kop-410"

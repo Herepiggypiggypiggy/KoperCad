@@ -1,0 +1,290 @@
+# KOP-410 Teach it, lesson 1 (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W1-W37).
+# Facts come from the lesson engine and CLI of this build: crates/novo-learn, assets/lessons/README.md,
+# **kopercad-cli lesson new|steps|lint|preview**. No norm is quoted (W37).
+format = 1
+id = "kop410-write-a-lesson"
+version = 1
+status = "draft"
+title = "Write a lesson"
+title_nl = "Schrijf een les"
+summary = "Start a lesson from the skeleton, write one honest action step with its check and its scripted answer, give it Dutch twins and see it in the Learn window."
+summary_nl = "Begin een les met het skelet, schrijf één eerlijke actiestap met zijn controle en zijn gescripte antwoord, geef hem Nederlandse tegenhangers en zie hem in het Learn-venster."
+track = "koper"
+order = 4100
+level = "advanced"
+minutes = 25
+topics = ["teaching", "koper"]
+next = ["kop410-pass-the-gates"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A lesson is a folder with one text file"
+title_nl = "Een les is een map met één tekstbestand"
+text = """
+Every lesson you did was written by a person in a text file. In this lesson you write a short one that teaches a single command. You work in a text editor and a terminal, and the lesson card waits here.
+"""
+text_nl = """
+Elke les die je deed is door iemand in een tekstbestand geschreven. In deze les schrijf je een korte les die één opdracht leert. Je werkt in een teksteditor en een terminal, en de lessenkaart wacht hier.
+"""
+
+[[step]]
+id = "folder"
+title = "Where your lesson lives"
+title_nl = "Waar je les staat"
+text = """
+KoperCAD reads your lessons from one folder per lesson, without admin rights. A folder name that KoperCAD already ships is ignored. Your folder cannot add a track, so name one that exists.
+"""
+text_nl = """
+KoperCAD leest je lessen uit één map per les, zonder beheerdersrechten. Een mapnaam die KoperCAD al meelevert wordt genegeerd. Je map kan geen leerlijn toevoegen, dus noem er een die bestaat.
+"""
+how = [
+  "Make the folder **%APPDATA%\\KoperCAD\\lessons** if it is not there yet.",
+  "Each lesson is a folder inside it with its own **lesson.toml**.",
+]
+how_nl = [
+  "Maak de map **%APPDATA%\\KoperCAD\\lessons** aan als hij er nog niet is.",
+  "Elke les is een map daarin met een eigen **lesson.toml**.",
+]
+hints = [
+  "Type the path into the Explorer address bar to get there.",
+]
+hints_nl = [
+  "Typ het pad in de adresbalk van Verkenner om erheen te gaan.",
+]
+manual = "a folder on the learner's disk; the lesson window cannot see it until Reload"
+
+[[step]]
+id = "skeleton"
+title = "Start from the skeleton"
+title_nl = "Begin met het skelet"
+text = """
+The command writes a draft with every field you need and TODO in each. It never overwrites an existing folder. The skeleton names a finished.json that does not exist: delete that line, or the lint reports an error.
+"""
+text_nl = """
+De opdracht schrijft een concept met elk veld dat je nodig hebt en TODO erin. Hij overschrijft nooit een bestaande map. Het skelet noemt een finished.json die niet bestaat: verwijder die regel, anders meldt de lint een fout.
+"""
+how = [
+  "Open a terminal in that folder and run **kopercad-cli lesson new live-first --track koper --example motor-starter --dir .**.",
+  "Open the new **lesson.toml** in a text editor and delete the **finished = ...** line.",
+]
+how_nl = [
+  "Open een terminal in die map en voer **kopercad-cli lesson new live-first --track koper --example motor-starter --dir .** uit.",
+  "Open de nieuwe **lesson.toml** in een teksteditor en verwijder de regel **finished = ...**.",
+]
+hints = [
+  "The folder name is the lesson id: lowercase letters, digits and hyphens.",
+]
+hints_nl = [
+  "De mapnaam is het les-id: kleine letters, cijfers en koppeltekens.",
+]
+manual = "runs in a terminal and edits a file; the program cannot see either"
+
+[[step]]
+id = "split"
+title = "One action per step"
+title_nl = "Eén handeling per stap"
+text = """
+A draft step reads: place the push button, the contactor and the coil. A wrong ring or a missed part blocks the whole step. How many steps should it be?
+"""
+text_nl = """
+Een conceptstap luidt: plaats de drukknop, de contactor en de spoel. Een verkeerde ring of een gemist onderdeel blokkeert de hele stap. Hoeveel stappen moeten het zijn?
+"""
+how = ["Pick the number of steps."]
+how_nl = ["Kies het aantal stappen."]
+hints = ["Count the parts the learner has to put down."]
+hints_nl = ["Tel de onderdelen die de leerling moet neerzetten."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "One step, with a longer text",
+  "Two steps: parts, then wires",
+  "Three steps, one part each, each with its own ring",
+]
+options_nl = [
+  "Eén stap, met een langere tekst",
+  "Twee stappen: onderdelen, dan draden",
+  "Drie stappen, elk één onderdeel met een eigen ring",
+]
+answer = 2
+why = "One action each. The card then shows one ring and one sentence, a learner who misses sees which part went wrong, and the check can tick on exactly that part. Longer text pushes the buttons off the card at 1366 by 768."
+why_nl = "Eén handeling per stap. De kaart toont dan één ring en één zin, een leerling die mist ziet welk onderdeel fout ging, en de controle kan precies op dat onderdeel afvinken. Langere tekst duwt de knoppen van de kaart bij 1366 bij 768."
+
+[[step]]
+id = "fields"
+title = "Fill in the fields"
+title_nl = "Vul de velden in"
+text = """
+Replace every TODO. Keep each step text to about three lines, and name a control with the ui markup and a key with the key markup, never in bold. The last step says what the learner can do now.
+"""
+text_nl = """
+Vervang elke TODO. Houd elke staptekst op ongeveer drie regels en noem een bedieningselement met de ui-markering en een toets met de key-markering, nooit vet. De laatste stap zegt wat de leerling nu kan.
+"""
+how = [
+  "Make the lesson teach one command, for example switching the live view on with {key:sim.live}.",
+  "Give the lesson a **summary** of one real sentence: the done card shows it.",
+]
+how_nl = [
+  "Laat de les één opdracht leren, bijvoorbeeld de live-weergave aanzetten met {key:sim.live}.",
+  "Geef de les een **summary** van één echte zin: de afrondkaart toont hem.",
+]
+hints = [
+  "Read a finished lesson of the Koper track for the shape of a good step.",
+]
+hints_nl = [
+  "Lees een afgeronde les uit de leerlijn Koper voor de vorm van een goede stap.",
+]
+manual = "writing in a text editor; the lint and the quality check read the result in a later lesson"
+
+[[step]]
+id = "honest"
+title = "A tick must be honest"
+title_nl = "Een vinkje moet eerlijk zijn"
+text = """
+Your step says: switch the live view on. A learner opens the lesson with the live view already on. Which check keeps the step honest?
+"""
+text_nl = """
+Je stap zegt: zet de live-weergave aan. Een leerling opent de les met de live-weergave al aan. Welke controle houdt de stap eerlijk?
+"""
+how = ["Pick the check."]
+how_nl = ["Kies de controle."]
+hints = ["A tick is honest when the step is not ticked as it opens."]
+hints_nl = ["Een vinkje is eerlijk als de stap bij het openen nog niet is afgevinkt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "An expect on the state live view is on, which ticks while it is on",
+  "An expect on the command sim.live, which ticks on a press after the step opened",
+  "No check at all, so the learner always sees Next",
+]
+options_nl = [
+  "Een expect op de toestand live-weergave aan, die afvinkt zolang hij aan staat",
+  "Een expect op de opdracht sim.live, die afvinkt bij een druk nadat de stap openging",
+  "Helemaal geen controle, zodat de leerling altijd Next ziet",
+]
+answer = 1
+why = "A state check holds as soon as the state is true, so with the live view already on the step ticks the moment it opens and the learner did nothing. A command check only counts what happens after the step opened. Test every expect on a state that is already true."
+why_nl = "Een toestandscontrole geldt zodra de toestand waar is, dus met de live-weergave al aan vinkt de stap af zodra hij opent en deed de leerling niets. Een opdrachtcontrole telt alleen wat gebeurt nadat de stap openging. Test elke expect op een toestand die al waar is."
+
+[[step]]
+id = "solve"
+title = "Script the answer"
+title_nl = "Script het antwoord"
+text = """
+Give every action step a **solve**, so Show me how and the replay test can do it. Where no script can do the step, write a **manual** reason instead. Never give both.
+"""
+text_nl = """
+Geef elke actiestap een **solve**, zodat Show me how en de replaytest hem kunnen doen. Waar geen script de stap kan doen, schrijf je een **manual**-reden. Geef nooit beide.
+"""
+how = [
+  "For the live view step write a **solve** list with one **command** entry that names **sim.live**.",
+  "Run **kopercad-cli lesson steps live-first --dir .** in the same folder and read the last column.",
+]
+how_nl = [
+  "Schrijf voor de live-stap een **solve**-lijst met één **command**-regel die **sim.live** noemt.",
+  "Voer **kopercad-cli lesson steps live-first --dir .** in dezelfde map uit en lees de laatste kolom.",
+]
+hints = [
+  "A step that only reads needs neither a solve nor a manual reason.",
+]
+hints_nl = [
+  "Een stap die alleen leest heeft geen solve en geen manual-reden nodig.",
+]
+manual = "edits a file and runs a terminal command; the column shows NOT SCRIPTED for a step with neither"
+
+[[step]]
+id = "hold"
+title = "Say what the input really is"
+title_nl = "Zeg wat de invoer echt is"
+text = """
+A step makes the learner start the motor with the start button. Which sentence is right for a push button?
+"""
+text_nl = """
+Een stap laat de leerling de motor starten met de startknop. Welke zin klopt voor een drukknop?
+"""
+how = ["Pick the sentence."]
+how_nl = ["Kies de zin."]
+hints = ["A push button only acts while it is pressed."]
+hints_nl = ["Een drukknop werkt alleen zolang hij ingedrukt is."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Press and hold the start button, and watch the coil.",
+  "Click the round badge of the start button.",
+  "Press the start button once and move on.",
+]
+options_nl = [
+  "Houd de startknop ingedrukt en kijk naar de spoel.",
+  "Klik op de ronde badge van de startknop.",
+  "Druk één keer op de startknop en ga verder.",
+]
+answer = 0
+why = "A push button reacts to a held press, while a breaker badge toggles on a click. A text that says click sends the learner on a hunt for a click that does nothing. The quality check named hold catches this one."
+why_nl = "Een drukknop reageert op een vastgehouden druk, terwijl een automaatbadge schakelt bij een klik. Een tekst die zegt klik stuurt de leerling op zoek naar een klik die niets doet. De kwaliteitscontrole hold vangt dit."
+
+[[step]]
+id = "dutch"
+title = "Give every text its Dutch twin"
+title_nl = "Geef elke tekst zijn Nederlandse tegenhanger"
+text = """
+Every text field takes a **_nl** twin: **title_nl**, **text_nl**, **summary_nl** and each **how_nl** line. A twin without its English field is an error. A lesson without twins still runs and is counted.
+"""
+text_nl = """
+Elk tekstveld krijgt een **_nl**-tegenhanger: **title_nl**, **text_nl**, **summary_nl** en elke **how_nl**-regel. Een tegenhanger zonder Engels veld is een fout. Een les zonder tegenhangers draait nog en wordt geteld.
+"""
+how = [
+  "Write the Dutch twin of every field as you finish its English one.",
+]
+how_nl = [
+  "Schrijf de Nederlandse tegenhanger van elk veld zodra je het Engelse klaar hebt.",
+]
+hints = [
+  "Write the twin next to its English field so none is forgotten.",
+]
+hints_nl = [
+  "Schrijf de tegenhanger naast zijn Engelse veld zodat er geen vergeten wordt.",
+]
+manual = "writing in a text editor; the lint prints how many steps still lack Dutch text"
+
+[[step]]
+id = "see"
+title = "See it in the Learn window"
+title_nl = "Zie hem in het Learn-venster"
+text = """
+Save the file and open the Learn window. A lesson with status draft is hidden until Show draft lessons is on, and a changed file shows after Reload. Walk your own lesson as a learner would.
+"""
+text_nl = """
+Sla het bestand op en open het Learn-venster. Een les met status draft blijft verborgen tot Show draft lessons aan staat, en een gewijzigd bestand verschijnt na Reload. Loop je eigen les door zoals een leerling dat doet.
+"""
+how = [
+  "Open the Learn window and tick Show draft lessons at the bottom.",
+  "Press Reload at the bottom, find Live first in the Koper track and start it.",
+]
+how_nl = [
+  "Open het Learn-venster en zet onderin Show draft lessons aan.",
+  "Druk onderin op Reload, zoek Live first in de leerlijn Koper en start hem.",
+]
+hints = [
+  "If the lesson is missing, check that its folder name equals its id.",
+]
+hints_nl = [
+  "Staat de les er niet, controleer dan of de mapnaam gelijk is aan het id.",
+]
+manual = "the Learn window footer has no anchors a script can point at; checked by the walk"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can write a short lesson: a skeleton, one honest step with its check and script, Dutch twins, and a walk of your own work. Next you run the gates a lesson has to pass before it ships.
+"""
+text_nl = """
+Je kunt een korte les schrijven: een skelet, één eerlijke stap met controle en script, Nederlandse tegenhangers, en een rondgang door je eigen werk. Hierna draai je de poorten die een les moet halen voordat hij wordt uitgebracht.
+"""

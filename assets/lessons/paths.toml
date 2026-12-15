@@ -44,6 +44,22 @@ summary_nl = "Na het eerste uur: echte machineschema's, steeds een stap moeilijk
 lessons = ["reversing-starter", "star-delta-starter", "safety-circuit", "crane-hoist", "conveyor-line"]
 
 [[path]]
+id = "kop-410"
+title = "KOP-410 Teach it"
+title_nl = "KOP-410 Leer het door"
+summary = "Write a lesson, pass the gates a lesson has to pass, and run a review a junior can learn from."
+summary_nl = "Schrijf een les, haal de poorten die een les moet halen en voer een review uit waar een junior van leert."
+lessons = ["kop410-write-a-lesson", "kop410-pass-the-gates", "kop410-run-a-review-for-a-junior"]
+
+[[path]]
+id = "koper-thesis"
+title = "Koper thesis"
+title_nl = "Afstudeerproject Koper"
+summary = "The thesis project and the self-check that close the Koper programme."
+summary_nl = "Het afstudeerproject en de zelftoets waarmee het programma Koper sluit."
+lessons = ["koper-thesis", "koper-selfcheck"]
+
+[[path]]
 id = "fault-finding"
 title = "Fault finding"
 title_nl = "Storingzoeken"
