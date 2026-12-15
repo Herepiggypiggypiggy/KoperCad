@@ -1,7 +1,7 @@
 format = 1
 id = "build-order-3d"
 version = 1
-status = "early"
+status = "ready"
 title = "Build order: watch the cabinet go together"
 title_nl = "Bouwvolgorde: kijk hoe de kast in elkaar gaat"
 summary = "Step through the cabinet in 3D in the order a workshop builds it: rails, ducts, devices, then wires."
@@ -13,7 +13,7 @@ minutes = 5
 topics = ["3d", "build order", "workshop"]
 needs = ["view-3d"]
 next = ["editing-in-3d"]
-project = "@example"
+project = "@example:pump-station"
 
 [[step]]
 id = "open-3d"
@@ -131,3 +131,14 @@ how_nl = [
 point = { ui = "build_order.show_all" }
 expect = { clicked = "build_order.show_all" }
 solve = [ { ui_click = "build_order.show_all" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can step through the build order of a cabinet in 3D, from the first part on the plate to the wires, and leave it with the cabinet back as it was. Use it to plan the work at the bench before anything is mounted.
+"""
+text_nl = """
+Je kunt de bouwvolgorde van een kast in 3D stap voor stap doorlopen, van het eerste onderdeel op de plaat tot de draden, en haar verlaten met de kast terug zoals hij was. Gebruik haar om het werk aan de werkbank te plannen voordat iets gemonteerd is.
+"""

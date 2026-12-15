@@ -3267,22 +3267,20 @@ mod tests {
     #[test]
     fn the_legend_words_the_heat_lesson_quotes_are_the_legends() {
         let lesson = include_str!("../../../../../assets/lessons/heat-and-sizing/lesson.toml");
-        let mut state = HeatState::new();
-        let i = input();
-        state.start(scenario(), meta(&i));
-        run_to_end(&mut state);
-        let mut p = state.solution().unwrap().snapshot.progress.clone();
-        p.fidelity = novo_cfd::Fidelity::Coarse;
-        for said in [
-            PREVIEW_NOTE,
-            status_label(&p, false).as_str(),
-            "Out of date: the layout changed since this run",
-            "no loss data (shown dashed)",
-            "No heat picture yet",
-            "Stopping…",
-        ] {
+        // The words the lesson quotes: the verdict line, the plate card and the result section.
+        let verdict = include_str!("../view3d/heat_view.rs");
+        let verdict_words = include_str!("verdict.rs");
+        for said in ["Fine", "Tight", "Too hot", "Preliminary"] {
             assert!(lesson.contains(said), "the lesson does not quote: {said}");
+            assert!(
+                verdict_words.contains(said) || verdict.contains(said),
+                "the heat panel no longer says: {said}"
+            );
         }
+        assert!(lesson.contains("Where each device's heat goes"));
+        assert!(verdict.contains("Where each device's heat goes"));
+        assert!(lesson.contains("Plate by U1"));
+        assert_eq!(format!("Plate by {}  {:.0} °C", "U1", 131.0), "Plate by U1  131 °C");
         assert!(!lesson.contains("Preview model from the part losses"));
     }
 

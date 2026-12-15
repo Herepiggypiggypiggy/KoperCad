@@ -1,0 +1,93 @@
+@title Lesson walk by real input: Where a vent and fan should go: cooling advice (cooling-advice)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa cooling-advice`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Where a vent and fan should go: cooling advice"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "A sealed box, one hot device"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-cabinet
+expect "Open the cabinet"
+shot 02-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 02-open-cabinet-after
+check_layout
+note step 3 heat-on
+expect "Turn on Heat"
+shot 03-heat-on-card
+key shift+h
+wait 6
+wait 12
+shot 03-heat-on-after
+check_layout
+note step 4 first-run
+expect "Let the first run finish"
+wait 15
+click_text "Auto"
+wait 2
+click_text "Cancel"
+wait 8
+shot 04-first-run-card
+wait 12
+shot 04-first-run-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 press
+expect "Ask for advice"
+shot 05-press-card
+click_anchor heat.cooling_advice
+wait 150
+wait 25
+shot 05-press-after
+check_layout
+note step 6 headline
+expect "Read the headline"
+shot 06-headline-card
+wait 12
+shot 06-headline-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 options
+expect "Read an option"
+shot 07-options-card
+wait 12
+shot 07-options-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 add
+expect "Add the one you choose"
+shot 08-add-card
+scroll 1100 610 -400
+wait 2
+shot scrolled
+click 960 598
+wait 2
+note finding: the click works but the step does not tick (ring and anchor rect are stale after the window scrolled) so Skip step
+try click_text "Skip step"
+wait 25
+shot 08-add-after
+check_layout
+note step 9 check
+expect "Check it in 3D"
+shot 09-check-card
+wait 12
+shot 09-check-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,7 +1,7 @@
 format = 1
 id = "editing-in-3d"
 version = 1
-status = "early"
+status = "ready"
 title = "Edit in 3D, follow a wire through the ducts"
 summary = "Measure, move, align and duplicate devices in the 3D view under the Cabinet's own rules, then click a wire and read its routed path, length and how full each duct is."
 track = "cabinet"
@@ -11,7 +11,7 @@ minutes = 8
 topics = ["3d", "measure", "align", "duplicate", "wire runs", "duct fill"]
 needs = ["view-3d", "wire-routing"]
 next = ["commissioning"]
-project = "@example"
+project = "@example:pump-station"
 title_nl = "Bewerk in 3D, volg een draad door de kanalen"
 summary_nl = "Meet, verplaats, lijn uit en dupliceer apparaten in de 3D-weergave onder de eigen regels van de kast, klik dan op een draad en lees zijn gerouteerde pad, lengte en hoe vol elk kanaal is."
 
@@ -185,3 +185,14 @@ how_nl = [
 point = { ui = "cmd.view.3d_section" }
 expect = { command = "view.3d_section" }
 solve = [ { command = "view.3d_section" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can edit in the 3D view: move, align and duplicate devices, follow wire runs, read the duct fill and cut the view open with a section plane. Everything you did there is one undo step each, so the plate in the Cabinet workspace always matches.
+"""
+text_nl = """
+Je kunt in de 3D-weergave bewerken: componenten verplaatsen, uitlijnen en dupliceren, draadroutes volgen, de kanaalvulling lezen en de weergave openen met een doorsnedevlak. Alles wat je daar deed is één undo-stap, dus de plaat in de Kast-werkruimte klopt altijd.
+"""

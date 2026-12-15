@@ -79,6 +79,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("heat.layout.apply", "Apply the moves button"),
     ("heat.cooler_layout", "Cooler layout button"),
     ("heat.advice.add", "Add button of the best option"),
+    ("heat.selection.add", "Add the proposed fan button"),
     ("heat.whatif.go", "Try the fixes button"),
     ("heat.whatif.apply", "Add the openings to Vents and fans"),
     ("cabinet.canvas", "Cabinet canvas"),

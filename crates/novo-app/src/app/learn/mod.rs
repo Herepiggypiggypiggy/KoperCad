@@ -147,6 +147,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.layout.apply",
     "heat.cooler_layout",
     "heat.advice.add",
+    "heat.selection.add",
     "heat.whatif.go",
     "heat.whatif.apply",
     "cabinet.canvas",
@@ -1441,7 +1442,7 @@ impl NovoApp {
             }
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
-                    "roller-door" => self.open_door_example(),
+                    other if self.open_gallery_example(other) => {}
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
