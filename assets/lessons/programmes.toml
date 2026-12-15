@@ -202,6 +202,7 @@ code = "ALU-306"
 lane = 2
 title = "PLC safety and structure"
 title_nl = "PLC-veiligheid en structuur"
+path = "alu-306"
 
 [[programme.course]]
 code = "ALU-307"

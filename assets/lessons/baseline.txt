@@ -1,5 +1,10 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-306-cogs-model ready done done done done done done done done n/a
+alu-306-failsafe-io ready done done done done done n/a done done done
+alu-306-io-naming ready done done done done done missing done done n/a
+alu-306-program-structure ready done done done done done n/a done done done
+alu-306-safety-plc draft done partial n/a n/a n/a n/a done missing n/a
 autopilot-wires early done done partial partial partial missing done partial missing
 blocks-and-macros early missing done missing partial partial done done partial n/a
 build-mode early done done done done done n/a done partial missing

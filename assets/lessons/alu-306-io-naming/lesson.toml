@@ -1,0 +1,122 @@
+# ALU-306 lesson 1: I/O naming at scale, on the PLC cabinet example (pages 3 and 4
+# carry the digital inputs, page 5 the outputs). Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-306-io-naming"
+version = 1
+status = "ready"
+title = "Naming and addressing I/O at scale"
+title_nl = "I/O benoemen en adresseren op grote schaal"
+summary = "Read an address plan the way a commissioning engineer does, and keep spares, order and names so that a change next year does not renumber the whole plant."
+summary_nl = "Lees een adresplan zoals een inbedrijfsteller dat doet en houd reserves, volgorde en namen zo dat een wijziging volgend jaar niet de hele installatie hernummert."
+track = "terminals"
+order = 300
+level = "advanced"
+minutes = 10
+topics = ["plc", "io", "naming", "address", "spares", "aluminium"]
+needs = ["plc-io"]
+next = ["alu-306-program-structure"]
+project = "@example:plc-cabinet"
+page = "3"
+
+[[step]]
+id = "intro"
+title = "Three hundred signals"
+title_nl = "Driehonderd signalen"
+text = """
+A small panel has twenty signals and nobody forgets what they are. A line has hundreds. The address, the signal name and the terminal then have to be readable by a person who never saw the drawing, and a change must not move everything after it.
+"""
+text_nl = """
+Een klein paneel heeft twintig signalen en niemand vergeet wat ze zijn. Een lijn heeft er honderden. Het adres, de signaalnaam en de klem moeten dan leesbaar zijn voor iemand die de tekening nooit zag en een wijziging mag niet alles erna verschuiven.
+"""
+
+[[step]]
+id = "overview"
+title = "Open the PLC overview"
+title_nl = "Open het PLC-overzicht"
+text = """
+The overview lists the cards of the cabinet and what sits on each channel. This cabinet has a 16-channel input card, an 8-channel output card and an analog card.
+"""
+text_nl = """
+Het overzicht toont de kaarten van de kast en wat op elk kanaal zit. Deze kast heeft een invoerkaart met 16 kanalen, een uitvoerkaart met 8 kanalen en een analoge kaart.
+"""
+how = [
+  "Press {key:view.command_palette}, type plc overview and choose {ui:cmd.plc.overview}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ plc overview en kies {ui:cmd.plc.overview}.",
+]
+point = { ui = "cmd.plc.overview" }
+expect = { command = "plc.overview" }
+solve = [ { command = "plc.overview" } ]
+
+[[step]]
+id = "io-list"
+title = "Open the I/O list"
+title_nl = "Open de I/O-lijst"
+text = """
+The I/O list is generated from the drawing: one row per channel, with the address, the signal, the terminal and a mark for spare channels. It is never typed by hand, so it cannot disagree with the drawing.
+"""
+text_nl = """
+De I/O-lijst wordt uit de tekening gemaakt: een rij per kanaal, met het adres, het signaal, de klem en een markering voor reservekanalen. Ze wordt nooit met de hand getypt, dus ze kan de tekening niet tegenspreken.
+"""
+how = [
+  "Press {key:view.command_palette}, type i/o list and choose the report for I/O.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ i/o list en kies het rapport voor I/O.",
+]
+point = { ui = "cmd.report.io" }
+hints = ["The report for I/O is in the command search; type the words i/o list."]
+hints_nl = ["Het rapport voor I/O staat in het commandozoekveld; typ de woorden i/o list."]
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "predict-spares"
+title = "Predict: how many spares"
+title_nl = "Voorspel: hoeveel reserve"
+text = """
+A card is full today. In a year the machine gets two more sensors. What is the cheapest way to cope?
+"""
+text_nl = """
+Een kaart is vandaag vol. Over een jaar krijgt de machine twee sensoren erbij. Wat is de goedkoopste manier om dat op te vangen?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "Plan spare channels on every card from the start, about one in five.",
+  "Add a new card then and renumber every address after it.",
+  "Use the analog card for the extra sensors.",
+], options_nl = [
+  "Plan vanaf het begin reservekanalen op elke kaart, ongeveer een op de vijf.",
+  "Voeg dan een nieuwe kaart toe en hernummer alle adressen erna.",
+  "Gebruik de analoge kaart voor de extra sensoren.",
+], answer = 0, why = "Spares on the same card and in the same terminal block cost almost nothing at the start. A new card changes the address of every channel after it, and the program, the HMI and the documents all follow.", why_nl = "Reserves op dezelfde kaart en in hetzelfde klemmenblok kosten aan het begin bijna niets. Een nieuwe kaart verandert het adres van elk kanaal erna en het programma, de HMI en de documenten volgen." }
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+
+[[step]]
+id = "rules"
+title = "A naming rule you can follow"
+title_nl = "Een naamgevingsregel die je kunt volgen"
+text = """
+Group signals by function on a card, not by whenever they were added: all operator buttons together, then the machine sensors. Name each signal for what it means, not where it is wired, and keep the same name in the drawing, the I/O list and the program.
+"""
+text_nl = """
+Groepeer signalen op een kaart per functie, niet op het moment waarop ze erbij kwamen: alle bedieningsknoppen bij elkaar, dan de machinesensoren. Noem elk signaal naar wat het betekent, niet naar waar het is aangesloten, en houd dezelfde naam in de tekening, de I/O-lijst en het programma.
+"""
+
+[[step]]
+id = "done"
+title = "An address plan that survives change"
+title_nl = "Een adresplan dat verandering overleeft"
+text = """
+You can read the I/O list as a person on site would, plan spares per card, group signals by function and keep one name from drawing to program. Next: how the program that uses these names is put together.
+"""
+text_nl = """
+Je kunt de I/O-lijst lezen zoals iemand op de locatie, reserves per kaart plannen, signalen per functie groeperen en een naam houden van tekening tot programma. Hierna: hoe het programma met deze namen is opgebouwd.
+"""

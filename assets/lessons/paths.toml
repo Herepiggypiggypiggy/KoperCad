@@ -50,3 +50,12 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+# ALU-306 PLC safety and structure. alu-306-safety-plc joins when a safety card kind exists.
+[[path]]
+id = "alu-306"
+title = "PLC safety and structure"
+title_nl = "PLC-veiligheid en structuur"
+summary = "I/O naming at scale, program structure, fail-safe inputs and Cogs device models."
+summary_nl = "I/O benoemen op grote schaal, programmaopbouw, failsafe-ingangen en Cogs-apparaatmodellen."
+lessons = ["alu-306-io-naming", "alu-306-program-structure", "alu-306-failsafe-io", "alu-306-cogs-model"]

@@ -1,0 +1,149 @@
+# ALU-306 lesson 4: a Cog is a small program that gives a device its behaviour in the
+# live view. Uses the built-in "Safety relay, 2-channel" cog. A cog is a simulation aid
+# and never a safety function. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-306-cogs-model"
+version = 1
+status = "ready"
+title = "Cogs: give a device a behaviour"
+title_nl = "Cogs: geef een apparaat een gedrag"
+summary = "Place a safety relay, give it the built-in cog and read how pins become inputs and outputs of a short program."
+summary_nl = "Plaats een veiligheidsrelais, geef het de ingebouwde cog en lees hoe pennen ingangen en uitgangen van een kort programma worden."
+track = "terminals"
+order = 330
+level = "advanced"
+minutes = 10
+topics = ["cogs", "simulation", "device model", "safety relay", "aluminium"]
+needs = ["alu-306-program-structure"]
+next = ["alu-306-safety-plc"]
+project = "@blank"
+finished = "finished.json"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "A symbol that behaves"
+title_nl = "Een symbool dat zich gedraagt"
+text = """
+A symbol in the live view only conducts or does not. A safety relay does more: it watches two channels, waits for a start and only then closes its contacts. A cog is the small program that gives a device that behaviour.
+"""
+text_nl = """
+Een symbool in de live-weergave geleidt alleen wel of niet. Een veiligheidsrelais doet meer: het bewaakt twee kanalen, wacht op een start en sluit dan pas zijn contacten. Een cog is het kleine programma dat een apparaat dat gedrag geeft.
+"""
+
+[[step]]
+id = "place-relay"
+title = "Place the safety relay"
+title_nl = "Plaats het veiligheidsrelais"
+text = """
+The relay is the device the cog will drive. It goes on the ring.
+"""
+text_nl = """
+Het relais is het apparaat dat de cog aanstuurt. Het komt op de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **safety relay**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **safety relay**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 88 } }
+note = [ { at = { page = "1", x = 80, y = 88 }, text = "Safety relay", text_nl = "Veiligheidsrelais" } ]
+hints = ["Type the words safety relay in the picker, not just relay."]
+hints_nl = ["Typ de woorden safety relay in de keuzelijst, niet alleen relay."]
+expect = { device = { symbol = "iec/safety/relay" } }
+solve = [ { place = { symbol = "iec/safety/relay", page = "1", x = 80, y = 88 } } ]
+
+[[step]]
+id = "open-cogs"
+title = "Open the Cogs window"
+title_nl = "Open het Cogs-venster"
+text = """
+The Cogs window lists the cogs on this computer and the device you have selected, which is the relay you just placed. The examples that ship with the program are added from there.
+"""
+text_nl = """
+Het Cogs-venster toont de cogs op deze computer en het apparaat dat je geselecteerd hebt, het relais dat je net plaatste. De voorbeelden die met het programma meekomen worden daar toegevoegd.
+"""
+how = [
+  "If the relay is not selected, click its printed tag **-K1**.",
+  "Press {key:view.command_palette}, type cogs and choose {ui:cmd.sim.cogs}.",
+]
+how_nl = [
+  "Staat het relais niet geselecteerd, klik dan op zijn gedrukte tag **-K1**.",
+  "Druk op {key:view.command_palette}, typ cogs en kies {ui:cmd.sim.cogs}.",
+]
+point = { ui = "cmd.sim.cogs" }
+expect = { command = "sim.cogs" }
+solve = [ { command = "sim.cogs" } ]
+
+[[step]]
+id = "assign"
+title = "Give the relay its cog"
+title_nl = "Geef het relais zijn cog"
+text = """
+In the Cogs window press Add examples, pick the two-channel safety relay from the list and press Assign cog while the relay is selected. The program asks once to be allowed, because a cog is code.
+"""
+text_nl = """
+Druk in het Cogs-venster op Add examples, kies het tweekanaals veiligheidsrelais uit de lijst en druk op Assign cog terwijl het relais geselecteerd is. Het programma vraagt eenmalig toestemming, want een cog is code.
+"""
+
+[[step]]
+id = "pins-to-program"
+title = "Pins become variables"
+title_nl = "Pennen worden variabelen"
+text = """
+The model reads the pairs S11 to S12 and S21 to S22 as the two channels, S34 as the start, and the supply on A1 and A2. It closes 13-14, 23-24 and 33-34 and opens 41-42. Which pins do what is written in the cog file, not in the drawing.
+"""
+text_nl = """
+Het model leest de paren S11 naar S12 en S21 naar S22 als de twee kanalen, S34 als start en de voeding op A1 en A2. Het sluit 13-14, 23-24 en 33-34 en opent 41-42. Welke pennen wat doen staat in het cogbestand, niet in de tekening.
+"""
+
+[[step]]
+id = "predict-start"
+title = "Predict: closing the start while the channels are open"
+title_nl = "Voorspel: de start sluiten terwijl de kanalen open zijn"
+text = """
+Both channels are open, and someone holds the start button down. The channels then close. Do the outputs close?
+"""
+text_nl = """
+Beide kanalen zijn open en iemand houdt de startknop ingedrukt. Daarna sluiten de kanalen. Sluiten de uitgangen?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "Yes, everything is ready and start is pressed.",
+  "No: the model first needs to see the start released while the channels are closed, then pressed. A start held down from before is refused.",
+  "Only after five seconds.",
+], options_nl = [
+  "Ja, alles is klaar en start is ingedrukt.",
+  "Nee: het model moet eerst de start losgelaten zien terwijl de kanalen gesloten zijn en dan ingedrukt. Een start die al vastgehouden werd, wordt geweigerd.",
+  "Pas na vijf seconden.",
+], answer = 1, why = "The program arms only when the channels are closed and start is not pressed. That is the monitored start: a button stuck down or taped can never start the machine.", why_nl = "Het programma wordt pas gewapend als de kanalen gesloten zijn en start niet is ingedrukt. Dat is de bewaakte start: een vastgezette of beplakte knop kan de machine nooit starten." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "honest"
+title = "A model, not a safety function"
+title_nl = "Een model, geen veiligheidsfunctie"
+text = """
+A cog only shows what a device does in the live view. It is not the device, not certified and not part of a safety calculation. The real relay's datasheet decides, and the safety functions window rates the real parts.
+"""
+text_nl = """
+Een cog toont alleen wat een apparaat doet in de live-weergave. Het is niet het apparaat, niet gecertificeerd en geen deel van een veiligheidsberekening. Het gegevensblad van het echte relais beslist en het venster met veiligheidsfuncties beoordeelt de echte onderdelen.
+"""
+
+[[step]]
+id = "done"
+title = "A device you can model"
+title_nl = "Een apparaat dat je kunt modelleren"
+text = """
+You can give a device a behaviour with a cog, read how its pins become the inputs and outputs of a short program, and say what a model cannot promise. Next: where a safety controller replaces the relay.
+"""
+text_nl = """
+Je kunt een apparaat met een cog een gedrag geven, lezen hoe zijn pennen de ingangen en uitgangen van een kort programma worden en zeggen wat een model niet kan beloven. Hierna: waar een veiligheidsbesturing het relais vervangt.
+"""
