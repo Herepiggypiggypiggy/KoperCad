@@ -1,0 +1,94 @@
+# ALU-318 Hazardous areas, lesson 1. Norm-free on purpose: no zone definitions, markings or protection concepts
+# (IEC 60079 / ATEX are not in the held norms, see handoff/lessons-alu-318-321/SPEC.md).
+# Base: pump station example. The classification of the wet well is invented for the lesson.
+format = 1
+id = "alu-318-site-zone"
+version = 1
+status = "early"
+title = "Hazardous areas: the zone of the site"
+title_nl = "Explosiegevaarlijke gebieden: de zone van de installatie"
+summary = "Record the hazardous zone of the pump station in Electrical inputs and read what the program asks for next. The owner decides the zone; the drawing records it."
+summary_nl = "Leg de explosiezone van het pompstation vast in Electrical inputs en lees wat het programma daarna vraagt. De eigenaar bepaalt de zone; de tekening legt hem vast."
+track = "outputs"
+order = 3180
+level = "advanced"
+minutes = 6
+topics = ["hazardous areas", "zone", "plant", "electrical inputs"]
+needs = ["design-checks"]
+next = ["alu-318-device-zone"]
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+show_problems = true
+
+[[step]]
+id = "who"
+title = "The owner decides, the drawing records"
+title_nl = "De eigenaar bepaalt, de tekening legt vast"
+text = """
+A place where gas or dust can explode is split into zones. The plant owner decides which part is which zone, in a written classification. KoperCAD never works a zone out by itself.
+It stores the zone you were given and checks that the drawing says which devices stand in it. The wet well of this pump station gets zone 1 here. That zone is made up for the lesson.
+"""
+text_nl = """
+Een plek waar gas of stof kan exploderen wordt in zones verdeeld. De eigenaar van de installatie bepaalt welk deel welke zone is, in een schriftelijke indeling. KoperCAD rekent een zone nooit zelf uit.
+Het bewaart de zone die je kreeg en controleert of de tekening zegt welke apparaten erin staan. De natte put van dit pompstation krijgt hier zone 1. Die zone is voor de les verzonnen.
+"""
+
+[[step]]
+id = "open"
+title = "Open Electrical inputs"
+title_nl = "Open Electrical inputs"
+text = "The site zone lives with the other plant facts, in the Check menu."
+text_nl = "De zone van de installatie staat bij de andere gegevens van de installatie, in het menu Check."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.",
+  "The window docks on the right of the drawing.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.",
+  "Het venster koppelt rechts naast de tekening.",
+]
+point = { ui = "cmd.check.electrical_inputs" }
+expect = { command = "check.electrical_inputs" }
+solve = [ { command = "check.electrical_inputs" } ]
+
+[[step]]
+id = "set-zone"
+title = "Give the site its zone"
+title_nl = "Geef de installatie zijn zone"
+text = """
+Find the Plant part of the window. Set the drop-down "Hazardous zone on site" to 1, then press Next.
+The list holds 0, 1 and 2 for gas and 20, 21 and 22 for dust. Give the highest zone found anywhere on the site.
+"""
+text_nl = """
+Zoek het deel Plant van het venster. Zet de keuzelijst "Hazardous zone on site" op 1 en druk dan op Volgende.
+De lijst heeft 0, 1 en 2 voor gas en 20, 21 en 22 voor stof. Geef de hoogste zone die ergens op de installatie voorkomt.
+"""
+manual = "A drop-down of the Electrical inputs window: it has no anchor and no check reads a project property yet (GAP A4, handoff/lessons-alu-318-321/SPEC.md)"
+
+[[step]]
+id = "read-note"
+title = "Read what the program asks next"
+title_nl = "Lees wat het programma daarna vraagt"
+text = """
+Open the issue list from the pill in the top bar. It now holds a note: "The plant has zone 1 but no device says it sits in one". Find it, then press Next.
+Other lines that say "wrong zone" are about where parts sit on the mounting plate. They have nothing to do with explosive atmosphere.
+"""
+text_nl = """
+Open de lijst met problemen via de knop in de bovenbalk. Daar staat nu een melding: "The plant has zone 1 but no device says it sits in one". Zoek hem en druk dan op Volgende.
+Andere regels die "wrong zone" zeggen gaan over waar onderdelen op de montageplaat zitten. Ze hebben niets met explosiegevaar te maken.
+"""
+point = { ui = "issue.pill" }
+manual = "A looking step: the line is found in the issue list, no state to check"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say who decides a zone, set the site zone and find the note that asks for the devices.
+The program checks that a zone is stated. It does not judge that a part is right for it: that needs rules from the explosion protection standards, which this course does not teach yet. Next: put the zone on the devices.
+"""
+text_nl = """
+Je kunt zeggen wie een zone bepaalt, de zone van de installatie instellen en de melding vinden die om de apparaten vraagt.
+Het programma controleert dat een zone is opgegeven. Het oordeelt niet of een onderdeel erbij past: daarvoor zijn regels uit de normen voor explosiebeveiliging nodig, die deze cursus nog niet behandelt. Hierna: de zone op de apparaten zetten.
+"""
