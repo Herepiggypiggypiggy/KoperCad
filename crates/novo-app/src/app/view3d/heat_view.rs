@@ -228,11 +228,11 @@ pub(in crate::app) fn show(
                     .response
                     .rect;
                 // Then the other sections of the simulation panel contract.
-                // Setup is long: once a result is there it folds, so the Result and
+                // Setup is long: in the Cabinet's short pane it folds once a result is there, so the Result and
                 // Display sections (flow lines, contours) are in reach without
                 // scrolling a short pane. Its own id gives this state its own
                 // default; opening it is kept.
-                let ran = state.solution().is_some();
+                let ran = cabinet && state.solution().is_some();
                 novo_theme::kit::sim_section(
                     ui,
                     if ran {
