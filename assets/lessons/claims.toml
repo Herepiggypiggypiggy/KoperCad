@@ -38,3 +38,12 @@ alu-302-light-curtain = [
   "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::light_curtain_leaves_a_transmitter_and_a_receiver",
   "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::the_safety_window_has_the_tab_and_fields_the_light_curtain_lesson_names",
 ]
+
+# ALU-318 and ALU-321 (Aluminium lanes), crates/novo-examples/tests/alu_lessons_claims.rs
+alu-318-site-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
+alu-318-device-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
+alu-321-plate-to-kwh = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_motor_figures_the_diagram_shows"]
+alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_motor_figures_the_diagram_shows"]
+alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]

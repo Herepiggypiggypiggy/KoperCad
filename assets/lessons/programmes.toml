@@ -263,6 +263,7 @@ title_nl = "Uitwisseling"
 
 [[programme.course]]
 code = "ALU-318"
+path = "alu-318"
 title = "Hazardous areas"
 title_nl = "Explosiegevaarlijke gebieden"
 
@@ -280,6 +281,7 @@ title_nl = "Kast bouwen II"
 [[programme.course]]
 code = "ALU-321"
 lane = 1
+path = "alu-321"
 title = "Energy efficiency II"
 title_nl = "Energie-efficiëntie II"
 
