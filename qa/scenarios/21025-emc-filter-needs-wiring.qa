@@ -11,9 +11,11 @@ wait 8
 key Enter
 wait 30
 expect "EMC check"
-scroll 360 400 -300
+scroll 360 400 -500
 wait 10
 expect "Preview: Add a mains filter"
+scroll 360 400 -300
+wait 6
 click_text "Preview: Add a mains filter" #1
 wait 10
 expect "Preview on a copy of the project"

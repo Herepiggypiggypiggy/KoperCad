@@ -17,6 +17,7 @@ mod e2e_motor_starter;
 mod emc_field_fixture;
 mod emc_fixture;
 mod eplan_verify;
+mod example_cabinet_clean;
 mod fixture_matches_library;
 mod gate0_storage;
 mod gate0_stress;

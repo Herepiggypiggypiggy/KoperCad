@@ -224,6 +224,7 @@ impl NovoApp {
             )
         });
         let mut cabinets = Vec::new();
+        let undrawn = novo_routing::model::undrawn_wires(p);
         for s in p.structures().filter(|s| s.plate.is_some()) {
             let Some(layout) = novo_layout::model::load(p, s.id) else {
                 continue;
@@ -246,6 +247,7 @@ impl NovoApp {
             let (wires_drawn, wires_outside_ducts) =
                 crate::app::cabinet::routes::drawn_in_ducts(p, s.id);
             cabinets.push(json!({
+                "undrawn": format!("not drawn {undrawn};"),
                 "wires": format!(
                     "drawn in ducts {wires_drawn}, outside ducts {wires_outside_ducts};"
                 ),
@@ -363,9 +365,26 @@ impl NovoApp {
                 "many"
             }
         );
+        // The Drive run window over the docked Live card hides its buttons.
+        let live_covered = {
+            let run = ctx.memory(|m| m.area_rect(eframe::egui::Id::new(Some("Drive run"))));
+            match (super::drive_run::live_card_left(ctx), run) {
+                (Some(left), Some(run))
+                    if self.wb.live.on && self.wb.sim_windows.drive_run.open =>
+                {
+                    if run.right() > left {
+                        "drive run covers the live card"
+                    } else {
+                        "drive run beside the live card"
+                    }
+                }
+                _ => "drive run and live card not both open",
+            }
+        };
         let mut dump = json!({
             "tool": tool,
             "docks": super::panel_dock::dump(ctx),
+            "live_card_cover": live_covered,
             "pin_feedback": self.canvas.schematic_ref().map(|v| {
                 let (ring, landing) = v.pin_feedback();
                 format!(

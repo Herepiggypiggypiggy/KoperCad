@@ -1,32 +1,26 @@
-@title Learning suite: Home, a path, a topic, search and the level chips
+@title Learning suite: the space home, All lessons, search and the level chips
 @area Learning
+@env KOPERCAD_MENU_NAMES=1
 click_text "Learn…"
 wait 15
 shot suite-home
 check_layout
+click_text "All lessons"
+wait 15
 text motor
 wait 8
 shot suite-search
 check_layout
-click_text "Clear search and level"
-wait 6
-click_text "First hour" #1
-wait 10
-shot suite-path
-check_layout
-click_text "Home" #1
-wait 6
-click_text "Cabinet and panel building" #1
-wait 10
-shot suite-topic
-check_layout
-click_text "Advanced"
+click_text "Lead" #1
 wait 8
-shot suite-level-advanced
+shot suite-level-lead
 check_layout
 click_text "All levels"
 wait 6
+shot suite-all-levels
+check_layout
 key Escape
+wait 6
 key Escape
 wait 6
 key ctrl+k
@@ -43,8 +37,8 @@ click_text "Learn…"
 wait 15
 shot suite-home-light
 check_layout
-click_text "Panel builder" #1
+click_text "All lessons"
 wait 10
-shot suite-path-light
+shot suite-all-light
 check_layout
 key Escape

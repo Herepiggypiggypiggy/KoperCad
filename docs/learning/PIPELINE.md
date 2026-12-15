@@ -116,6 +116,30 @@ Tracks L11 to L16 are justified, command by command, in `ADVANCED-MAP.md`. The l
 Open question for the onboarding thread: its welcome path should list lesson ids from here, not
 copy lesson text.
 
+## Quality checks (what a literal learner meets)
+
+Every gate above replays through commands, so none of them sees a ring in the wrong place, a text
+that says click where the app needs a hold, or a step that ticks before the learner acted.
+`kopercad-cli lesson quality [<id>] [--strict] [--update]` reads the lesson files and checks the
+rules below; each finding starts with its rule in brackets. A test (`no_shipped_lesson_gains_a_quality_finding`)
+fails when a lesson has a finding that `assets/lessons/quality-baseline.txt` does not list. Older
+lessons keep their listed findings until rewritten; a new lesson has none allowed. Fix the lesson and
+delete the line, never add one. `--strict` ignores the list.
+
+| Rule | A lesson must | Fails when |
+| --- | --- | --- |
+| `[rings]` | draw one ring (the `point`, plus each `note` that has a spot) per part its `solve` places, within 4 mm of it, labelled with the kind of part placed there; the text may name only rings that exist (`ring 3`) and the part it puts at a ring (`**pb** at ring 2`) is the part the solve places | counts differ, a ring marks nothing, a label says Coil where a button goes, the text names ring 4 of 3 |
+| `[hold]` | say hold when the step needs a held press (a push button badge, a held key); never say click the badge of a push button | `live_pole` or `live_coil` on an S device with no word hold, or a sentence "click the round badge" about a start or stop button |
+| `[names]` | name only feeds its feed row draws (**L1**, **N**, **PE**) | the text says **N**, the row draws L1 and L2 |
+| `[ticks]` | make a step that says look, read, find or browse tick on what was found, or be a reading step | `expect` is a bare command, click, open or signal on such a step |
+| `[done]` | have a real `summary` and `summary_nl` (shown on the done card, 20+ characters, not a placeholder) and end on a reading step of 40+ characters (graded capstones and self-checks are exempt) | a summary of `?`, or the last step has an `expect` |
+
+The static rules cannot see the running program. These need the app and are listed in the lesson
+pipeline thread's follow-up work: tick honesty on entry (a step whose check already holds when it
+opens), tags and feed names in the text against what the engine names after the solve, unique digits
+in the part picker, no defect chip in a fault lesson, and walks that click the rings and never use
+"Do it for me". When you ask a lesson writer for a fix, name the rule from this table.
+
 ## 7. Programmes
 
 The tracks above are grouped into four programmes, Lead (1xx), Tin (2xx), Aluminium (3xx) and Koper

@@ -13,12 +13,15 @@ wait 4
 key Enter
 wait_s 60
 expect "· it "
+# The Temperature card starts folded: open it by its fold arrow (the title text does nothing).
+click 1047 731
+wait 10
 expect "(estimate)"
 shot 01-large-spec
 check_blank 01-large-spec
 check_layout
 # The "?" is painted in the title bar, not a widget: click it by position (1366x768: 1293,201; the 1920x1080 twin scenario clicks 1847,201).
-click 1293 201
+click 1072 450
 wait 8
 expect "Estimate from catalogue"
 shot 02-help-open

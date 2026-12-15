@@ -35,13 +35,13 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 43,"=""=VNT+CAB-S112:14""","=""=VNT+CAB-K11:14""","=""+24V""",,0.75,,"=""=VNT+CAB/4.1""",765,routed,,,
 43,"=""=VNT+CAB-K11:14""","=""=VNT+CAB-Q11:11""","=""+24V""",,0.75,,"=""=VNT+CAB/4.2""",744,routed,,,
 44,"=""=VNT+CAB-Q11:12""","=""=VNT+CAB-K11:A1""","=""+24V""",,0.75,,"=""=VNT+CAB/4.1""",535,routed,,,
-47,"=""=VNT+CAB-K11:24""","=""=VNT+CAB-H11:X1""","=""+24V""",,0.75,,"=""=VNT+CAB/4.3""",200,~ estimate,,,
+47,"=""=VNT+CAB-K11:24""","=""=VNT+CAB-H11:X1""","=""+24V""",,0.75,,"=""=VNT+CAB/4.3""",890,"door, no gap",,,
 50,"=""=VNT+CAB-S01:22""","=""=VNT+CAB-S121:11""","=""+24V""",,0.75,,"=""=VNT+CAB/4.4""",420,routed,,,
 51,"=""=VNT+CAB-S121:12""","=""=VNT+CAB-S122:13""","=""+24V""",,0.75,,"=""=VNT+CAB/4.4""",360,routed,,,
 51,"=""=VNT+CAB-S122:13""","=""=VNT+CAB-K12:13""","=""+24V""",,0.75,,"=""=VNT+CAB/4.4""",920,routed,,,
 52,"=""=VNT+CAB-S122:14""","=""=VNT+CAB-K12:14""","=""+24V""",,0.75,,"=""=VNT+CAB/4.4""",900,routed,,,
 52,"=""=VNT+CAB-K12:14""","=""=VNT+CAB-Q12:11""","=""+24V""",,0.75,,"=""=VNT+CAB/4.4""",854,routed,,,
 53,"=""=VNT+CAB-Q12:12""","=""=VNT+CAB-K12:A1""","=""+24V""",,0.75,,"=""=VNT+CAB/4.4""",645,routed,,,
-56,"=""=VNT+CAB-K12:24""","=""=VNT+CAB-H12:X1""","=""+24V""",,0.75,,"=""=VNT+CAB/4.5""",200,~ estimate,,,
+56,"=""=VNT+CAB-K12:24""","=""=VNT+CAB-H12:X1""","=""+24V""",,0.75,,"=""=VNT+CAB/4.5""",835,"door, no gap",,,
 
 44 connections between device pins (supply and PE leads: see Wire production)

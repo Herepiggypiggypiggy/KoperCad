@@ -23,6 +23,12 @@ pub struct Course {
     /// planned: listed, not yet written, and it keeps the programme open.
     #[serde(default)]
     pub path: Option<String>,
+    /// 1 or 2 for a course that sits in a side lane of the path (the Learn
+    /// screen splits the path there and joins it again); none for a course on
+    /// the main path. A run of lane courses is one fork: lane 1 first, then
+    /// lane 2. Lanes are a way of drawing, never a lock.
+    #[serde(default)]
+    pub lane: Option<u8>,
 }
 
 impl Course {
@@ -271,6 +277,12 @@ impl Catalog {
                 notes.push(at(format!("requires unknown programme `{r}`")));
             }
             for c in &p.courses {
+                if c.lane.is_some_and(|l| !(1..=2).contains(&l)) {
+                    notes.push(at(format!(
+                        "course `{}` has a lane other than 1 or 2",
+                        c.code
+                    )));
+                }
                 if let Some(path) = &c.path
                     && !self.paths.iter().any(|x| x.id == *path)
                 {

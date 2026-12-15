@@ -23,7 +23,7 @@ wait 8
 key Enter
 wait 40
 shot lineup-before-double-click
-double_click 560 380
+double_click 560 430
 wait 30
 expect "Plate setup"
 shot section-opened-in-cabinet

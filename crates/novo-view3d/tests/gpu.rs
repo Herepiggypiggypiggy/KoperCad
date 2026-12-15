@@ -513,6 +513,7 @@ fn cabinet_with_wire(colour: Option<novo_view3d::build::WireColour>) -> Scene {
         id: 5,
         kind: WireKind::Ducted,
         points: vec![(30.0, 150.0), (370.0, 150.0)],
+        heights: vec![],
         ducts: vec![1],
         diameter_mm: Some(6.0),
         colour,

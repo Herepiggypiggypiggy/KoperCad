@@ -634,6 +634,7 @@ fn finish_section(
             ),
         });
     }
+    add_door_passage(tx, cab)?;
     if sec.auto_entries {
         add_entries(tx, cab)?;
     }
@@ -649,13 +650,18 @@ fn finish_section(
         .unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
+        // The entries sit on the plate that was planned, not on the catalog's nominal plate of
+        // that size (they differ): an entry off the real plate edge leaves wires ending in the air.
+        let (w, h) = tx
+            .project()
+            .get::<novo_core::Structure>(cab)
+            .and_then(|s| s.plate)
+            .map_or((c.plate_width, c.plate_height), |p| (p.width, p.height));
         for e in sec.entries {
             tx.set_property(
                 cab,
                 novo_layout::entries::key(&e.name),
-                Some(novo_core::Value::Text(
-                    e.text(c.plate_width, c.plate_height),
-                )),
+                Some(novo_core::Value::Text(e.text(w, h))),
             )?;
         }
         if let Some(amps) = sec.busbar_a {
@@ -672,6 +678,92 @@ fn finish_section(
         fill,
         devices: device_count,
     })
+}
+
+/// The wiring opening between the plate and the door, where devices stand on the door (pilot
+/// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
+/// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
+/// at the middle of the door devices. Without one the wires to door devices have no way across.
+fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    const DIA: f64 = 40.0;
+    let Some(layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let mut surfaces: Vec<String> = layout.off_plate.values().cloned().collect();
+    surfaces.sort();
+    surfaces.dedup();
+    let usable = layout.plate.usable();
+    let on_plate = layout.on_plate();
+    let reach = DIA / 2.0 + novo_layout::openings::DEFAULT_KEEP_MM + 5.0;
+    let free = |r: novo_layout::Rect| {
+        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+            && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
+            && !layout.rails.iter().any(|x| {
+                let band = novo_layout::RAIL_BAND_MM / 2.0;
+                let b = if x.vertical {
+                    novo_layout::Rect {
+                        x: x.x - band,
+                        y: x.y,
+                        w: 2.0 * band,
+                        h: x.length,
+                    }
+                } else {
+                    novo_layout::Rect {
+                        x: x.x,
+                        y: x.y - band,
+                        w: x.length,
+                        h: 2.0 * band,
+                    }
+                };
+                b.overlaps(&r)
+            })
+            && !layout.openings.iter().any(|o| o.keep_out().overlaps(&r))
+    };
+    for (n, surface) in surfaces.into_iter().enumerate() {
+        // The middle of the devices on that surface.
+        let at: Vec<(f64, f64)> = layout
+            .placements
+            .iter()
+            .filter(|p| layout.off_plate.get(&p.id) == Some(&surface))
+            .map(|p| (p.x + p.size.width / 2.0, p.y + p.size.height / 2.0))
+            .collect();
+        if at.is_empty() {
+            continue;
+        }
+        let k = at.len() as f64;
+        let (ex, ey) = (
+            at.iter().map(|a| a.0).sum::<f64>() / k,
+            at.iter().map(|a| a.1).sum::<f64>() / k,
+        );
+        let mut y = usable.y + reach;
+        'scan: while y <= usable.y + usable.h - reach {
+            let mut x = usable.x + reach;
+            while x <= usable.right() - reach {
+                let r = novo_layout::Rect {
+                    x: x - reach,
+                    y: y - reach,
+                    w: 2.0 * reach,
+                    h: 2.0 * reach,
+                };
+                if free(r) {
+                    tx.set_property(
+                        cab,
+                        novo_layout::openings::key(&format!(
+                            "{surface}-passage{}",
+                            if n == 0 { String::new() } else { n.to_string() }
+                        )),
+                        Some(novo_core::Value::Text(format!(
+                            "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
+                        ))),
+                    )?;
+                    break 'scan;
+                }
+                x += 10.0;
+            }
+            y += 10.0;
+        }
+    }
+    Ok(())
 }
 
 /// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
@@ -791,7 +883,23 @@ fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> 
     for e in ep::propose_entries(tx.project(), cab, &needs) {
         ep::set_entry(tx, cab, &e)?;
     }
-    let (list, _) = ep::read(tx.project(), cab);
+    let (mut list, _) = ep::read(tx.project(), cab);
+    // A cabinet whose supply wires belong to no cable still needs a way in for them: one gland in
+    // the middle of the bottom wall (the wires without a cable take the nearest entry).
+    if list.is_empty()
+        && let Some(p) = plate
+    {
+        tx.set_property(
+            cab,
+            novo_layout::entries::key("supply"),
+            Some(novo_core::Value::Text(format!(
+                "bottom {:.0} {:.0} M32",
+                p.width / 2.0,
+                p.height
+            ))),
+        )?;
+        list = ep::read(tx.project(), cab).0;
+    }
     let assignment = novo_layout::entries::assign(&list, &needs);
     ep::write_assignment(tx, cab, &assignment)?;
     Ok(())

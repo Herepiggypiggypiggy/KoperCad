@@ -310,9 +310,15 @@ placed without one. Lines that name nothing are left out.",
                     .hint_text("K1 contactor 25A\nF1 mcb 3p 16A x5")
                     .code_editor();
                 let response = ui.add(edit);
+                // A window's first frame is laid out hidden and drops a focus
+                // request: ask until the field has it, once.
                 if win.focus {
-                    response.request_focus();
-                    win.focus = false;
+                    if response.has_focus() {
+                        win.focus = false;
+                    } else {
+                        response.request_focus();
+                        ui.ctx().request_repaint();
+                    }
                 }
                 ui.separator();
                 let Some(preview) = &win.preview else {

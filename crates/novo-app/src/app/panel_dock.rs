@@ -436,11 +436,18 @@ fn pane_height(ctx: &egui::Context, name: &str) -> f32 {
             // needs (up to its slot): a form whose buttons sit below the
             // fold used to end at the default height with them cut off.
             let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+            if CONTENT_SIZED.contains(&name) && want > 0.0 {
+                // A short card takes only what it needs, so the pane under it gets the rest.
+                return want.clamp(PANE_MIN_HEIGHT.min(want), PANE_MAX_HEIGHT);
+            }
             PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
         },
         |(_, h)| h,
     )
 }
+
+/// Panes that open as tall as their content (not the default height) until the person sizes them.
+const CONTENT_SIZED: &[&str] = &["live_card"];
 
 /// Header and padding around the body of a docked pane.
 const FORM_CHROME: f32 = HEADER + 1.0 + 12.0;
@@ -1108,15 +1115,18 @@ pub(super) fn show_docked<R>(
                         ))
                         .layout(egui::Layout::left_to_right(egui::Align::Center)),
                     |ui| {
-                        ui.add(
+                        // A click on the title folds or unfolds the pane like the
+                        // arrow at its left (people click the name).
+                        let title = ui.add(
                             egui::Label::new(
                                 egui::RichText::new(shown)
                                     .font(title_font)
                                     .color(pal.text_strong),
                             )
                             .selectable(false)
-                            .sense(egui::Sense::hover()),
+                            .sense(egui::Sense::click()),
                         );
+                        fold_clicked |= title.clicked();
                     },
                 );
                 ui.scope_builder(

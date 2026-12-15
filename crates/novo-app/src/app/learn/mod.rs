@@ -158,6 +158,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "switcher.view3d",
     "switcher.reports",
     "switcher.commissioning",
+    "switcher.learn",
     "outline.pages",
     "outline.toggle",
     "page.switcher",
@@ -261,6 +262,17 @@ pub(crate) struct LearnState {
     pub(in crate::app) hidden: bool,
     /// The Learn window is open.
     pub(in crate::app) window: bool,
+    /// The Learn space shows the All lessons page.
+    pub(in crate::app) all_lessons: bool,
+    /// The All lessons page: the level (Lead, Tin, Aluminium, Koper) it is narrowed to.
+    pub(in crate::app) all_level: Option<&'static str>,
+    /// The course picked on the level page (index in its programme).
+    pub(in crate::app) space_sel: Option<usize>,
+    /// The lesson picked on the course page.
+    pub(in crate::app) space_lesson: Option<String>,
+    /// What the Learn space asked for this frame: a lesson to start (and
+    /// whether it is a resume), Reload, Reset progress.
+    pub(in crate::app) space_pending: (Option<(String, bool)>, bool, bool),
     pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
     pub(in crate::app) only_track: Option<String>,
@@ -356,6 +368,11 @@ impl LearnState {
             run: None,
             hidden: false,
             window: false,
+            all_lessons: false,
+            all_level: None,
+            space_sel: None,
+            space_lesson: None,
+            space_pending: (None, false, false),
             filter: String::new(),
             only_track: None,
             only_path: None,
@@ -580,6 +597,36 @@ impl LearnState {
         running
             .or_else(|| self.catalog.next_lesson(&self.progress, self.show_drafts))
             .cloned()
+    }
+
+    /// The level (Lead, Tin, Aluminium, Koper) the person is working on: the first one that
+    /// still has a next lesson, with that lesson.
+    pub(in crate::app) fn level_current(&self) -> Option<(&'static str, Entry)> {
+        for m in novo_theme::metals::METALS.iter() {
+            let Some(programme) = self.catalog.programme(m.id) else {
+                continue;
+            };
+            let standing =
+                self.catalog
+                    .programme_standing(&self.progress, programme, self.show_drafts);
+            if let Some(next) = standing.next
+                && let Some(e) = self.catalog.get(next.lesson_id())
+            {
+                return Some((m.id, e.clone()));
+            }
+        }
+        None
+    }
+
+    /// What Continue offers in the Learn space: the lesson on the card, else the next lesson of
+    /// the level being worked on, else [`Self::offered`].
+    pub(in crate::app) fn level_offer(&self) -> Option<Entry> {
+        if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
+            return Some(e.clone());
+        }
+        self.level_current()
+            .map(|(_, e)| e)
+            .or_else(|| self.offered())
     }
 
     /// The lessons the command field searches: title, and the summary and

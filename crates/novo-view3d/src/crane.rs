@@ -167,9 +167,9 @@ pub mod size {
     pub const DRUM: [f32; 3] = [500.0, 500.0, 900.0];
     pub const ROPE: f32 = 24.0;
     /// The block: width (x), height, depth (z). Two falls hang from it, `FALL_SPACING` apart in z.
-    pub const BLOCK: [f32; 3] = [300.0, 520.0, 420.0];
+    pub const BLOCK: [f32; 3] = [300.0, 520.0, 520.0];
     pub const FALL_SPACING: f32 = 260.0;
-    pub const SHEAVE: f32 = 250.0;
+    pub const SHEAVE: f32 = 190.0;
     pub const HOOK: [f32; 3] = [160.0, 330.0, 70.0];
     pub const FLAG: [f32; 3] = [260.0, 40.0, 40.0];
     /// An upright flag of a travel end limit: along the travel, up, across.
@@ -247,13 +247,25 @@ pub fn swung_offset_mm(rope_mm: f32, swing_rad: [f32; 2]) -> (f32, f32, f32) {
 ///
 /// The block cannot rise above the underside of the drum: a hook height that asks for more is
 /// clamped and reported, so a limit switch bound too high shows as a hook pressed against the drum.
+/// Downwards the load (or the hook) rests on the floor and goes no lower.
 pub fn block_top_mm(layout: &CraneLayout, hook_m: f32) -> (f32, bool) {
     let wanted = (layout.hook_start_m + hook_m) * 1000.0;
-    let floor = size::BLOCK[1];
+    // The lowest the block's top can be: the load (or else the hook) stands on the floor.
+    let hook_h = crate::crane_parts::entry(crate::crane_parts::Part::Hook {
+        h: crate::crane_parts::mm(size::HOOK[1]),
+    })
+    .size
+    .y;
+    let floor = size::BLOCK[1]
+        + hook_h
+        + layout
+            .load_m
+            .map_or(0.0, |[_, h, _]| size::SLING + h * 1000.0);
     // A rail lower than the block is tall leaves no room: the ceiling never drops below the floor.
     let ceiling = drum_underside_mm(layout).max(floor);
     let top = wanted.clamp(floor, ceiling);
-    (top, (wanted - top).abs() > 0.5)
+    // Only the drum stops the block with a warning; resting on the floor is normal (the rope goes slack).
+    (top, wanted - top > 0.5)
 }
 
 /// Height of the drum's underside, mm: the highest the block's top can be.
@@ -1379,7 +1391,7 @@ mod tests {
         };
         assert!((at(0.0) - l.hook_start_m * 1000.0).abs() < 1e-2);
         assert!((at(1.5) - at(0.0) - 1500.0).abs() < 1e-2);
-        assert!((at(0.0) - at(-1.0) - 1000.0).abs() < 1e-2);
+        assert!((at(0.0) - at(-0.5) - 500.0).abs() < 1e-2);
     }
 
     #[test]
@@ -1406,10 +1418,51 @@ mod tests {
         assert!((top - drum_underside_mm(&l)).abs() < 1e-3);
         let (_, clamped) = block_top_mm(&l, 0.5);
         assert!(!clamped);
-        // And below the floor: the block rests on it.
+        // And below the floor: the load rests on it, no warning.
         let (top, clamped) = block_top_mm(&l, -100.0);
-        assert!(clamped);
-        assert!((top - size::BLOCK[1]).abs() < 1e-3);
+        assert!(!clamped);
+        let s = build(
+            &l,
+            &CraneState {
+                hook_m: -100.0,
+                ..Default::default()
+            },
+        );
+        assert!(s.world_bounds(item(&s, RAW_LOAD)).min.y >= -0.5);
+        assert!(top > size::BLOCK[1]);
+        let l = CraneLayout { load_m: None, ..l };
+        let s = build(
+            &l,
+            &CraneState {
+                hook_m: -100.0,
+                ..Default::default()
+            },
+        );
+        assert!(s.world_bounds(item(&s, RAW_HOOK)).min.y >= -0.5);
+    }
+
+    #[test]
+    fn the_sheaves_stay_inside_the_hook_block_while_they_turn() {
+        let l = CraneLayout::default();
+        for hook_m in [0.0, 0.37, 1.1, 2.9] {
+            let s = build(
+                &l,
+                &CraneState {
+                    hook_m,
+                    ..Default::default()
+                },
+            );
+            let b = s.world_bounds(item(&s, RAW_BLOCK));
+            for k in 0..2 {
+                let w = s.world_bounds(item(&s, RAW_SHEAVE + k));
+                assert!(
+                    w.min.z >= b.min.z - 0.5 && w.max.z <= b.max.z + 0.5,
+                    "{w:?} {b:?}"
+                );
+                assert!(w.min.x >= b.min.x - 0.5 && w.max.x <= b.max.x + 0.5);
+                assert!(w.min.y >= b.min.y - 0.5 && w.max.y <= b.max.y + 0.5);
+            }
+        }
     }
 
     #[test]

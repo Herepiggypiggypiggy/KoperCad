@@ -94,6 +94,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `switcher.view3d`: {ui:switcher.view3d} shows **3D chip**
 - `switcher.reports`: {ui:switcher.reports} shows **Reports chip**
 - `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
+- `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
 - `outline.pages`: {ui:outline.pages} shows **Pages list**
 - `outline.toggle`: {ui:outline.toggle} shows **Pages button**
 - `page.switcher`: {ui:page.switcher} shows **Page switcher**

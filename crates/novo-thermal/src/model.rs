@@ -118,7 +118,7 @@ pub struct HeatSource {
 }
 
 /// Where an opening is.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Placement {
     /// In the top wall, centred at `x_mm`.
     Top { x_mm: f64 },
@@ -134,7 +134,7 @@ pub enum Placement {
 
 /// Size of an opening: `width_mm` along x (or along y for a left or right
 /// wall), `height_mm` the other way (for a top or bottom wall: the depth).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Opening {
     pub placement: Placement,
     pub width_mm: f64,
@@ -148,14 +148,14 @@ impl Opening {
 }
 
 /// A passive ventilation opening (grille, louvre).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Vent {
     pub opening: Opening,
     /// Free share of the opening, 0 to 1 (a louvred grille is 0.5 to 0.7).
     pub free_area_fraction: f64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum FanMode {
     /// Blows outside air in.
     Intake,
@@ -166,7 +166,7 @@ pub enum FanMode {
 /// A fan with a straight-line curve from (0 flow, `max_pressure_pa`) to
 /// (`free_flow_m3h`, 0 pressure), the way a maker's datasheet is read at the
 /// two ends.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Fan {
     pub opening: Opening,
     pub mode: FanMode,
