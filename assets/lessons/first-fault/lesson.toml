@@ -34,6 +34,8 @@ how_nl = [
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
 
 [[step]]
 id = "report"
@@ -68,6 +70,7 @@ how_nl = [
 ]
 point = { at = { device = "-S1" } }
 pause = true
+manual = "A reading step: the learner presses start and watches the coil; a held press leaves nothing to check."
 
 [[step]]
 id = "follow"
@@ -90,6 +93,7 @@ how_nl = [
   "Druk op {ui:build_order.next} als je het weet.",
 ]
 pause = true
+manual = "A reading step: the learner follows the voltage by eye while holding a button; nothing persists to check."
 
 [[step]]
 id = "find"

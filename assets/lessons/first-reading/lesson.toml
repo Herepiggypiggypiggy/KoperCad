@@ -115,6 +115,7 @@ how_nl = [
 hints = ["Select the contactor first (click it), then press the key in the How list."]
 hints_nl = ["Selecteer eerst de contactor (klik erop) en druk dan op de toets uit de lijst Hoe."]
 pause = true
+manual = "Opens a list and a click on one line jumps there; the learner presses Next when done."
 
 [[step]]
 id = "problems"

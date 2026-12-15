@@ -53,6 +53,8 @@ demo = [
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
 
 [[step]]
 id = "at-rest"
@@ -73,6 +75,7 @@ how_nl = [
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
 ]
 pause = true
+manual = "A reading step: the learner looks at the rest state; nothing to check."
 
 [[step]]
 id = "to-control"
@@ -95,6 +98,8 @@ demo = [
 ]
 expect = { page = "Control circuit" }
 solve = [ { page = "Control circuit" } ]
+hints = ["The pages are listed under the page name at the top; pick Control circuit."]
+hints_nl = ["De pagina's staan onder de paginanaam bovenaan; kies Control circuit."]
 
 [[step]]
 id = "press-start"
@@ -142,6 +147,7 @@ how_nl = [
 ]
 point = { at = { device = "-S1" } }
 pause = true
+manual = "A reading step: the learner watches the self-hold after letting go; nothing persists to check."
 
 [[step]]
 id = "press-stop"

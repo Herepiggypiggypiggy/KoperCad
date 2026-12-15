@@ -173,6 +173,7 @@ demo = [
 ]
 point = { at = { feed = "L1" } }
 pause = true
+manual = "A context menu entry that only lights the path; nothing persists to check."
 
 [[step]]
 id = "done"

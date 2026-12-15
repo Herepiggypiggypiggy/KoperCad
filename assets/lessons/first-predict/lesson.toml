@@ -46,6 +46,8 @@ how_nl = [
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
 
 [[step]]
 id = "start"

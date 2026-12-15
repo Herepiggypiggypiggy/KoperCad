@@ -21,7 +21,7 @@ id = "intro"
 title = "The circuit you have been pressing"
 title_nl = "Het circuit waar je op drukte"
 text = """
-You pressed start, watched the coil hold itself in, and found a loose conductor in the example. Now you draw that circuit yourself, on an empty page: a breaker, a stop button, a start button and the coil **-K1**, then a contact of the same contactor beside the start button. The tags are handed out in order, so here the stop button becomes **-S1** and the start button **-S2**; the example numbered them from 0.
+You pressed start, watched the coil hold itself in, and found a loose conductor. Now you draw that circuit yourself on an empty page: a breaker, a stop button, a start button, the coil **-K1**, and a contact of the same contactor beside the start button. Tags are handed out in order, so here stop is **-S1** and start is **-S2**; the example counted from 0.
 """
 text_nl = """
 Je drukte op start, zag de spoel zichzelf vasthouden en vond een losse geleider in het voorbeeld. Nu teken je dat circuit zelf op een lege pagina: een automaat, een stopknop, een startknop en de spoel **-K1**, en daarnaast een contact van dezelfde contactor naast de startknop. De tags worden op volgorde uitgedeeld, dus hier wordt de stopknop **-S1** en de startknop **-S2**; het voorbeeld telde vanaf 0.
@@ -194,6 +194,8 @@ how_nl = [
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
 
 [[step]]
 id = "prove"
