@@ -44,13 +44,13 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 50,"=""=PMP+CAB-Q1:12""","=""=PMP+CAB-K1:A1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.1""",490,routed,,,
 52,"=""=PMP+CAB-S11:14""","=""=PMP+CAB-K1:13""","=""+24V""",,0.75,,"=""=PMP+CAB/4.2""",813,routed,,,
 53,"=""=PMP+CAB-K1:14""","=""=PMP+CAB-K11:A1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.2""",275,routed,,,
-58,"=""=PMP+CAB-K11:24""","=""=PMP+CAB-H1:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.4""",200,~ estimate,,,
+58,"=""=PMP+CAB-K11:24""","=""=PMP+CAB-H1:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.4""",943,"door, no gap",,,
 61,"=""=PMP+CAB-S0:22""","=""=PMP+CAB-Q2:11""","=""+24V""",,0.75,,"=""=PMP+CAB/4.6""",1259,routed,,,
 62,"=""=PMP+CAB-Q2:12""","=""=PMP+CAB-K2:A1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.6""",720,routed,,,
 64,"=""=PMP+CAB-S21:14""","=""=PMP+CAB-K2:13""","=""+24V""",,0.75,,"=""=PMP+CAB/4.7""",918,routed,,,
 65,"=""=PMP+CAB-K2:14""","=""=PMP+CAB-K21:A1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.7""",330,routed,,,
-70,"=""=PMP+CAB-K21:24""","=""=PMP+CAB-H2:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.9""",200,~ estimate,,,
-75,"=""=PMP+CAB-K12:14""","=""=PMP+CAB-H11:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/5.3""",200,~ estimate,,,
-80,"=""=PMP+CAB-K22:14""","=""=PMP+CAB-H21:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/5.6""",200,~ estimate,,,
+70,"=""=PMP+CAB-K21:24""","=""=PMP+CAB-H2:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/4.9""",793,"door, no gap",,,
+75,"=""=PMP+CAB-K12:14""","=""=PMP+CAB-H11:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/5.3""",852,"door, no gap",,,
+80,"=""=PMP+CAB-K22:14""","=""=PMP+CAB-H21:X1""","=""+24V""",,0.75,,"=""=PMP+CAB/5.6""",782,"door, no gap",,,
 
 53 connections between device pins (supply and PE leads: see Wire production)
