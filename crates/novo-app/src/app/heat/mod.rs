@@ -2380,6 +2380,14 @@ fn one_warning(warns: &[(u8, String, String)]) -> Option<(String, String)> {
 }
 
 fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: bool) {
+    // The Heat pane above it needs the height of the stack (Display and the
+    // Result buttons were below the fold at 1366x768): the card starts folded
+    // to its title bar, once. Opening it is the person's choice and is kept.
+    let seen = egui::Id::new("heat_legend_start_fold_done");
+    if ctx.data_mut(|d| d.get_persisted::<bool>(seen)).is_none() {
+        super::panel_dock::set_folded(ctx, "heat_legend", true);
+        ctx.data_mut(|d| d.insert_persisted(seen, true));
+    }
     let shown = super::panel::Panel::new(
         "heat_legend",
         "Temperature",
