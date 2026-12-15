@@ -1,0 +1,132 @@
+# ALU-314 Cost-smart design, lesson 2. Base: the roller door example.
+# GAP (cost lane): the enclosure list holds sizes, material and IP class, not prices, so the lesson compares
+# sizes only. With prices on the list, add a step after "enclosures" that ranks the fitting enclosures by price.
+# GAP (anchors): the four Size inputs have no anchor, so the "try it" is a reading step.
+# Claims: crates/novo-app/src/app/lesson/claims_cost_tests.rs.
+format = 1
+id = "alu-314-plate-and-enclosure"
+version = 1
+status = "early"
+title = "Size the plate, not the enclosure"
+title_nl = "Maat de plaat, niet de kast"
+summary = "See how the free space and the duct share you plan decide how big the plate must be, and so which enclosure you buy."
+summary_nl = "Zie hoe de vrije ruimte en het kanaalaandeel die je plant bepalen hoe groot de plaat moet zijn en dus welke kast je koopt."
+track = "cabinet"
+order = 310
+level = "advanced"
+minutes = 8
+topics = ["cost", "enclosure", "plate", "sizing", "free space"]
+needs = ["alu-314-buying-list", "cabinet-layout"]
+next = ["alu-314-one-part-per-job"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "The box follows the plate"
+title_nl = "De kast volgt de plaat"
+text = """
+You do not pick an enclosure first. The devices and the space around them decide the plate, and the plate decides the smallest enclosure that holds it.
+Every percent of space you plan on the plate is a percent you buy in steel.
+"""
+text_nl = """
+Je kiest niet eerst een kast. De componenten en de ruimte eromheen bepalen de plaat en de plaat bepaalt de kleinste kast die hem bevat.
+Elk procent ruimte dat je op de plaat plant, koop je als staal.
+"""
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "Press {key:view.cabinet}. The plate shows the devices of the panel on their rails."
+text_nl = "Druk op {key:view.cabinet}. De plaat toont de componenten van de kast op hun rails."
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "open-size"
+title = "Open Size enclosure"
+title_nl = "Open Size enclosure"
+text = "Run {ui:cmd.cabinet.size-enclosure} from the command field ({key:view.command_palette}). The right panel opens on the {ui:cabinet.sizing} tab."
+text_nl = "Voer {ui:cmd.cabinet.size-enclosure} uit in het opdrachtveld ({key:view.command_palette}). Het rechterpaneel opent op het tabblad {ui:cabinet.sizing}."
+how = [
+  "Press {key:view.command_palette}.",
+  "Choose {ui:cmd.cabinet.size-enclosure} in the list.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}.",
+  "Kies {ui:cmd.cabinet.size-enclosure} in de lijst.",
+]
+point = { ui = "cabinet.sizing" }
+expect = { command = "cabinet.size-enclosure" }
+solve = [ { command = "cabinet.size-enclosure" } ]
+
+[[step]]
+id = "inputs"
+title = "Four inputs"
+title_nl = "Vier invoerwaarden"
+text = """
+**Free space** is the share of the plate kept empty for later additions. **Ducts** is the share the wire ducts take. **Ambient max** and **Inside max** are the temperatures the cooling must hold.
+The values are planning values: the enclosure maker's own sizing wins.
+"""
+text_nl = """
+**Free space** is het deel van de plaat dat leeg blijft voor latere uitbreiding. **Ducts** is het deel dat de bedradingskanalen innemen. **Ambient max** en **Inside max** zijn de temperaturen die de koeling moet halen.
+De waarden zijn planningswaarden: de eigen berekening van de kastfabrikant gaat voor.
+"""
+
+[[step]]
+id = "predict-free"
+title = "Less free space: what happens?"
+title_nl = "Minder vrije ruimte: wat gebeurt er?"
+text = "Free space starts at 20 percent. Suppose you type 10. Read the Plate needed line under Result first, then choose what it will do."
+text_nl = "Free space begint op 20 procent. Stel dat je 10 typt. Lees eerst de regel Plate needed onder Result en kies dan wat die gaat doen."
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Plate needed grows", "Plate needed shrinks", "Plate needed stays the same"]
+options_nl = ["Plate needed wordt groter", "Plate needed wordt kleiner", "Plate needed blijft gelijk"]
+answer = 1
+why = "The plate you need is the area of the devices with their gaps, divided by what is left after the duct share and the free space. Less free space leaves more of the plate usable, so the same devices need less plate."
+why_nl = "De plaat die je nodig hebt is de oppervlakte van de componenten met hun tussenruimte, gedeeld door wat overblijft na het kanaalaandeel en de vrije ruimte. Minder vrije ruimte laat meer van de plaat bruikbaar, dus dezelfde componenten hebben minder plaat nodig."
+
+[[step]]
+id = "try"
+title = "Try it and read the result"
+title_nl = "Probeer het en lees het resultaat"
+text = """
+Type **10** in **Free space** and read **Plate needed** again; then type 20 to go back. The result is a number of cm2 with the words "with gaps, ducts and free space".
+This is the one place where a habit, not a part, changes what you buy.
+"""
+text_nl = """
+Typ **10** bij **Free space** en lees **Plate needed** opnieuw; typ daarna 20 om terug te gaan. Het resultaat is een getal in cm2 met de woorden "with gaps, ducts and free space".
+Dit is de plek waar een gewoonte, geen onderdeel, bepaalt wat je koopt.
+"""
+
+[[step]]
+id = "enclosures"
+title = "The list of enclosures you can buy"
+title_nl = "De lijst met kasten die je kunt kopen"
+text = """
+Press Enclosures... at the bottom of the tab. The list holds each enclosure's outside size, plate size, margin, material and IP class, and **Add starter sizes** fills it.
+It does not hold a price. Sizing picks the smallest enclosure that fits; the cheapest one is your decision until it does.
+"""
+text_nl = """
+Druk onderaan het tabblad op Enclosures.... De lijst bevat per kast de buitenmaat, de plaatmaat, de marge, het materiaal en de IP-klasse, en **Add starter sizes** vult hem.
+Er staat geen prijs in. De maatvoering kiest de kleinste kast die past; de goedkoopste kiezen is tot die er is jouw beslissing.
+"""
+
+[[step]]
+id = "done"
+title = "Small is not always cheap"
+title_nl = "Klein is niet altijd goedkoop"
+text = """
+A smaller plate gives a smaller box, and a smaller box runs hotter: the same losses leave through less surface. Once the list holds sizes, the Result also says when natural cooling is enough and when it needs a fan.
+Size for the plate first, then check the heat before you trust the saving.
+"""
+text_nl = """
+Een kleinere plaat geeft een kleinere kast en een kleinere kast wordt warmer: dezelfde verliezen verlaten hem via minder oppervlak. Zodra de lijst maten bevat, zegt Result ook wanneer natuurlijke koeling genoeg is en wanneer er een ventilator nodig is.
+Maat eerst de plaat en controleer dan de warmte voor je de besparing gelooft.
+"""

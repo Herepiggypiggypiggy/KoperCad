@@ -5,6 +5,9 @@
 # that does not exist. Add the entry in the same change that adds the claims test.
 
 [claims]
+alu-314-buying-list = ["crates/novo-app/src/app/lesson/claims_cost_tests.rs::the_buying_list_lesson_quotes_the_roller_door_bill_of_materials"]
+alu-314-plate-and-enclosure = ["crates/novo-app/src/app/lesson/claims_cost_tests.rs::the_enclosure_lesson_quotes_the_plate_sizing"]
+alu-314-one-part-per-job = ["crates/novo-app/src/app/lesson/claims_cost_tests.rs::the_part_lesson_quotes_the_parts_window"]
 heat-and-sizing = [
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_losses_and_the_hottest_place_the_preview_shows",
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_sizing_window",
