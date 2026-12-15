@@ -368,10 +368,8 @@ pub fn wires_with(
             // the plate's edge.
             if routed.entry_legs.contains_key(&r.job)
                 && let (Some(plate), Some(body)) = (plate, body)
-                && let Some(end) = [points.first().copied(), points.last().copied()]
-                    .into_iter()
-                    .flatten()
-                    .find(|p| at_edge(&plate, *p))
+                && let Some(end) = entry_end(project, id, routed, r.job, &points)
+                && at_edge(&plate, end)
             {
                 let gap = |room: f64, plate_side: f64| {
                     ((room - 2.0 * body.wall - plate_side) / 2.0).max(0.0)
@@ -420,6 +418,33 @@ pub fn wires_with(
             }
         })
         .collect()
+}
+
+/// The end of an entry leg that sits at the cabinet entry (the other end is a terminal or device
+/// pin, which may also lie on the plate's edge and must not grow a leg to the wall). The entry is
+/// the named one the engine chose for the wire, else the plate's single entry point; of the two
+/// ends the one nearest to it is the entry end.
+fn entry_end(
+    project: &Project,
+    id: StructureId,
+    routed: &novo_routing::model::Routed,
+    job: u64,
+    points: &[(f64, f64)],
+) -> Option<(f64, f64)> {
+    let (first, last) = (points.first().copied()?, points.last().copied()?);
+    let at = routed
+        .entry_names
+        .get(&job)
+        .and_then(|name| {
+            novo_routing::entry::entries(project, id)
+                .0
+                .into_iter()
+                .find(|e| &e.name == name)
+                .map(|e| (e.x, e.y))
+        })
+        .or_else(|| novo_routing::entry::entry_point(project, id).map(|p| (p.x, p.y)))?;
+    let d = |p: (f64, f64)| (p.0 - at.0).hypot(p.1 - at.1);
+    Some(if d(first) <= d(last) { first } else { last })
 }
 
 /// Whether a plate point lies on the plate's edge.
