@@ -979,6 +979,7 @@
     "cabinet_plan_accepted",
     "cabinet_removed",
     "cabinet_rotated",
+    "commissioning_failed",
     "problem_waived",
     "proposal_accept",
     "proposal_next",

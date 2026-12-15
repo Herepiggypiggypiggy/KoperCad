@@ -160,7 +160,7 @@ Typ wat je zag achter de uiteinden in het veld Note, bijvoorbeeld los op de rij,
 how = ["Type the reason in the Note box.", "Click {ui:commissioning.fail} again, or press Enter."]
 how_nl = ["Typ de reden in het veld Note.", "Klik nogmaals op {ui:commissioning.fail}, of druk op Enter."]
 point = { ui = "commissioning.fail" }
-expect = { clicked = "commissioning.fail" }
+expect = { signal = "commissioning_failed" }
 solve = [ { type_text = "loose at the strip" }, { ui_click = "commissioning.fail" } ]
 
 [[step]]

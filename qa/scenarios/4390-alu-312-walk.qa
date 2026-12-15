@@ -68,7 +68,7 @@ expect "Say why it failed"
 shot 09-reason-card
 wait 4
 text loose at the strip
-click_anchor commissioning.fail
+key Enter
 wait 8
 shot 09-reason-after
 check_layout

@@ -137,6 +137,8 @@ pub(crate) struct CommissioningMode {
     pub(super) order: WalkOrder,
     /// A Fail waiting for its reason: the note is open for typing.
     fail_pending: Option<(Target, CheckKind)>,
+    /// A check was just recorded as failed (by Fail again or Enter), for the lesson.
+    failed_now: bool,
     /// Put the cursor in the Note field on the next frame.
     focus_note: bool,
     /// A wire the walk moved to; the drawing selects it after the panel.
@@ -187,6 +189,7 @@ impl CommissioningMode {
             scope: WalkScope::Wires,
             order: WalkOrder::Number,
             fail_pending: None,
+            failed_now: false,
             focus_note: false,
             reveal_wire: None,
             show_3d: None,
@@ -396,8 +399,10 @@ impl CommissioningMode {
             value: std::mem::take(&mut self.value),
             note: std::mem::take(&mut self.note),
         };
+        let failed = record.state == CheckState::Failed;
         if self.store.set_check(record).is_ok() {
             self.dirty = true;
+            self.failed_now |= failed;
         }
     }
 }
@@ -1035,6 +1040,13 @@ impl NovoApp {
         };
         let reveal = mode.reveal_wire.take();
         let show_3d = mode.show_3d.take();
+        let failed = std::mem::take(&mut mode.failed_now);
+        if failed {
+            self.learn_signal("commissioning_failed");
+        }
+        let Some(mode) = self.wb.modes.commissioning.as_mut() else {
+            return;
+        };
         if let Some((page, wire)) = reveal {
             self.wb.jump.item = Some((page, novo_core::AnyId::Wire(wire)));
         }

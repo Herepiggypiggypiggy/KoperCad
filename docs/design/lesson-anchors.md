@@ -212,6 +212,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `bench_kitting`
 - `build_step_done`
 - `build_problem_raised`
+- `commissioning_failed`
 - `supply_current_set`
 - `autopilot_applied`
 - `terminals_bridged`

@@ -64,6 +64,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "bench_kitting",
     "build_step_done",
     "build_problem_raised",
+    "commissioning_failed",
     "supply_current_set",
     "autopilot_applied",
     "terminals_bridged",
