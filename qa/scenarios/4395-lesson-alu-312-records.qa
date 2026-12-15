@@ -57,7 +57,6 @@ text "Assembly (IEC 61439)"
 wait 6
 key Enter
 wait 6
-drag 700 49 300 49
 wait 4
 wait 12
 shot 05-assembly-after

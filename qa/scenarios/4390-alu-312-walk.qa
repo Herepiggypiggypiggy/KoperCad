@@ -66,6 +66,7 @@ shot 08-fail
 check_layout
 expect "Say why it failed"
 shot 09-reason-card
+wait 4
 text loose at the strip
 click_anchor commissioning.fail
 wait 8

@@ -85,8 +85,8 @@ The workshop's record per unit lives in the Check menu. The window has four tabs
 text_nl = """
 Het record per eenheid van de werkplaats staat in het menu Check. Het venster heeft vier tabbladen: Ratings, Design, Routine en Short-circuit.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.assembly}.", "On a small screen the window can cover this card: drag it by its title bar to the left."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.assembly}.", "Op een klein scherm kan het venster deze kaart bedekken: sleep het aan de titelbalk naar links."]
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.assembly}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.assembly}."]
 point = { ui = "cmd.check.assembly" }
 expect = { command = "check.assembly" }
 solve = [ { command = "check.assembly" } ]

@@ -342,6 +342,18 @@ pub(super) fn right_strip_left(ctx: &egui::Context) -> Option<f32> {
     slot_rect(ctx, Slot::Right).map(|r| r.left())
 }
 
+/// A right strip whose left edge is at `left`, as if a pane were docked there (tests).
+#[cfg(test)]
+pub(super) fn pretend_right_strip(ctx: &egui::Context, left: f32) {
+    ctx.data_mut(|d| {
+        d.insert_temp(shown_id(Slot::Right, true), vec!["pane".to_owned()]);
+        d.insert_temp(
+            rect_id(Slot::Right),
+            egui::Rect::from_min_max(egui::pos2(left, 0.0), egui::pos2(left + 320.0, 768.0)),
+        );
+    });
+}
+
 /// The panels that drew a pane in a slot, this pass and the one before: the
 /// slot is only there (and the canvas only made smaller) while one did.
 fn shown_id(slot: Slot, previous: bool) -> egui::Id {
