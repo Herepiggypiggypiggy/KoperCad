@@ -47,14 +47,16 @@ shot parts-moves-with
 check_layout
 click_text "Parts"
 wait 20
-mouse_down 123 359
+drag 975 101 445 101
+wait 20
+mouse_down 975 204
 wait 200
 shot hook-rising
 wait 500
 shot hook-risen
 expect "from its start"
 expect_not "hook +0.00 m"
-mouse_up 123 359
+mouse_up 975 204
 wait 20
 click_text "Hook"
 wait 250
