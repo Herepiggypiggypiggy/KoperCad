@@ -1044,9 +1044,6 @@ impl NovoApp {
         if failed {
             self.learn_signal("commissioning_failed");
         }
-        let Some(mode) = self.wb.modes.commissioning.as_mut() else {
-            return;
-        };
         if let Some((page, wire)) = reveal {
             self.wb.jump.item = Some((page, novo_core::AnyId::Wire(wire)));
         }
