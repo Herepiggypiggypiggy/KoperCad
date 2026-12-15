@@ -1,0 +1,111 @@
+# TIN-212 documentation craft. Base: the Gate 1 motor starter. No norm content (W37).
+format = 1
+id = "tin-doc-report-pages"
+version = 1
+status = "early"
+title = "Reports as pages of the set"
+title_nl = "Rapporten als pagina's van de set"
+summary = "Open a report, add it as a page of the drawing set and see why you edit the drawing, never the page."
+summary_nl = "Open een rapport, voeg het toe als pagina van de tekeningenset en zie waarom je de tekening bewerkt en nooit de pagina."
+track = "outputs"
+order = 230
+level = "intermediate"
+minutes = 7
+topics = ["reports", "pages"]
+needs = []
+next = ["tin-doc-handover-set"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "why"
+title = "Lists that belong in the set"
+title_nl = "Lijsten die in de set horen"
+text = """
+The parts list, the wire list and the terminal plan are computed from the drawing. Added as pages, they sit in the drawing set with page numbers and in its table of contents.
+"""
+text_nl = """
+De onderdelenlijst, de draadlijst en het klemmenplan worden uit de tekening berekend. Als pagina's toegevoegd staan ze in de tekeningenset met paginanummers en in de inhoudsopgave.
+"""
+
+[[step]]
+id = "open"
+title = "Open the parts list"
+title_nl = "Open de onderdelenlijst"
+text = """
+**Goal:** open the parts list report.
+"""
+text_nl = """
+**Doel:** open het rapport met de onderdelenlijst.
+"""
+how = [
+  "Open the {ui:menu.Reports} menu and choose {ui:cmd.report.bom}.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Reports} en kies {ui:cmd.report.bom}.",
+]
+point = { ui = "cmd.report.bom" }
+expect = { command = "report.bom" }
+solve = [ { command = "report.bom" } ]
+
+[[step]]
+id = "add"
+title = "Add it as a page"
+title_nl = "Voeg het toe als pagina"
+text = """
+**Goal:** add the report to the drawing set as a page.
+"""
+text_nl = """
+**Doel:** voeg het rapport toe aan de tekeningenset als pagina.
+"""
+how = [
+  "Open the {ui:menu.Reports} menu and choose {ui:cmd.report.add_page}.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Reports} en kies {ui:cmd.report.add_page}.",
+]
+point = { ui = "cmd.report.add_page" }
+expect = { command = "report.add_page" }
+solve = [ { command = "report.add_page" } ]
+
+[[step]]
+id = "follow"
+title = "The page follows the drawing"
+title_nl = "De pagina volgt de tekening"
+text = """
+You never type into a generated page. Change the drawing, and the page follows: a new device is a new row, a removed one disappears. That is why the set cannot disagree with itself.
+"""
+text_nl = """
+Je typt nooit in een gegenereerde pagina. Wijzig de tekening en de pagina volgt: een nieuw apparaat is een nieuwe rij, een verwijderd apparaat verdwijnt. Daarom kan de set niet met zichzelf in tegenspraak zijn.
+"""
+
+[[step]]
+id = "toc"
+title = "Open the contents report"
+title_nl = "Open het inhoudsrapport"
+text = """
+**Goal:** open the contents report, which lists the pages of the set.
+"""
+text_nl = """
+**Doel:** open het inhoudsrapport, dat de pagina's van de set toont.
+"""
+how = [
+  "Open the {ui:menu.Reports} menu and choose {ui:cmd.report.toc}.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Reports} en kies {ui:cmd.report.toc}.",
+]
+point = { ui = "cmd.report.toc" }
+expect = { command = "report.toc" }
+solve = [ { command = "report.toc" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can put any report into the drawing set as a page and trust it to follow the drawing. Decide per project which lists belong in the set, and add them before the last issue.
+"""
+text_nl = """
+Je kunt elk rapport als pagina in de tekeningenset zetten en erop vertrouwen dat het de tekening volgt. Bepaal per project welke lijsten in de set horen en voeg ze toe voor de laatste uitgifte.
+"""

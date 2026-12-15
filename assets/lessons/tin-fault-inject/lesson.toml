@@ -1,0 +1,255 @@
+# TIN-211 fault scenario (practitioner level): the fault is put into the live circuit when the step
+# opens (`plant`) or by the learner. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-inject"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Break the circuit on purpose"
+title_nl = "Maak het schema met opzet stuk"
+explain = "A coil that never operates and a holding contact that stays open give two different symptoms: nothing happens, or the starter works only while start is held. Injecting a fault and predicting its symptom first is how you learn the circuit, and how you check a drawing before it is built."
+explain_nl = "Een spoel die nooit werkt en een houdcontact dat open blijft geven twee verschillende verschijnselen: er gebeurt niets, of de starter werkt alleen zolang start wordt ingedrukt. Een fout aanbrengen en eerst het verschijnsel voorspellen is hoe je het schema leert kennen en hoe je een tekening controleert voordat hij gebouwd wordt."
+summary = "Inject two faults yourself on the live starter, predict what each one does, then repair it. The way to test your own drawing."
+summary_nl = "Breng zelf twee fouten aan op de live starter, voorspel wat elke fout doet en herstel hem. Zo test je je eigen tekening."
+track = "fault-finding"
+order = 60
+level = "intermediate"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "fault-finding"]
+needs = ["live-view"]
+next = ["tin-fault-potentials"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "card"
+title = "Open the Defects card"
+title_nl = "Open de Defects-kaart"
+text = """
+The Defects card breaks the circuit on purpose and lists how the plant now differs from a healthy one. It is a rehearsal tool: nothing in the drawing changes.
+"""
+text_nl = """
+De Defects-kaart maakt het schema met opzet stuk en toont hoe de installatie nu afwijkt van een gezonde. Het is een oefenmiddel: er verandert niets in de tekening.
+"""
+how = [
+  "Open the Simulate menu and choose Defects and walk-throughs.",
+]
+how_nl = [
+  "Open het menu Simulate en kies Defects and walk-throughs.",
+]
+hints = [
+  "You can also search for the card with the command search.",
+]
+hints_nl = [
+  "Je kunt de kaart ook zoeken met de opdrachtzoeker.",
+]
+expect = { command = "sim.defects" }
+solve = [ { command = "sim.defects" } ]
+
+[[step]]
+id = "inject-coil"
+title = "Open the coil"
+title_nl = "Onderbreek de spoel"
+text = """
+**Goal:** inject a fault yourself: the coil of **-K1** opens, as if its winding had burnt through.
+"""
+text_nl = """
+**Doel:** breng zelf een fout aan: de spoel van **-K1** wordt onderbroken, alsof de wikkeling is doorgebrand.
+"""
+how = [
+  "In the form at the foot of the card pick Coil open (never operates).",
+  "Choose the device -K1 and press Inject defect.",
+]
+how_nl = [
+  "Kies in het formulier onderaan de kaart Coil open (never operates).",
+  "Kies het apparaat -K1 en druk op Inject defect.",
+]
+hints = [
+  "The card lists the kinds of fault in a drop-down box. The one you need has coil in its name.",
+  "After you press Inject defect the fault shows in the list on the card.",
+]
+hints_nl = [
+  "De kaart toont de soorten fouten in een keuzelijst. Die je nodig hebt heeft coil in de naam.",
+  "Als je op Inject defect drukt, staat de fout in de lijst op de kaart.",
+]
+expect = { fault = "-K1" }
+solve = [ { fault = { defect = "coil_open", device = "-K1" } } ]
+
+[[step]]
+id = "predict-coil"
+title = "Predict what start does"
+title_nl = "Voorspel wat start doet"
+text = """
+Before you try the circuit, decide what pressing start does now.
+"""
+text_nl = """
+Bepaal voordat je het schema probeert wat een druk op start nu doet.
+"""
+how = [
+  "Pick the option you expect.",
+]
+how_nl = [
+  "Kies de optie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Nothing: the contactor never pulls in",
+  "The contactor pulls in and drops out again",
+  "The motor runs without start",
+  "The motor runs on two phases",
+]
+options_nl = [
+  "Niets: de contactor trekt nooit aan",
+  "De contactor trekt aan en valt weer af",
+  "De motor draait zonder start",
+  "De motor draait op twee fasen",
+]
+answer = 0
+why = "An open coil carries no current, so the contactor stays out whatever the buttons do. Try it in the live view if you want to see it."
+why_nl = "Een onderbroken spoel voert geen stroom, dus de contactor blijft uit wat de knoppen ook doen. Probeer het in de live-weergave als je het wilt zien."
+
+[[step]]
+id = "repair-coil"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault you injected with the Repair button on the card.
+"""
+text_nl = """
+**Doel:** herstel de fout die je aanbracht met de knop Repair op de kaart.
+"""
+how = [
+  "Press Repair on the fault in the list.",
+]
+how_nl = [
+  "Druk op Repair bij de fout in de lijst.",
+]
+hints = [
+  "The list on the card shows the fault with a Repair button on its row.",
+]
+hints_nl = [
+  "De lijst op de kaart toont de fout met een knop Repair op de rij.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "inject-contact"
+title = "Burn the holding contact"
+title_nl = "Brand het houdcontact door"
+text = """
+**Goal:** inject the second fault: the holding contact of **-K1** (pin 13) stays open.
+"""
+text_nl = """
+**Doel:** breng de tweede fout aan: het houdcontact van **-K1** (pen 13) blijft open.
+"""
+how = [
+  "In the form pick Contact stuck open.",
+  "Choose the device -K1 and the pin 13, then press Inject defect.",
+]
+how_nl = [
+  "Kies in het formulier Contact stuck open.",
+  "Kies het apparaat -K1 en de pen 13 en druk op Inject defect.",
+]
+hints = [
+  "This kind needs a device and a pin: the card asks for both.",
+]
+hints_nl = [
+  "Deze soort heeft een apparaat en een pen nodig: de kaart vraagt om beide.",
+]
+expect = { fault = "-K1" }
+solve = [ { fault = { defect = "contact_stuck_open", device = "-K1", pin = "13" } } ]
+
+[[step]]
+id = "predict-contact"
+title = "Predict what start does now"
+title_nl = "Voorspel wat start nu doet"
+text = """
+Decide what pressing and releasing start does with this fault in the circuit.
+"""
+text_nl = """
+Bepaal wat indrukken en loslaten van start doet met deze fout in het schema.
+"""
+how = [
+  "Pick the option you expect.",
+]
+how_nl = [
+  "Kies de optie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The coil pulls in while start is held and drops out when it is released",
+  "Nothing happens",
+  "The motor cannot be stopped",
+  "One phase is lost",
+]
+options_nl = [
+  "De spoel trekt aan zolang start wordt ingedrukt en valt af bij loslaten",
+  "Er gebeurt niets",
+  "De motor is niet te stoppen",
+  "Een fase is verloren",
+]
+answer = 0
+why = "The holding contact is what keeps the coil fed after the button springs back. Without it the starter works only while start is held."
+why_nl = "Het houdcontact houdt de spoel gevoed nadat de knop terugveert. Zonder werkt de starter alleen zolang start wordt ingedrukt."
+
+[[step]]
+id = "repair-contact"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair this fault too.
+"""
+text_nl = """
+**Doel:** herstel ook deze fout.
+"""
+how = [
+  "Press Repair on the fault in the list.",
+]
+how_nl = [
+  "Druk op Repair bij de fout in de lijst.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can break the circuit on purpose, say what each fault should do, and repair it. Use it on your own drawing: decide first what a fault does, then inject it and compare.
+"""
+text_nl = """
+Je kunt het schema met opzet stuk maken, zeggen wat elke fout moet doen en hem herstellen. Gebruik het op je eigen tekening: bepaal eerst wat een fout doet, breng hem dan aan en vergelijk.
+"""

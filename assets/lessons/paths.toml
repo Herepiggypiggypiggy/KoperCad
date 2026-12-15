@@ -50,3 +50,19 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "tin-211"
+title = "Fault scenarios"
+title_nl = "Storingsscenario's"
+summary = "Tin: break the live starter on purpose, follow the voltage, and find five typical field faults, repairing each one and proving the repair."
+summary_nl = "Tin: maak de live starter met opzet stuk, volg de spanning en vind vijf typische veldstoringen, herstel ze en bewijs het herstel."
+lessons = ["tin-fault-inject", "tin-fault-potentials", "tin-fault-wont-start", "tin-fault-wont-stop", "tin-fault-welded-pole", "tin-fault-lost-phase"]
+
+[[path]]
+id = "tin-212"
+title = "Documentation craft"
+title_nl = "Documentatie als vak"
+summary = "Tin: revisions with a useful line, the change report, review notes, reports as pages of the set and the handover folder."
+summary_nl = "Tin: revisies met een bruikbare regel, het wijzigingsrapport, reviewnotities, rapporten als pagina's van de set en de overdrachtsmap."
+lessons = ["tin-doc-revisions", "tin-doc-change-report", "tin-doc-review-notes", "tin-doc-report-pages", "tin-doc-handover-set"]
