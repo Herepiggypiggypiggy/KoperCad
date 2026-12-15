@@ -18,6 +18,9 @@ click_text Quick
 wait 10
 click_text Simulate #2
 wait_s 45
+# The Result buttons sit below the fold of the Heat panel: fold Setup to bring them up.
+click_text Setup
+wait 10
 click_text "Cooling advice"
 wait_s 90
 expect "Tightest margin"

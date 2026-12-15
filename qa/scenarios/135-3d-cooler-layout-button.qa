@@ -26,6 +26,9 @@ wait 10
 click_text Simulate #2
 wait_s 120
 shot panel-3d
+click_text Setup
+wait 10
+shot panel-folded
 click_text "Cooler layout"
 wait 3
 shot message
