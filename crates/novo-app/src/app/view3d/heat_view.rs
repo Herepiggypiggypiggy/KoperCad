@@ -19,8 +19,6 @@ pub(in crate::app) const WIDTH: f32 = 330.0;
 pub(in crate::app) const CUBE_SIZE: f32 = 88.0;
 const CUBE_MARGIN: f32 = 12.0;
 const GAP: f32 = 8.0;
-/// What the toolbar covers from the view's top, with the strip above it.
-const TOOLBAR_CLEAR: f32 = 115.0;
 
 /// Top right corner of the panel: under the cube, inside the view.
 #[cfg(test)]
@@ -52,7 +50,11 @@ pub(in crate::app) fn whatif_pos(view: egui::Rect) -> egui::Pos2 {
 /// toolbar (a strip above the view, the toolbar's two rows, a gap) and above
 /// the bottom edge.
 pub(in crate::app) fn whatif_room(view: egui::Rect) -> f32 {
-    let free = view.height() - MARGIN - TOOLBAR_CLEAR;
+    // The window grows up from the bottom left corner. `view` already starts
+    // under the strip and the toolbar, so the list may take the whole height.
+    // The old rule took 115 off it a second time and left a 165 px list at
+    // 1366x768 (Copy the table out of reach).
+    let free = view.height() - MARGIN;
     (free - crate::app::heat::whatif::CHROME).clamp(120.0, crate::app::heat::whatif::MAX_BODY)
 }
 
@@ -609,8 +611,7 @@ mod tests {
     fn the_whatif_window_leaves_the_heat_panel_the_cube_and_the_toolbar_free() {
         // The Heat panel is about 330 wide at the right edge under the cube.
         const HEAT_PANEL: f32 = 340.0;
-        // Strip, toolbar and gap above the free part of the view.
-        const TOOLBAR_BOTTOM: f32 = 105.0;
+        // `view` starts under the strip and the toolbar.
         for (w, h) in [(1366.0, 650.0), (900.0, 500.0), (1920.0, 1040.0)] {
             let view = egui::Rect::from_min_size(egui::pos2(0.0, 117.0), egui::vec2(w, h));
             let corner = whatif_pos(view);
@@ -624,7 +625,7 @@ mod tests {
                 assert!(window.max.x <= view.max.x - HEAT_PANEL, "{w} x {h}");
             }
             assert!(
-                window.min.y >= view.min.y + TOOLBAR_BOTTOM - 1.0 || height <= 120.0 + 250.0,
+                window.min.y >= view.min.y - 1.0 || height <= 120.0 + 285.0,
                 "{w} x {h}: {window:?}"
             );
             assert!(window.min.x >= view.min.x && window.max.y <= view.max.y);
