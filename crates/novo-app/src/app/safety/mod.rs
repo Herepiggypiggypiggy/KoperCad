@@ -298,7 +298,16 @@ in the documentation.",
                     .iter()
                     .enumerate()
                     {
-                        if ui.button(*label).on_hover_text(*hint).clicked() {
+                        let button = ui.button(*label).on_hover_text(*hint);
+                        if i == 0 {
+                            crate::app::cabinet::bar::note_ctx(
+                                ui.ctx(),
+                                "safety.doc_pack",
+                                "Export documentation pack",
+                                &button,
+                            );
+                        }
+                        if button.clicked() {
                             doc_action = Some(i);
                         }
                     }

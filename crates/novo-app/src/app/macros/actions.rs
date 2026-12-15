@@ -848,12 +848,17 @@ impl NovoApp {
                 }
                 ui.add_space(6.0);
                 let ready = can_place && win.shown.as_ref().is_some_and(|s| s.report.is_ok());
-                if ui
+                let button = ui
                     .add_enabled_ui(ready, |ui| novo_theme::widgets::primary_button(ui, "Place"))
                     .inner
-                    .on_disabled_hover_text("Open a page and pick a macro")
-                    .clicked()
-                {
+                    .on_disabled_hover_text("Open a page and pick a macro");
+                super::super::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "macro.place_button",
+                    "Place button",
+                    &button,
+                );
+                if button.clicked() {
                     place = true;
                 }
             });

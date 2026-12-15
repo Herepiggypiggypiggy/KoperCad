@@ -80,11 +80,11 @@ title = "Count the ferrules"
 title_nl = "Tel de adereindhulzen"
 text = """
 The **Ferrules** sheet says how many of which size and colour to crimp, with twin ferrules where two wires share one clamp, and spares.
-The colour code is the DIN 46228-4 code as commonly sold. **Makers differ**, above 16 mm² in particular, so edit the table to match your stock; it is saved in the project.
+The colour code is the KoperCAD default colour set, as ferrules are commonly sold. **Makers differ**, above 16 mm² in particular, so edit the table to match your stock; it is saved in the project.
 """
 text_nl = """
 Het vel **Ferrules** zegt hoeveel van welke maat en kleur je moet krimpen, met dubbele hulzen waar twee draden één klem delen, en reserves.
-De kleurcode is de DIN 46228-4-code zoals die gangbaar wordt verkocht. **Fabrikanten verschillen**, vooral boven 16 mm², dus pas de tabel aan op je voorraad; ze wordt in het project bewaard.
+De kleurcode is de standaardkleurenset van KoperCAD, zoals ferrules gangbaar worden verkocht. **Fabrikanten verschillen**, vooral boven 16 mm², dus pas de tabel aan op je voorraad; ze wordt in het project bewaard.
 """
 how = [
   "Press the {ui:bench.tab.ferrules}.",

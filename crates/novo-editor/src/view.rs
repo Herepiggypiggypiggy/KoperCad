@@ -1163,6 +1163,11 @@ impl SchematicView {
                 .is_some_and(|(hit, scene)| {
                     hit.label.is_some() && scene.label_hit(document.project(), hit).is_some()
                 });
+        // Shift or Ctrl with the select tool is "add to the selection" (or
+        // toggle): it never starts a wire on a pin under the pointer, such as
+        // the end of a wire running through a symbol.
+        let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
@@ -1191,6 +1196,7 @@ impl SchematicView {
             && !self.swallow
             && !on_flag
             && !on_text
+            && !selecting_more
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);
