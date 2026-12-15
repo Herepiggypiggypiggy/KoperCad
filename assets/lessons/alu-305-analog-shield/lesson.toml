@@ -136,19 +136,19 @@ id = "add-shield"
 title = "Add the shield core"
 title_nl = "Voeg de schermader toe"
 text = """
-In the Shield row of **=PLC-W4** press **Add shield**. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
+In the Shield row of **=PLC-W4** press the Add shield button. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
 """
 text_nl = """
-Druk in de rij Shield van **=PLC-W4** op **Add shield**. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
+Druk in de rij Shield van **=PLC-W4** op de knop Add shield. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
 """
 how = [
   "Click **=PLC-W4** in the list on the left.",
-  "In the cable controls above the cores, press **Add shield** in the Shield row.",
+  "In the cable controls above the cores, press the Add shield button in the Shield row.",
   "The core list now ends with **SH**.",
 ]
 how_nl = [
   "Klik op **=PLC-W4** in de lijst links.",
-  "Druk in de kabelbediening boven de aders op **Add shield** in de rij Shield.",
+  "Druk in de kabelbediening boven de aders op de knop Add shield in de rij Shield.",
   "De aderlijst eindigt nu met **SH**.",
 ]
 hints = [

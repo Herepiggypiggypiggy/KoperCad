@@ -153,12 +153,12 @@ De kanalen van een decentraal station vormen een station met een eigen adresbere
 how = [
   "Press {key:view.command_palette}, type **add card** and press Enter.",
   "In the dialog type DI8 as the layout and RIO1 as the station.",
-  "Press **Add card**.",
+  "Press {ui:cmd.plc.add_card}.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **add card** en druk op Enter.",
   "Typ in het dialoogvenster DI8 als indeling en RIO1 als station.",
-  "Druk op **Add card**.",
+  "Druk op {ui:cmd.plc.add_card}.",
 ]
 point = { ui = "palette.button" }
 expect = { count = { kind = "device", at_least = 36 } }

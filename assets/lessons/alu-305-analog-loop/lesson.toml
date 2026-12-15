@@ -121,12 +121,12 @@ Onderbreek hem nu. Een gebroken draad of een losse klem onderbreekt precies dit 
 how = [
   "Open {ui:menu.Simulate} and choose {ui:cmd.sim.defects}.",
   "Choose the kind **Conductor broken at a pin**, device **-B6**, pin **+**.",
-  "Press **Inject defect**. The **+** pin of **-B6** goes dark.",
+  "Press the Inject defect button. The **+** pin of **-B6** goes dark.",
 ]
 how_nl = [
   "Open {ui:menu.Simulate} en kies {ui:cmd.sim.defects}.",
   "Kies de soort **Conductor broken at a pin**, onderdeel **-B6**, pen **+**.",
-  "Druk op **Inject defect**. De pen **+** van **-B6** wordt donker.",
+  "Druk op de knop Inject defect. De pen **+** van **-B6** wordt donker.",
 ]
 hints = [
   "The card lists the defect under In the plant now when it is in.",
@@ -143,17 +143,17 @@ id = "repair"
 title = "Repair the loop"
 title_nl = "Herstel de lus"
 text = """
-Put the wire back so the loop is whole again. The Defects card has a **Repair** button next to the defect.
+Put the wire back so the loop is whole again. The Defects card has a Repair button next to the defect.
 """
 text_nl = """
-Leg de draad terug zodat de lus weer heel is. De kaart Defects heeft een knop **Repair** naast de fout.
+Leg de draad terug zodat de lus weer heel is. De kaart Defects heeft een knop Repair naast de fout.
 """
 how = [
-  "Press **Repair** next to the defect on the Defects card.",
+  "Press the Repair button next to the defect on the Defects card.",
   "The **+** pin of **-B6** lights up again.",
 ]
 how_nl = [
-  "Druk op **Repair** naast de fout op de kaart Defects.",
+  "Druk op de knop Repair naast de fout op de kaart Defects.",
   "De pen **+** van **-B6** licht weer op.",
 ]
 hints = [

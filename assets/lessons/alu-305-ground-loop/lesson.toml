@@ -52,10 +52,10 @@ text_nl = """
 De lussen worden gevoed vanaf pagina 1, **Incoming supply and 24 V**. Kies hem in de paginalijst.
 """
 how = [
-  "Click the row **1** in the page list. If only a **Pages** button shows in the top bar, click it first.",
+  "Click the row **1** in the page list. If only {ui:outline.pages} shows in the top bar, click it first.",
 ]
 how_nl = [
-  "Klik op de rij **1** in de paginalijst. Als alleen een knop **Pages** in de bovenbalk staat, klik die dan eerst aan.",
+  "Klik op de rij **1** in de paginalijst. Als alleen {ui:outline.pages} in de bovenbalk staat, klik die dan eerst aan.",
 ]
 point = { ui = "page.switcher" }
 expect = { page = "Incoming supply and 24 V" }
