@@ -37,7 +37,7 @@ pub(in crate::app) const WINDOW_WIDTH: f32 = WIDTH + 24.0;
 pub(in crate::app) const MAX_BODY: f32 = 470.0;
 /// What the window takes besides the list: title, badge, conditions, the
 /// headline above the list and the footnote below it.
-pub(in crate::app) const CHROME: f32 = 250.0;
+pub(in crate::app) const CHROME: f32 = 285.0;
 /// Lowest duty the slider offers, percent.
 const MIN_DUTY_PCT: f64 = 10.0;
 

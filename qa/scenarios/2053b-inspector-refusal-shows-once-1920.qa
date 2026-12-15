@@ -8,7 +8,7 @@ click_text Cabinet #1
 wait 20
 click 931 475
 wait 10
-click 1710 543
+click 1715 392
 key ctrl+a
 text 1.5
 key Enter
@@ -16,23 +16,23 @@ wait 20
 expect "share from 0 to 1"
 expect_not "(x2)"
 shot refused-once
-click 1718 570
+click 1722 419
 wait 20
 expect_not "(x2)"
 check_layout
 shot after-leaving
 # A good value sent once, then the same text typed again after a different value in between: each is applied.
-click 1710 543
+click 1715 392
 key ctrl+a
 text 0.6
 key Enter
 wait 10
-click 1710 543
+click 1715 392
 key ctrl+a
 text 0.7
 key Enter
 wait 10
-click 1710 543
+click 1715 392
 key ctrl+a
 text 0.6
 key Enter

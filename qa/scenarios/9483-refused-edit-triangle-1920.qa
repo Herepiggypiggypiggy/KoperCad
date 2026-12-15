@@ -12,7 +12,7 @@ wait 10
 shot refusal-triangle
 check_layout
 # The triangle is at the top left of the canvas; its popup holds the reason and Copy.
-click 320 81
+click 271 81
 wait 6
 expect "No terminal strip yet"
 expect "Copy"

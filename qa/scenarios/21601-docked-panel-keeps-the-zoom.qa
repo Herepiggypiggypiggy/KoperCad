@@ -13,7 +13,7 @@ key Escape
 wait 6
 key Escape
 wait 6
-expect "Zoom 57%"
+expect "Zoom 53%"
 key ctrl+k
 wait 4
 text preferences
@@ -21,5 +21,5 @@ wait 6
 key Return
 wait 20
 shot docked
-expect "Zoom 57%"
+expect "Zoom 53%"
 check_layout
