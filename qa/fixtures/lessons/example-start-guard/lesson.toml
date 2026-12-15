@@ -1,0 +1,16 @@
+# QA fixture (not shipped): a one-step lesson that starts from the conveyor line example, to show
+# that a lesson can start from any shipped example by id (PR 2900). Read with KOPERCAD_LESSONS.
+format = 1
+id = "example-start-guard"
+version = 1
+status = "ready"
+title = "Guard: start from the conveyor line"
+summary = "A lesson that starts from the conveyor line example."
+track = "start"
+order = 999
+project = "@example:conveyor-line"
+
+[[step]]
+id = "here"
+title = "The conveyor line is open"
+text = "This lesson opened the conveyor line example."

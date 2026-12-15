@@ -1175,6 +1175,21 @@ impl NovoApp {
         let Some(target) = step.point.clone() else {
             return;
         };
+        let step_target = target.clone();
+        // The heat panel scrolls: a button the step points at comes into view. Set before the
+        // hidden-target return: the button often only appears after a run, and the reveal
+        // waits for it.
+        self.cabinet.heat.reveal = step_target.ui.as_ref().and_then(|ui| {
+            let ids = ui.ids();
+            [
+                "heat.simulate",
+                "heat.cooling_advice",
+                "heat.cooling_whatif",
+                "heat.cooler_layout",
+            ]
+            .into_iter()
+            .find(|id| ids.contains(id))
+        });
         if self.learn_point_hidden() {
             return;
         }
@@ -1195,18 +1210,6 @@ impl NovoApp {
                 .as_ref()
                 .is_some_and(|ui| ui.ids().contains(&"heat.whatif.apply")),
         );
-        // The heat panel scrolls: a button the step points at comes into view.
-        self.cabinet.heat.reveal = target.ui.as_ref().and_then(|ui| {
-            let ids = ui.ids();
-            [
-                "heat.simulate",
-                "heat.cooling_advice",
-                "heat.cooling_whatif",
-                "heat.cooler_layout",
-            ]
-            .into_iter()
-            .find(|id| ids.contains(id))
-        });
         // The EMC panel is short beside the lesson card: its Apply button and
         // class chips scroll into view.
         self.cabinet.emc.reveal = target.ui.as_ref().and_then(|ui| {
@@ -1448,6 +1451,22 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    // The other shipped examples, by their registry ids
+                    // (`kopercad-cli example list`): the capstones and the
+                    // machine courses start from the larger machines.
+                    "motor-starter-live" => self.open_live_demo_example(),
+                    "hoist-basic" => self.open_hoist_basic_example(),
+                    "conveyor-line" => self.open_conveyor_example(),
+                    "bottle-filling-line" => self.open_filling_example(),
+                    "ventilation-unit" => self.open_ventilation_example(),
+                    "water-treatment-plant" => self.open_water_example(),
+                    "production-hall-mcc" => self.open_hall_example(),
+                    "motor-control-centre" => self.open_mcc_example(),
+                    "pump-station" => self.open_pump_example(),
+                    "plc-cabinet" => self.open_plc_example(),
+                    "emc" => self.open_emc_example(),
+                    "site-plant" => self.open_site_example(),
+                    "process-site" => self.open_process_site_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {

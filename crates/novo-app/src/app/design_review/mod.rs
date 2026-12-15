@@ -237,14 +237,16 @@ fn draw_result(ui: &mut egui::Ui, w: &ReviewWindow) {
             "Finding {i} names nothing that was planted, or repeats one"
         ));
     }
-    let list = defects::embedded(id);
-    for (mid, kind) in &g.missed {
-        let said = list
-            .as_ref()
-            .and_then(|l| l.defects.iter().find(|d| &d.id == mid))
-            .filter(|_| w.reveal)
-            .map_or(String::new(), |d| format!(": {}", d.finding));
-        ui.add(egui::Label::new(format!("Missed {mid} ({}){said}", kind.word())).wrap());
+    // Which defects were missed spoils the exercise (their numbers and kinds), so it waits for the tick.
+    if w.reveal {
+        let list = defects::embedded(id);
+        for (mid, kind) in &g.missed {
+            let said = list
+                .as_ref()
+                .and_then(|l| l.defects.iter().find(|d| &d.id == mid))
+                .map_or(String::new(), |d| format!(": {}", d.finding));
+            ui.add(egui::Label::new(format!("Missed {mid} ({}){said}", kind.word())).wrap());
+        }
     }
     if g.clean_sweep() {
         ui.label("Every planted defect found and nothing false");
