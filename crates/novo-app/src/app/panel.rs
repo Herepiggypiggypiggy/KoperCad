@@ -937,6 +937,11 @@ fn dialog_window<'a>(
     screen.min.x = (screen.min.x + reserved_left(ctx) + reserved_dock(ctx))
         .max(reserved_bottom_left(ctx))
         .min(screen.max.x - DIALOG_MIN_WIDTH);
+    // The right strip (the Learn card, Live and the other panes) is not covered by a floating
+    // dialog: Parts at 1920 hid the lesson card and its Next button.
+    if let Some(left) = super::panel_dock::right_strip_left(ctx) {
+        screen.max.x = (left - MARGIN).max(screen.min.x + DIALOG_MIN_WIDTH);
+    }
     // The tool rail at the left edge is a panel of its own: a dialog opens
     // beside it, not over its buttons (Parts at 1366 covered the rail).
     screen.min.x = screen

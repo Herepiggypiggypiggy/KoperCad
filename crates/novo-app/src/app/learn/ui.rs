@@ -225,6 +225,12 @@ impl NovoApp {
         }
     }
 
+    /// The open card's header line (what the title bar says).
+    #[cfg(test)]
+    pub(in crate::app) fn card_header(&self) -> Option<String> {
+        self.card().map(|c| c.header)
+    }
+
     pub(in crate::app) fn card(&self) -> Option<Card> {
         let run = self.learn.run.as_ref()?;
         let lang = self.learn.lang;
@@ -262,7 +268,8 @@ impl NovoApp {
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
-        let title = if challenge {
+        // "Fix it" says there is a fault: not while the lesson hides one to be found.
+        let title = if challenge && !self.wb.live.defects.any_masked() {
             format!("{} · {}", say("fix_it"), lesson.title(lang))
         } else {
             lesson.title(lang).to_owned()

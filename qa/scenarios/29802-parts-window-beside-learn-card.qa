@@ -1,0 +1,17 @@
+@title Parts window opens beside the Learn card, Next stays reachable
+@sizes 1366x768 1920x1080
+@area Learn
+# Tracker AC-06. Where the user finds it: a lesson open, then Ctrl+K parts.
+key ctrl+k
+wait 4
+text start does nothing
+wait 6
+click_text "Fault: start does nothing"
+wait 40
+key ctrl+k
+text parts
+wait 5
+key Enter
+wait 20
+shot parts-with-card
+check_layout

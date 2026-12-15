@@ -1351,6 +1351,9 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 state.advice.close();
                 state.whatif.request();
             }
+            // A row of its own: the minutes field is a compound widget and does not wrap, so
+            // with Cooling advice docked it ran off the right edge of the pane.
+            ui.end_row();
             heat_up_controls(ui, state);
             compare_controls(ui, state);
             if state.solution.is_some() {
