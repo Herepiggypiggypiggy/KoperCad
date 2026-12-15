@@ -1,5 +1,13 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-318-device-zone draft done done partial partial done missing done missing done
+alu-318-site-zone early done done done done done n/a done partial done
+alu-321-drive-savings early done done done done done missing done partial done
+alu-321-load-profile early done done done done done missing done partial done
+alu-321-metering early done done partial done done missing done partial n/a
+alu-321-plate-to-kwh early done done done done done missing done partial done
+alu-321-power-factor early done done done done done missing done partial done
+alu-321-standby early done done partial done done n/a done partial done
 autopilot-wires early done done partial partial partial missing done partial missing
 bench-output early done done done done done missing done partial n/a
 blocks-and-macros early missing done missing partial partial done done partial n/a
