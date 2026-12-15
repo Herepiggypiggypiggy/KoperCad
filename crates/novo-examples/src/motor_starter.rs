@@ -439,11 +439,18 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     // The self-hold branch leaves each junction sideways and runs square to the contact, so the
     // branch is a rectangle beside the start button and shares no stretch with the main column.
     let hold_top = tx.connect(Endpoint::junction(hold_split), Endpoint::pin(k1_aux, 0))?;
-    tx.update::<novo_core::Wire>(hold_top, |w| w.route = vec![Point::new(56.0, 96.0 + shift)])?;
+    // (The plain Gate 1 fixture stays as it was drawn: its saved JSON is a golden file.)
+    if with_supply {
+        tx.update::<novo_core::Wire>(hold_top, |w| w.route = vec![Point::new(56.0, 96.0 + shift)])?;
+    }
     let hold_join = tx.add_junction(control_page, Point::new(40.0, 128.0 + shift))?;
     tx.connect(Endpoint::pin(s1_sym, 1), Endpoint::junction(hold_join))?;
     let hold_bottom = tx.connect(Endpoint::pin(k1_aux, 1), Endpoint::junction(hold_join))?;
-    tx.update::<novo_core::Wire>(hold_bottom, |w| w.route = vec![Point::new(56.0, 128.0 + shift)])?;
+    if with_supply {
+        tx.update::<novo_core::Wire>(hold_bottom, |w| {
+            w.route = vec![Point::new(56.0, 128.0 + shift)]
+        })?;
+    }
     tx.connect(Endpoint::junction(hold_join), Endpoint::pin(f2_aux, 0))?;
     tx.connect(Endpoint::pin(f2_aux, 1), Endpoint::pin(k1_coil, 0))?;
     if x0_control.is_empty() {
