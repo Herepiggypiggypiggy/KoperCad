@@ -50,3 +50,11 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "kop-407"
+title = "KOP-407 Standards judgement"
+title_nl = "KOP-407 Normen beoordelen"
+summary = "Read a requirement for its purpose, decide when a deviation is justified, put a compensating measure against it and write the rationale down."
+summary_nl = "Lees een eis op zijn doel, bepaal wanneer een afwijking terecht is, zet er een compenserende maatregel tegenover en leg de onderbouwing vast."
+lessons = ["kop407-read-for-intent", "kop407-justified-deviation", "kop407-compensating-measures", "kop407-record-the-rationale"]
