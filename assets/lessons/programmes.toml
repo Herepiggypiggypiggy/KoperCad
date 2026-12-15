@@ -221,6 +221,7 @@ title_nl = "Aandrijvingen en motoren"
 [[programme.course]]
 code = "ALU-310"
 lane = 1
+path = "alu-310"
 title = "Heat II"
 title_nl = "Warmte II"
 

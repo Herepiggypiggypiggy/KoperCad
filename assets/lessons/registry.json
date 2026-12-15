@@ -411,6 +411,8 @@
     "xref.link"
   ],
   "anchors": [
+    "assembly.design.temperature",
+    "assembly.heat.keep",
     "autopilot.accept_all",
     "autopilot.window",
     "bench.tab.cut",

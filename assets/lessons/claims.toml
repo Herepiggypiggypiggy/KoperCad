@@ -37,3 +37,5 @@ alu-311-class-gaps = [
 alu-311-motor-cable = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail"]
 alu-311-hot-spots = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit"]
 alu-311-fix-it = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs"]
+alu-310-openings = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out"]
+alu-310-assembly-heat = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_310_assembly_heat_pump_station_fails_the_61439_calculation"]

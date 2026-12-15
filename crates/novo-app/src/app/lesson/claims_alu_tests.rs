@@ -41,7 +41,9 @@ fn repair_first(project: &mut Project, rule: &str) -> (Vec<&'static str>, Vec<&'
         .clone();
     let preview = novo_emc::project::preview(project, &fix).unwrap();
     project
-        .transact("repair", |tx| novo_emc::project::apply(tx, &fix).map(|_| ()))
+        .transact("repair", |tx| {
+            novo_emc::project::apply(tx, &fix).map(|_| ())
+        })
         .unwrap();
     (
         preview.cleared.iter().map(|c| c.0).collect(),
@@ -55,7 +57,11 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
     // to 24 V control 100 mm and 24 V control to analog 50 mm."
     use EmcClass::*;
     assert_eq!(novo_emc::default_distance_mm(Motor, Analog), 300.0);
-    assert_eq!(novo_emc::default_distance_mm(Analog, Motor), 300.0, "symmetric");
+    assert_eq!(
+        novo_emc::default_distance_mm(Analog, Motor),
+        300.0,
+        "symmetric"
+    );
     assert_eq!(novo_emc::default_distance_mm(Power, Analog), 200.0);
     assert_eq!(novo_emc::default_distance_mm(Power, Control), 100.0);
     assert_eq!(novo_emc::default_distance_mm(Control, Analog), 50.0);
@@ -76,10 +82,22 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
     let report = novo_emc::project::analyse_project(&project);
     let first = &report.findings[0];
     assert_eq!(first.rule, "EMC-01");
-    assert!(first.message.contains("(Analog and sensor)"), "{}", first.message);
-    assert!(first.message.contains("(Motor (drive output))"), "{}", first.message);
+    assert!(
+        first.message.contains("(Analog and sensor)"),
+        "{}",
+        first.message
+    );
+    assert!(
+        first.message.contains("(Motor (drive output))"),
+        "{}",
+        first.message
+    );
     assert!(first.message.contains("for 726 mm"), "{}", first.message);
-    assert!(first.message.contains("need 300 mm between them"), "{}", first.message);
+    assert!(
+        first.message.contains("need 300 mm between them"),
+        "{}",
+        first.message
+    );
     // "...gives the parallel length and the planning gap as an index, and an induced voltage as
     // an estimate."
     let label = |l: &str| first.metrics.iter().find(|m| m.label == l).map(|m| m.level);
@@ -100,11 +118,18 @@ fn alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail() {
     let report = novo_emc::project::analyse_project(&project);
     let m = report.findings.iter().find(|f| f.rule == "EMC-04").unwrap();
     assert!(m.message.contains("has no shield"), "{}", m.message);
-    assert!(m.message.contains("steep edges leave the cabinet as noise"), "{}", m.message);
+    assert!(
+        m.message.contains("steep edges leave the cabinet as noise"),
+        "{}",
+        m.message
+    );
     // Preview then Apply of the shield repair clears EMC-04; the second cable also brings EMC-21.
     let (cleared, added) = repair_first(&mut project, "EMC-04");
     assert_eq!(cleared, ["EMC-04"]);
-    assert!(added.is_empty(), "the first repair brings nothing: {added:?}");
+    assert!(
+        added.is_empty(),
+        "the first repair brings nothing: {added:?}"
+    );
     let (cleared, added) = repair_first(&mut project, "EMC-04");
     assert_eq!(cleared, ["EMC-04"]);
     assert_eq!(added, ["EMC-21"]);
@@ -130,7 +155,11 @@ fn alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit() {
         .find(|f| f.rule == "EMC-19" && f.message.contains("=A1+CAB-A1"))
         .expect("the PLC CPU has a field finding");
     assert!(f.message.contains("about 122 µT"), "{}", f.message);
-    assert!(f.message.contains("planning value is 12.6 µT"), "{}", f.message);
+    assert!(
+        f.message.contains("planning value is 12.6 µT"),
+        "{}",
+        f.message
+    );
     // "...at most the 60 worst in view are drawn."
     assert_eq!(crate::app::emc::view::MAX_BADGES, 60);
 }
@@ -140,9 +169,17 @@ fn alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs() {
     let mut project = example("emc");
     assert_eq!(counts(&project).values().sum::<usize>(), 63);
     repair_first(&mut project, "EMC-04");
-    assert_eq!(counts(&project).get("EMC-04"), Some(&1), "one left after the first");
+    assert_eq!(
+        counts(&project).get("EMC-04"),
+        Some(&1),
+        "one left after the first"
+    );
     repair_first(&mut project, "EMC-04");
-    assert_eq!(counts(&project).get("EMC-04"), None, "none left after the second");
+    assert_eq!(
+        counts(&project).get("EMC-04"),
+        None,
+        "none left after the second"
+    );
     // "one new finding, EMC-21"
     assert_eq!(counts(&project).get("EMC-21"), Some(&1));
     // The analog cable: three EMC-14 left (the fieldbus cables have no repair).
@@ -152,4 +189,62 @@ fn alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs() {
     // "61 findings remain", most of them EMC-01.
     assert_eq!(after.values().sum::<usize>(), 61);
     assert_eq!(after["EMC-01"], 51);
+}
+
+#[test]
+fn alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out() {
+    // "The example already has two openings: a grille where air comes in and a fan rated 250 m3/h that blows out."
+    use crate::app::heat::openings_store;
+    use crate::app::heat::settings::Kind;
+    let project = example("ventilation-unit");
+    let id = crate::app::view3d::enclosure(&project, None).expect("an enclosure");
+    let (vents, _seal) = openings_store::parse(&openings_store::stored_text(&project, id));
+    let kinds: Vec<_> = vents.iter().map(|v| v.kind).collect();
+    assert_eq!(kinds, vec![Kind::Grille, Kind::Fan]);
+    assert!(
+        !vents[0].exhaust && vents[1].exhaust,
+        "the grille lets air in, the fan blows it out"
+    );
+    assert_eq!(vents[1].flow_m3h, 250.0, "the fan is rated 250 m3/h");
+}
+
+#[test]
+fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
+    // "With the defaults the pump station's cabinet loses about 222 W and the calculation says Fails."
+    use crate::app::calculations::assembly_heat::{self as heat, AssemblyForm};
+    let project = example("pump-station");
+    let input = heat::build_input(&project, &AssemblyForm::default()).expect("an input");
+    let r = novo_thermal::assembly::verify(&input);
+    use novo_thermal::assembly::{Status, Verdict};
+    assert_eq!(r.verdict, Verdict::Fails);
+    assert!((r.total_w - 222.3).abs() < 0.5, "total {}", r.total_w);
+    // "The air at the top is estimated at 66.6 C, 31.6 K above the 35 C ambient, against 55 C."
+    assert!((r.rise_top_k - 31.6).abs() < 0.1, "rise {}", r.rise_top_k);
+    assert!((r.air_top_c - 66.6).abs() < 0.1, "air {}", r.air_top_c);
+    let air = r
+        .checks
+        .iter()
+        .find(|c| c.id == "air-top")
+        .expect("air-top check");
+    assert_eq!(air.status, Status::Fail);
+    assert!(air.detail.contains("against 55"), "{}", air.detail);
+    // "The enclosure surface passes: 11.7 K against a limit of 40 K."
+    let surface = r
+        .checks
+        .iter()
+        .find(|c| c.id == "surface")
+        .expect("surface check");
+    assert_eq!(surface.status, Status::Pass);
+    assert!(
+        surface.detail.contains("11.7 K") && surface.detail.contains("40 K"),
+        "{}",
+        surface.detail
+    );
+    // "The loss figures are planning estimates: the route needs the makers' data."
+    let data = r
+        .checks
+        .iter()
+        .find(|c| c.id == "loss-data")
+        .expect("loss-data check");
+    assert_eq!(data.status, Status::NotStated);
 }

@@ -128,6 +128,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.plate.hotspots",
     "emc.plate.exposure",
     "emc.hotspot.worst",
+    "assembly.design.temperature",
+    "assembly.heat.keep",
     "emc.plate.bonding",
     "emc.plate.shields",
     "emc.nets.motor",
@@ -1218,6 +1220,12 @@ impl NovoApp {
         // points at, so the ring is not drawn around a clipped control.
         if let Some(ui) = &target.ui {
             let ids = ui.ids();
+            // The assembly record's items are on its Design tab.
+            if (ids.contains(&"assembly.design.temperature") || ids.contains(&"assembly.heat.keep"))
+                && let Some(w) = self.wb.engineering.assembly_doc.as_mut()
+            {
+                w.show_design_tab();
+            }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
             } else if ids.contains(&"cabinet.door") {
