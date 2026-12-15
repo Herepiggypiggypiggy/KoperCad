@@ -83,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -103,6 +103,7 @@ jobs:
           gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" \
             --jq '.[] | select(.head.repo.full_name == "${{ github.repository }}" and (.draft | not) and ((.labels | map(.name) | index("no-experimental")) | not)) | "\(.number)\t\(.title)"' \
             | sort -n > "$state/prs.tsv"
+          : > "$state/prs.tsv" # test build: this branch only, no open PRs
           # Merges every open PR onto HEAD in PR order. With "check", a PR
           # whose merge stops novo-app from compiling is dropped again, so
           # one broken PR no longer takes every other PR out of the build.
@@ -248,6 +249,7 @@ jobs:
       - name: Every DLL the exe imports ships in the zip
         run: scripts/check-windows-imports.sh out/novoelectric-experimental-windows.zip
       - name: Publish to the latest-build branch
+        if: false # lessons test build: do not touch latest-build
         continue-on-error: true
         run: |
           # One new commit per build on top of the previous latest-build tip, pushed
@@ -287,17 +289,17 @@ jobs:
       - name: Publish to the experimental pre-release
         run: |
           main_sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
-          if ! gh release view experimental --repo "$REPO" > /dev/null 2>&1; then
-            gh release create experimental --repo "$REPO" --prerelease --target "$main_sha" \
-              --title "Experimental (latest, unverified)" --notes "Rolling build of main plus all open pull requests."
+          if ! gh release view lessons-test --repo "$REPO" > /dev/null 2>&1; then
+            gh release create lessons-test --repo "$REPO" --prerelease --target "$main_sha" \
+              --title "Lessons test build (unverified)" --notes "Rolling build of main plus all open pull requests."
           fi
-          gh release upload experimental --repo "$REPO" --clobber \
+          gh release upload lessons-test --repo "$REPO" --clobber \
             out/novoelectric-experimental-windows.zip out/build-info.json \
             out/run-latest.ps1 out/build-local.ps1
           if [ -f out/canvas-demo.exe ]; then
-            gh release upload experimental --repo "$REPO" --clobber out/canvas-demo.exe
+            gh release upload lessons-test --repo "$REPO" --clobber out/canvas-demo.exe
           fi
           # The tag marks main at build time; build-info.json names the exact merged tree.
           # The notes are rewritten on every build, so the standing warning is part of them.
           { echo "UNSIGNED, UNVERIFIED test builds. KoperCAD-setup.exe (when present) is the installer of the last manual 'Windows installer' run on main, not of this build; it is not code-signed."; echo; cat out/BUILD_INFO.txt; } > out/release-notes.txt
-          gh release edit experimental --repo "$REPO" --target "$main_sha" --notes-file out/release-notes.txt
+          gh release edit lessons-test --repo "$REPO" --target "$main_sha" --notes-file out/release-notes.txt
