@@ -1,0 +1,120 @@
+# TIN-208 Power and protection I, lesson 4. Base: the spec-built pump station. The single-line diagram (Reports >
+# More reports > Single-line diagram) is derived from the drawing: supply, protective devices, loads and the cable
+# between them, every figure marked stated, calculated, assumed or proposed. Numbers quoted are in
+# crates/novo-app/src/app/lesson/claims_tin208_tests.rs. No norm value is quoted.
+format = 1
+id = "tin208-single-line"
+version = 1
+status = "early"
+title = "The whole supply on one sheet: the single-line diagram"
+title_nl = "De hele voeding op één blad: het enkelpolige schema"
+summary = "Give one cable a length, open the single-line diagram KoperCAD derives from the drawing, read its marks and compare the branch with a length against the branch without."
+summary_nl = "Geef één kabel een lengte, open het enkelpolige schema dat KoperCAD uit de tekening afleidt, lees zijn tekens en vergelijk de tak met lengte met de tak zonder."
+track = "outputs"
+order = 340
+level = "intermediate"
+minutes = 12
+topics = ["single-line", "distribution", "short circuit", "marks", "planning values"]
+needs = ["tin208-protection-curves"]
+next = []
+project = "@example:pump-station"
+page = "2"
+
+[[step]]
+id = "why"
+title = "Nothing is drawn by hand"
+title_nl = "Niets wordt met de hand getekend"
+text = """
+A single-line diagram shows the power distribution from the supply to the loads, one line for the three phases. KoperCAD derives it from the drawing you already made: the supply, each protective device, each load and the cable between them.
+"""
+text_nl = """
+Een enkelpolig schema toont de energieverdeling van de voeding naar de belastingen, één lijn voor de drie fasen. KoperCAD leidt het af uit de tekening die je al maakte: de voeding, elke beveiliging, elke belasting en de kabel ertussen.
+"""
+manual = "reading step: what the diagram is; nothing to do yet"
+
+[[step]]
+id = "pick-wire"
+title = "Pick wire 17"
+title_nl = "Kies draad 17"
+text = "Wire 17 runs from the first pole of **-Q1** down to the contactor **-K1**. It is the first cable of the pump 1 branch behind its breaker."
+text_nl = "Draad 17 loopt van de eerste pool van **-Q1** omlaag naar de contactor **-K1**. Het is de eerste kabel van de tak van pomp 1 achter zijn automaat."
+how = ["Click -Q1 first so the Inspector opens, then click wire 17 between -Q1 and -K1. The Inspector says Wire 17."]
+how_nl = ["Klik eerst -Q1 aan zodat de Inspector opent, klik dan op draad 17 tussen -Q1 en -K1. De Inspector zegt Wire 17."]
+hints = ["Wire numbers are printed beside the wires."]
+hints_nl = ["Draadnummers staan naast de draden gedrukt."]
+point = { at = { device = "-K1", pin = "1" } }
+manual = "a picked wire has no check: the wire panel has no anchor yet"
+
+[[step]]
+id = "length"
+title = "State its length"
+title_nl = "Geef de lengte"
+text = "Scroll the Inspector to **Calculation inputs** of the wire, type 30 in Length m and press Enter. The cable section, 2.5 mm², is already stated. The other pump branch keeps no length, on purpose."
+text_nl = "Scrol de Inspector naar **Calculation inputs** van de draad, typ 30 in Length m en druk op Enter. De kabeldoorsnede, 2,5 mm², is al opgegeven. De andere pomptak houdt bewust geen lengte."
+how = ["Click the Length m box, type 30 and press Enter."]
+how_nl = ["Klik op het vak Length m, typ 30 en druk op Enter."]
+hints = ["The Length m and Load current A boxes sit at the bottom of the wire's Inspector."]
+hints_nl = ["De vakken Length m en Load current A staan onderaan de Inspector van de draad."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "open"
+title = "Open the single-line diagram"
+title_nl = "Open het enkelpolige schema"
+text = "Two branches, one with a cable length and one without: the diagram follows every change in the drawing. The diagram is a report. It opens in the Reports workspace, on its Diagram tab: the supply on top, the breakers, contactors and drives below it, the motors at the bottom."
+text_nl = "Twee takken, één met kabellengte en één zonder: het schema volgt elke wijziging in de tekening. Het schema is een rapport. Het opent in de werkruimte Reports, op zijn tabblad Diagram: de voeding bovenaan, de automaten, contactors en omvormers eronder, de motoren onderaan."
+how = ["Open {ui:menu.Reports}, then More reports, and choose {ui:cmd.report.singleline}."]
+how_nl = ["Open {ui:menu.Reports}, dan More reports, en kies {ui:cmd.report.singleline}."]
+point = { ui = "cmd.report.singleline" }
+expect = { command = "report.singleline" }
+solve = [ { command = "report.singleline" } ]
+
+[[step]]
+id = "supply"
+title = "Read the supply box"
+title_nl = "Lees het voedingsvak"
+text = """
+The top box is the supply: 400 V, Ik max 10 kA, and the current the whole plant draws, 11.6 A. That 10 kA is the one number you entered for the supply: everything below it is derived from it.
+"""
+text_nl = """
+Het bovenste vak is de voeding: 400 V, Ik max 10 kA, en de stroom die de hele installatie trekt, 11,6 A. Die 10 kA is het ene getal dat je voor de voeding invulde: alles eronder wordt eruit afgeleid.
+"""
+manual = "reading step: the boxes are drawn on a sheet and have no anchors"
+
+[[step]]
+id = "marks"
+title = "Read the marks"
+title_nl = "Lees de tekens"
+text = """
+Every figure says where it comes from. No mark: stated. ~ calculated. ? assumed. * proposed by the Autopilot. A figure with ≤ is a ceiling: the cable above it has no length yet, so its impedance is left out. The pump 2 branch is all ceilings: ≤ 10 kA.
+"""
+text_nl = """
+Elk getal zegt waar het vandaan komt. Geen teken: opgegeven. ~ berekend. ? aangenomen. * voorgesteld door de Autopilot. Een getal met ≤ is een plafond: de kabel erboven heeft nog geen lengte, dus zijn impedantie ontbreekt. De tak van pomp 2 is allemaal plafond: ≤ 10 kA.
+"""
+manual = "reading step: the marks and the notes sit under the diagram and have no anchors"
+
+[[step]]
+id = "fall"
+title = "Compare the two branches"
+title_nl = "Vergelijk de twee takken"
+text = """
+On the pump 1 branch -K1 and -U1 show Ik ≤ 1.15 kA: 30 m of 2.5 mm² copper limits the fault, and the figure stays a ceiling. -Q1 still shows ≤ 10 kA, because the cable before it has no length. The pump 2 branch shows ≤ 10 kA throughout. The motor breakers have a breaking capacity of 100 kA, so both pass; a weak one would be outlined.
+"""
+text_nl = """
+Op de tak van pomp 1 tonen -K1 en -U1 Ik ≤ 1,15 kA: 30 m koper van 2,5 mm² begrenst de fout, en het getal blijft een plafond. -Q1 toont nog ≤ 10 kA, omdat de kabel ervoor geen lengte heeft. De tak van pomp 2 toont overal ≤ 10 kA. De motorautomaten hebben een schakelvermogen van 100 kA, dus beide slagen; een zwakke zou omlijnd zijn.
+"""
+manual = "reading step: the boxes are drawn on a sheet and have no anchors"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the single-line diagram, read where each figure comes from, and see the short-circuit current at every device fall along its cables. The Schedule tab holds the same boxes as a table, and Export writes it to Excel and CSV.
+This is a model on planning values, not a design review.
+"""
+text_nl = """
+Je kunt het enkelpolige schema openen, lezen waar elk getal vandaan komt en de kortsluitstroom bij elk apparaat zien dalen langs zijn kabels. Het tabblad Schedule heeft dezelfde vakken als tabel en Export schrijft het naar Excel en CSV.
+Dit is een model op planningswaarden, geen ontwerpcontrole.
+"""
+manual = "reading step: what you can do now"

@@ -1,0 +1,83 @@
+@title Lesson walk by real input at 1920: Does the cable behind the breaker hold up? (tin208-cable-drop)
+@area Learn
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "cable behind the breaker"
+wait 10
+click_text "Does the cable behind the breaker hold up?"
+wait 40
+shot 01-why
+click_text "Next"
+wait 5
+click_device -Q1
+wait 8
+shot 02-pick-q1
+click 1785 927
+key ctrl+a
+text "10"
+key Enter
+wait 12
+shot 03-rated-typed
+click 433 380
+wait 6
+shot 04-wire-picked
+click_text "Next"
+wait 4
+note step 5 length 40
+scroll 1740 850 -300 line
+wait 3
+shot 05-inspector-scrolled
+click 1710 917
+key ctrl+a
+text "40"
+key Enter
+wait 4
+shot 05-length-typed
+click_text "Next"
+wait 4
+note step 6 load 5
+click 1740 944
+key ctrl+a
+text "5"
+key Enter
+wait 4
+shot 06-load-typed
+click_text "Next"
+wait 4
+note step 7 open the calculations
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+shot 07-calc-open
+note step 8 read the drop
+click_text "=PMP+CAB-Q1"
+wait 4
+shot 08-row-open
+click_text "Next"
+wait 4
+note step 9 long run 400 m
+click 1710 917
+key ctrl+a
+text "400"
+key Enter
+wait 5
+shot 09-long-typed
+click_text "Next"
+wait 4
+note step 10 section 4
+scroll 1740 850 300 line
+wait 3
+shot 10-inspector-up
+click 1728 780
+key ctrl+a
+text "4"
+key Enter
+wait 5
+shot 10-section-typed
+click_text "Next"
+wait 4
+shot 11-done

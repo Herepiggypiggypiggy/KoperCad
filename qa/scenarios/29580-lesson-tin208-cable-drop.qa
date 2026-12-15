@@ -1,0 +1,98 @@
+@title Lesson walk by real input: Does the cable behind the breaker hold up? (tin208-cable-drop)
+@area Learn
+@sizes 1366x768
+# Real input only: clicks, typing and Next. No "Do it for me".
+key ctrl+k
+wait 4
+text "cable behind the breaker"
+wait 10
+click_text "Does the cable behind the breaker hold up?"
+wait 40
+note step 1 why
+expect "Three jobs for one cable"
+shot 01-why
+click_text "Next"
+wait 5
+note step 2 pick-q1
+expect "Pick the pump 1 breaker"
+click_device -Q1
+wait 8
+shot 02-pick-q1
+note step 3 rated: scroll the Inspector, type 10
+scroll 1180 600 -300 line
+wait 3
+shot 03-inspector-scrolled
+click 1235 462
+wait 2
+text "10"
+key Enter
+wait 4
+shot 03-rated-typed
+note step 4 pick the wire
+click 185 378
+wait 6
+shot 04-wire-picked
+click_text "Next"
+wait 4
+note step 5 length 40
+shot 05-length-card
+click 1155 605
+wait 2
+text "40"
+key Enter
+wait 4
+shot 05-length-typed
+click_text "Next"
+wait 4
+note step 6 load 5
+shot 06-load-card
+click 1187 632
+wait 2
+text "5"
+key Enter
+wait 4
+shot 06-load-typed
+click_text "Next"
+wait 4
+note step 7 open the calculations
+shot 07-open-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+shot 07-palette
+key Enter
+wait 8
+shot 07-calc-open
+note step 8 read the drop: open the row of -Q1 in the window
+click 60 280
+wait 4
+shot 08-row-open
+click_text "Next"
+wait 4
+note step 9 long run 400 m
+shot 09-long-card
+click 1155 605
+key ctrl+a
+text "400"
+key Enter
+wait 5
+shot 09-long-typed
+click_text "Next"
+wait 4
+note step 10 section 4: scroll the Inspector up
+scroll 1180 600 300 line
+wait 3
+shot 10-inspector-up
+scroll 500 500 -400 line
+wait 3
+shot 10-calc-scrolled-for-smallest-section
+click 1175 608
+key ctrl+a
+text "4"
+key Enter
+wait 5
+shot 10-section-typed
+click_text "Next"
+wait 4
+shot 11-done

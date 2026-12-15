@@ -1,7 +1,9 @@
 format = 1
 id = "protection-and-single-line"
 version = 1
-status = "early"
+status = "retired"
+replaced_by = "tin208-protection-curves"
+retired_reason = "Replaced by the four TIN-208 lessons (cable drop, short circuit, protection curves, single line), which walk the numbers on the pump station."
 title = "Does the protection protect?"
 summary = "Read the cable and breaker calculations, compare trip curves, see selectivity and the panel's short-circuit rating, and draw the single-line diagram, with a clear idea of which numbers are planning values."
 track = "outputs"

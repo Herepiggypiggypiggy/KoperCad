@@ -41,3 +41,10 @@ alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+tin208-cable-drop = ["crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_cable_drop_lesson_quotes_the_drop_and_the_smallest_section"]
+tin208-short-circuit = ["crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_short_circuit_lesson_quotes_the_breaking_capacity_and_the_minimum_fault"]
+tin208-protection-curves = ["crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_protection_lesson_quotes_the_cable_damage_verdicts"]
+tin208-single-line = [
+  "crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_single_line_lesson_quotes_the_fault_levels_after_one_length",
+  "crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_other_breaker_stays_a_ceiling",
+]

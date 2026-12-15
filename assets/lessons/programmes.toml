@@ -120,6 +120,7 @@ title_nl = "Machineveiligheid I"
 
 [[programme.course]]
 code = "TIN-208"
+path = "tin-208"
 title = "Power and protection I"
 title_nl = "Vermogen en beveiliging I"
 

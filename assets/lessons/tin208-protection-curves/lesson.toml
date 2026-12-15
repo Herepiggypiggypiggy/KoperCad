@@ -1,0 +1,147 @@
+# TIN-208 Power and protection I, lesson 3. Base: the spec-built pump station, page 2 (pump drives). The Protection
+# window (View > Protection, Curves tab) draws -Q1 as a band and the heating curve of the 1.5 mm2 motor cable behind it
+# (wire 19), and judges one against the other: OK, Check or Fails. The numbers and words quoted are in
+# crates/novo-app/src/app/lesson/claims_tin208_tests.rs. The curve shapes are the program's own estimates (every device
+# says "(estimate)"); no norm table is quoted.
+format = 1
+id = "tin208-protection-curves"
+version = 1
+status = "early"
+title = "Does the breaker act before the cable suffers?"
+title_nl = "Spreekt de automaat aan voordat de kabel lijdt?"
+summary = "Draw a motor breaker's trip curve next to the damage curve of the cable behind it, and turn its rated current down and up to see the verdict go from OK to Check to Fails."
+summary_nl = "Teken de uitschakelkromme van een motorautomaat naast de beschadigingskromme van de kabel erachter en draai zijn nominale stroom omlaag en omhoog om het oordeel van OK via Check naar Fails te zien gaan."
+track = "outputs"
+order = 330
+level = "intermediate"
+minutes = 12
+topics = ["protection", "trip curve", "cable damage", "estimate", "overload"]
+needs = ["tin208-short-circuit"]
+next = ["tin208-single-line"]
+project = "@example:pump-station"
+page = "2"
+
+[[step]]
+id = "why"
+title = "A breaker waits, then acts"
+title_nl = "Een automaat wacht en grijpt dan in"
+text = """
+A trip curve says how long a breaker waits at each current: long for a small overload, almost nothing for a short circuit. Drawn on one chart with the damage curve of the cable behind it, it shows whether the breaker acts before the cable suffers.
+"""
+text_nl = """
+Een uitschakelkromme zegt hoe lang een automaat wacht bij elke stroom: lang bij een kleine overbelasting, bijna niets bij een kortsluiting. Op één grafiek getekend met de beschadigingskromme van de kabel erachter laat ze zien of de automaat ingrijpt voordat de kabel lijdt.
+"""
+manual = "reading step: the idea of the chart; nothing to do yet"
+
+[[step]]
+id = "pick-q1"
+title = "Pick the pump 1 breaker"
+title_nl = "Kies de automaat van pomp 1"
+text = "The pump station is open on its pump page. The motor protection breaker of pump 1 is **-Q1**, at the top of the left column."
+text_nl = "Het pompstation staat open op zijn pomppagina. De motorbeveiligingsautomaat van pomp 1 is **-Q1**, bovenaan de linker kolom."
+how = ["Click -Q1 in the drawing to select it. The Inspector shows its data."]
+how_nl = ["Klik op -Q1 in de tekening om hem te selecteren. De Inspector toont zijn gegevens."]
+hints = ["It is the first device under the three supply arrows on the left."]
+hints_nl = ["Het is het eerste apparaat onder de drie voedingspijlen links."]
+point = { at = { device = "-Q1" } }
+expect = { selected = "-Q1" }
+solve = [ { select = "-Q1" } ]
+
+[[step]]
+id = "rated"
+title = "Set its rated current to 10 A"
+title_nl = "Zet zijn nominale stroom op 10 A"
+text = "The breaker part states a setting range of 7 to 10 A but no rated current, and the chart needs one. Scroll the Inspector to **Calculation inputs**, type 10 in the Rated current box and press Enter."
+text_nl = "Het onderdeel van de automaat geeft een instelbereik van 7 tot 10 A maar geen nominale stroom, en de grafiek heeft er een nodig. Scrol de Inspector naar **Calculation inputs**, typ 10 in het vak Rated current en druk op Enter."
+how = [
+  "Scroll the Inspector down until Calculation inputs shows, and click the Rated current box.",
+  "Type 10 and press Enter.",
+]
+how_nl = [
+  "Scrol de Inspector omlaag tot Calculation inputs verschijnt en klik op het vak Rated current.",
+  "Typ 10 en druk op Enter.",
+]
+hints = ["Rated current is the first row of Calculation inputs."]
+hints_nl = ["Rated current is de eerste rij van Calculation inputs."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "open"
+title = "Open the Protection window"
+title_nl = "Open het venster Protection"
+text = "The Curves tab plots the trip curves of the protective devices on one log-log chart: current across, time up. Each device has a checkbox, a colour and a name."
+text_nl = "Het tabblad Curves tekent de uitschakelkrommen van de beveiligingen in één log-log-grafiek: stroom horizontaal, tijd verticaal. Elk apparaat heeft een vinkje, een kleur en een naam."
+how = ["Open {ui:menu.View} and choose {ui:cmd.view.protection}."]
+how_nl = ["Open {ui:menu.View} en kies {ui:cmd.view.protection}."]
+point = { ui = "cmd.view.protection" }
+expect = { command = "view.protection" }
+solve = [ { command = "view.protection" } ]
+
+[[step]]
+id = "band"
+title = "A band, not a line"
+title_nl = "Een band, geen lijn"
+text = """
+-Q1 is drawn as a band: the fastest and the slowest it may take at each current. Its name says MPCB class 10 @ 10 and (estimate): hover it to see what was assumed, such as that the trip class is not entered and class 10 is taken.
+-Q10 is the other band, a C breaker of 6 A.
+"""
+text_nl = """
+-Q1 is getekend als een band: het snelste en het langzaamste dat hij bij elke stroom mag doen. Zijn naam zegt MPCB class 10 @ 10 en (estimate): wijs hem aan om te zien wat is aangenomen, zoals dat de uitschakelklasse niet is ingevuld en klasse 10 wordt genomen.
+-Q10 is de andere band, een C-automaat van 6 A.
+"""
+manual = "reading step: the curves and their labels are drawn by the window and have no anchors"
+
+[[step]]
+id = "cable"
+title = "The cable's damage curve"
+title_nl = "De beschadigingskromme van de kabel"
+text = """
+The dashed orange line is the damage curve of the 1.5 mm² motor cable behind -Q1: how long that cable takes at each current before it is damaged, from a heating formula.
+The verdict under AGAINST CABLE AND MOTOR says Check: at 77 A the slowest trip of the breaker is later than the cable allows, 5.0 s. Hover it for the sentence.
+"""
+text_nl = """
+De gestippelde oranje lijn is de beschadigingskromme van de 1,5 mm² motorkabel achter -Q1: hoe lang die kabel bij elke stroom duurt voordat hij beschadigd raakt, uit een verwarmingsformule.
+Het oordeel onder AGAINST CABLE AND MOTOR zegt Check: bij 77 A is de langzaamste uitschakeling van de automaat later dan de kabel toelaat, 5,0 s. Wijs het aan voor de zin.
+"""
+manual = "reading step: the verdict line is drawn by the window and has no anchor"
+
+[[step]]
+id = "rated-16"
+title = "Set a breaker that is too big"
+title_nl = "Zet een automaat die te groot is"
+text = "Click -Q1 again and type 16 in its Rated current box, then press Enter. The curve moves right and the verdict turns to Fails: the device is too slow at 77 A, the cable is damaged after 5.0 s."
+text_nl = "Klik -Q1 opnieuw aan en typ 16 in zijn vak Rated current, druk dan op Enter. De kromme schuift naar rechts en het oordeel wordt Fails: het apparaat is te traag bij 77 A, de kabel raakt na 5,0 s beschadigd."
+how = ["Click -Q1 in the drawing, then the Rated current box, type 16 and press Enter."]
+how_nl = ["Klik -Q1 aan in de tekening, dan op het vak Rated current, typ 16 en druk op Enter."]
+hints = ["The Protection window stays open and redraws by itself."]
+hints_nl = ["Het venster Protection blijft open en tekent zichzelf opnieuw."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "rated-6"
+title = "Set a breaker that fits"
+title_nl = "Zet een automaat die past"
+text = "Type 6 in the Rated current box and press Enter. The verdict turns to OK: the breaker clears before the cable is damaged, from 77 A to 545 A. Above that, let-through energy decides. The part's own range starts at 7 A: on a real breaker this means a smaller breaker, not this one set lower."
+text_nl = "Typ 6 in het vak Rated current en druk op Enter. Het oordeel wordt OK: de automaat schakelt uit voordat de kabel beschadigd raakt, van 77 A tot 545 A. Daarboven beslist de doorlaatenergie. Het bereik van het onderdeel zelf begint bij 7 A: bij een echte automaat betekent dit een kleinere automaat, niet deze lager ingesteld."
+how = ["Click the Rated current box of -Q1, type 6 and press Enter."]
+how_nl = ["Klik op het vak Rated current van -Q1, typ 6 en druk op Enter."]
+hints = ["-Q1 must still be selected: click it in the drawing if the Inspector shows something else."]
+hints_nl = ["-Q1 moet nog geselecteerd zijn: klik hem aan in de tekening als de Inspector iets anders toont."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 6 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can plot a breaker against the cable behind it and judge whether it acts in time. The bands and the cable curve are estimates from typical values, not maker curves: load the maker's own before you rely on them.
+A direct-on-line motor would add its start current to the chart. Here two drives start the pumps, so the chart has none.
+"""
+text_nl = """
+Je kunt een automaat uitzetten tegen de kabel erachter en beoordelen of hij op tijd ingrijpt. De banden en de kabelkromme zijn schattingen uit typische waarden, geen fabrikantkrommen: laad die van de fabrikant voordat je erop vertrouwt.
+Een direct gestarte motor voegt zijn aanloopstroom toe aan de grafiek. Hier starten twee omvormers de pompen, dus de grafiek heeft er geen.
+"""
+manual = "reading step: what you can do now"

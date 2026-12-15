@@ -82,3 +82,11 @@ title_nl = "ALU-321 Energie-efficiëntie II"
 summary = "From a motor plate to kWh, load profiles, what a drive saves on a pump, power factor, idle power and where to meter."
 summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentieregelaar op een pomp bespaart, arbeidsfactor, stilstandvermogen en waar je meet."
 lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]
+
+[[path]]
+id = "tin-208"
+title = "Power and protection I"
+title_nl = "Vermogen en beveiliging I"
+summary = "After the first hour: size the cable behind a breaker, check the short-circuit current at each device, read a breaker's trip curve against its cable and draw the single-line diagram."
+summary_nl = "Na het eerste uur: de kabel achter een automaat bemeten, de kortsluitstroom bij elk apparaat controleren, de uitschakelkromme van een automaat naast zijn kabel lezen en het enkelpolige schema tekenen."
+lessons = ["tin208-cable-drop", "tin208-short-circuit", "tin208-protection-curves", "tin208-single-line"]

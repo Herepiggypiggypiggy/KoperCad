@@ -1,0 +1,45 @@
+@title Lesson walk by real input at 1920: The whole supply on one sheet (tin208-single-line)
+@area Learn
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "whole supply on one sheet"
+wait 10
+click_text "The whole supply on one sheet: the single-line diagram"
+wait 40
+shot 01-why
+click_text "Next"
+wait 5
+click_device -Q1
+wait 6
+click 433 380
+wait 6
+shot 02-wire-picked
+click_text "Next"
+wait 4
+scroll 1740 850 -300 line
+wait 3
+click 1710 917
+key ctrl+a
+text "30"
+key Enter
+wait 5
+shot 03-length-typed
+click_text "Next"
+wait 4
+key ctrl+k
+wait 4
+text "single-line"
+wait 6
+key Enter
+wait 25
+shot 05-supply
+click_text "Next"
+wait 4
+shot 06-marks
+click_text "Next"
+wait 4
+shot 07-compare
+click_text "Next"
+wait 4
+shot 08-done

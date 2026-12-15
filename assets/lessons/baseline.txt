@@ -59,7 +59,7 @@ plc-io early missing done partial done done done done partial missing
 plc-panel ready missing partial done done done done done done done
 potentials early missing done done partial partial done done partial missing
 predict-the-starter early missing partial missing done done done done partial n/a
-protection-and-single-line early done done done partial partial missing done partial done
+protection-and-single-line retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 rails-and-ducts ready missing partial done done done missing done done done
 read-an-example early done done done done done n/a done partial missing
 reversing-starter early missing done missing done done done done partial n/a
@@ -74,6 +74,10 @@ tags-and-pages early done done partial partial partial missing done partial miss
 terminal-strips early missing done partial done done done done partial missing
 terminals-in-depth early missing partial done done done missing done partial n/a
 time-savers early missing done missing partial partial done done partial n/a
+tin208-cable-drop early done done done missing done missing done partial done
+tin208-protection-curves early done done done done done missing done partial done
+tin208-short-circuit early done done done partial done missing done partial done
+tin208-single-line early done done done missing done missing done partial done
 view-3d ready missing partial partial done done n/a done done done
 wire-it early done done done done done missing done partial missing
 wire-list-and-bom early missing partial missing partial partial missing done partial n/a
