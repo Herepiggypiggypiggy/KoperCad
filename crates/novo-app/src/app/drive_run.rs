@@ -824,6 +824,7 @@ pub(super) fn badge_pos(
 /// Width of the device tag column in the Drive run window's rows.
 const ROW_TAG_WIDTH: f32 = 110.0;
 
+/// Badges on the motors of the axes, on the page shown.
 pub(super) fn paint_badges(
     ctx: &egui::Context,
     canvas: egui::Rect,
