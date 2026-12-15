@@ -9,7 +9,7 @@ text "place macro"
 wait 5
 key Enter
 wait 10
-click_text "Control transformer 400 V to 48 V" Label
+click_text "Crane supply with isolator and fuses" Label
 wait 10
 expect "Mounting view (suggestion)"
 shot folded

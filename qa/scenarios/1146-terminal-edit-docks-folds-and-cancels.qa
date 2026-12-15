@@ -33,7 +33,7 @@ click 1061 301
 wait 30
 expect_not "Nothing matches yet"
 shot rename-folded
-click 1061 501
+click 1061 458
 wait 30
 expect "Nothing matches yet"
 shot rename-unfolded

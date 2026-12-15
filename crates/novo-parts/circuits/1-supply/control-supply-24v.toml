@@ -3,8 +3,7 @@ name = "Control supply 48 V AC and 24 V DC"
 chapter = "supply"
 description = "Control transformer with fuses and breaker, and an AC/DC power supply that makes 24 V DC from the 48 V line"
 tags = ["transformer", "control supply", "48 V", "24 V", "dc", "power supply", "fuse"]
-notes = """Two outputs: the 48 V AC line with its 0 V, and 24 V DC with its return (L-). \
-You connect: two phases above F1, PE above the PE terminal, the 48 V line from F2 and 0 V from T1 wherever the control circuits start, 24 V from F3 and L-."""
+notes = """You connect: two phases above F1, PE, 48 V from F2, 0 V from T1, 24 V from F3, L-."""
 
 parameter = [
   { name = "power", default = 250, description = "Transformer power in VA" },
