@@ -1442,6 +1442,8 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    // The pump station: the hazardous-area and energy lessons (ALU-318, ALU-321).
+                    "pump-station" => self.open_pump_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {

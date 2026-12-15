@@ -30,3 +30,12 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
+
+# ALU-318 and ALU-321 (Aluminium lanes), crates/novo-examples/tests/alu_lessons_claims.rs
+alu-318-site-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
+alu-318-device-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
+alu-321-plate-to-kwh = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_motor_figures_the_diagram_shows"]
+alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_motor_figures_the_diagram_shows"]
+alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
