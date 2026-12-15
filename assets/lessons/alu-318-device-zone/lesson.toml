@@ -56,12 +56,12 @@ title_nl = "Zet -M1 in zone 1"
 text = "The row sits in the Inspector next to the other plant facts of the device, such as its network and its distance from the supply."
 text_nl = "De rij staat in de Inspector bij de andere installatiegegevens van het apparaat, zoals zijn netwerk en afstand tot de voeding."
 how = [
-  "In the Inspector, set {ui:inspector.zone} to 1 and press Enter.",
+  "In the Inspector, set the zone row to 1 and press Enter.",
 ]
 how_nl = [
-  "Zet in de Inspector {ui:inspector.zone} op 1 en druk op Enter.",
+  "Zet in de Inspector the zone row op 1 en druk op Enter.",
 ]
-point = { ui = "inspector.zone" }
+point = { at = { device = "-M1" } }
 expect = { field = { device = "-M1", name = "zone", equals = "1" } }
 manual = "Needs the Inspector row zone (GAP A1, SPEC.md); until then the lesson stays a draft"
 
@@ -73,11 +73,11 @@ text = "The float switch hangs in the same wet well. Page 3 shows it. Select it 
 text_nl = "De vlotterschakelaar hangt in dezelfde natte put. Pagina 3 toont hem. Selecteer hem en zet zijn zone."
 how = [
   "Press {key:nav.next_page} until page 3 shows.",
-  "Select -B2, then set {ui:inspector.zone} to 1.",
+  "Select -B2, then set the zone row to 1.",
 ]
 how_nl = [
   "Druk op {key:nav.next_page} tot pagina 3 verschijnt.",
-  "Selecteer -B2 en zet {ui:inspector.zone} op 1.",
+  "Selecteer -B2 en zet the zone row op 1.",
 ]
 point = { at = { device = "-B2" } }
 expect = { field = { device = "-B2", name = "zone", equals = "1" } }
@@ -106,11 +106,11 @@ text = "The marking is text from the part's plate or certificate. The program st
 text_nl = "De markering is tekst van het plaatje of certificaat van het onderdeel. Het programma bewaart hem op het onderdeel zoals hij er staat en controleert alleen dat hij er is."
 how = [
   "Open the part of -M1 in {ui:cmd.parts.table}.",
-  "Type the marking from the plate in the column {ui:parts.ex_marking}.",
+  "Type the marking from the plate in the column ex_marking.",
 ]
 how_nl = [
   "Open het onderdeel van -M1 in {ui:cmd.parts.table}.",
-  "Typ de markering van het plaatje in de kolom {ui:parts.ex_marking}.",
+  "Typ de markering van het plaatje in de kolom ex_marking.",
 ]
 manual = "Needs the part field ex_marking in the Parts table (GAP A2, SPEC.md)"
 
