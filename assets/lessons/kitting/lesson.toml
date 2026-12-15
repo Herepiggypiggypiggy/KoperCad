@@ -144,3 +144,16 @@ Regels met estimate (of "some estimated" bij draadrollen) hangen af van draadlen
 point = { ui = "kitting.export" }
 expect = { clicked = "kitting.export" }
 manual = "writes a PDF file; QA 211 clicks it"
+
+[[step]]
+id = "done"
+title = "Ready at the shelf"
+title_nl = "Klaar bij het rek"
+text = """
+You read the pick list, the saw plan and the shopping list, told KoperCAD what the shop holds and wrote the kitting list as a PDF.
+Counts come from the drawing; bar and reel lengths are your planning values, so set them before you trust the shopping list.
+"""
+text_nl = """
+Je las de pick-lijst, het zaagplan en de boodschappenlijst, vertelde KoperCAD wat de werkplaats in voorraad heeft en schreef de kitting-lijst als PDF.
+Aantallen komen uit de tekening; staaf- en rollengtes zijn jouw planwaarden, dus stel ze in voordat je de boodschappenlijst vertrouwt.
+"""
