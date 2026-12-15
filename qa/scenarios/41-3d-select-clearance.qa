@@ -17,7 +17,7 @@ click_text Collapse
 wait 10
 click 975 124
 wait 40
-click 376 360
+click 410 420
 wait 20
 move 1000 600
 wait 20

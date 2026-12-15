@@ -11,6 +11,8 @@ wait 8
 key Enter
 wait 30
 expect "Preview: Route the wire in another duct"
+scroll 360 400 -300
+wait 6
 click_text "Preview: Route the wire in another duct" #1
 wait 10
 expect "No finding is cleared or added by this fix."
