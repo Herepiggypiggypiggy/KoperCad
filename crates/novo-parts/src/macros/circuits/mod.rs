@@ -170,13 +170,6 @@ pub const EXAMPLE_CAVEAT: &str = "Wiring example, not a validated design.";
 /// Most words the one visible sentence of a circuit's notes may have (the on-screen text limit).
 pub const CONNECT_NOTE_WORDS: usize = 20;
 
-/// Most words for a visible sentence that names a safety connection (emergency stop, STO, guard,
-/// interlock, feedback): the safety detail wins over the shorter limit.
-pub const SAFETY_NOTE_WORDS: usize = 25;
-
-/// Words that mark a safety connection in the visible sentence.
-pub const SAFETY_TERMS: &[&str] = &["emergency stop", "sto ", "guard", "interlock", "feedback"];
-
 /// The sentence of a circuit's notes that says what the person connects
 /// ("You connect: ..."), else the first sentence; one short line, no more.
 pub fn connect_note(notes: &str) -> String {
@@ -242,6 +235,13 @@ impl MacroLibrary {
 #[cfg(test)]
 mod visible_note_tests {
     use super::*;
+
+    /// Most words for a visible sentence that names a safety connection (emergency stop, STO, guard,
+    /// interlock, feedback): the safety detail wins over the shorter limit.
+    const SAFETY_NOTE_WORDS: usize = 25;
+
+    /// Words that mark a safety connection in the visible sentence.
+    const SAFETY_TERMS: &[&str] = &["emergency stop", "sto ", "guard", "interlock", "feedback"];
 
     #[test]
     fn every_shipped_circuit_has_a_short_visible_connect_sentence() {
