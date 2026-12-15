@@ -309,6 +309,7 @@ requires = "aluminium"
 code = "KOP-401"
 title = "Design review"
 title_nl = "Ontwerpreview"
+path = "kop-401"
 
 [[programme.course]]
 code = "KOP-402"

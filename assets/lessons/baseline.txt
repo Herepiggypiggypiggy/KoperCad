@@ -34,6 +34,11 @@ handover-package early done partial done done done missing done partial missing
 heat-and-sizing ready missing missing done done done missing done done done
 interruption-points early missing done partial done done done done partial n/a
 kitting early missing partial done done done n/a done partial done
+kop401-emc-and-documents ready done done partial missing done missing done done n/a
+kop401-names-layout-heat ready done done partial missing done missing done done missing
+kop401-numbers-safety-emc ready done done partial missing done missing done done n/a
+kop401-review-capstone ready done partial partial partial done missing done done n/a
+kop401-review-method ready done done partial missing done missing done done n/a
 lead-capstone draft done missing n/a n/a n/a n/a done missing n/a
 lead-selfcheck draft done missing n/a n/a n/a n/a done missing n/a
 live-view early missing done partial partial partial missing done partial n/a
