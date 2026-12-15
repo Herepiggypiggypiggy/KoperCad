@@ -5,12 +5,15 @@
 # The rail replaces the floating tool dock. Left edge of the Schematic workspace.
 click_text "New project"
 wait 20
+# The tools sit in a bottom bar by default; the button at its right end moves them to the left rail.
+click 1894 1037
+wait 8
 shot rail-collapsed
 check_layout
-click 23 138
+click 23 152
 wait 8
 shot connect-started
-click 23 138
+click 35 163
 wait 8
 shot connect-flyout
 expect "Wire shape"
