@@ -706,6 +706,60 @@ pub(super) fn advance(
     true
 }
 
+/// A coil that a closed pole of a high controller signal feeds and that is not pulled in:
+/// "-K0 (for Main / start)". The pole is closed, so something between the supply and the coil
+/// is open: a reset not pressed, an interlock, a tripped breaker. Words only; "Why?" on the coil
+/// finds the break.
+pub(in crate::app) fn coils_not_pulled(
+    project: &Project,
+    netlist: &novo_core::Netlist,
+    circuit: &impl novo_machine::port::CircuitPort,
+    high: &[(String, Vec<novo_sim::pins::PoleRef>)],
+) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (signal, poles) in high {
+        for pole in poles {
+            let Some(symbol) = project.symbol(pole.symbol) else {
+                continue;
+            };
+            let Some(group) = symbol.pass_through.get(pole.group) else {
+                continue;
+            };
+            let nets: Vec<_> = group
+                .iter()
+                .filter_map(|&pin| netlist.net_of(novo_core::Endpoint::pin(symbol.id, pin)))
+                .collect();
+            for coil in project.symbols() {
+                let Some(device) = coil.device() else {
+                    continue;
+                };
+                if !(coil.pass_through.is_empty()
+                    && coil.pins.len() >= 2
+                    && coil.symbol.0.contains("coil"))
+                {
+                    continue;
+                }
+                let on_net = (0..coil.pins.len()).any(|pin| {
+                    netlist
+                        .net_of(novo_core::Endpoint::pin(coil.id, pin as u16))
+                        .is_some_and(|n| nets.contains(&n))
+                });
+                let Some(tag) = project.device(device).map(|d| d.tag.to_string()) else {
+                    continue;
+                };
+                if on_net
+                    && circuit.knows_device(&tag)
+                    && !circuit.is_energised(&tag)
+                    && !out.iter().any(|(t, _)| *t == tag)
+                {
+                    out.push((tag, signal.clone()));
+                }
+            }
+        }
+    }
+    out
+}
+
 /// A one-line reading of an axis, for the badge (short: the badge sits on the drawing) and the
 /// window. [`travel_detail`] adds the wind and the last stop in the window.
 pub(super) fn reading(module: &TravelModule) -> String {
@@ -969,8 +1023,8 @@ impl NovoApp {
         }
         let mut open = true;
         let (mut start, mut stop, mut live_toggle) = (false, false, false);
-        let run = &self.wb.sim_windows.drive_run;
         let drivers = self.wb.live.ctl.machine_drivers();
+        let run = &self.wb.sim_windows.drive_run;
         let rows: Vec<(String, String)> = run.active.as_ref().map_or_else(Vec::new, |a| {
             a.lp.modules
                 .iter()
@@ -1522,6 +1576,36 @@ mod tests {
 
     fn position(run: &DriveRun) -> f64 {
         run.active.as_ref().unwrap().lp.modules[0].position_m()
+    }
+
+    #[test]
+    fn a_high_control_whose_coil_is_not_pulled_in_is_named() {
+        use novo_machine::port::FakeCircuit;
+        let (doc, _) = axis(None);
+        let project = doc.project();
+        // The limit switch is the contact that touches the coil.
+        let button = project
+            .symbols()
+            .find(|s| s.symbol.0.contains("contact/nc"))
+            .map(|s| s.id)
+            .expect("limit contact");
+        let high = vec![(
+            "radio/MAIN".to_owned(),
+            vec![novo_sim::pins::PoleRef {
+                symbol: button,
+                group: 0,
+            }],
+        )];
+        let mut circuit = FakeCircuit::default();
+        circuit.known.insert(DeviceTag::product("KF").to_string());
+        let named = coils_not_pulled(project, &project.netlist(), &circuit, &high);
+        assert_eq!(named.len(), 1, "{named:?}");
+        assert!(
+            named[0].0.contains("KF") && named[0].1 == "radio/MAIN",
+            "{named:?}"
+        );
+        circuit.energised.insert(named[0].0.clone());
+        assert!(coils_not_pulled(project, &project.netlist(), &circuit, &high).is_empty());
     }
 
     #[test]
