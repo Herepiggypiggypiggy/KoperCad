@@ -771,6 +771,8 @@ const PINNED: &[&str] = &["lesson_card"];
 /// buttons. Capped at [`PINNED_SHARE`] of a short slot.
 const PINNED_MIN: f32 = 300.0;
 const PINNED_SHARE: f32 = 0.6;
+/// The most of a slot the pinned pane reserves for its content.
+const PINNED_WANT_SHARE: f32 = 0.75;
 
 fn is_pinned(name: &str) -> bool {
     PINNED.contains(&name)
@@ -782,14 +784,23 @@ fn is_pinned(name: &str) -> bool {
 /// each does not fit, fold from the top down (the person's own fold state is
 /// untouched). Returns the (asked, folded) for [`stack_layout`] and which panes
 /// were folded by the rule.
-fn pin_rule(total: f32, items: &[(f32, bool, bool)]) -> (Vec<(f32, bool)>, Vec<bool>) {
+fn pin_rule(
+    total: f32,
+    items: &[(f32, bool, bool)],
+    pin_want: f32,
+) -> (Vec<(f32, bool)>, Vec<bool>) {
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
     let Some(pin) = items.iter().position(|(_, f, p)| *p && !*f) else {
         return (plain(), none);
     };
     let header = HEADER + 1.0;
-    let floor = PINNED_MIN.min(total * PINNED_SHARE);
+    // The pinned pane keeps its minimum, and what its content needs (up to three quarters
+    // of the slot): a card with three answer options must not be cut at the bottom by the
+    // pane beside it.
+    let floor = PINNED_MIN
+        .min(total * PINNED_SHARE)
+        .max(pin_want.min(total * PINNED_WANT_SHARE));
     let mut out = plain();
     let mut auto = none;
     let mut open: Vec<usize> = (0..items.len())
@@ -1087,7 +1098,12 @@ pub(super) fn show_docked<R>(
                 .map(|(n, f)| (pane_height(ctx, n), *f, is_pinned(n)))
                 .collect()
         };
-        let (items, auto) = pin_rule(slot_area.height(), &raw);
+        let pin_want = order
+            .iter()
+            .find(|n| is_pinned(n))
+            .and_then(|n| wanted(ctx, n))
+            .map_or(0.0, |w| w.y + FORM_CHROME);
+        let (items, auto) = pin_rule(slot_area.height(), &raw, pin_want);
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;
@@ -2102,7 +2118,7 @@ mod tests {
                 vec![big, big, big, pin],
                 vec![pin, big, big, big],
             ] {
-                let (items, auto) = pin_rule(total, &raw);
+                let (items, auto) = pin_rule(total, &raw, 0.0);
                 let (rects, over) = stack_layout(total, &items);
                 let at = raw.iter().position(|r| r.2).unwrap();
                 assert!(
@@ -2115,9 +2131,24 @@ mod tests {
             }
         }
         // Nothing pinned: the rule changes nothing.
-        let (items, auto) = pin_rule(600.0, &[(340.0, false, false), (340.0, true, false)]);
+        let (items, auto) = pin_rule(600.0, &[(340.0, false, false), (340.0, true, false)], 0.0);
         assert_eq!(items, vec![(340.0, false), (340.0, true)]);
         assert!(auto.iter().all(|a| !a));
+    }
+
+    #[test]
+    fn a_pinned_pane_also_keeps_the_height_its_content_needs() {
+        // 1366x768: slot about 640. The card needs 420; Bench output beside it must not cut it.
+        let big = (PANE_MAX_HEIGHT, false, false);
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let (items, _) = pin_rule(640.0, &[pin, big], 420.0);
+        let (rects, over) = stack_layout(640.0, &items);
+        assert!(rects[0].1 >= 420.0 - 0.5, "card got {:?}", rects[0]);
+        assert_eq!(over, 0.0);
+        // Content taller than three quarters of the slot is capped there.
+        let (items, _) = pin_rule(640.0, &[pin, big], 900.0);
+        let (rects, _) = stack_layout(640.0, &items);
+        assert!(rects[0].1 <= 640.0 * PINNED_WANT_SHARE + 160.0);
     }
 
     #[test]
