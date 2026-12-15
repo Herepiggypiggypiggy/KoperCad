@@ -1,0 +1,16 @@
+@title Contact image: no rule under the contact group, the overload contacts stay by their relay
+@area Schematic
+@sizes 1366x768 1920x1080
+# The coil's contact table has no line between its rows, and the 95/96 table of the overload relay sits against the relay, not off to a far side.
+fresh
+wait 10
+open_starter_example
+wait 20
+shot main-page-overload-contacts
+check_layout
+click_text "1 Main circuit"
+wait 20
+click 132 278
+wait 20
+shot control-page-coil-contacts
+check_layout
