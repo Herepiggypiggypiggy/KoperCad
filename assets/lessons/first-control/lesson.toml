@@ -134,29 +134,47 @@ solve = [ { tee = { from = "-K1:14", onto = "-K1:A1", at = [80, 128] } } ]
 
 [[step]]
 id = "supply"
-title = "Give it a supply"
-title_nl = "Geef het een voeding"
+title = "Give it a supply: L1"
+title_nl = "Geef het een voeding: L1"
 text = """
-A circuit with no supply does nothing, as you saw with the feeders. The circuit needs two supplies: **L1** above the breaker and a second one below the coil, which lands as **N**, neutral, as in the example.
+A circuit with no supply does nothing, as you saw with the feeders. It needs two: **L1** above the breaker and **N**, neutral, below the coil. First L1.
 """
 text_nl = """
-Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het circuit heeft twee voedingen nodig: **L1** boven de automaat en een tweede onder de spoel, die als **N**, nul, landt, zoals in het voorbeeld.
+Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het heeft er twee nodig: **L1** boven de automaat en **N**, nul, onder de spoel. Eerst L1.
 """
 how = [
-  "Tap {key:tool.place}, type **feed**, press Enter, click just above the breaker **-F1** and press {key:edit.escape}. It is named **L1**.",
-  "Do the same close under the coil **-K1**, next to its lower pin. The feed is named **N**; if it says **L2**, press {key:edit.undo} and click closer to the pin.",
+  "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the top pin of the breaker **-F1** and press {key:edit.escape}.",
+  "The feed is named **L1** and wired to the breaker.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik net boven de automaat **-F1** en druk op {key:edit.escape}.",
-  "Doe hetzelfde vlak onder de spoel **-K1**, tegen zijn onderste pen. De feed heet **N**; staat er **L2**, druk dan op {key:edit.undo} en klik dichter bij de pen.",
+  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de bovenste pen van de automaat **-F1** en druk op {key:edit.escape}.",
+  "De feed heet **L1** en is met de automaat verbonden.",
+]
+point = { at = { device = "-F1", pin = "1" } }
+expect = { count = { kind = "feed", page = "1", at_least = 1 } }
+solve = [ { feed_row = { names = ["L1"], page = "1", x = 80, y = 28 } } ]
+
+[[step]]
+id = "supply-n"
+title = "Give it a supply: N"
+title_nl = "Geef het een voeding: N"
+text = """
+Now the return of the coil. A feed wired to the lower pin of a coil is named **N** by itself.
+"""
+text_nl = """
+Nu de terugvoer van de spoel. Een feed die aan de onderste pen van een spoel zit, krijgt zelf de naam **N**.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the lower pin of the coil **-K1** and press {key:edit.escape}.",
+  "The feed is named **N**. If it says L2, it was not wired to the pin: press {key:edit.undo} and click on the ring.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de onderste pen van de spoel **-K1** en druk op {key:edit.escape}.",
+  "De feed heet **N**. Staat er L2, dan zat hij niet aan de pen: druk op {key:edit.undo} en klik op de ring.",
 ]
 point = { at = { device = "-K1", pin = "A2" } }
-note = [ { at = { device = "-K1", pin = "A2" }, text = "Second supply here", text_nl = "Hier komt de tweede voeding" } ]
-expect = { count = { kind = "feed", page = "1", at_least = 2 } }
-solve = [
-  { feed_row = { names = ["L1"], page = "1", x = 80, y = 28 } },
-  { feed_row = { names = ["N"], page = "1", x = 80, y = 144 } },
-]
+expect = { potential_kind = { kind = "neutral", page = "1" } }
+solve = [ { feed_row = { names = ["N"], page = "1", x = 80, y = 144 } } ]
 
 [[step]]
 id = "live"

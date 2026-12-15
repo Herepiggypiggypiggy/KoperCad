@@ -86,7 +86,8 @@ wait 14
 click_sheet 80 28
 wait 14
 key Escape
-wait 14
+wait 20
+shot 06b-supply-n
 key q
 wait 12
 text feed

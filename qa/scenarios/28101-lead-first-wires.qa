@@ -51,7 +51,7 @@ text coil
 wait 8
 key Enter
 wait 14
-click_sheet 168 128
+click_sheet 168 152
 wait 14
 key Escape
 wait 14
@@ -84,11 +84,11 @@ shot 07-lines-wire
 check_layout
 click_sheet 132 112
 wait 8
-click_sheet 132 120
-wait 8
-click_sheet 168 120
+click_sheet 132 128
 wait 8
 click_sheet 168 128
+wait 8
+click_sheet 168 152
 wait 8
 key Escape
 wait 20

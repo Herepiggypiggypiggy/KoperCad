@@ -136,18 +136,18 @@ id = "see-return"
 title = "Test it: close the breaker"
 title_nl = "Test het: sluit de automaat"
 text = """
-Close **-F3** and look: the motor must stay off.
+Close **-F3** and look at the coil.
 """
 text_nl = """
-Sluit **-F3** en kijk: de motor moet uit blijven.
+Sluit **-F3** en kijk naar de spoel.
 """
 how = [
   "Click the round badge on **-F3** again. It turns green.",
-  "The coil **-K1** stays out.",
+  "Look at the coil **-K1**: is it on or off? Compare it with your guess.",
 ]
 how_nl = [
   "Klik opnieuw op de ronde knop van **-F3**. Hij wordt groen.",
-  "De spoel **-K1** blijft uit.",
+  "Kijk naar de spoel **-K1**: is hij aan of uit? Vergelijk het met je gok.",
 ]
 point = { at = { device = "-F3" } }
 expect = { all = [ { pole_closed = "-F3" }, { not = { coil_on = "-K1" } } ] }

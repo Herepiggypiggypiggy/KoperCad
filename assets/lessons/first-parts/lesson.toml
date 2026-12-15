@@ -75,12 +75,12 @@ Het eerste onderdeel van een apparaat krijgt de eerstvolgende vrije tag voor zij
 how = [
   "Click on the page where the ring shows, near the top.",
   "The breaker lands on the grid and reads **-F1**.",
-  "Press {key:edit.escape} to stop placing. Otherwise the next click places a second breaker.",
+  "Press {key:edit.escape} to put the breaker down. Otherwise the next click places a second breaker.",
 ]
 how_nl = [
   "Klik op de pagina waar de ring staat, bovenaan.",
   "De automaat landt op het raster en heet **-F1**.",
-  "Druk op {key:edit.escape} om te stoppen met plaatsen. Anders plaatst de volgende klik een tweede automaat.",
+  "Druk op {key:edit.escape} om de automaat los te laten. Anders plaatst de volgende klik een tweede automaat.",
 ]
 demo = [
   { ghost = { symbol = "iec/protection/mcb_1p", page = "1", x = 100, y = 60 } },
@@ -205,12 +205,12 @@ text_nl = """
 Een cijfer is de snelste keuze: tik op de plaatstoets, druk op het cijfer. Welk cijfer bij welk onderdeel hoort hangt af van je favorieten, dus lees het af van de kaart die je vond.
 """
 how = [
-  "Tap {key:tool.place}, then press the digit of “Push button, make contact”. The button hangs on your pointer.",
+  "Tap {key:tool.place}, then press the digit in the corner of the card “Push button, make contact”. Read it off the card each time, as the order of the cards changes. The button hangs on your pointer.",
   "Press {key:edit.rotate} to turn it a quarter, if you like.",
   "Click on the empty page to the right of the branch, then press {key:edit.escape}.",
 ]
 how_nl = [
-  "Tik op {key:tool.place} en druk dan op het cijfer van “Push button, make contact”. De knop hangt aan je aanwijzer.",
+  "Tik op {key:tool.place} en druk dan op het cijfer in de hoek van de kaart “Push button, make contact”. Lees het elke keer van de kaart af, want de volgorde van de kaarten verandert. De knop hangt aan je aanwijzer.",
   "Druk op {key:edit.rotate} om hem een kwartslag te draaien, als je wilt.",
   "Klik op de lege pagina rechts van de tak en druk dan op {key:edit.escape}.",
 ]
