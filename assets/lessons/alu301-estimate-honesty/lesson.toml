@@ -1,0 +1,134 @@
+format = 1
+id = "alu301-estimate-honesty"
+version = 1
+status = "draft"
+title = "What the safety number is, and is not"
+title_nl = "Wat het veiligheidsgetal is, en wat niet"
+summary = "Read the notes the Safety functions window puts under its result on both routes, copy the function as text for the file, and see why the level is an estimate to confirm and not a certificate."
+summary_nl = "Lees de opmerkingen die het venster Veiligheidsfuncties onder zijn resultaat zet voor beide routes, kopieer de functie als tekst voor het dossier en zie waarom het niveau een te bevestigen schatting is en geen certificaat."
+track = "outputs"
+order = 305
+level = "advanced"
+minutes = 10
+topics = ["safety", "iso 13849-1", "iec 62061", "estimate", "technical file", "aluminium"]
+needs = ["alu301-two-routes"]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "A level on screen is not yet evidence"
+title_nl = "Een niveau op het scherm is nog geen bewijs"
+text = """
+You have followed a function to a level by two methods. Before it goes into a technical file, know what the number is. The window says so itself, under the result, in words you can quote.
+"""
+text_nl = """
+Je hebt een functie met twee methoden tot een niveau gevolgd. Weet voordat het in een technisch dossier komt wat het getal is. Het venster zegt het zelf, onder het resultaat, in woorden die je kunt aanhalen.
+"""
+pause = true
+manual = "A reading step: nothing to do but read."
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The stop function is stored in the project. Open the window that shows it."
+text_nl = "De stopfunctie staat in het project. Open het venster dat haar toont."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = ["The Check menu is under the KoperCAD button, top left."]
+hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
+
+[[step]]
+id = "read-pl-note"
+title = "Read the note under the result"
+title_nl = "Lees de opmerking onder het resultaat"
+text = """
+Under the result line a label says model, not exact. It explains that PFHd for categories 2 to 4 is a closed-form estimate and that the values of ISO 13849-1 Table K.1 are not used. For a function that matters, check it with SISTEMA or the standard.
+"""
+text_nl = """
+Onder de resultaatregel staat een label model, niet exact. Het legt uit dat PFHd voor categorie 2 tot 4 een gesloten-vorm-schatting is en dat de waarden van ISO 13849-1 tabel K.1 niet worden gebruikt. Controleer een functie die ertoe doet met SISTEMA of de norm.
+"""
+how = [
+  "Read the label under the result line.",
+]
+how_nl = [
+  "Lees het label onder de resultaatregel.",
+]
+point = { ui = "safety.result" }
+pause = true
+manual = "A reading step: the learner reads the model label under the result line."
+
+[[step]]
+id = "route-sil"
+title = "Switch to the IEC 62061 route"
+title_nl = "Schakel over op de route van IEC 62061"
+text = "The second route has its own note. Choose IEC 62061 and read what appears under the result."
+text_nl = "De tweede route heeft een eigen opmerking. Kies IEC 62061 en lees wat onder het resultaat verschijnt."
+how = [
+  "Choose {ui:safety.route.sil}.",
+]
+how_nl = [
+  "Kies {ui:safety.route.sil}.",
+]
+point = { ui = "safety.route.sil" }
+expect = { safety = { function = "Motor stop", field = "route", equals = "sil" } }
+solve = [ { set_safety = { function = "Motor stop", field = "route", value = "sil" } } ]
+
+[[step]]
+id = "read-sil-note"
+title = "Read the second note"
+title_nl = "Lees de tweede opmerking"
+text = """
+It says: calculation aid only, not a certification. PFH and SIL are estimates from closed-form formulas and tables to be confirmed in a licensed IEC 62061, and this is not SISTEMA. The program also assumes the safe-failure fraction from the diagnostics; the norm asks for an analysis.
+"""
+text_nl = """
+Er staat: alleen een rekenhulp, geen certificering. PFH en SIL zijn schattingen uit gesloten formules en tabellen die in een gelicentieerde IEC 62061 bevestigd moeten worden, en dit is geen SISTEMA. Het programma neemt ook de veilige-uitvalfractie aan uit de diagnose; de norm vraagt een analyse.
+"""
+how = [
+  "Read the note under the result line.",
+]
+how_nl = [
+  "Lees de opmerking onder de resultaatregel.",
+]
+point = { ui = "safety.result" }
+pause = true
+manual = "A reading step: the learner reads the disclaimer under the result line."
+
+[[step]]
+id = "copy"
+title = "Copy the function as text"
+title_nl = "Kopieer de functie als tekst"
+text = "For the file, the copy carries the required level, the numbers of each block and every limit the program found. Press the button."
+text_nl = "Voor het dossier bevat de kopie het vereiste niveau, de getallen van elk blok en elke grens die het programma vond. Druk op de knop."
+how = [
+  "Press {ui:safety.copy}.",
+]
+how_nl = [
+  "Druk op {ui:safety.copy}.",
+]
+point = { ui = "safety.copy" }
+expect = { clicked = "safety.copy" }
+hints = ["The button sits under the result and the notes."]
+hints_nl = ["De knop zit onder het resultaat en de opmerkingen."]
+
+[[step]]
+id = "done"
+title = "An estimate you can defend"
+title_nl = "Een schatting die je kunt verdedigen"
+text = """
+Keep the copied text with the data sheets the B10d values came from, and have a competent person confirm the level before the machine relies on it. The program gives an estimate, not a certificate.
+"""
+text_nl = """
+Bewaar de gekopieerde tekst bij de gegevensbladen waar de B10d-waarden vandaan komen en laat een deskundige het niveau bevestigen voordat de machine erop vertrouwt. Het programma geeft een schatting, geen certificaat.
+"""
+pause = true
+manual = "A reading step."

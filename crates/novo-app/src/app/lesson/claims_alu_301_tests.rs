@@ -228,3 +228,78 @@ fn the_sil_route_lesson_start_claims_no_sil() {
     f.blocks[0].ccf = 65;
     assert_eq!(sensor(&f).sil.to_string(), "SIL 3");
 }
+
+/// Both blocks at two channels with diagnostics: the PL route reads PL d on both blocks (Table 6:
+/// category 3, DCavg medium, MTTFd high) and meets the function; the SIL route reads SIL 3 on both
+/// and meets it. The lesson's closing words say PL d and SIL 3 are no conversion of each other.
+#[test]
+fn the_two_routes_lesson_reads_pl_d_and_sil_3_from_the_same_blocks() {
+    let d = replayed("alu301-two-routes");
+    let project = d.doc().project();
+    let mut f = functions(project).remove(0);
+    assert_eq!(f.route, "sil", "the lesson ends on the SIL route");
+    let sil = rate(project, &f);
+    assert_eq!(sil.met(), Some(true));
+    for block in &sil.sil_blocks {
+        assert_eq!(block.as_ref().unwrap().sil.to_string(), "SIL 3");
+    }
+    f.route = "pl".into();
+    let pl = rate(project, &f);
+    assert_eq!(pl.met(), Some(true));
+    for (block, source) in pl.blocks.iter().zip(&f.blocks) {
+        let shown = block.result.as_ref().unwrap();
+        assert_eq!(shown.pl.to_string(), "PL d");
+        assert_eq!(
+            Some(shown.pl.to_string().as_str()),
+            table_6(&source.category, source.dc_percent, shown.mttfd_years),
+            "{} against Table 6",
+            source.name
+        );
+    }
+}
+
+/// The words the estimate lesson quotes are the ones the window and the engine carry, and the SFF
+/// the SIL note mentions is the program's own assumption (50 % plus half the diagnostic coverage).
+#[test]
+fn the_estimate_lesson_quotes_the_notes_the_window_shows() {
+    let model = crate::app::model_labels::Model::Pfhd;
+    assert!(model.label().contains("model, not exact"));
+    assert!(
+        model
+            .text()
+            .contains("PFHd for categories 2 to 4 is a closed-form estimate")
+    );
+    assert!(
+        model
+            .text()
+            .contains("ISO 13849-1 Table K.1 values are not used")
+    );
+    assert!(model.text().contains("SISTEMA"));
+    let note = novo_safety::SIL_DISCLAIMER;
+    assert!(note.contains("Calculation aid only, not a certification"));
+    assert!(note.contains("closed-form formulas and tables"));
+    assert!(note.contains("licensed IEC 62061"));
+    assert!(note.contains("not SISTEMA"));
+    // SFF = 50 % + 50 % x DCavg: DCavg 90 gives 95 %, which the SIL lesson also shows.
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame();
+    novo_examples::gallery::build_example(d.app.backend.document_mut().unwrap()).unwrap();
+    let project = d.doc().project();
+    let mut f = functions(project).remove(0);
+    f.route = "sil".into();
+    f.blocks[0].category = "3".into();
+    f.blocks[0].dc_percent = 90.0;
+    let sensor = rate(project, &f).sil_blocks[0].clone().unwrap();
+    assert_eq!(sensor.sff_percent, 95.0);
+    // The copy carries the required level and the block numbers.
+    let text = crate::app::safety::rating_text(&rate(project, &f));
+    assert!(text.contains("required"), "{text}");
+}
+
+#[test]
+fn the_estimate_lesson_replays() {
+    replayed("alu301-estimate-honesty");
+}

@@ -1,8 +1,10 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu301-estimate-honesty draft done done done partial partial missing done missing n/a
 alu301-parts-data draft done done partial partial done missing done missing n/a
 alu301-pl-calc draft done done partial partial done missing done missing n/a
 alu301-sil-route draft done done partial partial done missing done missing done
+alu301-two-routes draft done done done partial done missing done missing n/a
 autopilot-wires early done done partial partial partial missing done partial missing
 blocks-and-macros early missing done missing partial partial done done partial n/a
 build-mode early done done done done done n/a done partial missing

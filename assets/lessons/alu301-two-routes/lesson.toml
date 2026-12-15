@@ -1,0 +1,180 @@
+format = 1
+id = "alu301-two-routes"
+version = 1
+status = "draft"
+title = "One function, two answers: PL and SIL"
+title_nl = "Eén functie, twee antwoorden: PL en SIL"
+summary = "Bring both blocks of a stop function to two channels with diagnostics, then read the same data once as a performance level and once as a SIL, and see why the two answers are not a conversion of each other."
+summary_nl = "Breng beide blokken van een stopfunctie op twee kanalen met diagnose, lees dan dezelfde gegevens eenmaal als prestatieniveau en eenmaal als SIL, en zie waarom de twee antwoorden geen omrekening van elkaar zijn."
+track = "outputs"
+order = 304
+level = "advanced"
+minutes = 20
+topics = ["safety", "iso 13849-1", "iec 62061", "performance level", "sil", "aluminium"]
+needs = ["alu301-pl-calc", "alu301-sil-route"]
+project = "@example"
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The stop function is stored in the project, both blocks one channel. You raise both to two channels with diagnostics, then read the result twice. Open the window."
+text_nl = "De stopfunctie staat in het project, beide blokken één kanaal. Je brengt beide op twee kanalen met diagnose en leest dan het resultaat tweemaal. Open het venster."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = ["The Check menu is under the KoperCAD button, top left."]
+hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
+
+[[step]]
+id = "sensor-category"
+title = "Sensor: category 3"
+title_nl = "Sensor: categorie 3"
+text = "Two channels that each can stop the machine. Set the Sensor category to 3."
+text_nl = "Twee kanalen die elk de machine kunnen stoppen. Zet de categorie van Sensor op 3."
+how = [
+  "In the Sensor block, choose {ui:safety.sensor.category.3}.",
+]
+how_nl = [
+  "Kies in het blok Sensor {ui:safety.sensor.category.3}.",
+]
+point = { ui = "safety.sensor.category.3" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "3" } }
+solve = [ { set_safety = { function = "Motor stop", block = "sensor", field = "category", value = "3" } } ]
+
+[[step]]
+id = "sensor-dc"
+title = "Sensor: DCavg 90"
+title_nl = "Sensor: DCavg 90"
+text = "Category 3 needs diagnostics. Type 90, the medium band."
+text_nl = "Categorie 3 vraagt diagnose. Typ 90, de middelste band."
+how = [
+  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press {key:ui.confirm}.",
+]
+how_nl = [
+  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op {key:ui.confirm}.",
+]
+point = { ui = "safety.sensor.dc" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
+solve = [ { set_safety = { function = "Motor stop", block = "sensor", field = "dc_percent", value = 90 } } ]
+
+[[step]]
+id = "sensor-ccf"
+title = "Sensor: common-cause score 65"
+title_nl = "Sensor: common-cause-score 65"
+text = "Two channels need protection against failing together: 65 of 100 is the least allowed. Type 65."
+text_nl = "Twee kanalen hebben bescherming nodig tegen samen uitvallen: 65 van 100 is het minimum. Typ 65."
+how = [
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press {key:ui.confirm}.",
+]
+how_nl = [
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op {key:ui.confirm}.",
+]
+point = { ui = "safety.sensor.ccf" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
+solve = [ { set_safety = { function = "Motor stop", block = "sensor", field = "ccf", value = 65 } } ]
+
+[[step]]
+id = "actuator-category"
+title = "Actuator: category 3"
+title_nl = "Actuator: categorie 3"
+text = "The same for the Actuator, the contactors that cut the power. Set its category to 3."
+text_nl = "Hetzelfde voor de Actuator, de contactoren die de spanning wegnemen. Zet zijn categorie op 3."
+how = [
+  "In the Actuator block, choose {ui:safety.actuator.category.3}.",
+]
+how_nl = [
+  "Kies in het blok Actuator {ui:safety.actuator.category.3}.",
+]
+point = { ui = "safety.actuator.category.3" }
+expect = { safety = { function = "Motor stop", block = "actuator", field = "category", equals = "3" } }
+solve = [ { set_safety = { function = "Motor stop", block = "actuator", field = "category", value = "3" } } ]
+
+[[step]]
+id = "actuator-dc"
+title = "Actuator: DCavg 90"
+title_nl = "Actuator: DCavg 90"
+text = "Contactor feedback is what detects a welded contact. Type 90 for the Actuator."
+text_nl = "Terugmelding van de contactor ontdekt een gelaste contact. Typ 90 voor de Actuator."
+how = [
+  "In the Actuator block, type 90 in {ui:safety.actuator.dc} and press {key:ui.confirm}.",
+]
+how_nl = [
+  "Typ in het blok Actuator 90 bij {ui:safety.actuator.dc} en druk op {key:ui.confirm}.",
+]
+point = { ui = "safety.actuator.dc" }
+expect = { safety = { function = "Motor stop", block = "actuator", field = "dc_percent", at_least = 90 } }
+solve = [ { set_safety = { function = "Motor stop", block = "actuator", field = "dc_percent", value = 90 } } ]
+
+[[step]]
+id = "actuator-ccf"
+title = "Actuator: common-cause score 65"
+title_nl = "Actuator: common-cause-score 65"
+text = "Type 65 for the Actuator as well, as if the same measures were taken for its two channels."
+text_nl = "Typ ook voor de Actuator 65, alsof dezelfde maatregelen zijn genomen voor zijn twee kanalen."
+how = [
+  "In the Actuator block, type 65 in {ui:safety.actuator.ccf} and press {key:ui.confirm}.",
+]
+how_nl = [
+  "Typ in het blok Actuator 65 bij {ui:safety.actuator.ccf} en druk op {key:ui.confirm}.",
+]
+point = { ui = "safety.actuator.ccf" }
+expect = { safety = { function = "Motor stop", block = "actuator", field = "ccf", at_least = 65 } }
+solve = [ { set_safety = { function = "Motor stop", block = "actuator", field = "ccf", value = 65 } } ]
+
+[[step]]
+id = "read-pl"
+title = "Read the answer as a performance level"
+title_nl = "Lees het antwoord als prestatieniveau"
+text = """
+The route is ISO 13849-1. Both blocks say PL d and the result line says met. Category 3 with medium diagnostics and a high MTTFd is PL d in the norm's Table 6, and that table, not the failure rate alone, sets the level.
+"""
+text_nl = """
+De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met. Categorie 3 met middelmatige diagnose en een hoge MTTFd is PL d in tabel 6 van de norm, en die tabel, niet alleen de uitvalkans, bepaalt het niveau.
+"""
+how = [
+  "Read the headers of the two blocks and the result line.",
+]
+how_nl = [
+  "Lees de koppen van de twee blokken en de resultaatregel.",
+]
+point = { ui = "safety.result" }
+pause = true
+manual = "A reading step: the learner reads the headers and the result line."
+
+[[step]]
+id = "route-sil"
+title = "Read the same data by IEC 62061"
+title_nl = "Lees dezelfde gegevens volgens IEC 62061"
+text = "Nothing about the blocks changes. Choose the IEC 62061 route and read the answer again."
+text_nl = "Aan de blokken verandert niets. Kies de route van IEC 62061 en lees het antwoord opnieuw."
+how = [
+  "Choose {ui:safety.route.sil}.",
+]
+how_nl = [
+  "Kies {ui:safety.route.sil}.",
+]
+point = { ui = "safety.route.sil" }
+expect = { safety = { function = "Motor stop", field = "route", equals = "sil" } }
+solve = [ { set_safety = { function = "Motor stop", field = "route", value = "sil" } } ]
+
+[[step]]
+id = "done"
+title = "Two answers, one function"
+title_nl = "Twee antwoorden, één functie"
+text = """
+Both blocks now say SIL 3 and the result line says met. PL d and SIL 3 are not a conversion of each other: the methods weigh diagnostics, architecture and common cause in their own way. Use the route your machine standard or customer asks for. The program gives an estimate, not a certificate.
+"""
+text_nl = """
+Beide blokken zeggen nu SIL 3 en de resultaatregel zegt met. PL d en SIL 3 zijn geen omrekening van elkaar: de methoden wegen diagnose, architectuur en common cause elk op hun eigen manier. Gebruik de route die je machinenorm of klant vraagt. Het programma geeft een schatting, geen certificaat.
+"""
+pause = true
+manual = "A reading step."
