@@ -272,6 +272,8 @@ lesson thread are added here by the Lead lesson thread; ask it, do not edit in p
 | W22 | A "looking" step (browse the library, open a list) is a reading step: `pause = true` and a `manual` reason, never an `expect` that holds when the panel opens. The scorecard column `checks` still counts it as partial until the scorecard treats `pause` plus `manual` as done (open for the scorecard owner). | Lesson 1 step 6, lesson 4 step 5 |
 | W23 | A lesson that does not change the drawing (live, predict, read) has no `finished`; the scorecard shows `missing` until it learns an n/a for them (open for the scorecard owner). | Lessons 4 to 7 |
 | W24 | Course placement lives in `paths.toml` (one path per CURRICULUM course code, listed in course order after the paths its `needs` come from) and `programmes.toml` names the path. | Lessons 1 to 8 now in LEA-101, 102, 103, 106, 108 |
+| W25 | A step names a ring by number only when the step draws that numbered ring (one numbered ring per step reads 1). Otherwise say "the ring" or name the part. Checked by `lesson quality` (`[rings]`). | first-wires place-second-button and place-coil said "Ring 2" and "Ring 3" |
+| W26 | A step's text names a feed, tag or pin only if that step's `solve` draws it. The step that draws L1 does not mention N. Checked by `lesson quality` (`[names]`). | first-control supply said N while the solve drew L1 |
 
 ### 10.2 Checks that should exist (status)
 

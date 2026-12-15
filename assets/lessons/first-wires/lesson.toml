@@ -56,10 +56,10 @@ id = "place-button"
 title = "Place the first push button"
 title_nl = "Plaats de eerste drukknop"
 text = """
-Ring 1 is the first push button, the stop or start of the circuit you will draw later.
+The first ring is the first push button, the stop or start of a circuit you will draw later.
 """
 text_nl = """
-Ring 1 is de eerste drukknop, de stop of start van het circuit dat je later tekent.
+De eerste ring is de eerste drukknop, de stop of start van een circuit dat je later tekent.
 """
 how = [
   "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
@@ -77,10 +77,10 @@ id = "place-second-button"
 title = "Place the second push button"
 title_nl = "Plaats de tweede drukknop"
 text = """
-Ring 2 is a second push button. Two buttons in series is a two-hand start, as you will see.
+The ring right of it is a second push button. Two buttons in series is a two-hand start.
 """
 text_nl = """
-Ring 2 is een tweede drukknop. Twee knoppen in serie is een tweehandenstart, zoals je zult zien.
+De ring rechts ervan is een tweede drukknop. Twee knoppen in serie is een tweehandenstart.
 """
 how = [
   "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
@@ -98,10 +98,10 @@ id = "place-coil"
 title = "Place the coil"
 title_nl = "Plaats de spoel"
 text = """
-Ring 3 is the coil. You end with -F1, -S1, -S2 and -K1 and no wires.
+The last ring is the coil. You end with -F1, -S1, -S2 and -K1 and no wires.
 """
 text_nl = """
-Ring 3 is de spoel. Je eindigt met -F1, -S1, -S2 en -K1 en geen draden.
+De laatste ring is de spoel. Je eindigt met -F1, -S1, -S2 en -K1 en geen draden.
 """
 how = [
   "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape}.",

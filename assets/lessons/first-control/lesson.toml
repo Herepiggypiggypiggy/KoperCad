@@ -172,10 +172,10 @@ id = "supply"
 title = "Give it a supply: L1"
 title_nl = "Geef het een voeding: L1"
 text = """
-A circuit with no supply does nothing, as you saw with the feeders. It needs two: **L1** above the breaker and **N**, neutral, below the coil. First L1.
+A circuit with no supply does nothing, as you saw with the feeders. It needs two supplies, one above and one below. First the one above the breaker: **L1**.
 """
 text_nl = """
-Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het heeft er twee nodig: **L1** boven de automaat en **N**, nul, onder de spoel. Eerst L1.
+Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het heeft er twee nodig, een boven en een onder. Eerst die boven de automaat: **L1**.
 """
 how = [
   "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the top pin of the breaker **-F1** and press {key:edit.escape}.",
