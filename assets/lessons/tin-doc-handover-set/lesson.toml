@@ -1,0 +1,73 @@
+# TIN-212 documentation craft. Base: the Gate 1 motor starter. No norm content (W37).
+format = 1
+id = "tin-doc-handover-set"
+version = 1
+status = "early"
+title = "The handover set"
+title_nl = "De overdrachtsset"
+summary = "Start the handover, read the question about open problems and write the folder the customer gets, then read its contents first."
+summary_nl = "Start de overdracht, lees de vraag over open problemen en schrijf de map die de klant krijgt, lees dan eerst de inhoud."
+track = "outputs"
+order = 240
+level = "intermediate"
+minutes = 7
+topics = ["handover", "customer"]
+needs = []
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "why"
+title = "One folder, numbered in reading order"
+title_nl = "Een map, genummerd in leesvolgorde"
+text = """
+The handover folder holds the contents, the drawing set, the revisions, the parts list, the wire list, the terminal plan, the cable schedule, the safety functions and an Excel with the lists. The numbers in the file names give the reading order.
+"""
+text_nl = """
+De overdrachtsmap bevat de inhoud, de tekeningenset, de revisies, de onderdelenlijst, de draadlijst, het klemmenplan, de kabellijst, de veiligheidsfuncties en een Excel met de lijsten. De nummers in de bestandsnamen geven de leesvolgorde.
+"""
+
+[[step]]
+id = "start"
+title = "Start the handover"
+title_nl = "Start de overdracht"
+text = """
+The command first checks the design. If problems are open it asks, instead of writing a folder the customer would read as finished.
+"""
+text_nl = """
+Het commando controleert eerst het ontwerp. Staan er problemen open, dan vraagt het dat, in plaats van een map te schrijven die de klant als af zou lezen.
+"""
+how = [
+  "Press {key:view.command_palette}, type **handover** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **handover** en druk op Enter.",
+]
+point = { ui = "cmd.export.handover" }
+expect = { opened = "handover.anyway" }
+solve = [ { command = "export.handover" } ]
+
+[[step]]
+id = "write"
+title = "Write the package"
+title_nl = "Schrijf het pakket"
+text = """
+The question lists each open problem. {ui:handover.fix} opens the Issues list first. {ui:handover.anyway} writes the package and lists the open problems on the contents page, so the customer sees them. Press {ui:handover.anyway} for this practice run.
+"""
+text_nl = """
+De vraag noemt elk openstaand probleem. {ui:handover.fix} opent eerst de lijst met problemen. {ui:handover.anyway} schrijft het pakket en zet de open problemen op de inhoudspagina, zodat de klant ze ziet. Druk voor deze oefenronde op {ui:handover.anyway}.
+"""
+point = { ui = "handover.anyway" }
+expect = { clicked = "handover.anyway" }
+manual = "writes a folder next to the project"
+
+[[step]]
+id = "done"
+title = "Open the contents first"
+title_nl = "Open eerst de inhoud"
+text = """
+Read the contents file yourself before you send the folder: it is written last, so it describes what really happened, including everything that was left out.
+"""
+text_nl = """
+Lees zelf eerst het inhoudsbestand voordat je de map verstuurt: het wordt als laatste geschreven en beschrijft dus wat er echt gebeurd is, inclusief alles wat is weggelaten.
+"""

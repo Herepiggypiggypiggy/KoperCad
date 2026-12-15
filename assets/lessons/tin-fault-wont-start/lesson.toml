@@ -1,0 +1,200 @@
+# TIN-211 fault scenario (practitioner level): the fault is put into the live circuit when the step
+# opens (`plant`) or by the learner. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-wont-start"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the pump will not start"
+title_nl = "Fout: de pomp start niet"
+explain = "The overload relay **-F2** had tripped: its break contact (pins **95** and **96**) opened and cut the supply of the coil. A tripped relay is a symptom as well as a fault. Reset it, but ask why it operated: a jammed pump, a wrong setting or a motor that is too small will trip it again."
+explain_nl = "Het overstroomrelais **-F2** had aangesproken: zijn verbreekcontact (pennen **95** en **96**) opende en onderbrak de voeding van de spoel. Een aangesproken relais is een verschijnsel en een fout. Reset het, maar vraag waarom het aansprak: een vastgelopen pomp, een verkeerde instelling of een te kleine motor laat het opnieuw aanspreken."
+summary = "The pump does nothing when start is pressed. Something in the live circuit is broken, and you are not told what. Find it, name it, repair it."
+summary_nl = "De pomp doet niets als je op start drukt. Er is iets stuk in het live schema en je hoort niet wat. Zoek het, benoem het en herstel het."
+track = "fault-finding"
+order = 80
+level = "intermediate"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "fault-finding"]
+needs = ["live-view"]
+next = ["tin-fault-wont-stop"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump will not start. The operator pressed start twice and heard nothing. The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+De pomp start niet. De bediener drukte twee keer op start en hoorde niets. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "tripped", device = "-F2" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press and hold start (**-S1**) and watch the coil **-K1**. Then look at the pins of the overload relay **-F2** (95 and 96): which of the two has voltage?
+"""
+text_nl = """
+Houd start (**-S1**) ingedrukt en kijk naar de spoel **-K1**. Kijk daarna naar de pennen van het overstroomrelais **-F2** (95 en 96): welke van de twee heeft spanning?
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits what you saw, before you look for the device.
+"""
+text_nl = """
+Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
+"""
+how = [
+  "Pick the option that fits what you saw.",
+]
+how_nl = [
+  "Kies de optie die past bij wat je zag.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A protective device has opened its contact",
+  "A wire to the coil is loose",
+  "A phase of the supply is lost",
+  "A contact is welded closed",
+]
+options_nl = [
+  "Een beveiliging heeft zijn contact geopend",
+  "Een draad naar de spoel zit los",
+  "Een voedingsfase is weg",
+  "Een contact is vastgelast",
+]
+answer = 0
+why = "The voltage reaches the overload relay and stops there, and the coil never moves. A contact that is open by itself is how a relay that has operated looks in the control circuit."
+why_nl = "De spanning bereikt het overstroomrelais en stopt daar en de spoel beweegt nooit. Een contact dat uit zichzelf open is, is hoe een relais dat heeft aangesproken eruitziet in de stuurketen."
+
+[[step]]
+id = "find"
+title = "Find the device with the fault"
+title_nl = "Zoek het apparaat met de fout"
+text = """
+**Goal:** select the device that has the fault. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part, -F2.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat met de fout. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel, -F2.
+"""
+how = [
+  "Click the device in the drawing to select it.",
+]
+how_nl = [
+  "Klik het apparaat in de tekening aan om het te selecteren.",
+]
+hints = [
+  "Which device has voltage on one pin and none on the other?",
+  "The overload relay -F2: in at 95, nothing out at 96. Select -F2.",
+]
+hints_nl = [
+  "Welk apparaat heeft spanning op de ene pen en geen op de andere?",
+  "Het overstroomrelais -F2: in op 95, niets uit op 96. Selecteer -F2.",
+]
+expect = { selected = "-F2" }
+solve = [ { select = "-F2" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. There is one fault.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. Er is een fout.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** press start and let go. The coil **-K1** pulls in and holds itself.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
+"""
+how = [
+  "Open the Control circuit page.",
+  "Press and hold the badge on the start button in the live view, then let go.",
+]
+how_nl = [
+  "Open de pagina Control circuit.",
+  "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: the relay tripped. Add a line on why it may have tripped, because resetting it fixes the symptom only.
+"""
+text_nl = """
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: het relais sprak aan. Voeg een regel toe over waarom het kan zijn aangesproken, want resetten herstelt alleen het verschijnsel.
+"""

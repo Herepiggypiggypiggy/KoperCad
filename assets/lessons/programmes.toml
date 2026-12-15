@@ -136,12 +136,14 @@ title_nl = "EMC I"
 [[programme.course]]
 code = "TIN-211"
 lane = 1
+path = "tin-211"
 title = "Fault scenarios"
 title_nl = "Storingsscenario's"
 
 [[programme.course]]
 code = "TIN-212"
 lane = 1
+path = "tin-212"
 title = "Documentation craft"
 title_nl = "Documentatie als vak"
 
