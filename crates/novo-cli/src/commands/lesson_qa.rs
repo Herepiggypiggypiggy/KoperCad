@@ -254,13 +254,9 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             let _ = writeln!(body, "click_text {}\nwait 8", quote(option));
         }
         if let Some(why) = &step.manual {
-            // A reading step whose work happens outside the program (a terminal, a text editor) is
-            // moved on with Next like any reading step: the card has no "Do it for me" there.
-            if step.expect.is_some() {
-                gaps.push(format!("step {n} {}: manual ({why})", step.id));
-                walked = false;
-                st = State::default();
-            }
+            gaps.push(format!("step {n} {}: manual ({why})", step.id));
+            walked = false;
+            st = State::default();
         } else {
             for op in &step.solve {
                 if let Err(why) = op_lines(op, &mut st, library, &mut body) {
@@ -402,21 +398,6 @@ mod tests {
         assert!(w.text.contains("check_layout"));
         assert!(!w.text.contains("click_text \"Do it for me\""));
         assert!(w.gaps.is_empty());
-    }
-
-    #[test]
-    fn a_manual_reading_step_is_moved_on_with_next_not_skipped() {
-        let l = lesson(
-            "[[step]]\nid = \"a\"\ntitle = \"Terminal\"\ntext = \"x\"\nhow = [\"y\"]\nmanual = \"runs in a terminal\"\n",
-        );
-        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
-        assert!(w.text.contains("click_text \"Next\""), "{}", w.text);
-        assert!(
-            !w.text.contains("click_text \"Do it for me\""),
-            "{}",
-            w.text
-        );
-        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
     }
 
     #[test]
