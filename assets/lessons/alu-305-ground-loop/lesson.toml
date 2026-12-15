@@ -1,0 +1,225 @@
+# ALU-305 PLC analog and fieldbus, lesson 3: the ground loop and the signal isolator.
+# Base: the PLC cabinet example. Its 24 V supply -G1 has the output 0 V (L-) separate from PE, so its two-wire
+# loops are floating (claims test: no net joins -G1:L- and -G1:PE). A ground loop needs two earth connections
+# on one signal path: an earthed field output into an earthed card input, a three or four wire transmitter on
+# its own supply. The live view does not model a floating supply (an earth fault puts the PE potential on the
+# pins), so no fault step is used here.
+# Research: advanced-control-circuits.md section 5 and pass 2 section 6 (isolated differential inputs or galvanic
+# isolators; an isolator needs compliance voltage out of the loop budget; troubleshooting order). Default of the
+# project: 0 V usually earthed (project decision 2026-12-10), floating stays an option.
+# GAP (A-NOTES.md, lane B1-B3): a signal isolator part/symbol in the loop, and a loop check that knows where each
+# loop is earthed and whether the input is isolated. The last action step is written in its final shape with a
+# manual reason and the lesson stays a draft until that lane merges.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305a_tests.rs
+format = 1
+id = "alu-305-ground-loop"
+version = 1
+status = "draft"
+title = "Ground loops and the signal isolator"
+title_nl = "Aardlussen en de signaalscheider"
+summary = "See why the supply of the transmitter loops in the PLC cabinet is floating, work out how an earthed output into an earthed input adds an error, and choose the repair: galvanic isolation."
+summary_nl = "Zie waarom de voeding van de zenderlussen in de PLC-kast zweeft, reken uit hoe een geaarde uitgang in een geaarde ingang een fout toevoegt en kies de reparatie: galvanische scheiding."
+track = "terminals"
+order = 72
+level = "advanced"
+minutes = 20
+topics = ["plc", "analog", "ground loop", "isolator", "earthing", "alu-305"]
+needs = ["alu-305-analog-loop"]
+next = ["alu-305-io-list-spares"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+
+[[step]]
+id = "intro"
+title = "Two earths, one signal"
+title_nl = "Twee aardingen, één signaal"
+text = """
+A ground loop appears when one signal path touches earth in two places. The earth points are never at exactly the same voltage, so a small current flows round the loop and adds to the signal. On a 4-20 mA loop that is a reading that is wrong by a few percent, and no fault shows.
+"""
+text_nl = """
+Een aardlus ontstaat als één signaalpad op twee plekken aarde raakt. De aardpunten hebben nooit precies dezelfde spanning, dus er loopt een kleine stroom rond de lus die bij het signaal opgeteld wordt. Op een 4-20 mA-lus is dat een meting die een paar procent afwijkt, zonder dat er een storing verschijnt.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "to-page"
+title = "Go to the supply page"
+title_nl = "Ga naar de voedingspagina"
+text = """
+The loops are fed from page 1, **Incoming supply and 24 V**. Pick it in the page list.
+"""
+text_nl = """
+De lussen worden gevoed vanaf pagina 1, **Incoming supply and 24 V**. Kies hem in de paginalijst.
+"""
+how = [
+  "Click the row **1** in the page list. If only a **Pages** button shows in the top bar, click it first.",
+]
+how_nl = [
+  "Klik op de rij **1** in de paginalijst. Als alleen een knop **Pages** in de bovenbalk staat, klik die dan eerst aan.",
+]
+point = { ui = "page.switcher" }
+expect = { page = "Incoming supply and 24 V" }
+solve = [ { page = "Incoming supply and 24 V" } ]
+
+[[step]]
+id = "floating"
+title = "The 0 V of this supply floats"
+title_nl = "De 0 V van deze voeding zweeft"
+text = """
+In the drawing no wire joins **-G1:L-** to **-G1:PE**: the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
+"""
+text_nl = """
+In de tekening verbindt geen draad **-G1:L-** met **-G1:PE**: de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
+"""
+
+[[step]]
+id = "predict-which"
+title = "Which loop can have a ground loop?"
+title_nl = "Welke lus kan een aardlus hebben?"
+text = """
+Four ways to wire a transmitter to the card. Decide which one can form a ground loop.
+"""
+text_nl = """
+Vier manieren om een zender op de kaart aan te sluiten. Bepaal welke een aardlus kan vormen.
+"""
+how = [
+  "Pick the option you expect.",
+]
+how_nl = [
+  "Kies de optie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "Floating two-wire loop",
+  "Two-wire loop, one earth in the cabinet",
+  "Earthed in the field and in the cabinet",
+  "Floating output, isolated input",
+]
+options_nl = [
+  "Zwevende tweedraadslus",
+  "Tweedraadslus, één aarde in de kast",
+  "Geaard in het veld en in de kast",
+  "Zwevende uitgang, geïsoleerde ingang",
+]
+answer = 2
+why = "Only the third path touches earth twice: once in the field and once in the cabinet. The other three touch earth once, or not at all, or are cut by isolation. The loop is formed by the two earths and the signal wire between them."
+why_nl = "Alleen het derde pad raakt twee keer aarde: een keer in het veld en een keer in de kast. De andere drie raken één keer aarde, of niet, of worden doorbroken door scheiding. De lus wordt gevormd door de twee aardingen en de signaaldraad ertussen."
+
+[[step]]
+id = "predict-size"
+title = "How big is the error?"
+title_nl = "Hoe groot is de fout?"
+text = """
+Suppose 0.5 V sits between the two earth points and the loop closes only through the 250 Ω card input. What does that add to the signal, and how much of the 16 mA span is it? (Worst case, for the picture.)
+"""
+text_nl = """
+Stel dat er 0,5 V staat tussen de twee aardpunten en de lus sluit alleen via de kaartingang van 250 Ω. Wat telt dat bij het signaal op, en hoeveel van het bereik van 16 mA is dat? (Ongunstigste geval, voor het beeld.)
+"""
+how = [
+  "Pick the answer.",
+]
+how_nl = [
+  "Kies het antwoord.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "0.5 mA, 3.1 percent of the span",
+  "2 mA, 12.5 percent of the span",
+  "20 mA, more than the whole span",
+  "Nothing: the card input is isolated by nature",
+]
+options_nl = [
+  "0,5 mA, 3,1 procent van het bereik",
+  "2 mA, 12,5 procent van het bereik",
+  "20 mA, meer dan het hele bereik",
+  "Niets: de kaartingang is van nature gescheiden",
+]
+answer = 1
+why = "0.5 V / 250 Ω = 2 mA, and 2 of 16 mA is 12.5 percent. Real loops add more resistance and so see less, but the order of size is why a small earth voltage ruins a 4-20 mA reading."
+why_nl = "0,5 V / 250 Ω = 2 mA en 2 van 16 mA is 12,5 procent. Echte lussen hebben meer weerstand en zien dus minder, maar de orde van grootte laat zien waarom een kleine aardspanning een 4-20 mA-meting bederft."
+
+[[step]]
+id = "predict-fix"
+title = "Choose the repair"
+title_nl = "Kies de reparatie"
+text = """
+The transmitter is earthed in the field and its supply and the card are earthed in the cabinet. Which repair removes the loop without moving either earth?
+"""
+text_nl = """
+De zender is in het veld geaard en zijn voeding en de kaart zijn in de kast geaard. Welke reparatie haalt de lus weg zonder een van beide aardingen te verplaatsen?
+"""
+how = [
+  "Pick the repair you expect.",
+]
+how_nl = [
+  "Kies de reparatie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Galvanic isolation in the loop",
+  "A second earth rod",
+  "The screen at both ends",
+  "A thicker signal cable",
+]
+options_nl = [
+  "Galvanische scheiding in de lus",
+  "Een tweede aardstaaf",
+  "Het scherm aan beide uiteinden",
+  "Een dikkere signaalkabel",
+]
+answer = 0
+why = "Isolation breaks the conducting path between the two earths while the signal still passes. A second rod or a thicker cable only lowers the earth voltage somewhat, and a screen at both ends puts an extra conductor in the loop. The isolator takes voltage from the loop, so the budget of the loop lesson must be worked again."
+why_nl = "Scheiding verbreekt het geleidende pad tussen de twee aardingen terwijl het signaal erdoor komt. Een tweede staaf of een dikkere kabel verlaagt de aardspanning maar een beetje, en een scherm aan beide uiteinden zet een extra geleider in de lus. De scheider neemt spanning uit de lus, dus het budget uit de lus-les moet opnieuw worden uitgerekend."
+
+[[step]]
+id = "order"
+title = "Measure in this order on site"
+title_nl = "Meet in deze volgorde op locatie"
+text = """
+First put a loop calibrator at the cabinet and send 12 mA: the card should show the middle of the range. Then measure the voltage between the field earth and the cabinet earth, and the AC millivolts across the input. Last look for a second earth on the screen: a screen touching earth twice is the cheapest cause to remove.
+"""
+text_nl = """
+Zet eerst een lusijker bij de kast en stuur 12 mA: de kaart moet het midden van het bereik tonen. Meet dan de spanning tussen de veldaarde en de kastaarde, en de wisselspanning in millivolt over de ingang. Zoek als laatste een tweede aarde op het scherm: een scherm dat twee keer aarde raakt is de goedkoopste oorzaak om weg te nemen.
+"""
+
+[[step]]
+id = "add-isolator"
+title = "Put an isolator in the loop of -B7"
+title_nl = "Zet een scheider in de lus van -B7"
+text = """
+Planned step: place a signal isolator between the terminal **-X3:B7-** and the channel **AI 1**, and have the loop check say the loop is now isolated and what the isolator takes from the budget. The program has no isolator part in the library and no loop check yet.
+"""
+text_nl = """
+Geplande stap: plaats een signaalscheider tussen klem **-X3:B7-** en kanaal **AI 1** en laat de lusbeoordeling zeggen dat de lus nu gescheiden is en wat de scheider uit het budget neemt. Het programma heeft nog geen scheider in de bibliotheek en nog geen lusbeoordeling.
+"""
+how = [
+  "Place the isolator between the terminal and the channel.",
+  "Open the loop check and confirm that the loop is isolated.",
+]
+how_nl = [
+  "Plaats de scheider tussen de klem en het kanaal.",
+  "Open de lusbeoordeling en bevestig dat de lus gescheiden is.",
+]
+manual = "GAP: waits on lane B1-B3 (control builds): a signal isolator part and symbol, and an analog loop check that reports earthing and isolation per loop."
+# GAP: the final shape of the step is a `place` of the isolator symbol (ring per placed part, W3), two wires, and
+#      `expect` = the loop check reports the loop isolated. Neither the symbol key nor the check exists yet.
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say where a signal path touches earth, tell the paths that can form a ground loop from the ones that cannot, size the error in the worst case and name the repair: isolation, not more earth. The program does not model earth loops yet. Next: how a fieldbus is planned.
+"""
+text_nl = """
+Je kunt zeggen waar een signaalpad aarde raakt, de paden die een aardlus kunnen vormen onderscheiden van de paden die dat niet kunnen, de fout in het ongunstigste geval inschatten en de reparatie noemen: scheiding, niet meer aarde. Het programma modelleert aardlussen nog niet. Hierna: hoe een veldbus wordt ontworpen.
+"""

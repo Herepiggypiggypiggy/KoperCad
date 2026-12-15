@@ -1,5 +1,19 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-305-analog-loop ready done done done done done missing done done done
+alu-305-analog-shield ready done done done partial done missing done done done
+alu-305-ground-loop draft done done partial partial done missing done missing done
+alu-305-io-link draft done done done done done missing done missing done
+alu-305-io-list-spares ready done done done done done missing done done done
+alu-305-profinet-topology draft done done done done done missing done missing done
+alu-305-remote-io draft done done done done done missing done missing done
+alu-308-earthing-systems draft done done partial partial done missing done missing done
+alu-308-generator-supply draft done done done done done missing done missing done
+alu-308-harmonics draft done done done done done missing done missing done
+alu-308-metering-ct draft done done done done done missing done missing done
+alu-308-power-factor draft done done done done done missing done missing done
+alu-308-rcd-and-drives draft done done done done done missing done missing done
+alu-308-redundant-24v-ups draft done done partial partial done missing done missing done
 autopilot-wires early done done partial partial partial missing done partial missing
 blocks-and-macros early missing done missing partial partial done done partial n/a
 build-mode early done done done done done n/a done partial missing

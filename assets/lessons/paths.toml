@@ -50,3 +50,19 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "plc-analog-fieldbus"
+title = "PLC analog and fieldbus"
+title_nl = "PLC analoog en veldbus"
+summary = "Aluminium course ALU-305: the 4-20 mA loop, shield and segregation, ground loops, the I/O list with spares, and the planning rules for PROFINET, IO-Link and remote I/O."
+summary_nl = "Aluminium-cursus ALU-305: de 4-20 mA-lus, scherm en scheiding, aardlussen, de I/O-lijst met reserves en de planregels voor PROFINET, IO-Link en decentrale I/O."
+lessons = ["alu-305-analog-loop", "alu-305-analog-shield", "alu-305-ground-loop", "alu-305-io-list-spares", "alu-305-profinet-topology", "alu-305-io-link", "alu-305-remote-io"]
+
+[[path]]
+id = "power-quality"
+title = "Power quality and supply"
+title_nl = "Netkwaliteit en voeding"
+summary = "Aluminium course ALU-308: harmonics, power factor and detuning, earthing systems, RCDs with drives, redundant 24 V and UPS, generator supply, and metering with current transformers."
+summary_nl = "Aluminium-cursus ALU-308: harmonischen, arbeidsfactor en verstemming, aardingsstelsels, aardlekschakelaars bij aandrijvingen, redundante 24 V en UPS, generatorvoeding en meten met stroomtransformatoren."
+lessons = ["alu-308-harmonics", "alu-308-power-factor", "alu-308-earthing-systems", "alu-308-rcd-and-drives", "alu-308-redundant-24v-ups", "alu-308-generator-supply", "alu-308-metering-ct"]
