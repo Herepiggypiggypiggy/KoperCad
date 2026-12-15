@@ -11,18 +11,15 @@ wait 60
 wait 20
 shot 01-intro
 check_layout
-click_pin -X1:1
+click_text "Next"
 wait 20
-shot 02-selected
+shot 02-open-drawer
 check_layout
-click_text "Pages"
-wait 15
-shot 03-pages
-click_text "Terminal diagram"
+key ctrl+3
 wait 20
-shot 04-diagram
+shot 03-drawer
 check_layout
 click_text "Next"
 wait 20
-shot 05-done
+shot 04-done
 check_layout

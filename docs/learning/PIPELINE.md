@@ -307,6 +307,7 @@ lesson thread are added here by the Lead lesson thread; ask it, do not edit in p
 | W33 | An English line never ends in a lone key chip followed by a period: end with words ("press {key:edit.escape} to put it down."), so the period cannot wrap onto its own line. | first-parts showed a stray "." after the Esc chip |
 | W34 | Words a beginner has not met are replaced or explained at first use: say "circuit", not "branch", "break contact" or "pole"; name a card button only when the step uses it. The first lesson says that a step moves on by itself when done and a looking step has a Next button. | first-live branch, break contact, Details, Why? and Controller |
 | W35 | When the Inspector or a card shows a longer name than the lesson (=A1+CAB-K1 against -K1), say once that the tag is the short part. | L4 and L7 text said -K1, the Inspector said =A1+CAB-K1 |
+| W36 | Every button on every card state does something visible when pressed. A button that sets a flag (Restart lesson asks "are you sure?") must have the thing that reads the flag drawn in the same state; the finished card has no question, so Restart restarts at once. Check: scenario 28113 finishes a lesson and presses Restart lesson. | Restart lesson on the finished Lead capstone did nothing: the confirm question is only drawn on an unfinished card |
 
 ### 10.2 Checks that should exist (status)
 

@@ -166,7 +166,10 @@ fn first_cable_names_the_cable_the_example_has() {
         .cables()
         .map(|c| c.tag.to_string())
         .collect();
-    assert!(cables.iter().any(|t| t.ends_with("-W1")), "no -W1 in {cables:?}");
+    assert!(
+        cables.iter().any(|t| t.ends_with("-W1")),
+        "no -W1 in {cables:?}"
+    );
 }
 
 #[test]

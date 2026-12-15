@@ -1725,6 +1725,22 @@ impl NovoApp {
         true
     }
 
+    /// The card's Restart lesson button. An unfinished lesson asks first (the question is drawn
+    /// under the step); a finished card has no such question and nothing to lose, so it restarts
+    /// at once (the button used to set the flag and do nothing).
+    pub(in crate::app) fn learn_restart_pressed(&mut self) {
+        let finished = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase() == novo_learn::Phase::Finished);
+        if finished {
+            self.learn_restart();
+        } else {
+            self.learn.confirm_restart = true;
+        }
+    }
+
     /// Restart lesson: a fresh copy of the sample project and no progress.
     pub(in crate::app) fn learn_restart(&mut self) {
         let Some(id) = self.learn.running().map(str::to_owned) else {

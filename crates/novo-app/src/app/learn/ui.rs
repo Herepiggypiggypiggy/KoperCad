@@ -222,7 +222,7 @@ impl NovoApp {
             Some(CardAction::Move(how)) => self.learn_move(how),
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
-            Some(CardAction::Restart) => self.learn.confirm_restart = true,
+            Some(CardAction::Restart) => self.learn_restart_pressed(),
             Some(CardAction::ConfirmRestart) => {
                 self.learn.confirm_restart = false;
                 self.learn_restart();
