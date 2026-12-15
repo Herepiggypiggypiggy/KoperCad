@@ -26,6 +26,7 @@ mod functions;
 pub(in crate::app) mod report;
 mod stopping;
 mod stopping_sim;
+pub(in crate::app) use functions::test_text;
 #[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;

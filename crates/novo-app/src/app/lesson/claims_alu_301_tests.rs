@@ -134,3 +134,45 @@ fn every_level_the_pl_calc_lesson_quotes_is_the_one_table_6_gives() {
     // quotes the norm only for the requirement.
     assert_eq!(table_6("3", 0.0, 71.0), None);
 }
+
+#[test]
+fn the_parts_data_lesson_quotes_the_wear_out_and_test_lines() {
+    let d = replayed("alu301-parts-data");
+    let project = d.doc().project();
+    let f = functions(project).remove(0);
+    assert_eq!(f.cycle_s, 1200.0);
+    assert_eq!(f.nop(), 10_560.0, "half of 21 120");
+    let rating = rate(project, &f);
+    let sensor = &rating.blocks[0];
+    assert!(
+        sensor.wear_out[0].contains("wear-out 14.2 y"),
+        "{:?}",
+        sensor.wear_out
+    );
+    let actuator = &rating.blocks[1];
+    assert!(
+        actuator.wear_out[0].contains("wear-out 123 y, replace at 20 y"),
+        "{:?}",
+        actuator.wear_out
+    );
+    assert_eq!(f.blocks[1].category, "2");
+    assert_eq!(
+        crate::app::safety::test_text(actuator).as_deref(),
+        Some("test channel: test at least every 12.0 s (100 times the demand rate, estimate)")
+    );
+}
+
+#[test]
+fn the_parts_data_lesson_start_reads_seven_point_one_years() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame();
+    novo_examples::gallery::build_example(d.app.backend.document_mut().unwrap()).unwrap();
+    let project = d.doc().project();
+    let f = functions(project).remove(0);
+    assert_eq!((f.days, f.hours, f.cycle_s), (220.0, 16.0, 600.0));
+    let rating = rate(project, &f);
+    assert!(rating.blocks[0].wear_out[0].contains("wear-out 7.1 y"));
+}

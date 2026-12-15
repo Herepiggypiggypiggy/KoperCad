@@ -58,4 +58,4 @@ title = "Machine safety II: calculation"
 title_nl = "Machineveiligheid II: berekening"
 summary = "Calculate the performance level of a stop function from part data, category, diagnostics and common cause."
 summary_nl = "Bereken het prestatieniveau van een stopfunctie uit onderdeelgegevens, categorie, diagnose en common cause."
-lessons = ["alu301-pl-calc"]
+lessons = ["alu301-pl-calc", "alu301-parts-data"]
