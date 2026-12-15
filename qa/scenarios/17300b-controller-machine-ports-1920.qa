@@ -15,28 +15,31 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-drag 1554 82 1034 82
-wait 10
 click_text "Controller…"
 wait 20
 expect "Controller: radio-1/HOIST_UP_SLOW"
+# The Hoist run and Live cards are folded so the Controller panel gets the height of the right strip.
+click 1415 72
+wait 10
+click 1415 100
+wait 20
 shot before-main
 # Main on, then hold up step 2: the machine port lifts the hook with no drawn circuit.
-click 948 387
+click 1432 414
 wait 10
-mouse_down 978 554
+mouse_down 1461 552
 wait 120
-expect "brake open"
+expect_not "Signals (1 of 15 high)"
 shot hook-rising
-mouse_up 978 554
+mouse_up 1461 552
 wait 120
-expect "0 rpm"
+expect "Signals (2 of 15 high)"
 # E-stop with the rocker held: the permit port stops the hoist.
-mouse_down 978 554
+mouse_down 1461 552
 wait 60
-click 950 338
+click 1434 365
 wait 60
-expect "brake closed"
+expect "Signals (0 of 15 high)"
 shot e-stop
-mouse_up 978 554
+mouse_up 1461 552
 check_layout

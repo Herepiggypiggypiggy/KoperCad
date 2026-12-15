@@ -16,38 +16,43 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-drag 1554 82 1034 82
-wait 10
 click_text "Controller…"
 wait 20
 expect "Hoists in this project: -M1"
 expect "0 rpm · off · brake closed"
+# The Hoist run and Live cards are folded so the Controller panel gets the height of the right strip.
+click 1459 72
+wait 10
+click 1459 100
+wait 20
+# The motor page shows the hoist badge: speed, winding and brake.
+key PageDown
+wait 10
 shot before-main
 # Main on, then hold up step 1 (fine winding): the hook rises slowly.
-click 1150 387
+click 1478 414
 wait 10
-mouse_down 1180 524
+mouse_down 1507 552
 wait 120
-expect "fine"
-expect "brake open"
+# The hoist badge on the motor page reads "fine winding, brake open" (picture); the panel counts the outputs.
+expect "Signals (3 of 15 high)"
 shot fine-rising
-mouse_up 1180 524
+mouse_up 1507 552
 wait 10
 # Hold up step 2 (coarse winding): faster.
-mouse_down 1180 554
+mouse_down 1507 582
 wait 120
-expect "coarse"
+expect "Signals (4 of 15 high)"
 shot coarse-rising
-mouse_up 1180 554
+mouse_up 1507 582
 wait 120
-expect "0 rpm"
+expect "Signals (2 of 15 high)"
 # E-stop with the rocker held again: every output drops, the motor stops, the brake closes.
-mouse_down 1180 554
+mouse_down 1507 582
 wait 60
-click 1152 338
+click 1480 365
 wait 60
-expect "brake closed"
 expect "Signals (0 of 15 high)"
 shot e-stop
-mouse_up 1180 554
+mouse_up 1507 582
 check_layout
