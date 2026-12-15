@@ -1,0 +1,14 @@
+@title A lesson starts from a shipped example by id (conveyor line)
+@area Learn
+@env KOPERCAD_LESSONS=qa/fixtures/lessons
+key ctrl+k
+wait 4
+text "Guard: start from the conveyor line"
+wait 6
+shot 01-palette
+key Enter
+wait_s 40
+expect "The conveyor line is open"
+shot 02-lesson-open
+expect_scene "CNV"
+check_layout
