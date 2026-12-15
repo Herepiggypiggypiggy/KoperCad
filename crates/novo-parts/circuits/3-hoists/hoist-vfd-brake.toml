@@ -9,7 +9,7 @@ notes = """The converter's control terminals are drawn as device pins of -T1 wit
 S1 hoists, S2 lowers, S3 selects the fast step; B2 and B3 are the end limits, B4 takes the drive back to slow speed before the upper end; B1 is the motor thermal contact. \
 When the converter releases the brake (relay RA to RC), K2 feeds the rectifier V1 and the spring brake Y1 lifts; the K2 contact tells the converter the brake really moved (BFB). \
 The braking resistor R1 takes the energy of lowering; size it from the converter's data. This is a wiring example, not a validated lifting safety function. \
-You connect: L1 L2 L3, PE, brake supply above K2, 48 V above RA, 0 V below K2, K1 coil."""
+You connect: L1 L2 L3, PE, brake supply above K2, 48 V above RA, 0 V below K2, K1 coil from your emergency stop chain."""
 
 parameter = [
   { name = "power", default = 5.5, description = "Motor power in kW" },

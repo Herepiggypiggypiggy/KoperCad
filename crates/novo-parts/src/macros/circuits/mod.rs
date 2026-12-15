@@ -170,6 +170,13 @@ pub const EXAMPLE_CAVEAT: &str = "Wiring example, not a validated design.";
 /// Most words the one visible sentence of a circuit's notes may have (the on-screen text limit).
 pub const CONNECT_NOTE_WORDS: usize = 20;
 
+/// Most words for a visible sentence that names a safety connection (emergency stop, STO, guard,
+/// interlock, feedback): the safety detail wins over the shorter limit.
+pub const SAFETY_NOTE_WORDS: usize = 25;
+
+/// Words that mark a safety connection in the visible sentence.
+pub const SAFETY_TERMS: &[&str] = &["emergency stop", "sto ", "guard", "interlock", "feedback"];
+
 /// The sentence of a circuit's notes that says what the person connects
 /// ("You connect: ..."), else the first sentence; one short line, no more.
 pub fn connect_note(notes: &str) -> String {
@@ -243,9 +250,16 @@ mod visible_note_tests {
             let notes = value.get("notes").and_then(|n| n.as_str()).unwrap_or("");
             let shown = connect_note(notes);
             let words = shown.split_whitespace().count();
+            let lower = format!("{} ", shown.to_lowercase());
+            let safety = SAFETY_TERMS.iter().any(|t| lower.contains(t));
+            let limit = if safety {
+                SAFETY_NOTE_WORDS
+            } else {
+                CONNECT_NOTE_WORDS
+            };
             assert!(
-                (1..=CONNECT_NOTE_WORDS).contains(&words),
-                "{}: the visible sentence has {words} words: {shown}",
+                (1..=limit).contains(&words),
+                "{}: the visible sentence has {words} words (limit {limit}): {shown}",
                 source.path
             );
         }
