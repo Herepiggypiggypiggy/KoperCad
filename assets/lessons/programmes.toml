@@ -169,6 +169,8 @@ entry_nl = "Tin afgerond."
 exit = "The capstone and the self-check, with one chosen specialism."
 exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
 requires = "tin"
+capstone = "alu-capstone"
+selfcheck = ["alu-selfcheck-hoist", "alu-selfcheck-faults"]
 
 [[programme.course]]
 code = "ALU-301"

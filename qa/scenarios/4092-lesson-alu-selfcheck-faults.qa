@@ -1,0 +1,27 @@
+@title Lesson walk by real input: Aluminium self-check, two faults (alu-selfcheck-faults), live view and the report
+@area Learn
+# Hand-written: the faults are hidden on purpose; the walk turns the live view on by its key, reads the report and
+# reaches the repair step. Repairs and the final gate are not walked (Skip cannot complete a graded lesson).
+key ctrl+k
+wait 4
+text "Aluminium self-check: two faults"
+wait 6
+key Enter
+wait_s 40
+note step 1 live
+expect "Live view on"
+shot 01-live-card
+key shift+l
+wait 12
+shot 01-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 02-report
+check_layout
+click_text "Next"
+wait 12
+note step 3 repair the first fault
+expect "Repair the first fault"
+shot 03-first-fault
+check_layout
