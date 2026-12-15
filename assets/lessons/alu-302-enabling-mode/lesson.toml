@@ -1,0 +1,64 @@
+# ALU-302 lesson 6 (DRAFT). GAP: no three-position enabling switch and no mode
+# selector (key switch with auto, setup, manual) in the library (batch A). The mode
+# change that bypasses a guard cannot be shown in the live view. Stays draft until
+# both parts exist. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-enabling-mode"
+version = 1
+status = "draft"
+title = "Enabling switch and mode selector"
+title_nl = "Vrijgaveschakelaar en bedrijfsartkeuze"
+summary = "Understand how a person works inside a guard on setup or maintenance, held safe by a three-position switch and a key-selected mode."
+summary_nl = "Begrijp hoe iemand binnen een hek werkt bij instellen of onderhoud, veilig gehouden door een driestandenschakelaar en een met sleutel gekozen bedrijfsart."
+track = "machines"
+order = 150
+level = "advanced"
+minutes = 8
+topics = ["safety", "enabling switch", "mode selector", "setup", "aluminium"]
+needs = ["alu-302-guard-door"]
+next = ["alu-302-muting"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Working inside the guard"
+title_nl = "Werken binnen het hek"
+text = """
+Setting up or clearing a jam means going inside the guard while the machine can move, slowly. The guard door is then bypassed on purpose, so something else must keep the person safe.
+"""
+text_nl = """
+Instellen of een storing verhelpen betekent het hek in gaan terwijl de machine kan bewegen, langzaam. De hekdeur wordt dan bewust overbrugd, dus iets anders moet de persoon veilig houden.
+"""
+
+[[step]]
+id = "three-positions"
+title = "Three positions"
+title_nl = "Drie standen"
+text = """
+An enabling switch has three positions: off when released, on when held halfway, and off again when squeezed hard. A person who panics squeezes, a person who faints lets go; both stop the machine.
+"""
+text_nl = """
+Een vrijgaveschakelaar heeft drie standen: uit bij loslaten, aan bij half indrukken en weer uit bij hard knijpen. Wie in paniek knijpt of flauwvalt laat de machine stoppen.
+"""
+
+[[step]]
+id = "mode-selector"
+title = "A mode that is chosen on purpose"
+title_nl = "Een bedrijfsart die bewust gekozen wordt"
+text = """
+A mode selector with a key or a code chooses between automatic, setup and manual. In setup mode the guard door is bypassed, motion is slow, and only the enabling switch allows it. The key stays with the person inside, so nobody can switch back to automatic behind them.
+"""
+text_nl = """
+Een bedrijfsartkiezer met sleutel of code kiest tussen automatisch, instellen en handbediening. In instelmodus is de hekdeur overbrugd, de beweging langzaam en alleen de vrijgaveschakelaar staat het toe. De sleutel blijft bij de persoon binnen, zodat niemand achter hem terug naar automatisch kan schakelen.
+"""
+
+[[step]]
+id = "done"
+title = "Setup mode, honestly"
+title_nl = "Instelmodus, eerlijk"
+text = """
+You can explain why setup mode needs a three-position switch, a slow speed and a key that stays with the person, and why a plain push button for "run slowly" is not equivalent. Wiring it needs the library parts that are still missing, so this lesson waits.
+"""
+text_nl = """
+Je kunt uitleggen waarom instelmodus een driestandenschakelaar, een lage snelheid en een sleutel bij de persoon nodig heeft, en waarom een gewone drukknop voor langzaam lopen niet gelijkwaardig is. Aansluiten vraagt onderdelen die nog ontbreken, dus deze les wacht.
+"""

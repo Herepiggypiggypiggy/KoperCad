@@ -178,6 +178,7 @@ code = "ALU-302"
 lane = 1
 title = "Machine safety III: devices and circuits"
 title_nl = "Machineveiligheid III: componenten en schakelingen"
+path = "alu-302"
 
 [[programme.course]]
 code = "ALU-303"

@@ -1,0 +1,52 @@
+# ALU-302 lesson 7 (DRAFT). GAP: no muting sensor pair, muting lamp or muting module
+# in the library (batch E), and the live view cannot run the muting sequence.
+# Stays draft until they exist. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-muting"
+version = 1
+status = "draft"
+title = "Muting a light curtain"
+title_nl = "Een lichtscherm muten"
+summary = "Understand why a light curtain may be switched off for a pallet and never for a person, and what makes that safe."
+summary_nl = "Begrijp waarom een lichtscherm voor een pallet uit mag en nooit voor een persoon, en wat dat veilig maakt."
+track = "machines"
+order = 160
+level = "advanced"
+minutes = 8
+topics = ["safety", "muting", "light curtain", "aluminium"]
+needs = ["alu-302-light-curtain"]
+next = ["alu-302-relay-or-plc"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A pallet is not a person"
+title_nl = "Een pallet is geen persoon"
+text = """
+A light curtain at a conveyor opening would stop the line for every pallet. Muting switches the curtain off while a pallet passes, and only then. The machine must tell a pallet from a person by the order and timing of two or four extra sensors.
+"""
+text_nl = """
+Een lichtscherm bij een transportopening zou de lijn bij elke pallet stoppen. Muting schakelt het scherm uit terwijl een pallet passeert, en alleen dan. De machine moet een pallet van een persoon onderscheiden aan de volgorde en timing van twee of vier extra sensoren.
+"""
+
+[[step]]
+id = "sequence"
+title = "The muting sequence"
+title_nl = "De mutingvolgorde"
+text = """
+The first sensor pair must be broken, then the second, in the right order and within a time limit, before the curtain is muted. The muting ends when the load has passed, or after a maximum time, and a lamp shows it. A person walking in would not break the sensors in this order.
+"""
+text_nl = """
+Eerst moet het eerste sensorpaar onderbroken worden, dan het tweede, in de juiste volgorde en binnen een tijdsgrens, voor het scherm gemuted wordt. De muting eindigt als de lading voorbij is, of na een maximale tijd, en een lamp toont het. Iemand die binnenloopt onderbreekt de sensoren niet in deze volgorde.
+"""
+
+[[step]]
+id = "done"
+title = "Muting is a risk you manage"
+title_nl = "Muting is een risico dat je beheert"
+text = """
+You can say what muting changes, why the sequence, the time limit and the lamp are required, and why a bypass key is no substitute. Drawing and testing a muting circuit needs the missing library parts, so this lesson waits.
+"""
+text_nl = """
+Je kunt zeggen wat muting verandert, waarom de volgorde, de tijdsgrens en de lamp vereist zijn en waarom een overbruggingssleutel geen vervanging is. Een mutingschakeling tekenen en testen vraagt de ontbrekende onderdelen, dus deze les wacht.
+"""

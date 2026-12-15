@@ -1,0 +1,126 @@
+# ALU-302 lesson 2: guard locking, coding and defeat. Works in the Safety window
+# (Check > Safety functions > Safe distance and safe stop), which has the interlock
+# fields today. GAP: the library has no locking switch symbol (library batch A); the
+# lesson draws nothing, so it needs none. DRAFT: the lock and coding rules come from ISO 14119,
+# which Tadjiro does not hold; the lesson waits for that norm and a reader summary. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-guard-locking"
+version = 1
+status = "draft"
+title = "Guard locking, coding and defeat"
+title_nl = "Hekvergrendeling, codering en omzeilen"
+summary = "Decide when a guard door needs a lock, how the lock behaves when the power fails, and why an easy-to-defeat switch fails an audit."
+summary_nl = "Bepaal wanneer een hekdeur een vergrendeling nodig heeft, hoe de vergrendeling zich gedraagt bij spanningsuitval en waarom een makkelijk te omzeilen schakelaar een audit niet haalt."
+track = "machines"
+order = 110
+level = "advanced"
+minutes = 10
+topics = ["safety", "guard locking", "interlock", "coding", "defeat", "aluminium"]
+needs = ["alu-302-guard-door"]
+next = ["alu-302-light-curtain"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A door that opens too early"
+title_nl = "Een deur die te vroeg open kan"
+text = """
+Some machines keep moving after the stop command. If the door can be opened and the hazard reached before the motion has stopped, the plain door switch is not enough. A lock holds the door shut until it is safe.
+"""
+text_nl = """
+Sommige machines blijven bewegen na het stopcommando. Kan de deur open en het gevaar bereikt worden voordat de beweging stilstaat, dan is de gewone deurschakelaar niet genoeg. Een vergrendeling houdt de deur dicht tot het veilig is.
+"""
+
+[[step]]
+id = "open-window"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = """
+The window you used in the earlier lessons also holds the checks for a guard device. Open it.
+"""
+text_nl = """
+Het venster uit de eerdere lessen bevat ook de controles voor een hekbeveiliging. Open het.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "predict-lock"
+title = "Predict: is a lock needed?"
+title_nl = "Voorspel: is een vergrendeling nodig?"
+text = """
+A door is 1 m from a saw that needs several seconds to stop. A person reaches the saw in well under a second after opening the door. Does the door need a lock?
+"""
+text_nl = """
+Een deur staat 1 m van een zaag die enkele seconden nodig heeft om te stoppen. Iemand is na het openen van de deur ruim binnen een seconde bij de zaag. Heeft de deur een vergrendeling nodig?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "No: the stop command is sent the moment the door opens.",
+  "Yes: the saw is still turning when the person arrives, so the door must stay shut until it stops.",
+  "No: a warning sign is enough.",
+], options_nl = [
+  "Nee: het stopcommando gaat weg zodra de deur opent.",
+  "Ja: de zaag draait nog als de persoon er is, dus de deur moet dicht blijven tot hij stilstaat.",
+  "Nee: een waarschuwingsbord is genoeg.",
+], answer = 1, why = "The distance divided by a walking speed gives the time to arrive. If the machine needs longer than that to stop, a lock (or a longer path, or a faster stop) is required. The safety window makes the same comparison for you.", why_nl = "De afstand gedeeld door een loopsnelheid geeft de tijd tot aankomst. Heeft de machine langer nodig om te stoppen, dan is een vergrendeling nodig (of een langer pad, of een snellere stop). Het veiligheidsvenster maakt dezelfde vergelijking voor je." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "spring-or-power"
+title = "Spring lock or power lock"
+title_nl = "Veerslot of stroomslot"
+text = """
+A spring lock stays shut when the power fails, so nobody walks in on a running machine. A power lock opens when the power fails, which lets a trapped person out but also lets a person in. Which one you choose depends on how long the machine runs down. On the tab Safe distance and stop, try No lock, Spring lock and Power lock and watch the Interlock line.
+"""
+text_nl = """
+Een veerslot blijft dicht bij spanningsuitval, zodat niemand een draaiende machine binnenloopt. Een stroomslot gaat open bij spanningsuitval, wat een opgesloten persoon vrijlaat maar ook iemand binnenlaat. Wat je kiest hangt af van hoe lang de machine uitloopt. Probeer op het tabblad Safe distance and stop No lock, Spring lock en Power lock en kijk naar de regel Interlock.
+"""
+
+[[step]]
+id = "coding"
+title = "Coding: how easy is it to cheat"
+title_nl = "Codering: hoe makkelijk te omzeilen"
+text = """
+The door switch is operated by a tongue or key. A low-coded switch can be fooled by a spare key, a magnet or a screw. Operators do this to save time, so the stop silently stops working. A uniquely coded tongue, fitted out of reach, makes it hard. On the same tab, set the coding to Low, tick Easy to defeat, then set it to High.
+"""
+text_nl = """
+De deurschakelaar wordt bediend door een tong of sleutel. Een laag gecodeerde schakelaar is te foppen met een reservesleutel, een magneet of een schroef. Bedieners doen dat om tijd te winnen, waarna de stop ongemerkt niet meer werkt. Een uniek gecodeerde tong, buiten bereik gemonteerd, maakt dat moeilijk. Zet op hetzelfde tabblad de codering op Low, vink Easy to defeat aan en zet haar dan op High.
+"""
+
+[[step]]
+id = "trapped"
+title = "A person shut inside"
+title_nl = "Een persoon opgesloten"
+text = """
+If a person can step inside and the door can be closed behind them, closing the door must never restart the machine by itself. The start must be a separate reset that can only be reached from outside the guard. On the same tab, tick Person can stay inside and Close restarts together and read the finding.
+"""
+text_nl = """
+Kan een persoon naar binnen stappen en de deur achter zich dichtdoen, dan mag het sluiten van de deur de machine nooit zelf herstarten. De start moet een aparte reset zijn die alleen buiten het hek bereikbaar is. Vink op hetzelfde tabblad Person can stay inside en Close restarts samen aan en lees de bevinding.
+"""
+
+[[step]]
+id = "done"
+title = "A lock for the right reason"
+title_nl = "Een slot om de juiste reden"
+text = """
+You can say when a door needs a lock, what a spring lock and a power lock do when the power fails, and why the coding of the switch matters. The window uses planning values for the stop and the walking speed: confirm both against the standard and the real machine before you rely on them.
+"""
+text_nl = """
+Je kunt zeggen wanneer een deur een slot nodig heeft, wat een veerslot en een stroomslot doen bij spanningsuitval en waarom de codering van de schakelaar telt. Het venster gebruikt planwaarden voor de stop en de loopsnelheid: bevestig beide aan de norm en de echte machine voordat je erop vertrouwt.
+"""

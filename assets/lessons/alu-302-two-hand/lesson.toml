@@ -1,0 +1,53 @@
+# ALU-302 lesson 5 (DRAFT). GAP: no two-hand control station symbol with its two
+# make contacts plus a simultaneity monitor (library batch E); the live view cannot
+# test "both within 0.5 s". The lesson stays draft until a two-hand part and the
+# monitor behaviour exist. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-two-hand"
+version = 1
+status = "draft"
+title = "Two-hand control"
+title_nl = "Tweehandenbediening"
+summary = "See why two buttons in series are not a two-hand control, and what a real one adds: a time limit and a release between strokes."
+summary_nl = "Zie waarom twee knoppen in serie geen tweehandenbediening zijn en wat een echte toevoegt: een tijdsgrens en loslaten tussen slagen."
+track = "machines"
+order = 140
+level = "advanced"
+minutes = 8
+topics = ["safety", "two-hand", "press", "aluminium"]
+needs = ["alu-302-guard-door"]
+next = ["alu-302-enabling-mode"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Why two hands"
+title_nl = "Waarom twee handen"
+text = """
+A two-hand control keeps both hands on the buttons, away from the hazard, for as long as the machine moves. It protects the operator and nobody else, so it is used where only one person is in reach.
+"""
+text_nl = """
+Een tweehandenbediening houdt beide handen op de knoppen, weg van het gevaar, zolang de machine beweegt. Ze beschermt alleen de bediener en niemand anders, dus ze past waar maar een persoon binnen bereik is.
+"""
+
+[[step]]
+id = "series-is-not-enough"
+title = "Two buttons in series fail"
+title_nl = "Twee knoppen in serie falen"
+text = """
+Two push buttons in series start the machine only when both are pressed, but a clamp on one button, or one hand pressing both with an elbow, defeats it. A real control also requires both buttons within a short time of each other and a release before the next stroke.
+"""
+text_nl = """
+Twee drukknoppen in serie starten de machine alleen als beide ingedrukt zijn, maar een klem op een knop, of een hand en een elleboog, omzeilt dat. Een echte bediening eist ook dat beide knoppen kort na elkaar worden ingedrukt en een loslaatmoment voor de volgende slag.
+"""
+
+[[step]]
+id = "done"
+title = "What a real one adds"
+title_nl = "Wat een echte toevoegt"
+text = """
+You can say what separates two buttons in series from a two-hand control: simultaneity, release between strokes and protection against clamping. Wiring one needs a monitoring relay or safety controller that checks all three, and a way to test the time window.
+"""
+text_nl = """
+Je kunt zeggen wat twee knoppen in serie scheidt van een tweehandenbediening: gelijktijdigheid, loslaten tussen slagen en bescherming tegen klemmen. Een aansluiting vraagt een bewakingsrelais of veiligheidsbesturing die alle drie controleert en een manier om het tijdvenster te testen.
+"""
