@@ -17,5 +17,7 @@ key Enter
 wait 20
 shot 02-parts-open
 check_layout
+expect_scene_not " covered"
+expect_scene " clear"
 expect "Do it for me"
-expect "Hint (1 / 3)"
+expect "Restart lesson"
