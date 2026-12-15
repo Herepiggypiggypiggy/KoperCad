@@ -495,13 +495,15 @@ pub(in crate::app) fn section(
             )
             .changed();
         ui.label("Cycle s");
-        changed |= ui
-            .add(
-                novo_theme::kit::NumberField::new(&mut f.cycle_s)
-                    .range(0.1..=86_400.0)
-                    .decimals(4),
-            )
-            .changed();
+        let cycle = ui.add(
+            novo_theme::kit::NumberField::new(&mut f.cycle_s)
+                .range(0.1..=86_400.0)
+                .decimals(4),
+        );
+        state
+            .anchors
+            .push(("safety.duty.cycle", cycle.rect, "Cycle s"));
+        changed |= cycle.changed();
     });
     ui.horizontal(|ui| {
         ui.label("Devices in series on one input pair");
@@ -598,7 +600,7 @@ pub(in crate::app) fn section(
             .id_salt(("safety_block", i))
             .default_open(true)
             .show(ui, |ui| {
-                changed |= block_ui(ui, i, block, &devices);
+                changed |= block_ui(ui, i, block, &devices, &mut state.anchors);
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
@@ -650,7 +652,7 @@ pub(in crate::app) fn section(
         Some(text) => {
             let ok = rating.met() == Some(true);
             crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            ui.colored_label(
+            let line = ui.colored_label(
                 if ok {
                     crate::theme::ui_palette().success
                 } else {
@@ -661,6 +663,9 @@ pub(in crate::app) fn section(
                     if ok { "met" } else { "NOT met" }
                 ),
             );
+            state
+                .anchors
+                .push(("safety.result", line.rect, "Achieved against required"));
         }
         None => {
             ui.colored_label(
@@ -669,8 +674,13 @@ pub(in crate::app) fn section(
             );
         }
     }
-    for why in &rating.limited_by {
-        ui.colored_label(warn, format!("Limited by: {why}"));
+    for (n, why) in rating.limited_by.iter().enumerate() {
+        let line = ui.colored_label(warn, format!("Limited by: {why}"));
+        if n == 0 {
+            state
+                .anchors
+                .push(("safety.limited_by", line.rect, "Limited by"));
+        }
     }
     if rating.sil_route {
         crate::app::dialog_ui::explained(
@@ -682,7 +692,11 @@ pub(in crate::app) fn section(
         crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
     }
     ui.horizontal(|ui| {
-        if ui.button("Copy function as text").clicked() {
+        let copy_button = ui.button("Copy function as text");
+        state
+            .anchors
+            .push(("safety.copy", copy_button.rect, "Copy function as text"));
+        if copy_button.clicked() {
             *copy = Some(format!(
                 "{}{}",
                 rating_text(&rating),
@@ -751,32 +765,105 @@ pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options
     false
 }
 
-fn block_ui(ui: &mut egui::Ui, index: usize, block: &mut Block, devices: &[String]) -> bool {
+type Anchors = Vec<(&'static str, egui::Rect, &'static str)>;
+
+/// The lesson anchors of a block's category segments (`B`, `1` to `4`), DCavg and CCF fields.
+fn block_anchor_ids(role: Role) -> ([(&'static str, &'static str); 5], [&'static str; 3]) {
+    match role {
+        Role::Sensor => (
+            [
+                ("safety.sensor.category.b", "Sensor category B"),
+                ("safety.sensor.category.1", "Sensor category 1"),
+                ("safety.sensor.category.2", "Sensor category 2"),
+                ("safety.sensor.category.3", "Sensor category 3"),
+                ("safety.sensor.category.4", "Sensor category 4"),
+            ],
+            [
+                "safety.sensor.dc",
+                "safety.sensor.ccf",
+                "safety.sensor.value",
+            ],
+        ),
+        Role::Logic => (
+            [
+                ("safety.logic.category.b", "Logic category B"),
+                ("safety.logic.category.1", "Logic category 1"),
+                ("safety.logic.category.2", "Logic category 2"),
+                ("safety.logic.category.3", "Logic category 3"),
+                ("safety.logic.category.4", "Logic category 4"),
+            ],
+            ["safety.logic.dc", "safety.logic.ccf", "safety.logic.value"],
+        ),
+        Role::Actuator => (
+            [
+                ("safety.actuator.category.b", "Actuator category B"),
+                ("safety.actuator.category.1", "Actuator category 1"),
+                ("safety.actuator.category.2", "Actuator category 2"),
+                ("safety.actuator.category.3", "Actuator category 3"),
+                ("safety.actuator.category.4", "Actuator category 4"),
+            ],
+            [
+                "safety.actuator.dc",
+                "safety.actuator.ccf",
+                "safety.actuator.value",
+            ],
+        ),
+    }
+}
+
+fn block_ui(
+    ui: &mut egui::Ui,
+    index: usize,
+    block: &mut Block,
+    devices: &[String],
+    anchors: &mut Anchors,
+) -> bool {
     let mut changed = false;
+    let (category_ids, [dc_id, ccf_id, value_id]) = block_anchor_ids(block.role);
     ui.horizontal(|ui| {
         ui.label("Name");
         changed |= ui
             .add(egui::TextEdit::singleline(&mut block.name).desired_width(160.0))
             .changed();
         ui.label("Category");
-        changed |= choice(ui, "", &mut block.category, &["B", "1", "2", "3", "4"]);
+        let options = ["B", "1", "2", "3", "4"];
+        let mut at = options
+            .iter()
+            .position(|o| block.category == *o)
+            .unwrap_or(0);
+        let (moved, rects) = widgets::segmented_with_rects(ui, &mut at, &options);
+        for ((id, name), (rect, _)) in category_ids.into_iter().zip(rects) {
+            anchors.push((id, rect, name));
+        }
+        if moved {
+            block.category = options[at].to_owned();
+            changed = true;
+        }
     });
     ui.horizontal(|ui| {
         ui.label("DCavg %");
-        changed |= ui
-            .add(
-                novo_theme::kit::NumberField::new(&mut block.dc_percent)
-                    .range(0.0..=99.9)
-                    .decimals(4),
-            )
-            .changed();
+        let dc = ui.add(
+            novo_theme::kit::NumberField::new(&mut block.dc_percent)
+                .range(0.0..=99.9)
+                .decimals(4),
+        );
+        anchors.push((dc_id, dc.rect, "DCavg %"));
+        changed |= dc.changed();
         ui.label("CCF score");
-        changed |= novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100).changed();
+        let ccf = novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100);
+        anchors.push((ccf_id, ccf.rect, "CCF score"));
+        changed |= ccf.changed();
     });
     ui.label("Channel 1");
-    changed |= parts_ui(ui, ("c1", index), &mut block.channel1, devices);
+    changed |= parts_ui(
+        ui,
+        ("c1", index),
+        &mut block.channel1,
+        devices,
+        Some((value_id, anchors)),
+    );
     ui.label("Channel 2 (blank: same as channel 1)");
-    changed |= parts_ui(ui, ("c2", index), &mut block.channel2, devices);
+    changed |= parts_ui(ui, ("c2", index), &mut block.channel2, devices, None);
     changed
 }
 
@@ -785,6 +872,7 @@ fn parts_ui(
     id: (&str, usize),
     list: &mut Vec<PartRef>,
     devices: &[String],
+    mut value_anchor: Option<(&'static str, &mut Anchors)>,
 ) -> bool {
     let mut changed = false;
     let mut remove = None;
@@ -831,21 +919,25 @@ fn parts_ui(
                 changed = true;
             }
             if let Some(v) = p.value.as_mut() {
-                changed |= ui
-                    .add(
-                        egui::DragValue::new(v)
-                            .range(0.0..=1.0e9)
-                            .speed(1.0)
-                            .custom_formatter(|n, _| {
-                                if n > 0.0 {
-                                    format!("{n}")
-                                } else {
-                                    "enter a value".to_owned()
-                                }
-                            })
-                            .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
-                    )
-                    .changed();
+                let drag = ui.add(
+                    egui::DragValue::new(v)
+                        .range(0.0..=1.0e9)
+                        .speed(1.0)
+                        .custom_formatter(|n, _| {
+                            if n > 0.0 {
+                                format!("{n}")
+                            } else {
+                                "enter a value".to_owned()
+                            }
+                        })
+                        .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+                );
+                if i == 0
+                    && let Some((id, anchors)) = value_anchor.as_mut()
+                {
+                    anchors.push((*id, drag.rect, "Reliability value"));
+                }
+                changed |= drag.changed();
             } else {
                 crate::app::dialog_ui::hint(ui, "from device");
             }

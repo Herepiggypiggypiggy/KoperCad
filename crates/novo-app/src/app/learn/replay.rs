@@ -94,6 +94,7 @@ impl Drive {
             | SolveOp::Rename(_)
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
+            | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
                 // its calls, as the window gives it to a person.

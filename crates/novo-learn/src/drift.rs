@@ -136,6 +136,7 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                         add("set_potential", Kind::Page, page);
                     }
                 }
+                SolveOp::SetSafety(_) => {}
                 SolveOp::Rename(r) => {
                     add("rename", Kind::Device, &r.rename.target);
                     new_names.push(r.rename.to.clone());

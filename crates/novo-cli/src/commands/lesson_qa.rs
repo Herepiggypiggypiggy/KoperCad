@@ -210,6 +210,7 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::AssignPart(_) => "assigning a part",
         SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
+        SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::Rename(_) => "a rename",
         SolveOp::ListRow(_) => "a click on a list row",
         SolveOp::TypeText(_) => "typing into the focused field",

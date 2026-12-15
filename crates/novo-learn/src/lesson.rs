@@ -374,6 +374,7 @@ pub enum SolveOp {
     LivePole(LivePoleOp),
     LiveCoil(LiveCoilOp),
     SetPotential(SetPotentialOp),
+    SetSafety(SetSafetyOp),
     Rename(RenameOp),
     UiClick(UiClickOp),
     ListRow(ListRowOp),
@@ -650,6 +651,25 @@ pub struct SetPotentialArgs {
     #[serde(default)]
     pub page: Option<String>,
     pub chip: String,
+}
+
+/// A value typed or chosen in the Safety functions window, without the window: sets `field`
+/// of the stored function (picked by a part of its name), or of its block with the given role
+/// (`sensor`, `logic`, `actuator`). The value takes the field's type (`"S2"`, `90`, `true`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetSafetyOp {
+    pub set_safety: SetSafetyArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetSafetyArgs {
+    pub function: String,
+    #[serde(default)]
+    pub block: Option<String>,
+    pub field: String,
+    pub value: serde_json::Value,
 }
 
 /// A key pressed on the keyboard, by name (`Enter`, `Escape`, `Tab`, `Y`):
