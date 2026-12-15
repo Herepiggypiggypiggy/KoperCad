@@ -4,7 +4,7 @@ name = "Crane supply with isolator and fuses"
 chapter = "supply"
 description = "Supply for a crane from a conductor rail or festoon cable: switch-disconnector, three fuses and a protective earth terminal"
 tags = ["crane", "supply", "conductor rail", "collector", "festoon", "isolator", "switch disconnector", "fuse", "mains", "pe"]
-notes = """You connect: L1 L2 L3 above S1, PE above the PE terminal, and the feeders below F1."""
+notes = """You connect: L1 L2 L3 above S1, PE, feeders below F1. Size fuses from crane load. Wiring example, not validated."""
 
 open = ["s1s.1,3,5", "f1s.2,4,6", "pe1.1,2"]
 

@@ -4,7 +4,7 @@ name = "Crane supply with surge protection"
 chapter = "supply"
 description = "Crane supply from a conductor rail or festoon cable with switch-disconnector, three fuses, a surge arrester per phase to earth and output terminals"
 tags = ["crane", "supply", "conductor rail", "collector", "festoon", "surge arrester", "spd", "overvoltage", "isolator", "fuse", "terminals"]
-notes = """You connect: L1 L2 L3 above S1, PE above the PE terminal, and the feeders below X1 to X3."""
+notes = """You connect: L1 L2 L3 above S1, PE, feeders below X1 to X3. Wiring example, not a validated design."""
 
 open = ["s1s.1,3,5", "x1s.2", "x2s.2", "x3s.2", "pe1.1"]
 

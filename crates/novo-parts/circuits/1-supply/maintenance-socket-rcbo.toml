@@ -3,7 +3,7 @@ name = "Maintenance socket with RCBO"
 chapter = "supply"
 description = "Single-phase maintenance socket outlet behind a residual current breaker with overcurrent protection, for service tools on a crane or pump station"
 tags = ["socket", "maintenance", "service", "rcbo", "rcd", "residual current", "230 V", "tools", "crane", "pump"]
-notes = """You connect: line and neutral above the RCBO, and PE above the PE terminal."""
+notes = """You connect: line and neutral above the RCBO, and PE. Wiring example, not a validated design."""
 
 open = ["f1s.1,N", "pe1.1"]
 
