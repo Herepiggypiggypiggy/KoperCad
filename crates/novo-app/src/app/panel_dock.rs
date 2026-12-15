@@ -630,8 +630,22 @@ pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
             .iter()
             .map(|(n, r)| format!("{n} {:.0}", r.height()))
             .collect();
+        // A pinned pane (the lesson card) shorter than its guaranteed minimum is
+        // flagged, for the QA guard scenarios.
+        let pinned = panes
+            .iter()
+            .find(|(n, _)| is_pinned(n))
+            .map(|(_, r)| {
+                let least = PINNED_MIN.min(area.height() * PINNED_SHARE) - 1.0;
+                if r.height() >= least {
+                    " pinned ok"
+                } else {
+                    " pinned SHORT"
+                }
+            })
+            .unwrap_or("");
         out.push(format!(
-            "{} panes {} gap {:.0}",
+            "{} panes {} gap {:.0}{pinned}",
             slot.name(),
             names.join(", "),
             (area.bottom() - bottom).max(0.0).round()
@@ -747,6 +761,56 @@ fn stack_layout(total: f32, items: &[(f32, bool)]) -> (Vec<(f32, f32)>, f32) {
         }
     }
     (out, (top - total).max(0.0))
+}
+
+/// Panes a running lesson (or similar guided card) lives in: they keep a
+/// guaranteed minimum height in a side stack, and the other panes fold up
+/// (shown as their header, nothing persisted) or shrink before they take it.
+const PINNED: &[&str] = &["lesson_card"];
+/// The least height a pinned pane keeps: its text and the Next / Skip / Show me
+/// buttons. Capped at [`PINNED_SHARE`] of a short slot.
+const PINNED_MIN: f32 = 300.0;
+const PINNED_SHARE: f32 = 0.6;
+
+fn is_pinned(name: &str) -> bool {
+    PINNED.contains(&name)
+}
+
+/// Applies the pinned-pane rule to the (asked height, folded, pinned) of a
+/// side stack: the pinned open pane is guaranteed [`PINNED_MIN`]; the other
+/// open panes are capped to what is left and, when even [`PANE_MIN_HEIGHT`]
+/// each does not fit, fold from the top down (the person's own fold state is
+/// untouched). Returns the (asked, folded) for [`stack_layout`] and which panes
+/// were folded by the rule.
+fn pin_rule(total: f32, items: &[(f32, bool, bool)]) -> (Vec<(f32, bool)>, Vec<bool>) {
+    let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
+    let none = vec![false; items.len()];
+    let Some(pin) = items.iter().position(|(_, f, p)| *p && !*f) else {
+        return (plain(), none);
+    };
+    let header = HEADER + 1.0;
+    let floor = PINNED_MIN.min(total * PINNED_SHARE);
+    let mut out = plain();
+    let mut auto = none;
+    let mut open: Vec<usize> = (0..items.len())
+        .filter(|i| *i != pin && !items[*i].1)
+        .collect();
+    let folded_now = items.iter().filter(|(_, f, _)| *f).count() as f32;
+    let mut budget = total - floor - folded_now * header;
+    while !open.is_empty() && open.len() as f32 * PANE_MIN_HEIGHT > budget {
+        let i = open.remove(0);
+        out[i].1 = true;
+        auto[i] = true;
+        budget -= header;
+    }
+    if !open.is_empty() {
+        let each = (budget / open.len() as f32).max(PANE_MIN_HEIGHT);
+        for i in open {
+            out[i].0 = out[i].0.min(each);
+        }
+    }
+    out[pin].0 = PANE_MAX_HEIGHT;
+    (out, auto)
 }
 
 /// Like [`split`], with folded panes taking only their header: the others
@@ -1006,22 +1070,28 @@ pub(super) fn show_docked<R>(
     } else {
         order.iter().map(|n| is_folded(ctx, n)).collect()
     };
-    let is_fold = folded.get(at).copied().unwrap_or(false);
+    let mut is_fold = folded.get(at).copied().unwrap_or(false);
+    let mut auto_folded = false;
     let mut overflow = 0.0;
     let sub = if slot == Slot::Bottom {
         split_folded(slot_area, slot, &w, &folded, at)
     } else {
         // A side slot is a stack from the top: stable order, folded panes
         // are their header in place, an unfolded one grows downward.
-        let items: Vec<(f32, bool)> = if order.is_empty() {
-            vec![(pane_height(ctx, name), false)]
+        let raw: Vec<(f32, bool, bool)> = if order.is_empty() {
+            vec![(pane_height(ctx, name), false, is_pinned(name))]
         } else {
             order
                 .iter()
                 .zip(&folded)
-                .map(|(n, f)| (pane_height(ctx, n), *f))
+                .map(|(n, f)| (pane_height(ctx, n), *f, is_pinned(n)))
                 .collect()
         };
+        let (items, auto) = pin_rule(slot_area.height(), &raw);
+        if auto.get(at).copied().unwrap_or(false) {
+            is_fold = true;
+            auto_folded = true;
+        }
         let (rects, over) = stack_layout(slot_area.height(), &items);
         overflow = over;
         let scroll = stack_scroll(ctx, slot).clamp(0.0, over);
@@ -1235,7 +1305,18 @@ pub(super) fn show_docked<R>(
             .inner
         });
     if fold_clicked {
-        set_folded(ctx, name, !is_fold);
+        if auto_folded {
+            // Folded by the pinned-pane rule: open this one and fold the other
+            // unpinned panes of the stack, so it has the room it asked for.
+            for other in pane(ctx, slot, name).1.iter().filter(|n| *n != name) {
+                if !is_pinned(other) {
+                    set_folded(ctx, other, true);
+                }
+            }
+            set_folded(ctx, name, false);
+        } else {
+            set_folded(ctx, name, !is_fold);
+        }
     }
     match ask {
         Some(Ask::Float) => set(ctx, name, None),
@@ -2004,6 +2085,36 @@ mod tests {
         // Two long ones share equally.
         let (rects, _) = stack_layout(600.0, &[(700.0, false), (700.0, false)]);
         assert!((rects[0].1 - 300.0).abs() < 0.01 && (rects[1].1 - 300.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_pinned_pane_keeps_its_minimum_and_the_others_fold_first() {
+        // 1366x768: a slot of about 600. Inspector, Heat and Defects ask for a lot.
+        let big = (PANE_MAX_HEIGHT, false, false);
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        for total in [560.0_f32, 600.0, 900.0] {
+            for raw in [
+                vec![big, pin],
+                vec![big, big, pin],
+                vec![big, big, big, pin],
+                vec![pin, big, big, big],
+            ] {
+                let (items, auto) = pin_rule(total, &raw);
+                let (rects, over) = stack_layout(total, &items);
+                let at = raw.iter().position(|r| r.2).unwrap();
+                assert!(
+                    rects[at].1 >= PINNED_MIN.min(total * PINNED_SHARE) - 0.5,
+                    "total {total} {raw:?}: pinned got {:?}",
+                    rects[at]
+                );
+                assert_eq!(over, 0.0, "total {total} {raw:?} scrolls");
+                assert!(!auto[at]);
+            }
+        }
+        // Nothing pinned: the rule changes nothing.
+        let (items, auto) = pin_rule(600.0, &[(340.0, false, false), (340.0, true, false)]);
+        assert_eq!(items, vec![(340.0, false), (340.0, true)]);
+        assert!(auto.iter().all(|a| !a));
     }
 
     #[test]
