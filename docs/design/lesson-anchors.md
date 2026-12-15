@@ -147,10 +147,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
 - `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
 - `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
-- `safety.stop.other`: {ui:safety.stop.other} shows **Other stop**
+- `safety.stop.other`: {ui:safety.stop.other} shows **Other**
 - `safety.stop.category`: {ui:safety.stop.category} shows **Stop category**
-- `safety.reset.manual`: {ui:safety.reset.manual} shows **Manual reset**
-- `safety.reset.auto`: {ui:safety.reset.auto} shows **Automatic reset**
+- `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
+- `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
 - `safety.latching`: {ui:safety.latching} shows **Latching**
 - `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
 - `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**

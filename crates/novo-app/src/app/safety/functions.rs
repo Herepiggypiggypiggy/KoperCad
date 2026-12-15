@@ -386,7 +386,7 @@ pub(in crate::app) fn section(
         for ((id, name), (rect, _)) in [
             ("safety.stop.estop", "Emergency stop"),
             ("safety.stop.protective", "Protective stop"),
-            ("safety.stop.other", "Other stop"),
+            ("safety.stop.other", "Other"),
         ]
         .into_iter()
         .zip(kind_rects)
@@ -441,8 +441,8 @@ pub(in crate::app) fn section(
                 &mut f.reset,
                 &["manual", "auto"],
                 [
-                    ("safety.reset.manual", "Manual reset"),
-                    ("safety.reset.auto", "Automatic reset"),
+                    ("safety.reset.manual", "manual"),
+                    ("safety.reset.auto", "auto"),
                 ],
                 &mut state.anchors,
             );
@@ -459,6 +459,10 @@ pub(in crate::app) fn section(
             ));
             changed |= restarts.changed();
         });
+    }
+    // What the stop side says is wrong sits under the stop controls it is about.
+    for why in &rating.stop {
+        ui.colored_label(crate::theme::ui_palette().warning, why);
     }
     changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
@@ -605,9 +609,6 @@ pub(in crate::app) fn section(
         }
     });
     let warn = crate::theme::ui_palette().warning;
-    for why in &rating.stop {
-        ui.colored_label(warn, why);
-    }
     let (required, rated) = if rating.sil_route {
         (
             if rating.required_sil == novo_safety::Sil::None {
