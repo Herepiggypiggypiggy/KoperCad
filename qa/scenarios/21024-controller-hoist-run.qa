@@ -3,7 +3,8 @@
 @sizes 1366x768
 # Lane C2 with the electromechanical loop (L5a): the virtual radio closes the receiver contacts, the
 # drawn contactors settle, the two-speed motor runs on the winding the circuit feeds and the hook
-# moves. The Hoist run window sits where the Controller card does, so it is moved to the left first.
+# moves. The right strip stacks Hoist run, Live and Controller: the Controller panel is driven from the keyboard
+# (its Keyboard switch) so the Hoist run result can stay on screen and be checked.
 open qa/fixtures/radio-hoist.novo
 wait 20
 key ctrl+k
@@ -16,38 +17,54 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-drag 1000 82 480 82
-wait 10
 click_text "Controller…"
 wait 20
 expect "Hoists in this project: -M1"
 expect "0 rpm · off · brake closed"
-shot before-main
-# Main on, then hold up step 1 (fine winding): the hook rises slowly.
-click 596 387
+# The Live card is folded and the Controller scrolled to its Keyboard switch (Hoist run folded meanwhile), then the Hoist run card is opened again.
+click 906 72
 wait 10
-mouse_down 626 524
+click 906 100
+wait 20
+move 1100 500
+scroll 1100 500 -400
+wait 10
+click_text "Keyboard"
+wait 10
+click 906 72
+wait 20
+# The motor page shows the hoist badge: speed, winding and brake.
+key PageDown
+wait 10
+shot before-main
+# Main on (Space), then hold up step 1 (fine winding): the hook rises slowly.
+key space
+wait 10
+key_down up
 wait 120
 expect "fine"
 expect "brake open"
 shot fine-rising
-mouse_up 626 524
+key_up up
 wait 10
 # Hold up step 2 (coarse winding): faster.
-mouse_down 626 554
+key_down shift+up
 wait 120
 expect "coarse"
 shot coarse-rising
-mouse_up 626 554
+key_up shift+up
 wait 120
 expect "0 rpm"
 # E-stop with the rocker held again: every output drops, the motor stops, the brake closes.
-mouse_down 626 554
+key_down shift+up
 wait 60
-click 599 338
+key x
 wait 60
 expect "brake closed"
+move 1100 500
+scroll 1100 500 2000
+wait 10
 expect "Signals (0 of 15 high)"
 shot e-stop
-mouse_up 626 554
+key_up shift+up
 check_layout
