@@ -15,9 +15,11 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
+drag 1519 82 700 300
+wait 20
 key Home
 wait 30
-mouse_down 370 359
+mouse_down 1685 204
 wait 150
 shot magnetising-hook-on-the-floor
 wait 1200
@@ -26,7 +28,7 @@ expect "What the run found"
 expect "left the floor"
 check_layout
 shot load-lifted-with-snatch
-mouse_up 370 359
+mouse_up 1685 204
 wait 400
 expect "brake closed"
 shot stopped

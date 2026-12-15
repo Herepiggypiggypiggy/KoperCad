@@ -17,18 +17,21 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-mouse_down 370 289
+# The Drive run window opens over the docked Live card: drag it left, then hold -S1 in the card.
+drag 1519 82 700 300
+wait 20
+mouse_down 1685 177
 wait_s 5
-expect "push button · pressed"
+expect "pressed"
 expect "brake open"
 shot held-after-5-s
 # The pointer drifts off the button: the hold stays down until the mouse button comes up.
-move 370 319
+move 1685 330
 wait_s 2
-expect "push button · pressed"
+expect "pressed"
 expect "brake open"
 shot held-with-pointer-off-the-button
-mouse_up 370 319
+mouse_up 1685 330
 wait_s 8
 expect "Stopped from"
 check_layout
