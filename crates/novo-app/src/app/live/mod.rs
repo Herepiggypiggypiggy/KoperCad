@@ -372,6 +372,11 @@ impl LiveView {
         )
     }
 
+    /// The coil symbols that are energised in the frame's solution (no clock step).
+    pub(super) fn energized_coils(&mut self, project: &Project) -> BTreeSet<SymbolId> {
+        self.solved(project, 0.0).settled.energized.clone()
+    }
+
     /// Forgets the last solution: the next frame solves again.
     pub(super) fn invalidate(&mut self) {
         self.solved = None;

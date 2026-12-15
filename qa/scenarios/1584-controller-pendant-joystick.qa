@@ -30,8 +30,14 @@ click_text Sticky
 wait 10
 shot sticky-on
 check_layout
+# The key map is below the fold at this size: scroll the panel first.
+move 1100 600
+scroll 1100 600 -150
+wait 10
 click_text "Key map"
 wait 30
+scroll 1100 600 -150
+wait 10
 expect "Hoist up"
 shot key-map
 check_layout
