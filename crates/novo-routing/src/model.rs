@@ -409,7 +409,23 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
     for (feed_net, mut pins) in groups.into_values().map(|g| (false, g)).chain(feed_groups) {
         // The supply terminal of a net comes first: it is the root, and its own wire is the
         // entry leg, so it is never a link's far end.
-        pins.sort_by_key(|p| (!(anchors.contains(&p.0) || sources.contains(&p.0)), p.0));
+        // Of a net supplied from outside a terminal takes the supply, else the pin lowest on the plate (its way to
+        // the entry, which sits at the bottom wall, is the shortest and crosses the fewest
+        // devices).
+        let low = |p: &(u64, novo_core::PinRef, Option<f64>)| {
+            if !feed_net {
+                return 0;
+            }
+            anchor_of(project, &placements, p.1).map_or(0, |(_, a)| -((a.pos.y * 10.0) as i64))
+        };
+        pins.sort_by_key(|p| {
+            (
+                !(anchors.contains(&p.0) || sources.contains(&p.0)),
+                feed_net && !is_terminal_pin(project, p.1),
+                low(p),
+                p.0,
+            )
+        });
         // A net that nothing on the plate drives (no supply terminal, no device output) is
         // supplied from outside at its first pin: that pin keeps its wire to the feed, a leg to
         // the cabinet entry (or none when the cabinet has no entry), and the other pins are
@@ -1314,6 +1330,28 @@ fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)
             .and_then(|plan| plan.wire.get(&c.id))
             .map(|(n, p)| (Some(n.clone()), *p))
             .or_else(|| crate::entry::entry_point(project, plate).map(|p| (None, p)))
+            // A wire without a cable on a plate with named entries still has to get in: it
+            // takes the entry nearest to its terminal.
+            .or_else(|| {
+                // (A wire of a cable that fits no entry stays unrouted: that is said, not guessed.)
+                if project
+                    .cable_of_wire(novo_core::WireId::from(c.id))
+                    .is_some()
+                    || !is_terminal_pin(project, if inside_is_from { c.from } else { c.to })
+                {
+                    return None;
+                }
+                crate::entry::entries(project, plate)
+                    .0
+                    .iter()
+                    .min_by(|a, b| {
+                        let d = |e: &novo_layout::entries::Entry| {
+                            (e.x - inside.pos.x).abs() + (e.y - inside.pos.y).abs()
+                        };
+                        d(a).total_cmp(&d(b))
+                    })
+                    .map(|e| (Some(e.name.clone()), Point::new(e.x, e.y)))
+            })
     {
         if let Some(name) = name {
             out.entry_names.insert(c.id, name);

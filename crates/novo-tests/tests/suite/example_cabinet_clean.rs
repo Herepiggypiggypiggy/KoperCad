@@ -64,22 +64,26 @@ fn the_motor_control_centre_has_no_unconnected_device() {
     );
 }
 
-/// What is still open in the other examples (separate work: most lack a cable entry for their
-/// supply, so the lead from outside has nowhere to go, and some have a lamp on the door). The numbers may only go down.
+/// What is still open in the other examples; the numbers may only go down. The motor starter is
+/// the shared teaching starter, kept imperfect on purpose (19 tests and the lessons depend on its
+/// flaws, the owner decides). The process site has 7 of its 12: lamp wires from a door of one section to a coil
+/// in the next (a wire from a door across a wall of a line-up has no route yet). The rest are supply
+/// wires from a device pin that no terminal strip carries: the cabinet has a gland, but a wire without a
+/// cable only goes to it from a terminal.
 const OPEN: &[(&str, usize)] = &[
     ("motor-starter", 6),
-    ("roller-door", 5),
-    ("hoist-basic", 4),
-    ("pump-station", 11),
-    ("conveyor-line", 2),
-    ("bottle-filling-line", 9),
-    ("ventilation-unit", 4),
-    ("water-treatment-plant", 7),
-    ("production-hall-mcc", 22),
-    ("plc-cabinet", 11),
-    ("site-plant", 2),
-    ("process-site", 74),
-    ("emc", 3),
+    ("roller-door", 1),
+    ("hoist-basic", 1),
+    ("pump-station", 4),
+    ("conveyor-line", 0),
+    ("bottle-filling-line", 5),
+    ("ventilation-unit", 0),
+    ("water-treatment-plant", 0),
+    ("production-hall-mcc", 0),
+    ("plc-cabinet", 4),
+    ("site-plant", 0),
+    ("process-site", 12),
+    ("emc", 1),
 ];
 
 #[test]
