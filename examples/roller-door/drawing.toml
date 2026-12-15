@@ -92,13 +92,13 @@ at = [64.0, 124.0]
 kind = "junction"
 page = "2"
 id = "j0"
-at = [40.0, 112.0]
+at = [40.0, 104.0]
 
 [[element]]
 kind = "junction"
 page = "2"
 id = "j1"
-at = [48.0, 112.0]
+at = [48.0, 108.0]
 
 [[element]]
 kind = "junction"
