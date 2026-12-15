@@ -44,8 +44,8 @@ solve = [ { command = "view.cabinet" } ]
 
 [[step]]
 id = "open-panel"
-how = ["Click an empty spot on the plate to clear the selection.", "Click Plate setup in the Arrange group of the bar.", "Find the section Inside and door; scroll the card down if it starts below the fold."]
-how_nl = ["Klik op een lege plek op de plaat om de selectie te wissen.", "Klik op Plate setup in de groep Arrange van de balk.", "Zoek de sectie Inside and door; scroll de kaart omlaag als die onder de rand begint."]
+how = ["Click an empty spot on the plate to clear the selection.", "Click Plate setup in the Arrange group of the bar (under More in a narrow window).", "The section Inside and door is below the plate; scroll the card down if it starts below the fold."]
+how_nl = ["Klik op een lege plek op de plaat om de selectie te wissen.", "Klik op Plate setup in de groep Arrange van de balk (onder More in een smal venster).", "De sectie Inside and door staat onder de plaat; scroll de kaart omlaag als die onder de rand begint."]
 title = "Open Inside and door"
 title_nl = "Open Inside and door"
 text = """
@@ -58,7 +58,7 @@ Zolang de binnenmaat niet bekend is, kan er niets over diepte worden gecontrolee
 """
 point = { ui = "cabinet.plate" }
 expect = { clicked = "cabinet.plate" }
-solve = [ { select = "" }, { ui_click = "cabinet.plate" } ]
+solve = [ { ui_click = "cabinet.plate" } ]
 
 [[step]]
 id = "read-form"
