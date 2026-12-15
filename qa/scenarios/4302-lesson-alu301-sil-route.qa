@@ -10,11 +10,11 @@ wait 40
 note step 1 intro
 expect "A second language for the same risk"
 shot 01-intro-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 01-intro-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 open
 expect "Open the safety functions"
 shot 02-open-card
@@ -30,27 +30,27 @@ check_layout
 note step 3 risk
 expect "Make the escape impossible"
 shot 03-risk-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.avoidance.p2
+wait 10
+wait 12
 shot 03-risk-after
 check_layout
 note step 4 route
 expect "Switch to the IEC 62061 route"
 shot 04-route-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.route.sil
+wait 10
+wait 12
 shot 04-route-after
 check_layout
 note step 5 read
 expect "Read the result"
 shot 05-read-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 05-read-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 predict-limit
 expect "Predict the limit of two channels without diagnostics"
 shot 06-predict-limit-card
@@ -64,34 +64,46 @@ wait 12
 note step 7 category-3
 expect "Raise the Sensor to category 3"
 shot 07-category-3-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.sensor.category.3
+wait 10
+wait 12
 shot 07-category-3-after
 check_layout
 note step 8 dc
 expect "Add diagnostics: DCavg 90"
 shot 08-dc-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.sensor.dc
+wait 10
+key ctrl+a
+wait 6
+text "90"
+wait 6
+key Enter
+wait 6
+wait 12
 shot 08-dc-after
 check_layout
 note step 9 ccf
 expect "Lower the common-cause fraction"
 shot 09-ccf-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.sensor.ccf
+wait 10
+key ctrl+a
+wait 6
+text "65"
+wait 6
+key Enter
+wait 6
+wait 12
 shot 09-ccf-after
 check_layout
 note step 10 done
 expect "The same blocks, a second method"
 shot 10-done-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 10-done-after
 check_layout
+try click_text "Next"
+wait 12
 shot 99-finished
 check_layout

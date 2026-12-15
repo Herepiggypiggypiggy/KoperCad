@@ -1,7 +1,7 @@
 format = 1
 id = "alu301-parts-data"
 version = 1
-status = "draft"
+status = "early"
 title = "What the duty does to a part: wear-out and test rate"
 title_nl = "Wat het gebruik met een onderdeel doet: slijtage en testfrequentie"
 summary = "See how the number of operations a year decides a part's wear-out time and the test rate of a category 2 block, and change the duty to watch both move."
@@ -25,7 +25,6 @@ text_nl = """
 Een B10d is een aantal bedieningen: daarna is 10 procent van de onderdelen gevaarlijk uitgevallen. Hoe vaker de functie dus bedient, hoe sneller een onderdeel op is. ISO 13849-1 bijlage C geeft die tijd als T10d, B10d gedeeld door de bedieningen per jaar.
 """
 pause = true
-manual = "A reading step: nothing to do but read."
 
 [[step]]
 id = "open"
@@ -52,20 +51,19 @@ id = "read-wear"
 title = "Read the wear-out line"
 title_nl = "Lees de slijtageregel"
 text = """
-Under the Sensor block the program says how long the stop button lasts at this duty: wear-out 7.1 years. The function operates once every 600 s, 16 hours a day, 220 days a year, which is 21 120 times. 150 000 divided by 21 120 is 7.1 years.
+At the bottom of the Sensor block the program says how long the stop button lasts at this duty: wear-out 7.1 years. The function operates once every 600 s, 16 hours a day, 220 days a year, which is 21 120 times. 150 000 divided by 21 120 is 7.1 years.
 """
 text_nl = """
-Onder het blok Sensor zegt het programma hoe lang de stopknop meegaat bij dit gebruik: slijtage 7,1 jaar. De functie bedient één keer per 600 s, 16 uur per dag, 220 dagen per jaar, dat is 21 120 keer. 150 000 gedeeld door 21 120 is 7,1 jaar.
+Onderaan het blok Sensor zegt het programma hoe lang de stopknop meegaat bij dit gebruik: slijtage 7,1 jaar. De functie bedient één keer per 600 s, 16 uur per dag, 220 dagen per jaar, dat is 21 120 keer. 150 000 gedeeld door 21 120 is 7,1 jaar.
 """
 how = [
-  "Read the grey line under the Sensor block header.",
+  "Read the grey line at the bottom of the Sensor block, below its channels.",
 ]
 how_nl = [
-  "Lees de grijze regel onder de kop van het blok Sensor.",
+  "Lees de grijze regel onderaan het blok Sensor, onder zijn kanalen.",
 ]
 point = { ui = "safety.duty.cycle" }
 pause = true
-manual = "A reading step: the learner reads the wear-out line of the sensor block."
 
 [[step]]
 id = "predict-wear"
@@ -89,10 +87,10 @@ title_nl = "Verander de cyclus naar 1200 s"
 text = "Type the new cycle time and watch the wear-out line of the Sensor block."
 text_nl = "Typ de nieuwe cyclustijd en kijk naar de slijtageregel van het blok Sensor."
 how = [
-  "Type 1200 in {ui:safety.duty.cycle} and press {key:ui.confirm}.",
+  "Type 1200 in {ui:safety.duty.cycle} and press Enter.",
 ]
 how_nl = [
-  "Typ 1200 bij {ui:safety.duty.cycle} en druk op {key:ui.confirm}.",
+  "Typ 1200 bij {ui:safety.duty.cycle} en druk op Enter.",
 ]
 point = { ui = "safety.duty.cycle" }
 expect = { safety = { function = "Motor stop", field = "cycle_s", at_least = 1200 } }
@@ -114,14 +112,13 @@ text_nl = """
 De contactor heeft een B10d van 1 300 000 en slijt dus pas na 123 jaar. De regel zegt vervangen na 20 jaar: de vereenvoudigde methode van ISO 13849-1 gaat uit van een gebruiksduur van 20 jaar en niet langer. De knop is het onderdeel dat je gaat vervangen.
 """
 how = [
-  "Read the grey line under the Actuator block header.",
+  "Read the grey line at the bottom of the Actuator block.",
 ]
 how_nl = [
-  "Lees de grijze regel onder de kop van het blok Actuator.",
+  "Lees de grijze regel onderaan het blok Actuator.",
 ]
 point = { ui = "safety.actuator.category.1" }
 pause = true
-manual = "A reading step: the learner reads the wear-out line of the actuator block."
 
 [[step]]
 id = "category-2"
@@ -146,20 +143,19 @@ id = "test-rate"
 title = "Read the test rate"
 title_nl = "Lees de testfrequentie"
 text = """
-A test channel must test much faster than the function is demanded: the norm wants the demand rate to be at most 1/100 of the test rate. One demand every 1200 s means a test at least every 12 s. The Actuator block now says so.
+A test channel must test much faster than the function is demanded: the norm wants the demand rate to be at most 1/100 of the test rate. One demand every 1200 s means a test at least every 12 s. The Actuator block now says so. Its header shows PL below a for now: category 2 needs diagnostics too, which this lesson leaves out.
 """
 text_nl = """
-Een testkanaal moet veel sneller testen dan de functie wordt aangesproken: de norm wil dat de aanspreekfrequentie hoogstens 1/100 van de testfrequentie is. Eén aanspreking per 1200 s betekent een test minstens elke 12 s. Het blok Actuator zegt dat nu.
+Een testkanaal moet veel sneller testen dan de functie wordt aangesproken: de norm wil dat de aanspreekfrequentie hoogstens 1/100 van de testfrequentie is. Eén aanspreking per 1200 s betekent een test minstens elke 12 s. Het blok Actuator zegt dat nu. Zijn kop toont voorlopig PL below a: categorie 2 vraagt ook diagnose, wat deze les weglaat.
 """
 how = [
-  "Read the grey line under the Actuator block header: test at least every 12.0 s.",
+  "Read the grey line at the bottom of the Actuator block: test at least every 12.0 s.",
 ]
 how_nl = [
-  "Lees de grijze regel onder de kop van het blok Actuator: test at least every 12.0 s.",
+  "Lees de grijze regel onderaan het blok Actuator: test at least every 12.0 s.",
 ]
 point = { ui = "safety.actuator.category.2" }
 pause = true
-manual = "A reading step: the learner reads the test-rate line of the actuator block."
 
 [[step]]
 id = "done"
@@ -172,4 +168,3 @@ text_nl = """
 Een B10d is alleen bruikbaar samen met het gebruik: dat bepaalt MTTFd, de slijtagetijd en de testfrequentie. Verandert het gebruik van de machine, open de functie dan opnieuw en pas de cyclus aan. Het programma geeft een schatting, geen certificaat.
 """
 pause = true
-manual = "A reading step."

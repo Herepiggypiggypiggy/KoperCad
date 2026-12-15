@@ -176,6 +176,9 @@ fn op_lines(
         SolveOp::UiClick(u) => {
             let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
         }
+        SolveOp::TypeText(t) => {
+            let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
+        }
         SolveOp::FeedRow(f) => {
             let a = &f.feed_row;
             if !st.armed {
@@ -213,7 +216,6 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::Rename(_) => "a rename",
         SolveOp::ListRow(_) => "a click on a list row",
-        SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {
             "a Cabinet edit"
         }

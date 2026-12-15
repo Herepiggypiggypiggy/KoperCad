@@ -1,7 +1,7 @@
 format = 1
 id = "alu301-sil-route"
 version = 1
-status = "draft"
+status = "early"
 title = "The same function by the IEC 62061 route"
 title_nl = "Dezelfde functie volgens de route van IEC 62061"
 summary = "Switch a stop function to the IEC 62061 route and follow the Sensor block to a safety integrity level: the architecture limit, the diagnostic coverage and the common-cause fraction decide it."
@@ -25,7 +25,6 @@ text_nl = """
 IEC 62061 meet een functie in een veiligheidsintegriteitsniveau, SIL 1 tot 3, uit dezelfde uitvalkans per uur. SIL 1 is 1e-6 tot 1e-5, SIL 2 is 1e-7 tot 1e-6 en SIL 3 is 1e-8 tot 1e-7. Een zo bereikt niveau vraagt ook een architectuur die het toelaat.
 """
 pause = true
-manual = "A reading step: nothing to do but read."
 
 [[step]]
 id = "open"
@@ -99,7 +98,6 @@ how_nl = [
 ]
 point = { ui = "safety.result" }
 pause = true
-manual = "A reading step: the learner reads the result line and the header of the sensor block."
 
 [[step]]
 id = "predict-limit"
@@ -139,10 +137,10 @@ title_nl = "Voeg diagnose toe: DCavg 90"
 text = "Diagnostics detect dangerous failures early and lift the safe-failure fraction. Type 90 and read the Sensor header: SIL 2."
 text_nl = "Diagnose ontdekt gevaarlijke uitval vroeg en tilt de veilige-uitvalfractie op. Typ 90 en lees de kop van Sensor: SIL 2."
 how = [
-  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press {key:ui.confirm}.",
+  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op {key:ui.confirm}.",
+  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op Enter.",
 ]
 point = { ui = "safety.sensor.dc" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
@@ -164,10 +162,10 @@ text_nl = """
 Common cause komt hier voor als een fractie beta van de uitvalkans die beide kanalen raakt: 10 procent onder een score van 35, 5 procent tot 65, 2 procent tot 85. Typ 65 en lees de kop van Sensor: SIL 3.
 """
 how = [
-  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press {key:ui.confirm}.",
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op {key:ui.confirm}.",
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op Enter.",
 ]
 point = { ui = "safety.sensor.ccf" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
@@ -189,4 +187,3 @@ text_nl = """
 De Sensor haalt SIL 3, maar de functie claimt nog steeds geen: de Actuator is één kanaal zonder diagnose en kan geen SIL claimen. De twee routes gebruiken dezelfde gegevens en antwoorden in andere woorden. Het programma geeft een schatting, geen certificaat.
 """
 pause = true
-manual = "A reading step."

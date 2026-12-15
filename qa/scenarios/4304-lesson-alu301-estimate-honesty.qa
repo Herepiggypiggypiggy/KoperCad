@@ -10,11 +10,11 @@ wait 40
 note step 1 intro
 expect "A level on screen is not yet evidence"
 shot 01-intro-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 01-intro-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 open
 expect "Open the safety functions"
 shot 02-open-card
@@ -28,42 +28,44 @@ wait 12
 shot 02-open-after
 check_layout
 note step 3 read-pl-note
-expect "Read the note under the result"
+expect "Read the warning at the top"
 shot 03-read-pl-note-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 03-read-pl-note-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 route-sil
 expect "Switch to the IEC 62061 route"
 shot 04-route-sil-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.route.sil
+wait 10
+wait 12
 shot 04-route-sil-after
 check_layout
 note step 5 read-sil-note
-expect "Read the second note"
+expect "Read the second warning"
 shot 05-read-sil-note-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 05-read-sil-note-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 copy
 expect "Copy the function as text"
 shot 06-copy-card
+click_anchor safety.copy
+wait 10
 wait 12
 shot 06-copy-after
 check_layout
 note step 7 done
 expect "An estimate you can defend"
 shot 07-done-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 07-done-after
 check_layout
+try click_text "Next"
+wait 12
 shot 99-finished
 check_layout

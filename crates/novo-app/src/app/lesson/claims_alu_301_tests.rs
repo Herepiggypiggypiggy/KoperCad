@@ -157,6 +157,11 @@ fn the_parts_data_lesson_quotes_the_wear_out_and_test_lines() {
     );
     assert_eq!(f.blocks[1].category, "2");
     assert_eq!(
+        actuator.result.as_ref().unwrap().pl.to_string(),
+        "PL below a",
+        "category 2 with no diagnostics: the header the text mentions"
+    );
+    assert_eq!(
         crate::app::safety::test_text(actuator).as_deref(),
         Some("test channel: test at least every 12.0 s (100 times the demand rate, estimate)")
     );
@@ -246,6 +251,10 @@ fn the_two_routes_lesson_reads_pl_d_and_sil_3_from_the_same_blocks() {
     f.route = "pl".into();
     let pl = rate(project, &f);
     assert_eq!(pl.met(), Some(true));
+    assert!(
+        pl.total.as_ref().unwrap().pfhd < 1e-7,
+        "the text says the PFHd is below 1e-7"
+    );
     for (block, source) in pl.blocks.iter().zip(&f.blocks) {
         let shown = block.result.as_ref().unwrap();
         assert_eq!(shown.pl.to_string(), "PL d");
@@ -262,19 +271,16 @@ fn the_two_routes_lesson_reads_pl_d_and_sil_3_from_the_same_blocks() {
 /// the SIL note mentions is the program's own assumption (50 % plus half the diagnostic coverage).
 #[test]
 fn the_estimate_lesson_quotes_the_notes_the_window_shows() {
-    let model = crate::app::model_labels::Model::Pfhd;
-    assert!(model.label().contains("model, not exact"));
+    // The orange warning at the top (ISO 13849-1 route) and the small label above the result line.
+    let banner = novo_safety::DISCLAIMER;
+    assert!(banner.contains("Calculation aid only, not a certification"));
+    assert!(banner.contains("PFHd for categories 2 to 4 is a closed-form estimate"));
+    assert!(banner.contains("ISO 13849-1 Table K.1"));
     assert!(
-        model
-            .text()
-            .contains("PFHd for categories 2 to 4 is a closed-form estimate")
+        crate::app::model_labels::Model::Pfhd
+            .label()
+            .contains("model, not exact")
     );
-    assert!(
-        model
-            .text()
-            .contains("ISO 13849-1 Table K.1 values are not used")
-    );
-    assert!(model.text().contains("SISTEMA"));
     let note = novo_safety::SIL_DISCLAIMER;
     assert!(note.contains("Calculation aid only, not a certification"));
     assert!(note.contains("closed-form formulas and tables"));
@@ -297,9 +303,42 @@ fn the_estimate_lesson_quotes_the_notes_the_window_shows() {
     // The copy carries the required level and the block numbers.
     let text = crate::app::safety::rating_text(&rate(project, &f));
     assert!(text.contains("required"), "{text}");
+    assert!(text.contains("PFH"), "{text}");
+    assert!(text.contains("SFF 95 %"), "the sensor at DCavg 90: {text}");
+    assert!(
+        text.contains("SFF 50 %"),
+        "the actuator with no diagnostics: {text}"
+    );
 }
 
 #[test]
 fn the_estimate_lesson_replays() {
     replayed("alu301-estimate-honesty");
+}
+
+/// The text of the PL lesson says the Sensor header still reads PL below a after the DCavg step
+/// (category 3, DCavg 90, common-cause score still 0), and PL d once the score is 65.
+#[test]
+fn the_pl_calc_sensor_header_after_the_dc_step_is_still_below_a() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame();
+    novo_examples::gallery::build_example(d.app.backend.document_mut().unwrap()).unwrap();
+    let project = d.doc().project();
+    let mut f = functions(project).remove(0);
+    f.blocks[0].category = "3".into();
+    f.blocks[0].dc_percent = 90.0;
+    let header = |f: &novo_checks::safety::SafetyFunction| {
+        rate(project, f).blocks[0]
+            .result
+            .as_ref()
+            .unwrap()
+            .pl
+            .to_string()
+    };
+    assert_eq!(header(&f), "PL below a");
+    f.blocks[0].ccf = 65;
+    assert_eq!(header(&f), "PL d");
 }

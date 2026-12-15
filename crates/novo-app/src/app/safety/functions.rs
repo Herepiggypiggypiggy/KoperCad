@@ -36,6 +36,8 @@ pub(in crate::app) struct BoundFunctions {
     /// The controls the open lesson step points at: the window scrolls one of them into view
     /// when it sits below or above what the scroll area shows.
     pub reveal: Vec<String>,
+    /// Anchored controls pressed this frame, for lesson checks that wait for a click.
+    pub clicked: Vec<&'static str>,
 }
 
 impl BoundFunctions {
@@ -709,6 +711,7 @@ pub(in crate::app) fn section(
             .anchors
             .push(("safety.copy", copy_button.rect, "Copy function as text"));
         if copy_button.clicked() {
+            state.clicked.push("safety.copy");
             *copy = Some(format!(
                 "{}{}",
                 rating_text(&rating),

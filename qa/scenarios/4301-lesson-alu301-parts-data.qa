@@ -10,11 +10,11 @@ wait 40
 note step 1 intro
 expect "A part is used up, not just unreliable"
 shot 01-intro-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 01-intro-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 open
 expect "Open the safety functions"
 shot 02-open-card
@@ -30,11 +30,11 @@ check_layout
 note step 3 read-wear
 expect "Read the wear-out line"
 shot 03-read-wear-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 03-read-wear-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 predict-wear
 expect "Predict the wear-out at half the duty"
 shot 04-predict-wear-card
@@ -48,42 +48,48 @@ wait 12
 note step 5 cycle
 expect "Change the cycle to 1200 s"
 shot 05-cycle-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.duty.cycle
+wait 10
+key ctrl+a
+wait 6
+text "1200"
+wait 6
+key Enter
+wait 6
+wait 12
 shot 05-cycle-after
 check_layout
 note step 6 mission
 expect "The contactor outlives the machine"
 shot 06-mission-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 06-mission-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 category-2
 expect "Give the Actuator a test channel"
 shot 07-category-2-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor safety.actuator.category.2
+wait 10
+wait 12
 shot 07-category-2-after
 check_layout
 note step 8 test-rate
 expect "Read the test rate"
 shot 08-test-rate-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 08-test-rate-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "Duty is part of the data"
 shot 09-done-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 09-done-after
 check_layout
+try click_text "Next"
+wait 12
 shot 99-finished
 check_layout

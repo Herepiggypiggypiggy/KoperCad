@@ -344,6 +344,9 @@ in the documentation.",
         for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
             self.anchor(id, rect, name);
         }
+        for id in std::mem::take(&mut win.bound.clicked) {
+            self.learn_event(novo_learn::Event::Clicked(id.to_owned()));
+        }
         if let Some(i) = doc_action {
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {
                 win.bound.dirty = false;

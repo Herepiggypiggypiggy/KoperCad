@@ -1,7 +1,7 @@
 format = 1
 id = "alu301-two-routes"
 version = 1
-status = "draft"
+status = "early"
 title = "One function, two answers: PL and SIL"
 title_nl = "Eén functie, twee antwoorden: PL en SIL"
 summary = "Bring both blocks of a stop function to two channels with diagnostics, then read the same data once as a performance level and once as a SIL, and see why the two answers are not a conversion of each other."
@@ -57,10 +57,10 @@ title_nl = "Sensor: DCavg 90"
 text = "Category 3 needs diagnostics. Type 90, the medium band."
 text_nl = "Categorie 3 vraagt diagnose. Typ 90, de middelste band."
 how = [
-  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press {key:ui.confirm}.",
+  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op {key:ui.confirm}.",
+  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op Enter.",
 ]
 point = { ui = "safety.sensor.dc" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
@@ -78,10 +78,10 @@ title_nl = "Sensor: common-cause-score 65"
 text = "Two channels need protection against failing together: 65 of 100 is the least allowed. Type 65."
 text_nl = "Twee kanalen hebben bescherming nodig tegen samen uitvallen: 65 van 100 is het minimum. Typ 65."
 how = [
-  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press {key:ui.confirm}.",
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op {key:ui.confirm}.",
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op Enter.",
 ]
 point = { ui = "safety.sensor.ccf" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
@@ -115,10 +115,10 @@ title_nl = "Actuator: DCavg 90"
 text = "Contactor feedback is what detects a welded contact. Type 90 for the Actuator."
 text_nl = "Terugmelding van de contactor ontdekt een gelaste contact. Typ 90 voor de Actuator."
 how = [
-  "In the Actuator block, type 90 in {ui:safety.actuator.dc} and press {key:ui.confirm}.",
+  "In the Actuator block, type 90 in {ui:safety.actuator.dc} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Actuator 90 bij {ui:safety.actuator.dc} en druk op {key:ui.confirm}.",
+  "Typ in het blok Actuator 90 bij {ui:safety.actuator.dc} en druk op Enter.",
 ]
 point = { ui = "safety.actuator.dc" }
 expect = { safety = { function = "Motor stop", block = "actuator", field = "dc_percent", at_least = 90 } }
@@ -136,10 +136,10 @@ title_nl = "Actuator: common-cause-score 65"
 text = "Type 65 for the Actuator as well, as if the same measures were taken for its two channels."
 text_nl = "Typ ook voor de Actuator 65, alsof dezelfde maatregelen zijn genomen voor zijn twee kanalen."
 how = [
-  "In the Actuator block, type 65 in {ui:safety.actuator.ccf} and press {key:ui.confirm}.",
+  "In the Actuator block, type 65 in {ui:safety.actuator.ccf} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Actuator 65 bij {ui:safety.actuator.ccf} en druk op {key:ui.confirm}.",
+  "Typ in het blok Actuator 65 bij {ui:safety.actuator.ccf} en druk op Enter.",
 ]
 point = { ui = "safety.actuator.ccf" }
 expect = { safety = { function = "Motor stop", block = "actuator", field = "ccf", at_least = 65 } }
@@ -155,10 +155,10 @@ id = "read-pl"
 title = "Read the answer as a performance level"
 title_nl = "Lees het antwoord als prestatieniveau"
 text = """
-The route is ISO 13849-1. Both blocks say PL d and the result line says met. Category 3 with medium diagnostics and a high MTTFd is PL d in the norm's Table 6, and that table, not the failure rate alone, sets the level.
+The route is ISO 13849-1. Both blocks say PL d and the result line says met. Category 3 with medium diagnostics and a high MTTFd gives PL d in the norm's Table 6, although the PFHd on screen is below 1e-7.
 """
 text_nl = """
-De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met. Categorie 3 met middelmatige diagnose en een hoge MTTFd is PL d in tabel 6 van de norm, en die tabel, niet alleen de uitvalkans, bepaalt het niveau.
+De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met. Categorie 3 met middelmatige diagnose en een hoge MTTFd geeft PL d in tabel 6 van de norm, hoewel de PFHd op het scherm onder 1e-7 ligt.
 """
 how = [
   "Read the headers of the two blocks and the result line.",
@@ -168,7 +168,6 @@ how_nl = [
 ]
 point = { ui = "safety.result" }
 pause = true
-manual = "A reading step: the learner reads the headers and the result line."
 
 [[step]]
 id = "route-sil"
@@ -197,4 +196,3 @@ text_nl = """
 Beide blokken zeggen nu SIL 3 en de resultaatregel zegt met. PL d en SIL 3 zijn geen omrekening van elkaar: de methoden wegen diagnose, architectuur en common cause elk op hun eigen manier. Gebruik de route die je machinenorm of klant vraagt. Het programma geeft een schatting, geen certificaat.
 """
 pause = true
-manual = "A reading step."

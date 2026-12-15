@@ -1,7 +1,7 @@
 format = 1
 id = "alu301-pl-calc"
 version = 1
-status = "draft"
+status = "early"
 title = "Calculate the performance level of a stop function"
 title_nl = "Bereken het prestatieniveau van een stopfunctie"
 summary = "Follow a stop function from a part's B10d to its performance level, and raise the category, diagnostics and common-cause score of the sensor block until that block reaches the level the risk needs."
@@ -25,7 +25,6 @@ text_nl = """
 Dit project bevat een stopfunctie die het niveau haalt dat haar risico vraagt. Je maakt het risico erger en volgt dan de getallen, van de levensduur van één onderdeel tot het niveau van een blok, om te zien wat beperkt. De methode is ISO 13849-1.
 """
 pause = true
-manual = "A reading step: nothing to do but read."
 
 [[step]]
 id = "open"
@@ -83,7 +82,6 @@ how_nl = [
 ]
 point = { ui = "safety.result" }
 pause = true
-manual = "A reading step: the learner reads the result line and the block headers; nothing is stored."
 
 [[step]]
 id = "predict-mttfd"
@@ -118,7 +116,6 @@ how_nl = [
 ]
 point = { ui = "safety.sensor.category.1" }
 pause = true
-manual = "A reading step: the learner reads the category and DCavg of the sensor block."
 
 [[step]]
 id = "category-3"
@@ -158,16 +155,16 @@ id = "dc"
 title = "Add diagnostics: DCavg 90"
 title_nl = "Voeg diagnose toe: DCavg 90"
 text = """
-Diagnostic coverage is the share of dangerous failures that are detected in time. The bands are none below 60 percent, low from 60, medium from 90 and high from 99. Set 90, the medium band.
+Diagnostic coverage is the share of dangerous failures that are detected in time. The bands are none below 60 percent, low from 60, medium from 90 and high from 99. Set 90, the medium band. The Sensor header still says PL below a: the common-cause score is next.
 """
 text_nl = """
-Diagnosedekking is het aandeel gevaarlijke uitval dat op tijd wordt ontdekt. De banden zijn geen onder 60 procent, laag vanaf 60, middel vanaf 90 en hoog vanaf 99. Zet 90, de middelste band.
+Diagnosedekking is het aandeel gevaarlijke uitval dat op tijd wordt ontdekt. De banden zijn geen onder 60 procent, laag vanaf 60, middel vanaf 90 en hoog vanaf 99. Zet 90, de middelste band. De kop van Sensor zegt nog PL below a: de common-cause-score komt hierna.
 """
 how = [
-  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press {key:ui.confirm}.",
+  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press Enter.",
 ]
 how_nl = [
-  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op {key:ui.confirm}.",
+  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op Enter.",
 ]
 point = { ui = "safety.sensor.dc" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
@@ -189,11 +186,11 @@ text_nl = """
 Twee kanalen vallen samen uit als één oorzaak beide raakt. De CCF-score telt maatregelen op, elk helemaal of niet, en 65 van 100 is het minimum. Scheiding (15), overspanningsbeveiliging (15), vuil en EMC (25), beproefde onderdelen (5) en een storingsanalyse (5) maken 65. Typ 65.
 """
 how = [
-  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press {key:ui.confirm}.",
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press Enter.",
   "The Sensor header should now read PL d.",
 ]
 how_nl = [
-  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op {key:ui.confirm}.",
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op Enter.",
   "De kop van Sensor hoort nu PL d te lezen.",
 ]
 point = { ui = "safety.sensor.ccf" }
@@ -216,4 +213,3 @@ text_nl = """
 De Sensor haalt PL d, maar de resultaatregel zegt nog steeds NOT met: de Actuator is categorie 1 en blijft op PL c, en de functie neemt het laagste. Het programma geeft een schatting, geen certificaat. Hierna: waar de B10d van een onderdeel vandaan komt.
 """
 pause = true
-manual = "A reading step."
