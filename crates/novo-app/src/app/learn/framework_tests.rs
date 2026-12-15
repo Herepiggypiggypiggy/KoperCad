@@ -297,6 +297,8 @@ fn the_shipped_lessons_all_open() {
         .map(|e| e.lesson.id.clone())
         .collect();
     for id in ids {
+        // A lesson that fails to open leaves the run of the one before it, so clear it first.
+        d.app.learn.run = None;
         d.app.start_lesson(&id);
         d.frame();
         assert!(d.app.learn.run.is_some(), "lesson {id} did not start");
