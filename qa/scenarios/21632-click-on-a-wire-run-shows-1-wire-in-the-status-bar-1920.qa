@@ -22,7 +22,7 @@ key Escape
 wait 6
 key w
 wait 6
-click 1447 673
+click_pin -K1:A1
 wait 8
 move 1119 700
 wait 8
@@ -34,7 +34,7 @@ key Escape
 wait 6
 key Escape
 wait 6
-click 1280 664
+click_sheet 248 192
 wait 10
 shot wire-clicked
 expect "1 wire"
