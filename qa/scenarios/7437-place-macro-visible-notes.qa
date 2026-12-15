@@ -23,6 +23,9 @@ check_text 20
 check_layout
 shot supply
 # A safety connection stays in the visible sentence: the limit is 25 words for it.
+click 1200 103
+text "braking resistor"
+wait 10
 click_text "Hoist frequency controlled with brake and braking resistor" Label
 wait 10
 expect "K1 coil from your emergency stop chain"
