@@ -1,0 +1,36 @@
+@title A drag from a node, or a double click on it, starts a wire from the node
+@area Schematic
+open_starter_example
+wait 30
+key Escape
+wait 5
+key w
+wait 3
+click_sheet 160 60 double
+wait 12
+click_sheet 200 60
+wait 8
+click_sheet 200 100 double
+wait 15
+click_sheet 160 30 double
+wait 12
+click_sheet 200 30
+wait 8
+click_sheet 201 61
+wait 8
+expect_scene "junction at 200.0, 60.0 mm"
+key Escape
+key Escape
+wait 5
+expect_scene_not wire_in_progress
+click_sheet 200 60 double
+wait 8
+expect_scene wire_in_progress
+shot double-click-on-node
+key Escape
+key Escape
+wait 5
+expect_scene_not wire_in_progress
+drag_sheet 200 60 240 60 12
+wait 8
+check_layout

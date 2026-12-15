@@ -1,0 +1,39 @@
+@title A press held on a node for a moment, then dragged, moves the node instead of drawing a wire
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 30
+key Escape
+wait 5
+key w
+wait 3
+click_sheet 160 60 double
+wait 12
+click_sheet 200 60
+wait 8
+click_sheet 200 100 double
+wait 15
+click_sheet 160 30 double
+wait 12
+click_sheet 200 30
+wait 8
+click_sheet 201 61
+wait 8
+expect_scene "junction at 200.0, 60.0 mm"
+key Escape
+key Escape
+wait 5
+mouse_down 662 202
+wait_s 1
+move 662 212
+move 662 224
+move 662 236
+move 662 242
+wait 5
+expect_scene_not wire_in_progress
+shot node-moving-after-hold
+mouse_up 662 242
+wait 5
+key Escape
+wait 5
+check_layout
