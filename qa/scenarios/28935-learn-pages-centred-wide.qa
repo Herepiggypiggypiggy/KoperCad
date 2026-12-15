@@ -3,22 +3,26 @@
 @sizes 1366x768 1920x1080 2560x1305
 @env KOPERCAD_MENU_NAMES=1
 # Tadjiro 2026-12-15: on his wide screen everything sat at the left and the rest was empty.
-# Guard (look at the shots at 2560x1305): the path and the course panel form one centred block,
+# Guard: the scene dump's learn_space.summary reads "learn page is centred" when the page body sits in the middle of its area
+# (a left-hugging page says false, and a build without the entry fails the expect). Shots show the rest:
 # the course panel does not stretch over empty space, All lessons is a centred column.
 click_text Learn
 wait 20
 click_text Lead
 wait 20
 shot level-wide
+expect_scene "learn page is centred"
 check_layout
 expect "Open course"
 click_text "Open course"
 wait 20
 shot course-wide
+expect_scene "learn page is centred"
 check_layout
 key Escape
 wait 10
 click_text "All lessons"
 wait 20
 shot all-lessons-wide
+expect_scene "learn page is centred"
 check_layout

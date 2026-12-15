@@ -175,6 +175,9 @@ impl NovoApp {
         let height = ui.available_height().max(200.0);
         let rows = rows(&programme.courses);
         let lay = layout(&rows);
+        let area = ui.max_rect();
+        let block_left = ui.cursor().left() + margin;
+        let mut block_right = block_left;
         ui.horizontal_top(|ui| {
             ui.add_space(margin);
             ui.allocate_ui_with_layout(
@@ -315,7 +318,7 @@ impl NovoApp {
             );
             ui.add_space(8.0);
             let width = ui.available_width().min(panel_w.max(640.0));
-            ui.allocate_ui_with_layout(
+            let panel = ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
@@ -331,7 +334,9 @@ impl NovoApp {
                     );
                 },
             );
+            block_right = panel.response.rect.right();
         });
+        self.learn.space_block = Some([block_left, block_right, area.left(), area.right()]);
         let _ = Section::Home;
     }
 
@@ -548,6 +553,9 @@ impl NovoApp {
         let height = ui.available_height().max(240.0);
         let panel_w = (ui.available_width() - PATH_W + 80.0 - 8.0).clamp(0.0, 820.0);
         let margin = ((ui.available_width() - PATH_W + 80.0 - 8.0 - panel_w) / 2.0).max(0.0);
+        let area = ui.max_rect();
+        let block_left = ui.cursor().left() + margin;
+        let mut block_right = block_left;
         ui.horizontal_top(|ui| {
             ui.add_space(margin);
             ui.allocate_ui_with_layout(
@@ -654,7 +662,7 @@ impl NovoApp {
             );
             ui.add_space(8.0);
             let width = ui.available_width().min(panel_w.max(640.0));
-            ui.allocate_ui_with_layout(
+            let panel = ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
@@ -735,7 +743,9 @@ impl NovoApp {
                         });
                 },
             );
+            block_right = panel.response.rect.right();
         });
+        self.learn.space_block = Some([block_left, block_right, area.left(), area.right()]);
         let _ = Level::Beginner;
     }
 }
@@ -814,6 +824,9 @@ impl NovoApp {
         let full = ui.available_width();
         let col = full.min(1100.0);
         let margin = (full - col) / 2.0;
+        let area = ui.max_rect();
+        let block_left = ui.cursor().left() + margin;
+        self.learn.space_block = Some([block_left, block_left + col, area.left(), area.right()]);
         ui.horizontal_top(|ui| {
             ui.add_space(margin);
             ui.vertical(|ui| {
