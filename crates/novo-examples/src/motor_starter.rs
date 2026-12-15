@@ -433,10 +433,14 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     let hold_split = tx.add_junction(control_page, Point::new(40.0, 96.0))?;
     tx.connect(Endpoint::pin(s0_sym, 1), Endpoint::junction(hold_split))?;
     tx.connect(Endpoint::junction(hold_split), Endpoint::pin(s1_sym, 0))?;
-    tx.connect(Endpoint::junction(hold_split), Endpoint::pin(k1_aux, 0))?;
+    // The self-hold branch leaves each junction sideways and runs square to the contact, so the
+    // branch is a rectangle beside the start button and shares no stretch with the main column.
+    let hold_top = tx.connect(Endpoint::junction(hold_split), Endpoint::pin(k1_aux, 0))?;
+    tx.update::<novo_core::Wire>(hold_top, |w| w.route = vec![Point::new(56.0, 96.0)])?;
     let hold_join = tx.add_junction(control_page, Point::new(40.0, 128.0))?;
     tx.connect(Endpoint::pin(s1_sym, 1), Endpoint::junction(hold_join))?;
-    tx.connect(Endpoint::pin(k1_aux, 1), Endpoint::junction(hold_join))?;
+    let hold_bottom = tx.connect(Endpoint::pin(k1_aux, 1), Endpoint::junction(hold_join))?;
+    tx.update::<novo_core::Wire>(hold_bottom, |w| w.route = vec![Point::new(56.0, 128.0)])?;
     tx.connect(Endpoint::junction(hold_join), Endpoint::pin(f2_aux, 0))?;
     tx.connect(Endpoint::pin(f2_aux, 1), Endpoint::pin(k1_coil, 0))?;
     if x0_control.is_empty() {
@@ -460,6 +464,10 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
         (f2_aux, &single),
     ] {
         tx.update::<SymbolInstance>(symbol, |s| s.pass_through = groups.clone())?;
+    }
+
+    if with_supply {
+        square_up_wires(tx)?;
     }
 
     // ----- parts ----------------------------------------------------------
@@ -541,4 +549,26 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
             w0,
         }),
     })
+}
+
+/// Gives every wire that would be drawn on a slant (its ends are not aligned and it has no bends
+/// that make it square) a right-angle route, the way the app's auto-wire routes it. A shipped
+/// drawing is square everywhere; the guard is `tests/example_drawings.rs`. Returns how many wires
+/// were routed.
+pub fn square_up_wires(tx: &mut Tx<'_>) -> Result<usize> {
+    let slanted: Vec<WireId> = tx
+        .project()
+        .wires()
+        .filter(|w| {
+            novo_wiring::geometry::wire_points(tx.project(), w.id).is_some_and(|pts| {
+                pts.windows(2)
+                    .any(|s| (s[0].x - s[1].x).abs() > 1e-6 && (s[0].y - s[1].y).abs() > 1e-6)
+            })
+        })
+        .map(|w| w.id)
+        .collect();
+    for wire in &slanted {
+        novo_wiring::edit::reroute(tx, *wire)?;
+    }
+    Ok(slanted.len())
 }
