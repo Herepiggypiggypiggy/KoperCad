@@ -68,7 +68,6 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt niet aan. Druk op {ui:build_order.next} als je het gezien hebt.",
 ]
-point = { at = { device = "-S1" } }
 pause = true
 manual = "A reading step: the learner presses start and watches the coil; a held press leaves nothing to check."
 
@@ -84,16 +83,21 @@ Houd start ingedrukt en kijk het circuit af van boven. De draden die spanning vo
 """
 how = [
   "Press and hold the mouse button on **Hold to press** beside **-S1** in the card {ui:live.card}.",
-  "Follow the coloured wires down from the breaker **-F3**. Where do they stop?",
-  "Press {ui:build_order.next} when you know.",
+  "Follow the coloured wires down from the breaker **-F3**, then answer: where do they stop?",
 ]
 how_nl = [
   "Houd de muisknop ingedrukt op **Hold to press** naast **-S1** in de kaart {ui:live.card}.",
-  "Volg de gekleurde draden omlaag vanaf de automaat **-F3**. Waar stoppen ze?",
-  "Druk op {ui:build_order.next} als je het weet.",
+  "Volg de gekleurde draden omlaag vanaf de automaat **-F3** en beantwoord dan: waar stoppen ze?",
 ]
+expect = { predicted = true }
 pause = true
-manual = "A reading step: the learner follows the voltage by eye while holding a button; nothing persists to check."
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["At the top of the coil -K1", "At the start button -S1", "At the stop button -S0"]
+options_nl = ["Bovenaan de spoel -K1", "Bij de startknop -S1", "Bij de stopknop -S0"]
+answer = 0
+why = "The voltage comes down to the top of the coil and goes no further, so the break is at the coil's own connection."
+why_nl = "De spanning komt tot bovenaan de spoel en gaat niet verder, dus de onderbreking zit bij de eigen aansluiting van de spoel."
 
 [[step]]
 id = "find"
@@ -160,9 +164,8 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]
-point = { at = { device = "-S1" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { live_pole = { device = "-S1" } } ]
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "done"

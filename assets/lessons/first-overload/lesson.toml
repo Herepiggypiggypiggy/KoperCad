@@ -55,9 +55,10 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en blijft aan.",
 ]
-point = { at = { device = "-S1" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
 
 [[step]]
 id = "heat"
@@ -80,6 +81,8 @@ how_nl = [
 plant = [ { defect = "tripped", device = "-F2" } ]
 pause = true
 manual = "A reading step: the relay trips on entering the step and the learner watches the coil drop; the next step proves it."
+hints = ["The coil -K1 is on page Control circuit; it goes dark by itself."]
+hints_nl = ["De spoel -K1 staat op de pagina Control circuit; hij gaat vanzelf uit."]
 
 [[step]]
 id = "restart"
@@ -99,9 +102,10 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** blijft uit. Druk op {ui:build_order.next} als je het gezien hebt.",
 ]
-point = { at = { device = "-S1" } }
 pause = true
 manual = "A reading step: the learner presses start and watches the coil stay off; a held press leaves nothing to check."
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
 
 [[step]]
 id = "find"
@@ -166,9 +170,10 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]
-point = { at = { device = "-S1" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { live_pole = { device = "-S1" } } ]
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
 
 [[step]]
 id = "done"

@@ -145,7 +145,6 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { device = "-F1", pin = "1" } }
-note = [ { at = { device = "-F1", pin = "5" }, text = "Release above this pole", text_nl = "Laat los boven deze pool" } ]
 expect = { count = { kind = "feed", page = "1", at_least = 3 } }
 solve = [ { feed_row = { names = ["L1", "L2", "L3"], page = "1", x = 80, y = 36 } } ]
 
@@ -169,10 +168,10 @@ how_nl = [
   "Klik net boven de **PE**-pen van de motor, aan het rechtereinde van zijn bovenste rij pennen.",
   "Druk op {key:edit.escape} om de feed los te laten.",
 ]
-point = { at = { page = "1", x = 104, y = 92 } }
-note = [ { at = { page = "1", x = 104, y = 92 }, text = "PE feed", text_nl = "PE-feed" } ]
+point = { at = { page = "1", x = 104, y = 108 } }
+note = [ { at = { page = "1", x = 104, y = 108 }, text = "PE feed", text_nl = "PE-feed" } ]
 expect = { potential_kind = { kind = "protective_earth", page = "1" } }
-solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 92 } } ]
+solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 108 } } ]
 
 [[step]]
 id = "where-it-goes"

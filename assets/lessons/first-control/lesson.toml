@@ -222,10 +222,10 @@ text_nl = """
 Net als eerder: de live-weergave en dan start.
 """
 how = [
-  "Press {key:sim.live}.",
+  "Press {key:sim.live} to switch it on.",
 ]
 how_nl = [
-  "Druk op {key:sim.live}.",
+  "Druk op {key:sim.live} om hem aan te zetten.",
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
@@ -250,9 +250,10 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S2**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** wordt groen en blijft groen na de klik.",
 ]
-point = { at = { device = "-S2" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
 
 [[step]]
 id = "done"

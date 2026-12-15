@@ -135,7 +135,6 @@ how_nl = [
   "Een draad verbindt ze en de twee pennen voeren nu dezelfde spanning.",
 ]
 point = { at = { device = "-F1", pin = "2" } }
-note = [ { at = { device = "-S1", pin = "13" }, text = "Release here", text_nl = "Laat hier los" } ]
 expect = { wire = { from = "-F1:2", to = "-S1:13" } }
 solve = [ { wire = ["-F1:2", "-S1:13"] } ]
 
@@ -182,7 +181,6 @@ how_nl = [
   "Klik op de bovenste pen van **-S2**. De draad is klaar.",
 ]
 point = { at = { device = "-S1", pin = "14" } }
-note = [ { at = { device = "-S2", pin = "13" }, text = "Finish here", text_nl = "Eindig hier" } ]
 expect = { wire = { from = "-S1:14", to = "-S2:13" } }
 solve = [ { wire = ["-S1:14", "-S2:13"], via = [[132, 92]], mode = "corners" } ]
 
@@ -197,10 +195,10 @@ text_nl = """
 In {ui:dock.lines} is elke klik een knik precies waar jij hem zet, zonder router ertussen. Gebruik het als een draad langs een precieze plek moet lopen.
 """
 how = [
-  "Press {key:wire.mode}. The Shape chip changes from Corners to Lines.",
+  "Press {key:wire.mode} to switch. The Shape chip changes from Corners to Lines.",
 ]
 how_nl = [
-  "Druk op {key:wire.mode}. Het chipje Shape verandert van Corners naar Lines.",
+  "Druk op {key:wire.mode} om te wisselen. Het chipje Shape verandert van Corners naar Lines.",
 ]
 point = { ui = "dock.lines" }
 expect = { wiring_mode = "lines" }
@@ -227,7 +225,6 @@ how_nl = [
   "Klik op de bovenste pen van **-K1**. De draad is klaar.",
 ]
 point = { at = { device = "-S2", pin = "14" } }
-note = [ { at = { device = "-K1", pin = "A1" }, text = "Finish here", text_nl = "Eindig hier" } ]
 expect = { wire = { from = "-S2:14", to = "-K1:A1" } }
 solve = [ { wire = ["-S2:14", "-K1:A1"], via = [[132, 128], [168, 128]], mode = "lines" } ]
 

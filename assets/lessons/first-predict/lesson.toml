@@ -67,9 +67,10 @@ how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]
-point = { at = { device = "-S1" } }
 expect = { coil_on = "-K1" }
 solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
 
 [[step]]
 id = "guess-drop"
@@ -109,9 +110,10 @@ how_nl = [
   "Klik op de ronde knop van de automaat **-F3**. Hij wordt leeg.",
   "De spoel **-K1** gaat uit en de motor stopt.",
 ]
-point = { at = { device = "-F3" } }
 expect = { not = { coil_on = "-K1" } }
 solve = [ { live_pole = { device = "-F3" } } ]
+hints = ["Click the round badge on the breaker -F3, not the breaker symbol."]
+hints_nl = ["Klik op de ronde knop van de automaat -F3, niet op het automaatsymbool."]
 
 [[step]]
 id = "guess-return"
@@ -151,9 +153,10 @@ how_nl = [
   "Klik opnieuw op de ronde knop van **-F3**. Hij wordt groen.",
   "Kijk naar de spoel **-K1**: is hij aan of uit? Vergelijk het met je gok.",
 ]
-point = { at = { device = "-F3" } }
 expect = { all = [ { pole_closed = "-F3" }, { not = { coil_on = "-K1" } } ] }
 solve = [ { live_pole = { device = "-F3" } } ]
+hints = ["Click the same round badge on -F3 once more."]
+hints_nl = ["Klik nog een keer op dezelfde ronde knop van -F3."]
 
 [[step]]
 id = "done"

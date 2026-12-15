@@ -40,11 +40,11 @@ text_nl = """
 Eén toets zet hem aan. Er verschijnt een kaart en de draden krijgen de kleur van de potentiaal die ze voeren.
 """
 how = [
-  "Press {key:sim.live}.",
+  "Press {key:sim.live} to switch it on.",
   "The card {ui:live.card} opens. It says nothing is switched on yet.",
 ]
 how_nl = [
-  "Druk op {key:sim.live}.",
+  "Druk op {key:sim.live} om hem aan te zetten.",
   "De kaart {ui:live.card} opent. Hij zegt dat er nog niets aan staat.",
 ]
 demo = [
@@ -127,7 +127,6 @@ demo = [
   { move = { at = { device = "-S1" } } },
   { click = true },
 ]
-point = { at = { device = "-S1" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
@@ -175,7 +174,6 @@ demo = [
   { move = { at = { device = "-S0" } } },
   { click = true },
 ]
-point = { at = { device = "-S0" } }
 expect = { not = { coil_on = "-K1" } }
 solve = [ { live_pole = { device = "-S0" } } ]
 

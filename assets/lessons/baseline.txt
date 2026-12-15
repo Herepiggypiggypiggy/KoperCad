@@ -34,7 +34,7 @@ first-control ready done done done done done done done done n/a
 first-copy ready done done partial done done missing done done n/a
 first-fault ready done done partial partial done n/a done done done
 first-live ready done done partial partial done missing done done n/a
-first-overload ready done done partial partial done n/a done done n/a
+first-overload ready done done done partial done n/a done done n/a
 first-parts ready done done done partial done done done done n/a
 first-predict ready done done partial done done missing done done n/a
 first-reading ready done done done partial done missing done done n/a

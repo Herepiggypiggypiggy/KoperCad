@@ -32,7 +32,7 @@ wait 10
 shot 06-held
 mouse_up 1129 553
 wait 5
-click_text "Next"
+click_text "At the top of the coil"
 wait 20
 shot 07-find
 check_layout

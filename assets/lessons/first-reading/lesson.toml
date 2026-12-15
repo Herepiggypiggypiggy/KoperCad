@@ -47,9 +47,10 @@ how_nl = [
   "Klik op de contactorcontacten **-K1**.",
   "De inspecteur toont de volledige naam =A1+CAB-K1, waarvan **-K1** de tag is, en somt zijn andere delen op onder Relations.",
 ]
-point = { at = { device = "-K1" } }
 expect = { selected = "-K1" }
 solve = [ { select = "-K1" } ]
+hints = ["Click the symbol of -K1 on the main-circuit page, not the page background."]
+hints_nl = ["Klik op het symbool van -K1 op de hoofdstroompagina, niet op de achtergrond."]
 
 [[step]]
 id = "to-coil"
@@ -62,11 +63,11 @@ text_nl = """
 Niet zoeken: één toets brengt je naar het volgende deel van hetzelfde apparaat en selecteert het.
 """
 how = [
-  "With **-K1** selected, press {key:nav.partner}.",
+  "With **-K1** selected, press {key:nav.partner} to jump.",
   "The view moves to the **Control circuit** page and stops on the coil.",
 ]
 how_nl = [
-  "Druk met **-K1** geselecteerd op {key:nav.partner}.",
+  "Druk met **-K1** geselecteerd op {key:nav.partner} om te springen.",
   "Het beeld gaat naar de pagina **Control circuit** en stopt op de spoel.",
 ]
 point = { ui = "dock.hint" }
@@ -105,11 +106,11 @@ text_nl = """
 Als een apparaat veel delen heeft, wint een lijst het van een voor een springen.
 """
 how = [
-  "With **-K1** selected, press {key:nav.all_references}.",
+  "With **-K1** selected, press {key:nav.all_references} to show them all.",
   "A list opens with every place **-K1** appears. Click a line to jump there, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Druk met **-K1** geselecteerd op {key:nav.all_references}.",
+  "Druk met **-K1** geselecteerd op {key:nav.all_references} om ze allemaal te tonen.",
   "Er opent een lijst met elke plek waar **-K1** voorkomt. Klik op een regel om erheen te springen en druk dan op {ui:build_order.next}.",
 ]
 hints = ["Select the contactor first (click it), then press the key in the How list."]
