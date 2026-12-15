@@ -1,4 +1,17 @@
-KoperCAD experimental build 2026-12-14T15:14:03Z
+KoperCAD experimental build 2026-12-15T08:06:10Z
 
 Included:
-main 65205e369
+main 2398783a2
+#2863 2c0d46f3c Drive run names the coil a switched-on control should pull in (K0 and the reset)
+#2866 690ce0c16 Heat: Auto starts the first run; Heat pane keeps room at 1366x768
+#2870 c17758901 QA: Full QA batch 2, Live/drive/hoist scenarios for the docked Live card (30)
+#2872 6ce14c4f1 Fix company file error out of sight, stale QA clicks, long macro notes, place list focus
+
+Skipped:
+#2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
+#2552 Drawing-first first view, room beside the Live card, canvas labels in the scene dump (merge conflict)
+#2630 Cable entries E2b: entry check, cable diameter estimate calibrated to datasheets (merge conflict)
+#2804 Examples ladder: process site safety relays (eleven sections) (merge conflict)
+#2835 Crane kit K14e: two-crane runway as a design review project (9 planted defects) (merge conflict)
+#2839 Planner rows keep room for rail ends (guards on every example) (merge conflict)
+#2873 QA: Full QA run 2, imports, parts, start card, PDF, markers, docks and dialogs (40 stale scenarios) (merge conflict)
