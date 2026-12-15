@@ -383,6 +383,8 @@ impl NovoApp {
         };
         let mut dump = json!({
             "tool": tool,
+            // The same in words a scenario can match without quotes: `expect_scene "tool is wire"`.
+            "tool_in_words": tool.map(|t| format!("tool is {t}")),
             "docks": super::panel_dock::dump(ctx),
             "live_card_cover": live_covered,
             "pin_feedback": self.canvas.schematic_ref().map(|v| {
