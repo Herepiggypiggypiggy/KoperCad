@@ -597,7 +597,7 @@ fn count(project: &Project, check: &CountCheck) -> usize {
 }
 
 /// What a wire shows in a panel field, as text.
-pub fn wire_field_text(project: &Project, wire: &novo_core::Wire, name: &str) -> Option<String> {
+pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
     let property = |key: &str| {
         wire.properties.get(key).map(|v| match v {
             Value::Bool(b) => b.to_string(),
@@ -606,7 +606,6 @@ pub fn wire_field_text(project: &Project, wire: &novo_core::Wire, name: &str) ->
             Value::Text(t) => t.clone(),
         })
     };
-    let _ = project;
     match name {
         "length" => property("length_m"),
         "section" => wire.cross_section_mm2.map(|s| s.to_string()),
@@ -639,7 +638,7 @@ fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {
     }
     let texts: Vec<Option<String>> = wires
         .iter()
-        .map(|w| wire_field_text(project, w, &check.name))
+        .map(|w| wire_field_text(w, &check.name))
         .collect();
     let set_ok = match check.is_set {
         None => true,

@@ -130,14 +130,20 @@ impl NovoApp {
             })
             .collect();
         let doc = self.backend.document_mut().ok_or("no project")?;
-        let (result, changes) = doc
+        // All or nothing: an edit that fails rolls the whole transaction back.
+        let ((), changes) = doc
             .transact("Set wire values", |tx| {
-                Ok(edits.iter().try_for_each(|edit| apply(tx, &wires, edit)))
+                edits.iter().try_for_each(|edit| {
+                    apply(tx, &wires, edit).map_err(novo_core::ModelError::Format)
+                })
             })
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| match e {
+                novo_core::ModelError::Format(why) => why,
+                other => other.to_string(),
+            })?;
         self.changed_outside_canvas(&changes);
         self.settle();
-        result
+        Ok(())
     }
 
     /// A Cabinet edit of one device, as the plate's own gesture does it.
