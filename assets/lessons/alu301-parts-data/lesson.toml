@@ -96,7 +96,12 @@ how_nl = [
 ]
 point = { ui = "safety.duty.cycle" }
 expect = { safety = { function = "Motor stop", field = "cycle_s", at_least = 1200 } }
-solve = [ { set_safety = { function = "Motor stop", field = "cycle_s", value = 1200 } } ]
+solve = [
+  { ui_click = "safety.duty.cycle" },
+  { key = "ctrl+a" },
+  { type_text = "1200" },
+  { key = "Enter" },
+]
 
 [[step]]
 id = "mission"
@@ -132,7 +137,7 @@ how_nl = [
 ]
 point = { ui = "safety.actuator.category.2" }
 expect = { safety = { function = "Motor stop", block = "actuator", field = "category", equals = "2" } }
-solve = [ { set_safety = { function = "Motor stop", block = "actuator", field = "category", value = "2" } } ]
+solve = [ { ui_click = "safety.actuator.category.2" } ]
 hints = ["The categories are B, 1, 2, 3 and 4; the 2 is the third segment."]
 hints_nl = ["De categorieën zijn B, 1, 2, 3 en 4; de 2 is het derde segment."]
 

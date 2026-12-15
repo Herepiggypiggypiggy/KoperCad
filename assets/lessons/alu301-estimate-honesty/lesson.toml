@@ -81,7 +81,7 @@ how_nl = [
 ]
 point = { ui = "safety.route.sil" }
 expect = { safety = { function = "Motor stop", field = "route", equals = "sil" } }
-solve = [ { set_safety = { function = "Motor stop", field = "route", value = "sil" } } ]
+solve = [ { ui_click = "safety.route.sil" } ]
 
 [[step]]
 id = "read-sil-note"

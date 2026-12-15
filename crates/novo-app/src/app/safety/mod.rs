@@ -246,6 +246,15 @@ impl NovoApp {
             return;
         };
         win.bound.sync(&project);
+        win.bound.reveal = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .and_then(|s| s.point.as_ref())
+            .and_then(|t| t.ui.as_ref())
+            .map(|u| u.ids().iter().map(|id| (*id).to_owned()).collect())
+            .unwrap_or_default();
         win.bound.sets.clone_from(&self.wb.addons.safety_sets);
         let mut open = true;
         let mut copy = None;
@@ -326,6 +335,7 @@ in the documentation.",
                     stopping::section(ui, &mut win.stopping, &mut copy);
                 } else {
                     functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                    win.bound.reveal_lesson_target(ui);
                     ui.separator();
                     widgets::section_label(ui, "Calculator (not bound to devices)");
                     body(ui, &mut win, &mut copy);

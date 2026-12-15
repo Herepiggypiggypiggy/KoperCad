@@ -33,9 +33,21 @@ pub(in crate::app) struct BoundFunctions {
     /// Controls drawn this frame for the lesson pointer: anchor id, where, name. The window
     /// registers them once the dialog is drawn (this section has no app to call).
     pub anchors: Vec<(&'static str, egui::Rect, &'static str)>,
+    /// The controls the open lesson step points at: the window scrolls one of them into view
+    /// when it sits below or above what the scroll area shows.
+    pub reveal: Vec<String>,
 }
 
 impl BoundFunctions {
+    /// Scrolls the control the lesson points at into view, once the controls are drawn.
+    pub(in crate::app) fn reveal_lesson_target(&self, ui: &mut egui::Ui) {
+        for (id, rect, _) in &self.anchors {
+            if self.reveal.iter().any(|r| r == id) && !ui.clip_rect().contains_rect(*rect) {
+                ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+            }
+        }
+    }
+
     /// Takes the stored functions again when nothing is being edited, so
     /// undo and redo show up in the window.
     pub(in crate::app) fn sync(&mut self, project: &Project) {

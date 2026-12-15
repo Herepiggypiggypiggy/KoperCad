@@ -141,8 +141,20 @@ impl Drive {
                 Ok(())
             }
             SolveOp::Key(k) => {
+                // `ctrl+a`: a key with the control key held (select all in a field).
+                let (name, modifiers) = match k.key.strip_prefix("ctrl+") {
+                    Some(rest) => (
+                        rest,
+                        egui::Modifiers {
+                            ctrl: true,
+                            command: true,
+                            ..Default::default()
+                        },
+                    ),
+                    None => (k.key.as_str(), egui::Modifiers::NONE),
+                };
                 let key =
-                    egui::Key::from_name(&k.key).ok_or_else(|| format!("no key `{}`", k.key))?;
+                    egui::Key::from_name(name).ok_or_else(|| format!("no key `{}`", k.key))?;
                 if let Some(seconds) = k.hold {
                     let event = |pressed| egui::Event::Key {
                         key,
@@ -166,7 +178,7 @@ impl Drive {
                     physical_key: None,
                     pressed: true,
                     repeat: false,
-                    modifiers: egui::Modifiers::NONE,
+                    modifiers,
                 }]);
                 self.frame();
                 Ok(())

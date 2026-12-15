@@ -61,7 +61,7 @@ how_nl = [
 ]
 point = { ui = "safety.avoidance.p2" }
 expect = { safety = { function = "Motor stop", field = "avoidance", equals = "P2" } }
-solve = [ { set_safety = { function = "Motor stop", field = "avoidance", value = "P2" } } ]
+solve = [ { ui_click = "safety.avoidance.p2" } ]
 hints = ["P1 and P2 sit next to each other in the Avoidance row."]
 hints_nl = ["P1 en P2 staan naast elkaar in de rij Avoidance."]
 
@@ -134,7 +134,7 @@ how_nl = [
 ]
 point = { ui = "safety.sensor.category.3" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "3" } }
-solve = [ { set_safety = { function = "Motor stop", block = "sensor", field = "category", value = "3" } } ]
+solve = [ { ui_click = "safety.sensor.category.3" } ]
 hints = ["The categories are B, 1, 2, 3 and 4; the 3 is the fourth segment."]
 hints_nl = ["De categorieën zijn B, 1, 2, 3 en 4; de 3 is het vierde segment."]
 
@@ -171,7 +171,12 @@ how_nl = [
 ]
 point = { ui = "safety.sensor.dc" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
-solve = [ { set_safety = { function = "Motor stop", block = "sensor", field = "dc_percent", value = 90 } } ]
+solve = [
+  { ui_click = "safety.sensor.dc" },
+  { key = "ctrl+a" },
+  { type_text = "90" },
+  { key = "Enter" },
+]
 
 [[step]]
 id = "ccf"
@@ -193,7 +198,12 @@ how_nl = [
 ]
 point = { ui = "safety.sensor.ccf" }
 expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
-solve = [ { set_safety = { function = "Motor stop", block = "sensor", field = "ccf", value = 65 } } ]
+solve = [
+  { ui_click = "safety.sensor.ccf" },
+  { key = "ctrl+a" },
+  { type_text = "65" },
+  { key = "Enter" },
+]
 
 [[step]]
 id = "done"
