@@ -41,17 +41,17 @@ text_nl = """
 De genummerde ringen tonen waar de onderdelen komen. Ze staan bewust verspringend, zodat geen pennen naar elkaar wijzen en er nog niets bedraad is.
 """
 how = [
-  "Place **mcb** at ring 1, **pb** at ring 2, a second **pb** halfway between ring 2 and ring 3, and **coil** at ring 3. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} after each.",
+  "Place **mcb** at ring 1, **pb** at ring 2, a second **pb** at the note **Second button**, halfway between ring 2 and ring 3, and **coil** at ring 3. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} after each.",
   "You end with **-F1**, **-S1**, **-S2** and **-K1**, and no wires.",
 ]
 how_nl = [
-  "Plaats **mcb** op ring 1, **pb** op ring 2, een tweede **pb** halverwege ring 2 en ring 3, en **coil** op ring 3. Tik op {key:tool.place}, typ de naam, druk op Enter, klik en druk na elk op {key:edit.escape}.",
+  "Plaats **mcb** op ring 1, **pb** op ring 2, een tweede **pb** bij het label **Second button**, halverwege ring 2 en ring 3, en **coil** op ring 3. Tik op {key:tool.place}, typ de naam, druk op Enter, klik en druk na elk op {key:edit.escape}.",
   "Je eindigt met **-F1**, **-S1**, **-S2** en **-K1**, en geen draden.",
 ]
 point = { at = { page = "1", x = 60, y = 48 } }
 note = [
-  { at = { page = "1", x = 60, y = 48 }, text = "Breaker", text_nl = "Automaat" },
   { at = { page = "1", x = 96, y = 72 }, text = "Push button", text_nl = "Drukknop" },
+  { at = { page = "1", x = 132, y = 96 }, text = "Second button", text_nl = "Second button" },
   { at = { page = "1", x = 168, y = 128 }, text = "Coil", text_nl = "Spoel" },
 ]
 expect = { all = [
@@ -96,21 +96,21 @@ id = "corners-tool"
 title = "Pick the wire tool"
 title_nl = "Kies het draadgereedschap"
 text = """
-For longer runs you click your way along the wire. The wire tool is on the rail, and its flyout shows the mode. In {ui:dock.corners} you click only where the wire should turn.
+For longer runs you click your way along the wire. The wire tool is on the rail, and the Shape chip in the status bar shows the mode. In {ui:dock.corners} you click only where the wire should turn.
 """
 text_nl = """
-Voor langere trajecten klik je je weg langs de draad. Het draadgereedschap staat in de balk en de uitklapper toont de modus. In {ui:dock.corners} klik je alleen waar de draad moet afbuigen.
+Voor langere trajecten klik je je weg langs de draad. Het draadgereedschap staat in de balk en het chipje Shape in de statusbalk toont de modus. In {ui:dock.corners} klik je alleen waar de draad moet afbuigen.
 """
 how = [
   "Press {key:tool.connect}. The rail lights {ui:dock.connect}.",
-  "If the flyout shows {ui:dock.lines}, press {key:wire.mode} once to return to Corners.",
+  "Look at the Shape chip in the status bar at the bottom. If it says Lines, press {key:wire.mode} once: the chip must say Corners before you go on.",
 ]
 how_nl = [
   "Druk op {key:tool.connect}. De balk verlicht {ui:dock.connect}.",
-  "Toont de uitklapper {ui:dock.lines}, druk dan één keer op {key:wire.mode} om terug te gaan naar Corners.",
+  "Kijk naar het chipje Shape in de statusbalk onderaan. Staat daar Lines, druk dan één keer op {key:wire.mode}: het chipje moet Corners zeggen voor je verdergaat.",
 ]
 point = { ui = "dock.corners" }
-expect = { tool = "wire" }
+expect = { all = [ { tool = "wire" }, { wiring_mode = "corners" } ] }
 solve = [ { command = "tool.connect" } ]
 
 [[step]]
@@ -125,12 +125,12 @@ Klik op de pennen en, waar de draad moet afbuigen, op één punt ertussen. De re
 """
 how = [
   "Click the lower pin of **-S1**.",
-  "Click the empty point level with the top pin of **-S2**, straight above it.",
+  "Click the empty point straight above the top pin of **-S2**: the wire turns there.",
   "Click the upper pin of **-S2**. The wire is finished.",
 ]
 how_nl = [
   "Klik op de onderste pen van **-S1**.",
-  "Klik op het lege punt op de hoogte van de bovenste pen van **-S2**, recht erboven.",
+  "Klik op het lege punt recht boven de bovenste pen van **-S2**: daar buigt de draad af.",
   "Klik op de bovenste pen van **-S2**. De draad is klaar.",
 ]
 point = { at = { device = "-S1", pin = "14" } }
@@ -149,10 +149,10 @@ text_nl = """
 In {ui:dock.lines} is elke klik een knik precies waar jij hem zet, zonder router ertussen. Gebruik het als een draad langs een precieze plek moet lopen.
 """
 how = [
-  "Press {key:wire.mode}. The tick in the flyout moves from {ui:dock.corners} to {ui:dock.lines}.",
+  "Press {key:wire.mode}. The Shape chip in the status bar changes from Corners to Lines.",
 ]
 how_nl = [
-  "Druk op {key:wire.mode}. Het vinkje in de uitklapper gaat van {ui:dock.corners} naar {ui:dock.lines}.",
+  "Druk op {key:wire.mode}. Het chipje Shape in de statusbalk verandert van Corners naar Lines.",
 ]
 point = { ui = "dock.lines" }
 expect = { wiring_mode = "lines" }

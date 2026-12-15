@@ -176,12 +176,12 @@ Onder het naamveld staat de bibliotheek: groepen links, je recente onderdelen en
 """
 how = [
   "Tap {key:tool.place}. The name field opens with the library under it.",
-  "Look at the **Favourites**: each card has a digit in its corner. Find the card “Push button, make contact”.",
+  "Look at the cards in the **Recent** and **Favourites** rows: each has a digit in its corner. Find the card “Push button, make contact”.",
   "Press {key:edit.escape} to close the library again.",
 ]
 how_nl = [
   "Tik op {key:tool.place}. Het naamveld opent met de bibliotheek eronder.",
-  "Kijk naar de **Favourites**: elke kaart heeft een cijfer in de hoek. Zoek de kaart “Push button, make contact”.",
+  "Kijk naar de kaarten in de rijen **Recent** en **Favourites**: elke kaart heeft een cijfer in de hoek. Zoek de kaart “Push button, make contact”.",
   "Druk op {key:edit.escape} om de bibliotheek weer te sluiten.",
 ]
 demo = [

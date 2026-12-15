@@ -69,7 +69,7 @@ text feed
 wait 3
 key Enter
 wait 8
-click_sheet 104 100
+click_sheet 104 96
 wait 8
 key Escape
 wait 20

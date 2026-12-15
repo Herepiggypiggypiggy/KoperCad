@@ -327,7 +327,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_pos: Option<egui::Pos2>,
     /// A lesson is opening its own project; `document_replaced` must not
     /// end the run.
-    opening: bool,
+    pub(in crate::app) opening: bool,
+    /// The lesson's own project is still being built on a worker thread: when it lands, the
+    /// lesson stays open and shows its page.
+    pub(in crate::app) awaiting_project: bool,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
@@ -387,6 +390,7 @@ impl LearnState {
             demo_caption: None,
             card_pos: None,
             opening: false,
+            awaiting_project: false,
             advance_after: TICK_SHOWN,
             gates: None,
             programme: None,
@@ -992,7 +996,10 @@ impl NovoApp {
             return;
         }
         if !self.is_open() {
-            self.learn_end();
+            // The lesson's own project is still being built: the card waits for it.
+            if !self.learn.awaiting_project {
+                self.learn_end();
+            }
             return;
         }
         self.learn_plant();
@@ -1345,17 +1352,9 @@ impl NovoApp {
             return;
         }
         self.job_ok("learn.open");
-        if let Some(name) = &entry.lesson.page
-            && let Some(page) = self.backend.document().and_then(|d| {
-                d.project()
-                    .pages()
-                    .find(|p| p.name == *name || p.title == *name)
-                    .map(|p| p.id)
-            })
-        {
-            self.show_page(page);
-        }
+        self.learn.awaiting_project = self.example_job.is_some();
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.show_lesson_page();
         self.learn.planted = None;
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
@@ -1375,6 +1374,26 @@ impl NovoApp {
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
+        }
+    }
+
+    /// Shows the page a lesson starts on, once its project is open.
+    pub(in crate::app) fn show_lesson_page(&mut self) {
+        let Some(name) = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.lesson().page.clone())
+        else {
+            return;
+        };
+        if let Some(page) = self.backend.document().and_then(|d| {
+            d.project()
+                .pages()
+                .find(|p| p.name == name || p.title == name)
+                .map(|p| p.id)
+        }) {
+            self.show_page(page);
         }
     }
 

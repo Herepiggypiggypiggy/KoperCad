@@ -144,10 +144,10 @@ how_nl = [
   "Klik net boven de **PE**-pen van de motor, aan het rechtereinde van zijn bovenste rij pennen.",
   "Druk op {key:edit.escape} om de feed los te laten.",
 ]
-point = { at = { page = "1", x = 104, y = 100 } }
+point = { at = { page = "1", x = 104, y = 96 } }
 note = [ { at = { device = "-M1", pin = "PE" }, text = "PE pin", text_nl = "PE-pen" } ]
 expect = { potential_kind = { kind = "protective_earth", page = "1" } }
-solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 100 } } ]
+solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 96 } } ]
 
 [[step]]
 id = "where-it-goes"
