@@ -1,0 +1,33 @@
+@title Lesson walk by real input: Aluminium capstone (alu-capstone), brief, safety window, gate step
+@area Learn
+# Hand-written: the graded steps (safety, calcs, cabinet, heat, checks, handover) are measured by the engine on the learner's own
+# project and Skip never completes them, so the walk goes by real input as far as the first gate and shows the Safety functions window.
+key ctrl+k
+wait 4
+text "Aluminium capstone"
+wait 6
+key Enter
+wait_s 40
+note step 1 brief
+expect "The brief"
+shot 01-brief
+check_layout
+click_text "Next"
+wait 12
+note step 2 open-safety, by the command field
+expect "Open the safety functions"
+shot 02-open-safety-card
+key ctrl+k
+wait 4
+text "safety functions"
+wait 6
+key Enter
+wait_s 5
+note step 3 safety, a gate: the card waits until the engine meets it
+expect "Reach the level you require"
+shot 03-safety-gate-with-window
+check_layout
+click_text "New safety function"
+wait 10
+shot 04-new-safety-function
+check_layout

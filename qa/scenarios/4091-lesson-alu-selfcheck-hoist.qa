@@ -1,0 +1,19 @@
+@title Lesson walk by real input: Aluminium self-check, the hoist (alu-selfcheck-hoist), brief and first gate
+@area Learn
+# Hand-written: all steps after the brief are engine gates that Skip cannot complete.
+key ctrl+k
+wait 4
+text "Aluminium self-check: the hoist"
+wait 6
+key Enter
+wait_s 40
+note step 1 brief
+expect "The task"
+shot 01-brief
+check_layout
+click_text "Next"
+wait 12
+note step 2 safety gate, open until the learner builds the function
+expect "Safety function met"
+shot 02-safety-gate
+check_layout
