@@ -1,0 +1,92 @@
+format = 1
+id = "first-strip"
+version = 1
+status = "ready"
+title = "The terminal strip: where the motor cable lands"
+title_nl = "De klemmenstrook: waar de motorkabel aansluit"
+summary = "Select a terminal of the starter, open the terminal diagram KoperCAD drew for its strip and read which wire lands on which terminal."
+summary_nl = "Selecteer een klem van de starter, open het klemmenplan dat KoperCAD voor zijn strook tekende en lees welke draad op welke klem komt."
+track = "start"
+order = 21
+level = "beginner"
+minutes = 6
+topics = ["terminals", "terminal strip", "connection screen", "lead"]
+needs = ["first-copy"]
+next = ["first-cable"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "select-terminal"
+title = "Select a terminal"
+title_nl = "Selecteer een klem"
+text = """
+The motor is not in the cabinet. Its wires leave the cabinet through a terminal strip, -X1. Select a terminal of that strip.
+"""
+text_nl = """
+De motor staat niet in de kast. Zijn draden verlaten de kast via een klemmenstrook, -X1. Selecteer een klem van die strook.
+"""
+how = [
+  "Click the tag **-X1** beside the row of small circles below the relay **-F2**.",
+]
+how_nl = [
+  "Klik op de tag **-X1** naast de rij kleine cirkels onder het relais **-F2**.",
+]
+hints = ["The terminals are the small circles in the row between the relay and the motor."]
+hints_nl = ["De klemmen zijn de kleine cirkels in de rij tussen het relais en de motor."]
+expect = { selected = "-X1" }
+solve = [ { select = "-X1:1" } ]
+
+[[step]]
+id = "open-diagram"
+title = "Open the terminal diagram"
+title_nl = "Open het klemmenplan"
+text = """
+KoperCAD draws a page for every strip: the terminal diagram. It shows what lands on each terminal.
+"""
+text_nl = """
+KoperCAD tekent voor elke strook een pagina: het klemmenplan. Het toont wat op elke klem aansluit.
+"""
+how = [
+  "Open the page list at the top if it is not on the left.",
+  "Click the row that starts with 40 and says Terminal diagram.",
+]
+how_nl = [
+  "Open de paginalijst bovenaan als hij links niet staat.",
+  "Klik op de rij die met 40 begint en Terminal diagram zegt.",
+]
+expect = { page = "Terminal diagram" }
+solve = [ { page = "Terminal diagram" } ]
+
+[[step]]
+id = "read"
+title = "Read the strip"
+title_nl = "Lees de strook"
+text = """
+Each terminal is a column. The wire from the cabinet lands on one side, the wire to the motor on the other. Find terminal 1 and see where its two wires go.
+"""
+text_nl = """
+Elke klem is een kolom. De draad uit de kast komt aan de ene kant, de draad naar de motor aan de andere. Zoek klem 1 en kijk waar zijn twee draden heen gaan.
+"""
+how = [
+  "Find terminal 1 in the diagram.",
+  "Press {ui:build_order.next} when you can say where its two wires go.",
+]
+how_nl = [
+  "Zoek klem 1 in het klemmenplan.",
+  "Druk op {ui:build_order.next} als je kunt zeggen waar zijn twee draden heen gaan.",
+]
+pause = true
+manual = "A reading step: the learner reads the generated terminal diagram by eye; nothing persists to check."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can find a terminal on the drawing and open the terminal diagram of its strip. Every wire that leaves the cabinet lands there on a numbered terminal.
+"""
+text_nl = """
+Je vindt een klem op de tekening en opent het klemmenplan van zijn strook. Elke draad die de kast verlaat komt daar op een genummerde klem.
+"""
+pause = true

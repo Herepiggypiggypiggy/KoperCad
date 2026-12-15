@@ -15,7 +15,7 @@ click_text "Next"
 wait 20
 shot 02-select-k1
 check_layout
-click_sheet 40 76
+click_sheet 40 100
 wait 15
 wait 20
 shot 03-to-coil

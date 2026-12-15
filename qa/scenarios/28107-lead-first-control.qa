@@ -51,6 +51,18 @@ click_sheet 80 136
 wait 14
 key Escape
 wait 20
+key q
+wait 12
+text feed
+wait 8
+key Enter
+wait 14
+click_sheet 80 144
+wait 14
+key Escape
+wait 20
+shot 02b-supply-n
+check_layout
 shot 03-hold-contact
 check_layout
 key q
@@ -84,16 +96,6 @@ wait 14
 key Escape
 wait 20
 shot 06b-supply-n
-key q
-wait 12
-text feed
-wait 8
-key Enter
-wait 14
-click_sheet 80 144
-wait 14
-key Escape
-wait 20
 shot 07-live
 check_layout
 key shift+l

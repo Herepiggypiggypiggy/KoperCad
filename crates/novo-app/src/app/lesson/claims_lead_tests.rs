@@ -158,6 +158,25 @@ fn first_copy_leaves_two_coils_k1_and_k2() {
 }
 
 #[test]
+fn first_cable_names_the_cable_the_example_has() {
+    let d = replayed("first-cable");
+    let cables: Vec<String> = d
+        .doc()
+        .project()
+        .cables()
+        .map(|c| c.tag.to_string())
+        .collect();
+    assert!(cables.iter().any(|t| t.ends_with("-W1")), "no -W1 in {cables:?}");
+}
+
+#[test]
+fn first_strip_names_the_strip_the_example_has() {
+    let d = replayed("first-strip");
+    let t = tags(d.doc().project());
+    assert!(t.iter().any(|x| x.ends_with("-X1")), "no -X1 in {t:?}");
+}
+
+#[test]
 fn first_control_draws_the_stop_start_coil_and_a_supply() {
     let d = replayed("first-control");
     keep_finished("first-control", d.doc().project());

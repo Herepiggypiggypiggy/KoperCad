@@ -28,10 +28,10 @@ text_nl = """
 Teken nu het circuit dat je net vasthield, op een lege pagina, een onderdeel per keer. Eerst de automaat. Tags komen op volgorde: stop wordt -S1, start -S2.
 """
 how = [
-  "Tap {key:tool.place}, type **mcb**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **mcb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **mcb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **mcb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 40 } }
 note = [ { at = { page = "1", x = 80, y = 40 }, text = "Breaker", text_nl = "Automaat" } ]
@@ -49,10 +49,10 @@ text_nl = """
 De stopknop onderbreekt het circuit als je hem indrukt, dus het is een verbreekcontact. Pennen die naar elkaar wijzen worden voor je bedraad.
 """
 how = [
-  "Tap {key:tool.place}, type **pbnc**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **pbnc**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **pbnc**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **pbnc**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 72 } }
 note = [ { at = { page = "1", x = 80, y = 72 }, text = "Stop", text_nl = "Stop" } ]
@@ -70,10 +70,10 @@ text_nl = """
 De startknop sluit het circuit zolang je hem indrukt, dus het is een maakcontact.
 """
 how = [
-  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 104 } }
 note = [ { at = { page = "1", x = 80, y = 104 }, text = "Start", text_nl = "Start" } ]
@@ -85,21 +85,43 @@ id = "place-coil"
 title = "Place the coil"
 title_nl = "Plaats de spoel"
 text = """
-The coil of the contactor sits at the bottom. It becomes -K1.
+The coil of the contactor sits at the bottom. It becomes -K1. The first match, Relay coil, is the one to take.
 """
 text_nl = """
-De spoel van de contactor staat onderaan. Hij wordt -K1.
+De spoel van de contactor staat onderaan. Hij wordt -K1. De eerste treffer, Relay coil, is de goede.
 """
 how = [
-  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 136 } }
 note = [ { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" } ]
 expect = { device = { tag = "-K1", symbol = "iec/coils/relay" } }
 solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 80, y = 136 } } ]
+
+[[step]]
+id = "supply-n"
+title = "Give the coil its return: N"
+title_nl = "Geef de spoel zijn terugvoer: N"
+text = """
+Every coil needs a return. A feed wired to the lower pin of a coil is named **N** by itself.
+"""
+text_nl = """
+Elke spoel heeft een terugvoer nodig. Een feed die aan de onderste pen van een spoel zit, krijgt zelf de naam **N**.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the lower pin of the coil **-K1** and press {key:edit.escape} to put it down.",
+  "The feed is named **N**. If it says L2, press {key:edit.undo} and click on the ring again.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de onderste pen van de spoel **-K1** en druk op {key:edit.escape} om hem los te laten.",
+  "De feed heet **N**. Staat er L2, druk dan op {key:edit.undo} en klik nog eens op de ring.",
+]
+point = { at = { device = "-K1", pin = "A2" } }
+expect = { potential_kind = { kind = "neutral", page = "1" } }
+solve = [ { feed_row = { names = ["N"], page = "1", x = 80, y = 144 } } ]
 
 [[step]]
 id = "hold-contact"
@@ -113,14 +135,14 @@ Een contact van dezelfde contactor is het volgende contact van **-K1**, genummer
 """
 how = [
   "Tap {key:tool.place}, type **no K1** and press Enter.",
-  "Click on the empty page to the right of the start button **-S2**, then press {key:edit.escape}.",
+  "Click on the empty page to the right of the start button **-S2**, then press {key:edit.escape} to put it down.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
-  "Klik op de lege pagina rechts van de startknop **-S2** en druk op {key:edit.escape}.",
+  "Klik op de lege pagina rechts van de startknop **-S2** en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 96, y = 104 } }
-expect = { count = { kind = "symbol", page = "1", at_least = 5 } }
+expect = { count = { kind = "symbol", symbol = "iec/contacts/no", page = "1", at_least = 1 } }
 solve = [ { place = { symbol = "iec/contacts/no", parent = "-K1", page = "1", x = 96, y = 104 } } ]
 
 [[step]]
@@ -172,44 +194,22 @@ id = "supply"
 title = "Give it a supply: L1"
 title_nl = "Geef het een voeding: L1"
 text = """
-A circuit with no supply does nothing, as you saw with the feeders. It needs two supplies, one above and one below. First the one above the breaker: **L1**.
+The coil has its return, now the supply above the breaker: **L1**.
 """
 text_nl = """
-Een circuit zonder voeding doet niets, zoals je zag bij de voedingen. Het heeft er twee nodig, een boven en een onder. Eerst die boven de automaat: **L1**.
+De spoel heeft zijn terugvoer, nu de voeding boven de automaat: **L1**.
 """
 how = [
-  "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the top pin of the breaker **-F1** and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the top pin of the breaker **-F1** and press {key:edit.escape} to put it down.",
   "The feed is named **L1** and wired to the breaker.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de bovenste pen van de automaat **-F1** en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de bovenste pen van de automaat **-F1** en druk op {key:edit.escape} om hem los te laten.",
   "De feed heet **L1** en is met de automaat verbonden.",
 ]
 point = { at = { device = "-F1", pin = "1" } }
-expect = { count = { kind = "feed", page = "1", at_least = 1 } }
+expect = { potential_kind = { kind = "line", page = "1" } }
 solve = [ { feed_row = { names = ["L1"], page = "1", x = 80, y = 28 } } ]
-
-[[step]]
-id = "supply-n"
-title = "Give it a supply: N"
-title_nl = "Geef het een voeding: N"
-text = """
-Now the return of the coil. A feed wired to the lower pin of a coil is named **N** by itself.
-"""
-text_nl = """
-Nu de terugvoer van de spoel. Een feed die aan de onderste pen van een spoel zit, krijgt zelf de naam **N**.
-"""
-how = [
-  "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the lower pin of the coil **-K1** and press {key:edit.escape}.",
-  "The feed is named **N**. If it says L2, it was not wired to the pin: press {key:edit.undo} and click on the ring.",
-]
-how_nl = [
-  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de onderste pen van de spoel **-K1** en druk op {key:edit.escape}.",
-  "De feed heet **N**. Staat er L2, dan zat hij niet aan de pen: druk op {key:edit.undo} en klik op de ring.",
-]
-point = { at = { device = "-K1", pin = "A2" } }
-expect = { potential_kind = { kind = "neutral", page = "1" } }
-solve = [ { feed_row = { names = ["N"], page = "1", x = 80, y = 144 } } ]
 
 [[step]]
 id = "live"
@@ -251,7 +251,7 @@ how_nl = [
   "De spoel **-K1** wordt groen en blijft groen na de klik.",
 ]
 point = { at = { device = "-S2" } }
-expect = { coil_on = "-K1" }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 
 [[step]]
@@ -259,9 +259,9 @@ id = "done"
 title = "You drew a starter circuit"
 title_nl = "Je tekende een startercircuit"
 text = """
-That is the whole idea of the control circuit: stop in series, start in parallel with the holding contact, all feeding one coil. Next you draw the motor side that this coil switches.
+That is the whole idea of the control circuit: stop in series, start in parallel with the holding contact, all feeding one coil. Next the overload relay protects the motor this coil switches.
 """
 text_nl = """
-Dat is het hele idee van het stuurcircuit: stop in serie, start parallel aan het houdcontact, alles voedt één spoel. Hierna teken je de motorkant die deze spoel schakelt.
+Dat is het hele idee van het stuurcircuit: stop in serie, start parallel aan het houdcontact, alles voedt één spoel. Hierna beschermt het thermisch relais de motor die deze spoel schakelt.
 """
 pause = true

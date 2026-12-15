@@ -12,7 +12,7 @@ level = "beginner"
 minutes = 8
 topics = ["copy", "duplicate", "tags", "lead"]
 needs = ["first-overload"]
-next = ["motor-starter"]
+next = ["first-strip"]
 project = "@blank"
 page = "1"
 
@@ -27,10 +27,10 @@ text_nl = """
 Een installatie heeft vaak twee dezelfde starters. Je tekent er één en kopieert hem. Begin met de spoel van de eerste contactor: hij wordt -K1.
 """
 how = [
-  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 136 } }
 note = [ { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" } ]
@@ -49,11 +49,11 @@ Een contact van dezelfde contactor vraag je met de naam van zijn spoel.
 """
 how = [
   "Tap {key:tool.place}, type **no K1** and press Enter.",
-  "Click on the ring to the right of the coil, then press {key:edit.escape}.",
+  "Click on the ring to the right of the coil, then press {key:edit.escape} to put it down.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
-  "Klik op de ring rechts van de spoel en druk op {key:edit.escape}.",
+  "Klik op de ring rechts van de spoel en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 112, y = 136 } }
 note = [ { at = { page = "1", x = 112, y = 136 }, text = "Contact of -K1", text_nl = "Contact van -K1" } ]
@@ -71,10 +71,10 @@ text_nl = """
 Elke starter heeft een startknop erboven. Hij wordt -S1.
 """
 how = [
-  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 72 } }
 note = [ { at = { page = "1", x = 80, y = 72 }, text = "Start", text_nl = "Start" } ]
@@ -132,11 +132,11 @@ Het contact dat je plaatste hoort bij -K1 en een kopie van de spoel neemt het ni
 """
 how = [
   "Tap {key:tool.place}, type **no K2** and press Enter.",
-  "Click on the empty page to the right of the copy, then press {key:edit.escape}.",
+  "Click on the empty page to the right of the copy, then press {key:edit.escape} to put it down.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **no K2** en druk op Enter.",
-  "Klik op de lege pagina rechts van de kopie en druk op {key:edit.escape}.",
+  "Klik op de lege pagina rechts van de kopie en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 160, y = 136 } }
 expect = { count = { kind = "symbol", page = "1", at_least = 5 } }

@@ -2,8 +2,8 @@ format = 1
 id = "first-supply"
 version = 1
 status = "ready"
-title = "First supply: feeds, potentials and earth"
-title_nl = "Eerste voeding: feeds, potentialen en aarde"
+title = "First supply: feeds and earth"
+title_nl = "Eerste voeding: feeds en aarde"
 summary = "Draw a motor feeder from a breaker to a motor, then give it L1, L2, L3 and PE so every wire knows what it carries."
 summary_nl = "Teken een motorgroep van automaat tot motor en geef hem L1, L2, L3 en PE, zodat elke draad weet wat hij voert."
 track = "start"
@@ -43,10 +43,10 @@ text_nl = """
 De vermogenskant van een motorstarter is drie onderdelen in een kolom. Eerst de automaat. Elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
 """
 how = [
-  "Tap {key:tool.place}, type **mcb3**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **mcb3**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 52 } }
 note = [ { at = { page = "1", x = 80, y = 52 }, text = "Breaker", text_nl = "Automaat" } ]
@@ -64,10 +64,10 @@ text_nl = """
 Dan de contactor, die de motor schakelt. Pennen die naar elkaar wijzen worden voor je bedraad, drie polen tegelijk.
 """
 how = [
-  "Tap {key:tool.place}, type **km3**, press Enter, click on the ring and press {key:edit.escape}. The contactor's main contacts.",
+  "Tap {key:tool.place}, type **km3**, press Enter, click on the ring and press {key:edit.escape} to put it down. The contactor's main contacts.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de ring en druk op {key:edit.escape}. De hoofdcontacten van de contactor.",
+  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten. De hoofdcontacten van de contactor.",
 ]
 point = { at = { page = "1", x = 80, y = 84 } }
 note = [ { at = { page = "1", x = 80, y = 84 }, text = "Contactor", text_nl = "Contactor" } ]
@@ -85,10 +85,10 @@ text_nl = """
 Als laatste de motor. Nu is de kolom van automaat tot motor bedraad, zes draden in totaal.
 """
 how = [
-  "Tap {key:tool.place}, type **m3**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **m3**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **m3**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **m3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 116 } }
 note = [ { at = { page = "1", x = 80, y = 116 }, text = "Motor", text_nl = "Motor" } ]
@@ -100,10 +100,10 @@ id = "feed-by-name"
 title = "Ask for a feed"
 title_nl = "Vraag een feed"
 text = """
-A feed is a part like any other, so it comes from the same place field.
+A feed is a part like any other: you ask for it by name with {key:tool.place}, as before.
 """
 text_nl = """
-Een feed is een onderdeel zoals elk ander, dus hij komt uit hetzelfde zoekveld.
+Een feed is een onderdeel zoals elk ander: je vraagt hem bij naam met {key:tool.place}, zoals eerder.
 """
 how = [
   "Tap {key:tool.place}, type **feed** and press Enter. A feed hangs on your pointer.",
@@ -169,10 +169,10 @@ how_nl = [
   "Klik net boven de **PE**-pen van de motor, aan het rechtereinde van zijn bovenste rij pennen.",
   "Druk op {key:edit.escape} om de feed los te laten.",
 ]
-point = { at = { page = "1", x = 104, y = 96 } }
-note = [ { at = { device = "-M1", pin = "PE" }, text = "PE pin", text_nl = "PE-pen" } ]
+point = { at = { page = "1", x = 104, y = 92 } }
+note = [ { at = { page = "1", x = 104, y = 92 }, text = "PE feed", text_nl = "PE-feed" } ]
 expect = { potential_kind = { kind = "protective_earth", page = "1" } }
-solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 96 } } ]
+solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 92 } } ]
 
 [[step]]
 id = "where-it-goes"

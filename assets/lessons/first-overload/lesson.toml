@@ -56,7 +56,7 @@ how_nl = [
   "De spoel **-K1** trekt aan en blijft aan.",
 ]
 point = { at = { device = "-S1" } }
-expect = { coil_on = "-K1" }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]
@@ -121,7 +121,7 @@ how_nl = [
 ]
 hints = ["The contact is the small box between the self-hold contact and the coil."]
 hints_nl = ["Het contact is het kleine vak tussen het houdcontact en de spoel."]
-point = { at = { page = "Control circuit", x = 40, y = 144 } }
+point = { at = { page = "Control circuit", x = 40, y = 168 } }
 expect = { selected = "-F2" }
 solve = [ { select = "-F2" } ]
 
@@ -137,11 +137,11 @@ Een echt relais reset je met de hand als de motor is afgekoeld, en je zoekt eers
 """
 how = [
   "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it. The card Defects opens.",
-  "The card is small here: press its expand button at the top right, then press Repair under **In the plant now**.",
+  "Press Repair under **In the plant now**. If you cannot see it, press the card's expand button at the top right first.",
 ]
 how_nl = [
   "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}. De kaart Defects opent.",
-  "De kaart is hier klein: druk op de knop om uit te vouwen rechtsboven en druk dan op Repair onder **In the plant now**.",
+  "Druk op Repair onder **In the plant now**. Zie je het niet, druk dan eerst op de knop om uit te vouwen rechtsboven op de kaart.",
 ]
 hints = ["The card lists every fault that is in the circuit right now, each with a Repair button."]
 hints_nl = ["De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair."]
@@ -167,7 +167,7 @@ how_nl = [
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]
 point = { at = { device = "-S1" } }
-expect = { coil_on = "-K1" }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]

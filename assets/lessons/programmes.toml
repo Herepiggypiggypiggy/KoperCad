@@ -42,6 +42,7 @@ code = "LEA-104"
 lane = 1
 title = "Terminals and cables"
 title_nl = "Klemmen en kabels"
+path = "lea-104"
 
 [[programme.course]]
 code = "LEA-105"

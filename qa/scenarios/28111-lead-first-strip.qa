@@ -1,0 +1,28 @@
+@title Lesson walk: first-strip
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The terminal strip
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_pin -X1:1
+wait 20
+shot 02-selected
+check_layout
+click_text "Pages"
+wait 15
+shot 03-pages
+click_text "Terminal diagram"
+wait 20
+shot 04-diagram
+check_layout
+click_text "Next"
+wait 20
+shot 05-done
+check_layout

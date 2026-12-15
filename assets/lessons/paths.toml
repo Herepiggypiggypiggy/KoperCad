@@ -44,12 +44,20 @@ summary_nl = "Teken zelf het stuurcircuit van een starter: stop, start, spoel en
 lessons = ["first-control", "first-overload", "first-copy"]
 
 [[path]]
+id = "lea-104"
+title = "Lead 104: Terminals and cables"
+title_nl = "Lead 104: Klemmen en kabels"
+summary = "Follow the motor out of the cabinet: the terminal strip, its diagram and, next, the cable."
+summary_nl = "Volg de motor de kast uit: de klemmenstrook, zijn klemmenplan en daarna de kabel."
+lessons = ["first-strip", "first-cable"]
+
+[[path]]
 id = "first-hour"
 title = "First hour"
 title_nl = "Eerste uur"
 summary = "Anyone new: place parts, wire them, give them a supply, draw a motor starter, follow its contacts, watch it run."
 summary_nl = "Voor wie nieuw is: onderdelen plaatsen, bedraden, voeden, een motorstarter tekenen, contacten volgen, laten draaien."
-lessons = ["first-parts", "first-wires", "first-supply", "first-reading", "first-live", "first-predict", "first-fault", "first-control", "first-overload", "first-copy", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
+lessons = ["first-parts", "first-wires", "first-supply", "first-reading", "first-live", "first-predict", "first-fault", "first-control", "first-overload", "first-copy", "first-strip", "first-cable", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
 
 [[path]]
 id = "draftsperson"

@@ -440,17 +440,21 @@ impl NovoApp {
             // A lesson's hidden fault is not "injected" by the learner: the chip must not give
             // away that someone planted it.
             let mut label = if self.wb.live.defects.any_masked() {
-                format!("{} FAULT IN THE PLANT", novo_theme::icons::status::WARNING)
+                format!("{} DEFECTS CARD", novo_theme::icons::status::WARNING)
             } else {
                 format!(
                     "{} DEFECT INJECTED ({count})",
                     novo_theme::icons::status::WARNING
                 )
             };
-            if count > 1 {
+            if count > 1 && !self.wb.live.defects.any_masked() {
                 label.push_str(&format!(": {first}"));
             }
-            let mut hover = format!("The plant is faulted: {first}\nOpen the Defects card");
+            let mut hover = if self.wb.live.defects.any_masked() {
+                "Open the Defects card".to_string()
+            } else {
+                format!("The plant is faulted: {first}\nOpen the Defects card")
+            };
             if self.wb.live.plc.is_running() {
                 hover.push_str("\nNot applied while a PLC program runs");
             }

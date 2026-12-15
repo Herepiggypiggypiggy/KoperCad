@@ -19,7 +19,7 @@ key shift+l
 wait 20
 shot 03-start
 check_layout
-click_sheet 40 112
+click_sheet 40 136
 wait 20
 shot 04-guess-drop
 check_layout
@@ -31,7 +31,7 @@ click_text "Next"
 wait 20
 shot 06-see-drop
 check_layout
-click_sheet 40 48
+click_sheet 40 72
 wait 20
 shot 07-guess-return
 check_layout
@@ -43,7 +43,7 @@ click_text "Next"
 wait 20
 shot 09-see-return
 check_layout
-click_sheet 40 48
+click_sheet 40 72
 wait 20
 shot 10-done
 check_layout

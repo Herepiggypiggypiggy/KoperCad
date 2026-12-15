@@ -88,8 +88,8 @@ solve = [ { choose = 0 } ]
 options = ["It drops out", "It stays in, the holding contact keeps it", "It drops out for a moment and pulls in again"]
 options_nl = ["Hij valt af", "Hij blijft aan, het houdcontact houdt hem vast", "Hij valt even af en trekt weer aan"]
 answer = 0
-why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage anywhere in the branch, so the coil has nothing to hold."
-why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er nergens spanning in de tak, dus de spoel heeft niets om vast te houden."
+why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage anywhere in the circuit, so the coil has nothing to hold."
+why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er nergens spanning in het circuit, dus de spoel heeft niets om vast te houden."
 
 [[step]]
 id = "see-drop"
@@ -127,8 +127,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes, it was running before", "No, it stays off until I press start", "Only if I press stop first"]
-options_nl = ["Ja, hij draaide eerst", "Nee, hij blijft uit tot ik op start druk", "Alleen als ik eerst op stop druk"]
+options = ["Yes, it was running before", "No, it stays off until I press start", "Only after I press start twice"]
+options_nl = ["Ja, hij draaide eerst", "Nee, hij blijft uit tot ik op start druk", "Alleen als ik twee keer op start druk"]
 answer = 1
 why = "When the coil dropped, the holding contact opened with it, and the start button is open. Nothing feeds the coil, so the motor stays off. A starter that cannot restart by itself is what keeps people safe after a power cut."
 why_nl = "Toen de spoel afviel, ging het houdcontact mee open en de startknop is open. Niets voedt de spoel, dus de motor blijft uit. Een starter die niet uit zichzelf herstart houdt mensen veilig na een stroomuitval."

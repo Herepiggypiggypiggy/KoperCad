@@ -26,7 +26,7 @@ A motor starter is two drawings. This page, **Main circuit**, is the power side:
 text_nl = """
 Een motorstarter is twee tekeningen. Deze pagina, **Main circuit**, is de vermogenskant: voeding, zekeringen **-F1**, contactor **-K1**, overbelasting **-F2** en motor **-M1**, van boven naar beneden. De volgende pagina, **Control circuit**, bepaalt wanneer de contactor aantrekt.
 """
-point = { area = { page = "Main circuit", x = 30, y = 14, w = 40, h = 110 } }
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 pause = true
 
 [[step]]
@@ -41,11 +41,11 @@ Een contactor is één apparaat op twee plekken: zijn hoofdcontacten hier en zij
 """
 how = [
   "Click the contactor contacts **-K1**.",
-  "The inspector shows **-K1** and lists its other parts under Relations.",
+  "The inspector shows the full name =A1+CAB-K1, of which **-K1** is the tag, and lists its other parts under Relations.",
 ]
 how_nl = [
   "Klik op de contactorcontacten **-K1**.",
-  "De inspecteur toont **-K1** en somt zijn andere delen op onder Relations.",
+  "De inspecteur toont de volledige naam =A1+CAB-K1, waarvan **-K1** de tag is, en somt zijn andere delen op onder Relations.",
 ]
 point = { at = { device = "-K1" } }
 expect = { selected = "-K1" }

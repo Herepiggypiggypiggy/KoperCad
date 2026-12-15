@@ -20,7 +20,7 @@ click_text "Next"
 wait 20
 shot 03-try
 check_layout
-click_sheet 40 112
+click_sheet 40 136
 wait 15
 shot 04-try-pressed
 click_text "Next"
@@ -36,7 +36,7 @@ click_text "Next"
 wait 20
 shot 07-find
 check_layout
-click_sheet 31 176
+click_sheet 31 200
 wait 20
 shot 08-selected
 check_layout
@@ -56,7 +56,7 @@ click_text "Repair"
 wait 20
 shot 11-repaired
 check_layout
-click_sheet 40 112
+click_sheet 40 136
 wait 20
 shot 12-verified
 check_layout

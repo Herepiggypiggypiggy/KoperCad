@@ -41,10 +41,10 @@ text_nl = """
 De vier onderdelen staan bewust verspringend, zodat geen pennen naar elkaar wijzen en er nog niets bedraad is. Eerst de automaat, op de gewone ring.
 """
 how = [
-  "Tap {key:tool.place}, type **mcb**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **mcb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **mcb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **mcb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 60, y = 48 } }
 note = [ { at = { page = "1", x = 60, y = 48 }, text = "Breaker", text_nl = "Automaat" } ]
@@ -62,10 +62,10 @@ text_nl = """
 De eerste ring is de eerste drukknop, de stop of start van een circuit dat je later tekent.
 """
 how = [
-  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 96, y = 72 } }
 note = [ { at = { page = "1", x = 96, y = 72 }, text = "Push button", text_nl = "Drukknop" } ]
@@ -83,10 +83,10 @@ text_nl = """
 De ring rechts ervan is een tweede drukknop. Twee knoppen in serie is een tweehandenstart.
 """
 how = [
-  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 132, y = 96 } }
 note = [ { at = { page = "1", x = 132, y = 96 }, text = "Second button", text_nl = "Tweede knop" } ]
@@ -104,10 +104,10 @@ text_nl = """
 De laatste ring is de spoel. Je eindigt met -F1, -S1, -S2 en -K1 en geen draden.
 """
 how = [
-  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 168, y = 152 } }
 note = [ { at = { page = "1", x = 168, y = 152 }, text = "Coil", text_nl = "Spoel" } ]
@@ -127,12 +127,12 @@ De snelste draad heeft geen gereedschap nodig: druk op een pen en sleep naar de 
 how = [
   "Press the mouse button on the lower pin of the breaker **-F1**.",
   "Drag to the upper pin of the left push button **-S1** and release on the pin.",
-  "A wire joins them and the pins are now on one potential.",
+  "A wire joins them: the two pins now carry the same voltage.",
 ]
 how_nl = [
   "Druk de muisknop in op de onderste pen van de automaat **-F1**.",
   "Sleep naar de bovenste pen van de linker drukknop **-S1** en laat los op de pen.",
-  "Een draad verbindt ze en de pennen liggen nu op één potentiaal.",
+  "Een draad verbindt ze en de twee pennen voeren nu dezelfde spanning.",
 ]
 point = { at = { device = "-F1", pin = "2" } }
 note = [ { at = { device = "-S1", pin = "13" }, text = "Release here", text_nl = "Laat hier los" } ]
@@ -151,11 +151,11 @@ Voor langere trajecten klik je langs de draad. Het chipje Shape onderaan het bla
 """
 how = [
   "Press {key:tool.connect}. The rail lights {ui:dock.connect}.",
-  "Look at the Shape chip in the bar at the bottom of the sheet. If it says Lines, press {key:wire.mode} once: the chip must say Corners before you go on.",
+  "Look at the Shape chip in the bar at the bottom of the sheet. If it says Lines, press {key:wire.mode} once: the chip must say Corners before you go on. If the bar is missing, press {key:edit.escape} and {key:tool.connect} again.",
 ]
 how_nl = [
   "Druk op {key:tool.connect}. De balk verlicht {ui:dock.connect}.",
-  "Kijk naar het chipje Shape in de balk onderaan het blad. Staat daar Lines, druk dan één keer op {key:wire.mode}: het chipje moet Corners zeggen voor je verdergaat.",
+  "Kijk naar het chipje Shape in de balk onderaan het blad. Staat daar Lines, druk dan één keer op {key:wire.mode}: het chipje moet Corners zeggen voor je verdergaat. Ontbreekt de balk, druk dan op {key:edit.escape} en nog eens op {key:tool.connect}.",
 ]
 point = { ui = "dock.corners" }
 expect = { all = [ { tool = "wire" }, { wiring_mode = "corners" } ] }
@@ -236,9 +236,9 @@ id = "compare"
 title = "Which suits your hand?"
 title_nl = "Wat past bij jouw hand?"
 text = """
-Three wires, three ways. A drag is fastest when pins can see each other. Corners saves clicks on longer runs. Lines gives exact control. {key:wire.mode} switches between them at any moment, even halfway along a wire.
+Three wires, three ways. A drag is fastest when pins can see each other. Corners saves clicks on longer runs. Lines gives exact control. {key:wire.mode} switches between them at any moment, even halfway along a wire. Press {key:edit.escape} to leave the wire tool.
 """
 text_nl = """
-Drie draden, drie manieren. Slepen is het snelst als pennen elkaar zien. Corners bespaart klikken op langere trajecten. Lines geeft exacte controle. {key:wire.mode} wisselt op elk moment, ook halverwege een draad.
+Drie draden, drie manieren. Slepen is het snelst als pennen elkaar zien. Corners bespaart klikken op langere trajecten. Lines geeft exacte controle. {key:wire.mode} wisselt op elk moment, ook halverwege een draad. Druk op {key:edit.escape} om het draadgereedschap te verlaten.
 """
 pause = true

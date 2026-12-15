@@ -26,7 +26,7 @@ You have read this starter: power on **Main circuit**, control on **Control circ
 text_nl = """
 Je hebt deze starter gelezen: vermogen op **Main circuit**, besturing op **Control circuit**, verbonden door de contactor **-K1**. Met de live-weergave bedien je hem als een proefopstelling, om te zien dat hij doet wat je las. De tekening zelf verandert nooit.
 """
-point = { area = { page = "Main circuit", x = 30, y = 14, w = 40, h = 110 } }
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 pause = true
 
 [[step]]
@@ -64,15 +64,17 @@ text = """
 The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing.
 """
 text_nl = """
-De installatie is in rust. De automaten staan aan en de stopknop, een verbreekcontact, is gesloten. De startknop is open, dus de spoel krijgt niets.
+De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets.
 """
 how = [
   "Read the status line at the bottom of the window.",
   "A round badge sits on every switch: empty is open, green is closed.",
+  "The other buttons on the card, such as Details and Controller, are for later lessons.",
 ]
 how_nl = [
   "Lees de statusregel onderaan het venster.",
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
+  "De andere knoppen op de kaart, zoals Details en Controller, zijn voor latere lessen.",
 ]
 pause = true
 manual = "A reading step: the learner looks at the rest state; nothing to check."
@@ -114,17 +116,19 @@ Het sluiten van de startknop **-S1** voedt de spoel. De spoel trekt de contactor
 how = [
   "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** turns green. The card says **-K1** pulled in and the motor runs.",
+  "Now let go of the mouse button. The step moves on when you have let go.",
 ]
 how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** wordt groen. De kaart zegt dat **-K1** is aangetrokken en de motor draait.",
+  "Laat nu de muisknop los. De stap gaat verder als je hebt losgelaten.",
 ]
 demo = [
   { move = { at = { device = "-S1" } } },
   { click = true },
 ]
 point = { at = { device = "-S1" } }
-expect = { coil_on = "-K1" }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]
@@ -154,10 +158,10 @@ id = "press-stop"
 title = "Press stop"
 title_nl = "Druk op stop"
 text = """
-Only one thing can drop the coil now: opening the circuit. The stop button **-S0** is a break contact, and pressing it opens the branch.
+Only one thing can drop the coil now: opening the circuit. The stop button **-S0** is closed at rest, and pressing it opens the circuit.
 """
 text_nl = """
-Nu kan nog maar één ding de spoel laten loslaten: het circuit openen. De stopknop **-S0** is een verbreekcontact en indrukken opent de tak.
+Nu kan nog maar één ding de spoel laten loslaten: het circuit openen. De stopknop **-S0** is in rust gesloten en indrukken opent het circuit.
 """
 how = [
   "Press and hold the mouse button on the round badge of the stop button **-S0**; a push button springs back when you let go.",
@@ -180,11 +184,11 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can switch the live view on, read a plant at rest, start and stop a motor, and say why the coil keeps itself on. Press {key:sim.live} to switch the live view off again; the drawing is exactly as it was.
+You can switch the live view on, read a plant at rest, start and stop a motor, and say why the coil keeps itself on. Press {key:sim.live} to switch the live view off again and close the card; the drawing is exactly as it was.
 Next: predict what a change will do, then test it.
 """
 text_nl = """
-Je kunt de live-weergave aanzetten, een installatie in rust lezen, een motor starten en stoppen en zeggen waarom de spoel zichzelf aan houdt. Druk op {key:sim.live} om de live-weergave weer uit te zetten; de tekening is precies zoals hij was.
+Je kunt de live-weergave aanzetten, een installatie in rust lezen, een motor starten en stoppen en zeggen waarom de spoel zichzelf aan houdt. Druk op {key:sim.live} om de live-weergave weer uit te zetten en sluit de kaart; de tekening is precies zoals hij was.
 Hierna: voorspel wat een wijziging doet en test het dan.
 """
 pause = true

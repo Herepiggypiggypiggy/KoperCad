@@ -16,7 +16,7 @@ key shift+l
 wait 20
 shot 02-live-on
 check_layout
-click_sheet 40 112
+click_sheet 40 136
 wait 20
 shot 03-running
 check_layout
@@ -27,14 +27,14 @@ click_text "Next"
 wait 20
 shot 05-restart
 check_layout
-click_sheet 40 112
+click_sheet 40 136
 wait 15
 shot 06-restart-pressed
 click_text "Next"
 wait 20
 shot 07-find
 check_layout
-click_sheet 31 144
+click_sheet 31 168
 wait 20
 shot 08-selected
 check_layout
@@ -52,7 +52,7 @@ click_text "Repair"
 wait 20
 shot 10-repaired
 check_layout
-click_sheet 40 112
+click_sheet 40 136
 wait 20
 shot 11-verified
 check_layout

@@ -39,4 +39,6 @@ first-predict = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_pre
 first-fault = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_fault_names_the_pin_the_planted_defect_opens"]
 first-overload = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_overload_names_the_relay_and_buttons_the_example_has"]
 first-copy = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_copy_leaves_two_coils_k1_and_k2"]
+first-cable = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_cable_names_the_cable_the_example_has"]
+first-strip = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_strip_names_the_strip_the_example_has"]
 first-control = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_control_draws_the_stop_start_coil_and_a_supply"]

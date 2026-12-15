@@ -4,8 +4,8 @@ version = 1
 status = "ready"
 title = "First parts: a breaker, a button and a coil"
 title_nl = "Eerste onderdelen: een automaat, een knop en een spoel"
-summary = "Start from an empty page and draw a control branch by asking for each part by name."
-summary_nl = "Begin op een lege pagina en teken een stuurstroomtak door elk onderdeel bij naam te vragen."
+summary = "Start from an empty page and draw a control circuit by asking for each part by name."
+summary_nl = "Begin op een lege pagina en teken een stuurcircuit door elk onderdeel bij naam te vragen."
 track = "start"
 order = 11
 level = "beginner"
@@ -23,12 +23,14 @@ id = "intro"
 title = "What you will have in six minutes"
 title_nl = "Wat je over zes minuten hebt"
 text = """
-An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. This is the control branch of almost every motor starter.
+An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. This is the control circuit of almost every motor starter.
 You will not hunt through menus. You ask for each part by name, and the program numbers it for you.
+A step moves on by itself when you have done it. A step that only asks you to look has a Next button.
 """
 text_nl = """
-Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Dit is de stuurstroomtak van bijna elke motorstarter.
+Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Dit is het stuurcircuit van bijna elke motorstarter.
 Je zoekt niet door menu's. Je vraagt elk onderdeel bij naam en het programma nummert het voor je.
+Een stap gaat vanzelf verder als je hem gedaan hebt. Een stap waarin je alleen kijkt heeft een knop Next.
 """
 point = { area = { page = "1", x = 80, y = 44, w = 40, h = 100 } }
 pause = true
@@ -133,10 +135,10 @@ id = "name-coil"
 title = "Place the relay coil under the button"
 title_nl = "Plaats de relaisspoel onder de knop"
 text = """
-The coil is the part that does the work: when current flows through it, the relay switches. It closes the branch.
+The coil is the part that does the work: when current flows through it, the relay switches. It closes the circuit.
 """
 text_nl = """
-De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais. Hij sluit de tak af.
+De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais. Hij sluit het circuit.
 """
 how = [
   "Tap {key:tool.place}, type **coil** and press Enter.",
@@ -204,11 +206,11 @@ Je kunt een onderdeel ook kiezen door op zijn kaart te klikken, zonder naam. Het
 """
 how = [
   "Tap {key:tool.place} and click the card “Push button, make contact”.",
-  "Click on the empty page to the right of the column, then press {key:edit.escape}.",
+  "Click on the empty page to the right of the column, then press {key:edit.escape} to put it down.",
 ]
 how_nl = [
   "Tik op {key:tool.place} en klik op de kaart “Push button, make contact”.",
-  "Klik op de lege pagina rechts van de kolom en druk dan op {key:edit.escape}.",
+  "Klik op de lege pagina rechts van de kolom en druk dan op {key:edit.escape} om hem los te laten.",
 ]
 demo = [
   { press = "tool.place" },
@@ -252,10 +254,10 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field, turn it before it lands and undo a try.
-Next: draw wires yourself, and choose how they bend.
+Next: draw wires yourself, and choose how they bend. If you want to compare, the button Open finished version on this card shows the finished drawing.
 """
 text_nl = """
-Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, er een op het wiel vinden door de toets vast te houden, het draaien voor het landt en een poging ongedaan maken.
+Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, de bibliotheek onder het naamveld doorbladeren, een onderdeel draaien voor het landt en een poging ongedaan maken.
 Hierna: zelf draden tekenen en kiezen hoe ze buigen.
 """
 pause = true
