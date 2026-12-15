@@ -343,27 +343,91 @@ pub fn wires_with(
         &width,
         &novo_routing::model::duct_bands(project, id),
     );
+    let plate = project
+        .get::<novo_core::Structure>(id)
+        .and_then(|s| s.plate);
+    let body = shell(project, id).body;
     plan.routes
         .iter()
-        .map(|r| WireInput {
-            id: r.job,
-            kind: match r.kind {
-                Kind::Ducted => WireKind::Ducted,
-                Kind::FreeAir => WireKind::FreeAir,
-            },
-            points: {
+        .map(|r| {
+            let mut points: Vec<(f64, f64)> = {
                 let pts: Vec<(f64, f64)> = r.points.iter().map(|p| (p.x, p.y)).collect();
                 if r.kind == Kind::FreeAir {
                     pts
                 } else {
                     novo_routing::look::shifted(&pts, r.job, &shifts)
                 }
-            },
-            ducts: r.ducts.clone(),
-            diameter_mm: drawn.get(&r.job).copied().flatten(),
-            colour: wire_colour_in(project, &netlist, WireId::from(r.job)),
+            };
+            let mut heights: Vec<f64> =
+                if r.points3.len() == r.points.len() && points.len() == r.points.len() {
+                    r.points3.iter().map(|p| p.z).collect()
+                } else {
+                    Vec::new()
+                };
+            // A cable that leaves by an entry goes on to the gland in the wall, not into the air at
+            // the plate's edge.
+            if routed.entry_legs.contains_key(&r.job)
+                && let (Some(plate), Some(body)) = (plate, body)
+                && let Some(end) = [points.first().copied(), points.last().copied()]
+                    .into_iter()
+                    .flatten()
+                    .find(|p| at_edge(&plate, *p))
+            {
+                let gap = |room: f64, plate_side: f64| {
+                    ((room - 2.0 * body.wall - plate_side) / 2.0).max(0.0)
+                };
+                let (dx, dy) = if (end.1 - plate.height).abs() < 0.5 {
+                    (0.0, gap(body.height, plate.height))
+                } else if end.1.abs() < 0.5 {
+                    (0.0, -gap(body.height, plate.height))
+                } else if end.0.abs() < 0.5 {
+                    (-gap(body.width, plate.width), 0.0)
+                } else {
+                    (gap(body.width, plate.width), 0.0)
+                };
+                if (dx, dy) != (0.0, 0.0) {
+                    let at_start = points.first().copied() == Some(end);
+                    let z = if at_start {
+                        heights.first().copied()
+                    } else {
+                        heights.last().copied()
+                    };
+                    let far = (end.0 + dx, end.1 + dy);
+                    if at_start {
+                        points.insert(0, far);
+                        if let Some(z) = z {
+                            heights.insert(0, z);
+                        }
+                    } else {
+                        points.push(far);
+                        if let Some(z) = z {
+                            heights.push(z);
+                        }
+                    }
+                }
+            }
+            WireInput {
+                id: r.job,
+                kind: match r.kind {
+                    Kind::Ducted => WireKind::Ducted,
+                    Kind::FreeAir => WireKind::FreeAir,
+                },
+                points,
+                heights,
+                ducts: r.ducts.clone(),
+                diameter_mm: drawn.get(&r.job).copied().flatten(),
+                colour: wire_colour_in(project, &netlist, WireId::from(r.job)),
+            }
         })
         .collect()
+}
+
+/// Whether a plate point lies on the plate's edge.
+fn at_edge(plate: &novo_core::MountingPlate, p: (f64, f64)) -> bool {
+    p.0.abs() < 0.5
+        || p.1.abs() < 0.5
+        || (p.0 - plate.width).abs() < 0.5
+        || (p.1 - plate.height).abs() < 0.5
 }
 
 /// The builder options of an enclosure: its own shell, and its routed wires

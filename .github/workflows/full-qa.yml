@@ -61,7 +61,7 @@ jobs:
           {
             echo "### Full QA, shard ${{ matrix.shard }} of 6, commit $GITHUB_SHA"
             [ -f "$d/summary.md" ] && cat "$d/summary.md"
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"   # also in the job log, which the API serves without the artifact host
       - name: Shard evidence (artifact, not committed)
         if: always()
         uses: actions/upload-artifact@v4
