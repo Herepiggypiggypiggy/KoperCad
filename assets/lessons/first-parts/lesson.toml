@@ -169,62 +169,58 @@ id = "open-panel"
 title = "Browse the library when you do not know the name"
 title_nl = "Blader door de bibliotheek als je de naam niet weet"
 text = """
-Under the name field sits the library: groups on the left, your recent parts and favourites on top, each favourite with a digit. One look shows what exists, and the part you pick lands on your pointer.
+Under the name field sits the library: your recent parts and favourites on top, groups on the left. One look shows what exists.
 """
 text_nl = """
-Onder het naamveld staat de bibliotheek: groepen links, je recente onderdelen en favorieten bovenaan, elk favoriet met een cijfer. Eén blik laat zien wat er is, en het onderdeel dat je kiest komt aan je aanwijzer.
+Onder het naamveld staat de bibliotheek: je recente onderdelen en favorieten bovenaan, groepen links. Eén blik laat zien wat er is.
 """
 how = [
   "Tap {key:tool.place}. The name field opens with the library under it.",
-  "Look at the cards in the **Recent** and **Favourites** rows: each has a digit in its corner. Find the card “Push button, make contact”.",
-  "Press {key:edit.escape} to close the library again.",
+  "Find the card “Push button, make contact”, then press {key:edit.escape} and {ui:build_order.next}.",
 ]
 how_nl = [
   "Tik op {key:tool.place}. Het naamveld opent met de bibliotheek eronder.",
-  "Kijk naar de kaarten in de rijen **Recent** en **Favourites**: elke kaart heeft een cijfer in de hoek. Zoek de kaart “Push button, make contact”.",
-  "Druk op {key:edit.escape} om de bibliotheek weer te sluiten.",
+  "Zoek de kaart “Push button, make contact”, druk dan op {key:edit.escape} en {ui:build_order.next}.",
 ]
 demo = [
   { press = "tool.place" },
-  { say = "Each favourite has a digit in its corner.", say_nl = "Elk favoriet heeft een cijfer in de hoek." },
+  { say = "The library shows what exists.", say_nl = "De bibliotheek toont wat er is." },
   { wait = 0.8 },
   { press = "edit.escape" },
 ]
 point = { ui = "dock.place" }
-expect = { signal = "place_opened" }
-solve = [ { command = "tool.place" }, { key = "Escape" } ]
+pause = true
+manual = "A looking step: the learner reads the library and presses Next."
 
 [[step]]
 id = "spare-button"
-title = "Pick a spare button by its digit"
-title_nl = "Kies een reserveknop met zijn cijfer"
+title = "Pick a spare button from the library"
+title_nl = "Kies een reserveknop uit de bibliotheek"
 text = """
-A digit is the quickest pick of all: tap the place key, press the digit. Which digit is which depends on your favourites, so read it off the card you found.
+You can also pick a part by clicking its card, no name needed. The part lands on your pointer.
 """
 text_nl = """
-Een cijfer is de snelste keuze: tik op de plaatstoets, druk op het cijfer. Welk cijfer bij welk onderdeel hoort hangt af van je favorieten, dus lees het af van de kaart die je vond.
+Je kunt een onderdeel ook kiezen door op zijn kaart te klikken, zonder naam. Het onderdeel komt aan je aanwijzer.
 """
 how = [
-  "Tap {key:tool.place}, then press the digit in the corner of the card “Push button, make contact”. Read it off the card each time, as the order of the cards changes. The button hangs on your pointer.",
-  "Press {key:edit.rotate} to turn it a quarter, if you like.",
-  "Click on the empty page to the right of the branch, then press {key:edit.escape}.",
+  "Tap {key:tool.place} and click the card “Push button, make contact”.",
+  "Click on the empty page to the right of the column, then press {key:edit.escape}.",
 ]
 how_nl = [
-  "Tik op {key:tool.place} en druk dan op het cijfer in de hoek van de kaart “Push button, make contact”. Lees het elke keer van de kaart af, want de volgorde van de kaarten verandert. De knop hangt aan je aanwijzer.",
-  "Druk op {key:edit.rotate} om hem een kwartslag te draaien, als je wilt.",
-  "Klik op de lege pagina rechts van de tak en druk dan op {key:edit.escape}.",
+  "Tik op {key:tool.place} en klik op de kaart “Push button, make contact”.",
+  "Klik op de lege pagina rechts van de kolom en druk dan op {key:edit.escape}.",
 ]
 demo = [
   { press = "tool.place" },
-  { type = "8" },
-  { press = "edit.rotate" },
+  { type = "pb" },
+  { key = "Enter" },
   { move = { at = { page = "1", x = 160, y = 92 } } },
   { click = true },
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 160, y = 92 } }
 expect = { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }
-solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 160, y = 92, turns = 1 } } ]
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 160, y = 92 } } ]
 
 [[step]]
 id = "undo-spare"

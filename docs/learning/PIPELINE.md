@@ -266,6 +266,12 @@ lesson thread are added here by the Lead lesson thread; ask it, do not edit in p
 | W16 | After editing a lesson run `touch crates/novo-app/build.rs` and rebuild: the embedded copy beats `KOPERCAD_LESSONS`. Walk with fresh `--out` folders, at 1366x768 and 1920x1080. | Stale builds hid fixes |
 | W17 | The sample project is clean: axis-aligned wires, no overlapping labels, the drawing fills the sheet at lesson zoom. Wrong geometry in an example is fixed in `novo-examples`, not worked around in text. | Starter example has diagonal holding-contact wires and a slanted PE core (open) |
 | W18 | Course placement: a lesson sits in the course its content belongs to (`CURRICULUM.md` s3), and in `paths.toml`. | Lessons 5 to 8 are in LEA-101 but belong to LEA-106, LEA-108 and LEA-103 (open) |
+| W19 | "Do it for me" and the replay must leave the same names the text quotes, also after a partial manual try (feeds L1 to L3, not L2 to L4 and a stray L1). | Lesson 3 walk |
+| W20 | The card shows one action's worth of text: the step `text` is about three lines (about 200 characters), each `how` line one or two lines. Reading-only steps (intro, done) may be longer but stay under 400. | Walk batches 1 and 2 |
+| W21 | A step that places several parts is split, one part per step, each with its own ring and a one-word label; a lesson that would pass 12 steps is split into two lessons or drops its intro (the first action step carries the recap). | Lessons 2, 3, 8 |
+| W22 | A "looking" step (browse the library, open a list) is a reading step: `pause = true` and a `manual` reason, never an `expect` that holds when the panel opens. The scorecard column `checks` still counts it as partial until the scorecard treats `pause` plus `manual` as done (open for the scorecard owner). | Lesson 1 step 6, lesson 4 step 5 |
+| W23 | A lesson that does not change the drawing (live, predict, read) has no `finished`; the scorecard shows `missing` until it learns an n/a for them (open for the scorecard owner). | Lessons 4 to 7 |
+| W24 | Course placement lives in `paths.toml` (one path per CURRICULUM course code, listed in course order after the paths its `needs` come from) and `programmes.toml` names the path. | Lessons 1 to 8 now in LEA-101, 102, 103, 106, 108 |
 
 ### 10.2 Checks that should exist (status)
 
@@ -286,3 +292,20 @@ lesson thread are added here by the Lead lesson thread; ask it, do not edit in p
 Before writing: read W1 to W18 and the column table in section 1. While walking: note each finding as a
 new rule or as a case of an existing one, and send it to the Lead lesson thread. After a fix: name the
 rule (W-number) in the commit and in the PR text, and update the status column of 10.2.
+
+### 10.4 Walk thread's R1 to R10 (09:12Z proposal) mapped to the rules
+
+| Proposed | Rule here |
+| --- | --- |
+| R1 Rings | W3 and W21 (count, numbering, labels agree with the text and the `solve`) |
+| R2 Pointer wording | W4 |
+| R3 Geometry | W7 |
+| R4 Names | W6 and W19 |
+| R5 Honest ticks | W5 and W22 |
+| R6 Picker digits | W11 (never a digit; use the name or click the card) |
+| R7 Sample project | W17 |
+| R8 Done card | W13 |
+| R9 No spoilers | W10 |
+| R10 Esc side effects | W12; the Esc-opens-the-Inspector side effect is an app finding (the Learn card must not move), sent to the app side |
+
+Ask for a fix by citing the W-number; new findings get the next number.

@@ -9,11 +9,7 @@ wait 6
 key Enter
 wait 60
 wait 20
-shot 01-intro
-check_layout
-click_text "Next"
-wait 20
-shot 02-column
+shot 01-breaker
 check_layout
 key q
 wait 12

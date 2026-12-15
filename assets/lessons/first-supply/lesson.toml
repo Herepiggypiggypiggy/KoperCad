@@ -33,42 +33,67 @@ point = { area = { page = "1", x = 60, y = 28, w = 70, h = 110 } }
 pause = true
 
 [[step]]
-id = "power-parts"
-title = "Place breaker, contactor and motor in a column"
-title_nl = "Plaats automaat, contactor en motor onder elkaar"
+id = "place-breaker"
+title = "Place the breaker"
+title_nl = "Plaats de automaat"
 text = """
-Three names, three clicks, all in one column. Facing pins are wired for you, three poles at a time, and each part takes the next free tag of its kind.
+The power side of a motor starter is three parts in one column. First the breaker. Each part takes the next free tag of its kind.
 """
 text_nl = """
-Drie namen, drie klikken, allemaal in één kolom. Pennen die naar elkaar wijzen worden voor je bedraad, drie polen tegelijk, en elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
+De vermogenskant van een motorstarter is drie onderdelen in een kolom. Eerst de automaat. Elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
 """
 how = [
-  "Tap {key:tool.place}, type **mcb3**, press Enter and click at ring 1.",
-  "Tap {key:tool.place}, type **km3** (the contactor's main contacts), press Enter and click at ring 2.",
-  "Tap {key:tool.place}, type **m3** (the motor), press Enter and click at ring 3. Press {key:edit.escape} when done.",
+  "Tap {key:tool.place}, type **mcb3**, press Enter, click on the ring and press {key:edit.escape}.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter en klik op ring 1.",
-  "Tik op {key:tool.place}, typ **km3** (de hoofdcontacten van de contactor), druk op Enter en klik op ring 2.",
-  "Tik op {key:tool.place}, typ **m3** (de motor), druk op Enter en klik op ring 3. Druk op {key:edit.escape} als je klaar bent.",
+  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
 ]
 point = { at = { page = "1", x = 80, y = 52 } }
-note = [
-  { at = { page = "1", x = 80, y = 52 }, text = "1 breaker", text_nl = "1 automaat" },
-  { at = { page = "1", x = 80, y = 84 }, text = "2 contactor", text_nl = "2 contactor" },
-  { at = { page = "1", x = 80, y = 116 }, text = "3 motor", text_nl = "3 motor" },
+note = [ { at = { page = "1", x = 80, y = 52 }, text = "Breaker", text_nl = "Automaat" } ]
+expect = { device = { symbol = "iec/protection/mcb_3p" } }
+solve = [ { place = { symbol = "iec/protection/mcb_3p", page = "1", x = 80, y = 52 } } ]
+
+[[step]]
+id = "place-contactor"
+title = "Place the contactor"
+title_nl = "Plaats de contactor"
+text = """
+Next the contactor, which switches the motor. Pins that face each other are wired for you, three poles at a time.
+"""
+text_nl = """
+Dan de contactor, die de motor schakelt. Pennen die naar elkaar wijzen worden voor je bedraad, drie polen tegelijk.
+"""
+how = [
+  "Tap {key:tool.place}, type **km3**, press Enter, click on the ring and press {key:edit.escape}. The contactor's main contacts.",
 ]
-expect = { all = [
-  { device = { symbol = "iec/protection/mcb_3p" } },
-  { device = { symbol = "iec/contactors/main_3p" } },
-  { device = { symbol = "iec/motors/motor_3ph" } },
-  { count = { kind = "wire", page = "1", at_least = 6 } },
-] }
-solve = [
-  { place = { symbol = "iec/protection/mcb_3p", page = "1", x = 80, y = 52 } },
-  { place = { symbol = "iec/contactors/main_3p", page = "1", x = 80, y = 84 } },
-  { place = { symbol = "iec/motors/motor_3ph", page = "1", x = 80, y = 116 } },
+how_nl = [
+  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de ring en druk op {key:edit.escape}. De hoofdcontacten van de contactor.",
 ]
+point = { at = { page = "1", x = 80, y = 84 } }
+note = [ { at = { page = "1", x = 80, y = 84 }, text = "Contactor", text_nl = "Contactor" } ]
+expect = { device = { symbol = "iec/contactors/main_3p" } }
+solve = [ { place = { symbol = "iec/contactors/main_3p", page = "1", x = 80, y = 84 } } ]
+
+[[step]]
+id = "place-motor"
+title = "Place the motor"
+title_nl = "Plaats de motor"
+text = """
+Last the motor. Now the column is wired from breaker to motor, six wires in all.
+"""
+text_nl = """
+Als laatste de motor. Nu is de kolom van automaat tot motor bedraad, zes draden in totaal.
+"""
+how = [
+  "Tap {key:tool.place}, type **m3**, press Enter, click on the ring and press {key:edit.escape}.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **m3**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+]
+point = { at = { page = "1", x = 80, y = 116 } }
+note = [ { at = { page = "1", x = 80, y = 116 }, text = "Motor", text_nl = "Motor" } ]
+expect = { all = [ { device = { symbol = "iec/motors/motor_3ph" } }, { count = { kind = "wire", page = "1", at_least = 6 } } ] }
+solve = [ { place = { symbol = "iec/motors/motor_3ph", page = "1", x = 80, y = 116 } } ]
 
 [[step]]
 id = "feed-by-name"

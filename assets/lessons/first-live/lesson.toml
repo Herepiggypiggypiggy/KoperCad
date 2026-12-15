@@ -61,10 +61,10 @@ id = "at-rest"
 title = "A plant at rest"
 title_nl = "Een installatie in rust"
 text = """
-The status line at the bottom says it: the plant is at rest. The breakers are on and the stop button, which is a break contact, is closed. The start button is open, so the coil gets nothing and the motor does not run.
+The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing.
 """
 text_nl = """
-De statusregel onderaan zegt het: de installatie is in rust. De automaten staan aan en de stopknop, een verbreekcontact, is gesloten. De startknop is open, dus de spoel krijgt niets en de motor draait niet.
+De installatie is in rust. De automaten staan aan en de stopknop, een verbreekcontact, is gesloten. De startknop is open, dus de spoel krijgt niets.
 """
 how = [
   "Read the status line at the bottom of the window.",
@@ -132,10 +132,10 @@ id = "let-go"
 title = "It holds itself"
 title_nl = "Hij houdt zichzelf vast"
 text = """
-A start button springs back when you let go, and so did this one: its badge is empty again. The coil stays on, because the contact of **-K1** beside the start button closed and now feeds the coil itself. That is the {tip:self-hold}.
+The start button sprang back: its badge is empty again. The coil stays on, because the contact of **-K1** beside it closed and feeds the coil itself. That is the {tip:self-hold}.
 """
 text_nl = """
-Een startknop veert terug als je loslaat, en deze ook: zijn knop is weer leeg. De spoel blijft aan, omdat het contact van **-K1** naast de startknop is gesloten en de spoel nu zelf voedt. Dat is de {tip:self-hold}.
+De startknop veerde terug: zijn knop is weer leeg. De spoel blijft aan, omdat het contact van **-K1** ernaast is gesloten en de spoel zelf voedt. Dat is de {tip:self-hold}.
 """
 how = [
   "Look at the start button: empty again, as the real one would be.",

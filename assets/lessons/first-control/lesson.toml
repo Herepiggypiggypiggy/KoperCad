@@ -9,62 +9,97 @@ summary_nl = "Teken het stuurcircuit van de starter vanaf niets: stop, start, sp
 track = "start"
 order = 18
 level = "beginner"
-minutes = 10
+minutes = 12
 topics = ["control circuit", "self-hold", "wiring", "lead"]
 needs = ["first-fault"]
 next = ["motor-starter"]
 project = "@blank"
+finished = "finished.json"
 page = "1"
 
 [[step]]
-id = "intro"
-title = "The circuit you have been pressing"
-title_nl = "Het circuit waar je op drukte"
+id = "place-breaker"
+title = "Draw the starter circuit: the breaker"
+title_nl = "Teken het startercircuit: de automaat"
 text = """
-You pressed start, watched the coil hold itself in, and found a loose conductor. Now you draw that circuit yourself on an empty page: a breaker, a stop button, a start button, the coil **-K1**, and a contact of the same contactor beside the start button. Tags are handed out in order, so here stop is **-S1** and start is **-S2**; the example counted from 0.
+Now draw the circuit you just held in, on an empty page, one part at a time. First the breaker. Tags come in order: stop will be -S1, start -S2.
 """
 text_nl = """
-Je drukte op start, zag de spoel zichzelf vasthouden en vond een losse geleider in het voorbeeld. Nu teken je dat circuit zelf op een lege pagina: een automaat, een stopknop, een startknop en de spoel **-K1**, en daarnaast een contact van dezelfde contactor naast de startknop. De tags worden op volgorde uitgedeeld, dus hier wordt de stopknop **-S1** en de startknop **-S2**; het voorbeeld telde vanaf 0.
-"""
-point = { area = { page = "1", x = 50, y = 30, w = 100, h = 130 } }
-pause = true
-
-[[step]]
-id = "column"
-title = "Four parts in a column"
-title_nl = "Vier onderdelen in een kolom"
-text = """
-Place them straight under each other: the ring marks the breaker, and the notes label the stop button, the start button and the coil. Facing pins are wired for you, so the column comes out already joined.
-"""
-text_nl = """
-Plaats ze recht onder elkaar: de ring markeert de automaat en de labels tonen de stopknop, de startknop en de spoel. Pennen die naar elkaar wijzen worden voor je bedraad, dus de kolom komt al verbonden uit.
+Teken nu het circuit dat je net vasthield, op een lege pagina, een onderdeel per keer. Eerst de automaat. Tags komen op volgorde: stop wordt -S1, start -S2.
 """
 how = [
-  "Place **mcb**, then **pbnc** (the stop button), then **pb** (the start button), then **coil**, each a step below the last. Tap {key:tool.place}, type the name, press Enter, click, and press {key:edit.escape} each time.",
-  "You end with **-F1**, **-S1**, **-S2** and **-K1**, joined in a row.",
+  "Tap {key:tool.place}, type **mcb**, press Enter, click on the ring and press {key:edit.escape}.",
 ]
 how_nl = [
-  "Plaats **mcb**, dan **pbnc** (de stopknop), dan **pb** (de startknop), dan **coil**, elk een stap onder de vorige. Tik op {key:tool.place}, typ de naam, druk op Enter, klik en druk elke keer op {key:edit.escape}.",
-  "Je eindigt met **-F1**, **-S1**, **-S2** en **-K1**, in een rij verbonden.",
+  "Tik op {key:tool.place}, typ **mcb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
 ]
 point = { at = { page = "1", x = 80, y = 40 } }
-note = [
-  { at = { page = "1", x = 80, y = 72 }, text = "Stop", text_nl = "Stop" },
-  { at = { page = "1", x = 80, y = 104 }, text = "Start", text_nl = "Start" },
-  { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" },
+note = [ { at = { page = "1", x = 80, y = 40 }, text = "Breaker", text_nl = "Automaat" } ]
+expect = { device = { symbol = "iec/protection/mcb_1p" } }
+solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 80, y = 40 } } ]
+
+[[step]]
+id = "place-stop"
+title = "Place the stop button"
+title_nl = "Plaats de stopknop"
+text = """
+The stop button opens the circuit when pressed, so it is a break contact. Facing pins are wired for you.
+"""
+text_nl = """
+De stopknop onderbreekt het circuit als je hem indrukt, dus het is een verbreekcontact. Pennen die naar elkaar wijzen worden voor je bedraad.
+"""
+how = [
+  "Tap {key:tool.place}, type **pbnc**, press Enter, click on the ring and press {key:edit.escape}.",
 ]
-expect = { all = [
-  { device = { symbol = "iec/protection/mcb_1p" } },
-  { device = { symbol = "iec/operators/pushbutton_nc" } },
-  { device = { symbol = "iec/operators/pushbutton_no" } },
-  { device = { tag = "-K1", symbol = "iec/coils/relay" } },
-] }
-solve = [
-  { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 80, y = 40 } },
-  { place = { symbol = "iec/operators/pushbutton_nc", page = "1", x = 80, y = 72 } },
-  { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 80, y = 104 } },
-  { place = { symbol = "iec/coils/relay", page = "1", x = 80, y = 136 } },
+how_nl = [
+  "Tik op {key:tool.place}, typ **pbnc**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
 ]
+point = { at = { page = "1", x = 80, y = 72 } }
+note = [ { at = { page = "1", x = 80, y = 72 }, text = "Stop", text_nl = "Stop" } ]
+expect = { device = { symbol = "iec/operators/pushbutton_nc" } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_nc", page = "1", x = 80, y = 72 } } ]
+
+[[step]]
+id = "place-start"
+title = "Place the start button"
+title_nl = "Plaats de startknop"
+text = """
+The start button closes the circuit while pressed, so it is a make contact.
+"""
+text_nl = """
+De startknop sluit het circuit zolang je hem indrukt, dus het is een maakcontact.
+"""
+how = [
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape}.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+]
+point = { at = { page = "1", x = 80, y = 104 } }
+note = [ { at = { page = "1", x = 80, y = 104 }, text = "Start", text_nl = "Start" } ]
+expect = { device = { symbol = "iec/operators/pushbutton_no" } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 80, y = 104 } } ]
+
+[[step]]
+id = "place-coil"
+title = "Place the coil"
+title_nl = "Plaats de spoel"
+text = """
+The coil of the contactor sits at the bottom. It becomes -K1.
+"""
+text_nl = """
+De spoel van de contactor staat onderaan. Hij wordt -K1.
+"""
+how = [
+  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape}.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape}.",
+]
+point = { at = { page = "1", x = 80, y = 136 } }
+note = [ { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" } ]
+expect = { device = { tag = "-K1", symbol = "iec/coils/relay" } }
+solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 80, y = 136 } } ]
 
 [[step]]
 id = "hold-contact"
@@ -122,11 +157,11 @@ Het andere uiteinde gaat waar het onderste uiteinde van de startknop heen gaat: 
 """
 how = [
   "Press on the lower pin (14) of the contact.",
-  "Drag left and let go on the short wire between the start button and the coil. A second dot appears. If a warning says the route would run along another wire, let go on the short wire itself, just above the coil.",
+  "Drag left and let go on the short wire between the start button and the coil. A second dot appears. Let go on the wire itself, just above the coil.",
 ]
 how_nl = [
   "Druk op de onderste pen (14) van het contact.",
-  "Sleep naar links en laat los op de korte draad tussen de startknop en de spoel. Er verschijnt een tweede punt. Zegt een waarschuwing dat de route langs een andere draad loopt, laat dan los op de korte draad zelf, vlak boven de spoel.",
+  "Sleep naar links en laat los op de korte draad tussen de startknop en de spoel. Er verschijnt een tweede punt. Laat los op de draad zelf, vlak boven de spoel.",
 ]
 point = { at = { page = "1", x = 80, y = 128 } }
 expect = { wire = { from = "-K1:14", to = "-K1:A1" } }

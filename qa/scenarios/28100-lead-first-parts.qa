@@ -62,15 +62,15 @@ wait 20
 shot library
 wait 10
 key Escape
+wait 10
+click_text "Next"
 wait 20
 shot 07-spare-button
 check_layout
 key q
-wait 5
-key 8
-wait 5
-key r
-wait 5
+wait 12
+click_text "Push button, make contact"
+wait 8
 click_sheet 160 92
 wait 8
 key Escape
