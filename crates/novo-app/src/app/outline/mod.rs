@@ -1178,7 +1178,10 @@ impl NovoApp {
             RowKind::Page { label, .. } | RowKind::Item { label, .. } => Some(label.clone()),
             RowKind::Generated { .. } | RowKind::Empty => None,
         };
-        if let Some(name) = name {
+        // A row cut by the edge of the scroll area stays unnamed: its full
+        // rectangle would read as overlapping the bar below the panel.
+        let whole = ui.clip_rect().contains_rect(rect);
+        if let Some(name) = name.filter(|_| whole) {
             resp.widget_info(|| {
                 egui::WidgetInfo::selected(
                     egui::WidgetType::Button,
