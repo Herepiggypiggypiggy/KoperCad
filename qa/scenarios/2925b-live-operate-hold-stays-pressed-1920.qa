@@ -20,15 +20,15 @@ wait 20
 # The Drive run window opens over the docked Live card: drag it left, then hold -S1 in the card.
 drag 1519 82 700 300
 wait 20
-mouse_down 1685 177
+hold_text "Hold to press" #1
 wait_s 5
-expect "pressed"
+expect_one "pressed"
 expect "brake open"
 shot held-after-5-s
 # The pointer drifts off the button: the hold stays down until the mouse button comes up.
 move 1685 330
 wait_s 2
-expect "pressed"
+expect_one "pressed"
 expect "brake open"
 shot held-with-pointer-off-the-button
 mouse_up 1685 330

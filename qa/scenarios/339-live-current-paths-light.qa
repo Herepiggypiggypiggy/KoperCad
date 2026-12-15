@@ -21,10 +21,10 @@ try click_text "Go to page 2 Control circuit"
 wait 20
 click_text "Details"
 wait 6
-mouse_down 1130 231
+hold_text "Hold to press" #2
 wait 20
 shot paths-light
 expect "Current paths"
 check_layout
-mouse_up 1130 231
+release
 wait 6

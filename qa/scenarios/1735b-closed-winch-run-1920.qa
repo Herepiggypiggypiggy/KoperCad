@@ -21,14 +21,14 @@ wait 30
 shot before-pressing
 # Radio step 2 (S2): the drive proves its torque, the relay contact in the drawing closes the brake
 # contactor, the brake opens, the hook rises.
-mouse_down 1685 204
+hold_text "Hold to press" #2
 wait 400
 shot torque-proof-and-brake-opens
 wait 700
 expect "running"
 expect_not "brake closed · 0 rpm"
 shot running
-mouse_up 1685 204
+release
 wait 800
 expect "brake closed"
 check_layout

@@ -40,10 +40,10 @@ wait 10
 drag 975 101 445 101
 wait 20
 shot before-travel
-mouse_down 1130 204
+hold_text "Hold to press" #2
 wait 200
 shot bridge-moving
-mouse_up 1130 204
+release
 wait 150
 shot after-stop
 expect "Bridge start"

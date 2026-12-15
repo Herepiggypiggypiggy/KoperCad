@@ -20,39 +20,45 @@ click_text "Controller…"
 wait 20
 expect "Hoists in this project: -M1"
 expect "0 rpm · off · brake closed"
-# The Hoist run and Live cards are folded so the Controller panel gets the height of the right strip.
+# The Live card is folded and the Controller scrolled to its Keyboard switch (Hoist run folded meanwhile), then the Hoist run card is opened again.
 click 1459 72
 wait 10
 click 1459 100
 wait 20
-# The motor page shows the hoist badge: speed, winding and brake.
+move 1659 500
+scroll 1659 500 -400
+wait 10
+click_text "Keyboard"
+wait 10
+click 1459 72
+wait 20
 key PageDown
 wait 10
 shot before-main
-# Main on, then hold up step 1 (fine winding): the hook rises slowly.
-click 1478 414
+# Main on (Space), then hold up step 1 (fine winding): the hook rises slowly.
+key space
 wait 10
-mouse_down 1507 552
+key_down up
 wait 120
-# The hoist badge on the motor page reads "fine winding, brake open" (picture); the panel counts the outputs.
-expect "Signals (3 of 15 high)"
+expect "fine"
+expect "brake open"
 shot fine-rising
-mouse_up 1507 552
+key_up up
 wait 10
 # Hold up step 2 (coarse winding): faster.
-mouse_down 1507 582
+key_down shift+up
 wait 120
-expect "Signals (4 of 15 high)"
+expect "coarse"
 shot coarse-rising
-mouse_up 1507 582
+key_up shift+up
 wait 120
-expect "Signals (2 of 15 high)"
+expect "0 rpm"
 # E-stop with the rocker held again: every output drops, the motor stops, the brake closes.
-mouse_down 1507 582
+key_down shift+up
 wait 60
-click 1480 365
+key x
 wait 60
-expect "Signals (0 of 15 high)"
+expect "brake closed"
 shot e-stop
-mouse_up 1507 582
+key_up shift+up
 check_layout

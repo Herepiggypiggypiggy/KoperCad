@@ -19,7 +19,7 @@ drag 1073 82 500 300
 wait 20
 key Home
 wait 30
-mouse_down 1130 204
+hold_text "Hold to press" #2
 wait 150
 shot magnetising-hook-on-the-floor
 wait 1200
@@ -28,7 +28,7 @@ expect "What the run found"
 expect "left the floor"
 check_layout
 shot load-lifted-with-snatch
-mouse_up 1130 204
+release
 wait 400
 expect "brake closed"
 shot stopped
