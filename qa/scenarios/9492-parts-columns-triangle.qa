@@ -1,6 +1,7 @@
 @title Problem triangles T9: columns that cannot be read show one triangle instead of red sentences
 @sizes 1366x768 1920x1080
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # A list with an unmapped order number column: the mapping step shows a red triangle and the reason sits in its popover.
 open_starter_example
 wait 20
