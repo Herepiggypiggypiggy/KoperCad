@@ -25,6 +25,11 @@ fn company_note_id() -> egui::Id {
     egui::Id::new("project_rules_company_note")
 }
 
+/// Set with a new company file error: the pane scrolls it into view once.
+fn company_scroll_id() -> egui::Id {
+    egui::Id::new("project_rules_company_scroll")
+}
+
 /// File name of the shared company pin templates in the KoperCAD data folder.
 pub const PIN_TEMPLATES_FILE: &str = "pin-templates.toml";
 
@@ -453,7 +458,15 @@ impl NovoApp {
                     flag_asked = super::flags::shell::flag_row(ui, &mine);
                     let note = ui.ctx().data(|d| d.get_temp::<String>(company_note_id()));
                     if let Some(note) = note.filter(|_| !mine.is_empty()) {
-                        ui.label(egui::RichText::new(note).color(p.text_secondary));
+                        let line = ui.label(egui::RichText::new(note).color(p.text_secondary));
+                        // The answer just came in: bring it into view.
+                        if ui
+                            .ctx()
+                            .data_mut(|d| d.remove_temp::<bool>(company_scroll_id()))
+                            == Some(true)
+                        {
+                            line.scroll_to_me(Some(egui::Align::BOTTOM));
+                        }
                     }
                 });
                 super::dialog_ui::done(ui)
@@ -479,7 +492,10 @@ impl NovoApp {
                     );
                 }
                 Err(e) => {
-                    ctx.data_mut(|d| d.insert_temp(company_note_id(), e.clone()));
+                    ctx.data_mut(|d| {
+                        d.insert_temp(company_note_id(), e.clone());
+                        d.insert_temp(company_scroll_id(), true);
+                    });
                     self.control_flag(
                         "project_rules",
                         "company_file",
@@ -499,7 +515,10 @@ impl NovoApp {
                 Ok(()) => self.message(Level::Info, "Saved as the company pin names file"),
                 Err(e) => {
                     let detail = format!("Could not save the file: {e}");
-                    ctx.data_mut(|d| d.insert_temp(company_note_id(), detail.clone()));
+                    ctx.data_mut(|d| {
+                        d.insert_temp(company_note_id(), detail.clone());
+                        d.insert_temp(company_scroll_id(), true);
+                    });
                     self.control_flag(
                         "project_rules",
                         "company_file",
