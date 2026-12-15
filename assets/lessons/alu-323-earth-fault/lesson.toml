@@ -1,0 +1,230 @@
+# ALU-323 Fault scenarios II, lesson 3. A live control conductor touches protective earth.
+# Principle from the project's own summary of IEC 60204-1 9.4.3.1 (an insulation fault must not cause an unintended
+# start; four methods). What the live view shows is stated as what it shows; what a real plant does is reasoning.
+format = 1
+id = "alu-323-earth-fault"
+version = 1
+status = "ready"
+kind = "challenge"
+
+title = "An earth fault in the control circuit"
+title_nl = "Een aardsluiting in het stuurstroomcircuit"
+
+explain = "A conductor of the control circuit, the one between the stop button and the start button, touched protective earth. The live conductor was tied to earth, so the coil never saw voltage and start did nothing. In the live view you see the short and the earth colour spreading over the conductor, but the control breaker stays on: in a real plant it would trip, and that is the point of IEC 60204-1 clause 9.4.3.1, which asks that an insulation fault cannot start the machine or stop it from being stopped. The clause lists four ways to build the control circuit; the example has not said which one it uses, and Check > Standards says so."
+explain_nl = "Een geleider van het stuurstroomcircuit, die tussen de stopknop en de startknop, raakte de beschermingsaarde. De spanningvoerende geleider zat vast aan aarde, dus de spoel kreeg nooit spanning en start deed niets. In de live-weergave zie je de sluiting en de aardkleur die zich over de geleider verspreidt, maar de stuurautomaat blijft aan: in een echte installatie zou hij uitschakelen, en dat is het punt van IEC 60204-1 clausule 9.4.3.1, die vraagt dat een isolatiefout de machine niet kan starten of het stoppen kan verhinderen. De clausule noemt vier manieren om het stuurstroomcircuit te bouwen; het voorbeeld zegt niet welke het gebruikt en Check > Standards zegt dat."
+
+summary = "Start does nothing and a conductor of the control circuit touches earth. Find it, repair it and learn what the standard asks of a control circuit with an insulation fault."
+summary_nl = "Start doet niets en een geleider van het stuurstroomcircuit raakt aarde. Zoek hem, herstel hem en leer wat de norm vraagt van een stuurstroomcircuit met een isolatiefout."
+
+track = "fault-finding"
+order = 120
+level = "advanced"
+minutes = 15
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault", "iec 60204-1"]
+needs = ["alu-323-welded-interlock", "fault-start-dead"]
+next = ["alu-323-nuisance-trip"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You find this fault by trying the circuit and reading the colours of the live view, like a technician with a meter.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen en de kleuren van de live-weergave te lezen, zoals een monteur met een meter.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump will not start since cable work in the control cabinet. The electrician found nothing loose. You will not be told what is wrong or where.
+"""
+text_nl = """
+De pomp start niet sinds kabelwerk in de stuurkast. De elektricien vond niets los. Je hoort niet wat er mis is of waar.
+"""
+plant = [ { defect = "earth_fault", at = "-S1:13" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press start (**-S1**) and watch the coil **-K1**. Then look at the colours of the control conductors.
+"""
+text_nl = """
+Druk op start (**-S1**) en kijk naar de spoel **-K1**. Kijk daarna naar de kleuren van de stuurgeleiders.
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The coil gets no voltage although stop is closed and start is pressed. Decide what kind of fault fits, before you look for the device.
+"""
+text_nl = """
+De spoel krijgt geen spanning terwijl stop gesloten is en start is ingedrukt. Bepaal welk soort fout past, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A live conductor touches protective earth",
+  "The coil winding is open",
+  "A contact is welded closed",
+  "The overload relay has tripped",
+]
+options_nl = [
+  "Een spanningvoerende geleider raakt beschermingsaarde",
+  "De spoelwikkeling is onderbroken",
+  "Een contact is vastgelast",
+  "Het overstroomrelais is uitgeschakeld",
+]
+answer = 0
+why = "The coil and its contacts are fine and no overload has tripped. The live conductor between the stop and start buttons is tied to protective earth, so no voltage is left for the coil."
+why_nl = "De spoel en zijn contacten zijn in orde en geen overstroomrelais is uitgeschakeld. De spanningvoerende geleider tussen de stop- en startknop zit vast aan beschermingsaarde, dus er blijft geen spanning over voor de spoel."
+
+[[step]]
+id = "find"
+title = "Find the device on the shorted conductor"
+title_nl = "Zoek het apparaat aan de kortgesloten geleider"
+text = """
+**Goal:** select a device that sits on the conductor that touches earth: the stop button or the start button.
+"""
+text_nl = """
+**Doel:** selecteer een apparaat dat aan de geleider zit die aarde raakt: de stopknop of de startknop.
+"""
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+hints = [
+  "Follow the live voltage along the control circuit from the supply. Look for the place where it turns into the earth colour.",
+  "The conductor that changed colour runs from the control breaker through the stop button to the start button.",
+  "The earth fault sits at the start button, where the conductor from the stop button arrives. Select -S1.",
+]
+hints_nl = [
+  "Volg de live spanning langs het stuurstroomcircuit vanaf de voeding. Zoek de plek waar ze de aardkleur krijgt.",
+  "De geleider die van kleur veranderde loopt van de stuurautomaat via de stopknop naar de startknop.",
+  "De aardsluiting zit bij de startknop, waar de geleider van de stopknop aankomt. Selecteer -S1.",
+]
+expect = { any = [ { selected = "-S1" }, { selected = "-S0" } ] }
+solve = [ { select = "-S1" } ]
+
+[[step]]
+id = "principle"
+title = "What should a control circuit do now?"
+title_nl = "Wat moet een stuurstroomcircuit nu doen?"
+text = """
+Clause 9.4.3.1 of IEC 60204-1 asks that an insulation fault never starts the machine. In the earthed method the common conductor is earthed and every contact sits on the switched side of the coil. What follows from the earth fault you just found?
+"""
+text_nl = """
+Clausule 9.4.3.1 van IEC 60204-1 vraagt dat een isolatiefout de machine nooit start. In de geaarde methode is de gemeenschappelijke geleider geaard en zit elk contact aan de geschakelde kant van de spoel. Wat volgt uit de aardsluiting die je vond?
+"""
+how = ["Pick the option you think a real plant would show."]
+how_nl = ["Kies de optie waarvan je denkt dat een echte installatie die laat zien."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The live conductor is shorted to earth: the coil stays off and the overcurrent device trips",
+  "The coil pulls in by itself",
+  "Nothing happens: an earth fault is harmless",
+  "The motor runs without a start command",
+]
+options_nl = [
+  "De spanningvoerende geleider is kortgesloten naar aarde: de spoel blijft uit en de overstroombeveiliging schakelt uit",
+  "De spoel trekt uit zichzelf aan",
+  "Er gebeurt niets: een aardsluiting is ongevaarlijk",
+  "De motor draait zonder startcommando",
+]
+answer = 0
+why = "On the switched side an earth fault shorts the live conductor, it cannot energise the coil. That is the design intent of the earthed method. The live view shows the short but does not trip the breaker, so it shows a dead coil and you read the short from the colours."
+why_nl = "Aan de geschakelde kant sluit een aardsluiting de spanningvoerende geleider kort, de spoel kan niet bekrachtigd worden. Dat is het ontwerpdoel van de geaarde methode. De live-weergave toont de sluiting maar schakelt de automaat niet uit, dus je ziet een dode spoel en leest de sluiting uit de kleuren."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. There is one fault.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. Er is een fout.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** press start and let go. The contactor **-K1** must stay pulled in.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De contactor **-K1** moet aangetrokken blijven.
+"""
+how = ["Open the Control circuit page.", "Press and hold the badge on the start button, then let go."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de startknop ingedrukt en laat dan los."]
+hints = ["Press the button as an operator would: hold the badge, then let go."]
+hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "method"
+title = "Where the project states its method"
+title_nl = "Waar het project zijn methode noemt"
+text = """
+The four methods are a) an earthed control circuit, b) an unearthed one with insulation monitoring, c) an earthed centre tap, d) no transformer. The project states its choice in the Electrical inputs window.
+"""
+text_nl = """
+De vier methoden zijn a) een geaard stuurstroomcircuit, b) een ongeaard circuit met isolatiebewaking, c) een geaarde middenaftakking, d) geen transformator. Het project noemt zijn keuze in het venster Electrical inputs.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the control circuit method in the window."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek de methode van het stuurstroomcircuit in het venster."]
+hints = ["The window groups its boxes: Supply, Limits, Distribution and Machine."]
+hints_nl = ["Het venster groepeert zijn vakken: Supply, Limits, Distribution en Machine."]
+point = { ui = "cmd.check.electrical_inputs" }
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Write four lines: what the operator saw, what kind of fault it is, which conductor and what you did. Add one line for the designer: which of the four methods this control circuit follows, and what that makes an earth fault do.
+"""
+text_nl = """
+Schrijf vier regels: wat de bediener zag, wat voor fout het is, welke geleider en wat je deed. Voeg een regel toe voor de ontwerper: welke van de vier methoden dit stuurstroomcircuit volgt en wat een aardsluiting dan doet.
+"""

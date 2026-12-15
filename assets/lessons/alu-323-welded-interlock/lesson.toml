@@ -1,0 +1,210 @@
+# ALU-323 Fault scenarios II, lesson 2. Welded main contacts on a reversing starter: the interlock reads the
+# contactor's coil, not its power contacts. Base: the roller door example (-K1 up, -K2 down, -S1 up, -S2 down, -S3 stop).
+# Norm content only from the project summaries: IEC 60204-1 9.3.4 and 9.4.2.2, ISO 13849-2 annex D.
+format = 1
+id = "alu-323-welded-interlock"
+version = 1
+status = "ready"
+kind = "challenge"
+
+title = "A weld the interlock cannot see"
+title_nl = "Een las die de vergrendeling niet ziet"
+
+explain = "The three power poles of the up contactor **-K1** had welded closed. The control side behaved: stop dropped the coil of **-K1**, and an ordinary break contact of **-K1** in the coil circuit of **-K2** closed again, as it does when the coil is off. That break contact follows the coil, not the power poles, so the interlock saw a contactor that was off while the door motor was still fed. Pressing down then pulled in **-K2** and tied two phases together through both contactors. Contactors whose break contact is mechanically linked to the power contacts (mirror contacts) cannot show closed while a power pole is welded, which is why safety circuits ask for them."
+explain_nl = "De drie vermogenspolen van de op-contactor **-K1** waren vastgelast. De stuurzijde deed wat hij moest: stop liet de spoel van **-K1** afvallen en een gewoon verbreekcontact van **-K1** in het spoelcircuit van **-K2** sloot weer, zoals dat hoort als de spoel uit is. Dat verbreekcontact volgt de spoel, niet de vermogenspolen, dus de vergrendeling zag een contactor die uit was terwijl de poortmotor nog gevoed werd. Neer indrukken trok daarna **-K2** aan en verbond twee fasen via beide contactoren. Contactoren waarvan het verbreekcontact mechanisch gekoppeld is aan de vermogenscontacten (spiegelcontacten) kunnen niet gesloten tonen terwijl een vermogenspool vastgelast is; daarom vragen veiligheidscircuits erom."
+
+summary = "After stop the door keeps moving up. Find the welded contactor, see why the interlock did not stop the next command, and learn what a mirror contact adds."
+summary_nl = "Na stop beweegt de poort nog omhoog. Zoek de vastgelaste contactor, zie waarom de vergrendeling het volgende commando niet stopte en leer wat een spiegelcontact toevoegt."
+
+track = "fault-finding"
+order = 110
+level = "advanced"
+minutes = 14
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "interlock", "welded contact"]
+needs = ["alu-323-two-faults", "fault-welded-contactor"]
+next = ["alu-323-earth-fault"]
+
+project = "@example:roller-door"
+page = "Control: up, down, stop"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see where the voltage goes, without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je waar de spanning heen gaat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The door crew reports: after the stop button the roller door keeps creeping up. One fault sits in the circuit, and you will not be told where.
+"""
+text_nl = """
+De poortploeg meldt: na de stopknop kruipt de rolpoort nog omhoog. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press up (**-S1**), then stop (**-S3**). Watch the coil **-K1** and then the door motor **-M1**.
+"""
+text_nl = """
+Druk op op (**-S1**) en dan op stop (**-S3**). Kijk naar de spoel **-K1** en daarna naar de poortmotor **-M1**.
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The coil dropped out, so stop works, and the motor is still fed. Decide what kind of fault fits, before you look for the device.
+"""
+text_nl = """
+De spoel viel af, dus stop werkt, en de motor wordt nog gevoed. Bepaal welk soort fout past, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Power contacts are welded closed",
+  "The stop button is stuck",
+  "A supply phase is gone",
+  "The limit switch does not open",
+]
+options_nl = [
+  "Vermogenscontacten zijn vastgelast",
+  "De stopknop zit vast",
+  "Een voedingsfase is weg",
+  "De eindschakelaar opent niet",
+]
+answer = 0
+why = "The coil of -K1 dropped, so the control circuit and stop work. The motor still has voltage, so the path from supply to motor is closed with the coil off: welded power poles."
+why_nl = "De spoel van -K1 viel af, dus de stuurstroom en stop werken. De motor heeft nog spanning, dus het pad van voeding naar motor is gesloten terwijl de spoel uit is: vastgelaste vermogenspolen."
+
+[[step]]
+id = "find"
+title = "Find the device with the fault"
+title_nl = "Zoek het apparaat met de fout"
+text = """
+**Goal:** select the contactor that should have disconnected the motor.
+"""
+text_nl = """
+**Doel:** selecteer de contactor die de motor had moeten loskoppelen.
+"""
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+hints = [
+  "The coil is off, yet the motor is live. What sits between the supply and the motor and is meant to open?",
+  "The door has two contactors in the motor circuit, one for each direction. The door was going up.",
+  "The up contactor -K1 has welded power poles. Select -K1.",
+]
+hints_nl = [
+  "De spoel is uit en toch staat de motor onder spanning. Wat staat tussen voeding en motor en hoort te openen?",
+  "De poort heeft twee contactoren in het motorcircuit, een per richting. De poort ging omhoog.",
+  "De op-contactor -K1 heeft vastgelaste vermogenspolen. Selecteer -K1.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "down"
+title = "Press down, and see why it matters"
+title_nl = "Druk op neer en zie waarom het ertoe doet"
+text = """
+Interlocked means down must not pull in while up is on. Press down (**-S2**), let go, and look at the motor and the colours on the main page.
+"""
+text_nl = """
+Vergrendeld betekent dat neer niet mag aantrekken terwijl op aan is. Druk op neer (**-S2**), laat los en kijk naar de motor en de kleuren op de hoofdpagina.
+"""
+how = ["Open the Control: up, down, stop page.", "Press and hold the badge on the down button, then let go."]
+how_nl = ["Open de pagina Control: up, down, stop.", "Houd het label van de neerknop ingedrukt en laat dan los."]
+hints = ["Hold the badge of -S2 for a moment, then let go: -K2 holds itself in like -K1 does."]
+hints_nl = ["Houd het label van -S2 even ingedrukt en laat dan los: -K2 houdt zichzelf aan zoals -K1."]
+expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "mirror"
+title = "Why the interlock did not hold"
+title_nl = "Waarom de vergrendeling niet hield"
+text = """
+The interlock is a break contact of **-K1** in the coil circuit of **-K2**. It follows the coil of **-K1**, which was off, so it was closed and let **-K2** pull in on top of the welded poles. A mirror contact is linked mechanically to the power poles and would have stayed open.
+"""
+text_nl = """
+De vergrendeling is een verbreekcontact van **-K1** in het spoelcircuit van **-K2**. Het volgt de spoel van **-K1**, die uit was, dus het was gesloten en liet **-K2** aantrekken bovenop de vastgelaste polen. Een spiegelcontact is mechanisch gekoppeld aan de vermogenspolen en was open gebleven.
+"""
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "Press Repair on each fault you found.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Druk op Repair bij elke fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. The weld sits on three poles, so there are three rows, or use Repair everything.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. De las zit op drie polen, dus er zijn drie rijen, of gebruik Repair everything.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** press stop (**-S3**). The coil **-K2** drops and this time the door motor **-M1** must have no voltage on **U1**.
+"""
+text_nl = """
+**Doel:** druk op stop (**-S3**). De spoel **-K2** valt af en nu moet de poortmotor **-M1** geen spanning op **U1** hebben.
+"""
+how = ["Open the Control: up, down, stop page.", "Press and hold the badge on the stop button."]
+how_nl = ["Open de pagina Control: up, down, stop.", "Houd het label van de stopknop ingedrukt."]
+hints = ["Hold the badge of -S3 for a moment: stop breaks the hold circuit of both contactors."]
+hints_nl = ["Houd het label van -S3 even ingedrukt: stop verbreekt het houdcircuit van beide contactoren."]
+expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S3" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Write four lines: what the crew saw, what kind of fault it is, which device, and what the next command did. Add one line for the designer: which contact would have stopped it, and why.
+"""
+text_nl = """
+Schrijf vier regels: wat de ploeg zag, wat voor fout het is, welk apparaat en wat het volgende commando deed. Voeg een regel toe voor de ontwerper: welk contact had het gestopt, en waarom.
+"""

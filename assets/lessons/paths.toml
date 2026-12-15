@@ -50,3 +50,11 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "alu-323"
+title = "Fault scenarios II"
+title_nl = "Storingsscenario's II"
+summary = "Advanced fault finding: faults that hide each other, a weld the interlock cannot see, earth faults, nuisance trips, wrong phase order, faults that come and go, and a kept fault set."
+summary_nl = "Gevorderd storingzoeken: fouten die elkaar verbergen, een las die de vergrendeling niet ziet, aardfouten, hinderlijk uitschakelen, verkeerde fasevolgorde, fouten die komen en gaan en een bewaarde foutenset."
+lessons = ["alu-323-two-faults", "alu-323-welded-interlock", "alu-323-earth-fault", "alu-323-nuisance-trip", "alu-323-wrong-phase-order", "alu-323-intermittent", "alu-323-fault-set"]

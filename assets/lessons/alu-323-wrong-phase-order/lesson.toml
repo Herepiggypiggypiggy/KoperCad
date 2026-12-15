@@ -1,0 +1,192 @@
+# ALU-323 Fault scenarios II, lesson 5. Wrong phase order. GAP: the simulator has no phase-swap defect (a fault kind
+# `phase_swapped` is reported to the coordinator), so this lesson teaches the fault on the drawn reversing starter and
+# the program's phase sequence rule instead of planting it. status stays "early" until that fault kind exists.
+format = 1
+id = "alu-323-wrong-phase-order"
+version = 1
+status = "early"
+kind = "lesson"
+
+title = "The motor that turns the wrong way"
+title_nl = "De motor die de verkeerde kant op draait"
+
+summary = "Read the direction of a motor in the live view, see which two phases the reversing contactor swaps, and learn what a wrong phase order does to a door and what the program checks about it."
+summary_nl = "Lees de draairichting van een motor in de live-weergave, zie welke twee fasen de omkeercontactor verwisselt en leer wat een verkeerde fasevolgorde doet met een poort en wat het programma erover controleert."
+
+track = "fault-finding"
+order = 140
+level = "advanced"
+minutes = 14
+topics = ["simulation", "live", "phase sequence", "reversing", "commissioning", "troubleshooting"]
+needs = ["alu-323-nuisance-trip", "alu-323-welded-interlock"]
+next = ["alu-323-intermittent"]
+
+project = "@example:roller-door"
+page = "Control: up, down, stop"
+
+[[step]]
+id = "intro"
+title = "A fault you make while installing"
+title_nl = "Een fout die je maakt bij het installeren"
+text = """
+After wiring, two phases of a motor are sometimes swapped. Nothing is broken and nothing trips, but the motor turns the wrong way. GAP: the simulator cannot plant this fault yet, so you read it on the drawing.
+"""
+text_nl = """
+Na het bedraden zijn soms twee fasen van een motor verwisseld. Niets is stuk en niets schakelt uit, maar de motor draait de verkeerde kant op. GAP: de simulator kan deze fout nog niet plaatsen, dus je leest hem af op de tekening.
+"""
+manual = "a reading step"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The roller door has a reversing starter. The live view shows which way the motor turns with a small arrow on the motor symbol.
+"""
+text_nl = """
+De rolpoort heeft een omkeerstarter. De live-weergave toont met een pijltje op het motorsymbool welke kant de motor op draait.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "up"
+title = "Press up"
+title_nl = "Druk op op"
+text = """
+**Goal:** press up (**-S1**) and let go. The contactor **-K1** pulls in and the motor **-M1** turns forward: the arrow points right.
+"""
+text_nl = """
+**Doel:** druk op op (**-S1**) en laat los. De contactor **-K1** trekt aan en de motor **-M1** draait vooruit: het pijltje wijst naar rechts.
+"""
+how = ["Press and hold the badge on the up button, then let go."]
+how_nl = ["Houd het label van de opknop ingedrukt en laat dan los."]
+hints = ["Hold the badge of -S1 for a moment: the contactor holds itself in."]
+hints_nl = ["Houd het label van -S1 even ingedrukt: de contactor houdt zichzelf aan."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Press stop"
+title_nl = "Druk op stop"
+text = """
+**Goal:** press stop (**-S3**). The coil **-K1** drops out and the motor stops.
+"""
+text_nl = """
+**Doel:** druk op stop (**-S3**). De spoel **-K1** valt af en de motor stopt.
+"""
+how = ["Press and hold the badge on the stop button."]
+how_nl = ["Houd het label van de stopknop ingedrukt."]
+hints = ["Hold the badge of -S3 for a moment: stop breaks the hold circuit."]
+hints_nl = ["Houd het label van -S3 even ingedrukt: stop verbreekt het houdcircuit."]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { live_pole = { device = "-S3" } } ]
+
+[[step]]
+id = "down"
+title = "Press down"
+title_nl = "Druk op neer"
+text = """
+**Goal:** press down (**-S2**) and let go. The contactor **-K2** pulls in and the arrow on the motor now points left: the motor turns in reverse.
+"""
+text_nl = """
+**Doel:** druk op neer (**-S2**) en laat los. De contactor **-K2** trekt aan en het pijltje op de motor wijst nu naar links: de motor draait achteruit.
+"""
+how = ["Press and hold the badge on the down button, then let go."]
+how_nl = ["Houd het label van de neerknop ingedrukt en laat dan los."]
+hints = ["Hold the badge of -S2 for a moment: the contactor holds itself in."]
+hints_nl = ["Houd het label van -S2 even ingedrukt: de contactor houdt zichzelf aan."]
+expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "swap"
+title = "Which two phases does the second contactor swap?"
+title_nl = "Welke twee fasen verwisselt de tweede contactor?"
+text = """
+A reversing starter reverses the motor by swapping two phases. Open the Door motor, reversing starter page and follow the poles of **-K2**.
+"""
+text_nl = """
+Een omkeerstarter keert de motor om door twee fasen te verwisselen. Open de pagina Door motor, reversing starter en volg de polen van **-K2**.
+"""
+how = ["Open the Door motor, reversing starter page.", "Follow the three poles of -K2 from the supply side to the motor side."]
+how_nl = ["Open de pagina Door motor, reversing starter.", "Volg de drie polen van -K2 van de voedingskant naar de motorkant."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "L1 and L3 change places",
+  "L1 and L2 change places",
+  "L2 and L3 change places",
+  "No phases change places",
+]
+options_nl = [
+  "L1 en L3 wisselen van plaats",
+  "L1 en L2 wisselen van plaats",
+  "L2 en L3 wisselen van plaats",
+  "Geen fasen wisselen van plaats",
+]
+answer = 0
+why = "K2 feeds the motor with L1 and L3 crossed and L2 straight through. The program's short-circuit finding for a welded up contactor names L1 and L3 for the same reason."
+why_nl = "K2 voedt de motor met L1 en L3 gekruist en L2 recht door. De kortsluitmelding van het programma bij een vastgelaste opcontactor noemt L1 en L3 om dezelfde reden."
+
+[[step]]
+id = "site"
+title = "What a swapped pair does on site"
+title_nl = "Wat een verwisseld paar doet op locatie"
+text = """
+If two phases are swapped at the motor terminals, up turns the door down and down turns it up. The limit switch that should stop the door at the top then cuts the wrong direction, and the door drives into its end stop. The cure is to swap two phases at the motor again and record it.
+"""
+text_nl = """
+Als twee fasen bij de motorklemmen verwisseld zijn, draait op de poort naar beneden en neer naar boven. De eindschakelaar die de poort boven moet stoppen snijdt dan de verkeerde richting af en de poort rijdt tegen zijn aanslag. De remedie is twee fasen bij de motor weer te verwisselen en dat vast te leggen.
+"""
+manual = "a reading step"
+
+[[step]]
+id = "inputs"
+title = "What the program checks"
+title_nl = "Wat het programma controleert"
+text = """
+The Electrical inputs window has a box, **Wrong phase sequence is a risk**. State yes after your risk assessment and the standards check wants a phase sequence monitor drawn.
+"""
+text_nl = """
+Het venster Electrical inputs heeft een vak **Wrong phase sequence is a risk**. Zeg ja na je risicobeoordeling en de normencontrole wil een getekende fasevolgordebewaking.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the box in the Machine group and set it to yes."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek het vak in de groep Machine en zet het op ja."]
+hints = ["The window groups its boxes: Supply, Limits, Distribution and Machine."]
+hints_nl = ["Het venster groepeert zijn vakken: Supply, Limits, Distribution en Machine."]
+point = { ui = "cmd.check.electrical_inputs" }
+
+[[step]]
+id = "standards"
+title = "Read the finding"
+title_nl = "Lees de bevinding"
+text = """
+With the box set to yes and no monitor drawn, Check > Standards lists a finding that no phase sequence monitor is drawn. Open it and find the phase sequence rule.
+"""
+text_nl = """
+Met het vak op ja en geen bewaking getekend toont Check > Standards een bevinding dat geen fasevolgordebewaking is getekend. Open hem en zoek de fasevolgordeterugregel.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.standards}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.standards}."]
+hints = ["The IEC 60204-1 list is the one for this example."]
+hints_nl = ["De IEC 60204-1-lijst is die voor dit voorbeeld."]
+point = { ui = "cmd.check.standards" }
+
+[[step]]
+id = "report-back"
+title = "Write the commissioning note"
+title_nl = "Schrijf de inbedrijfstellingsnotitie"
+text = """
+Write three lines for the commissioning file: the direction you saw for up and down, which two phases you would swap if it were wrong, and what you checked afterwards, including the limit switches. When the simulator gains a phase-swap fault this lesson becomes a find-it challenge.
+"""
+text_nl = """
+Schrijf drie regels voor het inbedrijfstellingsdossier: de richting die je zag bij op en neer, welke twee fasen je zou verwisselen als het fout was en wat je daarna controleerde, de eindschakelaars inbegrepen. Zodra de simulator een fasewisselfout krijgt wordt deze les een zoek-hem-opdracht.
+"""

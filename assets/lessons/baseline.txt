@@ -1,5 +1,12 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-323-earth-fault ready done done done partial partial n/a done done n/a
+alu-323-fault-set early done missing done partial done missing done partial n/a
+alu-323-intermittent early done done done partial done missing done partial n/a
+alu-323-nuisance-trip ready done done partial partial done n/a done done done
+alu-323-two-faults ready done done done done done n/a done done n/a
+alu-323-welded-interlock ready done done done done done n/a done done n/a
+alu-323-wrong-phase-order early done done done partial partial missing done partial n/a
 autopilot-wires early done done partial partial partial missing done partial missing
 blocks-and-macros early missing done missing partial partial done done partial n/a
 build-mode early done done done done done n/a done partial missing
