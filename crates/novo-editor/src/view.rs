@@ -970,7 +970,12 @@ impl SchematicView {
                 .viewport
                 .screen_to_world(Vec2::new(local.x, local.y));
             self.editor.hover(document, page, point(w), tolerance);
-            if self.editor.begin_drag()
+            // A drag from a node starts a wire there; a node that is already selected
+            // (or Alt held) moves instead.
+            let node_ok = self.editor.node_hovered().is_some_and(|j| {
+                !ui.input(|i| i.modifiers.alt) && !self.selection().contains(&AnyId::Junction(j))
+            });
+            if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor
                     .begin_open_end(document, page, point(w), tolerance, true)
@@ -1173,6 +1178,17 @@ impl SchematicView {
         {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
+        } else if !self.swallow
+            && !self.popup_open()
+            && matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && response.double_clicked_by(egui::PointerButton::Primary)
+            && out.cursor_raw.is_some_and(|w| {
+                self.editor.hover(document, page, point(w), tolerance);
+                self.editor.begin_wire_at_node()
+            })
+        {
+            // A double click on a node starts a wire from it.
+            self.canvas.selection.clear();
         } else if !self.swallow
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)

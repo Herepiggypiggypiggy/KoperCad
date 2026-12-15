@@ -6,9 +6,54 @@ impl Editor {
     /// Starts a wire by dragging from the pin under the pointer (DESIGN.md
     /// §4). Returns whether a pin was there.
     pub fn begin_drag(&mut self) -> bool {
-        let Some(start @ Target::Endpoint(Endpoint::Pin { .. }, _)) = self.target else {
+        self.begin_drag_from(false)
+    }
+
+    /// The node (junction dot) under the pointer, if the pointer is on one.
+    pub fn node_hovered(&self) -> Option<novo_core::JunctionId> {
+        match self.target {
+            Some(Target::Endpoint(Endpoint::Junction { junction }, _)) if !self.tool_active() => {
+                Some(junction)
+            }
+            _ => None,
+        }
+    }
+
+    /// A double click on a node: a wire starts there and goes on with clicks.
+    /// Returns whether a node was under the pointer.
+    pub fn begin_wire_at_node(&mut self) -> bool {
+        if self.node_hovered().is_none() {
+            return false;
+        }
+        let Some(start) = self.target else {
             return false;
         };
+        self.proposals.clear();
+        self.tool = Tool::Wire(WireTool {
+            start: Some(start),
+            corners: Vec::new(),
+            drag: false,
+            flip: false,
+            aim: None,
+            replacing: None,
+            pull: false,
+            picked: true,
+        });
+        self.notice = None;
+        true
+    }
+
+    /// [`Editor::begin_drag`], also from a node when `node_ok`: a drag from a
+    /// node starts a wire there, which makes a three-way junction.
+    pub fn begin_drag_from(&mut self, node_ok: bool) -> bool {
+        let Some(start @ Target::Endpoint(end, _)) = self.target else {
+            return false;
+        };
+        if !(matches!(end, Endpoint::Pin { .. })
+            || node_ok && matches!(end, Endpoint::Junction { .. }))
+        {
+            return false;
+        }
         if !matches!(self.tool, Tool::Select) {
             return false;
         }
