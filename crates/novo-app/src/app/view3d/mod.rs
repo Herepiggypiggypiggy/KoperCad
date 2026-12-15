@@ -2836,6 +2836,12 @@ fn heat_controls(
             ui.label(egui::RichText::new(format!("{level:.0} °C")).small());
         }
         let mut flow_mode = h.flow;
+        // The menu is one compound widget a wrapping row does not break
+        // inside: without room it starts a new row (else it hung under the
+        // docked pane, out of reach of a click).
+        if ui.max_rect().right() - ui.cursor().left() < 170.0 {
+            ui.end_row();
+        }
         if crate::app::heat::flow::control(ui, &mut flow_mode) {
             h.flow.strength = flow_mode.strength;
             h.set_flow(flow_mode.mode);
