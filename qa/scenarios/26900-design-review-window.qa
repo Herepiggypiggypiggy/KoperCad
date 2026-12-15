@@ -4,6 +4,8 @@
 # P7 follow-up: the in-app side of the planted-defect projects (docs/learning/PIPELINE.md s9, P7).
 click_text "Learn…"
 wait 15
+click_text "All lessons"
+wait 15
 click_text "Design review"
 wait 10
 expect "Open flawed project"

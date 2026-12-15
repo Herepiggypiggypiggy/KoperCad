@@ -16,6 +16,6 @@ wait 4
 click_text "Print preview..."
 wait 10
 shot preview-bom-only
-expect "Sheet 10:"
-expect "Paper 1 of 2"
+expect "Sheet 10a:"
+expect "Paper 1 of 3"
 check_layout

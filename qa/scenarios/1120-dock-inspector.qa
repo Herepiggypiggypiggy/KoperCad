@@ -1,30 +1,26 @@
 @title Dock the Inspector with its title-bar buttons, move it between edges and float it again (1366x768)
 @area Windows
 @sizes 1366x768
+# The Inspector opens docked at the right edge. Its title-bar buttons (named for the harness) move it to the left edge and the bottom, then float it.
 open_starter_example
 wait 30
 click 353 246
 wait 40
-shot floating
-# The second arrow in the floating title bar docks the panel at the right edge.
-click 1309 128
-wait 30
 expect "Siemens"
 shot docked-right
 check_layout
-# In the docked pane the first button moves it to the left edge, the second to the bottom.
-click 1261 74
+click_text "Dock at the left edge"
 wait 30
 expect "Siemens"
 shot docked-left
 check_layout
-click 293 74
-wait 30
-shot docked-bottom
-check_layout
-# The third button floats the pane again, where the panel was before.
-click 1321 614
+click_text "Dock at the bottom edge"
 wait 30
 expect "Siemens"
-shot floated-again
+shot docked-bottom
+check_layout
+click_text "Float this panel"
+wait 30
+expect "Siemens"
+shot floated
 check_layout

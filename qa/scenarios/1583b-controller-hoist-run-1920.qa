@@ -16,38 +16,53 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-drag 1554 82 1034 82
-wait 10
 click_text "Controller…"
 wait 20
 expect "Hoists in this project: -M1"
 expect "0 rpm · off · brake closed"
-shot before-main
-# Main on, then hold up step 1 (fine winding): the hook rises slowly.
-click 1150 387
+# The Live card is folded and the Controller scrolled to its Keyboard switch (Hoist run folded meanwhile), then the Hoist run card is opened again.
+click 1459 72
 wait 10
-mouse_down 1180 524
+click 1459 100
+wait 20
+move 1659 500
+scroll 1659 500 -400
+wait 10
+click_text "Keyboard"
+wait 10
+click 1459 72
+wait 20
+key PageDown
+wait 10
+shot before-main
+# Main on (Space), then hold up step 1 (fine winding): the hook rises slowly.
+key space
+wait 10
+key_down up
 wait 120
 expect "fine"
 expect "brake open"
 shot fine-rising
-mouse_up 1180 524
+key_up up
 wait 10
 # Hold up step 2 (coarse winding): faster.
-mouse_down 1180 554
+key_down shift+up
 wait 120
 expect "coarse"
 shot coarse-rising
-mouse_up 1180 554
+key_up shift+up
 wait 120
 expect "0 rpm"
 # E-stop with the rocker held again: every output drops, the motor stops, the brake closes.
-mouse_down 1180 554
+key_down shift+up
 wait 60
-click 1152 338
+key x
 wait 60
 expect "brake closed"
+move 1700 500
+scroll 1700 500 2000
+wait 10
 expect "Signals (0 of 15 high)"
 shot e-stop
-mouse_up 1180 554
+key_up shift+up
 check_layout

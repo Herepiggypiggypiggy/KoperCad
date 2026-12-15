@@ -23,30 +23,30 @@ expect "Cog: safety-relay-2ch"
 expect "%QX0.0 0"
 expect "%QX0.1 1"
 # Press start: the relay picks up, the green lamp lights, the red one goes out.
-mouse_down 123 252
+hold_text "Hold to press" #1
 wait 20
 shot 3-started
 expect "%QX0.0 1"
 expect "%QX0.1 0"
-mouse_up 123 252
+release
 wait 20
 shot 4-held-after-release
 expect "%QX0.0 1"
 # Open channel 1 of the emergency stop: the relay drops out and the red lamp is back.
-click 522 158
+click 362 158
 wait 20
 shot 5-estop-open
 expect "%QX0.0 0"
 expect "%QX0.1 1"
 expect "active = FALSE"
 # Close the channel again: nothing restarts by itself, the start must be pressed again.
-click 522 158
+click 362 158
 wait 20
 shot 6-estop-closed-no-restart
 expect "%QX0.0 0"
-mouse_down 123 252
+hold_text "Hold to press" #1
 wait 20
 shot 7-start-again
 expect "%QX0.0 1"
-mouse_up 123 252
+release
 wait 10

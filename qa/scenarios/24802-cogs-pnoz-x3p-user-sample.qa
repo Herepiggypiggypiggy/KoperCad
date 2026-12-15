@@ -22,13 +22,13 @@ expect "%QX0.1 1"
 expect "%QX0.2 0"
 expect "%IX0.4 1"
 # A first press arms nothing the relay has not seen: ready, armed and the press starts it.
-mouse_down 123 252
+hold_text "Hold to press" #1
 wait 20
 shot 2-started
 expect "%QX0.0 1"
 expect "%QX0.1 0"
 expect "%QX0.2 1"
 expect "active = TRUE"
-mouse_up 123 252
+release
 wait 20
 expect "%QX0.0 1"

@@ -19,7 +19,7 @@ click_text "Import" Button #1
 wait 6
 shot reading
 check_layout
-wait 40
+wait_s 8
 shot preview
 check_layout
 check_blank preview
