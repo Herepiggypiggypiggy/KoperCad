@@ -293,14 +293,18 @@ impl NovoApp {
         let waiting = {
             let high = self.wb.live.ctl.high_poles();
             if high.is_empty() {
-                Vec::new()
+                self.wb
+                    .live
+                    .ctl
+                    .waiting
+                    .not_pulled(project, &high, &Default::default())
             } else {
-                let netlist = project.netlist();
-                let mut circuit =
-                    crate::app::hoist_run::LiveCircuit::new(&mut self.wb.live, project);
-                // A fresh circuit knows no coil states until it has read the frame's solution.
-                novo_machine::port::CircuitPort::settle(&mut circuit, 0.0);
-                crate::app::drive_run::coils_not_pulled(project, &netlist, &circuit, &high)
+                let energised = self.wb.live.energized_coils(project);
+                self.wb
+                    .live
+                    .ctl
+                    .waiting
+                    .not_pulled(project, &high, &energised)
             }
         };
         let ctl = &mut self.wb.live.ctl;
