@@ -706,17 +706,58 @@ pub(super) fn advance(
     true
 }
 
-/// A coil that a closed pole of a high controller signal feeds and that is not pulled in:
-/// "-K0 (for Main / start)". The pole is closed, so something between the supply and the coil
-/// is open: a reset not pressed, an interlock, a tripped breaker. Words only; "Why?" on the coil
-/// finds the break.
-pub(in crate::app) fn coils_not_pulled(
+/// The poles each high controller signal closes: (signal text, poles).
+pub(in crate::app) type HighPoles = Vec<(String, Vec<novo_sim::pins::PoleRef>)>;
+
+/// What the card needs to say which coil a switched-on control should pull in but did not:
+/// "-K0 (for Main / start)". The pole is closed, so something between the supply and the coil is
+/// open: a reset not pressed, an interlock, a tripped breaker. The coils that sit on the nets of
+/// the poles are worked out once per drawing and set of high signals and kept; a frame only asks
+/// which of them are energised.
+#[derive(Default)]
+pub(in crate::app) struct WaitingCache {
+    key: Option<(u64, HighPoles)>,
+    /// Coil device tag, the signal that feeds it, and the coil symbols of that device.
+    candidates: Vec<(String, String, Vec<novo_core::SymbolId>)>,
+    /// How often the candidates were worked out again (for the timing test).
+    pub(in crate::app) rebuilds: u32,
+}
+
+impl WaitingCache {
+    /// The coils (tag, signal) not pulled in, given the energised coil symbols of this frame.
+    pub(in crate::app) fn not_pulled(
+        &mut self,
+        project: &Project,
+        high: &[(String, Vec<novo_sim::pins::PoleRef>)],
+        energised: &std::collections::BTreeSet<novo_core::SymbolId>,
+    ) -> Vec<(String, String)> {
+        if high.is_empty() {
+            self.key = None;
+            self.candidates.clear();
+            return Vec::new();
+        }
+        let fresh = matches!(&self.key, Some((rev, h)) if *rev == project.revision() && h == high);
+        if !fresh {
+            self.candidates = coils_on_poles(project, high);
+            self.key = Some((project.revision(), high.to_vec()));
+            self.rebuilds += 1;
+        }
+        self.candidates
+            .iter()
+            .filter(|(_, _, ids)| !ids.iter().any(|id| energised.contains(id)))
+            .map(|(tag, signal, _)| (tag.clone(), signal.clone()))
+            .collect()
+    }
+}
+
+/// The coils on the nets of the closed poles of the high signals, once for each tag.
+fn coils_on_poles(
     project: &Project,
-    netlist: &novo_core::Netlist,
-    circuit: &impl novo_machine::port::CircuitPort,
     high: &[(String, Vec<novo_sim::pins::PoleRef>)],
-) -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = Vec::new();
+) -> Vec<(String, String, Vec<novo_core::SymbolId>)> {
+    let netlist = project.netlist();
+    let by_tag = novo_sim::machine::symbols_by_tag(project);
+    let mut out: Vec<(String, String, Vec<novo_core::SymbolId>)> = Vec::new();
     for (signal, poles) in high {
         for pole in poles {
             let Some(symbol) = project.symbol(pole.symbol) else {
@@ -747,12 +788,11 @@ pub(in crate::app) fn coils_not_pulled(
                 let Some(tag) = project.device(device).map(|d| d.tag.to_string()) else {
                     continue;
                 };
-                if on_net
-                    && circuit.knows_device(&tag)
-                    && !circuit.is_energised(&tag)
-                    && !out.iter().any(|(t, _)| *t == tag)
-                {
-                    out.push((tag, signal.clone()));
+                if on_net && !out.iter().any(|(t, _, _)| *t == tag) {
+                    let ids = by_tag.get(&tag).cloned().unwrap_or_default();
+                    if !ids.is_empty() {
+                        out.push((tag, signal.clone(), ids));
+                    }
                 }
             }
         }
@@ -804,10 +844,27 @@ pub(super) fn travel_detail(module: &TravelModule) -> String {
     text
 }
 
-/// Badges on the motors of the axes, on the page shown.
+/// Where the badge under a motor goes: centred below the body, kept inside the canvas so a motor
+/// near the page edge does not cut it off (the box's 6 and 3 point margins included).
+pub(super) fn badge_pos(
+    canvas: egui::Rect,
+    centre: egui::Pos2,
+    r: f32,
+    size: egui::Vec2,
+) -> egui::Pos2 {
+    let pos = centre + egui::vec2(-size.x / 2.0, r * 3.0 + 6.0);
+    let (lo, hi) = (
+        canvas.left() + 6.0 + 2.0,
+        canvas.right() - size.x - 6.0 - 2.0,
+    );
+    let x = if lo <= hi { pos.x.clamp(lo, hi) } else { lo };
+    egui::pos2(x, pos.y)
+}
+
 /// Width of the device tag column in the Drive run window's rows.
 const ROW_TAG_WIDTH: f32 = 110.0;
 
+/// Badges on the motors of the axes, on the page shown.
 pub(super) fn paint_badges(
     ctx: &egui::Context,
     canvas: egui::Rect,
@@ -879,7 +936,7 @@ pub(super) fn paint_badges(
                 egui::FontId::proportional(12.0),
                 palette.text_strong,
             );
-            let pos = centre + egui::vec2(-galley.size().x / 2.0, r * 3.0 + 6.0);
+            let pos = badge_pos(canvas, centre, r, galley.size());
             let rect = egui::Rect::from_min_size(pos, galley.size()).expand2(egui::vec2(6.0, 3.0));
             painter.rect_filled(rect, 4.0, palette.raised);
             painter.rect_stroke(
@@ -1580,15 +1637,68 @@ mod tests {
 
     #[test]
     fn a_high_control_whose_coil_is_not_pulled_in_is_named() {
-        use novo_machine::port::FakeCircuit;
+        use std::collections::BTreeSet;
         let (doc, _) = axis(None);
         let project = doc.project();
         // The limit switch is the contact that touches the coil.
-        let button = project
+        let limit = project
             .symbols()
             .find(|s| s.symbol.0.contains("contact/nc"))
             .map(|s| s.id)
             .expect("limit contact");
+        let coil = project
+            .symbols()
+            .find(|s| s.symbol.0.contains("coil"))
+            .map(|s| s.id)
+            .expect("coil");
+        let high = vec![(
+            "radio/MAIN".to_owned(),
+            vec![novo_sim::pins::PoleRef {
+                symbol: limit,
+                group: 0,
+            }],
+        )];
+        let mut cache = WaitingCache::default();
+        let named = cache.not_pulled(project, &high, &BTreeSet::new());
+        assert_eq!(named.len(), 1, "{named:?}");
+        assert!(
+            named[0].0.contains("KF") && named[0].1 == "radio/MAIN",
+            "{named:?}"
+        );
+        let pulled: BTreeSet<_> = [coil].into_iter().collect();
+        assert!(cache.not_pulled(project, &high, &pulled).is_empty());
+        assert!(cache.not_pulled(project, &[], &BTreeSet::new()).is_empty());
+    }
+
+    /// The card asks every frame while a control is high: on a drawing with thousands of coils the
+    /// work is done once, and a frame only looks the coils up.
+    #[test]
+    fn the_card_works_the_coils_out_once_and_a_frame_only_looks_them_up() {
+        use std::collections::BTreeSet;
+        let mut doc = Document::default();
+        let (button, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let dev = |d, main| SymbolRole::Device { device: d, main };
+                let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+                let feed = put(
+                    tx,
+                    page,
+                    "t/feed",
+                    0.0,
+                    SymbolRole::PotentialFeed { potential: l1 },
+                );
+                let s1 = tx.add_device(DeviceTag::product("S1"), "")?;
+                let button = put(tx, page, "t/contact/no", 80.0, dev(s1, true));
+                tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(button, 0))?;
+                for n in 0..3000 {
+                    let k = tx.add_device(DeviceTag::product(format!("K{n}")), "")?;
+                    put(tx, page, "t/coil", 100.0 + n as f64, dev(k, true));
+                }
+                Ok(button)
+            })
+            .unwrap();
+        let project = doc.project();
         let high = vec![(
             "radio/MAIN".to_owned(),
             vec![novo_sim::pins::PoleRef {
@@ -1596,16 +1706,20 @@ mod tests {
                 group: 0,
             }],
         )];
-        let mut circuit = FakeCircuit::default();
-        circuit.known.insert(DeviceTag::product("KF").to_string());
-        let named = coils_not_pulled(project, &project.netlist(), &circuit, &high);
-        assert_eq!(named.len(), 1, "{named:?}");
-        assert!(
-            named[0].0.contains("KF") && named[0].1 == "radio/MAIN",
-            "{named:?}"
+        let mut cache = WaitingCache::default();
+        let none = BTreeSet::new();
+        cache.not_pulled(project, &high, &none);
+        let start = std::time::Instant::now();
+        for _ in 0..1000 {
+            cache.not_pulled(project, &high, &none);
+        }
+        let per_frame = start.elapsed().as_secs_f64() * 1000.0 / 1000.0;
+        assert_eq!(
+            cache.rebuilds, 1,
+            "the same drawing and signals reuse the work"
         );
-        circuit.energised.insert(named[0].0.clone());
-        assert!(coils_not_pulled(project, &project.netlist(), &circuit, &high).is_empty());
+        // 3000 coils on the drawing; a frame must stay far under a 60 Hz frame (16 ms), debug build too.
+        assert!(per_frame < 2.0, "{per_frame:.3} ms per frame");
     }
 
     #[test]
@@ -1864,7 +1978,7 @@ mod tests {
         use novo_machine::drive_hoist_loop::FindingKind;
         let mut doc = Document::default();
         novo_tests::hoist_drive::drive_hoist_with_limits(&mut doc).unwrap();
-        let s2: Vec<SymbolId> = doc
+        let s2: Vec<novo_core::SymbolId> = doc
             .project()
             .symbols()
             .filter(|s| {
@@ -2365,5 +2479,28 @@ mod tests {
         let (modules, _) = axes_of(doc.project());
         assert_eq!(modules.len(), 1);
         assert_eq!(modules[0].position_m(), 0.0);
+    }
+
+    #[test]
+    fn a_badge_of_a_motor_at_the_page_edge_stays_on_the_canvas() {
+        let canvas = egui::Rect::from_min_max(egui::pos2(100.0, 50.0), egui::pos2(900.0, 700.0));
+        let size = egui::vec2(180.0, 14.0);
+        // Centred under a motor in the middle: unchanged.
+        let mid = badge_pos(canvas, egui::pos2(500.0, 300.0), 20.0, size);
+        assert_eq!(mid.x, 500.0 - 90.0);
+        // A motor at the left edge: the box (6 points of margin each side) starts inside.
+        let left = badge_pos(canvas, egui::pos2(110.0, 300.0), 20.0, size);
+        assert!(left.x - 6.0 >= canvas.left(), "{left:?}");
+        // A motor at the right edge.
+        let right = badge_pos(canvas, egui::pos2(895.0, 300.0), 20.0, size);
+        assert!(right.x + size.x + 6.0 <= canvas.right(), "{right:?}");
+        // A badge wider than the canvas starts at the left edge instead of panicking.
+        let wide = badge_pos(
+            canvas,
+            egui::pos2(500.0, 300.0),
+            20.0,
+            egui::vec2(2000.0, 14.0),
+        );
+        assert!(wide.x - 6.0 >= canvas.left(), "{wide:?}");
     }
 }
