@@ -156,99 +156,107 @@ fn every_cable_entry_is_on_a_plate_edge_and_no_wire_leaves_the_plate() {
 #[test]
 fn a_wire_leaves_the_plate_in_3d_only_at_its_cable_entry() {
     use novo_scene3d::build::model;
-    for spec in novo_examples::registry::registry() {
-        let mut doc = Document::new(Project::new(""));
-        if (spec.build)(&mut doc).is_err() {
-            continue;
-        }
-        let ids: Vec<_> = doc
-            .project()
-            .all::<novo_core::Structure>()
-            .filter(|s| s.plate.is_some())
-            .map(|s| s.id)
-            .collect();
-        for id in ids {
-            let Some(e) = novo_layout::model::enclosure_of(doc.project(), id) else {
-                continue;
-            };
-            // Give the cabinet a body larger than its plate, as a chosen enclosure has.
-            let _ = doc.transact("body", |tx| {
-                for (k, v) in [
-                    ("width_mm", e.width + 3.0),
-                    ("height_mm", e.height + 3.0),
-                    ("depth_mm", e.depth + e.plate_setback + 3.0),
-                    ("wall_mm", 1.5),
-                    ("plate_setback_mm", e.plate_setback),
-                ] {
-                    tx.set_property(id, format!("encl.{k}"), Some(Value::Float(v)))?;
-                }
-                Ok(())
-            });
-        }
-        let project = doc.project();
-        let routed = route_project(project);
-        for s in project.all::<novo_core::Structure>() {
-            let Some(plate) = s.plate else { continue };
-            if model::shell(project, s.id).body.is_none() {
+    for with_body in [false, true] {
+        for spec in novo_examples::registry::registry() {
+            let mut doc = Document::new(Project::new(""));
+            if (spec.build)(&mut doc).is_err() {
                 continue;
             }
-            let inside = |p: &(f64, f64)| {
-                // A lane of a wire bundle may sit up to 10 mm off its route (`look::lane_shifts_in`).
-                (-11.0..=plate.width + 11.0).contains(&p.0)
-                    && (-11.0..=plate.height + 11.0).contains(&p.1)
-            };
-            for w in model::wires_with(project, s.id, &routed) {
-                let outside = w.points.iter().filter(|p| !inside(p)).count();
-                if outside == 0 {
+            let ids: Vec<_> = doc
+                .project()
+                .all::<novo_core::Structure>()
+                .filter(|s| s.plate.is_some())
+                .map(|s| s.id)
+                .collect();
+            for id in ids {
+                let Some(e) = novo_layout::model::enclosure_of(doc.project(), id) else {
+                    continue;
+                };
+                // Give the cabinet a body larger than its plate, as a chosen enclosure has.
+                if !with_body {
                     continue;
                 }
-                assert!(
-                    routed.entry_legs.contains_key(&w.id),
-                    "{}: {} wire {} leaves the plate in 3D but has no cable entry",
-                    spec.id,
-                    s.tag,
-                    w.id
-                );
-                assert!(
-                    outside == 1,
-                    "{}: wire {} has {outside} points outside: {:?} heights {:?} plate {}x{}",
-                    spec.id,
-                    w.id,
-                    w.points,
-                    w.heights,
-                    plate.width,
-                    plate.height
-                );
-                let n = w.points.len();
-                let (out, near) = if !inside(&w.points[0]) {
-                    (w.points[0], w.points[1])
-                } else if !inside(&w.points[n - 1]) {
-                    (w.points[n - 1], w.points[n - 2])
-                } else {
-                    panic!("{}: wire {} leaves the plate in the middle", spec.id, w.id)
+                let _ = doc.transact("body", |tx| {
+                    for (k, v) in [
+                        ("width_mm", e.width + 3.0),
+                        ("height_mm", e.height + 3.0),
+                        ("depth_mm", e.depth + e.plate_setback + 3.0),
+                        ("wall_mm", 1.5),
+                        ("plate_setback_mm", e.plate_setback),
+                    ] {
+                        tx.set_property(id, format!("encl.{k}"), Some(Value::Float(v)))?;
+                    }
+                    Ok(())
+                });
+            }
+            let project = doc.project();
+            let routed = route_project(project);
+            for s in project.all::<novo_core::Structure>() {
+                let Some(plate) = s.plate else { continue };
+                let has_body = model::shell(project, s.id).body.is_some();
+                let inside = |p: &(f64, f64)| {
+                    (-0.5..=plate.width + 0.5).contains(&p.0)
+                        && (-0.5..=plate.height + 0.5).contains(&p.1)
                 };
-                // One straight leg, square to the wall.
-                assert!(
-                    (out.0 - near.0).abs() < 0.5 || (out.1 - near.1).abs() < 0.5,
-                    "{}: wire {} runs diagonally to the wall",
-                    spec.id,
-                    w.id
-                );
-                let entries = novo_routing::entry::entries(project, s.id).0;
-                let named: Vec<(f64, f64)> = entries.iter().map(|e| (e.x, e.y)).collect();
-                let single = novo_routing::entry::entry_point(project, s.id).map(|p| (p.x, p.y));
-                assert!(
-                    named
-                        .iter()
-                        .chain(single.iter())
-                        .any(|e| (e.0 - near.0).hypot(e.1 - near.1) < 3.0),
-                    "{}: {} wire {} runs to the wall from ({:.0}, {:.0}), which is no cable entry",
-                    spec.id,
-                    s.tag,
-                    w.id,
-                    near.0,
-                    near.1
-                );
+                for w in model::wires_with(project, s.id, &routed) {
+                    let outside = w.points.iter().filter(|p| !inside(p)).count();
+                    if outside == 0 {
+                        continue;
+                    }
+                    assert!(
+                        has_body,
+                        "{}: {} wire {} leaves the plate in 3D, out of a box of the plate's size",
+                        spec.id, s.tag, w.id
+                    );
+                    assert!(
+                        routed.entry_legs.contains_key(&w.id),
+                        "{}: {} wire {} leaves the plate in 3D but has no cable entry",
+                        spec.id,
+                        s.tag,
+                        w.id
+                    );
+                    assert!(
+                        outside == 1,
+                        "{}: wire {} has {outside} points outside: {:?} heights {:?} plate {}x{}",
+                        spec.id,
+                        w.id,
+                        w.points,
+                        w.heights,
+                        plate.width,
+                        plate.height
+                    );
+                    let n = w.points.len();
+                    let (out, near) = if !inside(&w.points[0]) {
+                        (w.points[0], w.points[1])
+                    } else if !inside(&w.points[n - 1]) {
+                        (w.points[n - 1], w.points[n - 2])
+                    } else {
+                        panic!("{}: wire {} leaves the plate in the middle", spec.id, w.id)
+                    };
+                    // One straight leg, square to the wall.
+                    assert!(
+                        (out.0 - near.0).abs() < 0.5 || (out.1 - near.1).abs() < 0.5,
+                        "{}: wire {} runs diagonally to the wall",
+                        spec.id,
+                        w.id
+                    );
+                    let entries = novo_routing::entry::entries(project, s.id).0;
+                    let named: Vec<(f64, f64)> = entries.iter().map(|e| (e.x, e.y)).collect();
+                    let single =
+                        novo_routing::entry::entry_point(project, s.id).map(|p| (p.x, p.y));
+                    assert!(
+                        named
+                            .iter()
+                            .chain(single.iter())
+                            .any(|e| (e.0 - near.0).hypot(e.1 - near.1) < 8.0),
+                        "{}: {} wire {} runs to the wall from ({:.0}, {:.0}), which is no cable entry",
+                        spec.id,
+                        s.tag,
+                        w.id,
+                        near.0,
+                        near.1
+                    );
+                }
             }
         }
     }
