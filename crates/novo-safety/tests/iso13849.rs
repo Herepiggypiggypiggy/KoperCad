@@ -243,12 +243,14 @@ fn ifa_example_17_low_dc_pfhd_is_not_pessimistic() {
 }
 
 #[test]
-fn ifa_example_21_category_3_reaches_pl_e() {
-    // MTTFd 84 y, DC 99 %, CCF 70: sensor and actuator PFHd 3.0e-8.
+fn ifa_example_21_category_3_is_pl_d_by_table_6() {
+    // MTTFd 84 y, DC 99 %, CCF 70: sensor and actuator PFHd 3.0e-8 in the report. Table 6 of
+    // ISO 13849-1:2016 has no category 3 column for DCavg high and gives PL d at best; the
+    // PFHd alone would be in the band of PL e, and the table governs.
     let r = sub(Category::C3, 84.0, 99.0, 70).calculate();
     assert!(rel(r.pfhd, 3.0e-8) < 0.15, "got {}", r.pfhd);
-    assert_eq!(r.pl, PerformanceLevel::E);
-    // Not with medium diagnostics: PL e stays out of reach.
+    assert_eq!(r.pl_from_pfhd, PerformanceLevel::E);
+    assert_eq!(r.pl, PerformanceLevel::D);
     assert!(sub(Category::C3, 84.0, 90.0, 70).calculate().pl <= PerformanceLevel::D);
 }
 
@@ -267,4 +269,86 @@ fn category_4_allows_2500_years_per_channel() {
     assert_eq!(r.mttfd_years, 2500.0);
     let r = sub(Category::C3, 9000.0, 99.0, 70).calculate();
     assert_eq!(r.mttfd_years, 100.0);
+}
+
+/// Every cell of Table 6 of ISO 13849-1:2016 (category, DCavg band, MTTFd low/medium/high).
+#[test]
+fn table_6_every_cell() {
+    use Category::*;
+    use PerformanceLevel::{A, B, C, D, E};
+    let cells: &[(Category, Dc, [Option<PerformanceLevel>; 3])] = &[
+        (Category::B, Dc::None, [Some(A), Some(B), Some(B)]),
+        (C1, Dc::None, [None, None, Some(C)]),
+        (C2, Dc::Low, [Some(A), Some(B), Some(C)]),
+        (C2, Dc::Medium, [Some(B), Some(C), Some(D)]),
+        (C3, Dc::Low, [Some(B), Some(C), Some(D)]),
+        (C3, Dc::Medium, [Some(C), Some(D), Some(D)]),
+        (C4, Dc::High, [None, None, Some(E)]),
+    ];
+    for (cat, dc, row) in cells {
+        for (m, want) in [Mttfd::Low, Mttfd::Medium, Mttfd::High].into_iter().zip(row) {
+            assert_eq!(table6_pl(*cat, *dc, m), *want, "category {} {dc:?} {m:?}", cat.label());
+        }
+    }
+    // Where the table has no DCavg high column, the last column is used; never a better row.
+    for m in [Mttfd::Low, Mttfd::Medium, Mttfd::High] {
+        assert_eq!(table6_pl(C2, Dc::High, m), table6_pl(C2, Dc::Medium, m));
+        assert_eq!(table6_pl(C3, Dc::High, m), table6_pl(C3, Dc::Medium, m));
+    }
+}
+
+/// The two bugs found against the norm: the PL a subsystem gets never exceeds Table 6.
+#[test]
+fn the_calculation_never_exceeds_table_6() {
+    // Category 2, DCavg low, MTTFd 100 years: Table 6 gives c (the old model gave d).
+    assert_eq!(sub(Category::C2, 100.0, 60.0, 65).calculate().pl, PerformanceLevel::C);
+    // Category 3, DCavg 99 %, high MTTFd: no PL e; only category 4 reaches e.
+    assert_eq!(sub(Category::C3, 100.0, 99.0, 65).calculate().pl, PerformanceLevel::D);
+    assert_eq!(sub(Category::C4, 100.0, 99.0, 65).calculate().pl, PerformanceLevel::E);
+    // Every combination of category, DCavg and MTTFd stays within its cell.
+    for cat in [Category::B, Category::C1, Category::C2, Category::C3, Category::C4] {
+        for dc in [0.0, 60.0, 90.0, 99.0] {
+            for years in [5.0, 15.0, 100.0] {
+                let r = sub(cat, years, dc, 70).calculate();
+                if let (Some(level), true) = (r.mttfd_level, r.problems.is_empty()) {
+                    let cell = table6_pl(cat, r.dc, level).expect("no problem means a cell");
+                    assert!(r.pl <= cell, "{} {dc} {years}: {} above {}", cat.label(), r.pl, cell);
+                }
+            }
+        }
+    }
+}
+
+/// Table K.1 values the norm gives (47 and 100 years) are used as they stand; anything else is
+/// the closed-form estimate and says so.
+#[test]
+fn table_k1_values_are_used_where_the_norm_gives_them() {
+    let rows: &[(Category, f64, f64, f64)] = &[
+        (Category::C1, 0.0, 47.0, 2.43e-6),
+        (Category::C2, 60.0, 47.0, 1.24e-6),
+        (Category::C2, 90.0, 47.0, 6.49e-7),
+        (Category::C3, 60.0, 47.0, 3.35e-7),
+        (Category::C3, 90.0, 47.0, 1.34e-7),
+        (Category::C4, 99.0, 47.0, 5.76e-8),
+        (Category::C1, 0.0, 100.0, 1.14e-6),
+        (Category::C2, 60.0, 100.0, 5.28e-7),
+        (Category::C2, 90.0, 100.0, 2.29e-7),
+        (Category::C3, 60.0, 100.0, 1.01e-7),
+        (Category::C3, 90.0, 100.0, 4.29e-8),
+        (Category::C4, 99.0, 100.0, 2.47e-8),
+    ];
+    for (cat, dc, years, want) in rows {
+        let r = sub(*cat, *years, *dc, 70).calculate();
+        assert!(r.pfhd_from_table, "category {} {dc} {years}", cat.label());
+        assert_eq!(r.pfhd, *want, "category {} {dc} {years}", cat.label());
+    }
+    // Category 3, DCavg 90 %, 47 years: the closed form gave 1.10e-7, the table gives 1.34e-7.
+    let r = sub(Category::C3, 47.0, 90.0, 70).calculate();
+    assert_eq!(r.pfhd, 1.34e-7);
+    assert_eq!(r.pl, PerformanceLevel::D);
+    // Between the table rows it is the estimate, labelled so.
+    let r = sub(Category::C3, 60.0, 90.0, 70).calculate();
+    assert!(!r.pfhd_from_table);
+    // A failed CCF score is outside the table's assumptions.
+    assert!(!sub(Category::C3, 47.0, 90.0, 40).calculate().pfhd_from_table);
 }
