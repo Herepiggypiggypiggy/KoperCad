@@ -1,0 +1,18 @@
+@title Example cabinet: the lamps on the door of the ventilation unit are wired through a door passage
+@area Cabinet
+@env KOPERCAD_MENU_NAMES=1
+# File > Examples, ventilation unit, Cabinet. The pilot lamps stand on the door; the plate has a wiring opening to the door, so their wires are drawn and the scene dump counts no wire the cabinet does not show: 0. (Before, 4 lamp wires had no way across.)
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text ventilation unit
+wait 8
+key Enter
+wait 40
+click_text "Cabinet"
+wait 30
+expect_scene "not drawn 0;"
+shot ventilation-cabinet
+check_layout
+check_blank ventilation-cabinet
