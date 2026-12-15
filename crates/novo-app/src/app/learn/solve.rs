@@ -60,6 +60,8 @@ impl NovoApp {
             SolveOp::AssignPart(a) => self.solve_assign_part(&a.assign_part),
             SolveOp::Rename(r) => self.solve_rename(&r.rename.target, &r.rename.to),
             SolveOp::SetPotential(p) => self.solve_set_potential(&p.set_potential),
+            SolveOp::SetProperty(p) => self.solve_set_property(&p.set_property),
+            SolveOp::SetWire(w) => self.solve_set_wire(&w.set_wire),
             SolveOp::CabinetPlace(c) => {
                 let a = &c.cabinet_place;
                 self.solve_cabinet(&a.device, |id| Ask::Drop(id, a.x, a.y))
@@ -81,6 +83,61 @@ impl NovoApp {
             },
             _ => return None,
         })
+    }
+
+    /// A calculation input of one device, as the Inspector's field stores it (one undo step).
+    fn solve_set_property(
+        &mut self,
+        a: &novo_learn::lesson::SetPropertyArgs,
+    ) -> Result<(), String> {
+        let id = self
+            .solve_doc()?
+            .project()
+            .devices()
+            .find(|d| novo_learn::check::tag_matches(&d.tag, &a.device))
+            .map(|d| d.id)
+            .ok_or_else(|| format!("nothing named `{}`", a.device))?;
+        // The Inspector refuses a bad entry with a toast; the step must say so as well.
+        crate::app::inspector::parse_device_input(&a.name, &a.value)?;
+        self.set_device_input(id, &a.name, &a.value);
+        Ok(())
+    }
+
+    /// Values of the wires that end at one pin, as the Wire panel stores them (one undo step).
+    fn solve_set_wire(&mut self, a: &novo_learn::lesson::SetWireArgs) -> Result<(), String> {
+        use crate::app::wire::panel::{WireEdit, apply};
+        let project = self.solve_doc()?.project();
+        let wires: Vec<WireId> = novo_learn::check::pins_named(project, &a.at)
+            .into_iter()
+            .flat_map(|pin| project.wires_at(pin))
+            .collect();
+        if wires.is_empty() {
+            return Err(format!("no wire ends at `{}`", a.at));
+        }
+        let edits: Vec<WireEdit> = a
+            .fields()
+            .into_iter()
+            .map(|(name, v)| {
+                let v = v.to_owned();
+                match name {
+                    "length" => WireEdit::Length(v),
+                    "section" => WireEdit::Section(v),
+                    "load" => WireEdit::Load(v),
+                    "method" => WireEdit::Method(v),
+                    "insulation" => WireEdit::Insulation(v),
+                    _ => WireEdit::Grouped(v),
+                }
+            })
+            .collect();
+        let doc = self.backend.document_mut().ok_or("no project")?;
+        let (result, changes) = doc
+            .transact("Set wire values", |tx| {
+                Ok(edits.iter().try_for_each(|edit| apply(tx, &wires, edit)))
+            })
+            .map_err(|e| e.to_string())?;
+        self.changed_outside_canvas(&changes);
+        self.settle();
+        result
     }
 
     /// A Cabinet edit of one device, as the plate's own gesture does it.

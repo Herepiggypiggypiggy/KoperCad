@@ -629,6 +629,34 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                     );
                 }
             }
+            SolveOp::SetProperty(p) => {
+                let a = &p.set_property;
+                if a.name.trim().is_empty() {
+                    sink.error(Some(step), "set_property needs a property name".to_owned());
+                }
+                if project.is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, &a.device))) {
+                    sink.warn(
+                        Some(step),
+                        format!("device `{}` is not in the sample project", a.device),
+                    );
+                }
+            }
+            SolveOp::SetWire(w) => {
+                let a = &w.set_wire;
+                if a.fields().is_empty() {
+                    sink.error(
+                        Some(step),
+                        "set_wire needs at least one of length, section, load, method, insulation, grouped"
+                            .to_owned(),
+                    );
+                }
+                if project.is_some_and(|p| pins_named(p, &a.at).is_empty()) {
+                    sink.warn(
+                        Some(step),
+                        format!("pin `{}` is not in the sample project", a.at),
+                    );
+                }
+            }
             SolveOp::Fault(f) => {
                 if let Some(why) = f.fault.problem() {
                     sink.error(Some(step), why);
@@ -743,6 +771,12 @@ fn lint_check_targets(
                     );
                 }
             }
+        }
+        Check::WireField(f) if pins_named(project, &f.at).is_empty() => {
+            sink.warn(
+                Some(step),
+                format!("pin `{}` is not in the sample project at the start", f.at),
+            );
         }
         Check::Page(name) if !pages_ok(name) => {
             sink.warn(

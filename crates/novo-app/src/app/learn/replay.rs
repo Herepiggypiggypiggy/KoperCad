@@ -92,6 +92,8 @@ impl Drive {
             | SolveOp::IssueRevision(_)
             | SolveOp::AssignPart(_)
             | SolveOp::Rename(_)
+            | SolveOp::SetProperty(_)
+            | SolveOp::SetWire(_)
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
             | SolveOp::SetPotential(_) => {
@@ -938,4 +940,107 @@ fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
         "{own}"
     );
     assert_eq!(with_drift("x".into(), "two", &drifts), "x");
+}
+
+#[test]
+fn set_property_and_set_wire_do_what_the_inspector_and_the_wire_panel_do() {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    use novo_learn::check::{Context, Facts, pins_named};
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let ms = novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    let (f1, pin) = {
+        let p = d.app.backend.document().unwrap().project();
+        let w = p.wire(ms.motor_wires[0]).unwrap();
+        let end = |e: &novo_core::Endpoint| match e {
+            novo_core::Endpoint::Pin { symbol, pin } => {
+                p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
+            }
+            _ => None,
+        };
+        let pin = end(&w.from)
+            .filter(|s| s.contains(':'))
+            .or_else(|| end(&w.to))
+            .expect("a designated pin");
+        (p.device(ms.f1).unwrap().tag.to_string(), pin)
+    };
+    // The lesson parser is the only reader of these files: one throwaway step per op or check.
+    let step = |solve: &str, expect: &str| -> novo_learn::Step {
+        let text = format!(
+            "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+             [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = {expect}\nsolve = [ {solve} ]\n"
+        );
+        novo_learn::lesson::Lesson::parse(&text)
+            .unwrap()
+            .steps
+            .remove(0)
+    };
+    let op = |text: String| -> SolveOp { step(&text, "{ command = \"x\" }").solve.remove(0) };
+    d.replay_op(&op(format!(
+        "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = 16 }} }}"
+    )))
+    .unwrap();
+    d.replay_op(&op(format!(
+        "{{ set_wire = {{ at = \"{pin}\", length = 30, section = 2.5, load = 13.5 }} }}"
+    )))
+    .unwrap();
+    // A bad entry is refused with the Inspector's own reason, and nothing changes.
+    let why = d
+        .replay_op(&op(format!(
+            "{{ set_property = {{ device = \"{f1}\", name = \"trip_curve\", value = \"Z\" }} }}"
+        )))
+        .unwrap_err();
+    assert!(!why.is_empty());
+    let project = d.app.backend.document().unwrap().project();
+    let netlist = project.netlist();
+    let facts = Facts::default();
+    let events = std::collections::BTreeSet::new();
+    let cx = Context {
+        project,
+        netlist: &netlist,
+        facts: &facts,
+        events: &events,
+    };
+    let holds = |c: &str| {
+        let expect = step("{ command = \"x\" }", c).expect.expect("an expect");
+        expect.eval(&cx)
+    };
+    assert!(holds(&format!(
+        "{{ field = {{ device = \"{f1}\", name = \"rated_current_a\", equals = 16 }} }}"
+    )));
+    for (name, equals) in [("length", "30"), ("section", "2.5"), ("load", "13.5")] {
+        assert!(
+            holds(&format!(
+                "{{ wire_field = {{ at = \"{pin}\", name = \"{name}\", equals = {equals} }} }}"
+            )),
+            "{name}"
+        );
+    }
+    assert!(!pins_named(project, &pin).is_empty());
+    // The Calculations sheet reads the same values: the length and cross-section are no longer missing.
+    let sheet = calc_sheet(
+        project,
+        &netlist,
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    let circuit = sheet
+        .circuits
+        .iter()
+        .find(|c| c.tag.ends_with("F1"))
+        .unwrap();
+    assert!(
+        !circuit
+            .missing
+            .iter()
+            .any(|m| m.contains("rated_current_a")),
+        "{:?}",
+        circuit.missing
+    );
 }

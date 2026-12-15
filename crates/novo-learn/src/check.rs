@@ -108,6 +108,8 @@ pub enum Check {
     Device(DeviceCheck),
     Count(CountCheck),
     Field(FieldCheck),
+    /// A value of the wires that end at a pin (`length`, `section`, `load`, ...).
+    WireField(WireFieldCheck),
     Cable(CableCheck),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
@@ -245,6 +247,21 @@ pub struct FieldCheck {
     pub equals: Option<String>,
 }
 
+/// The wires that end at pin `at` (`tag:pin`) carry this value in a wire panel field. It holds when
+/// at least one wire ends there and every one of them has it; numbers compare as numbers (`2.5`
+/// equals `2.50`). `is_set = false` holds when none of them has the field set.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WireFieldCheck {
+    pub at: String,
+    /// One of [`crate::lesson::WIRE_FIELDS`].
+    pub name: String,
+    #[serde(default)]
+    pub is_set: Option<bool>,
+    #[serde(default, deserialize_with = "scalar_text")]
+    pub equals: Option<String>,
+}
+
 /// A TOML string, integer, float or boolean, read as the text a property
 /// shows (`equals = 8` is the same as `equals = "8"`).
 fn scalar_text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
@@ -335,6 +352,7 @@ impl Check {
             Check::Device(d) => device_present(cx.project, d),
             Check::Count(c) => count(cx.project, c) >= c.at_least,
             Check::Field(f) => field_holds(cx.project, f),
+            Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
@@ -373,6 +391,13 @@ impl Check {
                 "`{name}` is not a gate; the gates are {}",
                 crate::grade::GATES.join(", ")
             )),
+            Check::WireField(f) if !crate::lesson::WIRE_FIELDS.contains(&f.name.as_str()) => {
+                Err(format!(
+                    "`{}` is not a wire panel field; the fields are {}",
+                    f.name,
+                    crate::lesson::WIRE_FIELDS.join(", ")
+                ))
+            }
             Check::Review(r) if r.score == 0 || r.score > 100 => {
                 Err("a review score is 1 to 100".to_owned())
             }
@@ -571,6 +596,64 @@ fn count(project: &Project, check: &CountCheck) -> usize {
     }
 }
 
+/// What a wire shows in a panel field, as text.
+pub fn wire_field_text(project: &Project, wire: &novo_core::Wire, name: &str) -> Option<String> {
+    let property = |key: &str| {
+        wire.properties.get(key).map(|v| match v {
+            Value::Bool(b) => b.to_string(),
+            Value::Int(i) => i.to_string(),
+            Value::Float(f) => f.to_string(),
+            Value::Text(t) => t.clone(),
+        })
+    };
+    let _ = project;
+    match name {
+        "length" => property("length_m"),
+        "section" => wire.cross_section_mm2.map(|s| s.to_string()),
+        "load" => property("load_current_a"),
+        "method" => property("installation_method"),
+        "insulation" => property("insulation"),
+        "grouped" => property("grouped_circuits"),
+        _ => None,
+    }
+}
+
+fn same_value(have: &str, want: &str) -> bool {
+    match (
+        have.trim().replace(',', ".").parse::<f64>(),
+        want.trim().replace(',', ".").parse::<f64>(),
+    ) {
+        (Ok(a), Ok(b)) => (a - b).abs() < 1e-9,
+        _ => have.trim().eq_ignore_ascii_case(want.trim()),
+    }
+}
+
+fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {
+    let wires: Vec<_> = pins_named(project, &check.at)
+        .into_iter()
+        .flat_map(|pin| project.wires_at(pin))
+        .filter_map(|id| project.wire(id))
+        .collect();
+    if wires.is_empty() {
+        return false;
+    }
+    let texts: Vec<Option<String>> = wires
+        .iter()
+        .map(|w| wire_field_text(project, w, &check.name))
+        .collect();
+    let set_ok = match check.is_set {
+        None => true,
+        Some(true) => texts.iter().all(Option::is_some),
+        Some(false) => texts.iter().all(Option::is_none),
+    };
+    set_ok
+        && check.equals.as_ref().is_none_or(|want| {
+            texts
+                .iter()
+                .all(|t| t.as_deref().is_some_and(|have| same_value(have, want)))
+        })
+}
+
 fn field_holds(project: &Project, check: &FieldCheck) -> bool {
     let Some(device) = project
         .devices()
@@ -683,6 +766,64 @@ mod tests {
         assert_eq!(p.wire.pins(), ["-X1:4", "-B1:+"]);
         let c = check(r#"{ terminal = { strip = "-X1", name = "11" } }"#);
         assert!(matches!(c, Check::Terminal(_)));
+    }
+
+    #[test]
+    fn a_wire_field_check_reads_the_wires_at_a_pin() {
+        let mut doc = starter();
+        let (pin, ids) = {
+            let p = doc.project();
+            let (pin, _) = p
+                .wires()
+                .find_map(|w| match w.from {
+                    novo_core::Endpoint::Pin { symbol, pin } => {
+                        let r = novo_core::PinRef::new(symbol, pin);
+                        p.pin_designation(r)
+                            .filter(|d| d.contains(':'))
+                            .map(|d| (d, r))
+                    }
+                    _ => None,
+                })
+                .expect("the starter has a wire on a pin");
+            let ids: Vec<_> = pins_named(p, &pin)
+                .into_iter()
+                .flat_map(|r| p.wires_at(r))
+                .collect();
+            (pin, ids)
+        };
+        let ok = |name: &str, equals: &str| {
+            check(&format!(
+                r#"{{ wire_field = {{ at = "{pin}", name = "{name}", equals = {equals} }} }}"#
+            ))
+        };
+        let none = Facts::default();
+        assert!(
+            !holds(&ok("length", "30"), &doc, &none, &[]),
+            "nothing stated yet"
+        );
+        doc.transact("t", |tx| {
+            for id in &ids {
+                tx.update::<novo_core::Wire>(*id, |w| {
+                    w.properties.insert("length_m".into(), Value::Float(30.0));
+                    w.cross_section_mm2 = Some(2.5);
+                })?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert!(holds(&ok("length", "30"), &doc, &none, &[]));
+        assert!(
+            holds(&ok("length", "\"30.0\""), &doc, &none, &[]),
+            "numbers compare as numbers"
+        );
+        assert!(!holds(&ok("length", "31"), &doc, &none, &[]));
+        assert!(holds(&ok("section", "2.5"), &doc, &none, &[]));
+        assert!(!holds(&ok("load", "16"), &doc, &none, &[]));
+        let bad = check(r#"{ wire_field = { at = "-F1:2", name = "colour" } }"#);
+        assert!(
+            bad.validate().is_err(),
+            "a field the panel setter does not know"
+        );
     }
 
     #[test]
