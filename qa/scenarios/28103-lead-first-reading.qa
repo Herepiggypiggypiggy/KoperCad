@@ -41,6 +41,7 @@ shot 06-problems
 check_layout
 click_text "No issues"
 wait 15
+click_text "Next"
 wait 20
 shot 07-done
 check_layout

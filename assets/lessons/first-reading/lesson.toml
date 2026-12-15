@@ -128,14 +128,14 @@ text_nl = """
 De knop in de bovenbalk telt de problemen die KoperCAD vindt terwijl je werkt. Een afgemaakte starter heeft er geen.
 """
 how = [
-  "Click the pill at the top right. The problem list opens and is empty.",
+  "Click the pill at the top right. The problem list opens and is empty. Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Klik op de knop rechtsboven. De probleemlijst opent en is leeg.",
+  "Klik op de knop rechtsboven. De probleemlijst opent en is leeg. Druk dan op {ui:build_order.next}.",
 ]
 point = { ui = "issue.pill" }
-expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
-solve = [ { command = "check.problems" } ]
+pause = true
+manual = "A looking step: the learner opens the problem list and reads that it is empty, then presses Next."
 
 [[step]]
 id = "done"
