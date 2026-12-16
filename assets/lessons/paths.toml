@@ -25,7 +25,7 @@ title = "Panel builder"
 title_nl = "Kastenbouwer"
 summary = "Builds the cabinet: layout, rails and ducts, routing, cut lengths, plate drawing, labels, heat, 3D, PLC and commissioning."
 summary_nl = "Bouwt de kast: indeling, rails en kanalen, routing, snijlengtes, plaattekening, labels, warmte, 3D, PLC en inbedrijfstelling."
-lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "enclosure-door-and-depth", "panel-plate-drawing", "panel-labels", "workshop-pack", "kitting", "build-mode", "heat-and-sizing", "cooler-layout", "view-3d", "cooling-advice", "simulate-3d", "cooling-what-if", "build-order-3d", "wire-it", "work-cards", "editing-in-3d", "emc-net-classes", "emc-on-the-plate", "emc-fix-it", "plc-panel", "plc-io", "commissioning", "wire-test"]
+lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "enclosure-door-and-depth", "panel-plate-drawing", "panel-labels", "workshop-pack", "bench-output", "drill-plan", "kitting", "build-mode", "heat-and-sizing", "cooler-layout", "view-3d", "cooling-advice", "simulate-3d", "cooling-what-if", "build-order-3d", "wire-it", "work-cards", "editing-in-3d", "emc-net-classes", "emc-on-the-plate", "emc-fix-it", "plc-panel", "plc-io", "commissioning", "wire-test"]
 
 [[path]]
 id = "project-lead"
@@ -74,3 +74,35 @@ title_nl = "ALU-319: Documentatie en normen II"
 summary = "Run the documents of a project like a register: contents and cover pages, names and numbers that hold, revisions with locks, the standards check as a record and the technical file."
 summary_nl = "Beheer de documenten van een project als register: inhoud en voorpagina's, namen en nummers die standhouden, revisies met sloten, de normcontrole als administratie en het technisch dossier."
 lessons = ["alu-319-document-register", "alu-319-marking-and-cover", "alu-319-names-at-scale", "alu-319-revision-records", "alu-319-standards-record", "alu-319-technical-file"]
+
+[[path]]
+id = "tin-202"
+title = "Cabinet and panel building"
+title_nl = "Kast en paneel bouwen"
+summary = "Lay out the plate, rails and ducts, route and cut the wires, check the door, then the plate drawing and the labels."
+summary_nl = "De plaat indelen, rails en kanalen, draden routeren en afkorten, de deur controleren, dan de plaattekening en de labels."
+lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "panel-labels", "panel-plate-drawing", "enclosure-door-and-depth"]
+
+[[path]]
+id = "tin-203"
+title = "The workshop"
+title_nl = "De werkplaats"
+summary = "The workshop pack, the bench output, the hand drilling plan, work cards, kitting and the wiring pass at the bench."
+summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkkaarten, kitting en de bedradingsronde aan de werkbank."
+lessons = ["workshop-pack", "bench-output", "drill-plan", "work-cards", "kitting", "wire-it"]
+
+[[path]]
+id = "alu-318"
+title = "ALU-318 Hazardous areas"
+title_nl = "ALU-318 Explosiegevaarlijke gebieden"
+summary = "Record the hazardous zone of a site and of its devices, and read what the program checks. Norm content (zone meanings, markings, protection concepts) is not taught yet."
+summary_nl = "Leg de explosiezone van een installatie en van zijn apparaten vast en lees wat het programma controleert. Inhoud uit de normen (betekenis van zones, markeringen, beschermingswijzen) wordt nog niet behandeld."
+lessons = ["alu-318-site-zone", "alu-318-device-zone"]
+
+[[path]]
+id = "alu-321"
+title = "ALU-321 Energy efficiency II"
+title_nl = "ALU-321 Energie-efficiëntie II"
+summary = "From a motor plate to kWh, load profiles, what a drive saves on a pump, power factor, idle power and where to meter."
+summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentieregelaar op een pomp bespaart, arbeidsfactor, stilstandvermogen en waar je meet."
+lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]

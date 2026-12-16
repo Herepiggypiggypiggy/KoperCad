@@ -37,13 +37,22 @@ click_text "none"
 wait 10
 click_text "=A1+FLD-M1"
 wait 10
+drag 1380 101 700 101
+wait 20
 shot before-travel
-mouse_down 371 359
+hold_text "Hold to press" #2
 wait 200
 shot bridge-moving
-mouse_up 371 359
+release
 wait 150
 shot after-stop
 expect "Bridge start"
+# The second Simulate drive run above closed the window; open it again to read the travel line.
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
 expect "last stop"
 check_layout
