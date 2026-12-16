@@ -252,8 +252,8 @@ fn the_two_routes_lesson_reads_pl_d_and_sil_3_from_the_same_blocks() {
     let pl = rate(project, &f);
     assert_eq!(pl.met(), Some(true));
     assert!(
-        pl.total.as_ref().unwrap().pfhd < 1e-7,
-        "the text says the PFHd is below 1e-7"
+        (1.0e-7..1.1e-7).contains(&pl.total.as_ref().unwrap().pfhd),
+        "the text says the PFHd is about 1.0e-7, in the PL d band (1e-7 up to 1e-6)"
     );
     for (block, source) in pl.blocks.iter().zip(&f.blocks) {
         let shown = block.result.as_ref().unwrap();
@@ -275,7 +275,7 @@ fn the_estimate_lesson_quotes_the_notes_the_window_shows() {
     let banner = novo_safety::DISCLAIMER;
     assert!(banner.contains("Calculation aid only, not a certification"));
     assert!(banner.contains("PFHd for categories 2 to 4 is a closed-form estimate"));
-    assert!(banner.contains("ISO 13849-1 Table K.1"));
+    assert!(banner.contains("ISO 13849-1 Table K.1, except where the inputs are a Table K.1 row held here (47 or 100 years, DCavg 60, 90 or 99 percent)"));
     assert!(
         crate::app::model_labels::Model::Pfhd
             .label()

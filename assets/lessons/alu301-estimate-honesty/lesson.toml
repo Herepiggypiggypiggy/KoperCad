@@ -51,10 +51,10 @@ id = "read-pl-note"
 title = "Read the warning at the top"
 title_nl = "Lees de waarschuwing bovenaan"
 text = """
-At the top of the window an orange warning says: calculation aid only, not a certification, and PFHd for categories 2 to 4 is a closed-form estimate, not the values of ISO 13849-1 Table K.1. Above the result line a small label says model, not exact.
+At the top of the window an orange warning says: calculation aid only, not a certification, and PFHd for categories 2 to 4 is a closed-form estimate, not the values of ISO 13849-1 Table K.1, except where the inputs are a row of that table which the program holds (47 or 100 years, DCavg 60, 90 or 99 percent). Above the result line a small label says model, not exact.
 """
 text_nl = """
-Bovenaan het venster zegt een oranje waarschuwing: alleen een rekenhulp, geen certificering, en PFHd voor categorie 2 tot 4 is een gesloten-vorm-schatting, niet de waarden van ISO 13849-1 tabel K.1. Boven de resultaatregel staat een klein label model, niet exact.
+Bovenaan het venster zegt een oranje waarschuwing: alleen een rekenhulp, geen certificering, en PFHd voor categorie 2 tot 4 is een gesloten-vorm-schatting, niet de waarden van ISO 13849-1 tabel K.1, behalve waar de invoer een rij van die tabel is die het programma kent (47 of 100 jaar, DCavg 60, 90 of 99 procent). Boven de resultaatregel staat een klein label model, niet exact.
 """
 how = [
   "Scroll to the top of the window and read the orange warning.",

@@ -155,10 +155,10 @@ id = "read-pl"
 title = "Read the answer as a performance level"
 title_nl = "Lees het antwoord als prestatieniveau"
 text = """
-The route is ISO 13849-1. Both blocks say PL d and the result line says met. Category 3 with medium diagnostics and a high MTTFd gives PL d in the norm's Table 6, although the PFHd on screen is below 1e-7.
+The route is ISO 13849-1. Both blocks say PL d and the result line says met. Category 3 with medium diagnostics and a high MTTFd gives PL d in the norm's Table 6. The PFHd on screen, about 1.0e-7 per hour, lies in the band of PL d.
 """
 text_nl = """
-De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met. Categorie 3 met middelmatige diagnose en een hoge MTTFd geeft PL d in tabel 6 van de norm, hoewel de PFHd op het scherm onder 1e-7 ligt.
+De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met. Categorie 3 met middelmatige diagnose en een hoge MTTFd geeft PL d in tabel 6 van de norm. De PFHd op het scherm, ongeveer 1,0e-7 per uur, ligt in de band van PL d.
 """
 how = [
   "Read the headers of the two blocks and the result line.",
