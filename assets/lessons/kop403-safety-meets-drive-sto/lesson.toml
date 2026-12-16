@@ -62,7 +62,8 @@ how_nl = [
   "Druk op {ui:safety.tab.distance}.",
 ]
 point = { ui = "safety.tab.distance" }
-manual = "GAP: a click on the tab of the Safety window raises no lesson event, so nothing can tick this step; the learner moves on with Next."
+expect = { clicked = "safety.tab.distance" }
+solve = [ { ui_click = "safety.tab.distance" } ]
 
 [[step]]
 id = "load"
