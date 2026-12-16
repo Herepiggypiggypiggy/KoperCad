@@ -469,7 +469,9 @@ fn scrolls_id(name: &str) -> egui::Id {
 /// the height of its body used last pass plus its chrome. 0 for a pane that scrolls
 /// and is not content sized (a long form shares the room instead) or that has not been shown yet.
 fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
-    let scrolls = ctx.data(|d| d.get_temp::<bool>(scrolls_id(name))).unwrap_or(true);
+    let scrolls = ctx
+        .data(|d| d.get_temp::<bool>(scrolls_id(name)))
+        .unwrap_or(true);
     if scrolls && !CONTENT_SIZED.contains(&name) {
         return 0.0;
     }
@@ -684,7 +686,10 @@ pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
             .collect();
         let content = if cut.is_empty() {
             // `content fits` when a pane that clips is shown and none hides content.
-            if panes.iter().any(|(n, _)| CONTENT_SIZED.contains(&n.as_str())) {
+            if panes
+                .iter()
+                .any(|(n, _)| CONTENT_SIZED.contains(&n.as_str()))
+            {
                 " content fits".to_owned()
             } else {
                 String::new()
@@ -926,7 +931,11 @@ fn pin_rule(
         .map(|i| if out[i].1 { header } else { out[i].0 })
         .sum();
     let rest = total - others - 0.01;
-    out[pin].0 = if rest + 1.0 >= floor { rest } else { PANE_MAX_HEIGHT };
+    out[pin].0 = if rest + 1.0 >= floor {
+        rest
+    } else {
+        PANE_MAX_HEIGHT
+    };
     (out, auto)
 }
 
@@ -1212,10 +1221,7 @@ pub(super) fn show_docked<R>(
         let needs: Vec<f32> = if order.is_empty() {
             vec![0.0]
         } else {
-            order
-                .iter()
-                .map(|n| clipped_need(ctx, n))
-                .collect()
+            order.iter().map(|n| clipped_need(ctx, n)).collect()
         };
         let (items, auto) = pin_rule(slot_area.height(), &raw, pin_want, &needs);
         if auto.get(at).copied().unwrap_or(false) {
@@ -2246,7 +2252,12 @@ mod tests {
             }
         }
         // Nothing pinned: the rule changes nothing.
-        let (items, auto) = pin_rule(600.0, &[(340.0, false, false), (340.0, true, false)], 0.0, &[]);
+        let (items, auto) = pin_rule(
+            600.0,
+            &[(340.0, false, false), (340.0, true, false)],
+            0.0,
+            &[],
+        );
         assert_eq!(items, vec![(340.0, false), (340.0, true)]);
         assert!(auto.iter().all(|a| !a));
     }
