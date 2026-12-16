@@ -74,5 +74,6 @@ shot 10-proved
 check_layout
 click_text "Next"
 wait 20
+expect "What you can do now"
 shot 11-done
 check_layout

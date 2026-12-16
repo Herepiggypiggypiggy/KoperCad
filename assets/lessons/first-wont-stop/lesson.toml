@@ -175,17 +175,17 @@ De kaart Defects toont wat er stuk is in het live circuit en met Repair maak je 
 """
 how = [
   "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it.",
-  "Under **In the plant now**, choose the device you found in the list Faulty device, then press Repair this device. If you cannot see it, press the card's expand button at the top right first.",
+  "In the Defects card, open the drop-down list under Faulty device and pick the device you found; it is listed by its full name, for example =A1+CAB-K1. Then press the Repair this device button under the list. At 1366 pixels wide, float the card first with its button Float this panel.",
 ]
 how_nl = [
   "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}.",
-  "Kies onder **In the plant now** in de lijst Faulty device het apparaat dat je vond en druk op Repair this device. Zie je het niet, druk dan eerst op de knop om uit te vouwen rechtsboven op de kaart.",
+  "Open in de Defects-kaart de keuzelijst onder Faulty device en kies het apparaat dat je vond; het staat met zijn volle naam in de lijst, bijvoorbeeld =A1+CAB-K1. Druk dan op de knop Repair this device onder de lijst. Bij 1366 pixels breed zet je de kaart eerst los met de knop Float this panel.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now, each with a Repair button.",
+  "The list under Faulty device holds every device in the circuit. The fault is not named until you have repaired it.",
 ]
 hints_nl = [
-  "De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair.",
+  "De lijst onder Faulty device bevat elk apparaat in het circuit. De storing wordt pas genoemd nadat je hem hebt hersteld.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
