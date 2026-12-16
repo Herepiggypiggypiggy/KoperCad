@@ -352,6 +352,7 @@ code = "KOP-405"
 lane = 1
 title = "Optimisation and trade-offs"
 title_nl = "Optimalisatie en afwegingen"
+path = "kop-405"
 
 [[programme.course]]
 code = "KOP-406"
