@@ -349,6 +349,22 @@ summary_nl = "Geef een apparaat eigen gedrag met een cog, maak een apparaat dat 
 lessons = ["kop409-cogs-device-model", "kop409-custom-parts", "kop409-macros-as-products", "kop409-addons", "kop409-script-a-generator"]
 
 [[path]]
+id = "safety-fundamentals"
+title = "Safety fundamentals"
+title_nl = "Veiligheid: de basis"
+summary = "After the first hour: what a safety function is, the emergency stop and its stop category, and why a reset never restarts the machine."
+summary_nl = "Na het eerste uur: wat een veiligheidsfunctie is, de noodstop en zijn stopcategorie en waarom een reset de machine nooit herstart."
+lessons = ["safety-first-function", "safety-estop-stop-categories", "safety-reset-never-restarts"]
+
+[[path]]
+id = "machine-safety-1"
+title = "Machine safety I"
+title_nl = "Machineveiligheid I"
+summary = "From risk to a required level, and the reset rules of an emergency stop written down in the Safety functions window."
+summary_nl = "Van risico naar een vereist niveau, en de resetregels van een noodstop vastgelegd in het venster Veiligheidsfuncties."
+lessons = ["safety-risk-to-required-level", "safety-reset-in-the-window"]
+
+[[path]]
 id = "tin-207-circuits"
 title = "Machine safety I: circuits and records"
 title_nl = "Machineveiligheid I: schakelingen en vastlegging"

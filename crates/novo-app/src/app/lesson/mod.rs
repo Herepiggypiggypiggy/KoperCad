@@ -30,6 +30,7 @@ mod claims_kop409_tests;
 mod claims_lea102_tests;
 mod claims_lea105_tests;
 mod claims_lead106_tests;
+mod claims_safety_tests;
 mod claims_tests;
 mod claims_tin201_tests;
 mod claims_tin207_tests;

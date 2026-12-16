@@ -453,6 +453,15 @@ impl Ctx<'_> {
             .cloned()
             .collect();
         let words = &words[..];
+        // `hold_device -S1`: press at the middle of the device (a button's live badge), keep it
+        // down for a moment and let go, as a person holds a push button.
+        if words[0] == "hold_device" {
+            let at = [format!("{x:.2}"), format!("{y:.2}")];
+            let step = |name: &str| vec![name.to_owned(), at[0].clone(), at[1].clone()];
+            self.step(&step("mouse_down_sheet"))?;
+            self.step(&["wait".to_owned(), "30".to_owned()])?;
+            return self.step(&step("mouse_up_sheet"));
+        }
         let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
         if words[0] == "drag_pin" {
             let to = words
@@ -481,7 +490,10 @@ impl Ctx<'_> {
         // `click_pin -F1:2 [right|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`,
         // `click_device -S1`: the sheet steps aimed at a pin or a device by name, so a lesson walk
         // does not hard-code where the example puts things.
-        if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
+        if matches!(
+            words[0].as_str(),
+            "click_pin" | "drag_pin" | "click_device" | "hold_device"
+        ) {
             return self.step_by_name(words);
         }
         // `click_device3d -U1 [ctrl|shift]`, `drag_device3d -U1 DX DY [STEPS]`: a click or a drag

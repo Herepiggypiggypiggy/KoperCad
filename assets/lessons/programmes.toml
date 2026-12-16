@@ -59,6 +59,7 @@ title_nl = "Live proberen"
 code = "LEA-107"
 title = "Safety fundamentals"
 title_nl = "Veiligheid: de basis"
+path = "safety-fundamentals"
 
 [[programme.course]]
 code = "LEA-108"
@@ -123,6 +124,7 @@ title_nl = "PLC programmeren met de simulator"
 code = "TIN-207"
 title = "Machine safety I"
 title_nl = "Machineveiligheid I"
+path = "machine-safety-1"
 
 [[programme.course]]
 code = "TIN-208"
