@@ -2,7 +2,7 @@
 
 Scope: Aluminium courses ALU-302 (Machine safety III: devices and circuits) and ALU-306 (PLC safety and structure),
 per `docs/learning/CURRICULUM.md`. Ids `alu-302-*` and `alu-306-*`, track `machines` (302) and `terminals` (306).
-QA numbers: 4320-4329 (302), 4360-4369 (306). Rulebook: `docs/learning/PIPELINE.md` (W1-W36, on PR 2688's branch).
+QA numbers: 4324-4326 (302; 4320-4323 went to alu-305), 4360-4369 (306). Rulebook: `docs/learning/PIPELINE.md` (W1-W36, on PR 2688's branch).
 
 ## Done
 - alu-302-guard-door (drawn on @blank), alu-302-light-curtain, alu-302-relay-or-plc: ready.
