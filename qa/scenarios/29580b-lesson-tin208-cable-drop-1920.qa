@@ -26,7 +26,7 @@ click_text "Next"
 wait 4
 note step 5 length 40
 scroll 1740 850 -300 line
-wait 3
+wait 6
 shot 05-inspector-scrolled
 click 1710 917
 key ctrl+a
@@ -70,7 +70,7 @@ click_text "Next"
 wait 4
 note step 10 section 4
 scroll 1740 850 300 line
-wait 3
+wait 6
 shot 10-inspector-up
 click 1728 780
 key ctrl+a

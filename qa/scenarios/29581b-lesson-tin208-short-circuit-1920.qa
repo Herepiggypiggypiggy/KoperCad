@@ -33,7 +33,7 @@ click_text "Next"
 wait 4
 note step 6 length 40
 scroll 1740 850 -300 line
-wait 3
+wait 6
 shot 06-inspector-scrolled
 click 1710 917
 key ctrl+a
@@ -71,7 +71,7 @@ note step 10 long run 250 m (window still folded)
 click 753 500
 wait 6
 scroll 1740 850 -300 line
-wait 3
+wait 6
 click 1710 917
 key ctrl+a
 text "250"
@@ -81,7 +81,7 @@ shot 10-length-typed
 click 50 49
 wait 5
 scroll 500 500 -300 line
-wait 3
+wait 6
 shot 10-window-unfolded-min-row
 click_text "Next"
 wait 4

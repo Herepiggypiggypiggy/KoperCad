@@ -23,8 +23,9 @@ click_text "Next"
 wait 4
 note step 3 length 30
 scroll 1180 600 1000 line
+wait 4
 scroll 1180 600 -300 line
-wait 3
+wait 6
 shot 03-inspector
 click 1155 605
 key ctrl+a
