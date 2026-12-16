@@ -128,6 +128,7 @@ impl NovoApp {
         }
         self.pointer(ctx, canvas);
         self.learn_demo_overlay(ctx, canvas);
+        self.lesson_log_pane(ctx, canvas);
         let Some(mut card) = self.card() else {
             return;
         };

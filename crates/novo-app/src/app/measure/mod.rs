@@ -1,0 +1,393 @@
+//! The Measure tool of the Live view and the log pane of a lesson.
+//!
+//! Where the user finds it: Live view (Simulate > Live potentials, key Shift+L), the **Measure**
+//! button beside **Why?** on the Live card. The Measure card opens with three readings: voltage,
+//! resistance (with the continuity beep) and current (a clamp). Click a pin for the red probe and
+//! another for the black one; the card shows what a meter would read, worked out from the same
+//! solution the Live view draws (`novo_sim::measure`). Operate a push button or inject a defect and
+//! the reading follows.
+//!
+//! A lesson reads the readings the learner took (`measured` checks, `measure` solve ops) and can hand
+//! the learner a log (`[[log]]`, `show_log`) shown in the log pane (`log_pane`).
+
+use std::collections::BTreeSet;
+
+use eframe::egui;
+use novo_core::{Endpoint, PinRef, Project, SymbolId};
+use novo_learn::check::Taken;
+use novo_sim::measure::{Quantity, Reading, take};
+use novo_sim::{Faults, PoleState};
+
+use super::NovoApp;
+
+mod card;
+mod log_pane;
+
+/// How many readings the card remembers.
+const KEEP: usize = 64;
+
+/// A probe lead on a pin.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Probe {
+    pub(super) at: Endpoint,
+    /// `tag:pin` as the Inspector shows it.
+    pub(super) name: String,
+}
+
+/// What a reading was worked out for; the reading is taken again only when this changes.
+#[derive(Debug, Clone, PartialEq)]
+struct Key {
+    revision: u64,
+    poles: PoleState,
+    manual: PoleState,
+    forced: BTreeSet<SymbolId>,
+    defects: u64,
+    quantity: Quantity,
+    probes: [Option<Endpoint>; 2],
+}
+
+/// Everything the Live view keeps about measuring.
+#[derive(Default)]
+pub(crate) struct MeasureLive {
+    /// The Measure card is open and a click on a pin places a probe.
+    pub(super) on: bool,
+    pub(super) quantity: Quantity,
+    pub(super) probes: [Option<Probe>; 2],
+    /// The reading now, when the probes it needs are placed.
+    pub(super) reading: Option<Reading>,
+    /// Readings taken since the lesson step opened, oldest first.
+    taken: Vec<(Taken, String)>,
+    key: Option<Key>,
+}
+
+/// What a solved Live view gives the meter.
+pub(super) struct Bench<'a> {
+    /// The drawing with injected defects in it (a cut wire), for symbols and nets.
+    pub(super) project: &'a Project,
+    pub(super) revision: u64,
+    pub(super) netlist: &'a novo_core::Netlist,
+    pub(super) settled: &'a novo_sim::Settled,
+    /// The poles set by hand (a held push button): what the isolated plant keeps.
+    pub(super) manual: &'a PoleState,
+    pub(super) faults: &'a Faults,
+    pub(super) forced: &'a BTreeSet<SymbolId>,
+    pub(super) defects: u64,
+}
+
+impl MeasureLive {
+    /// How many probes the reading needs.
+    pub(super) fn needs(&self) -> usize {
+        if self.quantity.needs_two_pins() { 2 } else { 1 }
+    }
+
+    pub(super) fn ready(&self) -> bool {
+        self.probes.iter().take(self.needs()).all(Option::is_some)
+    }
+
+    /// Back to nothing placed, and no history.
+    pub(super) fn reset(&mut self) {
+        self.on = false;
+        self.probes = [None, None];
+        self.reading = None;
+        self.taken.clear();
+        self.key = None;
+    }
+
+    /// No reading while the leads are not both on the circuit.
+    pub(super) fn idle(&mut self) {
+        self.reading = None;
+    }
+
+    pub(super) fn clear_probes(&mut self) {
+        self.probes = [None, None];
+        self.reading = None;
+        self.key = None;
+    }
+
+    pub(super) fn clear_taken(&mut self) {
+        self.taken.clear();
+    }
+
+    pub(super) fn set_quantity(&mut self, quantity: Quantity) {
+        if self.quantity != quantity {
+            self.quantity = quantity;
+            // A clamp has one lead: keep the red one, drop the black.
+            if !quantity.needs_two_pins() {
+                self.probes[1] = None;
+            }
+            self.key = None;
+        }
+    }
+
+    /// A click on a pin: the red probe first, then the black; a third click starts again.
+    pub(super) fn pick(&mut self, project: &Project, at: Endpoint) {
+        let Some(name) = endpoint_name(project, at) else {
+            return;
+        };
+        let probe = Probe { at, name };
+        if self.ready() {
+            self.probes = [None, None];
+        }
+        let slot = usize::from(self.probes[0].is_some());
+        self.probes[slot] = Some(probe);
+        self.key = None;
+    }
+
+    /// Places the probes on the pins a lesson names and selects the reading.
+    pub(super) fn place_named(
+        &mut self,
+        project: &Project,
+        quantity: Quantity,
+        names: &[String],
+    ) -> Result<(), String> {
+        let mut found = Vec::new();
+        for text in names {
+            let pin = novo_learn::check::pins_named(project, text)
+                .into_iter()
+                .next()
+                .ok_or_else(|| format!("no pin `{text}` to put a probe on"))?;
+            found.push(Endpoint::pin(pin.symbol, pin.pin));
+        }
+        self.quantity = quantity;
+        self.probes = [None, None];
+        for (i, at) in found.into_iter().enumerate().take(2) {
+            let name = endpoint_name(project, at).unwrap_or_default();
+            self.probes[i] = Some(Probe { at, name });
+        }
+        self.on = true;
+        self.key = None;
+        Ok(())
+    }
+
+    /// The readings taken, for a lesson's `measured` checks.
+    pub(super) fn taken_facts(&self) -> Vec<Taken> {
+        self.taken.iter().map(|(t, _)| t.clone()).collect()
+    }
+
+    /// The history lines for the card, newest first.
+    pub(super) fn history(&self) -> impl Iterator<Item = &str> {
+        self.taken.iter().rev().map(|(_, line)| line.as_str())
+    }
+
+    /// Works out the reading again when something it depends on changed, and records it.
+    pub(super) fn refresh(&mut self, bench: &Bench<'_>) {
+        if !self.ready() {
+            self.reading = None;
+            return;
+        }
+        let key = Key {
+            revision: bench.revision,
+            poles: bench.settled.poles.clone(),
+            manual: bench.manual.clone(),
+            forced: bench.forced.clone(),
+            defects: bench.defects,
+            quantity: self.quantity,
+            probes: [
+                self.probes[0].as_ref().map(|p| p.at),
+                self.probes[1].as_ref().map(|p| p.at),
+            ],
+        };
+        if self.key.as_ref() == Some(&key) && self.reading.is_some() {
+            return;
+        }
+        let Some(a) = self.probes[0].clone() else {
+            return;
+        };
+        let b = self.probes[1].clone().filter(|_| self.needs() == 2);
+        let reading = take(
+            bench.project,
+            bench.netlist,
+            bench.settled,
+            bench.manual,
+            bench.faults,
+            bench.forced,
+            self.quantity,
+            a.at,
+            b.as_ref().map(|p| p.at),
+        );
+        self.key = Some(key);
+        let taken = Taken {
+            kind: self.quantity.word().to_owned(),
+            a: a.name.clone(),
+            b: b.as_ref().map(|p| p.name.clone()),
+            value: reading.value,
+            open: reading.open,
+        };
+        let same = self.taken.last().is_some_and(|(t, _)| {
+            t.kind == taken.kind && t.a == taken.a && t.b == taken.b && {
+                // The same display: do not log a flicker.
+                self.reading
+                    .as_ref()
+                    .is_some_and(|r| r.text == reading.text)
+            }
+        });
+        if !same {
+            let line = match &b {
+                Some(b) => format!("{}  {} to {}", reading.text, a.name, b.name),
+                None => format!("{}  at {}", reading.text, a.name),
+            };
+            self.taken.push((taken, line));
+            if self.taken.len() > KEEP {
+                self.taken.remove(0);
+            }
+        }
+        self.reading = Some(reading);
+    }
+}
+
+/// `tag:pin` of an endpoint.
+fn endpoint_name(project: &Project, at: Endpoint) -> Option<String> {
+    let Endpoint::Pin { symbol, pin } = at else {
+        return None;
+    };
+    project.pin_designation(PinRef::new(symbol, pin))
+}
+
+impl NovoApp {
+    /// A click on a pin of the page in Live with the Measure tool on: the probe goes there.
+    /// The probes are drawn on their pins (red first, black second).
+    pub(super) fn live_measure_pick(
+        &mut self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        to_screen: &dyn Fn(egui::Vec2) -> egui::Pos2,
+        page: novo_core::PageId,
+        badge_points: &[egui::Pos2],
+    ) {
+        if !self.wb.live.on || !self.wb.live.measure.on {
+            return;
+        }
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let mut picked = false;
+        let pin_at = |symbol: &novo_core::SymbolInstance, pin: usize| {
+            symbol
+                .pin_position(pin as u16)
+                .map(|p| to_screen(egui::vec2(p.x as f32, p.y as f32)))
+        };
+        if ctx.input(|i| i.pointer.primary_clicked())
+            && let Some(pointer) = ctx.pointer_interact_pos()
+            && canvas.contains(pointer)
+            && ctx
+                .layer_id_at(pointer)
+                .is_none_or(|l| l.order == egui::Order::Background)
+            && !badge_points.iter().any(|b| b.distance(pointer) <= 9.0)
+        {
+            let nearest = project
+                .symbols()
+                .filter(|s| s.page == page)
+                .flat_map(|s| {
+                    (0..s.pins.len()).filter_map(move |p| pin_at(s, p).map(|at| (s.id, p, at)))
+                })
+                .map(|(id, p, at)| (id, p, at.distance(pointer)))
+                .filter(|(_, _, d)| *d <= 12.0)
+                .min_by(|a, b| a.2.total_cmp(&b.2));
+            if let Some((symbol, pin, _)) = nearest {
+                self.wb
+                    .live
+                    .measure
+                    .pick(project, Endpoint::pin(symbol, pin as u16));
+                picked = true;
+            }
+        }
+        // The probes on their pins.
+        let painter = ctx.layer_painter(egui::LayerId::new(
+            egui::Order::Foreground,
+            egui::Id::new("measure_probes"),
+        ));
+        for (i, probe) in self.wb.live.measure.probes.iter().enumerate() {
+            let Some(Probe {
+                at: Endpoint::Pin { symbol, pin },
+                ..
+            }) = probe
+            else {
+                continue;
+            };
+            let Some(s) = project.symbol(*symbol).filter(|s| s.page == page) else {
+                continue;
+            };
+            let Some(at) = pin_at(s, usize::from(*pin)) else {
+                continue;
+            };
+            let (fill, label) = if i == 0 {
+                (egui::Color32::from_rgb(214, 48, 48), "A")
+            } else {
+                (egui::Color32::from_rgb(40, 40, 46), "B")
+            };
+            painter.circle(at, 7.0, fill, egui::Stroke::new(1.5, egui::Color32::WHITE));
+            painter.text(
+                at,
+                egui::Align2::CENTER_CENTER,
+                label,
+                egui::FontId::proportional(9.0),
+                egui::Color32::WHITE,
+            );
+        }
+        if picked {
+            // The same click started a wire in the editor; the meter lead is all it was meant for.
+            if let Some(view) = self.canvas.schematic() {
+                view.editor.cancel_step();
+            }
+            self.learn_event(novo_learn::Event::Clicked("live.measure.probe".to_owned()));
+        }
+    }
+
+    /// `solve` op `measure`: places the probes and takes the reading, as the learner does.
+    pub(in crate::app) fn solve_measure(
+        &mut self,
+        args: &novo_learn::lesson::MeasureArgs,
+    ) -> Result<(), String> {
+        if let Some(why) = args.problem() {
+            return Err(why);
+        }
+        let quantity = Quantity::parse(&args.kind).ok_or("no such measurement")?;
+        let names: Vec<String> = if quantity == Quantity::Current {
+            args.at.iter().cloned().collect()
+        } else {
+            args.between.clone()
+        };
+        if !self.wb.live.on {
+            self.toggle_live();
+        }
+        let project = self.solve_doc()?.project().clone();
+        self.wb
+            .live
+            .measure
+            .place_named(&project, quantity, &names)?;
+        // The reading is worked out in the card's frame.
+        self.wb.live.measure_update(&project);
+        Ok(())
+    }
+
+    /// `solve` op `mark_log_row`: a click on a row of the open log.
+    pub(in crate::app) fn solve_mark_log_row(
+        &mut self,
+        args: &novo_learn::lesson::MarkLogRowArgs,
+    ) -> Result<(), String> {
+        let run = self.learn.run.as_ref().ok_or("no lesson is open")?;
+        let log = run
+            .lesson()
+            .logs
+            .iter()
+            .find(|l| l.id == args.log)
+            .ok_or_else(|| format!("no log `{}`", args.log))?;
+        if !log
+            .rows
+            .iter()
+            .enumerate()
+            .any(|(n, r)| r.key(n) == args.row)
+        {
+            return Err(format!("log `{}` has no row `{}`", args.log, args.row));
+        }
+        if self.learn.log_open.as_deref() != Some(args.log.as_str()) {
+            return Err(format!("log `{}` is not open", args.log));
+        }
+        self.learn
+            .log_marked
+            .insert(format!("{}/{}", args.log, args.row));
+        self.learn.log_row = Some(format!("{}/{}", args.log, args.row));
+        Ok(())
+    }
+}

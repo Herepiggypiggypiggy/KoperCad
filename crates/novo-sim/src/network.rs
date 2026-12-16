@@ -150,7 +150,7 @@ impl Analysis {
 }
 
 /// A numeric property of a device, or of the first of its parts that has it.
-fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) -> Option<f64> {
+pub(crate) fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) -> Option<f64> {
     let device = project.device(symbol.device()?)?;
     let read = |p: &novo_core::Properties| {
         keys.iter().find_map(|k| match p.get(*k)? {
@@ -573,7 +573,55 @@ fn raw_text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<Str
 /// the voltages after it are the loaded ones; while AC coils are closed the
 /// moment they pull in is solved too and reported per transformer.
 pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analysis {
-    let mut out = solve(project, netlist, state, false);
+    analyse_with(project, netlist, state, &Extra::default())
+}
+
+/// What faults and outputs put into the circuit beyond the drawing, for [`analyse_with`].
+#[derive(Debug, Clone, Default)]
+pub struct Extra {
+    /// Supplies that are gone: no source is built for them (a phase lost).
+    pub lost: std::collections::BTreeSet<PotentialId>,
+    /// Pins that touch a potential through [`FAULT_OHMS`] (an insulation fault, an earth fault).
+    pub leaks: Vec<(Endpoint, PotentialId)>,
+    /// Pairs of pins joined by a closed contact the symbol does not draw.
+    pub links: Vec<(Endpoint, Endpoint)>,
+    /// Potentials put on pins from outside the drawing (an output switched on).
+    pub drives: Vec<(Endpoint, PotentialId)>,
+}
+
+/// The resistance an insulation or earth fault is assumed to have, ohms. A short that is
+/// perfectly stiff would leave the solver no answer; one ohm is a hard fault and still solves.
+pub const FAULT_OHMS: f64 = 1.0;
+
+impl Extra {
+    /// The faults of a live view (see [`crate::Faults`]) as circuit changes.
+    pub fn from_faults(faults: &crate::Faults) -> Extra {
+        Extra {
+            lost: faults.defects.lost.clone(),
+            leaks: faults.defects.leaks.clone(),
+            links: faults.defects.links.clone(),
+            drives: faults.drives.clone(),
+        }
+    }
+
+    /// The same with the outputs a live solution has on (`output_drives`).
+    pub fn with_drives(
+        mut self,
+        drives: impl IntoIterator<Item = (Endpoint, PotentialId)>,
+    ) -> Self {
+        self.drives.extend(drives);
+        self
+    }
+}
+
+/// [`analyse`] with injected faults and driven outputs in the circuit.
+pub fn analyse_with(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    extra: &Extra,
+) -> Analysis {
+    let mut out = solve(project, netlist, state, false, extra);
     let coils = out.loads.iter().any(|l| {
         l.current > 1e-6
             && project
@@ -583,7 +631,7 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
     if out.transformers.is_empty() || !coils {
         return out;
     }
-    let pulled = solve(project, netlist, state, true);
+    let pulled = solve(project, netlist, state, true, extra);
     for t in &mut out.transformers {
         t.inrush_pct = pulled
             .transformers
@@ -600,11 +648,25 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
     out
 }
 
-fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) -> Analysis {
+fn solve(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    inrush: bool,
+    extra: &Extra,
+) -> Analysis {
     let net_count = netlist.nets().len();
     let mut circuit = Circuit::new();
     for _ in 0..net_count {
         circuit.node();
+    }
+    if !extra.lost.is_empty() {
+        // A supply that is gone leaves floating clusters of closed contacts that no source
+        // holds: give every net the 10 megohm input of a meter to ground, so they solve to
+        // what the windings around them pull them to.
+        for n in 0..net_count {
+            circuit.resistor(n + 1, GROUND, 1.0e7);
+        }
     }
     let lines: Vec<_> = project
         .potentials()
@@ -670,6 +732,9 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
         let Some(p) = project.potential(id) else {
             continue;
         };
+        if extra.lost.contains(&id) {
+            continue;
+        }
         use PotentialKind::*;
         // A transformer's secondary follows the voltage its primary gets.
         let ratio = (p.kind == Line).then(|| tap_ratio(&mut b, p)).flatten();
@@ -695,7 +760,7 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
             DcPositive | Signal => voltage.map(Wave::Dc),
             Line => voltage.map(|v| {
                 ac_present = true;
-                if three_phase {
+                if three_phase && (phase_digit(&p.name).is_some() || owned_by_3ph(p)) {
                     // A three-phase transformer's outputs are U, V, W in
                     // order, shifted by the clock number of its vector group.
                     let (d, shift) = match xf {
@@ -800,6 +865,35 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
             }
         }
     }
+    // Faults and outputs the drawing does not show.
+    for &(a, c) in &extra.links {
+        if let (Some(na), Some(nb)) = (netlist.net_of(a), netlist.net_of(c))
+            && na != nb
+        {
+            b.circuit.switch(b.node(na), b.node(nb), true);
+        }
+    }
+    let source_of = |p: PotentialId| {
+        netlist
+            .nets()
+            .iter()
+            .find(|n| n.defined.contains(&p))
+            .map(|n| n.id)
+    };
+    for &(pin, p) in &extra.leaks {
+        if let (Some(na), Some(ns)) = (netlist.net_of(pin), source_of(p))
+            && na != ns
+        {
+            b.circuit.resistor(b.node(na), b.node(ns), FAULT_OHMS);
+        }
+    }
+    for &(pin, p) in &extra.drives {
+        if let (Some(na), Some(ns)) = (netlist.net_of(pin), source_of(p))
+            && na != ns
+        {
+            b.circuit.switch(b.node(na), b.node(ns), true);
+        }
+    }
     // Loads: (symbol, elements whose currents make up its draw, node pairs
     // for its voltage).
     let mut loads: Vec<(SymbolId, Vec<Branch>)> = Vec::new();
@@ -895,7 +989,7 @@ fn solve(project: &Project, netlist: &Netlist, state: &PoleState, inrush: bool) 
 }
 
 /// The winding pins of a motor symbol (everything but the PE clamp).
-fn winding_pins(symbol: &SymbolInstance) -> Vec<usize> {
+pub(crate) fn winding_pins(symbol: &SymbolInstance) -> Vec<usize> {
     symbol
         .pins
         .iter()
@@ -1137,4 +1231,66 @@ fn ac_coil(b: &Builder<'_>, na: NetId, nb: NetId) -> bool {
 /// is a source, not a coil to energise.
 fn is_transformer(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/transformers/transformer_")
+}
+
+/// The winding resistance a meter reads between two terminals of a load, ohms, and whether the
+/// number is an estimate. A motor: twice the star-equivalent stator resistance of its nameplate
+/// model. A coil: its `coil_resistance_ohm`, else a fraction of the hot value `V^2 / P` for an AC
+/// coil (the winding is far lower than the impedance it shows on AC) and the whole of it for a DC
+/// coil. A lamp or valve: `V^2 / P`.
+pub(crate) fn winding_ohms(
+    project: &Project,
+    netlist: &Netlist,
+    symbol: &SymbolInstance,
+) -> Option<(f64, bool)> {
+    let three_phase = project
+        .potentials()
+        .filter(|p| p.kind == PotentialKind::Line && phase_digit(&p.name).is_some())
+        .count()
+        >= 2;
+    let mut b = Builder {
+        project,
+        netlist,
+        circuit: Circuit::new(),
+        hz: 50.0,
+        notes: Vec::new(),
+        three_phase,
+        inrush: false,
+    };
+    if is_motor(symbol) {
+        let m = motor_model(&mut b, symbol)?;
+        let star = match m.connection {
+            Connection::Star => m.r1,
+            Connection::Delta => m.r1 / 3.0,
+        };
+        return Some((2.0 * star, true));
+    }
+    if let Some(r) = number(project, symbol, &["coil_resistance_ohm", "resistance_ohm"]) {
+        return Some((r, false));
+    }
+    let (na, nb) = (
+        netlist.net_of(Endpoint::pin(symbol.id, 0))?,
+        netlist.net_of(Endpoint::pin(symbol.id, 1))?,
+    );
+    let volts = number(project, symbol, &["voltage_v", "coil_voltage_v"])
+        .or_else(|| b.nominal(na, nb))
+        // No rating and no supply voltage drawn: the mains of the sample projects, said in the reading's note.
+        .unwrap_or(230.0);
+    let watts =
+        number(project, symbol, &["power_w", "coil_power_w"]).unwrap_or(if is_lamp(symbol) {
+            2.0
+        } else if is_coil(symbol) {
+            3.0
+        } else {
+            5.0
+        });
+    let hot = volts * volts / watts.max(1e-6);
+    Some((
+        if is_coil(symbol) && ac_coil(&b, na, nb) {
+            hot * 0.1
+        } else {
+            hot
+        },
+        true,
+    ))
 }

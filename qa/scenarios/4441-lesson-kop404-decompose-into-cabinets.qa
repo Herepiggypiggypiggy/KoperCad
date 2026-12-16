@@ -28,9 +28,11 @@ wait 12
 note step 3 page
 expect "Open one cabinet's pages"
 shot 03-page-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_text "Pages"
+wait 6
+click_text "Conveyors 1" #1
+wait 10
+wait 12
 shot 03-page-after
 check_layout
 note step 4 cabinet

@@ -413,6 +413,22 @@ impl NovoApp {
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
             "live_coils": self.wb.live.energized_tags(p),
+            "live_badges": if self.wb.live.on {
+                self.wb.live.badge_dump.iter().map(|(tag, kind, group, x, y)| json!({
+                    "tag": tag, "kind": kind, "group": group, "at_mm": [x, y]
+                })).collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            },
+            "measure": json!({
+                "on": self.wb.live.on && self.wb.live.measure.on,
+                "reading": self.wb.live.measure.reading.as_ref().map(|r| r.text.clone()),
+                "taken": self.wb.live.measure.taken_facts().len(),
+            }),
+            "lesson_log": json!({
+                "open": self.learn.log_open,
+                "marked": self.learn.log_marked,
+            }),
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),

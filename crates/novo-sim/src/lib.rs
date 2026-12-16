@@ -24,6 +24,7 @@ pub mod feeder;
 pub mod inject;
 mod loads;
 pub mod machine;
+pub mod measure;
 pub mod network;
 pub mod pins;
 mod plc;
@@ -40,7 +41,7 @@ pub mod winch_check;
 
 pub use coupling::{
     Clock, DEFAULT_DELAY, Faults, Settled, delay_seconds, is_coil, is_timer_contact, settle,
-    settle_faulted, settle_timed,
+    settle_faulted, settle_timed, unpowered_poles,
 };
 pub use devices::{
     DeviceStates, Direction, MotorRun, TimerKind, TimerProgress, device_states, is_lamp, is_motor,

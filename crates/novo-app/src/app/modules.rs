@@ -68,6 +68,7 @@ mod live;
 mod machine;
 mod macros;
 mod manual;
+mod measure;
 mod menu_bar;
 mod model_labels;
 mod motion;

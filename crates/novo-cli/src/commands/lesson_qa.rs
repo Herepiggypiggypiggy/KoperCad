@@ -31,6 +31,10 @@ struct State {
     wiring: bool,
     /// The Cabinet is on screen (a device cannot be clicked there by its tag).
     cabinet: bool,
+    /// The Measure card is open in the live view.
+    measuring: bool,
+    /// The Defects card is open.
+    defects_open: bool,
 }
 
 /// A step's text, safe inside the scenario's double quotes.
@@ -58,6 +62,7 @@ fn search_name(library: &Library, symbol: &str) -> String {
 
 /// Appends the input lines of one op. `false` when real input cannot do it yet.
 fn op_lines(
+    lesson: &Lesson,
     op: &SolveOp,
     st: &mut State,
     library: &Library,
@@ -206,6 +211,86 @@ fn op_lines(
             );
             st.armed = false;
         }
+        SolveOp::LivePole(p) => {
+            let dev = &p.live_pole.device;
+            // A pushbutton is held (momentary), a contactor or breaker is clicked.
+            let momentary = dev.trim_start_matches('-').starts_with('S');
+            if momentary {
+                let _ = writeln!(out, "hold_badge {dev}\nwait_s 1\nrelease\nwait 8");
+            } else {
+                let _ = writeln!(
+                    out,
+                    "click_badge {dev}{}\nwait 8",
+                    if p.live_pole.shift { " shift" } else { "" }
+                );
+            }
+        }
+        SolveOp::LiveCoil(c) => {
+            let _ = writeln!(
+                out,
+                "click_badge {} {}\nwait 8",
+                c.live_coil.device,
+                if c.live_coil.output { "output" } else { "coil" }
+            );
+        }
+        SolveOp::Page(p) => {
+            let _ = writeln!(
+                out,
+                "click_text \"Pages\"\nwait 6\nclick_text {} #1\nwait 10",
+                quote(&p.page)
+            );
+        }
+        SolveOp::Measure(m) => {
+            let a = &m.measure;
+            if !st.measuring {
+                let _ = writeln!(out, "click_anchor live.measure\nwait 10");
+                st.measuring = true;
+            }
+            let kind = novo_learn::lesson::measure_kind(&a.kind).unwrap_or("voltage");
+            let _ = writeln!(out, "click_anchor live.measure.{kind}\nwait 8");
+            for pin in a.between.iter().chain(a.at.iter()) {
+                let _ = writeln!(out, "click_pin {pin}\nwait 8");
+            }
+        }
+        SolveOp::MarkLogRow(m) => {
+            let a = &m.mark_log_row;
+            let log = lesson.logs.iter().find(|l| l.id == a.log);
+            let row = log.and_then(|l| {
+                l.rows
+                    .iter()
+                    .enumerate()
+                    .find(|(i, r)| r.key(*i) == a.row)
+                    .map(|(_, r)| r)
+            });
+            let row = row.ok_or_else(|| format!("no log row {}/{}", a.log, a.row))?;
+            let _ = writeln!(
+                out,
+                "click_text {}\nwait 8",
+                quote(row.text(novo_learn::Lang::En))
+            );
+        }
+        SolveOp::Repair(r) => {
+            if !st.defects_open {
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext \"defects\"\nwait 6\nkey Enter\nwait 10"
+                );
+                st.defects_open = true;
+            }
+            if r.repair == "*" {
+                return Err("repairing every fault at once".into());
+            }
+            let masked = lesson.steps.iter().any(|s| !s.plant.is_empty());
+            if masked {
+                let _ = writeln!(
+                    out,
+                    "click_anchor defects.guess\nwait 8\nclick_text {} #1\nwait 8\nclick_anchor defects.repair_device\nwait 10",
+                    quote(&r.repair)
+                );
+            } else {
+                let _ = writeln!(out, "click_anchor defects.repair\nwait 10");
+            }
+        }
         other => return Err(op_name(other).to_owned()),
     }
     Ok(())
@@ -214,11 +299,10 @@ fn op_lines(
 fn op_name(op: &SolveOp) -> &'static str {
     match op {
         SolveOp::Tee(_) => "a tee onto a wire",
-        SolveOp::Page(_) => "a jump to a page",
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::Fault(_) => "injecting a fault through the Defects card",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::Rename(_) => "a rename",
         SolveOp::SetProperty(_) => "typing a device property in the Inspector",
@@ -279,7 +363,7 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             };
         } else {
             for op in &step.solve {
-                if let Err(why) = op_lines(op, &mut st, library, &mut body) {
+                if let Err(why) = op_lines(lesson, op, &mut st, library, &mut body) {
                     gaps.push(format!("step {n} {}: {why}", step.id));
                     walked = false;
                     // "Do it for me" leaves no tool in hand.
@@ -498,5 +582,35 @@ mod tests {
         assert_eq!(w.real, 0);
         assert_eq!(w.gaps.len(), 1, "{:?}", w.gaps);
         assert!(w.text.contains("NOT BY REAL INPUT"));
+    }
+
+    #[test]
+    fn live_buttons_the_measure_tool_and_the_defects_card_are_real_input() {
+        let l = lesson(
+            "[[log]]\nid = \"h\"\ntitle = \"H\"\n[[log.row]]\nid = \"r\"\ntime = \"1\"\nsource = \"s\"\ncode = \"c\"\ntext = \"Overload tripped\"\n\n[[step]]\nid = \"a\"\ntitle = \"Live\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { live_pole = { device = \"-S1\" } }, { live_pole = { device = \"-Q1\" } }, { live_coil = { device = \"-K1\" } }, { measure = { kind = \"voltage\", between = [\"-K1:A1\", \"-K1:A2\"] } }, { mark_log_row = { log = \"h\", row = \"r\" } }, { repair = \"-K1\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
+        for want in [
+            "hold_badge -S1",
+            "release",
+            "click_badge -Q1",
+            "click_badge -K1 coil",
+            "click_anchor live.measure.voltage",
+            "click_pin -K1:A1",
+            "click_text \"Overload tripped\"",
+            "click_anchor defects.repair",
+        ] {
+            assert!(w.text.contains(want), "{want}\n{}", w.text);
+        }
+        for line in w.text.lines().filter(|l| !l.starts_with(['@', '#'])) {
+            let verb = line.split_whitespace().next().unwrap_or("");
+            let verb = if verb == "try" {
+                line.split_whitespace().nth(1).unwrap_or("")
+            } else {
+                verb
+            };
+            assert!(crate::qa::scenario::KNOWN_VERBS.contains(&verb), "{line}");
+        }
     }
 }
