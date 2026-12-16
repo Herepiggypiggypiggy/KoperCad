@@ -86,12 +86,13 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
                 Some(r) => {
                     let _ = writeln!(
                         out,
-                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %, HFT {})",
+                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %{}, HFT {})",
                         b.role.label(),
                         b.name,
                         r.pfh,
                         r.sil,
                         r.sff_percent,
+                        if r.sff_assumed { " assumed" } else { "" },
                         r.hft
                     );
                 }
@@ -626,6 +627,7 @@ pub(in crate::app) fn section(
             });
         changed = true;
     }
+    let mut remove_block = None;
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -649,6 +651,11 @@ pub(in crate::app) fn section(
             .default_open(true)
             .show(ui, |ui| {
                 changed |= block_ui(ui, i, block, &devices);
+                // A circuit without a logic unit (a stop that breaks the contactors directly)
+                // has no logic block to rate, so a block can be taken away again.
+                if ui.button("Remove block").clicked() {
+                    remove_block = Some(i);
+                }
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
@@ -656,8 +663,20 @@ pub(in crate::app) fn section(
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
                     }
+                    if let Some(r) = rating.sil_blocks.get(i).and_then(|r| r.as_ref())
+                        && r.sff_assumed
+                    {
+                        ui.weak(format!(
+                            "SFF {:.0} % is an assumption (50 % + 50 % of the diagnostic coverage), not an analysis: IEC 62061 asks for one (6.7.7).",
+                            r.sff_percent
+                        ));
+                    }
                 }
             });
+    }
+    if let Some(i) = remove_block {
+        f.blocks.remove(i);
+        changed = true;
     }
     ui.horizontal(|ui| {
         for role in [Role::Sensor, Role::Logic, Role::Actuator] {

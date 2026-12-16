@@ -78,6 +78,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "macro.save_confirm",
     "menu.project",
     "palette.button",
     "dock.select",
@@ -345,6 +346,10 @@ pub(crate) struct LearnState {
     /// What the Learn space asked for this frame: a lesson to start (and
     /// whether it is a resume), Reload, Reset progress.
     pub(in crate::app) space_pending: (Option<(String, bool)>, bool, bool),
+    /// Where the page body of the Learn space was drawn this frame: left and right edge of the
+    /// block and of the area it sits in (window points). The scene dump turns it into a
+    /// `centred` flag, so a QA scenario can prove the page does not hug one side.
+    pub(in crate::app) space_block: Option<[f32; 4]>,
     pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
     pub(in crate::app) only_track: Option<String>,
@@ -436,6 +441,7 @@ impl LearnState {
             space_sel: None,
             space_lesson: None,
             space_pending: (None, false, false),
+            space_block: None,
             filter: String::new(),
             only_track: None,
             only_path: None,

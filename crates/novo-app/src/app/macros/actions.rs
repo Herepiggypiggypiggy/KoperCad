@@ -113,15 +113,7 @@ pub(in crate::app) fn ghost_landing(
     (origin, moved)
 }
 
-/// The sentence of a circuit's notes that says what the person connects
-/// ("You connect: ..."), else the first sentence; one short line, no more.
-fn connect_note(notes: &str) -> String {
-    let notes = notes.trim();
-    let from = notes.find("You connect").unwrap_or(0);
-    let tail = &notes[from..];
-    let end = tail.find(". ").map_or(tail.len(), |i| i + 1);
-    tail[..end].trim().to_owned()
-}
+use novo_parts::connect_note;
 
 impl PlaceWindow {
     /// The macros as the command field searches them. The starters are put
@@ -411,6 +403,7 @@ impl NovoApp {
             // fold at 1366: the Inspector folds while the form opens.
             crate::app::panel_dock::set_folded(ctx, "inspector", true);
         }
+        let mut save_button = None;
         let modal =
             crate::app::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
                 crate::app::window_help::add(
@@ -453,15 +446,15 @@ impl NovoApp {
                 }
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui
+                    let button = ui
                         .add_enabled_ui(!draft.name.trim().is_empty(), |ui| {
                             novo_theme::widgets::primary_button(ui, "Save")
                         })
-                        .inner
-                        .clicked()
-                    {
+                        .inner;
+                    if button.clicked() {
                         save = true;
                     }
+                    save_button = Some(button);
                     if draft.exists
                         && ui
                             .button(format!("Replace “{}”", draft.name.trim()))
@@ -472,6 +465,15 @@ impl NovoApp {
                     ui.weak("Enter saves · Esc cancels");
                 });
             });
+        if let Some(button) = &save_button {
+            // Enter in the name field saves as the button does: either is the learner confirming.
+            self.anchor_clicked(
+                "macro.save_confirm",
+                button.rect,
+                "Save macro",
+                save || replace,
+            );
+        }
         if modal.should_close() {
             return;
         }
@@ -757,6 +759,14 @@ impl NovoApp {
                                 ui.add(
                                     egui::Label::new(egui::RichText::new(&win.connect).weak())
                                         .wrap(),
+                                );
+                                // An example to start from, said where the circuit is
+                                // chosen, not only in a note nobody opens.
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(novo_parts::EXAMPLE_CAVEAT).weak(),
+                                    )
+                                    .wrap(),
                                 );
                             }
                             for parameter in &shown.definition.parameters {
@@ -1426,7 +1436,7 @@ fn ghost_outline(
 
 #[cfg(test)]
 mod connect_note_tests {
-    use super::connect_note;
+    use novo_parts::connect_note;
 
     #[test]
     fn the_connect_sentence_is_picked_out_of_the_notes() {
