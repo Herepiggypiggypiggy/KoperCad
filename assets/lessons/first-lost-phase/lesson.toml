@@ -51,7 +51,7 @@ An operator says: "The pump starts, but it sounds wrong." Something in the circu
 text_nl = """
 Een bediener zegt: "De pomp start, maar hij klinkt verkeerd." Er is iets stuk in het circuit. Je hoort niet wat.
 """
-plant = [ { defect = "conductor_open", at = "-F1:4" } ]
+plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "5" } ]
 pause = true
 
 [[step]]
@@ -160,8 +160,8 @@ options_nl = [
   "Een fase gaat verloren tussen voeding en motor",
 ]
 answer = 2
-why = "Control works and the motor gets two of three phases: a conductor is open somewhere between the supply and the motor."
-why_nl = "De besturing werkt en de motor krijgt twee van de drie fasen: ergens tussen voeding en motor is een geleider onderbroken."
+why = "Control works and the motor gets two of three phases: a contact or conductor is open somewhere between the supply and the motor."
+why_nl = "De besturing werkt en de motor krijgt twee van de drie fasen: ergens tussen voeding en motor is een contact of geleider onderbroken."
 
 [[step]]
 id = "find"
@@ -181,14 +181,14 @@ how_nl = [
 ]
 hints = [
   "Follow the colourless wire back from the motor, device by device, until the colour is back.",
-  "The contactor and the overload relay pass all three phases. The fuses in front of them lose one. Select the fuses **-F1**.",
+  "The fuses and the overload relay pass all three phases. The main contacts of the contactor lose one. Select the contactor **-K1**.",
 ]
 hints_nl = [
   "Volg de kleurloze draad terug vanaf de motor, apparaat voor apparaat, tot de kleur terug is.",
-  "De contactor en het overstroomrelais laten alle drie fasen door. De zekeringen ervoor verliezen er een. Selecteer de zekeringen **-F1**.",
+  "De zekeringen en het overstroomrelais laten alle drie fasen door. De hoofdcontacten van de contactor verliezen er een. Selecteer de contactor **-K1**.",
 ]
-expect = { selected = "-F1" }
-solve = [ { select = "-F1" } ]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
 
 [[step]]
 id = "repair"
@@ -249,7 +249,7 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You now have five fault patterns: a break, a hold that fails, a stop that fails, contacts that stay shut and a lost phase. Each told you where to look. The self-check courses later give you a fault with no hints.
+You now have five fault patterns: a break, a hold that fails, a stop that fails, contacts that stay shut and a lost phase through one open contact. Each told you where to look. The self-check courses later give you a fault with no hints.
 """
 text_nl = """
 Je hebt nu vijf storingspatronen: een onderbreking, een houdcontact dat faalt, een stop die faalt, contacten die dicht blijven en een verloren fase. Elk vertelde je waar je moest zoeken. De zelftoetsen later geven je een storing zonder hints.

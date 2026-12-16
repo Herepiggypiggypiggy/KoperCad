@@ -51,7 +51,7 @@ shot 07-find
 check_layout
 key PageUp
 wait 20
-click_sheet 32 72
+click_sheet 30 104
 wait 20
 shot 08-selected
 check_layout
@@ -70,7 +70,7 @@ check_layout
 click 1441 351
 wait 10
 shot 09-choose
-text F1
+text K1
 wait 6
 key Enter
 wait 10
