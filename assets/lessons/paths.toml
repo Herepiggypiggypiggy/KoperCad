@@ -114,3 +114,11 @@ title_nl = "KOP-401 Ontwerpreview"
 summary = "Review projects you did not draw: numbers, protective earth, bonding, names, layout, heat and documents, ending in a clean sweep."
 summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsaarde, aarding, namen, indeling, warmte en documenten, met een schone sweep als afsluiting."
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
+
+[[path]]
+id = "kop-404"
+title = "KOP-404 Whole-site design"
+title_nl = "KOP-404 Ontwerp van een hele fabriek"
+summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
+summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
+lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]

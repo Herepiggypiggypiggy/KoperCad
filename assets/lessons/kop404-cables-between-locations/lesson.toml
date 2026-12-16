@@ -1,0 +1,130 @@
+# KOP-404 lesson 4 of 5. Base: the Site cabinet example. The 24 V / 0 V control link leaves +CAB1 for
+# each feeder cabinet, so six wire groups cross a location boundary; the cables drawer proposes six
+# cables and the learner accepts them. No statement comes from a standard text (rule W37).
+format = 1
+id = "kop404-cables-between-locations"
+version = 1
+status = "early"
+title = "Cabling between locations"
+title_nl = "Kabels tussen locaties"
+summary = "Find the wires that leave one cabinet for another, accept the cables KoperCAD proposes for them and read the cable schedule."
+summary_nl = "Zoek de draden die van de ene kast naar de andere gaan, accepteer de kabels die KoperCAD ervoor voorstelt en lees het kabelschema."
+track = "koper"
+order = 40
+level = "advanced"
+minutes = 10
+topics = ["site", "cables", "locations", "boundary"]
+needs = ["kop404-supply-and-space-limits"]
+next = ["kop404-defend-the-split"]
+project = "@example:site-plant"
+
+[[step]]
+id = "why"
+title = "A split creates links"
+title_nl = "Een verdeling maakt koppelingen"
+text = """
+Every wire that leaves one location for another has to be a cable. The six feeder cabinets share a 24 V supply, so six pairs of wires cross a cabinet wall. Open the page that draws that link.
+"""
+text_nl = """
+Elke draad die van de ene locatie naar de andere gaat moet een kabel zijn. De zes groepenkasten delen een 24 V-voeding, dus zes draadparen kruisen een kastwand. Open de pagina die die koppeling tekent.
+"""
+how = [
+  "Click the page 24 V control link to the feeder sections in the Pages list.",
+]
+how_nl = [
+  "Klik in de paginalijst op de pagina 24 V control link to the feeder sections.",
+]
+point = { ui = "outline.pages" }
+expect = { page = "24 V control link to the feeder sections" }
+solve = [ { page = "24 V control link to the feeder sections" } ]
+
+[[step]]
+id = "count"
+title = "How many cables?"
+title_nl = "Hoeveel kabels?"
+text = """
+The link carries +24 V and 0 V from the incoming cabinet to each of the six feeder cabinets. How many cables does it need?
+"""
+text_nl = """
+De koppeling voert +24 V en 0 V van de voedingskast naar elk van de zes groepenkasten. Hoeveel kabels heeft dat nodig?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["One cable for the whole link", "Six, one for each feeder cabinet, with two wires each", "None, the cabinets are side by side"]
+options_nl = ["Eén kabel voor de hele koppeling", "Zes, één per groepenkast, met elk twee draden", "Geen, de kasten staan naast elkaar"]
+answer = 1
+why = "A cable runs between two locations. One cable per feeder cabinet carries its pair, +24 V and 0 V. Side by side or not, a wire that leaves its location is a cable, and it appears in the cable schedule."
+why_nl = "Een kabel loopt tussen twee locaties. Eén kabel per groepenkast voert zijn paar, +24 V en 0 V. Naast elkaar of niet, een draad die zijn locatie verlaat is een kabel en komt in het kabelschema."
+
+[[step]]
+id = "drawer"
+title = "Open the cables drawer"
+title_nl = "Open de kabellade"
+text = """
+The cables drawer lists the cables KoperCAD proposes from wires that cross a location boundary. Open it and read the six proposals, each with two wires.
+"""
+text_nl = """
+De kabellade toont de kabels die KoperCAD voorstelt uit draden die een locatiegrens kruisen. Open hem en lees de zes voorstellen, elk met twee draden.
+"""
+how = [
+  "Open the cables drawer with {key:view.cables_drawer}.",
+]
+how_nl = [
+  "Open de kabellade met {key:view.cables_drawer}.",
+]
+point = { ui = "drawer.cables" }
+expect = { command = "view.cables_drawer" }
+solve = [ { command = "view.cables_drawer" } ]
+
+[[step]]
+id = "accept"
+title = "Accept the six"
+title_nl = "Accepteer de zes"
+text = """
+The proposed type, 3x1.5, fits a pair at 24 V. Accept all six: the project gains six cables, 43 in all.
+"""
+text_nl = """
+Het voorgestelde type, 3x1.5, past bij een paar op 24 V. Accepteer alle zes: het project krijgt zes kabels erbij, 43 in totaal.
+"""
+how = [
+  "Press {ui:drawer.cables.accept}.",
+]
+how_nl = [
+  "Druk op {ui:drawer.cables.accept}.",
+]
+point = { ui = "drawer.cables.accept" }
+expect = { count = { kind = "cable", at_least = 43 } }
+solve = [ { ui_click = "drawer.cables.accept" } ]
+
+[[step]]
+id = "schedule"
+title = "Open the cable schedule"
+title_nl = "Lees ze in het schema"
+text = """
+The Cable schedule lists every cable of the site, the 36 motor cables and the new link cables. A split is only finished when its cables are on this list.
+"""
+text_nl = """
+Het kabelschema toont elke kabel van de fabriek, de 36 motorkabels en de nieuwe koppelingskabels. Een verdeling is pas af als haar kabels op deze lijst staan.
+"""
+how = [
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.cable_schedule}.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.cable_schedule}.",
+]
+point = { ui = "cmd.report.cable_schedule" }
+expect = { command = "report.cable_schedule" }
+solve = [ { command = "report.cable_schedule" } ]
+
+[[step]]
+id = "done"
+title = "The links are cables now"
+title_nl = "De koppelingen zijn nu kabels"
+text = """
+You can now find the wires that cross a cabinet wall, turn them into cables and see them in the schedule. Next: put the whole split together and defend it.
+"""
+text_nl = """
+Je kunt nu de draden vinden die een kastwand kruisen, er kabels van maken en ze in het schema zien. Hierna: zet de hele verdeling bij elkaar en verdedig haar.
+"""
