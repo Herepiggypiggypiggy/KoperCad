@@ -82,3 +82,19 @@ title_nl = "Documentatie als vak"
 summary = "Tin: revisions with a useful line, the change report, review notes, reports as pages of the set and the handover folder."
 summary_nl = "Tin: revisies met een bruikbare regel, het wijzigingsrapport, reviewnotities, rapporten als pagina's van de set en de overdrachtsmap."
 lessons = ["tin-doc-revisions", "tin-doc-change-report", "tin-doc-review-notes", "tin-doc-report-pages", "tin-doc-handover-set"]
+
+[[path]]
+id = "alu-318"
+title = "ALU-318 Hazardous areas"
+title_nl = "ALU-318 Explosiegevaarlijke gebieden"
+summary = "Record the hazardous zone of a site and of its devices, and read what the program checks. Norm content (zone meanings, markings, protection concepts) is not taught yet."
+summary_nl = "Leg de explosiezone van een installatie en van zijn apparaten vast en lees wat het programma controleert. Inhoud uit de normen (betekenis van zones, markeringen, beschermingswijzen) wordt nog niet behandeld."
+lessons = ["alu-318-site-zone", "alu-318-device-zone"]
+
+[[path]]
+id = "alu-321"
+title = "ALU-321 Energy efficiency II"
+title_nl = "ALU-321 Energie-efficiëntie II"
+summary = "From a motor plate to kWh, load profiles, what a drive saves on a pump, power factor, idle power and where to meter."
+summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentieregelaar op een pomp bespaart, arbeidsfactor, stilstandvermogen en waar je meet."
+lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]

@@ -211,17 +211,22 @@ impl NovoApp {
             Some(CardAction::Predict(choice)) => {
                 let _ = self.learn_predict(choice);
             }
-            // A drawing with unsaved changes is asked about first, as for any other
-            // project that replaces it.
             Some(CardAction::OpenFinished) => {
-                if !self.leave_later(super::super::Leaving::Finished) {
-                    self.learn_open_finished();
-                }
+                self.learn_open_finished_asking();
             }
             Some(CardAction::BackToMine) => {
                 self.learn_back_to_my_work();
             }
             None => {}
+        }
+    }
+
+    /// The card's "Open finished version". A drawing with unsaved changes is asked about first,
+    /// as for any other project that replaces it, except the lesson's own scratch drawing: that
+    /// one is kept on the card ("Back to my work"), so nothing is lost and nothing to save.
+    pub(in crate::app) fn learn_open_finished_asking(&mut self) {
+        if self.learn_on_scratch() || !self.leave_later(super::super::Leaving::Finished) {
+            self.learn_open_finished();
         }
     }
 
@@ -408,7 +413,9 @@ impl NovoApp {
                 }
             }
             ui.add_space(4.0);
-            ui.horizontal(|ui| {
+            // One row of buttons, so the card keeps its buttons in the same
+            // places whether the finished drawing is open or not.
+            ui.horizontal_wrapped(|ui| {
                 let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
                 if novo_theme::widgets::primary_button(ui, &all).clicked() {
                     action = Some(CardAction::Contents);
@@ -416,6 +423,13 @@ impl NovoApp {
                 let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
                 if ui.button(again).clicked() {
                     action = Some(CardAction::Restart);
+                }
+                if card.viewing_finished {
+                    if ui.button(&card.words.back_to_mine).clicked() {
+                        action = Some(CardAction::BackToMine);
+                    }
+                } else if card.can_open_finished && ui.button(&card.words.open_finished).clicked() {
+                    action = Some(CardAction::OpenFinished);
                 }
             });
         } else {
@@ -569,7 +583,9 @@ impl NovoApp {
                 action = Some(CardAction::Restart);
             }
         }
-        if card.viewing_finished {
+        if card.finished {
+            // Its buttons sit in the Done card's row above.
+        } else if card.viewing_finished {
             ui.add_space(2.0);
             if ui.button(&card.words.back_to_mine).clicked() {
                 action = Some(CardAction::BackToMine);
