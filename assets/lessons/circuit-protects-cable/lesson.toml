@@ -1,0 +1,201 @@
+# TIN-215 Installation I. Stand-in base: the pump station (a three-phase machine feeder), until the
+# building kit's house example lands; the rule taught (NEN 1010 clause 433.1) is the same for a
+# house circuit. Source of every norm statement: handoff/lessons-building/SOURCES.md.
+format = 1
+id = "circuit-protects-cable"
+version = 1
+status = "early"
+
+title = "Does the breaker protect the cable?"
+title_nl = "Beschermt de automaat de kabel?"
+summary = "You gave one circuit its rated current, run length and load, read the overload verdict, and fixed a breaker that was too small for the load."
+summary_nl = "Je gaf één groep zijn nominale stroom, lengte en belasting, las het oordeel over overbelasting en verving een automaat die te klein was voor de belasting."
+
+track = "installation"
+order = 10
+level = "intermediate"
+minutes = 12
+topics = ["installation", "protection", "calculations", "overload", "cable"]
+needs = ["design-checks"]
+project = "@example:pump-station"
+page = "Pump drives"
+
+[[step]]
+id = "open"
+title = "Open the Calculations"
+title_nl = "Open de berekeningen"
+text = "A circuit is a protective device with the cable behind it. Check > Calculations judges every circuit of the project, from the numbers you state. The circuits are on its first tab."
+text_nl = "Een groep is een beveiliging met de kabel erachter. Check > Calculations beoordeelt elke groep van het project, uit de getallen die jij opgeeft. De groepen staan op het eerste tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+hints = ["The menu is under the KoperCAD button at the top left; or press {key:check.calculations}."]
+hints_nl = ["Het menu zit onder de KoperCAD-knop linksboven; of druk op {key:check.calculations}."]
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "blank"
+title = "Nothing is judged yet"
+title_nl = "Er wordt nog niets beoordeeld"
+text = """
+On the Circuits tab, open the circuit of **-Q1**, the protection of pump 1. It says Not calculated yet and lists what is missing. KoperCAD never guesses a rated current or a cable length: a number you did not state is a number the check stays silent about.
+"""
+text_nl = """
+Open op het tabblad Circuits de groep van **-Q1**, de beveiliging van pomp 1. Er staat Not calculated yet en wat er ontbreekt. KoperCAD raadt nooit een nominale stroom of kabellengte: een getal dat je niet opgaf, is een getal waarover de controle zwijgt.
+"""
+manual = "a reading step: the learner reads what is missing"
+
+[[step]]
+id = "select"
+title = "Select the breaker"
+title_nl = "Selecteer de automaat"
+text = "Close the Calculations window with Esc: it covers the drawing. Then select **-Q1** on the page Pump drives. Its calculation inputs are in the Inspector."
+text_nl = "Sluit het venster Calculations met Esc: het dekt de tekening af. Selecteer dan **-Q1** op de pagina Pump drives. De rekeninvoer staat in de Inspector."
+how = [
+  "Press Esc to close the window.",
+  "Click the symbol of **-Q1**.",
+]
+how_nl = [
+  "Druk op Esc om het venster te sluiten.",
+  "Klik op het symbool van **-Q1**.",
+]
+hints = ["It is the first device under the three supply feeds."]
+hints_nl = ["Het is het eerste apparaat onder de drie voedingen."]
+expect = { selected = "-Q1" }
+solve = [ { key = "Escape" }, { select = "-Q1" } ]
+
+[[step]]
+id = "rated"
+title = "Give the breaker its rated current"
+title_nl = "Geef de automaat zijn nominale stroom"
+text = "In the Inspector, section Calculation inputs, type 6.3 in Rated current and press Enter. That is In in the rule: the current the device is made to carry."
+text_nl = "Typ in de Inspector, onderdeel Calculation inputs, 6.3 bij Rated current en druk op Enter. Dat is In in de regel: de stroom waarvoor het apparaat gemaakt is."
+how = [
+  "Type 6.3 in Rated current, then press Enter.",
+]
+how_nl = [
+  "Typ 6.3 bij Rated current en druk op Enter.",
+]
+hints = ["The field is in the section Calculation inputs, near the bottom of the Inspector."]
+hints_nl = ["Het veld staat in het onderdeel Calculation inputs, onderin de Inspector."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 6.3 } }
+solve = [ { set_property = { device = "-Q1", name = "rated_current_a", value = 6.3 } } ]
+
+[[step]]
+id = "length"
+title = "Give the cable its length"
+title_nl = "Geef de kabel zijn lengte"
+text = "Click the wire from pin 2 of **-Q1** down to the contactor **-K1**. In the wire panel type 25 in Length m and press Enter: the run is 25 metres."
+text_nl = "Klik op de draad van pen 2 van **-Q1** naar contactor **-K1**. Typ in het draadpaneel 25 bij Length m en druk op Enter: de leiding is 25 meter."
+how = [
+  "Click the wire, then type 25 in Length m and press Enter.",
+]
+how_nl = [
+  "Klik op de draad, typ 25 bij Length m en druk op Enter.",
+]
+hints = ["Click on the line itself, not on a pin. The wire panel opens beside the drawing."]
+hints_nl = ["Klik op de lijn zelf, niet op een pen. Het draadpaneel opent naast de tekening."]
+expect = { wire_field = { at = "-Q1:2", name = "length", equals = 25 } }
+solve = [ { set_wire = { at = "-Q1:2", length = 25 } } ]
+
+[[step]]
+id = "load"
+title = "Give the circuit its load"
+title_nl = "Geef de groep zijn belasting"
+text = "The pump draws about 5 A. With the same wire selected, type 5 in Load current A and press Enter. That is Ib in the rule: the current the circuit really carries."
+text_nl = "De pomp neemt ongeveer 5 A. Typ bij dezelfde draad 5 bij Load current A en druk op Enter. Dat is Ib in de regel: de stroom die de groep echt voert."
+how = [
+  "Type 5 in Load current A and press Enter.",
+]
+how_nl = [
+  "Typ 5 bij Load current A en druk op Enter.",
+]
+hints = ["The field is in the same wire panel, under Length m."]
+hints_nl = ["Het veld staat in hetzelfde draadpaneel, onder Length m."]
+expect = { wire_field = { at = "-Q1:2", name = "load", equals = 5 } }
+solve = [ { set_wire = { at = "-Q1:2", load = 5 } } ]
+
+[[step]]
+id = "read"
+title = "Read the verdict"
+title_nl = "Lees het oordeel"
+text = """
+Open Check > Calculations again and look at -Q1 on the Circuits tab: Overload passes. Its line reads Ib 5 A ≤ In 6.3 A ≤ Iz 24 A: the load is at most the device rating, and the device rating is at most what the cable may carry (Iz). That is the rule of NEN 1010 clause 433.1. Iz comes from the program's planning tables, which the window says.
+"""
+text_nl = """
+Open Check > Calculations opnieuw en kijk op het tabblad Circuits naar -Q1: Overload slaagt. De regel zegt Ib 5 A ≤ In 6.3 A ≤ Iz 24 A: de belasting is hoogstens de nominale waarde van het apparaat, en die is hoogstens wat de kabel mag voeren (Iz). Dat is de regel van NEN 1010 clausule 433.1. Iz komt uit de planningstabellen van het programma, wat het venster zegt.
+"""
+manual = "a reading step: the learner reads the Overload row"
+
+[[step]]
+id = "predict"
+title = "A bigger pump"
+title_nl = "Een grotere pomp"
+text = "Suppose the pump is replaced by one that draws 9 A and nothing else changes. The cable can carry 24 A. What will the Overload row say?"
+text_nl = "Stel dat de pomp vervangen wordt door een pomp van 9 A en verder niets verandert. De kabel kan 24 A voeren. Wat zegt de rij Overload?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Pass, because the cable can carry 9 A",
+  "Fail, because the load is more than the 6.3 A breaker is rated for",
+  "Pass, because the breaker trips above 9 A",
+]
+options_nl = [
+  "Slaagt, want de kabel kan 9 A voeren",
+  "Faalt, want de belasting is meer dan waarvoor de 6,3 A-automaat bedoeld is",
+  "Slaagt, want de automaat schakelt pas boven 9 A uit",
+]
+answer = 1
+why = "The rule has three parts: the load must not exceed the device rating, and the rating must not exceed the cable. A cable that can carry the load does not help when the breaker would trip on it."
+why_nl = "De regel heeft drie delen: de belasting mag het apparaat niet overschrijden en het apparaat de kabel niet. Een kabel die de belasting aankan helpt niet als de automaat erop uitschakelt."
+
+[[step]]
+id = "bigger"
+title = "Change the load to 9 A"
+title_nl = "Verander de belasting naar 9 A"
+text = "Test your answer. Close Calculations with Esc, type 9 in Load current A of the same wire and press Enter, then open Calculations again and read the Overload row of -Q1."
+text_nl = "Test je antwoord. Sluit Calculations met Esc, typ 9 bij Load current A van dezelfde draad en druk op Enter, open dan Calculations opnieuw en lees de rij Overload van -Q1."
+how = [
+  "Type 9 in Load current A and press Enter.",
+]
+how_nl = [
+  "Typ 9 bij Load current A en druk op Enter.",
+]
+hints = ["The Circuits tab updates by itself; the verdict turns to Fail."]
+hints_nl = ["Het tabblad Circuits werkt zichzelf bij; het oordeel wordt Fail."]
+expect = { wire_field = { at = "-Q1:2", name = "load", equals = 9 } }
+solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 9 } } ]
+
+[[step]]
+id = "fix"
+title = "Fit a breaker that fits the load"
+title_nl = "Plaats een automaat die bij de belasting past"
+text = "The row says the load draws 9 A but the device is rated 6.3 A. Close Calculations with Esc, select -Q1 and set its Rated current to 10: above the load and well below the 24 A the cable carries."
+text_nl = "De rij zegt dat de belasting 9 A trekt maar het apparaat 6,3 A aankan. Sluit Calculations met Esc, selecteer -Q1 en zet Rated current op 10: boven de belasting en ruim onder de 24 A die de kabel voert."
+how = [
+  "Select **-Q1**, type 10 in Rated current and press Enter.",
+]
+how_nl = [
+  "Selecteer **-Q1**, typ 10 bij Rated current en druk op Enter.",
+]
+hints = ["Same field as before, in the section Calculation inputs of the Inspector."]
+hints_nl = ["Hetzelfde veld als eerder, in het onderdeel Calculation inputs van de Inspector."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
+solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 10 } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can read a circuit's overload verdict, name the three numbers in it (the load Ib, the device In, the cable Iz) and fix a circuit by changing the one that is wrong. The same rule holds for a lighting circuit in a house."
+text_nl = "Je kunt het oordeel over overbelasting van een groep lezen, de drie getallen erin noemen (de belasting Ib, het apparaat In, de kabel Iz) en een groep herstellen door het getal aan te passen dat niet klopt. Dezelfde regel geldt voor een lichtgroep in een woning."
+manual = "a reading step: what the learner can do now"
