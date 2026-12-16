@@ -745,10 +745,10 @@ mod tests {
 
     #[test]
     fn user_names_are_masked_in_paths_only() {
-        let text = "C:\\Users\\Tvelzel\\Documents\\a.novo and /home/tvelzel/x, tvelzel wrote";
+        let text = "C:\\Users\\Jdoe\\Documents\\a.novo and /home/jdoe/x, jdoe wrote";
         assert_eq!(
-            mask_name(text, "tvelzel"),
-            "C:\\Users\\<user>\\Documents\\a.novo and /home/<user>/x, tvelzel wrote"
+            mask_name(text, "jdoe"),
+            "C:\\Users\\<user>\\Documents\\a.novo and /home/<user>/x, jdoe wrote"
         );
         assert_eq!(
             mask_name("/a/ab/b", "ab"),

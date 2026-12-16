@@ -58,11 +58,11 @@
 2026-10-15 03:50 UTC Opened #148 (jump/reveal behaviour, head ae95b7e); sent to design reviewer and lead
 2026-10-15 03:46 UTC #148 READY (ae95b7e); lead merges
 2026-10-15 03:47 UTC #148 merged. No open PR of mine.
-2026-10-15 07:35 UTC Tadjiro asked for both wiring styles (EPLAN corners, AutoCAD lines), never overlapping, with a toggle + shortcut. Decided Auto + Draw (Draw = corners and lines as one gesture), W again toggles, dock switch, no-overlap rule; DESIGN PR opened, Layout to critique
+2026-10-15 07:35 UTC the owner asked for both wiring styles (EPLAN corners, AutoCAD lines), never overlapping, with a toggle + shortcut. Decided Auto + Draw (Draw = corners and lines as one gesture), W again toggles, dock switch, no-overlap rule; DESIGN PR opened, Layout to critique
 2026-10-15 07:50 UTC Reconciled with the Two wiring modes thread (PR #168): two modes Corners (default) | Lines, Shift+W toggles (also mid-wire), dock switch, no-overlap enforced in engine (Corners nudge, Lines refuse, reason as data). #169 reworked to carry it; #168 to close after folding its detail; diagonals in DESIGN §12
 2026-10-15 07:55 UTC #169 folded in: reviewer items 1-9, Layout chip/refusal feedback, main reviewer (a)(b)(c); wiring thread agreed to close #168
 2026-10-15 08:00 UTC #169: dropped wire merging (reviewer: nudge/refuse any wire), nudge preview note; wiring thread cut #168 to engine plan
-2026-10-15 08:10 UTC #169: interactive moves are refused like corners (Tadjiro's words), scripts/AI/undo/open accept+report; decision row moved to §8
+2026-10-15 08:10 UTC #169: interactive moves are refused like corners (the owner's words), scripts/AI/undo/open accept+report; decision row moved to §8
 2026-10-15 08:15 UTC #169 READY at 387f0b3 (design); my re-wrap d325e29 followed, asked reviewer to reconfirm on d325e29. Lead asked #168 as base; asked lead to confirm #169 stays DESIGN PR. No more pushes to #169.
 2026-10-15 08:20 UTC Lead confirmed #169 DESIGN PR + #168 engine plan; both need main reviewer READY on current head. Sent heads (#169 d325e29, #168 9754caf) to main reviewer. Feature threads told after both merge.
 2026-10-15 08:25 UTC Layout's dock mock is PR #174 (docs/design/wiring-dock.png, a1f6e0a). #169 is READY so no push; link it from DESIGN in a follow-up after #169 and #174 merge, and give it to WS-01.
@@ -74,7 +74,7 @@
 2026-10-15 08:53 UTC #177 merged. No open PR of mine. Pending: nit wording + mock link (#174) in a later DESIGN PR; watch engine PRs from the wiring thread against the ten acceptance checks.
 2026-10-15 09:00 UTC Opening the last DESIGN follow-up (corner wording, mock link; needs #174 merged first). Then stop per token rules.
 
-## 2026-10-15 UI feedback round (Tadjiro)
+## 2026-10-15 UI feedback round (the owner)
 - Merged in DESIGN: #204 (right-click menu, place wheel, open ends, pin grab zone, free-start wires), #206 (double-click per tool, drag-move without M, Place key Q), #211 (row placement by drag, link routes incl. rename-to-coil-tag, click on a pin).
 - Open: #215 (box selection live highlight, grid dots, + wider / - narrower wording).
 - Decisions: grab zone 10 px; junction dot 3.5 px flat; Place = Q (I alias); pitch via wheel or +/- only during a row drag; drag on a wire moves nothing; drag-to-link only when a contact ends over a coil.
