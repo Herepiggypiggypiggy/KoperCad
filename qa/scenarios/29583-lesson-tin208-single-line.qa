@@ -22,6 +22,7 @@ shot 02-wire-picked
 click_text "Next"
 wait 4
 note step 3 length 30
+scroll 1180 600 1000 line
 scroll 1180 600 -300 line
 wait 3
 shot 03-inspector

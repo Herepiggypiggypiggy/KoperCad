@@ -1,7 +1,8 @@
 @title Lesson walk by real input: Does the cable behind the breaker hold up? (tin208-cable-drop)
 @area Learn
 @sizes 1366x768
-# Real input only: clicks, typing and Next. No "Do it for me".
+# Real input only: clicks, typing and Next on reading steps. No "Do it for me".
+# Every scroll of the Inspector first goes to one end (+1000) so the box positions repeat.
 key ctrl+k
 wait 4
 text "cable behind the breaker"
@@ -19,25 +20,27 @@ click_device -Q1
 wait 8
 shot 02-pick-q1
 note step 3 rated: scroll the Inspector, type 10
+scroll 1180 600 1000 line
 scroll 1180 600 -300 line
 wait 3
 shot 03-inspector-scrolled
-click 1235 462
-wait 2
+click 1235 502
 text "10"
 key Enter
-wait 4
+wait 14
 shot 03-rated-typed
-note step 4 pick the wire
-click 185 378
+note step 4 pick wire 17
+click 185 380
 wait 6
 shot 04-wire-picked
 click_text "Next"
 wait 4
 note step 5 length 40
+scroll 1180 600 1000 line
+scroll 1180 600 -300 line
+wait 3
 shot 05-length-card
 click 1155 605
-wait 2
 text "40"
 key Enter
 wait 4
@@ -47,7 +50,6 @@ wait 4
 note step 6 load 5
 shot 06-load-card
 click 1187 632
-wait 2
 text "5"
 key Enter
 wait 4
@@ -62,15 +64,22 @@ text "Calculations"
 wait 6
 shot 07-palette
 key Enter
-wait 8
+wait 14
 shot 07-calc-open
-note step 8 read the drop: open the row of -Q1 in the window
+note step 8 read the drop: open the row of -Q1
+expect "Read the voltage drop"
 click 60 280
 wait 4
-shot 08-row-open
+expect "0.71"
+shot 08-read-drop
 click_text "Next"
 wait 4
-note step 9 long run 400 m
+note step 9 long run 400 m (window stays; the Inspector is behind it, so fold the window)
+click 50 49
+wait 4
+scroll 1180 600 1000 line
+scroll 1180 600 -300 line
+wait 3
 shot 09-long-card
 click 1155 605
 key ctrl+a
@@ -80,19 +89,20 @@ wait 5
 shot 09-long-typed
 click_text "Next"
 wait 4
-note step 10 section 4: scroll the Inspector up
-scroll 1180 600 300 line
+note step 10 section 4
+scroll 1180 600 1000 line
 wait 3
-shot 10-inspector-up
-scroll 500 500 -400 line
-wait 3
-shot 10-calc-scrolled-for-smallest-section
-click 1175 608
+shot 10-inspector-top
+click 1175 609
 key ctrl+a
 text "4"
 key Enter
 wait 5
 shot 10-section-typed
+click 50 49
+wait 5
+expect "4.47"
+shot 10-calc-after-section
 click_text "Next"
 wait 4
 expect "What you can do now"
