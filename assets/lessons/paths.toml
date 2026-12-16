@@ -138,3 +138,11 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "kop-409"
+title = "KOP-409 Build your own tools"
+title_nl = "KOP-409 Bouw je eigen gereedschap"
+summary = "Give a device its own behaviour with a cog, make a device the library lacks, turn a circuit into a macro others can place, package a tool as an add-on and generate a drawing from data behind a gate."
+summary_nl = "Geef een apparaat eigen gedrag met een cog, maak een apparaat dat de bibliotheek mist, maak van een schakeling een macro die anderen plaatsen, verpak een gereedschap als add-on en genereer een tekening uit gegevens achter een poort."
+lessons = ["kop409-cogs-device-model", "kop409-custom-parts", "kop409-macros-as-products", "kop409-addons", "kop409-script-a-generator"]

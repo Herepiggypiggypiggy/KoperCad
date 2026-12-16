@@ -296,7 +296,13 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                 "note NOT BY REAL INPUT: see the summary of `lesson qa`"
             );
             // Said in the scenario and the summary: this step is Skip, not real input. It is only here so the steps after it find their parts.
-            let _ = writeln!(text, "try click_text \"Do it for me\"\nwait 25");
+            // A step with no solve ops has no "Do it for me"; its button is "Skip step".
+            let button = if step.solve.is_empty() {
+                "Skip step"
+            } else {
+                "Do it for me"
+            };
+            let _ = writeln!(text, "try click_text \"{button}\"\nwait 25");
         } else {
             real += 1;
             text.push_str(&body);

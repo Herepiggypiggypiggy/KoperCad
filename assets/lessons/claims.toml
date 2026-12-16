@@ -76,3 +76,8 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+kop409-cogs-device-model = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_cogs_lesson_quotes_the_shipped_cogs", "crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_cogs_lesson_edits_make_a_cog_that_fits_the_relay"]
+kop409-custom-parts = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_custom_parts_lesson_quotes_the_creator"]
+kop409-macros-as-products = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_macros_lesson_quotes_revisions_and_packs", "crates/novo-app/src/app/lesson/claims_kop409_tests.rs::a_placed_macro_fills_the_parameter_into_the_description"]
+kop409-addons = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_addons_lesson_manifest_packs_and_installs"]
+kop409-script-a-generator = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_generator_lesson_spec_builds_and_the_gate_speaks"]
