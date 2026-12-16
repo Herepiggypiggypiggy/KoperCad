@@ -1,0 +1,204 @@
+format = 1
+id = "first-wont-hold"
+version = 1
+status = "ready"
+title = "Your second fault: the motor will not stay on"
+title_nl = "Je tweede storing: de motor blijft niet aan"
+summary = "The motor runs only while start is held. Split the problem, work out which part must keep the coil fed, and repair it."
+summary_nl = "De motor draait alleen zolang start ingedrukt is. Splits het probleem, bepaal welk deel de spoel moet blijven voeden en herstel het."
+track = "start"
+order = 18
+level = "beginner"
+minutes = 8
+topics = ["simulation", "live", "troubleshooting", "lead"]
+needs = ["first-fault"]
+next = ["first-wont-stop"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Last time the voltage stopped at a break. Now the fault is different, so the method is: try it, split the question, then follow the part that is left. Begin with the live view.
+"""
+text_nl = """
+De vorige keer stopte de spanning bij een onderbreking. Nu is de storing anders, dus de methode is: proberen, de vraag splitsen en dan het overgebleven deel volgen. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+hints = [
+  "Press the key shown in the How list, with the pointer over the drawing.",
+]
+hints_nl = [
+  "Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "The pump runs only while I keep my finger on start." Something in the circuit is broken. You are not told what.
+"""
+text_nl = """
+Een bediener zegt: "De pomp draait alleen zolang ik start ingedrukt houd." Er is iets stuk in het circuit. Je hoort niet wat.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "13" } ]
+pause = true
+
+[[step]]
+id = "try"
+title = "Try it yourself"
+title_nl = "Probeer het zelf"
+text = """
+Press start, hold it, then let go, and watch the coil **-K1** each time.
+"""
+text_nl = """
+Druk op start, houd hem vast, laat dan los en kijk elke keer naar de spoel **-K1**.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** pulls in while you hold, and drops again when you let go. Press {ui:build_order.next} when you have seen both.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** trekt aan zolang je vasthoudt en valt af als je loslaat. Druk op {ui:build_order.next} als je beide gezien hebt.",
+]
+pause = true
+manual = "A reading step: the learner holds and releases start and watches the coil; a held press leaves nothing to check."
+
+[[step]]
+id = "kind"
+title = "Split the question"
+title_nl = "Splits de vraag"
+text = """
+While you held start, the coil pulled in. So the coil and its supply work. What failed?
+"""
+text_nl = """
+Zolang je start vasthield trok de spoel aan. De spoel en zijn voeding werken dus. Wat faalde?
+"""
+how = [
+  "Pick the answer that fits what you saw.",
+]
+how_nl = [
+  "Kies het antwoord dat past bij wat je zag.",
+]
+solve = [ { choose = 0 } ]
+expect = { predicted = true }
+pause = true
+[step.predict]
+options = [
+  "The part that keeps the coil fed after you let go",
+  "The coil itself",
+  "The supply to the whole circuit",
+]
+options_nl = [
+  "Het deel dat de spoel blijft voeden nadat je loslaat",
+  "De spoel zelf",
+  "De voeding van het hele circuit",
+]
+answer = 0
+why = "The coil pulled in, so it and its supply are fine. What is missing is what feeds it after the button is released: the self-hold contact of the contactor."
+why_nl = "De spoel trok aan, dus hij en zijn voeding zijn in orde. Wat ontbreekt is wat hem voedt nadat de knop los is: het houdcontact van de contactor."
+
+[[step]]
+id = "find"
+title = "Select the device where it goes wrong"
+title_nl = "Selecteer het apparaat waar het misgaat"
+text = """
+Select the device whose contact should keep the coil fed once start is released.
+"""
+text_nl = """
+Selecteer het apparaat waarvan het contact de spoel moet blijven voeden zodra start is losgelaten.
+"""
+how = [
+  "Click the tag of the device, not the round badge on it: in the live view the badge operates the device.",
+]
+how_nl = [
+  "Klik op de tag van het apparaat, niet op de ronde knop erop: in de live-weergave bedient die knop het apparaat.",
+]
+hints = [
+  "In a motor starter a contact of the contactor itself sits beside the start button.",
+  "That contact belongs to the contactor -K1. Select it.",
+]
+hints_nl = [
+  "In een motorstarter staat een contact van de contactor zelf naast de startknop.",
+  "Dat contact hoort bij de contactor -K1. Selecteer hem.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+The Defects card lists what is wrong in the live circuit, and Repair puts it right.
+"""
+text_nl = """
+De kaart Defects toont wat er stuk is in het live circuit en met Repair maak je het goed.
+"""
+how = [
+  "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it.",
+  "In the Defects card, open the drop-down list under Faulty device and pick the device you found; it is listed by its full name, for example =A1+CAB-K1. Then press the Repair this device button under the list. At 1366 pixels wide, float the card first with its button Float this panel.",
+]
+how_nl = [
+  "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}.",
+  "Open in de Defects-kaart de keuzelijst onder Faulty device en kies het apparaat dat je vond; het staat met zijn volle naam in de lijst, bijvoorbeeld =A1+CAB-K1. Druk dan op de knop Repair this device onder de lijst. Bij 1366 pixels breed zet je de kaart eerst los met de knop Float this panel.",
+]
+hints = [
+  "The list under Faulty device holds every device in the circuit. The fault is not named until you have repaired it.",
+]
+hints_nl = [
+  "De lijst onder Faulty device bevat elk apparaat in het circuit. De storing wordt pas genoemd nadat je hem hebt hersteld.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+A repair is not done until you have tried it. Press start and let go: the coil must stay in.
+"""
+text_nl = """
+Een herstelling is pas klaar als je hem hebt geprobeerd. Druk op start en laat los: de spoel moet aan blijven.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "Let go of the mouse button. The step moves on when the coil **-K1** stays in.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "Laat de muisknop los. De stap gaat verder als de spoel **-K1** aan blijft.",
+]
+hints = [
+  "Open the Control circuit page first if you are on the other page.",
+]
+hints_nl = [
+  "Open eerst de pagina Control circuit als je op de andere pagina staat.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can split a fault by what still works: the coil pulled in, so the fault was in what keeps it fed. The next fault is the opposite one: a motor that will not stop.
+"""
+text_nl = """
+Je kunt een storing splitsen op wat nog werkt: de spoel trok aan, dus de fout zat in wat hem gevoed houdt. De volgende storing is het omgekeerde: een motor die niet stopt.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

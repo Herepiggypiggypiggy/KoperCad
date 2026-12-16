@@ -1,0 +1,258 @@
+format = 1
+id = "first-lost-phase"
+version = 1
+status = "ready"
+title = "Your fifth fault: the motor has only two phases"
+title_nl = "Je vijfde storing: de motor heeft maar twee fasen"
+summary = "Control works but the motor sounds wrong. Count the voltage on the three motor terminals, walk back to where one is lost and repair it."
+summary_nl = "De besturing werkt maar de motor klinkt verkeerd. Tel de spanning op de drie motorklemmen, loop terug naar waar er een verdwijnt en herstel het."
+track = "start"
+order = 21
+level = "beginner"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "lead"]
+needs = ["first-welded"]
+next = []
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This fault hides in the power side, not the control side. The method is the same, but you count three wires instead of one coil. Begin with the live view.
+"""
+text_nl = """
+Deze storing zit in de vermogenskant, niet in de besturing. De methode is dezelfde, maar je telt drie draden in plaats van een spoel. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+hints = [
+  "Press the key shown in the How list, with the pointer over the drawing.",
+]
+hints_nl = [
+  "Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "The pump starts, but it sounds wrong." Something in the circuit is broken. You are not told what.
+"""
+text_nl = """
+Een bediener zegt: "De pomp start, maar hij klinkt verkeerd." Er is iets stuk in het circuit. Je hoort niet wat.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "5" } ]
+pause = true
+
+[[step]]
+id = "start"
+title = "Start it"
+title_nl = "Start hem"
+text = """
+Start the pump as the operator did. Hold start, then let go. The coil **-K1** pulls in, so the control side works.
+"""
+text_nl = """
+Start de pomp zoals de bediener deed. Houd start ingedrukt en laat los. De spoel **-K1** trekt aan, dus de besturing werkt.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** turns green. Now let go of the mouse button.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** wordt groen. Laat nu de muisknop los.",
+]
+hints = [
+  "The start button is on the Control circuit page: press {key:nav.next_page} if you are on the other page.",
+]
+hints_nl = [
+  "De startknop staat op de pagina Control circuit: druk op {key:nav.next_page} als je op de andere pagina staat.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "count"
+title = "Count the phases at the motor"
+title_nl = "Tel de fasen bij de motor"
+text = """
+Open the page Main circuit. The motor **-M1** has three terminals, **U1**, **V1** and **W1**. A healthy motor has voltage on all three.
+"""
+text_nl = """
+Open de pagina Main circuit. De motor **-M1** heeft drie klemmen, **U1**, **V1** en **W1**. Een gezonde motor heeft op alle drie spanning.
+"""
+how = [
+  "Press {key:nav.previous_page} to open Main circuit.",
+  "Count the coloured terminals on **-M1**: one has no colour. Press {ui:build_order.next} when you have counted.",
+]
+how_nl = [
+  "Druk op {key:nav.previous_page} om Main circuit te openen.",
+  "Tel de gekleurde klemmen op **-M1**: eentje heeft geen kleur. Druk op {ui:build_order.next} als je geteld hebt.",
+]
+pause = true
+manual = "A reading step: the learner counts the coloured motor terminals; nothing to check."
+
+[[step]]
+id = "stop"
+title = "Stop it before you work on it"
+title_nl = "Stop hem voor je eraan werkt"
+text = """
+A technician stops the machine before looking for the cause. Stop the pump now.
+"""
+text_nl = """
+Een monteur stopt de machine voordat hij de oorzaak zoekt. Stop de pomp nu.
+"""
+how = [
+  "Open the page **Control circuit** with {key:nav.next_page}.",
+  "Press and hold the mouse button on the round badge of the stop button **-S0**; it springs back when you let go.",
+]
+how_nl = [
+  "Open de pagina **Control circuit** met {key:nav.next_page}.",
+  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; hij veert terug als je loslaat.",
+]
+hints = [
+  "The stop button is -S0 on the Control circuit page.",
+]
+hints_nl = [
+  "De stopknop is -S0 op de pagina Control circuit.",
+]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault?"
+title_nl = "Wat voor soort storing?"
+text = """
+The coil pulled in, so control works. Only two of the three motor terminals had voltage. What is wrong?
+"""
+text_nl = """
+De spoel trok aan, dus de besturing werkt. Maar twee van de drie motorklemmen hadden spanning. Wat is er mis?
+"""
+how = [
+  "Pick the answer that fits what you saw.",
+]
+how_nl = [
+  "Kies het antwoord dat past bij wat je zag.",
+]
+solve = [ { choose = 2 } ]
+expect = { predicted = true }
+pause = true
+[step.predict]
+options = [
+  "The coil is open",
+  "The stop button is stuck",
+  "One phase is lost between the supply and the motor",
+]
+options_nl = [
+  "De spoel is onderbroken",
+  "De stopknop zit vast",
+  "Een fase gaat verloren tussen voeding en motor",
+]
+answer = 2
+why = "Control works and the motor gets two of three phases: a contact or conductor is open somewhere between the supply and the motor."
+why_nl = "De besturing werkt en de motor krijgt twee van de drie fasen: ergens tussen voeding en motor is een contact of geleider onderbroken."
+
+[[step]]
+id = "find"
+title = "Select the device where it goes wrong"
+title_nl = "Selecteer het apparaat waar het misgaat"
+text = """
+Select the device where the missing phase disappears: the first one that no longer passes it on.
+"""
+text_nl = """
+Selecteer het apparaat waar de ontbrekende fase verdwijnt: het eerste dat hem niet meer doorgeeft.
+"""
+how = [
+  "Click the tag of the device, not the round badge on it: in the live view the badge operates the device.",
+]
+how_nl = [
+  "Klik op de tag van het apparaat, niet op de ronde knop erop: in de live-weergave bedient die knop het apparaat.",
+]
+hints = [
+  "Follow the colourless wire back from the motor, device by device, until the colour is back.",
+  "The fuses and the overload relay pass all three phases. The main contacts of the contactor lose one. Select the contactor **-K1**.",
+]
+hints_nl = [
+  "Volg de kleurloze draad terug vanaf de motor, apparaat voor apparaat, tot de kleur terug is.",
+  "De zekeringen en het overstroomrelais laten alle drie fasen door. De hoofdcontacten van de contactor verliezen er een. Selecteer de contactor **-K1**.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+The Defects card lists what is wrong in the live circuit, and Repair puts it right.
+"""
+text_nl = """
+De kaart Defects toont wat er stuk is in het live circuit en met Repair maak je het goed.
+"""
+how = [
+  "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it.",
+  "In the Defects card, open the drop-down list under Faulty device and pick the device you found; it is listed by its full name, for example =A1+CAB-K1. Then press the Repair this device button under the list. At 1366 pixels wide, float the card first with its button Float this panel.",
+]
+how_nl = [
+  "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}.",
+  "Open in de Defects-kaart de keuzelijst onder Faulty device en kies het apparaat dat je vond; het staat met zijn volle naam in de lijst, bijvoorbeeld =A1+CAB-K1. Druk dan op de knop Repair this device onder de lijst. Bij 1366 pixels breed zet je de kaart eerst los met de knop Float this panel.",
+]
+hints = [
+  "The list under Faulty device holds every device in the circuit. The fault is not named until you have repaired it.",
+]
+hints_nl = [
+  "De lijst onder Faulty device bevat elk apparaat in het circuit. De storing wordt pas genoemd nadat je hem hebt hersteld.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Start the pump once more. With the phase back, all three motor terminals have voltage.
+"""
+text_nl = """
+Start de pomp nog eens. Met de fase terug hebben alle drie de motorklemmen spanning.
+"""
+how = [
+  "Press {key:nav.next_page} for **Control circuit**.",
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} voor **Control circuit**.",
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+]
+hints = [
+  "Let go of the mouse button after the coil pulls in.",
+]
+hints_nl = [
+  "Laat de muisknop los nadat de spoel aantrekt.",
+]
+expect = { all = [ { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You now have five fault patterns: a break, a hold that fails, a stop that fails, contacts that stay shut and a lost phase through one open contact. Each told you where to look. The self-check courses later give you a fault with no hints.
+"""
+text_nl = """
+Je hebt nu vijf storingspatronen: een onderbreking, een houdcontact dat faalt, een stop die faalt, contacten die dicht blijven en een verloren fase. Elk vertelde je waar je moest zoeken. De zelftoetsen later geven je een storing zonder hints.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

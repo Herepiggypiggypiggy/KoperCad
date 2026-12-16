@@ -1,0 +1,287 @@
+format = 1
+id = "first-welded"
+version = 1
+status = "ready"
+title = "Your fourth fault: the coil drops and the motor runs on"
+title_nl = "Je vierde storing: de spoel valt af en de motor draait door"
+summary = "The coil lets go but the motor keeps its voltage. Tell the coil from the contacts it moves, and repair the contactor."
+summary_nl = "De spoel laat los maar de motor houdt spanning. Onderscheid de spoel van de contacten die hij beweegt en herstel de contactor."
+track = "start"
+order = 20
+level = "beginner"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "lead"]
+needs = ["first-wont-stop"]
+next = ["first-lost-phase"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Last time stop did nothing. Now stop works, and the motor runs on all the same. A coil only asks the contacts to open: look at what they did. Begin with the live view.
+"""
+text_nl = """
+De vorige keer deed stop niets. Nu werkt stop en draait de motor toch door. Een spoel vraagt de contacten alleen te openen: bekijk wat zij deden. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+hints = [
+  "Press the key shown in the How list, with the pointer over the drawing.",
+]
+hints_nl = [
+  "Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "I stopped the pump, the contactor clicked, and the motor is still turning." Something in the circuit is broken. You are not told what.
+"""
+text_nl = """
+Een bediener zegt: "Ik stopte de pomp, de contactor klikte en de motor draait nog." Er is iets stuk in het circuit. Je hoort niet wat.
+"""
+plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
+pause = true
+
+[[step]]
+id = "start"
+title = "Start it"
+title_nl = "Start hem"
+text = """
+First run the pump. Hold start, then let go: the starter holds itself in.
+"""
+text_nl = """
+Laat eerst de pomp draaien. Houd start ingedrukt en laat los: de starter houdt zichzelf vast.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** turns green. Now let go of the mouse button.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** wordt groen. Laat nu de muisknop los.",
+]
+hints = [
+  "The start button is on the Control circuit page: press {key:nav.next_page} if you are on the other page.",
+]
+hints_nl = [
+  "De startknop staat op de pagina Control circuit: druk op {key:nav.next_page} als je op de andere pagina staat.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop-try"
+title = "Stop it"
+title_nl = "Stop hem"
+text = """
+Hold stop (**-S0**). A working stop drops the coil **-K1**.
+"""
+text_nl = """
+Houd stop (**-S0**) ingedrukt. Een werkende stop laat de spoel **-K1** afvallen.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the stop button **-S0**; it springs back when you let go.",
+  "The coil **-K1** goes grey. Let go of the mouse button.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; hij veert terug als je loslaat.",
+  "De spoel **-K1** wordt grijs. Laat de muisknop los.",
+]
+hints = [
+  "Open the Control circuit page first if you are on the other page.",
+]
+hints_nl = [
+  "Open eerst de pagina Control circuit als je op de andere pagina staat.",
+]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "motor-live"
+title = "Check the motor"
+title_nl = "Controleer de motor"
+text = """
+The coil dropped, so the stop worked. Now check the motor **-M1** on the page Main circuit: does it still have voltage?
+"""
+text_nl = """
+De spoel viel af, dus de stop werkte. Controleer nu de motor **-M1** op de pagina Main circuit: heeft hij nog spanning?
+"""
+how = [
+  "Press {key:nav.previous_page} to open Main circuit.",
+  "The motor terminals are still coloured. Press {ui:build_order.next} when you have seen it.",
+]
+how_nl = [
+  "Druk op {key:nav.previous_page} om Main circuit te openen.",
+  "De motorklemmen zijn nog gekleurd. Druk op {ui:build_order.next} als je het gezien hebt.",
+]
+pause = true
+manual = "A reading step: the learner sees voltage on the motor terminals with the coil off; nothing to check."
+
+[[step]]
+id = "kind"
+title = "What kind of fault?"
+title_nl = "Wat voor soort storing?"
+text = """
+The coil dropped, so control and stop work. Yet the motor has voltage. What is between the supply and the motor?
+"""
+text_nl = """
+De spoel viel af, dus besturing en stop werken. Toch heeft de motor spanning. Wat zit er tussen voeding en motor?
+"""
+how = [
+  "Pick the answer that fits what you saw.",
+]
+how_nl = [
+  "Kies het antwoord dat past bij wat je zag.",
+]
+solve = [ { choose = 2 } ]
+expect = { predicted = true }
+pause = true
+[step.predict]
+options = [
+  "The stop button is stuck",
+  "A supply phase is gone",
+  "The contacts of the contactor did not open",
+]
+options_nl = [
+  "De stopknop zit vast",
+  "Een voedingsfase is weg",
+  "De contacten van de contactor openden niet",
+]
+answer = 2
+why = "The coil let go, so the stop worked. Voltage still reaches the motor, so something in its path is still closed: the contactor's main contacts, welded shut."
+why_nl = "De spoel liet los, dus de stop werkte. De motor krijgt nog spanning, dus iets in het pad is nog gesloten: de hoofdcontacten van de contactor, vastgelast."
+
+[[step]]
+id = "find"
+title = "Select the device where it goes wrong"
+title_nl = "Selecteer het apparaat waar het misgaat"
+text = """
+Select the device that should have disconnected the motor.
+"""
+text_nl = """
+Selecteer het apparaat dat de motor had moeten loskoppelen.
+"""
+how = [
+  "Click the tag of the device, not the round badge on it: in the live view the badge operates the device.",
+]
+how_nl = [
+  "Klik op de tag van het apparaat, niet op de ronde knop erop: in de live-weergave bedient die knop het apparaat.",
+]
+hints = [
+  "The coil is off, yet the motor is live. What sits between the supply and the motor and is meant to open?",
+  "The contactor -K1 has three main contacts in the motor feeder. Select it.",
+]
+hints_nl = [
+  "De spoel is uit en toch staat de motor onder spanning. Wat zit tussen voeding en motor en hoort te openen?",
+  "De contactor -K1 heeft drie hoofdcontacten in de motorgroep. Selecteer hem.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+The Defects card lists what is wrong in the live circuit, and Repair puts it right.
+"""
+text_nl = """
+De kaart Defects toont wat er stuk is in het live circuit en met Repair maak je het goed.
+"""
+how = [
+  "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it.",
+  "In the Defects card, open the drop-down list under Faulty device and pick the device you found; it is listed by its full name, for example =A1+CAB-K1. Then press the Repair this device button under the list. At 1366 pixels wide, float the card first with its button Float this panel.",
+]
+how_nl = [
+  "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}.",
+  "Open in de Defects-kaart de keuzelijst onder Faulty device en kies het apparaat dat je vond; het staat met zijn volle naam in de lijst, bijvoorbeeld =A1+CAB-K1. Druk dan op de knop Repair this device onder de lijst. Bij 1366 pixels breed zet je de kaart eerst los met de knop Float this panel.",
+]
+hints = [
+  "The list under Faulty device holds every device in the circuit. The fault is not named until you have repaired it.",
+  "A device can have more than one fault. Repair it again until the card lists none.",
+]
+hints_nl = [
+  "De lijst onder Faulty device bevat elk apparaat in het circuit. De storing wordt pas genoemd nadat je hem hebt hersteld.",
+  "Een apparaat kan meer dan een storing hebben. Herstel het opnieuw tot de kaart er geen meer toont.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify-start"
+title = "Prove it starts"
+title_nl = "Bewijs dat hij start"
+text = """
+Start the pump once more. The coil **-K1** pulls in and the motor **-M1** gets its voltage.
+"""
+text_nl = """
+Start de pomp nog eens. De spoel **-K1** trekt aan en de motor **-M1** krijgt zijn spanning.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "Let go of the mouse button.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "Laat de muisknop los.",
+]
+hints = [
+  "Open the Control circuit page first if you are on the other page.",
+]
+hints_nl = [
+  "Open eerst de pagina Control circuit als je op de andere pagina staat.",
+]
+expect = { all = [ { coil_on = "-K1" }, { lit = "-M1:U1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "verify-stop"
+title = "Prove it stops"
+title_nl = "Bewijs dat hij stopt"
+text = """
+Now stop it. The coil drops and, this time, the motor **-M1** has no voltage left on **U1**.
+"""
+text_nl = """
+Stop hem nu. De spoel valt af en nu heeft de motor **-M1** geen spanning meer op **U1**.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the stop button **-S0**; it springs back when you let go.",
+  "Both the coil and the motor terminal go grey.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; hij veert terug als je loslaat.",
+  "Zowel de spoel als de motorklem worden grijs.",
+]
+hints = [
+  "Open the Control circuit page first if you are on the other page.",
+]
+hints_nl = [
+  "Open eerst de pagina Control circuit als je op de andere pagina staat.",
+]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+A coil dropping does not prove the contacts opened. You now check the motor's own terminals, not only the coil. The last fault is in the supply itself: a phase that never arrives.
+"""
+text_nl = """
+Een afvallende spoel bewijst niet dat de contacten openden. Je controleert nu de eigen klemmen van de motor, niet alleen de spoel. De laatste storing zit in de voeding zelf: een fase die nooit aankomt.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

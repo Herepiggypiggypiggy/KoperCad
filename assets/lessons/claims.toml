@@ -44,6 +44,10 @@ first-copy = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_copy_l
 first-cable = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_cable_names_the_cable_the_example_has"]
 first-strip = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_strip_names_the_strip_the_example_has"]
 first-control = ["crates/novo-app/src/app/lesson/claims_lead_tests.rs::first_control_draws_the_stop_start_coil_and_a_supply"]
+first-wont-hold = ["crates/novo-app/src/app/lesson/claims_lead_fault_tests.rs::first_wont_hold_names_the_start_button_and_the_contactor_the_example_has"]
+first-wont-stop = ["crates/novo-app/src/app/lesson/claims_lead_fault_tests.rs::first_wont_stop_names_the_stop_button_the_example_has"]
+first-welded = ["crates/novo-app/src/app/lesson/claims_lead_fault_tests.rs::first_welded_names_the_contactor_and_the_motor_the_example_has"]
+first-lost-phase = ["crates/novo-app/src/app/lesson/claims_lead_fault_tests.rs::first_lost_phase_names_the_fuses_and_the_motor_the_example_has"]
 kop408-spares-and-obsolescence = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_spares_lesson_quotes_the_cable_and_the_bill_of_materials"]
 kop408-retrofit = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_retrofit_lesson_quotes_a_relay_range_no_check_compares"]
 
