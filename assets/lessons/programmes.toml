@@ -79,6 +79,7 @@ requires = "lead"
 
 [[programme.course]]
 code = "TIN-201"
+path = "tin-201"
 title = "Elegant design I"
 title_nl = "Elegant ontwerpen I"
 
@@ -149,6 +150,7 @@ title_nl = "Documentatie als vak"
 [[programme.course]]
 code = "TIN-213"
 lane = 2
+path = "tin-213"
 title = "Standards and numbering"
 title_nl = "Normen en nummering"
 
@@ -157,6 +159,13 @@ code = "TIN-214"
 lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
+
+[[programme.course]]
+code = "TIN-215"
+lane = 2
+title = "Installation I"
+title_nl = "Installatie I"
+path = "tin-215"
 
 [[programme]]
 id = "aluminium"
@@ -198,7 +207,7 @@ title_nl = "Validatie en documentatie"
 
 [[programme.course]]
 code = "ALU-305"
-lane = 2
+path = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"
 
@@ -215,6 +224,7 @@ title_nl = "Vermogen en beveiliging II"
 
 [[programme.course]]
 code = "ALU-308"
+path = "power-quality"
 title = "Power quality and supply"
 title_nl = "Netkwaliteit en voeding"
 
