@@ -5,8 +5,6 @@
 //! The card never takes a key and never blocks input. Words come from the
 //! lesson files and `ui.toml`; nothing a person reads is typed here.
 
-use std::time::Duration;
-
 use eframe::egui;
 use novo_learn::{Demo, Phase, Span, Target, parse_markup};
 use novo_theme::icons;
@@ -198,27 +196,7 @@ impl NovoApp {
             parked_left.then_some(card_rect.max.x + crate::app::panel::MARGIN),
         );
         match action {
-            Some(CardAction::Move(Move::Skip)) => {
-                // The card moves on by itself a moment after a tick, so a second click on
-                // Next lands on the next step's Do it for me; it must not solve the step.
-                let does_it = self
-                    .learn
-                    .run
-                    .as_ref()
-                    .and_then(|r| r.step())
-                    .is_some_and(|s| s.manual.is_none() && !s.solve.is_empty());
-                let fresh = does_it
-                    && self
-                        .learn
-                        .step_opened
-                        .as_ref()
-                        .is_some_and(|(_, at)| at.elapsed() < Duration::from_millis(1200));
-                if fresh {
-                    ctx.request_repaint_after(Duration::from_millis(1200));
-                } else {
-                    self.learn_skip(ctx);
-                }
-            }
+            Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
             Some(CardAction::Move(how)) => self.learn_move(how),
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),

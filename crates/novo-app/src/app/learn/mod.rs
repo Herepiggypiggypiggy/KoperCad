@@ -400,12 +400,8 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
-    /// The step the card shows and since when: a click that lands within a moment of a step
-    /// opening is the click for the step before (Next moved on by itself under the pointer), so
-    /// "Do it for me" ignores it.
     /// The replay harness runs every lesson in one app and keeps the old question.
     pub(in crate::app) keep_save_prompt: bool,
-    pub(in crate::app) step_opened: Option<((String, usize), Instant)>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -480,7 +476,6 @@ impl LearnState {
             revealed: None,
             ticked_at: None,
             keep_save_prompt: false,
-            step_opened: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1156,10 +1151,6 @@ impl NovoApp {
                 }
             }
             Phase::Finished => {}
-        }
-        let key = (run.lesson().id.clone(), run.index());
-        if self.learn.step_opened.as_ref().map(|(k, _)| k) != Some(&key) {
-            self.learn.step_opened = Some((key, Instant::now()));
         }
         if !was_finished && run.phase() == Phase::Finished {
             self.learn_leave_tool();
