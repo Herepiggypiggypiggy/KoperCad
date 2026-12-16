@@ -20,7 +20,7 @@ zip. It needs `gcc-mingw-w64-x86-64` and the `x86_64-pc-windows-gnu` target.
   launcher downloads from the GitHub release, which a Linux session cannot
   write to without a token.
 
-## 2. Build on Tadjiro's PC (recommended)
+## 2. Build on the owner's PC (recommended)
 
 `scripts/build-local.ps1` downloads the source of a branch from the public repository (no `gh`, no sign-in), builds it
 and puts it where the "KoperCAD (latest)" shortcut starts from. The

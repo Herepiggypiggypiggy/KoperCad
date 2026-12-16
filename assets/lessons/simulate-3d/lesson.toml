@@ -71,12 +71,12 @@ id = "simulate"
 title = "The run starts by itself"
 title_nl = "De run start vanzelf"
 text = """
-With **Auto** on, the panel starts the run as soon as it opens. It says "Simulating: the picture improves as each level finishes." and shows **Cancel** with what it is doing. Wait for the result; **Simulate** comes back when a run has finished or been cancelled.
-While it runs you can still edit the Vents and fans list: a change marks the running result out of date, and with Auto on it restarts.
+With automatic runs on, the panel starts the run as soon as it opens. It says "Simulating: the picture improves as each level finishes." and shows **Cancel** with what it is doing. Wait for the result; **Simulate** comes back when a run has finished or been cancelled.
+While it runs you can still edit the Vents and fans list: a change marks the running result out of date, and with automatic runs on it restarts.
 """
 text_nl = """
-Met **Auto** aan start het paneel de run zodra het opent. Het zegt "Simulating: the picture improves as each level finishes." en toont **Cancel** met waar het mee bezig is. Wacht op het resultaat; **Simulate** komt terug als een run klaar of geannuleerd is.
-Terwijl het draait kun je de lijst Vents and fans nog bewerken: een wijziging markeert het lopende resultaat als verouderd en met Auto aan start de run opnieuw.
+Met automatisch rekenen aan start het paneel de run zodra het opent. Het zegt "Simulating: the picture improves as each level finishes." en toont **Cancel** met waar het mee bezig is. Wacht op het resultaat; **Simulate** komt terug als een run klaar of geannuleerd is.
+Terwijl het draait kun je de lijst Vents and fans nog bewerken: een wijziging markeert het lopende resultaat als verouderd en met automatisch rekenen aan start de run opnieuw.
 """
 point = { ui = "view3d.heat" }
 

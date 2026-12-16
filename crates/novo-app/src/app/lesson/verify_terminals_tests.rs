@@ -1096,3 +1096,39 @@ fn the_three_lessons_lint_without_findings_that_matter() {
         "errors: {mine:?}"
     );
 }
+
+#[test]
+fn shift_click_on_a_wired_pin_adds_to_the_selection_and_starts_no_wire() {
+    let mut l = Lx::start("terminal-strips");
+    l.frames(3);
+    // A symbol with a wire ending on one of its pins.
+    let (symbol, x, y, wires) = {
+        let project = l.project();
+        let (symbol, pin) = project
+            .wires()
+            .flat_map(|w| w.ends().to_vec())
+            .find_map(|e| match e {
+                novo_core::Endpoint::Pin { symbol, pin } => Some((symbol, pin)),
+                _ => None,
+            })
+            .expect("the drawing has a wire on a pin");
+        let at = project
+            .symbol(symbol)
+            .and_then(|s| s.pin_position(pin))
+            .unwrap();
+        (symbol, at.x, at.y, project.wires().count())
+    };
+    l.shift_click(x, y);
+    assert!(
+        l.selection().contains(&novo_core::AnyId::Symbol(symbol)),
+        "the symbol joined the selection: {:?}",
+        l.selection()
+    );
+    assert_eq!(l.project().wires().count(), wires, "no wire was started");
+    let drawing_a_wire =
+        l.d.app
+            .canvas
+            .schematic()
+            .is_some_and(|v| matches!(v.editor.tool(), novo_editor::tool::Tool::Wire(_)));
+    assert!(!drawing_a_wire, "the wire tool is not active");
+}

@@ -1,6 +1,6 @@
 # TIN-209 Heat I, lesson 1. Base: the pump station example (`examples/pump-station`): two 2.2 kW frequency drives,
 # a power supply and breakers in a sealed 600 x 1000 style cabinet. The two drives run hotter than they allow in the
-# sealed box, which is the point of the course. Opening Heat starts a coarse run by itself (Auto); the verdict line
+# sealed box, which is the point of the course. Opening Heat starts a coarse run by itself; the verdict line
 # starts with "Preliminary" while it runs. The lesson quotes no temperatures: they change with the solver.
 format = 1
 id = "heat-and-sizing"
@@ -50,8 +50,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "heat-on"
 title = "Turn on Heat"
 title_nl = "Zet Heat aan"
-text = "The Heat panel opens beside the plate and starts a run by itself, because **Auto** is on. A run takes a short while; the plate fills with colour as it goes."
-text_nl = "Het Heat-paneel opent naast de plaat en start zelf een run, omdat **Auto** aanstaat. Een run duurt even; de plaat kleurt terwijl hij loopt."
+text = "The Heat panel opens beside the plate and starts a run by itself, because the automatic-run tick box is on. A run takes a short while; the plate fills with colour as it goes."
+text_nl = "Het Heat-paneel opent naast de plaat en start zelf een run, omdat het vinkje voor automatisch rekenen aanstaat. Een run duurt even; de plaat kleurt terwijl hij loopt."
 how = [
   "Click {ui:cabinet.heat} in the Cabinet bar (under More in a narrow window), or press {key:heat.toggle}.",
 ]

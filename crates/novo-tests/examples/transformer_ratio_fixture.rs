@@ -90,6 +90,7 @@ fn main() {
         );
         let device = tx.project().symbol(t1).unwrap().device().unwrap();
         tx.set_property(device, "secondary_voltage_v", Some(230.0.into()))?;
+        tx.set_property(device, "rated_power_va", Some(250.0.into()))?;
         let mut t = Taps::of_placed(tx.project(), device).expect("taps");
         t.primary.retain(|x| x.name == "1.2");
         t.primary.iter_mut().for_each(|x| x.voltage = Some(400.0));
@@ -98,13 +99,13 @@ fn main() {
         taps::apply(tx, device, &t)?;
         novo_editor::sources::declare_all(tx, &novo_editor::Catalog::builtin())?;
         novo_editor::sources::refresh(tx, &novo_editor::Catalog::builtin())?;
-        let lamp = put(tx, page, "iec/loads/load_1ph", (80.0, 160.0), "-H1");
+        let lamp = put(tx, page, "iec/signalling/lamp", (80.0, 160.0), "-H1");
         let d = tx.project().symbol(lamp).unwrap().device().unwrap();
         tx.set_property(d, "power_w", Some(100.0.into()))?;
         wire(tx, page, (live, "1"), (t1, "380"));
         wire(tx, page, (neutral, "1"), (t1, "1.1"));
-        wire(tx, page, (t1, "48"), (lamp, "L"));
-        wire(tx, page, (t1, "L-"), (lamp, "N"));
+        wire(tx, page, (t1, "48"), (lamp, "X1"));
+        wire(tx, page, (t1, "L-"), (lamp, "X2"));
         novo_editor::sources::declare_all(tx, &novo_editor::Catalog::builtin())?;
         novo_editor::sources::refresh(tx, &novo_editor::Catalog::builtin())?;
         Ok(())

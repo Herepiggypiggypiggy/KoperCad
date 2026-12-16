@@ -78,6 +78,7 @@ requires = "lead"
 
 [[programme.course]]
 code = "TIN-201"
+path = "tin-201"
 title = "Elegant design I"
 title_nl = "Elegant ontwerpen I"
 
@@ -151,6 +152,7 @@ title_nl = "Documentatie als vak"
 [[programme.course]]
 code = "TIN-213"
 lane = 2
+path = "tin-213"
 title = "Standards and numbering"
 title_nl = "Normen en nummering"
 
@@ -159,6 +161,13 @@ code = "TIN-214"
 lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
+
+[[programme.course]]
+code = "TIN-215"
+lane = 2
+title = "Installation I"
+title_nl = "Installatie I"
+path = "tin-215"
 
 [[programme]]
 id = "aluminium"
@@ -172,6 +181,8 @@ entry_nl = "Tin afgerond."
 exit = "The capstone and the self-check, with one chosen specialism."
 exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
 requires = "tin"
+capstone = "alu-capstone"
+selfcheck = ["alu-selfcheck-hoist", "alu-selfcheck-faults"]
 
 [[programme.course]]
 code = "ALU-301"
@@ -198,7 +209,7 @@ title_nl = "Validatie en documentatie"
 
 [[programme.course]]
 code = "ALU-305"
-lane = 2
+path = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"
 
@@ -215,6 +226,7 @@ title_nl = "Vermogen en beveiliging II"
 
 [[programme.course]]
 code = "ALU-308"
+path = "power-quality"
 title = "Power quality and supply"
 title_nl = "Netkwaliteit en voeding"
 
@@ -240,6 +252,7 @@ code = "ALU-312"
 lane = 2
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
+path = "alu-312"
 
 [[programme.course]]
 code = "ALU-313"
@@ -279,6 +292,7 @@ code = "ALU-320"
 lane = 1
 title = "Panel building II"
 title_nl = "Kast bouwen II"
+path = "alu-320"
 
 [[programme.course]]
 code = "ALU-321"
@@ -316,6 +330,7 @@ requires = "aluminium"
 code = "KOP-401"
 title = "Design review"
 title_nl = "Ontwerpreview"
+path = "kop-401"
 
 [[programme.course]]
 code = "KOP-402"
@@ -333,6 +348,7 @@ code = "KOP-404"
 lane = 1
 title = "Whole-site design under constraints"
 title_nl = "Ontwerp van een hele fabriek onder randvoorwaarden"
+path = "kop-404"
 
 [[programme.course]]
 code = "KOP-405"
@@ -351,11 +367,13 @@ code = "KOP-407"
 lane = 2
 title = "Standards judgement"
 title_nl = "Normen beoordelen"
+path = "kop-407"
 
 [[programme.course]]
 code = "KOP-408"
 title = "Lifecycle and maintainability"
 title_nl = "Levensduur en onderhoudbaarheid"
+path = "kop-408"
 
 [[programme.course]]
 code = "KOP-409"

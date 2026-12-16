@@ -12,7 +12,7 @@ Scope: let the Controllers add-on (and any add-on) be signed by KoperVonk so use
 
 ## Next, in order
 
-1. Tadjiro generates the real key and sets the secret (guide, "What Tadjiro does, once").
+1. The owner generates the real key and sets the secret (guide, "What the owner does, once").
 2. One data-only commit: the printed `key ...` line into `addons/keys/kopervonk.pub`. Then change `the_embedded_key_file_is_valid` expectations if wanted (it already passes with a key).
 3. Tag a release; confirm the job summary says "signed" and the public key is in the program.
 4. Later: ship a second key before the first is retired (rotation section of the guide).

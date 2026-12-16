@@ -2,7 +2,7 @@
 
 Branch claude/project-thread-vj1pcp. Code: crates/novo-app/src/app/centre/mod.rs (start_cards, start_card, thumbnail, start_preview_block, start_facts) and centre/start_preview.rs (builders per command id, `compute`, worker `request`, `get`, `paint_sheet`, `grid`).
 
-Tadjiro 2026-12-08: no thumbnails on the cards, preview only in the right bar. Cards are icon + name + sentence and scale; only the picked card's project is built.
+The owner 2026-12-08: no thumbnails on the cards, preview only in the right bar. Cards are icon + name + sentence and scale; only the picked card's project is built.
 
 How it works: the picked template or example is built into a throw-away Document on a worker thread (one thread, queue, picked card first), its first page drawn with novo_pdf::draw_sheets, kept in a process-wide cache. The bar paints the sheet as vector with print_preview::paint_primitive/paint_label (now pub(super)). Facts: pages, devices, wires, cabinet size.
 

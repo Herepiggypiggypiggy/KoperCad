@@ -42,15 +42,13 @@ Aan de motorzijde zitten geen richtingcontactors: de omvormer keert de motor zel
 
 [[step]]
 id = "brake"
-title = "The brake follows the command"
-title_nl = "De rem volgt het commando"
+title = "The drive opens the brake"
+title_nl = "De omvormer opent de rem"
 text = """
-The spring brake Y11 sits on a rectifier and a brake contactor, K16. K16 pulls in when the up relay K11 or the down relay K12 does, and falls when the lever is let go, so the brake closes when the hoist stops.
-The drive's own brake output is not used in this example; a real crane often controls the brake from the drive so it opens only at the right torque.
+The spring brake Y11 sits on a rectifier and a brake contactor, K16. K16 is fed through the brake relay output of the drive U11, which you see as a contact on the brake rung. The drive closes it only once the motor carries current at the release frequency, and opens it again at the engage frequency, so the brake lets go only when the motor can hold the load and closes when the hoist stops.
 """
 text_nl = """
-De veerrem Y11 hangt aan een gelijkrichter en een remcontactor, K16. K16 trekt aan als het op-relais K11 of het neer-relais K12 aantrekt en valt af als de hendel losgelaten wordt, zodat de rem sluit als de hijs stopt.
-De eigen remuitgang van de omvormer wordt in dit voorbeeld niet gebruikt; een echte kraan stuurt de rem vaak vanuit de omvormer aan, zodat hij alleen opent bij het juiste moment.
+De veerrem Y11 hangt aan een gelijkrichter en een remcontactor, K16. K16 wordt gevoed via de remrelais-uitgang van de omvormer U11, die je ziet als contact in de remstroomkring. De omvormer sluit hem pas als de motor bij de losmaakfrequentie stroom voert en opent hem weer bij de insteekfrequentie, zodat de rem pas loslaat als de motor de last kan houden en sluit als de hijs stopt.
 """
 
 [[step]]
@@ -75,11 +73,11 @@ title = "Where the drive gets its start signals"
 title_nl = "Waar de omvormer zijn startsignalen krijgt"
 text = """
 On the last page the contacts of the up, down and fast relays close the drive inputs, one set per drive, through terminal strip X3. That is the whole control link between the radio and the drives.
-The live view has no model of the drive itself yet, so the motor speed is not simulated here. What the live view does show is the relays, the brake contactor and the command reaching the drive input.
+The hoist drive is modelled: open Simulate > Drive run, press Main and the reset, and hold Hoist Up on the radio. The drive ramps to its first speed step, its brake relay lets the brake open and the hook rises. It is a model with generic values, not a measurement.
 """
 text_nl = """
 Op de laatste pagina sluiten de contacten van de op-, neer- en snelrelais de omvormeringangen, per omvormer één set, via klemmenstrook X3. Dat is de hele besturingsverbinding tussen radio en omvormers.
-De live weergave heeft nog geen model van de omvormer zelf, dus het motortoerental wordt hier niet gesimuleerd. Wat de live weergave wel toont zijn de relais, de remcontactor en het commando dat de omvormeringang bereikt.
+De hijsomvormer is gemodelleerd: open Simulate > Drive run, druk op Main en de reset en houd Hoist Up op de radio ingedrukt. De omvormer loopt op naar de eerste snelheidsstap, het remrelais laat de rem openen en de haak stijgt. Het is een model met generieke waarden, geen meting.
 """
 
 [[step]]
