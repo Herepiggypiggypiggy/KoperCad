@@ -1,0 +1,118 @@
+# ALU-314 Cost-smart design, lesson 3. Base: a blank project (the Parts window is about the library).
+# GAP (cost lane): no part in the starter catalogue has a price, so the Price gap equals the part count and
+# prices can only be compared after a supplier import. With prices, add a step that sorts a duplicate group by price.
+# GAP (anchors): the Parts window tabs have no anchors, so the tab steps are reading steps.
+# Claims: crates/novo-app/src/app/lesson/claims_cost_tests.rs.
+format = 1
+id = "alu-314-one-part-per-job"
+version = 1
+status = "early"
+title = "One part per job: standardise"
+title_nl = "Eén onderdeel per taak: standaardiseren"
+summary = "Use the Parts window to see which parts have no price and which look like the same article twice, and decide when to merge them."
+summary_nl = "Gebruik het Parts-venster om te zien welke onderdelen geen prijs hebben en welke lijken op hetzelfde artikel twee keer, en bepaal wanneer je ze samenvoegt."
+track = "data"
+order = 320
+level = "advanced"
+minutes = 8
+topics = ["cost", "standardisation", "parts library", "duplicates", "price"]
+needs = ["alu-314-buying-list", "parts-library"]
+next = []
+project = "@blank"
+
+[[step]]
+id = "why"
+title = "Fewer kinds, bigger quantities"
+title_nl = "Minder soorten, grotere aantallen"
+text = """
+Three contactors of three makers cost more than three of one: the quantity discount goes, the spares triple and the bench has three things to mix up.
+Standardising means one article per job, chosen on purpose. The Parts window shows where you do not have that yet.
+"""
+text_nl = """
+Drie contactors van drie fabrikanten kosten meer dan drie van één: de staffelkorting vervalt, de reserveonderdelen verdrievoudigen en de werkbank heeft drie dingen om te verwisselen.
+Standaardiseren betekent één artikel per taak, bewust gekozen. Het Parts-venster toont waar je dat nog niet hebt.
+"""
+
+[[step]]
+id = "open-parts"
+title = "Open the Parts window"
+title_nl = "Open het Parts-venster"
+text = "Run {ui:cmd.parts.browser} from the command field ({key:view.command_palette}). The window lists the parts library: makers, order numbers and whether each is imported."
+text_nl = "Voer {ui:cmd.parts.browser} uit in het opdrachtveld ({key:view.command_palette}). Het venster toont de onderdelenbibliotheek: fabrikanten, bestelnummers en of elk is geïmporteerd."
+how = [
+  "Press {key:view.command_palette}.",
+  "Choose {ui:cmd.parts.browser} in the list.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}.",
+  "Kies {ui:cmd.parts.browser} in de lijst.",
+]
+point = { ui = "palette.button" }
+expect = { command = "parts.browser" }
+solve = [ { command = "parts.browser" } ]
+
+[[step]]
+id = "quality"
+title = "The Quality tab and its Price gap"
+title_nl = "Het tabblad Quality en de Price-leemte"
+text = """
+Click the Quality tab. Each part is scored on what its data holds, and the chips after **Gaps:** count the parts that miss a kind of data. Click Price.
+The starter catalogue has no prices at all, so that chip counts every part.
+"""
+text_nl = """
+Klik op het tabblad Quality. Elk onderdeel krijgt een score voor wat zijn gegevens bevatten en de chips na **Gaps:** tellen de onderdelen waar een soort gegevens ontbreekt. Klik op Price.
+De startcatalogus heeft helemaal geen prijzen, dus die chip telt elk onderdeel.
+"""
+
+[[step]]
+id = "price-source"
+title = "Where a price comes from"
+title_nl = "Waar een prijs vandaan komt"
+text = """
+A price is data you bring in: **Get parts from supplier**, or **Import table...** with a price column. The window keeps it as a list price with its date. It is not your price: discounts and project terms are not in it.
+"""
+text_nl = """
+Een prijs zijn gegevens die je binnenhaalt: **Get parts from supplier**, of **Import table...** met een prijskolom. Het venster bewaart hem als lijstprijs met zijn datum. Het is niet jouw prijs: kortingen en projectvoorwaarden zitten er niet in.
+"""
+
+[[step]]
+id = "duplicates"
+title = "The Duplicates tab"
+title_nl = "Het tabblad Duplicates"
+text = """
+Click the Duplicates tab. A group is a set of parts that may be one article entered twice. Its reason reads, for example, "Same type number, different order numbers".
+Click a group to compare its parts side by side.
+"""
+text_nl = """
+Klik op het tabblad Duplicates. Een groep is een verzameling onderdelen die hetzelfde artikel twee keer kan zijn. De reden staat erbij, bijvoorbeeld "Same type number, different order numbers".
+Klik op een groep om de onderdelen naast elkaar te vergelijken.
+"""
+
+[[step]]
+id = "same-type"
+title = "Same type number: always a duplicate?"
+title_nl = "Zelfde typenummer: altijd een dubbele?"
+text = "A group says two parts share a type number and differ in order number. Decide before you merge anything."
+text_nl = "Een groep zegt dat twee onderdelen een typenummer delen en in bestelnummer verschillen. Beslis voor je iets samenvoegt."
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes, merge them", "No, they may be variants", "Yes, but only the cheaper one"]
+options_nl = ["Ja, voeg ze samen", "Nee, het kunnen varianten zijn", "Ja, maar alleen de goedkoopste"]
+answer = 1
+why = "Variants such as the coil voltage or the packaging share a type number on purpose. Compare the parts first; merge only when nothing you need differs."
+why_nl = "Varianten zoals de spoelspanning of de verpakking delen bewust een typenummer. Vergelijk eerst de onderdelen; voeg alleen samen als niets wat je nodig hebt verschilt."
+
+[[step]]
+id = "done"
+title = "From a list to a choice"
+title_nl = "Van een lijst naar een keuze"
+text = """
+The window finds candidates; you pick the one article for the job and assign it to the devices, and the bill of materials then shows one row with a bigger quantity.
+What it cannot do yet is rank a group by price, because the catalogue has none. That comes with the cost estimate.
+"""
+text_nl = """
+Het venster vindt kandidaten; jij kiest het ene artikel voor de taak en wijst het toe aan de apparaten, en de stuklijst toont dan één regel met een groter aantal.
+Wat het nog niet kan is een groep op prijs ordenen, omdat de catalogus er geen heeft. Dat komt met de kostenraming.
+"""

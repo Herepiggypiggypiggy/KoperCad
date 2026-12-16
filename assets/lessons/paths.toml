@@ -69,6 +69,22 @@ summary_nl = "Hekdeuren, lichtschermen en de keuze tussen een veiligheidsrelais 
 lessons = ["alu-302-guard-door", "alu-302-light-curtain", "alu-302-relay-or-plc"]
 
 [[path]]
+id = "alu-314"
+title = "Cost-smart design"
+title_nl = "Kostenbewust ontwerpen"
+summary = "Aluminium course ALU-314, draft: read the buying list, size the plate before the enclosure and standardise the parts. Prices wait for the cost estimate."
+summary_nl = "Aluminium-cursus ALU-314, concept: lees de inkooplijst, maat de plaat voor de kast en standaardiseer de onderdelen. Prijzen wachten op de kostenraming."
+lessons = ["alu-314-buying-list", "alu-314-plate-and-enclosure", "alu-314-one-part-per-job"]
+
+[[path]]
+id = "alu-303"
+title = "ALU-303 Drives and safe motion"
+title_nl = "ALU-303 Aandrijvingen en veilige beweging"
+summary = "How a drive stops an axis, torque off against a controlled stop, what the brake and the load do to the stop and the wiring checks behind it."
+summary_nl = "Hoe een aandrijving een as stopt, koppel uit tegenover een gestuurde stop, wat de rem en de last met de stop doen en de bedradingscontroles erachter."
+lessons = ["alu303-two-stops", "alu303-heavy-axis", "alu303-brake-delay", "alu303-hanging-load", "alu303-drive-stop-wiring", "alu303-hoist-stop-sim"]
+
+[[path]]
 id = "alu-311"
 title = "Aluminium 311: EMC deep dive"
 title_nl = "Aluminium 311: EMC verdieping"
@@ -245,6 +261,14 @@ summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsa
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
 
 [[path]]
+id = "kop-402"
+title = "KOP-402 Fault forensics"
+title_nl = "KOP-402 Storingsonderzoek"
+summary = "Go from symptoms to a fault tree, test each branch in the simulator, tell a welded contact from a stuck one, and say what evidence would change your conclusion."
+summary_nl = "Ga van verschijnselen naar een foutenboom, toets elke tak in de simulator, onderscheid een vastgelast van een vastzittend contact en zeg welk bewijs je conclusie zou veranderen."
+lessons = ["kop402-symptoms-to-tree", "kop402-test-a-branch-in-sim", "kop402-intermittent-and-welded", "kop402-what-would-change-the-conclusion"]
+
+[[path]]
 id = "tin-215"
 title = "TIN-215 Installation I"
 title_nl = "TIN-215 Installatie I"
@@ -275,6 +299,30 @@ title_nl = "LEA-105 Controles en uitgifte"
 summary = "Read the checks, see the pages KoperCAD writes, read the bill of materials, issue a revision as PDF and hand the project over."
 summary_nl = "Lees de controles, zie de pagina's die KoperCAD schrijft, lees de stuklijst, geef een revisie uit als pdf en draag het project over."
 lessons = ["first-checks", "first-generated-pages", "first-bom", "first-pdf", "first-handover"]
+
+[[path]]
+id = "kop-405"
+title = "KOP-405 Optimisation and trade-offs"
+title_nl = "KOP-405 Optimalisatie en afwegingen"
+summary = "Weigh cost against heat with the program's own numbers, price the margin against the stop it prevents, drop the options another option beats and keep the margins that are the requirement."
+summary_nl = "Weeg kosten tegen warmte met de eigen getallen van het programma, prijs de marge tegen de stilstand die ze voorkomt, laat de opties vallen die een andere verslaat en houd de marges die de eis zijn."
+lessons = ["kop405-cost-vs-heat", "kop405-margin-vs-availability", "kop405-pareto-with-engine-numbers", "kop405-when-a-margin-is-the-product"]
+
+[[path]]
+id = "lea-102"
+title = "Lead 102: Reading a drawing"
+title_nl = "Lead 102: Een tekening lezen"
+summary = "Read tags and cross references, move between pages, find anything with the command field and check a project against a standard."
+summary_nl = "Lees tags en kruisverwijzingen, wissel tussen pagina's, vind alles met het opdrachtveld en controleer een project aan een norm."
+lessons = ["first-tags", "first-pages", "first-xref", "first-command", "first-standard"]
+
+[[path]]
+id = "alu-309"
+title = "Drives and motors"
+title_nl = "Aandrijvingen en motoren"
+summary = "Compare the ways to start a motor, read the torque a drive leaves at every frequency, give a pump a squared law, hold a load at low speed with a boost and see what the current limit buys."
+summary_nl = "Vergelijk de manieren om een motor te starten, lees het koppel dat een regelaar bij elke frequentie overlaat, geef een pomp een kwadratische wet, houd een last bij lage snelheid met een boost en zie wat de stroomgrens oplevert."
+lessons = ["alu309-starting-methods", "alu309-torque-by-frequency", "alu309-pump-curve", "alu309-slow-speed", "alu309-current-limit"]
 
 [[path]]
 id = "tin-201"

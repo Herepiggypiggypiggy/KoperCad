@@ -1,0 +1,181 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu303-brake-delay"
+version = 1
+status = "ready"
+title = "What a slow spring brake costs"
+title_nl = "Wat een trage veerrem kost"
+summary = "Change the brake delay and see it add to the travel of torque off but not to a controlled stop."
+summary_nl = "Verander de remvertraging en zie dat hij meetelt bij koppel uit maar niet bij een gestuurde stop."
+track = "machines"
+order = 430
+level = "advanced"
+minutes = 8
+topics = ["brake", "stop", "delay", "drive", "safety"]
+needs = ["alu303-two-stops"]
+next = ["alu303-hanging-load"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "The brake needs time"
+title_nl = "De rem heeft tijd nodig"
+text = """
+A spring brake does not bite the moment the torque goes off. The coil must drop, the spring must press, the lining must take hold. During that time the axis keeps its speed. How much does that cost?
+"""
+text_nl = """
+Een veerrem pakt niet op het moment dat het koppel weggaat. De spoel moet vallen, de veer moet drukken, de voering moet pakken. In die tijd houdt de as zijn snelheid. Wat kost dat?
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
+text = """
+The stop numbers live in the Safety functions window.
+"""
+text_nl = """
+De stoptijden staan in het venster Safety functions.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.safety}, or press {key:view.command_palette} and type Safety functions.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the stop tab"
+title_nl = "Ga naar het tabblad voor stoppen"
+text = """
+Start from the small axis again, with torque off.
+"""
+text_nl = """
+Begin weer bij de kleine as, met koppel uit.
+"""
+how = [
+  "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "Press STO next to Drive stop. Run-down reads 0.79 s, travel 130 mm.",
+]
+how_nl = [
+  "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Druk op STO naast Drive stop. Run-down is 0.79 s, travel 130 mm.",
+]
+manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+hints = [
+  "The tabs sit just under the orange note and the export buttons.",
+]
+hints_nl = [
+  "De tabbladen staan net onder de oranje opmerking en de exportknoppen.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: a slower brake"
+title_nl = "Voorspel: een tragere rem"
+text = """
+Raise Brake delay s from 0.08 to 0.5, the time a big spring brake can need. How much further does the axis travel?
+"""
+text_nl = """
+Zet Brake delay s van 0,08 op 0,5, de tijd die een grote veerrem kan nodig hebben. Hoeveel verder komt de as?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["A few millimetres", "Almost twice as far", "The same, the drive keeps braking"]
+options_nl = ["Een paar millimeter", "Bijna twee keer zo ver", "Even ver, de aandrijving blijft remmen"]
+answer = 1
+why = "For 0.5 s the axis runs at full speed before the brake bites, which adds about 120 mm to the 130 mm and nearly doubles the travel."
+why_nl = "Gedurende 0,5 s loopt de as op volle snelheid voordat de rem pakt, wat ongeveer 120 mm toevoegt aan de 130 mm en de weg bijna verdubbelt."
+
+[[step]]
+id = "sto"
+title = "Torque off pays for every millisecond"
+title_nl = "Koppel uit betaalt elke milliseconde"
+text = """
+Set Brake delay s to 0.5. Result reads Run-down: 1.19 s, travel 247 mm. The axis ran at full speed for half a second before the brake touched it.
+"""
+text_nl = """
+Zet Brake delay s op 0,5. Result toont Run-down: 1.19 s, travel 247 mm. De as liep een halve seconde op volle snelheid voordat de rem hem raakte.
+"""
+how = [
+  "Set Brake delay s to 0.5 and press Enter.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Zet Brake delay s op 0.5 en druk op Enter.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "guess-ss1"
+title = "Predict: the controlled stop"
+title_nl = "Voorspel: de gestuurde stop"
+text = """
+Press SS1, ramp 1 s, brake delay still 0.5 s. Does the slower brake change the stop?
+"""
+text_nl = """
+Druk op SS1, helling 1 s, remvertraging nog 0,5 s. Verandert de tragere rem de stop?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes, about as much as before", "No, not at all"]
+options_nl = ["Ja, ongeveer evenveel als eerst", "Nee, helemaal niet"]
+answer = 1
+why = "A controlled stop keeps the torque on until standstill, so the brake only applies afterwards and its delay cannot add to the travel."
+why_nl = "Een gestuurde stop houdt het koppel aan tot stilstand, dus de rem pakt pas daarna en zijn vertraging kan de weg niet verlengen."
+
+[[step]]
+id = "ss1"
+title = "The brake only comes after standstill"
+title_nl = "De rem komt pas na stilstand"
+text = """
+Result reads Run-down: 1.00 s, travel 150 mm, the same as with a quick brake. A controlled stop keeps the torque on until the axis stands still, so the brake is not needed to stop it.
+"""
+text_nl = """
+Result toont Run-down: 1.00 s, travel 150 mm, hetzelfde als met een snelle rem. Een gestuurde stop houdt het koppel aan tot de as stilstaat, dus de rem is niet nodig om hem te stoppen.
+"""
+how = [
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "done"
+title = "Where the number comes from"
+title_nl = "Waar het getal vandaan komt"
+text = """
+The brake delay is the time from the stop command to full brake torque. Take it from the brake data sheet; how the coil is switched changes it. For torque off it adds straight to the travel, so a slow brake needs a controlled stop in front of it.
+"""
+text_nl = """
+De remvertraging is de tijd van het stopcommando tot het volle remkoppel. Haal hem uit het gegevensblad van de rem; de manier waarop de spoel wordt geschakeld verandert hem. Bij koppel uit telt hij rechtstreeks mee in de weg, dus een trage rem heeft een gestuurde stop ervoor nodig.
+"""

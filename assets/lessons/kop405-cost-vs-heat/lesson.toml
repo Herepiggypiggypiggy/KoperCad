@@ -1,0 +1,162 @@
+# KOP-405 lesson 1 of 4. Base: the hot cabinet fixture of the cooling lessons (180.5 W in a sealed cabinet, -T1 alone 100 W).
+# The learner reads what the Size enclosure panel gives for one hot cabinet: the smallest box that holds the devices
+# (and how hot it runs), the smallest box that cools without help (nine times the plate) and the fan the small box would
+# need, then the heat at the source. GAP: the program adds up no prices (the Bill of materials has no price column, see
+# handoff/lessons-alu-307-314/COST-LANE.md C1 to C5), so size, fan flow and watts are the cost proxies and the lesson
+# says so. The panel prints a number only for the smallest box; the other box is named by a note. No statement here
+# comes from a standard text (rule W37). Claims: crates/novo-app/src/app/lesson/claims_kop405_tests.rs.
+format = 1
+id = "kop405-cost-vs-heat"
+version = 1
+status = "early"
+title = "Cost against heat: box, air or source"
+title_nl = "Kosten tegen warmte: kast, lucht of bron"
+summary = "Read the three ways to cool one hot cabinet, a bigger box, a fan and a part that wastes less, from the sizes, fan flow and watts the program gives, and know which numbers you must price yourself."
+summary_nl = "Lees de drie manieren om één warme kast te koelen, een grotere kast, een ventilator en een component dat minder verspilt, uit de maten, luchtstroom en watts die het programma geeft, en weet welke getallen je zelf moet prijzen."
+track = "koper"
+order = 10
+level = "advanced"
+minutes = 14
+topics = ["cost", "heat", "enclosure", "fan", "sizing", "trade-off"]
+needs = ["heat-and-sizing"]
+next = ["kop405-margin-vs-availability"]
+project = "../cooling-what-if/project.json"
+
+[[step]]
+id = "why"
+title = "Three ways to lose heat, three kinds of cost"
+title_nl = "Drie manieren om warmte kwijt te raken, drie soorten kosten"
+text = """
+A cabinet that runs too hot can be cooled with metal (a bigger box), with air (a fan and openings) or at the source (a part that wastes less). Each costs something different.
+KoperCAD adds up no prices. It gives sizes, fan flow and watts. Those are your cost proxies, and the prices stay yours.
+"""
+text_nl = """
+Een kast die te warm wordt kun je koelen met metaal (een grotere kast), met lucht (een ventilator en openingen) of bij de bron (een component dat minder verspilt). Elk kost iets anders.
+KoperCAD telt geen prijzen op. Het geeft maten, luchtstroom en watts. Dat zijn je kostenvervangers, en de prijzen blijven van jou.
+"""
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "This project is a sealed cabinet with 22 devices on its plate. Open its Cabinet view."
+text_nl = "Dit project is een dichte kast met 22 componenten op de plaat. Open de Cabinet-weergave."
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "size"
+title = "Open Size enclosure"
+title_nl = "Open Size enclosure"
+text = "Click {ui:cabinet.sizing}. The panel gives the plate the devices need, the box you list for it and a heat balance of that box."
+text_nl = "Klik op {ui:cabinet.sizing}. Het paneel geeft de plaat die de componenten nodig hebben, de kast die je ervoor opgeeft en een warmtebalans van die kast."
+how = ["Click Size enclosure in the Arrange group of the Cabinet bar (under More in a narrow window)."]
+how_nl = ["Klik op Size enclosure in de groep Arrange van de Cabinet-balk (onder More in een smal venster)."]
+point = { ui = "cabinet.sizing" }
+expect = { command = "cabinet.size-enclosure" }
+solve = [ { command = "cabinet.size-enclosure" } ]
+
+[[step]]
+id = "list"
+title = "Open your enclosure list"
+title_nl = "Open je kastenlijst"
+text = "Click {ui:sizing.enclosures}. The list holds the boxes the program may choose from. It is yours, kept on your computer for every project."
+text_nl = "Klik op {ui:sizing.enclosures}. De lijst bevat de kasten waaruit het programma mag kiezen. Hij is van jou en blijft op je computer bewaard voor elk project."
+how = ["Click Enclosures... under the inputs of the panel."]
+how_nl = ["Klik op Enclosures... onder de invoeren van het paneel."]
+point = { ui = "sizing.enclosures" }
+expect = { clicked = "sizing.enclosures" }
+solve = [ { ui_click = "sizing.enclosures" } ]
+
+[[step]]
+id = "starter"
+title = "Fill the list with starter sizes"
+title_nl = "Vul de lijst met startmaten"
+text = """
+A new list is empty. Click Add starter sizes: generic steel, polyester and stainless boxes, with no maker data. The button shows only while the list is empty, so with sizes already there you have nothing to add.
+Close the window with {key:edit.escape}, then press Next.
+"""
+text_nl = """
+Een nieuwe lijst is leeg. Klik op Add starter sizes: algemene stalen, polyester en roestvaststalen kasten, zonder fabrikantgegevens. De knop staat er alleen zolang de lijst leeg is; staan er al maten in, dan hoef je niets toe te voegen.
+Sluit het venster met {key:edit.escape} en druk op Next.
+"""
+
+[[step]]
+id = "smallest"
+title = "The smallest box that holds it"
+title_nl = "De kleinste kast die het past"
+text = """
+The result names Polyester 500 x 600 x 250, plate 450 x 550 mm, 59 % full. At the highest ambient it reads 87 C inside against the 40 C limit, and the line "Needs about 163 W of cooling, or a fan of about 101 m3/h" follows.
+Smallest is cheapest to buy and far too hot.
+"""
+text_nl = """
+Het resultaat noemt Polyester 500 x 600 x 250, plaat 450 x 550 mm, voor 59 % vol. Bij de hoogste omgeving staat het binnen op 87 C tegen de grens van 40 C, en de regel "Needs about 163 W of cooling, or a fan of about 101 m3/h" volgt.
+De kleinste is het goedkoopst te kopen en veel te warm.
+"""
+
+[[step]]
+id = "guess"
+title = "How much more plate cools it alone?"
+title_nl = "Hoeveel meer plaat koelt hem alleen?"
+text = """
+Under the result a note names a steel box that cools without help. Its plate is 1150 x 1900 mm; the small box has 450 x 550 mm. About how much more plate is that?
+"""
+text_nl = """
+Onder het resultaat noemt een opmerking een stalen kast die zonder hulp koelt. Zijn plaat is 1150 x 1900 mm; de kleine kast heeft 450 x 550 mm. Hoeveel meer plaat is dat ongeveer?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["About the same", "About nine times as much", "About thirty times as much"]
+options_nl = ["Ongeveer evenveel", "Ongeveer negen keer zoveel", "Ongeveer dertig keer zoveel"]
+answer = 1
+why = "1150 x 1900 mm is 21 850 cm2 of plate and 450 x 550 mm is 2 475 cm2: about 8.8 times. To lose the same heat by the walls alone the box must be that much larger, and a box that size also needs the floor and the room."
+why_nl = "1150 x 1900 mm is 21 850 cm2 plaat en 450 x 550 mm is 2 475 cm2: ongeveer 8,8 keer. Om dezelfde warmte alleen via de wanden kwijt te raken moet de kast zoveel groter zijn, en zo'n kast vraagt ook vloer en ruimte."
+
+[[step]]
+id = "metal"
+title = "The metal answer"
+title_nl = "Het antwoord in metaal"
+text = """
+The note reads "Steel 1200 x 2000 x 500 is the smallest one that also cools without help". That is the metal answer: no moving part, no filter to change, and about nine times the plate to buy, place and carry.
+"""
+text_nl = """
+De opmerking luidt "Steel 1200 x 2000 x 500 is the smallest one that also cools without help". Dat is het antwoord in metaal: geen bewegend deel, geen filter om te vervangen, en ongeveer negen keer de plaat om te kopen, te plaatsen en te dragen.
+"""
+
+[[step]]
+id = "air"
+title = "The air answer"
+title_nl = "Het antwoord in lucht"
+text = """
+The small box can instead carry a fan of about 101 m3/h with a filter and openings. That is a few parts, wiring and a cut-out, and a part that wears and can stop. Without the fan the box has only its walls again, the 87 C above.
+"""
+text_nl = """
+De kleine kast kan in plaats daarvan een ventilator van ongeveer 101 m3/h dragen met een filter en openingen. Dat zijn een paar onderdelen, bedrading en een uitsparing, en een onderdeel dat slijt en kan stilvallen. Zonder de ventilator heeft de kast weer alleen zijn wanden, de 87 C hierboven.
+"""
+
+[[step]]
+id = "source"
+title = "The source answer"
+title_nl = "Het antwoord bij de bron"
+text = """
+-T1 alone loses 100 of the 180 W. Had it lost 50 W, the panel would read Loss: 130 W, 73 C inside the small box and a fan of about 70 m3/h instead of 101. The steel box that cools alone would stay the same size. The lower-loss part costs money too.
+"""
+text_nl = """
+-T1 alleen verliest 100 van de 180 W. Had hij 50 W verloren, dan las het paneel Loss: 130 W, 73 C binnen in de kleine kast en een ventilator van ongeveer 70 m3/h in plaats van 101. De stalen kast die alleen koelt zou even groot blijven. Het component met lager verlies kost ook geld.
+"""
+
+[[step]]
+id = "done"
+title = "Three rows you can price"
+title_nl = "Drie regels die je kunt prijzen"
+text = """
+You can now write the three answers as three rows: plate area for the box, m3/h with its parts for the fan, watts for the source. Put a price on each and choose. Next: what each answer does on a hotter day.
+"""
+text_nl = """
+Je kunt de drie antwoorden nu als drie regels opschrijven: plaatoppervlak voor de kast, m3/h met bijbehorende onderdelen voor de ventilator, watts voor de bron. Zet op elke regel een prijs en kies. Hierna: wat elk antwoord op een warmere dag doet.
+"""
