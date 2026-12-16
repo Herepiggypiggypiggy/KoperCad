@@ -10,6 +10,9 @@ mod claims_alu305b_tests;
 mod claims_alu308c_tests;
 #[cfg(test)]
 mod claims_alu308d_tests;
+mod claims_alu313_tests;
+mod claims_alu319_tests;
+mod claims_alu322_tests;
 mod claims_alu_310_311_tests;
 mod claims_alu_tests;
 mod claims_bench_tests;

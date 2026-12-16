@@ -1,0 +1,198 @@
+format = 1
+id = "alu-322-read-the-plant"
+version = 1
+status = "ready"
+title = "Read a plant of seven sections"
+title_nl = "Lees een installatie van zeven secties"
+summary = "Use the Navigator to find your way through a plant of seven sections: open a page by name, step to its neighbour, see its section on the plate and reach the page that ties the sections together."
+summary_nl = "Gebruik de Navigator om je weg te vinden in een installatie van zeven secties: open een pagina op naam, ga naar de buurpagina, zie de sectie op de plaat en bereik de pagina die de secties verbindt."
+track = "aluminium"
+order = 3221
+level = "advanced"
+minutes = 8
+topics = ["structure", "pages", "plant", "sections"]
+needs = []
+next = ["alu-322-template-start"]
+# A spec-built example is rebuilt from its recipe, so the lesson never keeps old wiring or layout.
+project = "@example:site-plant"
+drawing = false
+page = "Incoming supply and 24 V"
+
+[[step]]
+id = "intro"
+title = "One project, seven sections"
+title_nl = "Een project, zeven secties"
+text = """
+This project is a whole site: an incoming section and six feeder sections, **+CAB1** to **+CAB7**, with 36 motors on 14 pages. Nobody scrolls through that. You find things by where they belong.
+"""
+text_nl = """
+Dit project is een heel terrein: een inkomende sectie en zes groepensecties, **+CAB1** tot **+CAB7**, met 36 motoren op 14 pagina's. Daar scrolt niemand doorheen. Je vindt dingen op de plek waar ze horen.
+"""
+point = { ui = "outline.toggle" }
+
+[[step]]
+id = "open-list"
+title = "Open the Navigator"
+title_nl = "Open de Navigator"
+text = """
+The Navigator is the table of contents of the plant. It stays out of the way until you ask for it.
+"""
+text_nl = """
+De Navigator is de inhoudsopgave van de installatie. Hij blijft uit de weg tot je erom vraagt.
+"""
+how = [
+  "Click {ui:outline.toggle} in the top bar, left of the page name. A wide window keeps it open already.",
+  "The Navigator opens on the left, on its Pages tab.",
+]
+how_nl = [
+  "Klik op {ui:outline.toggle} in de bovenbalk, links van de paginanaam. Een breed venster houdt hem al open.",
+  "De Navigator opent links, op het tabblad Pages.",
+]
+point = { ui = "outline.toggle" }
+pause = true
+manual = "A wide window keeps the Navigator pinned open, so there is nothing to press; the learner looks at it and presses Next."
+
+[[step]]
+id = "read-list"
+title = "Read the sections"
+title_nl = "Lees de secties"
+text = """
+Each section is a row, with its pages under it. The three buttons above the list choose what you see. The middle one hides the plate items, so the list is only drawings.
+"""
+text_nl = """
+Elke sectie is een rij, met zijn pagina's eronder. De drie knoppen boven de lijst bepalen wat je ziet. De middelste verbergt de plaatonderdelen, zodat de lijst alleen tekeningen is.
+"""
+how = [
+  "Click the middle button, named Pages, and watch the plate items disappear. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Klik op de middelste knop, Pages, en zie de plaatonderdelen verdwijnen. Druk dan op {ui:build_order.next}.",
+]
+point = { ui = "outline.pages" }
+manual = "A looking step: the learner switches the filter to Pages, reads the rows and presses Next; the filter buttons are not controls a lesson can check."
+
+[[step]]
+id = "open-link"
+title = "Open the page that ties them together"
+title_nl = "Open de pagina die alles verbindt"
+text = """
+Feeder sections do not talk to each other. One page ties them to the incoming section by a 24 V link. It is near the top, in +CAB1.
+"""
+text_nl = """
+Groepensecties praten niet met elkaar. Een pagina verbindt ze met de inkomende sectie via een 24 V-koppeling. Hij staat bovenin, in +CAB1.
+"""
+how = [
+  "Open the Navigator again with {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections. The Navigator closes behind you.",
+]
+how_nl = [
+  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections. De Navigator sluit achter je.",
+]
+hints = ["It is the second page of +CAB1, at the top of the list."]
+hints_nl = ["Het is de tweede pagina van +CAB1, bovenaan de lijst."]
+point = { ui = "outline.rows" }
+expect = { page = "24 V control link to the feeder sections" }
+solve = [ { ui_click = "outline.toggle" }, { list_row = { list = "outline.rows", row = "24 V control link" } } ]
+
+[[step]]
+id = "open-pumps"
+title = "Find a page by typing its name"
+title_nl = "Vind een pagina door zijn naam te typen"
+text = """
+In a plant of 14 pages you do not scroll: you type part of the name. The raw water pumps are in section +CAB2.
+"""
+text_nl = """
+In een installatie van 14 pagina's scroll je niet: je typt een deel van de naam. De ruwwaterpompen zitten in sectie +CAB2.
+"""
+how = [
+  "Open the Navigator again with {ui:outline.toggle} if it closed and click the filter field.",
+  "Type **water**. Only the matching pages stay. Click Raw water pumps 1.",
+  "The page opens. Its devices carry the section in their tag, such as =SITE+CAB2-K11.",
+]
+how_nl = [
+  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is en klik op het filterveld.",
+  "Typ **water**. Alleen de passende pagina's blijven staan. Klik op Raw water pumps 1.",
+  "De pagina opent. De apparaten dragen de sectie in hun tag, zoals =SITE+CAB2-K11.",
+]
+hints = ["The filter field says Filter pages. Type a part of the name, such as water."]
+hints_nl = ["Het filterveld zegt Filter pages. Typ een deel van de naam, zoals water."]
+point = { ui = "outline.filter" }
+expect = { page = "Raw water pumps 1" }
+solve = [ { ui_click = "outline.toggle" }, { ui_click = "outline.filter" }, { type_text = "water" }, { list_row = { list = "outline.rows", row = "Raw water pumps 1" } } ]
+
+[[step]]
+id = "next-page"
+title = "Step to the neighbour"
+title_nl = "Ga naar de buurpagina"
+text = """
+A section can have more than one page. The next page of the list is the next page of the same section.
+"""
+text_nl = """
+Een sectie kan meer dan een pagina hebben. De volgende pagina van de lijst is de volgende pagina van dezelfde sectie.
+"""
+how = [
+  "Press {key:nav.next_page}.",
+  "The page **Raw water pumps 2** opens, still in +CAB2.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page}.",
+  "De pagina **Raw water pumps 2** opent, nog steeds in +CAB2.",
+]
+hints = ["Click empty canvas first so the keys go to the drawing, then press the key from the How list."]
+hints_nl = ["Klik eerst op een leeg stuk canvas zodat de toetsen naar de tekening gaan en druk dan op de toets uit de lijst Hoe."]
+expect = { page = "Raw water pumps 2" }
+solve = [ { command = "nav.next_page" } ]
+
+[[step]]
+id = "see-section"
+title = "Open the section on its plate"
+title_nl = "Open de sectie op zijn plaat"
+text = """
+The page belongs to a real cabinet. The Cabinet view opens the section of the page you are on.
+"""
+text_nl = """
+De pagina hoort bij een echte kast. De kastweergave opent de sectie van de pagina waar je op staat.
+"""
+how = [
+  "Click {ui:switcher.cabinet} at the top.",
+  "The plate of +CAB2 opens with its devices placed.",
+]
+how_nl = [
+  "Klik bovenaan op {ui:switcher.cabinet}.",
+  "De plaat van +CAB2 opent met zijn apparaten geplaatst.",
+]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { ui_click = "switcher.cabinet" } ]
+
+[[step]]
+id = "back-to-schematic"
+title = "Return to the drawing"
+title_nl = "Ga terug naar de tekening"
+text = """
+Switching view does not change the page you were on, so you can go back and forth as often as you like.
+"""
+text_nl = """
+Van weergave wisselen verandert de pagina niet waar je op stond, dus je kunt zo vaak heen en weer als je wilt.
+"""
+how = [
+  "Click {ui:switcher.schematic}.",
+]
+how_nl = [
+  "Klik op {ui:switcher.schematic}.",
+]
+point = { ui = "switcher.schematic" }
+expect = { command = "view.schematic" }
+solve = [ { ui_click = "switcher.schematic" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the Navigator, find a page by typing its name, step to its neighbour, see its cabinet and reach the page that links the sections. That is how you move through any plant, however many pages it has.
+Next: start a plant from a template.
+"""
+text_nl = """
+Je kunt de Navigator openen, een pagina vinden door zijn naam te typen, naar de buurpagina gaan, zijn kast zien en de pagina bereiken die de secties verbindt. Zo beweeg je door elke installatie, hoeveel pagina's hij ook heeft.
+Hierna: een installatie beginnen vanuit een sjabloon.
+"""

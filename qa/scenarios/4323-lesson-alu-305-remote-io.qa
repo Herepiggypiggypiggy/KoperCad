@@ -64,9 +64,13 @@ check_layout
 note step 6 add-station
 expect "Give the station its own card"
 shot 06-add-station-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "add card"
+wait 6
+key Enter
+wait 8
+wait 12
 shot 06-add-station-after
 check_layout
 note step 7 address

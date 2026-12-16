@@ -1,0 +1,214 @@
+format = 1
+id = "alu-319-revision-records"
+version = 1
+status = "ready"
+title = "Revisions as records you can trust"
+title_nl = "Revisies als administratie die je kunt vertrouwen"
+summary = "Issue a revision that locks the pages, change one device on purpose, compare it with the issue, write the change report and issue the next revision."
+summary_nl = "Geef een revisie uit die de pagina's vergrendelt, wijzig bewust één apparaat, vergelijk met de uitgifte, schrijf het wijzigingsrapport en geef de volgende revisie uit."
+track = "aluminium"
+order = 3194
+level = "advanced"
+minutes = 10
+topics = ["documentation", "revisions", "records", "change report", "alu-319"]
+needs = ["alu-319-names-at-scale"]
+next = ["alu-319-standards-record"]
+project = "@example:pump-station"
+finished = "finished.json"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "A record says what, when and why"
+title_nl = "Een administratie zegt wat, wanneer en waarom"
+text = """
+A drawing set you can trust says which issue each page belongs to and what changed since. KoperCAD keeps that in the project: the issued copy, the lock and the list of differences.
+"""
+text_nl = """
+Een tekeningenset die je kunt vertrouwen zegt bij welke uitgave elke pagina hoort en wat er sindsdien veranderde. KoperCAD bewaart dat in het project: de uitgegeven kopie, het slot en de lijst met verschillen.
+"""
+
+[[step]]
+id = "issue-a"
+title = "Issue revision A"
+title_nl = "Geef revisie A uit"
+text = """
+Issuing saves a copy of the whole project and, with Lock the released pages ticked, locks every page. Say what the issue is.
+"""
+text_nl = """
+Uitgeven bewaart een kopie van het hele project en vergrendelt, met Lock the released pages aangevinkt, elke pagina. Zeg wat de uitgave is.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue revision** and press Enter.",
+  "Type **First release** under What changed and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue revision** en druk op Enter.",
+  "Typ **First release** onder What changed en druk op Enter.",
+]
+hints = ["The window asks for a description; with No description ticked it issues without one."]
+hints_nl = ["Het venster vraagt om een omschrijving; met No description aangevinkt geeft het zonder uit."]
+point = { ui = "cmd.revision.issue" }
+expect = { revisions = 1 }
+solve = [ { issue_revision = { description = "First release" } } ]
+
+[[step]]
+id = "contents-after"
+title = "Open the contents"
+title_nl = "Open de inhoud"
+text = """
+The register now says the issue of every page. Issued and Locked show A.
+"""
+text_nl = """
+Het register zegt nu bij welke uitgave elke pagina hoort. Issued en Locked tonen A.
+"""
+how = [
+  "Press {key:view.command_palette}, type **contents** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
+]
+point = { ui = "cmd.report.toc" }
+expect = { command = "report.toc" }
+solve = [ { command = "report.toc" } ]
+
+[[step]]
+id = "back"
+title = "Go back to the drawing"
+title_nl = "Ga terug naar de tekening"
+text = """
+Changing the design happens on the sheet.
+"""
+text_nl = """
+Het ontwerp wijzig je op het blad.
+"""
+how = [
+  "Click {ui:switcher.schematic} at the top of the window.",
+]
+how_nl = [
+  "Klik bovenaan het venster op {ui:switcher.schematic}.",
+]
+point = { ui = "switcher.schematic" }
+expect = { any = [ { command = "view.schematic" }, { clicked = "switcher.schematic" } ] }
+solve = [ { command = "view.schematic" } ]
+
+[[step]]
+id = "unlock"
+title = "Unlock page 1 to change it"
+title_nl = "Ontgrendel pagina 1 om hem te wijzigen"
+text = """
+A locked page refuses edits. Unlocking is deliberate and undo locks it again, so a changed page never slips out unnoticed.
+"""
+text_nl = """
+Een vergrendelde pagina weigert wijzigingen. Ontgrendelen is bewust en ongedaan maken vergrendelt hem weer, dus een gewijzigde pagina glipt nooit ongemerkt door.
+"""
+how = [
+  "Press {key:view.command_palette}, type **unlock page** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **unlock page** en druk op Enter.",
+]
+hints = ["The command acts on the page that is open; page 1 is shown."]
+hints_nl = ["Het commando werkt op de geopende pagina; pagina 1 is te zien."]
+point = { ui = "cmd.revision.unlock_page" }
+expect = { not = { page_locked = "1" } }
+solve = [ { page = "1" }, { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "change"
+title = "Rename the control breaker"
+title_nl = "Hernoem de stuurautomaat"
+text = """
+Make one change on purpose: the breaker **-Q10** becomes **-Q3**.
+"""
+text_nl = """
+Maak bewust één wijziging: de automaat **-Q10** wordt **-Q3**.
+"""
+how = [
+  "Click **-Q10** to select it.",
+  "Press {key:edit.rename}, type **-Q3** and press Enter.",
+]
+how_nl = [
+  "Klik op **-Q10** om hem te selecteren.",
+  "Druk op {key:edit.rename}, typ **-Q3** en druk op Enter.",
+]
+hints = ["Type only -Q3, the short tag."]
+hints_nl = ["Typ alleen -Q3, de korte tag."]
+point = { at = { device = "-Q10" } }
+expect = { device = { tag = "-Q3" } }
+solve = [ { rename = { target = "-Q10", to = "-Q3" } } ]
+
+[[step]]
+id = "compare"
+title = "Compare with revision A"
+title_nl = "Vergelijk met revisie A"
+text = """
+The comparison opens with the issue on the left and the project as it is now on the right, and lists what differs.
+"""
+text_nl = """
+De vergelijking opent met de uitgave links en het project zoals het nu is rechts, en toont wat verschilt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **compare revisions** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **compare revisions** en druk op Enter.",
+]
+point = { ui = "cmd.revision.compare" }
+expect = { command = "revision.compare" }
+solve = [ { command = "revision.compare" } ]
+
+[[step]]
+id = "change-report"
+title = "Write the change report"
+title_nl = "Schrijf het wijzigingsrapport"
+text = """
+The change report is the same difference as a document you can send. It is written from the two states, never typed.
+"""
+text_nl = """
+Het wijzigingsrapport is hetzelfde verschil als document dat je kunt versturen. Het wordt uit de twee toestanden geschreven, nooit getypt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **change report** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **change report** en druk op Enter.",
+]
+point = { ui = "cmd.export.change_report" }
+expect = { command = "export.change_report" }
+manual = "writes a PDF into the output folder; QA scenario 21090-export-files-wiring-dxf-change-report keeps the file"
+
+[[step]]
+id = "issue-b"
+title = "Issue revision B"
+title_nl = "Geef revisie B uit"
+text = """
+Close the loop: the change you made is now an issue with its own letter and description.
+"""
+text_nl = """
+Sluit de cirkel: de wijziging die je maakte is nu een uitgave met een eigen letter en omschrijving.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue revision** and press Enter.",
+  "Type **Breaker renamed** under What changed and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue revision** en druk op Enter.",
+  "Typ **Breaker renamed** onder What changed en druk op Enter.",
+]
+point = { ui = "cmd.revision.issue" }
+expect = { revisions = 2 }
+solve = [ { issue_revision = { description = "Breaker renamed" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can issue a locked revision, unlock a page on purpose, change it, compare with the issue, write the change report and issue the next letter.
+Next: the standards check as a record.
+"""
+text_nl = """
+Je kunt een vergrendelde revisie uitgeven, een pagina bewust ontgrendelen, wijzigen, met de uitgave vergelijken, het wijzigingsrapport schrijven en de volgende letter uitgeven.
+Hierna: de normencontrole als administratie.
+"""

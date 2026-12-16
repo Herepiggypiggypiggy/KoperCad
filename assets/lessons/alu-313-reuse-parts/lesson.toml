@@ -1,0 +1,124 @@
+format = 1
+id = "alu-313-reuse-parts"
+version = 1
+status = "ready"
+title = "Retrofit: give surveyed devices their parts"
+title_nl = "Retrofit: geef opgenomen apparaten hun onderdelen"
+summary = "A surveyed machine is drawn from nameplates, without catalog parts. Let KoperCAD propose the parts it is sure of, assign them, and see which devices still need a decision."
+summary_nl = "Een opgenomen machine is getekend naar typeplaatjes, zonder catalogusonderdelen. Laat KoperCAD de onderdelen voorstellen waar het zeker van is, wijs ze toe en zie welke apparaten nog een besluit nodig hebben."
+track = "aluminium"
+order = 3134
+level = "advanced"
+minutes = 7
+topics = ["retrofit", "parts", "assign parts", "survey"]
+needs = ["alu-313-as-found"]
+next = ["alu-313-change-and-compare"]
+project = "@example:template-pump-station"
+finished = "finished.json"
+page = "Pump 1 feeder and motor protection"
+
+[[step]]
+id = "intro"
+title = "A survey gives tags, not part numbers"
+title_nl = "Een opname geeft tags, geen artikelnummers"
+text = """
+Walking an old pump station gives you tags, descriptions and sizes from the nameplates. The drawing exists, but its devices have no catalog part yet, so no parts list and no ratings.
+"""
+text_nl = """
+Een rondgang langs een oud pompstation geeft je tags, omschrijvingen en maten van de typeplaatjes. De tekening bestaat, maar de apparaten hebben nog geen catalogusonderdeel, dus geen stuklijst en geen waarden.
+"""
+
+[[step]]
+id = "select-contactor"
+title = "Select a motor without a part"
+title_nl = "Selecteer een motor zonder onderdeel"
+text = """
+The Inspector shows no part for it. That is what the survey left open on every device.
+"""
+text_nl = """
+De Inspector toont er geen onderdeel voor. Dat liet de opname bij elk apparaat open.
+"""
+how = [
+  "Click the motor **-M1**.",
+]
+how_nl = [
+  "Klik op de motor **-M1**.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "open-assign"
+title = "Ask for part proposals"
+title_nl = "Vraag om onderdeelvoorstellen"
+text = """
+Assign parts compares each device's kind and description with the catalog and proposes parts. It ticks only the ones marked Certain.
+"""
+text_nl = """
+Onderdelen toewijzen vergelijkt soort en omschrijving van elk apparaat met de catalogus en stelt onderdelen voor. Het vinkt alleen aan wat Certain is.
+"""
+how = [
+  "Press {key:view.command_palette}, type **assign parts** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **assign parts** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "parts.auto_assign" }
+solve = [ { command = "parts.auto_assign" } ]
+
+[[step]]
+id = "assign"
+title = "Assign the certain parts"
+title_nl = "Wijs de zekere onderdelen toe"
+text = """
+Each row is a device with its proposed part, marked Certain or Likely. Only Certain rows are ticked, here the two motors. One press assigns them, as one step you can undo.
+"""
+text_nl = """
+Elke rij is een apparaat met zijn voorgestelde onderdeel, gemarkeerd Certain of Likely. Alleen Certain-rijen zijn aangevinkt, hier de twee motoren. Eén druk wijst ze toe, als één stap die je kunt terugdraaien.
+"""
+how = [
+  "Read the rows. A Likely part you check yourself before you tick it.",
+  "Press the button Assign 2 parts at the bottom of the window.",
+]
+how_nl = [
+  "Lees de rijen. Een Likely onderdeel controleer je zelf voor je het aanvinkt.",
+  "Druk op de knop Assign 2 parts onderin het venster.",
+]
+hints = ["The window stays on top until you press Assign or Cancel: do not click the lesson card in between."]
+hints_nl = ["Het venster blijft bovenaan tot je op Assign of Cancel drukt: klik er niet tussendoor op de lessenkaart."]
+point = { ui = "palette.button" }
+expect = { field = { device = "-M1", name = "part", is_set = true } }
+solve = [ { assign_part = { device = "-M1", manufacturer = "Siemens", order_number = "1LE1003-0EB42-2AA4" } } ]
+
+[[step]]
+id = "still-open"
+title = "Find a device that still has no part"
+title_nl = "Zoek een apparaat dat nog geen onderdeel heeft"
+text = """
+A Likely match is a decision, and some devices fit no catalog part at all. They are your list for the retrofit, not a failure: each needs a choice or a part table from the old maker.
+"""
+text_nl = """
+Een Likely match is een besluit en sommige apparaten passen bij geen enkel catalogusonderdeel. Zij zijn je lijst voor de retrofit, geen mislukking: elk vraagt een keuze of een onderdelentabel van de oude fabrikant.
+"""
+how = [
+  "Click the motor protection breaker **-Q1**. The Inspector still shows no part.",
+]
+how_nl = [
+  "Klik op de motorbeveiligingsautomaat **-Q1**. De Inspector toont nog steeds geen onderdeel.",
+]
+point = { at = { device = "-Q1" } }
+expect = { all = [ { selected = "-Q1" }, { field = { device = "-Q1", name = "part", is_set = false } } ] }
+solve = [ { select = "-Q1" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can turn a surveyed drawing into one with parts: let the catalog propose, accept what is sure, and keep a list of what still needs a decision. Next: cut over.
+"""
+text_nl = """
+Je kunt een opgenomen tekening omzetten naar een tekening met onderdelen: laat de catalogus voorstellen, accepteer wat zeker is en houd een lijst bij van wat nog een besluit nodig heeft. Hierna: de overschakeling.
+"""

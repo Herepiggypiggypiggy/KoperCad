@@ -1,0 +1,165 @@
+format = 1
+id = "alu-319-standards-record"
+version = 1
+status = "ready"
+title = "The standards check as a record"
+title_nl = "De normcontrole als administratie"
+summary = "Run the IEC 60204-1 check, read its notice, counts and verdict words, see the basis of each rule and keep the report with the issue."
+summary_nl = "Draai de IEC 60204-1-controle, lees de mededeling, de aantallen en de oordelen, zie de grondslag van elke regel en bewaar het rapport bij de uitgave."
+track = "aluminium"
+order = 3195
+level = "advanced"
+minutes = 9
+topics = ["documentation", "standards", "records", "iec 60204-1", "alu-319"]
+needs = ["alu-319-revision-records"]
+next = ["alu-319-technical-file"]
+project = "@example:pump-station"
+finished = "finished.json"
+
+[[step]]
+id = "intro"
+title = "A pass is a record, not a certificate"
+title_nl = "Een pass is een administratie, geen certificaat"
+text = """
+The standards check writes down what was checked against which edition, and what was not. Kept with an issue, it shows an inspector what you knew on that day.
+"""
+text_nl = """
+De normcontrole schrijft op wat is gecontroleerd tegen welke uitgave, en wat niet. Bewaard bij een uitgave laat het een inspecteur zien wat je op die dag wist.
+"""
+
+[[step]]
+id = "open"
+title = "Open the standards check"
+title_nl = "Open de normcontrole"
+text = """
+It lives in the Check menu next to Problems and Calculations.
+"""
+text_nl = """
+Hij staat in het menu Check naast Problems en Calculations.
+"""
+how = [
+  "Press {key:view.command_palette}, type **standards check** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **standards check** en druk op Enter.",
+]
+point = { ui = "cmd.check.standards" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "tick"
+title = "Tick the standard you build to"
+title_nl = "Vink de norm aan waarvoor je bouwt"
+text = """
+Tick IEC 60204-1. Its rules join the Issues list and the count in the top bar, so the findings follow you while you draw.
+"""
+text_nl = """
+Vink IEC 60204-1 aan. De regels komen in de lijst met problemen en in het getal in de bovenbalk, zodat de bevindingen je volgen terwijl je tekent.
+"""
+how = [
+  "Tick {ui:standards.iec60204} under Check against.",
+]
+how_nl = [
+  "Vink {ui:standards.iec60204} aan onder Check against.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { ui_click = "standards.iec60204" } ]
+
+[[step]]
+id = "notice"
+title = "The notice comes first"
+title_nl = "De mededeling komt eerst"
+text = """
+The grey text above the report says that the rules are a subset of the standard and not a certification, and which edition the clause numbers were read in.
+"""
+text_nl = """
+De grijze tekst boven het rapport zegt dat de regels een deel van de norm zijn en geen certificering, en in welke uitgave de clausulenummers zijn gelezen.
+"""
+
+[[step]]
+id = "verdicts"
+title = "Five verdicts, one of them is not a pass"
+title_nl = "Vijf oordelen, een ervan is geen pass"
+text = """
+Under the standard's name a line counts pass, fail, partial, not evaluated and not applicable. Not evaluated means the program lacked a number: it is not a pass.
+"""
+text_nl = """
+Onder de naam van de norm telt een regel pass, fail, partial, not evaluated en not applicable. Not evaluated betekent dat het programma een getal miste: het is geen pass.
+"""
+
+[[step]]
+id = "basis"
+title = "The basis of every rule"
+title_nl = "De grondslag van elke regel"
+text = """
+At the end of the report each rule has a note: the clause, how it was read, and the project setting that overrides a limit. That is what you defend, or change, in a review.
+"""
+text_nl = """
+Aan het eind van het rapport heeft elke regel een toelichting: de clausule, hoe hij is gelezen en de projectinstelling die een grens overschrijft. Dat verdedig of wijzig je in een review.
+"""
+how = [
+  "Scroll the report to its end and look at a note such as the voltage drop rule.",
+  "Press {ui:build_order.next} here.",
+]
+how_nl = [
+  "Scrol het rapport naar het eind en bekijk een toelichting zoals die van de spanningsval.",
+  "Druk hier op {ui:build_order.next}.",
+]
+manual = "Scrolling a report and looking at a note has no check; the learner presses Next."
+
+[[step]]
+id = "inputs"
+title = "State the numbers it lacks"
+title_nl = "Geef de getallen die het mist"
+text = """
+Rules that are not evaluated usually miss a machine fact. Electrical inputs holds them, and each value you type is one undo step.
+"""
+text_nl = """
+Regels die niet geëvalueerd zijn missen meestal een machinegegeven. Electrical inputs bevat ze, en elke waarde die je typt is één undo-stap.
+"""
+how = [
+  "Press {ui:standards.inputs}.",
+]
+how_nl = [
+  "Druk op {ui:standards.inputs}.",
+]
+point = { ui = "standards.inputs" }
+expect = { clicked = "standards.inputs" }
+solve = [ { ui_click = "standards.inputs" } ]
+
+[[step]]
+id = "save"
+title = "Keep the report with the issue"
+title_nl = "Bewaar het rapport bij de uitgave"
+text = """
+Save the report as a PDF next to the project. The handover package carries it too, so the issue and the check stay together.
+"""
+text_nl = """
+Bewaar het rapport als pdf naast het project. Het overdrachtspakket neemt het ook mee, zodat de uitgave en de controle bij elkaar blijven.
+"""
+how = [
+  "Close the Electrical inputs window with its x.",
+  "Press {ui:standards.save_pdf}. A toast names the file.",
+]
+how_nl = [
+  "Sluit het venster Electrical inputs met het kruisje.",
+  "Druk op {ui:standards.save_pdf}. Een melding noemt het bestand.",
+]
+point = { ui = "standards.save_pdf" }
+expect = { clicked = "standards.save_pdf" }
+manual = "writes a PDF next to the project file; the QA scenario 21085-standards-report-files keeps the file"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can run the standards check, read its notice, counts and verdict words, find the basis of a rule and keep the report with the issue it belongs to.
+Next: the technical file.
+"""
+text_nl = """
+Je kunt de normcontrole draaien, de mededeling, de aantallen en de oordelen lezen, de grondslag van een regel vinden en het rapport bewaren bij de uitgave waartoe het hoort.
+Hierna: het technisch dossier.
+"""

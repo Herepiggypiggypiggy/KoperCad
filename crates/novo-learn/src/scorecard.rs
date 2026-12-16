@@ -327,7 +327,7 @@ fn finished(lesson: &Lesson, actions: usize) -> Cell {
     // drawing at the end is the drawing at the start, so there is nothing to compare with.
     // Its proof of finishing is the `fault` check that ticks once the fault is repaired.
     let faulted = lesson.steps.iter().any(|s| !s.plant.is_empty());
-    if actions < 3 || faulted {
+    if actions < 3 || faulted || !lesson.drawing {
         Cell::NotApplicable
     } else if lesson.finished.is_some() {
         Cell::Done
