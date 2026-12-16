@@ -112,6 +112,9 @@ pub enum Check {
     WireField(WireFieldCheck),
     /// A safety function stored in the project (Check > Safety functions) has this field.
     Safety(SafetyCheck),
+    /// The recorded results of a safety function's validation plan (Check > Safety functions,
+    /// Validation plan) include this many with this outcome.
+    Validation(ValidationCheck),
     Cable(CableCheck),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
@@ -356,6 +359,7 @@ impl Check {
             Check::Field(f) => field_holds(cx.project, f),
             Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::Safety(c) => safety_holds(cx.project, c),
+            Check::Validation(c) => validation_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
@@ -405,6 +409,14 @@ impl Check {
                 Err("a safety check with `equals` needs a `field`".to_owned())
             }
             Check::Safety(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c) if !VALIDATION_OUTCOMES.contains(&c.outcome.as_str()) => {
+                Err(format!(
+                    "`{}` is not a validation outcome; use {}",
+                    c.outcome,
+                    VALIDATION_OUTCOMES.join(", ")
+                ))
+            }
             Check::Review(r) if r.score == 0 || r.score > 100 => {
                 Err("a review score is 1 to 100".to_owned())
             }
@@ -677,6 +689,68 @@ pub struct SafetyCheck {
     pub equals: Option<String>,
     #[serde(default)]
     pub at_least: Option<usize>,
+}
+
+/// A recorded result of the validation plan of a safety function, read from the project.
+/// `outcome` is `pass`, `fail`, `not_applicable` or `any` (every outcome but open); `function`
+/// and `test` match a part of the function's name and the start of the test id, as typed
+/// (`fault:weld`); `at_least` is the number of such records (default 1).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationCheck {
+    #[serde(default)]
+    pub function: Option<String>,
+    #[serde(default)]
+    pub test: Option<String>,
+    pub outcome: String,
+    #[serde(default)]
+    pub at_least: Option<usize>,
+}
+
+/// The outcomes a [`ValidationCheck`] may name.
+const VALIDATION_OUTCOMES: [&str; 4] = ["pass", "fail", "not_applicable", "any"];
+
+/// The key the application stores the validation records under
+/// (`novo_checks::validation::VALIDATION_KEY`).
+const VALIDATION_KEY: &str = "safety.validation";
+
+fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
+    let Some(Value::Text(text)) = project.info().properties.get(VALIDATION_KEY) else {
+        return false;
+    };
+    let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(text) else {
+        return false;
+    };
+    let wanted = check.function.as_ref().map(|f| f.to_lowercase());
+    let count = list
+        .iter()
+        .filter(|v| {
+            wanted.as_ref().is_none_or(|w| {
+                v.get("function")
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| n.to_lowercase().contains(w))
+            })
+        })
+        .flat_map(|v| {
+            v.get("records")
+                .and_then(|r| r.as_array())
+                .cloned()
+                .unwrap_or_default()
+        })
+        .filter(|r| {
+            check.test.as_ref().is_none_or(|t| {
+                r.get("id")
+                    .and_then(|i| i.as_str())
+                    .is_some_and(|i| i.starts_with(t.as_str()))
+            }) && r.get("outcome").and_then(|o| o.as_str()).is_some_and(|o| {
+                match check.outcome.as_str() {
+                    "any" => o != "pending",
+                    want => o == want,
+                }
+            })
+        })
+        .count();
+    count >= check.at_least.unwrap_or(1)
 }
 
 /// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).
@@ -1225,6 +1299,54 @@ mod tests {
         assert!(yes("{ safety = {} }", &doc));
         assert!(
             check(r#"{ safety = { equals = "S2" } }"#)
+                .validate()
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn a_validation_check_reads_the_recorded_results() {
+        let mut doc = starter();
+        let yes = |text: &str, doc: &Document| holds(&check(text), doc, &Facts::default(), &[]);
+        assert!(!yes(r#"{ validation = { outcome = "any" } }"#, &doc));
+        let stored = r#"[{"function":"Motor stop","records":[
+            {"id":"trigger","outcome":"pass"},
+            {"id":"fault:weld:-K1","outcome":"fail"},
+            {"id":"fault:open:-S0","outcome":"pending"}]}]"#;
+        doc.transact("Store", |tx| {
+            tx.set_info(|i| {
+                i.properties
+                    .insert("safety.validation".to_owned(), Value::Text(stored.into()));
+            })
+        })
+        .unwrap();
+        assert!(yes(r#"{ validation = { outcome = "pass" } }"#, &doc));
+        assert!(yes(
+            r#"{ validation = { function = "MOTOR", test = "trigger", outcome = "pass" } }"#,
+            &doc
+        ));
+        assert!(yes(
+            r#"{ validation = { test = "fault:weld", outcome = "fail" } }"#,
+            &doc
+        ));
+        assert!(!yes(
+            r#"{ validation = { test = "fault:weld", outcome = "pass" } }"#,
+            &doc
+        ));
+        assert!(yes(
+            r#"{ validation = { outcome = "any", at_least = 2 } }"#,
+            &doc
+        ));
+        assert!(!yes(
+            r#"{ validation = { outcome = "any", at_least = 3 } }"#,
+            &doc
+        ));
+        assert!(!yes(
+            r#"{ validation = { function = "estop", outcome = "any" } }"#,
+            &doc
+        ));
+        assert!(
+            check(r#"{ validation = { outcome = "done" } }"#)
                 .validate()
                 .is_err()
         );

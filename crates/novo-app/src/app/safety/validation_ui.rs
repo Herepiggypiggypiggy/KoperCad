@@ -23,6 +23,9 @@ pub(in crate::app) struct ValidationState {
     pub pre: Option<(String, String, Vec<PreTest>)>,
     /// "Export validation record" was pressed; the window handles it after drawing.
     pub export_requested: bool,
+    /// The control a lesson step points at, so the window scrolls to it once (the plan sits
+    /// below the fold of the window at 1366x768).
+    pub reveal: Option<&'static str>,
 }
 
 impl ValidationState {
@@ -150,6 +153,7 @@ pub(in crate::app) fn section(
                     "Run pre-tests",
                     &run,
                 );
+                reveal_once(ui, state.reveal, "safety.run_pretests", &run);
                 if run.clicked() {
                     let start = state
                         .list
@@ -210,12 +214,19 @@ pub(in crate::app) fn section(
                     "Export validation record",
                     &export,
                 );
+                reveal_once(ui, state.reveal, "safety.export_validation", &export);
                 if export.clicked() {
                     state.export_requested = true;
                 }
             });
             state.dirty |= changed;
         });
+    reveal_once(
+        ui,
+        state.reveal,
+        "safety.validation_plan",
+        &header.header_response,
+    );
     crate::app::cabinet::bar::note_rect_in(
         ui,
         "safety.validation_plan",
@@ -223,6 +234,24 @@ pub(in crate::app) fn section(
         header.header_response.rect,
         header.header_response.clicked(),
     );
+}
+
+/// Scrolls `response` into view the first time a lesson step points at `id`.
+pub(super) fn reveal_once(
+    ui: &egui::Ui,
+    reveal: Option<&'static str>,
+    id: &'static str,
+    response: &egui::Response,
+) {
+    let seen = egui::Id::new("safety_validation_revealed");
+    if reveal == Some(id)
+        && ui.ctx().data(|d| d.get_temp::<Option<&'static str>>(seen)) != Some(reveal)
+    {
+        response.scroll_to_me(Some(egui::Align::Center));
+        ui.ctx().data_mut(|d| d.insert_temp(seen, reveal));
+    } else if reveal.is_none() {
+        ui.ctx().data_mut(|d| d.insert_temp(seen, reveal));
+    }
 }
 
 #[allow(clippy::too_many_arguments)]

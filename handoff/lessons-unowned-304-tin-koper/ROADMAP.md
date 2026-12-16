@@ -1,0 +1,4 @@
+# Lessons nobody owned: ALU-304, Tin capstone and self-checks, Koper thesis and self-check
+- Done (this PR): ALU-304 (five lessons), `tin-capstone`, `tin-selfcheck-faults`, `tin-selfcheck-protection`, `koper-thesis`, `koper-selfcheck`; the `validation` lesson check; the Safety functions window scrolls the validation plan into view for a lesson step.
+- Not written, by design: ALU-302 guard locking, two-hand, enabling mode and muting (ISO 14119, ISO 13851, IEC 62046 not held; `handoff/lesson-lanes-pending.md`); building/installation lessons (thread `lessons-building`, on hold for NEN 1010 and device standards); KOP-402 lesson 4 (waits for PR 2966).
+- Next: a `validation` solve op so "Do it for me" can record a result (today the two recording steps are manual); anchors on the result buttons of one test; a hand-written walk for the three graded lessons like `alu-capstone` has (4090-4092); a Dutch review by a native speaker.

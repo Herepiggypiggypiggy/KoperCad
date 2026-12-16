@@ -1,0 +1,118 @@
+# ALU-304 lesson 5: the documents that carry the validation: record PDF, safety sheets, documentation pack.
+# No standard text is quoted; what a technical file holds is left to the person's own standards.
+format = 1
+id = "alu-304-sheets-and-pack"
+version = 1
+status = "ready"
+title = "The documents that carry the validation"
+title_nl = "De documenten die de validatie dragen"
+summary = "Export the validation record, the safety sheets and the documentation pack, and know which one answers which question for a reviewer."
+summary_nl = "Exporteer het validatierecord, de veiligheidsbladen en het documentatiepakket, en weet welk document welke vraag van een beoordelaar beantwoordt."
+track = "machines"
+order = 474
+level = "advanced"
+minutes = 8
+topics = ["safety", "validation", "documentation", "export"]
+needs = ["alu-304-record"]
+next = []
+project = "@example"
+
+[[step]]
+id = "open-safety"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "All three documents start from the same window."
+text_nl = "Alle drie de documenten beginnen in hetzelfde venster."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "open-plan"
+title = "Open the validation plan"
+title_nl = "Open het validatieplan"
+text = "The record export sits at the bottom of the plan."
+text_nl = "De export van het record staat onderaan het plan."
+how = ["Click {ui:safety.validation_plan}."]
+how_nl = ["Klik op {ui:safety.validation_plan}."]
+point = { ui = "safety.validation_plan" }
+expect = { clicked = "safety.validation_plan" }
+solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "record"
+title = "Export the validation record"
+title_nl = "Exporteer het validatierecord"
+text = "One page per safety function: the tests, the expected results, what was recorded and sign-off lines. It is written next to the project file as a PDF, and it repeats that a pre-test is not a validation."
+text_nl = "Een pagina per veiligheidsfunctie: de tests, de verwachte resultaten, wat is vastgelegd en regels voor handtekeningen. Het wordt als PDF naast het projectbestand geschreven en herhaalt dat een voortest geen validatie is."
+how = ["Click {ui:safety.export_validation}."]
+how_nl = ["Klik op {ui:safety.export_validation}."]
+point = { ui = "safety.export_validation" }
+expect = { clicked = "safety.export_validation" }
+manual = "writes a PDF next to the project file; the replay cannot read it back"
+
+[[step]]
+id = "pack"
+title = "Export the documentation pack"
+title_nl = "Exporteer het documentatiepakket"
+text = "The pack is the whole safety story in one PDF: the functions, their numbers, the stopping data and the validation. The handover package takes it along too."
+text_nl = "Het pakket is het hele veiligheidsverhaal in een PDF: de functies, hun getallen, de stopgegevens en de validatie. Het overdrachtspakket neemt het ook mee."
+how = ["Click {ui:safety.doc_pack} at the top of the window."]
+how_nl = ["Klik bovenaan het venster op {ui:safety.doc_pack}."]
+point = { ui = "safety.doc_pack" }
+expect = { clicked = "safety.doc_pack" }
+manual = "writes a PDF next to the project file; the replay cannot read it back"
+
+[[step]]
+id = "sheets"
+title = "Export the safety sheets"
+title_nl = "Exporteer de veiligheidsbladen"
+text = "The sheets are the short form: one page per function with parts, numbers and result. They are what a reviewer opens first."
+text_nl = "De bladen zijn de korte vorm: een pagina per functie met onderdelen, getallen en resultaat. Ze opent een beoordelaar het eerst."
+how = ["Press {key:view.command_palette}, type safety sheets and choose {ui:cmd.export.safety_sheets}."]
+how_nl = ["Druk op {key:view.command_palette}, typ safety sheets en kies {ui:cmd.export.safety_sheets}."]
+point = { ui = "cmd.export.safety_sheets" }
+expect = { command = "export.safety_sheets" }
+manual = "writes a PDF next to the project file; the replay cannot read it back"
+
+[[step]]
+id = "which"
+title = "Which document answers which question?"
+title_nl = "Welk document beantwoordt welke vraag?"
+text = "A reviewer asks: did you show, on the machine, that the function holds with one part failed? Pick the document that answers it."
+text_nl = "Een beoordelaar vraagt: heb je op de machine laten zien dat de functie standhoudt met een kapot onderdeel? Kies het document dat dit beantwoordt."
+how = ["Pick the document."]
+how_nl = ["Kies het document."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The safety sheet: it holds the calculation", "The validation record: it holds the tests, their results and who signed them", "The documentation pack cover page"]
+options_nl = ["Het veiligheidsblad: dat bevat de berekening", "Het validatierecord: dat bevat de tests, hun resultaten en wie ze tekende", "De voorpagina van het documentatiepakket"]
+answer = 1
+why = "The sheet and the pack show what the design reaches. Only the validation record shows what was tried on the machine and what came out of it."
+why_nl = "Het blad en het pakket tonen wat het ontwerp haalt. Alleen het validatierecord toont wat op de machine is geprobeerd en wat eruit kwam."
+
+[[step]]
+id = "keep"
+title = "Keep it current"
+title_nl = "Houd het actueel"
+text = """
+Export again after every change to a function: a record with outdated results says so on its page. A pack that still shows passed tests for a machine that has changed is worse than no pack.
+Which standards the technical file must satisfy is your project's own decision; the program does not choose it for you.
+"""
+text_nl = """
+Exporteer opnieuw na elke wijziging van een functie: een record met verouderde resultaten zegt dat op zijn pagina. Een pakket dat geslaagde tests toont voor een machine die veranderd is, is slechter dan geen pakket.
+Aan welke normen het technisch dossier moet voldoen beslist je project zelf; het programma kiest dat niet voor je.
+"""
+manual = "reading step"
+
+[[step]]
+id = "done"
+title = "Done"
+title_nl = "Klaar"
+text = "You can produce the three documents and say what each proves. That completes the validation course: plan, rehearsal, a fault test by hand, records, documents."
+text_nl = "Je kunt de drie documenten maken en zeggen wat elk bewijst. Daarmee is de validatiecursus klaar: plan, repetitie, een foutentest met de hand, records, documenten."
+manual = "reading step"

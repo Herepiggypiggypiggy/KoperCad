@@ -1,0 +1,105 @@
+# ALU-304 lesson 2: the simulated pre-test and its verdicts. Claims: crates/novo-examples/tests/alu304_claims.rs.
+format = 1
+id = "alu-304-pretest"
+version = 1
+status = "ready"
+title = "Rehearse the plan on the drawing"
+title_nl = "Repeteer het plan op de tekening"
+summary = "Run the pre-tests, read the three kinds of verdict and see why a single-channel stop cannot hold against a welded contactor."
+summary_nl = "Draai de voortests, lees de drie soorten oordeel en zie waarom een enkelkanaals stop een vastgelaste contactor niet kan opvangen."
+track = "machines"
+order = 471
+level = "advanced"
+minutes = 9
+topics = ["safety", "validation", "pre-test", "fault injection"]
+needs = ["alu-304-test-plan"]
+next = ["alu-304-inject-by-hand"]
+project = "@example"
+
+[[step]]
+id = "open-safety"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The same illustrative stop function as before."
+text_nl = "Dezelfde illustratieve stopfunctie als eerder."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "open-plan"
+title = "Open the validation plan"
+title_nl = "Open het validatieplan"
+text = "Open the plan under the function, the same one as in the last lesson."
+text_nl = "Open het plan onder de functie, hetzelfde als in de vorige les."
+how = ["Click {ui:safety.validation_plan}."]
+how_nl = ["Klik op {ui:safety.validation_plan}."]
+point = { ui = "safety.validation_plan" }
+expect = { clicked = "safety.validation_plan" }
+solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "run"
+title = "Run the pre-tests"
+title_nl = "Draai de voortests"
+text = "The program plays every test on the drawing: it injects the fault, operates the trigger and checks whether every motor stops. Nothing in your drawing changes."
+text_nl = "Het programma speelt elke test af op de tekening: het zet de fout erin, bedient de trigger en kijkt of elke motor stopt. Er verandert niets in je tekening."
+how = ["Click {ui:safety.run_pretests}."]
+how_nl = ["Klik op {ui:safety.run_pretests}."]
+point = { ui = "safety.run_pretests" }
+expect = { clicked = "safety.run_pretests" }
+solve = [ { ui_click = "safety.run_pretests" } ]
+
+[[step]]
+id = "verdicts"
+title = "Three kinds of verdict"
+title_nl = "Drie soorten oordeel"
+text = """
+Open a test: each now has a **Pre-test** line. **The safe state is reached** is a pass. **The safe state is lost** where the design allows it only informs. A loss that the category should have tolerated is shown red.
+The response time says **not simulated**: only a real timer on the machine can measure it.
+"""
+text_nl = """
+Open een test: elke heeft nu een regel **Pre-test**. **The safe state is reached** is geslaagd. **The safe state is lost** waar het ontwerp dat toestaat is alleen informatie. Een verlies dat de categorie had moeten opvangen is rood.
+De reactietijd zegt **not simulated**: alleen een echte timer op de machine meet die.
+"""
+manual = "reading step"
+
+[[step]]
+id = "weld"
+title = "Why the welded contactor is lost"
+title_nl = "Waarom de vastgelaste contactor verloren gaat"
+text = "Open the test for the contactor welded closed. The pre-test says the motor keeps running, and the design allows it. Pick the reason."
+text_nl = "Open de test van de vastgelaste contactor. De voortest zegt dat de motor blijft draaien en het ontwerp staat dat toe. Kies de reden."
+how = ["Pick the best reason."]
+how_nl = ["Kies de beste reden."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The function has one channel: nothing else can open the motor feeder when the contactor cannot", "The stop button is broken", "The pre-test has a bug"]
+options_nl = ["De functie heeft een kanaal: niets anders kan de motorgroep openen als de contactor dat niet kan", "De stopknop is stuk", "De voortest heeft een fout"]
+answer = 0
+why = "The function is built with category 1 and one channel. A single channel can lose the function with one fault, and the design says so: the test does not demand that it holds. A second channel with monitoring is what would make it hold, and the pre-test would then expect it."
+why_nl = "De functie is gebouwd met categorie 1 en een kanaal. Een enkel kanaal kan de functie met een fout verliezen en het ontwerp zegt dat: de test eist niet dat ze standhoudt. Een tweede kanaal met bewaking zou het wel laten standhouden en de voortest verwacht het dan ook."
+
+[[step]]
+id = "not-validation"
+title = "A rehearsal, not a validation"
+title_nl = "Een repetitie, geen validatie"
+text = """
+The pre-test only plays the drawing. It has no real device times, no wiring mistakes made on site and no failure rates, and the window says so. It catches a design that cannot pass before you build it; the real test on the machine is what validates.
+"""
+text_nl = """
+De voortest speelt alleen de tekening af. Er zijn geen echte apparaattijden, geen bedradingsfouten van ter plaatse en geen uitvalkansen, en het venster zegt dat. Het vangt een ontwerp dat niet kan slagen voordat je het bouwt; de echte test op de machine valideert.
+"""
+manual = "reading step"
+
+[[step]]
+id = "done"
+title = "Done"
+title_nl = "Klaar"
+text = "You can run the pre-tests and read what each verdict means, and what it does not prove. Next lesson: make one of the faults yourself in the live view."
+text_nl = "Je kunt de voortests draaien en lezen wat elk oordeel betekent en wat het niet bewijst. Volgende les: maak zelf een van de fouten in de live-weergave."
+manual = "reading step"

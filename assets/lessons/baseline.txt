@@ -1,5 +1,10 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-304-inject-by-hand ready done done partial done done n/a done done n/a
+alu-304-pretest ready done done done done done missing done done n/a
+alu-304-record ready done done done done done missing done done n/a
+alu-304-sheets-and-pack ready done done done done done missing done done n/a
+alu-304-test-plan ready done done done done done missing done done n/a
 alu-305-analog-loop ready done done done done done missing done done done
 alu-305-analog-shield ready done done done partial done missing done done done
 alu-305-ground-loop draft done done partial partial done missing done missing done
@@ -94,6 +99,8 @@ kop408-design-for-fault-finding ready done done done partial done n/a done done 
 kop408-documentation-that-survives-the-author ready done done done done done missing done done n/a
 kop408-retrofit ready done done done done done missing done done done
 kop408-spares-and-obsolescence ready done done done partial done missing done done n/a
+koper-selfcheck ready done partial n/a n/a n/a n/a done done n/a
+koper-thesis ready done partial missing done done missing done done n/a
 lead-capstone draft done missing n/a n/a n/a n/a done missing n/a
 lead-selfcheck draft done missing n/a n/a n/a n/a done missing n/a
 live-view early missing done partial partial partial missing done partial n/a
@@ -124,6 +131,9 @@ tags-and-pages early done done partial partial partial missing done partial miss
 terminal-strips early missing done partial done done done done partial missing
 terminals-in-depth early missing partial done done done missing done partial n/a
 time-savers early missing done missing partial partial done done partial n/a
+tin-capstone ready done partial missing done done missing done done n/a
+tin-selfcheck-faults ready done done missing done done n/a done done n/a
+tin-selfcheck-protection ready done partial done done done n/a done done n/a
 tin201-clean-schematic ready done done partial done done missing done done n/a
 tin201-naming-and-tags ready done done partial partial done missing done done n/a
 tin201-page-structure ready done done done done done done done done n/a

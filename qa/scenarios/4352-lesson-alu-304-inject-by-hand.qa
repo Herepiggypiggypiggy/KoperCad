@@ -1,0 +1,90 @@
+@title Lesson walk by real input: Make the fault yourself and use the trigger (alu-304-inject-by-hand)
+@area Learn
+# Walk written from `kopercad-cli lesson qa alu-304-inject-by-hand`, then the two held presses written by hand (hold_text on the Live card). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Make the fault yourself and use the trigger"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 setup
+expect "The test"
+shot 02-setup-card
+wait 12
+shot 02-setup-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 start
+expect "Start the motor"
+shot 03-start-card
+hold_text "Hold to press" #2
+wait 20
+release
+wait 12
+wait 25
+shot 03-start-after
+check_layout
+note step 4 stop
+expect "Operate the trigger"
+shot 04-stop-card
+hold_text "Hold to press" #1
+wait 20
+release
+wait 12
+wait 25
+shot 04-stop-after
+check_layout
+note step 5 result
+expect "What does the test show?"
+shot 05-result-card
+click_text "What you saw: the function was lost, which this category allows, and how the fault would be found"
+wait 8
+wait 12
+shot 05-result-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 find
+expect "Find the part that failed"
+shot 06-find-card
+note NOT BY REAL INPUT: a click on a part in the live view operates it instead of selecting it, so the walk uses "Do it for me" here
+try click_text "Do it for me"
+wait 25
+wait 12
+shot 06-find-after
+check_layout
+note step 7 repair
+expect "Take the fault away"
+shot 07-repair-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 07-repair-after
+check_layout
+note step 8 compare
+expect "Machine and rehearsal agree"
+shot 08-compare-card
+wait 12
+shot 08-compare-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "Done"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

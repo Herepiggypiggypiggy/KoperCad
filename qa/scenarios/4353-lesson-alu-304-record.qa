@@ -1,0 +1,81 @@
+@title Lesson walk by real input: Record the results and keep them honest (alu-304-record)
+@area Learn
+# Walk written from `kopercad-cli lesson qa alu-304-record`, then the two recording steps written by hand (open the test, press its result). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Record the results and keep them honest"
+wait 6
+key Enter
+wait 40
+note step 1 open-safety
+expect "Open the safety functions"
+shot 01-open-safety-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 01-open-safety-after
+check_layout
+note step 2 open-plan
+expect "Open the validation plan"
+shot 02-open-plan-card
+click_anchor safety.validation_plan
+wait 10
+wait 12
+shot 02-open-plan-after
+check_layout
+note step 3 pass
+expect "Record the trigger test as passed"
+shot 03-pass-card
+click_text "Operate =A1+CAB-S0 while the machine runs"
+wait 8
+scroll 400 400 -500
+wait 8
+shot 03-pass-test-open
+click_text "Passed"
+wait 12
+shot 03-pass-after
+check_layout
+note step 4 weld
+expect "Record the welded contactor"
+shot 04-weld-card
+click_text "Actuator =A1+CAB-K1: output contacts welded closed"
+wait 8
+scroll 400 400 -500
+wait 8
+shot 04-weld-test-open
+click_text "Passed" #2
+wait 12
+shot 04-weld-after
+check_layout
+note step 5 meaning
+expect "Passed and Failed are your judgement"
+shot 05-meaning-card
+wait 12
+shot 05-meaning-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 outdated
+expect "What happens when the function changes"
+shot 06-outdated-card
+click_text "Outdated, test again: every result recorded before the change is marked"
+wait 8
+wait 12
+shot 06-outdated-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "Done"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

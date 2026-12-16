@@ -18,6 +18,7 @@ mod claims_lead106_tests;
 mod claims_tests;
 mod claims_tin201_tests;
 mod claims_tin213_tests;
+mod claims_tin_graded_tests;
 #[cfg(test)]
 mod placing_parts_walk_tests;
 pub(in crate::app) mod verify_cables_tests;

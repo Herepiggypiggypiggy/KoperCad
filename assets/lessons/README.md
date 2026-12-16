@@ -151,3 +151,10 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
 - Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
   report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
   (`fault` check), prove the repair, write the report.
+
+## Validation records
+A check `expect = { validation = { function = "Motor stop", test = "fault:weld", outcome = "pass", at_least = 1 } }`
+holds when the Validation plan (Check > Safety functions) holds that many recorded results with that outcome
+(`pass`, `fail`, `not_applicable` or `any` for every outcome but open). `function` matches a part of the
+function's name and `test` the start of the test id (`trigger`, `response`, `fault:weld:-K1`). Real input has
+no anchor for the result buttons of one test, so a step that records a result is `manual`.

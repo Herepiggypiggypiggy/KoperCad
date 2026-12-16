@@ -75,6 +75,8 @@ entry_nl = "Lead afgerond, of een instaptoets."
 exit = "The capstone and the self-check."
 exit_nl = "De eindopdracht en de zelftoets."
 requires = "lead"
+capstone = "tin-capstone"
+selfcheck = ["tin-selfcheck-faults", "tin-selfcheck-protection"]
 
 [[programme.course]]
 code = "TIN-201"
@@ -200,7 +202,7 @@ title_nl = "Aandrijvingen en veilige beweging"
 
 [[programme.course]]
 code = "ALU-304"
-lane = 1
+path = "alu-304"
 title = "Validation and documentation"
 title_nl = "Validatie en documentatie"
 
@@ -322,6 +324,8 @@ entry_nl = "Aluminium afgerond."
 exit = "The thesis project, judged by the engine and a design review."
 exit_nl = "Het afstudeerproject, beoordeeld door de engine en een ontwerpreview."
 requires = "aluminium"
+capstone = "koper-thesis"
+selfcheck = ["koper-selfcheck"]
 
 [[programme.course]]
 code = "KOP-401"
