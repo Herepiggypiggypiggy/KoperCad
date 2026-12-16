@@ -14,6 +14,7 @@ mod claims_alu308d_tests;
 mod claims_alu_302_tests;
 mod claims_alu_tests;
 mod claims_bench_tests;
+mod claims_kop406_tests;
 mod claims_kop407_tests;
 mod claims_kop408_tests;
 mod claims_lead106_tests;
