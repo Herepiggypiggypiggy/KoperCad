@@ -69,6 +69,22 @@ summary_nl = "Hekdeuren, lichtschermen en de keuze tussen een veiligheidsrelais 
 lessons = ["alu-302-guard-door", "alu-302-light-curtain", "alu-302-relay-or-plc"]
 
 [[path]]
+id = "alu-311"
+title = "Aluminium 311: EMC deep dive"
+title_nl = "Aluminium 311: EMC verdieping"
+summary = "Read how far apart wire classes must run, follow a drive's motor cable from finding to repair, read hot spots and the field estimate, and clear findings on a first draft."
+summary_nl = "Lees hoe ver draadklassen uit elkaar moeten lopen, volg de motorkabel van een aandrijving van bevinding tot reparatie, lees hotspots en de veldschatting en los bevindingen op in een eerste opzet."
+lessons = ["alu-311-class-gaps", "alu-311-motor-cable", "alu-311-hot-spots", "alu-311-fix-it"]
+
+[[path]]
+id = "alu-310"
+title = "Aluminium 310: Heat II"
+title_nl = "Aluminium 310: Warmte II"
+summary = "Read how vents, fans, a door seal and a filter mat shape the air in a cabinet, and keep the 61439 temperature-rise calculation of a cabinet in its assembly record."
+summary_nl = "Lees hoe roosters, ventilatoren, een deurafdichting en een filtermat de lucht in een kast bepalen, en bewaar de 61439-temperatuurberekening van een kast in het kastdossier."
+lessons = ["alu-310-openings", "alu-310-assembly-heat"]
+
+[[path]]
 id = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"
