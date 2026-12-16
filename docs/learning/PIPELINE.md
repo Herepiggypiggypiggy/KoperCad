@@ -133,7 +133,7 @@ delete the line, never add one. `--strict` ignores the list.
 | Rule | A lesson must | Fails when |
 | --- | --- | --- |
 | `[rings]` | draw one ring (the `point`, plus each `note` that has a spot) per part its `solve` places, within 4 mm of it, labelled with the kind of part placed there; the text may name only rings that exist (`ring 3`) and the part it puts at a ring (`**pb** at ring 2`) is the part the solve places | counts differ, a ring marks nothing, a label says Coil where a button goes, the text names ring 4 of 3 |
-| `[hold]` | say hold when the step needs a held press (a push button badge, a held key); never say click the badge of a push button | `live_pole` or `live_coil` on an S device with no word hold, or a sentence "click the round badge" about a start or stop button |
+| `[hold]` | say hold when the step needs a held press (a push button badge, a held key); never say click the badge of a push button | `live_pole` or `live_coil` on a push button (the sample drawing says which devices are push buttons; a device not in it counts when its tag letter is S, never B, which is also the letter of sensors) with no word hold, or a sentence "click the round badge" about a start or stop button |
 | `[names]` | name only feeds its feed row draws (**L1**, **N**, **PE**) | the text says **N**, the row draws L1 and L2 |
 | `[ticks]` | make a step that says look, read, find or browse tick on what was found, or be a reading step | `expect` is a bare command, click, open or signal on such a step |
 | `[done]` | have a real `summary` and `summary_nl` (shown on the done card, 20+ characters, not a placeholder) and end on a reading step of 40+ characters (graded capstones and self-checks are exempt) | a summary of `?`, or the last step has an `expect` |
