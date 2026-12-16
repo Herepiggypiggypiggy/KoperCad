@@ -3354,22 +3354,39 @@ mod tests {
     #[test]
     fn the_legend_words_the_heat_lesson_quotes_are_the_legends() {
         let lesson = include_str!("../../../../../assets/lessons/heat-and-sizing/lesson.toml");
-        // The words the lesson quotes: the verdict line, the plate card and the result section.
-        let verdict = include_str!("../view3d/heat_view.rs");
-        let verdict_words = include_str!("verdict.rs");
-        for said in ["Fine", "Tight", "Too hot", "Preliminary"] {
-            assert!(lesson.contains(said), "the lesson does not quote: {said}");
+        // A real run's verdict starts with the word the lesson names for its tone, and the lesson
+        // names all three tones.
+        let mut state = HeatState::new();
+        let i = input();
+        state.start(scenario(), meta(&i));
+        run_to_end(&mut state);
+        let snap = &state.solution().unwrap().snapshot;
+        let v = verdict::verdict(snap, &|id| format!("D{id}"))
+            .expect("a finished run with devices has a verdict");
+        let word = match v.tone {
+            verdict::Tone::Fine => "Fine",
+            verdict::Tone::Tight => "Tight",
+            verdict::Tone::TooHot => "Too hot",
+            verdict::Tone::Unknown => panic!("the fixture run has nothing to judge"),
+        };
+        assert!(v.lead.starts_with(word), "the verdict reads: {}", v.text());
+        for said in ["Fine", "Tight", "Too hot"] {
             assert!(
-                verdict_words.contains(said) || verdict.contains(said),
-                "the heat panel no longer says: {said}"
+                lesson.contains(&format!("**{said}**")),
+                "the lesson does not quote: {said}"
             );
         }
-        assert!(lesson.contains("Where each device's heat goes"));
-        assert!(verdict.contains("Where each device's heat goes"));
-        assert!(lesson.contains("Plate by U1"));
-        assert_eq!(
-            format!("Plate by {}  {:.0} °C", "U1", 131.0),
-            "Plate by U1  131 °C"
+        // The plate card the lesson names for the drive U1.
+        let (head, _) = peak_text("U1", 131.0, 100.0, None);
+        assert_eq!(head, "Plate by U1  131 °C");
+        assert!(lesson.contains("**Plate by U1**"));
+        // Words only the panels draw (checked against their source: no function builds them).
+        assert!(lesson.contains("**Preliminary**"));
+        assert!(include_str!("../view3d/heat_view.rs").contains("\"Preliminary: \""));
+        assert!(lesson.contains("**Where each device's heat goes**"));
+        assert!(
+            include_str!("../view3d/heat_view.rs")
+                .contains("CollapsingHeader::new(\"Where each device's heat goes\")")
         );
         assert!(!lesson.contains("Preview model from the part losses"));
     }
