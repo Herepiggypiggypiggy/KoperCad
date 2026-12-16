@@ -76,3 +76,8 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+alu309-torque-by-frequency = ["crates/novo-app/src/app/lesson/claims_alu309_tests.rs::alu309_torque_by_frequency_quotes_the_nameplate_line_and_three_rows"]
+alu309-pump-curve = ["crates/novo-app/src/app/lesson/claims_alu309_tests.rs::alu309_pump_curve_quotes_the_straight_and_the_squared_law"]
+alu309-slow-speed = ["crates/novo-app/src/app/lesson/claims_alu309_tests.rs::alu309_slow_speed_quotes_the_low_rows_with_and_without_boost"]
+alu309-current-limit = ["crates/novo-app/src/app/lesson/claims_alu309_tests.rs::alu309_current_limit_quotes_where_rated_torque_survives"]
+alu309-starting-methods = ["crates/novo-app/src/app/lesson/claims_alu309_tests.rs::alu309_starting_methods_quotes_the_first_pump_motor", "crates/novo-app/src/app/lesson/claims_alu309_tests.rs::alu309_starting_methods_the_arrow_follows_the_start_method_property"]

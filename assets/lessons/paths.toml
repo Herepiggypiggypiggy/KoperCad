@@ -138,3 +138,11 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "alu-309"
+title = "Drives and motors"
+title_nl = "Aandrijvingen en motoren"
+summary = "Compare the ways to start a motor, read the torque a drive leaves at every frequency, give a pump a squared law, hold a load at low speed with a boost and see what the current limit buys."
+summary_nl = "Vergelijk de manieren om een motor te starten, lees het koppel dat een regelaar bij elke frequentie overlaat, geef een pomp een kwadratische wet, houd een last bij lage snelheid met een boost en zie wat de stroomgrens oplevert."
+lessons = ["alu309-starting-methods", "alu309-torque-by-frequency", "alu309-pump-curve", "alu309-slow-speed", "alu309-current-limit"]
