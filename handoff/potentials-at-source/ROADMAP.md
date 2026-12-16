@@ -1,6 +1,6 @@
 # Roadmap: potentials at the source
 
-Goal (Tadjiro, 2026-12-04): every wire knows its potential from the model, not from pin names, so cabinet and schematic wires can be coloured L1, L2, L3, N, PE, DC+ and 0 V (black), and the wire list and Ask Claude read the same facts.
+Goal (the owner, 2026-12-04): every wire knows its potential from the model, not from pin names, so cabinet and schematic wires can be coloured L1, L2, L3, N, PE, DC+ and 0 V (black), and the wire list and Ask Claude read the same facts.
 
 1. Sources declare their outputs where they are placed (drive, supply, transformer, PLC output channel). Done.
 2. Soft starters hand phases through (`carries`). Done.

@@ -1,6 +1,6 @@
 # Wiring and schematic editing usability: roadmap
 
-Scope: findings 5, 11, 12, 13, 14, 16, 22, 28, 29, 30, 31 and 35 of Tadjiro's laptop test report (cooling tower cell, experimental build 64b31c2f).
+Scope: findings 5, 11, 12, 13, 14, 16, 22, 28, 29, 30, 31 and 35 of the owner's laptop test report (cooling tower cell, experimental build 64b31c2f).
 
 Done in the PR from `claude/project-thread-tda1xm`:
 - 5 corner routing goes around both symbols instead of through contact graphics (geometry.rs `detour`, overlap.rs `plan_route`)

@@ -4,7 +4,7 @@ Status: design (draft). Owner: crane-kit thread. Related: [addons.md](addons.md)
 
 ## Decision
 
-Tadjiro (2026-12-10): the hoist and crane simulation becomes an optional add-on, a complete **crane kit** with its own examples and configurators. Add-ons are never bundled with the installer; they install on demand from the catalogue.
+The owner (2026-12-10): the hoist and crane simulation becomes an optional add-on, a complete **crane kit** with its own examples and configurators. Add-ons are never bundled with the installer; they install on demand from the catalogue.
 
 ## The split
 
@@ -66,7 +66,7 @@ A kit that is not installed leaves no trace in the UI. A project made with the k
 
 ---
 
-# Plan (2026-12-10, per Tadjiro: one kit needs many threads)
+# Plan (2026-12-10, per the owner: one kit needs many threads)
 
 Plan only for the kit content; the host-kinds work in core continues (every kit needs it). Same shape as the other kit plans in `handoff/kits/`.
 
@@ -115,5 +115,5 @@ Order: K1..K5 any order, then K6, K7, K8, then K9, K10 after the others in wave 
 
 ## 8. Decisions and open questions
 - Decided (coordinator, 2026-12-10): the 3D hoist view becomes a general machine view in core (new thread in wave 0, K20); the kit supplies scenes through the `simulation` kind.
-- Class tables (FEM / ISO 4301, mechanism class) are editable tables tagged `unverified` until Tadjiro supplies licensed copies of EN 13001, EN 15011 and ISO 4301. Only formulas in our own words go into the repo, never norm text.
+- Class tables (FEM / ISO 4301, mechanism class) are editable tables tagged `unverified` until the owner supplies licensed copies of EN 13001, EN 15011 and ISO 4301. Only formulas in our own words go into the repo, never norm text.
 - Which crane makers and part families first (Siemens/Pilz rows exist; drives and radios still generic).
