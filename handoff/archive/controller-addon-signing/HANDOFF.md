@@ -4,7 +4,7 @@ Branch `claude/controller-addon-signing`, one PR from main. Status and head SHA 
 
 ## State
 
-Everything in the roadmap's "Done" list is written and tested on Linux. **BUILTIN_KEYS and `addons/keys/kopervonk.pub` are empty on purpose**: the real KoperVonk key must be made by Tadjiro (a private key never goes through a cloud session). Until then every build behaves as before: unsigned package, tick needed.
+Everything in the roadmap's "Done" list is written and tested on Linux. **BUILTIN_KEYS and `addons/keys/kopervonk.pub` are empty on purpose**: the real KoperVonk key must be made by the owner (a private key never goes through a cloud session). Until then every build behaves as before: unsigned package, tick needed.
 
 ## Not verified
 

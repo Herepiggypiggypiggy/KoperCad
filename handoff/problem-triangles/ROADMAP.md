@@ -1,6 +1,6 @@
 # Problem triangles: roadmap
 
-Scope: every problem or result in the program becomes a yellow or red triangle at the object that causes it (Tadjiro, 2026-11-04). Design: `docs/design/problem-triangles.md`. Audit: `LEDGER.md`, `sites/*.md`.
+Scope: every problem or result in the program becomes a yellow or red triangle at the object that causes it (the owner, 2026-11-04). Design: `docs/design/problem-triangles.md`. Audit: `LEDGER.md`, `sites/*.md`.
 
 Done
 - Phase 1: audit of 76 check kinds, 50 finding types, 776 sites, 14 channels (LEDGER.md).

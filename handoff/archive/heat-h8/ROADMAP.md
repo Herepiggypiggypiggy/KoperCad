@@ -1,6 +1,6 @@
 # Heat H8: internal fans and forced convection (roadmap)
 
-Question (Tadjiro 2026-11-04): does forced convection from internal fans cool components? Yes; the model now shows it.
+Question (the owner 2026-11-04): does forced convection from internal fans cool components? Yes; the model now shows it.
 
 ## Done (PR 1, engine, `novo-thermal`)
 - `forced.rs`: flat plate (Blasius, mixed turbulent), turbulence lift (model), wake turbulence (model, plane-wake exponent), impinging round jet (Martin/Incropera, range-checked), free round jet speed field (axial-fan core 2 D, model), Elenbaas natural channel, fin efficiency, `Heatsink` film.

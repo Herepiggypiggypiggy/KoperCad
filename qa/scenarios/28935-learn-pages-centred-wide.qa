@@ -2,7 +2,7 @@
 @area Learn
 @sizes 1366x768 1920x1080 2560x1305
 @env KOPERCAD_MENU_NAMES=1
-# Tadjiro 2026-12-15: on his wide screen everything sat at the left and the rest was empty.
+# The owner 2026-12-15: on his wide screen everything sat at the left and the rest was empty.
 # Guard: the scene dump's learn_space.summary reads "learn page is centred" when the page body sits in the middle of its area
 # (a left-hugging page says false, and a build without the entry fails the expect). Shots show the rest:
 # the course panel does not stretch over empty space, All lessons is a centred column.

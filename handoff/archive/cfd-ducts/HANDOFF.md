@@ -1,6 +1,6 @@
 # CFD and cable ducts: handoff
 
-What was wrong (2026-10-21, Tadjiro's report):
+What was wrong (2026-10-21, the owner's report):
 - The bridge gave every duct `blockage: None`, so the 3D mesh made it 0.7 x the air depth tall (about 200 mm on a 300 mm cabinet; real ducts are 25 to 80 mm). That tall block was the pierced slice and part of the CFD error.
 - `heatview::cfd::solid_at` counted any material id other than air as solid, so the slice, arrows, streamlines and the probe treated the porous duct as a wall.
 
