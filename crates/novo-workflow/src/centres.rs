@@ -468,9 +468,7 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_plc" => "A PLC cabinet: CPU, I/O cards and a 24 V supply.",
         "file.example_pump" => "A pump system with its starter and control.",
         "file.example_door" => "Small: roller door, reversing. Illustration, not a safety design.",
-        "file.example_estop_machine" => {
-            "Small: a machine with a two-channel emergency stop. Illustration, not a safety design."
-        }
+        "file.example_estop_machine" => "Small: two-channel emergency stop. Not a safety design.",
         "file.example_live_demo" => {
             "Small: motor starter drawn for the live view. Illustration only."
         }

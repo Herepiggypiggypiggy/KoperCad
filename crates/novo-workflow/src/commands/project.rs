@@ -144,7 +144,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     cmd(
         "file.example_estop_machine",
-        "Open example: safety machine (emergency stop with safety relay)",
+        "Open example: safety machine (emergency stop)",
         "Project",
         &[
             "safety",

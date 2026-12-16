@@ -8,7 +8,7 @@ key ctrl+k
 wait 6
 text Open example: safety machine
 wait 8
-expect "emergency stop with safety relay"
+expect "safety machine (emergency stop)"
 key Enter
 wait 40
 expect "Machine with emergency stop"

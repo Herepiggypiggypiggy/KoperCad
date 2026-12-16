@@ -180,9 +180,7 @@ impl Action {
             Action::OpenLiveDemoExample => {
                 "Open example: demo starter (motor starter, one clean sheet)"
             }
-            Action::OpenEstopMachineExample => {
-                "Open example: safety machine (emergency stop with safety relay)"
-            }
+            Action::OpenEstopMachineExample => "Open example: safety machine (emergency stop)",
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
