@@ -55,6 +55,8 @@ pub(crate) struct DriveRun {
     hide_controller: bool,
     /// Why the last start did not run, or what it found.
     notice: Vec<(Level, String)>,
+    /// Asked for again while open: bring the window to the front instead of closing it.
+    raise: bool,
 }
 
 #[cfg(test)]
@@ -1045,14 +1047,28 @@ fn duty_cycle_form(
 }
 
 impl NovoApp {
-    /// `sim.drive_run`: opens or closes the window.
+    /// `sim.drive_run`: opens the window; asked again while it is open it comes to the
+    /// front (it used to close, which surprised: the close button closes it).
     pub(super) fn toggle_drive_run(&mut self) {
-        self.wb.sim_windows.drive_run.open ^= true;
+        let run = &mut self.wb.sim_windows.drive_run;
+        if run.open {
+            run.raise = true;
+        } else {
+            run.open = true;
+        }
     }
 
     pub(super) fn drive_run_window(&mut self, ctx: &egui::Context) {
         if !self.wb.sim_windows.drive_run.open {
             return;
+        }
+        if std::mem::take(&mut self.wb.sim_windows.drive_run.raise) {
+            // Docked or folded it is a pane: show it open; floating it goes above the rest.
+            super::panel_dock::set_folded(ctx, "window:Drive run", false);
+            ctx.move_to_top(egui::LayerId::new(
+                egui::Order::Foreground,
+                egui::Id::new(Some("Drive run")),
+            ));
         }
         let Some(doc) = self.backend.document() else {
             return;
@@ -1519,6 +1535,19 @@ pub(super) fn live_card_left(ctx: &eframe::egui::Context) -> Option<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asking_for_the_open_window_again_raises_it_and_does_not_close_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.toggle_drive_run();
+        assert!(d.app.wb.sim_windows.drive_run.open);
+        d.app.toggle_drive_run();
+        assert!(d.app.wb.sim_windows.drive_run.open, "still open");
+        d.frame();
+        assert!(!d.app.wb.sim_windows.drive_run.raise, "the raise was taken");
+        assert!(d.app.wb.sim_windows.drive_run.open);
+    }
     use novo_core::{
         DeviceTag, Document, Endpoint, Pin, Placement, Point, PotentialKind, SymbolId,
         SymbolInstance, SymbolRole,
