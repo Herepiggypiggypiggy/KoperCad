@@ -458,6 +458,7 @@
     "cabinet.unplaced",
     "cabinet.wire_rules",
     "cable.add_shield",
+    "cable.list",
     "cable.shields",
     "calc.tab.assembly_heat",
     "calc.tab.busbar_heat",
