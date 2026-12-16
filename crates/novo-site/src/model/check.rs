@@ -14,6 +14,7 @@ pub fn validate(site: &Site) -> Vec<Finding> {
             code,
             severity,
             message,
+            basis: "Structure of the entered model; no norm limit",
         })
     };
     for a in site.areas.values() {

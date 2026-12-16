@@ -342,6 +342,31 @@ pub struct Finding {
     pub code: &'static str,
     pub severity: Severity,
     pub message: String,
+    /// The held source this rule rests on, or the statement that the norm is not held.
+    pub basis: &'static str,
+}
+
+/// Basis of each rule. Norms we hold readable notes of are named; a rule that touches a norm
+/// we do not hold is marked so and checks only the engineer's own numbers against each other.
+pub fn basis(code: &str) -> &'static str {
+    match code {
+        "SAF-04" | "SAF-05" | "SAF-09" => {
+            "IEC 60204-1 (held): stop categories, emergency stop, restart"
+        }
+        "SAF-03" => "ISO 13850 (held): emergency stop function; ISO 12100 (held)",
+        "SAF-07" | "SAF-13" | "SAF-08" => {
+            "ISO 13849-1/-2 (held): PL targets, architecture, monitoring; a target is recorded, not computed"
+        }
+        "SAF-14" => "Capacity of the entered controller; no norm limit",
+        "SAF-06" => {
+            "ISO 13849-1 (held) for the target; muting limits: norm not held, limit not checked"
+        }
+        "SAF-10" => {
+            "ISO 14119 not held, limit not checked: compares the entered unlock delay with the entered stop time only"
+        }
+        "SAF-11" => "Compares entered times; no norm limit",
+        _ => "Structure of the entered model; no norm limit",
+    }
 }
 
 fn f(code: &'static str, severity: Severity, message: String) -> Finding {
@@ -349,6 +374,7 @@ fn f(code: &'static str, severity: Severity, message: String) -> Finding {
         code,
         severity,
         message,
+        basis: basis(code),
     }
 }
 

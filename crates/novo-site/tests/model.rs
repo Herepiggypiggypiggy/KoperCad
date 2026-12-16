@@ -712,3 +712,13 @@ fn stop_matrix_strictest_unreachable_and_csv() {
     assert_eq!(lines.next().unwrap(), "E-stop hall,0,1,");
     assert_eq!(lines.next().unwrap(), "Guard,,0,");
 }
+
+#[test]
+fn every_safety_rule_names_its_basis_and_unheld_norms_are_marked() {
+    assert!(safety::basis("SAF-10").contains("not held"));
+    assert!(safety::basis("SAF-04").contains("IEC 60204-1"));
+    let (mut s, a, _, _) = safety_site();
+    s.safety.functions.values_mut().next().unwrap().actuations[0] =
+        Actuation::new(a, SafeAction::Ss2, StopCategory::Cat2);
+    assert!(safety::check(&s).iter().all(|f| !f.basis.is_empty()));
+}
