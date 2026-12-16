@@ -68,6 +68,22 @@ summary_nl = "Lees hoe roosters, ventilatoren, een deurafdichting en een filterm
 lessons = ["alu-310-openings", "alu-310-assembly-heat"]
 
 [[path]]
+id = "plc-analog-fieldbus"
+title = "PLC analog and fieldbus"
+title_nl = "PLC analoog en veldbus"
+summary = "Aluminium course ALU-305: the 4-20 mA loop, shield and segregation, ground loops, the I/O list with spares, and the planning rules for PROFINET, IO-Link and remote I/O."
+summary_nl = "Aluminium-cursus ALU-305: de 4-20 mA-lus, scherm en scheiding, aardlussen, de I/O-lijst met reserves en de planregels voor PROFINET, IO-Link en decentrale I/O."
+lessons = ["alu-305-analog-loop", "alu-305-analog-shield", "alu-305-ground-loop", "alu-305-io-list-spares", "alu-305-profinet-topology", "alu-305-io-link", "alu-305-remote-io"]
+
+[[path]]
+id = "power-quality"
+title = "Power quality and supply"
+title_nl = "Netkwaliteit en voeding"
+summary = "Aluminium course ALU-308: harmonics, power factor and detuning, earthing systems, RCDs with drives, redundant 24 V and UPS, generator supply, and metering with current transformers."
+summary_nl = "Aluminium-cursus ALU-308: harmonischen, arbeidsfactor en verstemming, aardingsstelsels, aardlekschakelaars bij aandrijvingen, redundante 24 V en UPS, generatorvoeding en meten met stroomtransformatoren."
+lessons = ["alu-308-harmonics", "alu-308-power-factor", "alu-308-earthing-systems", "alu-308-rcd-and-drives", "alu-308-redundant-24v-ups", "alu-308-generator-supply", "alu-308-metering-ct"]
+
+[[path]]
 id = "kop-408"
 title = "KOP-408 Lifecycle and maintainability"
 title_nl = "KOP-408 Levensduur en onderhoudbaarheid"
@@ -146,6 +162,14 @@ title_nl = "KOP-401 Ontwerpreview"
 summary = "Review projects you did not draw: numbers, protective earth, bonding, names, layout, heat and documents, ending in a clean sweep."
 summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsaarde, aarding, namen, indeling, warmte en documenten, met een schone sweep als afsluiting."
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
+
+[[path]]
+id = "tin-215"
+title = "TIN-215 Installation I"
+title_nl = "TIN-215 Installatie I"
+summary = "Choose and check the protection of a final circuit: the load, the breaker and the cable, and what the overload verdict says."
+summary_nl = "De beveiliging van een eindgroep kiezen en controleren: de belasting, de automaat en de kabel, en wat het oordeel over overbelasting zegt."
+lessons = ["circuit-protects-cable"]
 
 [[path]]
 id = "kop-404"
