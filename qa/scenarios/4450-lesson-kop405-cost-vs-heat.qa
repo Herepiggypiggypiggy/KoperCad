@@ -98,12 +98,13 @@ check_layout
 try click_text "Next"
 wait 12
 note step 11 done
-expect "Three rows you can price"
+expect "Restart lesson"
 shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
 try click_text "Next"
 wait 12
+expect "Restart lesson"
 shot 99-finished
 check_layout

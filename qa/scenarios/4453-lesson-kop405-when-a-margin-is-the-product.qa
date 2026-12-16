@@ -78,12 +78,13 @@ check_layout
 try click_text "Next"
 wait 12
 note step 9 done
-expect "A margin you keep"
+expect "Restart lesson"
 shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
 try click_text "Next"
 wait 12
+expect "Restart lesson"
 shot 99-finished
 check_layout
