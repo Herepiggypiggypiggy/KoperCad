@@ -135,6 +135,30 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.plate_drawing`: {ui:cabinet.plate_drawing} shows **Plate drawing**
 - `cabinet.more`: {ui:cabinet.more} shows **More**
 - `issues.list`: {ui:issues.list} shows **Issues list**
+- `safety.new_function`: {ui:safety.new_function} shows **New safety function**
+- `safety.from_drawing`: {ui:safety.from_drawing} shows **From drawing**
+- `safety.severity.s1`: {ui:safety.severity.s1} shows **S1**
+- `safety.severity.s2`: {ui:safety.severity.s2} shows **S2**
+- `safety.exposure.f1`: {ui:safety.exposure.f1} shows **F1**
+- `safety.exposure.f2`: {ui:safety.exposure.f2} shows **F2**
+- `safety.avoidance.p1`: {ui:safety.avoidance.p1} shows **P1**
+- `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
+- `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
+- `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
+- `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
+- `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
+- `safety.stop.other`: {ui:safety.stop.other} shows **Other**
+- `safety.stop.category`: {ui:safety.stop.category} shows **Stop category**
+- `safety.stop.category.none`: {ui:safety.stop.category.none} shows **Stop category not stated**
+- `safety.stop.category.c0`: {ui:safety.stop.category.c0} shows **Stop category 0**
+- `safety.stop.category.c1`: {ui:safety.stop.category.c1} shows **Stop category 1**
+- `safety.stop.category.c2`: {ui:safety.stop.category.c2} shows **Stop category 2**
+- `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
+- `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
+- `safety.latching`: {ui:safety.latching} shows **Latching**
+- `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
+- `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**
+- `safety.tab.distance`: {ui:safety.tab.distance} shows **Safe distance and stop**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
 - `review.open`: {ui:review.open} shows **Open flawed project**
