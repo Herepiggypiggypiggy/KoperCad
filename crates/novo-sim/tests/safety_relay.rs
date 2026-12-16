@@ -77,7 +77,7 @@ fn plant(cog_property: Option<&str>, stop_delay: Option<f64>) -> Plant {
             if let Some(d) = stop_delay {
                 tx.set_property(
                     relay,
-                    &format!("{PARAM_PREFIX}stop_delay"),
+                    format!("{PARAM_PREFIX}stop_delay"),
                     Some(Value::Float(d)),
                 )?;
             }
