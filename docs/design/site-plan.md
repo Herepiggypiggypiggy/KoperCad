@@ -144,3 +144,7 @@ Norms to ask the owner for: ISO 13855, ISO 14119, IEC 61800-5-2, ISO 12480-1 (an
 
 - Codes: S3 owns `SITE-xx` and `SAF-xx`; this lane uses `SPLAN-xx` (plan 01-11, interlock 21-25, site safety 31-44, from SS-01..14 in order: old SS-nn is SPLAN-(30+nn)). Findings are mapped to `novo-checks` problems on our side from `model::safety::Finding {code, severity, message}`; where a SAF rule already covers a row it is reused, not duplicated.
 - Trays, trenches and pipe corridors live in a second block `plan` under add-on id `novo-site`, with store-style load and edit helpers, not as properties on S3's records.
+
+## 10. Safety catalogue split with S3 (agreed 2026-12-16)
+
+S3's `model::safety::check` (SAF-01..16) and `stop_matrix()` stay the implementation of the structural safety rules. This lane does not re-implement them. Rows of section 4.3 map as: SPLAN-31 = SAF-01/02/04, SPLAN-33 = `stop_matrix()` + SAF-09, SPLAN-35 = SAF-10, SPLAN-37 = SAF-06, SPLAN-39 = SAF-15, SPLAN-40 = SAF-14, SPLAN-41 = SAF-05, SPLAN-42 = SAF-16. This lane implements only the rows that need plan geometry or kit data: SPLAN-32, 34, 36, 38, 43, 44, plus the norm labelling of section 8.
