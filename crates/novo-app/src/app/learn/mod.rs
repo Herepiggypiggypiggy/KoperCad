@@ -1067,9 +1067,6 @@ impl NovoApp {
         facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
-            if std::env::var("ZZDBG").is_ok() {
-                eprintln!("ZZ coils={coils:?} faults={:?}", facts.faults);
-            }
             facts.live_coils = coils;
             facts.live_pins = pins;
             facts.live_closed = closed;
