@@ -1,0 +1,80 @@
+format = 1
+id = "nfpa/transformers/autotransformer_3ph"
+name = "Three-phase autotransformer"
+description = "Three-phase autotransformer with a tap: line side on top, tap side below, star point inside."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "transformers"
+function = "transformer.3ph"
+keywords = ["autotransformer", "auto transformer", "korndorfer", "3 phase", "tap", "reduced voltage start", "nfpa", "ansi"]
+aliases = ["atr3"]
+
+connections = [
+  { id = "1U", at = [0, 0], dir = "up" },
+  { id = "1V", at = [8, 0], dir = "up" },
+  { id = "1W", at = [16, 0], dir = "up" },
+  { id = "2U", at = [0, 40], dir = "down" },
+  { id = "2V", at = [8, 40], dir = "down" },
+  { id = "2W", at = [16, 40], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-3, 20], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 6] },
+  { kind = "line", from = [0, 34], to = [0, 40] },
+  { kind = "arc", center = [0, 7], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 9], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 11], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 13], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 15], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 17], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 19], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 21], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 23], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 25], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 27], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 29], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 31], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [0, 33], r = 1, start = -90, end = 90 },
+  { kind = "line", from = [8, 0], to = [8, 6] },
+  { kind = "line", from = [8, 34], to = [8, 40] },
+  { kind = "arc", center = [8, 7], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 9], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 11], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 13], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 15], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 17], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 19], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 21], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 23], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 25], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 27], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 29], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 31], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [8, 33], r = 1, start = -90, end = 90 },
+  { kind = "line", from = [16, 0], to = [16, 6] },
+  { kind = "line", from = [16, 34], to = [16, 40] },
+  { kind = "arc", center = [16, 7], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 9], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 11], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 13], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 15], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 17], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 19], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 21], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 23], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 25], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 27], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 29], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 31], r = 1, start = -90, end = 90 },
+  { kind = "arc", center = [16, 33], r = 1, start = -90, end = 90 },
+  { kind = "line", from = [1.5, 20], to = [4.5, 20] },
+  { kind = "line", from = [9.5, 20], to = [12.5, 20] },
+  { kind = "line", from = [17.5, 20], to = [20.5, 20] },
+]
+
+[behavior]
+kind = "transformer"
+ports = [["1U", "1V", "1W"], ["2U", "2V", "2W"]]

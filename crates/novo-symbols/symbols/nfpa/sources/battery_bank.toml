@@ -1,0 +1,36 @@
+format = 1
+id = "nfpa/sources/battery_bank"
+name = "Battery bank"
+description = "Battery bank of series cells (long plate positive)."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "sources"
+function = "source.dc.battery"
+keywords = ["battery bank", "battery", "lifepo4", "lithium", "lead acid", "agm", "accumulator", "storage", "nfpa", "ansi"]
+aliases = ["bank"]
+
+connections = [
+  { id = "+", at = [0, 0], dir = "up" },
+  { id = "-", at = [0, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 5] },
+  { kind = "line", from = [-4, 5], to = [4, 5] },
+  { kind = "line", from = [-2, 7], to = [2, 7] },
+  { kind = "line", from = [0, 7], to = [0, 10], stroke = "dashed" },
+  { kind = "line", from = [-4, 10], to = [4, 10] },
+  { kind = "line", from = [-2, 12], to = [2, 12] },
+  { kind = "line", from = [0, 12], to = [0, 15], stroke = "dashed" },
+  { kind = "line", from = [-4, 15], to = [4, 15] },
+  { kind = "line", from = [-2, 17], to = [2, 17] },
+  { kind = "line", from = [0, 17], to = [0, 24] },
+]
+
+[behavior]
+kind = "source"
+type = "dc"
+poles = [["+", "-"]]
