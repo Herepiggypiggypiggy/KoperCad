@@ -1,17 +1,29 @@
-KoperCAD experimental build 2026-12-16T04:19:59Z
+KoperCAD experimental build 2026-12-16T19:45:19Z
 
 Included:
-main f8d56b1c8
-#2887 0756371b0 Contact image: no rule between rows, blocked tables stay against their device
-#2889 3a8562357 Place macro: full circuit notes back, short visible sentence, example caveat
-#2893 3aa498f88 Centre the Learn pages on wide windows
-#2896 4387974fc Koper track and KOP-401 Design review lessons
-#2898 594924dd3 Lessons: set_property and set_wire solve ops and a wire_field check
-#2904 be9e5c5bf Lessons: ALU-302 Machine safety III (guard door, light curtain, relay or PLC)
-#2925 a702724c4 Learn and window layout fixes (hidden fault, Safety result, Defects, Save as macro, floating windows, EMC legend)
-#2927 e4b91e704 Tests: timing guards survive a busy CI runner (reports regenerate, EMC hall first picture)
-#2930 0bf07560d Safety: PL follows ISO 13849-1 Table 6, PFHd from Table K.1 where held, SFF default flagged
-#2932 ba8c95378 Full QA: eight shards so shard 5 finishes in time
+main 211e0de8c
+#2899 ffb2dd7bc Lesson ctl-stop-wins and TIN-216 Control circuit craft
+#2928 17bbf9464 learn: Tin power and protection I lessons (TIN-208)
+#2938 5e2b7c750 Live view: a click on a pole or coil badge also selects the device (AC-17)
+#2939 a1643f2ca Hoist, basic example: limit rails cut when a limit opens, brake off at rest
+#2941 ac3a0971f Learn: KOP-407 lessons teach waiver author, date and measure
+#2946 c5f5a422d QA: Heat, cooling and EMC scenarios, batch 3 (docked cards)
+#2948 733e08874 Add Koper course KOP-402 Fault forensics
+#2951 fcd9d17cf LEA-107: hazard intro and two-channel e-stop lessons
+#2952 6da50b964 qa: 37b run card checks picks run 3 in the list (red since full QA run 2)
+#2959 da822f238 Live view: overload relay, RCD and breaker trips in time
+#2968 adcda78d2 Add the 54 missing NFPA symbol twins (AC-27)
+#2975 fc8a69580 Add the empty novo-site crate for the Factory builder
+#2976 9dda52be4 Heat solver: plane-colour parallel sweeps
+#2978 0b64231a7 Add the factory site data model (S3)
+#2986 077bd1c3f MCC kit T5: parts file with sourced rows
+#2989 2f04be5a5 QA lesson walks start a draft lesson from All lessons, not Ctrl+K
+#2990 bb13a35e0 Simulator: built-in two-channel safety relay model (monitored reset, discrepancy, EDM, stop category 1)
+#2994 d4e69a2f9 MCC kit T5 follow-up: two Siemens part rows with source links
+#2995 3abf8b053 QA: evidence folder checker script
+#2996 af7f228e8 Add the e-stop machine example
+#2998 18de7c085 CI: lesson-only pull requests run only the lesson tests
+#3000 8f3cacc72 MCC lineup generator: sections, star-delta feeders, PLC section, process-site preset (kit T1 step 2)
 
 Skipped:
 #2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
@@ -20,18 +32,33 @@ Skipped:
 #2804 Examples ladder: process site safety relays (eleven sections) (merge conflict)
 #2835 Crane kit K14e: two-crane runway as a design review project (9 planted defects) (merge conflict)
 #2839 Planner rows keep room for rail ends (guards on every example) (merge conflict)
-#2899 Lesson ctl-stop-wins and TIN-216 Control circuit craft (merge conflict)
 #2902 Aluminium ALU-314 cost-smart design: three early lessons and the cost-lane missing list (merge conflict)
 #2903 Add ALU-303 lessons: drives and safe motion (merge conflict)
-#2907 Lessons ALU-312 commissioning and ALU-320 panel building II (merge conflict)
+#2904 Lessons: ALU-302 Machine safety III (guard door, light curtain, relay or PLC) (merge conflict)
 #2910 Lessons: TIN-211 fault scenarios and TIN-212 documentation craft (merge conflict)
-#2911 Aluminium lessons: ALU-305 PLC analog and fieldbus, ALU-308 power quality (merge conflict)
-#2916 Add KOP-404 whole-site design lessons (merge conflict)
-#2917 Lessons: Koper course KOP-408 (fault finding, spares, retrofit, documentation) (merge conflict)
-#2919 Tin lane A: TIN-201 Elegant design I, TIN-213 numbering lessons (merge conflict)
-#2920 Lessons: Aluminium ALU-310 Heat II and ALU-311 EMC deep dive (merge conflict)
-#2921 Aluminium capstone and two self-checks (merge conflict)
-#2923 Palette, selection and lesson anchors (AC-07..AC-11, AC-14) (merge conflict)
 #2924 Write the Tin 3D, heat and EMC lessons (TIN-204, TIN-209, TIN-210) (merge conflict)
 #2926 Aluminium courses ALU-313, ALU-319 and ALU-322 (16 lessons) (merge conflict)
-#2928 learn: Tin power and protection I lessons (TIN-208) (merge conflict)
+#2936 Crane kit: the gantry and two-crane examples run their travel drives (could not fetch the PR head)
+#2937 ALU-306: PLC safety and structure lessons (merge conflict)
+#2943 Lessons: ALU-315 variants and automation, ALU-316 interchange (merge conflict)
+#2944 Learn: KOP-406 Honest numbers, four Koper lessons (merge conflict)
+#2945 Add KOP-405 lessons (optimisation and trade-offs) (merge conflict)
+#2949 Lessons: KOP-403 Co-design (PLC, drive STO draft, supply, common cause) (merge conflict)
+#2953 Lessons: ALU-304 validation and documentation (five lessons) (merge conflict)
+#2955 Lead 102 lessons: tags, pages, cross references, command field, standards check (merge conflict)
+#2956 Lead 108: four fault-finding lessons and a fix for repairing hidden conductor faults (merge conflict)
+#2957 Learn: ALU-309 Drives and motors, five lessons (merge conflict)
+#2958 Add LEA-105 lessons: checks, generated pages, parts list, PDF, handover (merge conflict)
+#2961 Lessons: machine safety I circuits and records (TIN-207) (merge conflict)
+#2962 Lessons: KOP-409 Build your own tools (merge conflict)
+#2963 Lesson QA walks: Skip step on manual steps without solve ops (merge conflict)
+#2965 Lessons can use measurements and logs; QA walks hold buttons and use the Defects card (merge conflict)
+#2966 ALU-323: fault-finding lessons, Live stop and hidden fault repair fixes (merge conflict)
+#2967 Safety lessons: LEA-107 fundamentals and TIN-207 machine safety I (merge conflict)
+#2971 Energy efficiency I: energy engine, Energy tab and five TIN-214 lessons (merge conflict)
+#2980 Add the Factory builder module interface schema and port matcher (S1) (merge conflict)
+#2982 Add Tin PLC lessons TIN-205 and TIN-206 (merge conflict)
+#2984 Add the MCC kit add-on package (T3) (merge conflict)
+#2988 Lessons batch: ALU-302, LEA-106, KOP-406, TIN-207, KOP-407 (PRs 2904, 2954, 2944, 2961, 2941) (merge conflict)
+#3001 Write the unowned lessons: ALU-304, Tin capstone, Koper thesis (merge conflict)
+#3003 Lessons batch 2: KOP-405, LEA-102, ALU-309, KOP-402, ALU-314, ALU-303 (PRs 2945, 2955, 2957, 2948, 2902, 2903) (merge conflict)
