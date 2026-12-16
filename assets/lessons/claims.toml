@@ -5,7 +5,6 @@
 # that does not exist. Add the entry in the same change that adds the claims test.
 
 [claims]
-heat-and-sizing = ["crates/novo-app/src/app/heat/verdict.rs::a_device_over_its_limit_decides_and_the_others_are_counted"]
 alu-314-buying-list = ["crates/novo-app/src/app/lesson/claims_cost_tests.rs::the_buying_list_lesson_quotes_the_roller_door_bill_of_materials"]
 alu-314-plate-and-enclosure = ["crates/novo-app/src/app/lesson/claims_cost_tests.rs::the_enclosure_lesson_quotes_the_plate_sizing"]
 alu-314-one-part-per-job = ["crates/novo-app/src/app/lesson/claims_cost_tests.rs::the_part_lesson_quotes_the_parts_window"]
@@ -15,6 +14,7 @@ safety-risk-to-required-level = ["crates/novo-app/src/app/lesson/claims_safety_t
 heat-and-sizing = [
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_losses_and_the_hottest_place_the_preview_shows",
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_sizing_window",
+  "crates/novo-app/src/app/heat/verdict.rs::a_device_over_its_limit_decides_and_the_others_are_counted",
 ]
 plc-panel = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_plc_panel_lesson_names_the_drive_as_the_hot_spot"]
 cooling-selection = ["crates/novo-app/src/app/lesson/claims_tin_tests.rs::the_heat_lessons_quote_strings_the_heat_panel_draws"]
