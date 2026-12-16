@@ -1,6 +1,6 @@
 # Potentials, PE and interruption points (thread "Potentials, PE and interruption points")
 
-Owns Tadjiro's list points 10, 11, 22, 23 (model/engine side). UI and menus go through Workflow and Layout; feed auto-numbering L1/L2/L3 (point 9) is the Fast keyboard thread; the page model (point 12) is the Pages thread.
+Owns the owner's list points 10, 11, 22, 23 (model/engine side). UI and menus go through Workflow and Layout; feed auto-numbering L1/L2/L3 (point 9) is the Fast keyboard thread; the page model (point 12) is the Pages thread.
 
 Already in main (found 2026-10-15): potentials, kinds, `PotentialFeed` role, wire/pin/terminal feeds, netlist `defined`/`carried`/`reachable` (wires inherit the net's potential), `TerminalKind::ProtectiveEarth`, `novo_terminals::set_kind`, interruption role with name partners and xref labels.
 

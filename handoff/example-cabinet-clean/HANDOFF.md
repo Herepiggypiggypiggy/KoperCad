@@ -1,5 +1,5 @@
 # Example cabinet clean: handoff
-Branch claude/project-thread-vtci5k (kopercad). Reported by Tadjiro on the website 3D cabinet: wires poking through the duct, wires going nowhere on the right, disconnected components, sideways terminal strips.
+Branch claude/project-thread-vtci5k (kopercad). Reported by the owner on the website 3D cabinet: wires poking through the duct, wires going nowhere on the right, disconnected components, sideways terminal strips.
 Root causes (all fixed): (1) `novo-scene3d` `device_shape::terminal_blocks` took a strip along y when it was taller than wide (short strips); (2) `novo-routing` `wire_connections` never joined the pins of a potential tied by feed symbols, so Q1..Q4, PSU, lamps had no wires on the plate; supply from outside (a feed to a terminal, or a net no device drives) still goes to the cabinet entry; (3) `novo-examples` `finish_section` wrote entries for the catalog's nominal plate, not the planned plate (entry at y 450 on a 550 mm plate, cables ended in the air).
 Guard: `cargo test -p novo-tests --test suite example_cabinet_clean` (fails on main: 48 wires not drawn, entry off the edge). Strip shape test in `novo-scene3d` `device_shape`.
 Golden changed: assets/lessons/emc-net-classes/project.json (entries moved to the plate edge). Regenerate with UPDATE_LESSONS=1 cargo test -p novo-examples --lib the_emc_net_classes.
