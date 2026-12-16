@@ -1,0 +1,236 @@
+# TIN-206 lesson 2: write a program, see that a button has no memory, and read the seal-in.
+# Base: the spec-built PLC cabinet example, opened on the operator page. The typed program is one line of Structured Text
+# on %IX0.0 (Start, -S1) and %QX0.0 (-K21). Nothing quotes a standard. Claims: claims_tin205_tests.rs.
+format = 1
+id = "tin206-seal-in"
+version = 1
+status = "ready"
+title = "Write a program: from a jog to a seal-in"
+title_nl = "Schrijf een programma: van tippen naar zelfhouding"
+summary = "Type a one-line program that switches the conveyor contactor with the start button, see it drop out when you let go, then load the seal-in program and see the difference."
+summary_nl = "Typ een programma van één regel dat de transportbandcontactor met de startknop schakelt, zie hem afvallen als je loslaat, laad dan het zelfhoudprogramma en zie het verschil."
+track = "terminals"
+order = 710
+level = "intermediate"
+minutes = 14
+topics = ["plc", "program", "structured-text", "tin"]
+needs = ["tin206-first-program"]
+next = ["tin206-timers"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: operator panel"
+explain = "A variable is a name for an address. The program reads the inputs, works out the outputs and writes them, again and again, many times a second."
+explain_nl = "Een variabele is een naam voor een adres. Het programma leest de ingangen, rekent de uitgangen uit en schrijft ze, steeds opnieuw, vele malen per seconde."
+
+[[step]]
+id = "goal"
+title = "A button has no memory"
+title_nl = "Een knop heeft geen geheugen"
+text = """
+A push button only says yes while it is held. A motor that should keep running needs a memory, and in a PLC that memory is a line in the program. You write the shortest program first, and see what is missing.
+"""
+text_nl = """
+Een drukknop zegt alleen ja zolang hij wordt vastgehouden. Een motor die moet blijven lopen heeft een geheugen nodig, en in een PLC is dat geheugen een regel in het programma. Je schrijft eerst het kortste programma en ziet wat er ontbreekt.
+"""
+
+[[step]]
+id = "open-program"
+title = "Open the PLC program window"
+title_nl = "Open het PLC-programmavenster"
+text = """
+The window sits in the live view. The text box is empty: a fresh program starts from nothing.
+"""
+text_nl = """
+Het venster staat in de live-weergave. Het tekstvak is leeg: een nieuw programma begint bij niets.
+"""
+how = [
+  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
+  "Press {key:view.command_palette}, type **plc program** and press Enter.",
+]
+how_nl = [
+  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
+  "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { all = [ { command = "sim.plc_program" }, { live = true } ] }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "write-jog"
+title = "Write the shortest program"
+title_nl = "Schrijf het kortste programma"
+text = """
+Click in the text box and type the line below. It names two variables with their addresses, **start** on input 0 and **run** on output 0, and says run is whatever start is. If the box already holds text, press {key:edit.select_all} first.
+"""
+text_nl = """
+Klik in het tekstvak en typ de regel hieronder. Hij noemt twee variabelen met hun adressen, **start** op ingang 0 en **run** op uitgang 0, en zegt dat run is wat start is. Staat er al tekst in het vak, druk dan eerst op {key:edit.select_all}.
+"""
+how = [
+  "Click {ui:plc.text}.",
+  "Type: **PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;**",
+]
+how_nl = [
+  "Klik op {ui:plc.text}.",
+  "Typ: **PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;**",
+]
+hints = ["Capitals matter for the words PROGRAM, VAR, AT, BOOL and END_VAR. The percent signs belong to the addresses."]
+hints_nl = ["Hoofdletters tellen bij de woorden PROGRAM, VAR, AT, BOOL en END_VAR. De procenttekens horen bij de adressen."]
+point = { ui = "plc.text" }
+expect = { clicked = "plc.text" }
+solve = [ { ui_click = "plc.text" }, { type_text = "PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;" } ]
+
+[[step]]
+id = "run-jog"
+title = "Run it"
+title_nl = "Laat het lopen"
+text = """
+Run only starts when the text can be read. If the window shows Program not read, compare your line with the one above, letter by letter.
+"""
+text_nl = """
+Run start alleen als de tekst gelezen kan worden. Toont het venster Program not read, vergelijk je regel dan letter voor letter met die hierboven.
+"""
+how = [
+  "Click {ui:plc.run}.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "predict-jog"
+title = "What will the contactor do?"
+title_nl = "Wat doet de contactor?"
+text = """
+In a moment you hold Start for a second and let go. Decide first what **-K21** will do while you hold and after you let go.
+"""
+text_nl = """
+Zo meteen houd je Start een seconde vast en laat je los. Bedenk eerst wat **-K21** doet terwijl je vasthoudt en nadat je loslaat.
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["On while held, off the moment you let go", "On while held, and it stays on after", "Never on: the program needs a stop input"]
+options_nl = ["Aan zolang je vasthoudt, uit zodra je loslaat", "Aan zolang je vasthoudt, en hij blijft aan", "Nooit aan: het programma heeft een stopingang nodig"]
+answer = 0
+why = "run is only a copy of start, so it is true exactly as long as the button is held. That is a jog, useful for moving a conveyor a little, but a motor that should run needs more."
+why_nl = "run is alleen een kopie van start, dus hij is precies zo lang waar als de knop wordt vastgehouden. Dat is tippen, handig om een band een stukje te verplaatsen, maar een motor die moet lopen heeft meer nodig."
+
+[[step]]
+id = "try-jog"
+title = "Try it"
+title_nl = "Probeer het"
+text = """
+Press and hold the Hold to press button next to **-S1**, watch the live card, then let go. The card lists **-K21** only while you hold.
+"""
+text_nl = """
+Houd de knop Hold to press naast **-S1** ingedrukt, kijk naar de live-kaart en laat dan los. De kaart noemt **-K21** alleen zolang je vasthoudt.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S1**.",
+  "Let go and watch **-K21** drop out.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S1** ingedrukt.",
+  "Laat los en zie **-K21** afvallen.",
+]
+manual = "The result lasts only while the button is held, so no check can wait for it; the learner presses Next after trying."
+
+[[step]]
+id = "load-seal-in"
+title = "Load the seal-in program"
+title_nl = "Laad het zelfhoudprogramma"
+text = """
+The Example button replaces the text with a program that remembers. Its first rung says: run is on when Start or run itself is on, and Stop is healthy.
+"""
+text_nl = """
+De knop Example vervangt de tekst door een programma dat onthoudt. Zijn eerste rung zegt: run is aan als Start of run zelf aan is, en Stop in orde is.
+"""
+how = [
+  "Click {ui:plc.example}.",
+]
+how_nl = [
+  "Klik op {ui:plc.example}.",
+]
+point = { ui = "plc.example" }
+expect = { clicked = "plc.example" }
+solve = [ { ui_click = "plc.example" } ]
+
+[[step]]
+id = "run-seal-in"
+title = "Run the new program"
+title_nl = "Laat het nieuwe programma lopen"
+text = """
+Run again. The old program stops and the new text takes over with fresh variables.
+"""
+text_nl = """
+Run opnieuw. Het oude programma stopt en de nieuwe tekst neemt het over met nieuwe variabelen.
+"""
+how = [
+  "Click {ui:plc.run}.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "press-start"
+title = "Press Start once more"
+title_nl = "Druk nog eens op Start"
+text = """
+Press and hold the Hold to press button next to **-S1**, then let go. This time **-K21** stays on after you let go: run is part of its own condition.
+"""
+text_nl = """
+Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. Nu blijft **-K21** aan nadat je loslaat: run maakt deel uit van zijn eigen voorwaarde.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S1**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K21" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "press-stop"
+title = "Break the memory with Stop"
+title_nl = "Verbreek het geheugen met Stop"
+text = """
+Stop is wired as a break contact, so its input is on at rest and the program uses it as is: run needs Stop healthy. Hold **-S2**, then let go. The memory is cleared, and **-K21** stays off.
+"""
+text_nl = """
+Stop is als verbreekcontact aangesloten, dus zijn ingang is in rust aan en het programma gebruikt hem zoals hij is: run heeft Stop in orde nodig. Houd **-S2** ingedrukt en laat dan los. Het geheugen is gewist en **-K21** blijft uit.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S2**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S2** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S2" } }
+expect = { all = [ { not = { coil_on = "-K21" } }, { pole_closed = "-S2" } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can type a short program, tie its variables to addresses, run it, and say why a button needs a seal-in to start a motor that keeps running. Stop belongs in the same condition as start, as an input that is on at rest. Next: timers.
+"""
+text_nl = """
+Je kunt een kort programma typen, zijn variabelen aan adressen koppelen, het laten lopen en zeggen waarom een knop een zelfhouding nodig heeft om een motor te starten die blijft lopen. Stop hoort in dezelfde voorwaarde als start, als een ingang die in rust aan is. Hierna: timers.
+"""

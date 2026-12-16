@@ -1,0 +1,186 @@
+# TIN-205 lesson 3: channels and addresses on the PLC cabinet. Base: the spec-built PLC cabinet example (cards -A2 DI16, -A3 DQ8,
+# -A4 AI4). The address style names in the I/O list (IEC 61131, Siemens, Rockwell, Plain) are labels of the program's menu;
+# the lesson explains only what the program writes, never what a standard requires. Claims: claims_tin205_tests.rs.
+format = 1
+id = "tin205-channels-addresses"
+version = 1
+status = "ready"
+title = "Channels and addresses: where a signal lands"
+title_nl = "Kanalen en adressen: waar een signaal terechtkomt"
+summary = "Read the cards of a PLC cabinet, work out the address of a channel before looking it up, and check your answer in the I/O list for inputs, analog inputs and outputs."
+summary_nl = "Lees de kaarten van een PLC-kast, bereken het adres van een kanaal voordat je het opzoekt en controleer je antwoord in de I/O-lijst voor ingangen, analoge ingangen en uitgangen."
+track = "terminals"
+order = 690
+level = "intermediate"
+minutes = 12
+topics = ["plc", "channels", "addresses", "tin"]
+needs = []
+next = ["tin205-io-list"]
+project = "@example:plc-cabinet"
+page = "PLC and cards"
+explain = "A channel is one signal wire on a card. Its address is not stored per wire: it follows from the card's first byte and the channel's place on the card."
+explain_nl = "Een kanaal is één signaaldraad op een kaart. Zijn adres wordt niet per draad opgeslagen: het volgt uit de eerste byte van de kaart en de plaats van het kanaal op de kaart."
+
+[[step]]
+id = "goal"
+title = "A signal needs an address"
+title_nl = "Een signaal heeft een adres nodig"
+text = """
+A program does not know wires. It knows addresses. You learn how an address follows from the card and the channel, so you can predict one before you look it up, and spot a mistake when a list and a program disagree.
+"""
+text_nl = """
+Een programma kent geen draden. Het kent adressen. Je leert hoe een adres uit de kaart en het kanaal volgt, zodat je er een kunt voorspellen voordat je hem opzoekt, en een fout herkent als een lijst en een programma het oneens zijn.
+"""
+
+[[step]]
+id = "overview"
+title = "Open the PLC overview"
+title_nl = "Open het PLC-overzicht"
+text = """
+The overview lists every card of the project with its layout and slot. Here: **-A2** with 16 digital inputs (DI16), **-A3** with 8 digital outputs (DQ8) and **-A4** with 4 analog inputs (AI4). The CPU **-A1** is not a card with channels.
+"""
+text_nl = """
+Het overzicht toont elke kaart van het project met zijn indeling en slot. Hier: **-A2** met 16 digitale ingangen (DI16), **-A3** met 8 digitale uitgangen (DQ8) en **-A4** met 4 analoge ingangen (AI4). De CPU **-A1** is geen kaart met kanalen.
+"""
+how = [
+  "Press {key:view.command_palette}, type **plc overview** and press Enter.",
+  "The window **PLC overview** lists the three cards.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **plc overview** en druk op Enter.",
+  "Het venster **PLC overview** toont de drie kaarten.",
+]
+point = { ui = "palette.button" }
+expect = { command = "plc.overview" }
+solve = [ { command = "plc.overview" } ]
+
+[[step]]
+id = "predict-di"
+title = "Predict an input address"
+title_nl = "Voorspel een ingangsadres"
+text = """
+Digital inputs are numbered from 0 on the card, and eight of them share one byte: the byte number counts up and the bit runs 0 to 7. The first card starts at byte 0. Which address does input channel 8 of **-A2**, the ninth, get?
+"""
+text_nl = """
+Digitale ingangen worden op de kaart vanaf 0 genummerd en acht ervan delen één byte: het bytenummer telt op en de bit loopt van 0 tot 7. De eerste kaart begint bij byte 0. Welk adres krijgt ingangskanaal 8 van **-A2**, de negende?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["%IX0.8", "%IX1.0", "%IX8.0"]
+options_nl = ["%IX0.8", "%IX1.0", "%IX8.0"]
+answer = 1
+why = "Channels 0 to 7 fill byte 0 as %IX0.0 to %IX0.7. Channel 8 starts byte 1, so it is %IX1.0. The letters say what the address is: I for input, X for a single bit."
+why_nl = "Kanalen 0 tot 7 vullen byte 0 als %IX0.0 tot %IX0.7. Kanaal 8 begint byte 1, dus het is %IX1.0. De letters zeggen wat het adres is: I voor ingang, X voor een enkele bit."
+
+[[step]]
+id = "open-list"
+title = "Open the I/O list"
+title_nl = "Open de I/O-lijst"
+text = """
+The I/O list is written from the drawing, one row per channel. Open it to check your answer: the row of channel 8 is the water flow switch, and its address column shows the value.
+"""
+text_nl = """
+De I/O-lijst wordt uit de tekening geschreven, één rij per kanaal. Controleer je antwoord: de rij van kanaal 8 is de waterstroomschakelaar, en de adreskolom toont de waarde.
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "The row with Ch. 8 says Water flow; its address column shows the value.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "De rij met Ch. 8 zegt Water flow; zijn adreskolom toont de waarde.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "predict-ai"
+title = "Predict an analog address"
+title_nl = "Voorspel een analoog adres"
+text = """
+An analog channel is not one bit but a whole number of 16 bits, two bytes, and the letter becomes W for word. The input card **-A2** used bytes 0 and 1. The first analog channel of **-A4** is at **%IW2**. Which address has its second channel?
+"""
+text_nl = """
+Een analoog kanaal is niet één bit maar een heel getal van 16 bits, twee bytes, en de letter wordt W van word. De ingangskaart **-A2** gebruikte byte 0 en 1. Het eerste analoge kanaal van **-A4** zit op **%IW2**. Welk adres heeft zijn tweede kanaal?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["%IW3", "%IW2.1", "%IW4"]
+options_nl = ["%IW3", "%IW2.1", "%IW4"]
+answer = 2
+why = "Each analog channel takes two bytes, so the second channel starts two bytes after the first: %IW2, then %IW4, %IW6 and %IW8 for the fourth. The list shows exactly these four."
+why_nl = "Elk analoog kanaal neemt twee bytes, dus het tweede kanaal begint twee bytes na het eerste: %IW2, dan %IW4, %IW6 en %IW8 voor het vierde. De lijst toont precies deze vier."
+
+[[step]]
+id = "predict-do"
+title = "Predict an output address"
+title_nl = "Voorspel een uitgangsadres"
+text = """
+Outputs have their own byte count, starting at 0 on the first output card, **-A3**, with the letter Q. The line running lamp is output channel 4 of that card. Which address has it?
+"""
+text_nl = """
+Uitgangen hebben hun eigen bytetelling, beginnend bij 0 op de eerste uitgangskaart, **-A3**, met de letter Q. De looplamp is uitgangskanaal 4 van die kaart. Welk adres heeft hij?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["%QX0.4", "%QX4.0", "%IX0.4"]
+options_nl = ["%QX0.4", "%QX4.0", "%IX0.4"]
+answer = 0
+why = "Outputs count their bits in byte 0 of the output space, so channel 4 is %QX0.4. The I of an input and the Q of an output are different spaces: %IX0.4 is the maintenance button, not the lamp."
+why_nl = "Uitgangen tellen hun bits in byte 0 van de uitgangsruimte, dus kanaal 4 is %QX0.4. De I van een ingang en de Q van een uitgang zijn verschillende ruimtes: %IX0.4 is de onderhoudsknop, niet de lamp."
+
+[[step]]
+id = "style"
+title = "The same channel, written another way"
+title_nl = "Hetzelfde kanaal, anders geschreven"
+text = """
+Programming tools write addresses differently. The I/O list has an **Addresses** menu next to its title; choosing Siemens shows **%I1.0** where IEC 61131 shows **%IX1.0**. Only the text changes, no channel moves. Try it, then set it back.
+"""
+text_nl = """
+Programmeertools schrijven adressen verschillend. De I/O-lijst heeft naast zijn titel een menu **Addresses**; kies je Siemens, dan staat er **%I1.0** waar IEC 61131 **%IX1.0** toont. Alleen de tekst verandert, er verschuift geen kanaal. Probeer het en zet het terug.
+"""
+how = [
+  "In the I/O list open the **Addresses** menu and pick Siemens.",
+  "Pick IEC 61131 again.",
+]
+how_nl = [
+  "Open in de I/O-lijst het menu **Addresses** en kies Siemens.",
+  "Kies weer IEC 61131.",
+]
+manual = "The Addresses menu has no lesson anchor and no check reads its value; the learner presses Next after trying."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can work out the address of a channel from its card and place: eight inputs to a byte, two bytes to an analog channel, inputs and outputs counted separately. The I/O list is where you check it. Next: reading the I/O list as a whole.
+"""
+text_nl = """
+Je kunt het adres van een kanaal uitrekenen uit zijn kaart en plaats: acht ingangen per byte, twee bytes per analoog kanaal, ingangen en uitgangen apart geteld. De I/O-lijst is waar je het controleert. Hierna: de I/O-lijst als geheel lezen.
+"""

@@ -144,6 +144,10 @@ Fix a step, then regenerate to shrink the list.
 - time-savers/open-standard: `Project settings`
 - time-savers/pick-standard: `IEC 60617 (default)`
 - time-savers/pick-standard: `NFPA 79 / ANSI Y32.2` (write {ui:settings.standard.nfpa})
+- tin205-channels-addresses/overview: `PLC overview`
+- tin205-channels-addresses/style: `Addresses`
+- tin205-io-list/tags: `Export`
+- tin206-first-program/open-program: `PLC program`
 - view-3d/back: `Cabinet`
 - view-3d/view-cube: `Front`
 - wire-list-and-bom/bom-follows: `Reports`

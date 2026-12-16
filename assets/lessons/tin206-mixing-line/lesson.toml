@@ -1,0 +1,261 @@
+# TIN-206 lesson 5: the real program of the PLC cabinet (conveyor and mixer line) against the drawing.
+# Base: the spec-built PLC cabinet example; the window's Mixing line button loads examples/plc-cabinet/plc/program.st, the file
+# the example gate runs. Addresses and signals are claimed in claims_tin205_tests.rs. The program is an illustration, not a
+# verified safety or process design, and the lesson says so. No standard quoted.
+format = 1
+id = "tin206-mixing-line"
+version = 1
+status = "ready"
+title = "The mixing line: a fault that latches until you reset it"
+title_nl = "De menglijn: een storing die blijft staan tot je reset"
+summary = "Load the mixing line program, start the line, cut the air pressure for a moment, and see the fault latch, the line stop and Reset clear it."
+summary_nl = "Laad het programma van de menglijn, start de lijn, haal de luchtdruk even weg en zie de storing blijven staan, de lijn stoppen en Reset hem wissen."
+track = "terminals"
+order = 740
+level = "intermediate"
+minutes = 16
+topics = ["plc", "program", "faults", "tin"]
+needs = ["tin206-seal-in"]
+next = []
+project = "@example:plc-cabinet"
+page = "Digital inputs: operator panel"
+explain = "A latched fault is a program variable that stays true after its cause is gone, so a person has to look, fix and reset before the line may run again."
+explain_nl = "Een vastgehouden storing is een programmavariabele die waar blijft nadat de oorzaak weg is, zodat iemand moet kijken, herstellen en resetten voordat de lijn weer mag draaien."
+
+[[step]]
+id = "goal"
+title = "A program that watches its machine"
+title_nl = "Een programma dat zijn machine bewaakt"
+text = """
+The real program of this cabinet starts a conveyor and a mixer, fills a tank, and watches the air pressure, the mixer thermistor, the water flow and the emergency stop relay. It is an illustration, not a verified process or safety design. You run it and cause a fault.
+"""
+text_nl = """
+Het echte programma van deze kast start een transportband en een mixer, vult een tank en bewaakt de luchtdruk, de thermistor van de mixer, de waterstroom en het noodstoprelais. Het is een illustratie, geen gecontroleerd proces- of veiligheidsontwerp. Je laat het lopen en veroorzaakt een storing.
+"""
+
+[[step]]
+id = "open-program"
+title = "Open the PLC program window"
+title_nl = "Open het PLC-programmavenster"
+text = """
+The window sits in the live view and starts with an empty text box.
+"""
+text_nl = """
+Het venster staat in de live-weergave en begint met een leeg tekstvak.
+"""
+how = [
+  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
+  "Press {key:view.command_palette}, type **plc program** and press Enter.",
+]
+how_nl = [
+  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
+  "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { all = [ { command = "sim.plc_program" }, { live = true } ] }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "load"
+title = "Load the mixing line"
+title_nl = "Laad de menglijn"
+text = """
+The {ui:plc.mixing} button loads the program of this cabinet. Its variables are named after the signals of the I/O list: start, stop_ok, flow, air_ok and so on, each with its address.
+"""
+text_nl = """
+De knop {ui:plc.mixing} laadt het programma van deze kast. De variabelen zijn genoemd naar de signalen van de I/O-lijst: start, stop_ok, flow, air_ok enzovoort, elk met zijn adres.
+"""
+how = [
+  "Click {ui:plc.mixing}.",
+]
+how_nl = [
+  "Klik op {ui:plc.mixing}.",
+]
+point = { ui = "plc.mixing" }
+expect = { clicked = "plc.mixing" }
+solve = [ { ui_click = "plc.mixing" } ]
+
+[[step]]
+id = "run"
+title = "Run it"
+title_nl = "Laat het lopen"
+text = """
+Run ties each address to its channel. The window shows no yellow note, because every address in this program has a channel on the drawing.
+"""
+text_nl = """
+Run koppelt elk adres aan zijn kanaal. Het venster toont geen gele melding, omdat elk adres in dit programma een kanaal op de tekening heeft.
+"""
+how = [
+  "Click {ui:plc.run}.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "start"
+title = "Start the line"
+title_nl = "Start de lijn"
+text = """
+Press and hold the Hold to press button next to **-S1**, then let go. The lamp **-H1**, the conveyor **-K21** and the mixer **-K22** come on together and stay on.
+"""
+text_nl = """
+Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. De lamp **-H1**, de band **-K21** en de mixer **-K22** gaan samen aan en blijven aan.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S1**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S1" } }
+expect = { all = [ { lit = "-H1:X1" }, { coil_on = "-K21" }, { coil_on = "-K22" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "machine-page"
+title = "Go to the machine sensors"
+title_nl = "Ga naar de machinesensoren"
+text = """
+The sensors are on the page **Digital inputs: machine**. The air pressure switch **-B5** sits there. Its contact is closed while the pressure is good.
+"""
+text_nl = """
+De sensoren staan op de pagina **Digital inputs: machine**. De luchtdrukschakelaar **-B5** zit daar. Zijn contact is gesloten zolang de druk goed is.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 4** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 4** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { page = "Digital inputs: machine" }
+solve = [ { page = "Digital inputs: machine" } ]
+
+[[step]]
+id = "predict"
+title = "What will the line do?"
+title_nl = "Wat doet de lijn?"
+text = """
+In a moment you press the air pressure switch's badge, as a lost air supply would. Decide what happens to the running line and to the fault lamp **-H2**.
+"""
+text_nl = """
+Zo meteen druk je op de badge van de luchtdrukschakelaar, zoals een wegvallende luchttoevoer dat doet. Bedenk wat er met de lopende lijn en de storingslamp **-H2** gebeurt.
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The line stops and the fault lamp lights", "Nothing: only the start button can stop the line", "The line keeps running and the lamp lights"]
+options_nl = ["De lijn stopt en de storingslamp brandt", "Niets: alleen de startknop kan de lijn stoppen", "De lijn blijft lopen en de lamp brandt"]
+answer = 0
+why = "air_ok is false, the program sets its fault variable, and run needs the fault to be false. The conveyor and the mixer drop out and the fault lamp follows the fault."
+why_nl = "air_ok is onwaar, het programma zet zijn storingsvariabele en run heeft een onware storing nodig. De band en de mixer vallen af en de storingslamp volgt de storing."
+
+[[step]]
+id = "open-switch"
+title = "Cut the air"
+title_nl = "Haal de lucht weg"
+text = """
+Press the round badge on **-B5** once, without holding it: the switch stays open, as it does when the air supply is lost. This step is done when the fault lamp is on and both motors are off.
+"""
+text_nl = """
+Druk één keer op de ronde badge van **-B5**, zonder vast te houden: de schakelaar blijft open, zoals bij het wegvallen van de luchttoevoer. Deze stap is klaar als de storingslamp aan is en beide motoren uit zijn.
+"""
+how = [
+  "Press the round badge on **-B5** once; no need to hold it.",
+]
+how_nl = [
+  "Druk één keer op de ronde badge van **-B5**; vasthouden is niet nodig.",
+]
+point = { at = { device = "-B5" } }
+expect = { all = [ { lit = "-H2:X1" }, { not = { coil_on = "-K21" } }, { not = { coil_on = "-K22" } }, { not = { pole_closed = "-B5" } } ] }
+solve = [ { live_pole = { device = "-B5" } } ]
+
+[[step]]
+id = "air-back"
+title = "Bring the air back"
+title_nl = "Breng de lucht terug"
+text = """
+Press the badge on **-B5** again, without holding it: the air pressure is good and the switch is closed. This step is done when the switch is closed. Decide before you look whether the fault lamp is still on.
+"""
+text_nl = """
+Druk nog eens op de badge van **-B5**, zonder vast te houden: de luchtdruk is weer goed en de schakelaar is gesloten. Deze stap is klaar als de schakelaar gesloten is. Bedenk voordat je kijkt of de storingslamp nog brandt.
+"""
+how = [
+  "Press the round badge on **-B5** again; no need to hold it.",
+]
+how_nl = [
+  "Druk nog eens op de ronde badge van **-B5**; vasthouden is niet nodig.",
+]
+point = { at = { device = "-B5" } }
+expect = { pole_closed = "-B5" }
+solve = [ { live_pole = { device = "-B5" } } ]
+
+[[step]]
+id = "still-on"
+title = "Is the fault still there?"
+title_nl = "Is de storing er nog?"
+text = """
+The switch is closed again and the air is good. Does the fault lamp go out by itself, and would Start run the line now?
+"""
+text_nl = """
+De schakelaar is weer gesloten en de lucht is goed. Gaat de storingslamp vanzelf uit en zou Start de lijn nu laten lopen?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The lamp is off and Start runs the line", "The lamp stays on and Start does nothing until a reset", "The lamp is off but Start does nothing"]
+options_nl = ["De lamp is uit en Start laat de lijn lopen", "De lamp blijft aan en Start doet niets tot een reset", "De lamp is uit maar Start doet niets"]
+answer = 1
+why = "The program set its fault variable and only a reset clears it, and only while the air, the thermistor and the emergency stop relay are all healthy. A fault that cleared itself would let the line start by itself the moment the cause was gone."
+why_nl = "Het programma zette zijn storingsvariabele en alleen een reset wist hem, en alleen als de lucht, de thermistor en het noodstoprelais allemaal in orde zijn. Een storing die zichzelf wist zou de lijn vanzelf laten starten zodra de oorzaak weg is."
+
+[[step]]
+id = "reset"
+title = "Reset the fault"
+title_nl = "Reset de storing"
+text = """
+Reset is **-S3** on page 3. Go there, press and hold the Hold to press button next to **-S3** and let go. The lamp goes out and the line waits for a new Start.
+"""
+text_nl = """
+Reset is **-S3** op pagina 3. Ga erheen, houd de knop Hold to press naast **-S3** ingedrukt en laat los. De lamp gaat uit en de lijn wacht op een nieuwe Start.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 3** and press Enter.",
+  "Press and hold the Hold to press button next to **-S3**, then let go.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 3** en druk op Enter.",
+  "Houd de knop Hold to press naast **-S3** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S3" } }
+expect = { all = [ { not = { lit = "-H2:X1" } }, { not = { pole_closed = "-S3" } } ] }
+solve = [ { page = "Digital inputs: operator panel" }, { live_pole = { device = "-S3" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can run the cabinet's program against its drawing, cause a fault in the live view, and say why a latched fault needs a reset even after its cause is gone. The program is an illustration: a real machine needs a tested process design and, where people are at risk, safety devices that do not depend on a PLC program.
+"""
+text_nl = """
+Je kunt het programma van de kast tegen zijn tekening laten lopen, een storing in de live-weergave veroorzaken en zeggen waarom een vastgehouden storing een reset nodig heeft ook als de oorzaak weg is. Het programma is een illustratie: een echte machine heeft een geteste procesopzet nodig en, waar mensen risico lopen, veiligheidsapparaten die niet van een PLC-programma afhangen.
+"""

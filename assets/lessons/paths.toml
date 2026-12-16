@@ -108,6 +108,22 @@ summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkka
 lessons = ["workshop-pack", "bench-output", "drill-plan", "work-cards", "kitting", "wire-it"]
 
 [[path]]
+id = "tin-205"
+title = "PLC fundamentals"
+title_nl = "PLC-basis"
+summary = "The panel with its PLC parts, then cards and channels, addresses, the I/O list and the spare policy."
+summary_nl = "Het paneel met zijn PLC-onderdelen, dan kaarten en kanalen, adressen, de I/O-lijst en het reservebeleid."
+lessons = ["plc-panel", "plc-io", "tin205-channels-addresses", "tin205-io-list", "tin205-spare-policy"]
+
+[[path]]
+id = "tin-206"
+title = "PLC programming with the simulator"
+title_nl = "PLC-programmeren met de simulator"
+summary = "Run a program against the drawing, write a seal-in, add a timer, meet an address the drawing lacks, and run the mixing line with a latched fault."
+summary_nl = "Een programma tegen de tekening laten lopen, een zelfhouding schrijven, een timer toevoegen, een adres tegenkomen dat de tekening mist en de menglijn met een vastgehouden storing laten lopen."
+lessons = ["tin206-first-program", "tin206-seal-in", "tin206-timers", "tin206-program-meets-drawing", "tin206-mixing-line"]
+
+[[path]]
 id = "kop-407"
 title = "KOP-407 Standards judgement"
 title_nl = "KOP-407 Normen beoordelen"

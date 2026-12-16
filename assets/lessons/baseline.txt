@@ -102,7 +102,7 @@ panel-plate-drawing ready missing done done done done missing done done done
 parts-library early missing done missing missing missing done done partial n/a
 pdf-export early missing done missing partial partial missing done partial n/a
 placing-parts early missing done partial done done done done partial n/a
-plc-io early missing done partial done done done done partial missing
+plc-io ready missing done partial done done done done done missing
 plc-panel ready missing partial done done done done done done done
 potentials early missing done done partial partial done done partial missing
 predict-the-starter early missing partial missing done done done done partial n/a
@@ -126,6 +126,14 @@ tin201-naming-and-tags ready done done partial partial done missing done done n/
 tin201-page-structure ready done done done done done done done done n/a
 tin201-reuse-macros ready done done partial partial done done done done n/a
 tin201-review-your-own ready done done partial partial done missing done done n/a
+tin205-channels-addresses ready done done partial partial done missing done done n/a
+tin205-io-list ready done done partial partial done missing done done n/a
+tin205-spare-policy ready done done done done done missing done done n/a
+tin206-first-program ready done done done done done missing done done n/a
+tin206-mixing-line ready done done done done done missing done done n/a
+tin206-program-meets-drawing ready done done partial partial done missing done done n/a
+tin206-seal-in ready done done partial partial done missing done done n/a
+tin206-timers ready done done done partial done missing done done n/a
 tin213-numbering-schemes early done done partial partial done done done partial n/a
 tin213-renumber-safely early done done done partial done done done partial n/a
 tin213-wire-number-locks early done done partial done done done done partial n/a

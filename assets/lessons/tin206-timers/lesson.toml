@@ -1,0 +1,196 @@
+# TIN-206 lesson 3: an on-delay timer between the lamp and the conveyor.
+# Base: the spec-built PLC cabinet example. The typed program is Structured Text: a seal-in on %IX0.0 and %IX0.1, the line
+# running lamp -H1 on %QX0.4 at once and the conveyor contactor -K21 on %QX0.0 three seconds later (a TON timer).
+# The three seconds and the addresses are claimed in claims_tin205_tests.rs. Nothing quotes a standard.
+format = 1
+id = "tin206-timers"
+version = 1
+status = "ready"
+title = "Timers: warn first, start the conveyor three seconds later"
+title_nl = "Timers: eerst waarschuwen, de band drie seconden later starten"
+summary = "Write a program with an on-delay timer so the running lamp lights at once and the conveyor starts three seconds later, and see what the timer does when Stop comes."
+summary_nl = "Schrijf een programma met een inschakelvertraging zodat de looplamp meteen brandt en de band drie seconden later start, en zie wat de timer doet als Stop komt."
+track = "terminals"
+order = 720
+level = "intermediate"
+minutes = 14
+topics = ["plc", "program", "timer", "tin"]
+needs = ["tin206-seal-in"]
+next = ["tin206-program-meets-drawing"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: operator panel"
+explain = "A timer is a variable with a clock inside. An on-delay timer turns its output on only after its input has been on for the whole preset time, and drops it the moment the input goes off."
+explain_nl = "Een timer is een variabele met een klok erin. Een inschakelvertraging zet zijn uitgang pas aan nadat zijn ingang de hele ingestelde tijd aan is geweest, en laat hem vallen zodra de ingang uitgaat."
+
+[[step]]
+id = "goal"
+title = "Warn before it moves"
+title_nl = "Waarschuwen voordat het beweegt"
+text = """
+People near a conveyor need a moment of warning before it moves. The running lamp lights when Start is pressed and the conveyor follows three seconds later. In a PLC that gap is one timer, not a relay with a dial.
+"""
+text_nl = """
+Mensen bij een transportband hebben even waarschuwing nodig voordat hij beweegt. De looplamp brandt als Start is ingedrukt en de band volgt drie seconden later. In een PLC is dat gat één timer, geen relais met een draaiknop.
+"""
+
+[[step]]
+id = "open-program"
+title = "Open the PLC program window"
+title_nl = "Open het PLC-programmavenster"
+text = """
+The window sits in the live view. If the text box already holds a program, press {key:edit.select_all} in it before you type.
+"""
+text_nl = """
+Het venster staat in de live-weergave. Staat er al een programma in het tekstvak, druk dan {key:edit.select_all} in het vak voordat je typt.
+"""
+how = [
+  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
+  "Press {key:view.command_palette}, type **plc program** and press Enter.",
+]
+how_nl = [
+  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
+  "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { all = [ { command = "sim.plc_program" }, { live = true } ] }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "write"
+title = "Write the program"
+title_nl = "Schrijf het programma"
+text = """
+Click in the text box and type the program in the how line. It holds the seal-in you know, the lamp **%QX0.4** on at once, and a timer called **d**: the conveyor **%QX0.0** takes the timer output **d.Q**, which comes on three seconds after run.
+"""
+text_nl = """
+Klik in het tekstvak en typ het programma uit de regel bij hoe. Het bevat de zelfhouding die je kent, de lamp **%QX0.4** meteen aan, en een timer **d**: de band **%QX0.0** neemt de timeruitgang **d.Q**, die drie seconden na run aangaat.
+"""
+how = [
+  "Click {ui:plc.text}.",
+  "Type: **PROGRAM Delay VAR start AT %IX0.0 : BOOL; stop_ok AT %IX0.1 : BOOL; lamp AT %QX0.4 : BOOL; conveyor AT %QX0.0 : BOOL; run : BOOL; d : TON; END_VAR run := (start OR run) AND stop_ok; lamp := run; d(IN := run, PT := T#3s); conveyor := d.Q;**",
+]
+how_nl = [
+  "Klik op {ui:plc.text}.",
+  "Typ: **PROGRAM Delay VAR start AT %IX0.0 : BOOL; stop_ok AT %IX0.1 : BOOL; lamp AT %QX0.4 : BOOL; conveyor AT %QX0.0 : BOOL; run : BOOL; d : TON; END_VAR run := (start OR run) AND stop_ok; lamp := run; d(IN := run, PT := T#3s); conveyor := d.Q;**",
+]
+hints = ["Two variables have no address: run and d. They live only in the program, like a relay that exists only in software."]
+hints_nl = ["Twee variabelen hebben geen adres: run en d. Ze bestaan alleen in het programma, als een relais dat alleen in software bestaat."]
+point = { ui = "plc.text" }
+expect = { clicked = "plc.text" }
+solve = [ { ui_click = "plc.text" }, { type_text = "PROGRAM Delay VAR start AT %IX0.0 : BOOL; stop_ok AT %IX0.1 : BOOL; lamp AT %QX0.4 : BOOL; conveyor AT %QX0.0 : BOOL; run : BOOL; d : TON; END_VAR run := (start OR run) AND stop_ok; lamp := run; d(IN := run, PT := T#3s); conveyor := d.Q;" } ]
+
+[[step]]
+id = "run"
+title = "Run it"
+title_nl = "Laat het lopen"
+text = """
+If Run does not start, the window says Program not read and shows the place. A missing semicolon is the usual cause.
+"""
+text_nl = """
+Als Run niet start, zegt het venster Program not read en toont de plek. Een ontbrekende puntkomma is de gewone oorzaak.
+"""
+how = [
+  "Click {ui:plc.run}.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "predict"
+title = "What will happen?"
+title_nl = "Wat gaat er gebeuren?"
+text = """
+You press Start and let go at once. Decide what you will see on the line running lamp **-H1** and on the conveyor contactor **-K21**.
+"""
+text_nl = """
+Je drukt op Start en laat meteen los. Bedenk wat je ziet bij de looplamp **-H1** en de bandcontactor **-K21**.
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Lamp and conveyor come on together", "Lamp at once, conveyor three seconds later", "Conveyor first, lamp three seconds later"]
+options_nl = ["Lamp en band gaan samen aan", "Lamp meteen, band drie seconden later", "Band eerst, lamp drie seconden later"]
+answer = 1
+why = "The lamp follows run directly. The conveyor follows d.Q, and d.Q only comes on after run has been on for the preset 3 s. Run is held by the seal-in, so the delay completes even though you let go."
+why_nl = "De lamp volgt run direct. De band volgt d.Q, en d.Q gaat pas aan nadat run de ingestelde 3 s aan is geweest. Run wordt vastgehouden door de zelfhouding, dus de vertraging wordt voltooid ook al laat je los."
+
+[[step]]
+id = "press-start"
+title = "Press Start and let go"
+title_nl = "Druk op Start en laat los"
+text = """
+Press and hold the Hold to press button next to **-S1**, then let go. The lamp **-H1** on page 5 lights at once. This step is done when the lamp is on and the button is up.
+"""
+text_nl = """
+Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. De lamp **-H1** op pagina 5 brandt meteen. Deze stap is klaar als de lamp aan is en de knop los is.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S1**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S1" } }
+expect = { all = [ { lit = "-H1:X1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "wait-conveyor"
+title = "Watch the conveyor start"
+title_nl = "Zie de band starten"
+text = """
+Look at the live card without touching anything. About three seconds after the lamp came on, **-K21 pulled in** appears: the timer has run out and the conveyor starts. If it is not there yet, wait a moment.
+"""
+text_nl = """
+Kijk naar de live-kaart zonder iets aan te raken. Ongeveer drie seconden nadat de lamp aanging verschijnt **-K21 pulled in**: de timer is afgelopen en de band start. Is het er nog niet, wacht dan even.
+"""
+how = [
+  "Look at the live card for **-K21 pulled in**.",
+]
+how_nl = [
+  "Kijk op de live-kaart naar **-K21 pulled in**.",
+]
+point = { at = { device = "-K21" } }
+manual = "The contactor comes on after three seconds of real time, which a reader may already have waited out; the step is a reading step and the stop step after it checks the result."
+
+[[step]]
+id = "press-stop"
+title = "Stop takes both away"
+title_nl = "Stop haalt beide weg"
+text = """
+Hold **-S2** and let go. The seal-in drops run, the lamp goes off and the timer resets, so the next start has its full three seconds again.
+"""
+text_nl = """
+Houd **-S2** ingedrukt en laat los. De zelfhouding laat run vallen, de lamp gaat uit en de timer reset, zodat de volgende start weer zijn volle drie seconden heeft.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S2**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S2** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S2" } }
+expect = { all = [ { not = { lit = "-H1:X1" } }, { not = { coil_on = "-K21" } }, { pole_closed = "-S2" } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can add an on-delay timer to a program, read its output as name dot Q, and say why the delay finishes after Start is released and resets after Stop. Delays that matter to safety belong in safety devices, not in this program. Next: what happens when an address is not drawn.
+"""
+text_nl = """
+Je kunt een inschakelvertraging aan een programma toevoegen, zijn uitgang lezen als naam punt Q en zeggen waarom de vertraging na loslaten van Start afloopt en na Stop reset. Vertragingen die voor de veiligheid tellen horen in veiligheidsapparaten, niet in dit programma. Hierna: wat er gebeurt als een adres niet getekend is.
+"""

@@ -16,6 +16,7 @@ mod claims_kop407_tests;
 mod claims_kop408_tests;
 mod claims_tests;
 mod claims_tin201_tests;
+mod claims_tin205_tests;
 mod claims_tin213_tests;
 #[cfg(test)]
 mod placing_parts_walk_tests;

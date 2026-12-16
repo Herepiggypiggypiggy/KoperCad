@@ -1,0 +1,183 @@
+# TIN-205 lesson 5: a spare policy for a PLC cabinet. Base: the spec-built PLC cabinet example (-A2 DI16 with 4 spare,
+# -A3 DQ8 with 2 spare, -A4 AI4 with 2 spare). The share of spares is practitioner advice; no standard is quoted, and the lesson
+# says so. Overlaps ALU-305 "the I/O list as a design tool" only in the word spare: here the topic is when to add a card.
+# Claims: claims_tin205_tests.rs.
+format = 1
+id = "tin205-spare-policy"
+version = 1
+status = "ready"
+title = "Spare policy: when does the cabinet need another card?"
+title_nl = "Reservebeleid: wanneer heeft de kast nog een kaart nodig?"
+summary = "Count the spare channels of each card, decide when a new card is due, add one, and see where its first address lands."
+summary_nl = "Tel de reservekanalen van elke kaart, bepaal wanneer een nieuwe kaart aan de orde is, voeg er een toe en zie waar zijn eerste adres terechtkomt."
+track = "terminals"
+order = 697
+level = "intermediate"
+minutes = 12
+topics = ["plc", "spares", "cards", "tin"]
+needs = ["tin205-io-list"]
+next = []
+project = "@example:plc-cabinet"
+page = "PLC and cards"
+explain = "A spare channel is a wired-in decision to leave room. It costs a few euros now and saves a day on site later."
+explain_nl = "Een reservekanaal is een bewuste keuze om ruimte te laten. Het kost nu een paar euro en bespaart later een dag op locatie."
+
+[[step]]
+id = "goal"
+title = "Room to grow"
+title_nl = "Ruimte om te groeien"
+text = """
+A machine always gets one more sensor. If the cabinet has a free channel, it is one wire. If it does not, it is a new card, a bigger rail, a changed address list and a day of work. A spare policy decides this at the drawing, and the I/O list shows it.
+"""
+text_nl = """
+Een machine krijgt altijd nog één sensor erbij. Heeft de kast een vrij kanaal, dan is het één draad. Zo niet, dan is het een nieuwe kaart, een grotere rail, een gewijzigde adreslijst en een dag werk. Een reservebeleid beslist dit op de tekening, en de I/O-lijst laat het zien.
+"""
+
+[[step]]
+id = "open-list"
+title = "Open the I/O list"
+title_nl = "Open de I/O-lijst"
+text = """
+Rows that say Spare are channels of a card with no signal. They are in the list so that nobody uses an address twice by mistake, and so you can count them per card.
+"""
+text_nl = """
+Rijen met Spare zijn kanalen van een kaart zonder signaal. Ze staan in de lijst zodat niemand per ongeluk een adres tweemaal gebruikt, en zodat je ze per kaart kunt tellen.
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "count"
+title = "Which spares can take a digital input?"
+title_nl = "Welke reserves kunnen een digitale ingang nemen?"
+text = """
+Count the spares per card: **-A2** has 4 of 16 inputs spare, **-A3** has 2 of 8 outputs spare and **-A4** has 2 of 4 analog inputs spare. A spare is only useful for the kind of signal its card carries. How many new digital inputs fit without a new card?
+"""
+text_nl = """
+Tel de reserves per kaart: **-A2** heeft 4 van 16 ingangen reserve, **-A3** heeft 2 van 8 uitgangen reserve en **-A4** heeft 2 van 4 analoge ingangen reserve. Een reserve is alleen bruikbaar voor het soort signaal dat zijn kaart voert. Hoeveel nieuwe digitale ingangen passen zonder nieuwe kaart?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Eight: 4 + 2 + 2 spares in all", "Four: only the spares of the input card -A2", "Six: the spares of -A2 and -A3"]
+options_nl = ["Acht: 4 + 2 + 2 reserves in totaal", "Vier: alleen de reserves van de ingangskaart -A2", "Zes: de reserves van -A2 en -A3"]
+answer = 1
+why = "A digital input needs a digital input channel. The 2 spare outputs of -A3 and the 2 spare analog inputs of -A4 are other kinds of channel and cannot carry it, so only the 4 spares of -A2 count. Count spares per kind, not in total."
+why_nl = "Een digitale ingang heeft een digitaal ingangskanaal nodig. De 2 reserve-uitgangen van -A3 en de 2 reserve analoge ingangen van -A4 zijn andere soorten kanaal en kunnen hem niet voeren, dus alleen de 4 reserves van -A2 tellen. Tel reserves per soort, niet in totaal."
+
+[[step]]
+id = "predict-need"
+title = "Seven new inputs"
+title_nl = "Zeven nieuwe ingangen"
+text = """
+The customer wants a second filling station: seven new digital inputs. **-A2** has 4 spare. For how many inputs has the cabinet no channel, and what does that call for?
+"""
+text_nl = """
+De klant wil een tweede vulstation: zeven nieuwe digitale ingangen. **-A2** heeft 4 reserve. Voor hoeveel ingangen heeft de kast nog geen kanaal, en wat vraagt dat?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Three: use a spare of another card", "Three: a new 16 input card is due", "None: the 4 spares are enough"]
+options_nl = ["Drie: gebruik een reserve van een andere kaart", "Drie: een nieuwe kaart met 16 ingangen is nodig", "Geen: de 4 reserves zijn genoeg"]
+answer = 1
+why = "Seven minus four spares leaves three inputs with no channel. The spares of the output and analog cards cannot take a digital input, so a new input card is due. Once the three missing inputs use it, 13 of its 16 channels are still spare."
+why_nl = "Zeven min vier reserves laat drie ingangen zonder kanaal. De reserves van de uitgangs- en analoge kaart kunnen geen digitale ingang nemen, dus een nieuwe ingangskaart is nodig. Als de drie ontbrekende ingangen erop komen, zijn er nog 13 van de 16 kanalen reserve."
+
+[[step]]
+id = "add-card"
+title = "Add an input card"
+title_nl = "Voeg een ingangskaart toe"
+text = """
+Add a card with 16 digital inputs and nothing else. The command takes the layout as words and gives the card the next free tag, **-A5**.
+"""
+text_nl = """
+Voeg een kaart met 16 digitale ingangen en verder niets toe. De opdracht neemt de indeling als woorden en geeft de kaart de volgende vrije tag, **-A5**.
+"""
+how = [
+  "Press {key:view.command_palette}, type **add card DI16** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **add card DI16** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { device = { tag = "=PLC+CAB-A5" } }
+solve = [ { command = "plc.add_card", arg = "DI16" } ]
+
+[[step]]
+id = "predict-address"
+title = "Where does the new card start?"
+title_nl = "Waar begint de nieuwe kaart?"
+text = """
+The card -A2 uses input bytes 0 and 1 and the analog card **-A4** uses bytes 2 to 9. Which address will channel 0 of the new card get?
+"""
+text_nl = """
+De kaart -A2 gebruikt invoerbytes 0 en 1 en de analoge kaart **-A4** gebruikt byte 2 tot en met 9. Welk adres krijgt kanaal 0 van de nieuwe kaart?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["%IX2.0, right after -A2", "%IX0.0 again, on a new card", "%IX10.0, after the analog card"]
+options_nl = ["%IX2.0, direct na -A2", "Weer %IX0.0, op een nieuwe kaart", "%IX10.0, na de analoge kaart"]
+answer = 2
+why = "Addresses are handed out in the order the cards were added and never overlap. The analog card took bytes 2 to 9, so the next free byte is 10, and the new card starts at %IX10.0. Open the I/O list to see it."
+why_nl = "Adressen worden uitgedeeld in de volgorde waarin de kaarten zijn toegevoegd en overlappen nooit. De analoge kaart nam byte 2 tot en met 9, dus de volgende vrije byte is 10, en de nieuwe kaart begint bij %IX10.0. Open de I/O-lijst om het te zien."
+
+[[step]]
+id = "see-list"
+title = "Open the I/O list again"
+title_nl = "Open de I/O-lijst opnieuw"
+text = """
+Open the list. The new card has 16 rows of Spare, from %IX10.0 up, in a section of its own. Three of them will take the missing inputs; the other 13 are room to grow.
+"""
+text_nl = """
+Open de lijst. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, in een eigen deel. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can count spare channels per card and per kind, say when a new card is due, add one with one command and know where its first address lands. How many spares to leave is a design choice of the project, not something the program decides. Next: PLC programming with the simulator.
+"""
+text_nl = """
+Je kunt reservekanalen per kaart en per soort tellen, zeggen wanneer een nieuwe kaart nodig is, er één toevoegen met één opdracht en weten waar zijn eerste adres terechtkomt. Hoeveel reserves je laat is een ontwerpkeuze van het project, niet iets wat het programma beslist. Hierna: PLC-programmeren met de simulator.
+"""

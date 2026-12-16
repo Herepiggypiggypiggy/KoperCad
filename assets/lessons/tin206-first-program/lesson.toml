@@ -1,0 +1,185 @@
+# TIN-206 PLC programming with the simulator, lesson 1: run a first program against the drawing.
+# Base: the spec-built PLC cabinet example. The window's Example program is a motor with a seal-in on %IX0.0 (Start,
+# -S1), %IX0.1 (Stop, -S2, a break contact) and %QX0.0 (the conveyor contactor -K21). Nothing here quotes a standard:
+# the program window is KoperCAD's own simulator and says what it does. Claims: claims_tin205_tests.rs.
+format = 1
+id = "tin206-first-program"
+version = 1
+status = "ready"
+title = "Run a first PLC program against the drawing"
+title_nl = "Draai een eerste PLC-programma tegen de tekening"
+summary = "Open the PLC program window, run the example program, start the conveyor with the start button and stop it with the stop button, all through the I/O list addresses."
+summary_nl = "Open het PLC-programmavenster, draai het voorbeeldprogramma, start de transportband met de startknop en stop hem met de stopknop, alles via de adressen uit de I/O-lijst."
+track = "terminals"
+order = 700
+level = "intermediate"
+minutes = 12
+topics = ["plc", "program", "simulation", "tin"]
+needs = []
+next = ["tin206-seal-in"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: operator panel"
+explain = "A PLC program never touches a wire. It reads input addresses and sets output addresses, and the I/O list is what ties each address to a channel on the drawing."
+explain_nl = "Een PLC-programma raakt nooit een draad aan. Het leest ingangsadressen en zet uitgangsadressen, en de I/O-lijst koppelt elk adres aan een kanaal op de tekening."
+
+[[step]]
+id = "goal"
+title = "What you will do"
+title_nl = "Wat je gaat doen"
+text = """
+The cabinet has a PLC with inputs for the operator buttons and outputs for the contactors. Until now nothing told the outputs what to do. You load a small program, run it against the drawing and press the real buttons in the live view.
+"""
+text_nl = """
+De kast heeft een PLC met ingangen voor de bedieningsknoppen en uitgangen voor de contactoren. Tot nu toe zei niets de uitgangen wat ze moesten doen. Je laadt een klein programma, draait het tegen de tekening en drukt in de live-weergave op de echte knoppen.
+"""
+
+[[step]]
+id = "open-program"
+title = "Open the PLC program window"
+title_nl = "Open het PLC-programmavenster"
+text = """
+The window sits in the live view. Opening it turns the live view on, so the drawing starts to behave like the plant.
+"""
+text_nl = """
+Het venster staat in de live-weergave. Door het te openen gaat de live-weergave aan, zodat de tekening zich gedraagt als de installatie.
+"""
+how = [
+  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
+  "Press {key:view.command_palette}, type **plc program** and press Enter.",
+  "The window **PLC program** opens next to the live card.",
+]
+how_nl = [
+  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
+  "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
+  "Het venster **PLC program** opent naast de live-kaart.",
+]
+hints = ["The command is also in the Simulate menu, under PLC program."]
+hints_nl = ["De opdracht staat ook in het menu Simulate, onder PLC program."]
+point = { ui = "palette.button" }
+expect = { all = [ { command = "sim.plc_program" }, { live = true } ] }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "load-example"
+title = "Load the example program"
+title_nl = "Laad het voorbeeldprogramma"
+text = """
+The text box holds the program. The {ui:plc.example} button fills it with a motor that keeps itself running once started. Read the variable list at the top: each name is tied to an address, such as **%IX0.0**.
+"""
+text_nl = """
+Het tekstvak bevat het programma. De knop {ui:plc.example} vult het met een motor die zichzelf aan houdt zodra hij is gestart. Lees de lijst met variabelen bovenaan: elke naam hangt aan een adres, zoals **%IX0.0**.
+"""
+how = [
+  "Click {ui:plc.example}.",
+  "The text box now holds the program with three variables.",
+]
+how_nl = [
+  "Klik op {ui:plc.example}.",
+  "Het tekstvak bevat nu het programma met drie variabelen.",
+]
+point = { ui = "plc.example" }
+expect = { clicked = "plc.example" }
+solve = [ { ui_click = "plc.example" } ]
+
+[[step]]
+id = "run"
+title = "Run it"
+title_nl = "Laat het lopen"
+text = """
+Run reads the text, checks it, ties every address to the channel the I/O list gives it, and starts scanning. A scan is one pass through the program; the window counts them.
+"""
+text_nl = """
+Run leest de tekst, controleert hem, koppelt elk adres aan het kanaal uit de I/O-lijst en begint te scannen. Een scan is één keer door het programma lopen; het venster telt ze.
+"""
+how = [
+  "Click {ui:plc.run}.",
+  "The window shows a scan count and the variables with their values.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+  "Het venster toont een scantelling en de variabelen met hun waarden.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "press-start"
+title = "Press and release Start"
+title_nl = "Druk Start in en laat los"
+text = """
+Press and hold the Hold to press button next to **-S1** on this page, then let go. The conveyor contactor **-K21** is on page 5; its coil lights as the program switches output 0. This step ticks when the contactor is on and you have let go of the button.
+"""
+text_nl = """
+Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. De transportbandcontactor **-K21** staat op pagina 5; zijn spoel licht op als het programma uitgang 0 schakelt. Deze stap is klaar als de contactor aan is en je de knop hebt losgelaten.
+"""
+how = [
+  "Press and hold the Hold to press button of **-S1**, then let go.",
+  "The live card now says **-K21 pulled in**.",
+]
+how_nl = [
+  "Houd de knop Hold to press van **-S1** ingedrukt en laat dan los.",
+  "De live-kaart zegt nu **-K21 pulled in**.",
+]
+hints = ["A quick click only selects. The button reacts to a held press."]
+hints_nl = ["Een snelle klik selecteert alleen. De knop reageert op een ingedrukt gehouden knop."]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K21" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "why-stays"
+title = "Why does it stay on?"
+title_nl = "Waarom blijft hij aan?"
+text = """
+You let go of Start, yet the contactor stays on. The button has no memory. Something does.
+"""
+text_nl = """
+Je liet Start los, maar de contactor blijft aan. De knop heeft geen geheugen. Iets anders wel.
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The button is stuck in the live view", "The program keeps its own output on, the seal-in", "The contactor has a mechanical latch"]
+options_nl = ["De knop zit vast in de live-weergave", "Het programma houdt zijn eigen uitgang aan, de zelfhouding", "De contactor heeft een mechanische vergrendeling"]
+answer = 1
+why = "The variable **run** is both the output and one of the conditions that keep it on: once it is true, run keeps itself true until Stop breaks the chain. That is a seal-in, and it lives in the program, not in the button or the contactor."
+why_nl = "De variabele **run** is zowel de uitgang als een van de voorwaarden die hem aan houden: zodra hij waar is, houdt run zichzelf waar tot Stop de keten verbreekt. Dat is een zelfhouding, en die zit in het programma, niet in de knop of de contactor."
+
+[[step]]
+id = "press-stop"
+title = "Press and release Stop"
+title_nl = "Druk Stop in en laat los"
+text = """
+Stop is a break contact: the input is on while the button rests and goes off when you press it. Hold **-S2**, then let go. The contactor drops and stays off, because nothing starts it again.
+"""
+text_nl = """
+Stop is een verbreekcontact: de ingang is aan zolang de knop rust en gaat uit als je hem indrukt. Houd **-S2** ingedrukt en laat dan los. De contactor valt af en blijft uit, want niets start hem opnieuw.
+"""
+how = [
+  "Press and hold the Hold to press button of **-S2**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press van **-S2** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S2" } }
+expect = { all = [ { not = { coil_on = "-K21" } }, { pole_closed = "-S2" } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the PLC program window, load and run a program, and press the real buttons in the live view to watch it switch an output. A program only knows addresses; the I/O list ties them to the drawing. Next: write the seal-in yourself.
+"""
+text_nl = """
+Je kunt het PLC-programmavenster openen, een programma laden en draaien en in de live-weergave op de echte knoppen drukken om een uitgang te zien schakelen. Een programma kent alleen adressen; de I/O-lijst koppelt ze aan de tekening. Hierna: schrijf de zelfhouding zelf.
+"""

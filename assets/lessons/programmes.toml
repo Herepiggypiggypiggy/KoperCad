@@ -107,12 +107,14 @@ code = "TIN-205"
 lane = 2
 title = "PLC fundamentals"
 title_nl = "PLC: de basis"
+path = "tin-205"
 
 [[programme.course]]
 code = "TIN-206"
 lane = 2
 title = "PLC programming with the simulator"
 title_nl = "PLC programmeren met de simulator"
+path = "tin-206"
 
 [[programme.course]]
 code = "TIN-207"

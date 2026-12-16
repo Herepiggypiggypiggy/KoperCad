@@ -1,0 +1,212 @@
+# TIN-206 lesson 4: a program address with no channel on the drawing.
+# Base: the spec-built PLC cabinet example. %QX0.6 is a spare output channel of -A3 (it has no signal and is not drawn), so a
+# program that writes it runs, and the window says why nothing moves. Claims: claims_tin205_tests.rs. No standard quoted.
+format = 1
+id = "tin206-program-meets-drawing"
+version = 1
+status = "ready"
+title = "When the program and the drawing disagree"
+title_nl = "Als programma en tekening het oneens zijn"
+summary = "Run a program that writes an output address nothing is wired to, read the window's note, see that the conveyor does not move, and bring the program back in line with the I/O list."
+summary_nl = "Laat een programma lopen dat een uitgangsadres schrijft waar niets op is aangesloten, lees de melding van het venster, zie dat de band niet beweegt en breng het programma terug in lijn met de I/O-lijst."
+track = "terminals"
+order = 730
+level = "intermediate"
+minutes = 12
+topics = ["plc", "program", "io-list", "tin"]
+needs = ["tin206-seal-in"]
+next = ["tin206-mixing-line"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: operator panel"
+explain = "The program and the drawing are two documents that meet at the address. If the address in the program has no channel on the drawing, the program is fine and the machine does nothing."
+explain_nl = "Het programma en de tekening zijn twee documenten die elkaar ontmoeten bij het adres. Heeft het adres in het programma geen kanaal op de tekening, dan is het programma goed en doet de machine niets."
+
+[[step]]
+id = "goal"
+title = "Fine program, silent machine"
+title_nl = "Goed programma, stille machine"
+text = """
+The most expensive PLC mistake to find on site is a program that is correct and a machine that does nothing, because the address in the program is not the one the wire is on. You make that mistake on purpose, and see how KoperCAD tells you.
+"""
+text_nl = """
+De duurste PLC-fout om op locatie te vinden is een programma dat klopt en een machine die niets doet, omdat het adres in het programma niet het adres is waar de draad op zit. Je maakt die fout met opzet en ziet hoe KoperCAD het meldt.
+"""
+
+[[step]]
+id = "open-program"
+title = "Open the PLC program window"
+title_nl = "Open het PLC-programmavenster"
+text = """
+The window sits in the live view. If the text box already holds a program, press {key:edit.select_all} in it before you type.
+"""
+text_nl = """
+Het venster staat in de live-weergave. Staat er al een programma in het tekstvak, druk dan {key:edit.select_all} in het vak voordat je typt.
+"""
+how = [
+  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
+  "Press {key:view.command_palette}, type **plc program** and press Enter.",
+]
+how_nl = [
+  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
+  "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { all = [ { command = "sim.plc_program" }, { live = true } ] }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "write"
+title = "Write a program with a wrong output address"
+title_nl = "Schrijf een programma met een fout uitgangsadres"
+text = """
+Click in the text box and type the line in the how line. It should switch the conveyor with the start button, but it writes **%QX0.6**. The conveyor contactor is on **%QX0.0**.
+"""
+text_nl = """
+Klik in het tekstvak en typ de regel uit de regel bij hoe. Hij hoort de band met de startknop te schakelen, maar schrijft naar **%QX0.6**. De bandcontactor zit op **%QX0.0**.
+"""
+how = [
+  "Click {ui:plc.text}.",
+  "Type: **PROGRAM Wrong VAR start AT %IX0.0 : BOOL; conveyor AT %QX0.6 : BOOL; END_VAR conveyor := start;**",
+]
+how_nl = [
+  "Klik op {ui:plc.text}.",
+  "Typ: **PROGRAM Wrong VAR start AT %IX0.0 : BOOL; conveyor AT %QX0.6 : BOOL; END_VAR conveyor := start;**",
+]
+point = { ui = "plc.text" }
+expect = { clicked = "plc.text" }
+solve = [ { ui_click = "plc.text" }, { type_text = "PROGRAM Wrong VAR start AT %IX0.0 : BOOL; conveyor AT %QX0.6 : BOOL; END_VAR conveyor := start;" } ]
+
+[[step]]
+id = "run"
+title = "Run it"
+title_nl = "Laat het lopen"
+text = """
+The program is correct, so Run accepts it. Then the window checks every address against the I/O list.
+"""
+text_nl = """
+Het programma is correct, dus Run accepteert het. Daarna controleert het venster elk adres tegen de I/O-lijst.
+"""
+how = [
+  "Click {ui:plc.run}.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "read-note"
+title = "Read the yellow note"
+title_nl = "Lees de gele melding"
+text = """
+Under the scan count the window lists a yellow note for **%QX0.6**: no output channel is drawn there. Output 6 of the card exists, but it is a spare with no wire and no signal. The program sets a bit that goes nowhere.
+"""
+text_nl = """
+Onder de scantelling toont het venster een gele melding voor **%QX0.6**: daar is geen uitgangskanaal getekend. Uitgang 6 van de kaart bestaat, maar is een reserve zonder draad en zonder signaal. Het programma zet een bit die nergens heen gaat.
+"""
+how = [
+  "Scroll the window down to the yellow note about **%QX0.6**.",
+]
+how_nl = [
+  "Scrol het venster omlaag naar de gele melding over **%QX0.6**.",
+]
+manual = "The note is text in the window and no check reads it; the learner presses Next after reading."
+
+[[step]]
+id = "predict"
+title = "What will the conveyor do?"
+title_nl = "Wat doet de band?"
+text = """
+You press Start. Decide what happens to the conveyor contactor **-K21**.
+"""
+text_nl = """
+Je drukt op Start. Bedenk wat er met de bandcontactor **-K21** gebeurt.
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["It pulls in, the note is only a warning", "The program stops with an error", "Nothing: the bit is set but no channel carries it"]
+options_nl = ["Hij trekt aan, de melding is alleen een waarschuwing", "Het programma stopt met een fout", "Niets: de bit is gezet maar geen kanaal voert hem"]
+answer = 2
+why = "The program runs and sets its variable, so no error appears. -K21 hangs on output 0 of the card, which this program never writes. The only sign is the yellow note, and a real PLC gives none at all."
+why_nl = "Het programma loopt en zet zijn variabele, dus er komt geen fout. -K21 hangt aan uitgang 0 van de kaart, die dit programma nooit schrijft. Het enige teken is de gele melding, en een echte PLC geeft er helemaal geen."
+
+[[step]]
+id = "load-example"
+title = "Load the example, whose addresses are drawn"
+title_nl = "Laad het voorbeeld, waarvan de adressen getekend zijn"
+text = """
+The fix is to write the address the wire is on. The Example program writes **%QX0.0**, which is on the drawing. Load it, run it, and the yellow note goes away.
+"""
+text_nl = """
+De oplossing is het adres schrijven waar de draad op zit. Het voorbeeldprogramma schrijft **%QX0.0**, dat op de tekening staat. Laad het, laat het lopen en de gele melding verdwijnt.
+"""
+how = [
+  "Click {ui:plc.example}.",
+]
+how_nl = [
+  "Klik op {ui:plc.example}.",
+]
+point = { ui = "plc.example" }
+expect = { clicked = "plc.example" }
+solve = [ { ui_click = "plc.example" } ]
+
+[[step]]
+id = "run-again"
+title = "Run it again"
+title_nl = "Laat het opnieuw lopen"
+text = """
+Run again. The old program stops and the window checks the new addresses.
+"""
+text_nl = """
+Run opnieuw. Het oude programma stopt en het venster controleert de nieuwe adressen.
+"""
+how = [
+  "Click {ui:plc.run}.",
+]
+how_nl = [
+  "Klik op {ui:plc.run}.",
+]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "press-start"
+title = "Press Start"
+title_nl = "Druk op Start"
+text = """
+Press and hold the Hold to press button next to **-S1**, then let go. Now **-K21** pulls in and stays in: the program and the drawing agree.
+"""
+text_nl = """
+Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. Nu trekt **-K21** aan en blijft aan: het programma en de tekening zijn het eens.
+"""
+how = [
+  "Press and hold the Hold to press button next to **-S1**, then let go.",
+]
+how_nl = [
+  "Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los.",
+]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K21" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can tell from the yellow note when a program writes an address with no channel on the drawing, and fix it by using the address from the I/O list. On site there is no note: check the program against the list before the first run. Next: the whole mixing line.
+"""
+text_nl = """
+Je kunt aan de gele melding zien dat een programma een adres schrijft zonder kanaal op de tekening, en het oplossen door het adres uit de I/O-lijst te gebruiken. Op locatie is er geen melding: controleer het programma tegen de lijst voor de eerste run. Hierna: de hele menglijn.
+"""
