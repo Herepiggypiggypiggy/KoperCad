@@ -683,7 +683,12 @@ pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
             .map(|(n, _)| n.as_str())
             .collect();
         let content = if cut.is_empty() {
-            String::new()
+            // `content fits` when a pane that clips is shown and none hides content.
+            if panes.iter().any(|(n, _)| CONTENT_SIZED.contains(&n.as_str())) {
+                " content fits".to_owned()
+            } else {
+                String::new()
+            }
         } else {
             format!(" content CUT {}", cut.join("+"))
         };
