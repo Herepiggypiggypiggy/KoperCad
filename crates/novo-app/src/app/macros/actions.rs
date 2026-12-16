@@ -406,6 +406,11 @@ impl NovoApp {
         };
         let mut save = false;
         let mut replace = false;
+        if !draft.focused {
+            // Docked under the Learn card and the Inspector, the form's Save sat below the
+            // fold at 1366: the Inspector folds while the form opens.
+            crate::app::panel_dock::set_folded(ctx, "inspector", true);
+        }
         let modal =
             crate::app::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
                 crate::app::window_help::add(

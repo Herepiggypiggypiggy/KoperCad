@@ -94,8 +94,9 @@ impl DefectsLive {
         self.masked.contains(d)
     }
 
-    /// Whether a lesson keeps any present defect hidden.
-    fn any_masked(&self) -> bool {
+    /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
+    /// then say a plant is faulted (status chip, lesson title): that is the answer.
+    pub(in crate::app) fn any_masked(&self) -> bool {
         self.set.defects().iter().any(|d| self.is_masked(d))
     }
 
