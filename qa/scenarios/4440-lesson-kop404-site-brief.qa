@@ -18,10 +18,6 @@ wait 12
 note step 2 navigator
 expect "Open a page of one cabinet"
 shot 02-navigator-card
-click_text "Pages"
-wait 6
-click_text "Raw water pumps 1" #1
-wait 10
 wait 12
 shot 02-navigator-after
 check_layout

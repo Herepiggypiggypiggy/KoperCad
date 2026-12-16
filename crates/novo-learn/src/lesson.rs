@@ -1062,6 +1062,13 @@ pub struct PageOp {
 }
 
 impl Lesson {
+    /// Whether a step checks EMC findings, so the application measures them while it is open.
+    pub fn needs_emc(&self) -> bool {
+        self.steps
+            .iter()
+            .any(|s| s.expect.as_ref().is_some_and(Check::uses_emc))
+    }
+
     /// Parses and shape-checks a `lesson.toml`.
     pub fn parse(text: &str) -> Result<Lesson, LessonError> {
         #[derive(Deserialize)]

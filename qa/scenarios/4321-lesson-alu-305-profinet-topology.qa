@@ -18,10 +18,6 @@ wait 12
 note step 2 open-page
 expect "Open the drive and signals page"
 shot 02-open-page-card
-click_text "Pages"
-wait 6
-click_text "Drive and signals" #1
-wait 10
 wait 12
 shot 02-open-page-after
 check_layout

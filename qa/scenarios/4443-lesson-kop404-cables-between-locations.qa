@@ -10,10 +10,6 @@ wait 40
 note step 1 why
 expect "A split creates links"
 shot 01-why-card
-click_text "Pages"
-wait 6
-click_text "24 V control link to the feeder sections" #1
-wait 10
 wait 12
 shot 01-why-after
 check_layout

@@ -1,0 +1,157 @@
+# LEA-107/TIN-207 Safety lesson 4. Sources held: ISO 13850:2006 4.1.6, 4.4.4; IEC 60204-1:2018 9.2.3.4.
+# The orange lines are novo_safety::stop_findings (claims test in lesson/claims_safety_tests.rs).
+format = 1
+id = "safety-reset-in-the-window"
+version = 1
+status = "early"
+title = "Writing the reset rules down"
+title_nl = "De resetregels vastleggen"
+summary = "An emergency stop is reset by hand, latches until reset, and resetting must not restart the machine. You broke each rule on purpose and saw the window object."
+summary_nl = "Een noodstop wordt met de hand gereset, blijft vergrendeld tot de reset en resetten mag de machine niet herstarten. Je brak elke regel expres en zag het venster bezwaar maken."
+track = "machines"
+order = 8
+level = "intermediate"
+minutes = 9
+topics = ["safety", "reset", "latching", "emergency stop", "iso 13850"]
+needs = ["safety-estop-stop-categories", "safety-reset-never-restarts"]
+next = []
+project = "@example"
+
+[[step]]
+id = "window"
+title = "Open the Safety functions window"
+title_nl = "Open het venster Veiligheidsfuncties"
+text = """
+The window holds the stop side of each function: its kind, its stop category and how it is reset.
+"""
+text_nl = """
+Het venster bevat de stopkant van elke functie: het soort, de stopcategorie en hoe hij wordt gereset.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "new"
+title = "Add a safety function"
+title_nl = "Voeg een veiligheidsfunctie toe"
+text = """
+**Goal:** add a safety function. It starts as an emergency stop, which is what this lesson needs.
+"""
+text_nl = """
+**Doel:** voeg een veiligheidsfunctie toe. Hij begint als noodstop, en die heeft deze les nodig.
+"""
+how = ["Press {ui:safety.new_function}."]
+how_nl = ["Druk op {ui:safety.new_function}."]
+point = { ui = "safety.new_function" }
+expect = { safety = { function = "Safety function", field = "kind", equals = "estop" } }
+solve = [ { ui_click = "safety.new_function" } ]
+
+[[step]]
+id = "auto"
+title = "Reset it automatically"
+title_nl = "Reset hem automatisch"
+text = """
+**Goal:** set Reset to automatic. An orange line says an emergency stop is reset by hand, not automatically.
+"""
+text_nl = """
+**Doel:** zet Reset op automatisch. Een oranje regel zegt dat een noodstop met de hand wordt gereset, niet automatisch.
+"""
+how = ["Press {ui:safety.reset.auto}."]
+how_nl = ["Druk op {ui:safety.reset.auto}."]
+point = { ui = "safety.reset.auto" }
+expect = { safety = { function = "Safety function", field = "reset", equals = "auto" } }
+solve = [ { ui_click = "safety.reset.auto" } ]
+
+[[step]]
+id = "manual"
+title = "Put it back to manual"
+title_nl = "Zet hem terug op handmatig"
+text = """
+**Goal:** reset by hand is what the rule asks. Press manual and the line goes away.
+"""
+text_nl = """
+**Doel:** handmatig resetten is wat de regel vraagt. Druk op manual en de regel verdwijnt.
+"""
+how = ["Press {ui:safety.reset.manual}."]
+how_nl = ["Druk op {ui:safety.reset.manual}."]
+point = { ui = "safety.reset.manual" }
+expect = { safety = { function = "Safety function", field = "reset", equals = "manual" } }
+solve = [ { ui_click = "safety.reset.manual" } ]
+
+[[step]]
+id = "restarts"
+title = "Let the reset restart the machine"
+title_nl = "Laat de reset de machine herstarten"
+text = """
+**Goal:** tick Restarts on reset. The window says resetting must not restart the machine by itself and that a separate start command is needed.
+"""
+text_nl = """
+**Doel:** vink Restarts on reset aan. Het venster zegt dat resetten de machine niet vanzelf mag herstarten en dat een apart startcommando nodig is.
+"""
+how = ["Tick {ui:safety.restart_on_reset}."]
+how_nl = ["Vink {ui:safety.restart_on_reset} aan."]
+point = { ui = "safety.restart_on_reset" }
+expect = { safety = { function = "Safety function", field = "restart_on_reset", equals = true } }
+solve = [ { ui_click = "safety.restart_on_reset" } ]
+
+[[step]]
+id = "restarts-off"
+title = "Untick it again"
+title_nl = "Vink het weer uit"
+text = """
+**Goal:** a reset only permits a restart. Untick Restarts on reset.
+"""
+text_nl = """
+**Doel:** een reset staat een herstart alleen toe. Vink Restarts on reset uit.
+"""
+how = ["Untick {ui:safety.restart_on_reset}."]
+how_nl = ["Vink {ui:safety.restart_on_reset} uit."]
+point = { ui = "safety.restart_on_reset" }
+expect = { safety = { function = "Safety function", field = "restart_on_reset", equals = false } }
+solve = [ { ui_click = "safety.restart_on_reset" } ]
+
+[[step]]
+id = "latching"
+title = "Take the latching away"
+title_nl = "Neem de vergrendeling weg"
+text = """
+**Goal:** untick Latching. An emergency stop device stays in the stopped state until it is reset by hand, so the window objects.
+"""
+text_nl = """
+**Doel:** vink Latching uit. Een noodstopapparaat blijft in de gestopte stand tot het met de hand is gereset, dus het venster maakt bezwaar.
+"""
+how = ["Untick {ui:safety.latching} and read the line."]
+how_nl = ["Vink {ui:safety.latching} uit en lees de regel."]
+point = { ui = "safety.latching" }
+expect = { safety = { function = "Safety function", field = "latching", equals = false } }
+solve = [ { ui_click = "safety.latching" } ]
+
+[[step]]
+id = "latching-on"
+title = "Tick it again"
+title_nl = "Vink het weer aan"
+text = """
+**Goal:** a stop that does not hold itself is not an emergency stop. Tick Latching again.
+"""
+text_nl = """
+**Doel:** een stop die zichzelf niet vasthoudt is geen noodstop. Vink Latching weer aan.
+"""
+how = ["Tick {ui:safety.latching}."]
+how_nl = ["Vink {ui:safety.latching} aan."]
+point = { ui = "safety.latching" }
+expect = { safety = { function = "Safety function", field = "latching", equals = true } }
+solve = [ { ui_click = "safety.latching" } ]
+
+[[step]]
+id = "done"
+title = "The reset rules are written down"
+title_nl = "De resetregels zijn vastgelegd"
+text = """
+You can now state the three reset rules of an emergency stop (by hand, latching, never a restart) and read where the window checks them. These lines only read what you typed: they do not look at your wiring.
+"""
+text_nl = """
+Je kunt nu de drie resetregels van een noodstop noemen (met de hand, vergrendeld, nooit een herstart) en lezen waar het venster ze controleert. Deze regels lezen alleen wat je typte: ze kijken niet naar je bedrading.
+"""

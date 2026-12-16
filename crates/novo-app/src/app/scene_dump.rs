@@ -545,6 +545,10 @@ impl NovoApp {
                 anchors.insert(id, json!([c.x, c.y]));
             }
         }
+        let rows = self.learn_rows_json();
+        if !rows.is_empty() {
+            dump["learn_rows"] = serde_json::Value::Array(rows);
+        }
         if let Some(v) = self.learn_space_json() {
             dump["learn_space"] = v;
         }

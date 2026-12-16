@@ -18,10 +18,6 @@ wait 12
 note step 2 outline
 expect "Find the Control circuit page in the list"
 shot 02-outline-card
-click_text "Pages"
-wait 6
-click_text "Control circuit" #1
-wait 10
 wait 12
 shot 02-outline-after
 check_layout

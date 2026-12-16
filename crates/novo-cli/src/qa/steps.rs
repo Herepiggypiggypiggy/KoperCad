@@ -517,6 +517,15 @@ impl Ctx<'_> {
             .get(1)
             .ok_or_else(|| format!("{} needs a pin or device name", words[0]))?;
         let [x, y] = self.find_on_sheet(name)?;
+        // `hold_device -S1`: press at the middle of the device (a button's live badge), keep it
+        // down for a moment and let go, as a person holds a push button.
+        if words[0] == "hold_device" {
+            let at = [format!("{x:.2}"), format!("{y:.2}")];
+            let step = |name: &str| vec![name.to_owned(), at[0].clone(), at[1].clone()];
+            self.step(&step("mouse_down_sheet"))?;
+            self.step(&["wait".to_owned(), "30".to_owned()])?;
+            return self.step(&step("mouse_up_sheet"));
+        }
         let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
         if words[0] == "drag_pin" {
             let to = words
@@ -545,7 +554,10 @@ impl Ctx<'_> {
         // `click_pin -F1:2 [right|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`,
         // `click_device -S1`: the sheet steps aimed at a pin or a device by name, so a lesson walk
         // does not hard-code where the example puts things.
-        if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
+        if matches!(
+            words[0].as_str(),
+            "click_pin" | "drag_pin" | "click_device" | "hold_device"
+        ) {
             return self.step_by_name(words);
         }
         // `click_badge -K1 [coil] [shift]`, `hold_badge -S1 [group]`: a press on the Live view's
@@ -562,6 +574,26 @@ impl Ctx<'_> {
             let at = &r["scene"]["learn_anchors"][id.as_str()];
             let (Some(x), Some(y)) = (at[0].as_f64(), at[1].as_f64()) else {
                 return Err(format!("click_anchor: the control `{id}` is not on screen"));
+            };
+            return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
+        // `click_row cable.list "=PLC-W4"`: a click on the row of a list a lesson names by its anchor
+        // id, whose text holds the words given, read from the scene dump (`learn_rows`).
+        if words[0] == "click_row" {
+            let list = words.get(1).ok_or("click_row needs a list anchor id")?;
+            let text = words.get(2).ok_or("click_row needs the row's text")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let rows = r["scene"]["learn_rows"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            let hit = rows.iter().find_map(|row| {
+                let l = row[0].as_str()?;
+                let t = row[1].as_str()?;
+                (l == list && t.contains(text.as_str())).then(|| (row[2].as_f64(), row[3].as_f64()))
+            });
+            let Some((Some(x), Some(y))) = hit else {
+                return Err(format!("click_row: no row `{text}` in `{list}` on screen"));
             };
             return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
         }

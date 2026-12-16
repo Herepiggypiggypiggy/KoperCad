@@ -11,6 +11,7 @@ mod closed_winch_fixture;
 mod compat_edge;
 mod compat_releases;
 mod connection_points_fixture;
+mod converter_input;
 mod custom_device;
 mod duct_overlap;
 mod e2e_motor_starter;

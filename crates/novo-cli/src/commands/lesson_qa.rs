@@ -188,6 +188,16 @@ fn op_lines(
             );
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
+        // The lesson's own `page` opens the page; the jump only matters to the replay.
+        SolveOp::Page(_) => {}
+        SolveOp::ListRow(l) if !l.list_row.right && l.list_row.choose.is_none() => {
+            let _ = writeln!(
+                out,
+                "click_row {} {}\nwait 10",
+                l.list_row.list,
+                quote(&l.list_row.row)
+            );
+        }
         SolveOp::UiClick(u) => {
             let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
         }
@@ -231,13 +241,6 @@ fn op_lines(
                 "click_badge {} {}\nwait 8",
                 c.live_coil.device,
                 if c.live_coil.output { "output" } else { "coil" }
-            );
-        }
-        SolveOp::Page(p) => {
-            let _ = writeln!(
-                out,
-                "click_text \"Pages\"\nwait 6\nclick_text {} #1\nwait 10",
-                quote(&p.page)
             );
         }
         SolveOp::Measure(m) => {

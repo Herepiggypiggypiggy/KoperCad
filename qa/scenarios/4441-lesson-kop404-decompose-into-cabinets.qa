@@ -28,10 +28,6 @@ wait 12
 note step 3 page
 expect "Open one cabinet's pages"
 shot 03-page-card
-click_text "Pages"
-wait 6
-click_text "Conveyors 1" #1
-wait 10
 wait 12
 shot 03-page-after
 check_layout
