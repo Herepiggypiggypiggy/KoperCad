@@ -54,6 +54,17 @@ fn put(
 }
 
 pub fn protection_plant() -> ProtectionPlant {
+    build("iec/contacts/contactor_3p", 1.0, 8.0)
+}
+
+/// The same plant for the QA scenarios: the contactor is a switch-disconnector, which rests closed
+/// so the motor runs without a coil, the relay is set to 6 A (the motor draws about 8 A, so it trips
+/// in a few minutes of run time) and the symbols are spread out so the page reads.
+pub fn protection_plant_running() -> ProtectionPlant {
+    build("iec/switches/switch_disconnector_3p", 3.0, 6.0)
+}
+
+fn build(k1_key: &str, dy: f64, relay_a: f64) -> ProtectionPlant {
     let mut doc = Document::default();
     let p = doc
         .transact("Draw", |tx| {
@@ -76,7 +87,7 @@ pub fn protection_plant() -> ProtectionPlant {
             let k1d = dev(tx, "K1")?;
             let f2 = dev(tx, "F2")?;
             tx.set_property(f2, "rated_current_a", Some(Value::Float(10.0)))?;
-            tx.set_property(f2, "setting_a", Some(Value::Float(8.0)))?;
+            tx.set_property(f2, "setting_a", Some(Value::Float(relay_a)))?;
             tx.set_property(f2, "trip_class", Some(Value::Text("10".into())))?;
             let m1 = dev(tx, "M1")?;
             tx.set_property(m1, "power_kw", Some(Value::Float(4.0)))?;
@@ -97,22 +108,13 @@ pub fn protection_plant() -> ProtectionPlant {
                 &three,
                 Some(q1),
             );
-            let k1 = put(
-                tx,
-                page,
-                "iec/contacts/contactor_3p",
-                0.0,
-                20.0,
-                &six,
-                &three,
-                Some(k1d),
-            );
+            let k1 = put(tx, page, k1_key, 0.0, 20.0 * dy, &six, &three, Some(k1d));
             let f2s = put(
                 tx,
                 page,
                 "iec/protection/overload_relay",
                 0.0,
-                40.0,
+                40.0 * dy,
                 &six,
                 &three,
                 Some(f2),
@@ -122,7 +124,7 @@ pub fn protection_plant() -> ProtectionPlant {
                 page,
                 "iec/motors/motor_3ph",
                 0.0,
-                60.0,
+                60.0 * dy,
                 &["U1", "V1", "W1", "PE"],
                 &[],
                 Some(m1),
@@ -164,7 +166,7 @@ pub fn protection_plant() -> ProtectionPlant {
                 page,
                 "iec/signalling/lamp",
                 100.0,
-                40.0,
+                40.0 * dy,
                 &["1", "2"],
                 &[],
                 Some(h1),

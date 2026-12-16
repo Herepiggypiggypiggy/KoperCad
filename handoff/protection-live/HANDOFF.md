@@ -16,3 +16,5 @@ Branch `claude/project-thread-jesnv2` of kopercad, one PR (see PROGRESS.md for t
 - New anchors need ANCHORS and ANCHOR_LABELS and `UPDATE_ANCHORS_DOC=1 cargo test -p novo-app anchors_doc`.
 - `Defect` is serde-tagged: new variants are additive; walkthrough files from before still load.
 - Relay and RCD times are labelled estimates in the card; do not present them as a type test.
+
+QA: fixture `qa/fixtures/protection-plant.novo` is made by `cargo run -p novo-tests --example protection_plant_fixture -- qa/fixtures/protection-plant.novo` (switch-disconnector instead of a contactor so the motor runs, relay 6 A). Scenarios 4720 and 4721. The Defects kind list is long: type in its Search box ("overload") to pick the new kinds in a scenario.

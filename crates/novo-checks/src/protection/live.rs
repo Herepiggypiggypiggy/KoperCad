@@ -576,6 +576,8 @@ pub struct Bench {
     pub guards: Vec<Guard>,
     /// Seconds the bench has run.
     pub clock_s: f64,
+    /// Protective devices on the pages that cannot be modelled (tag, reason).
+    pub not_modelled: Vec<(String, String)>,
 }
 
 /// A problem that is not a guard's own: shown once above the list.
@@ -761,12 +763,29 @@ impl Bench {
                 }
             }
         }
+        let mut not_modelled: Vec<(String, String)> = Vec::new();
+        for symbol in project.symbols() {
+            let SymbolRole::Device { device, .. } = symbol.role else {
+                continue;
+            };
+            if is_protection_symbol(symbol).is_none() || by_id.contains_key(&device) {
+                continue;
+            }
+            let tag = project
+                .device(device)
+                .map_or_else(String::new, |d| d.tag.to_string());
+            if !tag.is_empty() && !not_modelled.iter().any(|(t, _)| *t == tag) {
+                not_modelled.push((tag, "no rated current entered".to_string()));
+            }
+        }
+        not_modelled.sort_by(|a, b| novo_core::natural_cmp(&a.0, &b.0));
         // A guard without poles cannot be measured.
         guards.retain(|g| !g.poles.is_empty());
         guards.sort_by(|a, b| novo_core::natural_cmp(&a.tag, &b.tag));
         Bench {
             guards,
             clock_s: 0.0,
+            not_modelled,
         }
     }
 
@@ -1145,6 +1164,7 @@ mod tests {
         Bench {
             guards,
             clock_s: 0.0,
+            not_modelled: Vec::new(),
         }
     }
 

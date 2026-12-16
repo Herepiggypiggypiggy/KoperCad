@@ -347,7 +347,7 @@ fn draw_card(
         if r.clicked() {
             actions.push(Action::Cool);
         }
-        ui.weak(format!("{} s run", seconds(p.bench.clock_s)));
+        ui.weak(format!("run {}", seconds(p.bench.clock_s)));
     });
     if let Some(why) = &p.refused {
         ui.colored_label(ui.visuals().warn_fg_color, why);
@@ -357,6 +357,15 @@ fn draw_card(
         for line in &p.log {
             ui.add(egui::Label::new(line).wrap());
         }
+    }
+    if !p.bench.not_modelled.is_empty() {
+        let list: Vec<String> = p
+            .bench
+            .not_modelled
+            .iter()
+            .map(|(t, why)| format!("{t} ({why})"))
+            .collect();
+        ui.add(egui::Label::new(format!("Not modelled: {}", list.join(", "))).wrap());
     }
     ui.collapsing("What this rests on", |ui| {
         let lines = [
@@ -393,7 +402,7 @@ fn guard_row(
             ui.weak(rating_text(g));
         });
         let flow = p.flows.get(&g.id).copied().unwrap_or_default();
-        let mut line = format!("{:.2} A through it", flow.line_a);
+        let mut line = format!("{:.2} A through it", flow.line_a.abs());
         if g.rcd.is_some() {
             let (seen, idn) = g.residual_a().unwrap_or((0.0, 0.03));
             line.push_str(&format!(
@@ -411,33 +420,45 @@ fn guard_row(
                     .text(format!("heat {:.0} %", h * 100.0)),
             );
         }
+        // The buttons sit above the status line so they stay put when the device trips and the
+        // status text changes length (a hold on Test must not slide under Reset).
+        let has_test = g.rcd.is_some() && g.kind != GuardKind::OverloadRelay;
+        if has_test || g.tripped.is_some() {
+            ui.horizontal(|ui| {
+                if has_test {
+                    let r = ui.button("Test (hold)");
+                    rects.push((
+                        "live.protection.test",
+                        r.rect,
+                        "RCD test button",
+                        r.clicked(),
+                    ));
+                    let down = r.is_pointer_button_down_on();
+                    if down != g.test_down {
+                        actions.push(Action::Test(g.id, down));
+                    }
+                }
+                if g.tripped.is_some() {
+                    let r = ui.button("Reset");
+                    rects.push(("live.protection.reset", r.rect, "Reset button", r.clicked()));
+                    if r.clicked() {
+                        actions.push(Action::Reset(g.id));
+                    }
+                }
+            });
+        }
         match &g.tripped {
             Some(t) => {
-                ui.colored_label(
-                    ui.visuals().error_fg_color,
-                    format!("Tripped: {}", trip_text(t)),
+                ui.add(
+                    egui::Label::new(
+                        egui::RichText::new(format!("Tripped: {}", trip_text(t)))
+                            .color(ui.visuals().error_fg_color),
+                    )
+                    .wrap(),
                 );
-                let r = ui.button("Reset");
-                rects.push(("live.protection.reset", r.rect, "Reset button", r.clicked()));
-                if r.clicked() {
-                    actions.push(Action::Reset(g.id));
-                }
             }
             None => {
                 ui.weak("Closed");
-            }
-        }
-        if g.rcd.is_some() && g.kind != GuardKind::OverloadRelay {
-            let r = ui.button("Test (hold)");
-            rects.push((
-                "live.protection.test",
-                r.rect,
-                "RCD test button",
-                r.clicked(),
-            ));
-            let down = r.is_pointer_button_down_on();
-            if down != g.test_down {
-                actions.push(Action::Test(g.id, down));
             }
         }
     });
