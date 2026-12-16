@@ -635,12 +635,16 @@ pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
         let pinned = panes
             .iter()
             .find(|(n, _)| is_pinned(n))
-            .map(|(_, r)| {
+            .map(|(n, r)| {
                 let least = PINNED_MIN.min(area.height() * PINNED_SHARE) - 1.0;
-                if r.height() >= least {
-                    " pinned ok"
-                } else {
-                    " pinned SHORT"
+                // What its content needs (capped like the rule does): `fits` or `CUT`.
+                let want = wanted(ctx, n)
+                    .map_or(0.0, |w| w.y + FORM_CHROME)
+                    .min(area.height() * PINNED_WANT_SHARE);
+                match (r.height() >= least, r.height() >= want - 1.0) {
+                    (true, true) => " pinned ok fits",
+                    (true, false) => " pinned ok CUT",
+                    (false, _) => " pinned SHORT",
                 }
             })
             .unwrap_or("");
