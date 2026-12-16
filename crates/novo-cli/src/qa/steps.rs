@@ -432,12 +432,28 @@ impl Ctx<'_> {
         Err(format!("nothing named {name} on the open page"))
     }
 
-    /// `click_pin`, `drag_pin` and `click_device`: the sheet steps with a name for the point.
+    /// `click_pin`, `drag_pin`, `click_device` and `click_tag`: the sheet steps with a name for the point.
     fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
         let name = words
             .get(1)
             .ok_or_else(|| format!("{} needs a pin or device name", words[0]))?;
-        let [x, y] = self.find_on_sheet(name)?;
+        let [mut x, y] = self.find_on_sheet(name)?;
+        // `click_tag -S1`: the tag text beside a device, about 17 mm left of its middle. In the live
+        // view the middle holds the round badge that switches the device, so a person selects the
+        // device by its tag.
+        let mut words = words.to_vec();
+        if words[0] == "click_tag" {
+            // An optional number after the name moves the click, in millimetres to the left.
+            let dx = words
+                .get(2)
+                .and_then(|w| w.parse::<f64>().ok())
+                .inspect(|_| {
+                    words.remove(2);
+                })
+                .unwrap_or(17.0);
+            x -= dx;
+        }
+        let words = &words[..];
         let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
         if words[0] == "drag_pin" {
             let to = words
@@ -466,7 +482,10 @@ impl Ctx<'_> {
         // `click_pin -F1:2 [right|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`,
         // `click_device -S1`: the sheet steps aimed at a pin or a device by name, so a lesson walk
         // does not hard-code where the example puts things.
-        if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
+        if matches!(
+            words[0].as_str(),
+            "click_pin" | "drag_pin" | "click_device" | "click_tag"
+        ) {
             return self.step_by_name(words);
         }
         // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
@@ -998,6 +1017,21 @@ impl Ctx<'_> {
                 let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
                 pointer_words(&words[4.min(words.len())..], &mut args)?;
                 self.srv.tool("scroll", &args).map(|_| ())
+            }
+            // `scroll_text "Defects and walk-throughs" -220` scrolls 40 points under the widget that
+            // shows this text, so a scenario aims at a pane by its title and not by a point that
+            // lies elsewhere at another window size.
+            "scroll_text" => {
+                let dy = words
+                    .get(2)
+                    .and_then(|w| w.parse::<f64>().ok())
+                    .ok_or("scroll_text needs the text and a distance")?;
+                let mut aim = vec![words[0].clone(), words[1].clone()];
+                aim.extend(words.iter().skip(3).cloned());
+                let (x, y) = self.locate_text(&aim)?;
+                self.srv
+                    .tool("scroll", &json!({"x": x, "y": y + 40.0, "dy": dy}))
+                    .map(|_| ())
             }
             "key" => {
                 let keys = words[1..].join(" ");

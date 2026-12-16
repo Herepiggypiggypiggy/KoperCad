@@ -75,7 +75,12 @@ fn two_faults_the_tripped_overload_hides_the_open_holding_contact() {
         device: "-F2".into(),
     };
     let walk = Walkthrough::new("two faults")
-        .at(0.1, Action::Inject { with: tripped.clone() })
+        .at(
+            0.1,
+            Action::Inject {
+                with: tripped.clone(),
+            },
+        )
         .at(
             0.1,
             Action::Inject {
@@ -160,8 +165,16 @@ fn nuisance_trip_the_starting_table_changes_once_the_load_is_stated() {
         .id;
     let direct = |doc: &Document| {
         let p = doc.project();
-        let sheet = calc_sheet(p, &p.netlist(), StarterChoice::default(), &TableSet::builtin());
-        let starting = sheet.starters[0].starting.clone().expect("a starting table");
+        let sheet = calc_sheet(
+            p,
+            &p.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        let starting = sheet.starters[0]
+            .starting
+            .clone()
+            .expect("a starting table");
         let row = starting.compared[0].clone();
         (row, starting.notes)
     };
@@ -171,7 +184,10 @@ fn nuisance_trip_the_starting_table_changes_once_the_load_is_stated() {
     assert!(row.ok());
     let t = row.run.as_ref().unwrap().time_s;
     assert!((0.05..0.2).contains(&t), "{t}");
-    assert!(notes.iter().any(|n| n.contains("load_inertia_kgm2")), "{notes:?}");
+    assert!(
+        notes.iter().any(|n| n.contains("load_inertia_kgm2")),
+        "{notes:?}"
+    );
     doc.transact("state the load", |tx| {
         tx.set_property(m1, "load_inertia_kgm2", Some(Value::Float(0.4)))?;
         tx.set_property(m1, "starts_per_hour", Some(Value::Float(60.0)))?;
@@ -183,7 +199,10 @@ fn nuisance_trip_the_starting_table_changes_once_the_load_is_stated() {
     let t = row.run.as_ref().unwrap().time_s;
     assert!((1.8..2.2).contains(&t), "{t}");
     assert!(!row.ok());
-    assert_eq!(row.heating.as_ref().unwrap().permissible.unwrap().round() as i64, 35);
+    assert_eq!(
+        row.heating.as_ref().unwrap().permissible.unwrap().round() as i64,
+        35
+    );
     let h = row.heating.as_ref().unwrap();
     assert!(h.peak_c > h.limit_c, "{} vs {}", h.peak_c, h.limit_c);
 }

@@ -109,8 +109,8 @@ text = """
 text_nl = """
 **Doel:** selecteer een apparaat dat aan de geleider zit die aarde raakt: de stopknop of de startknop.
 """
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the tag text beside the device in the drawing to select it. The round badge on the device would switch it in the live view instead."]
+how_nl = ["Klik op de tag naast het apparaat in de tekening om het te selecteren. De ronde badge op het apparaat schakelt het in de live weergave juist om."]
 hints = [
   "Follow the live voltage along the control circuit from the supply. Look for the place where it turns into the earth colour.",
   "The conductor that changed colour runs from the control breaker through the stop button to the start button.",
@@ -161,26 +161,26 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "There is one fault. If no fault sits on the device you chose, the card says so.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Er is een fout. Zit er geen fout op het gekozen apparaat, dan zegt de kaart dat.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]

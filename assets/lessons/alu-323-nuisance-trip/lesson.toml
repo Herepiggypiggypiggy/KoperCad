@@ -62,21 +62,21 @@ id = "reset"
 title = "Reset the relay"
 title_nl = "Reset het relais"
 text = """
-**Goal:** reset the relay, as the operator did. In the Defects card Repair stands for the reset button of **-F2**.
+**Goal:** reset the relay, as the operator did. The relay is a hidden fault for the Defects card: naming **-F2** there stands for pressing its reset button.
 """
 text_nl = """
-**Doel:** reset het relais, zoals de bediener deed. In de Defects-kaart staat Repair voor de resetknop van **-F2**.
+**Doel:** reset het relais, zoals de bediener deed. Voor de Defects-kaart is het relais een verborgen fout: door **-F2** daar te noemen druk je als het ware op zijn resetknop.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the row.",
+  "In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick =A1+CAB-F2 and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de rij.",
+  "Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies =A1+CAB-F2 en druk eronder op Repair this device.",
 ]
-hints = ["The card lists the tripped relay. Its row has a Repair button."]
-hints_nl = ["De kaart toont het uitgeschakelde relais. Zijn rij heeft een knop Repair."]
+hints = ["The tripped relay is the overload relay of the pump motor."]
+hints_nl = ["Het uitgeschakelde relais is het overstroomrelais van de pompmotor."]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 

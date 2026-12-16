@@ -508,7 +508,8 @@ impl LiveView {
 
 /// The symbols that switch together with `symbol`: the ones drawn for the
 /// same device from the same library symbol (the three single-pole halves of
-/// a breaker, joined by its mechanical link), `symbol` itself first.
+/// a breaker, joined by its mechanical link), and the contact blocks of a
+/// hand-operated device drawn as plain contacts, `symbol` itself first.
 pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
     let Some(this) = project.symbol(symbol) else {
         return vec![symbol];
@@ -519,7 +520,16 @@ pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
             project
                 .symbols_of_device(device)
                 .into_iter()
-                .filter(|s| s.id != symbol && s.symbol == this.symbol && !s.pass_through.is_empty())
+                .filter(|s| {
+                    s.id != symbol
+                        && !s.pass_through.is_empty()
+                        && (s.symbol == this.symbol
+                            // A push button drawn with one more contact block elsewhere (the stop
+                            // button in two coil rungs) is still one button: its contact blocks
+                            // are drawn as plain contacts and move with it.
+                            || (this.symbol.0.contains("/operators/")
+                                && s.symbol.0.contains("/contacts/")))
+                })
                 .map(|s| s.id),
         );
     }
@@ -2276,6 +2286,23 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+
+    #[test]
+    fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
+        let mut doc = novo_core::Document::default();
+        crate::app::example::door::build_door_example(&mut doc).unwrap();
+        let project = doc.project();
+        let stop: Vec<_> = project
+            .symbols()
+            .filter(|s| s.device().is_some() && symbol_name(project, s.id).ends_with("-S3"))
+            .map(|s| s.id)
+            .collect();
+        assert!(stop.len() >= 2, "the roller door draws -S3 in two rungs");
+        let group = together(project, stop[0]);
+        for id in &stop {
+            assert!(group.contains(id), "every drawing of -S3 moves together");
+        }
+    }
 
     #[test]
     fn the_status_line_names_only_what_the_page_has() {

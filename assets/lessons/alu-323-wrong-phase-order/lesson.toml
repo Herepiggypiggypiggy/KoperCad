@@ -153,10 +153,10 @@ id = "inputs"
 title = "What the program checks"
 title_nl = "Wat het programma controleert"
 text = """
-The Electrical inputs window has a box, **Wrong phase sequence is a risk**. State yes after your risk assessment and the standards check wants a phase sequence monitor drawn.
+The Electrical inputs window has a box, Wrong phase sequence is a risk. State yes after your risk assessment and the standards check wants a phase sequence monitor drawn.
 """
 text_nl = """
-Het venster Electrical inputs heeft een vak **Wrong phase sequence is a risk**. Zeg ja na je risicobeoordeling en de normencontrole wil een getekende fasevolgordebewaking.
+Het venster Electrical inputs heeft een vak Wrong phase sequence is a risk. Zeg ja na je risicobeoordeling en de normencontrole wil een getekende fasevolgordebewaking.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the box in the Machine group and set it to yes."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek het vak in de groep Machine en zet het op ja."]

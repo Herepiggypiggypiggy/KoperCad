@@ -157,26 +157,26 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on each fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij elke fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device. De las zit op drie polen, dus herhaal dit tot de kaart niets meer toont.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. The weld sits on three poles, so there are three rows, or use Repair everything.",
+  "The weld sits on three poles of the same contactor: name it once for each pole.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. De las zit op drie polen, dus er zijn drie rijen, of gebruik Repair everything.",
+  "De las zit op drie polen van dezelfde contactor: noem hem voor elke pool een keer.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
@@ -196,7 +196,6 @@ how_nl = ["Open de pagina Control: up, down, stop.", "Houd het label van de stop
 hints = ["Hold the badge of -S3 for a moment: stop breaks the hold circuit of both contactors."]
 hints_nl = ["Houd het label van -S3 even ingedrukt: stop verbreekt het houdcircuit van beide contactoren."]
 expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-K1" } } ] }
-manual = "-S3 is drawn twice, once in each coil rung, and the replay presses the first drawing only; the Hold to press button of the Live card presses the whole device (needs a real-input walk)"
 solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S3" } } ]
 
 [[step]]

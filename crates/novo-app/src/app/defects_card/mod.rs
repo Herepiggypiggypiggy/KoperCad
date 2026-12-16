@@ -102,7 +102,7 @@ impl DefectsLive {
         let id = novo_sim::inject::device_by_text(project, text).ok()?;
         self.set.defects().iter().find(|x| {
             self.is_masked(x)
-                && x.device()
+                && x.sits_on_device()
                     .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
                     == Some(id)
         })

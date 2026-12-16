@@ -132,22 +132,22 @@ id = "drop"
 title = "Let the fault come in"
 title_nl = "Laat de fout binnenkomen"
 text = """
-**Goal:** put the fault in while the pump runs. In the injector choose **Contact stuck open**, pick the device **-K1**, its pin **13** (the holding contact) and press **Inject defect**.
+**Goal:** put the fault in while the pump runs. In the injector choose Contact stuck open, pick the device **-K1**, its pin **13** (the holding contact) and press Inject defect.
 
 The holding contact lets go, the coil loses its feed and the pump stops. That is the drop-out the operator described, now with a moment attached.
 """
 text_nl = """
-**Doel:** zet de fout erin terwijl de pomp draait. Kies in de injector **Contact stuck open**, kies het apparaat **-K1**, zijn pin **13** (het houdcontact) en druk op **Inject defect**.
+**Doel:** zet de fout erin terwijl de pomp draait. Kies in de injector Contact stuck open, kies het apparaat **-K1**, zijn pin **13** (het houdcontact) en druk op Inject defect.
 
 Het houdcontact laat los, de spoel verliest zijn voeding en de pomp stopt. Dat is de uitval die de bediener beschreef, nu met een moment eraan.
 """
 how = [
-  "In the Defects card choose the kind **Contact stuck open**.",
-  "Choose the device **-K1** and its pin **13**, then press **Inject defect**.",
+  "In the Defects card choose the kind Contact stuck open.",
+  "Choose the device **-K1** and its pin **13**, then press Inject defect.",
 ]
 how_nl = [
-  "Kies in de Defects-kaart het soort **Contact stuck open**.",
-  "Kies het apparaat **-K1** en zijn pin **13** en druk op **Inject defect**.",
+  "Kies in de Defects-kaart het soort Contact stuck open.",
+  "Kies het apparaat **-K1** en zijn pin **13** en druk op Inject defect.",
 ]
 hints = [
   "The defect has to be in the plant now: it is listed under In the plant now.",
@@ -170,8 +170,8 @@ text = """
 text_nl = """
 **Doel:** herstel het defect in de installatie, zodat de opname eindigt met een gezond schema. Een fout die komt en gaat heeft ook een gaan: de afspeling moet beide bevatten.
 """
-how = ["In the list In the plant now, press **Repair** next to the defect."]
-how_nl = ["Druk in de lijst In the plant now op **Repair** naast het defect."]
+how = ["In the list In the plant now, press Repair next to the defect."]
+how_nl = ["Druk in de lijst In the plant now op Repair naast het defect."]
 hints = ["The list In the plant now shows each defect with its own Repair button."]
 hints_nl = ["De lijst In the plant now toont elk defect met een eigen knop Repair."]
 expect = { faults_left = 0 }

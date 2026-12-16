@@ -109,8 +109,8 @@ text = """
 text_nl = """
 **Doel:** selecteer het apparaat waar de spanning stopt op weg naar de spoel.
 """
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the tag text beside the device in the drawing to select it. The round badge on the device would switch it in the live view instead."]
+how_nl = ["Klik op de tag naast het apparaat in de tekening om het te selecteren. De ronde badge op het apparaat schakelt het in de live weergave juist om."]
 hints = [
   "Follow the live voltage from the supply along the coil circuit until it is gone. The last part that still has it is just before the break.",
   "In the circuit to the coil sit the stop button, the start button, the overload contact and the coil itself. Only one of them is a protective device.",
@@ -129,26 +129,26 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault you found. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault you found. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout die je vond. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout die je vond. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button.",
+  "If no fault sits on the device you chose, the card says so: look again at what the circuit does.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair.",
+  "Zit er geen fout op het gekozen apparaat, dan zegt de kaart dat: kijk nog eens naar wat het schema doet.",
 ]
 expect = { not = { fault = "-F2" } }
 solve = [ { command = "sim.defects" }, { repair = "-F2" } ]
@@ -158,10 +158,10 @@ id = "retest"
 title = "Run the whole function again"
 title_nl = "Voer de hele functie opnieuw uit"
 text = """
-**Goal:** start the pump the way an operator does: press start, let go, and keep the contactor **-K1** pulled in.
+**Goal:** run the function the way an operator does: press start and watch the contactor **-K1**. It follows the button. Then let go and see what it does.
 """
 text_nl = """
-**Doel:** start de pomp zoals een bediener: druk op start, laat los en houd de contactor **-K1** aangetrokken.
+**Doel:** voer de functie uit zoals een bediener: druk op start en kijk naar de contactor **-K1**. Hij volgt de knop. Laat daarna los en kijk wat hij doet.
 """
 how = ["Open the Control circuit page.", "Press and hold the badge on the start button, then let go."]
 how_nl = ["Open de pagina Control circuit.", "Houd het label van de startknop ingedrukt en laat dan los."]
@@ -174,8 +174,8 @@ hints_nl = [
   "Een contact van de contactor zelf staat parallel aan de startknop en voedt de spoel na het loslaten.",
 ]
 plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "13" } ]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { repair = "-K1" }, { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "find-again"
@@ -212,10 +212,10 @@ text = """
 text_nl = """
 **Doel:** herstel hem. Daarna moet de Defects-kaart niets meer tonen.
 """
-how = ["Press Repair on the fault in the Defects card."]
-how_nl = ["Druk op Repair bij de fout in de Defects-kaart."]
-hints = ["Each row of the card has a Repair button."]
-hints_nl = ["Elke rij van de kaart heeft een knop Repair."]
+how = ["In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it."]
+how_nl = ["Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device."]
+hints = ["The device is the one you selected in the previous step."]
+hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap selecteerde."]
 expect = { faults_left = 0 }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
