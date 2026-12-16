@@ -48,6 +48,10 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
+    "cogs_examples_added",
+    "cog_imported",
+    "addon_installed",
+    "macro_parameters_saved",
     "wheel_opened",
     "proposal_next",
     "proposal_accept",
@@ -283,6 +287,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "cogs.import",
+    "cogs.add_examples",
     "standards.iec60204",
     "standards.nfpa79",
     "standards.ul508a",
