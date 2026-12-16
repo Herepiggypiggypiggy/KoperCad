@@ -124,7 +124,7 @@ jobs:
   # shards by nextest (round robin over the sorted test list, so a new test is in exactly one
   # shard). Each shard builds the workspace (about 7 minutes on 4 cores) and runs a third of the
   # tests (about 4.5 minutes instead of 14). The repository is public, so extra runners cost
-  # no allowance. `test (workspace)` below is the one result to look at.
+  # no allowance. the `test (workspace N/3)` shards are the result to look at.
   test:
     name: test (workspace ${{ matrix.shard }}/3)
     if: github.event_name != 'schedule'
@@ -161,18 +161,6 @@ jobs:
       - run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
       - if: matrix.shard == 1
         run: cargo test --workspace --exclude novo-cfd --doc
-
-  # The name the merge leads and branch protection know: green when every shard passed.
-  test-all:
-    name: test (workspace)
-    needs: test
-    if: always() && github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: |
-          echo "workspace test shards: ${{ needs.test.result }}"
-          [ "${{ needs.test.result }}" = success ]
 
   # novo-cfd holds the physics validation runs (minutes each). Four shards by test binary (the two slowest tests, 7 and 10 minutes, get one each): the
   # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
@@ -274,23 +262,6 @@ jobs:
           name: crane-kit-addon
           path: target/addons/crane-kit-*.kcaddon
           retention-days: 14
-
-  # One required check for branch protection and the merge leads: green only
-  # when lint and every test shard passed.
-  linux:
-    name: ubuntu-latest
-    if: always() && github.event_name != 'schedule'
-    needs: [lint, test, changes, test-cfd, controllers-addon, crane-kit-addon]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: |
-          echo "lint: ${{ needs.lint.result }}, test: ${{ needs.test.result }}, changes: ${{ needs.changes.result }}, cfd: ${{ needs.test-cfd.result }}, controllers add-on: ${{ needs.controllers-addon.result }}, crane kit add-on: ${{ needs.crane-kit-addon.result }}"
-          [ "${{ needs.lint.result }}" = success ] && [ "${{ needs.test.result }}" = success ] \
-            && [ "${{ needs.changes.result }}" = success ] \
-            && { [ "${{ needs.test-cfd.result }}" = success ] || [ "${{ needs.test-cfd.result }}" = skipped ]; } \
-            && { [ "${{ needs.controllers-addon.result }}" = success ] || [ "${{ needs.controllers-addon.result }}" = skipped ]; } \
-            && { [ "${{ needs.crane-kit-addon.result }}" = success ] || [ "${{ needs.crane-kit-addon.result }}" = skipped ]; }
 
   # Decides whether the Windows job runs. Pull requests never get one.
   gate:
