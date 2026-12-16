@@ -146,18 +146,20 @@ id = "waive"
 title = "Waive it and name the measure"
 title_nl = "Negeer hem en noem de maatregel"
 text = """
-The cores of a bought cable keep their colours. What compensates is identification by another route: every wire in this drawing carries its wire number. Say so in the reason.
+The cores of a bought cable keep their colours. What compensates is identification by another route: every wire in this drawing carries its wire number. Say so in the reason, and name the measure in its own field.
 """
 text_nl = """
-De aders van een gekochte kabel houden hun kleuren. Wat compenseert is herkenning langs een andere weg: elke draad in deze tekening draagt zijn draadnummer. Zeg dat in de reden.
+De aders van een gekochte kabel houden hun kleuren. Wat compenseert is herkenning langs een andere weg: elke draad in deze tekening draagt zijn draadnummer. Zeg dat in de reden en noem de maatregel in het eigen veld.
 """
 how = [
   "Right-click the finding about power net L2 and choose the menu entry that waives it with a reason.",
-  "Type **Cable core colour fixed; wires identified by wire number** and press {ui:issues.waive}.",
+  "Type **Cable core colour fixed** in {ui:issues.waive_reason} and **Every wire carries its wire number** in {ui:issues.waive_measure}.",
+  "Press {ui:issues.waive}.",
 ]
 how_nl = [
   "Klik met de rechtermuisknop op de bevinding over vermogensnet L2 en kies de menuoptie die hem met een reden negeert.",
-  "Typ **Cable core colour fixed; wires identified by wire number** en druk op {ui:issues.waive}.",
+  "Typ **Cable core colour fixed** in {ui:issues.waive_reason} en **Every wire carries its wire number** in {ui:issues.waive_measure}.",
+  "Druk op {ui:issues.waive}.",
 ]
 hints = [
   "The finding sits in the {ui:issues.list}. Use the right mouse button on its row, not the left.",
@@ -170,7 +172,9 @@ expect = { signal = "problem_waived" }
 solve = [
   { list_row = { list = "issues.list", row = "power net L2 is brown", right = true, choose = "Waive with a reason…" } },
   { ui_click = "issues.waive_reason" },
-  { type_text = "Cable core colour fixed; wires identified by wire number" },
+  { type_text = "Cable core colour fixed" },
+  { ui_click = "issues.waive_measure" },
+  { type_text = "Every wire carries its wire number" },
   { ui_click = "issues.waive" },
 ]
 
