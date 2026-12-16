@@ -1,6 +1,6 @@
 # Terminals and strips: roadmap
 
-Owner: thread "Terminals and strips" (Tadjiro's list, points 15, 24, 25, 26).
+Owner: thread "Terminals and strips" (the owner's list, points 15, 24, 25, 26).
 
 Done in PR 1: multi-pole drag (15), connect terminals (24), one-ended standard terminal (25), strip naming by adjacency and Up / Ctrl+Up (26).
 

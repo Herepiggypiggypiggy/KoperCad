@@ -1,0 +1,96 @@
+@title KOP-406 lesson 4 with the revision issued by real typing: palette, What changed text, Issue A; the revision list carries the limits
+@area Learn
+# Copy of the generated walk 4463 (regenerate that one with `kopercad-cli lesson qa`): the generated walk presses "Do it for me" on the issue step because it cannot type into the What changed box; this one does it by real input.
+key ctrl+k
+wait 4
+text "Write the limits into the documents"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A limit that stays in your head helps nobody"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 customer
+expect "Is the cabinet heat validated?"
+shot 02-customer-card
+click_text "It is a model that is not validated against a measured cabinet; benchmarks cover the flow core"
+wait 8
+wait 12
+shot 02-customer-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 safety
+expect "Open Safety functions"
+shot 03-safety-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-safety-after
+check_layout
+note step 4 safety-read
+expect "Find the safety limit"
+shot 04-safety-read-card
+wait 12
+shot 04-safety-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 emc
+expect "Open the EMC check"
+shot 05-emc-card
+key ctrl+k
+wait 4
+text "EMC check"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-emc-after
+check_layout
+note step 6 emc-read
+expect "Find what the EMC check does not check"
+shot 06-emc-read-card
+wait 12
+shot 06-emc-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 issue
+expect "Issue a revision that carries the limits"
+shot 07-issue-card
+key ctrl+k
+wait 4
+text Issue revision
+wait 4
+key Enter
+wait 10
+expect "Issue revision A"
+text Heat: model, not validated against a measurement. PL: calculation aid. EMC: estimate.
+wait 3
+expect "Heat: model, not validated against a measurement."
+shot 05-issue-typed
+click_text "Issue A" Button
+wait 25
+expect "Issued revision A"
+shot 07-issue-after
+check_layout
+note step 8 done
+expect "Numbers that carry their limits"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

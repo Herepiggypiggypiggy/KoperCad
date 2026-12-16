@@ -1,6 +1,6 @@
 @title Live potentials card: compact on the right, details folded away
 @area Live
-# Tadjiro 2026-12-14: the card showed status sentences, "Operate", device tags, a nets legend,
+# The owner 2026-12-14: the card showed status sentences, "Operate", device tags, a nets legend,
 # Why? and the value readouts all at once. Now it opens compact at the right edge, with the
 # operate buttons and a one-line state; the rest sits behind a Details fold.
 open_starter_example

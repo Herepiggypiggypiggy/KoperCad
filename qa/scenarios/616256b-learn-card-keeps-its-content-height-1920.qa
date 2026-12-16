@@ -1,0 +1,19 @@
+@title Learn card keeps the height its content needs next to Live in a short window (1920)
+@area Learn
+@sizes 1920x1080
+# Laptop walks (AC-23, alu-320 step 5, Tin walks): the pinned card kept only 60 % of a short strip, so with another pane beside it the last lines and answer options were cut. The pinned card also reserves what its content needs (up to 75 % of the strip): the scene dump says `fits`, never `CUT`.
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+resize 1920 700
+wait 15
+shot 01-card-beside-live
+check_layout
+expect_scene "pinned ok fits"
+expect_scene_not "CUT"
+expect "Restart lesson"
