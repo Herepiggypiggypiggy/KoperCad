@@ -5,7 +5,7 @@ name: Express lane
 # by running this workflow by hand with the pull request number.
 #
 # It does NOT replace the required CI: it runs the platform-neutral Rust checks on the GNU
-# toolchain (fmt, clippy, workspace tests without novo-cfd and novo-py, which does not link on GNU; lesson checks). No QA gate, no novo-cfd
+# toolchain (fmt, clippy, workspace tests without novo-cfd; lesson checks). No QA gate, no novo-cfd
 # physics runs, no Microsoft-compiler (MSVC) Windows build, no Linux build.
 #
 # Safety (public repository): the job only runs for a pull request whose head is in this
@@ -59,15 +59,25 @@ jobs:
         with:
           ref: ${{ env.head }}
           fetch-depth: 2
-      - run: cargo fmt --all --check
+      # Same check as scripts/fmt.sh --check, in batches: `cargo fmt --all` makes a command line
+      # too long for Windows (os error 206) with the runner's folder paths.
+      - name: formatting
+        shell: pwsh
+        run: |
+          $files = git ls-files '*.rs' | Where-Object { $_ -ne 'crates/novo-theme/src/drawn/set.rs' }
+          for ($i = 0; $i -lt $files.Count; $i += 50) {
+            $end = [Math]::Min($i + 49, $files.Count - 1)
+            rustfmt --edition 2024 --check $files[$i..$end]
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: tests (workspace without novo-cfd and novo-py)
+      - name: tests (workspace without novo-cfd)
         shell: pwsh
         run: |
           if (Get-Command cargo-nextest -ErrorAction SilentlyContinue) {
-            cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --exclude novo-py --no-fail-fast
+            cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast
           } else {
-            cargo test --workspace --exclude novo-cfd --exclude novo-py --no-fail-fast
+            cargo test --workspace --exclude novo-cfd --no-fail-fast
           }
           exit $LASTEXITCODE
       - name: lesson checks
