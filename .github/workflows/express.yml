@@ -75,7 +75,7 @@ jobs:
         shell: pwsh
         run: |
           if (Get-Command cargo-nextest -ErrorAction SilentlyContinue) {
-            cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast
+            cargo nextest run --profile express --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast
           } else {
             cargo test --workspace --exclude novo-cfd --no-fail-fast
           }
@@ -85,5 +85,4 @@ jobs:
         run: |
           cargo run -q -p novo-cli -- lesson lint --warnings
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo test -p novo-app --lib every_shipped_lesson
           exit $LASTEXITCODE
