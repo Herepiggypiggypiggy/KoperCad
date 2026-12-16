@@ -36,6 +36,25 @@ kop408-spares-and-obsolescence = ["crates/novo-app/src/app/lesson/claims_kop408_
 kop408-retrofit = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_retrofit_lesson_quotes_a_relay_range_no_check_compares"]
 
 
+kop407-read-for-intent = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_insulation_method_rule_stays_open_until_a_method_is_stated",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
+kop407-justified-deviation = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_brown_and_grey_wires_are_cores_of_cables",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
+kop407-compensating-measures = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_risk_assessment_names_its_measure_kinds_in_the_order_the_lesson_gives",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_brown_and_grey_wires_are_cores_of_cables",
+]
+kop407-record-the-rationale = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::a_waived_finding_reaches_the_report_with_its_reason",
+]
+
 # ALU-318 and ALU-321 (Aluminium lanes), crates/novo-examples/tests/alu_lessons_claims.rs
 alu-318-site-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
 alu-318-device-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]

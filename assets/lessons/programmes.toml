@@ -348,6 +348,7 @@ code = "KOP-407"
 lane = 2
 title = "Standards judgement"
 title_nl = "Normen beoordelen"
+path = "kop-407"
 
 [[programme.course]]
 code = "KOP-408"

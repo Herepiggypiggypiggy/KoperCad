@@ -1,0 +1,39 @@
+@title At 1920: crane kit handover documents: after the configurator, Ctrl+K "Crane handover" writes the data sheet, checklist and class table
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# K16 (docs/design/crane-kit.md, section 4 Reports): the kit's handover wizard feeds generate.crane_handover, which
+# reads the answers the configurator kept (crane.config.*) and shows the data sheet, the test and inspection
+# checklist and the class table. Fails on main, which has no such wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Overhead crane (configurator)
+wait 8
+key Enter
+wait 12
+click_text "Create and size"
+wait 40
+expect "Crane sizing"
+click 1905 72
+wait 6
+key ctrl+k
+wait 6
+text Crane handover
+wait 8
+expect "Crane handover: Handover documents"
+shot ctrl-k-row
+key Enter
+wait 12
+expect "Test and inspection checklist"
+shot form
+check_layout
+click_text "Write the documents"
+wait 20
+expect "Crane data sheet"
+expect "Test and inspection checklist"
+expect "Crane group table"
+shot report
+check_layout

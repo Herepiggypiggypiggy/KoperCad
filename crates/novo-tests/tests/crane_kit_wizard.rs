@@ -146,3 +146,28 @@ fn the_crane_safety_set_is_accepted_and_every_function_has_words_and_three_block
         assert!(set.functions.iter().any(|f| f.function.name == name));
     }
 }
+
+#[test]
+fn the_handover_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/crane-handover.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.crane_handover");
+    let spec = generator(&w.generator).unwrap();
+    assert!(!spec.opens_project);
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(&kit("templates/crane-handover.template.toml"), GENERATORS).unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("crane-handover"));
+    assert_eq!(t.verb, "Crane handover");
+    let answers: Answers = w
+        .fields
+        .iter()
+        .map(|f| (f.id.clone(), f.default.clone().unwrap_or(Value::Null)))
+        .collect();
+    let params = w.params(&answers, GENERATORS).unwrap();
+    assert_eq!(params["document"], json!("all"));
+}
