@@ -96,11 +96,11 @@ wait 12
 note step 10 bank-check
 expect "Check the bank in KoperCAD"
 shot 10-bank-check-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 10-bank-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "What you can do now"
 shot 11-done-card

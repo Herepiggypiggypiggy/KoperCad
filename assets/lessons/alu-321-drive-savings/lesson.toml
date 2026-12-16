@@ -1,0 +1,137 @@
+# ALU-321 lesson 3. The cube law is physics for a pump that only fights pipe friction; the lesson says where it stops being true.
+format = 1
+id = "alu-321-drive-savings"
+version = 1
+status = "early"
+title = "What a drive saves on a pump"
+title_nl = "Wat een frequentieregelaar bespaart op een pomp"
+summary = "Use the cube law to see what slowing a pump saves, with the pump-station drives as the example, and why a real saving is smaller."
+summary_nl = "Gebruik de derdemachtswet om te zien wat een pomp langzamer laten draaien bespaart, met de regelaars van het pompstation als voorbeeld, en waarom een echte besparing kleiner is."
+track = "outputs"
+order = 3212
+level = "advanced"
+minutes = 8
+topics = ["energy", "drive", "pump", "affinity"]
+needs = ["alu-321-load-profile"]
+next = ["alu-321-power-factor"]
+project = "@example:pump-station"
+page = "Pump drives"
+
+[[step]]
+id = "law"
+title = "Flow follows speed, power follows speed cubed"
+title_nl = "Debiet volgt het toerental, vermogen volgt het toerental tot de derde"
+text = """
+For a pump that only moves water against pipe friction, flow is proportional to speed and shaft power to speed cubed.
+Slow it a little and the power falls a lot. This is physics, not a rule of the program, and it holds exactly only for that kind of load.
+"""
+text_nl = """
+Voor een pomp die water alleen tegen leidingwrijving verplaatst is het debiet evenredig met het toerental en het asvermogen met het toerental tot de derde.
+Een beetje langzamer en het vermogen daalt veel. Dit is natuurkunde, geen regel van het programma, en het geldt exact alleen voor zo'n belasting.
+"""
+
+[[step]]
+id = "eighty"
+title = "Predict the power at 80 % speed"
+title_nl = "Voorspel het vermogen bij 80 % toerental"
+text = "Run pump -M1 at 80 % of its speed, so at 80 % of its flow. Compared with full speed, what share of the shaft power does it need?"
+text_nl = "Laat pomp -M1 op 80 % van zijn toerental draaien, dus op 80 % van zijn debiet. Welk deel van het asvermogen heeft hij dan nodig, vergeleken met vol toerental?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "80 %",
+  "64 %",
+  "51 %",
+  "40 %",
+]
+options_nl = [
+  "80 %",
+  "64 %",
+  "51 %",
+  "40 %",
+]
+answer = 2
+why = "0.8 times 0.8 times 0.8 is 0.512. Giving up a fifth of the flow gives back almost half of the shaft power."
+why_nl = "0,8 maal 0,8 maal 0,8 is 0,512. Een vijfde van het debiet opgeven geeft bijna de helft van het asvermogen terug."
+
+[[step]]
+id = "half"
+title = "Predict the power at half speed"
+title_nl = "Voorspel het vermogen bij half toerental"
+text = "At half speed and half flow, what share of the full shaft power is needed?"
+text_nl = "Welk deel van het volle asvermogen is nodig bij half toerental en half debiet?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "50 %",
+  "25 %",
+  "12.5 %",
+  "6 %",
+]
+options_nl = [
+  "50 %",
+  "25 %",
+  "12,5 %",
+  "6 %",
+]
+answer = 2
+why = "Half cubed is one eighth, 12.5 %. For -M1 that is 0.275 kW of shaft power instead of 2.2 kW."
+why_nl = "De helft tot de derde is een achtste, 12,5 %. Voor -M1 is dat 0,275 kW asvermogen in plaats van 2,2 kW."
+
+[[step]]
+id = "select-drive"
+title = "Find the drive that makes it possible"
+title_nl = "Zoek de regelaar die het mogelijk maakt"
+text = "Each pump has its own frequency drive. It changes the speed by changing the frequency to the motor. Select the drive of pump 1."
+text_nl = "Elke pomp heeft zijn eigen frequentieregelaar. Hij verandert het toerental door de frequentie naar de motor te veranderen. Selecteer de regelaar van pomp 1."
+how = [
+  "Click the drive -U1 between the contactor and the motor. It is the box with the frequency converter symbol.",
+]
+how_nl = [
+  "Klik op de regelaar -U1 tussen de contactor en de motor. Het is het blok met het symbool van een frequentieomvormer.",
+]
+point = { at = { device = "-U1" } }
+expect = { selected = "-U1" }
+solve = [ { select = "-U1" } ]
+
+[[step]]
+id = "real"
+title = "Why the real saving is smaller"
+title_nl = "Waarom de echte besparing kleiner is"
+text = """
+The cube law is the best case. A pump that lifts water to a fixed height saves less, because that work does not fall with speed. The drive loses some power itself and heats the cabinet, and a motor is less efficient at part load.
+Count the saving with the pump curve of the real system, not with the cube law alone.
+"""
+text_nl = """
+De derdemachtswet is het gunstigste geval. Een pomp die water tot een vaste hoogte opvoert bespaart minder, want dat werk daalt niet met het toerental. De regelaar verliest zelf vermogen en verwarmt de kast, en een motor is minder zuinig op deellast.
+Reken de besparing met de pompkromme van het echte systeem, niet met alleen de derdemachtswet.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can estimate the best-case saving of slowing a pump and name the three reasons a real one is smaller: static height, drive losses and motor efficiency at part load.
+The program draws the drive and checks it fits the motor, but it does not yet compare a throttled and a speed-controlled pump; that is specified for the app lane. Next: the current you pay for twice.
+"""
+text_nl = """
+Je kunt de gunstigste besparing van een pomp langzamer laten draaien schatten en de drie redenen noemen waarom een echte kleiner is: statische hoogte, regelaarverliezen en motorrendement op deellast.
+Het programma tekent de regelaar en controleert of hij bij de motor past, maar vergelijkt nog niet een gesmoorde en een toerengeregelde pomp; dat is gespecificeerd voor de app-lane. Hierna: de stroom die je twee keer betaalt.
+"""
