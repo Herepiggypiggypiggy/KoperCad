@@ -204,14 +204,6 @@ summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags
 lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
 
 [[path]]
-id = "alu-304"
-title = "ALU-304 Validation and documentation"
-title_nl = "ALU-304 Validatie en documentatie"
-summary = "Prove a safety function on the machine: read the validation plan, rehearse it on the drawing, make a fault by hand, record honest results and export the documents."
-summary_nl = "Bewijs een veiligheidsfunctie op de machine: lees het validatieplan, repeteer het op de tekening, maak een fout met de hand, leg eerlijke resultaten vast en exporteer de documenten."
-lessons = ["alu-304-test-plan", "alu-304-pretest", "alu-304-inject-by-hand", "alu-304-record", "alu-304-sheets-and-pack"]
-
-[[path]]
 id = "tin-capstone"
 title = "Tin: capstone and self-checks"
 title_nl = "Tin: eindopdracht en zelftoetsen"

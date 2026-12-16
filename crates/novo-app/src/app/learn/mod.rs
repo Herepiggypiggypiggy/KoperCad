@@ -1363,20 +1363,6 @@ impl NovoApp {
             .into_iter()
             .find(|id| ids.contains(id))
         });
-        // The validation plan sits below the fold of the Safety functions window.
-        if let Some(win) = self.wb.engineering.safety.as_mut() {
-            win.bound.validation.reveal = target.ui.as_ref().and_then(|ui| {
-                let ids = ui.ids();
-                [
-                    "safety.run_pretests",
-                    "safety.export_validation",
-                    "safety.validation_plan",
-                    "safety.doc_pack",
-                ]
-                .into_iter()
-                .find(|id| ids.contains(id))
-            });
-        }
         self.emc.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
             ids.contains(&"emc.check.preview")

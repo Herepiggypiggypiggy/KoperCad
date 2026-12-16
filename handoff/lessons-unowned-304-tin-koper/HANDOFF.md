@@ -1,12 +1,6 @@
-# Handoff: ALU-304, Tin capstone and self-checks, Koper thesis and self-check
-Branch claude/project-thread-f3lpl1. Files: assets/lessons/alu-304-{test-plan,pretest,inject-by-hand,record,sheets-and-pack}, tin-capstone, tin-selfcheck-faults, tin-selfcheck-protection, koper-thesis, koper-selfcheck; paths.toml (alu-304, tin-capstone, koper-thesis), programmes.toml (ALU-304 path, tin and koper capstone/selfcheck); claims.toml; baseline.txt.
-Tests: crates/novo-examples/tests/alu304_claims.rs (plan has six tests, verdicts, outdated status); crates/novo-app/src/app/lesson/claims_tin_graded_tests.rs (each graded lesson can be finished on its example: roller-door, motor-control-centre; open gates before, met after).
-Walks: 4350-4354 (ALU-304), 29700-29702 (Tin graded, stop at graded steps by design), 4516-4517 (Koper graded). No norm text is quoted anywhere.
-Facts:
-- The starter's illustrative Stop function is category 1 with one channel: its plan has six tests (trigger, response, four faults); the three that lose the function are "LostAllowed" in the pre-test, none is red.
-- inject-by-hand plants the three power contacts of -K1 (`contact_welded` pins 1, 3, 5), not the `safety_test` plant: the plan's weld test welds the auxiliary contacts too (mirror), so with live on the seal-in contact pulls the coil in at once and the motor runs before anyone presses start.
-- Check `validation = { function, test, outcome, at_least }` reads `safety.validation` (README "Validation records"). The result buttons of one test have no anchor, so recording steps are `manual`.
-- The validation plan sits below the fold of the Safety functions window at 1366: learn/mod.rs sets `win.bound.validation.reveal` from the step's `point`, validation_ui.rs scrolls to it once. Without it a replay click on `safety.validation_plan` misses.
-- motor-control-centre is not finishable by generic inputs alone: three motor protectors (-Q1..-Q3) need `rated_current_a` and the 0.75 mm2 compressor feeder needs a thicker cable. The tests set both; the lessons do not tell.
-- Gate states at the start: roller-door and motor-control-centre have cabinet, heat and checks met, safety and calcs open; those steps use `pause`.
-Traps: cloud disk (use CARGO_TARGET_DIR=/tmp/kc-target, CARGO_INCREMENTAL=0); `lesson qa` lists graded and manual steps as not by real input; qa.sh needs `apt-get update` first for openbox and mesa-vulkan-drivers.
+# Handoff: unowned lessons (Tin capstone, Koper thesis)
+Written: tin-selfcheck-faults, tin-selfcheck-protection, tin-capstone (paths tin-capstone), koper-selfcheck, koper-thesis (path koper-thesis), all graded by engine gates, EN and NL. ALU-304 is not here: PR 2953 owns it.
+Walks (real input, each ends on Done): QA 29700-29702, 4516, 4517 (hand-written; the generated ones stop at graded steps).
+Traps: a design review opens a flawed project, so a checks gate after a review is unreachable (koper-selfcheck puts checks first; koper-thesis handover reads the review only). The Calculations window toggles with Ctrl+K, so reopen it only after Escape. MCC calcs need breaking capacity, curve and length per circuit.
+Tests: claims_tin_graded_tests.rs proves each lesson finishable on its example.
+Not written (standards not held): ALU-302 guard locking, two-hand, enabling, muting.

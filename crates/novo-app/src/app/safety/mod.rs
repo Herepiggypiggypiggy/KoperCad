@@ -306,12 +306,6 @@ in the documentation.",
                                 "Export documentation pack",
                                 &button,
                             );
-                            validation_ui::reveal_once(
-                                ui,
-                                win.bound.validation.reveal,
-                                "safety.doc_pack",
-                                &button,
-                            );
                         }
                         if button.clicked() {
                             doc_action = Some(i);

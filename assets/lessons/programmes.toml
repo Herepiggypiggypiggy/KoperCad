@@ -202,7 +202,7 @@ title_nl = "Aandrijvingen en veilige beweging"
 
 [[programme.course]]
 code = "ALU-304"
-path = "alu-304"
+lane = 1
 title = "Validation and documentation"
 title_nl = "Validatie en documentatie"
 
