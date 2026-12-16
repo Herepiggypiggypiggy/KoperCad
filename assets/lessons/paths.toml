@@ -148,6 +148,14 @@ summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsa
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
 
 [[path]]
+id = "tin-215"
+title = "TIN-215 Installation I"
+title_nl = "TIN-215 Installatie I"
+summary = "Choose and check the protection of a final circuit: the load, the breaker and the cable, and what the overload verdict says."
+summary_nl = "De beveiliging van een eindgroep kiezen en controleren: de belasting, de automaat en de kabel, en wat het oordeel over overbelasting zegt."
+lessons = ["circuit-protects-cable"]
+
+[[path]]
 id = "kop-404"
 title = "KOP-404 Whole-site design"
 title_nl = "KOP-404 Ontwerp van een hele fabriek"
