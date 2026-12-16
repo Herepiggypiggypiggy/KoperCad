@@ -21,6 +21,17 @@ try click_text "Do it for me"
 wait 30
 shot 04-press
 check_layout
+# Heat Auto runs the first solve and hides Cooler layout while it goes: stop it and untick Auto first.
+try click_text "Cancel"
+wait 4
+try click_text "Auto"
+wait 4
+try click_text "Quick"
+wait 2
+click_text "Simulate" Button
+wait_s 90
+shot 04b-quick-result
+check_layout
 click_text "Cooler layout" Button
 wait_s 120
 expect "Apply the moves"

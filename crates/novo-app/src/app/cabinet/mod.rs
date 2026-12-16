@@ -1537,16 +1537,23 @@ impl NovoApp {
                 if ui.button(format!("{}  Cancel   Esc", icons::X)).clicked() {
                     accept = Some(Ask::Cancel);
                 }
-                if let Some(plate) = plate_offer
-                    && ui
+                if let Some(plate) = plate_offer {
+                    let apply = ui
                         .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
                         .on_hover_text(
                             "Cancels this preview and sets a plate that holds every device",
-                        )
-                        .clicked()
-                    && let Some(s) = structure
-                {
-                    accept = Some(Ask::SetPlateSize(s, plate));
+                        );
+                    let apply = cabinet_bar::note(
+                        &mut anchors,
+                        "cabinet.plate_apply",
+                        "Apply plate",
+                        &apply,
+                    );
+                    if apply.clicked()
+                        && let Some(s) = structure
+                    {
+                        accept = Some(Ask::SetPlateSize(s, plate));
+                    }
                 }
                 // The preview's own count: the devices this plan leaves out.
                 if let Some(n) = (left > 0 && plate_offer.is_none()).then_some(left)
@@ -1576,15 +1583,23 @@ impl NovoApp {
                     current_plate.map_or(0.0, |c| c.height)
                 ),
             };
+            let banner_top = ui.cursor().top();
             novo_theme::widgets::banner(ui, novo_theme::widgets::Level::Warning, &text, |ui| {
-                if let Some(plate) = plate_offer
-                    && ui
+                if let Some(plate) = plate_offer {
+                    let apply = ui
                         .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
-                        .on_hover_text("Sets the plate of this panel to that size (one undo step)")
-                        .clicked()
-                    && let Some(s) = structure
-                {
-                    ask = Some(Ask::SetPlateSize(s, plate));
+                        .on_hover_text("Sets the plate of this panel to that size (one undo step)");
+                    let apply = cabinet_bar::note(
+                        &mut anchors,
+                        "cabinet.plate_apply",
+                        "Apply plate",
+                        &apply,
+                    );
+                    if apply.clicked()
+                        && let Some(s) = structure
+                    {
+                        ask = Some(Ask::SetPlateSize(s, plate));
+                    }
                 }
                 if plate_offer.is_none()
                     && let Some(n) = more_cabinet
@@ -1599,6 +1614,21 @@ impl NovoApp {
                     ask = Some(Ask::MoveToNewCabinet(s));
                 }
             });
+            let area = ui.min_rect();
+            let check = ui.interact(
+                egui::Rect::from_min_max(
+                    egui::pos2(area.left(), banner_top),
+                    egui::pos2(area.right(), ui.cursor().top()),
+                ),
+                egui::Id::new("plate_size_check"),
+                egui::Sense::hover(),
+            );
+            cabinet_bar::note(
+                &mut anchors,
+                "cabinet.plate_check",
+                "Plate size check",
+                &check,
+            );
         }
         if !has_plan && let Some((text, warn)) = self.cabinet.result.clone() {
             let level = if warn {

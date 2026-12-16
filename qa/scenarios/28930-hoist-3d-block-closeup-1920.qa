@@ -1,0 +1,69 @@
+@title Hoist in 3D: the Block button frames the hook block close up
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane simulation
+wait 6
+key Enter
+wait 60
+shot example-open
+expect "Overhead cran"
+key ctrl+k
+wait 3
+text Simulate hoist run
+wait 4
+key Enter
+wait 20
+click_text "Switch on Live"
+wait 30
+shot live-on
+click_text "Start"
+wait 40
+shot started
+mouse_down 1483 944
+wait 40
+mouse_up 1483 944
+wait 30
+shot reset-done
+click_text "Controller…"
+wait 30
+shot controller
+click_text "Pop out"
+wait 30
+shot popped
+click_text "Keyboard here"
+wait 20
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+click 1000 700
+wait 5
+key space
+wait 30
+shot main-on
+click 1585 147
+wait 5
+key ctrl+a
+text 2.2
+key Enter
+wait 30
+click 1585 147
+wait 5
+key ctrl+a
+text 2.2
+key Enter
+wait 30
+click_text "Block"
+wait 300
+wait 5
+shot block-closeup
+expect "Block"
+check_layout
