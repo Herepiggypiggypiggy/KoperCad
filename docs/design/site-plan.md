@@ -33,11 +33,11 @@ attach points snap together (product transfer edges, pipe flanges). Live length 
 Same rules as the cabinet duct router, one level up:
 
 1. Graph: tray and trench polylines are edges, machine attach points and area doors are nodes, snapped to the
-   nearest tray node within a tolerance. A link without a tray is routed straight in the area and flagged (SP-05).
+   nearest tray node within a tolerance. A link without a tray is routed straight in the area and flagged (SPLAN-05).
 2. Shortest path per link (Dijkstra on length), links routed in order of size (largest cross-section first), each
    adding its cross-section to every tray it uses.
 3. Cable length = routed length + 2 x slack (default 1.5 m per end, labelled planning value) + vertical rise at each end.
-4. Fill per tray = sum cross-sections / usable section. Over the limit (default 40 %, project setting) is SP-06.
+4. Fill per tray = sum cross-sections / usable section. Over the limit (default 40 %, project setting) is SPLAN-06.
 5. Separation: power and signal in one tray without a divider is reported through the existing EMC rules (EMC-xx
    findings are reused, not copied).
 
@@ -53,27 +53,27 @@ will not, info where a value is assumed. All safety rows are calculation aids an
 
 | Id | Severity | Finds |
 | --- | --- | --- |
-| SP-01 | error | Port pair that `site::connect` rejects (kind, direction, medium, level), with the reason |
-| SP-02 | warning | Port with no link where its descriptor says required |
-| SP-03 | error | Tag clash across machines (two kits generated one device or wire name) |
-| SP-04 | warning | Instances overlapping, or inside another's service clearance, or outside every area |
-| SP-05 | warning | Link not routable through a tray or trench |
-| SP-06 | warning | Tray or trench over its fill limit |
-| SP-07 | warning | Power and signal in one tray without divider (EMC reuse) |
-| SP-08 | warning | Aisle narrower than the minimum between two footprints (default 800 mm, planning value) |
-| SP-09 | warning | Crane pick or drop point outside every runway coverage band |
-| SP-10 | warning | Remote I/O node farther from its machine or the controller than the bus limit of its family |
-| SP-11 | info | Supply data missing, typical values used (decision 10: labelled estimate) |
+| SPLAN-01 | error | Port pair that `site::connect` rejects (kind, direction, medium, level), with the reason |
+| SPLAN-02 | warning | Port with no link where its descriptor says required |
+| SPLAN-03 | error | Tag clash across machines (two kits generated one device or wire name) |
+| SPLAN-04 | warning | Instances overlapping, or inside another's service clearance, or outside every area |
+| SPLAN-05 | warning | Link not routable through a tray or trench |
+| SPLAN-06 | warning | Tray or trench over its fill limit |
+| SPLAN-07 | warning | Power and signal in one tray without divider (EMC reuse) |
+| SPLAN-08 | warning | Aisle narrower than the minimum between two footprints (default 800 mm, planning value) |
+| SPLAN-09 | warning | Crane pick or drop point outside every runway coverage band |
+| SPLAN-10 | warning | Remote I/O node farther from its machine or the controller than the bus limit of its family |
+| SPLAN-11 | info | Supply data missing, typical values used (decision 10: labelled estimate) |
 
 ### 4.2 Interlocks and sequence
 
 | Id | Severity | Finds |
 | --- | --- | --- |
-| SI-01 | error | Cycle in the interlock graph (A permits B permits A) |
-| SI-02 | warning | `permit_run` port with no source, or source that cannot be reached by a stop |
-| SI-03 | warning | Start order that starts a machine before something it needs (downstream before upstream) |
-| SI-04 | warning | Stop in the wrong order (a feeder stopped before what it feeds) |
-| SI-05 | warning | Cause-and-effect row without a test, or test without a row |
+| SPLAN-21 | error | Cycle in the interlock graph (A permits B permits A) |
+| SPLAN-22 | warning | `permit_run` port with no source, or source that cannot be reached by a stop |
+| SPLAN-23 | warning | Start order that starts a machine before something it needs (downstream before upstream) |
+| SPLAN-24 | warning | Stop in the wrong order (a feeder stopped before what it feeds) |
+| SPLAN-25 | warning | Cause-and-effect row without a test, or test without a row |
 
 ### 4.3 Site-level safety (decision 9, "very complete")
 
@@ -82,20 +82,20 @@ check consistency across machines; the level of one function stays with the func
 
 | Id | Severity | Finds |
 | --- | --- | --- |
-| SS-01 | error | E-stop chain: a machine in a zone has no stop that reaches it, or a chain with no reset |
-| SS-02 | warning | E-stop zone boundary unclear: two zones share a machine, or a machine is in no zone |
-| SS-03 | error | Stop category matrix: machine A's stop must stop B (category stated) but B's category is lower than required |
-| SS-04 | error | Guard door without lock or interlock where the machine's stop time exceeds the access time (ISO 14119 basis, planning) |
-| SS-05 | warning | Guard locking: a locked guard with no unlock request path, or unlock allowed while a hazardous run-down is still going (needs stop time from the drive engine) |
-| SS-06 | warning | Light curtain or scanner: safe distance (ISO 13855, uses the core safe-distance engine) shorter than stop time times approach speed plus penetration |
-| SS-07 | warning | Muting: a muting sensor pair missing, or muting active while both channels are one sensor |
-| SS-08 | warning | Safe speed, STO or SS1 across machines: a drive declares STO but no source stops it, or SS1 delay shorter than the ramp |
-| SS-09 | warning | Safety function crosses a machine boundary on hard wiring where the two ends have different category or channel count |
-| SS-10 | warning | Safety PLC allocation: safety signals on a standard I/O card, or more safety inputs than the safety CPU takes |
-| SS-11 | warning | Reset: manual reset missing, reset reachable from inside the hazard zone, or one reset releasing several zones |
-| SS-12 | info | Safety function without validation record (links to the validation module) |
-| SS-13 | warning | Crane zone: a crane runway over an area another machine occupies without `crane_in_zone` interlock on that machine |
-| SS-14 | warning | Fire damper or ventilation permit missing where a process port requires it (kit-declared) |
+| SPLAN-31 | error | E-stop chain: a machine in a zone has no stop that reaches it, or a chain with no reset |
+| SPLAN-32 | warning | E-stop zone boundary unclear: two zones share a machine, or a machine is in no zone |
+| SPLAN-33 | error | Stop category matrix: machine A's stop must stop B (category stated) but B's category is lower than required |
+| SPLAN-34 | error | Guard door without lock or interlock where the machine's stop time exceeds the access time (ISO 14119 basis, planning) |
+| SPLAN-35 | warning | Guard locking: a locked guard with no unlock request path, or unlock allowed while a hazardous run-down is still going (needs stop time from the drive engine) |
+| SPLAN-36 | warning | Light curtain or scanner: safe distance (ISO 13855, uses the core safe-distance engine) shorter than stop time times approach speed plus penetration |
+| SPLAN-37 | warning | Muting: a muting sensor pair missing, or muting active while both channels are one sensor |
+| SPLAN-38 | warning | Safe speed, STO or SS1 across machines: a drive declares STO but no source stops it, or SS1 delay shorter than the ramp |
+| SPLAN-39 | warning | Safety function crosses a machine boundary on hard wiring where the two ends have different category or channel count |
+| SPLAN-310 | warning | Safety PLC allocation: safety signals on a standard I/O card, or more safety inputs than the safety CPU takes |
+| SPLAN-311 | warning | Reset: manual reset missing, reset reachable from inside the hazard zone, or one reset releasing several zones |
+| SPLAN-312 | info | Safety function without validation record (links to the validation module) |
+| SPLAN-313 | warning | Crane zone: a crane runway over an area another machine occupies without `crane_in_zone` interlock on that machine |
+| SPLAN-314 | warning | Fire damper or ventilation permit missing where a process port requires it (kit-declared) |
 
 Every SS finding links to the function and instances it concerns, so the safety documents (decision 9) can list them.
 
@@ -113,8 +113,8 @@ model says; they do not read the real plant. Not a certification, not a machiner
 ## 7. Build order
 
 1. Geometry and routing (`plan`), known cases: straight tray, branch, fill sum, detour around a blocked tray.
-2. Checks SP-01..11 and SI-01..05 with one failing and one passing project each.
-3. Checks SS-01..14 with hand-calculated cases.
+2. Checks SPLAN-01..11 and SPLAN-21..05 with one failing and one passing project each.
+3. Checks SPLAN-31..14 with hand-calculated cases.
 4. Page type in the app: drawing, drag, snap, link display, Check > Site checks list, captures at 1366x768 and 1920x1080.
 
 ## 8. Norm basis of the safety checks (project rule)
@@ -123,19 +123,24 @@ A check may only use values from norms we hold (`handoff/norms/` summaries or th
 
 | Check | Basis held | Status |
 | --- | --- | --- |
-| SS-01 E-stop chain | ISO 13850, IEC 60204-1 9.2.3.4.2, 10.7 | buildable |
-| SS-02 zones | ISO 13850 (own-words reading) | buildable, structural |
-| SS-03 stop category matrix | IEC 60204-1 stop categories 0/1/2 | buildable |
-| SS-04 guard without lock or interlock | ISO 14119 | norm not held: structural only (door has no interlock device), no access-time limit |
-| SS-05 guard locking and run-down | ISO 14119 | norm not held: placeholder |
-| SS-06 light curtain safe distance | ISO 13855 | norm not held: placeholder; core `novo-safety` distance code exists and its source must be confirmed before use |
-| SS-07 muting | ISO 13855 / IEC 62046 | norm not held: structural (two sensors, not one) only |
-| SS-08 STO, SS1, safe speed | IEC 61800-5-2 | norm not held: structural only; maker guide may back wording |
-| SS-09 hard-wired cross-boundary | ISO 13849-1 categories | buildable |
-| SS-10 safety PLC allocation | ISO 13849-1, IEC 62061 | buildable |
-| SS-11 reset | ISO 13850, IEC 60204-1 | buildable |
-| SS-12 validation record | ISO 13849-2 | buildable |
-| SS-13 crane zone | EN 12077-2 (held, NL 1998) | buildable, structural |
-| SS-14 fire damper permit | none | placeholder, kit-declared only |
+| SPLAN-31 E-stop chain | ISO 13850, IEC 60204-1 9.2.3.4.2, 10.7 | buildable |
+| SPLAN-32 zones | ISO 13850 (own-words reading) | buildable, structural |
+| SPLAN-33 stop category matrix | IEC 60204-1 stop categories 0/1/2 | buildable |
+| SPLAN-34 guard without lock or interlock | ISO 14119 | norm not held: structural only (door has no interlock device), no access-time limit |
+| SPLAN-35 guard locking and run-down | ISO 14119 | norm not held: placeholder |
+| SPLAN-36 light curtain safe distance | ISO 13855 | norm not held: placeholder; core `novo-safety` distance code exists and its source must be confirmed before use |
+| SPLAN-37 muting | ISO 13855 / IEC 62046 | norm not held: structural (two sensors, not one) only |
+| SPLAN-38 STO, SS1, safe speed | IEC 61800-5-2 | norm not held: structural only; maker guide may back wording |
+| SPLAN-39 hard-wired cross-boundary | ISO 13849-1 categories | buildable |
+| SPLAN-310 safety PLC allocation | ISO 13849-1, IEC 62061 | buildable |
+| SPLAN-311 reset | ISO 13850, IEC 60204-1 | buildable |
+| SPLAN-312 validation record | ISO 13849-2 | buildable |
+| SPLAN-313 crane zone | EN 12077-2 (held, NL 1998) | buildable, structural |
+| SPLAN-314 fire damper permit | none | placeholder, kit-declared only |
 
 Norms to ask the owner for: ISO 13855, ISO 14119, IEC 61800-5-2, ISO 12480-1 (and IEC 62046 for muting).
+
+## 9. Agreements with the data model thread (S3)
+
+- Codes: S3 owns `SITE-xx` and `SAF-xx`; this lane uses `SPLAN-xx` (plan 01-11, interlock 21-25, site safety 31-44, from SS-01..14 in order: `SS-nn` is `SPLAN-(30+nn)`). Findings are mapped to `novo-checks` problems on our side from `model::safety::Finding {code, severity, message}`; where a SAF rule already covers a row it is reused, not duplicated.
+- Trays, trenches and pipe corridors live in a second block `plan` under add-on id `novo-site`, with store-style load and edit helpers, not as properties on S3's records.
