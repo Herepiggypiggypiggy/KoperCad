@@ -346,6 +346,7 @@ code = "KOP-406"
 lane = 2
 title = "Honest numbers"
 title_nl = "Eerlijke getallen"
+path = "kop-406"
 
 [[programme.course]]
 code = "KOP-407"

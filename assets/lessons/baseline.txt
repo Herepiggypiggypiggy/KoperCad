@@ -65,6 +65,10 @@ kop404-decompose-into-cabinets early done done done done done missing done parti
 kop404-defend-the-split early done done partial done done missing done partial done
 kop404-site-brief early done done partial done done missing done partial done
 kop404-supply-and-space-limits early done done partial done done missing done partial done
+kop406-exact-or-estimate ready done done done done done missing done done n/a
+kop406-heat-and-cfd-limits ready done done done done done missing done done done
+kop406-validate-against-a-known-case ready done done done done done missing done done n/a
+kop406-write-the-limits-down ready done done done done done missing done done n/a
 kop407-compensating-measures ready done done done done done missing done done n/a
 kop407-justified-deviation ready done done done done done missing done done n/a
 kop407-read-for-intent ready done done done done done missing done done n/a
