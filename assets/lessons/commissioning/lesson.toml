@@ -5,7 +5,9 @@ version = 1
 # buttons Next open, Pass, Fail, N/A, Reset, Pass all N open, Fixed, Verified, Reopen, Won't fix, report
 # PDF and CSV). Since #604 the workspace opens from the switcher at the top and keeps the schematic
 # on screen read-only; since #600 Fail raises a punch item itself. Stays early until the commissioning anchors and signals below are registered.
-status = "ready"
+status = "retired"
+replaced_by = "alu-312-walk"
+retired_reason = "Rewritten as ALU-312 Walk a panel with the tick list; the screen words and the Test tab moved on."
 title = "Commission a panel with a tick list"
 title_nl = "Een kast in bedrijf stellen met een afvinklijst"
 summary = "Walk the commissioning checks, pass and fail them with a value, and keep a punch list until it is clear."

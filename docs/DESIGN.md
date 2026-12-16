@@ -764,8 +764,11 @@ the fast way for a mouse hand to put down the common parts. Holding Q
 (over 250 ms) opens the same wheel; a tap of Q stays the command surface
 in place mode. The wheel has two rings and no hidden level.
 
-- Inner ring, five sectors: **Terminal**, **Switch** (switches, buttons,
-  contacts), **Relay** (coils, contactors), **Breaker** (MCB, MPCB,
+- Inner ring, five sectors: **Terminal**, **Switch** (what a hand or a
+  machine operates: push buttons, E-stop, selector, key switch, limit
+  switches), **Relay** (coils, timers, contactors and their bare NO, NC
+  and changeover contacts; these live only here, a part is on one wedge
+  only), **Breaker** (MCB, MPCB,
   fuses) and **Points** (interruption points, potential feeds, ground and
   PE symbols). The centre is **Other…**, which opens the place surface
   for everything else. Wedges run from an inner radius of 38 px to an

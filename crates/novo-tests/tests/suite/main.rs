@@ -53,5 +53,6 @@ mod undo_across_save;
 mod walkthrough_fault_injection;
 mod walkthrough_machine_defects;
 mod walkthrough_winch;
+mod wire_geometry_3d;
 mod wire_overlap;
 mod xlsx_bounds;

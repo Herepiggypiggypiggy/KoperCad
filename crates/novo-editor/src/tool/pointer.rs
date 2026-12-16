@@ -13,8 +13,12 @@ impl Editor {
             Tool::Wire(_) => target_at(project, page, raw, tolerance),
             // A pin wins over the symbol body near it: dragging from it
             // connects (DESIGN.md §4).
-            Tool::Select => target_at(project, page, raw, tolerance)
-                .filter(|t| matches!(t, Target::Endpoint(Endpoint::Pin { .. }, _))),
+            Tool::Select => target_at(project, page, raw, tolerance).filter(|t| {
+                matches!(
+                    t,
+                    Target::Endpoint(Endpoint::Pin { .. } | Endpoint::Junction { .. }, _)
+                )
+            }),
             _ => None,
         };
         // A wire is joined on the grid, not wherever the pointer crosses it.

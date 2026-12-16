@@ -1,0 +1,18 @@
+@title Top bar: the six workspace tabs share one width, with room around the longest name
+@area Layout
+@sizes 1366x768 1920x1080
+# Commissioning used to take far more room than the other tabs and the row felt cramped.
+fresh
+wait 20
+open_starter_example
+wait 40
+expect "Commissioning"
+expect "Schematic"
+expect "Learn"
+shot workspace-tabs
+check_layout
+# The wider tabs must not squeeze the page switcher or push controls off the bar (1366 was the tight case).
+click_text Pages
+wait 20
+shot pages-open
+check_layout

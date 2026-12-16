@@ -329,6 +329,20 @@ pub(crate) enum Lesson {
         #[arg(long)]
         warnings: bool,
     },
+    /// The quality checks a literal learner would notice (rings, hold wording, feed names, ticks,
+    /// done card; docs/learning/PIPELINE.md). Lists every finding, then those the ratchet file
+    /// `<dir>/quality-baseline.txt` does not allow; exits with 1 when there is one of those.
+    /// `--strict` ignores the ratchet. `--update` rewrites the ratchet to today's findings.
+    Quality {
+        #[arg(long, default_value = "assets/lessons")]
+        dir: PathBuf,
+        #[arg(long)]
+        strict: bool,
+        #[arg(long)]
+        update: bool,
+        /// Only this lesson.
+        lesson: Option<String>,
+    },
     /// One line per step of a lesson: id, kind, what ticks it, and how it is scripted.
     Steps {
         id: String,

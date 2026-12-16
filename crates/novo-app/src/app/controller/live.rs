@@ -128,6 +128,8 @@ pub(crate) struct ControllerLive {
     pub(in crate::app) selected: Option<String>,
     /// Instances shown in a floating panel of their own, so several can be operated at once.
     pub(in crate::app) popped: BTreeSet<String>,
+    /// The coils a switched-on control should pull in, kept between frames.
+    pub(in crate::app) waiting: crate::app::drive_run::WaitingCache,
     /// The keyboard drives the selected instance (off until asked, so the canvas keys stay free).
     pub(in crate::app) keys: bool,
     /// A click keeps a button or the stick held until clicked again (several motions at once).

@@ -51,11 +51,11 @@ id = "required"
 title = "Where the required level comes from"
 title_nl = "Waar het vereiste niveau vandaan komt"
 text = """
-The required PL comes from the **risk graph** (ISO 13849-1 annex A): severity **S1** slight or **S2** serious, exposure **F1** seldom or **F2** frequent, possibility to avoid **P1** possible or **P2** scarcely. Three answers give a to e.
+The required PL comes from the **risk graph** (ISO 13849-1 annex A): severity {ui:safety.severity.s1} slight or {ui:safety.severity.s2} serious, exposure {ui:safety.exposure.f1} seldom or {ui:safety.exposure.f2} frequent, possibility to avoid {ui:safety.avoidance.p1} possible or {ui:safety.avoidance.p2} scarcely. Three answers give a to e.
 You make that judgement about the machine. KoperCAD only does the lookup; it cannot know how dangerous your machine is.
 """
 text_nl = """
-Het vereiste PL komt uit de **risicograaf** (ISO 13849-1 bijlage A): ernst **S1** licht of **S2** ernstig, blootstelling **F1** zelden of **F2** vaak, mogelijkheid tot vermijden **P1** mogelijk of **P2** nauwelijks. Drie antwoorden geven a tot e.
+Het vereiste PL komt uit de **risicograaf** (ISO 13849-1 bijlage A): ernst {ui:safety.severity.s1} licht of {ui:safety.severity.s2} ernstig, blootstelling {ui:safety.exposure.f1} zelden of {ui:safety.exposure.f2} vaak, mogelijkheid tot vermijden {ui:safety.avoidance.p1} mogelijk of {ui:safety.avoidance.p2} nauwelijks. Drie antwoorden geven a tot e.
 Dat oordeel over de machine geef jij. KoperCAD doet alleen het opzoeken; het kan niet weten hoe gevaarlijk jouw machine is.
 """
 how = [

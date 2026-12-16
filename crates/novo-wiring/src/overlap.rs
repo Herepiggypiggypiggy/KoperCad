@@ -14,7 +14,7 @@ use std::collections::HashMap;
 
 use novo_core::{Direction, PageId, Point, Project, WireId};
 
-use crate::geometry::{EPS, route_offset, route_through, simplify, wire_points};
+use crate::geometry::{EPS, route, route_offset, route_through, simplify, wire_points};
 
 /// How far the router first tries to move a cross-over, in snap steps
 /// (DESIGN: up to 3).
@@ -363,6 +363,46 @@ pub fn plan_route(
                     }
                 } else {
                     wire_clear.get_or_insert(bends);
+                }
+            }
+        }
+    }
+    // A node has no exit direction of its own: when the plain route runs along a wire there (a
+    // node with wires on three sides), leave it the other way instead. Open ends and points on a
+    // wire keep their refusal.
+    let junction_at = |at: Point| {
+        project.page_contents(page).junctions.iter().any(|j| {
+            project
+                .junction(*j)
+                .is_some_and(|j| j.position.approx_eq(at, EPS))
+        })
+    };
+    if (from.is_none() && junction_at(a) || to.is_none() && junction_at(b))
+        && (from.is_none() || to.is_none())
+    {
+        let options = |d: Option<Direction>| match d {
+            Some(d) => vec![Some(d)],
+            None => [
+                Direction::Right,
+                Direction::Down,
+                Direction::Left,
+                Direction::Up,
+            ]
+            .into_iter()
+            .map(Some)
+            .collect(),
+        };
+        for df in options(from) {
+            for dt in options(to) {
+                let bends = simplify(a, route(a, df, b, dt), b);
+                if bends != default
+                    && check(&bends).is_empty()
+                    && !on_device(&bends)
+                    && best
+                        .as_ref()
+                        .is_none_or(|old| route_cost(a, &bends, b) < route_cost(a, old, b))
+                {
+                    best = Some(bends);
                 }
             }
         }

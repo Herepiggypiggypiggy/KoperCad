@@ -1,0 +1,263 @@
+# KOP-401 Design review (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W-rules).
+format = 1
+id = "kop401-numbers-safety-emc"
+version = 1
+status = "ready"
+title = "Review: numbers, protective earth and bonding"
+title_nl = "Review: getallen, beschermingsaarde en aarding"
+summary = "On the pump station, find the cable that is too thin, the motor without protective earth and the drive that is not bonded to the plate."
+summary_nl = "Zoek op het pompstation de te dunne kabel, de motor zonder beschermingsaarde en de regelaar die niet op de plaat is geaard."
+track = "koper"
+order = 20
+level = "advanced"
+minutes = 20
+topics = ["design-review","koper"]
+needs = ["kop401-review-method", "emc-net-classes"]
+next = ["kop401-names-layout-heat"]
+project = "@blank"
+show_problems = true
+
+[[step]]
+id = "open"
+title = "Open the Design review window"
+title_nl = "Open het venster Ontwerpreview"
+text = """
+The review has its own window. It builds a flawed project for you and scores your findings; nothing in it changes the drawing.
+"""
+text_nl = """
+De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
+"""
+how = [
+  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+]
+how_nl = [
+  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+]
+hints = [
+  "The button sits in the footer of the Learn window, under the lesson list.",
+]
+hints_nl = [
+  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+]
+expect = { command = "help.design_review" }
+solve = [ { command = "help.design_review" } ]
+
+[[step]]
+id = "project"
+title = "Open the flawed Pump station"
+title_nl = "Open het gebrekkige project Pompstation"
+text = """
+Pick Pump station in the list and press Open flawed project. The window now says how many defects are planted and of which kinds. It does not say where.
+"""
+text_nl = """
+Kies Pompstation in de lijst en druk op Open flawed project. Het venster zegt nu hoeveel fouten er zitten en van welke soort. Niet waar.
+"""
+how = [
+  "Pick Pump station in the list.",
+  "Press {ui:review.open}.",
+]
+how_nl = [
+  "Kies Pompstation in de lijst.",
+  "Druk op {ui:review.open}.",
+]
+expect = { clicked = "review.open" }
+solve = [ { ui_click = "review.open" } ]
+
+[[step]]
+id = "numbers"
+title = "Work from the load back"
+title_nl = "Werk van de belasting terug"
+text = """
+A cable is right when its cores carry the load with a margin. Start at the load, then the protection in front of it, then the cable between them.
+"""
+text_nl = """
+Een kabel is goed als zijn aders de belasting met marge dragen. Begin bij de belasting, dan de beveiliging ervoor en dan de kabel ertussen.
+"""
+
+[[step]]
+id = "calc"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = """
+Open the calculations and read the cables against the devices on either end.
+"""
+text_nl = """
+Open de berekeningen en lees de kabels tegen de apparaten aan beide kanten.
+"""
+how = [
+  "Open {ui:cmd.check.calculations} from the Check menu.",
+]
+how_nl = [
+  "Open {ui:cmd.check.calculations} in het menu Check.",
+]
+manual = "a looking step: the learner reads a list, nothing a script can tick"
+
+[[step]]
+id = "f-calc"
+title = "File the cable"
+title_nl = "Dien de kabel in"
+text = """
+File the cable that is too thin for what it feeds, with the kind Calculation.
+"""
+text_nl = """
+Dien de kabel in die te dun is voor wat hij voedt, met de soort Calculation.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Look at the incoming supply: how big is the switch in front of it?",
+  "A cable has a tag that starts with W. Compare its core size with the load.",
+  "The finding names the incoming supply cable.",
+]
+hints_nl = [
+  "Kijk naar de inkomende voeding: hoe groot is de schakelaar ervoor?",
+  "Een kabel heeft een tag die met W begint. Vergelijk zijn aderdoorsnede met de belasting.",
+  "De bevinding noemt de inkomende voedingskabel.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=PMP-W0" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "earth"
+title = "Protective earth is the finding that matters most"
+title_nl = "Beschermingsaarde is de bevinding die het zwaarst weegt"
+text = """
+A missing protective earth link is invisible until a fault happens. Follow it for every motor from the supply terminal to the motor terminal. One missing link is enough.
+"""
+text_nl = """
+Een ontbrekende beschermingsaarde is onzichtbaar tot er een fout optreedt. Volg hem voor elke motor van de voedingsklem naar de motorklem. Een ontbrekende schakel is genoeg.
+"""
+
+[[step]]
+id = "f-earth"
+title = "File the motor without earth"
+title_nl = "Dien de motor zonder aarde in"
+text = """
+Click along the protective earth wires of each motor. File the motor whose chain is broken, with the kind Safety.
+"""
+text_nl = """
+Klik langs de beschermingsaarddraden van elke motor. Dien de motor in waarvan de keten onderbroken is, met de soort Safety.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Do it for each pump in turn, not just the first one.",
+  "A motor on the field side is fed through its drive. Check the wire from the drive to the motor terminal.",
+  "One of the two pumps has no earth wire at the motor.",
+]
+hints_nl = [
+  "Doe het voor elke pomp, niet alleen de eerste.",
+  "Een motor in het veld wordt via zijn regelaar gevoed. Controleer de draad van de regelaar naar de motorklem.",
+  "Een van de twee pompen heeft geen aardedraad bij de motor.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=PMP+FLD-M1" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "bond"
+title = "A drive must sit on bare metal"
+title_nl = "Een regelaar hoort op blank metaal"
+text = """
+A drive's filter and the screen of its motor cable need a low impedance way back. Ask of each drive: is it bonded to the mounting plate?
+"""
+text_nl = """
+Het filter van een regelaar en het scherm van zijn motorkabel hebben een laagohmige weg terug nodig. Vraag bij elke regelaar: is hij op de montageplaat geaard?
+"""
+
+[[step]]
+id = "emc"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = """
+Open the EMC check and see what it can and cannot tell you about the drives.
+"""
+text_nl = """
+Open de EMC-controle en kijk wat hij wel en niet over de regelaars zegt.
+"""
+how = [
+  "Open {ui:cmd.check.emc} from the Check menu.",
+]
+how_nl = [
+  "Open {ui:cmd.check.emc} in het menu Check.",
+]
+manual = "a looking step: the learner reads a list, nothing a script can tick"
+
+[[step]]
+id = "f-emc"
+title = "File the drive"
+title_nl = "Dien de regelaar in"
+text = """
+File the drive that is not bonded to the plate, with the kind EMC.
+"""
+text_nl = """
+Dien de regelaar in die niet op de plaat is geaard, met de soort EMC.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Both drives are in the cabinet. Compare how each is mounted.",
+  "Look at the bonding of each drive to the plate.",
+  "It is drive U1.",
+]
+hints_nl = [
+  "Beide regelaars staan in de kast. Vergelijk hoe elk is gemonteerd.",
+  "Kijk naar de aarding van elke regelaar naar de plaat.",
+  "Het is regelaar U1.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=PMP+CAB-U1" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "grade"
+title = "Grade the review"
+title_nl = "Beoordeel de review"
+text = """
+Grade. Three of six with no false finding passes this step; the three you just filed are enough.
+"""
+text_nl = """
+Beoordeel. Drie van zes zonder valse bevinding haalt deze stap; de drie die je indiende zijn genoeg.
+"""
+how = [
+  "Press {ui:review.grade} and read the score.",
+]
+how_nl = [
+  "Druk op {ui:review.grade} en lees de score.",
+]
+hints = [
+  "If a finding does not count, check the device tag spelling against the drawing.",
+]
+hints_nl = [
+  "Telt een bevinding niet, controleer dan de tag tegen de tekening.",
+]
+expect = { review = { example = "pump-station", score = 50 } }
+manual = "findings are not a command; the engine reads the score from the review window"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a cable against its load, follow a protective earth chain to the end and ask whether a drive is bonded. Those three catch faults no checklist of drawing symbols sees.
+"""
+text_nl = """
+Je kunt een kabel tegen zijn belasting lezen, een aardingsketen tot het eind volgen en vragen of een regelaar geaard is. Die drie vangen fouten die geen lijst met tekensymbolen ziet.
+"""
+

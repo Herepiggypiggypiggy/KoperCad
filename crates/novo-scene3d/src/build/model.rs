@@ -15,11 +15,11 @@ use novo_routing::model::{route_project, wire_connections};
 
 use super::lineup::{self, Lineup, SectionScene};
 use super::{
-    Body, Depth, DoorSpec, DuctShape, HingeSide, Inputs, Options, Shell, WireColour, WireInput,
-    WireKind, from_layout,
+    Body, Depth, DoorSpec, DuctShape, GLAND_Z_MM, HingeSide, Inputs, Options, Shell, WireColour,
+    WireInput, WireKind, from_layout,
 };
 use crate::appearance::{DeviceClass, KindHint};
-use crate::scene::{ItemId, ItemKind, Mark, Scene};
+use crate::scene::{Item, ItemId, ItemKind, Mark, Pose, Scene, Shape};
 use glam::Vec3;
 
 const DEPTH_KEY: &str = "depth_mm";
@@ -137,7 +137,65 @@ pub fn inputs(project: &Project, id: StructureId) -> Inputs {
 /// after every edit and hand it to [`super::refresh`].
 pub fn scene(project: &Project, id: StructureId, options: &Options) -> Option<Scene> {
     let layout = load(project, id)?;
-    Some(from_layout(&layout, &inputs(project, id), options))
+    let mut scene = from_layout(&layout, &inputs(project, id), options);
+    push_glands(project, id, options.shell.body, &mut scene);
+    Some(scene)
+}
+
+/// Raw ids of the cable entry markers start here, clear of every other item.
+const GLAND_ID_BASE: u64 = 1 << 49;
+/// Thickness of a gland marker across the wall, mm.
+const GLAND_THICKNESS_MM: f64 = 4.0;
+/// Brass.
+const GLAND_TINT: [u8; 3] = [196, 160, 72];
+
+/// A marker for every cable entry in the wall where its wires end, so a cable that leaves the
+/// plate ends at something. An entry that is not on the plate's edge has no wall to sit in.
+fn push_glands(project: &Project, id: StructureId, body: Option<Body>, scene: &mut Scene) {
+    let Some(plate) = project
+        .get::<novo_core::Structure>(id)
+        .and_then(|s| s.plate)
+    else {
+        return;
+    };
+    let (gx, gy) = body.map_or((0.0, 0.0), |b| wall_gaps(&plate, &b));
+    let mut spots: Vec<(String, f64, f64, f64)> = novo_routing::entry::entries(project, id)
+        .0
+        .into_iter()
+        .map(|e| (e.name.clone(), e.x, e.y, e.size.hole_mm()))
+        .collect();
+    if spots.is_empty()
+        && let Some(p) = novo_routing::entry::entry_point(project, id)
+    {
+        spots.push(("entry".to_owned(), p.x, p.y, 20.0));
+    }
+    let frame = scene.frame;
+    for (i, (name, x, y, dia)) in spots.into_iter().enumerate() {
+        let dia = dia.clamp(8.0, 80.0);
+        let t = GLAND_THICKNESS_MM;
+        let m = 0.5;
+        // Plate coordinates of the marker's centre and its box (x, y across the plate, z up).
+        let (cx, cy, size) = if (y - plate.height).abs() < m {
+            (x, plate.height + gy + 1.0, (dia, t, dia))
+        } else if y.abs() < m {
+            (x, -gy - 1.0, (dia, t, dia))
+        } else if x.abs() < m {
+            (-gx - 1.0, y, (t, dia, dia))
+        } else if (x - plate.width).abs() < m {
+            (plate.width + gx + 1.0, y, (t, dia, dia))
+        } else {
+            continue;
+        };
+        let mut item = Item::new(
+            ItemId::new(ItemKind::Other, GLAND_ID_BASE + i as u64),
+            Shape::Box,
+            Pose::at(frame.world(cx, cy, GLAND_Z_MM - dia / 2.0)),
+            Vec3::new(size.0 as f32, size.1 as f32, size.2 as f32),
+        );
+        item.tint = Some(GLAND_TINT);
+        item.label = Some(std::sync::Arc::from(format!("Cable entry {name}")));
+        scene.push(item);
+    }
 }
 
 /// The shell of an enclosure: the depth from the plate surface to the inside
@@ -349,7 +407,7 @@ pub fn wires_with(
     let body = shell(project, id).body;
     plan.routes
         .iter()
-        .map(|r| {
+        .filter_map(|r| {
             let mut points: Vec<(f64, f64)> = {
                 let pts: Vec<(f64, f64)> = r.points.iter().map(|p| (p.x, p.y)).collect();
                 if r.kind == Kind::FreeAir {
@@ -364,49 +422,86 @@ pub fn wires_with(
                 } else {
                     Vec::new()
                 };
-            // A cable that leaves by an entry goes on to the gland in the wall, not into the air at
-            // the plate's edge.
+            // A wire in no duct goes from terminal to terminal: the detours the router makes round
+            // device clearances (a spur out and back) are not drawn, they read as wires that run
+            // off towards nothing and turn back.
+            if r.ducts.is_empty() {
+                let n = points.len();
+                points = trim_spurs(&points, SPUR_SLACK_MM);
+                if points.len() != n {
+                    heights.clear();
+                }
+                // Both ends on the same spot: nothing to draw.
+                if let (Some(a), Some(b)) = (points.first(), points.last())
+                    && (a.0 - b.0).abs() < 1.0
+                    && (a.1 - b.1).abs() < 1.0
+                    && points.len() <= 2
+                {
+                    return None;
+                }
+            }
+            // A wire lies inside the plate's rectangle, whole tube: a lane of a bundle along the
+            // plate's edge (the top and bottom ducts sit on it) was drawn up to 10 mm past it, out of
+            // the cabinet, and a wire on the very edge half out.
+            let radius = drawn
+                .get(&r.job)
+                .copied()
+                .flatten()
+                .unwrap_or(super::WIRE_DIAMETER_MM)
+                / 2.0;
+            if let Some(plate) = plate {
+                let (w, h) = (plate.width, plate.height);
+                for p in points.iter_mut() {
+                    p.0 = p.0.clamp(radius.min(w / 2.0), (w - radius).max(w / 2.0));
+                    p.1 = p.1.clamp(radius.min(h / 2.0), (h - radius).max(h / 2.0));
+                }
+            }
+            // A cable that leaves by an entry ends at its gland in the wall: past the plate's edge
+            // when the enclosure has a body, else at the edge, which is the wall of the plate-sized box.
+            let mut gland_end = None;
             if routed.entry_legs.contains_key(&r.job)
-                && let (Some(plate), Some(body)) = (plate, body)
-                && let Some(end) = [points.first().copied(), points.last().copied()]
-                    .into_iter()
-                    .flatten()
-                    .find(|p| at_edge(&plate, *p))
+                && let Some(end) = entry_end(project, id, routed, r.job, &points)
             {
-                let gap = |room: f64, plate_side: f64| {
-                    ((room - 2.0 * body.wall - plate_side) / 2.0).max(0.0)
-                };
-                let (dx, dy) = if (end.1 - plate.height).abs() < 0.5 {
-                    (0.0, gap(body.height, plate.height))
-                } else if end.1.abs() < 0.5 {
-                    (0.0, -gap(body.height, plate.height))
-                } else if end.0.abs() < 0.5 {
-                    (-gap(body.width, plate.width), 0.0)
-                } else {
-                    (gap(body.width, plate.width), 0.0)
-                };
-                if (dx, dy) != (0.0, 0.0) {
-                    let at_start = points.first().copied() == Some(end);
-                    let z = if at_start {
-                        heights.first().copied()
+                let at_start = points.first().copied() == Some(end);
+                gland_end = Some(if at_start { 0 } else { points.len() - 1 });
+                if let (Some(plate), Some(body)) = (plate, body)
+                    && at_edge(&plate, end, radius + 0.5)
+                {
+                    let (gx, gy) = wall_gaps(&plate, &body);
+                    let m = radius + 0.5;
+                    let (dx, dy) = if (end.1 - plate.height).abs() < m {
+                        (0.0, gy + radius)
+                    } else if end.1.abs() < m {
+                        (0.0, -gy - radius)
+                    } else if end.0.abs() < m {
+                        (-gx - radius, 0.0)
                     } else {
-                        heights.last().copied()
+                        (gx + radius, 0.0)
                     };
-                    let far = (end.0 + dx, end.1 + dy);
-                    if at_start {
-                        points.insert(0, far);
-                        if let Some(z) = z {
-                            heights.insert(0, z);
-                        }
-                    } else {
-                        points.push(far);
-                        if let Some(z) = z {
-                            heights.push(z);
+                    if (dx, dy) != (0.0, 0.0) {
+                        let z = if at_start {
+                            heights.first().copied()
+                        } else {
+                            heights.last().copied()
+                        };
+                        let far = (end.0 + dx, end.1 + dy);
+                        if at_start {
+                            points.insert(0, far);
+                            if let Some(z) = z {
+                                heights.insert(0, z);
+                            }
+                            gland_end = Some(0);
+                        } else {
+                            points.push(far);
+                            if let Some(z) = z {
+                                heights.push(z);
+                            }
+                            gland_end = Some(points.len() - 1);
                         }
                     }
                 }
             }
-            WireInput {
+            Some(WireInput {
                 id: r.job,
                 kind: match r.kind {
                     Kind::Ducted => WireKind::Ducted,
@@ -416,18 +511,99 @@ pub fn wires_with(
                 heights,
                 ducts: r.ducts.clone(),
                 diameter_mm: drawn.get(&r.job).copied().flatten(),
+                gland_end,
                 colour: wire_colour_in(project, &netlist, WireId::from(r.job)),
-            }
+            })
         })
         .collect()
 }
 
+/// The end of an entry leg that sits at the cabinet entry (the other end is a terminal or device
+/// pin, which may also lie on the plate's edge and must not grow a leg to the wall). The entry is
+/// the named one the engine chose for the wire, else the plate's single entry point; of the two
+/// ends the one nearest to it is the entry end.
+fn entry_end(
+    project: &Project,
+    id: StructureId,
+    routed: &novo_routing::model::Routed,
+    job: u64,
+    points: &[(f64, f64)],
+) -> Option<(f64, f64)> {
+    let (first, last) = (points.first().copied()?, points.last().copied()?);
+    let at = routed
+        .entry_names
+        .get(&job)
+        .and_then(|name| {
+            novo_routing::entry::entries(project, id)
+                .0
+                .into_iter()
+                .find(|e| &e.name == name)
+                .map(|e| (e.x, e.y))
+        })
+        .or_else(|| novo_routing::entry::entry_point(project, id).map(|p| (p.x, p.y)))?;
+    let d = |p: (f64, f64)| (p.0 - at.0).hypot(p.1 - at.1);
+    Some(if d(first) <= d(last) { first } else { last })
+}
+
+/// How far a ductless wire may leave the box of its two ends, mm.
+const SPUR_SLACK_MM: f64 = 12.0;
+
+/// Cuts the spurs out of a path: a stretch that leaves the box of the first and last point (grown
+/// by `slack`) and comes back is replaced by a straight, axis-aligned join of the points on either
+/// side of it.
+fn trim_spurs(points: &[(f64, f64)], slack: f64) -> Vec<(f64, f64)> {
+    let (Some(a), Some(b)) = (points.first().copied(), points.last().copied()) else {
+        return points.to_vec();
+    };
+    if (a.0 - b.0).abs() < 1.0 && (a.1 - b.1).abs() < 1.0 {
+        // Both ends on one spot: whatever the router did in between, it is a loop out and back.
+        return vec![a, b];
+    }
+    let (x0, x1) = (a.0.min(b.0) - slack, a.0.max(b.0) + slack);
+    let (y0, y1) = (a.1.min(b.1) - slack, a.1.max(b.1) + slack);
+    let inside = |p: &(f64, f64)| p.0 >= x0 && p.0 <= x1 && p.1 >= y0 && p.1 <= y1;
+    let mut out: Vec<(f64, f64)> = Vec::with_capacity(points.len());
+    let mut i = 0;
+    while i < points.len() {
+        if inside(&points[i]) {
+            out.push(points[i]);
+            i += 1;
+            continue;
+        }
+        // The stretch outside: from i to the next point inside.
+        let mut j = i;
+        while j < points.len() && !inside(&points[j]) {
+            j += 1;
+        }
+        if let (Some(&from), Some(&to)) = (out.last(), points.get(j))
+            && (from.0 - to.0).abs() > 0.05
+            && (from.1 - to.1).abs() > 0.05
+        {
+            out.push((to.0, from.1));
+        }
+        i = j;
+    }
+    out.dedup_by(|p, q| (p.0 - q.0).abs() < 0.05 && (p.1 - q.1).abs() < 0.05);
+    if out.len() < 2 {
+        // Both ends on one spot.
+        return vec![a, b];
+    }
+    out
+}
+
+/// The room between the plate and the inside of the wall, each side, mm: the plate is taken to
+/// sit in the middle of the inside.
+fn wall_gaps(plate: &novo_core::MountingPlate, body: &Body) -> (f64, f64) {
+    let gap = |room: f64, side: f64| ((room - 2.0 * body.wall - side) / 2.0).max(0.0);
+    (gap(body.width, plate.width), gap(body.height, plate.height))
+}
+
 /// Whether a plate point lies on the plate's edge.
-fn at_edge(plate: &novo_core::MountingPlate, p: (f64, f64)) -> bool {
-    p.0.abs() < 0.5
-        || p.1.abs() < 0.5
-        || (p.0 - plate.width).abs() < 0.5
-        || (p.1 - plate.height).abs() < 0.5
+fn at_edge(plate: &novo_core::MountingPlate, p: (f64, f64), margin: f64) -> bool {
+    p.0.abs() < margin
+        || p.1.abs() < margin
+        || (p.0 - plate.width).abs() < margin
+        || (p.1 - plate.height).abs() < margin
 }
 
 /// The builder options of an enclosure: its own shell, and its routed wires

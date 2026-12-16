@@ -1,6 +1,6 @@
 //! Guard for the live demo example: it is the drawing shown in clips and screenshots, so every wire
 //! runs along the grid axes, and everything sits well inside the page border and clear of the title
-//! block. The teaching motor starter fails the first check on purpose (its hold branch is diagonal).
+//! block. The wire guard for every shipped example is `example_drawings.rs`.
 
 use novo_core::Document;
 
@@ -32,13 +32,6 @@ fn diagonal_segments(doc: &Document) -> usize {
 #[test]
 fn live_demo_has_right_angle_wires_only() {
     assert_eq!(diagonal_segments(&build("motor-starter-live")), 0);
-}
-
-#[test]
-fn the_teaching_starter_still_has_its_flaws() {
-    // Guard of the guard: the check sees the diagonal wires of the teaching starter, so it would
-    // fail the live demo if it ever got one.
-    assert!(diagonal_segments(&build("motor-starter")) > 0);
 }
 
 #[test]

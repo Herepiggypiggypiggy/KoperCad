@@ -34,7 +34,9 @@ type Item = (&'static str, &'static str);
 pub(super) const CUSTOM_TERMINAL: Item = ("@custom_terminal", "Custom");
 
 /// The categories are fixed so muscle memory forms; the items inside
-/// follow use. The centre of the wheel (Other…) opens the place surface.
+/// follow use. Each part is in exactly one wedge: Switch holds what a hand
+/// operates (buttons, selectors, limit switches); the bare NO, NC and
+/// changeover contacts belong to Relay, where they follow a coil. The centre of the wheel (Other…) opens the place surface.
 const CATEGORIES: [(&str, &[Item]); 5] = [
     (
         "Terminal",
@@ -51,14 +53,14 @@ const CATEGORIES: [(&str, &[Item]); 5] = [
     (
         "Switch",
         &[
-            ("iec/contacts/no", "NO"),
-            ("iec/contacts/nc", "NC"),
-            ("iec/contacts/changeover", "Changeover"),
             ("iec/operators/pushbutton_no", "Push NO"),
             ("iec/operators/pushbutton_nc", "Push NC"),
             ("iec/operators/emergency_stop", "E-stop"),
             ("iec/operators/selector_no", "Selector"),
-            ("iec/contacts/position_no", "Limit"),
+            ("iec/operators/keyswitch_no", "Key switch"),
+            ("iec/contacts/position_no", "Limit NO"),
+            ("iec/contacts/position_nc", "Limit NC"),
+            ("iec/operators/pushbutton_changeover", "Push CO"),
         ],
     ),
     (
@@ -71,6 +73,7 @@ const CATEGORIES: [(&str, &[Item]); 5] = [
             ("iec/coils/timer_on_delay", "Timer on"),
             ("iec/coils/timer_off_delay", "Timer off"),
             ("iec/coils/contactor", "Contactor"),
+            ("iec/contacts/no_delay_on", "NO delayed"),
         ],
     ),
     (
@@ -91,7 +94,7 @@ const CATEGORIES: [(&str, &[Item]); 5] = [
         &[
             ("iec/connectivity/potential_feed", "Feed"),
             ("iec/connectivity/interruption_point", "Interruption"),
-            ("iec/earth/protective_earth", "PE"),
+            ("iec/earth/protective_earth", "PE point"),
             ("iec/earth/earth", "Earth"),
             ("iec/earth/chassis", "Chassis"),
         ],
@@ -613,6 +616,19 @@ mod tests {
         assert_eq!(region(at(90.0, 150.0), 4), Region::Item(1));
         assert_eq!(region(at(0.0, 150.0), 0), Region::Outside);
         assert_eq!(region(at(0.0, 250.0), 4), Region::Outside);
+    }
+
+    #[test]
+    fn no_part_or_label_is_offered_twice() {
+        let mut keys = std::collections::HashSet::new();
+        let mut labels = std::collections::HashSet::new();
+        for (name, items) in CATEGORIES {
+            assert!(items.len() <= 8, "{name} has more items than digits");
+            for (key, label) in items {
+                assert!(keys.insert(*key), "{key} is on the wheel twice");
+                assert!(labels.insert(*label), "label {label} is used twice");
+            }
+        }
     }
 
     #[test]
