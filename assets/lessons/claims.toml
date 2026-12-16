@@ -5,11 +5,9 @@
 # that does not exist. Add the entry in the same change that adds the claims test.
 
 [claims]
-heat-and-sizing = [
-  "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_losses_and_the_hottest_place_the_preview_shows",
-  "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_sizing_window",
-]
+heat-and-sizing = ["crates/novo-app/src/app/heat/verdict.rs::a_device_over_its_limit_decides_and_the_others_are_counted"]
 plc-panel = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_plc_panel_lesson_names_the_drive_as_the_hot_spot"]
+cooling-selection = ["crates/novo-app/src/app/lesson/claims_tin_tests.rs::the_heat_lessons_quote_strings_the_heat_panel_draws"]
 cooling-what-if = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cooling_lessons_start_from_a_cabinet_with_a_device_over_its_limit"]
 cooler-layout = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cooling_lessons_start_from_a_cabinet_with_a_device_over_its_limit"]
 wire-routing = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_wire_routing_lesson_quotes_the_routes_panel"]

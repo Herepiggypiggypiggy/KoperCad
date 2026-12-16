@@ -484,6 +484,44 @@ impl Ctx<'_> {
         if matches!(words[0].as_str(), "click_pin" | "drag_pin" | "click_device") {
             return self.step_by_name(words);
         }
+        // `click_device3d -U1 [ctrl|shift]`, `drag_device3d -U1 DX DY [STEPS]`: a click or a drag
+        // on a device in the 3D view, found by its tag where the view draws it now (the scene
+        // dump's `view3d_devices`); DX and DY are window points.
+        if matches!(words[0].as_str(), "click_device3d" | "drag_device3d") {
+            let tag = words
+                .get(1)
+                .ok_or_else(|| format!("{} needs a device tag", words[0]))?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let map = r["scene"]["view3d_devices"]
+                .as_object()
+                .ok_or("the 3D view is not showing devices")?;
+            let (_, at) = map
+                .iter()
+                .find(|(k, _)| k.ends_with(tag.as_str()))
+                .ok_or_else(|| format!("no device {tag} in the 3D view"))?;
+            let (Some(x), Some(y)) = (at[0].as_f64(), at[1].as_f64()) else {
+                return Err(format!("device {tag} has no position"));
+            };
+            let mut out = vec![String::new(), format!("{x:.1}"), format!("{y:.1}")];
+            if words[0] == "drag_device3d" {
+                let dx: f64 = words
+                    .get(2)
+                    .and_then(|w| w.parse().ok())
+                    .ok_or("drag_device3d needs DX")?;
+                let dy: f64 = words
+                    .get(3)
+                    .and_then(|w| w.parse().ok())
+                    .ok_or("drag_device3d needs DY")?;
+                out[0] = "drag".into();
+                out.push(format!("{:.1}", x + dx));
+                out.push(format!("{:.1}", y + dy));
+                out.push(words.get(4).cloned().unwrap_or_else(|| "12".into()));
+            } else {
+                out[0] = "click".into();
+                out.extend(words.iter().skip(2).cloned());
+            }
+            return self.step(&out);
+        }
         // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
         // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.
         if words[0] == "click_anchor" {

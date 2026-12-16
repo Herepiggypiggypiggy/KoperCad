@@ -529,6 +529,22 @@ impl NovoApp {
                 anchors.insert(id, json!([c.x, c.y]));
             }
         }
+        // Where the devices of the 3D view are drawn (window points), by tag, for the QA steps
+        // `click_device3d` and `drag_device3d`.
+        let at3d: Option<Vec<(u64, [f32; 2])>> =
+            ctx.data(|d| d.get_temp(eframe::egui::Id::new("qa_view3d_devices")));
+        if let (Some(at3d), Some(doc)) = (at3d, self.backend.document()) {
+            let mut m = serde_json::Map::new();
+            for (raw, p) in at3d {
+                if let Some(dev) = doc
+                    .project()
+                    .get::<novo_core::Device>(novo_core::DeviceId::from(raw))
+                {
+                    m.insert(dev.tag.to_string(), json!([p[0], p[1]]));
+                }
+            }
+            dump["view3d_devices"] = serde_json::Value::Object(m);
+        }
         if let Some(v) = self.learn_space_json() {
             dump["learn_space"] = v;
         }

@@ -1,11 +1,7 @@
-# Sample project: the hot cabinet fixture of the cooling lane (qa/fixtures/cabinet-cooling-advice.novo as JSON), the
-# same one as cooling-what-if. crates/novo-tests/tests/lessons/cooling.rs checks the file (UPDATE_LESSONS=1 rewrites it).
-# The sweep takes about a minute on a worker thread, so the replay gate does not press "Cooling advice" or "Add";
-# QA 207 walks the real sweep. Only the window's words are quoted, never its numbers.
 format = 1
 id = "cooling-advice"
 version = 1
-status = "early"
+status = "ready"
 title = "Where a vent and fan should go: cooling advice"
 title_nl = "Waar een rooster en ventilator moeten komen: koelingsadvies"
 summary = "Let the model try where a pair of vents or fans goes and how big, read the best few with their before and after numbers, add one to the Vents and fans list, and know what to check next."
@@ -55,6 +51,17 @@ how_nl = ["Klik op Heat in de groep View van de Cabinet-balk of druk op {key:hea
 point = { ui = "cabinet.heat" }
 expect = { command = "heat.toggle" }
 solve = [ { command = "heat.toggle" } ]
+
+[[step]]
+id = "first-run"
+title = "Let the first run finish"
+title_nl = "Laat de eerste run afronden"
+text = """
+The Heat panel starts a run by itself. The three result tools appear below the verdict only when it has finished: while **Cancel** is on screen they are hidden. If you want to stop early, untick the tick box beside Simulate that runs it by itself and press Cancel.
+"""
+text_nl = """
+Het Heat-paneel start zelf een run. De drie resultaatgereedschappen verschijnen onder het oordeel pas als hij klaar is: zolang **Cancel** in beeld staat zijn ze verborgen. Wil je eerder stoppen, haal dan het vinkje naast Simulate weg dat de run vanzelf start en druk op Cancel.
+"""
 
 [[step]]
 id = "press"

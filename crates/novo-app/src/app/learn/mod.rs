@@ -190,6 +190,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.layout.apply",
     "heat.cooler_layout",
     "heat.advice.add",
+    "heat.selection.add",
     "heat.whatif.go",
     "heat.whatif.apply",
     "cabinet.canvas",

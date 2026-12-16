@@ -1,7 +1,7 @@
 format = 1
 id = "editing-in-3d"
 version = 1
-status = "early"
+status = "ready"
 title = "Edit in 3D, follow a wire through the ducts"
 summary = "Measure, move, align and duplicate devices in the 3D view under the Cabinet's own rules, then click a wire and read its routed path, length and how full each duct is."
 track = "cabinet"
@@ -11,7 +11,7 @@ minutes = 8
 topics = ["3d", "measure", "align", "duplicate", "wire runs", "duct fill"]
 needs = ["view-3d", "wire-routing"]
 next = ["commissioning"]
-project = "@example"
+project = "@example:pump-station"
 title_nl = "Bewerk in 3D, volg een draad door de kanalen"
 summary_nl = "Meet, verplaats, lijn uit en dupliceer apparaten in de 3D-weergave onder de eigen regels van de kast, klik dan op een draad en lees zijn gerouteerde pad, lengte en hoe vol elk kanaal is."
 
@@ -73,18 +73,22 @@ id = "move"
 title = "Drag, turn, remove"
 title_nl = "Sleep, draai, verwijder"
 text = """
-A left drag that starts on a device, rail or duct moves it across the plate. **R** turns it and **Delete** takes it off the plate. While you drag, the landing spot shows red where the Cabinet would flag it, and the gap to its neighbours is shown.
+With **Move mode** on, a left drag that starts on a device, rail or duct moves it across the plate. **R** turns it and **Delete** takes it off the plate. While you drag, the landing spot shows red where the Cabinet would flag it, and the gap to its neighbours is shown.
 A rail that moves carries the devices mounted on it.
 """
 text_nl = """
-Een linkersleep die op een apparaat, rail of kanaal begint verplaatst het over de plaat. **R** draait het en **Delete** haalt het van de plaat. Tijdens het slepen toont de landingsplek rood waar de kast een probleem zou melden en wordt de ruimte tot de buren getoond.
+Met de **verplaatsmodus** aan verplaatst een linkersleep die op een apparaat, rail of kanaal begint het over de plaat. **R** draait het en **Delete** haalt het van de plaat. Tijdens het slepen toont de landingsplek rood waar de kast een probleem zou melden en wordt de ruimte tot de buren getoond.
 Een rail die verschuift neemt de apparaten erop mee.
 """
 how = [
+  "Press Esc twice to leave the Measure tool.",
+  "Press {key:view.command_palette}, type **move** and press Enter. Without Move mode a drag draws a selection box.",
   "Drag a device a few centimetres along its rail. Release.",
   "Press {key:edit.undo} to put it back.",
 ]
 how_nl = [
+  "Druk twee keer op Esc om het Meet-gereedschap te verlaten.",
+  "Druk op {key:view.command_palette}, typ **move** en druk op Enter. Zonder verplaatsmodus tekent een sleep een selectiekader.",
   "Sleep een apparaat enkele centimeters langs zijn rail. Laat los.",
   "Druk op {key:edit.undo} om het terug te zetten.",
 ]
@@ -185,3 +189,14 @@ how_nl = [
 point = { ui = "cmd.view.3d_section" }
 expect = { command = "view.3d_section" }
 solve = [ { command = "view.3d_section" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can edit in the 3D view: move, align and duplicate devices, follow wire runs, read the duct fill and cut the view open with a section plane. Everything you did there is one undo step each, so the plate in the Cabinet workspace always matches.
+"""
+text_nl = """
+Je kunt in de 3D-weergave bewerken: componenten verplaatsen, uitlijnen en dupliceren, draadroutes volgen, de kanaalvulling lezen en de weergave openen met een doorsnedevlak. Alles wat je daar deed is één undo-stap, dus de plaat in de Kast-werkruimte klopt altijd.
+"""
