@@ -1,5 +1,6 @@
 @title Lesson walk: first-overload
 @area Learn
+@sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 fresh
 wait 30
@@ -46,13 +47,26 @@ click_text "Defects and walk-throughs"
 wait 20
 shot 09-defects
 check_layout
-click 1351 556
+click 1352 563
 wait 20
-click_text "Repair"
+mouse_down 1351 562
+wait 10
+mouse_up 1351 562
 wait 20
+shot 09a-floated
+click 889 351
+wait 10
+shot 09b-list
+click 849 463
+wait 10
+shot 09c-chosen
+click_text "Repair this device"
+wait 20
+
 shot 10-repaired
 check_layout
 click_sheet 40 136
 wait 20
 shot 11-verified
+expect "What you can do now"
 check_layout

@@ -83,4 +83,5 @@ shot 09-done
 check_layout
 wait 25
 shot end
+expect "What you can do now"
 check_layout

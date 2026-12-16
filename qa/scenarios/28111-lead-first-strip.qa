@@ -22,4 +22,5 @@ check_layout
 click_text "Next"
 wait 20
 shot 04-done
+expect "What you can do now"
 check_layout

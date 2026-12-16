@@ -1,0 +1,68 @@
+@title Lesson walk: first-overload (1920)
+@area Learn
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The overload relay
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+key shift+l
+wait 20
+shot 02-live-on
+check_layout
+click_sheet 40 136
+wait 20
+shot 03-running
+check_layout
+wait 20
+shot 04-tripped
+check_layout
+click_text "Next"
+wait 20
+shot 05-restart
+check_layout
+click_sheet 40 136
+wait 15
+shot 06-restart-pressed
+click_text "Next"
+wait 20
+shot 07-find
+check_layout
+click_sheet 31 168
+wait 20
+shot 08-selected
+check_layout
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 09-defects
+check_layout
+click 1905 820
+wait 20
+shot 09a-floated
+click 1440 351
+wait 10
+shot 09b-list
+click 1400 463
+wait 10
+shot 09c-chosen
+click_text "Repair this device"
+wait 20
+
+shot 10-repaired
+check_layout
+click_sheet 40 136
+wait 20
+shot 11-verified
+expect "What you can do now"
+check_layout

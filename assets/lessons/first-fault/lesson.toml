@@ -47,7 +47,7 @@ An operator says: "I press start and nothing happens." Something in the circuit 
 text_nl = """
 Een bediener zegt: "Ik druk op start en er gebeurt niets." Er is iets stuk in het circuit. Je hoort niet wat.
 """
-plant = [ { defect = "conductor_open", at = "-K1:A1" } ]
+plant = [ { defect = "coil_open", device = "-K1" } ]
 pause = true
 
 [[step]]
@@ -96,18 +96,18 @@ solve = [ { choose = 0 } ]
 options = ["At the top of the coil -K1", "At the start button -S1", "At the stop button -S0"]
 options_nl = ["Bovenaan de spoel -K1", "Bij de startknop -S1", "Bij de stopknop -S0"]
 answer = 0
-why = "The voltage comes down to the top of the coil and goes no further, so the break is at the coil's own connection."
-why_nl = "De spanning komt tot bovenaan de spoel en gaat niet verder, dus de onderbreking zit bij de eigen aansluiting van de spoel."
+why = "The voltage comes down to the top of the coil and goes no further, so the break is in the coil itself."
+why_nl = "De spanning komt tot bovenaan de spoel en gaat niet verder, dus de onderbreking zit in de spoel zelf."
 
 [[step]]
 id = "find"
 title = "Select the device where it stops"
 title_nl = "Selecteer het apparaat waar het stopt"
 text = """
-The voltage comes all the way down to the top of the coil **-K1**, and the coil still does not pull in. So the fault is in the coil's own connection: select the coil.
+The voltage comes all the way down to the top of the coil **-K1**, and the coil still does not pull in. So the fault is in the coil itself: select the coil.
 """
 text_nl = """
-De spanning komt helemaal omlaag tot bovenaan de spoel **-K1** en de spoel trekt toch niet aan. De fout zit dus in de eigen aansluiting van de spoel: selecteer de spoel.
+De spanning komt helemaal omlaag tot bovenaan de spoel **-K1** en de spoel trekt toch niet aan. De fout zit dus in de spoel zelf: selecteer de spoel.
 """
 how = [
   "Click the tag **-K1** just left of the coil, not the round badge on the coil: in the live view the badge operates the coil.",
@@ -128,21 +128,21 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-The conductor at the top pin of the coil was loose. In this program the Defects card lists what is wrong in the live circuit, and Repair puts it right.
+The winding of the coil was broken, so no current could flow through it. In this program the Defects card puts it right once you name the device the fault sits on.
 """
 text_nl = """
-De geleider op de bovenste pen van de spoel zat los. In dit programma toont de kaart Defects wat er stuk is in het live circuit en met Repair maak je het goed.
+De wikkeling van de spoel was onderbroken, dus er kon geen stroom doorheen. In dit programma herstelt de kaart Defects de fout zodra je het apparaat noemt waar hij zit.
 """
 how = [
   "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it. The card Defects opens.",
-  "Press Repair under **In the plant now**. If you cannot see it, press the card's expand button at the top right first.",
+  "Under **In the plant now**, open the drop-down list and pick **-K1** (listed as =A1+CAB-K1), then press the repair button just below it. If you cannot see them, press the card's float button at the top right first.",
 ]
 how_nl = [
   "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}. De kaart Defects opent.",
-  "Druk op Repair onder **In the plant now**. Zie je het niet, druk dan eerst op de knop om uit te vouwen rechtsboven op de kaart.",
+  "Open onder **In the plant now** de uitklaplijst en kies **-K1** (in de lijst als =A1+CAB-K1), druk dan op de herstelknop er vlak onder. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
 ]
-hints = ["The card lists every fault that is in the circuit right now, each with a Repair button."]
-hints_nl = ["De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair."]
+hints = ["The fault sits on the coil you selected a moment ago, so choose that one."]
+hints_nl = ["De fout zit op de spoel die je net selecteerde, kies dus die."]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 

@@ -112,4 +112,5 @@ check_layout
 click_text "Next"
 wait 20
 shot 11-end
+expect "The stop and start circuit"
 check_layout
