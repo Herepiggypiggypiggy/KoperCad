@@ -76,3 +76,11 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+
+alu-315-spec-sheet = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::the_spec_sheet_lesson_quotes_the_rated_currents_of_its_two_motors"]
+alu-315-parametric-macro = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::the_parametric_macro_lesson_quotes_4_kw_on_400_v_and_15_kw_on_480_v"]
+alu-315-script-it = ["crates/novo-cli/tests/alu_315_script_lesson.rs::the_script_lesson_commands_give_the_exit_code_rows_and_file_it_says"]
+alu-316-parts-table = [
+  "crates/novo-parts/tests/alu_316_table_lesson.rs::the_price_list_of_the_lesson_maps_by_header_units_and_adds_two_new_parts",
+  "crates/novo-parts/tests/alu_316_table_lesson.rs::the_lesson_source_label_defaults_to_not_stated_and_typed_by_a_person_is_recorded",
+]

@@ -253,11 +253,13 @@ title_nl = "Kostenbewust ontwerpen"
 
 [[programme.course]]
 code = "ALU-315"
+path = "alu-315"
 title = "Variants and automation"
 title_nl = "Varianten en automatisering"
 
 [[programme.course]]
 code = "ALU-316"
+path = "alu-316"
 title = "Interchange"
 title_nl = "Uitwisseling"
 
