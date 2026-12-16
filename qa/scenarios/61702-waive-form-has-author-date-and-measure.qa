@@ -1,0 +1,17 @@
+@title The waive form asks who, when and the compensating measure
+@area Cabinet
+@sizes 1366x768
+# AC-14: a waiver kept one line of text.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Warning: " Button
+wait 8
+click_text "Waive…" Button
+wait 8
+shot waive-form
+expect "Waive:"
+expect "Date"
+expect_one "By"
+check_layout

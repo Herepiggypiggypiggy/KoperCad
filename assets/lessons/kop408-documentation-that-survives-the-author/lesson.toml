@@ -1,0 +1,184 @@
+# KOP-408 Lifecycle and maintainability. Rules: PIPELINE.md section 10 (W-rules).
+# No standard is quoted (W37): the handover habits taught here are practice, not clauses.
+format = 1
+id = "kop408-documentation-that-survives-the-author"
+version = 1
+status = "ready"
+title = "Documentation that survives its author"
+title_nl = "Documentatie die zijn maker overleeft"
+summary = "Test a project the way a stranger meets it: the device list, a note that explains a choice, a revision that says what changed and a handover package that tells the truth."
+summary_nl = "Test een project zoals een vreemde het tegenkomt: de apparatenlijst, een notitie die een keuze uitlegt, een revisie die zegt wat er veranderde en een overdrachtspakket dat de waarheid vertelt."
+track = "koper"
+order = 40
+level = "advanced"
+minutes = 22
+topics = ["documentation", "handover", "maintainability", "koper"]
+needs = ["handover-package"]
+next = []
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "The stranger test"
+title_nl = "De vreemdeling-test"
+text = """
+In five years the author has left. A stranger opens the project with a broken machine behind them. Documentation survives the author when the stranger can answer what, why, what changed and what is still open, without asking.
+"""
+text_nl = """
+Over vijf jaar is de maker weg. Een vreemde opent het project met een kapotte machine achter zich. Documentatie overleeft de maker als de vreemde kan beantwoorden wat, waarom, wat er veranderde en wat nog openstaat, zonder te vragen.
+"""
+
+[[step]]
+id = "devices"
+title = "Open the device list"
+title_nl = "Open de apparatenlijst"
+text = """
+This is what a stranger reads first. Each device has a tag, a description and an order number. A blank description is a question that nobody is left to answer.
+"""
+text_nl = """
+Dit leest een vreemde als eerste. Elk apparaat heeft een tag, een omschrijving en een bestelnummer. Een lege omschrijving is een vraag die niemand meer kan beantwoorden.
+"""
+how = [
+  "Press {key:view.command_palette}, type device list and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ device list en druk op Enter.",
+]
+hints = [
+  "The same list is under Reports.",
+]
+hints_nl = [
+  "Dezelfde lijst staat onder Reports.",
+]
+expect = { command = "report.devices" }
+solve = [ { command = "report.devices" } ]
+
+[[step]]
+id = "note"
+title = "Leave a note that says why"
+title_nl = "Laat een notitie achter die zegt waarom"
+text = """
+A drawing shows what was built, not why. Leave a review note on the page that says why a choice was made, for the next reader: a note stays with the project and the handover collects it.
+"""
+text_nl = """
+Een tekening toont wat er gebouwd is, niet waarom. Laat een notitie op de pagina achter die zegt waarom een keuze is gemaakt, voor de volgende lezer: een notitie blijft bij het project en de overdracht verzamelt ze.
+"""
+how = [
+  "Press {key:view.command_palette}, type add review note and press Enter.",
+  "Write one sentence in the box, for example why the motor has no spare terminals, and press Add.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ add review note en druk op Enter.",
+  "Schrijf één zin in het vak, bijvoorbeeld waarom de motor geen reserveklemmen heeft, en druk op Add.",
+]
+hints = [
+  "The note panel opens at the right. Press Note if the box is not showing.",
+]
+hints_nl = [
+  "Het notitiepaneel opent rechts. Druk op Note als het vak niet te zien is.",
+]
+expect = { command = "notes.add" }
+solve = [ { command = "notes.add" } ]
+
+[[step]]
+id = "issue"
+title = "Issue a revision that says what changed"
+title_nl = "Geef een revisie uit die zegt wat er veranderde"
+text = """
+A revision named First issue tells the stranger nothing. Say what the revision is for: who asked, what changed, and what was left alone.
+"""
+text_nl = """
+Een revisie met de naam First issue zegt de vreemde niets. Zeg waarvoor de revisie dient: wie erom vroeg, wat er veranderde en wat is blijven staan.
+"""
+how = [
+  "Press {key:view.command_palette}, type issue and press Enter.",
+  "Write the description in the What changed box and press Issue A.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ issue en druk op Enter.",
+  "Schrijf de omschrijving in het vak What changed en druk op Issue A.",
+]
+hints = [
+  "Put the reason in it, not just the word issue.",
+]
+hints_nl = [
+  "Zet de reden erin, niet alleen het woord issue.",
+]
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "Issued for maintenance handover" } } ]
+
+[[step]]
+id = "handover"
+title = "Start the handover"
+title_nl = "Start de overdracht"
+text = """
+The handover command checks the design first. If problems are open it asks, instead of writing a folder the customer would read as finished.
+"""
+text_nl = """
+De overdrachtsopdracht controleert eerst het ontwerp. Staan er problemen open, dan vraagt ze het, in plaats van een map te schrijven die de klant als af leest.
+"""
+how = [
+  "Press {key:view.command_palette}, type handover and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ handover en druk op Enter.",
+]
+point = { ui = "cmd.export.handover" }
+expect = { opened = "handover.anyway" }
+solve = [ { command = "export.handover" } ]
+
+[[step]]
+id = "honest"
+title = "Hand over with the open problems listed"
+title_nl = "Draag over met de open problemen erbij"
+text = """
+Press {ui:handover.anyway}. The package lists the open problems on its contents page, so the stranger starts from what is known to be wrong, not from a clean-looking folder.
+"""
+text_nl = """
+Druk op {ui:handover.anyway}. Het pakket noemt de open problemen op de inhoudspagina, zodat de vreemde begint bij wat bekend mis is, niet bij een schoon ogende map.
+"""
+point = { ui = "handover.anyway" }
+expect = { clicked = "handover.anyway" }
+manual = "writes a folder next to the project; the QA scenario keeps the files"
+
+[[step]]
+id = "stranger"
+title = "Which file does the stranger open first?"
+title_nl = "Welk bestand opent de vreemde eerst?"
+text = """
+The package is a folder of files. Pick the one that tells a stranger what the rest is, what was left out and why.
+"""
+text_nl = """
+Het pakket is een map met bestanden. Kies het bestand dat een vreemde vertelt wat de rest is, wat is weggelaten en waarom.
+"""
+how = ["Pick the file you would open first."]
+how_nl = ["Kies het bestand dat je als eerste opent."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "0 Contents: it is written last and names everything that was left out",
+  "The drawing set: it is the biggest file",
+  "The wire list: it has the most rows",
+]
+options_nl = [
+  "0 Contents: het wordt als laatste geschreven en noemt alles wat is weggelaten",
+  "De tekeningenset: het is het grootste bestand",
+  "De draadlijst: die heeft de meeste rijen",
+]
+answer = 0
+why = "The contents file is written last, so it describes what really happened, including the files that were left out and the open problems. It is the map to the rest."
+why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en de open problemen. Het is de plattegrond van de rest."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Test documentation as a stranger would: complete device descriptions, notes that say why, a revision that says what changed, and a package that names what is open and what was left out.
+"""
+text_nl = """
+Test documentatie zoals een vreemde dat zou doen: volledige apparaatomschrijvingen, notities die zeggen waarom, een revisie die zegt wat er veranderde en een pakket dat noemt wat openstaat en wat is weggelaten.
+"""

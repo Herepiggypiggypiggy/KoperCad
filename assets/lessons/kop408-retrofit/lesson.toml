@@ -1,0 +1,245 @@
+# KOP-408 Lifecycle and maintainability. Rules: PIPELINE.md section 10 (W-rules).
+# GAP (verified 2026-12-15): a changed motor current is not compared with the overload relay's
+# setting range by any check; the lesson tells the learner to compare it by hand.
+format = 1
+id = "kop408-retrofit"
+version = 1
+status = "ready"
+title = "Retrofit: change one thing and prove nothing else moved"
+title_nl = "Ombouw: verander één ding en bewijs dat niets anders verschoof"
+summary = "Freeze the as-found drawing, unlock only the page you will change, change the motor, then show the change set, compare with the as-found state and issue the result."
+summary_nl = "Bevries de bestaande tekening, ontgrendel alleen de pagina die je verandert, verander de motor, toon dan de wijzigingen, vergelijk met de bestaande toestand en geef het resultaat uit."
+track = "koper"
+order = 30
+level = "advanced"
+minutes = 25
+topics = ["retrofit", "revisions", "maintainability", "koper"]
+needs = ["revisions-and-compare"]
+next = ["kop408-documentation-that-survives-the-author"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "The plant runs; the drawing must keep up"
+title_nl = "De installatie draait; de tekening moet bijblijven"
+text = """
+A retrofit changes a plant that works. The risk is not the new part, it is the thing you changed by accident next to it. The method: freeze what is there, change one thing, and show exactly what moved.
+"""
+text_nl = """
+Een ombouw verandert een installatie die werkt. Het risico is niet het nieuwe onderdeel maar wat je per ongeluk ernaast veranderde. De methode: bevries wat er is, verander één ding en toon precies wat verschoof.
+"""
+
+[[step]]
+id = "as-found"
+title = "Issue the as-found revision"
+title_nl = "Geef de bestaande toestand uit als revisie"
+text = """
+Issue a revision before you touch anything. It saves a copy of the drawing as it was found, locks the pages and starts every later comparison.
+"""
+text_nl = """
+Geef een revisie uit voordat je iets aanraakt. Het bewaart een kopie van de tekening zoals hij is aangetroffen, vergrendelt de pagina's en is het begin van elke latere vergelijking.
+"""
+how = [
+  "Press {key:view.command_palette}, type issue and press Enter.",
+  "Type As found under What changed and press Issue A.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ issue en druk op Enter.",
+  "Typ As found bij What changed en druk op Issue A.",
+]
+hints = [
+  "Any short text will do. A later reader will see it in the revision list.",
+]
+hints_nl = [
+  "Elke korte tekst voldoet. Een latere lezer ziet hem in de revisielijst.",
+]
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "As found" } } ]
+
+[[step]]
+id = "unlock"
+title = "Unlock only the page you will change"
+title_nl = "Ontgrendel alleen de pagina die je verandert"
+text = """
+Issuing locked every page against revision A, so nothing moves by accident. This job changes the main circuit only: unlock that page and leave the control circuit locked.
+"""
+text_nl = """
+Het uitgeven vergrendelde elke pagina tegen revisie A, zodat niets per ongeluk verschuift. Deze klus verandert alleen het hoofdstroomschema: ontgrendel die pagina en laat het stuurstroomschema vergrendeld.
+"""
+how = [
+  "Make sure page 1, Main circuit, is open.",
+  "Press {key:view.command_palette}, type unlock page and press Enter.",
+]
+how_nl = [
+  "Zorg dat pagina 1, Main circuit, open staat.",
+  "Druk op {key:view.command_palette}, typ unlock page en druk op Enter.",
+]
+hints = [
+  "The page name is in the bar at the top of the drawing.",
+]
+hints_nl = [
+  "De paginanaam staat in de balk boven de tekening.",
+]
+expect = { command = "revision.unlock_page" }
+solve = [ { page = "Main circuit" }, { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "select"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
+text = """
+Select the motor **-M1** on the main circuit. The pump is being replaced by a stronger one, and the motor's data is where that shows.
+"""
+text_nl = """
+Selecteer de motor **-M1** in het hoofdstroomschema. De pomp wordt vervangen door een sterkere en de gegevens van de motor laten dat zien.
+"""
+how = [
+  "Click the motor symbol at the bottom of the page.",
+]
+how_nl = [
+  "Klik op het motorsymbool onderaan de pagina.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "change"
+title = "Enter the new motor's current"
+title_nl = "Vul de stroom van de nieuwe motor in"
+text = """
+In the Inspector, under Calculation inputs, type 6.5 into Full-load current and press Enter. That is the nameplate value of the new, stronger motor.
+"""
+text_nl = """
+Typ in de Inspector, onder Calculation inputs, 6.5 bij Full-load current en druk op Enter. Dat is de plaatwaarde van de nieuwe, sterkere motor.
+"""
+how = [
+  "Find Full-load current in the Inspector, click its box and type 6.5.",
+  "Press Enter to confirm.",
+]
+how_nl = [
+  "Zoek Full-load current in de Inspector, klik op het vak en typ 6.5.",
+  "Druk op Enter om te bevestigen.",
+]
+hints = [
+  "The box is below Calculation inputs. Scroll the Inspector if you do not see it.",
+]
+hints_nl = [
+  "Het vak staat onder Calculation inputs. Scroll de Inspector als je het niet ziet.",
+]
+expect = { field = { device = "-M1", name = "flc_a", equals = "6.5" } }
+manual = "typing into an Inspector field; the replay has no operation for a typed property"
+
+[[step]]
+id = "changes"
+title = "Show the changes on the drawing"
+title_nl = "Toon de wijzigingen op de tekening"
+text = """
+Switch the change marks on. Anything that differs from the as-found revision gets a mark, and everything else stays clean.
+"""
+text_nl = """
+Zet de wijzigingsmarkeringen aan. Alles wat afwijkt van de bestaande revisie krijgt een markering, en al het andere blijft schoon.
+"""
+how = [
+  "Press {key:view.command_palette}, type changes and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ changes en druk op Enter.",
+]
+hints = [
+  "Run it a second time to switch the marks off again.",
+]
+hints_nl = [
+  "Voer het een tweede keer uit om de markeringen weer uit te zetten.",
+]
+expect = { command = "view.changes" }
+solve = [ { command = "view.changes" } ]
+
+[[step]]
+id = "compare"
+title = "Compare with the as-found state"
+title_nl = "Vergelijk met de bestaande toestand"
+text = """
+Open the comparison. It lists every difference between the as-found revision and now, so you can confirm that the motor is the only thing that moved.
+"""
+text_nl = """
+Open de vergelijking. Ze toont elk verschil tussen de bestaande revisie en nu, zodat je kunt bevestigen dat de motor het enige is dat verschoof.
+"""
+how = [
+  "Press {key:view.command_palette}, type compare and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ compare en druk op Enter.",
+]
+hints = [
+  "The two boxes pick the states to compare: the as-found revision on the left and now on the right.",
+]
+hints_nl = [
+  "De twee vakken kiezen de toestanden: links de bestaande revisie, rechts nu.",
+]
+expect = { command = "revision.compare" }
+solve = [ { command = "revision.compare" } ]
+
+[[step]]
+id = "ripple"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = """
+A bigger motor touches the overload relay, the contactor, the cable and the supply. Open the calculations and compare 6.5 A with the setting range printed on the overload relay -F2 yourself: no check does that comparison for you.
+"""
+text_nl = """
+Een grotere motor raakt het overstroomrelais, de contactor, de kabel en de voeding. Open de berekeningen en vergelijk 6.5 A zelf met het instelbereik op het overstroomrelais -F2: geen controle doet die vergelijking voor je.
+"""
+how = [
+  "Press {key:view.command_palette}, type calculations and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ calculations en druk op Enter.",
+]
+hints = [
+  "The setting range is printed on the relay and listed in its part data in the parts library.",
+]
+hints_nl = [
+  "Het instelbereik staat op het relais en in de onderdeelgegevens in de onderdelenbibliotheek.",
+]
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "issue-b"
+title = "Issue the result"
+title_nl = "Geef het resultaat uit"
+text = """
+Issue revision B with a description that says what was done. The next person reads that line first, and compares B with A to see your whole change.
+"""
+text_nl = """
+Geef revisie B uit met een omschrijving van wat er gedaan is. De volgende leest die regel eerst en vergelijkt B met A om je hele wijziging te zien.
+"""
+how = [
+  "Press {key:view.command_palette}, type issue and press Enter.",
+  "Type Motor replaced, 6.5 A under What changed and press Issue B.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ issue en druk op Enter.",
+  "Typ Motor replaced, 6.5 A bij What changed en druk op Issue B.",
+]
+hints = [
+  "The revision list keeps A and B side by side.",
+]
+hints_nl = [
+  "De revisielijst bewaart A en B naast elkaar.",
+]
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "Motor replaced, 6.5 A" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Run a retrofit as a controlled change: an as-found revision, one page unlocked, one change, the change marks and the comparison as proof, a hand check of what the program does not compare, and an issued revision.
+"""
+text_nl = """
+Voer een ombouw uit als beheerste wijziging: een revisie van de bestaande toestand, één pagina ontgrendeld, één wijziging, de wijzigingsmarkeringen en de vergelijking als bewijs, een handmatige controle van wat het programma niet vergelijkt en een uitgegeven revisie.
+"""

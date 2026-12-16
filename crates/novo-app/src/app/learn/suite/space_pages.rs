@@ -134,8 +134,13 @@ impl NovoApp {
             .or(current)
             .unwrap_or(0);
         let courses_done = standing.courses.iter().filter(|c| c.complete()).count();
+        // On a wide window the path and the course panel sit centred as one block instead of
+        // hugging the left edge; the heading shares the same left margin.
+        let panel_w = (ui.available_width() - PATH_W - 8.0).clamp(0.0, 820.0);
+        let margin = ((ui.available_width() - PATH_W - 8.0 - panel_w) / 2.0).max(0.0);
         // The symbol, the name and what the level is.
         ui.horizontal(|ui| {
+            ui.add_space(margin);
             ui.label(
                 egui::RichText::new(m.symbol)
                     .size(56.0)
@@ -170,7 +175,11 @@ impl NovoApp {
         let height = ui.available_height().max(200.0);
         let rows = rows(&programme.courses);
         let lay = layout(&rows);
+        let area = ui.max_rect();
+        let block_left = ui.cursor().left() + margin;
+        let mut block_right = block_left;
         ui.horizontal_top(|ui| {
+            ui.add_space(margin);
             ui.allocate_ui_with_layout(
                 egui::vec2(PATH_W, height),
                 egui::Layout::top_down(egui::Align::Min),
@@ -308,8 +317,8 @@ impl NovoApp {
                 },
             );
             ui.add_space(8.0);
-            let width = ui.available_width().min(640.0);
-            ui.allocate_ui_with_layout(
+            let width = ui.available_width().min(panel_w.max(640.0));
+            let panel = ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
@@ -325,7 +334,9 @@ impl NovoApp {
                     );
                 },
             );
+            block_right = panel.response.rect.right();
         });
+        self.learn.space_block = Some([block_left, block_right, area.left(), area.right()]);
         let _ = Section::Home;
     }
 
@@ -365,7 +376,7 @@ impl NovoApp {
             .inner_margin(egui::Margin::same(26))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.set_min_height(height - 56.0);
+                ui.set_min_height((height - 56.0).min(320.0));
                 ui.label(
                     egui::RichText::new(self.learn.say_with(
                         "space_course_of",
@@ -540,7 +551,13 @@ impl NovoApp {
             .or(current_ix)
             .unwrap_or(0);
         let height = ui.available_height().max(240.0);
+        let panel_w = (ui.available_width() - PATH_W + 80.0 - 8.0).clamp(0.0, 820.0);
+        let margin = ((ui.available_width() - PATH_W + 80.0 - 8.0 - panel_w) / 2.0).max(0.0);
+        let area = ui.max_rect();
+        let block_left = ui.cursor().left() + margin;
+        let mut block_right = block_left;
         ui.horizontal_top(|ui| {
+            ui.add_space(margin);
             ui.allocate_ui_with_layout(
                 egui::vec2(PATH_W - 80.0, height),
                 egui::Layout::top_down(egui::Align::Min),
@@ -644,8 +661,8 @@ impl NovoApp {
                 },
             );
             ui.add_space(8.0);
-            let width = ui.available_width().min(640.0);
-            ui.allocate_ui_with_layout(
+            let width = ui.available_width().min(panel_w.max(640.0));
+            let panel = ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
@@ -660,7 +677,7 @@ impl NovoApp {
                         .inner_margin(egui::Margin::same(28))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
-                            ui.set_min_height(height - 60.0);
+                            ui.set_min_height((height - 60.0).min(320.0));
                             let key = if current_ix == Some(selected) {
                                 "space_next_lesson"
                             } else {
@@ -726,7 +743,9 @@ impl NovoApp {
                         });
                 },
             );
+            block_right = panel.response.rect.right();
         });
+        self.learn.space_block = Some([block_left, block_right, area.left(), area.right()]);
         let _ = Level::Beginner;
     }
 }
@@ -793,6 +812,31 @@ impl NovoApp {
     /// All lessons: search and level chips on top, then every lesson grouped by topic. Each row
     /// carries the dot and name of its level.
     pub(super) fn space_all(
+        &mut self,
+        ui: &mut egui::Ui,
+        m: &Metal,
+        first_frame: bool,
+        start: &mut Start,
+        reload: &mut bool,
+        reset: &mut bool,
+    ) {
+        // A wide window gets a centred column, not rows that run edge to edge.
+        let full = ui.available_width();
+        let col = full.min(1100.0);
+        let margin = (full - col) / 2.0;
+        let area = ui.max_rect();
+        let block_left = ui.cursor().left() + margin;
+        self.learn.space_block = Some([block_left, block_left + col, area.left(), area.right()]);
+        ui.horizontal_top(|ui| {
+            ui.add_space(margin);
+            ui.vertical(|ui| {
+                ui.set_width(col);
+                self.space_all_column(ui, m, first_frame, start, reload, reset);
+            });
+        });
+    }
+
+    fn space_all_column(
         &mut self,
         ui: &mut egui::Ui,
         m: &Metal,
