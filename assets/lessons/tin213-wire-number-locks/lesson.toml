@@ -1,0 +1,230 @@
+# TIN-213 Standards and numbering, lesson 2: typed numbers, locks, refusals, filling, unlock.
+# Own behaviour of the program (novo-numbering), no norm text. Claims: claims_tin213_tests.rs
+# GAPs (app): no wire-number check and no wire-selection fact, so steps tick on the command that ran.
+format = 1
+id = "tin213-wire-number-locks"
+version = 1
+status = "early"   # GAP: the Wire numbering window has no anchors or signals and a typed or refused wire number has no signal, so those steps tick on the command and not on the result. Ready when they exist.
+title = "Lock a wire number so no run changes it"
+title_nl = "Zet een draadnummer vast zodat geen ronde het wijzigt"
+summary = "Type a number on a net, see numbering leave it alone, meet the refusal for a number in use, and watch a new net take the next free number."
+summary_nl = "Typ een nummer op een net, zie dat nummeren het met rust laat, ontmoet de weigering voor een nummer dat al gebruikt is en zie hoe een nieuw net het volgende vrije nummer krijgt."
+track = "terminals"
+order = 54
+level = "intermediate"
+minutes = 11
+topics = ["tin", "numbering", "wire numbers"]
+needs = ["tin213-numbering-schemes"]
+next = ["tin213-renumber-safely"]
+project = "@example"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "A typed number is fixed"
+title_nl = "Een getypt nummer staat vast"
+text = """
+When you type a number on a net it is fixed: numbering runs may change every other number but never that one. You will fix one, try to break it, then release it.
+"""
+text_nl = """
+Als je een nummer op een net typt, staat het vast: nummeringsrondes mogen elk ander nummer wijzigen, maar dat nooit. Je zet er één vast, probeert het te breken en geeft het dan vrij.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+
+[[step]]
+id = "type-number"
+title = "Type 105 on the wire after -F1"
+title_nl = "Typ 105 op de draad na -F1"
+text = """
+Select the wire between -F1 and -K1. It carries number 2 now.
+"""
+text_nl = """
+Selecteer de draad tussen -F1 en -K1. Hij draagt nu nummer 2.
+"""
+how = [
+  "Click the wire from -F1 pin 2 down to -K1 pin 1.",
+  "Press {key:view.command_palette}, type **number wire 105** and press Enter.",
+]
+how_nl = [
+  "Klik op de draad van -F1 pen 2 naar -K1 pen 1.",
+  "Druk op {key:view.command_palette}, typ **number wire 105** en druk op Enter.",
+]
+point = { at = { device = "-F1" } }
+expect = { command = "wires.set_number" }
+solve = [ { select = "-F1:2~-K1:1" }, { command = "wires.set_number", arg = "105" } ]
+
+[[step]]
+id = "open-numbers"
+title = "Open the list of nets"
+title_nl = "Open de lijst met netten"
+text = """
+The window lists every net with its number. A fixed number carries an Unlock button.
+"""
+text_nl = """
+Het venster toont elk net met zijn nummer. Een vast nummer heeft een knop Unlock.
+"""
+how = [
+  "Press {key:view.command_palette}, type **wire numbering** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter.",
+]
+point = { ui = "cmd.wires.numbering" }
+expect = { command = "wires.numbering" }
+solve = [ { command = "wires.numbering" } ]
+
+[[step]]
+id = "predict-renumber"
+title = "Guess what Renumber all does"
+title_nl = "Raad wat Renumber all doet"
+text = """
+The scheme is Sequential. What happens to 105 and to the wire that carries 3 when you Renumber all?
+"""
+text_nl = """
+Het schema is Sequential. Wat gebeurt er met 105 en met de draad met nummer 3 als je Renumber all doet?
+"""
+predict = { options = ["105 stays, 3 becomes 2", "Everything restarts at 1", "Nothing changes"], options_nl = ["105 blijft, 3 wordt 2", "Alles begint opnieuw bij 1", "Er verandert niets"], answer = 0, why = "Renumber all starts over in reading order but keeps typed numbers. 105 stays; the wire after it takes the free place 2.", why_nl = "Renumber all begint opnieuw in leesvolgorde maar laat getypte nummers staan. 105 blijft; de draad erna neemt de vrije plaats 2." }
+expect = { predicted = true }
+manual = "The answer is a choice on the card; the replay has nothing to click."
+
+[[step]]
+id = "open-renumber"
+title = "Open Renumber all"
+title_nl = "Open Renumber all"
+text = """
+This opens the window in Renumber mode with a preview. Nothing is applied until you press the button.
+"""
+text_nl = """
+Dit opent het venster in de stand Renumber met een voorbeeld. Er wordt niets toegepast tot je op de knop drukt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **renumber wires** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter.",
+]
+point = { ui = "cmd.wires.renumber" }
+expect = { command = "wires.renumber" }
+solve = [ { command = "wires.renumber" } ]
+
+[[step]]
+id = "read-preview"
+title = "Typed means kept"
+title_nl = "Getypt betekent behouden"
+text = """
+The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. Close the window without pressing Renumber.
+"""
+text_nl = """
+Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Sluit het venster zonder op Renumber te drukken.
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "refuse"
+title = "Try a number that is in use"
+title_nl = "Probeer een nummer dat al in gebruik is"
+text = """
+Select the wire between -K1 and -F2 and give it 105 as well. A number may sit on one net only, so the program refuses and says why.
+"""
+text_nl = """
+Selecteer de draad tussen -K1 en -F2 en geef hem ook 105. Een nummer mag op één net staan, dus het programma weigert en zegt waarom.
+"""
+how = [
+  "Click the wire from -K1 pin 2 down to -F2 pin 1.",
+  "Press {key:view.command_palette}, type **number wire 105** and press Enter.",
+]
+how_nl = [
+  "Klik op de draad van -K1 pen 2 naar -F2 pen 1.",
+  "Druk op {key:view.command_palette}, typ **number wire 105** en druk op Enter.",
+]
+point = { at = { device = "-F2" } }
+expect = { command = "wires.set_number" }
+solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105" } ]
+
+[[step]]
+id = "clear"
+title = "Clear the number of that wire"
+title_nl = "Wis het nummer van die draad"
+text = """
+With that wire still selected, ask for the Set wire number prompt and press Set with the field empty. An empty number clears the net.
+"""
+text_nl = """
+Vraag met die draad nog geselecteerd om de prompt Set wire number en druk op Set met een leeg veld. Een leeg nummer wist het net.
+"""
+how = [
+  "Press {key:view.command_palette}, type **number wire** and press Enter.",
+  "Leave the field empty and press Set.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **number wire** en druk op Enter.",
+  "Laat het veld leeg en druk op Set.",
+]
+point = { at = { device = "-F2" } }
+expect = { command = "wires.set_number" }
+solve = [ { command = "wires.set_number", arg = "" } ]
+
+[[step]]
+id = "fill"
+title = "Number the wires that have no number"
+title_nl = "Nummer de draden zonder nummer"
+text = """
+Number wires fills only what is empty and keeps every other number, 105 included.
+"""
+text_nl = """
+Number wires vult alleen wat leeg is en laat elk ander nummer staan, ook 105.
+"""
+how = [
+  "Press {key:view.command_palette}, type **number wires** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **number wires** en druk op Enter.",
+]
+point = { ui = "cmd.wires.number" }
+expect = { command = "wires.number" }
+solve = [ { command = "wires.number" } ]
+
+[[step]]
+id = "read-fill"
+title = "The next free number, not the gap"
+title_nl = "Het volgende vrije nummer, niet het gat"
+text = """
+The toast says 1 numbered, 18 unchanged. The wire took 106, one above the highest number, not the freed 3: a retired number stays retired unless you switch on Reuse freed numbers.
+"""
+text_nl = """
+De melding zegt 1 genummerd, 18 ongewijzigd. De draad kreeg 106, één boven het hoogste nummer, niet het vrijgekomen 3: een vrijgegeven nummer blijft vrij tenzij je Reuse freed numbers aanzet.
+"""
+manual = "A reading step: nothing in the app tells the step which number was given."
+
+[[step]]
+id = "unlock"
+title = "Release the fixed number"
+title_nl = "Geef het vaste nummer vrij"
+text = """
+Select the wire that carries 105 again and release it. It keeps its number, but a later run may change it.
+"""
+text_nl = """
+Selecteer de draad met 105 opnieuw en geef hem vrij. Hij houdt zijn nummer, maar een latere ronde mag hem wijzigen.
+"""
+how = [
+  "Click the wire from -F1 pin 2 down to -K1 pin 1.",
+  "Press {key:view.command_palette}, type **unlock wire number** and press Enter.",
+]
+how_nl = [
+  "Klik op de draad van -F1 pen 2 naar -K1 pen 1.",
+  "Druk op {key:view.command_palette}, typ **unlock wire number** en druk op Enter.",
+]
+point = { at = { device = "-F1" } }
+expect = { command = "wires.unlock_number" }
+solve = [ { select = "-F1:2~-K1:1" }, { command = "wires.unlock_number" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can fix a number by typing it, expect a refusal for a number in use, fill only the empty nets and release a fixed number. Next you will renumber one page and see what else is left alone.
+"""
+text_nl = """
+Je kunt een nummer vastzetten door het te typen, een weigering verwachten voor een nummer dat in gebruik is, alleen lege netten vullen en een vast nummer vrijgeven. Hierna hernummer je één pagina en zie je wat nog meer met rust blijft.
+"""

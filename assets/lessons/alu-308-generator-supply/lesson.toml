@@ -1,0 +1,172 @@
+# ALU-308 Power quality and supply: a generator as the supply.
+# Base: the pump station, a 400 V / 10 kA planning supply. Source: advanced-power-circuits-knowledge.md section 4 (own words).
+# Estimate, not a certification. The research did NOT find readable rules for changeover (ATS) interlock logic, neutral
+# switching or static bypass short-circuit capability (section 12), so this lesson teaches only the principle there and says so.
+# Works today: Check > Electrical inputs takes the supply short-circuit current (Ik min and max) and a transformer; Calculations
+# use it for breaking capacity and disconnection time.
+# GAP (lane F, generators and UPS): no generator model (sub-transient reactance, decrement), no decrement-aware trip check
+# (an instantaneous trip that never sees its pickup), no genset source impedance in a harmonics study, no changeover
+# interlock rule. Needed to flip to "ready": a supply kind "generator" with X"d and the decrement table in the supply data,
+# a check "instantaneous pickup above the generator's sustained short-circuit current" with a finding location, and an ATS
+# macro with a rule that both source contactors can never be closed together.
+
+format = 1
+id = "alu-308-generator-supply"
+version = 1
+status = "draft"
+title = "A generator as the supply"
+title_nl = "Een generator als voeding"
+summary = "See why a generator is a weak supply: the fault current falls away, an instantaneous trip may never fire, harmonics get worse, and two sources must never be closed together."
+summary_nl = "Zie waarom een generator een zwakke voeding is: de foutstroom zakt weg, een directe uitschakeling reageert misschien nooit, harmonischen worden erger, en twee bronnen mogen nooit samen gesloten zijn."
+track = "machines"
+order = 450
+level = "advanced"
+minutes = 22
+topics = ["generator", "short circuit", "harmonics", "changeover"]
+needs = []
+next = ["alu-308-metering-ct"]
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+
+[[step]]
+id = "weak"
+title = "A weaker source than the grid"
+title_nl = "Een zwakkere bron dan het net"
+text = """
+The pump station is drawn for a 400 V grid with a planning value of 10 kA fault current. On a generator the same drawing sees a source with far higher impedance. First look at where the supply enters.
+"""
+text_nl = """
+Het pompstation is getekend voor een 400 V-net met een planningswaarde van 10 kA foutstroom. Op een generator ziet dezelfde tekening een bron met een veel hogere impedantie. Kijk eerst waar de voeding binnenkomt.
+"""
+point = { area = { page = "1", x = 30, y = 8, w = 115, h = 70 } }
+
+[[step]]
+id = "open-inputs"
+title = "Open the electrical inputs"
+title_nl = "Open de elektrische invoer"
+text = """
+The supply is stated in the Supply section as a short-circuit current. On a generator you would state the sustained value, not the first-cycle peak.
+"""
+text_nl = """
+De voeding geef je op in het onderdeel Supply als kortsluitstroom. Bij een generator geef je de aanhoudende waarde op, niet de piek van de eerste periode.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.",
+]
+point = { ui = ["menu.Check", "cmd.check.electrical_inputs"] }
+expect = { command = "check.electrical_inputs" }
+solve = [ { command = "check.electrical_inputs" } ]
+
+[[step]]
+id = "open-calcs"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = """
+Breaking capacity and disconnection time are worked out from that supply value. A smaller supply changes them, in both directions.
+"""
+text_nl = """
+Schakelvermogen en uitschakeltijd worden uit die voedingswaarde berekend. Een kleinere voeding verandert ze, in beide richtingen.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = ["menu.Check", "cmd.check.calculations"] }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "decrement"
+title = "What a generator fault current does"
+title_nl = "Wat de foutstroom van een generator doet"
+text = """
+A self-excited generator has a short circuit on its terminals. After about six cycles, what happens to the fault current?
+"""
+text_nl = """
+Een zelfbekrachtigde generator krijgt een kortsluiting op zijn klemmen. Wat gebeurt er na ongeveer zes periodes met de foutstroom?
+"""
+how = [
+  "Pick what fits a self-excited set.",
+]
+how_nl = [
+  "Kies wat bij een zelfbekrachtigde set past.",
+]
+predict = { options = ["It stays at the first-cycle peak", "It decays toward zero as the excitation is lost", "It rises, the set is pushed harder"], options_nl = ["Hij blijft op de piek van de eerste periode", "Hij zakt weg naar nul doordat de bekrachtiging verdwijnt", "Hij stijgt, de set wordt zwaarder belast"], answer = 1, why = "The first cycles are set by the sub-transient reactance. A self-excited set then loses excitation and the current falls toward zero within seconds; a permanent-magnet or internally excited set can keep a few times its rated current for some seconds. Use the maker's decrement curve: it holds the real values, and none is quoted here.", why_nl = "De eerste periodes worden bepaald door de subtransiënte reactantie. Een zelfbekrachtigde set verliest daarna de bekrachtiging en de stroom zakt binnen seconden naar nul; een set met permanente magneten of interne bekrachtiging kan enkele malen de nominale stroom houden gedurende enkele seconden. Gebruik de vervalkromme van de fabrikant: die bevat de echte waarden en er staat er hier geen." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "instantaneous"
+title = "A trip that never fires"
+title_nl = "Een uitschakeling die nooit afgaat"
+text = """
+As an example, a breaker downstream trips instantly above ten times its rating, and the generator can only hold three times the rated current during a fault. Will the breaker trip fast?
+"""
+text_nl = """
+Als voorbeeld schakelt een automaat verderop direct uit boven tien maal zijn nominale stroom, en kan de generator bij een fout maar drie maal de nominale stroom aanhouden. Schakelt de automaat snel uit?
+"""
+how = [
+  "Pick what the breaker sees.",
+]
+how_nl = [
+  "Kies wat de automaat ziet.",
+]
+predict = { options = ["Yes, always", "Maybe not: the current never reaches its instantaneous pickup, so the thermal and short-time part must clear it, slowly", "No, it is blocked on a generator"], options_nl = ["Ja, altijd", "Misschien niet: de stroom haalt nooit de directe uitschakeldrempel, dus het thermische en kortvertraagde deel moet hem klaren, langzaam", "Nee, hij is geblokkeerd op een generator"], answer = 1, why = "If the available current stays below the instantaneous pickup, only the slower parts of the trip curve act, and clearing takes longer than on the grid. You need the maker's decrement data to know. Do not trust the grid's disconnection time on a generator.", why_nl = "Blijft de beschikbare stroom onder de directe uitschakeldrempel, dan werken alleen de tragere delen van de uitschakelkromme en duurt het klaren langer dan op het net. Je hebt de vervalgegevens van de fabrikant nodig om het te weten. Vertrouw op een generator niet op de uitschakeltijd van het net." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "harmonics"
+title = "Drives on a generator"
+title_nl = "Aandrijvingen op een generator"
+text = """
+The same drives run on the generator. Its source impedance is several times that of a utility transformer. What happens to the voltage distortion?
+"""
+text_nl = """
+Dezelfde aandrijvingen draaien op de generator. Zijn bronimpedantie is een aantal malen die van een nettransformator. Wat gebeurt er met de spanningsvervorming?
+"""
+how = [
+  "Pick the effect of a higher source impedance.",
+]
+how_nl = [
+  "Kies het effect van een hogere bronimpedantie.",
+]
+predict = { options = ["It gets worse: the same harmonic current makes more voltage distortion", "It gets better: a generator is cleaner", "No change, distortion depends only on the drive"], options_nl = ["Het wordt erger: dezelfde harmonische stroom maakt meer spanningsvervorming", "Het wordt beter: een generator is schoner", "Geen verschil, vervorming hangt alleen van de aandrijving af"], answer = 0, why = "Voltage distortion is harmonic current times source impedance, so a weaker source distorts more, and the set may need derating. A power factor correction filter can also lead and make the generator unstable at light load, so remove such banks with a contactor.", why_nl = "Spanningsvervorming is harmonische stroom maal bronimpedantie, dus een zwakkere bron vervormt meer, en de set moet misschien worden gereduceerd. Een filter voor blindstroomcompensatie kan ook voorijlen en de generator bij lage belasting instabiel maken, dus schakel zulke banken met een contactor af." }
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+
+[[step]]
+id = "two-sources"
+title = "Two sources, never together"
+title_nl = "Twee bronnen, nooit samen"
+text = """
+A changeover has a mains contactor and a generator contactor. Why must the two never be closed together, and how do you make sure?
+"""
+text_nl = """
+Een omschakeling heeft een netcontactor en een generatorcontactor. Waarom mogen de twee nooit tegelijk gesloten zijn, en hoe zorg je daarvoor?
+"""
+how = [
+  "Pick the answer with the right reason and protection.",
+]
+how_nl = [
+  "Kies het antwoord met de juiste reden en beveiliging.",
+]
+predict = { options = ["It wastes fuel; software is enough", "The two sources would be paralleled out of step; use a mechanical interlock plus an electrical one", "It is allowed if the generator is small"], options_nl = ["Het verspilt brandstof; software is genoeg", "De twee bronnen zouden uit de pas parallel komen; gebruik een mechanische vergrendeling plus een elektrische", "Het mag als de generator klein is"], answer = 1, why = "Closing both connects two sources that are not in step, with a destructive current. A mechanical interlock does not rely on any wire or program; an electrical interlock adds the feedback contacts. In a TN system the changeover must also switch the neutral, four-pole for a three-phase supply, or neutral current loops cause stray fields and false RCD trips (NEN 1010 444.4.7, read from the held copy). The rest of the changeover logic was not read from a source here, so follow the maker and the standards.", why_nl = "Beide sluiten koppelt twee bronnen die niet in de pas zijn, met een vernietigende stroom. Een mechanische vergrendeling vertrouwt op geen draad of programma; een elektrische voegt de terugmeldcontacten toe. In een TN-stelsel moet de omschakeling ook de nulleider schakelen, vierpolig bij een driefasenvoeding, anders geven nulleiderstromen strooivelden en onterechte aardlekuitschakelingen (NEN 1010 444.4.7, gelezen uit het aanwezige exemplaar). De rest van de omschakellogica is hier niet uit een bron gelezen, dus volg de fabrikant en de normen." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say why a generator needs its own fault study: the current decays, an instantaneous trip may not fire, and distortion is worse. KoperCAD has no generator model or changeover rule yet, so you work from the maker's data and say that in the design.
+"""
+text_nl = """
+Je kunt zeggen waarom een generator een eigen foutstudie nodig heeft: de stroom zakt weg, een directe uitschakeling reageert misschien niet, en de vervorming is erger. KoperCAD heeft nog geen generatormodel of omschakelregel, dus je werkt met de gegevens van de fabrikant en zegt dat in het ontwerp.
+"""

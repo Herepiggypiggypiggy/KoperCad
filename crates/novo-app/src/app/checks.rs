@@ -704,6 +704,30 @@ impl NovoApp {
                     .desired_width(f32::INFINITY),
             );
             self.anchor("issues.waive_reason", field.rect, "Reason");
+            if self.wb.issue_ui.waiver_date.is_empty() {
+                self.wb.issue_ui.waiver_date = crate::app::revisions::today();
+            }
+            ui.horizontal(|ui| {
+                ui.label("By");
+                let by = ui.add(
+                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_author)
+                        .hint_text("Name or initials")
+                        .desired_width(120.0),
+                );
+                self.anchor("issues.waive_author", by.rect, "Waiver author");
+                ui.label("Date");
+                let date = ui.add(
+                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_date)
+                        .desired_width(90.0),
+                );
+                self.anchor("issues.waive_date", date.rect, "Waiver date");
+            });
+            let measure = ui.add(
+                egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
+                    .hint_text("Compensating measure, if any")
+                    .desired_width(f32::INFINITY),
+            );
+            self.anchor("issues.waive_measure", measure.rect, "Compensating measure");
             let mut keep = true;
             ui.horizontal(|ui| {
                 let ready = !reason.trim().is_empty();
@@ -714,8 +738,14 @@ impl NovoApp {
                     let Some(doc) = self.backend.document_mut() else {
                         return;
                     };
+                    let record = novo_checks::WaiverRecord {
+                        reason: reason.clone(),
+                        author: self.wb.issue_ui.waiver_author.clone(),
+                        date: self.wb.issue_ui.waiver_date.clone(),
+                        measure: self.wb.issue_ui.waiver_measure.clone(),
+                    };
                     match doc.transact("Waive problem", |tx| {
-                        novo_checks::waive(tx, &problem, &reason).map(|_| ())
+                        novo_checks::waive_with(tx, &problem, &record).map(|_| ())
                     }) {
                         Ok(((), changes)) => {
                             self.changed_outside_canvas(&changes);
@@ -730,6 +760,10 @@ impl NovoApp {
                     keep = false;
                 }
             });
+            if !keep {
+                self.wb.issue_ui.waiver_date.clear();
+                self.wb.issue_ui.waiver_measure.clear();
+            }
             if keep {
                 self.wb.issue_ui.waiving = Some((index, std::mem::take(&mut reason)));
             }
@@ -750,13 +784,22 @@ impl NovoApp {
         let shown = header.show(ui, |ui| {
             for w in &waived {
                 ui.label(&w.problem.message);
+                // One line: the record is cut to the width and in full on hover, so
+                // the row keeps its height and Restore stays in reach.
                 ui.horizontal(|ui| {
-                    ui.weak(format!("Reason: {}", w.reason));
                     let button = ui.small_button("Restore");
                     self.anchor("issues.restore", button.rect, "Restore");
                     if button.clicked() {
                         restore = Some(w.waiver);
                     }
+                    let detail = w.record.detail();
+                    let text = if detail.is_empty() {
+                        format!("Reason: {}", w.reason)
+                    } else {
+                        format!("Reason: {} ({detail})", w.reason)
+                    };
+                    ui.add(egui::Label::new(egui::RichText::new(&text).weak()).truncate())
+                        .on_hover_text(text);
                 });
             }
         });

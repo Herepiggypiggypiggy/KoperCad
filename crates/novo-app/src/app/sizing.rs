@@ -397,31 +397,59 @@ fn show_panel(
         .spacing([12.0, 6.0])
         .show(ui, |ui| {
             ui.label("Free space");
-            ui.add(
+            let field = ui.add(
                 novo_theme::kit::NumberField::new(&mut state.free_space)
                     .range(0.0..=80.0)
                     .unit("%"),
             );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.free_space",
+                "Free space input",
+                field.rect,
+                false,
+            );
             ui.end_row();
             ui.label("Ducts");
-            ui.add(
+            let field = ui.add(
                 novo_theme::kit::NumberField::new(&mut state.duct)
                     .range(0.0..=80.0)
                     .unit("%"),
             );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.ducts",
+                "Ducts input",
+                field.rect,
+                false,
+            );
             ui.end_row();
             ui.label("Ambient max");
-            ui.add(
+            let field = ui.add(
                 novo_theme::kit::NumberField::new(&mut state.ambient)
                     .range(-20.0..=70.0)
                     .unit("C"),
             );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.ambient_max",
+                "Ambient max input",
+                field.rect,
+                false,
+            );
             ui.end_row();
             ui.label("Inside max");
-            ui.add(
+            let field = ui.add(
                 novo_theme::kit::NumberField::new(&mut state.inside)
                     .range(-20.0..=90.0)
                     .unit("C"),
+            );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.inside_max",
+                "Inside max input",
+                field.rect,
+                false,
             );
             ui.end_row();
         });
@@ -518,7 +546,15 @@ fn show_panel(
         }
     }
     ui.add_space(8.0);
-    if novo_theme::widgets::ghost_button(ui, "Enclosures...").clicked() {
+    let enclosures = novo_theme::widgets::ghost_button(ui, "Enclosures...");
+    crate::app::cabinet::bar::note_rect_in(
+        ui,
+        "sizing.enclosures",
+        "Enclosures button",
+        enclosures.rect,
+        enclosures.clicked(),
+    );
+    if enclosures.clicked() {
         state.editor_open = true;
     }
 }

@@ -1,0 +1,59 @@
+@title At 1920: crane kit drive hoist example: the radio lifts the hook through the drawn relays, the drive's brake relay and the brake contactor
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The kit's drive hoist example carries the Drive hoist properties on its motor, and its brake contactor is fed by the
+# drive's brake relay output (-U11) instead of the up and down relays: Simulate > Drive run starts the hoist from the
+# drawing. Fails on main and on the kit before this change, where the hoist had no drive model.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane with drive
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
+click_text "Start"
+wait 20
+shot drive-run-started
+click_text "Main / start" Button
+wait 20
+scroll 1750 250 -120
+wait 10
+hold_text "Hold to press"
+wait 40
+release
+wait 40
+scroll 1750 700 -120
+wait 10
+hold_text "Hoist Up" @0.42
+wait 400
+expect "running"
+expect "10.0 Hz"
+shot hoist-rising
+check_layout
+release
+wait 300
+expect "brake closed"
+shot hoist-stopped
+scroll 1750 900 -300
+wait 10
+hold_text "Bridge Forward" @0.81
+wait 300
+expect "50.0 Hz"
+shot bridge-fast
+release
+wait 100

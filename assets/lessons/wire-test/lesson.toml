@@ -6,7 +6,9 @@
 format = 1
 id = "wire-test"
 version = 1
-status = "early"
+status = "retired"
+replaced_by = "alu-312-wire-test"
+retired_reason = "Rewritten as ALU-312 Test every wire, with the record kept in the project."
 title = "Test every wire: continuity and insulation"
 title_nl = "Test elke draad: doorgang en isolatie"
 summary = "Work the wire test sheet in wiring order: type the continuity and insulation readings, see a miss raise a punch item itself, find the wires nobody has measured, and write the test sheet PDF."

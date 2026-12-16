@@ -1,0 +1,50 @@
+@title KOP-408 fault finding lesson: why answer and repair by real clicks (kop408-design-for-fault-finding)
+@area Learn
+# Hand-written companion of 4480: the generated walk cannot click the Why answer or the Repair button.
+key ctrl+k
+wait 4
+text "Design it so the next person can find the fault"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 12
+key shift+l
+wait 20
+shot 01-live-on
+try click_text "Next"
+wait 12
+shot 02-call
+key ctrl+k
+wait 4
+text "why lit"
+wait 6
+key Enter
+wait 12
+click_device -K1
+wait 12
+shot 03-why-answer-coil
+check_layout
+try click_text "Next"
+wait 12
+click_text "A wire or terminal is open"
+wait 8
+try click_text "Next"
+wait 12
+click_device -K1
+wait 12
+shot 04-selected
+key Escape
+wait 8
+shot 05-after-escape
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 14
+shot 06-defects-card
+click_text "Repair" Button
+wait 20
+shot 07-repaired
+check_layout

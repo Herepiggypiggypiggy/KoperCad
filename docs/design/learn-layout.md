@@ -8,7 +8,7 @@ Builds on `docs/design/learning-modules.md`, `docs/design/workspaces.md` section
 
 ## Problem
 
-Tadjiro opened "placing parts fast". The card says what to do, not how. "Show me how" only makes
+The owner opened "placing parts fast". The card says what to do, not how. "Show me how" only makes
 an area flicker. That is a highlight, not a demonstration. And the menus give no structure for
 learning: Help holds Walk-through, Shortcuts and About.
 
@@ -152,7 +152,7 @@ The card and the overlay avoid the step's target rects with a placement rule, te
    flips to the other side of the pointer.
 
 A test lays out every lesson's targets at 1366 x 768 and 1100 x 700 and asserts that no card,
-keycap or caption rect intersects a target rect. This is the property Tadjiro cares about.
+keycap or caption rect intersects a target rect. This is the property the owner cares about.
 
 ## 5. Panel topic keys
 

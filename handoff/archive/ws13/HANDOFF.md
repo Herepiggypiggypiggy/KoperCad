@@ -55,7 +55,7 @@ git checkout -B claude/ws13-reports origin/main
 export CARGO_TARGET_DIR=~/target-ws13 CARGO_INCREMENTAL=0
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 ```
-Open PRs yourself; the body starts with `_Requested by **Tadjiro**._`. Send head SHAs to B and C after every push. The coordinator (session_01DZ68tTULUv7Uhe8ecKbC47) merges.
+Open PRs yourself; the body starts with `_Requested by **the owner**._`. Send head SHAs to B and C after every push. The coordinator (session_01DZ68tTULUv7Uhe8ecKbC47) merges.
 
 ## Traps and decisions
 - Report pages ARE pages: Generated page records whose content is live (coordinator decision, DESIGN §2).
