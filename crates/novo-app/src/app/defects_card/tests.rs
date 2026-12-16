@@ -440,3 +440,26 @@ fn a_hidden_fault_is_repaired_by_naming_its_device_not_by_a_blanket_repair() {
     d.repair(&hit.unwrap());
     assert!(d.summary().is_none());
 }
+
+#[test]
+fn a_hidden_conductor_fault_is_repaired_by_naming_the_device_of_its_pin() {
+    let spec = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "conveyor-line")
+        .expect("the example is registered");
+    let mut doc = Document::new(novo_core::Project::new(""));
+    (spec.build)(&mut doc).expect("the example builds");
+    let project = doc.project().clone();
+    let mut d = super::DefectsLive::default();
+    let mut spec = lesson_fault();
+    spec.defect = "conductor_open".into();
+    spec.device = None;
+    spec.at = Some("-K2:A1".into());
+    d.plant(&project, &spec).unwrap();
+    assert!(d.any_masked());
+    assert!(d.hidden_on(&project, "-K1").is_none(), "a healthy device");
+    let hit = d.hidden_on(&project, "=CNV+CAB-K2").cloned();
+    assert!(hit.is_some(), "the device that owns the open pin");
+    d.repair(&hit.unwrap());
+    assert!(d.summary().is_none());
+}

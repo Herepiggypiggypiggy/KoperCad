@@ -1,0 +1,29 @@
+@title Live card: the stop button drawn in two rungs opens both
+@area Live
+@sizes 1366x768
+# Guard for the Live card fix: the roller door draws -S3 twice (operators/pushbutton_nc and contacts/nc).
+# On main the Live card press of the stop button opened one rung only, so the latched starter stayed in.
+open qa/fixtures/roller-door.novo
+wait 20
+key shift+l
+wait 20
+click_text "Pages"
+wait 8
+double_click 170 398
+wait 20
+expect "Hold to press"
+shot b-control-page
+hold_text "Hold to press" #2
+wait 10
+shot c-down-held
+release
+wait 10
+expect "-K2 pulled in"
+hold_text "Hold to press" #3
+wait 10
+shot d-stop-held
+release
+wait 10
+shot e-after-stop
+expect_not "-K2 pulled in"
+check_layout
