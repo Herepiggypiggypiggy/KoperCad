@@ -26,6 +26,20 @@ file-name rule of the host (`novo_addons::manifest::CONTENT_KINDS`):
 Other files in those folders (golden outputs, walkthroughs, images) travel with the package and are
 hashed under `[files]`. `LICENSE` is `MIT OR Apache-2.0`.
 
+## Licence and maker data
+
+The kit is `MIT OR Apache-2.0` (manifest `license`, `pack/LICENSE`), the same as the repository.
+
+Maker rows under `pack/data/parts/` carry their source on every row (`provenance.licence_note`) and per
+value (`sources`). Values are facts read by hand from public maker data sheets, with the link; no
+catalogue is copied and no maker text or image is included. Today there are two Siemens rows
+(`mcc-siemens.parts.toml`, sources in `docs/parts/mcc-siemens-sources.md`):
+
+- 3RW5225-1AC05 soft starter: values read from the public data sheet dated 11/18/2023,
+  https://docs.rs-online.com/6233/A700000007242700.pdf, marked `maker_datasheet`.
+- 3VA1116-4GF46-0AA0 circuit breaker: the data sheet could not be read (pages returned 403), so every value is
+  marked `estimated` until it is read; the public product page is only linked.
+
 ## What is not moved yet
 
 The production hall MCC example (`examples/production-hall-mcc`, command `file.example_hall`,
