@@ -17,12 +17,19 @@ mod claims_alu_310_311_tests;
 mod claims_alu_tests;
 mod claims_bench_tests;
 mod claims_kop403_tests;
+#[cfg(test)]
+mod claims_alu_302_tests;
+mod claims_alu_310_311_tests;
+mod claims_alu_tests;
+mod claims_bench_tests;
+mod claims_kop406_tests;
 mod claims_kop407_tests;
 mod claims_kop408_tests;
 mod claims_kop409_tests;
 mod claims_lead106_tests;
 mod claims_tests;
 mod claims_tin201_tests;
+mod claims_tin207_tests;
 mod claims_tin213_tests;
 mod claims_tin_tests;
 #[cfg(test)]

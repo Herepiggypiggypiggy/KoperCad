@@ -1,5 +1,8 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-302-guard-door ready done done done done done done done done n/a
+alu-302-light-curtain ready done done done done done done done done n/a
+alu-302-relay-or-plc ready done done done done done missing done done n/a
 alu-304-faults early done done done done done missing done partial n/a
 alu-304-pre-test early done done done done done missing done partial n/a
 alu-304-record early done done done done done missing done partial n/a
@@ -120,6 +123,10 @@ kop404-decompose-into-cabinets early done done done done done missing done parti
 kop404-defend-the-split early done done partial done done missing done partial done
 kop404-site-brief early done done partial done done missing done partial done
 kop404-supply-and-space-limits early done done partial done done missing done partial done
+kop406-exact-or-estimate ready done done done done done missing done done n/a
+kop406-heat-and-cfd-limits ready done done done done done missing done done done
+kop406-validate-against-a-known-case ready done done done done done missing done done n/a
+kop406-write-the-limits-down ready done done done done done missing done done n/a
 kop407-compensating-measures ready done done done done done missing done done n/a
 kop407-justified-deviation ready done done done done done missing done done n/a
 kop407-read-for-intent ready done done done done done missing done done n/a
@@ -168,6 +175,9 @@ tin201-naming-and-tags ready done done partial partial done missing done done n/
 tin201-page-structure ready done done done done done done done done n/a
 tin201-reuse-macros ready done done partial partial done done done done n/a
 tin201-review-your-own ready done done partial partial done missing done done n/a
+tin207-check-yourself early done done done done done missing done partial n/a
+tin207-estop-circuit early done done partial done done missing done partial n/a
+tin207-risk-estimate early done done missing missing done missing done partial n/a
 tin213-numbering-schemes early done done partial partial done done done partial n/a
 tin213-renumber-safely early done done done partial done done done partial n/a
 tin213-wire-number-locks early done done partial done done done done partial n/a
