@@ -27,11 +27,14 @@ click_text Quick
 wait 10
 click_text Simulate #2
 wait_s 60
+# The Result buttons sit below the fold of the Heat panel: fold Setup to bring them up.
+click_text Setup
+wait 10
 click_text "Cooling advice"
 wait_s 90
 expect "Tightest margin"
 # At 1366 the advice window is as tall as its dock slot and the Add button is below its fold: scroll the list (just far enough for the winner's button, not to the last candidate; over the dock at 1366, over the 3D view at 1920 where it only zooms a little).
-scroll 1200 300 -250
+scroll 1100 540 -250
 wait 6
 click_text "Add these two to Vents and fans"
 wait 10
@@ -41,7 +44,7 @@ shot added-before-3d-result
 click_text Simulate #2
 wait_s 400
 # Back to the top of the advice list, where the comparison block sits.
-scroll 1200 300 900
+scroll 1100 540 900
 wait 6
 expect "Model comparison"
 expect "not a measurement"
