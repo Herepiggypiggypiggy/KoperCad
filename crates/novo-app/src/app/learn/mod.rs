@@ -198,6 +198,30 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.plate_drawing",
     "cabinet.more",
     "issues.list",
+    "safety.new_function",
+    "safety.from_drawing",
+    "safety.severity.s1",
+    "safety.severity.s2",
+    "safety.exposure.f1",
+    "safety.exposure.f2",
+    "safety.avoidance.p1",
+    "safety.avoidance.p2",
+    "safety.route.pl",
+    "safety.route.sil",
+    "safety.stop.estop",
+    "safety.stop.protective",
+    "safety.stop.other",
+    "safety.stop.category",
+    "safety.stop.category.none",
+    "safety.stop.category.c0",
+    "safety.stop.category.c1",
+    "safety.stop.category.c2",
+    "safety.reset.manual",
+    "safety.reset.auto",
+    "safety.latching",
+    "safety.restart_on_reset",
+    "safety.tab.functions",
+    "safety.tab.distance",
     "issues.waive_reason",
     "issues.waive",
     "issues.restore",
@@ -1039,6 +1063,7 @@ impl NovoApp {
             return;
         };
         let mut changed = false;
+        let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
             && run.update(doc.project(), &facts).is_some()
         {
@@ -1060,6 +1085,9 @@ impl NovoApp {
                 }
             }
             Phase::Finished => {}
+        }
+        if !was_finished && run.phase() == Phase::Finished {
+            self.learn_leave_tool();
         }
         self.learn.run = Some(run);
         if changed {
@@ -1341,8 +1369,9 @@ impl NovoApp {
     /// step.
     pub(in crate::app) fn start_lesson(&mut self, id: &str) {
         // The sample project replaces the open one: ask about unsaved
-        // changes first.
-        if !self.leave_later(Leaving::Lesson(id.to_owned())) {
+        // changes first, except while the finished version is open: that drawing is the
+        // lesson's example, and the learner's own is kept for "Back to my work".
+        if self.learn.my_work.is_some() || !self.leave_later(Leaving::Lesson(id.to_owned())) {
             self.start_lesson_now(id);
         }
     }
@@ -1386,6 +1415,8 @@ impl NovoApp {
             self.show_page(page);
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        // The drawing kept for "Back to my work" belonged to the lesson before.
+        self.learn.my_work = None;
         self.learn.planted = None;
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
@@ -1445,6 +1476,22 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    // The other shipped examples, by their registry ids
+                    // (`kopercad-cli example list`): the capstones and the
+                    // machine courses start from the larger machines.
+                    "motor-starter-live" => self.open_live_demo_example(),
+                    "hoist-basic" => self.open_hoist_basic_example(),
+                    "conveyor-line" => self.open_conveyor_example(),
+                    "bottle-filling-line" => self.open_filling_example(),
+                    "ventilation-unit" => self.open_ventilation_example(),
+                    "water-treatment-plant" => self.open_water_example(),
+                    "production-hall-mcc" => self.open_hall_example(),
+                    "motor-control-centre" => self.open_mcc_example(),
+                    "pump-station" => self.open_pump_example(),
+                    "plc-cabinet" => self.open_plc_example(),
+                    "emc" => self.open_emc_example(),
+                    "site-plant" => self.open_site_example(),
+                    "process-site" => self.open_process_site_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
@@ -1578,6 +1625,12 @@ impl NovoApp {
         self.learn_move(if ticked { Move::Next } else { Move::Skip });
     }
 
+    /// A lesson is running on the drawing it opened itself and nobody saved
+    /// to a file: the drawing is a scratch page, with nothing worth saving.
+    pub(in crate::app) fn learn_on_scratch(&self) -> bool {
+        self.learn.run.is_some() && self.project_path.is_none()
+    }
+
     /// Back, Skip, Next and Restart, from the card or the commands.
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
@@ -1590,7 +1643,23 @@ impl NovoApp {
         };
         if moved {
             self.learn.ticked_at = None;
+            if self
+                .learn
+                .run
+                .as_ref()
+                .is_some_and(|r| r.phase() == Phase::Finished)
+            {
+                self.learn_leave_tool();
+            }
             self.learn.record();
+        }
+    }
+
+    /// The lesson is over: the wire (or place) tool its last steps left on must not stay on
+    /// under the Done card.
+    fn learn_leave_tool(&mut self) {
+        if let Some(view) = self.canvas.schematic() {
+            view.editor.leave_tool();
         }
     }
 

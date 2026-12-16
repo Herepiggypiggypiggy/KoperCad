@@ -1,0 +1,166 @@
+# TIN-203, lesson: the Bench output window and the bench packet. Moved out of workshop-pack, which now
+# only gives the overview and the pack. Starts from the built-in example. Claims: claims_bench_tests.rs.
+# Norm statements: none. The ferrule colour default is the app's own table; the lesson does not cite a standard.
+format = 1
+id = "bench-output"
+version = 1
+status = "early"
+title = "Bench output: cut list, ferrules and labels"
+title_nl = "Werkbankuitvoer: knippelijst, adereindhulzen en labels"
+summary = "Open the bench window, read what is still missing before you print, then the cut list, the ferrule count and the label sheets, and write the bench packet."
+summary_nl = "Open het werkbankvenster, lees wat er nog ontbreekt voordat je print, dan de knippelijst, de telling van adereindhulzen en de labelvellen, en schrijf het werkbankpakket."
+track = "cabinet"
+order = 86
+level = "intermediate"
+minutes = 8
+topics = ["workshop", "bench", "ferrules", "labels", "cut list"]
+needs = ["cut-lengths", "panel-labels"]
+next = ["drill-plan"]
+project = "@example"
+
+[[step]]
+id = "open"
+title = "Open the bench output"
+title_nl = "Open de werkbankuitvoer"
+text = """
+One window holds the sheets for the bench as tabs: Cut list, Ferrules, Labels and Kitting.
+A strip at the top says what is still missing before printing makes sense.
+"""
+text_nl = """
+Eén venster houdt de bladen voor de werkbank als tabbladen: Cut list, Ferrules, Labels en Kitting.
+Een strook bovenaan zegt wat er nog ontbreekt voordat printen zinvol is.
+"""
+how = [
+  "Open {ui:menu.Reports} and choose {ui:cmd.view.bench}.",
+  "Or press {key:view.command_palette}, type bench output and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies {ui:cmd.view.bench}.",
+  "Of druk op {key:view.command_palette}, typ bench output en druk op Enter.",
+]
+point = { ui = "cmd.view.bench" }
+expect = { command = "view.bench" }
+solve = [ { command = "view.bench" } ]
+
+[[step]]
+id = "before"
+title = "What is missing first"
+title_nl = "Wat er eerst ontbreekt"
+text = """
+“Before you print” lists the gaps that would put a wrong number on paper: wires with no number or no cross-section, lengths never routed, no mounting plate.
+Most have a button that fixes them. A wire with no size gets no ferrule.
+"""
+text_nl = """
+“Before you print” noemt de gaten die een verkeerd getal op papier zetten: draden zonder nummer of doorsnede, nooit gerouteerde lengtes, geen montageplaat.
+De meeste hebben een knop die ze oplost. Een draad zonder maat krijgt geen adereindhuls.
+"""
+point = { ui = "bench.window" }
+
+[[step]]
+id = "cut"
+title = "The cut list"
+title_nl = "De knippelijst"
+text = """
+Wires are grouped by cross-section and colour, longest first, with a tick box and strip lengths.
+The cut length is the route plus an allowance at each end. A **~** means an estimate: that wire was never routed.
+"""
+text_nl = """
+Draden staan gegroepeerd per doorsnede en kleur, langste eerst, met een vinkvakje en striplengtes.
+De afkortlengte is de route plus een toeslag aan elk uiteinde. Een **~** is een schatting: die draad is nooit gerouteerd.
+"""
+point = { ui = "bench.tab.cut" }
+
+[[step]]
+id = "ferrules"
+title = "Open the Ferrules tab"
+title_nl = "Open het tabblad Ferrules"
+text = "The Ferrules tab says how many ferrules of which size to crimp."
+text_nl = "Het tabblad Ferrules zegt hoeveel adereindhulzen van welke maat je krimpt."
+how = [
+  "Press the {ui:bench.tab.ferrules}.",
+]
+how_nl = [
+  "Druk op het {ui:bench.tab.ferrules}.",
+]
+point = { ui = "bench.tab.ferrules" }
+expect = { signal = "bench_ferrules" }
+solve = [ { ui_click = "bench.tab.ferrules" } ]
+
+[[step]]
+id = "ferrule-colours"
+title = "Check the colours against your box"
+title_nl = "Vergelijk de kleuren met je doos"
+text = """
+Twin ferrules are counted where two wires share one clamp, and spares are added.
+The colour per size is KoperCAD's own default, and makers differ. Compare it with your box and edit the table to match your stock; it is saved in the project.
+"""
+text_nl = """
+Dubbele adereindhulzen worden geteld waar twee draden één klem delen, en reserves komen erbij.
+De kleur per maat is de eigen standaardwaarde van KoperCAD en fabrikanten verschillen. Vergelijk ze met je doos en pas de tabel aan op je voorraad; ze wordt in het project bewaard.
+"""
+point = { ui = "bench.tab.ferrules" }
+
+[[step]]
+id = "labels"
+title = "Open the Labels tab"
+title_nl = "Open het tabblad Labels"
+text = "The Labels tab holds the wire flags and the terminal, device and cable labels."
+text_nl = "Het tabblad Labels bevat de draadvlaggetjes en de klem-, component- en kabellabels."
+how = [
+  "Press the {ui:bench.tab.labels}.",
+]
+how_nl = [
+  "Druk op het {ui:bench.tab.labels}.",
+]
+point = { ui = "bench.tab.labels" }
+expect = { signal = "bench_labels" }
+solve = [ { ui_click = "bench.tab.labels" } ]
+
+[[step]]
+id = "label-stock"
+title = "Choose your label stock"
+title_nl = "Kies je labelvoorraad"
+text = """
+Labels come out on A4 sticker sheets or as pieces of tape, at 1:1.
+Choose your stock under **Label stock** on this tab. The sheet is checked against the stock size before it is written.
+"""
+text_nl = """
+Labels komen op A4-stickervellen of als stukjes tape, op ware grootte.
+Kies je voorraad bij **Label stock** op dit tabblad. Het blad wordt gecontroleerd tegen de maat van de voorraad voordat het wordt geschreven.
+"""
+point = { ui = "bench.tab.labels" }
+
+[[step]]
+id = "packet"
+title = "Write the bench packet"
+title_nl = "Schrijf het werkbankpakket"
+text = """
+One PDF to work from at the bench: a cover that says what is exact and what is estimated, the build order, the cut list, the ferrules, a tick sheet for each schematic page and the terminal plans.
+Print it on A4; the 1:1 files are separate.
+"""
+text_nl = """
+Eén pdf om mee te werken aan de werkbank: een omslag die zegt wat exact is en wat geschat, de bouwvolgorde, de knippelijst, de adereindhulzen, een afvinkblad per schemapagina en de klemmenplannen.
+Print het op A4; de 1:1-bestanden zijn apart.
+"""
+how = [
+  "Press {key:view.command_palette}, type bench packet and choose {ui:cmd.export.bench_packet}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ bench packet en kies {ui:cmd.export.bench_packet}.",
+]
+point = { ui = "cmd.export.bench_packet" }
+expect = { command = "export.bench_packet" }
+solve = [ { command = "export.bench_packet" } ]
+
+[[step]]
+id = "done"
+title = "Paper that matches the bench"
+title_nl = "Papier dat bij de werkbank past"
+text = """
+You know what the bench window warns about, where the cut list, the ferrule count and the labels are, and that the packet says what is exact and what is estimated.
+Next: the hand drilling plan for the plate.
+"""
+text_nl = """
+Je weet waarvoor het werkbankvenster waarschuwt, waar de knippelijst, de telling van adereindhulzen en de labels staan, en dat het pakket zegt wat exact is en wat geschat.
+Hierna: het handboorplan voor de plaat.
+"""
