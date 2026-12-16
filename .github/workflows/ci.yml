@@ -153,7 +153,7 @@ jobs:
           lesson_only=false
           if [ "${{ github.event_name }}" = pull_request ]; then
             files=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100" --jq '.[].filename' || true)
-            if [ -n "$files" ] && [ -z "$(echo "$files" | grep -Ev '^(assets/lessons/|crates/novo-app/src/app/lesson/(claims_[^/]*\.rs|mod\.rs)$|crates/novo-tests/tests/(lessons|golden)/|qa/(scenarios|fixtures)/|handoff/|docs/|[^/]*\.md$)')" ]; then
+            if [ -n "$files" ] && [ -z "$(echo "$files" | grep -Ev '^(assets/lessons/|crates/novo-app/src/app/lesson/claims_[^/]*_tests\.rs$|crates/novo-tests/tests/(lessons|golden)/|qa/(scenarios|fixtures)/|handoff/|docs/|[^/]*\.md$)')" ]; then
               lesson_only=true
             fi
           fi
