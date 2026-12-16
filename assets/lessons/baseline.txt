@@ -112,7 +112,12 @@ read-an-example early done done done done done n/a done partial missing
 reversing-starter early missing done missing done done done done partial n/a
 revisions-and-compare early missing done partial partial partial done done partial missing
 safety-circuit early missing partial missing done done done done partial n/a
+safety-estop-stop-categories early done done done done done missing done partial n/a
+safety-first-function early done done done done done missing done partial n/a
 safety-functions early done partial partial partial partial missing done partial missing
+safety-reset-in-the-window early done done done done done missing done partial n/a
+safety-reset-never-restarts early done done partial done done missing done partial n/a
+safety-risk-to-required-level early done done done done done missing done partial n/a
 simulate-3d early missing partial done done done missing done partial done
 spreadsheets early missing done missing partial partial done done partial n/a
 standards-check early done partial partial partial partial missing done partial missing
