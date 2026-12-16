@@ -286,8 +286,16 @@ fn table_6_every_cell() {
         (C4, Dc::High, [None, None, Some(E)]),
     ];
     for (cat, dc, row) in cells {
-        for (m, want) in [Mttfd::Low, Mttfd::Medium, Mttfd::High].into_iter().zip(row) {
-            assert_eq!(table6_pl(*cat, *dc, m), *want, "category {} {dc:?} {m:?}", cat.label());
+        for (m, want) in [Mttfd::Low, Mttfd::Medium, Mttfd::High]
+            .into_iter()
+            .zip(row)
+        {
+            assert_eq!(
+                table6_pl(*cat, *dc, m),
+                *want,
+                "category {} {dc:?} {m:?}",
+                cat.label()
+            );
         }
     }
     // Where the table has no DCavg high column, the last column is used; never a better row.
@@ -301,18 +309,39 @@ fn table_6_every_cell() {
 #[test]
 fn the_calculation_never_exceeds_table_6() {
     // Category 2, DCavg low, MTTFd 100 years: Table 6 gives c (the old model gave d).
-    assert_eq!(sub(Category::C2, 100.0, 60.0, 65).calculate().pl, PerformanceLevel::C);
+    assert_eq!(
+        sub(Category::C2, 100.0, 60.0, 65).calculate().pl,
+        PerformanceLevel::C
+    );
     // Category 3, DCavg 99 %, high MTTFd: no PL e; only category 4 reaches e.
-    assert_eq!(sub(Category::C3, 100.0, 99.0, 65).calculate().pl, PerformanceLevel::D);
-    assert_eq!(sub(Category::C4, 100.0, 99.0, 65).calculate().pl, PerformanceLevel::E);
+    assert_eq!(
+        sub(Category::C3, 100.0, 99.0, 65).calculate().pl,
+        PerformanceLevel::D
+    );
+    assert_eq!(
+        sub(Category::C4, 100.0, 99.0, 65).calculate().pl,
+        PerformanceLevel::E
+    );
     // Every combination of category, DCavg and MTTFd stays within its cell.
-    for cat in [Category::B, Category::C1, Category::C2, Category::C3, Category::C4] {
+    for cat in [
+        Category::B,
+        Category::C1,
+        Category::C2,
+        Category::C3,
+        Category::C4,
+    ] {
         for dc in [0.0, 60.0, 90.0, 99.0] {
             for years in [5.0, 15.0, 100.0] {
                 let r = sub(cat, years, dc, 70).calculate();
                 if let (Some(level), true) = (r.mttfd_level, r.problems.is_empty()) {
                     let cell = table6_pl(cat, r.dc, level).expect("no problem means a cell");
-                    assert!(r.pl <= cell, "{} {dc} {years}: {} above {}", cat.label(), r.pl, cell);
+                    assert!(
+                        r.pl <= cell,
+                        "{} {dc} {years}: {} above {}",
+                        cat.label(),
+                        r.pl,
+                        cell
+                    );
                 }
             }
         }
@@ -350,5 +379,9 @@ fn table_k1_values_are_used_where_the_norm_gives_them() {
     let r = sub(Category::C3, 60.0, 90.0, 70).calculate();
     assert!(!r.pfhd_from_table);
     // A failed CCF score is outside the table's assumptions.
-    assert!(!sub(Category::C3, 47.0, 90.0, 40).calculate().pfhd_from_table);
+    assert!(
+        !sub(Category::C3, 47.0, 90.0, 40)
+            .calculate()
+            .pfhd_from_table
+    );
 }

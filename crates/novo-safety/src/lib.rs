@@ -36,7 +36,7 @@ pub use sil::{
 pub use stop::{Kind, Reset, StopCategory, StopFacts, stop_findings};
 pub use subsystem::{
     Category, Combined, Dc, HOURS_PER_YEAR, Mttfd, Problem, Subsystem, SubsystemResult,
-    combine_parallel, combine_series, dc_avg, table6_pl, table_k1_pfhd,
+    combine_parallel, combine_series, dc_avg, table_k1_pfhd, table6_pl,
 };
 
 /// Disclaimer to show wherever a result is displayed.
