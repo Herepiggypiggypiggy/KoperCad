@@ -487,8 +487,9 @@ pub(in crate::app) fn section(
         });
     }
     // What the stop side says is wrong sits under the stop controls it is about.
+    let warn = crate::theme::ui_palette().warning;
     for why in &rating.stop {
-        ui.colored_label(crate::theme::ui_palette().warning, why);
+        ui.colored_label(warn, why);
     }
     changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
@@ -636,7 +637,6 @@ pub(in crate::app) fn section(
             }
         }
     });
-    let warn = crate::theme::ui_palette().warning;
     let (required, rated) = if rating.sil_route {
         (
             if rating.required_sil == novo_safety::Sil::None {

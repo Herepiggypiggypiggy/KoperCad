@@ -363,6 +363,69 @@ fn the_duty_check_asks_for_a_configured_crane_when_the_open_project_is_none() {
 }
 
 #[test]
+fn the_handover_documents_come_from_the_open_crane_project_and_are_kept() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let found = rows(&mut d, "handover");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.starts_with("Crane handover: Handover documents")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(8_000));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    d.app.wb.addons.sizing_report = None;
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert("document".to_owned(), json!("checklist"));
+    d.app
+        .run_generator("generate.crane_handover", &ask, "Handover");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the checklist is up");
+    assert!(
+        report.contains("10000 kg"),
+        "static test load of 8 t: {report}"
+    );
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Crane handover"));
+    assert_eq!(
+        info_text(&d, "crane.handover.report").as_deref(),
+        Some(report.as_str())
+    );
+}
+
+#[test]
+fn the_handover_documents_ask_for_a_configured_crane() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    d.app.run_generator(
+        "generate.crane_project",
+        &std::collections::BTreeMap::new(),
+        "Crane",
+    );
+    d.frame();
+    let before = d.app.messages().len();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_handover", &none, "Handover");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("not a configured crane"))
+    );
+    assert!(info_text(&d, "crane.handover.report").is_none());
+}
+
+#[test]
 fn typed_answers_run_the_duty_check_without_touching_the_project() {
     let (mut d, _dir) = drive_with_crane_kit();
     let mut params = std::collections::BTreeMap::new();
