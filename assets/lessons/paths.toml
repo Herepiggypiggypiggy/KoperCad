@@ -12,6 +12,14 @@ summary_nl = "Voor wie nieuw is: onderdelen plaatsen, bedraden, voeden, een moto
 lessons = ["placing-parts", "wiring-modes", "potentials", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
 
 [[path]]
+id = "lea-106-live"
+title = "Lead 106: Try it live (more)"
+title_nl = "Lead 106: Live proberen (meer)"
+summary = "Ask the plant why a coil is dead or a lamp is lit, tell a pulled-in contactor from a running motor, and watch timers start belts one after another."
+summary_nl = "Vraag de installatie waarom een spoel dood is of een lamp brandt, onderscheid een aangetrokken contactor van een draaiende motor en zie hoe timers banden na elkaar starten."
+lessons = ["first-poke", "first-motor-run", "first-timers"]
+
+[[path]]
 id = "draftsperson"
 title = "Draftsperson"
 title_nl = "Tekenaar"

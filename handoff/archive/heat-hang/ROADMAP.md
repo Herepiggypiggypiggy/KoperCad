@@ -1,6 +1,6 @@
 # Heat hang and empty heat map: roadmap
 
-Scope: findings 6, 7 and 33 of the cooling tower laptop test, plus three 3D heat points from Tadjiro (slice cut-outs, cloud too subtle, simulation status in the 3D view).
+Scope: findings 6, 7 and 33 of the cooling tower laptop test, plus three 3D heat points from the owner (slice cut-outs, cloud too subtle, simulation status in the 3D view).
 
 Done (branch `claude/heat-hang-empty-map`):
 - Meshing hang: `enforce_ratio` (novo-cfd mesh/axis.rs) crept without end on alternating cell sizes; bounded cascade plus optimal-split fallback.

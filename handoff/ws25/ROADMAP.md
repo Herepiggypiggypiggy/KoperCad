@@ -22,7 +22,7 @@ Design: `docs/design/symbol-packs.md`. Format: `crates/novo-symbols/FORMAT.md`.
 2. **Project standard setting**: `ProjectRules.standard` is on main (#369); WS-01 wires `Catalog::builtin_pack` in the app (#383).
 3. ~~Switch standard~~ caller done (#447, `novo_workflow::switch`); the button is WS-01's.
 4. ~~More IEC growth~~ partly done: 3-wire sensors (inductive, capacitive, photoelectric, PNP and NPN), beacon, encoder, single-phase and DC fans, each with an NFPA twin. Left: illuminated push buttons and solid-state relay, which need a behavior kind with two circuits (contact plus lamp, input plus output) from WS-19.
-5. **Hands-on check by Tadjiro** of the NFPA artwork: delay-contact arcs, pressure and temperature letters, breaker arc, fuse S-curve, pilot-light letters.
+5. **Hands-on check by the owner** of the NFPA artwork: delay-contact arcs, pressure and temperature letters, breaker arc, fuse S-curve, pilot-light letters.
 
 ## Open questions
 

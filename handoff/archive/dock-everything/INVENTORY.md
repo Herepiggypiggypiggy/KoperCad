@@ -1,6 +1,6 @@
 # Every popup, tag and window in KoperCAD, and how it docks
 
-Written 2026-11-02 for Tadjiro's requests 1, 3 and 7 (dock everything, fold everything, right side by default).
+Written 2026-11-02 for the owner's requests 1, 3 and 7 (dock everything, fold everything, right side by default).
 Source: a sweep of `crates/novo-app/src` for `panel::dialog`, `panel::modal(_fill)`, `Panel::new`, `Float::new` and `egui::Area`.
 
 ## How docking works now (one mechanism for all of them)
