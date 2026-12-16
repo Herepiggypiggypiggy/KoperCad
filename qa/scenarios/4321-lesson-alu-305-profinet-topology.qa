@@ -104,11 +104,11 @@ wait 12
 note step 11 gap-page
 expect "The topology page that will check this"
 shot 11-gap-page-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 11-gap-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 done
 expect "What you can do now"
 shot 12-done-card

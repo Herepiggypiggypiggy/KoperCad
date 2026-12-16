@@ -46,11 +46,11 @@ check_layout
 note step 5 state-system
 expect "State the earthing system"
 shot 05-state-system-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 05-state-system-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 control-method
 expect "The control circuit has its own version"
 shot 06-control-method-card
@@ -78,11 +78,11 @@ check_layout
 note step 9 second-fault
 expect "The second fault in IT"
 shot 09-second-fault-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 09-second-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 where-we-stand
 expect "What KoperCAD does today"
 shot 10-where-we-stand-card

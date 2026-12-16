@@ -72,11 +72,11 @@ wait 12
 note step 8 add-isolator
 expect "Put an isolator in the loop of -B7"
 shot 08-add-isolator-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 08-add-isolator-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card

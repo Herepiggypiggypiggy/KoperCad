@@ -58,11 +58,11 @@ check_layout
 note step 5 wire-module
 expect "Wire both supplies into the module"
 shot 05-wire-module-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 05-wire-module-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 sizing
 expect "How many supplies?"
 shot 06-sizing-card
@@ -82,11 +82,11 @@ check_layout
 note step 8 ok-signals
 expect "Watch every supply"
 shot 08-ok-signals-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 08-ok-signals-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 ups
 expect "A UPS is two things"
 shot 09-ups-card

@@ -98,11 +98,11 @@ wait 12
 note step 9 burden-check
 expect "Check the burden in KoperCAD"
 shot 09-burden-check-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+wait 12
 shot 09-burden-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "What you can do now"
 shot 10-done-card
