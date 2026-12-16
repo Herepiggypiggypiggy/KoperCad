@@ -1,0 +1,169 @@
+# KOP-403 Co-design, lesson 2 of 4. Early (Tadjiro 2026-12-16: build it, he adds the norm later). Rules: PIPELINE.md section 10 (W-rules).
+# Sources (W37): the app's own findings (novo-safety safestop.rs), IEC 60204-1:2018 9.2.2 (held) and the Control
+# Techniques guide "A guide to the application of Control Techniques Safe Torque Off and its compliance with IEC
+# 61800-5-2" (handoff/norms/control-techniques-sto-guide.md). The guide is a MANUFACTURER guide, not the norm:
+# every statement taken from it says "the guide" in the text. Nothing is quoted from IEC 61800-5-2 itself.
+# TODO(61800-5-2): when the norm is added to Tadjiro's Normen folder, re-check each sentence against it.
+format = 1
+id = "kop403-safety-meets-drive-sto"
+version = 1
+status = "early"
+title = "Safety meets the drive"
+title_nl = "Veiligheid ontmoet de regelaar"
+summary = "See what safe torque off does and does not do on a hoist (no braking, one input to protect), how a braked stop before it works, and what the drive must report back to the safety logic."
+summary_nl = "Zie wat veilig uitschakelen van het koppel wel en niet doet bij een hijsinstallatie (geen remwerking, één ingang om te beschermen), hoe een afgeremde stop ervoor werkt en wat de regelaar aan de veiligheidslogica moet terugmelden."
+track = "koper"
+order = 20
+level = "advanced"
+minutes = 14
+topics = ["safety", "drive", "sto", "ss1", "koper"]
+needs = ["kop403-safety-meets-plc"]
+next = ["kop403-safety-meets-supply"]
+project = "@example:hoist-basic"
+
+[[step]]
+id = "intro"
+title = "Torque off is not stopped"
+title_nl = "Koppel uit is niet gestopt"
+text = """
+A drive can take its torque away on a safety signal. That is not the same as a stopped load. This lesson uses the model of the Safety window and a manufacturer guide, and says which is which.
+"""
+text_nl = """
+Een regelaar kan op een veiligheidssignaal zijn koppel wegnemen. Dat is niet hetzelfde als een gestopte last. Deze les gebruikt het model van het venster Safety en een fabrikantgids, en zegt steeds welke van de twee.
+"""
+manual = "A reading step: it only sets the question for the lesson."
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The drive stop model lives in the Safety functions window, on its second tab."
+text_nl = "Het stopmodel van de regelaar zit in het venster Safety functions, op het tweede tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "tab"
+title = "Open the stop tab"
+title_nl = "Open het stoptabblad"
+text = "Press the tab Safe distance and stop. Its section is marked as an estimate: a model, not a measurement."
+text_nl = "Druk op het tabblad Safe distance and stop. De sectie is als schatting gemarkeerd: een model, geen meting."
+how = [
+  "Press {ui:safety.tab.distance}.",
+]
+how_nl = [
+  "Druk op {ui:safety.tab.distance}.",
+]
+point = { ui = "safety.tab.distance" }
+expect = { clicked = "safety.tab.distance" }
+solve = [ { ui_click = "safety.tab.distance" } ]
+
+[[step]]
+id = "load"
+title = "What does the load do?"
+title_nl = "Wat doet de last?"
+text = """
+The torque goes off on a hoist with a raised load and no brake. What does the load do?
+"""
+text_nl = """
+Het koppel gaat uit bij een hijsinstallatie met een opgetilde last en zonder rem. Wat doet de last?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "It starts to move down, because only the drive held it",
+  "It stays where it is",
+  "It rises a little, then stops",
+]
+options_nl = [
+  "Hij begint te zakken, want alleen de regelaar hield hem vast",
+  "Hij blijft waar hij is",
+  "Hij stijgt iets en stopt dan",
+]
+answer = 0
+why = "Torque off removes the drive's torque and nothing else, which is why the model has a field for a load that moves when off and for a brake. The Control Techniques guide says the same: STO gives no braking, and if braking is a safety need, it asks for an independent fail-safe brake."
+why_nl = "Koppel uit haalt het koppel van de regelaar weg en niets anders, daarom heeft het model een veld voor een last die beweegt als hij uit is en voor een rem. De gids van Control Techniques zegt hetzelfde: STO remt niet en is remmen een veiligheidseis, dan vraagt de gids een onafhankelijke fail-safe rem."
+
+[[step]]
+id = "wire"
+title = "What protects a single input?"
+title_nl = "Wat beschermt één ingang?"
+text = """
+The guide describes its drive as having one STO input. A wiring fault that puts voltage on that input would defeat it. What does the guide ask for?
+"""
+text_nl = """
+De gids beschrijft een regelaar met één STO-ingang. Een bedradingsfout die spanning op die ingang zet zou hem verslaan. Wat vraagt de gids?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Nothing, because the drive checks its own input",
+  "Protected wiring: segregated, or shielded with the shield at ground, or the input monitored by an independent route",
+  "A second drive in series",
+]
+options_nl = [
+  "Niets, want de regelaar controleert zijn eigen ingang",
+  "Beschermde bedrading: gescheiden, of afgeschermd met de scherm aan aarde, of de ingang bewaakt via een onafhankelijke weg",
+  "Een tweede regelaar in serie",
+]
+answer = 1
+why = "The guide says a single input channel cannot detect such a fault, and names protected wiring (it cites ISO 13849-2 for this) or independent monitoring. This is the manufacturer's reading for its own drive, not a rule from IEC 61800-5-2 that you can quote."
+why_nl = "De gids zegt dat een enkel ingangskanaal zo'n fout niet kan opsporen en noemt beschermde bedrading (hij verwijst daarvoor naar ISO 13849-2) of onafhankelijke bewaking. Dit is de lezing van de fabrikant voor zijn eigen regelaar, geen regel uit IEC 61800-5-2 die je kunt citeren."
+
+[[step]]
+id = "brake"
+title = "Brake first, then torque off"
+title_nl = "Eerst remmen, dan koppel uit"
+text = """
+To stop a load before the torque goes off, the guide ramps the drive down by its normal stop and lets a time-delayed relay output remove the enable afterwards. It says the drive's braking is not a safety function.
+"""
+text_nl = """
+Om een last te stoppen voordat het koppel uitgaat, laat de gids de regelaar met zijn gewone stop afremmen en laat een vertraagde relaisuitgang daarna de vrijgave wegnemen. Hij zegt dat het remmen van de regelaar geen veiligheidsfunctie is.
+"""
+how = [
+  "Read the Drive stop choice STO or SS1 and its ramp in the tab.",
+]
+how_nl = [
+  "Lees de keuze Drive stop STO of SS1 en de bijbehorende ramp in het tabblad.",
+]
+manual = "A reading step: the choice is read, nothing is changed. The app's SS1 is a model of the braked stop; whether a real drive's braking counts as a safety function is for its data sheet."
+
+[[step]]
+id = "wiring"
+title = "What the drive must report back"
+title_nl = "Wat de regelaar moet terugmelden"
+text = """
+The tab holds the drive wiring as checkboxes: Two channels, STO feedback and Brake on safety function. With PL d or better ticked, a missing fact adds a finding: both STO channels wired separately, and the STO feedback to the safety logic.
+"""
+text_nl = """
+Het tabblad bevat de bedrading van de regelaar als selectievakjes: Two channels, STO feedback en Brake on safety function. Met PL d or better aangevinkt voegt een ontbrekend feit een bevinding toe: beide STO-kanalen apart bedraad, en de STO-terugmelding naar de veiligheidslogica.
+"""
+how = [
+  "Clear Two channels, read the finding that appears, and tick it again.",
+]
+how_nl = [
+  "Wis Two channels, lees de bevinding die verschijnt en vink het weer aan.",
+]
+manual = "A reading step: the findings are read, nothing needs to stay changed. The guide adds that its drive has no feedback signal of its own for STO and that a read-back through a drive output is not high integrity; check your own drive's data sheet. TODO(61800-5-2): compare with the norm."
+
+[[step]]
+id = "done"
+title = "Torque off, and what else"
+title_nl = "Koppel uit, en wat nog meer"
+text = """
+You can now say what torque off leaves to the brake, how a single input is protected and how a braked stop reaches it, and which facts the drive owes the safety logic. Next: what the supply does to every stop.
+"""
+text_nl = """
+Je kunt nu zeggen wat koppel uit aan de rem overlaat, hoe een enkele ingang wordt beschermd en hoe een afgeremde stop erbij komt, en welke feiten de regelaar aan de veiligheidslogica verschuldigd is. Hierna: wat de voeding met elke stop doet.
+"""

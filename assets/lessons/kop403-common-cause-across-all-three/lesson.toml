@@ -1,0 +1,164 @@
+# KOP-403 Co-design, lesson 4 of 4. Rules: PIPELINE.md section 10 (W-rules).
+# Base: the Bottle filling line. Norm content (W37), from norms we hold (own summaries in handoff/norms/):
+# ISO 13849-1:2016 annex F measures and points (separation 15, diversity 20, overvoltage protection 15, well-tried
+# components 5, FMEA 5, training 5, EMC 25, other environment 10, total 100, 65 passes); IEC 62061:2005 annex F
+# (score under 35 gives beta 10 percent, 35 to 65 gives 5, 65 to 85 gives 2, 85 to 100 gives 1).
+# The reading that one shared 24 V supply is a common cause across sensor, logic and drive is design reasoning
+# of the course, not a norm value, and the lesson says so.
+format = 1
+id = "kop403-common-cause-across-all-three"
+version = 1
+status = "early"
+title = "One cause for sensor, PLC and drive"
+title_nl = "Eén oorzaak voor sensor, PLC en regelaar"
+summary = "Score the common-cause measures, see that 65 points is the line, and ask where one shared cause (a supply, a duct, a noise source) reaches the sensor, the logic and the drive together."
+summary_nl = "Scoor de maatregelen tegen gemeenschappelijke oorzaak, zie dat 65 punten de grens is, en vraag waar één gedeelde oorzaak (een voeding, een goot, een storingsbron) sensor, logica en regelaar tegelijk treft."
+track = "koper"
+order = 40
+level = "advanced"
+minutes = 14
+topics = ["safety", "common cause", "ccf", "koper"]
+needs = ["kop403-safety-meets-supply"]
+next = ["kop401-review-capstone"]
+project = "@example:bottle-filling-line"
+
+[[step]]
+id = "intro"
+title = "Two channels are not two causes"
+title_nl = "Twee kanalen zijn geen twee oorzaken"
+text = """
+Doubling a channel helps against a part that fails alone. It does nothing against one cause that hits both channels, and across a stop the same cause may hit the sensor, the logic and the drive together.
+"""
+text_nl = """
+Een kanaal verdubbelen helpt tegen een onderdeel dat alleen uitvalt. Het helpt niet tegen één oorzaak die beide kanalen treft, en bij een stop kan dezelfde oorzaak sensor, logica en regelaar tegelijk treffen.
+"""
+manual = "A reading step: it only sets the question for the lesson."
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "Every block of a function carries a common-cause score. Open the window to see them."
+text_nl = "Elk blok van een functie draagt een score voor gemeenschappelijke oorzaak. Open het venster om ze te zien."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "new"
+title = "State the function"
+title_nl = "Leg de functie vast"
+text = "Press New safety function. Its three blocks each start with a common-cause score of 65."
+text_nl = "Druk op New safety function. De drie blokken beginnen elk met een score van 65 voor gemeenschappelijke oorzaak."
+how = [
+  "Press {ui:safety.new_function}.",
+]
+how_nl = [
+  "Druk op {ui:safety.new_function}.",
+]
+point = { ui = "safety.new_function" }
+expect = { safety = { at_least = 1 } }
+solve = [ { ui_click = "safety.new_function" } ]
+
+[[step]]
+id = "score"
+title = "Which set of measures passes?"
+title_nl = "Welke set maatregelen haalt het?"
+text = """
+Each measure scores in full or not at all: separation 15, diversity 20, overvoltage protection 15, well-tried components 5, FMEA 5, training 5, EMC 25, other environment 10. Which set reaches 65?
+"""
+text_nl = """
+Elke maatregel scoort geheel of niet: scheiding 15, diversiteit 20, overspanningsbeveiliging 15, beproefde componenten 5, FMEA 5, training 5, EMC 25, overige omgeving 10. Welke set haalt 65?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Separation, diversity, well-tried components and FMEA",
+  "Separation, EMC, overvoltage protection, FMEA and training",
+  "Diversity, well-tried components, training and other environment",
+]
+options_nl = [
+  "Scheiding, diversiteit, beproefde componenten en FMEA",
+  "Scheiding, EMC, overspanningsbeveiliging, FMEA en training",
+  "Diversiteit, beproefde componenten, training en overige omgeving",
+]
+answer = 1
+why = "ISO 13849-1 annex F: the first set scores 15 + 20 + 5 + 5 = 45 and the third 20 + 5 + 5 + 10 = 40. Only the second reaches 15 + 25 + 15 + 5 + 5 = 65, the line that passes. EMC alone is worth 25, which is why it is so often the deciding measure."
+why_nl = "ISO 13849-1 bijlage F: de eerste set scoort 15 + 20 + 5 + 5 = 45 en de derde 20 + 5 + 5 + 10 = 40. Alleen de tweede haalt 15 + 25 + 15 + 5 + 5 = 65, de grens die slaagt. EMC alleen is al 25 waard, daarom is het zo vaak de beslissende maatregel."
+
+[[step]]
+id = "route"
+title = "Read the score as beta"
+title_nl = "Lees de score als beta"
+text = """
+IEC 62061 turns the score into a share beta of the failures that hit both channels. Press IEC 62061 under Route, and keep it for the next step.
+"""
+text_nl = """
+IEC 62061 maakt van de score een aandeel beta van de uitval die beide kanalen treft. Druk onder Route op IEC 62061 en laat dat staan voor de volgende stap.
+"""
+how = [
+  "Press {ui:safety.route.sil}.",
+]
+how_nl = [
+  "Druk op {ui:safety.route.sil}.",
+]
+point = { ui = "safety.route.sil" }
+expect = { safety = { field = "route", equals = "sil" } }
+solve = [ { ui_click = "safety.route.sil" } ]
+
+[[step]]
+id = "beta"
+title = "What does a score of 50 cost?"
+title_nl = "Wat kost een score van 50?"
+text = """
+Under IEC 62061 a block scores 50. What share beta of its failures is taken to hit both channels?
+"""
+text_nl = """
+Onder IEC 62061 scoort een blok 50. Welk aandeel beta van de uitval wordt geacht beide kanalen te treffen?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["10 percent", "5 percent", "2 percent"]
+options_nl = ["10 procent", "5 procent", "2 procent"]
+answer = 1
+why = "IEC 62061 annex F: below 35 gives 10 percent, 35 to 65 gives 5, 65 to 85 gives 2 and 85 to 100 gives 1. A score of 50 sits in the 5 percent band. Reaching 65 moves the block to 2 percent, which is why the same measures that pass ISO 13849-1 also lower the failure rate here."
+why_nl = "IEC 62061 bijlage F: onder 35 geeft 10 procent, 35 tot 65 geeft 5, 65 tot 85 geeft 2 en 85 tot 100 geeft 1. Een score van 50 valt in de band van 5 procent. Bij 65 gaat het blok naar 2 procent, daarom verlagen dezelfde maatregelen die ISO 13849-1 laten slagen hier ook de uitvalkans."
+
+[[step]]
+id = "shared"
+title = "Where one cause reaches all three"
+title_nl = "Waar één oorzaak alle drie bereikt"
+text = """
+Look for one thing all three share: the 24 V supply of the stop button relay, the PLC and the drive, one cable duct, one noise source. The scores do not see that. Your drawing has to answer it (design reasoning of this course, not a norm value).
+"""
+text_nl = """
+Zoek wat alle drie delen: de 24 V-voeding van het stoprelais, de PLC en de regelaar, één kabelgoot, één storingsbron. De scores zien dat niet. Je tekening moet het beantwoorden (ontwerpredenering van deze cursus, geen normwaarde).
+"""
+how = [
+  "Open page 4 and page 5 and note what both draw from the 24 V supply.",
+]
+how_nl = [
+  "Open pagina 4 en pagina 5 en noteer wat beide uit de 24 V-voeding halen.",
+]
+manual = "A looking step: the answer is the learner's own note, nothing in the program can tick it."
+
+[[step]]
+id = "done"
+title = "Common cause named"
+title_nl = "Gemeenschappelijke oorzaak benoemd"
+text = """
+You can now score the measures against common cause, read the score as a beta, and ask the question the scores cannot: which one cause reaches sensor, logic and drive together. Next: the design review capstone.
+"""
+text_nl = """
+Je kunt nu de maatregelen tegen gemeenschappelijke oorzaak scoren, de score als beta lezen en de vraag stellen die de scores niet kunnen: welke ene oorzaak treft sensor, logica en regelaar samen. Hierna: de ontwerpreview als eindopdracht.
+"""

@@ -1,0 +1,189 @@
+# KOP-403 Co-design, lesson 1 of 4. Rules: PIPELINE.md section 10 (W-rules).
+# Base: the Bottle filling line. Its emergency stop is a signal to the PLC (the example says it is not a safety design).
+# Norm content (W37), every statement from a norm we hold: required level from severity, exposure and avoidance
+# (ISO 13849-1:2016 annex A, handoff/norms/iso-13849-1-2016-reading.md); stop category 0 and 1, and that an
+# emergency stop stays in until reset at the device (IEC 60204-1:2018 9.2.2 and 9.2.3.4,
+# handoff/norms/iec-60204-1-2018-control-circuits.md). "A standard PLC input is not a safety input" is the app's own
+# finding (novo-checks safety_link.rs), not a norm quote. Which parts carry safety data is the maker's datasheet.
+format = 1
+id = "kop403-safety-meets-plc"
+version = 1
+status = "early"
+title = "Safety meets the PLC"
+title_nl = "Veiligheid ontmoet de PLC"
+summary = "See that the emergency stop of the bottle line is only a signal the PLC program must act on, then state the function you would have to prove: required level and stop category."
+summary_nl = "Zie dat de noodstop van de flessenlijn alleen een signaal is waar het PLC-programma op moet reageren, en leg dan de functie vast die je zou moeten bewijzen: vereist niveau en stopcategorie."
+track = "koper"
+order = 10
+level = "advanced"
+minutes = 14
+topics = ["safety", "plc", "co-design", "iso 13849-1", "koper"]
+needs = ["safety-functions"]
+next = ["kop403-safety-meets-drive-sto"]
+project = "@example:bottle-filling-line"
+
+[[step]]
+id = "intro"
+title = "A stop has three jobs"
+title_nl = "Een stop heeft drie taken"
+text = """
+A stop has three jobs: a sensor says stop, logic decides, an actuator takes the power away. Co-design asks which of the three runs through the PLC, because a standard PLC was not built to be the proof.
+"""
+text_nl = """
+Een stop heeft drie taken: een sensor zegt stop, logica beslist, een actuator neemt de spanning weg. Co-design vraagt welke van de drie door de PLC loopt, want een gewone PLC is niet gebouwd om het bewijs te zijn.
+"""
+manual = "A reading step: it only sets the question for the lesson."
+
+[[step]]
+id = "page"
+title = "Open the emergency stop page"
+title_nl = "Open de noodstoppagina"
+text = """
+Open page 4, Emergency stop signal and drive command. It holds the stop button -S0, the relay -K9 and the run relay -K10 of the filler pump.
+"""
+text_nl = """
+Open pagina 4, Emergency stop signal and drive command. Daarop staan de stopknop -S0, het relais -K9 en het looprelais -K10 van de vulpomp.
+"""
+how = [
+  "Click Pages in the top bar if the page list is not open.",
+  "Click the row of page 4.",
+]
+how_nl = [
+  "Klik in de bovenbalk op Pages als de paginalijst niet open is.",
+  "Klik op de rij van pagina 4.",
+]
+expect = { page = "Emergency stop signal and drive command" }
+solve = [ { page = "Emergency stop signal and drive command" } ]
+
+[[step]]
+id = "path"
+title = "What stops the pump?"
+title_nl = "Wat stopt de pomp?"
+text = """
+Press the stop button -S0 in your mind. What really removes the run command of the filler pump?
+"""
+text_nl = """
+Druk in gedachten op de stopknop -S0. Wat haalt het looprelais van de vulpomp echt weg?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The button breaks the supply of the drive directly",
+  "-K9 drops, the PLC reads it and its program must release -K10",
+  "-K9 opens the pump motor itself",
+]
+options_nl = [
+  "De knop onderbreekt de voeding van de regelaar direct",
+  "-K9 valt af, de PLC leest het en het programma moet -K10 loslaten",
+  "-K9 schakelt de pompmotor zelf uit",
+]
+answer = 1
+why = "-S0 only drops -K9, and -K9 reaches the PLC as an input. The run relay -K10 is driven by an output of the PLC program. The example says so itself: the emergency stop is a signal to the PLC and not a hardware stop circuit."
+why_nl = "-S0 laat alleen -K9 afvallen en -K9 komt als ingang bij de PLC. Het looprelais -K10 wordt door een uitgang van het PLC-programma gestuurd. Het voorbeeld zegt het zelf: de noodstop is een signaal naar de PLC en geen harde stopketen."
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "A claim about this stop belongs in the Safety functions window. This project has none yet, so nothing is claimed."
+text_nl = "Een bewering over deze stop hoort in het venster Safety functions. Dit project heeft er nog geen, dus er wordt niets beweerd."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "new"
+title = "State the function"
+title_nl = "Leg de functie vast"
+text = "Press New safety function. It starts as an emergency stop with three blocks: sensor, logic and actuator."
+text_nl = "Druk op New safety function. Het begint als noodstop met drie blokken: sensor, logica en actuator."
+how = [
+  "Press {ui:safety.new_function}.",
+]
+how_nl = [
+  "Druk op {ui:safety.new_function}.",
+]
+point = { ui = "safety.new_function" }
+expect = { safety = { at_least = 1 } }
+solve = [ { ui_click = "safety.new_function" } ]
+
+[[step]]
+id = "avoidance"
+title = "Say the harm cannot be avoided"
+title_nl = "Zeg dat de schade niet te vermijden is"
+text = """
+Assume the risk assessment says a person scarcely can avoid the harm. Press P2 under Avoidance: serious harm, seldom exposure and scarcely avoidable give a required level d.
+"""
+text_nl = """
+Neem aan dat de risicobeoordeling zegt dat een persoon de schade nauwelijks kan vermijden. Druk onder Avoidance op P2: ernstige schade, zelden blootstelling en nauwelijks te vermijden geven een vereist niveau d.
+"""
+how = [
+  "Press {ui:safety.avoidance.p2}.",
+]
+how_nl = [
+  "Druk op {ui:safety.avoidance.p2}.",
+]
+point = { ui = "safety.avoidance.p2" }
+expect = { safety = { field = "avoidance", equals = "P2" } }
+solve = [ { ui_click = "safety.avoidance.p2" } ]
+
+[[step]]
+id = "category"
+title = "Choose the stop category"
+title_nl = "Kies de stopcategorie"
+text = """
+An emergency stop is stop category 0 or 1. Category 0 removes the power at once, and a pump without a moving load can take that. Choose Stop category 0.
+"""
+text_nl = """
+Een noodstop is stopcategorie 0 of 1. Categorie 0 haalt de spanning direct weg en een pomp zonder bewegende last kan dat hebben. Kies Stop category 0.
+"""
+how = [
+  "Open the Stop category list with {ui:safety.stop.category}.",
+  "Choose {ui:safety.stop.category.c0}.",
+]
+how_nl = [
+  "Open de lijst Stop category met {ui:safety.stop.category}.",
+  "Kies {ui:safety.stop.category.c0}.",
+]
+point = { ui = "safety.stop.category" }
+expect = { safety = { field = "stop_category", equals = 0 } }
+solve = [ { ui_click = "safety.stop.category" }, { ui_click = "safety.stop.category.c0" } ]
+
+[[step]]
+id = "logic"
+title = "The logic block cannot be rated yet"
+title_nl = "Het logicablok kan nog niet beoordeeld worden"
+text = """
+The result line says the function is not rated: no block is bound to a device with data. A standard PLC input is not a safety input, so the logic block needs a fail-safe module or a safety relay in front.
+"""
+text_nl = """
+De resultaatregel zegt dat de functie niet beoordeeld is: geen blok is gekoppeld aan een apparaat met gegevens. Een gewone PLC-ingang is geen veiligheidsingang, dus het logicablok heeft een fail-safe module of een veiligheidsrelais ervoor nodig.
+"""
+how = [
+  "Read the result line under the blocks.",
+  "Read the logic block: its part has no device bound.",
+]
+how_nl = [
+  "Lees de resultaatregel onder de blokken.",
+  "Lees het logicablok: het onderdeel heeft geen gekoppeld apparaat.",
+]
+manual = "A reading step: the result line is read, nothing is changed."
+
+[[step]]
+id = "done"
+title = "Where the PLC may sit in the stop"
+title_nl = "Waar de PLC in de stop mag zitten"
+text = """
+You can now tell a PLC signal from a stop proven in hardware, and state the function you must prove, with its required level and stop category. Next: the drive and its torque off.
+"""
+text_nl = """
+Je kunt nu een PLC-signaal onderscheiden van een stop die in hardware is bewezen, en de functie vastleggen die je moet bewijzen, met vereist niveau en stopcategorie. Hierna: de regelaar en zijn koppeluitschakeling.
+"""
