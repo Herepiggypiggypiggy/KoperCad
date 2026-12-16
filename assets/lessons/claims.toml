@@ -37,6 +37,9 @@ alu-302-light-curtain = [
   "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::light_curtain_leaves_a_transmitter_and_a_receiver",
   "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::the_safety_window_has_the_tab_and_fields_the_light_curtain_lesson_names",
 ]
+kop408-spares-and-obsolescence = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_spares_lesson_quotes_the_cable_and_the_bill_of_materials"]
+kop408-retrofit = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_retrofit_lesson_quotes_a_relay_range_no_check_compares"]
+
 
 kop407-read-for-intent = [
   "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
@@ -65,3 +68,24 @@ alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+
+kop404-site-brief = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open",
+]
+kop404-decompose-into-cabinets = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open"]
+kop404-supply-and-space-limits = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::a_diversity_factor_of_0_4_brings_the_supply_figure_to_220_amps",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_motor_cables_are_36_and_1368_metres",
+]
+kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
+kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+tin201-clean-schematic = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::clean_schematic_says_the_example_is_already_on_the_grid"]
+tin201-page-structure = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::page_structure_names_the_two_pages_the_group_and_the_new_page"]
+tin201-naming-and-tags = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::naming_names_the_full_tag_and_description_of_k1"]
+tin201-reuse-macros = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::reuse_macros_selects_three_parts_and_places_a_copy_with_new_tags"]
+tin201-review-your-own = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::review_your_own_names_the_part_information_lines"]
+tin213-numbering-schemes = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_schemes_lesson_quotes_the_starter_and_the_six_schemes", "crates/novo-app/src/app/lesson/claims_tin213_tests.rs::by_page_previews_and_applies_as_one_undo_step"]
+tin213-wire-number-locks = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_locks_lesson_quotes_the_typed_number_the_refusal_and_the_fill"]
+tin213-renumber-safely = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_renumber_lesson_quotes_the_page_scope_the_tags_and_the_terminals"]

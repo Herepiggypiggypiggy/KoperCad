@@ -350,6 +350,8 @@ pub struct WaivedFinding {
     pub problem: Problem,
     pub reason: String,
     pub waiver: DismissalId,
+    /// Author, date and compensating measure next to the reason.
+    pub record: crate::waiver::WaiverRecord,
 }
 
 /// The outcome of one rule.
@@ -579,14 +581,12 @@ fn finish(env: &Env<'_>, mut sink: Sink) -> ComplianceReport {
             cx.locate(&mut problem);
             match project.dismissal(&key, &at) {
                 Some(d) => {
-                    let reason = match d.properties.get(crate::waiver::REASON) {
-                        Some(Value::Text(t)) => t.clone(),
-                        _ => String::new(),
-                    };
+                    let record = crate::waiver::WaiverRecord::of(d);
                     waived.push(WaivedFinding {
                         problem,
-                        reason,
+                        reason: record.reason.clone(),
                         waiver: d.id,
+                        record,
                     });
                 }
                 None => open.push(problem),

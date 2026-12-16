@@ -11,6 +11,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `dock.select`: {ui:dock.select} shows **Select**
@@ -47,6 +48,37 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
+- `cable.shields`: {ui:cable.shields} shows **Shield list**
+- `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
+- `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
+- `issues.waive_date`: {ui:issues.waive_date} shows **Waiver date**
+- `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure**
+- `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
+- `cabinet.plate_height`: {ui:cabinet.plate_height} shows **Plate height**
+- `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
+- `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**
+- `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
+- `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**
+- `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
+- `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
+- `sizing.enclosures`: {ui:sizing.enclosures} shows **Enclosures button**
+- `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
+- `parts.tab_quality`: {ui:parts.tab_quality} shows **Quality tab**
+- `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
+- `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
+- `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
+- `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
+- `safety.result`: {ui:safety.result} shows **Result on the machine**
+- `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
+- `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
+- `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
+- `numbering.apply`: {ui:numbering.apply} shows **Number button**
+- `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
+- `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
+- `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
+- `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
+- `macro.place_button`: {ui:macro.place_button} shows **Place button**
 - `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
 - `cabinet.emc`: {ui:cabinet.emc} shows **EMC**
 - `build_order.previous`: {ui:build_order.previous} shows **Previous**
@@ -246,3 +278,5 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `supply_current_set`
 - `autopilot_applied`
 - `terminals_bridged`
+- `outline_rename_started`
+- `outline_renamed`

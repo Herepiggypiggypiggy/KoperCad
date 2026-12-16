@@ -32,6 +32,7 @@ mod hostile_cabinets;
 mod hostile_files;
 mod hostile_inputs;
 mod issue_list_routes;
+mod lesson_kop404_claims;
 mod macro_grid;
 mod plc_io_list_clean;
 mod potentials_at_source;
