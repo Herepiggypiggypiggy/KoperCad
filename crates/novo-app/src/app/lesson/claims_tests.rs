@@ -582,7 +582,12 @@ fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
             &TableSet::builtin(),
         );
         let c = sheet.circuits.iter().find(|c| c.tag.ends_with("-Q1"))?;
-        let row = c.report.as_ref()?.rows.iter().find(|r| r.title == "Overload")?;
+        let row = c
+            .report
+            .as_ref()?
+            .rows
+            .iter()
+            .find(|r| r.title == "Overload")?;
         Some((format!("{:?}", row.status), row.text.clone()))
     };
     // Step "blank": nothing is judged before the inputs are stated.
@@ -592,8 +597,7 @@ fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
             tx.set_property(q1, "rated_current_a", Some(Value::Float(rated)))?;
             for w in &wires {
                 tx.update::<Wire>(*w, |w| {
-                    w.properties
-                        .insert("length_m".into(), Value::Float(25.0));
+                    w.properties.insert("length_m".into(), Value::Float(25.0));
                     w.properties
                         .insert("load_current_a".into(), Value::Float(load));
                 })?;
