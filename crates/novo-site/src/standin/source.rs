@@ -1,7 +1,7 @@
 //! Fixed-value source: stands in for whatever is outside the site (a demand, an operator switch).
 
-use super::signals::{key, port, Dir, PortInfo, Signals};
 use super::Standin;
+use super::signals::{PortMap, Signals, key};
 
 #[derive(Debug, Clone)]
 pub struct Source {
@@ -36,11 +36,8 @@ impl Standin for Source {
         "source"
     }
 
-    fn ports(&self) -> Vec<PortInfo> {
-        self.values
-            .iter()
-            .map(|(n, _)| port(n, Dir::Out, "signal-out"))
-            .collect()
+    fn port_map(&self) -> Vec<PortMap> {
+        Vec::new()
     }
 
     fn step(&mut self, _dt_s: f64, sig: &mut Signals) {

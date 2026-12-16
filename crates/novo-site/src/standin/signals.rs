@@ -63,19 +63,20 @@ pub enum Dir {
     Out,
 }
 
-/// A port a stand-in declares: its short name, direction and the role it plays.
-/// (The full typed descriptor is the `module_interface` schema; this is the same
-/// information in the form the stand-in needs to run.)
+/// Links a port of the module descriptor to the signal the stand-in reads (`In`) or writes (`Out`).
+///
+/// Power, fluid and product ports carry scalars in the stand-in: a power port reports the line
+/// current drawn (A), a fluid port the flow (m³/h), a product port a 0 or 1 offer or pulse.
+/// Signals that no descriptor port names are measurements (`current_a`, `overflow`, counters).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PortInfo {
-    pub name: &'static str,
+pub struct PortMap {
+    pub port: &'static str,
+    pub signal: &'static str,
     pub dir: Dir,
-    /// Role tag from the fixed vocabulary of plan section 2.1 (`run_cmd`, `fault`, ...).
-    pub role: &'static str,
 }
 
-pub(crate) const fn port(name: &'static str, dir: Dir, role: &'static str) -> PortInfo {
-    PortInfo { name, dir, role }
+pub(crate) const fn map(port: &'static str, signal: &'static str, dir: Dir) -> PortMap {
+    PortMap { port, signal, dir }
 }
 
 /// Full signal name of a port of an instance.
@@ -84,7 +85,12 @@ pub fn key(instance: &str, port: &str) -> String {
 }
 
 /// Resolves two limits of a hysteresis switch into the next state.
-pub(crate) fn hysteresis(state: bool, value: f64, on_at_or_below: f64, off_at_or_above: f64) -> bool {
+pub(crate) fn hysteresis(
+    state: bool,
+    value: f64,
+    on_at_or_below: f64,
+    off_at_or_above: f64,
+) -> bool {
     if value <= on_at_or_below {
         true
     } else if value >= off_at_or_above {

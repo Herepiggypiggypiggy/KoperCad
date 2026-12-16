@@ -3,10 +3,10 @@
 //!
 //! A stand-in for a safety relay: a planning model, not a certified safety function.
 
-use super::signals::{key, port, Dir, PortInfo, Signals};
 use super::Standin;
+use super::signals::{Dir, PortMap, Signals, key, map};
 
-/// Ports: in `button_1`..`button_n` (true = pressed), `reset`, `external_trip` (a safety input
+/// Signals: in `button_1`..`button_n` (true = pressed), `reset`, `external_trip` (a safety input
 /// from another machine); out `chain_ok` (true = machines may run), `safe_state` (inverse).
 #[derive(Debug, Clone)]
 pub struct EStopChain {
@@ -39,16 +39,13 @@ impl Standin for EStopChain {
         "e-stop"
     }
 
-    fn ports(&self) -> Vec<PortInfo> {
-        let mut v = Vec::new();
-        for b in BUTTON_NAMES.iter().take(self.buttons) {
-            v.push(port(b, Dir::In, "estop_button"));
-        }
-        v.push(port("reset", Dir::In, "reset"));
-        v.push(port("external_trip", Dir::In, "trip_request"));
-        v.push(port("chain_ok", Dir::Out, "permit_run"));
-        v.push(port("safe_state", Dir::Out, "safety"));
-        v
+    fn port_map(&self) -> Vec<PortMap> {
+        // The buttons sit on the machine itself and are operator inputs, not site ports.
+        vec![
+            map("reset", "reset", Dir::In),
+            map("trip", "external_trip", Dir::In),
+            map("chain", "chain_ok", Dir::Out),
+        ]
     }
 
     fn step(&mut self, _dt_s: f64, sig: &mut Signals) {
@@ -71,9 +68,22 @@ impl Standin for EStopChain {
 }
 
 const BUTTON_NAMES: [&str; 16] = [
-    "button_1", "button_2", "button_3", "button_4", "button_5", "button_6", "button_7",
-    "button_8", "button_9", "button_10", "button_11", "button_12", "button_13", "button_14",
-    "button_15", "button_16",
+    "button_1",
+    "button_2",
+    "button_3",
+    "button_4",
+    "button_5",
+    "button_6",
+    "button_7",
+    "button_8",
+    "button_9",
+    "button_10",
+    "button_11",
+    "button_12",
+    "button_13",
+    "button_14",
+    "button_15",
+    "button_16",
 ];
 
 #[cfg(test)]
@@ -104,7 +114,10 @@ mod tests {
         e.step(0.01, &mut s);
         s.set_bool("ES.button_1", false);
         e.step(0.01, &mut s);
-        assert!(!s.get_bool("ES.chain_ok"), "a reset held down is not a new edge");
+        assert!(
+            !s.get_bool("ES.chain_ok"),
+            "a reset held down is not a new edge"
+        );
         s.set_bool("ES.reset", false);
         e.step(0.01, &mut s);
         s.set_bool("ES.reset", true);

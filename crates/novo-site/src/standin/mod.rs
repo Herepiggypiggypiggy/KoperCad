@@ -9,21 +9,25 @@
 //! exactly one step. The same trait is what the domain solvers of the site world (lane M1) adapt.
 
 pub mod belt;
+pub mod catalog;
 pub mod estop;
 pub mod mini;
 pub mod motor;
 pub mod plc;
 pub mod signals;
 pub mod source;
+pub mod spec;
 pub mod tank;
 pub mod world;
 
 pub use belt::{Belt, BeltParams};
+pub use catalog::{STANDIN_IDS, StandinError, build_standin, core_descriptor, core_descriptors};
 pub use estop::EStopChain;
 pub use motor::{MotorLoad, MotorParams};
 pub use plc::{PlcStandin, Rule};
-pub use signals::{Dir, PortInfo, Signals};
+pub use signals::{Dir, PortMap, Signals};
 pub use source::Source;
+pub use spec::{BuildError, SiteSpec};
 pub use tank::{Tank, TankParams};
 pub use world::{Link, LinkError, SiteWorld};
 
@@ -33,8 +37,9 @@ pub trait Standin {
     fn name(&self) -> &str;
     /// A short kind id: `motor-load`, `tank`, `belt`, `e-stop`, `plc`, `source`.
     fn kind(&self) -> &'static str;
-    /// The ports the stand-in declares (empty when they are data, as for the PLC).
-    fn ports(&self) -> Vec<PortInfo>;
+    /// Which descriptor port reads or writes which signal (empty when the ports are data, as
+    /// for the PLC and the source).
+    fn port_map(&self) -> Vec<PortMap>;
     /// Advances by `dt_s` seconds: reads its inputs from `sig`, writes its outputs to `sig`.
     fn step(&mut self, dt_s: f64, sig: &mut Signals);
 }

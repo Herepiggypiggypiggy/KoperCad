@@ -2,10 +2,12 @@
 //!
 //! Mass balance only: `A * dh/dt = Q_in - Q_out`, flows in m³/h. No sloshing, no temperature.
 
-use super::signals::{hysteresis, key, port, Dir, PortInfo, Signals};
 use super::Standin;
+use super::signals::{Dir, PortMap, Signals, hysteresis, key, map};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct TankParams {
     /// Cross-section in m².
     pub area_m2: f64,
@@ -31,7 +33,7 @@ impl Default for TankParams {
     }
 }
 
-/// Ports: in `flow_in` (m³/h), `draw` (m³/h demanded); out `level_pct`, `level_hi`, `level_lo`,
+/// Signals: in `flow_in` (m³/h), `draw` (m³/h demanded by whatever sits downstream; no descriptor port, see lane M3); out `level_pct`, `level_hi`, `level_lo`,
 /// `flow_out` (m³/h actually delivered), `overflow` (true while the tank spills).
 #[derive(Debug, Clone)]
 pub struct Tank {
@@ -82,15 +84,13 @@ impl Standin for Tank {
         "tank"
     }
 
-    fn ports(&self) -> Vec<PortInfo> {
+    fn port_map(&self) -> Vec<PortMap> {
         vec![
-            port("flow_in", Dir::In, "process-in"),
-            port("draw", Dir::In, "process-in"),
-            port("flow_out", Dir::Out, "process-out"),
-            port("level_pct", Dir::Out, "level_pv"),
-            port("level_hi", Dir::Out, "level_hi"),
-            port("level_lo", Dir::Out, "level_lo"),
-            port("overflow", Dir::Out, "fault"),
+            map("inlet", "flow_in", Dir::In),
+            map("outlet", "flow_out", Dir::Out),
+            map("level", "level_pct", Dir::Out),
+            map("level_hi", "level_hi", Dir::Out),
+            map("level_lo", "level_lo", Dir::Out),
         ]
     }
 
@@ -113,7 +113,12 @@ impl Standin for Tank {
         }
         self.level_m = vol / self.p.area_m2;
         let pct = self.level_pct();
-        self.hi = hysteresis(self.hi, -pct, -self.p.hi_pct, -(self.p.hi_pct - SWITCH_BAND_PCT));
+        self.hi = hysteresis(
+            self.hi,
+            -pct,
+            -self.p.hi_pct,
+            -(self.p.hi_pct - SWITCH_BAND_PCT),
+        );
         self.lo = hysteresis(self.lo, pct, self.p.lo_pct, self.p.lo_pct + SWITCH_BAND_PCT);
         sig.set(&key(n, "level_pct"), pct);
         sig.set_bool(&key(n, "level_hi"), self.hi);

@@ -3,10 +3,12 @@
 //! One-dimensional product flow: items keep at least `pitch_m` between their centres, stop at
 //! the discharge edge when `blocked_downstream` is set and queue behind each other.
 
-use super::signals::{key, port, Dir, PortInfo, Signals};
 use super::Standin;
+use super::signals::{Dir, PortMap, Signals, key, map};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct BeltParams {
     pub length_m: f64,
     pub speed_m_s: f64,
@@ -24,7 +26,7 @@ impl Default for BeltParams {
     }
 }
 
-/// Ports: in `run_cmd`, `product_in` (an item is offered at the inlet), `blocked_downstream`;
+/// Signals: in `run_cmd`, `product_in` (an item is offered at the inlet), `blocked_downstream`;
 /// out `run_fb`, `accept` (pulse for the step an item is taken), `product_out` (pulse for the step
 /// an item leaves), `product_present` (eye at the discharge), `zone_full` (queue reaches the
 /// inlet), `count_in`, `count_out`.
@@ -67,18 +69,15 @@ impl Standin for Belt {
         "belt"
     }
 
-    fn ports(&self) -> Vec<PortInfo> {
+    fn port_map(&self) -> Vec<PortMap> {
         vec![
-            port("run_cmd", Dir::In, "run_cmd"),
-            port("product_in", Dir::In, "product_present"),
-            port("blocked_downstream", Dir::In, "blocked_downstream"),
-            port("run_fb", Dir::Out, "run_fb"),
-            port("accept", Dir::Out, "product_present"),
-            port("product_out", Dir::Out, "product_present"),
-            port("product_present", Dir::Out, "product_present"),
-            port("zone_full", Dir::Out, "zone_full"),
-            port("count_in", Dir::Out, "count"),
-            port("count_out", Dir::Out, "count"),
+            map("run_cmd", "run_cmd", Dir::In),
+            map("inlet", "product_in", Dir::In),
+            map("blocked_downstream", "blocked_downstream", Dir::In),
+            map("run_fb", "run_fb", Dir::Out),
+            map("discharge", "product_out", Dir::Out),
+            map("product_present", "product_present", Dir::Out),
+            map("zone_full", "zone_full", Dir::Out),
         ]
     }
 
@@ -91,7 +90,11 @@ impl Standin for Belt {
         if run {
             let advance = self.p.speed_m_s * dt_s;
             // Move from the discharge end backwards so the one ahead is already placed.
-            let mut limit = if blocked { self.p.length_m } else { f64::INFINITY };
+            let mut limit = if blocked {
+                self.p.length_m
+            } else {
+                f64::INFINITY
+            };
             let mut kept = Vec::with_capacity(self.items.len());
             for &x in &self.items {
                 let nx = (x + advance).min(limit);
@@ -117,7 +120,11 @@ impl Standin for Belt {
             self.count_in += 1;
             accepted = true;
         }
-        let full = self.items.last().map(|&x| x < self.p.pitch_m).unwrap_or(false);
+        let full = self
+            .items
+            .last()
+            .map(|&x| x < self.p.pitch_m)
+            .unwrap_or(false);
         let present = self
             .items
             .first()
@@ -170,7 +177,11 @@ mod tests {
         assert!(s.get_bool("B1.zone_full"));
         assert_eq!(b.count_out(), 0);
         // 4 m belt, 0.4 m pitch: items at 4.0, 3.6, ..., 0.4 and one at 0.0.
-        assert!((10..=11).contains(&b.items_on_belt()), "{}", b.items_on_belt());
+        assert!(
+            (10..=11).contains(&b.items_on_belt()),
+            "{}",
+            b.items_on_belt()
+        );
         // Release: the queue drains.
         s.set_bool("B1.blocked_downstream", false);
         s.set_bool("B1.product_in", false);

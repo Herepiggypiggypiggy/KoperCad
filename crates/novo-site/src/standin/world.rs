@@ -3,8 +3,8 @@
 //! This is the minimum the mini-site needs. The full world (domains, sub-steps, record and replay)
 //! is lane M1; a stand-in written against [`Standin`](super::Standin) moves over unchanged.
 
-use super::signals::Signals;
 use super::Standin;
+use super::signals::Signals;
 
 /// An output port copied to an input port before every step.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,7 +46,10 @@ pub struct SiteWorld {
 
 impl SiteWorld {
     pub fn new(dt_s: f64) -> Self {
-        assert!(dt_s.is_finite() && dt_s > 0.0 && dt_s <= 0.1, "dt_s out of range");
+        assert!(
+            dt_s.is_finite() && dt_s > 0.0 && dt_s <= 0.1,
+            "dt_s out of range"
+        );
         Self {
             dt_s,
             time_s: 0.0,
@@ -59,6 +62,29 @@ impl SiteWorld {
 
     pub fn add(&mut self, machine: impl Standin + 'static) {
         self.machines.push(Box::new(machine));
+    }
+
+    pub fn add_boxed(&mut self, machine: Box<dyn Standin>) {
+        self.machines.push(machine);
+    }
+
+    /// The signal a `machine.port` name stands for: the signal mapped to that descriptor port,
+    /// or the name itself for signals no descriptor port names (operator inputs, measurements).
+    fn signal_of(&self, name: &str) -> String {
+        if let Some((inst, port)) = name.split_once('.')
+            && let Some(m) = self.machines.iter().find(|m| m.name() == inst)
+            && let Some(pm) = m.port_map().into_iter().find(|pm| pm.port == port)
+        {
+            return format!("{inst}.{}", pm.signal);
+        }
+        name.to_string()
+    }
+
+    /// Links two descriptor ports, written `machine.port`: the output port's signal is copied
+    /// to the input port's signal before every step.
+    pub fn link_ports(&mut self, from: &str, to: &str) -> Result<(), LinkError> {
+        let (f, t) = (self.signal_of(from), self.signal_of(to));
+        self.link(&f, &t)
     }
 
     fn has(&self, instance: &str) -> bool {

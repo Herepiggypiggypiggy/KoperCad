@@ -1,0 +1,88 @@
+schema = 1
+
+[module]
+id = "core.tank"
+name = "Generic tank"
+kit = "core"
+kit_version = "0.1.0"
+domain = "pump-station"
+
+[physical]
+footprint_mm = [1600, 1600]
+height_mm = 2000
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.tank"
+startup_order = 40
+
+[sim.params]
+area_m2 = 2.0
+height_m = 2.0
+start_level_pct = 50.0
+hi_pct = 90.0
+lo_pct = 10.0
+[[port]]
+id = "inlet"
+name = "Inlet"
+direction = "in"
+kind = "fluid"
+medium = "water"
+dn_mm = 50.0
+max_pressure_bar = 6.0
+flow_m3h = 20.0
+max_temp_c = 60.0
+behaviour = "level rises by inflow / area; overflow is counted, not hidden"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "outlet"
+name = "Outlet"
+direction = "out"
+kind = "fluid"
+medium = "water"
+dn_mm = 50.0
+pressure_bar = 0.2
+flow_m3h = 20.0
+temp_c = 20.0
+behaviour = "delivers what is demanded, never more than is in the tank"
+failure_modes = ["stuck"]
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "level"
+name = "Level"
+direction = "out"
+kind = "signal"
+form = "analog"
+role = "generic"
+range = "4-20mA"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "level_hi"
+name = "Level high"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "level_hi"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "level_lo"
+name = "Level low"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "level_lo"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+

@@ -1,0 +1,63 @@
+schema = 1
+
+[module]
+id = "core.e-stop"
+name = "Generic E-stop chain"
+kit = "core"
+kit_version = "0.1.0"
+domain = "generic"
+
+[physical]
+footprint_mm = [200, 200]
+height_mm = 200
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.e-stop"
+startup_order = 10
+
+[sim.params]
+buttons = 2
+stop_category = 0
+[[port]]
+id = "chain"
+name = "E-stop chain"
+direction = "out"
+kind = "safety"
+function = "e-stop"
+category = 1
+channels = 1
+zone = "site"
+reset = "manual"
+safe_state = "power-off"
+behaviour = "opens at once when a button is pressed or external_trip arrives; closes on a reset edge after all are released"
+basis = "estimate"
+source = "stand-in placeholder, not a certified safety function"
+
+[[port]]
+id = "reset"
+name = "Reset"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+
+[[port]]
+id = "trip"
+name = "Trip from another machine"
+direction = "in"
+kind = "safety"
+function = "e-stop"
+category = 1
+channels = 1
+zone = "site"
+reset = "manual"
+safe_state = "power-off"
+behaviour = "a trip request from another machine opens the chain like a pressed button"
+basis = "estimate"
+source = "stand-in placeholder, not a certified safety function"

@@ -4,10 +4,12 @@
 //! rated current to the rated current over `start_s` while the speed rises linearly to 1.
 //! Rated current follows from `I = P / (sqrt(3) * U * cos(phi) * eta)`.
 
-use super::signals::{key, port, Dir, PortInfo, Signals};
 use super::Standin;
+use super::signals::{Dir, PortMap, Signals, key, map};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct MotorParams {
     /// Shaft power in kW.
     pub rated_kw: f64,
@@ -46,7 +48,7 @@ impl MotorParams {
     }
 }
 
-/// Ports: in `run_cmd`, `reset`, `trip_cmd` (fault injection: protection trips);
+/// Signals: in `run_cmd`, `reset`, `trip_cmd` (fault injection: protection trips);
 /// out `run_fb`, `fault`, `current_a`, `power_kw` (electrical input), `speed_pu`, `flow_out`.
 #[derive(Debug, Clone)]
 pub struct MotorLoad {
@@ -84,18 +86,18 @@ impl Standin for MotorLoad {
         "motor-load"
     }
 
-    fn ports(&self) -> Vec<PortInfo> {
-        vec![
-            port("run_cmd", Dir::In, "run_cmd"),
-            port("reset", Dir::In, "reset"),
-            port("trip_cmd", Dir::In, "trip_request"),
-            port("run_fb", Dir::Out, "run_fb"),
-            port("fault", Dir::Out, "fault"),
-            port("current_a", Dir::Out, "power-out"),
-            port("power_kw", Dir::Out, "power-out"),
-            port("speed_pu", Dir::Out, "speed_fb"),
-            port("flow_out", Dir::Out, "flow_pv"),
-        ]
+    fn port_map(&self) -> Vec<PortMap> {
+        let mut v = vec![
+            map("supply", "current_a", Dir::Out),
+            map("run_cmd", "run_cmd", Dir::In),
+            map("reset", "reset", Dir::In),
+            map("run_fb", "run_fb", Dir::Out),
+            map("fault", "fault", Dir::Out),
+        ];
+        if self.p.flow_rated_m3h > 0.0 {
+            v.push(map("discharge", "flow_out", Dir::Out));
+        }
+        v
     }
 
     fn step(&mut self, dt_s: f64, sig: &mut Signals) {
@@ -125,7 +127,10 @@ impl Standin for MotorLoad {
             self.since_closed_s += dt_s;
             let f = (self.since_closed_s / self.p.start_s).clamp(0.0, 1.0);
             let i_n = self.p.rated_current_a();
-            (f, i_n * (self.p.start_ratio + (1.0 - self.p.start_ratio) * f))
+            (
+                f,
+                i_n * (self.p.start_ratio + (1.0 - self.p.start_ratio) * f),
+            )
         } else {
             (0.0, 0.0)
         };
@@ -189,7 +194,10 @@ mod tests {
         assert!(!s.get_bool("M1.run_fb"));
         s.set_bool("M1.reset", true);
         run_for(&mut m, &mut s, 0.02, 0.01);
-        assert!(s.get_bool("M1.fault"), "reset with the command still on does nothing");
+        assert!(
+            s.get_bool("M1.fault"),
+            "reset with the command still on does nothing"
+        );
         s.set_bool("M1.run_cmd", false);
         run_for(&mut m, &mut s, 0.02, 0.01);
         assert!(!s.get_bool("M1.fault"));

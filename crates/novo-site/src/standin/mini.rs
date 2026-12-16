@@ -14,68 +14,24 @@
 //!
 //! Planning model: values are typical, not a design.
 
-use super::{
-    Belt, BeltParams, EStopChain, MotorLoad, MotorParams, PlcStandin, Rule, SiteWorld, Source,
-    Tank, TankParams,
-};
+use super::{SiteSpec, SiteWorld};
 
 /// The fixed step of the mini-site in seconds.
 pub const MINI_DT_S: f64 = 0.01;
 
+/// The site as data: instances of core modules and their links.
+pub const MINI_SITE_TOML: &str = include_str!("../../templates/mini-site.site.toml");
+
+/// The mini-site as a spec (for the site data model and the examples to read).
+pub fn mini_site_spec() -> SiteSpec {
+    SiteSpec::from_toml(MINI_SITE_TOML).expect("the shipped mini-site parses")
+}
+
 /// Builds the mini-site world. The E-stop chain starts open: set `OP.reset` for one step to start.
 pub fn build_mini_site() -> SiteWorld {
-    let mut w = SiteWorld::new(MINI_DT_S);
-    w.add(Source::new("OP", &[]));
-    w.add(EStopChain::new("ES", 1));
-    w.add(PlcStandin::new(
-        "PLC",
-        0.01,
-        vec![
-            Rule::Hysteresis {
-                input: "level".into(),
-                on_at_or_below: 30.0,
-                off_at_or_above: 70.0,
-                output: "fill".into(),
-            },
-            Rule::And {
-                inputs: vec!["fill".into(), "chain_ok".into()],
-                output: "pump_run".into(),
-            },
-            Rule::And {
-                inputs: vec!["chain_ok".into(), "!lo".into()],
-                output: "belt_run".into(),
-            },
-        ],
-    ));
-    w.add(MotorLoad::new(
-        "PUMP",
-        MotorParams {
-            flow_rated_m3h: 20.0,
-            ..MotorParams::default()
-        },
-    ));
-    w.add(Tank::new("TANK", TankParams::default()));
-    w.add(Belt::new("BELT", BeltParams::default()));
-    for (from, to) in [
-        ("OP.button", "ES.button_1"),
-        ("OP.reset", "ES.reset"),
-        ("ES.chain_ok", "PLC.chain_ok"),
-        ("TANK.level_pct", "PLC.level"),
-        ("TANK.level_lo", "PLC.lo"),
-        ("PLC.pump_run", "PUMP.run_cmd"),
-        ("OP.trip", "PUMP.trip_cmd"),
-        ("OP.pump_reset", "PUMP.reset"),
-        ("PUMP.flow_out", "TANK.flow_in"),
-        ("OP.draw", "TANK.draw"),
-        ("PLC.belt_run", "BELT.run_cmd"),
-        ("OP.offer", "BELT.product_in"),
-        ("OP.blocked", "BELT.blocked_downstream"),
-    ] {
-        w.link(from, to).expect("the mini-site links are fixed");
-    }
-    w.set("OP.draw", 6.0);
-    w.set("OP.offer", 1.0);
-    w
+    mini_site_spec()
+        .build_world()
+        .expect("the shipped mini-site builds")
 }
 
 #[cfg(test)]
@@ -220,8 +176,11 @@ mod tests {
     #[test]
     fn links_are_checked() {
         let mut w = build_mini_site();
-        assert!(w.link("NOPE.x", "PUMP.run_cmd").is_err());
-        assert!(w.link("OP.x", "PUMP.run_cmd").is_err(), "input already driven");
-        assert!(w.link("OPx", "PUMP.y").is_err());
+        assert!(w.link_ports("NOPE.x", "PUMP.run_cmd").is_err());
+        assert!(
+            w.link_ports("OP.x", "PUMP.run_cmd").is_err(),
+            "input already driven"
+        );
+        assert!(w.link_ports("OPx", "PUMP.y").is_err());
     }
 }

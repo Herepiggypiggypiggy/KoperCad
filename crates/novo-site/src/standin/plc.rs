@@ -4,12 +4,14 @@
 //! run with logic when no PLC kit is installed: it reads named inputs, evaluates its rules once
 //! per scan, and holds the outputs between scans (so a signal takes at least one scan to cross).
 
-use super::signals::{hysteresis, key, PortInfo, Signals};
 use super::Standin;
+use super::signals::{PortMap, Signals, hysteresis, key};
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// One rule. Names are the PLC's own port names (`<plc>.<name>`).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
 pub enum Rule {
     /// `output = input`
     Pass { input: String, output: String },
@@ -39,7 +41,6 @@ pub struct PlcStandin {
     name: String,
     scan_s: f64,
     rules: Vec<Rule>,
-    inputs: Vec<&'static str>,
     since_scan_s: f64,
     memory: BTreeMap<String, bool>,
     timers: BTreeMap<String, f64>,
@@ -55,7 +56,6 @@ impl PlcStandin {
             name: name.to_string(),
             scan_s: scan_s.max(0.001),
             rules,
-            inputs: Vec::new(),
             since_scan_s: f64::INFINITY, // scan at the first step
             memory: BTreeMap::new(),
             timers: BTreeMap::new(),
@@ -133,9 +133,8 @@ impl Standin for PlcStandin {
         "plc"
     }
 
-    fn ports(&self) -> Vec<PortInfo> {
-        // Port names are data here; the typed list comes from the descriptor of the site.
-        let _ = &self.inputs;
+    fn port_map(&self) -> Vec<PortMap> {
+        // The channels (`di0`.., `do0`.., `ai0`..) are named by the rules and map one to one.
         Vec::new()
     }
 
@@ -240,7 +239,13 @@ mod tests {
             }],
         );
         let mut s = Signals::new();
-        for (level, expect) in [(50.0, false), (30.0, true), (50.0, true), (70.0, false), (50.0, false)] {
+        for (level, expect) in [
+            (50.0, false),
+            (30.0, true),
+            (50.0, true),
+            (70.0, false),
+            (50.0, false),
+        ] {
             s.set("C.level", level);
             c.step(0.01, &mut s);
             assert_eq!(s.get_bool("C.fill"), expect, "level {level}");
