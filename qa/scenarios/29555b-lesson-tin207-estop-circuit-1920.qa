@@ -115,10 +115,10 @@ wait 6
 key Enter
 wait 20
 shot 09-again-open
-click 1875 598
+click 1875 814
 wait 20
 shot 09-again-expanded
-scroll 1690 800 -820 line
+scroll 470 600 -820 line
 wait 10
 shot 09-again-scrolled-a
 check_layout
