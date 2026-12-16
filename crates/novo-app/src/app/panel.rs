@@ -932,14 +932,15 @@ fn dialog_window<'a>(
     if reserved_bottom_right(ctx) > 0.0 {
         screen.max.x = (full.max.x - CORNER_CARD_WIDTH - MARGIN).max(full.min.x + DIALOG_MIN_WIDTH);
     }
-    // The right strip (a docked Learn card, Live potentials, Bench output) is a panel of its own: a
-    // dialog opens left of it, not over a lesson card (Assembly at 1366 and 1920 covered it).
+    // Docked panes along the right (a lesson's Learn card among them) are a strip of the
+    // window: a dialog opens beside it, not over it (Assembly at 1366 and Parts at 1920
+    // covered the docked card and its Next button).
     if let Some(strip) = super::panel_dock::right_strip_left(ctx) {
         screen.max.x = screen
             .max
             .x
             .min(strip - MARGIN)
-            .max(full.min.x + DIALOG_MIN_WIDTH);
+            .max(screen.min.x + DIALOG_MIN_WIDTH);
     }
     // While the outline flyout (Pages, Issues) is open the dialog is kept
     // beside it, so the flyout does not cut off the dialog's left edge.
@@ -2088,33 +2089,6 @@ mod tests {
         let ctx = egui::Context::default();
         assert!(dialog_left(&ctx, 0.0, 0.0) < 100.0, "starts at the left");
         assert!(dialog_left(&ctx, 256.0, 0.0) >= 255.5, "clears the flyout");
-    }
-
-    #[test]
-    fn a_dialog_stays_left_of_a_docked_right_strip() {
-        let ctx = egui::Context::default();
-        super::super::panel_dock::pretend_right_strip(&ctx, 1046.0);
-        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1366.0, 768.0));
-        let mut right = f32::MAX;
-        for _ in 0..3 {
-            let mut out = ctx.run_ui(
-                egui::RawInput {
-                    screen_rect: Some(screen),
-                    ..Default::default()
-                },
-                |ctx| {
-                    let shown = dialog(ctx, "Strip test", [860.0, 0.0]).show(ctx, |ui| {
-                        ui.label("content");
-                    });
-                    right = shown.map_or(f32::MAX, |r| r.response.rect.max.x);
-                },
-            );
-            out.textures_delta.clear();
-        }
-        assert!(
-            right <= 1046.0,
-            "the dialog ends at {right}, over the strip"
-        );
     }
 
     #[test]

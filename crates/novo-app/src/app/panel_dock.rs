@@ -342,18 +342,6 @@ pub(super) fn right_strip_left(ctx: &egui::Context) -> Option<f32> {
     slot_rect(ctx, Slot::Right).map(|r| r.left())
 }
 
-/// A right strip whose left edge is at `left`, as if a pane were docked there (tests).
-#[cfg(test)]
-pub(super) fn pretend_right_strip(ctx: &egui::Context, left: f32) {
-    ctx.data_mut(|d| {
-        d.insert_temp(shown_id(Slot::Right, true), vec!["pane".to_owned()]);
-        d.insert_temp(
-            rect_id(Slot::Right),
-            egui::Rect::from_min_max(egui::pos2(left, 0.0), egui::pos2(left + 320.0, 768.0)),
-        );
-    });
-}
-
 /// The panels that drew a pane in a slot, this pass and the one before: the
 /// slot is only there (and the canvas only made smaller) while one did.
 fn shown_id(slot: Slot, previous: bool) -> egui::Id {
@@ -656,8 +644,21 @@ pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
                 }
             })
             .unwrap_or("");
+        // A window floating over the strip hides the panes under it (a lesson's Next button);
+        // flagged for the QA guard scenarios when a pinned pane is shown.
+        let covered = if pinned.is_empty() {
+            ""
+        } else {
+            let over = ctx.memory(|m| {
+                m.layer_ids()
+                    .filter(|l| l.order == egui::Order::Middle)
+                    .filter_map(|l| m.area_rect(l.id))
+                    .any(|r| r.intersect(area).width() > 8.0 && r.intersect(area).height() > 8.0)
+            });
+            if over { " covered" } else { " clear" }
+        };
         out.push(format!(
-            "{} panes {} gap {:.0}{pinned}",
+            "{} panes {} gap {:.0}{pinned}{covered}",
             slot.name(),
             names.join(", "),
             (area.bottom() - bottom).max(0.0).round()
