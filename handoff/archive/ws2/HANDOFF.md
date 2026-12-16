@@ -72,7 +72,7 @@ claude/data-model-amzaxu origin/main`, then new PR for new work.
 - After every push, send_message the main reviewer with the new head SHA.
 - Check the PR is still open before pushing. Keep novo-core PRs small.
 - Engines and commands only, no UI, until docs/DESIGN.md merges.
-- Never ask Tadjiro to review/merge; the integration lead merges.
+- Never ask the owner to review/merge; the integration lead merges.
 - Work on events; no polling loops. No admin rights anywhere (CLAUDE.md).
 - Update PROGRESS.md and this file before ending any turn that changed something.
 

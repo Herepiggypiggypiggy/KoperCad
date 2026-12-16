@@ -1,5 +1,25 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-305-analog-loop ready done done done done done missing done done done
+alu-305-analog-shield ready done done done partial done missing done done done
+alu-305-ground-loop draft done done partial partial done missing done missing done
+alu-305-io-link draft done done done done done missing done missing done
+alu-305-io-list-spares ready done done done done done missing done done done
+alu-305-profinet-topology draft done done done done done missing done missing done
+alu-305-remote-io draft done done done done done missing done missing done
+alu-308-earthing-systems draft done done partial partial done missing done missing done
+alu-308-generator-supply draft done done done done done missing done missing done
+alu-308-harmonics draft done done done done done missing done missing done
+alu-308-metering-ct draft done done done done done missing done missing done
+alu-308-power-factor draft done done done done done missing done missing done
+alu-308-rcd-and-drives draft done done done done done missing done missing done
+alu-308-redundant-24v-ups draft done done partial partial done missing done missing done
+alu-310-assembly-heat ready done done done done done missing done done done
+alu-310-openings ready done done done done done missing done done done
+alu-311-class-gaps ready done done done done done missing done done done
+alu-311-fix-it ready done done done done done missing done done done
+alu-311-hot-spots ready done done done done done missing done done n/a
+alu-311-motor-cable ready done done done done done missing done done done
 alu-312-field ready done done done done done missing done done n/a
 alu-312-punch ready done done done done done missing done done n/a
 alu-312-records ready done done done done done missing done done n/a
@@ -29,6 +49,7 @@ build-mode early done done done done done n/a done partial missing
 build-order-3d early done partial done done done missing done partial n/a
 cabinet-layout ready missing partial done done done done done done done
 cables-and-shields early missing done missing partial partial done done partial n/a
+circuit-protects-cable early done done done done done missing done partial done
 coil-wont-pull-in early missing partial missing done done n/a done partial n/a
 commissioning retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 connection-screens early missing done missing done done done done partial n/a
@@ -53,6 +74,9 @@ fault-start-dead early done done done done done n/a done partial n/a
 fault-welded-contactor early done done done done done n/a done partial n/a
 fault-wont-hold early done done done done done n/a done partial n/a
 fault-wont-stop early done done done done done n/a done partial n/a
+first-motor-run ready done done partial partial done missing done done n/a
+first-poke ready done done done partial done missing done done n/a
+first-timers ready done done partial done done missing done done n/a
 generated-pages early missing done missing done done missing done partial n/a
 handover-package early done partial done done done missing done partial missing
 heat-and-sizing ready missing missing done done done missing done done done

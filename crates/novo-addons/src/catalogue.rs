@@ -11,6 +11,8 @@
 //!                 "publisher": "KoperVonk", "description": "...",
 //!                 "requires_app": ">=0.1.0", "api_version": 2,
 //!                 "requires_addons": [],
+//!                 "requires": [ { "id": "plc-kit", "version": ">=0.2" } ],
+//!                 "recommends": [ { "id": "crane-kit" } ],
 //!                 "size": 123456, "sha256": "<64 hex>",
 //!                 "url": "https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/controllers-0.2.0/controllers-0.2.0.kcaddon" } ] }
 //! ```
@@ -47,11 +49,30 @@ pub struct Entry {
     pub requires_app: String,
     #[serde(default = "one")]
     pub api_version: u32,
+    /// Older spelling of `requires`: ids only, any version.
     #[serde(default)]
     pub requires_addons: Vec<String>,
+    /// Add-ons that must be installed and running first (the manifest's `[dependencies]`).
+    #[serde(default)]
+    pub requires: Vec<Companion>,
+    /// Add-ons it works better with; offered, never forced.
+    #[serde(default)]
+    pub recommends: Vec<Companion>,
     pub size: u64,
     pub sha256: String,
     pub url: String,
+}
+
+/// A companion add-on named by a catalogue row.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Companion {
+    pub id: String,
+    #[serde(default = "any")]
+    pub version: String,
+}
+
+fn any() -> String {
+    "*".to_owned()
 }
 
 fn is_hex_sha256(s: &str) -> bool {
@@ -131,6 +152,156 @@ impl Catalogue {
     }
 }
 
+/// Why a row is in an [`InstallPlan`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Why {
+    /// The person ticked it.
+    Selected,
+    /// Another add-on in the plan requires it.
+    RequiredBy(String),
+}
+
+/// One install in a plan: an add-on and the version to fetch (an update when one is installed).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Step<'a> {
+    pub entry: &'a Entry,
+    pub why: Why,
+    /// The installed version this replaces, if any.
+    pub update_from: Option<Version>,
+}
+
+/// The ordered separate installs behind "Install selected". Requirements come before what needs
+/// them. Every step is its own package with its own install prompt and signature check; a plan is
+/// a list, never a bundle.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct InstallPlan<'a> {
+    pub steps: Vec<Step<'a>>,
+    /// Requirements the catalogue cannot meet for this program; the add-on needing them is not
+    /// in `steps`.
+    pub blocked: Vec<String>,
+}
+
+impl Catalogue {
+    /// The recommended companions of `id` that are not running yet and that the catalogue offers.
+    pub fn recommended_for(
+        &self,
+        id: &str,
+        app: Version,
+        running: &std::collections::BTreeMap<String, Version>,
+    ) -> Vec<&Entry> {
+        let offers = self.offers(app);
+        let Some(row) = offers.iter().find(|e| e.id == id) else {
+            return Vec::new();
+        };
+        row.recommends
+            .iter()
+            .filter(|c| {
+                let want = Requirement::parse(&c.version);
+                !running
+                    .get(&c.id)
+                    .is_some_and(|v| want.as_ref().is_some_and(|r| r.matches(*v)))
+            })
+            .filter_map(|c| offers.iter().find(|e| e.id == c.id).copied())
+            .collect()
+    }
+
+    /// What installing the `selected` ids needs: their requirements first (transitively), each
+    /// once, skipping what already runs in range. `running` is installed and running add-ons by
+    /// id. A requirement the catalogue cannot meet blocks the add-on that needs it and says why.
+    pub fn install_plan<'a>(
+        &'a self,
+        selected: &[&str],
+        app: Version,
+        running: &std::collections::BTreeMap<String, Version>,
+    ) -> InstallPlan<'a> {
+        let offers = self.offers(app);
+        let mut plan = InstallPlan::default();
+        let mut visiting: Vec<String> = Vec::new();
+        for id in selected {
+            if running.contains_key(*id) && !plan.steps.iter().any(|s| s.entry.id == *id) {
+                // Already running: nothing to install unless an update is wanted elsewhere.
+                continue;
+            }
+            self.add_step(
+                id,
+                Why::Selected,
+                &offers,
+                running,
+                &mut visiting,
+                &mut plan,
+            );
+        }
+        plan
+    }
+
+    fn add_step<'a>(
+        &self,
+        id: &str,
+        why: Why,
+        offers: &[&'a Entry],
+        running: &std::collections::BTreeMap<String, Version>,
+        visiting: &mut Vec<String>,
+        plan: &mut InstallPlan<'a>,
+    ) -> bool {
+        if plan.steps.iter().any(|s| s.entry.id == id) {
+            return true;
+        }
+        if visiting.iter().any(|v| v == id) {
+            // A cycle of requirements: both end up in the plan; order inside it does not matter.
+            return true;
+        }
+        let Some(entry) = offers.iter().find(|e| e.id == id).copied() else {
+            plan.blocked.push(format!(
+                "{id} is not in the catalogue for this version of KoperCAD"
+            ));
+            return false;
+        };
+        visiting.push(id.to_owned());
+        let mut ok = true;
+        for c in entry.all_requires() {
+            let want = Requirement::parse(&c.version);
+            let fine = running
+                .get(&c.id)
+                .is_some_and(|v| want.as_ref().is_some_and(|r| r.matches(*v)));
+            if fine {
+                continue;
+            }
+            let offered_ok = offers.iter().find(|e| e.id == c.id).is_some_and(|e| {
+                Version::parse(&e.version)
+                    .zip(want.as_ref())
+                    .is_some_and(|(v, r)| r.matches(v))
+            });
+            if !offered_ok {
+                plan.blocked.push(format!(
+                    "{} needs {} {}, which the catalogue does not offer for this KoperCAD",
+                    entry.name, c.id, c.version
+                ));
+                ok = false;
+                continue;
+            }
+            if !self.add_step(
+                &c.id,
+                Why::RequiredBy(entry.name.clone()),
+                offers,
+                running,
+                visiting,
+                plan,
+            ) {
+                ok = false;
+            }
+        }
+        visiting.pop();
+        if ok && !plan.steps.iter().any(|s| s.entry.id == id) {
+            plan.steps.push(Step {
+                entry,
+                why,
+                update_from: running.get(id).copied(),
+            });
+        }
+        ok
+    }
+}
+
 impl Entry {
     fn problem(&self) -> Option<String> {
         if !valid_id(&self.id, 2, 48) {
@@ -154,7 +325,35 @@ impl Entry {
         if self.requires_addons.iter().any(|d| !valid_id(d, 2, 48)) {
             return Some("requires_addons holds a bad id".into());
         }
+        for c in self.requires.iter().chain(&self.recommends) {
+            if !valid_id(&c.id, 2, 48) || c.id == self.id {
+                return Some(format!(
+                    "companion {:?} is not a valid other add-on id",
+                    c.id
+                ));
+            }
+            if Requirement::parse(&c.version).is_none() {
+                return Some(format!(
+                    "companion {} has an unreadable version range",
+                    c.id
+                ));
+            }
+        }
         None
+    }
+
+    /// Hard requirements, the old `requires_addons` ids included (any version).
+    pub fn all_requires(&self) -> Vec<Companion> {
+        let mut out: Vec<Companion> = self.requires.clone();
+        for id in &self.requires_addons {
+            if !out.iter().any(|c| &c.id == id) {
+                out.push(Companion {
+                    id: id.clone(),
+                    version: any(),
+                });
+            }
+        }
+        out
     }
 
     pub fn url_allowed(&self) -> bool {

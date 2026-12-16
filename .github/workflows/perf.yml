@@ -22,7 +22,10 @@ on:
       - "crates/novo-pdf/**"
       - "crates/novo-parts/**"
       - "crates/novo-scene3d/**"
-      - "crates/novo-tests/**"
+      # Not the whole crate: lesson and golden test data change in most lesson PRs and cannot move the budgets.
+      - "crates/novo-tests/examples/**"
+      - "crates/novo-tests/src/**"
+      - "crates/novo-tests/Cargo.toml"
       - ".github/workflows/perf.yml"
   schedule:
     - cron: "43 3 * * *"

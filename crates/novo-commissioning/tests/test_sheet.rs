@@ -186,7 +186,7 @@ fn a_pass_ticks_the_commissioning_continuity_check_with_the_value() {
             continuity: Some(ContinuityInput::Ohm(0.01)),
             insulation_mohm: None,
         },
-        "Tadjiro",
+        "Operator",
         AT,
     );
     assert_eq!(r.verdicts.continuity, Some(Verdict::Pass));
@@ -446,13 +446,13 @@ fn the_printed_sheet_has_expected_values_blank_boxes_the_disclaimer_and_a_dead_w
         continuity: Some(ContinuityInput::Ohm(0.02)),
         insulation_mohm: Some(99.0),
     };
-    record_reading(&mut store, &sheet.points[0], ok, "Tadjiro", AT);
+    record_reading(&mut store, &sheet.points[0], ok, "Operator", AT);
     let out = test_sheet_report(&sheet, &store, 7);
     let rows = out.sections[0].text_rows();
     assert!(rows[0][6].starts_with("0.020 ohm"));
     assert_eq!(rows[0][8], "99.00");
     assert_eq!(rows[0][9], "OK");
-    assert!(rows[0][10].starts_with("Tadjiro 10-27 08:00"));
+    assert!(rows[0][10].starts_with("Operator 10-27 08:00"));
     assert_eq!(
         out.sections.last().unwrap().text_rows().len(),
         sheet.points.len() - 1
