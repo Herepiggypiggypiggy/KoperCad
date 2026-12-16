@@ -1,6 +1,6 @@
 # Help icons: explanation text behind "?" (roadmap)
 
-Tadjiro (2026-11-03): explanation text should be nowhere on screen except behind a small "?" next to the
+The owner (2026-11-03): explanation text should be nowhere on screen except behind a small "?" next to the
 fold/dock button of its window. Menus, windows, strips, legends and floating text should be almost only settings
 and pure results (about 95 % less text). Honesty caveats (model estimate, not validated) stay reachable in the "?"
 and keep a tiny inline marker where needed.

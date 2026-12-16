@@ -1,7 +1,7 @@
 # Lessons ALU-318 (hazardous areas) and ALU-321 (energy efficiency II): roadmap
 
 Thread: Aluminium lanes, started 2026-12-15 13:43Z by the coordinator. Rules: docs/learning/PIPELINE.md (W1 to W36),
-CURRICULUM.md, standards rule (Tadjiro 2026-12-15: anything from a norm must come from a norm he holds; ATEX and IECEx are not held).
+CURRICULUM.md, standards rule (the owner 2026-12-15: anything from a norm must come from a norm he holds; ATEX and IECEx are not held).
 
 ## Scope and state
 

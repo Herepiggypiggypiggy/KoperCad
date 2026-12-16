@@ -72,7 +72,10 @@ first-bom ready done done done done done n/a done done n/a
 first-checks ready done done done done done missing done done done
 first-generated-pages ready done done partial done done missing done done n/a
 first-handover ready done done done done done n/a done done n/a
+first-motor-run ready done done partial partial done missing done done n/a
 first-pdf ready done done done done done n/a done done n/a
+first-poke ready done done done partial done missing done done n/a
+first-timers ready done done partial done done missing done done n/a
 generated-pages early missing done missing done done missing done partial n/a
 handover-package early done partial done done done missing done partial missing
 heat-and-sizing ready missing missing done done done missing done done done
