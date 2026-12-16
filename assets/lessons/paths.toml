@@ -307,3 +307,19 @@ title_nl = "Machineveiligheid I: schakelingen en vastlegging"
 summary = "The risk estimate, the emergency stop circuit and what the drawing can prove about it, and a closing self-check."
 summary_nl = "De risicoschatting, het noodstopcircuit en wat de tekening erover kan bewijzen, en een afsluitende zelftest."
 lessons = ["tin207-risk-estimate", "tin207-estop-circuit", "tin207-check-yourself"]
+
+[[path]]
+id = "tin-capstone"
+title = "Tin: capstone and self-checks"
+title_nl = "Tin: eindopdracht en zelftoetsen"
+summary = "Graded by the engine on your own project: a fault-finding self-check on the roller door, a protection self-check on a motor control centre and the capstone that takes the roller door to handover."
+summary_nl = "Door de engine beoordeeld op je eigen project: een zelftoets storingzoeken op de rolpoort, een zelftoets beveiliging op een motorgroepenkast en de eindopdracht die de rolpoort tot overdracht brengt."
+lessons = ["tin-selfcheck-faults", "tin-selfcheck-protection", "tin-capstone"]
+
+[[path]]
+id = "koper-thesis"
+title = "Koper: self-check and thesis"
+title_nl = "Koper: zelftoets en afstudeerproject"
+summary = "Graded by the engine: a self-check of two design reviews with no hints, and the thesis that takes a motor control centre to five green gates, a passed review and a written rationale."
+summary_nl = "Door de engine beoordeeld: een zelftoets met twee ontwerpreviews zonder hints, en het afstudeerproject dat een motorgroepenkast tot vijf groene poorten, een gehaalde review en een geschreven verantwoording brengt."
+lessons = ["koper-selfcheck", "koper-thesis"]

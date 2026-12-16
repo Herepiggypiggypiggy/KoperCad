@@ -1,0 +1,53 @@
+# Koper self-check: no hints. Two design reviews of projects the learner did not draw, scored by the engine, and the design
+# checks of the open project. Skip never completes it. Rules: docs/learning/PIPELINE.md.
+format = 1
+id = "koper-selfcheck"
+version = 1
+status = "ready"
+kind = "selfcheck"
+grade = ["checks"]
+title = "Koper self-check: two reviews with no hints"
+title_nl = "Zelftoets Koper: twee reviews zonder hints"
+summary = "No hints: review the ventilation unit and the conveyor line, find at least five of six planted defects in each without a false finding."
+summary_nl = "Zonder hints: review de ventilatie-unit en de transportlijn en vind in elk minstens vijf van de zes verborgen fouten zonder valse bevinding."
+track = "koper"
+order = 980
+level = "advanced"
+minutes = 40
+topics = ["self-check", "design-review", "koper"]
+project = "@example:ventilation-unit"
+
+[[step]]
+id = "brief"
+title = "The brief"
+title_nl = "De opdracht"
+text = "Two projects carry six planted defects each: a number, a safety fault, a naming, layout or heat fault, an EMC fault and a missing document. You are told how many and of which kind, never where. Use every tool the program gives you."
+text_nl = "Twee projecten bevatten elk zes verborgen fouten: een getal, een veiligheidsfout, een naam-, indelings- of warmtefout, een EMC-fout en een ontbrekend document. Je hoort hoeveel en welke soort, nooit waar. Gebruik elk gereedschap dat het programma geeft."
+
+[[step]]
+id = "checks"
+title = "Design checks clean"
+title_nl = "Ontwerpcontroles schoon"
+text = "Start from a clean sheet: the ventilation unit you begin with reports no error and no warning, so every finding you file later is a planted defect and not something left over. This is the gate the self-check lists."
+text_nl = "Begin met een schoon blad: de ventilatie-unit waarmee je start meldt geen fout en geen waarschuwing, dus elke bevinding die je later indient is een verborgen fout en geen restant. Dit is de poort die de zelftoets noemt."
+expect = { gate = "checks" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "first"
+title = "Review the ventilation unit"
+title_nl = "Review de ventilatie-unit"
+text = "Open the Design review window, pick the ventilation unit, open the flawed project, file your findings and grade. Five of six with no false finding passes."
+text_nl = "Open het venster Ontwerpreview, kies de ventilatie-unit, open het gebrekkige project, dien je bevindingen in en beoordeel. Vijf van zes zonder valse bevinding haalt het."
+expect = { review = { example = "ventilation-unit", score = 83 } }
+manual = "findings are not a command; the engine reads the score from the review window"
+
+[[step]]
+id = "second"
+title = "Review the conveyor line"
+title_nl = "Review de transportlijn"
+text = "The same again on the conveyor line: a different machine, a different set of faults."
+text_nl = "Hetzelfde nog eens op de transportlijn: een andere machine, een andere set fouten."
+expect = { review = { example = "conveyor-line", score = 83 } }
+manual = "findings are not a command; the engine reads the score from the review window"
