@@ -1,19 +1,28 @@
-@title Fault lesson: no DEFECT INJECTED chip or "Fix it" title while the fault is hidden; Defects card Repair reachable
+@title Fault lesson: no DEFECT INJECTED chip or "Fix it" title while the fault is hidden; Defects card reachable
 @sizes 1366x768 1920x1080
 @area Learn
-# Tracker AC-01, AC-02. Where the user finds it: Learn, fault-finding lessons; Simulate > Defects and walk-throughs.
+# Tracker AC-01, AC-02. Where the user finds it: Learn, "Fault: start does nothing"; Simulate > Defects and walk-throughs.
 key ctrl+k
 wait 4
 text start does nothing
 wait 6
 click_text "Fault: start does nothing"
 wait 40
-shot 01-open
-try click_text "Next"
+try click_text "Do it for me"
 wait 15
 try click_text "Next"
+wait 10
+try click_text "Do it for me"
 wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
 shot 02-fault-planted
+expect_not "DEFECT INJECTED"
+expect_not "FIX IT"
 check_layout
 key ctrl+k
 wait 4
@@ -22,4 +31,5 @@ wait 5
 key Return
 wait 20
 shot 03-defects-card
+expect "Hidden fault"
 check_layout
