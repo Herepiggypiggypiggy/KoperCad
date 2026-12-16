@@ -1,0 +1,20 @@
+@title The NFPA symbol pack says it is not available yet instead of silently drawing boxes
+@area Schematic
+@env KOPERCAD_MENU_NAMES=1
+# Lesson walk AC-27 interim: only IEC symbols exist; choosing NFPA must say so.
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Project settings..."
+wait 10
+click_text "Drawing standard"
+wait 6
+click_text "Open"
+wait 10
+expect_not "NFPA symbols not available yet"
+click_text "NFPA 79 / ANSI Y32.2"
+wait 10
+shot nfpa-note
+expect "NFPA symbols not available yet"
+check_layout

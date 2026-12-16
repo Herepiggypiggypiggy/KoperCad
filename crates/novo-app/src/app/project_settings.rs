@@ -7,6 +7,10 @@ use novo_symbols::Pack;
 
 use super::NovoApp;
 
+/// What the NFPA choice says while the library has no NFPA symbols (interim, see QA 28125).
+const NFPA_NOT_YET: &str =
+    "Symbols placed with this pack show as plain boxes until the NFPA symbol set arrives.";
+
 impl NovoApp {
     /// The project's drawing standard; IEC when the project does not say.
     pub(super) fn standard(&self) -> Pack {
@@ -242,6 +246,16 @@ impl NovoApp {
                             "NFPA 79 / ANSI Y32.2",
                             *clicked,
                         ));
+                    }
+                    if pack == Pack::Nfpa {
+                        // Until the NFPA symbol set exists the editor only has IEC art.
+                        super::flags::shell::inline_flag(
+                            ui,
+                            false,
+                            false,
+                            "NFPA symbols not available yet",
+                            NFPA_NOT_YET,
+                        );
                     }
                     ui.add_space(8.0);
                     flag_asked = super::flags::shell::flag_row(ui, &mine);
