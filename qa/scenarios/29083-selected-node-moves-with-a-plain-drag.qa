@@ -1,0 +1,33 @@
+@title A node that is selected moves with a plain drag to a free spot, its three wires re-routed
+@area Schematic
+open_starter_example
+wait 30
+key Escape
+wait 5
+key w
+wait 3
+click_sheet 160 60 double
+wait 25
+click_sheet 200 60
+wait 15
+click_sheet 200 100 double
+wait 15
+click_sheet 160 30 double
+wait 25
+click_sheet 200 30
+wait 15
+click_sheet 201 61
+wait 15
+expect_scene "junction at 200.0, 60.0 mm"
+key Escape
+key Escape
+wait 15
+click_sheet 200 60
+wait 15
+drag_sheet 200 60 220 60 12
+wait 20
+expect_scene "junction at 220.0, 60.0 mm"
+expect_scene_not "junction at 200.0, 60.0 mm"
+expect_scene_not wire_in_progress
+shot selected-node-moved
+check_layout

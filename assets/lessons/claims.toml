@@ -18,6 +18,8 @@ panel-labels = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_panel_label
 panel-plate-drawing = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_plate_lessons_quote_the_drill_table_and_the_rails"]
 enclosure-door-and-depth = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_door_and_depth_lessons_quote_the_checks"]
 cabinet-layout = ["crates/novo-app/src/app/lesson/claims_tests.rs::the_cabinet_layout_lessons_quote_the_unplaced_list_and_the_rails"]
+bench-output = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_bench_window_says_what_is_missing_before_printing"]
+drill-plan = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_drill_plan_lesson_quotes_the_example_plan"]
 work-cards = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_work_cards_say_what_the_work_cards_lesson_quotes"]
 workshop-pack = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_workshop_pack_holds_the_files_the_workshop_lessons_name"]
 kitting = ["crates/novo-app/src/app/lesson/claims_bench_tests.rs::the_kitting_list_of_the_lesson_cabinet_reads_as_the_kitting_lesson_says"]
@@ -39,3 +41,31 @@ alu-311-hot-spots = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_31
 alu-311-fix-it = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs"]
 alu-310-openings = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out"]
 alu-310-assembly-heat = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_310_assembly_heat_pump_station_fails_the_61439_calculation"]
+
+kop407-read-for-intent = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_insulation_method_rule_stays_open_until_a_method_is_stated",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
+kop407-justified-deviation = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_brown_and_grey_wires_are_cores_of_cables",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
+kop407-compensating-measures = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_risk_assessment_names_its_measure_kinds_in_the_order_the_lesson_gives",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_brown_and_grey_wires_are_cores_of_cables",
+]
+kop407-record-the-rationale = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::a_waived_finding_reaches_the_report_with_its_reason",
+]
+
+# ALU-318 and ALU-321 (Aluminium lanes), crates/novo-examples/tests/alu_lessons_claims.rs
+alu-318-site-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
+alu-318-device-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
+alu-321-plate-to-kwh = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_motor_figures_the_diagram_shows"]
+alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_motor_figures_the_diagram_shows"]
+alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
