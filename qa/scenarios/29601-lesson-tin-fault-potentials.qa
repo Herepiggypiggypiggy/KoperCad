@@ -68,6 +68,8 @@ try click_text "Go to page" has="Control circuit"
 wait 8
 try click_text "Close" row="Defects and walk-throughs"
 wait 6
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" row=-S1
 wait 10
 release

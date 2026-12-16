@@ -951,6 +951,21 @@ impl Ctx<'_> {
                     .tool("mouse_down", &json!({"x": x, "y": y}))
                     .map(|_| ())
             }
+            // `ensure_visible "Hold to press" "Live potentials"`: when no enabled widget has the first
+            // label, click the second (the header of a folded section that holds it). A walk cannot
+            // know whether the pane stack came up folded.
+            "ensure_visible" => {
+                let want = need(1, "the label that must be on screen")?.to_owned();
+                let header = need(2, "the header to click when it is not")?.to_owned();
+                let probe = vec!["click_text".to_owned(), want];
+                if self.locate_text(&probe).is_err() {
+                    let click = vec!["click_text".to_owned(), header];
+                    let (x, y) = self.locate_text(&click)?;
+                    self.srv.tool("click", &json!({"x": x, "y": y})).map(|_| ())
+                } else {
+                    Ok(())
+                }
+            }
             "release" => {
                 let (x, y) = self.held_at.take().ok_or("release: nothing is held")?;
                 self.srv

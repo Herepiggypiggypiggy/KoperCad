@@ -216,7 +216,7 @@ fn op_lines(
         SolveOp::LivePole(l) => {
             let _ = writeln!(
                 out,
-                "try click_text \"Close\" row=\"Defects and walk-throughs\"\nwait 6\nhold_text \"Hold to press\" row={}\nwait 10\nrelease\nwait 12",
+                "try click_text \"Close\" row=\"Defects and walk-throughs\"\nwait 6\nensure_visible \"Hold to press\" \"Live potentials\"\nwait 6\nhold_text \"Hold to press\" row={}\nwait 10\nrelease\nwait 12",
                 l.live_pole.device
             );
         }
