@@ -54,3 +54,27 @@ fn the_score_to_beta_steps_are_the_ones_the_lesson_quotes() {
     assert_eq!(beta_from_score(65), 0.02);
     assert_eq!(beta_from_score(85), 0.01);
 }
+
+#[test]
+fn a_high_level_drive_stop_without_two_channels_or_feedback_gets_the_findings_the_lesson_names() {
+    use novo_safety::safestop::{DriveSafetyFacts, check_safe_stop};
+    let facts = |two_channels, feedback_wired| DriveSafetyFacts {
+        two_channels,
+        feedback_wired,
+        sto_response_ms: Some(20.0),
+        enable_only: false,
+        claims_category: 0,
+        gravity_load: false,
+        brake_on_safety: true,
+        high_integrity: true,
+        sls_limit: None,
+        setup_speed: None,
+    };
+    assert!(check_safe_stop(&facts(true, true)).is_empty());
+    let none_separate = check_safe_stop(&facts(false, true));
+    assert_eq!(none_separate.len(), 1);
+    assert!(none_separate[0].contains("both STO channels wired separately"));
+    let no_feedback = check_safe_stop(&facts(true, false));
+    assert_eq!(no_feedback.len(), 1);
+    assert!(no_feedback[0].contains("STO feedback"));
+}

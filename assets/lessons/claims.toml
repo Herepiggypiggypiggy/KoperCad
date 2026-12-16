@@ -94,3 +94,4 @@ tin201-review-your-own = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs
 tin213-numbering-schemes = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_schemes_lesson_quotes_the_starter_and_the_six_schemes", "crates/novo-app/src/app/lesson/claims_tin213_tests.rs::by_page_previews_and_applies_as_one_undo_step"]
 tin213-wire-number-locks = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_locks_lesson_quotes_the_typed_number_the_refusal_and_the_fill"]
 tin213-renumber-safely = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_renumber_lesson_quotes_the_page_scope_the_tags_and_the_terminals"]
+kop403-safety-meets-drive-sto = ["crates/novo-app/src/app/lesson/claims_kop403_tests.rs::a_high_level_drive_stop_without_two_channels_or_feedback_gets_the_findings_the_lesson_names"]
