@@ -1,0 +1,185 @@
+format = 1
+id = "first-timers"
+version = 1
+status = "ready"
+title = "Timers: belts that start one after another"
+title_nl = "Tijdrelais: banden die na elkaar starten"
+summary = "Press line start on the conveyor and watch a timer hold back belt 2 for 3 seconds and belt 1 for 4 more, then stop the line."
+summary_nl = "Druk op lijnstart op de transportlijn en zie hoe een tijdrelais band 2 drie seconden tegenhoudt en band 1 nog vier seconden, en stop dan de lijn."
+track = "start"
+order = 19
+level = "beginner"
+minutes = 8
+topics = ["simulation", "live", "timer", "conveyor", "lead"]
+needs = []
+project = "@example:conveyor-line"
+
+[[step]]
+id = "intro"
+title = "Why a belt waits"
+title_nl = "Waarom een band wacht"
+text = """
+A conveyor line has three belts. If they all started at once, the first one would feed product onto a belt that is not moving yet. So they start from the discharge end, one after another, and a timer relay does the waiting. Here you watch it work.
+"""
+text_nl = """
+Een transportlijn heeft drie banden. Starten ze allemaal tegelijk, dan voert de eerste product naar een band die nog stilstaat. Daarom starten ze vanaf het uiteinde, de een na de ander, en een tijdrelais doet het wachten. Hier zie je hem werken.
+"""
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The live view lets you operate the drawing like a bench, and time passes in it like on a real machine. It never changes the drawing.
+"""
+text_nl = """
+Met de live-weergave bedien je de tekening als een proefopstelling, en de tijd loopt erin zoals bij een echte machine. De tekening zelf verandert nooit.
+"""
+how = [
+  "Press {key:sim.live} to switch it on. The card {ui:live.card} opens beside the drawing.",
+]
+how_nl = [
+  "Druk op {key:sim.live} om hem aan te zetten. De kaart {ui:live.card} opent naast de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
+
+[[step]]
+id = "to-control"
+title = "Go to the control page"
+title_nl = "Ga naar de stuurpagina"
+text = """
+The line start button lives on the fourth page, **Control: stop, start and belt sequence**. The card lists the switches of the page you are on.
+"""
+text_nl = """
+De startknop van de lijn zit op de vierde pagina, **Control: stop, start and belt sequence**. De kaart toont de schakelaars van de pagina waar je op staat.
+"""
+how = [
+  "Press {key:nav.next_page} until the page **Control: stop, start and belt sequence** is open.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} tot de pagina **Control: stop, start and belt sequence** open is.",
+]
+expect = { page = "Control: stop, start and belt sequence" }
+solve = [ { page = "Control: stop, start and belt sequence" } ]
+hints = ["The pages are listed under the page name at the top; pick page 4."]
+hints_nl = ["De pagina's staan onder de paginanaam bovenaan; kies pagina 4."]
+
+[[step]]
+id = "guess-first"
+title = "Predict: which belt starts first"
+title_nl = "Voorspel: welke band start eerst"
+text = """
+You press line start. Belt 1 is the infeed, belt 3 is the discharge at the far end. Which belt turns first?
+"""
+text_nl = """
+Je drukt op lijnstart. Band 1 is de aanvoer, band 3 de afvoer aan het eind. Welke band draait als eerste?
+"""
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Belt 1, the infeed", "Belt 2, the transfer", "Belt 3, the discharge"]
+options_nl = ["Band 1, de aanvoer", "Band 2, de overdracht", "Band 3, de afvoer"]
+answer = 2
+why = "The line starts from the discharge end, so that every belt is already moving when product reaches it. Belt 3 has no timer, belt 2 waits for one and belt 1 for another."
+why_nl = "De lijn start vanaf het uiteinde, zodat elke band al loopt als er product op komt. Band 3 heeft geen tijdrelais, band 2 wacht op een en band 1 op een ander."
+
+[[step]]
+id = "start"
+title = "Press line start"
+title_nl = "Druk op lijnstart"
+text = """
+Press the line start button **-S2** and let go. Belt 3 starts at once and the timers begin to count.
+"""
+text_nl = """
+Druk op de lijnstartknop **-S2** en laat los. Band 3 start meteen en de tijdrelais beginnen te tellen.
+"""
+how = [
+  "On the card, press and hold the mouse button on the button beside **-S2**; a push button springs back when you let go.",
+  "The coil **-K3** of belt 3 pulls in. Let go of the mouse button.",
+]
+how_nl = [
+  "Houd op de kaart de muisknop ingedrukt op de knop naast **-S2**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K3** van band 3 trekt aan. Laat de muisknop los.",
+]
+expect = { all = [ { coil_on = "-K3" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "wait-belts"
+title = "Watch the timers count"
+title_nl = "Kijk hoe de tijdrelais tellen"
+text = """
+Timer **-K11** counts 3 seconds, then belt 2 starts. That starts timer **-K12**, which counts 4 more seconds, and then belt 1 starts. The ring on a timer coil fills while it counts.
+"""
+text_nl = """
+Tijdrelais **-K11** telt 3 seconden en dan start band 2. Dat start tijdrelais **-K12**, dat nog 4 seconden telt, en dan start band 1. De ring om een tijdrelaisspoel loopt vol tijdens het tellen.
+"""
+how = [
+  "Watch the ring on the coil of **-K11**, then the one on **-K12**. The card shows the seconds counted.",
+  "The step moves on by itself when the coil **-K1** of belt 1 pulls in, about 7 seconds after the start.",
+]
+how_nl = [
+  "Kijk naar de ring om de spoel van **-K11** en daarna naar die van **-K12**. De kaart toont de getelde seconden.",
+  "De stap gaat vanzelf verder als de spoel **-K1** van band 1 aantrekt, ongeveer 7 seconden na de start.",
+]
+point = { at = { device = "-K11" } }
+expect = { coil_on = "-K1" }
+manual = "Needs real time: belt 2 pulls in 3 s after the start and belt 1 4 s after that; the replay does not wait."
+
+[[step]]
+id = "guess-stop"
+title = "Predict: stopping the line"
+title_nl = "Voorspel: de lijn stoppen"
+text = """
+All three belts run. You press line stop. Do the belts stop together, or one after another like they started?
+"""
+text_nl = """
+Alle drie de banden lopen. Je drukt op lijnstop. Stoppen de banden samen, of een voor een zoals ze startten?
+"""
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Together, at once", "One after another, belt 1 first", "One after another, belt 3 first"]
+options_nl = ["Samen, meteen", "Een voor een, band 1 eerst", "Een voor een, band 3 eerst"]
+answer = 0
+why = "The timers only delay the start. Line stop opens the run relay, which feeds all three belts, so they drop out together."
+why_nl = "De tijdrelais vertragen alleen het starten. Lijnstop opent het looprelais dat alle drie de banden voedt, dus ze vallen samen af."
+
+[[step]]
+id = "stop"
+title = "Press line stop"
+title_nl = "Druk op lijnstop"
+text = """
+Press the line stop button **-S1** and watch the three coils.
+"""
+text_nl = """
+Druk op de lijnstopknop **-S1** en kijk naar de drie spoelen.
+"""
+how = [
+  "On the card, press and hold the mouse button on the button beside **-S1**; a push button springs back when you let go.",
+  "The coils **-K1**, **-K2** and **-K3** all go out. Let go of the mouse button.",
+]
+how_nl = [
+  "Houd op de kaart de muisknop ingedrukt op de knop naast **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoelen **-K1**, **-K2** en **-K3** gaan alle drie uit. Laat de muisknop los.",
+]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { coil_on = "-K2" } }, { not = { coil_on = "-K3" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can see a timer count in the live view, tell a delayed start from an immediate stop and say why a line starts from its discharge end. Press {key:sim.live} to switch the live view off; the drawing is as it was.
+"""
+text_nl = """
+Je kunt een tijdrelais zien tellen in de live-weergave, een vertraagde start van een directe stop onderscheiden en uitleggen waarom een lijn vanaf het uiteinde start. Druk op {key:sim.live} om de live-weergave uit te zetten; de tekening is zoals hij was.
+"""

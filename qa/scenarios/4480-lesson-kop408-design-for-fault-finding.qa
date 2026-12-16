@@ -1,0 +1,130 @@
+@title Lesson walk by real input: Design it so the next person can find the fault (kop408-design-for-fault-finding)
+@area Learn
+key ctrl+k
+wait 4
+text "Design it so the next person can find the fault"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "The next person is not you"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 live
+expect "Switch the live view on"
+shot 02-live-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-after
+check_layout
+note step 3 report
+expect "The call"
+shot 03-report-card
+wait 12
+shot 03-report-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 why
+expect "Ask why it is dead"
+shot 04-why-card
+note reading step: Next
+try click_text "Next"
+wait 25
+shot 04-why-after
+check_layout
+note step 5 kind
+expect "What kind of fault is it?"
+shot 05-kind-card
+click_text "A wire or terminal is open"
+wait 8
+wait 12
+shot 05-kind-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 live-off
+expect "Switch the live view off"
+shot 08-live-off-card
+key shift+l
+wait 6
+wait 12
+shot 08-live-off-after
+check_layout
+note step 7 find
+expect "Select the device where it stops"
+shot 06-find-card
+click_device -K1
+wait 6
+wait 12
+shot 06-find-after
+check_layout
+note step 8 repair
+expect "Repair it"
+shot 07-repair-card
+key Escape
+wait 8
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 14
+shot 07-defects-card
+try click 1351 572
+try click 1905 814
+wait 8
+shot 07-defects-wide
+click_text "Repair" Button
+wait 20
+shot 07-repair-after
+check_layout
+note step 9 numbers
+expect "Numbers a meter can find"
+shot 09-numbers-card
+key ctrl+k
+wait 4
+text "Wire list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 09-numbers-after
+check_layout
+note step 10 check-numbers
+expect "Let the program look for gaps"
+shot 10-check-numbers-card
+key ctrl+k
+wait 4
+text "Check wire numbers"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 10-check-numbers-after
+check_layout
+note step 11 test-point
+expect "Where would a test point have helped?"
+shot 11-test-point-card
+click_text "A terminal in the middle of the path, so one meter reading splits the search in two"
+wait 8
+wait 12
+shot 11-test-point-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

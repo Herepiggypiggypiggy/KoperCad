@@ -31,6 +31,9 @@ struct State {
     wiring: bool,
     /// The Cabinet is on screen (a device cannot be clicked there by its tag).
     cabinet: bool,
+    /// The step holds a live push button: a page jump before it is made by its list entry, so the
+    /// button's row is on screen.
+    live_step: bool,
 }
 
 /// A step's text, safe inside the scenario's double quotes.
@@ -218,7 +221,7 @@ fn op_lines(
             );
         }
         // The page entry of that name in the page list, as a person clicks it.
-        SolveOp::Page(p) => {
+        SolveOp::Page(p) if st.live_step => {
             let _ = writeln!(
                 out,
                 "try click_text \"Go to page\" has={}\nwait 8",
@@ -237,8 +240,11 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
         SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::Page(_) => "a jump to a page",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::Rename(_) => "a rename",
+        SolveOp::SetProperty(_) => "typing a device property in the Inspector",
+        SolveOp::SetWire(_) => "typing a wire value in the Wire panel",
         SolveOp::ListRow(_) => "a click on a list row",
         SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {
@@ -294,6 +300,7 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                 ..State::default()
             };
         } else {
+            st.live_step = step.solve.iter().any(|o| matches!(o, SolveOp::LivePole(_)));
             for op in &step.solve {
                 if let Err(why) = op_lines(op, &mut st, library, &mut body) {
                     gaps.push(format!("step {n} {}: {why}", step.id));

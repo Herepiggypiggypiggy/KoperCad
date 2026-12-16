@@ -1,0 +1,150 @@
+# ALU-312 lesson 6: FAT and SAT papers. KoperCAD has no FAT or SAT template and the lesson says so; it names the
+# papers the app writes: wire test sheet (workshop), routine verification record per unit (Check > Assembly),
+# the commissioning report and the punch list PDF (site), and where they land in the handover package.
+# STANDARDS RULE (the owner): no norm values here. The Routine tab's own words are not quoted; the lesson says the
+# app's copy of the table values is to be checked against the licensed edition, as the window itself says.
+format = 1
+id = "alu-312-records"
+version = 1
+status = "ready"
+title = "The papers behind a factory and a site test"
+title_nl = "De papieren achter een fabrieks- en een locatietest"
+summary = "Know which paper KoperCAD writes for the workshop test and which for the site test, open the assembly records, and see where each lands in the handover package."
+summary_nl = "Weet welk papier KoperCAD schrijft voor de werkplaatstest en welk voor de locatietest, open de assemblagerecords en zie waar elk in het opleverpakket landt."
+track = "cabinet"
+order = 305
+level = "advanced"
+minutes = 24
+topics = ["commissioning", "FAT", "SAT", "records", "handover", "alu-312"]
+needs = ["alu-312-wire-test", "alu-312-punch"]
+next = []
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "Two tests, two sets of papers"
+title_nl = "Twee tests, twee sets papieren"
+text = """
+A factory acceptance test happens in the workshop before shipping. A site acceptance test happens after installation. KoperCAD has no template with those names: it gives you the records both tests need, and you decide which ones belong to which.
+"""
+text_nl = """
+Een fabrieksacceptatietest gebeurt in de werkplaats vóór verzending. Een locatieacceptatietest gebeurt na installatie. KoperCAD heeft geen sjabloon met die namen: het geeft je de records die beide tests nodig hebben, en jij bepaalt welke bij welke horen.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "open"
+title = "Open Commissioning"
+title_nl = "Open Inbedrijfstelling"
+text = """
+The tick list, the test sheet and the punch list are the papers of both tests.
+"""
+text_nl = """
+De afvinklijst, het testblad en de puntenlijst zijn de papieren van beide tests.
+"""
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}."]
+point = { ui = "switcher.commissioning" }
+expect = { command = "view.commissioning" }
+solve = [ { command = "view.commissioning" } ]
+
+[[step]]
+id = "report"
+title = "Write the commissioning report"
+title_nl = "Schrijf het inbedrijfstellingsrapport"
+text = """
+In the By menu, Write PDF report puts a report next to the project file: progress per cabinet and page, every check with its value, who and when, the punch list and a block to sign. Write CSV report gives the same rows for a spreadsheet.
+"""
+text_nl = """
+In het menu By zet Write PDF report een rapport naast het projectbestand: voortgang per kast en pagina, elke controle met waarde, wie en wanneer, de puntenlijst en een blok om te ondertekenen. Write CSV report geeft dezelfde rijen voor een spreadsheet.
+"""
+how = ["Click the name button at the top right of the tick list.", "Click {ui:commissioning.report}."]
+how_nl = ["Klik op de naamknop rechtsboven in de afvinklijst.", "Klik op {ui:commissioning.report}."]
+point = { ui = ["commissioning.who", "commissioning.report"] }
+expect = { clicked = "commissioning.report" }
+manual = "writes a PDF next to the project file; a project that was never saved has no folder, so the replay lists the step"
+
+[[step]]
+id = "cli"
+title = "The same report from a script"
+title_nl = "Hetzelfde rapport vanuit een script"
+text = """
+The command line tool writes it without opening the program: commissioning-report with the project file and an output named report.pdf, report.csv or report.xlsx. The extension picks the format, and a build script can produce it for every order.
+"""
+text_nl = """
+Het opdrachtregelprogramma schrijft het zonder het programma te openen: commissioning-report met het projectbestand en een uitvoer genaamd rapport.pdf, rapport.csv of rapport.xlsx. De extensie kiest het formaat, en een buildscript kan het voor elke order maken.
+"""
+
+[[step]]
+id = "assembly"
+title = "Open the assembly records"
+title_nl = "Open de assemblagerecords"
+text = """
+The workshop's record per unit lives in the Check menu. The window has four tabs: Ratings, Design, Routine and Short-circuit.
+"""
+text_nl = """
+Het record per eenheid van de werkplaats staat in het menu Check. Het venster heeft vier tabbladen: Ratings, Design, Routine en Short-circuit.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.assembly}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.assembly}."]
+point = { ui = "cmd.check.assembly" }
+expect = { command = "check.assembly" }
+solve = [ { command = "check.assembly" } ]
+
+[[step]]
+id = "routine"
+title = "The routine tab, per unit"
+title_nl = "Het tabblad Routine, per eenheid"
+text = """
+Routine lists the items checked on every unit that leaves the workshop, each with its clause number. Type the unit serial on top. Per item you record Pass, Fail or Not applicable with a name, a date and, where it asks, a value, then Save record.
+"""
+text_nl = """
+Routine toont de punten die op elke eenheid worden gecontroleerd die de werkplaats verlaat, elk met zijn artikelnummer. Typ bovenaan het serienummer van de eenheid. Per punt leg je Pass, Fail of Not applicable vast met een naam, een datum en, waar erom gevraagd wordt, een waarde, en daarna Save record.
+"""
+point = { ui = "cmd.check.assembly" }
+
+[[step]]
+id = "honest"
+title = "What the sheet is and is not"
+title_nl = "Wat het blad wel en niet is"
+text = """
+The window prints test values and says they are the program's own copy. Before you sign, what do you do with them?
+"""
+text_nl = """
+Het venster toont testwaarden en zegt dat ze de eigen kopie van het programma zijn. Wat doe je ermee voordat je tekent?
+"""
+how = ["Pick the right answer."]
+how_nl = ["Kies het juiste antwoord."]
+point = { ui = "cmd.check.assembly" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing, the window is a declaration of conformity", "Check them against your licensed edition of the standard", "Delete them and type your own without looking"]
+options_nl = ["Niets, het venster is een conformiteitsverklaring", "Controleer ze aan de hand van je gelicentieerde uitgave van de norm", "Verwijder ze en typ je eigen waarden zonder te kijken"]
+answer = 1
+why = "The sheet is a record, not a declaration of conformity. Calculated lines are estimates, recorded lines are the statement of the person named, and the table values are a copy that you check against the edition you own before signing."
+why_nl = "Het blad is een record, geen conformiteitsverklaring. Berekende regels zijn schattingen, vastgelegde regels zijn de verklaring van de genoemde persoon, en de tabelwaarden zijn een kopie die je controleert aan de uitgave die je bezit voordat je tekent."
+
+[[step]]
+id = "package"
+title = "Where they land in the hand-over"
+title_nl = "Waar ze landen in de oplevering"
+text = """
+The handover package writes the commissioning record as file 7 and the assembly documents as file 11, each only when it has something to say. The contents page, written last, names every file that was left out and why. Test sheets stay your own PDFs.
+"""
+text_nl = """
+Het opleverpakket schrijft het inbedrijfstellingsrecord als bestand 7 en de assemblagedocumenten als bestand 11, elk alleen als er iets te melden is. De inhoudspagina, als laatste geschreven, noemt elk bestand dat is weggelaten en waarom. Testbladen blijven je eigen pdf's.
+"""
+point = { ui = "cmd.export.handover" }
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can name the paper for each test, write the commissioning report as PDF, CSV or from a script, record a routine item per unit, say why the sheet is a record and not a declaration, and find where each paper lands in the hand-over folder.
+"""
+text_nl = """
+Je kunt het papier voor elke test noemen, het inbedrijfstellingsrapport als pdf, csv of vanuit een script schrijven, een routinepunt per eenheid vastleggen, zeggen waarom het blad een record is en geen verklaring, en vinden waar elk papier in de opleverfolder landt.
+"""

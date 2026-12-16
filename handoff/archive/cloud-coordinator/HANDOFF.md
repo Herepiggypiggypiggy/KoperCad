@@ -1,7 +1,7 @@
 # Cloud coordinator handoff (wrap-up, 2026-10-14 ~20:30 UTC)
 
 Session: session_01DZ68tTULUv7Uhe8ecKbC47 (claude.ai/code cloud session; branch `claude/youthful-franklin-aey18d`).
-Role: Tadjiro handed full coordination of the project to this session from about 17:30 to 20:30 UTC on 2026-10-14. It acted as **integration lead**: it merged PRs, ran reviewer sessions, a fixer and cloud workers, and fixed the merge process.
+Role: the owner handed full coordination of the project to this session from about 17:30 to 20:30 UTC on 2026-10-14. It acted as **integration lead**: it merged PRs, ran reviewer sessions, a fixer and cloud workers, and fixed the merge process.
 **Status: stopped.** The owner is near their credit limit. All cloud sessions in `../coordinator/cloud-roster.md` were told to write handoffs and stop. The on-device project threads take over from **23:20 UTC**.
 
 ## Read first

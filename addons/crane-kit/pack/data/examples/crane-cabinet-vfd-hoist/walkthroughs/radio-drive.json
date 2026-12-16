@@ -75,16 +75,6 @@
       "do": "expect",
       "check": {
         "what": "coil",
-        "device": "-K16",
-        "on": true
-      },
-      "note": "brake contactor pulled with the command"
-    },
-    {
-      "t": 2.5,
-      "do": "expect",
-      "check": {
-        "what": "coil",
         "device": "-K12",
         "on": false
       },
@@ -95,7 +85,7 @@
       "do": "expect",
       "check": {
         "what": "net",
-        "at": "-K11:44",
+        "at": "-K11:34",
         "is": {
           "carries": "U11:FWD"
         }
@@ -103,11 +93,37 @@
       "note": "forward command reaches the hoist drive input"
     },
     {
+      "t": 2.6,
+      "do": "operate",
+      "device": "-U11",
+      "pin": "13",
+      "operated": true,
+      "note": "drive brake relay output closes (the drive does this at its release frequency: Simulate > Drive run shows it)"
+    },
+    {
+      "t": 2.7,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K16",
+        "on": true
+      },
+      "note": "brake contactor pulled by the drive's brake relay"
+    },
+    {
       "t": 3.0,
       "do": "operate",
       "device": "-A1",
       "pin": "1",
       "operated": false
+    },
+    {
+      "t": 3.2,
+      "do": "operate",
+      "device": "-U11",
+      "pin": "13",
+      "operated": false,
+      "note": "drive brake relay output opens at the engage frequency"
     },
     {
       "t": 3.5,

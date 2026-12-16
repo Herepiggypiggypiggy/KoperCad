@@ -63,9 +63,13 @@ pub(crate) const SIGNALS: &[&str] = &[
     "bench_labels",
     "bench_kitting",
     "build_step_done",
+    "build_problem_raised",
+    "commissioning_failed",
     "supply_current_set",
     "autopilot_applied",
     "terminals_bridged",
+    "outline_rename_started",
+    "outline_renamed",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -74,6 +78,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "macro.save_confirm",
     "menu.project",
     "palette.button",
     "dock.select",
@@ -110,6 +115,37 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.accept",
     "cabinet.rules",
     "cabinet.plate",
+    "cable.shields",
+    "cable.add_shield",
+    "issues.waive_author",
+    "issues.waive_date",
+    "issues.waive_measure",
+    "cabinet.plate_width",
+    "cabinet.plate_height",
+    "cabinet.plate_apply",
+    "cabinet.plate_check",
+    "sizing.free_space",
+    "sizing.ducts",
+    "sizing.ambient_max",
+    "sizing.inside_max",
+    "sizing.enclosures",
+    "parts.tab_parts",
+    "parts.tab_quality",
+    "parts.tab_duplicates",
+    "parts.tab_review",
+    "parts.quality_chips",
+    "safety.validation_plan",
+    "safety.run_pretests",
+    "safety.result",
+    "safety.export_validation",
+    "safety.doc_pack",
+    "numbering.window",
+    "numbering.apply",
+    "renumber.devices_window",
+    "renumber.devices_apply",
+    "terminal.renumber_window",
+    "terminal.renumber_apply",
+    "macro.place_button",
     "cabinet.routes",
     "cabinet.emc",
     "build_order.previous",
@@ -162,6 +198,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "outline.toggle",
     "page.switcher",
     "commissioning.who",
+    "commissioning.who_name",
     "settings.standard.nfpa",
     "settings.standard.switch",
     "commissioning.punch",
@@ -183,6 +220,12 @@ pub(crate) const ANCHORS: &[&str] = &[
     "commissioning.pass",
     "commissioning.fail",
     "commissioning.resolve",
+    "commissioning.punch_title",
+    "commissioning.punch_add",
+    "commissioning.sign_name",
+    "commissioning.redline_change",
+    "commissioning.redline_text",
+    "commissioning.redline_add",
     "cabinet.unplaced",
     "cabinet.problems",
     "cabinet.inspector",
@@ -224,6 +267,12 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.tab.distance",
     "issues.waive_reason",
     "issues.waive",
+    "review.open",
+    "review.subject",
+    "review.use_selection",
+    "review.add",
+    "review.grade",
+    "review.copy",
     "issues.restore",
     "macro.place",
     "macros.window",
@@ -242,6 +291,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "build.screen",
     "build.done",
     "build.problem",
+    "build.raise",
     "handover.fix",
     "handover.anyway",
     "protection.tab.curves",
@@ -296,6 +346,10 @@ pub(crate) struct LearnState {
     /// What the Learn space asked for this frame: a lesson to start (and
     /// whether it is a resume), Reload, Reset progress.
     pub(in crate::app) space_pending: (Option<(String, bool)>, bool, bool),
+    /// Where the page body of the Learn space was drawn this frame: left and right edge of the
+    /// block and of the area it sits in (window points). The scene dump turns it into a
+    /// `centred` flag, so a QA scenario can prove the page does not hug one side.
+    pub(in crate::app) space_block: Option<[f32; 4]>,
     pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
     pub(in crate::app) only_track: Option<String>,
@@ -387,6 +441,7 @@ impl LearnState {
             space_sel: None,
             space_lesson: None,
             space_pending: (None, false, false),
+            space_block: None,
             filter: String::new(),
             only_track: None,
             only_path: None,
@@ -1548,6 +1603,13 @@ impl NovoApp {
         if !self.learn.opening {
             self.learn_end();
         }
+    }
+
+    /// While set, opening a project does not end the running lesson: the
+    /// Design review window opens its flawed project in the middle of a
+    /// lesson (KOP-401), as a lesson's own project open does.
+    pub(in crate::app) fn learn_keep_through_open(&mut self, on: bool) {
+        self.learn.opening = on;
     }
 
     fn learn_end(&mut self) {

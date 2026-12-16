@@ -1,6 +1,6 @@
 # Chain: where each downstream feature gets its enclosure data
 
-Goal (Tadjiro 2026-11-04): simulations and everything after run on the ACTUAL enclosure chosen at the start.
+Goal (the owner 2026-11-04): simulations and everything after run on the ACTUAL enclosure chosen at the start.
 Today most features take typed numbers or defaults. Source = code read in main 210c4ce. "Change" is what the
 `EnclosureSpec` (see DESIGN.md) must feed. Each row is its own PR/thread so no scope shrinks.
 
