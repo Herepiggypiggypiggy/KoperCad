@@ -68,6 +68,13 @@ summary_nl = "Aluminium-cursus ALU-314, concept: lees de inkooplijst, maat de pl
 lessons = ["alu-314-buying-list", "alu-314-plate-and-enclosure", "alu-314-one-part-per-job"]
 
 [[path]]
+id = "alu-303"
+title = "ALU-303 Drives and safe motion"
+title_nl = "ALU-303 Aandrijvingen en veilige beweging"
+summary = "How a drive stops an axis, torque off against a controlled stop, what the brake and the load do to the stop and the wiring checks behind it."
+summary_nl = "Hoe een aandrijving een as stopt, koppel uit tegenover een gestuurde stop, wat de rem en de last met de stop doen en de bedradingscontroles erachter."
+lessons = ["alu303-two-stops", "alu303-heavy-axis", "alu303-brake-delay", "alu303-hanging-load", "alu303-drive-stop-wiring", "alu303-hoist-stop-sim"]
+[[path]]
 id = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"

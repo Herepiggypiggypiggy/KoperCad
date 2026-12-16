@@ -1,0 +1,203 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu303-heavy-axis"
+version = 1
+status = "ready"
+title = "A heavy axis and a ramp the drive cannot keep"
+title_nl = "Een zware as en een helling die de aandrijving niet haalt"
+summary = "Raise the inertia, see torque off coast over a metre and a too short ramp run out of time."
+summary_nl = "Verhoog de traagheid, zie koppel uit meer dan een meter uitlopen en een te korte helling zonder tijd."
+track = "machines"
+order = 420
+level = "advanced"
+minutes = 9
+topics = ["stop", "inertia", "ramp", "drive", "safety"]
+needs = ["alu303-two-stops"]
+next = ["alu303-brake-delay"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "The same axis, ten times heavier"
+title_nl = "Dezelfde as, tien keer zwaarder"
+text = """
+A flywheel, a long belt with a full load, a big fan: inertia grows and the brake stays the same. You will see torque off coast far, and a controlled stop that cannot keep its own ramp.
+"""
+text_nl = """
+Een vliegwiel, een lange band met volle last, een grote ventilator: de traagheid groeit en de rem blijft gelijk. Je ziet koppel uit ver uitlopen en een gestuurde stop die zijn eigen helling niet haalt.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
+text = """
+The stop numbers live in the Safety functions window.
+"""
+text_nl = """
+De stoptijden staan in het venster Safety functions.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.safety}, or press {key:view.command_palette} and type Safety functions.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the stop tab"
+title_nl = "Ga naar het tabblad voor stoppen"
+text = """
+Make the axis heavier: ten times the inertia of last lesson.
+"""
+text_nl = """
+Maak de as zwaarder: tien keer de traagheid van de vorige les.
+"""
+how = [
+  "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "Set Inertia kg m2 to 0.5 and press Enter. Press STO next to Drive stop.",
+]
+how_nl = [
+  "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Zet Inertia kg m2 op 0.5 en druk op Enter. Druk op STO naast Drive stop.",
+]
+manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+hints = [
+  "The tabs sit just under the orange note and the export buttons.",
+]
+hints_nl = [
+  "De tabbladen staan net onder de oranje opmerking en de exportknoppen.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: torque off on the heavy axis"
+title_nl = "Voorspel: koppel uit op de zware as"
+text = """
+The brake is still 10 Nm and still bites after 0.08 s. How long does torque off take now?
+"""
+text_nl = """
+De rem is nog steeds 10 Nm en pakt nog steeds na 0,08 s. Hoe lang duurt koppel uit nu?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["About 1 s, as before", "About 7 s", "It never stops"]
+options_nl = ["Ongeveer 1 s, zoals eerst", "Ongeveer 7 s", "Hij staat nooit stil"]
+answer = 1
+why = "The brake of 10 Nm plus 0.5 Nm friction slow 0.5 kg m2 by about 21 rad/s each second, so 150 rad/s takes about 7 s."
+why_nl = "De rem van 10 Nm plus 0,5 Nm wrijving remt 0,5 kg m2 af met ongeveer 21 rad/s per seconde, dus 150 rad/s duurt ongeveer 7 s."
+
+[[step]]
+id = "sto"
+title = "Torque off coasts far"
+title_nl = "Koppel uit loopt ver uit"
+text = """
+Under Result: Run-down: 7.22 s, travel 1094 mm. Ten times the inertia took about nine times the time and eight times the travel: more than a metre.
+"""
+text_nl = """
+Onder Result: Run-down: 7.22 s, travel 1094 mm. Tien keer de traagheid kostte ongeveer negen keer de tijd en acht keer de weg: meer dan een meter.
+"""
+how = [
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "guess-ss1"
+title = "Predict: the controlled stop"
+title_nl = "Voorspel: de gestuurde stop"
+text = """
+Press SS1 and leave the ramp at 1 s. Will the heavy axis stop in about 1 s?
+"""
+text_nl = """
+Druk op SS1 en laat de helling op 1 s staan. Staat de zware as na ongeveer 1 s stil?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes, the ramp says so", "No: it takes longer and the result warns", "It stops faster than the ramp"]
+options_nl = ["Ja, de helling zegt dat", "Nee: het duurt langer en het resultaat waarschuwt", "Hij stopt sneller dan de helling"]
+answer = 1
+why = "The drive can brake with 15 Nm at most, too little for a 1 s ramp on this inertia, so the ramp cannot be kept and the result warns."
+why_nl = "De aandrijving kan hooguit met 15 Nm remmen, te weinig voor een helling van 1 s bij deze traagheid, dus de helling wordt niet gehaald en het resultaat waarschuwt."
+
+[[step]]
+id = "ss1"
+title = "The ramp is a request"
+title_nl = "De helling is een verzoek"
+text = """
+Result reads Run-down: 5.72 s, travel 776 mm, with a red line: the SS1 time ran out before standstill. The drive cannot brake that hard, so the torque went off while the axis still moved.
+"""
+text_nl = """
+Result toont Run-down: 5.72 s, travel 776 mm, met een rode regel: the SS1 time ran out before standstill. De aandrijving kan niet zo hard remmen, dus het koppel ging uit terwijl de as nog bewoog.
+"""
+how = [
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "ramp"
+title = "A ramp the drive can keep"
+title_nl = "Een helling die de aandrijving haalt"
+text = """
+Set Ramp s to 3 and read again: Run-down: 4.84 s, travel 726 mm, and the red line is gone. The drive now follows a ramp it can keep, and stops sooner than torque off.
+"""
+text_nl = """
+Zet Ramp s op 3 en lees opnieuw: Run-down: 4.84 s, travel 726 mm, en de rode regel is weg. De aandrijving volgt nu een helling die hij haalt en staat eerder stil dan bij koppel uit.
+"""
+how = [
+  "Set Ramp s to 3 and press Enter.",
+]
+how_nl = [
+  "Zet Ramp s op 3 en druk op Enter.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "done"
+title = "The drive sets the shortest ramp"
+title_nl = "De aandrijving bepaalt de kortste helling"
+text = """
+Stopping 0.5 kg m2 from 150 rad/s with the drive brake of 15 Nm plus 0.5 Nm friction takes 0.5 x 150 / 15.5, about 4.8 s. No ramp can be shorter. Check the shortest ramp against the drive data before you write one into a stop function.
+"""
+text_nl = """
+Een as van 0,5 kg m2 van 150 rad/s afremmen met de remkracht van de aandrijving van 15 Nm plus 0,5 Nm wrijving kost 0,5 x 150 / 15,5, ongeveer 4,8 s. Geen helling kan korter zijn. Toets de kortste helling aan de gegevens van de aandrijving voordat je er een in een stopfunctie zet.
+"""

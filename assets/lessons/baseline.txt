@@ -39,6 +39,12 @@ alu-321-standby early done done partial done done n/a done partial done
 alu-capstone ready done partial missing done done missing done done n/a
 alu-selfcheck-faults ready done partial missing done done n/a done done n/a
 alu-selfcheck-hoist ready done partial n/a n/a n/a n/a done done n/a
+alu303-brake-delay ready done done partial partial done missing done done done
+alu303-drive-stop-wiring ready done done partial missing done missing done done n/a
+alu303-hanging-load ready done done partial missing done missing done done done
+alu303-heavy-axis ready done done partial missing done missing done done done
+alu303-hoist-stop-sim ready done done partial partial done missing done done done
+alu303-two-stops ready done done partial missing done missing done done done
 alu309-current-limit ready done done partial partial done missing done done done
 alu309-pump-curve ready done done partial partial done missing done done done
 alu309-slow-speed ready done done partial partial done missing done done done

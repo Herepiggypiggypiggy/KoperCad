@@ -1,0 +1,191 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu303-drive-stop-wiring"
+version = 1
+status = "ready"
+title = "The wiring behind a drive stop"
+title_nl = "De bedrading achter een aandrijvingsstop"
+summary = "Break the drive stop wiring on purpose and read what each check says."
+summary_nl = "Breek de bedrading van de aandrijvingsstop met opzet en lees wat elke controle zegt."
+track = "machines"
+order = 450
+level = "advanced"
+minutes = 9
+topics = ["sto", "wiring", "brake", "feedback", "safety"]
+needs = ["alu303-hanging-load"]
+next = ["alu303-hoist-stop-sim"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "The wiring behind the stop"
+title_nl = "De bedrading achter de stop"
+text = """
+A stop that is calculated well can still be wired badly. The tab asks four yes or no questions about the drive and answers with red lines that start with Drive. You will break each one on purpose.
+"""
+text_nl = """
+Een stop die goed berekend is kan nog slecht bedraad zijn. Het tabblad stelt vier ja-nee-vragen over de aandrijving en antwoordt met rode regels die met Drive beginnen. Je breekt ze één voor één.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
+text = """
+The stop numbers live in the Safety functions window.
+"""
+text_nl = """
+De stoptijden staan in het venster Safety functions.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.safety}, or press {key:view.command_palette} and type Safety functions.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the stop tab"
+title_nl = "Ga naar het tabblad voor stoppen"
+text = """
+Look at the tick boxes under the field rows.
+"""
+text_nl = """
+Kijk naar de vinkjes onder de veldrijen.
+"""
+how = [
+  "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "Find Two channels, STO feedback, Load moves when off, Brake on safety function and PL d or better.",
+]
+how_nl = [
+  "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Zoek Two channels, STO feedback, Load moves when off, Brake on safety function en PL d or better.",
+]
+manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+hints = [
+  "The tabs sit just under the orange note and the export buttons.",
+]
+hints_nl = [
+  "De tabbladen staan net onder de oranje opmerking en de exportknoppen.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: one channel only"
+title_nl = "Voorspel: maar één kanaal"
+text = """
+Two channels is ticked. Untick it, with PL d or better still ticked. What does Result add?
+"""
+text_nl = """
+Two channels staat aan. Zet het uit, met PL d or better nog aan. Wat voegt Result toe?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing, the stop time is the same", "A red line that this needs both channels wired separately", "Only a yellow note"]
+options_nl = ["Niets, de stoptijd is gelijk", "Een rode regel dat beide kanalen apart bedraad moeten zijn", "Alleen een gele opmerking"]
+answer = 1
+why = "With the box PL d or better ticked the tab expects both STO channels, so one channel gives a red Drive line. The stop time itself does not change."
+why_nl = "Met het vinkje PL d or better aan verwacht het tabblad beide STO-kanalen, dus één kanaal geeft een rode regel Drive. De stoptijd zelf verandert niet."
+
+[[step]]
+id = "channels"
+title = "Two channels"
+title_nl = "Twee kanalen"
+text = """
+Untick Two channels. Result adds: Drive: this integrity needs both STO channels wired separately. With one channel a single broken wire or stuck output leaves the drive with torque and nobody notices.
+"""
+text_nl = """
+Zet Two channels uit. Result voegt toe: Drive: this integrity needs both STO channels wired separately. Met één kanaal laat één gebroken draad of vastzittende uitgang de aandrijving onder koppel en merkt niemand het.
+"""
+how = [
+  "Untick Two channels, read Result, then tick it again.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Zet Two channels uit, lees Result en zet het weer aan.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "feedback"
+title = "STO feedback"
+title_nl = "STO-terugmelding"
+text = """
+Untick STO feedback. Result adds: Drive: wire the STO feedback to the safety logic so a stuck channel is seen. The drive reports its own state back, and the logic compares it with what it asked for.
+"""
+text_nl = """
+Zet STO feedback uit. Result voegt toe: Drive: wire the STO feedback to the safety logic so a stuck channel is seen. De aandrijving meldt zijn eigen toestand terug en de logica vergelijkt die met wat ze vroeg.
+"""
+how = [
+  "Untick STO feedback, read Result, then tick it again.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Zet STO feedback uit, lees Result en zet het weer aan.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "brake"
+title = "The brake on the safety function"
+title_nl = "De rem op de veiligheidsfunctie"
+text = """
+Tick Load moves when off and untick Brake on safety function. Result adds: Drive: a load that moves when the torque is off needs the holding brake on the safety function too.
+"""
+text_nl = """
+Zet Load moves when off aan en Brake on safety function uit. Result voegt toe: Drive: a load that moves when the torque is off needs the holding brake on the safety function too.
+"""
+how = [
+  "Tick Load moves when off.",
+  "Untick Brake on safety function and read Result.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Zet Load moves when off aan.",
+  "Zet Brake on safety function uit en lees Result.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "done"
+title = "A box is not a proof"
+title_nl = "Een vinkje is geen bewijs"
+text = """
+These lines are checks of the wiring you declare, not a proof of it, and PL d or better is a box, not a calculation. Which level a function needs and reaches comes from the risk graph and the calculation in ALU-301. Draw what you tick.
+"""
+text_nl = """
+Deze regels zijn controles op de bedrading die je opgeeft, geen bewijs ervan, en PL d or better is een vinkje, geen berekening. Welk niveau een functie nodig heeft en haalt volgt uit de risicograaf en de berekening in ALU-301. Teken wat je aanvinkt.
+"""

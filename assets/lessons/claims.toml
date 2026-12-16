@@ -35,6 +35,12 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
+alu303-two-stops = ["crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_two_stops_quotes_the_small_axis_and_both_run_downs"]
+alu303-heavy-axis = ["crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_heavy_axis_quotes_the_coast_and_the_ramp_that_runs_out"]
+alu303-brake-delay = ["crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_brake_delay_quotes_the_travel_with_a_slow_brake"]
+alu303-hanging-load = ["crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_hanging_load_quotes_a_thin_margin_and_a_weak_brake"]
+alu303-drive-stop-wiring = ["crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_drive_stop_wiring_quotes_the_three_drive_lines"]
+alu303-hoist-stop-sim = ["crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_hoist_stop_sim_quotes_the_tab_and_the_winch_scenario"]
 alu-305-analog-loop = [
   "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_the_channel_of_the_tank_pressure_transmitter",
   "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_the_overview_line_of_the_channel",

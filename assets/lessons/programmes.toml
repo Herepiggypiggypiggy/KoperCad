@@ -198,6 +198,7 @@ code = "ALU-303"
 lane = 1
 title = "Drives and safe motion"
 title_nl = "Aandrijvingen en veilige beweging"
+path = "alu-303"
 
 [[programme.course]]
 code = "ALU-304"
