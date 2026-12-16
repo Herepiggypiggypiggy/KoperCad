@@ -1,250 +1,157 @@
-//! What the Aluminium lessons (ALU-310 Heat II and ALU-311 EMC deep dive) say about their sample
-//! projects, checked against what the engines give: the planning gaps, the shield factor, the first
-//! finding, the counts before and after the repairs, the pigtail numbers and the field. The lesson
-//! text is the claim; these tests are the reviewer who reads it against the code.
+//! The Aluminium capstone and self-checks are graded by the engine gates. A graded lesson that
+//! nobody can finish is worse than none, so these tests do what the lessons ask in code on the
+//! example each one opens, and assert the gates: open before, all met after. They also pin the
+//! one fact the lesson text leans on, that cabinet, heat and checks already hold at the start
+//! (those steps wait for Next, `pause`, instead of ticking at once).
 
-use std::collections::BTreeMap;
+use novo_checks::calc::tables::TableSet;
+use novo_checks::calc_view::{StarterChoice, calc_sheet};
+use novo_checks::safety::{Basis, Block, PartRef, Role, SafetyFunction, encode};
+use novo_core::{Document, Project, Value};
 
-use novo_core::{Document, Project};
-use novo_emc::{EmcClass, Shield, Termination};
+use crate::app::learn::gates::measure;
 
-/// The spec-built example `id`, the project a lesson with `@example:<id>` starts from.
-fn example(id: &str) -> Project {
-    let spec = novo_examples::registry()
+fn gates(project: &Project) -> std::collections::BTreeMap<String, bool> {
+    let all: Vec<String> = novo_learn::grade::GATES
+        .iter()
+        .map(|g| g.to_string())
+        .collect();
+    measure(project, &all)
+}
+
+fn build(id: &str) -> Document {
+    let spec = novo_examples::registry::registry()
         .into_iter()
         .find(|s| s.id == id)
-        .unwrap_or_else(|| panic!("no example {id}"));
+        .expect("the example is registered");
     let mut doc = Document::new(Project::new(""));
-    (spec.build)(&mut doc).unwrap();
-    doc.project().clone()
+    (spec.build)(&mut doc).expect("the example builds");
+    doc
 }
 
-fn counts(project: &Project) -> BTreeMap<&'static str, usize> {
-    let mut by_rule = BTreeMap::new();
-    for f in &novo_emc::project::analyse_project(project).findings {
-        *by_rule.entry(f.rule).or_insert(0) += 1;
-    }
-    by_rule
-}
-
-/// Applies the first repair of `rule` that a preview accepts, the way the EMC check window does
-/// (Preview, then Apply), and says what the preview listed as cleared and as brought.
-fn repair_first(project: &mut Project, rule: &str) -> (Vec<&'static str>, Vec<&'static str>) {
-    let report = novo_emc::project::analyse_project(project);
-    let fix = report
-        .findings
+/// What the learner does: the protective devices get a breaking capacity and a trip curve, the
+/// wires a length, and the stop becomes a safety function bound by tag.
+fn do_the_work(doc: &mut Document, stop: &str, contactors: &[&str]) {
+    let devices: Vec<_> = {
+        let p = doc.project();
+        calc_sheet(
+            p,
+            &p.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        )
+        .circuits
         .iter()
-        .filter(|f| f.rule == rule)
-        .flat_map(|f| f.fixes.iter())
-        .find(|fx| novo_emc::project::preview(project, fx).is_ok())
-        .unwrap_or_else(|| panic!("no repair for {rule}"))
-        .clone();
-    let preview = novo_emc::project::preview(project, &fix).unwrap();
-    project
-        .transact("repair", |tx| {
-            novo_emc::project::apply(tx, &fix).map(|_| ())
-        })
-        .unwrap();
-    (
-        preview.cleared.iter().map(|c| c.0).collect(),
-        preview.added.iter().map(|c| c.0).collect(),
-    )
-}
-
-#[test]
-fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_finding() {
-    // "Motor output to analog and sensor needs 300 mm, mains power to analog 200 mm, mains power
-    // to 24 V control 100 mm and 24 V control to analog 50 mm."
-    use EmcClass::*;
-    assert_eq!(novo_emc::default_distance_mm(Motor, Analog), 300.0);
-    assert_eq!(
-        novo_emc::default_distance_mm(Analog, Motor),
-        300.0,
-        "symmetric"
-    );
-    assert_eq!(novo_emc::default_distance_mm(Power, Analog), 200.0);
-    assert_eq!(novo_emc::default_distance_mm(Power, Control), 100.0);
-    assert_eq!(novo_emc::default_distance_mm(Control, Analog), 50.0);
-    // "A motor cable shielded all round at both ends needs a quarter of the gap: 75 mm."
-    let both = Shield {
-        a: Termination::Full360,
-        b: Termination::Full360,
+        .map(|c| c.device)
+        .collect()
     };
-    let params = novo_emc::Params::default();
-    assert_eq!(both.factor(params.pigtail_max_mm), 0.25);
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("alu capstone work", |tx| {
+        for d in &devices {
+            tx.set_property(*d, "trip_curve", Some(Value::Text("C".into())))?;
+            tx.set_property(*d, "breaking_capacity_ka", Some(Value::Float(10.0)))?;
+        }
+        for w in &wires {
+            tx.set_property(*w, "length_m", Some(Value::Float(5.0)))?;
+        }
+        let part = |name: &str, device: &str, b10d: f64| PartRef {
+            name: name.into(),
+            device: Some(device.into()),
+            basis: Basis::B10d,
+            value: Some(b10d),
+            response_ms: None,
+        };
+        let mut f = SafetyFunction::new("Emergency stop");
+        f.kind = "other".into();
+        f.blocks = vec![
+            Block {
+                category: "1".into(),
+                dc_percent: 0.0,
+                ccf: 0,
+                channel1: vec![part("Stop button", stop, 150_000.0)],
+                ..Block::new(Role::Sensor, "Stop")
+            },
+            Block {
+                category: "1".into(),
+                dc_percent: 0.0,
+                ccf: 0,
+                channel1: contactors
+                    .iter()
+                    .map(|c| part("Contactor", c, 1_300_000.0))
+                    .collect(),
+                ..Block::new(Role::Actuator, "Contactors")
+            },
+        ];
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            encode(&[f]),
+        )
+    })
+    .expect("the work applies");
+}
+
+fn assert_open_then_met(id: &str, stop: &str, contactors: &[&str]) {
+    let mut doc = build(id);
+    let before = gates(doc.project());
     assert_eq!(
-        novo_emc::default_distance_mm(Motor, Analog) * both.factor(params.pigtail_max_mm),
-        75.0
+        before,
+        [
+            ("safety", false),
+            ("calcs", false),
+            ("cabinet", true),
+            ("heat", true),
+            ("checks", true),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect(),
+        "{id}: the safety and calculation gates start open, the other three held"
     );
-    // "Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire
-    // for 726 mm, and that these classes need 300 mm."
-    let project = example("emc");
-    let report = novo_emc::project::analyse_project(&project);
-    let first = &report.findings[0];
-    assert_eq!(first.rule, "EMC-01");
+    do_the_work(&mut doc, stop, contactors);
+    let after = gates(doc.project());
     assert!(
-        first.message.contains("(Analog and sensor)"),
-        "{}",
-        first.message
+        after.values().all(|met| *met),
+        "{id}: every gate is met after the work: {after:?}"
     );
-    assert!(
-        first.message.contains("(Motor (drive output))"),
-        "{}",
-        first.message
-    );
-    assert!(first.message.contains("for 726 mm"), "{}", first.message);
-    assert!(
-        first.message.contains("need 300 mm between them"),
-        "{}",
-        first.message
-    );
-    // "...gives the parallel length and the planning gap as an index, and an induced voltage as
-    // an estimate."
-    let label = |l: &str| first.metrics.iter().find(|m| m.label == l).map(|m| m.level);
-    assert_eq!(label("Parallel length"), Some(novo_emc::Level::Index));
-    assert_eq!(label("Planning distance"), Some(novo_emc::Level::Index));
-    assert_eq!(label("Induced voltage"), Some(novo_emc::Level::Estimate));
 }
 
 #[test]
-fn alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail() {
-    // "The first draft has 63 findings, most of them EMC-01."
-    let mut project = example("emc");
-    let start = counts(&project);
-    assert_eq!(start.values().sum::<usize>(), 63);
-    assert_eq!(start["EMC-01"], 51);
-    // Two motor cables without a shield, and the message the lesson paraphrases.
-    assert_eq!(start["EMC-04"], 2);
-    let report = novo_emc::project::analyse_project(&project);
-    let m = report.findings.iter().find(|f| f.rule == "EMC-04").unwrap();
-    assert!(m.message.contains("has no shield"), "{}", m.message);
-    assert!(
-        m.message.contains("steep edges leave the cabinet as noise"),
-        "{}",
-        m.message
+fn the_alu_capstone_can_be_finished_on_the_conveyor_line() {
+    assert_open_then_met(
+        "conveyor-line",
+        "=CNV+CAB-S0",
+        &["=CNV+CAB-K1", "=CNV+CAB-K2", "=CNV+CAB-K3"],
     );
-    // Preview then Apply of the shield repair clears EMC-04; the second cable also brings EMC-21.
-    let (cleared, added) = repair_first(&mut project, "EMC-04");
-    assert_eq!(cleared, ["EMC-04"]);
-    assert!(
-        added.is_empty(),
-        "the first repair brings nothing: {added:?}"
-    );
-    let (cleared, added) = repair_first(&mut project, "EMC-04");
-    assert_eq!(cleared, ["EMC-04"]);
-    assert_eq!(added, ["EMC-21"]);
-    // "A shield led away on a wire of 25 mm adds about 15 nH ... about 0.9 ohm at 10 MHz."
-    let nh = novo_emc::geometry::pigtail_nh(25.0);
-    assert!((nh - 15.0).abs() < 1.0, "{nh}");
-    let ohm = novo_emc::geometry::pigtail_ohm(25.0, 10.0e6);
-    assert!((ohm - 0.9).abs() < 0.1, "{ohm}");
-    // "KoperCAD flags a pigtail longer than 50 mm as EMC-05", at the assumed 10 MHz.
-    let params = novo_emc::Params::default();
-    assert_eq!(params.pigtail_max_mm, 50.0);
-    assert_eq!(params.frequency_hz, 10.0e6);
 }
 
 #[test]
-fn alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit() {
-    let project = example("emc");
-    let report = novo_emc::project::analyse_project(&project);
-    // "The PLC CPU sits in a field of about 122 uT, the planning value is 12.6 uT, rule EMC-19."
-    let f = report
-        .findings
-        .iter()
-        .find(|f| f.rule == "EMC-19" && f.message.contains("=A1+CAB-A1"))
-        .expect("the PLC CPU has a field finding");
-    assert!(f.message.contains("about 122 µT"), "{}", f.message);
-    assert!(
-        f.message.contains("planning value is 12.6 µT"),
-        "{}",
-        f.message
+fn the_alu_hoist_selfcheck_can_be_finished_on_the_hoist() {
+    assert_open_then_met(
+        "hoist-basic",
+        "=HST+CAB-S0",
+        &["=HST+CAB-K1", "=HST+CAB-K2"],
     );
-    // "...at most the 60 worst in view are drawn."
-    assert_eq!(crate::app::emc::view::MAX_BADGES, 60);
 }
 
 #[test]
-fn alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs() {
-    let mut project = example("emc");
-    assert_eq!(counts(&project).values().sum::<usize>(), 63);
-    repair_first(&mut project, "EMC-04");
-    assert_eq!(
-        counts(&project).get("EMC-04"),
-        Some(&1),
-        "one left after the first"
-    );
-    repair_first(&mut project, "EMC-04");
-    assert_eq!(
-        counts(&project).get("EMC-04"),
-        None,
-        "none left after the second"
-    );
-    // "one new finding, EMC-21"
-    assert_eq!(counts(&project).get("EMC-21"), Some(&1));
-    // The analog cable: three EMC-14 left (the fieldbus cables have no repair).
-    repair_first(&mut project, "EMC-14");
-    let after = counts(&project);
-    assert_eq!(after.get("EMC-14"), Some(&3));
-    // "61 findings remain", most of them EMC-01.
-    assert_eq!(after.values().sum::<usize>(), 61);
-    assert_eq!(after["EMC-01"], 51);
-}
-
-#[test]
-fn alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out() {
-    // "The example already has two openings: a grille where air comes in and a fan rated 250 m3/h that blows out."
-    use crate::app::heat::openings_store;
-    use crate::app::heat::settings::Kind;
-    let project = example("ventilation-unit");
-    let id = crate::app::view3d::enclosure(&project, None).expect("an enclosure");
-    let (vents, _seal) = openings_store::parse(&openings_store::stored_text(&project, id));
-    let kinds: Vec<_> = vents.iter().map(|v| v.kind).collect();
-    assert_eq!(kinds, vec![Kind::Grille, Kind::Fan]);
-    assert!(
-        !vents[0].exhaust && vents[1].exhaust,
-        "the grille lets air in, the fan blows it out"
-    );
-    assert_eq!(vents[1].flow_m3h, 250.0, "the fan is rated 250 m3/h");
-}
-
-#[test]
-fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
-    // "With the defaults the pump station's cabinet loses about 222 W and the calculation says Fails."
-    use crate::app::calculations::assembly_heat::{self as heat, AssemblyForm};
-    let project = example("pump-station");
-    let input = heat::build_input(&project, &AssemblyForm::default()).expect("an input");
-    let r = novo_thermal::assembly::verify(&input);
-    use novo_thermal::assembly::{Status, Verdict};
-    assert_eq!(r.verdict, Verdict::Fails);
-    assert!((r.total_w - 222.3).abs() < 0.5, "total {}", r.total_w);
-    // "The air at the top is estimated at 66.6 C, 31.6 K above the 35 C ambient, against 55 C."
-    assert!((r.rise_top_k - 31.6).abs() < 0.1, "rise {}", r.rise_top_k);
-    assert!((r.air_top_c - 66.6).abs() < 0.1, "air {}", r.air_top_c);
-    let air = r
-        .checks
-        .iter()
-        .find(|c| c.id == "air-top")
-        .expect("air-top check");
-    assert_eq!(air.status, Status::Fail);
-    assert!(air.detail.contains("against 55"), "{}", air.detail);
-    // "The enclosure surface passes: 11.7 K against a limit of 40 K."
-    let surface = r
-        .checks
-        .iter()
-        .find(|c| c.id == "surface")
-        .expect("surface check");
-    assert_eq!(surface.status, Status::Pass);
-    assert!(
-        surface.detail.contains("11.7 K") && surface.detail.contains("40 K"),
-        "{}",
-        surface.detail
-    );
-    // "The loss figures are planning estimates: the route needs the makers' data."
-    let data = r
-        .checks
-        .iter()
-        .find(|c| c.id == "loss-data")
-        .expect("loss-data check");
-    assert_eq!(data.status, Status::NotStated);
+fn the_alu_lessons_grade_the_gates_the_tests_measure() {
+    for (text, gates) in [
+        (
+            include_str!("../../../../../assets/lessons/alu-capstone/lesson.toml"),
+            vec!["safety", "calcs", "cabinet", "heat", "checks"],
+        ),
+        (
+            include_str!("../../../../../assets/lessons/alu-selfcheck-hoist/lesson.toml"),
+            vec!["safety", "calcs", "cabinet", "heat", "checks"],
+        ),
+        (
+            include_str!("../../../../../assets/lessons/alu-selfcheck-faults/lesson.toml"),
+            vec!["checks"],
+        ),
+    ] {
+        let lesson = novo_learn::Lesson::parse(text).unwrap();
+        assert!(lesson.kind.is_graded(), "{}", lesson.id);
+        assert_eq!(lesson.grade, gates, "{}", lesson.id);
+    }
 }

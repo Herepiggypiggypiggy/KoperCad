@@ -68,6 +68,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "supply_current_set",
     "autopilot_applied",
     "terminals_bridged",
+    "outline_rename_started",
+    "outline_renamed",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -112,6 +114,37 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.accept",
     "cabinet.rules",
     "cabinet.plate",
+    "cable.shields",
+    "cable.add_shield",
+    "issues.waive_author",
+    "issues.waive_date",
+    "issues.waive_measure",
+    "cabinet.plate_width",
+    "cabinet.plate_height",
+    "cabinet.plate_apply",
+    "cabinet.plate_check",
+    "sizing.free_space",
+    "sizing.ducts",
+    "sizing.ambient_max",
+    "sizing.inside_max",
+    "sizing.enclosures",
+    "parts.tab_parts",
+    "parts.tab_quality",
+    "parts.tab_duplicates",
+    "parts.tab_review",
+    "parts.quality_chips",
+    "safety.validation_plan",
+    "safety.run_pretests",
+    "safety.result",
+    "safety.export_validation",
+    "safety.doc_pack",
+    "numbering.window",
+    "numbering.apply",
+    "renumber.devices_window",
+    "renumber.devices_apply",
+    "terminal.renumber_window",
+    "terminal.renumber_apply",
+    "macro.place_button",
     "cabinet.routes",
     "cabinet.emc",
     "build_order.previous",
@@ -319,6 +352,10 @@ pub(crate) struct LearnState {
     /// What the Learn space asked for this frame: a lesson to start (and
     /// whether it is a resume), Reload, Reset progress.
     pub(in crate::app) space_pending: (Option<(String, bool)>, bool, bool),
+    /// Where the page body of the Learn space was drawn this frame: left and right edge of the
+    /// block and of the area it sits in (window points). The scene dump turns it into a
+    /// `centred` flag, so a QA scenario can prove the page does not hug one side.
+    pub(in crate::app) space_block: Option<[f32; 4]>,
     pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
     pub(in crate::app) only_track: Option<String>,
@@ -413,6 +450,7 @@ impl LearnState {
             space_sel: None,
             space_lesson: None,
             space_pending: (None, false, false),
+            space_block: None,
             filter: String::new(),
             only_track: None,
             only_path: None,

@@ -68,6 +68,14 @@ summary_nl = "Lees hoe roosters, ventilatoren, een deurafdichting en een filterm
 lessons = ["alu-310-openings", "alu-310-assembly-heat"]
 
 [[path]]
+id = "kop-408"
+title = "KOP-408 Lifecycle and maintainability"
+title_nl = "KOP-408 Levensduur en onderhoudbaarheid"
+summary = "Design for the person who repairs it, plan spares and obsolescence, retrofit without breaking what works, and document so the project outlives its author."
+summary_nl = "Ontwerp voor wie het repareert, plan reserve en veroudering, bouw om zonder te breken wat werkt, en documenteer zodat het project zijn maker overleeft."
+lessons = ["kop408-design-for-fault-finding", "kop408-spares-and-obsolescence", "kop408-retrofit", "kop408-documentation-that-survives-the-author"]
+
+[[path]]
 id = "alu-312"
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
@@ -124,9 +132,25 @@ summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentier
 lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]
 
 [[path]]
+id = "alu-capstone"
+title = "Aluminium: capstone and self-checks"
+title_nl = "Aluminium: eindopdracht en zelftoetsen"
+summary = "Graded by the engine on your own project: a hoist self-check, a fault-finding self-check and the capstone that takes a conveyor line to handover."
+summary_nl = "Door de engine beoordeeld op je eigen project: een zelftoets met de lier, een zelftoets storingzoeken en de eindopdracht die een transportlijn tot overdracht brengt."
+lessons = ["alu-selfcheck-hoist", "alu-selfcheck-faults", "alu-capstone"]
+
+[[path]]
 id = "kop-401"
 title = "KOP-401 Design review"
 title_nl = "KOP-401 Ontwerpreview"
 summary = "Review projects you did not draw: numbers, protective earth, bonding, names, layout, heat and documents, ending in a clean sweep."
 summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsaarde, aarding, namen, indeling, warmte en documenten, met een schone sweep als afsluiting."
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
+
+[[path]]
+id = "kop-404"
+title = "KOP-404 Whole-site design"
+title_nl = "KOP-404 Ontwerp van een hele fabriek"
+summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
+summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
+lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]

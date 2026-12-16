@@ -33,14 +33,17 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
 alu-311-class-gaps = [
-  "crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_finding",
+  "crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_finding",
   "crates/novo-app/src/app/emc/adapter.rs::classes_findings_and_provenance_come_from_the_engine",
 ]
-alu-311-motor-cable = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail"]
-alu-311-hot-spots = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit"]
-alu-311-fix-it = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs"]
-alu-310-openings = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out"]
-alu-310-assembly-heat = ["crates/novo-app/src/app/lesson/claims_alu_tests.rs::alu_310_assembly_heat_pump_station_fails_the_61439_calculation"]
+alu-311-motor-cable = ["crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail"]
+alu-311-hot-spots = ["crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit"]
+alu-311-fix-it = ["crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs"]
+alu-310-openings = ["crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out"]
+alu-310-assembly-heat = ["crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_310_assembly_heat_pump_station_fails_the_61439_calculation"]
+kop408-spares-and-obsolescence = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_spares_lesson_quotes_the_cable_and_the_bill_of_materials"]
+kop408-retrofit = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_retrofit_lesson_quotes_a_relay_range_no_check_compares"]
+
 
 kop407-read-for-intent = [
   "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
@@ -69,3 +72,16 @@ alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+
+kop404-site-brief = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open",
+]
+kop404-decompose-into-cabinets = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open"]
+kop404-supply-and-space-limits = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::a_diversity_factor_of_0_4_brings_the_supply_figure_to_220_amps",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_motor_cables_are_36_and_1368_metres",
+]
+kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
+kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]

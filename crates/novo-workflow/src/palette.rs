@@ -250,6 +250,9 @@ const KEYWORD_CAP: i32 = 400;
 const KEYWORD_BELOW_LABELS: i32 = 100;
 /// The lowest score (a whole word prefix) a recent pick is lifted from.
 const RECENT_MIN_MATCH: i32 = 250;
+/// A command or device that matches this well is what the person meant, even
+/// when the whole title of a lesson was typed.
+const STRONG_MATCH: i32 = 500;
 
 /// Group heading of the recent rows of an empty field.
 pub const RECENT_GROUP: &str = "Recent";
@@ -368,6 +371,8 @@ impl Palette {
             // Enter on a lesson replaces the view: a lesson leads only when it
             // was asked for (`lesson wire`); otherwise it comes after the best
             // command or device that matches (`wire numbers` is a command).
+            // The exception is a lesson whose whole title was typed while no
+            // command or device carries that exact name.
             if !asks_for_lesson(query)
                 && let Some(best) = rows[..before_lessons]
                     .iter()
@@ -375,8 +380,19 @@ impl Palette {
                     .map(|r| r.score)
                     .max()
             {
+                let named = rows[..before_lessons]
+                    .iter()
+                    .any(|r| r.disabled.is_none() && names(query, &r.label));
                 for row in &mut rows[before_lessons..] {
-                    row.score = row.score.min(best - 1);
+                    if !named
+                        && best < STRONG_MATCH
+                        && row.kind == Kind::Lesson
+                        && names(query, &row.label)
+                    {
+                        row.score = row.score.max(best + 1);
+                    } else {
+                        row.score = row.score.min(best - 1);
+                    }
                 }
             }
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
@@ -857,8 +873,24 @@ fn asks_for_lesson(query: &str) -> bool {
         .is_some_and(|w| LESSON_WORDS.contains(&w))
 }
 
+/// The words of a text with punctuation read as a space, lower case:
+/// `Hazardous areas: the zone` and `hazardous areas the zone` are the same.
+fn plain_words(text: &str) -> String {
+    text.to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The query is the whole of `label`, punctuation and case aside.
+fn names(query: &str, label: &str) -> bool {
+    let q = plain_words(query);
+    !q.is_empty() && q == plain_words(label)
+}
+
 fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
-    let lower = query.to_lowercase();
+    let lower = plain_words(query);
     let mut words: Vec<&str> = lower.split_whitespace().collect();
     let explicit = words.first().is_some_and(|w| LESSON_WORDS.contains(w));
     if explicit {
@@ -869,12 +901,12 @@ fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
     }
     let text = words.join(" ");
     for lesson in lessons {
-        let title = fuzzy::score(&text, &lesson.title)
+        let title = fuzzy::score(&text, &plain_words(&lesson.title))
             .filter(|s| *s >= RECENT_MIN_MATCH)
             .map(|s| s - 100);
         let by_words = words
             .iter()
-            .all(|w| lesson.words.contains(w) || lesson.title.to_lowercase().contains(w))
+            .all(|w| lesson.words.contains(w) || plain_words(&lesson.title).contains(w))
             .then_some(150);
         let Some(score) = title.or(by_words) else {
             continue;

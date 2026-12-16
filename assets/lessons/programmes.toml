@@ -169,6 +169,8 @@ entry_nl = "Tin afgerond."
 exit = "The capstone and the self-check, with one chosen specialism."
 exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
 requires = "tin"
+capstone = "alu-capstone"
+selfcheck = ["alu-selfcheck-hoist", "alu-selfcheck-faults"]
 
 [[programme.course]]
 code = "ALU-301"
@@ -335,6 +337,7 @@ code = "KOP-404"
 lane = 1
 title = "Whole-site design under constraints"
 title_nl = "Ontwerp van een hele fabriek onder randvoorwaarden"
+path = "kop-404"
 
 [[programme.course]]
 code = "KOP-405"
@@ -359,6 +362,7 @@ path = "kop-407"
 code = "KOP-408"
 title = "Lifecycle and maintainability"
 title_nl = "Levensduur en onderhoudbaarheid"
+path = "kop-408"
 
 [[programme.course]]
 code = "KOP-409"

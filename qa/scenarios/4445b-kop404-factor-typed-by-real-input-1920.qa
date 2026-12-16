@@ -1,0 +1,47 @@
+@title KOP-404 lesson 3: the diversity factor typed into Electrical inputs (1920) brings the supply figure under the main switch
+@area Learn
+@sizes 1920x1080
+# The generated walk 4442 clicks Next on the factor step; this one types the factor for real, then reads the single-line top box.
+key ctrl+k
+wait 4
+text "Test the split against supply, space and cost"
+wait 6
+key Enter
+wait 60
+click_text "Next"
+wait 12
+click_text "State how many motors run together as a diversity factor and see whether 250 A then holds"
+wait 8
+click_text "Next"
+wait 12
+key ctrl+k
+wait 4
+text "Electrical inputs"
+wait 6
+key Enter
+wait 20
+expect "State your factor"
+scroll 1680 850 -2000
+wait 4
+scroll 1680 850 250
+wait 6
+shot inputs-distribution
+click 1660 933
+wait 4
+text 0.4
+key Enter
+wait 8
+shot factor-typed
+click_text "Next"
+wait 12
+expect "Open the single-line diagram again"
+shot single-line-card
+key ctrl+k
+wait 4
+text "Single-line diagram"
+wait 6
+key Enter
+wait 40
+expect "Open the Bill of materials"
+shot single-line-with-factor
+check_layout
