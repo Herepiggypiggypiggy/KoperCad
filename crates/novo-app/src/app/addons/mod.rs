@@ -851,6 +851,7 @@ impl NovoApp {
         self.wb.addons.lamps.clear();
         self.wb.addons.bars.clear();
         self.refresh_addons();
+        let installed_now = shown.is_some() && result.is_ok();
         if let Some(m) = &mut self.wb.addons.manager {
             m.prompt = None;
             m.confirm_remove = None;
@@ -861,6 +862,9 @@ impl NovoApp {
                 Ok(text) => m.notice = Some((Tone::Success, text)),
                 Err(text) => m.notice = Some((Tone::Error, text)),
             }
+        }
+        if installed_now {
+            self.learn_signal("addon_installed");
         }
     }
 
