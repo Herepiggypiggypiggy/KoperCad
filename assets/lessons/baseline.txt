@@ -76,6 +76,8 @@ kop408-design-for-fault-finding ready done done done partial done n/a done done 
 kop408-documentation-that-survives-the-author ready done done done done done missing done done n/a
 kop408-retrofit ready done done done done done missing done done done
 kop408-spares-and-obsolescence ready done done done partial done missing done done n/a
+lea107-first-measure early done done done done done missing done partial n/a
+lea107-two-channels early missing done done done done missing done partial n/a
 lead-capstone draft done missing n/a n/a n/a n/a done missing n/a
 lead-selfcheck draft done missing n/a n/a n/a n/a done missing n/a
 live-view early missing done partial partial partial missing done partial n/a

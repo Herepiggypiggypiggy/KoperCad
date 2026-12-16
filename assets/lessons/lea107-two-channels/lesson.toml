@@ -1,0 +1,138 @@
+# LEA-107 lesson: why an emergency stop uses two monitored channels. Base: the repaired
+# two-channel e-stop of the safety-circuit challenge (project.json is its finished.json; square
+# macro wires). The simulator does not model a safety relay, so this lesson reads the drawing and
+# predicts; it does not run it live. Sources: the drawing itself and the safety relay's own
+# behaviour; ISO 13850 4.4.4 (a fault must not cancel the stop) in handoff/norms/iso-13850.md.
+# Rules: docs/learning/PIPELINE.md W1 to W37.
+format = 1
+id = "lea107-two-channels"
+version = 1
+status = "early"
+title = "Why an emergency stop has two channels"
+title_nl = "Waarom een noodstop twee kanalen heeft"
+summary = "Trace the two channels of an emergency stop on a safety relay, predict what a cut wire does, and see why one broken wire must never go unnoticed."
+summary_nl = "Volg de twee kanalen van een noodstop op een veiligheidsrelais, voorspel wat een onderbroken draad doet en zie waarom een gebroken draad nooit onopgemerkt mag blijven."
+track = "machines"
+order = 25
+level = "beginner"
+minutes = 7
+topics = ["safety", "emergency stop", "two channel", "safety relay", "lead"]
+needs = ["lea107-first-measure"]
+next = []
+project = "project.json"
+page = "Emergency stop"
+
+[[step]]
+id = "intro"
+title = "One button, two switches"
+title_nl = "Eén knop, twee schakelaars"
+text = """
+The emergency stop **-S1** holds two switches that open together. Each one is a channel to the safety relay **-K1**. The relay powers the contactors **-K2** and **-K3** only while both channels are closed.
+"""
+text_nl = """
+De noodstop **-S1** bevat twee schakelaars die samen openen. Elk is een kanaal naar het veiligheidsrelais **-K1**. Het relais voedt de contactoren **-K2** en **-K3** alleen zolang beide kanalen gesloten zijn.
+"""
+note = [
+  { at = { device = "-S1" }, text = "Two switches, two channels", text_nl = "Twee schakelaars, twee kanalen" },
+  { at = { device = "-K1" }, text = "Safety relay", text_nl = "Veiligheidsrelais" },
+]
+
+[[step]]
+id = "select-estop"
+title = "Select the emergency stop"
+title_nl = "Selecteer de noodstop"
+text = "The two switches of **-S1** are drawn side by side. Channel 1 runs through the first one, channel 2 through the second."
+text_nl = "De twee schakelaars van **-S1** staan naast elkaar getekend. Kanaal 1 loopt door de eerste, kanaal 2 door de tweede."
+how = [
+  "Click the emergency stop **-S1** on the drawing.",
+]
+how_nl = [
+  "Klik op de noodstop **-S1** in de tekening.",
+]
+hints = ["-S1 is the round-headed switch at the top right of the drawing."]
+hints_nl = ["-S1 is de schakelaar met de ronde kop rechtsboven in de tekening."]
+expect = { selected = "-S1" }
+solve = [ { select = "-S1" } ]
+
+[[step]]
+id = "select-relay"
+title = "Select the safety relay"
+title_nl = "Selecteer het veiligheidsrelais"
+text = "Channel 1 leaves the relay at **S11** and returns at **S12**. Channel 2 leaves at **S21** and returns at **S22**. Two separate loops, each through its own switch."
+text_nl = "Kanaal 1 verlaat het relais bij **S11** en komt terug bij **S12**. Kanaal 2 verlaat het bij **S21** en komt terug bij **S22**. Twee aparte lussen, elk door zijn eigen schakelaar."
+how = [
+  "Click the safety relay **-K1** on the drawing.",
+]
+how_nl = [
+  "Klik op het veiligheidsrelais **-K1** in de tekening.",
+]
+hints = ["-K1 is the large box in the middle, labelled safety relay."]
+hints_nl = ["-K1 is het grote kader in het midden met het opschrift veiligheidsrelais."]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "predict-cut"
+title = "Predict: one channel is cut"
+title_nl = "Voorspel: een kanaal is onderbroken"
+text = """
+Channel 1 is whole, but the wire of channel 2 at **S21** has come loose. You press the reset button. Does the relay switch on?
+"""
+text_nl = """
+Kanaal 1 is heel, maar de draad van kanaal 2 bij **S21** is losgekomen. Je drukt op de resetknop. Schakelt het relais in?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["No, it stays off", "Yes, one good channel is enough", "Yes, but a warning shows"]
+options_nl = ["Nee, het blijft uit", "Ja, een goed kanaal is genoeg", "Ja, maar er verschijnt een waarschuwing"]
+answer = 0
+why = "The relay compares both channels. With one open it cannot be sure the stop works, so it stays off. The fault is found at once, not years later."
+why_nl = "Het relais vergelijkt beide kanalen. Met een open kanaal kan het niet zeker zijn dat de stop werkt, dus blijft het uit. De fout wordt meteen gevonden, niet jaren later."
+
+[[step]]
+id = "predict-weld"
+title = "Predict: one channel only"
+title_nl = "Voorspel: maar één kanaal"
+text = """
+Now imagine a cheaper design with a single channel, and the switch contact sticks closed after years of use. Someone presses the emergency stop. What happens?
+"""
+text_nl = """
+Stel je nu een goedkoper ontwerp voor met één kanaal, waarvan het schakelcontact na jaren gebruik blijft vastzitten. Iemand drukt op de noodstop. Wat gebeurt er?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The machine still stops", "Nothing stops, and nobody knew the contact had stuck", "The relay finds the fault first"]
+options_nl = ["De machine stopt toch", "Er stopt niets, en niemand wist dat het contact vastzat", "Het relais vond de fout eerst"]
+answer = 1
+why = "With one channel and a stuck contact the stop is gone, and nothing showed it. With two channels the second still opens and the relay sees they disagree."
+why_nl = "Met een kanaal en een vastzittend contact is de stop weg, en niets liet het zien. Met twee kanalen opent het tweede nog en ziet het relais dat ze het oneens zijn."
+
+[[step]]
+id = "never-bridge"
+title = "Never bridge a channel"
+title_nl = "Overbrug nooit een kanaal"
+text = "When a relay refuses to start, the fault is real. A wire that bridges the open channel makes the machine run again and hides what the relay just found. The repair is the missing wire back where it belongs."
+text_nl = "Als een relais weigert te starten, is de fout echt. Een draad die het open kanaal overbrugt laat de machine weer draaien en verbergt wat het relais net vond. Het herstel is de ontbrekende draad terug op zijn plek."
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = "You can say why an emergency stop has two channels: one broken wire or stuck contact is noticed at once, and the relay refuses to start until it is repaired. You also know never to bridge a channel."
+text_nl = "Je kunt zeggen waarom een noodstop twee kanalen heeft: een gebroken draad of vastzittend contact wordt meteen opgemerkt en het relais weigert te starten tot hij is hersteld. Je weet ook dat je nooit een kanaal overbrugt."
