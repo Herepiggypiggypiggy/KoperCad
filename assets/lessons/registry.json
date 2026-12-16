@@ -940,6 +940,7 @@
     "live.pole",
     "macro.place",
     "macro.place_button",
+    "macro.save_confirm",
     "macros.window",
     "menu.Check",
     "menu.Draw",

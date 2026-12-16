@@ -112,6 +112,14 @@ tags-and-pages early done done partial partial partial missing done partial miss
 terminal-strips early missing done partial done done done done partial missing
 terminals-in-depth early missing partial done done done missing done partial n/a
 time-savers early missing done missing partial partial done done partial n/a
+tin201-clean-schematic ready done done partial done done missing done done n/a
+tin201-naming-and-tags ready done done partial partial done missing done done n/a
+tin201-page-structure ready done done done done done done done done n/a
+tin201-reuse-macros ready done done partial partial done done done done n/a
+tin201-review-your-own ready done done partial partial done missing done done n/a
+tin213-numbering-schemes early done done partial partial done done done partial n/a
+tin213-renumber-safely early done done done partial done done done partial n/a
+tin213-wire-number-locks early done done partial done done done done partial n/a
 view-3d ready missing partial partial done done n/a done done done
 wire-it early done done done done done missing done partial missing
 wire-list-and-bom early missing partial missing partial partial missing done partial n/a
