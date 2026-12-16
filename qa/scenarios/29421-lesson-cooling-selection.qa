@@ -31,7 +31,11 @@ wait 6
 wait 12
 shot 03-heat-on-after
 check_layout
-wait 200
+wait 15
+click_text "Auto"
+wait 2
+try click_text "Cancel"
+wait 8
 note step 4 proposal
 expect "The proposal"
 shot 04-proposal-card
@@ -43,6 +47,11 @@ wait 12
 note step 5 add
 expect "Add the fan and the grille"
 shot 05-add-card
+wait 15
+click_text "Auto"
+wait 2
+try click_text "Cancel"
+wait 8
 click_anchor heat.selection.add
 wait 90
 shot 05-add-after
