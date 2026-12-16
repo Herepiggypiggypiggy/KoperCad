@@ -14,7 +14,7 @@ fn the_mcc_kit_parts_file_is_accepted_and_planning_rows_claim_no_data_sheet() {
     let (planning, maker): (Vec<_>, Vec<_>) = rows
         .iter()
         .partition(|r| r.manufacturer == "Planning article");
-    assert_eq!(maker.len(), 2);
+    assert_eq!(maker.len(), 0, "maker rows wait for the Siemens terms");
     for row in &planning {
         assert!(
             row.order_number.starts_with("PLAN-MCC-"),
@@ -41,13 +41,6 @@ fn the_mcc_kit_parts_file_is_accepted_and_planning_rows_claim_no_data_sheet() {
                 "{} has {banned}",
                 row.order_number
             );
-        }
-    }
-    for row in &maker {
-        let hand_checked = row.order_number == "3RW5225-1AC05";
-        for key in row.data.keys() {
-            let is_data_sheet = format!("{:?}", row.source_of(key)) == "MakerDatasheet";
-            assert_eq!(is_data_sheet, hand_checked, "{} {key}", row.order_number);
         }
     }
 }

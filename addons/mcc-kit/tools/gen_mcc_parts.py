@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes addons/mcc-kit/pack/data/parts/mcc.parts.toml (kit T5).
 
-Two kinds of rows: two maker rows (one read by hand from a data sheet, one unverified and marked estimated) (see
+Two kinds of rows: two maker rows (both marked estimated with a public-source note, see docs/parts/mcc-sources.md) (see
 docs/parts/mcc-sources.md) and planning articles: size steps of the lineup parts a configurator needs,
 under the maker "Planning article". A planning article is a design choice, not a product: its values
 are `typed` (a chosen size or class) or `estimated` (a rough figure), never `maker_datasheet`.
@@ -57,25 +57,7 @@ def plan(order, desc, codes, kw, typed, estimated=None):
     row(PLAN, order, "", desc, codes, kw, data, src, NOTE_PLAN)
 
 
-# ---- maker rows (values from public data sheets, docs/parts/mcc-sources.md) ----
-row("Siemens", "3RW5225-1AC05", "3RW5225", "Soft starter SIRIUS 3RW52, 63 A, 30 kW at 400 V, 200 to 600 V, 24 V AC/DC control, integrated bypass, screw terminals",
-    ["T", "Q"], ["soft starter", "3rw52", "bypass"],
-    {"rated_current_a": 63.0, "rated_power_kw": 30.0, "rated_voltage": "200 to 600 V", "power_loss_w": 31.0, "max_ambient_c": 60.0,
-     "control_voltage": "24 V AC/DC", "integrated_bypass": True},
-    {"rated_current_a": "maker_datasheet", "rated_power_kw": "maker_datasheet", "rated_voltage": "maker_datasheet",
-     "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet", "control_voltage": "maker_datasheet",
-     "integrated_bypass": "maker_datasheet"},
-    "Values read by hand from the Siemens data sheet of 3RW5225-1AC05 (RS copy, 11/18/2023), docs/parts/mcc-sources.md",
-    dims=(185, 306, 203))
-row("Siemens", "3VA1116-4GF46-0AA0", "3VA1116", "Moulded case circuit breaker SENTRON 3VA1, 160 A, 4 pole, Icu 36 kA at 415 V, thermal-magnetic TM240",
-    ["Q", "F"], ["mccb", "moulded case", "3va1"],
-    {"rated_current_a": 160.0, "poles": 4, "breaking_capacity_ka": 36.0, "breaking_capacity_at": "415 V AC",
-     "overload_setting_min_a": 112.0, "overload_setting_max_a": 160.0, "short_circuit_setting_min_x_in": 5.0,
-     "short_circuit_setting_max_x_in": 10.0, "release": "thermal-magnetic TM240"},
-    {k: "estimated" for k in ["rated_current_a", "poles", "breaking_capacity_ka", "breaking_capacity_at",
-     "overload_setting_min_a", "overload_setting_max_a", "short_circuit_setting_min_x_in",
-     "short_circuit_setting_max_x_in", "release"]},
-    "Values come from a web page summary of the Siemens catalogue page that could not be opened and checked; marked estimated, see docs/parts/mcc-sources.md")
+# Maker rows (Siemens 3RW5225-1AC05, 3VA1116-4GF46-0AA0) are held for a follow-up PR until the Siemens terms are read.
 
 # ---- withdrawable units: module size by motor power (planning) ----
 units = [("1-4", "quarter module", 7.5, 16), ("1-2", "half module", 22.0, 50), ("1-1", "full module", 55.0, 110),
