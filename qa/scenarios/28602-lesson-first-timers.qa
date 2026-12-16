@@ -84,7 +84,4 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-try click_text "Next"
-wait 12
-shot 99-finished
-check_layout
+expect "What you can do now"
