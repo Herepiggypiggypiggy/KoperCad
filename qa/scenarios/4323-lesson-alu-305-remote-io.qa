@@ -40,9 +40,11 @@ wait 12
 note step 4 open-page
 expect "Go to the machine inputs"
 shot 04-open-page-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_text "Pages"
+wait 6
+click_text "Digital inputs: machine" #1
+wait 10
+wait 12
 shot 04-open-page-after
 check_layout
 note step 5 place-node

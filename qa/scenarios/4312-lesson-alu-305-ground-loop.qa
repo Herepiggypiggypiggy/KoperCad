@@ -18,9 +18,11 @@ wait 12
 note step 2 to-page
 expect "Go to the supply page"
 shot 02-to-page-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_text "Pages"
+wait 6
+click_text "Incoming supply and 24 V" #1
+wait 10
+wait 12
 shot 02-to-page-after
 check_layout
 note step 3 floating

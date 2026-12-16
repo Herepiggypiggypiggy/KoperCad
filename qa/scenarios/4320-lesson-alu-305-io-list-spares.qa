@@ -50,9 +50,11 @@ wait 12
 note step 5 open-page
 expect "Go to the operator inputs"
 shot 05-open-page-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_text "Pages"
+wait 6
+click_text "Digital inputs: operator panel" #1
+wait 10
+wait 12
 shot 05-open-page-after
 check_layout
 note step 6 place-button
