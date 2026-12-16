@@ -93,15 +93,15 @@ pub fn connect_group(a: &[&Port], b: &[&Port]) -> GroupProposal {
             if fan_out {
                 g.combine = Some(Combine::Sum);
                 let (supply, demand) = flows(&outs, &ins);
-                if let (Some(s), d) = (supply, demand) {
-                    if d > s {
-                        f.push(Finding::warn(
-                            Code::Flow,
-                            format!(
-                                "outlets want {d:.1} m3/h in total, the source delivers {s:.1} m3/h"
-                            ),
-                        ));
-                    }
+                if let (Some(s), d) = (supply, demand)
+                    && d > s
+                {
+                    f.push(Finding::warn(
+                        Code::Flow,
+                        format!(
+                            "outlets want {d:.1} m3/h in total, the source delivers {s:.1} m3/h"
+                        ),
+                    ));
                 }
             }
         }
@@ -120,13 +120,13 @@ pub fn connect_group(a: &[&Port], b: &[&Port]) -> GroupProposal {
                         }
                     })
                     .sum();
-                if let Some(PortSpec::Heat(h)) = ins.first().map(|p| &p.spec) {
-                    if heat > h.power_w {
-                        f.push(Finding::warn(
-                            Code::HeatLoad,
-                            format!("{heat} W of heat into a sink that removes {} W", h.power_w),
-                        ));
-                    }
+                if let Some(PortSpec::Heat(h)) = ins.first().map(|p| &p.spec)
+                    && heat > h.power_w
+                {
+                    f.push(Finding::warn(
+                        Code::HeatLoad,
+                        format!("{heat} W of heat into a sink that removes {} W", h.power_w),
+                    ));
                 }
             }
         }
@@ -295,13 +295,13 @@ fn bus_group(all: &[&Port], f: &mut Vec<Finding>) {
     }
     let m = masters[0];
     let devices: Vec<&&BusSpec> = specs.iter().filter(|s| s.role != BusRole::Master).collect();
-    if let Some(max) = m.max_nodes {
-        if devices.len() as u32 > max {
-            f.push(Finding::error(
-                Code::TooManyNodes,
-                format!("{} devices on a master that serves {max}", devices.len()),
-            ));
-        }
+    if let Some(max) = m.max_nodes
+        && devices.len() as u32 > max
+    {
+        f.push(Finding::error(
+            Code::TooManyNodes,
+            format!("{} devices on a master that serves {max}", devices.len()),
+        ));
     }
     let mut ranges: Vec<(u32, u32)> = devices
         .iter()

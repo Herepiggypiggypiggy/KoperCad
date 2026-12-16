@@ -70,9 +70,7 @@ pub(crate) fn source_current(src: &PowerSpec, load: &PowerSpec, load_a: f64) -> 
         && src.phases == load.phases;
     let eff = if same {
         1.0
-    } else if src.current == CurrentKind::Ac && load.current == CurrentKind::Dc {
-        EFF_SUPPLY
-    } else if src.current == CurrentKind::Dc {
+    } else if load.current == CurrentKind::Dc || src.current == CurrentKind::Dc {
         EFF_SUPPLY
     } else {
         EFF_TRANSFORMER
@@ -177,13 +175,13 @@ fn power(s: &PowerSpec, d: &PowerSpec, c: &mut Vec<Converter>, f: &mut Vec<Findi
             ));
         }
     }
-    if let (Some(es), Some(ed)) = (s.earthing, d.earthing) {
-        if es != ed {
-            f.push(Finding::warn(
-                Code::Earthing,
-                format!("source is {es:?}, load is made for {ed:?}"),
-            ));
-        }
+    if let (Some(es), Some(ed)) = (s.earthing, d.earthing)
+        && es != ed
+    {
+        f.push(Finding::warn(
+            Code::Earthing,
+            format!("source is {es:?}, load is made for {ed:?}"),
+        ));
     }
 }
 
@@ -208,13 +206,13 @@ fn signal(s: &SignalSpec, d: &SignalSpec, c: &mut Vec<Converter>, f: &mut Vec<Fi
             ),
         ));
     }
-    if let (Some(rs), Some(rd)) = (s.response, d.response) {
-        if rs > rd {
-            f.push(Finding::warn(
-                Code::SignalResponse,
-                format!("signal is {rs:?}, input needs {rd:?}"),
-            ));
-        }
+    if let (Some(rs), Some(rd)) = (s.response, d.response)
+        && rs > rd
+    {
+        f.push(Finding::warn(
+            Code::SignalResponse,
+            format!("signal is {rs:?}, input needs {rd:?}"),
+        ));
     }
     match s.form {
         SignalForm::Analog => match (s.range, d.range) {
@@ -351,17 +349,14 @@ fn bus(s: &BusSpec, d: &BusSpec, f: &mut Vec<Finding>) {
             return;
         }
     };
-    if let Some(m) = master {
-        if let (Some(cycle), Some(limit)) = (m.update_ms, other.update_ms) {
-            if cycle > limit {
-                f.push(Finding::error(
-                    Code::BusUpdateTime,
-                    format!(
-                        "master cycle {cycle} ms is longer than the device accepts ({limit} ms)"
-                    ),
-                ));
-            }
-        }
+    if let Some(m) = master
+        && let (Some(cycle), Some(limit)) = (m.update_ms, other.update_ms)
+        && cycle > limit
+    {
+        f.push(Finding::error(
+            Code::BusUpdateTime,
+            format!("master cycle {cycle} ms is longer than the device accepts ({limit} ms)"),
+        ));
     }
 }
 
@@ -378,37 +373,37 @@ fn fluid(s: &FluidSpec, d: &FluidSpec, c: &mut Vec<Converter>, f: &mut Vec<Findi
             to_dn_mm: d.dn_mm,
         });
     }
-    if let (Some(p), Some(need)) = (s.pressure_bar, d.pressure_bar) {
-        if p < need {
-            f.push(Finding::error(
-                Code::Pressure,
-                format!("delivers {p} bar, needs {need} bar"),
-            ));
-        }
+    if let (Some(p), Some(need)) = (s.pressure_bar, d.pressure_bar)
+        && p < need
+    {
+        f.push(Finding::error(
+            Code::Pressure,
+            format!("delivers {p} bar, needs {need} bar"),
+        ));
     }
-    if let (Some(p), Some(max)) = (s.pressure_bar, d.max_pressure_bar) {
-        if p > max {
-            f.push(Finding::error(
-                Code::Pressure,
-                format!("delivers {p} bar, rated for {max} bar"),
-            ));
-        }
+    if let (Some(p), Some(max)) = (s.pressure_bar, d.max_pressure_bar)
+        && p > max
+    {
+        f.push(Finding::error(
+            Code::Pressure,
+            format!("delivers {p} bar, rated for {max} bar"),
+        ));
     }
-    if let (Some(t), Some(max)) = (s.temp_c, d.max_temp_c) {
-        if t > max {
-            f.push(Finding::error(
-                Code::Temperature,
-                format!("medium at {t} C, accepted up to {max} C"),
-            ));
-        }
+    if let (Some(t), Some(max)) = (s.temp_c, d.max_temp_c)
+        && t > max
+    {
+        f.push(Finding::error(
+            Code::Temperature,
+            format!("medium at {t} C, accepted up to {max} C"),
+        ));
     }
-    if let (Some(q), Some(need)) = (s.flow_m3h, d.flow_m3h) {
-        if q < need {
-            f.push(Finding::warn(
-                Code::Flow,
-                format!("delivers {q} m3/h, wanted {need} m3/h"),
-            ));
-        }
+    if let (Some(q), Some(need)) = (s.flow_m3h, d.flow_m3h)
+        && q < need
+    {
+        f.push(Finding::warn(
+            Code::Flow,
+            format!("delivers {q} m3/h, wanted {need} m3/h"),
+        ));
     }
 }
 

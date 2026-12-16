@@ -47,6 +47,9 @@ pub enum LoadError {
     },
 }
 
+/// One file of a descriptor folder and what loading it gave.
+pub type LoadedFile = (PathBuf, Result<ModuleDescriptor, LoadError>);
+
 impl ModuleDescriptor {
     /// Parse and check a descriptor. Fails on unsupported schema, bad TOML and validation errors; warnings are
     /// available from [`ModuleDescriptor::validate`].
@@ -91,7 +94,7 @@ impl ModuleDescriptor {
     }
 
     /// Every `*.module.toml` directly inside `dir`, sorted by file name. A bad file is reported next to the good ones.
-    pub fn load_dir(dir: &Path) -> Result<Vec<(PathBuf, Result<Self, LoadError>)>, LoadError> {
+    pub fn load_dir(dir: &Path) -> Result<Vec<LoadedFile>, LoadError> {
         let rd = std::fs::read_dir(dir).map_err(|source| LoadError::Io {
             path: dir.to_path_buf(),
             source,
@@ -213,10 +216,10 @@ impl ModuleDescriptor {
                 if !attach_ids.insert(a.id.clone()) {
                     err(path.clone(), "duplicate attach point id".into());
                 }
-                if let Some(port) = &a.port {
-                    if self.port(port.as_str()).is_none() {
-                        err(path.clone(), format!("refers to unknown port `{port}`"));
-                    }
+                if let Some(port) = &a.port
+                    && self.port(port.as_str()).is_none()
+                {
+                    err(path.clone(), format!("refers to unknown port `{port}`"));
                 }
                 if a.x_mm < 0.0
                     || a.y_mm < 0.0
@@ -348,10 +351,10 @@ fn validate_port(p: &Port, base: &str, err: &mut impl FnMut(String, String)) {
             if s.address_count > 0 && s.address_start.is_none() && s.role != BusRole::Master {
                 e("address_start", "address_count without address_start");
             }
-            if let BusProtocol::Other(name) = &s.protocol {
-                if name.trim().is_empty() {
-                    e("protocol", "other protocol needs a name");
-                }
+            if let BusProtocol::Other(name) = &s.protocol
+                && name.trim().is_empty()
+            {
+                e("protocol", "other protocol needs a name");
             }
         }
         PortSpec::Fluid(s) | PortSpec::Air(s) => {
