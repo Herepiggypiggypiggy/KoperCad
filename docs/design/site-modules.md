@@ -19,7 +19,7 @@ schema = 1
 
 `power`, `signal`, `interlock`, `safety`, `bus`, `fluid`, `air`, `product`, `lift-zone`, `heat`. Direction `out` provides, `in` consumes; bus ports use `both`. Where a number exists on both sides its meaning follows the direction (for example fluid `pressure_bar`: out delivers, in needs at least; product `size_mm`: out is one item, in is the largest accepted). Every port says `basis = "exact"` or `"estimate"` (default estimate) and where the number comes from; an estimate without a source is a warning.
 
-Signal roles are a fixed vocabulary (`run_cmd`, `run_fb`, `fault`, `ready`, `remote_select`, `level_hi`, `level_lo`, `flow_pv`, `speed_sp`, `zone_full`, `product_present`, `generic`). Interlock roles: `permit_run`, `trip_request`, `demand_stop`, `blocked_downstream`, `starved_upstream`, `crane_in_zone`.
+Signal roles are a fixed vocabulary (`run_cmd`, `run_fb`, `fault`, `ready`, `remote_select`, `level_hi`, `level_lo`, `level_pv`, `flow_pv`, `speed_sp`, `zone_full`, `product_present`, `generic`). Interlock roles: `permit_run`, `trip_request`, `demand_stop`, `blocked_downstream`, `starved_upstream`, `crane_in_zone`.
 
 ## The matcher
 

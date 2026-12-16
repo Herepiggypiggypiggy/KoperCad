@@ -143,6 +143,8 @@ pub enum SignalRole {
     RemoteSelect,
     LevelHi,
     LevelLo,
+    /// Analog level of a tank.
+    LevelPv,
     FlowPv,
     SpeedSp,
     ZoneFull,

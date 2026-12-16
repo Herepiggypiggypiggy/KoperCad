@@ -660,3 +660,22 @@ fn heat_into_a_smaller_sink_warns() {
     let p = connect(&h(Direction::Out, 1200.0), &h(Direction::In, 1000.0));
     assert!(p.is_ok() && p.has(Code::HeatLoad));
 }
+
+#[test]
+fn tank_level_analog_role() {
+    let out = sig_out(ana(SignalRole::LevelPv, AnalogRange::Current4To20Ma));
+    assert!(
+        connect(
+            &out,
+            &sig_in(ana(SignalRole::LevelPv, AnalogRange::Current4To20Ma))
+        )
+        .is_ok()
+    );
+    assert!(
+        connect(
+            &out,
+            &sig_in(ana(SignalRole::FlowPv, AnalogRange::Current4To20Ma))
+        )
+        .has(Code::SignalRole)
+    );
+}
