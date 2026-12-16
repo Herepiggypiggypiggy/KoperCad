@@ -64,10 +64,6 @@ fn pin(tx: &Tx<'_>, symbol: SymbolId, name: &str) -> Endpoint {
     )
 }
 
-fn build(tx: &mut Tx<'_>) -> Result<()> {
-    build_with(tx, false)
-}
-
 /// `builtin`: the relay names no cog, so the simulator's built-in safety relay model runs it.
 fn build_with(tx: &mut Tx<'_>, builtin: bool) -> Result<()> {
     let library = Library::builtin().expect("library");
