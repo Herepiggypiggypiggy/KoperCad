@@ -42,6 +42,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cabinet.accept", "Accept"),
     ("cabinet.rules", "Rules"),
     ("cabinet.plate", "Plate setup"),
+    ("cable.list", "Cable list"),
     ("cable.shields", "Shield list"),
     ("cable.add_shield", "Add shield button"),
     ("issues.waive_author", "Waiver author"),

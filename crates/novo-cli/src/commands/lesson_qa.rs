@@ -183,6 +183,14 @@ fn op_lines(
             );
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
+        SolveOp::ListRow(l) if !l.list_row.right && l.list_row.choose.is_none() => {
+            let _ = writeln!(
+                out,
+                "click_row {} {}\nwait 10",
+                l.list_row.list,
+                quote(&l.list_row.row)
+            );
+        }
         SolveOp::UiClick(u) => {
             let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
         }

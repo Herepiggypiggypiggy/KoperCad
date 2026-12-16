@@ -115,6 +115,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.accept",
     "cabinet.rules",
     "cabinet.plate",
+    "cable.list",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
@@ -921,6 +922,17 @@ impl NovoApp {
                 .map(|(_, r)| *r)
         };
         find(&self.learn.rows).or_else(|| find(&self.learn.rows_seen))
+    }
+
+    /// Where the rows of the lists a lesson picks from are drawn now, as window points (the middle
+    /// of each), for `click_row` of the QA harness: `[list, text, x, y]`.
+    pub(in crate::app) fn learn_rows_json(&self) -> Vec<serde_json::Value> {
+        self.learn
+            .rows_seen
+            .iter()
+            .chain(self.learn.rows.iter())
+            .map(|((l, t), r)| serde_json::json!([l, t, r.center().x, r.center().y]))
+            .collect()
     }
 
     /// The rows of `list` drawn lately, for a failure message.
