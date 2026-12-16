@@ -8,7 +8,7 @@ tags = ["travel", "bridge", "trolley", "two-speed", "pole-change", "brake", "rec
 notes = """Step 1 (slow) closes S1 or S3, step 2 (fast) closes S2 or S4 as well. Step 2 also opens the break contacts of S2 and S4 in the slow rung, so K3 drops before K4 pulls in; K3 and K4 lock each other, K1 and K2 lock each other. \
 B2 and B3 are the end limits, B4 and B5 take the travel off fast speed before the end in each direction. \
 The motor's brake is released through V1 while a direction contactor feeds the motor, and falls when it drops. \
-You connect: L1 L2 L3 above Q1, PE, the control supply above F1 and 0 V above the N terminal."""
+You connect: L1 L2 L3 above Q1, PE above the PE terminal, the control supply above F1 and its return (0 V) above the N terminal."""
 
 parameter = [
   { name = "power_fast", default = 0.8, description = "Motor power at fast speed in kW" },

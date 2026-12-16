@@ -34,9 +34,9 @@ mod extras;
 mod params;
 mod starter;
 pub use circuits::{
-    CHAPTERS, CIRCUIT_ROOT, CONNECT_NOTE_WORDS, Chapter, CircuitError, CircuitSource, CircuitSpec,
-    EXAMPLE_CAVEAT, MountItem, MountKind, MountPlate, MountRail, MountingView, build_circuit,
-    circuit_library, circuit_sources, connect_note,
+    CHAPTERS, CIRCUIT_ROOT, Chapter, CircuitError, CircuitSource, CircuitSpec, MountItem,
+    MountKind, MountPlate, MountRail, MountingView, build_circuit, circuit_library,
+    circuit_sources,
 };
 pub use extras::{
     MacroPart, MacroUpdate, SYMBOL_PAD, ThumbSymbol, Thumbnail, macro_missing, macro_updates,

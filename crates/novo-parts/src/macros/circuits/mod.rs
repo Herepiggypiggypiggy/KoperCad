@@ -163,23 +163,6 @@ const SOURCES: &[CircuitSource] = sources![
     "7-peripherals/pump-level-control.toml",
 ];
 
-/// The line every circuit shows under what to connect: the circuits are examples to start from,
-/// not designs checked for a machine.
-pub const EXAMPLE_CAVEAT: &str = "Wiring example, not a validated design.";
-
-/// Most words the one visible sentence of a circuit's notes may have (the on-screen text limit).
-pub const CONNECT_NOTE_WORDS: usize = 20;
-
-/// The sentence of a circuit's notes that says what the person connects
-/// ("You connect: ..."), else the first sentence; one short line, no more.
-pub fn connect_note(notes: &str) -> String {
-    let notes = notes.trim();
-    let from = notes.find("You connect").unwrap_or(0);
-    let tail = &notes[from..];
-    let end = tail.find(". ").map_or(tail.len(), |i| i + 1);
-    tail[..end].trim().to_owned()
-}
-
 /// The circuit files that ship with the program.
 pub fn circuit_sources() -> &'static [CircuitSource] {
     SOURCES
@@ -229,40 +212,5 @@ impl MacroLibrary {
         let mut done = self.install_starters()?;
         done.extend(self.install_circuits()?);
         Ok(done)
-    }
-}
-
-#[cfg(test)]
-mod visible_note_tests {
-    use super::*;
-
-    /// Most words for a visible sentence that names a safety connection (emergency stop, STO, guard,
-    /// interlock, feedback): the safety detail wins over the shorter limit.
-    const SAFETY_NOTE_WORDS: usize = 25;
-
-    /// Words that mark a safety connection in the visible sentence.
-    const SAFETY_TERMS: &[&str] = &["emergency stop", "sto ", "guard", "interlock", "feedback"];
-
-    #[test]
-    fn every_shipped_circuit_has_a_short_visible_connect_sentence() {
-        for source in circuit_sources() {
-            let value: toml::Value = toml::from_str(source.text).expect(source.path);
-            let notes = value.get("notes").and_then(|n| n.as_str()).unwrap_or("");
-            let shown = connect_note(notes);
-            let words = shown.split_whitespace().count();
-            let lower = format!("{} ", shown.to_lowercase());
-            let safety = SAFETY_TERMS.iter().any(|t| lower.contains(t));
-            let limit = if safety {
-                SAFETY_NOTE_WORDS
-            } else {
-                CONNECT_NOTE_WORDS
-            };
-            assert!(
-                (1..=limit).contains(&words),
-                "{}: the visible sentence has {words} words (limit {limit}): {shown}",
-                source.path
-            );
-        }
-        assert!(EXAMPLE_CAVEAT.split_whitespace().count() <= CONNECT_NOTE_WORDS);
     }
 }

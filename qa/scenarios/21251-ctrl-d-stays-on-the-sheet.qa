@@ -7,8 +7,7 @@ wait 20
 key q
 text lamp
 key Return
-click_sheet 40 120
-click_sheet 250 120
+click 1099 316
 wait 10
 key Escape
 wait 6
@@ -20,8 +19,8 @@ text duplicate
 wait 6
 key Return
 wait 10
-expect_scene "symbols: 2"
-click 768 322
+expect_scene "symbols: 1"
+click 1107 314
 wait 10
 shot refused
 expect "It would lie outside the sheet frame"

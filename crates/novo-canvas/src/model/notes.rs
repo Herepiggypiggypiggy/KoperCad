@@ -615,8 +615,8 @@ impl PageScene {
         let height = self.style.tag_height;
         // A part text stays inside the frame and off its lines, the way a
         // tag does (`place_tags`).
-        let on_frame = |labels: &[Label], force: bool| {
-            (slot.off_frame || force)
+        let on_frame = |labels: &[Label]| {
+            slot.off_frame
                 && self.scene.sheet().is_some_and(|sheet| {
                     labels.iter().any(|l| {
                         let b = l.bounds().expand(crate::note_place::PAD);
@@ -628,14 +628,9 @@ impl PageScene {
                     })
                 })
         };
-        for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
-            .into_iter()
-            .enumerate()
-        {
+        for at in crate::note_place::candidates(preferred, &slot.ink, height) {
             let (p, l) = self.note_parts(slot, at, false);
-            // The corner place (second) is new: it never goes onto a frame line or off the sheet,
-            // whatever kind of note this is.
-            if !on_frame(&l, i == 1) && !obstacles.blocks(&p, &l) {
+            if !on_frame(&l) && !obstacles.blocks(&p, &l) {
                 return (at, false);
             }
         }

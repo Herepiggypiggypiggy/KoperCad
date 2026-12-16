@@ -25,7 +25,7 @@ click_text "3D ⏵"
 wait 8
 expect_not "Spread down"
 expect_not "Align left"
-expect_not "section plane"
+expect "section plane"
 key Escape
 wait 6
 click_text Simulate #1

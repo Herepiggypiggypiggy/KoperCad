@@ -6,7 +6,7 @@ tags = ["safety relay", "emergency stop", "e-stop", "two channel", "reset", "fee
 notes = """Wiring example: the relay releases its outputs when both channels of the emergency stop are closed and the reset button is pressed, but only if both contactors have fallen (their break contacts in the feedback loop). \
 Connect the coils of the two contactors to the power circuit so that both interrupt the motion. \
 The category and performance level depend on the relay type, the devices and the whole circuit; nothing here is validated as a safety design. \
-You connect: +24 V to relay A1, 13, 23 and feedback loop, 0 V below A2 and the coils. Terminals 33, 34, 41 and 42 are spare."""
+You connect: +24 V (or your control voltage) to the relay A1, 13 and 23 and to the feedback loop above, 0 V below the relay A2 and the two coils. Terminals 33, 34, 41 and 42 are spare."""
 
 open = ["k1r.A1,A2,13,41,42", "k2f.21", "c1.A2", "c2.A2"]
 

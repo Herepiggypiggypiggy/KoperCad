@@ -109,7 +109,7 @@ struct Pole {
 pub enum NoteDensity {
     /// Tight rows, small symbols: many contacts on a busy sheet.
     Compact,
-    /// Roomy rows (no rules between them: a rule runs into the text of the row below).
+    /// Roomy rows with a hairline between them.
     #[default]
     Full,
 }
@@ -242,7 +242,6 @@ pub fn layout(
     };
     let mut top = origin.y;
     for (i, row) in rows.iter().enumerate() {
-        let _ = i;
         let (ink, color) = if row.spare {
             (Stroke::world(stroke.width, dim), dim)
         } else {
@@ -311,6 +310,13 @@ pub fn layout(
             Anchor::CenterLeft,
             color,
         ));
+        if density == NoteDensity::Full && i > 0 {
+            let hair = Stroke::world(stroke.width * 0.5, stroke.color);
+            table.primitives.push(Primitive::stroked(
+                Shape::line(Vec2::new(origin.x, top), Vec2::new(right, top)),
+                hair,
+            ));
+        }
         top += height;
     }
     table.bounds = Aabb::from_corners(origin, Vec2::new(right, top));
@@ -650,18 +656,14 @@ mod tests {
         let f = lay(&sample(), NoteDensity::Full);
         assert!(c.bounds.size().y < f.bounds.size().y);
         assert!(c.bounds.size().x < f.bounds.size().x);
-        // No rule between rows in either density: a line under a contact group reads as a stray
-        // stroke and runs into the row below.
-        for t in [&c, &f] {
-            let width = t.bounds.size().x;
-            for p in &t.primitives {
-                let b = p.shape.bounds();
-                assert!(
-                    b.size().x < width * 0.9 || b.size().y > 0.5,
-                    "a rule as wide as the table: {b:?}"
-                );
-            }
-        }
+        // Full has hairlines between rows, compact has none.
+        let lines = |t: &NoteTable| t.primitives.len();
+        assert!(lines(&f) > lines(&c));
+        let aux = &sample()[1..];
+        assert_eq!(
+            lay(aux, NoteDensity::Full).primitives.len(),
+            lay(aux, NoteDensity::Compact).primitives.len() + 1
+        );
         assert_eq!(f.bounds.min, Vec2::new(10.0, 20.0));
     }
 

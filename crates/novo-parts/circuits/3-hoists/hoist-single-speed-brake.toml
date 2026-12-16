@@ -6,7 +6,7 @@ description = "Single-speed hoist with up and down contactors, a spring brake re
 tags = ["hoist", "crane", "single-speed", "brake", "rectifier", "limit", "contactor", "lift"]
 notes = """Hold S1 to hoist, S2 to lower. K1 and K2 lock each other, B2 and B3 are the end limits, B1 is the motor thermal contact. \
 The brake is released through V1 while either direction contactor feeds the motor, and falls when it drops. \
-You connect: L1 L2 L3 above Q1, PE, the control supply above F1 and 0 V above the N terminal."""
+You connect: L1 L2 L3 above Q1, PE above the PE terminal, the control supply above F1 and its return (0 V) above the N terminal."""
 
 parameter = [
   { name = "power", default = 5.5, description = "Hoist motor power in kW" },

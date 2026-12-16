@@ -23,9 +23,11 @@ click_text Commissioning
 wait 20
 shot commissioning
 check_layout
+click_text Schematic
+wait 20
 click_text Expand
 wait 10
-shot commissioning-expanded
+shot schematic-expanded
 check_layout
 click_text Cabinet #1
 wait 20
