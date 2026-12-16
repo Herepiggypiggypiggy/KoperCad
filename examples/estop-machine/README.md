@@ -15,5 +15,5 @@ What it shows:
 Limits:
 
 - The values are illustrative and no safety claim is made. This is a calculation aid.
-- The built-in live view does not simulate the safety relay, so there is no walkthrough.
+- This example has no walkthrough yet: the live view gets a built-in safety relay model in a separate change (PR 2990), after which a walkthrough can be added.
 - Gates G-sim, G-visual and G-cabinet are partial; see `example verify estop-machine`.

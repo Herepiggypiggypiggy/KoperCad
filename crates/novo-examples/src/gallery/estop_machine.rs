@@ -1,7 +1,7 @@
 //! The safety machine example (small): a 0.75 kW motor behind a motor protection breaker and two
 //! contactors in series, switched by a safety relay on 24 V DC with a two-channel emergency stop,
 //! a reset button and a feedback loop through the mirror contacts of both contactors. One stored
-//! safety function starts out short of its required level. Illustration only: values are planning
+//! safety function meets its required level (PL d); lessons can lower it. Illustration only: values are planning
 //! values, not a verified safety design. Its source is `examples/estop-machine/`.
 
 use novo_core::{Document, Result as ModelResult};
