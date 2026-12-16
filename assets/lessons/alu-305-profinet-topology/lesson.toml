@@ -1,0 +1,286 @@
+# ALU-305 PLC analog and fieldbus: PROFINET topology (line, ring, star), line depth, names, copper length, shield at the entry.
+# Base: the spec-built EMC example (examples/emc): CPU =A1+CAB-A1 with ports P1 and P2 wired to the remote I/O node
+# =A1+CAB-A3 (P1 to P1, P2 to P2: a ring of one node closed on the CPU) on the page "Drive and signals".
+# Source (own words, no norm text): research advanced-control-circuits-pass2.md section 1 (PI Design 8.062 V1.59, Installation 8.072,
+# Redundancy 8.132). Numbers are guideline values, not measurements of this plant.
+# GAP (draft): the fieldbus topology page and its checks do not exist yet (build lane B1 to B3): copper 100 m, line depth by
+# update time, one ring manager, device name uniqueness and syntax, bonded shield at the entry. Until then this lesson teaches
+# the rules with predict steps on the ring the example already draws, and the last working step says what the page will do.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305b_tests.rs.
+format = 1
+id = "alu-305-profinet-topology"
+version = 1
+status = "draft"
+title = "PROFINET: line, ring, depth, names and cable length"
+title_nl = "PROFINET: lijn, ring, diepte, namen en kabellengte"
+summary = "Read the ring between a CPU and a remote I/O node, predict what one cable break does, and test the rules for line depth, device names, copper length and shield bonding."
+summary_nl = "Lees de ring tussen een CPU en een decentraal I/O-station, voorspel wat één kabelbreuk doet en toets de regels voor lijndiepte, apparaatnamen, koperlengte en schermaarding."
+track = "terminals"
+order = 340
+level = "advanced"
+minutes = 28
+topics = ["profinet", "fieldbus", "topology", "ring", "naming"]
+needs = ["alu-305-io-list-spares"]
+next = ["alu-305-io-link"]
+project = "@example:emc"
+page = "Main circuit"
+explain = "A fieldbus plan is mostly rules about counts and lengths: how many switches in a line, how many managers in a ring, how long a copper cable may be and what every device is called."
+explain_nl = "Een veldbusplan bestaat vooral uit regels over aantallen en lengtes: hoeveel switches in een lijn, hoeveel managers in een ring, hoe lang een koperkabel mag zijn en hoe elk apparaat heet."
+
+[[step]]
+id = "goal"
+title = "What this lesson plans"
+title_nl = "Wat deze les plant"
+text = """
+A PROFINET plant is a network of controller, switches and devices. You look at the small ring the example draws, then test the rules that grow with a plant: depth, load, names, length and shielding. The rules are guidelines, so each answer says where it comes from.
+"""
+text_nl = """
+Een PROFINET-installatie is een netwerk van controller, switches en apparaten. Je kijkt naar de kleine ring die het voorbeeld tekent en toetst dan de regels die met een installatie meegroeien: diepte, belasting, namen, lengte en afscherming. De regels zijn richtlijnen, dus elk antwoord zegt waar het vandaan komt.
+"""
+
+[[step]]
+id = "open-page"
+title = "Open the drive and signals page"
+title_nl = "Open de pagina Drive and signals"
+text = """
+The bus is drawn on page 3, next to the PLC.
+"""
+text_nl = """
+De bus is getekend op pagina 3, naast de PLC.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 3** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 3** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { page = "Drive and signals" }
+solve = [ { page = "Drive and signals" } ]
+
+[[step]]
+id = "select-node"
+title = "Select the remote I/O node"
+title_nl = "Selecteer het decentrale I/O-station"
+text = """
+The box at the right of the CPU is a remote I/O node with two Ethernet ports, P1 and P2. The tag **-A3** is the short part of the full name the Inspector shows.
+"""
+text_nl = """
+Het blok rechts van de CPU is een decentraal I/O-station met twee Ethernetpoorten, P1 en P2. De tag **-A3** is het korte deel van de volledige naam die de inspecteur toont.
+"""
+how = [
+  "Click the box that reads REMOTE I/O.",
+  "The Inspector shows =A1+CAB-A3.",
+]
+how_nl = [
+  "Klik op het blok met REMOTE I/O.",
+  "De inspecteur toont =A1+CAB-A3.",
+]
+point = { at = { device = "-A3" } }
+expect = { selected = "-A3" }
+solve = [ { select = "-A3" } ]
+
+[[step]]
+id = "ring"
+title = "What shape is this network?"
+title_nl = "Welke vorm heeft dit netwerk?"
+text = """
+Port P1 of the CPU goes to P1 of the node, and P2 of the node goes back to P2 of the CPU. Follow the two wires. Which topology is it?
+"""
+text_nl = """
+Poort P1 van de CPU gaat naar P1 van het station en P2 van het station gaat terug naar P2 van de CPU. Volg de twee draden. Welke topologie is dit?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["A line: the traffic ends at the node", "A ring: the cable leaves one CPU port and returns to the other", "A star: every device has its own cable to a switch"]
+options_nl = ["Een lijn: het verkeer eindigt bij het station", "Een ring: de kabel verlaat de ene CPU-poort en komt terug op de andere", "Een ster: elk apparaat heeft een eigen kabel naar een switch"]
+answer = 1
+why = "A closed loop of cables is a ring. A ring only works as a redundant network when every node supports media redundancy (MRP) and exactly one node is the manager; often the CPU or a managed switch takes that role. With one node the ring is small, but it already shows the pattern."
+why_nl = "Een gesloten lus van kabels is een ring. Een ring werkt alleen als redundant netwerk wanneer elk station mediaredundantie (MRP) ondersteunt en precies één station manager is; vaak neemt de CPU of een beheerde switch die rol. Met één station is de ring klein, maar hij toont al het patroon."
+
+[[step]]
+id = "break"
+title = "One cable breaks"
+title_nl = "Eén kabel breekt"
+text = """
+The cable on P1 is cut. Which devices lose contact with the CPU?
+"""
+text_nl = """
+De kabel op P1 wordt doorgesneden. Welke apparaten verliezen contact met de CPU?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["None: the ring becomes a line and everything stays reachable", "The node: it has no cable to the CPU any more", "All devices: a ring stops when it is cut"]
+options_nl = ["Geen: de ring wordt een lijn en alles blijft bereikbaar", "Het station: het heeft geen kabel naar de CPU meer", "Alle apparaten: een ring stopt als hij doorgesneden wordt"]
+answer = 0
+why = "The manager opens the ring when all is well and closes the path when it sees a break, so traffic reaches the node over the other cable. A second break splits the plant. The ring tolerates the first fault, not the second, so a break must be reported and repaired."
+why_nl = "De manager houdt de ring open als alles goed gaat en sluit het pad als hij een breuk ziet, zodat het verkeer het station via de andere kabel bereikt. Een tweede breuk splitst de installatie. De ring verdraagt de eerste storing, niet de tweede, dus een breuk moet gemeld en hersteld worden."
+
+[[step]]
+id = "depth"
+title = "Forty drives in one line"
+title_nl = "Veertig aandrijvingen in één lijn"
+text = """
+Every drive has a built-in switch, so forty drives chained in one line put forty switches between the CPU and the last drive. The update time is short and the switches store each frame before forwarding it. What decides how many drives one line may hold?
+"""
+text_nl = """
+Elke aandrijving heeft een ingebouwde switch, dus veertig aandrijvingen in één lijn zetten veertig switches tussen de CPU en de laatste aandrijving. De updatetijd is kort en de switches slaan elk frame op voordat ze het doorsturen. Wat bepaalt hoeveel aandrijvingen één lijn mag hebben?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing: every switch only forwards, so any number works", "The switch type and the update time: a faster update allows fewer switches in a line", "Only the cable length between the drives"]
+options_nl = ["Niets: elke switch stuurt alleen door, dus elk aantal werkt", "Het switchtype en de updatetijd: een snellere update staat minder switches in een lijn toe", "Alleen de kabellengte tussen de aandrijvingen"]
+answer = 1
+why = "Each switch adds delay, so the number of switches between the controller and the last device is limited, and the limit shrinks as the update time shortens. It also depends on the switch type. Forty drives in one line is deep: split the chain into shorter lines, which also makes a ring and diagnosis practical later. Look the figure up in the PROFINET design guideline for your switches and update time; KoperCAD holds no copy, so no table is quoted here."
+why_nl = "Elke switch voegt vertraging toe, dus het aantal switches tussen de controller en het laatste apparaat is begrensd, en de grens wordt kleiner naarmate de updatetijd korter is. Ook het switchtype speelt mee. Veertig aandrijvingen in één lijn is diep: splits de keten in kortere lijnen, dat maakt ook een ring en diagnose later praktisch. Zoek het cijfer op in de PROFINET-ontwerprichtlijn voor jouw switches en updatetijd; KoperCAD heeft geen exemplaar, dus er staat hier geen tabel."
+
+[[step]]
+id = "load"
+title = "How busy is the busiest link?"
+title_nl = "Hoe druk is de drukste verbinding?"
+text = """
+The cyclic traffic on the busiest link is planned at 35 % of the link speed. Is that fine?
+"""
+text_nl = """
+Het cyclische verkeer op de drukste verbinding is gepland op 35 % van de linksnelheid. Is dat prima?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes: any value under 100 % works", "Take it as a planning warning: check the load, and use another topology so fewer devices share the link", "No: only an empty link is allowed"]
+options_nl = ["Ja: elke waarde onder 100 % werkt", "Neem het als planningswaarschuwing: controleer de belasting en kies een andere topologie zodat minder apparaten de verbinding delen", "Nee: alleen een lege verbinding is toegestaan"]
+answer = 1
+why = "Cyclic traffic should leave plenty of room on the busiest link; a share this high is a reason to look at the plan and to reduce the load, for example with a topology where fewer devices share a link. Mixing link speeds, such as 10 Mbit/s next to 100 Mbit/s, can congest a switch. The guideline gives its own bands; KoperCAD holds no copy, so none is quoted here."
+why_nl = "Cyclisch verkeer moet veel ruimte laten op de drukste verbinding; een aandeel zo hoog is een reden om het plan te bekijken en de belasting te verlagen, bijvoorbeeld met een topologie waarbij minder apparaten een verbinding delen. Verschillende linksnelheden, zoals 10 Mbit/s naast 100 Mbit/s, kunnen een switch laten vollopen. De richtlijn geeft zijn eigen banden; KoperCAD heeft geen exemplaar, dus er staat hier geen band."
+
+[[step]]
+id = "names"
+title = "Name the node for the controller"
+title_nl = "Geef het station een naam voor de controller"
+text = """
+A new node knows only its hardware address. The controller finds it by a device name that is stored in the node. The tag **-A3** from the drawing is the best source. Which of these is a valid device name?
+"""
+text_nl = """
+Een nieuw station kent alleen zijn hardwareadres. De controller vindt het via een apparaatnaam die in het station is opgeslagen. De tag **-A3** uit de tekening is de beste bron. Welke hiervan is een geldige apparaatnaam?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["-A3: the tag as drawn", "=A1+CAB-A3: the full name", "A converted name such as cab-a3: lower case, no leading hyphen"]
+options_nl = ["-A3: de tag zoals getekend", "=A1+CAB-A3: de volledige naam", "Een omgezette naam zoals cab-a3: kleine letters, geen koppelteken vooraan"]
+answer = 2
+why = "The device name follows the PROFINET naming rules, a restricted character set, so the drawn tag with its leading hyphen and the full name with = and + both need converting; the engineering tool shows what it accepts. Names must also be unique in the whole plant, switches included. The diagram designation is the best source, because then the drawing, the plan and the device agree."
+why_nl = "De apparaatnaam volgt de PROFINET-naamregels, een beperkte tekenset, dus de getekende tag met zijn koppelteken vooraan en de volledige naam met = en + moeten beide worden omgezet; het engineeringprogramma laat zien wat het accepteert. Namen moeten ook uniek zijn in de hele installatie, switches inbegrepen. De aanduiding uit het schema is de beste bron, want dan komen tekening, plan en apparaat overeen."
+
+[[step]]
+id = "length"
+title = "Two buildings, far apart"
+title_nl = "Twee gebouwen, ver uit elkaar"
+text = """
+A remote node stands in a second building, further from the nearest switch than any copper cable segment may run. Which cable do you choose?
+"""
+text_nl = """
+Een decentraal station staat in een tweede gebouw, verder van de dichtstbijzijnde switch dan een koperen kabelsegment mag lopen. Welke kabel kies je?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Shielded copper: it is only a little over", "Fibre: copper segments have a maximum length", "Two copper cables joined in a junction box"]
+options_nl = ["Afgeschermd koper: het is maar een beetje te lang", "Glasvezel: koperen segmenten hebben een maximale lengte", "Twee koperkabels gekoppeld in een aansluitdoos"]
+answer = 1
+why = "A copper segment has a maximum length set by the cable standard; the figure is not quoted here, take it from the cable data. Fibre has no such limit between buildings and also needs no equipotential bonding between the two ends, which removes a ground current path and the EMC exposure."
+why_nl = "Een koperen segment heeft een maximale lengte uit de kabelnorm; het cijfer staat hier niet, neem het uit de kabelgegevens. Glasvezel kent die grens tussen gebouwen niet en heeft ook geen potentiaalvereffening tussen de twee uiteinden nodig, wat een aardstroompad en de EMC-blootstelling wegneemt."
+
+[[step]]
+id = "shield"
+title = "Where the cable enters the cabinet"
+title_nl = "Waar de kabel de kast binnenkomt"
+text = """
+A PROFINET cable arrives from the field. Where is its shield bonded to the cabinet?
+"""
+text_nl = """
+Een PROFINET-kabel komt uit het veld. Waar wordt zijn scherm met de kast verbonden?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["At the entry, with a clamp over a large area, and again at each device", "Only at the field end, so no current flows", "Nowhere: Ethernet needs no shield"]
+options_nl = ["Bij de ingang, met een klem over een groot oppervlak, en bij elk apparaat opnieuw", "Alleen aan de veldkant, zodat er geen stroom loopt", "Nergens: Ethernet heeft geen scherm nodig"]
+answer = 0
+why = "For data with high frequencies the shield is bonded at both ends, and at the cabinet entry with a clamp that touches the shield all round, not a wire pigtail. This differs from the one-end rule for slow analog signals, which the next lesson treats. The bonding conductor must exist, or the shield becomes a current path. This is installation practice from the PROFINET guidelines, which KoperCAD does not hold: check it there."
+why_nl = "Voor data met hoge frequenties wordt het scherm aan beide kanten verbonden, en bij de kastingang met een klem die het scherm rondom raakt, niet met een draadstaartje. Dit verschilt van de regel met één kant voor langzame analoge signalen, die de volgende les behandelt. De aardverbinding moet bestaan, anders wordt het scherm een stroompad. Dit is installatiepraktijk uit de PROFINET-richtlijnen, die KoperCAD niet heeft: controleer het daar."
+
+[[step]]
+id = "gap-page"
+title = "The topology page that will check this"
+title_nl = "De topologiepagina die dit gaat controleren"
+text = """
+Planned, not built yet: a fieldbus page with the controller, switches, devices, port links, cable type and length. It will flag a copper link longer than the limit you enter, a line deeper than its limit allows, a ring without exactly one manager and a duplicate or invalid device name.
+"""
+text_nl = """
+Gepland, nog niet gebouwd: een veldbuspagina met de controller, switches, apparaten, poortverbindingen, kabeltype en lengte. Hij markeert een koperverbinding langer dan de grens die je invult, een lijn dieper dan zijn grens toestaat, een ring zonder precies één manager en een dubbele of ongeldige apparaatnaam.
+"""
+manual = "GAP: waits on the control build lane B1 to B3 (fieldbus topology page and its checks). Needs a topology page, a link length and type per cable, and the check ids; this step flips to a real action when that merges."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a ring on a drawing, say what one break does, say why line depth is limited, name a node for the controller, choose copper or fibre and bond the shield at the entry. Next: IO-Link, the cheap way to bring simple sensors onto the bus.
+"""
+text_nl = """
+Je kunt een ring op een tekening lezen, zeggen wat één breuk doet, zeggen waarom lijndiepte begrensd is, een station een naam geven voor de controller, koper of glasvezel kiezen en het scherm bij de ingang aarden. Hierna: IO-Link, de goedkope manier om eenvoudige sensoren op de bus te krijgen.
+"""

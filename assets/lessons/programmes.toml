@@ -159,6 +159,13 @@ lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
 
+[[programme.course]]
+code = "TIN-215"
+lane = 2
+title = "Installation I"
+title_nl = "Installatie I"
+path = "tin-215"
+
 [[programme]]
 id = "aluminium"
 title = "Aluminium"
@@ -199,7 +206,7 @@ title_nl = "Validatie en documentatie"
 
 [[programme.course]]
 code = "ALU-305"
-lane = 2
+path = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"
 
@@ -216,6 +223,7 @@ title_nl = "Vermogen en beveiliging II"
 
 [[programme.course]]
 code = "ALU-308"
+path = "power-quality"
 title = "Power quality and supply"
 title_nl = "Netkwaliteit en voeding"
 
