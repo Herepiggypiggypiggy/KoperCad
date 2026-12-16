@@ -100,12 +100,13 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
                 Some(r) => {
                     let _ = writeln!(
                         out,
-                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %, HFT {})",
+                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %{}, HFT {})",
                         b.role.label(),
                         b.name,
                         r.pfh,
                         r.sil,
                         r.sff_percent,
+                        if r.sff_assumed { " assumed" } else { "" },
                         r.hft
                     );
                 }
@@ -622,6 +623,14 @@ pub(in crate::app) fn section(
                     }
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
+                    }
+                    if let Some(r) = rating.sil_blocks.get(i).and_then(|r| r.as_ref())
+                        && r.sff_assumed
+                    {
+                        ui.weak(format!(
+                            "SFF {:.0} % is an assumption (50 % + 50 % of the diagnostic coverage), not an analysis: IEC 62061 asks for one (6.7.7).",
+                            r.sff_percent
+                        ));
                     }
                 }
             });

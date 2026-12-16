@@ -36,11 +36,11 @@ pub use sil::{
 pub use stop::{Kind, Reset, StopCategory, StopFacts, stop_findings};
 pub use subsystem::{
     Category, Combined, Dc, HOURS_PER_YEAR, Mttfd, Problem, Subsystem, SubsystemResult,
-    combine_parallel, combine_series, dc_avg,
+    combine_parallel, combine_series, dc_avg, table_k1_pfhd, table6_pl,
 };
 
 /// Disclaimer to show wherever a result is displayed.
-pub const DISCLAIMER: &str = "Calculation aid only, not a certification. PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1.";
+pub const DISCLAIMER: &str = "Calculation aid only, not a certification. PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1, except where the inputs are a Table K.1 row held here (47 or 100 years, DCavg 60, 90 or 99 percent).";
 
 /// Disclaimer for results of the IEC 62061 route.
 pub const SIL_DISCLAIMER: &str = "Calculation aid only, not a certification. PFH and SIL are estimates from closed-form formulas and tables to be confirmed in a licensed IEC 62061; this is not SISTEMA.";
