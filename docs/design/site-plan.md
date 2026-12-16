@@ -91,11 +91,11 @@ check consistency across machines; the level of one function stays with the func
 | SPLAN-37 | warning | Muting: a muting sensor pair missing, or muting active while both channels are one sensor |
 | SPLAN-38 | warning | Safe speed, STO or SS1 across machines: a drive declares STO but no source stops it, or SS1 delay shorter than the ramp |
 | SPLAN-39 | warning | Safety function crosses a machine boundary on hard wiring where the two ends have different category or channel count |
-| SPLAN-310 | warning | Safety PLC allocation: safety signals on a standard I/O card, or more safety inputs than the safety CPU takes |
-| SPLAN-311 | warning | Reset: manual reset missing, reset reachable from inside the hazard zone, or one reset releasing several zones |
-| SPLAN-312 | info | Safety function without validation record (links to the validation module) |
-| SPLAN-313 | warning | Crane zone: a crane runway over an area another machine occupies without `crane_in_zone` interlock on that machine |
-| SPLAN-314 | warning | Fire damper or ventilation permit missing where a process port requires it (kit-declared) |
+| SPLAN-40 | warning | Safety PLC allocation: safety signals on a standard I/O card, or more safety inputs than the safety CPU takes |
+| SPLAN-41 | warning | Reset: manual reset missing, reset reachable from inside the hazard zone, or one reset releasing several zones |
+| SPLAN-42 | info | Safety function without validation record (links to the validation module) |
+| SPLAN-43 | warning | Crane zone: a crane runway over an area another machine occupies without `crane_in_zone` interlock on that machine |
+| SPLAN-44 | warning | Fire damper or ventilation permit missing where a process port requires it (kit-declared) |
 
 Every SS finding links to the function and instances it concerns, so the safety documents (decision 9) can list them.
 
@@ -114,7 +114,7 @@ model says; they do not read the real plant. Not a certification, not a machiner
 
 1. Geometry and routing (`plan`), known cases: straight tray, branch, fill sum, detour around a blocked tray.
 2. Checks SPLAN-01..11 and SPLAN-21..05 with one failing and one passing project each.
-3. Checks SPLAN-31..14 with hand-calculated cases.
+3. Checks SPLAN-31..44 with hand-calculated cases.
 4. Page type in the app: drawing, drag, snap, link display, Check > Site checks list, captures at 1366x768 and 1920x1080.
 
 ## 8. Norm basis of the safety checks (project rule)
@@ -132,15 +132,15 @@ A check may only use values from norms we hold (`handoff/norms/` summaries or th
 | SPLAN-37 muting | ISO 13855 / IEC 62046 | norm not held: structural (two sensors, not one) only |
 | SPLAN-38 STO, SS1, safe speed | IEC 61800-5-2 | norm not held: structural only; maker guide may back wording |
 | SPLAN-39 hard-wired cross-boundary | ISO 13849-1 categories | buildable |
-| SPLAN-310 safety PLC allocation | ISO 13849-1, IEC 62061 | buildable |
-| SPLAN-311 reset | ISO 13850, IEC 60204-1 | buildable |
-| SPLAN-312 validation record | ISO 13849-2 | buildable |
-| SPLAN-313 crane zone | EN 12077-2 (held, NL 1998) | buildable, structural |
-| SPLAN-314 fire damper permit | none | placeholder, kit-declared only |
+| SPLAN-40 safety PLC allocation | ISO 13849-1, IEC 62061 | buildable |
+| SPLAN-41 reset | ISO 13850, IEC 60204-1 | buildable |
+| SPLAN-42 validation record | ISO 13849-2 | buildable |
+| SPLAN-43 crane zone | EN 12077-2 (held, NL 1998) | buildable, structural |
+| SPLAN-44 fire damper permit | none | placeholder, kit-declared only |
 
 Norms to ask the owner for: ISO 13855, ISO 14119, IEC 61800-5-2, ISO 12480-1 (and IEC 62046 for muting).
 
 ## 9. Agreements with the data model thread (S3)
 
-- Codes: S3 owns `SITE-xx` and `SAF-xx`; this lane uses `SPLAN-xx` (plan 01-11, interlock 21-25, site safety 31-44, from SS-01..14 in order: `SS-nn` is `SPLAN-(30+nn)`). Findings are mapped to `novo-checks` problems on our side from `model::safety::Finding {code, severity, message}`; where a SAF rule already covers a row it is reused, not duplicated.
+- Codes: S3 owns `SITE-xx` and `SAF-xx`; this lane uses `SPLAN-xx` (plan 01-11, interlock 21-25, site safety 31-44, from SS-01..14 in order: old SS-nn is SPLAN-(30+nn)). Findings are mapped to `novo-checks` problems on our side from `model::safety::Finding {code, severity, message}`; where a SAF rule already covers a row it is reused, not duplicated.
 - Trays, trenches and pipe corridors live in a second block `plan` under add-on id `novo-site`, with store-style load and edit helpers, not as properties on S3's records.
