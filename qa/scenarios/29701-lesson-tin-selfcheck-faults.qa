@@ -1,6 +1,5 @@
-@title Lesson walk by real input: Tin self-check, two faults (tin-selfcheck-faults), live view, both repairs and the gate, 1366x768
+@title Lesson walk by real input: Tin self-check, two faults (tin-selfcheck-faults), live view, both repairs and the gate
 @area Learn
-@sizes 1366x768
 # Hand-written (Walk written from the generated one): the faults are hidden on purpose. The walk turns the live view on by its key, reads the report, opens the
 # Defects card from the command field and repairs both faults by naming the faulty device (a wrong device is refused), then lets the checks gate confirm.
 # A hidden fault has no Repair row and no Repair everything, so the learner has to find the device.

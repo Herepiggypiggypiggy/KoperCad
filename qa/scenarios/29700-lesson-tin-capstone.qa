@@ -230,7 +230,7 @@ note step 8 checks
 expect "The design checks are clean"
 shot 17-checks-card
 click_text "Next"
-wait 20
+wait_s 30
 note step 9 the five gates hold at once: the lesson completes by itself
 expect "Done"
 shot 18-lesson-complete

@@ -352,9 +352,9 @@ text "Design review"
 wait 6
 key Enter
 wait 6
-click_text "Motor starter (example)"
+click_text "Motor starter (example)" ComboBox
 wait 4
-click_text "Ventilation unit (example)"
+click_text "Ventilation unit (example)" Button
 wait 4
 click_anchor review.open
 wait 10
