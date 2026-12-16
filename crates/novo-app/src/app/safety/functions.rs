@@ -490,6 +490,7 @@ pub(in crate::app) fn section(
             });
         changed = true;
     }
+    let mut remove_block = None;
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -513,6 +514,11 @@ pub(in crate::app) fn section(
             .default_open(true)
             .show(ui, |ui| {
                 changed |= block_ui(ui, i, block, &devices);
+                // A circuit without a logic unit (a stop that breaks the contactors directly)
+                // has no logic block to rate, so a block can be taken away again.
+                if ui.button("Remove block").clicked() {
+                    remove_block = Some(i);
+                }
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
@@ -522,6 +528,10 @@ pub(in crate::app) fn section(
                     }
                 }
             });
+    }
+    if let Some(i) = remove_block {
+        f.blocks.remove(i);
+        changed = true;
     }
     ui.horizontal(|ui| {
         for role in [Role::Sensor, Role::Logic, Role::Actuator] {

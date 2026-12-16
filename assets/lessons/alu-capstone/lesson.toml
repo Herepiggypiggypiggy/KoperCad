@@ -38,8 +38,8 @@ Maak er een ontwerp van dat je kunt overdragen. De engine beoordeelt vijf poorte
 id = "open-safety"
 title = "Open the safety functions"
 title_nl = "Open de veiligheidsfuncties"
-text = "Start from New safety function. It adds a sensor, a logic and an actuator block: bind the stop button, the three belt contactors and any logic your circuit really has, each by tag. Remove a block the drawing does not have."
-text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe: koppel de stopknop, de drie bandcontactoren en de logica die je schakeling echt heeft, elk op tag. Verwijder een blok dat de tekening niet heeft."
+text = "Start from New safety function. It adds a sensor, a logic and an actuator block. Bind the stop button and the three belt contactors by tag and enter their B10d from the data sheet. This circuit has no logic unit and one channel: remove the logic block, set the other two to category 1 and put their DCavg and CCF score at 0 and state stop category 0."
+text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe. Koppel de stopknop en de drie bandcontactoren op tag en voer hun B10d uit het gegevensblad in. Deze schakeling heeft geen logica-eenheid en een kanaal: verwijder het logicablok, zet de andere twee op categorie 1 en zet hun DCavg en CCF-score op 0 en geef stopcategorie 0 aan."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
 ]
