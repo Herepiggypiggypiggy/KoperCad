@@ -142,3 +142,10 @@ tin201-review-your-own = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs
 tin213-numbering-schemes = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_schemes_lesson_quotes_the_starter_and_the_six_schemes", "crates/novo-app/src/app/lesson/claims_tin213_tests.rs::by_page_previews_and_applies_as_one_undo_step"]
 tin213-wire-number-locks = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_locks_lesson_quotes_the_typed_number_the_refusal_and_the_fill"]
 tin213-renumber-safely = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_renumber_lesson_quotes_the_page_scope_the_tags_and_the_terminals"]
+
+# TIN-214 energy lessons, crates/novo-examples/tests/tin_214_claims.rs
+tin-214-where-the-kwh-go = ["crates/novo-examples/tests/tin_214_claims.rs::where_the_kwh_go_quotes_the_row_of_m1"]
+tin-214-motor-choice = ["crates/novo-examples/tests/tin_214_claims.rs::motor_choice_quotes_the_two_rows_and_the_light_load_year"]
+tin-214-standby = ["crates/novo-examples/tests/tin_214_claims.rs::standby_quotes_the_three_rows_and_the_stopped_hours"]
+tin-214-power-factor = ["crates/novo-examples/tests/tin_214_claims.rs::power_factor_quotes_the_totals_and_the_bank"]
+tin-214-drive-or-throttle = ["crates/novo-examples/tests/tin_214_claims.rs::drive_or_throttle_quotes_the_year_and_the_static_head_case"]

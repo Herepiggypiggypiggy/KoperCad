@@ -1,0 +1,138 @@
+# TIN-214 lesson 1. Physics and the program's own figures only (Check > Calculations > Energy); numbers are backed by crates/novo-examples/tests/tin_214_claims.rs.
+format = 1
+id = "tin-214-where-the-kwh-go"
+version = 1
+status = "ready"
+title = "Where the kWh go"
+title_nl = "Waar de kWh heen gaan"
+summary = "Give pump motor -M1 its hours, read the kWh per year the Energy tab works out, and learn what the tilde on a figure means."
+summary_nl = "Geef pompmotor -M1 zijn uren, lees de kWh per jaar die het tabblad Energy uitrekent en leer wat de tilde bij een getal betekent."
+track = "outputs"
+order = 2140
+level = "intermediate"
+minutes = 8
+topics = ["energy", "motor", "kwh", "calculations"]
+needs = ["protection-and-single-line"]
+next = ["tin-214-motor-choice"]
+project = "@example:pump-station"
+page = "Pump drives"
+finished = "finished.json"
+
+[[step]]
+id = "why"
+title = "Power is not energy"
+title_nl = "Vermogen is geen energie"
+text = """
+A plate says how many kilowatts a motor can deliver. The bill counts kilowatt hours: power times the hours it runs, taken at the supply, where the motor's own losses are included.
+The program can work that out per motor once it knows the hours. Here you give it the hours and read what comes out.
+"""
+text_nl = """
+Een plaatje zegt hoeveel kilowatt een motor kan leveren. De rekening telt kilowattuur: vermogen maal de uren dat het draait, gemeten aan de voeding, waar de eigen verliezen van de motor in zitten.
+Het programma kan dat per motor uitrekenen zodra het de uren kent. Hier geef je de uren en lees je wat eruit komt.
+"""
+
+[[step]]
+id = "type-profile"
+title = "Type 4000 hours at full load"
+title_nl = "Typ 4000 uur op vollast"
+text = "A load profile is written as hours@percent: how many hours a year at what share of the plate power. One line, 4000 hours at 100 %, says the pump runs 4000 hours a year flat out."
+text_nl = "Een belastingprofiel schrijf je als uren@procent: hoeveel uur per jaar op welk deel van het plaatvermogen. Eén regel, 4000 uur op 100 %, zegt dat de pomp 4000 uur per jaar op volle kracht draait."
+how = [
+  "Click the motor -M1 on page 2. In the Inspector, under Calculation inputs, type 4000@100 in the Load profile row and press Enter.",
+]
+how_nl = [
+  "Klik op de motor -M1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 4000@100 in de rij Load profile en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
+solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
+
+[[step]]
+id = "predict"
+title = "Predict the kWh per year"
+title_nl = "Voorspel de kWh per jaar"
+text = "The Energy tab, which you open next, takes the shaft power, divides it by the efficiency to get the power the supply gives, and multiplies by the hours. With 2.2 kW, a typical efficiency of 86.7 % and 4000 hours, what does the row of -M1 show?"
+text_nl = "Het tabblad Energy, dat je hierna opent, deelt het asvermogen door het rendement om het vermogen te krijgen dat de voeding levert, en vermenigvuldigt met de uren. Met 2,2 kW, een typisch rendement van 86,7 % en 4000 uur, wat staat er in de rij van -M1?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "About 8 800 kWh",
+  "About 10 150 kWh",
+  "About 12 000 kWh",
+  "About 2 540 kWh",
+]
+options_nl = [
+  "Ongeveer 8 800 kWh",
+  "Ongeveer 10 150 kWh",
+  "Ongeveer 12 000 kWh",
+  "Ongeveer 2 540 kWh",
+]
+answer = 1
+why = "2.2 kW divided by 0.867 is 2.54 kW at the supply. Times 4000 hours is about 10 150 kWh. The plate figure alone, 2.2 kW times 4000 hours, would give 8 800 kWh and leave out the motor's own losses."
+why_nl = "2,2 kW gedeeld door 0,867 is 2,54 kW aan de voeding. Maal 4000 uur is ongeveer 10 150 kWh. Het plaatvermogen alleen, 2,2 kW maal 4000 uur, geeft 8 800 kWh en laat de eigen verliezen van de motor weg."
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, then the standby of the devices that state one, then the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, dan het stilstandvermogen van de apparaten die er een opgeven, dan de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "read-result"
+title = "Read the row"
+title_nl = "Lees de rij"
+text = """
+Look at the Energy tab: -M1 shows 4000 hours and about 10 150 kWh a year, and the total at the bottom is the same figure. -M2 has no hours and so no kWh: the program does not guess hours.
+The tilde in front of the efficiency, ~86.7 %, means a typical value for this size, because no plate efficiency is stated. The next lesson replaces it with a figure you choose. Press Next.
+"""
+text_nl = """
+Kijk in het tabblad Energy: -M1 toont 4000 uur en ongeveer 10 150 kWh per jaar en het totaal onderaan is hetzelfde getal. -M2 heeft geen uren en dus geen kWh: het programma gokt geen uren.
+De tilde voor het rendement, ~86,7 %, betekent een typische waarde voor deze maat, omdat er geen rendement van het plaatje is opgegeven. De volgende les vervangt hem door een getal dat jij kiest. Druk op Volgende.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can give a motor its hours and read what a year costs in kWh at the supply, and you can tell a stated figure from a typical one by the tilde.
+Next: what a better motor is worth.
+"""
+text_nl = """
+Je kunt een motor zijn uren geven en lezen wat een jaar kost in kWh aan de voeding, en je ziet aan de tilde het verschil tussen een opgegeven en een typisch getal.
+Hierna: wat een betere motor waard is.
+"""

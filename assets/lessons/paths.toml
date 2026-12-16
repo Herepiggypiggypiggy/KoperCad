@@ -178,3 +178,10 @@ title_nl = "Normen en nummering"
 summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
 summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
 lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
+[[path]]
+id = "tin-214"
+title = "Energy efficiency I"
+title_nl = "Energie-efficiëntie I"
+summary = "Give motors their hours, compare a better motor, count standby power, read reactive power and compare a throttle valve with a drive."
+summary_nl = "Geef motoren hun uren, vergelijk een betere motor, tel stilstandvermogen, lees blindvermogen en vergelijk een smoorklep met een regelaar."
+lessons = ["tin-214-where-the-kwh-go", "tin-214-motor-choice", "tin-214-standby", "tin-214-power-factor", "tin-214-drive-or-throttle"]

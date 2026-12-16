@@ -1,0 +1,155 @@
+# TIN-214 lesson 4. Reactive power. The program works out kvar and kVA from the stated or typical power factor; the capacitor figure is a plain calculation, not a design for a detuned bank.
+format = 1
+id = "tin-214-power-factor"
+version = 1
+status = "ready"
+title = "Real power, reactive power and the capacitor bank"
+title_nl = "Werkzaam vermogen, blindvermogen en de condensatorbank"
+summary = "Read the kVA and kvar of the two pumps at their plate load, state a better power factor for -M1, and see what a capacitor bank must give to reach a target."
+summary_nl = "Lees de kVA en kvar van de twee pompen op hun plaatbelasting, geef -M1 een betere arbeidsfactor en zie wat een condensatorbank moet leveren om een doel te halen."
+track = "outputs"
+order = 2143
+level = "intermediate"
+minutes = 9
+topics = ["energy", "power factor", "kvar", "capacitor"]
+needs = ["tin-214-where-the-kwh-go"]
+next = ["tin-214-drive-or-throttle"]
+project = "@example:pump-station"
+page = "Pump drives"
+finished = "finished.json"
+
+[[step]]
+id = "why"
+title = "Current that does no work"
+title_nl = "Stroom die geen werk doet"
+text = """
+A motor takes real power for the shaft and extra current to magnetise itself. That extra part is reactive power. It does no work, but the supply cable, the breaker and the transformer carry it. The power factor says how much of the apparent power, in kVA, is real.
+Here you read it for the two pumps and see what a capacitor bank would have to give.
+"""
+text_nl = """
+Een motor neemt werkzaam vermogen voor de as en extra stroom om zichzelf te magnetiseren. Dat extra deel is blindvermogen. Het doet geen werk, maar de voedingskabel, de automaat en de transformator dragen het. De arbeidsfactor zegt hoeveel van het schijnbaar vermogen, in kVA, werkzaam is.
+Hier lees je hem voor de twee pompen en zie je wat een condensatorbank zou moeten leveren.
+"""
+
+[[step]]
+id = "select-m1"
+title = "Select -M1"
+title_nl = "Selecteer -M1"
+text = "Select the motor first, so that its rows are in the Inspector while the Calculations window is open."
+text_nl = "Selecteer eerst de motor, zodat zijn rijen in de Inspector staan terwijl het venster Berekeningen open is."
+how = [
+  "Click the motor -M1 on the drawing.",
+]
+how_nl = [
+  "Klik op de motor -M1 in de tekening.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, then the standby of the devices that state one, then the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, dan het stilstandvermogen van de apparaten die er een opgeven, dan de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "read-totals"
+title = "Find the reactive power"
+title_nl = "Zoek het blindvermogen"
+text = "Scroll to Reactive power at the plate loads. The two pumps together take about 5.07 kW real and 3.81 kvar reactive: 6.34 kVA apparent, a power factor of 0.80. The cos phi in the motor table has a tilde, so 0.80 is a typical value. Press Next when you have found the sentence."
+text_nl = "Scroll naar Reactive power at the plate loads. De twee pompen samen nemen ongeveer 5,07 kW werkzaam en 3,81 kvar blind: 6,34 kVA schijnbaar, een arbeidsfactor van 0,80. De cos phi in de motortabel heeft een tilde, dus 0,80 is een typische waarde. Druk op Volgende als je de zin hebt gevonden."
+
+[[step]]
+id = "predict"
+title = "Predict the capacitor bank"
+title_nl = "Voorspel de condensatorbank"
+text = "The tab asks for a target power factor, 0.95 at first. About how much capacitor bank lifts 5.07 kW at a power factor of 0.80 up to 0.95?"
+text_nl = "Het tabblad vraagt een doel voor de arbeidsfactor, eerst 0,95. Hoeveel condensatorbank tilt 5,07 kW bij een arbeidsfactor van 0,80 naar 0,95?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "About 2.1 kvar",
+  "About 3.8 kvar",
+  "About 6.3 kvar",
+  "About 0.5 kvar",
+]
+options_nl = [
+  "Ongeveer 2,1 kvar",
+  "Ongeveer 3,8 kvar",
+  "Ongeveer 6,3 kvar",
+  "Ongeveer 0,5 kvar",
+]
+answer = 0
+why = "The bank only has to remove the part of the reactive power above what 0.95 allows. 5.07 kW at 0.80 carries 3.81 kvar, at 0.95 it may carry about 1.67 kvar. The difference is about 2.1 kvar, and the tab shows the same figure. Taking all 3.8 kvar away would be power factor 1."
+why_nl = "De bank hoeft alleen het deel van het blindvermogen weg te nemen dat boven wat 0,95 toelaat zit. 5,07 kW bij 0,80 draagt 3,81 kvar, bij 0,95 mag het ongeveer 1,67 kvar dragen. Het verschil is ongeveer 2,1 kvar en het tabblad toont hetzelfde getal. Alle 3,8 kvar weghalen zou arbeidsfactor 1 geven."
+
+[[step]]
+id = "set-pf"
+title = "State 0.88 for -M1"
+title_nl = "Geef -M1 een arbeidsfactor van 0,88"
+text = "The power factor is a number between 0 and 1. A stated figure replaces the typical one and loses its tilde."
+text_nl = "De arbeidsfactor is een getal tussen 0 en 1. Een opgegeven getal vervangt het typische en verliest zijn tilde."
+how = [
+  "With -M1 still selected, type 0.88 in the Power factor at the plate load row of the Inspector and press Enter.",
+]
+how_nl = [
+  "Typ met -M1 nog geselecteerd 0.88 in de rij Power factor at the plate load van de Inspector en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "power_factor", equals = "0.88" } }
+solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "power_factor", value = "0.88" } } ]
+
+[[step]]
+id = "read-new"
+title = "Read the new totals"
+title_nl = "Lees de nieuwe totalen"
+text = "Look at the Reactive power sentence again. With -M1 at 0.88 and -M2 still at the typical 0.80, the two take about 3.27 kvar and 6.04 kVA, a power factor of 0.84, and the bank for 0.95 shrinks to about 1.6 kvar. Press Next."
+text_nl = "Kijk nog eens naar de zin bij Reactive power. Met -M1 op 0,88 en -M2 nog op de typische 0,80 nemen de twee ongeveer 3,27 kvar en 6,04 kVA, een arbeidsfactor van 0,84, en de bank voor 0,95 krimpt tot ongeveer 1,6 kvar. Druk op Volgende."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read the apparent and reactive power of the motors, state a plate power factor, and read the kvar a bank needs for a target.
+The figure is the plain sum at the plate loads of all motors together. It assumes no harmonics and no detuning, and a bank with reactors is a different design: that comes later in the programme.
+"""
+text_nl = """
+Je kunt het schijnbaar en blindvermogen van de motoren lezen, een plaat-arbeidsfactor opgeven en de kvar lezen die een bank voor een doel nodig heeft.
+Het getal is de gewone som op de plaatbelasting van alle motoren samen. Het veronderstelt geen harmonischen en geen ontkoppeling, en een bank met smoorspoelen is een ander ontwerp: dat komt later in het programma.
+"""

@@ -158,6 +158,7 @@ code = "TIN-214"
 lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
+path = "tin-214"
 
 [[programme.course]]
 code = "TIN-215"
