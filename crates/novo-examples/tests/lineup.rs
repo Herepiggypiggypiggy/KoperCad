@@ -131,3 +131,85 @@ fn a_two_section_lineup_with_a_star_delta_feeder_builds() {
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
 }
+
+fn row(name: &str, count: usize, kw: f64, starter: &str) -> lineup::FeederRow {
+    lineup::FeederRow {
+        name: name.into(),
+        count,
+        power_kw: kw,
+        starter: starter.into(),
+        control: "local".into(),
+        length_m: 30.0,
+        heater: false,
+        spare: false,
+    }
+}
+
+fn supply() -> lineup::SupplyInput {
+    lineup::SupplyInput {
+        id: "rows-test".into(),
+        name: "Rows test".into(),
+        plant: "=ROW".into(),
+        short_circuit_ka: 15.0,
+        diversity: 0.7,
+    }
+}
+
+#[test]
+fn a_feeder_table_becomes_a_lineup_that_builds() {
+    let rows = vec![
+        row("Conveyor", 4, 2.2, "dol"),
+        row("Fan", 2, 4.0, "dol"),
+        row("Pump", 3, 2.2, "drive"),
+        row("Blower", 1, 7.5, "drive"),
+    ];
+    let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+    // 8.8 + 8 + 6.6 + 7.5 = 30.9 kW; times 1.8 A/kW and 0.7 = 38.9 A: the 63 A switch
+    assert!(
+        (got.demand_a_estimate - 38.934).abs() < 0.01,
+        "{}",
+        got.demand_a_estimate
+    );
+    assert_eq!(got.lineup.incomer.rated_a, 63);
+    let spec = got.lineup.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    assert_eq!(spec.wiring.cables.len(), 10);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
+
+#[test]
+fn the_hall_table_gives_the_hall_incomer() {
+    let rows = vec![
+        row("Conveyor", 7, 2.2, "dol"),
+        row("Extraction fan", 4, 4.0, "dol"),
+        row("Process pump", 6, 2.2, "drive"),
+        row("Blower", 4, 7.5, "drive"),
+    ];
+    let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+    assert_eq!(got.lineup.incomer.article, "SD-3P-125A");
+}
+
+#[test]
+fn spares_and_unbuilt_options_are_said_in_plain_words() {
+    let mut spare = row("Spare", 2, 0.0, "dol");
+    spare.spare = true;
+    let mut heated = row("Fan", 1, 4.0, "dol");
+    heated.heater = true;
+    heated.control = "remote".into();
+    let got = lineup::lineup_from_rows(&[heated, spare], &supply()).unwrap();
+    assert_eq!(got.notes.len(), 3, "{:?}", got.notes);
+    assert!(got.notes.iter().any(|n| n.contains("2 spare")));
+
+    let err =
+        |rows: Vec<lineup::FeederRow>| lineup::lineup_from_rows(&rows, &supply()).unwrap_err().0;
+    assert!(err(vec![row("M", 1, 5.5, "dol")]).contains("2.2 and 4 kW"));
+    assert!(err(vec![row("M", 1, 4.0, "soft")]).contains("not built yet"));
+    assert!(err(vec![row("M", 1, 11.0, "star-delta")]).contains("sections"));
+    assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
+    assert!(err(vec![]).contains("at least one feeder"));
+    assert!(err(vec![row("M", 30, 7.5, "drive")]).contains("split the lineup"));
+    let mut bad = supply();
+    bad.plant = "PHM".into();
+    assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
+}
