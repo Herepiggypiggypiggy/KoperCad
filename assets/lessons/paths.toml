@@ -138,3 +138,11 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "lea-105"
+title = "LEA-105 Checks and issue"
+title_nl = "LEA-105 Controles en uitgifte"
+summary = "Read the checks, see the pages KoperCAD writes, read the bill of materials, issue a revision as PDF and hand the project over."
+summary_nl = "Lees de controles, zie de pagina's die KoperCAD schrijft, lees de stuklijst, geef een revisie uit als pdf en draag het project over."
+lessons = ["first-checks", "first-generated-pages", "first-bom", "first-pdf", "first-handover"]

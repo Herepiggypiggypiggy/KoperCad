@@ -1,0 +1,153 @@
+# LEA-105 lesson 2: the pages KoperCAD writes itself (Reports workspace). Base: the shipped motor starter (@example):
+# 2 drawn pages and 10 written ones, 12 rows in the table of contents. Numbers checked by claims_lea105_tests.rs.
+format = 1
+id = "first-generated-pages"
+version = 1
+status = "ready"
+title = "Find the written pages and the contents"
+title_nl = "Vind de geschreven pagina's en de inhoudsopgave"
+summary = "Open the table of contents, device list and wire list, add a page, and watch the contents follow the drawing."
+summary_nl = "Open de inhoudsopgave, de apparatenlijst en de draadlijst, voeg een pagina toe en zie de inhoudsopgave de tekening volgen."
+track = "outputs"
+order = 1052
+level = "beginner"
+minutes = 12
+topics = ["reports", "pages", "contents", "lea-105"]
+needs = []
+next = ["first-bom"]
+project = "@example"
+show_problems = true
+
+[[step]]
+id = "why"
+title = "Lists nobody types"
+title_nl = "Lijsten die niemand typt"
+text = """
+KoperCAD writes the contents, the parts list, the device list, the wire list, the terminal diagram and the cable diagram from your drawing. When the drawing changes they change too, so no list is redone by hand before an issue date.
+"""
+text_nl = """
+KoperCAD schrijft de inhoudsopgave, de stuklijst, de apparatenlijst, de draadlijst, het klemmenschema en het kabelschema uit je tekening. Verandert de tekening, dan veranderen zij mee, dus geen enkele lijst hoeft voor een uitgiftedatum met de hand over.
+"""
+point = { ui = "switcher.reports" }
+
+[[step]]
+id = "open-reports"
+title = "Go to the Reports workspace"
+title_nl = "Ga naar de Reports-werkruimte"
+text = """
+The written pages live in their own workspace, next to the schematic.
+"""
+text_nl = """
+De geschreven pagina's wonen in een eigen werkruimte, naast het schema.
+"""
+how = ["Click {ui:switcher.reports} in the row of workspaces at the top."]
+how_nl = ["Klik op {ui:switcher.reports} in de rij werkruimtes bovenaan."]
+point = { ui = "switcher.reports" }
+expect = { any = [ { clicked = "switcher.reports" }, { command = "view.reports" } ] }
+solve = [ { command = "view.reports" } ]
+
+[[step]]
+id = "open-toc"
+title = "Open the table of contents"
+title_nl = "Open de inhoudsopgave"
+text = """
+The list on the left holds every report. Start with the table of contents, the page that lists all the others.
+"""
+text_nl = """
+De lijst links bevat elk rapport. Begin met de inhoudsopgave, de pagina die alle andere opsomt.
+"""
+how = ["Click {ui:cmd.report.toc} in the list on the left."]
+how_nl = ["Klik op {ui:cmd.report.toc} in de lijst links."]
+point = { ui = "cmd.report.toc" }
+expect = { command = "report.toc" }
+solve = [ { command = "report.toc" } ]
+
+[[step]]
+id = "read-toc"
+title = "Which pages are yours"
+title_nl = "Welke pagina's van jou zijn"
+text = """
+The contents lists 12 pages. Pages 1 and 2 are the two you drew. The others are written: 10a and 10b for the parts list, 20 the device list, 30 the wire list, 40a and 40b the terminals, 50a to 50c the cables. A letter means the report needed more than one sheet.
+"""
+text_nl = """
+De inhoudsopgave toont 12 pagina's. Pagina 1 en 2 heb je zelf getekend. De rest is geschreven: 10a en 10b voor de stuklijst, 20 de apparatenlijst, 30 de draadlijst, 40a en 40b de klemmen, 50a tot 50c de kabels. Een letter betekent dat het rapport meer dan één blad nodig had.
+"""
+point = { ui = "cmd.report.toc" }
+
+[[step]]
+id = "open-devices"
+title = "Open the device list"
+title_nl = "Open de apparatenlijst"
+text = """
+One row for each device in the drawing, with its tag, what it is and where it is drawn.
+"""
+text_nl = """
+Eén regel voor elk apparaat in de tekening, met zijn tag, wat het is en waar het getekend staat.
+"""
+how = ["Click {ui:cmd.report.devices} in the list on the left."]
+how_nl = ["Klik op {ui:cmd.report.devices} in de lijst links."]
+point = { ui = "cmd.report.devices" }
+expect = { command = "report.devices" }
+solve = [ { command = "report.devices" } ]
+
+[[step]]
+id = "open-wires"
+title = "Open the wire list"
+title_nl = "Open de draadlijst"
+text = """
+One row for each wire: its number, both ends and its colour and size. This drawing has 25 connections between device pins.
+"""
+text_nl = """
+Eén regel voor elke draad: het nummer, beide einden, de kleur en de doorsnede. Deze tekening heeft 25 verbindingen tussen aansluitingen van apparaten.
+"""
+how = ["Click {ui:cmd.report.wires} in the list on the left."]
+how_nl = ["Klik op {ui:cmd.report.wires} in de lijst links."]
+point = { ui = "cmd.report.wires" }
+expect = { command = "report.wires" }
+solve = [ { command = "report.wires" } ]
+
+[[step]]
+id = "add-page"
+title = "Change the drawing"
+title_nl = "Verander de tekening"
+text = """
+Now add a page to the drawing and see whether the contents notices.
+"""
+text_nl = """
+Voeg nu een pagina aan de tekening toe en kijk of de inhoudsopgave het merkt.
+"""
+how = ["Press {key:view.command_palette}, type new page and press Enter, or use {ui:cmd.page.new}."]
+how_nl = ["Druk op {key:view.command_palette}, typ new page en druk op Enter, of gebruik {ui:cmd.page.new}."]
+expect = { command = "page.new" }
+solve = [ { command = "page.new" } ]
+
+[[step]]
+id = "toc-again"
+title = "Open the contents again"
+title_nl = "Open de inhoudsopgave opnieuw"
+text = """
+Nobody refreshed anything. The contents lists your new page too, as 1a with no title, so it now has 13 pages.
+"""
+text_nl = """
+Niemand heeft iets ververst. De inhoudsopgave noemt je nieuwe pagina ook, als 1a zonder titel, dus hij heeft nu 13 pagina's.
+"""
+how = [
+  "Click {ui:switcher.reports}, then {ui:cmd.report.toc}.",
+]
+how_nl = [
+  "Klik op {ui:switcher.reports} en dan op {ui:cmd.report.toc}.",
+]
+point = { ui = "switcher.reports" }
+expect = { command = "report.toc" }
+solve = [ { command = "view.reports" }, { command = "report.toc" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can find the contents, the device list and the wire list, tell your pages from the written ones, and trust the lists to follow the drawing. Next: the bill of materials.
+"""
+text_nl = """
+Je kunt de inhoudsopgave, de apparatenlijst en de draadlijst vinden, je eigen pagina's van de geschreven onderscheiden en erop vertrouwen dat de lijsten de tekening volgen. Hierna: de stuklijst.
+"""
