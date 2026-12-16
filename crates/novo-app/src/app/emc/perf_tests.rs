@@ -292,6 +292,9 @@ fn profile_emc_parts() {
 /// Seconds the reference loop takes on a quiet development machine (debug build).
 const REFERENCE_LOOP_SECS: f64 = 0.25;
 
+/// The most the bound is relaxed on a slow machine.
+const MAX_SLOWNESS: f64 = 4.0;
+
 /// A fixed single-thread workload, timed: how fast this machine runs right now.
 fn reference_loop_secs() -> f64 {
     let start = Instant::now();
@@ -331,7 +334,9 @@ fn the_hall_stays_usable_with_every_emc_layer_on() {
     let first = Instant::now();
     d.frame();
     let first = first.elapsed().as_secs_f64();
-    let slowness = (before.max(reference_loop_secs()) / REFERENCE_LOOP_SECS).max(1.0);
+    // Capped, so a slow runner cannot hide a real regression behind an unlimited allowance.
+    let slowness =
+        (before.max(reference_loop_secs()) / REFERENCE_LOOP_SECS).clamp(1.0, MAX_SLOWNESS);
     let first_normalised = first / slowness;
     eprintln!(
         "PERF first picture {first:.2} s, reference loop {before:.3} s, machine {slowness:.1}x slower than the reference"
