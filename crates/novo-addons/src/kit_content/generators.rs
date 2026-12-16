@@ -225,6 +225,18 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_handover",
+        makes: "The handover documents of the open crane project: data sheet, test and inspection checklist, class table (no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "document",
+            kind: ParamKind::Choice {
+                values: &["all", "data_sheet", "checklist", "class_table"],
+                default: "all",
+            },
+        }],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,
