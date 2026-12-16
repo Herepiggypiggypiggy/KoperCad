@@ -1,0 +1,6 @@
+# KOP-403 handoff
+Branch claude/kop-403-codesign. Files: assets/lessons/kop403-*/lesson.toml, paths.toml (kop-403), programmes.toml (KOP-403 path line), baseline.txt, claims.toml, crates/novo-app/src/app/lesson/claims_kop403_tests.rs, qa/scenarios/4430, 4432, 4433.
+Norm sources (W37): ISO 13849-1:2016 annex A and F, IEC 62061:2005 annex F (handoff/norms readings); IEC 60204-1:2018 9.2.2, 9.2.3.4, 7.5 (norms/iec-60204-1-2018-control-circuits.md). NOT used: IEC 61800-5-2 (not held), ISO 13855 (not held; the Safe distance tab constants are left out). "A standard PLC input is not a safety input" is the app's own finding.
+Gaps: (1) click on the Safety window tab raises no lesson event, so the STO tab step is a reading step; (2) no anchors for block fields, so the common-cause lesson only predicts; (3) the draft lesson cannot be walked (drafts are not openable by search), so no scenario 4431.
+Traps: apt-get install openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 as root before scripts/qa.sh; a reading step with no expect must not carry pause (lint warns).
+Walk evidence: /mnt/project-files/qa/kop403-walk/ (1366 and 1920, report.md). Overlap S4 findings are the Safety window over docks.
