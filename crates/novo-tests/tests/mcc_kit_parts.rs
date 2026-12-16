@@ -44,10 +44,10 @@ fn the_mcc_kit_parts_file_is_accepted_and_planning_rows_claim_no_data_sheet() {
         }
     }
     for row in &maker {
-        assert!(
-            row.data
-                .keys()
-                .all(|k| format!("{:?}", row.source_of(k)) == "MakerDatasheet")
-        );
+        let hand_checked = row.order_number == "3RW5225-1AC05";
+        for key in row.data.keys() {
+            let is_data_sheet = format!("{:?}", row.source_of(key)) == "MakerDatasheet";
+            assert_eq!(is_data_sheet, hand_checked, "{} {key}", row.order_number);
+        }
     }
 }

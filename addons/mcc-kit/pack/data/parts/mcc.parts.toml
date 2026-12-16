@@ -8,14 +8,15 @@ format = 1
 
 [[part]]
 manufacturer = "Siemens"
-order_number = "3RW5225-3AC05"
+order_number = "3RW5225-1AC05"
 type_number = "3RW5225"
-description = "Soft starter SIRIUS 3RW52, 63 A, 30 kW at 400 V, 200 to 600 V, 24 V AC/DC control, integrated bypass"
+description = "Soft starter SIRIUS 3RW52, 63 A, 30 kW at 400 V, 200 to 600 V, 24 V AC/DC control, integrated bypass, screw terminals"
 letter_codes = ["T", "Q"]
 keywords = ["soft starter", "3rw52", "bypass"]
+dimensions = { width_mm = 185.0, height_mm = 306.0, depth_mm = 203.0 }
 data = { rated_current_a = 63.0, rated_power_kw = 30.0, rated_voltage = "200 to 600 V", power_loss_w = 31.0, max_ambient_c = 60.0, control_voltage = "24 V AC/DC", integrated_bypass = true }
 sources = { rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", rated_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", control_voltage = "maker_datasheet", integrated_bypass = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from the public Siemens data sheet of 3RW5225-3AC05 (Mouser copy), named in docs/parts/mcc-sources.md" }
+provenance = { source = "authored", licence_note = "Values read by hand from the Siemens data sheet of 3RW5225-1AC05 (RS copy, 11/18/2023), docs/parts/mcc-sources.md" }
 
 [[part]]
 manufacturer = "Siemens"
@@ -25,8 +26,8 @@ description = "Moulded case circuit breaker SENTRON 3VA1, 160 A, 4 pole, Icu 36 
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "moulded case", "3va1"]
 data = { rated_current_a = 160.0, poles = 4, breaking_capacity_ka = 36.0, breaking_capacity_at = "415 V AC", overload_setting_min_a = 112.0, overload_setting_max_a = 160.0, short_circuit_setting_min_x_in = 5.0, short_circuit_setting_max_x_in = 10.0, release = "thermal-magnetic TM240" }
-sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_at = "maker_datasheet", overload_setting_min_a = "maker_datasheet", overload_setting_max_a = "maker_datasheet", short_circuit_setting_min_x_in = "maker_datasheet", short_circuit_setting_max_x_in = "maker_datasheet", release = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from the public Siemens catalogue page of 3VA1116-4GF46-0AA0, named in docs/parts/mcc-sources.md" }
+sources = { rated_current_a = "estimated", poles = "estimated", breaking_capacity_ka = "estimated", breaking_capacity_at = "estimated", overload_setting_min_a = "estimated", overload_setting_max_a = "estimated", short_circuit_setting_min_x_in = "estimated", short_circuit_setting_max_x_in = "estimated", release = "estimated" }
+provenance = { source = "authored", licence_note = "Values come from a web page summary of the Siemens catalogue page that could not be opened and checked; marked estimated, see docs/parts/mcc-sources.md" }
 
 [[part]]
 manufacturer = "Planning article"
