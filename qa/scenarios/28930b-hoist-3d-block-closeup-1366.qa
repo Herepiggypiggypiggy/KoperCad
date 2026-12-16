@@ -1,0 +1,33 @@
+@title Hoist in 3D at 1366: the Block button frames the hook block close up and the window keeps its layout
+@area Simulate
+@sizes 1366x768
+# Starts Simulate > Hoist run, closes it, opens Hoist in 3D and holds the up button of the live card.
+open qa/fixtures/hoist-two-speed.novo
+wait 20
+key ctrl+k
+wait 3
+text Simulate hoist run
+wait 4
+key Enter
+wait 20
+click_text "Switch on Live"
+wait 20
+click_text "Start"
+wait 40
+key ctrl+k
+wait 3
+text Simulate hoist run
+wait 4
+key Enter
+wait 20
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 30
+click_text "Block"
+wait 250
+shot block-closeup
+expect "Block"
+check_layout

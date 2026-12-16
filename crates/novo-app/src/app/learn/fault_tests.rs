@@ -209,3 +209,53 @@ fn lost_phase_leaves_one_motor_terminal_dead() {
         .count();
     assert_eq!(live, 2, "two of three motor terminals carry voltage");
 }
+
+#[test]
+fn a_hidden_fault_is_not_announced_by_the_status_bar_or_the_title() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    assert!(d.app.wb.live.defects.any_masked(), "the lesson hides it");
+    assert!(
+        d.app.mode_chips().iter().all(|c| !c.alert),
+        "no DEFECT INJECTED chip gives the fault away"
+    );
+    let card = d.app.card_header().unwrap_or_default();
+    assert!(!card.contains("Fix it"), "title: {card}");
+}
+
+#[test]
+fn do_it_for_me_repairs_a_planted_fault_on_the_repair_step() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "repair");
+    assert!(!d.app.learn_facts().faults.is_empty(), "a fault is planted");
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    d.frame();
+    d.frame();
+    assert!(
+        d.app.learn_facts().faults.is_empty(),
+        "Do it for me took the fault out"
+    );
+    assert_ne!(step(&d), "repair", "and the lesson moved on");
+}
+
+#[test]
+fn repair_all_takes_out_a_welded_contact_fault_too() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("fault-start-dead");
+    d.frame();
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(
+            &ctx,
+            &op(r#"{"fault": {"defect": "contact_welded", "device": "-K1", "pin": "13"}}"#),
+        )
+        .unwrap()
+        .unwrap();
+    assert!(!d.app.learn_facts().faults.is_empty());
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+        .unwrap()
+        .unwrap();
+    assert!(d.app.learn_facts().faults.is_empty());
+}

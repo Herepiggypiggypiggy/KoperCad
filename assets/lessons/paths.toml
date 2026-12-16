@@ -25,7 +25,7 @@ title = "Panel builder"
 title_nl = "Kastenbouwer"
 summary = "Builds the cabinet: layout, rails and ducts, routing, cut lengths, plate drawing, labels, heat, 3D, PLC and commissioning."
 summary_nl = "Bouwt de kast: indeling, rails en kanalen, routing, snijlengtes, plaattekening, labels, warmte, 3D, PLC en inbedrijfstelling."
-lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "enclosure-door-and-depth", "panel-plate-drawing", "panel-labels", "workshop-pack", "kitting", "build-mode", "heat-and-sizing", "cooler-layout", "view-3d", "cooling-advice", "simulate-3d", "cooling-what-if", "build-order-3d", "wire-it", "work-cards", "editing-in-3d", "emc-net-classes", "emc-on-the-plate", "emc-fix-it", "plc-panel", "plc-io", "commissioning", "wire-test"]
+lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "enclosure-door-and-depth", "panel-plate-drawing", "panel-labels", "workshop-pack", "bench-output", "drill-plan", "kitting", "build-mode", "heat-and-sizing", "cooler-layout", "view-3d", "cooling-advice", "simulate-3d", "cooling-what-if", "build-order-3d", "wire-it", "work-cards", "editing-in-3d", "emc-net-classes", "emc-on-the-plate", "emc-fix-it", "plc-panel", "plc-io", "alu-312-walk", "alu-312-wire-test"]
 
 [[path]]
 id = "project-lead"
@@ -50,3 +50,91 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+[[path]]
+id = "kop-408"
+title = "KOP-408 Lifecycle and maintainability"
+title_nl = "KOP-408 Levensduur en onderhoudbaarheid"
+summary = "Design for the person who repairs it, plan spares and obsolescence, retrofit without breaking what works, and document so the project outlives its author."
+summary_nl = "Ontwerp voor wie het repareert, plan reserve en veroudering, bouw om zonder te breken wat werkt, en documenteer zodat het project zijn maker overleeft."
+lessons = ["kop408-design-for-fault-finding", "kop408-spares-and-obsolescence", "kop408-retrofit", "kop408-documentation-that-survives-the-author"]
+
+[[path]]
+id = "alu-312"
+title = "Commissioning and testing"
+title_nl = "Inbedrijfstelling en testen"
+summary = "Walk a panel with the tick list, test every wire, take the punch list to zero, mark what differs on the machine, carry results between cabinet and desk and know the papers behind a factory and a site test."
+summary_nl = "Loop een kast af met de afvinklijst, test elke draad, breng de puntenlijst naar nul, leg vast wat op de machine afwijkt, draag resultaten tussen kast en bureau en ken de papieren achter een fabrieks- en een locatietest."
+lessons = ["alu-312-walk", "alu-312-wire-test", "alu-312-punch", "alu-312-redlines", "alu-312-field", "alu-312-records"]
+
+[[path]]
+id = "alu-320"
+title = "Panel building II"
+title_nl = "Kast bouwen II"
+summary = "Build in the right order, know what a terminal accepts, crimp the right ferrules, print labels that fit and ship with the right papers."
+summary_nl = "Bouw in de juiste volgorde, weet wat een klem accepteert, krimp de juiste adereindhulzen, print labels die passen en verzend met de juiste papieren."
+lessons = ["alu-320-sequence", "alu-320-terminals", "alu-320-ferrules", "alu-320-labels", "alu-320-ship"]
+
+[[path]]
+id = "tin-202"
+title = "Cabinet and panel building"
+title_nl = "Kast en paneel bouwen"
+summary = "Lay out the plate, rails and ducts, route and cut the wires, check the door, then the plate drawing and the labels."
+summary_nl = "De plaat indelen, rails en kanalen, draden routeren en afkorten, de deur controleren, dan de plaattekening en de labels."
+lessons = ["cabinet-layout", "rails-and-ducts", "wire-routing", "cut-lengths", "panel-labels", "panel-plate-drawing", "enclosure-door-and-depth"]
+
+[[path]]
+id = "tin-203"
+title = "The workshop"
+title_nl = "De werkplaats"
+summary = "The workshop pack, the bench output, the hand drilling plan, work cards, kitting and the wiring pass at the bench."
+summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkkaarten, kitting en de bedradingsronde aan de werkbank."
+lessons = ["workshop-pack", "bench-output", "drill-plan", "work-cards", "kitting", "wire-it"]
+
+[[path]]
+id = "kop-407"
+title = "KOP-407 Standards judgement"
+title_nl = "KOP-407 Normen beoordelen"
+summary = "Read a requirement for its purpose, decide when a deviation is justified, put a compensating measure against it and write the rationale down."
+summary_nl = "Lees een eis op zijn doel, bepaal wanneer een afwijking terecht is, zet er een compenserende maatregel tegenover en leg de onderbouwing vast."
+lessons = ["kop407-read-for-intent", "kop407-justified-deviation", "kop407-compensating-measures", "kop407-record-the-rationale"]
+
+[[path]]
+id = "alu-318"
+title = "ALU-318 Hazardous areas"
+title_nl = "ALU-318 Explosiegevaarlijke gebieden"
+summary = "Record the hazardous zone of a site and of its devices, and read what the program checks. Norm content (zone meanings, markings, protection concepts) is not taught yet."
+summary_nl = "Leg de explosiezone van een installatie en van zijn apparaten vast en lees wat het programma controleert. Inhoud uit de normen (betekenis van zones, markeringen, beschermingswijzen) wordt nog niet behandeld."
+lessons = ["alu-318-site-zone", "alu-318-device-zone"]
+
+[[path]]
+id = "alu-321"
+title = "ALU-321 Energy efficiency II"
+title_nl = "ALU-321 Energie-efficiëntie II"
+summary = "From a motor plate to kWh, load profiles, what a drive saves on a pump, power factor, idle power and where to meter."
+summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentieregelaar op een pomp bespaart, arbeidsfactor, stilstandvermogen en waar je meet."
+lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]
+
+[[path]]
+id = "alu-capstone"
+title = "Aluminium: capstone and self-checks"
+title_nl = "Aluminium: eindopdracht en zelftoetsen"
+summary = "Graded by the engine on your own project: a hoist self-check, a fault-finding self-check and the capstone that takes a conveyor line to handover."
+summary_nl = "Door de engine beoordeeld op je eigen project: een zelftoets met de lier, een zelftoets storingzoeken en de eindopdracht die een transportlijn tot overdracht brengt."
+lessons = ["alu-selfcheck-hoist", "alu-selfcheck-faults", "alu-capstone"]
+
+[[path]]
+id = "kop-401"
+title = "KOP-401 Design review"
+title_nl = "KOP-401 Ontwerpreview"
+summary = "Review projects you did not draw: numbers, protective earth, bonding, names, layout, heat and documents, ending in a clean sweep."
+summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsaarde, aarding, namen, indeling, warmte en documenten, met een schone sweep als afsluiting."
+lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
+
+[[path]]
+id = "kop-404"
+title = "KOP-404 Whole-site design"
+title_nl = "KOP-404 Ontwerp van een hele fabriek"
+summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
+summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
+lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]

@@ -1,0 +1,80 @@
+@title Lesson walk by real input: What a terminal accepts: sizes and torque (alu-320-terminals)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-320-terminals`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #8
+wait 40
+note step 1 why
+expect "The terminal says what it takes"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 drawer
+expect "Open the Terminals drawer"
+shot 02-drawer-card
+key ctrl+3
+wait 6
+wait 12
+shot 02-drawer-after
+check_layout
+note step 3 accepts
+expect "Read the Accepts column"
+shot 03-accepts-card
+wait 12
+shot 03-accepts-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 source
+expect "How firm is the figure"
+shot 04-source-card
+click_text "An error when the maker published the range or a person typed it, a warning when it is an estimate"
+wait 8
+wait 12
+shot 04-source-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 check
+expect "Open the problem list"
+shot 05-check-card
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-check-after
+check_layout
+note step 6 torque
+expect "Torque is a check at the cabinet"
+shot 06-torque-card
+wait 12
+shot 06-torque-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

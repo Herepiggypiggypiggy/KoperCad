@@ -1,0 +1,30 @@
+@title Fault lesson: a pane the pinned Learn card folded opens on a click and the card keeps its minimum (1366)
+@area Learn
+@sizes 1366x768
+# Lesson plus Live, Defects and a short window (1366x540) in one strip: the panes that do not fit beside the pinned card fold to their header (nothing is remembered). A click on a folded header opens it and folds the other unpinned panes; the card stays at its minimum.
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 30
+resize 1366 540
+wait 15
+shot 01-stack-with-folded-panes
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+check_layout
+click_text "Unfold" #1
+wait 10
+shot 02-folded-pane-opened
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+check_layout

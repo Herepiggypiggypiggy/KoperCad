@@ -130,13 +130,14 @@ pub use library::{
     SourceRecord, StoreBatch, default_library_root,
 };
 pub use macros::{
-    CHAPTERS, CIRCUIT_ROOT, Chapter, CircuitError, CircuitSource, CircuitSpec, Imported,
-    MACRO_BASE_VERSION, MACRO_EXTENSION, MACRO_FORMAT, MACRO_FORMAT_VERSION, MACRO_PACK_EXTENSION,
-    MACRO_PACK_FORMAT, MacroEntry, MacroError, MacroFile, MacroLibrary, MacroPack, MacroPart,
-    MacroUpdate, MountItem, MountKind, MountPlate, MountRail, MountingView, OnConflict, PackEntry,
-    ParamDraft, ParamKind, STARTER_FOLDER, SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit,
-    circuit_library, circuit_sources, macro_missing, macro_updates, param_drafts, starter_macros,
-    thumbnail, user_macros_dir, validate_parameters,
+    CHAPTERS, CIRCUIT_ROOT, CONNECT_NOTE_WORDS, Chapter, CircuitError, CircuitSource, CircuitSpec,
+    EXAMPLE_CAVEAT, Imported, MACRO_BASE_VERSION, MACRO_EXTENSION, MACRO_FORMAT,
+    MACRO_FORMAT_VERSION, MACRO_PACK_EXTENSION, MACRO_PACK_FORMAT, MacroEntry, MacroError,
+    MacroFile, MacroLibrary, MacroPack, MacroPart, MacroUpdate, MountItem, MountKind, MountPlate,
+    MountRail, MountingView, OnConflict, PackEntry, ParamDraft, ParamKind, STARTER_FOLDER,
+    SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit, circuit_library, circuit_sources,
+    connect_note, macro_missing, macro_updates, param_drafts, starter_macros, thumbnail,
+    user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
