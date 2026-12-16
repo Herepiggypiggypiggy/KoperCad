@@ -1,5 +1,10 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-304-faults early done done done done done missing done partial n/a
+alu-304-pre-test early done done done done done missing done partial n/a
+alu-304-record early done done done done done missing done partial n/a
+alu-304-technical-file early done done done done done missing done partial n/a
+alu-304-test-plan early done done done done done missing done partial n/a
 alu-312-field ready done done done done done missing done done n/a
 alu-312-punch ready done done done done done missing done done n/a
 alu-312-records ready done done done done done missing done done n/a

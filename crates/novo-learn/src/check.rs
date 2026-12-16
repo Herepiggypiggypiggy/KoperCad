@@ -112,6 +112,8 @@ pub enum Check {
     WireField(WireFieldCheck),
     /// A safety function stored in the project (Check > Safety functions) has this field.
     Safety(SafetyCheck),
+    /// A test of a safety function has a recorded result (Check > Safety functions > Validation plan).
+    Validation(ValidationCheck),
     Cable(CableCheck),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
@@ -356,6 +358,7 @@ impl Check {
             Check::Field(f) => field_holds(cx.project, f),
             Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::Safety(c) => safety_holds(cx.project, c),
+            Check::Validation(c) => validation_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
@@ -405,6 +408,18 @@ impl Check {
                 Err("a safety check with `equals` needs a `field`".to_owned())
             }
             Check::Safety(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c)
+                if c.outcome
+                    .as_deref()
+                    .is_some_and(|o| !VALIDATION_OUTCOMES.contains(&o)) =>
+            {
+                Err(format!(
+                    "`{}` is not a result; the results are {}",
+                    c.outcome.as_deref().unwrap_or_default(),
+                    VALIDATION_OUTCOMES.join(", ")
+                ))
+            }
             Check::Review(r) if r.score == 0 || r.score > 100 => {
                 Err("a review score is 1 to 100".to_owned())
             }
@@ -677,6 +692,63 @@ pub struct SafetyCheck {
     pub equals: Option<String>,
     #[serde(default)]
     pub at_least: Option<usize>,
+}
+
+/// A recorded result of a safety function's validation plan. With no `outcome` any recorded result
+/// counts (the test is no longer open); `test` is the start of the test id (`trigger`, `reset`,
+/// `response`, `fault`); `at_least` is how many tests must match (default 1).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationCheck {
+    #[serde(default)]
+    pub function: Option<String>,
+    #[serde(default)]
+    pub test: Option<String>,
+    #[serde(default)]
+    pub outcome: Option<String>,
+    #[serde(default)]
+    pub at_least: Option<usize>,
+}
+
+/// The results a validation check can ask for (the stored names of `novo_checks::validation::Outcome`).
+pub const VALIDATION_OUTCOMES: [&str; 3] = ["pass", "fail", "not_applicable"];
+
+/// The key the application stores the records under (`novo_checks::validation::VALIDATION_KEY`).
+const SAFETY_VALIDATION_KEY: &str = "safety.validation";
+
+fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
+    let Some(Value::Text(text)) = project.info().properties.get(SAFETY_VALIDATION_KEY) else {
+        return false;
+    };
+    let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(text) else {
+        return false;
+    };
+    let wanted = check.function.as_ref().map(|f| f.to_lowercase());
+    let records = list
+        .iter()
+        .filter(|v| {
+            wanted.as_ref().is_none_or(|w| {
+                v.get("function")
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| n.to_lowercase().contains(w))
+            })
+        })
+        .filter_map(|v| v.get("records").and_then(|r| r.as_array()))
+        .flatten()
+        .filter(|r| {
+            let id = r.get("id").and_then(|i| i.as_str()).unwrap_or_default();
+            let outcome = r
+                .get("outcome")
+                .and_then(|o| o.as_str())
+                .unwrap_or("pending");
+            check.test.as_deref().is_none_or(|t| id.starts_with(t))
+                && match check.outcome.as_deref() {
+                    Some(want) => outcome == want,
+                    None => outcome != "pending",
+                }
+        })
+        .count();
+    records >= check.at_least.unwrap_or(1)
 }
 
 /// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).
