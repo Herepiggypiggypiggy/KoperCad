@@ -1698,6 +1698,9 @@ impl NovoApp {
     }
 
     pub(super) fn finish_rename(&mut self, rename: Rename) {
+        // Renaming a page, group or cabinet in the tree goes through no
+        // command, so a lesson step checks this signal instead.
+        self.learn_signal("outline_renamed");
         match rename.of {
             RenameOf::Page(page) => {
                 let unchanged = self
@@ -2297,6 +2300,12 @@ impl NovoApp {
         if press(Modifiers::NONE, Key::F2)
             && let Some(row) = &row
         {
+            if matches!(
+                &row.kind,
+                RowKind::Page { drawn: true, .. } | RowKind::Group { .. } | RowKind::Cabinet { .. }
+            ) {
+                self.learn_signal("outline_rename_started");
+            }
             match &row.kind {
                 RowKind::Page {
                     page, drawn: true, ..

@@ -1,6 +1,6 @@
 # Handoff: norms lane A
 
-Branch `claude/project-thread-v72k35` in kopercad. Verified against the Dutch IEC 60204-1:2018 copy at C:\Users\tvelzel\Documents\Normen\NEN-EN (read through a linked device, never copied into the repo). Private clause summaries: project mount `handoff/norms/`.
+Branch `claude/project-thread-v72k35` in kopercad. Verified against the Dutch IEC 60204-1:2018 copy at C:\Users\<user>\Documents\Normen\NEN-EN (read through a linked device, never copied into the repo). Private clause summaries: project mount `handoff/norms/`.
 
 Where the user finds it: Check > Standards check (rule list, report and compliance document show the edition, clause and clause check status; three new rules).
 

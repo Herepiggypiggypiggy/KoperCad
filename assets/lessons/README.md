@@ -96,6 +96,33 @@ Names after the first step that may create devices or pages (a `place`, `feed_ro
 command outside `view.`/`tool.`/`nav.`/`select.`) are not checked, because the lesson may be drawing them.
 A test in `novo-cli` fails when a shipped lesson drifts. Fix the lesson, never the check.
 
+## Entering calculation inputs
+
+A circuit is only judged by Check > Calculations when its inputs are stated: rated current on the
+device, run length and cross-section on the wire behind it, and a design current. A lesson sets them
+like this, so "Do it for me", the replay and the walk all do what the Inspector and the Wire panel do:
+
+```toml
+solve = [
+  { set_property = { device = "-F1", name = "rated_current_a", value = 16 } },
+  { set_wire = { at = "-F1:2", length = 30, section = 2.5, load = 13.5 } },
+]
+expect = { all = [
+  { field = { device = "-F1", name = "rated_current_a", equals = 16 } },
+  { wire_field = { at = "-F1:2", name = "length", equals = 30 } },
+] }
+```
+
+- `set_property` takes the calculation inputs the Inspector accepts (a number, or `B`, `C`, `D` for
+  `trip_curve`); a value the Inspector refuses fails the step with its reason.
+- `set_wire` changes every wire that ends at the pin: `length` (m), `section` (mm²), `load` (A),
+  `method`, `insulation`, `grouped`; give at least one.
+- `wire_field` holds when at least one wire ends at the pin and all of them have the value
+  (`equals`, compared as numbers when both are numbers) or, with `is_set`, are set or not.
+  Fields: `length`, `section`, `load`, `method`, `insulation`, `grouped`. `field` reads a device property.
+- Real input has no anchor for these fields, so a walk lists the step as done by "Do it for me"
+  and says so; the step text still tells the learner which field to use.
+
 ## Fault-finding lessons
 
 A fault is put into the live circuit, not drawn into `project.json`, so the same healthy example serves

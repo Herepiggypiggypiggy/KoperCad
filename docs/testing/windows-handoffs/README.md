@@ -1,4 +1,4 @@
-# Testing KoperCAD on Tadjiro's own Windows PC
+# Testing KoperCAD on the owner's own Windows PC
 
 Two prompts to paste into a fresh Claude session. Each is self-contained (no other file is needed).
 

@@ -155,7 +155,7 @@ Review order for Main reviewers: T0b gets the full review (it sets the pattern);
 5. Waivers keep their key format so existing projects keep their waivers.
 6. Standards rules stay yellow until a rule is marked "safety relevant" in its data (a per-rule decision, not a code one).
 
-## 14. Open questions for Tadjiro (not blocking)
+## 14. Open questions for the owner (not blocking)
 
 - Should a **yellow** flag on a wire that is only a *guess* (for example "wire size guessed") show at all, or only in the list? Default: shown dashed.
 - **Red** only for "cannot be built or run"; is "over its rated limit" (a hot device 3 K over) red too? Default: yes.

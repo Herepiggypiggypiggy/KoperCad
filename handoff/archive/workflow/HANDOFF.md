@@ -26,7 +26,7 @@ git checkout claude/project-thread-o9tc55   # then reset to main if no PR open
 # if #80 has merged: git checkout -B claude/project-thread-o9tc55 origin/main
 ```
 Commit trailers: see git log. PR body starts with the attribution comment + "Requested
-by Tadjiro" line, ends with the Claude Code footer. Assign Herepiggypiggypiggy.
+by the owner" line, ends with the Claude Code footer. Assign Herepiggypiggypiggy.
 
 ## Who
 - Integration lead session_011PfTJ1QaP1JQJPwXcFnxBE (arbiter, merges)
@@ -51,6 +51,6 @@ cables proposed at location boundaries; routes stored once; no T/corner pieces;
 pinned page flow; numbering -K1 or per page -K301 (never -3K1); export never blocked.
 
 ## Traps
-- Use they/them for Tadjiro. No model names in commits/PRs.
+- Use they/them for the owner. No model names in commits/PRs.
 - No admin rights anywhere; write under user profile only.
 - Commit trailers: Co-Authored-By line + Claude-Session line (see git log).

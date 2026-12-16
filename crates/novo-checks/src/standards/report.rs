@@ -97,6 +97,10 @@ pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)
                     ),
                 ));
                 out.push((false, format!("    Reason: {}", w.reason)));
+                let detail = w.record.detail();
+                if !detail.is_empty() {
+                    out.push((false, format!("    {detail}")));
+                }
             }
             for u in &r.unknown {
                 out.push((false, format!("    Not evaluated: {}", u.why)));
@@ -218,7 +222,7 @@ pub fn to_markdown(project: &Project, report: &ComplianceReport) -> String {
                     "- **Waived:** {}{}. Reason: {}\n",
                     w.problem.message,
                     page_suffix(project, w.problem.page),
-                    w.reason
+                    w.record.full()
                 ));
             }
             for u in &r.unknown {
@@ -310,7 +314,7 @@ pub fn to_csv(project: &Project, report: &ComplianceReport) -> String {
             row(
                 r,
                 "waived",
-                &format!("{} (reason: {})", w.problem.message, w.reason),
+                &format!("{} (reason: {})", w.problem.message, w.record.full()),
                 page_name(project, w.problem.page).unwrap_or_default(),
             );
         }

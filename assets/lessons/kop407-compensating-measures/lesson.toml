@@ -1,0 +1,182 @@
+# KOP-407 Standards judgement, lesson 3 of 4. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): the order design, safeguard, information and the weakness of information measures come from
+# ISO 12100:2010 6.1, 5.5.3 and 6.4 (own summary handoff/norms/iso-12100-2010-reading.md); the app's risk
+# assessment lists measures as Safe design, Safeguard, Information in that order (novo-checks risk.rs).
+format = 1
+id = "kop407-compensating-measures"
+version = 1
+status = "ready"
+title = "What compensates for a deviation"
+title_nl = "Wat een afwijking compenseert"
+summary = "Put a measure against a deviation: the same purpose by another route, never a weaker kind of measure than the one it stands in for, and one you can check."
+summary_nl = "Zet een maatregel tegenover een afwijking: hetzelfde doel langs een andere weg, nooit een zwakkere soort maatregel dan degene die hij vervangt, en eentje die je kunt controleren."
+track = "koper"
+order = 30
+level = "advanced"
+minutes = 12
+topics = ["standards", "judgement", "risk", "koper"]
+needs = ["kop407-justified-deviation"]
+next = ["kop407-record-the-rationale"]
+project = "@example"
+show_problems = true
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "A measure that stands in"
+title_nl = "Een maatregel die invalt"
+text = """
+When a deviation leaves the purpose only partly met, a compensating measure must reach the same purpose by another route. It may not be a weaker kind of measure than the one it replaces.
+"""
+text_nl = """
+Als een afwijking het doel maar gedeeltelijk haalt, moet een compenserende maatregel hetzelfde doel langs een andere weg bereiken. Hij mag geen zwakkere soort maatregel zijn dan degene die hij vervangt.
+"""
+
+[[step]]
+id = "risk"
+title = "Open the risk assessment"
+title_nl = "Open de risicobeoordeling"
+text = "The risk assessment lists hazards and, against each, the measures that reduce it. Every measure is one of three kinds, in order of preference. This example has no hazards yet, so the kinds show once you press Add hazard."
+text_nl = "De risicobeoordeling somt gevaren op en per gevaar de maatregelen die het verkleinen. Elke maatregel is van een van drie soorten, in volgorde van voorkeur. Dit voorbeeld heeft nog geen gevaren, dus de soorten verschijnen zodra je op Add hazard drukt."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.risk}.",
+  "Close the window with its x when you have looked, so it does not cover the lesson card.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.risk}.",
+  "Sluit het venster met het kruisje als je gekeken hebt, zodat het de kaart van de les niet bedekt.",
+]
+point = { ui = "cmd.check.risk" }
+expect = { command = "check.risk" }
+solve = [ { command = "check.risk" } ]
+
+[[step]]
+id = "order"
+title = "Design, then safeguard, then information"
+title_nl = "Ontwerp, dan beveiliging, dan informatie"
+text = """
+The three kinds are Safe design, Safeguard and Information. Safe design removes the hazard, a safeguard keeps people from it, information (signs, instructions, training) only warns about what remains.
+"""
+text_nl = """
+De drie soorten zijn Safe design, Safeguard en Information. Veilig ontwerp neemt het gevaar weg, een beveiliging houdt mensen ervan weg, informatie (borden, instructies, training) waarschuwt alleen voor wat overblijft.
+"""
+
+[[step]]
+id = "sign"
+title = "Does a sign compensate?"
+title_nl = "Compenseert een bord?"
+text = """
+A deviation removes a safeguard from a machine. You add a warning sign. Does the sign compensate for it?
+"""
+text_nl = """
+Een afwijking haalt een beveiliging van een machine weg. Je voegt een waarschuwingsbord toe. Compenseert het bord?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes, a sign is a recognised measure",
+  "No: information is the weakest kind and cannot stand in for a safeguard",
+  "Yes, if the sign is in two languages",
+]
+options_nl = [
+  "Ja, een bord is een erkende maatregel",
+  "Nee: informatie is de zwakste soort en kan een beveiliging niet vervangen",
+  "Ja, als het bord tweetalig is",
+]
+answer = 1
+why = "Risk reduction goes in a fixed order: remove the hazard by design, then safeguard against it, and only then inform about what is left. Training and warnings depend on people doing the right thing, so they weigh less than a technical measure. Compensate with a measure of the same kind or a stronger one."
+why_nl = "Risicoreductie gaat in een vaste volgorde: het gevaar wegontwerpen, dan ertegen beveiligen en pas daarna informeren over wat overblijft. Training en waarschuwingen hangen af van mensen die het goede doen en wegen dus minder dan een technische maatregel. Compenseer met een maatregel van dezelfde soort of een sterkere."
+
+[[step]]
+id = "standards"
+title = "Open the standards check"
+title_nl = "Open de normcontrole"
+text = "Back to the drawing: the colour findings need a measure against them, so bring the findings up first."
+text_nl = "Terug naar de tekening: de kleurbevindingen hebben een maatregel nodig, dus haal eerst de bevindingen op."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.standards}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.standards}.",
+]
+point = { ui = "cmd.check.standards" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "tick"
+title = "Tick IEC 60204-1"
+title_nl = "Vink IEC 60204-1 aan"
+text = "The ticked standard adds its findings to the Issues list."
+text_nl = "De aangevinkte norm voegt zijn bevindingen toe aan de lijst met problemen."
+how = [
+  "Tick {ui:standards.iec60204} under **Check against**.",
+  "Close the Standards check window with its x once it is ticked. The tick stays.",
+]
+how_nl = [
+  "Vink {ui:standards.iec60204} aan onder **Check against**.",
+  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { ui_click = "standards.iec60204" } ]
+
+[[step]]
+id = "issues"
+title = "Open the Issues list"
+title_nl = "Open de lijst met problemen"
+text = "The colour finding for net L2 is next. Its purpose is to tell circuits apart at a glance."
+text_nl = "De kleurbevinding voor net L2 is de volgende. Het doel ervan is circuits in één oogopslag uit elkaar houden."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "waive"
+title = "Waive it and name the measure"
+title_nl = "Negeer hem en noem de maatregel"
+text = """
+The cores of a bought cable keep their colours. What compensates is identification by another route: every wire in this drawing carries its wire number. Say so in the reason.
+"""
+text_nl = """
+De aders van een gekochte kabel houden hun kleuren. Wat compenseert is herkenning langs een andere weg: elke draad in deze tekening draagt zijn draadnummer. Zeg dat in de reden.
+"""
+how = [
+  "Right-click the finding about power net L2 and choose the menu entry that waives it with a reason.",
+  "Type **Cable core colour fixed; wires identified by wire number** and press {ui:issues.waive}.",
+]
+how_nl = [
+  "Klik met de rechtermuisknop op de bevinding over vermogensnet L2 en kies de menuoptie die hem met een reden negeert.",
+  "Typ **Cable core colour fixed; wires identified by wire number** en druk op {ui:issues.waive}.",
+]
+hints = [
+  "The finding sits in the {ui:issues.list}. Use the right mouse button on its row, not the left.",
+]
+hints_nl = [
+  "De bevinding staat in de {ui:issues.list}. Gebruik de rechtermuisknop op de rij, niet de linker.",
+]
+point = { ui = "issues.list" }
+expect = { signal = "problem_waived" }
+solve = [
+  { list_row = { list = "issues.list", row = "power net L2 is brown", right = true, choose = "Waive with a reason…" } },
+  { ui_click = "issues.waive_reason" },
+  { type_text = "Cable core colour fixed; wires identified by wire number" },
+  { ui_click = "issues.waive" },
+]
+
+[[step]]
+id = "done"
+title = "Same purpose, equal or stronger"
+title_nl = "Zelfde doel, gelijk of sterker"
+text = "A compensating measure reaches the same purpose by another route, is never a weaker kind than what it replaces, and can be checked. Here the check is that every wire is numbered. Next: write the decision down."
+text_nl = "Een compenserende maatregel haalt hetzelfde doel langs een andere weg, is nooit een zwakkere soort dan wat hij vervangt en is te controleren. Hier is de controle dat elke draad een nummer heeft. Hierna: het besluit opschrijven."
