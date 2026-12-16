@@ -203,3 +203,11 @@ title_nl = "Normen en nummering"
 summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
 summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
 lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
+
+[[path]]
+id = "tin-207-circuits"
+title = "Machine safety I: circuits and records"
+title_nl = "Machineveiligheid I: schakelingen en vastlegging"
+summary = "The risk estimate, the emergency stop circuit and what the drawing can prove about it, and a closing self-check."
+summary_nl = "De risicoschatting, het noodstopcircuit en wat de tekening erover kan bewijzen, en een afsluitende zelftest."
+lessons = ["tin207-risk-estimate", "tin207-estop-circuit", "tin207-check-yourself"]

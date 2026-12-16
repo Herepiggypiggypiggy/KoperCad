@@ -136,6 +136,9 @@ tin201-naming-and-tags ready done done partial partial done missing done done n/
 tin201-page-structure ready done done done done done done done done n/a
 tin201-reuse-macros ready done done partial partial done done done done n/a
 tin201-review-your-own ready done done partial partial done missing done done n/a
+tin207-check-yourself early done done done done done missing done partial n/a
+tin207-estop-circuit early done done partial done done missing done partial n/a
+tin207-risk-estimate early done done missing missing done missing done partial n/a
 tin213-numbering-schemes early done done partial partial done done done partial n/a
 tin213-renumber-safely early done done done partial done done done partial n/a
 tin213-wire-number-locks early done done partial done done done done partial n/a
