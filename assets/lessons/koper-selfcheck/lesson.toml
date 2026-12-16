@@ -25,6 +25,16 @@ text = "Two projects carry six planted defects each: a number, a safety fault, a
 text_nl = "Twee projecten bevatten elk zes verborgen fouten: een getal, een veiligheidsfout, een naam-, indelings- of warmtefout, een EMC-fout en een ontbrekend document. Je hoort hoeveel en welke soort, nooit waar. Gebruik elk gereedschap dat het programma geeft."
 
 [[step]]
+id = "checks"
+title = "Design checks clean"
+title_nl = "Ontwerpcontroles schoon"
+text = "Start from a clean sheet: the ventilation unit you begin with reports no error and no warning, so every finding you file later is a planted defect and not something left over. This is the gate the self-check lists."
+text_nl = "Begin met een schoon blad: de ventilatie-unit waarmee je start meldt geen fout en geen waarschuwing, dus elke bevinding die je later indient is een verborgen fout en geen restant. Dit is de poort die de zelftoets noemt."
+expect = { gate = "checks" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
 id = "first"
 title = "Review the ventilation unit"
 title_nl = "Review de ventilatie-unit"
@@ -41,13 +51,3 @@ text = "The same again on the conveyor line: a different machine, a different se
 text_nl = "Hetzelfde nog eens op de transportlijn: een andere machine, een andere set fouten."
 expect = { review = { example = "conveyor-line", score = 83 } }
 manual = "findings are not a command; the engine reads the score from the review window"
-
-[[step]]
-id = "checks"
-title = "Design checks clean"
-title_nl = "Ontwerpcontroles schoon"
-text = "The project you started from must still report no error and no warning. This is the gate the self-check lists."
-text_nl = "Het project waarmee je begon moet nog steeds geen fout en geen waarschuwing melden. Dit is de poort die de zelftoets noemt."
-expect = { gate = "checks" }
-pause = true
-manual = "graded by the engine on the learner's own project"

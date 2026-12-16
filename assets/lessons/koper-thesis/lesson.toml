@@ -146,7 +146,7 @@ manual = "reading step: a written rationale is judged by a person, not by the en
 id = "handover"
 title = "Everything at once"
 title_nl = "Alles tegelijk"
-text = "The thesis is complete when the five gates are met together and the design review is passed. The Programme page shows the ones still open."
-text_nl = "Het afstudeerproject is klaar als de vijf poorten samen gehaald zijn en de ontwerpreview is gehaald. De Programmapagina toont de nog open poorten."
-expect = { all = [ { gate = "safety" }, { gate = "calcs" }, { gate = "cabinet" }, { gate = "heat" }, { gate = "checks" }, { review = { example = "ventilation-unit", score = 83 } } ] }
-manual = "graded by the engine on the learner's own project"
+text = "The thesis is complete when the five gates were met on your own project in the steps above and the design review is passed. Reviewing opens a different project, so the review comes last. The Programme page shows the gates still open."
+text_nl = "Het afstudeerproject is klaar als de vijf poorten op je eigen project gehaald zijn in de stappen hierboven en de ontwerpreview is gehaald. Reviewen opent een ander project, daarom komt de review als laatste. De Programmapagina toont de nog open poorten."
+expect = { review = { example = "ventilation-unit", score = 83 } }
+manual = "the gates were graded in the steps above; reviewing opens another project"
