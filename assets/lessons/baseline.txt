@@ -123,6 +123,11 @@ kop408-design-for-fault-finding ready done done done partial done n/a done done 
 kop408-documentation-that-survives-the-author ready done done done done done missing done done n/a
 kop408-retrofit ready done done done done done missing done done done
 kop408-spares-and-obsolescence ready done done done partial done missing done done n/a
+kop409-addons ready done done partial missing done missing done done done
+kop409-cogs-device-model ready done done partial partial done missing done done done
+kop409-custom-parts ready done done partial partial done missing done done done
+kop409-macros-as-products ready done done done partial done missing done done n/a
+kop409-script-a-generator ready done done done missing done missing done done done
 lead-capstone draft done missing n/a n/a n/a n/a done missing n/a
 lead-selfcheck draft done missing n/a n/a n/a n/a done missing n/a
 live-view early missing done partial partial partial missing done partial n/a

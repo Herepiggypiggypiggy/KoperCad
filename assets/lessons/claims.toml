@@ -163,3 +163,9 @@ tin213-numbering-schemes = ["crates/novo-app/src/app/lesson/claims_tin213_tests.
 tin213-wire-number-locks = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_locks_lesson_quotes_the_typed_number_the_refusal_and_the_fill"]
 tin213-renumber-safely = ["crates/novo-app/src/app/lesson/claims_tin213_tests.rs::the_renumber_lesson_quotes_the_page_scope_the_tags_and_the_terminals"]
 kop403-safety-meets-drive-sto = ["crates/novo-app/src/app/lesson/claims_kop403_tests.rs::a_high_level_drive_stop_without_two_channels_or_feedback_gets_the_findings_the_lesson_names"]
+
+kop409-cogs-device-model = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_cogs_lesson_quotes_the_shipped_cogs", "crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_cogs_lesson_edits_make_a_cog_that_fits_the_relay"]
+kop409-custom-parts = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_custom_parts_lesson_quotes_the_creator"]
+kop409-macros-as-products = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_macros_lesson_quotes_revisions_and_packs", "crates/novo-app/src/app/lesson/claims_kop409_tests.rs::a_placed_macro_fills_the_parameter_into_the_description"]
+kop409-addons = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_addons_lesson_manifest_packs_and_installs"]
+kop409-script-a-generator = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_generator_lesson_spec_builds_and_the_gate_speaks"]

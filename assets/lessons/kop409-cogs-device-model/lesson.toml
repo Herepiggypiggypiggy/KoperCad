@@ -1,0 +1,271 @@
+# KOP-409 Build your own tools, lesson 1 of 5. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): none. A cog is a simulation aid and the lesson says so; the file format is app behaviour,
+# backed by claims_kop409_tests.rs (the edits below are applied to the shipped texts and the result must load).
+# GAP (verified 2026-12-16): the Cogs window has no lesson anchors, so pressing Add examples or Use cannot be
+# clicked by the replay; those steps are `manual` and the walk uses Do it for me for them.
+format = 1
+id = "kop409-cogs-device-model"
+version = 1
+status = "ready"
+title = "Give a device its own behaviour with a cog"
+title_nl = "Geef een apparaat zijn eigen gedrag met een cog"
+summary = "Add the example cogs, read what a cog senses and does, change a copy of the on-delay cog to fit a relay of the conveyor line, assign it and run it live."
+summary_nl = "Voeg de voorbeeldcogs toe, lees wat een cog meet en doet, pas een kopie van de aanvertragings-cog aan op een relais van de transportband, wijs hem toe en laat hem live draaien."
+track = "koper"
+order = 10
+level = "advanced"
+minutes = 25
+topics = ["cogs", "simulation", "custom-behaviour", "koper"]
+needs = ["live-view"]
+next = ["kop409-custom-parts"]
+project = "@example:conveyor-line"
+page = "Protection, indication and signal out"
+
+[[step]]
+id = "intro"
+title = "A device the program cannot imitate"
+title_nl = "Een apparaat dat het programma niet kan nabootsen"
+text = """
+A relay with a delay, a monitor with a window, a controller with a fault output: the live view does not know them. A cog tells it how such a device behaves, in a small text file and a program. A cog is a simulation aid, never a safety function.
+"""
+text_nl = """
+Een relais met vertraging, een bewaker met een venster, een regelaar met een storingsuitgang: de live-weergave kent ze niet. Een cog vertelt hoe zo'n apparaat zich gedraagt, in een klein tekstbestand en een programma. Een cog is een simulatiehulpmiddel, nooit een veiligheidsfunctie.
+"""
+
+[[step]]
+id = "select"
+title = "Select the relay that will get the behaviour"
+title_nl = "Selecteer het relais dat het gedrag krijgt"
+text = """
+The sensor at the end of belt 1 switches the relay **-K13**. Select it: a cog is given to one device.
+"""
+text_nl = """
+De sensor aan het einde van band 1 schakelt het relais **-K13**. Selecteer het: een cog wordt aan één apparaat gegeven.
+"""
+how = [
+  "Click the small coil box of -K13 near the top left of the page.",
+]
+how_nl = [
+  "Klik op het kleine spoelvakje van -K13 linksboven op de pagina.",
+]
+point = { at = { device = "-K13" } }
+expect = { selected = "-K13" }
+solve = [ { select = "-K13" } ]
+
+[[step]]
+id = "open"
+title = "Open the Cogs window"
+title_nl = "Open het venster Cogs"
+text = """
+The Cogs window lists the cogs you have and what each running cog senses and does.
+"""
+text_nl = """
+Het venster Cogs toont de cogs die je hebt en wat elke draaiende cog meet en doet.
+"""
+how = [
+  "Open {ui:menu.Simulate} and pick Cogs: device behaviour, or press {key:view.command_palette} and type cogs.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate} en kies Cogs: device behaviour, of druk op {key:view.command_palette} en typ cogs.",
+]
+expect = { command = "sim.cogs" }
+solve = [ { command = "sim.cogs" } ]
+
+[[step]]
+id = "examples"
+title = "Add the example cogs"
+title_nl = "Voeg de voorbeeldcogs toe"
+text = """
+Press Add examples under Setup. The window says 5 example cogs added: a safety relay, a PNOZ X3P sample, a timed relay, a phase monitor and a changeover controller. They land in your own cogs folder.
+"""
+text_nl = """
+Druk onder Setup op Add examples. Het venster meldt 5 example cogs added: een veiligheidsrelais, een PNOZ X3P-voorbeeld, een tijdrelais, een fasebewaker en een omschakelregelaar. Ze komen in je eigen cogs-map.
+"""
+how = [
+  "Press Add examples. A second press adds nothing: it says 5 already there.",
+]
+how_nl = [
+  "Druk op Add examples. Een tweede keer drukken voegt niets toe: het meldt 5 already there.",
+]
+hints = [
+  "Under Setup, the three buttons are Import, Add examples and Open folder.",
+]
+hints_nl = [
+  "Onder Setup staan de drie knoppen Import, Add examples en Open folder.",
+]
+manual = "pressing a button of the Cogs window, which is not a lesson anchor; the step waits for Next"
+
+[[step]]
+id = "read-delay"
+title = "Find where the delay lives"
+title_nl = "Zoek waar de vertraging staat"
+text = """
+The on-delay-relay cog is two files: a .cog.toml and a program. The file binds terminals to bits. Which line sets the delay of three seconds?
+"""
+text_nl = """
+De cog on-delay-relay bestaat uit twee bestanden: een .cog.toml en een programma. Het bestand koppelt klemmen aan bits. Welke regel stelt de vertraging van drie seconden in?
+"""
+how = [
+  "Pick the answer that fits, then read why.",
+]
+how_nl = [
+  "Kies het antwoord dat past en lees waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "\"%IX0.0\" = { sense = \"powered\", terminals = [\"A1\", \"A2\"] }",
+  "delay = 3 under [behavior.params]",
+  "pairs = [[\"15\", \"18\"]] under [behavior.outputs]",
+]
+options_nl = [
+  "\"%IX0.0\" = { sense = \"powered\", terminals = [\"A1\", \"A2\"] }",
+  "delay = 3 onder [behavior.params]",
+  "pairs = [[\"15\", \"18\"]] onder [behavior.outputs]",
+]
+answer = 1
+why = "The params table sets variables of the program before it starts. The first line is an input (the coil is powered); the third is an output (which contacts switch)."
+why_nl = "De tabel params zet variabelen van het programma voordat het start. De eerste regel is een ingang (de spoel is bekrachtigd); de derde is een uitgang (welke contacten schakelen)."
+
+[[step]]
+id = "mismatch"
+title = "What must change for -K13?"
+title_nl = "Wat moet er veranderen voor -K13?"
+text = """
+The on-delay cog switches the changeover 15-18 and 15-16. The relay -K13 has contacts 11-12 and 23-24 and a coil A1-A2. What do you change to make it fit?
+"""
+text_nl = """
+De cog on-delay-relay schakelt de wisselaar 15-18 en 15-16. Het relais -K13 heeft contacten 11-12 en 23-24 en een spoel A1-A2. Wat verander je om hem te laten passen?
+"""
+how = [
+  "Pick the answer that fits, then read why.",
+]
+how_nl = [
+  "Kies het antwoord dat past en lees waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Nothing: a cog fits any relay",
+  "The contact pair it switches: 23-24 instead of 15-18",
+  "The coil terminals: A1 and A2 must become 11 and 12",
+]
+options_nl = [
+  "Niets: een cog past op elk relais",
+  "Het contactpaar dat hij schakelt: 23-24 in plaats van 15-18",
+  "De spoelklemmen: A1 en A2 moeten 11 en 12 worden",
+]
+answer = 1
+why = "The coil is A1-A2 on both, so the input stays. Only the pair the output closes has to name a contact the device really has. A cog naming a terminal the device lacks is reported in the window."
+why_nl = "De spoel is op beide A1-A2, dus de ingang blijft. Alleen het paar dat de uitgang sluit moet een contact noemen dat het apparaat echt heeft. Een cog die een klem noemt die het apparaat mist wordt in het venster gemeld."
+
+[[step]]
+id = "edit-toml"
+title = "Copy the cog and edit its description"
+title_nl = "Kopieer de cog en pas zijn beschrijving aan"
+text = """
+Press Open folder in the Cogs window, copy **on-delay-relay.cog.toml** to **slow-pickup.cog.toml** and open the copy in a text editor. Make the four edits and save.
+"""
+text_nl = """
+Druk in het venster Cogs op Open folder, kopieer **on-delay-relay.cog.toml** naar **slow-pickup.cog.toml** en open de kopie in een teksteditor. Maak de vier wijzigingen en bewaar.
+"""
+how = [
+  "Change program = \"on-delay-relay.st\" to program = \"slow-pickup.st\".",
+  "Change pairs = [[\"15\", \"18\"]] to pairs = [[\"23\", \"24\"]].",
+  "Delete the whole line that starts with \"%QX0.1\".",
+  "Change delay = 3 to delay = 2.",
+]
+how_nl = [
+  "Verander program = \"on-delay-relay.st\" in program = \"slow-pickup.st\".",
+  "Verander pairs = [[\"15\", \"18\"]] in pairs = [[\"23\", \"24\"]].",
+  "Verwijder de hele regel die begint met \"%QX0.1\".",
+  "Verander delay = 3 in delay = 2.",
+]
+hints = [
+  "Any plain text editor works. Keep the quotes and brackets as they are.",
+]
+hints_nl = [
+  "Elke gewone teksteditor werkt. Laat de aanhalingstekens en haken staan.",
+]
+manual = "editing a file in a text editor outside the program"
+
+[[step]]
+id = "edit-st"
+title = "Copy and edit the program"
+title_nl = "Kopieer en pas het programma aan"
+text = """
+Copy **on-delay-relay.st** to **slow-pickup.st**. The program may only use the bits the .cog.toml binds, so remove the second output: two lines. Save.
+"""
+text_nl = """
+Kopieer **on-delay-relay.st** naar **slow-pickup.st**. Het programma mag alleen de bits gebruiken die het .cog.toml koppelt, dus verwijder de tweede uitgang: twee regels. Bewaar.
+"""
+how = [
+  "Delete the line released AT %QX0.1 : BOOL;",
+  "Delete the line released := NOT timer.Q;",
+]
+how_nl = [
+  "Verwijder de regel released AT %QX0.1 : BOOL;",
+  "Verwijder de regel released := NOT timer.Q;",
+]
+hints = [
+  "The program may only use the bits the .cog.toml binds, so the second output has to go from both files.",
+]
+hints_nl = [
+  "Het programma mag alleen de bits gebruiken die het .cog.toml koppelt, dus de tweede uitgang moet uit beide bestanden.",
+]
+manual = "editing a file in a text editor outside the program"
+
+[[step]]
+id = "use"
+title = "Give -K13 the new cog"
+title_nl = "Geef -K13 de nieuwe cog"
+text = """
+Back in the Cogs window the new cog is listed after the examples. With -K13 still selected, press Use beside **slow-pickup**. The device line then reads -K13: Cog: slow-pickup, and the project keeps its own copy so it runs on another computer.
+"""
+text_nl = """
+Terug in het venster Cogs staat de nieuwe cog na de voorbeelden. Druk bij geselecteerd -K13 op Use naast **slow-pickup**. De apparaatregel luidt dan -K13: Cog: slow-pickup, en het project bewaart een eigen kopie zodat het op een andere computer draait.
+"""
+how = [
+  "If the list does not show slow-pickup, close and open the Cogs window again.",
+  "Press Use beside slow-pickup.",
+]
+how_nl = [
+  "Toont de lijst slow-pickup niet, sluit dan het venster Cogs en open het opnieuw.",
+  "Druk op Use naast slow-pickup.",
+]
+expect = { field = { device = "-K13", name = "sim.cog", equals = "slow-pickup.cog.toml" } }
+manual = "pressing Use in the Cogs window and a cog file made outside the program; the replay has neither"
+
+[[step]]
+id = "live"
+title = "Run it live"
+title_nl = "Laat hem live draaien"
+text = """
+Start the live view. The Result part of the Cogs window now shows -K13 Cog: slow-pickup with in %IX0.0 (the coil) and out %QX0.0 (the contact). The program runs once per frame, so the output lags the coil by the delay you set.
+"""
+text_nl = """
+Start de live-weergave. Het deel Result van het venster Cogs toont nu -K13 Cog: slow-pickup met in %IX0.0 (de spoel) en out %QX0.0 (het contact). Het programma draait één keer per beeld, dus de uitgang loopt de spoel achterna met de vertraging die je instelde.
+"""
+how = [
+  "Press {key:sim.live}, or press Run live in the Cogs window.",
+]
+how_nl = [
+  "Druk op {key:sim.live}, of druk op Run live in het venster Cogs.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Give a device behaviour the live view does not know: add the example cogs, read a cog's inputs, outputs and parameters, copy one, change the terminals and the program to fit a real relay, assign it to one device and watch it run. The project carries its copy of the cog.
+"""
+text_nl = """
+Geef een apparaat gedrag dat de live-weergave niet kent: voeg de voorbeeldcogs toe, lees de ingangen, uitgangen en parameters van een cog, kopieer er een, pas de klemmen en het programma aan op een echt relais, wijs hem aan één apparaat toe en kijk hoe hij draait. Het project draagt zijn kopie van de cog.
+"""

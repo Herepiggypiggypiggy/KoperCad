@@ -257,3 +257,11 @@ title_nl = "Normen en nummering"
 summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
 summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
 lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
+
+[[path]]
+id = "kop-409"
+title = "KOP-409 Build your own tools"
+title_nl = "KOP-409 Bouw je eigen gereedschap"
+summary = "Give a device its own behaviour with a cog, make a device the library lacks, turn a circuit into a macro others can place, package a tool as an add-on and generate a drawing from data behind a gate."
+summary_nl = "Geef een apparaat eigen gedrag met een cog, maak een apparaat dat de bibliotheek mist, maak van een schakeling een macro die anderen plaatsen, verpak een gereedschap als add-on en genereer een tekening uit gegevens achter een poort."
+lessons = ["kop409-cogs-device-model", "kop409-custom-parts", "kop409-macros-as-products", "kop409-addons", "kop409-script-a-generator"]

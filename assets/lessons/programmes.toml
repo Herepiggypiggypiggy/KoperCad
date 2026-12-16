@@ -385,6 +385,7 @@ path = "kop-408"
 code = "KOP-409"
 title = "Build your own tools"
 title_nl = "Bouw je eigen gereedschap"
+path = "kop-409"
 
 [[programme.course]]
 code = "KOP-410"
