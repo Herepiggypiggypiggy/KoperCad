@@ -11,6 +11,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `dock.select`: {ui:dock.select} shows **Select**

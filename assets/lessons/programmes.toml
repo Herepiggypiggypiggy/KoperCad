@@ -78,6 +78,7 @@ requires = "lead"
 
 [[programme.course]]
 code = "TIN-201"
+path = "tin-201"
 title = "Elegant design I"
 title_nl = "Elegant ontwerpen I"
 
@@ -148,6 +149,7 @@ title_nl = "Documentatie als vak"
 [[programme.course]]
 code = "TIN-213"
 lane = 2
+path = "tin-213"
 title = "Standards and numbering"
 title_nl = "Normen en nummering"
 
@@ -169,6 +171,8 @@ entry_nl = "Tin afgerond."
 exit = "The capstone and the self-check, with one chosen specialism."
 exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
 requires = "tin"
+capstone = "alu-capstone"
+selfcheck = ["alu-selfcheck-hoist", "alu-selfcheck-faults"]
 
 [[programme.course]]
 code = "ALU-301"
