@@ -141,14 +141,14 @@ Een echt relais reset je met de hand als de motor is afgekoeld, en je zoekt eers
 """
 how = [
   "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it. The card Defects opens.",
-  "Press Repair under **In the plant now**. If you cannot see it, press the card's expand button at the top right first.",
+  "Under **In the plant now**, open the drop-down list and pick **-F2** (listed as =A1+CAB-F2), then press the repair button just below it. If you cannot see them, press the card's float button at the top right first.",
 ]
 how_nl = [
   "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}. De kaart Defects opent.",
-  "Druk op Repair onder **In the plant now**. Zie je het niet, druk dan eerst op de knop om uit te vouwen rechtsboven op de kaart.",
+  "Open onder **In the plant now** de uitklaplijst en kies **-F2** (in de lijst als =A1+CAB-F2), druk dan op de herstelknop er vlak onder. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
 ]
-hints = ["The card lists every fault that is in the circuit right now, each with a Repair button."]
-hints_nl = ["De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair."]
+hints = ["The relay that tripped is -F2: choose that one."]
+hints_nl = ["Het relais dat uitviel is -F2: kies die."]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 

@@ -61,4 +61,5 @@ click_sheet 160 136
 key Escape
 wait 20
 shot 06-second-contact
+expect "What you can do now"
 check_layout

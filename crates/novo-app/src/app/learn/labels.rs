@@ -202,6 +202,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("review.copy", "Copy findings"),
     ("issues.restore", "Restore"),
     ("macro.place", "Place macro"),
+    ("macro.save_confirm", "Save macro"),
     ("macros.window", "Macros"),
     ("standards.iec60204", "IEC 60204-1 tick"),
     ("standards.nfpa79", "NFPA 79 tick"),

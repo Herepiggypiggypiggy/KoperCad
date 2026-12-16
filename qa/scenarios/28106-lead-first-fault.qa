@@ -1,5 +1,6 @@
 @title Lesson walk: first-fault
 @area Learn
+@sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 fresh
 wait 30
@@ -33,6 +34,9 @@ shot 06-held
 mouse_up 1129 553
 wait 5
 click_text "At the top of the coil"
+wait 10
+shot 06b-answered
+click_text "Next"
 wait 20
 shot 07-find
 check_layout
@@ -49,14 +53,21 @@ click_text "Defects and walk-throughs"
 wait 20
 shot 10-defects
 check_layout
-click 1351 556
+click 1351 594
 wait 20
-shot 10b-scrolled
-click_text "Repair"
+shot 10a-floated
+click 889 351
+wait 10
+shot 10b-list
+click 849 517
+wait 10
+shot 10c-chosen
+click_text "Repair this device"
 wait 20
 shot 11-repaired
 check_layout
 click_sheet 40 136
 wait 20
 shot 12-verified
+expect "What you can do now"
 check_layout

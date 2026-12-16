@@ -38,4 +38,5 @@ check_layout
 click_sheet 40 104
 wait 20
 shot 08-done
+expect "What you can do now"
 check_layout

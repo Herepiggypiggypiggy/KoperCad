@@ -19,6 +19,9 @@ alu-321-metering early done done partial done done missing done partial n/a
 alu-321-plate-to-kwh early done done done done done missing done partial done
 alu-321-power-factor early done done done done done missing done partial done
 alu-321-standby early done done partial done done n/a done partial done
+alu-capstone ready done partial missing done done missing done done n/a
+alu-selfcheck-faults ready done partial missing done done n/a done done n/a
+alu-selfcheck-hoist ready done partial n/a n/a n/a n/a done done n/a
 autopilot-wires early done done partial partial partial missing done partial missing
 bench-output early done done done done done missing done partial n/a
 blocks-and-macros early missing done missing partial partial done done partial n/a
@@ -119,6 +122,14 @@ tags-and-pages early done done partial partial partial missing done partial miss
 terminal-strips early missing done partial done done done done partial missing
 terminals-in-depth early missing partial done done done missing done partial n/a
 time-savers early missing done missing partial partial done done partial n/a
+tin201-clean-schematic ready done done partial done done missing done done n/a
+tin201-naming-and-tags ready done done partial partial done missing done done n/a
+tin201-page-structure ready done done done done done done done done n/a
+tin201-reuse-macros ready done done partial partial done done done done n/a
+tin201-review-your-own ready done done partial partial done missing done done n/a
+tin213-numbering-schemes early done done partial partial done done done partial n/a
+tin213-renumber-safely early done done done partial done done done partial n/a
+tin213-wire-number-locks early done done partial done done done done partial n/a
 view-3d ready missing partial partial done done n/a done done done
 wire-it early done done done done done missing done partial missing
 wire-list-and-bom early missing partial missing partial partial missing done partial n/a

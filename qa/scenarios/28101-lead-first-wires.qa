@@ -96,4 +96,5 @@ shot 08-compare
 check_layout
 wait 25
 shot end
+expect "Which suits your hand?"
 check_layout
