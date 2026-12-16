@@ -51,7 +51,7 @@ summary = "After the first hour: a fault is hidden in the live circuit. Try it, 
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
 
-# ALU-302 Machine safety III. Drafts (two-hand, enabling-mode, muting) join when the library parts exist.
+# ALU-302 Machine safety III. Lessons that need norms we do not hold are on handoff/lesson-lanes-pending.md.
 [[path]]
 id = "alu-302"
 title = "Machine safety III: devices and circuits"
