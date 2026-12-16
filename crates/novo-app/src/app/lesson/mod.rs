@@ -3,7 +3,10 @@
 //! Find the lessons in the app under Help, Learn.
 
 mod claims_alu323_tests;
+mod claims_alu_tests;
 mod claims_bench_tests;
+mod claims_kop407_tests;
+mod claims_kop408_tests;
 mod claims_tests;
 #[cfg(test)]
 mod placing_parts_walk_tests;

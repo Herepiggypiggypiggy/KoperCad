@@ -86,12 +86,14 @@ code = "TIN-202"
 lane = 1
 title = "Cabinet and panel building"
 title_nl = "Kast en paneel bouwen"
+path = "tin-202"
 
 [[programme.course]]
 code = "TIN-203"
 lane = 1
 title = "The workshop"
 title_nl = "De werkplaats"
+path = "tin-203"
 
 [[programme.course]]
 code = "TIN-204"
@@ -167,6 +169,8 @@ entry_nl = "Tin afgerond."
 exit = "The capstone and the self-check, with one chosen specialism."
 exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
 requires = "tin"
+capstone = "alu-capstone"
+selfcheck = ["alu-selfcheck-hoist", "alu-selfcheck-faults"]
 
 [[programme.course]]
 code = "ALU-301"
@@ -235,6 +239,7 @@ code = "ALU-312"
 lane = 2
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
+path = "alu-312"
 
 [[programme.course]]
 code = "ALU-313"
@@ -260,6 +265,7 @@ title_nl = "Uitwisseling"
 
 [[programme.course]]
 code = "ALU-318"
+path = "alu-318"
 title = "Hazardous areas"
 title_nl = "Explosiegevaarlijke gebieden"
 
@@ -273,10 +279,12 @@ code = "ALU-320"
 lane = 1
 title = "Panel building II"
 title_nl = "Kast bouwen II"
+path = "alu-320"
 
 [[programme.course]]
 code = "ALU-321"
 lane = 1
+path = "alu-321"
 title = "Energy efficiency II"
 title_nl = "Energie-efficiëntie II"
 
@@ -310,6 +318,7 @@ requires = "aluminium"
 code = "KOP-401"
 title = "Design review"
 title_nl = "Ontwerpreview"
+path = "kop-401"
 
 [[programme.course]]
 code = "KOP-402"
@@ -327,6 +336,7 @@ code = "KOP-404"
 lane = 1
 title = "Whole-site design under constraints"
 title_nl = "Ontwerp van een hele fabriek onder randvoorwaarden"
+path = "kop-404"
 
 [[programme.course]]
 code = "KOP-405"
@@ -345,11 +355,13 @@ code = "KOP-407"
 lane = 2
 title = "Standards judgement"
 title_nl = "Normen beoordelen"
+path = "kop-407"
 
 [[programme.course]]
 code = "KOP-408"
 title = "Lifecycle and maintainability"
 title_nl = "Levensduur en onderhoudbaarheid"
+path = "kop-408"
 
 [[programme.course]]
 code = "KOP-409"

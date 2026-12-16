@@ -1,0 +1,136 @@
+# KOP-404 lesson 3 of 5. Base: the Site cabinet example. The learner states a diversity factor at the
+# supply, reads the effect on the single-line diagram and reads cable metres as the part of the cost
+# the split changes. GAP: no cost total in the program (the Bill of materials has no price column) and
+# no check that reads a project number, so the factor step is a reading step with Next. No statement here comes
+# from a standard text (rule W37): the factor is the learner's own decision, not a value from a norm.
+format = 1
+id = "kop404-supply-and-space-limits"
+version = 1
+status = "early"
+title = "Test the split against supply, space and cost"
+title_nl = "Toets de verdeling aan voeding, ruimte en kosten"
+summary = "State how many motors run together as a diversity factor, see its effect on the supply figure, and read the cable metres the split costs."
+summary_nl = "Leg vast hoeveel motoren samen draaien als gelijktijdigheidsfactor, zie het effect op het voedingsgetal en lees de kabelmeters die de verdeling kost."
+track = "koper"
+order = 30
+level = "advanced"
+minutes = 12
+topics = ["site", "supply", "diversity", "cost", "single-line"]
+needs = ["kop404-decompose-into-cabinets"]
+next = ["kop404-cables-between-locations"]
+project = "@example:site-plant"
+
+[[step]]
+id = "recap"
+title = "Three limits to meet"
+title_nl = "Drie grenzen om te halen"
+text = """
+The split must meet the supply (a main switch of 250 A), the space (seven plates of the same size) and the cost. This lesson tests the first and the last, and the space is what you check against when you defend the split.
+"""
+text_nl = """
+De verdeling moet de voeding halen (een hoofdschakelaar van 250 A), de ruimte (zeven platen van dezelfde maat) en de kosten. Deze les toetst de eerste en de laatste; de ruimte gebruik je als je de verdeling verdedigt.
+"""
+
+[[step]]
+id = "decide"
+title = "What do you do with 550 A?"
+title_nl = "Wat doe je met 550 A?"
+text = """
+The sum of all motors is 550.2 A with no diversity, and the main switch is 250 A. What is the engineer's next move?
+"""
+text_nl = """
+De som van alle motoren is 550.2 A zonder gelijktijdigheid en de hoofdschakelaar is 250 A. Wat is de volgende zet van de ontwerper?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Fit a bigger switch and cable at once", "State how many motors run together as a diversity factor and see whether 250 A then holds", "Delete motors until the sum fits"]
+options_nl = ["Meteen een grotere schakelaar en kabel plaatsen", "Vastleggen hoeveel motoren samen draaien als gelijktijdigheidsfactor en zien of 250 A dan volstaat", "Motoren schrappen tot de som past"]
+answer = 1
+why = "A bigger switch costs money in every cabinet's feed and may not be needed. The honest first move is to state how the plant really runs. A process site rarely starts everything at once, but the factor is your claim about this plant and you must be able to defend it."
+why_nl = "Een grotere schakelaar kost geld in de voeding van elke kast en is misschien niet nodig. De eerlijke eerste zet is vastleggen hoe de installatie echt draait. Een procesinstallatie start zelden alles tegelijk, maar de factor is jouw bewering over deze installatie en je moet hem kunnen verdedigen."
+
+[[step]]
+id = "inputs"
+title = "Open the electrical inputs"
+title_nl = "Open de elektrische gegevens"
+text = """
+The diversity factor at the supply lives with the other numbers the project states. Open the Electrical inputs window and find Diversity factor at the supply, near the end of the list.
+"""
+text_nl = """
+De gelijktijdigheidsfactor bij de voeding hoort bij de andere getallen die het project vastlegt. Open het venster Electrical inputs en zoek Diversity factor at the supply, bijna aan het einde van de lijst.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.",
+  "Scroll down to Diversity factor at the supply.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.",
+  "Scrol omlaag naar Diversity factor at the supply.",
+]
+point = { ui = "cmd.check.electrical_inputs" }
+expect = { command = "check.electrical_inputs" }
+solve = [ { command = "check.electrical_inputs" } ]
+
+[[step]]
+id = "factor"
+title = "State your factor"
+title_nl = "Leg je factor vast"
+text = """
+Click the box of Diversity factor at the supply, under Distribution. Type 0.4, press Enter, then press Next. You claim that at most 4 of every 10 amperes of connected motor run together. It is your claim, so note who agreed to it.
+"""
+text_nl = """
+Klik op het vak van Diversity factor at the supply, onder Distribution. Typ 0.4, druk op Enter en daarna op Next. Je beweert dat hooguit 4 van elke 10 ampère aangesloten motor samen draait. Het is jouw bewering, dus noteer wie ermee akkoord ging.
+"""
+
+[[step]]
+id = "single-line"
+title = "Open the single-line diagram again"
+title_nl = "Lees het voedingsgetal opnieuw"
+text = """
+Open the single-line diagram. The top box now shows the sum times your factor, Ib 220.08 A ×0.4, under the 250 A of the main switch. The headroom is about 30 A, and it is only as good as the factor.
+"""
+text_nl = """
+Open het enkelpolig schema. Het bovenste vak toont nu de som maal jouw factor, Ib 220.08 A ×0.4, onder de 250 A van de hoofdschakelaar. De marge is ongeveer 30 A en is alleen zo goed als de factor.
+"""
+how = [
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
+]
+point = { ui = "cmd.report.singleline" }
+expect = { command = "report.singleline" }
+solve = [ { command = "report.singleline" } ]
+
+[[step]]
+id = "copper"
+title = "Open the Bill of materials"
+title_nl = "Lees de kosten die de verdeling verandert"
+text = """
+KoperCAD adds up no prices. What the split does change is the motor cable, read from the Bill of materials: 36 cables, 1368 m. Moving a cabinet toward its motors shortens it, and every metre saved is cost you can show.
+"""
+text_nl = """
+KoperCAD telt geen prijzen op. Wat de verdeling wel verandert is de motorkabel, af te lezen uit de stuklijst: 36 kabels, 1368 m. Een kast dichter bij zijn motoren zetten maakt dit korter en elke bespaarde meter is een kostenpost die je kunt tonen.
+"""
+how = [
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.bom}.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.bom}.",
+]
+point = { ui = "cmd.report.bom" }
+expect = { command = "report.bom" }
+solve = [ { command = "report.bom" } ]
+
+[[step]]
+id = "done"
+title = "Limits you can defend"
+title_nl = "Grenzen die je kunt verdedigen"
+text = """
+You can now show the supply case, a stated factor with its headroom, and the cost case, metres of cable per split. Next: the cables that tie the cabinets together.
+"""
+text_nl = """
+Je kunt nu de voedingscase laten zien, een vastgelegde factor met zijn marge, en de kostencase, kabelmeters per verdeling. Hierna: de kabels die de kasten aan elkaar knopen.
+"""

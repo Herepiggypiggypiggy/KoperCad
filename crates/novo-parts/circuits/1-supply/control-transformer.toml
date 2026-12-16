@@ -3,7 +3,8 @@ name = "Control transformer 400 V to 48 V"
 chapter = "supply"
 description = "Single-phase control transformer fed from two phases through fuses, with a breaker on the secondary side"
 tags = ["transformer", "control supply", "48 V", "24 V", "230 V", "fuse", "secondary"]
-notes = """You connect: two phases above the fuses, secondary line below F2, secondary 0 V from T1. Wiring example, not validated."""
+notes = """You connect: two phases above the fuses, the secondary line below F2 and the secondary 0 V from T1. \
+Set the primary and secondary voltage and the power in the parameters; the descriptions follow."""
 
 parameter = [
   { name = "power", default = 250, description = "Transformer power in VA" },

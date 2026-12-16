@@ -779,15 +779,7 @@ page = "4"
 id = "s397"
 symbol = "iec/contacts/no"
 at = [ 370.0, 48.0,]
-tag = "=CRN+CAB-K11"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s398"
-symbol = "iec/contacts/no"
-at = [ 386.0, 48.0,]
-tag = "=CRN+CAB-K12"
+tag = "=CRN+CAB-U11"
 
 [[element]]
 kind = "symbol"
@@ -815,12 +807,6 @@ kind = "junction"
 page = "4"
 id = "j395"
 at = [ 370.0, 40.0,]
-
-[[element]]
-kind = "junction"
-page = "4"
-id = "j401"
-at = [ 370.0, 72.0,]
 
 [[element]]
 kind = "symbol"

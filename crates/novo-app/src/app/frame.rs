@@ -484,6 +484,11 @@ impl NovoApp {
             self.run_key_command(&ctx, command);
         }
         self.enforce_read_only();
+        // Controls of windows and panels that note their place from the
+        // context (the cabinet's cards, Safety, Parts, Wiring...).
+        for a in cabinet::bar::take_noted(&ctx) {
+            self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
+        }
         self.learn_end_frame();
     }
 
