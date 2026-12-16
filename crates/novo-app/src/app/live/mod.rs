@@ -2225,8 +2225,17 @@ impl NovoApp {
         self.defects_card(ctx, canvas);
     }
 
+    /// A click on a badge works the device and also selects it, as a click on the device does
+    /// (AC-17: selecting devices in the live view is allowed).
+    fn live_select(&mut self, symbol: SymbolId) {
+        if let Some(view) = self.canvas.schematic() {
+            view.select_ids(&[novo_core::AnyId::Symbol(symbol)]);
+        }
+    }
+
     /// A click on a coil or output badge: the coil is switched by hand.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
+        self.live_select(coil);
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
@@ -2239,6 +2248,7 @@ impl NovoApp {
     pub(super) fn live_pole_pressed(&mut self, symbol: SymbolId, group: usize) {
         if self.wb.live.held.is_none() {
             self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
+            self.live_select(symbol);
         }
         if let Some(doc) = self.backend.document() {
             self.wb.live.press(doc.project(), symbol, group);
@@ -2248,6 +2258,7 @@ impl NovoApp {
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
+        self.live_select(symbol);
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         if together {
             if let Some(doc) = self.backend.document() {
@@ -2276,6 +2287,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod select;
 
     #[test]
     fn the_status_line_names_only_what_the_page_has() {
