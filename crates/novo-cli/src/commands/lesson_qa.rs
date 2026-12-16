@@ -206,6 +206,25 @@ fn op_lines(
             );
             st.armed = false;
         }
+        // A push button of the Live card is held for real: the row of the device in the card, a
+        // pause long enough for the circuit to settle, then let go. The Defects card of a fault
+        // lesson is closed first: on a small window it squeezes the Live card's buttons off the
+        // screen (the walk closes it as a person short of room would).
+        SolveOp::LivePole(l) => {
+            let _ = writeln!(
+                out,
+                "try click_text \"Close\" row=\"Defects and walk-throughs\"\nwait 6\nhold_text \"Hold to press\" row={}\nwait 10\nrelease\nwait 12",
+                l.live_pole.device
+            );
+        }
+        // The page entry of that name in the page list, as a person clicks it.
+        SolveOp::Page(p) => {
+            let _ = writeln!(
+                out,
+                "try click_text \"Go to page\" has={}\nwait 8",
+                quote(&p.page)
+            );
+        }
         other => return Err(op_name(other).to_owned()),
     }
     Ok(())
@@ -214,11 +233,10 @@ fn op_lines(
 fn op_name(op: &SolveOp) -> &'static str {
     match op {
         SolveOp::Tee(_) => "a tee onto a wire",
-        SolveOp::Page(_) => "a jump to a page",
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::LiveCoil(_) => "a click on a live badge",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::Rename(_) => "a rename",
         SolveOp::ListRow(_) => "a click on a list row",
@@ -439,6 +457,23 @@ mod tests {
             w.text
         );
         assert!(w.gaps.is_empty(), "{:?}", w.gaps);
+    }
+
+    #[test]
+    fn a_live_push_button_is_held_for_real_on_its_own_row() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Press\"\ntext = \"x\"\nhow = [\"Hold it.\"]\nexpect = { coil_on = \"-K1\" }\nsolve = [ { page = \"Control circuit\" }, { live_pole = { device = \"-S1\" } } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
+        for line in [
+            "click_text \"Go to page\" has=\"Control circuit\"",
+            "hold_text \"Hold to press\" row=-S1",
+            "release",
+        ] {
+            assert!(w.text.contains(line), "{line}: {}", w.text);
+        }
+        assert!(!w.text.contains("click_text \"Do it for me\""));
     }
 
     #[test]

@@ -146,7 +146,7 @@ options_nl = [
 ]
 answer = 3
 why = "Yes: the fuses -F1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "Ja: de zekeringen -F1 is waar de fout zit. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why_nl = "Ja: de fout zit bij de zekeringen -F1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -185,7 +185,7 @@ text = """
 **Goal:** press start once more. With the phase back, all three motor terminals **U1**, **V1** and **W1** carry voltage.
 """
 text_nl = """
-**Doel:** druk nog eens op start. Met de fase terug voeren alle drie motorklemmen **U1**, **V1** en **W1** spanning.
+**Doel:** druk nog eens op start. Met de fase terug voeren alle drie de motorklemmen **U1**, **V1** en **W1** spanning.
 """
 how = [
   "Open the Control circuit page.",

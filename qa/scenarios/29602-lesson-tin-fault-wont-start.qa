@@ -62,9 +62,15 @@ check_layout
 note step 7 verify
 expect "Prove the repair"
 shot 07-verify-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+try click_text "Go to page" has="Control circuit"
+wait 8
+try click_text "Close" row="Defects and walk-throughs"
+wait 6
+hold_text "Hold to press" row=-S1
+wait 10
+release
+wait 12
+wait 12
 shot 07-verify-after
 check_layout
 note step 8 report-back

@@ -15,6 +15,7 @@ topics = ["revision", "compare", "changes"]
 needs = []
 next = ["tin-doc-change-report"]
 project = "@example"
+finished = "finished.json"
 page = "Main circuit"
 
 [[step]]

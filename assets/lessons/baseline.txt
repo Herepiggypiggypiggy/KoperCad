@@ -74,11 +74,11 @@ tags-and-pages early done done partial partial partial missing done partial miss
 terminal-strips early missing done partial done done done done partial missing
 terminals-in-depth early missing partial done done done missing done partial n/a
 time-savers early missing done missing partial partial done done partial n/a
-tin-doc-change-report early done done done done done missing done partial n/a
+tin-doc-change-report early done done done done done done done partial n/a
 tin-doc-handover-set early done partial partial done done n/a done partial n/a
 tin-doc-report-pages early done done done done done missing done partial n/a
 tin-doc-review-notes early done done done done done missing done partial n/a
-tin-doc-revisions early done done done done done missing done partial n/a
+tin-doc-revisions early done done done done done done done partial n/a
 tin-fault-inject early done done partial done done missing done partial n/a
 tin-fault-lost-phase early done done done done done n/a done partial n/a
 tin-fault-potentials early done done done done done n/a done partial n/a

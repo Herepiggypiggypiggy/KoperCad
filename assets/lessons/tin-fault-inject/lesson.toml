@@ -164,7 +164,7 @@ solve = [ { repair = "*" } ]
 [[step]]
 id = "inject-contact"
 title = "Burn the holding contact"
-title_nl = "Brand het houdcontact door"
+title_nl = "Laat het houdcontact doorbranden"
 text = """
 **Goal:** inject the second fault: the holding contact of **-K1** (pin 13) stays open.
 """
@@ -222,7 +222,7 @@ options_nl = [
 ]
 answer = 0
 why = "The holding contact is what keeps the coil fed after the button springs back. Without it the starter works only while start is held."
-why_nl = "Het houdcontact houdt de spoel gevoed nadat de knop terugveert. Zonder werkt de starter alleen zolang start wordt ingedrukt."
+why_nl = "Het houdcontact houdt de spoel gevoed nadat de knop terugveert. Zonder houdcontact werkt de starter alleen zolang start wordt ingedrukt."
 
 [[step]]
 id = "repair-contact"

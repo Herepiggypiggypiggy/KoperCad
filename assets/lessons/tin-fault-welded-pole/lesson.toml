@@ -8,7 +8,7 @@ kind = "challenge"
 title = "Fault: a motor terminal is live at rest"
 title_nl = "Fout: een motorklem staat in rust onder spanning"
 explain = "One main contact of **-K1** (pin **3**) had welded closed, for instance after switching a fault current. The coil and the control circuit were healthy, and the motor stayed connected to one phase after stop. The fault shows only on the motor side, which is why a check of the stopped motor means measuring the terminals, not looking at the coil."
-explain_nl = "Een hoofdcontact van **-K1** (pen **3**) was vastgelast, bijvoorbeeld na het schakelen van een foutstroom. De spoel en de besturing waren gezond en de motor bleef na stop op een fase aangesloten. De fout is alleen aan de motorkant te zien, daarom betekent een controle van de gestopte motor de klemmen meten en niet naar de spoel kijken."
+explain_nl = "Een hoofdcontact van **-K1** (pen **3**) was vastgelast, bijvoorbeeld na het schakelen van een foutstroom. De spoel en de besturing waren gezond en de motor bleef na stop op een fase aangesloten. De fout is alleen aan de motorkant te zien, daarom meet je bij een controle van de gestopte motor de klemmen en kijk je niet naar de spoel."
 summary = "The pump stands still, yet a motor terminal has voltage. Find the device, repair it and prove all three terminals go dead after stop."
 summary_nl = "De pomp staat stil, maar een motorklem heeft spanning. Zoek het apparaat, herstel het en bewijs dat alle drie de klemmen na stop dood zijn."
 track = "fault-finding"
@@ -147,7 +147,7 @@ options_nl = [
 ]
 answer = 2
 why = "Yes: the contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "Ja: de contactor -K1 is waar de fout zit. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why_nl = "Ja: de fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
