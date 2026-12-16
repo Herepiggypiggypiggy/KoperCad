@@ -1,0 +1,231 @@
+format = 1
+id = "first-wont-stop"
+version = 1
+status = "ready"
+title = "Your third fault: the motor will not stop"
+title_nl = "Je derde storing: de motor stopt niet"
+summary = "Press stop and nothing happens. Work out why a stop button can fail to stop, find the button and repair it."
+summary_nl = "Je drukt op stop en er gebeurt niets. Bepaal waarom een stopknop kan falen, zoek de knop en herstel hem."
+track = "start"
+order = 19
+level = "beginner"
+minutes = 8
+topics = ["simulation", "live", "troubleshooting", "lead"]
+needs = ["first-wont-hold"]
+next = ["first-welded"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This time the motor will not stop. Same method: try it, decide what kind of fault fits, find the device, repair, prove. Begin with the live view.
+"""
+text_nl = """
+Deze keer stopt de motor niet. Dezelfde methode: proberen, bepalen welk soort storing past, het apparaat zoeken, herstellen en bewijzen. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+hints = [
+  "Press the key shown in the How list, with the pointer over the drawing.",
+]
+hints_nl = [
+  "Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "I press stop and the pump keeps running." Something in the circuit is broken. You are not told what.
+"""
+text_nl = """
+Een bediener zegt: "Ik druk op stop en de pomp blijft draaien." Er is iets stuk in het circuit. Je hoort niet wat.
+"""
+plant = [ { defect = "contact_welded", device = "-S0", pin = "11" } ]
+pause = true
+
+[[step]]
+id = "start"
+title = "Start it"
+title_nl = "Start hem"
+text = """
+First run the pump, the way the operator did. Hold start, then let go: the starter holds itself in.
+"""
+text_nl = """
+Laat eerst de pomp draaien zoals de bediener deed. Houd start ingedrukt en laat los: de starter houdt zichzelf vast.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** turns green. Now let go of the mouse button.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** wordt groen. Laat nu de muisknop los.",
+]
+hints = [
+  "The start button is on the Control circuit page: press {key:nav.next_page} if you are on the other page.",
+]
+hints_nl = [
+  "De startknop staat op de pagina Control circuit: druk op {key:nav.next_page} als je op de andere pagina staat.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "try"
+title = "Now press stop"
+title_nl = "Druk nu op stop"
+text = """
+Press and hold stop (**-S0**) and watch the coil **-K1**. A working stop drops the coil.
+"""
+text_nl = """
+Houd stop (**-S0**) ingedrukt en kijk naar de spoel **-K1**. Een werkende stop laat de spoel afvallen.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the stop button **-S0**; it springs back when you let go.",
+  "The coil **-K1** stays green. Press {ui:build_order.next} when you have seen it.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; hij veert terug als je loslaat.",
+  "De spoel **-K1** blijft groen. Druk op {ui:build_order.next} als je het gezien hebt.",
+]
+pause = true
+manual = "A reading step: the learner holds stop and watches the coil stay in; a held press leaves nothing to check."
+
+[[step]]
+id = "kind"
+title = "What kind of fault?"
+title_nl = "Wat voor soort storing?"
+text = """
+A stop button is a contact that is closed at rest and opens when pressed. Which fault fits a stop that does nothing?
+"""
+text_nl = """
+Een stopknop is een contact dat in rust gesloten is en opent als je drukt. Welke storing past bij een stop die niets doet?
+"""
+how = [
+  "Pick the answer that fits what you saw.",
+]
+how_nl = [
+  "Kies het antwoord dat past bij wat je zag.",
+]
+solve = [ { choose = 1 } ]
+expect = { predicted = true }
+pause = true
+[step.predict]
+options = [
+  "The coil is open",
+  "The stop contact cannot open",
+  "A supply phase is gone",
+]
+options_nl = [
+  "De spoel is onderbroken",
+  "Het stopcontact kan niet openen",
+  "Een voedingsfase is weg",
+]
+answer = 1
+why = "The coil pulled in and holds, so it works. The only thing that can drop a self-holding coil is the stop contact opening, and it did not: it is stuck closed."
+why_nl = "De spoel trok aan en houdt vast, dus hij werkt. Het enige dat een zelfhoudende spoel laat afvallen is dat het stopcontact opent, en dat gebeurde niet: het zit vast gesloten."
+
+[[step]]
+id = "find"
+title = "Select the device where it goes wrong"
+title_nl = "Selecteer het apparaat waar het misgaat"
+text = """
+Select the device that should have opened and dropped the coil.
+"""
+text_nl = """
+Selecteer het apparaat dat had moeten openen en de spoel had moeten laten afvallen.
+"""
+how = [
+  "Click the tag of the device, not the round badge on it: in the live view the badge operates the device.",
+]
+how_nl = [
+  "Klik op de tag van het apparaat, niet op de ronde knop erop: in de live-weergave bedient die knop het apparaat.",
+]
+hints = [
+  "It is the button you pressed.",
+  "The stop button is -S0. Select it.",
+]
+hints_nl = [
+  "Het is de knop waarop je drukte.",
+  "De stopknop is -S0. Selecteer hem.",
+]
+expect = { selected = "-S0" }
+solve = [ { select = "-S0" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+The Defects card lists what is wrong in the live circuit, and Repair puts it right.
+"""
+text_nl = """
+De kaart Defects toont wat er stuk is in het live circuit en met Repair maak je het goed.
+"""
+how = [
+  "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it.",
+  "Under **In the plant now**, choose the device you found in the list Faulty device, then press Repair this device. If you cannot see it, press the card's expand button at the top right first.",
+]
+how_nl = [
+  "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}.",
+  "Kies onder **In the plant now** in de lijst Faulty device het apparaat dat je vond en druk op Repair this device. Zie je het niet, druk dan eerst op de knop om uit te vouwen rechtsboven op de kaart.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now, each with a Repair button.",
+]
+hints_nl = [
+  "De kaart toont elke storing die nu in het circuit zit, elk met een knop Repair.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Press and hold stop again. This time the coil **-K1** must drop out.
+"""
+text_nl = """
+Houd stop opnieuw ingedrukt. Nu moet de spoel **-K1** afvallen.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the stop button **-S0**; it springs back when you let go.",
+  "The coil **-K1** turns grey. Let go of the mouse button.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; hij veert terug als je loslaat.",
+  "De spoel **-K1** wordt grijs. Laat de muisknop los.",
+]
+hints = [
+  "Open the Control circuit page first if you are on the other page.",
+]
+hints_nl = [
+  "Open eerst de pagina Control circuit als je op de andere pagina staat.",
+]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can tell a stop that fails from a coil that fails: the coil held itself in, so only the stop could be at fault. Next the coil does drop, and the motor still runs.
+"""
+text_nl = """
+Je kunt een stop die faalt onderscheiden van een spoel die faalt: de spoel hield zichzelf vast, dus alleen de stop kon de oorzaak zijn. Straks valt de spoel wel af en draait de motor toch door.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

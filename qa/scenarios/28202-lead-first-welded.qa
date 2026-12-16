@@ -1,0 +1,116 @@
+@title Lesson walk: first-welded
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Your fourth fault
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-live-card
+check_layout
+key shift+l
+wait 20
+shot 02-report
+check_layout
+click_text "Next"
+wait 20
+shot 03-start
+check_layout
+click_sheet 40 136
+wait 25
+shot 03-pressed
+shot 03b-running
+check_layout
+shot 04-stop
+check_layout
+click_sheet 40 104
+wait 25
+shot 04-pressed
+shot 04b-stopped
+check_layout
+shot 05-motor-live
+check_layout
+key PageUp
+wait 20
+shot 05b-main-circuit
+check_layout
+click_text "Next"
+wait 20
+shot 06-kind
+check_layout
+click_text "The contacts of the contactor did not open"
+wait 10
+click_text "Next"
+wait 20
+shot 07-find
+check_layout
+click_sheet 30 104
+wait 20
+shot 08-selected
+check_layout
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 09-defects
+check_layout
+click_text "Float this panel" #3
+wait 20
+shot 09-floated
+check_layout
+click 888 351
+wait 10
+shot 09-choose
+text K1
+wait 6
+key Enter
+wait 10
+shot 09-chosen
+click_text "Repair this device"
+wait 20
+shot 09-repaired
+click 888 351
+wait 10
+text K1
+wait 6
+key Enter
+wait 10
+click_text "Repair this device"
+wait 20
+shot 09-again
+click 888 351
+wait 10
+text K1
+wait 6
+key Enter
+wait 10
+click_text "Repair this device"
+wait 20
+shot 09-again
+click 734 135
+wait 10
+shot 10-live-back
+check_layout
+key PageDown
+wait 20
+click_sheet 40 136
+wait 25
+shot 11-pressed
+shot 11b-restarted
+check_layout
+click_sheet 40 104
+wait 25
+shot 12-pressed
+shot 12b-stopped
+check_layout
+click_text "Next"
+wait 20
+shot 13-done
+check_layout

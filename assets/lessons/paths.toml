@@ -31,9 +31,9 @@ lessons = ["first-live", "first-predict"]
 id = "lea-108"
 title = "Lead 108: Fault finding basics"
 title_nl = "Lead 108: Storingzoeken, de basis"
-summary = "Press start on a starter that does nothing, follow the voltage to where it stops, and repair the fault."
-summary_nl = "Druk op start bij een starter die niets doet, volg de spanning tot waar hij stopt en herstel de fout."
-lessons = ["first-fault"]
+summary = "Five faults in the same starter: nothing starts, it will not stay on, it will not stop, the contacts stay shut and a phase is lost. Try, split, find, repair, prove."
+summary_nl = "Vijf storingen in dezelfde starter: niets start, hij blijft niet aan, hij stopt niet, de contacten blijven dicht en een fase gaat verloren. Proberen, splitsen, vinden, herstellen, bewijzen."
+lessons = ["first-fault", "first-wont-hold", "first-wont-stop", "first-welded", "first-lost-phase"]
 
 [[path]]
 id = "lea-103"

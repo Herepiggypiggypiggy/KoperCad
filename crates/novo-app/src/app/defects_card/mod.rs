@@ -102,7 +102,7 @@ impl DefectsLive {
         let id = novo_sim::inject::device_by_text(project, text).ok()?;
         self.set.defects().iter().find(|x| {
             self.is_masked(x)
-                && x.device()
+                && sits_on(x)
                     .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
                     == Some(id)
         })
@@ -837,6 +837,23 @@ fn pick(ui: &mut egui::Ui, id: &str, label: &str, list: &[String], value: &mut S
 }
 
 /// Device then pin: the target is stored as `tag:pin`.
+/// The device a defect sits on, for "Repair this device": the device it names, or the device of
+/// the pin it names (`-K1:A1` sits on `-K1`). A fault on a wire number or a supply sits on no
+/// device, so a lesson that hides one cannot be repaired by naming a device.
+fn sits_on(defect: &Defect) -> Option<&str> {
+    use novo_sim::inject::Defect as D;
+    match defect {
+        D::ConductorOpen { at }
+        | D::EarthFault { at }
+        | D::ShortTo { at, .. }
+        | D::PlcOutputDead { at }
+        | D::PlcOutputStuckOn { at }
+        | D::PlcInputDead { at }
+        | D::PlcInputStuckOn { at } => at.split(':').next().filter(|t| !t.is_empty()),
+        other => other.device(),
+    }
+}
+
 fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive) {
     let (mut device, mut pin) = match d.target.split_once(':') {
         Some((t, p)) => (t.to_owned(), p.to_owned()),

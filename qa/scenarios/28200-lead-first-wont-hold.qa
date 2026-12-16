@@ -1,0 +1,78 @@
+@title Lesson walk: first-wont-hold
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Your second fault
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-live-card
+check_layout
+key shift+l
+wait 20
+shot 02-report
+check_layout
+click_text "Next"
+wait 20
+shot 03-try
+check_layout
+click_sheet 40 136
+wait 25
+shot 03-pressed
+shot 03b-released
+check_layout
+click_text "Next"
+wait 20
+shot 04-kind
+check_layout
+click_text "The part that keeps the coil fed after you let go"
+wait 10
+click_text "Next"
+wait 20
+shot 05-find
+check_layout
+click_sheet 31 200
+wait 20
+shot 06-selected
+check_layout
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 07-defects
+check_layout
+click_text "Float this panel" #3
+wait 20
+shot 07-floated
+check_layout
+click 888 351
+wait 10
+shot 07-choose
+text K1
+wait 6
+key Enter
+wait 10
+shot 07-chosen
+click_text "Repair this device"
+wait 20
+shot 07-repaired
+click 734 135
+wait 10
+shot 08-live-back
+check_layout
+click_sheet 40 136
+wait 25
+shot 09-pressed
+shot 10-proved
+check_layout
+click_text "Next"
+wait 20
+shot 11-done
+check_layout

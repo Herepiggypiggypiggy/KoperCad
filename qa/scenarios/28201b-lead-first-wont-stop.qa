@@ -1,0 +1,85 @@
+@title Lesson walk: first-wont-stop
+@area Learn
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Your third fault
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-live-card
+check_layout
+key shift+l
+wait 20
+shot 02-report
+check_layout
+click_text "Next"
+wait 20
+shot 03-start
+check_layout
+click_sheet 40 136
+wait 25
+shot 03-pressed
+shot 03b-running
+check_layout
+shot 04-try
+check_layout
+click_sheet 40 104
+wait 25
+shot 04-pressed
+shot 04b-still-running
+check_layout
+click_text "Next"
+wait 20
+shot 05-kind
+check_layout
+click_text "The stop contact cannot open"
+wait 10
+click_text "Next"
+wait 20
+shot 06-find
+check_layout
+click_sheet 28 104
+wait 20
+shot 07-selected
+check_layout
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 08-defects
+check_layout
+click_text "Float this panel" #3
+wait 20
+shot 08-floated
+check_layout
+click 1441 351
+wait 10
+shot 08-choose
+text S0
+wait 6
+key Enter
+wait 10
+shot 08-chosen
+click_text "Repair this device"
+wait 20
+shot 08-repaired
+click 1288 135
+wait 10
+shot 09-live-back
+check_layout
+click_sheet 40 104
+wait 25
+shot 10-pressed
+shot 11-proved
+check_layout
+click_text "Next"
+wait 20
+shot 12-done
+check_layout

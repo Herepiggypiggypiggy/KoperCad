@@ -58,13 +58,17 @@ first-control ready done done done done done done done done n/a
 first-copy ready done done partial done done missing done done n/a
 first-fault ready done done partial partial done n/a done done done
 first-live ready done done partial partial done missing done done n/a
+first-lost-phase ready done done partial partial done n/a done done done
 first-overload ready done done done partial done n/a done done n/a
 first-parts ready done done done partial done done done done n/a
 first-predict ready done done partial done done missing done done n/a
 first-reading ready done done done partial done missing done done n/a
 first-strip ready done partial missing missing done missing done done n/a
 first-supply ready done done done partial done done done done n/a
+first-welded ready done done partial partial done n/a done done done
 first-wires ready done done done done done done done done n/a
+first-wont-hold ready done done partial partial done n/a done done done
+first-wont-stop ready done done partial partial done n/a done done done
 generated-pages early missing done missing done done missing done partial n/a
 handover-package early done partial done done done missing done partial missing
 heat-and-sizing ready missing missing done done done missing done done done
