@@ -1,0 +1,148 @@
+# ALU-309 Drives and motors (docs/learning/CURRICULUM.md); rules W1-W37 of docs/learning/PIPELINE.md. Numbers come from the pump-station example and are
+# backed by crates/novo-app/src/app/lesson/claims_alu309_tests.rs. No norm content is quoted: the motor model is the window's own estimate.
+format = 1
+id = "alu309-slow-speed"
+version = 1
+status = "ready"
+title = "Slow is harder than fast"
+title_nl = "Langzaam is moeilijker dan snel"
+summary = "See why a drive loses torque at 5 and 10 Hz and what a voltage boost buys."
+summary_nl = "Zie waarom een regelaar bij 5 en 10 Hz koppel verliest en wat een spanningsboost oplevert."
+track = "machines"
+order = 443
+level = "advanced"
+minutes = 9
+topics = ["drive", "motor", "low speed", "boost", "torque"]
+needs = ["alu309-torque-by-frequency"]
+next = ["alu309-current-limit"]
+project = "@example:pump-station"
+
+[[step]]
+id = "intro"
+title = "The voltage that is missing"
+title_nl = "De spanning die ontbreekt"
+text = """
+At low frequency the drive gives the motor only a few volts, and the winding resistance eats a large share of them. What is left makes less flux, so the torque drops. A hoist or a conveyor that must start under load meets this at every start.
+"""
+text_nl = """
+Bij lage frequentie geeft de regelaar de motor maar enkele volts, en de wikkelweerstand slokt daar een groot deel van op. Wat overblijft maakt minder flux, dus het koppel daalt. Een hijsbeweging of transportband die onder last moet starten merkt dat bij elke start.
+"""
+
+[[step]]
+id = "open"
+title = "Open the motor window"
+title_nl = "Open het motorvenster"
+text = """
+Start from the straight volts-per-hertz law with no boost, and the pump motor of the last two lessons.
+"""
+text_nl = """
+Begin bij de rechte wet met constante volt per hertz zonder boost, en de pompmotor van de vorige twee lessen.
+"""
+how = [
+  "Open the Simulate menu and choose {ui:cmd.sim.motor_curves}, or press {key:view.command_palette} and type Motor at variable frequency.",
+  "If the window is already open from an earlier lesson, close it with {key:edit.escape} first and open it again.",
+]
+how_nl = [
+  "Open het menu Simulate en kies {ui:cmd.sim.motor_curves}, of druk op {key:view.command_palette} en typ Motor at variable frequency.",
+  "Staat het venster nog open van een eerdere les, sluit het dan eerst met {key:edit.escape} en open het opnieuw.",
+]
+point = { ui = "cmd.sim.motor_curves" }
+expect = { command = "sim.motor_curves" }
+solve = [ { command = "sim.motor_curves" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate staat in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: rated torque at 5 Hz"
+title_nl = "Voorspel: nominaal koppel bij 5 Hz"
+text = """
+At 5 Hz the straight law gives 40 V. The motor is rated 14.8 N·m. How much torque can it deliver at the very first moment?
+"""
+text_nl = """
+Bij 5 Hz geeft de rechte wet 40 V. De motor is nominaal 14,8 N·m. Hoeveel koppel kan hij op het allereerste moment leveren?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The full 14.8 N·m, it is a constant torque drive",
+  "About half of rated or less",
+  "More than rated, the current is high",
+]
+options_nl = [
+  "De volle 14,8 N·m, het is een regelaar met constant koppel",
+  "Ongeveer de helft van nominaal of minder",
+  "Meer dan nominaal, de stroom is hoog",
+]
+answer = 1
+why = "At 5 Hz the table gives Breakdown 7 N·m, under half of the rated 14.8, and says at standstill: the motor cannot even reach its best torque while turning."
+why_nl = "Bij 5 Hz geeft de tabel Breakdown 7 N·m, minder dan de helft van de nominale 14,8, en zegt at standstill: de motor bereikt zijn beste koppel niet eens terwijl hij draait."
+
+[[step]]
+id = "rows"
+title = "Read the 5 Hz and 10 Hz rows"
+title_nl = "Lees de rijen van 5 en 10 Hz"
+text = """
+The 5 Hz row reads 40 V, Breakdown 7 (at standstill), and a warning triangle in Rated torque at. The 10 Hz row reads 80 V, Breakdown 14, and also a triangle: no point at which the motor holds rated torque within the 150 % current limit.
+"""
+text_nl = """
+De rij van 5 Hz toont 40 V, Breakdown 7 (at standstill), en een waarschuwingsdriehoek bij Rated torque at. De rij van 10 Hz toont 80 V, Breakdown 14, en ook een driehoek: geen punt waar de motor nominaal koppel houdt binnen de stroomgrens van 150 %.
+"""
+how = [
+  "Scroll to the table and read the rows 5 Hz and 10 Hz.",
+  "Hover the triangle: the tip says the rated torque is not reachable at this frequency.",
+]
+how_nl = [
+  "Scroll naar de tabel en lees de rijen 5 Hz en 10 Hz.",
+  "Beweeg over de driehoek: de tip zegt dat het nominale koppel bij deze frequentie niet haalbaar is.",
+]
+manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
+hints = [
+  "The table is below the chart. Press Run if the window says Out of date.",
+]
+hints_nl = [
+  "De tabel staat onder de grafiek. Druk op Run als het venster Out of date zegt.",
+]
+
+[[step]]
+id = "boost"
+title = "Add a voltage boost"
+title_nl = "Voeg een spanningsboost toe"
+text = """
+The field marked V boost adds volts at low frequency. Type 20 in it and press Enter. The 5 Hz row now reads 56 V and Breakdown 14, twice as much. The 10 Hz row reads 92 V and a rated torque point at 195 rpm and 4.8 A: the triangle is gone.
+"""
+text_nl = """
+Het veld met V boost voegt volt toe bij lage frequentie. Typ er 20 in en druk op Enter. De rij van 5 Hz toont nu 56 V en Breakdown 14, twee keer zoveel. De rij van 10 Hz toont 92 V en een punt met nominaal koppel bij 195 rpm en 4,8 A: de driehoek is weg.
+"""
+how = [
+  "Click the field next to V boost under Setup, type 20 and press Enter.",
+  "Read the rows 5 Hz and 10 Hz again.",
+]
+how_nl = [
+  "Klik op het veld naast V boost onder Setup, typ 20 en druk op Enter.",
+  "Lees de rijen 5 Hz en 10 Hz opnieuw.",
+]
+manual = "The fields of this window have no lesson anchor and no check yet: the learner types the value and reads the table."
+hints = [
+  "The boost field is on the second line of Setup, left of Hz top.",
+]
+hints_nl = [
+  "Het boostveld staat op de tweede regel van Setup, links van Hz top.",
+]
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = """
+A boost buys torque at low speed, but only where the table shows the extra volts: above 30 Hz it changes nothing, and at 5 Hz the motor still cannot hold rated torque. The extra voltage also drives extra current, so a drive that must hold a load slowly needs a bigger limit or a bigger motor. Next: the current limit.
+"""
+text_nl = """
+Een boost levert koppel bij lage snelheid, maar alleen waar de tabel de extra volts toont: boven 30 Hz verandert hij niets, en bij 5 Hz kan de motor nog steeds geen nominaal koppel houden. De extra spanning geeft ook extra stroom, dus een regelaar die langzaam een last moet houden heeft een hogere grens of een grotere motor nodig. Straks: de stroomgrens.
+"""

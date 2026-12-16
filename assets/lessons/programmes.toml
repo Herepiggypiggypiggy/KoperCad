@@ -232,6 +232,7 @@ title_nl = "Netkwaliteit en voeding"
 code = "ALU-309"
 title = "Drives and motors"
 title_nl = "Aandrijvingen en motoren"
+path = "alu-309"
 
 [[programme.course]]
 code = "ALU-310"

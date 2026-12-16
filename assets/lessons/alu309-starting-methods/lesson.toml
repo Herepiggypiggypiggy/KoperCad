@@ -1,0 +1,205 @@
+# ALU-309 Drives and motors (docs/learning/CURRICULUM.md); rules W1-W37 of docs/learning/PIPELINE.md. Numbers come from the pump-station example and are
+# backed by crates/novo-app/src/app/lesson/claims_alu309_tests.rs. No norm content is quoted: the motor model is the window's own estimate.
+format = 1
+id = "alu309-starting-methods"
+version = 1
+status = "ready"
+title = "Five ways to start a motor"
+title_nl = "Vijf manieren om een motor te starten"
+summary = "Compare direct on line, star-delta, autotransformer, soft starter and drive for one motor, and set the method the drawing uses."
+summary_nl = "Vergelijk direct inschakelen, ster-driehoek, autotransformator, softstarter en regelaar voor één motor en stel de methode van de tekening in."
+track = "machines"
+order = 440
+level = "advanced"
+minutes = 11
+topics = ["motor", "starting", "soft starter", "drive", "star-delta"]
+needs = []
+next = ["alu309-torque-by-frequency"]
+project = "@example:pump-station"
+
+[[step]]
+id = "intro"
+title = "Current against torque at start"
+title_nl = "Stroom tegen koppel bij de start"
+text = """
+A motor started straight across the line pulls several times its rated current for a moment. Other starting methods trade that current for starting torque, time or cost. Check, Calculations lays the methods side by side for each motor of the drawing.
+"""
+text_nl = """
+Een motor die direct op het net start trekt even een veelvoud van zijn nominale stroom. Andere startmethoden ruilen die stroom tegen aanloopkoppel, tijd of kosten. Check, Calculations zet de methoden naast elkaar voor elke motor van de tekening.
+"""
+
+[[step]]
+id = "open"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = """
+All the numbers of the drawing sit in one window.
+"""
+text_nl = """
+Alle getallen van de tekening staan in één venster.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.calculations}, or press {key:view.command_palette} and type Calculations.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.calculations}, of druk op {key:view.command_palette} en typ Calculations.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check staat in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the starters"
+title_nl = "Ga naar de starters"
+text = """
+Each motor has its own block, with its starting methods in a table.
+"""
+text_nl = """
+Elke motor heeft een eigen blok, met zijn startmethoden in een tabel.
+"""
+how = [
+  "Click the {ui:calc.tab.starters}.",
+]
+how_nl = [
+  "Klik op het {ui:calc.tab.starters}.",
+]
+point = { ui = "calc.tab.starters" }
+expect = { clicked = "calc.tab.starters" }
+solve = [ { ui_click = "calc.tab.starters" } ]
+hints = [
+  "The tabs are in a row at the top of the window.",
+]
+hints_nl = [
+  "De tabbladen staan in een rij bovenin het venster.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: the gentlest start"
+title_nl = "Voorspel: de zachtste start"
+text = """
+The block of the first pump motor has a table headed Starting (estimate), with the columns Line current and Torque. Which method pulls the least current from the line at start?
+"""
+text_nl = """
+Het blok van de eerste pompmotor heeft een tabel met kop Starting (estimate), met de kolommen Line current en Torque. Welke methode trekt bij de start de minste stroom uit het net?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 3 } ]
+[step.predict]
+options = [
+  "Direct on line",
+  "Star-delta",
+  "Soft starter",
+  "Drive",
+]
+options_nl = [
+  "Direct on line",
+  "Star-delta",
+  "Soft starter",
+  "Drive",
+]
+answer = 3
+why = "The drive raises voltage and frequency together from zero, so the line current stays near rated: 1.1 times rated, against 6.4 times for direct on line."
+why_nl = "De regelaar laat spanning en frequentie samen vanaf nul oplopen, dus de lijnstroom blijft rond nominaal: 1,1 keer nominaal, tegen 6,4 keer bij direct inschakelen."
+
+[[step]]
+id = "read"
+title = "Read the table"
+title_nl = "Lees de tabel"
+text = """
+Direct on line pulls 6.4x rated current (29.09 A) and gives 229 % torque. Star-delta pulls 2.2x with 79 % torque, the soft starter 3.0x with 51 %, the drive 1.1x with 150 %. Less current always costs something: torque, time, or money for the equipment.
+"""
+text_nl = """
+Direct on line trekt 6,4x de nominale stroom (29,09 A) en geeft 229 % koppel. Star-delta trekt 2,2x met 79 % koppel, de softstarter 3,0x met 51 %, de regelaar 1,1x met 150 %. Minder stroom kost altijd iets: koppel, tijd of geld voor de apparatuur.
+"""
+how = [
+  "Read the columns Method, Line current and Torque for the first motor, =PMP+FLD-M1.",
+  "A small arrow before a method shows which one the motor is set to.",
+]
+how_nl = [
+  "Lees de kolommen Method, Line current en Torque voor de eerste motor, =PMP+FLD-M1.",
+  "Een pijltje voor een methode toont welke de motor gebruikt.",
+]
+manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
+hints = [
+  "Each motor has its own block; the first is =PMP+FLD-M1. Click a block header to fold or open it.",
+]
+hints_nl = [
+  "Elke motor heeft een eigen blok; het eerste is =PMP+FLD-M1. Klik op een blokkop om het in of uit te klappen.",
+]
+
+[[step]]
+id = "set"
+title = "Give the motor star-delta"
+title_nl = "Geef de motor ster-driehoek"
+text = """
+The table compares; the motor itself carries the method it is built with. The Calculations window covers the drawing, so close it, go to the motor and set the method there.
+"""
+text_nl = """
+De tabel vergelijkt; de motor zelf draagt de methode waarmee hij is gebouwd. Het venster Calculations ligt over de tekening, dus sluit het, ga naar de motor en stel de methode daar in.
+"""
+how = [
+  "Press {key:edit.escape} to close the Calculations window, then press {key:view.command_palette}, type Pump drives and press Enter.",
+  "Click the round motor on the left, =PMP+FLD-M1. The Inspector opens.",
+  "Scroll the Inspector to Starting method, click its field, type star-delta and press Enter.",
+]
+how_nl = [
+  "Druk op {key:edit.escape} om het venster Calculations te sluiten, druk dan op {key:view.command_palette}, typ Pump drives en druk op Enter.",
+  "Klik op de ronde motor links, =PMP+FLD-M1. De Inspector opent.",
+  "Scroll de Inspector naar Starting method, klik op het veld, typ star-delta en druk op Enter.",
+]
+expect = { field = { device = "=PMP+FLD-M1", name = "start_method", equals = "star-delta" } }
+solve = [ { set_property = { device = "=PMP+FLD-M1", name = "start_method", value = "star-delta" } } ]
+hints = [
+  "Starting method sits among the calculation inputs of the Inspector, below Voltage network.",
+  "The field takes one of dol, star-delta, soft or drive.",
+]
+hints_nl = [
+  "Starting method staat tussen de rekeninvoer van de Inspector, onder Voltage network.",
+  "Het veld neemt een van dol, star-delta, soft of drive.",
+]
+
+[[step]]
+id = "again"
+title = "Look at the table again"
+title_nl = "Kijk weer naar de tabel"
+text = """
+Open the calculations again and the Motor starters tab. The arrow now stands before the Star-delta row of =PMP+FLD-M1: the motor is judged with that method, and the row still reads 2.2x and 79 % torque.
+"""
+text_nl = """
+Open de berekeningen opnieuw en het tabblad Motor starters. Het pijltje staat nu voor de rij Star-delta van =PMP+FLD-M1: de motor wordt met die methode beoordeeld, en de rij toont nog steeds 2,2x en 79 % koppel.
+"""
+how = [
+  "Press {key:view.command_palette}, type Calculations and press Enter, then click the {ui:calc.tab.starters}.",
+  "Find the arrow in the first block, =PMP+FLD-M1.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ Calculations en druk op Enter, klik dan op het {ui:calc.tab.starters}.",
+  "Zoek het pijltje in het eerste blok, =PMP+FLD-M1.",
+]
+manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
+hints = [
+  "The first block is the first motor; click its header to fold or open it.",
+]
+hints_nl = [
+  "Het eerste blok is de eerste motor; klik op de kop om het in of uit te klappen.",
+]
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = """
+Every method trades line current against torque, time and equipment. The table says which ones pass the limits of the project, and marks the simplest that does. On a strong supply like this one, direct on line passes; on a weak supply or a heavy motor the other rows decide.
+"""
+text_nl = """
+Elke methode ruilt lijnstroom tegen koppel, tijd en apparatuur. De tabel zegt welke de grenzen van het project halen en markeert de eenvoudigste die dat doet. Op een stevig net als dit slaagt direct inschakelen; op een zwak net of bij een zware motor beslissen de andere rijen.
+"""

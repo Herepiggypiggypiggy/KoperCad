@@ -36,6 +36,11 @@ alu-321-standby early done done partial done done n/a done partial done
 alu-capstone ready done partial missing done done missing done done n/a
 alu-selfcheck-faults ready done partial missing done done n/a done done n/a
 alu-selfcheck-hoist ready done partial n/a n/a n/a n/a done done n/a
+alu309-current-limit ready done done partial partial done missing done done done
+alu309-pump-curve ready done done partial partial done missing done done done
+alu309-slow-speed ready done done partial partial done missing done done done
+alu309-starting-methods ready done done partial partial done missing done done done
+alu309-torque-by-frequency ready done done partial partial done missing done done done
 autopilot-wires early done done partial partial partial missing done partial missing
 bench-output early done done done done done missing done partial n/a
 blocks-and-macros early missing done missing partial partial done done partial n/a
