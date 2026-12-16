@@ -72,10 +72,18 @@ wait 20
 shot 08-defects
 click 1061 72
 wait 8
-click_text "Repair" Button
-wait 20
+click 1351 130
+wait 10
 click 1061 72
 wait 8
+click_text "choose..." #2
+wait 6
+text K1
+wait 6
+click_text "=A1+CAB-K1"
+wait 6
+click_text "Repair this device"
+wait 20
 shot 08-repaired
 note step 9 prove
 expect "Prove the repair"

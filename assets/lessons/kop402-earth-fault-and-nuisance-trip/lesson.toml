@@ -1,3 +1,5 @@
+# DRAFT (2026-12-16): the planted earth fault sits on a pin, not on a device, so the Defects card cannot repair it by device (rule W38).
+# It ships as a draft until `Defect::device()` in novo-sim names the device for earth faults and open conductors. QA walks 4423 and 4427 wait in handoff/lessons-kop402/walks-pending/.
 # KOP-402 lesson 4 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37):
 # the lesson says only what the simulator shows. It trips nothing on a leak and has no thermal model of a trip; the
 # Tripped defect sets the overload relay open. Fault 1 (planted on "call"): earth fault at -M1:U1. At rest, with the
@@ -6,7 +8,7 @@
 format = 1
 id = "kop402-earth-fault-and-nuisance-trip"
 version = 1
-status = "ready"
+status = "draft"
 title = "A leak to earth and a trip with no reason"
 title_nl = "Een lek naar aarde en een trip zonder reden"
 summary = "Find an earth leak by looking where no voltage can come from, learn that it hides while the plant runs, and meet a trip that the simulator shows but cannot explain."
@@ -197,26 +199,26 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts it right.
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you pick the device that holds it.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het weer goed.
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat kiest dat hem draagt.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Press Repair on the fault you found.",
+  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Druk op Repair bij de fout die je vond.",
+  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "On a small window the Repair button can be out of view. Press the expand button in the title bar of the Defects card to give it the whole pane.",
+  "The card does not list the fault. Pick the device you named in the earlier step.",
+  "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "In een klein venster kan de knop Repair buiten beeld staan. Druk op de uitklapknop in de titelbalk van de Defects-kaart om hem het hele paneel te geven.",
+  "De kaart toont de fout niet. Kies het apparaat dat je in de vorige stap noemde.",
+  "In een klein venster kan de knop Repair buiten beeld staan. Laat de Defects-kaart eerst zweven: druk op de zweefknop in zijn titelbalk.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
@@ -308,24 +310,24 @@ id = "trip-repair"
 title = "Reset the relay"
 title_nl = "Reset het relais"
 text = """
-**Goal:** repair the fault on the Defects card. The card names it once it is repaired, and that is all the simulator will say.
+**Goal:** repair the fault on the Defects card by picking the device that holds it. The card names the fault once it is repaired, and that is all the simulator will say.
 """
 text_nl = """
-**Doel:** herstel de fout op de Defects-kaart. De kaart noemt hem zodra hij hersteld is en meer zegt de simulator niet.
+**Doel:** herstel de fout op de Defects-kaart door het apparaat te kiezen dat hem draagt. De kaart noemt de fout zodra hij hersteld is en meer zegt de simulator niet.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Press Repair on the fault.",
+  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Druk op Repair bij de fout.",
+  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
 ]
 hints = [
-  "On a small window the Repair button can be out of view. Press the expand button in the title bar of the Defects card to give it the whole pane.",
+  "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
 ]
 hints_nl = [
-  "In een klein venster kan de knop Repair buiten beeld staan. Druk op de uitklapknop in de titelbalk van de Defects-kaart om hem het hele paneel te geven.",
+  "In een klein venster kan de knop Repair buiten beeld staan. Laat de Defects-kaart eerst zweven: druk op de zweefknop in zijn titelbalk.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]

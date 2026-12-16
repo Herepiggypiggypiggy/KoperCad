@@ -5,7 +5,7 @@ No lesson text here comes from a standard. No norm content (no trip curves, no R
 
 ## Where things are
 - Lessons: `assets/lessons/kop402-*/lesson.toml`; path `kop-402` in `paths.toml`; programme line in `programmes.toml`; claims in `claims.toml` -> `crates/novo-app/src/app/lesson/claims_kop402_tests.rs` (8 tests).
-- QA walks (hand-written, real input): `qa/scenarios/4420`..`4424` at 1920, `4425`..`4428` are the 1366 copies of 4421..4424 (4420 runs both sizes). The generated walks cannot hold a button, switch pages or use the Defects card.
+- QA walks (hand-written, real input): `qa/scenarios/4420`..`4424` at 1920, `4425`..`4429` are the 1366 copies (4425 of 4421, 4426 of 4422, 4429 of 4420, 4428 of 4424); 4420-4422 and 4424 run at 1920. The generated walks cannot hold a button, switch pages or use the Defects card.
 
 ## Simulator facts the lessons rely on (all in the claims tests)
 - `contact_stuck_open -K1 pin 1`: coil holds, V1 and W1 lit, U1 dead.
@@ -13,6 +13,12 @@ No lesson text here comes from a standard. No norm content (no trip curves, no R
 - `earth_fault -M1:U1`: lit below the open contactor at rest, hidden when the pump runs.
 - `coil_open -K1`, `conductor_open -K1:A1` and `tripped -F2` give the same lit picture.
 - "Lit" means current-carrying. No RCD or thermal trip is modelled; Tripped just opens the relay.
+
+## W38 (2026-12-16)
+- Hidden-fault repair steps now say: open the drop-down list in the Defects card, pick the device (e.g. =A1+CAB-K1) and press Repair this device; at 1366 the walks float the card first (fold Learn, press the float icon at 1351,130, unfold Learn).
+- kop402-earth-fault-and-nuisance-trip is a DRAFT: `Defect::device()` in novo-sim returns None for earth faults and open conductors, so a planted earth fault cannot be repaired by device. Needed app change: return the tag part of `at` for EarthFault and ConductorOpen. Its walks (4423, 4427) wait in `walks-pending/` and go back to qa/scenarios when the lesson is promoted to ready.
+- Lessons 1, 3 and 5 plant only device faults (-K1 pin 1, -K1 pin 13, -K1 coil). Lesson 2 injects its conductor, phase and wire faults itself on the Defects card (not hidden).
+- Walks end by expecting the last step title.
 
 ## Traps for the next author
 - The contactor needs about a second of frames to fall or pull in, and the headless claims rig borrows lesson `fault-start-dead` (it plants -K1:A1 after enough frames). Claims in `claims_kop402_tests.rs` therefore only assert instant facts (the picture at rest, who is lit). Anything dynamic is proved by the real-input walks, which is how the first draft of lesson 3 ("stop does not drop the coil") was found wrong and fixed.

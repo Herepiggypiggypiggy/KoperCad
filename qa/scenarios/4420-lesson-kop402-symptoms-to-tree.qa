@@ -1,5 +1,6 @@
 @title KOP-402 lesson 1 by real input: hold start on the Live card, read the motor terminals, name the device, repair on the Defects card (kop402-symptoms-to-tree)
 @area Learn
+@sizes 1920x1080
 # Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
 key ctrl+k
 wait 4
@@ -75,7 +76,13 @@ wait 6
 key Enter
 wait 20
 shot 08-defects-card
-click_text "Repair" Button
+click_text "choose..." #2
+wait 6
+text K1
+wait 6
+click_text "=A1+CAB-K1"
+wait 6
+click_text "Repair this device"
 wait 25
 shot 08-repaired
 check_layout

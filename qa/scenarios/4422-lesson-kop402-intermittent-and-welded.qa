@@ -72,7 +72,13 @@ wait 6
 key Enter
 wait 20
 shot 08-defects
-click_text "Repair" Button
+click_text "choose..." #2
+wait 6
+text K1
+wait 6
+click_text "=A1+CAB-K1"
+wait 6
+click_text "Repair this device"
 wait 20
 shot 08-repaired
 note step 9 prove stop

@@ -231,26 +231,26 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts it right.
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you pick the device that holds it.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het weer goed.
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat kiest dat hem draagt.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Press Repair on the fault you found.",
+  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Druk op Repair bij de fout die je vond.",
+  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "On a small window the Repair button can be out of view. Press the expand button in the title bar of the Defects card to give it the whole pane.",
+  "The card does not list the fault. Pick the device you named in the earlier step.",
+  "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "In een klein venster kan de knop Repair buiten beeld staan. Druk op de uitklapknop in de titelbalk van de Defects-kaart om hem het hele paneel te geven.",
+  "De kaart toont de fout niet. Kies het apparaat dat je in de vorige stap noemde.",
+  "In een klein venster kan de knop Repair buiten beeld staan. Laat de Defects-kaart eerst zweven: druk op de zweefknop in zijn titelbalk.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]

@@ -26,6 +26,14 @@ text defects
 wait 6
 key Enter
 wait 20
+click 1061 72
+wait 8
+click 1351 130
+wait 10
+click 1061 72
+wait 8
+click_text "Live potentials"
+wait 8
 click_text "Contact welded closed"
 wait 6
 text supply
@@ -43,15 +51,15 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
+click 1061 72
 wait 8
 hold_text "Hold to press" #2
 wait 30
 shot 03-held
 release
 wait 20
+click 1061 72
+wait 8
 check_layout
 note step 4 compare wire 2
 expect "Compare with the report: wire 2"
@@ -67,12 +75,6 @@ try click_text "Next"
 wait 12
 note step 5 hypothesis two
 expect "Hypothesis two: the motor end"
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 20
-click 1061 72
-wait 8
 click_text "Repair" Button
 wait 20
 click_text "Supply lost (phase, fuse)"
@@ -93,22 +95,20 @@ click_text "U1"
 wait 6
 click_text "Inject defect"
 wait 20
-click 1061 72
-wait 8
 shot 05-injected
 click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
+click 1061 72
 wait 8
 hold_text "Hold to press" #2
 wait 30
 shot 05-held
 release
 wait 20
+click 1061 72
+wait 8
 check_layout
 note step 6 compare wire 3
 expect "Compare with the report: wire 3"
@@ -123,12 +123,6 @@ try click_text "Next"
 wait 12
 note step 7 hypothesis three
 expect "Hypothesis three: wire 3"
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 20
-click 1061 72
-wait 8
 click_text "Repair" Button
 wait 20
 click_text "Conductor broken at a pin"
@@ -146,22 +140,20 @@ click_text "3" #2
 wait 6
 click_text "Inject defect"
 wait 20
-click 1061 72
-wait 8
 shot 07-injected
 click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
+click 1061 72
 wait 8
 hold_text "Hold to press" #2
 wait 30
 shot 07-held
 release
 wait 20
+click 1061 72
+wait 8
 check_layout
 note step 8 compare every line
 expect "Compare with every line"
@@ -176,16 +168,8 @@ try click_text "Next"
 wait 12
 note step 9 clean up
 expect "Leave the plant as you found it"
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 20
-click 1061 72
-wait 8
 click_text "Repair" Button
 wait 20
-click 1061 72
-wait 8
 shot 09-clean
 check_layout
 note step 10 report-back
