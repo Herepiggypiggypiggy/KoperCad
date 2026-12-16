@@ -1,5 +1,8 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-302-guard-door ready done done done done done done done done n/a
+alu-302-light-curtain ready done done done done done done done done n/a
+alu-302-relay-or-plc ready done done done done done missing done done n/a
 alu-305-analog-loop ready done done done done done missing done done done
 alu-305-analog-shield ready done done done partial done missing done done done
 alu-305-ground-loop draft done done partial partial done missing done missing done

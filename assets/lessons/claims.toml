@@ -32,6 +32,11 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
+alu-302-guard-door = ["crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::guard_door_leaves_a_relay_a_door_switch_and_four_channel_wires"]
+alu-302-light-curtain = [
+  "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::light_curtain_leaves_a_transmitter_and_a_receiver",
+  "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::the_safety_window_has_the_tab_and_fields_the_light_curtain_lesson_names",
+]
 alu-305-analog-loop = [
   "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_the_channel_of_the_tank_pressure_transmitter",
   "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_the_overview_line_of_the_channel",

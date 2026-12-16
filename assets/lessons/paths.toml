@@ -51,6 +51,15 @@ summary = "After the first hour: a fault is hidden in the live circuit. Try it, 
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
 
+# ALU-302 Machine safety III. Lessons that need norms we do not hold are on handoff/lesson-lanes-pending.md.
+[[path]]
+id = "alu-302"
+title = "Machine safety III: devices and circuits"
+title_nl = "Machineveiligheid III: componenten en schakelingen"
+summary = "Guard doors, light curtains and the choice between a safety relay and a safety controller."
+summary_nl = "Hekdeuren, lichtschermen en de keuze tussen een veiligheidsrelais en een veiligheidsbesturing."
+lessons = ["alu-302-guard-door", "alu-302-light-curtain", "alu-302-relay-or-plc"]
+
 [[path]]
 id = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
