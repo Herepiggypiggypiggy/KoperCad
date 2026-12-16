@@ -81,6 +81,10 @@ kop401-names-layout-heat ready done done partial partial done missing done done 
 kop401-numbers-safety-emc ready done done partial partial done missing done done n/a
 kop401-review-capstone ready done partial partial done done missing done done n/a
 kop401-review-method ready done done partial partial done missing done done n/a
+kop403-common-cause-across-all-three early done done partial partial done missing done partial done
+kop403-safety-meets-drive-sto early done done missing partial done missing done partial n/a
+kop403-safety-meets-plc early done done partial partial done missing done partial n/a
+kop403-safety-meets-supply early done done partial done done missing done partial done
 kop404-cables-between-locations early done done partial done done missing done partial done
 kop404-decompose-into-cabinets early done done done done done missing done partial n/a
 kop404-defend-the-split early done done partial done done missing done partial done
