@@ -11,7 +11,7 @@ Lane brief: /mnt/project-files/plans/spawn-table.md (FU-WIRE). Branch `claude/pr
 - Wire rules editor in Cabinet > Routes (Wire rules, collapsed).
 
 ## Next
-- Machine formats only once Tadjiro names the machine; the generic CSV stays the default.
+- Machine formats only once the owner names the machine; the generic CSV stays the default.
 - Rotated devices: anchor facing is `Any`; rotate the facing with the placement.
 - Terminal positions from part geometry (PINS-UI lane) in `anchor_of`.
 - Menu row for the wire rules (palette command) once the Cabinet menus land.

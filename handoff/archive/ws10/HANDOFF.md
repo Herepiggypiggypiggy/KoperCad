@@ -49,7 +49,7 @@ Roster: /mnt/project-files/coordination/threads.md
   before pushing.
 - Until docs/DESIGN.md and #35 land: engine and commands only, no UI.
 - No novo-core API changes from this thread (ask WS-02).
-- Tadjiro: NovoElectric is its own program; EPLAN items are problems to
+- The owner: NovoElectric is its own program; EPLAN items are problems to
   solve, not UI to copy. Right-click link is a fallback; primary is giving
   a contact its device (tag in place / drag onto coil).
 - Contact limits read device props contacts.main/no/nc/co until WS-07.

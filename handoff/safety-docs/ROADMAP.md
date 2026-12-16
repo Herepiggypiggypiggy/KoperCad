@@ -6,4 +6,4 @@ Next, in order, each after the owning PR merges (rebase on main, no stacking):
 2. Requirements section from 2673, validation plan/records from 2671, with Dutch entries and a staleness note.
 3. Table K.1 values and subsystem catalogue in the calculation section (needs licensed 13849-1).
 4. Per-function sheets with block detail inside the pack.
-Open: SISTEMA .ssm/.slb are not openly specified; only ask IFA with Tadjiro's permission.
+Open: SISTEMA .ssm/.slb are not openly specified; only ask IFA with the owner's permission.
