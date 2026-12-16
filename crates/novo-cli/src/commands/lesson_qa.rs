@@ -296,7 +296,13 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                 "note NOT BY REAL INPUT: see the summary of `lesson qa`"
             );
             // Said in the scenario and the summary: this step is Skip, not real input. It is only here so the steps after it find their parts.
-            let _ = writeln!(text, "try click_text \"Do it for me\"\nwait 25");
+            // A step with no solve ops has no "Do it for me"; its button is "Skip step".
+            let button = if step.solve.is_empty() {
+                "Skip step"
+            } else {
+                "Do it for me"
+            };
+            let _ = writeln!(text, "try click_text \"{button}\"\nwait 25");
         } else {
             real += 1;
             text.push_str(&body);
@@ -425,6 +431,21 @@ mod tests {
             w.gaps.iter().any(|g| g.contains("in the Cabinet")),
             "{:?}",
             w.gaps
+        );
+    }
+
+    #[test]
+    fn a_manual_step_without_solve_ops_is_skipped_by_its_own_button() {
+        // Only a step with solve ops has "Do it for me"; the others show "Skip step".
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Type\"\ntext = \"x\"\nexpect = { field = { device = \"-K1\", name = \"description\", equals = \"y\" } }\nmanual = \"typing into a window\"\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.text.contains("click_text \"Skip step\""), "{}", w.text);
+        assert!(
+            !w.text.contains("click_text \"Do it for me\""),
+            "{}",
+            w.text
         );
     }
 

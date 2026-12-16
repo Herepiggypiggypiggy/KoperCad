@@ -65,7 +65,7 @@ note step 6 add-station
 expect "Give the station its own card"
 shot 06-add-station-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
+try click_text "Skip step"
 wait 25
 shot 06-add-station-after
 check_layout
