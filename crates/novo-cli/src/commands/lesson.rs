@@ -386,7 +386,14 @@ fn quality(
     out: &mut dyn Write,
 ) -> Result<i32, Failure> {
     let cat = load(dir)?;
-    let mut found = novo_learn::quality::quality(&cat);
+    let (files, _) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    let example = example_project();
+    let mut found = novo_learn::quality::quality(&cat, &files, example.as_ref());
     if let Some(id) = only {
         found.retain(|f| f.lesson == id);
     }
