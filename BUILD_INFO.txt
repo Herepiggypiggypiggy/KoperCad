@@ -1,11 +1,17 @@
-KoperCAD experimental build 2026-12-15T08:06:10Z
+KoperCAD experimental build 2026-12-16T04:19:59Z
 
 Included:
-main 2398783a2
-#2863 2c0d46f3c Drive run names the coil a switched-on control should pull in (K0 and the reset)
-#2866 690ce0c16 Heat: Auto starts the first run; Heat pane keeps room at 1366x768
-#2870 c17758901 QA: Full QA batch 2, Live/drive/hoist scenarios for the docked Live card (30)
-#2872 6ce14c4f1 Fix company file error out of sight, stale QA clicks, long macro notes, place list focus
+main f8d56b1c8
+#2887 0756371b0 Contact image: no rule between rows, blocked tables stay against their device
+#2889 3a8562357 Place macro: full circuit notes back, short visible sentence, example caveat
+#2893 3aa498f88 Centre the Learn pages on wide windows
+#2896 4387974fc Koper track and KOP-401 Design review lessons
+#2898 594924dd3 Lessons: set_property and set_wire solve ops and a wire_field check
+#2904 be9e5c5bf Lessons: ALU-302 Machine safety III (guard door, light curtain, relay or PLC)
+#2925 a702724c4 Learn and window layout fixes (hidden fault, Safety result, Defects, Save as macro, floating windows, EMC legend)
+#2927 e4b91e704 Tests: timing guards survive a busy CI runner (reports regenerate, EMC hall first picture)
+#2930 0bf07560d Safety: PL follows ISO 13849-1 Table 6, PFHd from Table K.1 where held, SFF default flagged
+#2932 ba8c95378 Full QA: eight shards so shard 5 finishes in time
 
 Skipped:
 #2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
@@ -14,4 +20,18 @@ Skipped:
 #2804 Examples ladder: process site safety relays (eleven sections) (merge conflict)
 #2835 Crane kit K14e: two-crane runway as a design review project (9 planted defects) (merge conflict)
 #2839 Planner rows keep room for rail ends (guards on every example) (merge conflict)
-#2873 QA: Full QA run 2, imports, parts, start card, PDF, markers, docks and dialogs (40 stale scenarios) (merge conflict)
+#2899 Lesson ctl-stop-wins and TIN-216 Control circuit craft (merge conflict)
+#2902 Aluminium ALU-314 cost-smart design: three early lessons and the cost-lane missing list (merge conflict)
+#2903 Add ALU-303 lessons: drives and safe motion (merge conflict)
+#2907 Lessons ALU-312 commissioning and ALU-320 panel building II (merge conflict)
+#2910 Lessons: TIN-211 fault scenarios and TIN-212 documentation craft (merge conflict)
+#2911 Aluminium lessons: ALU-305 PLC analog and fieldbus, ALU-308 power quality (merge conflict)
+#2916 Add KOP-404 whole-site design lessons (merge conflict)
+#2917 Lessons: Koper course KOP-408 (fault finding, spares, retrofit, documentation) (merge conflict)
+#2919 Tin lane A: TIN-201 Elegant design I, TIN-213 numbering lessons (merge conflict)
+#2920 Lessons: Aluminium ALU-310 Heat II and ALU-311 EMC deep dive (merge conflict)
+#2921 Aluminium capstone and two self-checks (merge conflict)
+#2923 Palette, selection and lesson anchors (AC-07..AC-11, AC-14) (merge conflict)
+#2924 Write the Tin 3D, heat and EMC lessons (TIN-204, TIN-209, TIN-210) (merge conflict)
+#2926 Aluminium courses ALU-313, ALU-319 and ALU-322 (16 lessons) (merge conflict)
+#2928 learn: Tin power and protection I lessons (TIN-208) (merge conflict)
