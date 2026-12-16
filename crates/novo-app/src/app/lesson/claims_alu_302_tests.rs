@@ -5,7 +5,6 @@
 //! `finished.json` of the blank-page lessons from the replayed drawing.
 
 use novo_core::Project;
-use novo_safety::interlock::{Coding, InterlockFacts, Lock, Severity, check_interlock};
 
 use crate::app::gate1_tests::Drive;
 
