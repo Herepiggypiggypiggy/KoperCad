@@ -42,4 +42,5 @@ wait 4
 shot 07-compare
 click_text "Next"
 wait 4
+expect "What you can do now"
 shot 08-done

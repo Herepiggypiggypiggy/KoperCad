@@ -59,4 +59,5 @@ wait 20
 shot 08-rated-6-typed
 click_text "Next"
 wait 4
+expect "What you can do now"
 shot 09-done

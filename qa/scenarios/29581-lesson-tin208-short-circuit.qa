@@ -107,4 +107,5 @@ wait 3
 shot 10-window-unfolded-min-row
 click_text "Next"
 wait 4
+expect "What you can do now"
 shot 11-done

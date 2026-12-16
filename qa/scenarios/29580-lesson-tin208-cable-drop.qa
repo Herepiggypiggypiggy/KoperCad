@@ -95,4 +95,5 @@ wait 5
 shot 10-section-typed
 click_text "Next"
 wait 4
+expect "What you can do now"
 shot 11-done
