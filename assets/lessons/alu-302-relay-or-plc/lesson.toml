@@ -23,10 +23,10 @@ id = "intro"
 title = "Two ways to hold the logic"
 title_nl = "Twee manieren om de logica vast te houden"
 text = """
-The part between the sensors and the contactors can be a safety relay or a safety controller. Both are certified for safety. The difference is what you can change after the machine is built, and how many functions share one box.
+The part between the sensors and the contactors can be a safety relay or a safety controller. Both are made for safety functions. The difference is what you can change after the machine is built, and how many functions share one box.
 """
 text_nl = """
-Het deel tussen de sensoren en de contactoren kan een veiligheidsrelais of een veiligheidsbesturing zijn. Beide zijn gecertificeerd voor veiligheid. Het verschil is wat je kunt wijzigen nadat de machine gebouwd is en hoeveel functies één kast delen.
+Het deel tussen de sensoren en de contactoren kan een veiligheidsrelais of een veiligheidsbesturing zijn. Beide zijn gemaakt voor veiligheidsfuncties. Het verschil is wat je kunt wijzigen nadat de machine gebouwd is en hoeveel functies één kast delen.
 """
 
 [[step]]

@@ -2,7 +2,6 @@
 # Columns: base shape teaching checks scripted finished dutch current claims
 alu-302-enabling-mode draft done partial n/a n/a n/a n/a done missing missing
 alu-302-guard-door ready done done done done done done done done n/a
-alu-302-guard-locking draft done done done done done n/a done missing done
 alu-302-light-curtain ready done done done done done done done done n/a
 alu-302-muting draft done partial n/a n/a n/a n/a done missing n/a
 alu-302-relay-or-plc ready done done done done done missing done done n/a
