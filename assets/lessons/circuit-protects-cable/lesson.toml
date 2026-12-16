@@ -18,7 +18,6 @@ minutes = 12
 topics = ["installation", "protection", "calculations", "overload", "cable"]
 needs = ["design-checks"]
 project = "@example:pump-station"
-finished = "finished.json"
 page = "Pump drives"
 
 [[step]]
