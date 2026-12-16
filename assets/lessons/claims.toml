@@ -76,3 +76,7 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+kop405-cost-vs-heat = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_cost_lesson_quotes_the_size_panel"]
+kop405-margin-vs-availability = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_margin_lesson_quotes_each_hotter_day"]
+kop405-pareto-with-engine-numbers = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_pareto_lesson_quotes_the_three_fixes"]
+kop405-when-a-margin-is-the-product = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_product_lesson_quotes_the_motor_stop"]

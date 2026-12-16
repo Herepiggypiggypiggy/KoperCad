@@ -130,3 +130,11 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "kop-405"
+title = "KOP-405 Optimisation and trade-offs"
+title_nl = "KOP-405 Optimalisatie en afwegingen"
+summary = "Weigh cost against heat with the program's own numbers, price the margin against the stop it prevents, drop the options another option beats and keep the margins that are the requirement."
+summary_nl = "Weeg kosten tegen warmte met de eigen getallen van het programma, prijs de marge tegen de stilstand die ze voorkomt, laat de opties vallen die een andere verslaat en houd de marges die de eis zijn."
+lessons = ["kop405-cost-vs-heat", "kop405-margin-vs-availability", "kop405-pareto-with-engine-numbers", "kop405-when-a-margin-is-the-product"]
