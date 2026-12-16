@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Power drawn while nothing runs (tin-214-standby)
 @area Learn
+@sizes 1366x768
 # Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-standby`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Where the kWh go (tin-214-where-the-kwh-go)
 @area Learn
+@sizes 1366x768
 # Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-where-the-kwh-go`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
