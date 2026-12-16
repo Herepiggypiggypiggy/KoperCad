@@ -45,6 +45,7 @@ impl Standin for EStopChain {
             map("reset", "reset", Dir::In),
             map("trip", "external_trip", Dir::In),
             map("chain", "chain_ok", Dir::Out),
+            map("status", "chain_ok", Dir::Out),
         ]
     }
 

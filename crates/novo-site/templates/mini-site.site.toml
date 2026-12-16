@@ -55,7 +55,7 @@ to = "ES.button_1"
 from = "OP.reset"
 to = "ES.reset"
 [[link]]
-from = "ES.chain"
+from = "ES.status"
 to = "PLC.di1"
 [[link]]
 from = "TANK.level"

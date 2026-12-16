@@ -201,4 +201,47 @@ output = "do0"
         s.step(0.02, &mut sig);
         assert!(sig.get_bool("C.do0"));
     }
+
+    #[test]
+    fn every_core_descriptor_passes_the_matcher_self_test() {
+        for d in core_descriptors() {
+            let f = crate::matcher::self_test(&d);
+            assert!(f.is_empty(), "{}: {f:?}", d.id());
+        }
+    }
+
+    #[test]
+    fn the_mini_site_links_are_accepted_by_the_matcher() {
+        use crate::matcher::{Verdict, connect_ports};
+        let spec = crate::standin::mini::mini_site_spec();
+        let module_of = |instance: &str| {
+            let m = &spec.instances.iter().find(|i| i.name == instance)?.module;
+            core_descriptor(m)
+        };
+        let mut checked = 0;
+        for l in &spec.links {
+            let (fi, fp) = l.from.split_once('.').unwrap();
+            let (ti, tp) = l.to.split_once('.').unwrap();
+            // Operator and outside-world signals have no module; plc channels are generic.
+            let (Some(a), Some(b)) = (module_of(fi), module_of(ti)) else {
+                continue;
+            };
+            let (Some(pa), Some(pb)) = (a.port(fp), b.port(tp)) else {
+                continue; // an unmapped measurement such as the tank draw
+            };
+            let r = connect_ports(&a, fp, &b, tp).unwrap();
+            // Generic PLC channels pair with any role; everything else must pair exactly.
+            assert!(
+                r.verdict != Verdict::Mismatch,
+                "{} -> {}: {:?} ({:?} -> {:?})",
+                l.from,
+                l.to,
+                r.findings,
+                pa.kind(),
+                pb.kind()
+            );
+            checked += 1;
+        }
+        assert!(checked >= 4, "{checked}");
+    }
 }

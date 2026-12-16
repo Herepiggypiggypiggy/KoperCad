@@ -61,3 +61,16 @@ safe_state = "power-off"
 behaviour = "a trip request from another machine opens the chain like a pressed button"
 basis = "estimate"
 source = "stand-in placeholder, not a certified safety function"
+
+[[port]]
+id = "status"
+name = "Chain status"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+behaviour = "true while the chain is closed; a status for the PLC, never a safety input"
+basis = "estimate"
+source = "stand-in placeholder"
