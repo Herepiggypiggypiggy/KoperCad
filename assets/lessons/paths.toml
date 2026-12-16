@@ -146,3 +146,17 @@ title_nl = "Aandrijvingen en motoren"
 summary = "Compare the ways to start a motor, read the torque a drive leaves at every frequency, give a pump a squared law, hold a load at low speed with a boost and see what the current limit buys."
 summary_nl = "Vergelijk de manieren om een motor te starten, lees het koppel dat een regelaar bij elke frequentie overlaat, geef een pomp een kwadratische wet, houd een last bij lage snelheid met een boost en zie wat de stroomgrens oplevert."
 lessons = ["alu309-starting-methods", "alu309-torque-by-frequency", "alu309-pump-curve", "alu309-slow-speed", "alu309-current-limit"]
+id = "tin-201"
+title = "Elegant design I"
+title_nl = "Elegant ontwerpen I"
+summary = "Clean schematics, page structure, names that survive, reuse through macros and a self-review before anyone else sees the drawing."
+summary_nl = "Nette schema's, paginastructuur, namen die blijven kloppen, hergebruik met macro's en een eigen controle voordat een ander de tekening ziet."
+lessons = ["tin201-clean-schematic", "tin201-page-structure", "tin201-naming-and-tags", "tin201-reuse-macros", "tin201-review-your-own"]
+
+[[path]]
+id = "tin-213"
+title = "Standards and numbering"
+title_nl = "Normen en nummering"
+summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
+summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
+lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
