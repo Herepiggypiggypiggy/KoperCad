@@ -86,3 +86,48 @@ fn bad_input_is_refused_in_plain_words() {
     l.groups[0].kind.starter = lineup::Starter::Drive;
     assert!(l.generate().unwrap_err().0.contains("names none"));
 }
+
+macro_rules! site {
+    ($f:literal) => {
+        include_str!(concat!("../../../examples/process-site/", $f))
+    };
+}
+
+#[test]
+fn the_process_site_preset_reproduces_the_shipped_spec_byte_for_byte() {
+    let t = lineup::process_site().generate().unwrap();
+    assert_eq!(t.example, site!("example.toml"), "example.toml");
+    assert_eq!(t.devices, site!("devices.toml"), "devices.toml");
+    assert_eq!(t.drawing, site!("drawing.toml"), "drawing.toml");
+    assert_eq!(t.wiring, site!("wiring.toml"), "wiring.toml");
+    assert_eq!(t.cabinet, site!("cabinet.toml"), "cabinet.toml");
+}
+
+#[test]
+fn the_generated_process_site_equals_the_embedded_spec() {
+    let spec = lineup::process_site().build_spec().unwrap();
+    assert_eq!(spec, novo_examples::spec::embedded::process_site());
+    assert_eq!(validate(&spec), vec![]);
+}
+
+#[test]
+fn star_delta_feeders_need_a_lineup_with_sections() {
+    let mut l = lineup::hall();
+    l.groups[0].kind = lineup::star_delta_11();
+    assert!(l.generate().unwrap_err().0.contains("star-delta"));
+}
+
+#[test]
+fn a_two_section_lineup_with_a_star_delta_feeder_builds() {
+    let mut l = lineup::process_site();
+    l.sections = vec![
+        l.sections[0].clone(),
+        l.sections[7].clone(),
+        l.sections[8].clone(),
+    ];
+    let spec = l.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    assert_eq!(spec.cabinet.sections.len(), 3);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
