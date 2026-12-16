@@ -464,6 +464,7 @@
     "calc.tab.busbar_heat",
     "calc.tab.busbar_impedance",
     "calc.tab.circuits",
+    "calc.tab.energy",
     "calc.tab.mechanical",
     "calc.tab.sccr",
     "calc.tab.starters",

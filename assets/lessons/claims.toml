@@ -252,6 +252,13 @@ kop409-custom-parts = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::t
 kop409-macros-as-products = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_macros_lesson_quotes_revisions_and_packs", "crates/novo-app/src/app/lesson/claims_kop409_tests.rs::a_placed_macro_fills_the_parameter_into_the_description"]
 kop409-addons = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_addons_lesson_manifest_packs_and_installs"]
 kop409-script-a-generator = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_generator_lesson_spec_builds_and_the_gate_speaks"]
+
+# TIN-214 energy lessons, crates/novo-examples/tests/tin_214_claims.rs
+tin-214-where-the-kwh-go = ["crates/novo-examples/tests/tin_214_claims.rs::where_the_kwh_go_quotes_the_row_of_m1"]
+tin-214-motor-choice = ["crates/novo-examples/tests/tin_214_claims.rs::motor_choice_quotes_the_two_rows_and_the_light_load_year"]
+tin-214-standby = ["crates/novo-examples/tests/tin_214_claims.rs::standby_quotes_the_three_rows_and_the_stopped_hours"]
+tin-214-power-factor = ["crates/novo-examples/tests/tin_214_claims.rs::power_factor_quotes_the_totals_and_the_bank"]
+tin-214-drive-or-throttle = ["crates/novo-examples/tests/tin_214_claims.rs::drive_or_throttle_quotes_the_year_and_the_static_head_case"]
 tin207-estop-circuit = ["crates/novo-app/src/app/lesson/claims_tin207_tests.rs::the_estop_circuit_lesson_quotes_the_rows_the_report_shows", "crates/novo-app/src/app/lesson/claims_tin207_tests.rs::stating_stations_and_label_moves_the_station_row_from_partly_judged_to_passing"]
 tin207-risk-estimate = ["crates/novo-app/src/app/lesson/claims_tin207_tests.rs::the_risk_estimate_lesson_quotes_the_default_and_the_reduced_class"]
 tin207-check-yourself = ["crates/novo-checks/tests/standards/iec.rs::an_emergency_stop_opens_a_break_contact", "crates/novo-checks/tests/standards/iec.rs::a_button_across_the_emergency_stop_contact_overrides_it", "crates/novo-app/src/app/lesson/claims_tin207_tests.rs::the_estop_circuit_lesson_quotes_the_rows_the_report_shows"]
