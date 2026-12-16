@@ -480,6 +480,26 @@ impl Ctx<'_> {
             };
             return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
         }
+        // `click_row cable.list "=PLC-W4"`: a click on the row of a list a lesson names by its anchor
+        // id, whose text holds the words given, read from the scene dump (`learn_rows`).
+        if words[0] == "click_row" {
+            let list = words.get(1).ok_or("click_row needs a list anchor id")?;
+            let text = words.get(2).ok_or("click_row needs the row's text")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let rows = r["scene"]["learn_rows"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            let hit = rows.iter().find_map(|row| {
+                let l = row[0].as_str()?;
+                let t = row[1].as_str()?;
+                (l == list && t.contains(text.as_str())).then(|| (row[2].as_f64(), row[3].as_f64()))
+            });
+            let Some((Some(x), Some(y))) = hit else {
+                return Err(format!("click_row: no row `{text}` in `{list}` on screen"));
+            };
+            return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
         // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
         // millimetres for the points, turned into window points from where the sheet is now.
         if let Some(base) = words[0].strip_suffix("_sheet") {
