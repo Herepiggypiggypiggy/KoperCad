@@ -57,7 +57,7 @@ note step 6 add-shield
 expect "Add the shield core"
 shot 06-add-shield-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Skip step"
+try click_text "Do it for me"
 wait 25
 shot 06-add-shield-after
 check_layout
