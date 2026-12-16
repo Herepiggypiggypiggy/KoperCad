@@ -45,6 +45,9 @@ pub(crate) struct DefectsLive {
     masked: Vec<Defect>,
     /// What the last repaired masked defect was, shown once it is gone.
     revealed: Vec<String>,
+    /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
+    guess: String,
+    missed: Option<String>,
     /// Add form.
     kind: usize,
     target: String,
@@ -92,6 +95,17 @@ impl DefectsLive {
 
     fn is_masked(&self, d: &Defect) -> bool {
         self.masked.contains(d)
+    }
+
+    /// The hidden defect that sits on the device named by `text`, if any.
+    fn hidden_on(&self, project: &Project, text: &str) -> Option<&Defect> {
+        let id = novo_sim::inject::device_by_text(project, text).ok()?;
+        self.set.defects().iter().find(|x| {
+            self.is_masked(x)
+                && x.device()
+                    .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
+                    == Some(id)
+        })
     }
 
     /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
@@ -735,7 +749,7 @@ fn draw_card(
     ui.separator();
     add_form(ui, d, project);
     ui.separator();
-    active_list(ui, d);
+    active_list(ui, d, project);
     ui.separator();
     ui.label(egui::RichText::new("Different from a healthy plant").strong());
     if !d.active() {
@@ -850,7 +864,7 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
     }
 }
 
-fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
+fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if d.set.is_empty() {
         ui.weak("No defects: the plant is as drawn.");
@@ -858,8 +872,41 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
         return;
     }
     let mut repair = None;
+    if d.any_masked() {
+        // A fault a lesson planted is repaired by naming the device it sits on: a self-check must
+        // not be cleared by pressing Repair on rows nobody read.
+        let devices = devices_for(project, Target::Pin);
+        pick(ui, "defect_guess", "Faulty device", &devices, &mut d.guess);
+        if ui
+            .small_button("Repair this device")
+            .on_hover_text("Repairs the hidden fault that sits on the device you chose")
+            .clicked()
+        {
+            let hit = d.hidden_on(project, &d.guess).cloned();
+            match hit {
+                Some(x) => {
+                    repair = Some(x);
+                    d.missed = None;
+                    d.guess.clear();
+                }
+                None => d.missed = Some(d.guess.clone()),
+            }
+        }
+        if let Some(m) = &d.missed {
+            ui.add(
+                egui::Label::new(format!(
+                    "No hidden fault sits on {m}. Look again at what the circuit does."
+                ))
+                .wrap(),
+            );
+        }
+    }
     for defect in d.set.defects() {
         let hidden = d.is_masked(defect);
+        if hidden {
+            ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+            continue;
+        }
         ui.horizontal(|ui| {
             if ui
                 .small_button("Repair")
@@ -883,7 +930,10 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
         }
     }
     let mut all = false;
-    if d.set.defects().len() > 1 && ui.small_button("Repair everything").clicked() {
+    if !d.any_masked()
+        && d.set.defects().len() > 1
+        && ui.small_button("Repair everything").clicked()
+    {
         all = true;
     }
     if let Some(defect) = repair {
