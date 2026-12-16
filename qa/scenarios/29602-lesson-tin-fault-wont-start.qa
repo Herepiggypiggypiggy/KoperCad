@@ -42,13 +42,15 @@ check_layout
 try click_text "Next"
 wait 12
 note step 5 find
-expect "Find the device with the fault"
+expect "Name the device with the fault"
 shot 05-find-card
-click_device -F2
-wait 6
+click_text "The overload relay -F2"
+wait 8
 wait 12
 shot 05-find-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 repair
 expect "Repair it"
 shot 06-repair-card

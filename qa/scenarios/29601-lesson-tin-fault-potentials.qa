@@ -53,35 +53,27 @@ shot 05-where-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 find
-expect "Find the device with the fault"
-shot 06-find-card
-click_device -S0
-wait 6
-wait 12
-shot 06-find-after
-check_layout
-note step 7 repair
+note step 6 repair
 expect "Repair it"
-shot 07-repair-card
+shot 06-repair-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Do it for me"
 wait 25
-shot 07-repair-after
+shot 06-repair-after
 check_layout
-note step 8 verify
+note step 7 verify
 expect "Prove the repair"
-shot 08-verify-card
+shot 07-verify-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Do it for me"
 wait 25
-shot 08-verify-after
+shot 07-verify-after
 check_layout
-note step 9 report-back
+note step 8 report-back
 expect "Write the fault report"
-shot 09-report-back-card
+shot 08-report-back-card
 wait 12
-shot 09-report-back-after
+shot 08-report-back-after
 check_layout
 try click_text "Next"
 wait 12

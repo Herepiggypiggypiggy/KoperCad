@@ -107,30 +107,47 @@ why_nl = "Niemand drukte op start, dus iets voedt de spoel de hele tijd. Stop on
 
 [[step]]
 id = "find"
-title = "Find the device with the fault"
-title_nl = "Zoek het apparaat met de fout"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
 text = """
-**Goal:** select the device that has the fault. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part, -F2.
+**Goal:** decide which device has the fault. Look at where the voltage stops or what stays live, then choose. A name is enough: the drawing is not changed.
 """
 text_nl = """
-**Doel:** selecteer het apparaat met de fout. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel, -F2.
+**Doel:** bepaal welk apparaat de fout heeft. Kijk waar de spanning stopt of wat onder spanning blijft en kies dan. Een naam is genoeg: de tekening verandert niet.
 """
 how = [
-  "Click the device in the drawing to select it.",
+  "Pick the device you think has the fault.",
 ]
 how_nl = [
-  "Klik het apparaat in de tekening aan om het te selecteren.",
+  "Kies het apparaat waarvan je denkt dat het de fout heeft.",
 ]
 hints = [
   "Which device can feed the coil without anyone pressing it? Look next to the holding contact.",
-  "The start button -S1 conducts all the time. Select -S1.",
+  "The start button -S1 conducts all the time. Choose -S1.",
 ]
 hints_nl = [
   "Welk apparaat kan de spoel voeden zonder dat iemand het bedient? Kijk naast het houdcontact.",
-  "De startknop -S1 geleidt de hele tijd. Selecteer -S1.",
+  "De startknop -S1 geleidt de hele tijd. Kies -S1.",
 ]
-expect = { selected = "-S1" }
-solve = [ { select = "-S1" } ]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 3 } ]
+[step.predict]
+options = [
+  "The stop button -S0",
+  "The overload relay -F2",
+  "The contactor -K1",
+  "The start button -S1",
+]
+options_nl = [
+  "De stopknop -S0",
+  "Het overstroomrelais -F2",
+  "De contactor -K1",
+  "De startknop -S1",
+]
+answer = 3
+why = "Yes: the start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
+why_nl = "Ja: de startknop -S1 is waar de fout zit. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -162,6 +179,31 @@ expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
 [[step]]
+id = "verify-stop"
+title = "Prove it stops"
+title_nl = "Bewijs dat hij stopt"
+text = """
+**Goal:** press stop and let go. The coil drops out and stays out.
+"""
+text_nl = """
+**Doel:** druk op stop en laat los. De spoel valt af en blijft af.
+"""
+how = [
+  "Press and hold the badge on the stop button in the live view, then let go.",
+]
+how_nl = [
+  "Houd het label van de stopknop in de live-weergave ingedrukt en laat dan los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [ { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
 id = "verify"
 title = "Prove start works"
 title_nl = "Bewijs dat start werkt"
@@ -185,33 +227,8 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+expect = { all = [ { coil_on = "-K1" } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
-
-[[step]]
-id = "verify-stop"
-title = "Prove it stops"
-title_nl = "Bewijs dat hij stopt"
-text = """
-**Goal:** press stop and let go. The coil drops out and stays out.
-"""
-text_nl = """
-**Doel:** druk op stop en laat los. De spoel valt af en blijft af.
-"""
-how = [
-  "Press and hold the badge on the stop button in the live view, then let go.",
-]
-how_nl = [
-  "Houd het label van de stopknop in de live-weergave ingedrukt en laat dan los.",
-]
-hints = [
-  "A push button reacts to a held press. A quick click only selects it.",
-]
-hints_nl = [
-  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
-]
-expect = { all = [ { not = { coil_on = "-K1" } }, { not = { pole_closed = "-S0" } } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
 
 [[step]]
 id = "report-back"

@@ -131,33 +131,6 @@ why = "The voltage is present on the way into the stop button and gone on the wa
 why_nl = "De spanning staat op de ingang van de stopknop en is op de uitgang weg, en alles erna is dood. De plek waar hij stopt is de plek om te kijken."
 
 [[step]]
-id = "find"
-title = "Find the device with the fault"
-title_nl = "Zoek het apparaat met de fout"
-text = """
-**Goal:** select the device that has the fault. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part, -F2.
-"""
-text_nl = """
-**Doel:** selecteer het apparaat met de fout. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel, -F2.
-"""
-how = [
-  "Click the device in the drawing to select it.",
-]
-how_nl = [
-  "Klik het apparaat in de tekening aan om het te selecteren.",
-]
-hints = [
-  "Walk from the supply towards the coil. The first device whose output has no voltage is the one.",
-  "The control fuse -F3 passes the voltage. The next device, the stop button -S0, does not.",
-]
-hints_nl = [
-  "Loop van de voeding naar de spoel. Het eerste apparaat waarvan de uitgang geen spanning heeft is het juiste.",
-  "De stuurzekering -F3 laat de spanning door. Het volgende apparaat, de stopknop -S0, niet.",
-]
-expect = { selected = "-S0" }
-solve = [ { select = "-S0" } ]
-
-[[step]]
 id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
@@ -210,7 +183,7 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+expect = { all = [ { coil_on = "-K1" } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]

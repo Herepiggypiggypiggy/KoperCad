@@ -31,17 +31,37 @@ shot 03-issue-a-fill-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 change
-expect "Change the motor"
-shot 04-change-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 04-change-after
+note step 4 unlock
+expect "Unlock the page to change it"
+shot 04-unlock-card
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-unlock-after
 check_layout
-note step 5 export
+note step 5 change
+expect "Add a pilot lamp"
+shot 05-change-card
+key q
+wait 4
+text "lg"
+wait 6
+key Enter
+wait 6
+click_sheet 148 100
+wait 8
+key Escape
+wait 6
+wait 12
+shot 05-change-after
+check_layout
+note step 6 export
 expect "Write the change report"
-shot 05-export-card
+shot 06-export-card
 key ctrl+k
 wait 4
 text "Export change report"
@@ -49,21 +69,21 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 05-export-after
+shot 06-export-after
 check_layout
-note step 6 read
+note step 7 read
 expect "What to check in it"
-shot 06-read-card
+shot 07-read-card
 wait 12
-shot 06-read-after
+shot 07-read-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 done
+note step 8 done
 expect "What you can do now"
-shot 07-done-card
+shot 08-done-card
 wait 12
-shot 07-done-after
+shot 08-done-after
 check_layout
 try click_text "Next"
 wait 12

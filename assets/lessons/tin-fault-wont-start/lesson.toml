@@ -107,30 +107,47 @@ why_nl = "De spanning bereikt het overstroomrelais en stopt daar en de spoel bew
 
 [[step]]
 id = "find"
-title = "Find the device with the fault"
-title_nl = "Zoek het apparaat met de fout"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
 text = """
-**Goal:** select the device that has the fault. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part, -F2.
+**Goal:** decide which device has the fault. Look at where the voltage stops or what stays live, then choose. A name is enough: the drawing is not changed.
 """
 text_nl = """
-**Doel:** selecteer het apparaat met de fout. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel, -F2.
+**Doel:** bepaal welk apparaat de fout heeft. Kijk waar de spanning stopt of wat onder spanning blijft en kies dan. Een naam is genoeg: de tekening verandert niet.
 """
 how = [
-  "Click the device in the drawing to select it.",
+  "Pick the device you think has the fault.",
 ]
 how_nl = [
-  "Klik het apparaat in de tekening aan om het te selecteren.",
+  "Kies het apparaat waarvan je denkt dat het de fout heeft.",
 ]
 hints = [
   "Which device has voltage on one pin and none on the other?",
-  "The overload relay -F2: in at 95, nothing out at 96. Select -F2.",
+  "The overload relay -F2: in at 95, nothing out at 96. Choose -F2.",
 ]
 hints_nl = [
   "Welk apparaat heeft spanning op de ene pen en geen op de andere?",
-  "Het overstroomrelais -F2: in op 95, niets uit op 96. Selecteer -F2.",
+  "Het overstroomrelais -F2: in op 95, niets uit op 96. Kies -F2.",
 ]
-expect = { selected = "-F2" }
-solve = [ { select = "-F2" } ]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "The stop button -S0",
+  "The start button -S1",
+  "The overload relay -F2",
+  "The contactor -K1",
+]
+options_nl = [
+  "De stopknop -S0",
+  "De startknop -S1",
+  "Het overstroomrelais -F2",
+  "De contactor -K1",
+]
+answer = 2
+why = "Yes: the overload relay -F2 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
+why_nl = "Ja: het overstroomrelais -F2 is waar de fout zit. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -185,7 +202,7 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+expect = { all = [ { coil_on = "-K1" } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]

@@ -53,33 +53,53 @@ id = "issue-a-fill"
 title = "Fill it in and issue"
 title_nl = "Vul het in en geef uit"
 text = """
-Type the line under **What changed**, check **Index**, **Date** and **By**, and press **Issue A**. Untick **Lock the released pages**: this practice run changes the drawing afterwards. Press Next when the status bar says the revision is issued.
+Type the line under **What changed**, check **Index**, **Date** and **By**, and press **Issue A**. Press Next when the status bar says the revision is issued.
 """
 text_nl = """
-Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op **Issue A**. Haal het vinkje weg bij **Lock the released pages**: in deze oefenronde wijzig je de tekening daarna. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
+Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op **Issue A**. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
 """
 
 [[step]]
-id = "change"
-title = "Change the motor"
-title_nl = "Wijzig de motor"
+id = "unlock"
+title = "Unlock the page to change it"
+title_nl = "Ontgrendel de pagina om te wijzigen"
 text = """
-A change after the issue is what the comparison will show. Give the motor **-M1** a new description.
+Issuing locked the pages: they refuse edits, so what went out cannot change by accident. To change a page after the issue, unlock it first.
 """
 text_nl = """
-Een wijziging na de uitgifte is wat de vergelijking gaat tonen. Geef de motor **-M1** een nieuwe omschrijving.
+Uitgeven heeft de pagina's vergrendeld: ze weigeren wijzigingen, zodat wat de deur uit ging niet per ongeluk verandert. Om een pagina na de uitgifte te wijzigen, ontgrendel je hem eerst.
 """
 how = [
-  "Click the motor **-M1** on page **Main circuit** to select it.",
-  "In the inspector click the **Description** box, type **Pump motor B** and press Enter.",
+  "Press {key:view.command_palette}, type **unlock** and press Enter.",
 ]
 how_nl = [
-  "Klik op de motor **-M1** op pagina **Main circuit** om hem te selecteren.",
-  "Klik in de inspector in het vak **Description**, typ **Pump motor B** en druk op Enter.",
+  "Druk op {key:view.command_palette}, typ **unlock** en druk op Enter.",
 ]
-point = { at = { device = "-M1" } }
-expect = { field = { device = "-M1", name = "description", equals = "Pump motor B" } }
-manual = "typed into the inspector box; the replay cannot type"
+point = { ui = "palette.button" }
+expect = { command = "revision.unlock_page" }
+solve = [ { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "change"
+title = "Add a pilot lamp"
+title_nl = "Voeg een signaallamp toe"
+text = """
+A change after the issue is what the comparison will show. Add a green pilot lamp to the Main circuit page.
+"""
+text_nl = """
+Een wijziging na de uitgifte is wat de vergelijking gaat tonen. Voeg een groene signaallamp toe aan de pagina Main circuit.
+"""
+how = [
+  "Press {key:tool.place}, type **lamp** and pick the green lamp.",
+  "Click an empty spot on the page to put it down, then press {key:edit.escape} to stop placing.",
+]
+how_nl = [
+  "Druk op {key:tool.place}, typ **lamp** en kies de groene lamp.",
+  "Klik op een lege plek op de pagina om hem neer te zetten en druk dan op {key:edit.escape} om het plaatsen te stoppen.",
+]
+point = { area = { page = "Main circuit", x = 140, y = 90, w = 16, h = 24 } }
+expect = { device = { symbol = "iec/signalling/lamp_green" } }
+solve = [ { place = { symbol = "iec/signalling/lamp_green", page = "Main circuit", x = 148, y = 100 } } ]
 
 [[step]]
 id = "export"

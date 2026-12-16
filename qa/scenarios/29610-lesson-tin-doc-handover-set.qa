@@ -30,9 +30,9 @@ check_layout
 note step 3 write
 expect "Write the package"
 shot 03-write-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_anchor handover.anyway
+wait 10
+wait 12
 shot 03-write-after
 check_layout
 note step 4 done

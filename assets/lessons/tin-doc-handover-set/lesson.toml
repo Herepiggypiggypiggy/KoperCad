@@ -59,7 +59,7 @@ De vraag noemt elk openstaand probleem. {ui:handover.fix} opent eerst de lijst m
 """
 point = { ui = "handover.anyway" }
 expect = { clicked = "handover.anyway" }
-manual = "writes a folder next to the project"
+solve = [ { ui_click = "handover.anyway" } ]
 
 [[step]]
 id = "done"

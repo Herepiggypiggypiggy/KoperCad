@@ -39,17 +39,37 @@ shot 04-line-after
 check_layout
 try click_text "Next"
 wait 12
-note step 5 change
-expect "Change the motor"
-shot 05-change-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 05-change-after
+note step 5 unlock
+expect "Unlock the page to change it"
+shot 05-unlock-card
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-unlock-after
 check_layout
-note step 6 changes
+note step 6 change
+expect "Add a pilot lamp"
+shot 06-change-card
+key q
+wait 4
+text "lg"
+wait 6
+key Enter
+wait 6
+click_sheet 148 100
+wait 8
+key Escape
+wait 6
+wait 12
+shot 06-change-after
+check_layout
+note step 7 changes
 expect "Show the changes on the drawing"
-shot 06-changes-card
+shot 07-changes-card
 key ctrl+k
 wait 4
 text "Show changes since a revision"
@@ -57,11 +77,11 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 06-changes-after
+shot 07-changes-after
 check_layout
-note step 7 compare
+note step 8 compare
 expect "Compare two states"
-shot 07-compare-card
+shot 08-compare-card
 key ctrl+k
 wait 4
 text "Compare revisions"
@@ -69,29 +89,29 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 07-compare-after
+shot 08-compare-after
 check_layout
-note step 8 issue-b
+note step 9 issue-b
 expect "Issue revision B"
-shot 08-issue-b-card
+shot 09-issue-b-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Do it for me"
 wait 25
-shot 08-issue-b-after
+shot 09-issue-b-after
 check_layout
-note step 9 issue-b-fill
+note step 10 issue-b-fill
 expect "Fill it in and issue"
-shot 09-issue-b-fill-card
+shot 10-issue-b-fill-card
 wait 12
-shot 09-issue-b-fill-after
+shot 10-issue-b-fill-after
 check_layout
 try click_text "Next"
 wait 12
-note step 10 done
+note step 11 done
 expect "What you can do now"
-shot 10-done-card
+shot 11-done-card
 wait 12
-shot 10-done-after
+shot 11-done-after
 check_layout
 try click_text "Next"
 wait 12
