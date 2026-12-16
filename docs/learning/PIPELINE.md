@@ -69,6 +69,10 @@ No new crate: everything extends `novo-learn` and `novo-cli`.
 7. Flip `status` to `ready` in the PR that lands the feature the lesson teaches. The PR says where
    the learner finds it (Learn window, path, topic).
 
+## 4b. Screen room for the Learn card (2026-12-15)
+
+A running lesson's card (`lesson_card`) is pinned in the right pane stack (`panel_dock.rs`, `PINNED`): it keeps at least 300 points of height (60 % of a short slot), and the other docked cards give way first. Open panes shrink to a share of what is left; when even 120 points each does not fit (1366x768 with Inspector, Heat and Defects), they fold up to their header, from the top down. The fold is automatic and not remembered; clicking a header the rule folded opens it and folds the other unpinned panes. For authors: do not write steps that need a second docked card to be tall; a step that points at a button inside a docked card (Heat's Cooler layout) must reveal it (`reveal_when_pointed`), because the card may be a short scroll area at 1366x768. Guards: scenarios 616250 and 616250b (the QA scene dump says `pinned ok` or `pinned SHORT` on the `dock_right` line).
+
 ## 5. Retiring a lesson
 
 `status = "retired"` hides the lesson from every list, search and path, and skips its replay;

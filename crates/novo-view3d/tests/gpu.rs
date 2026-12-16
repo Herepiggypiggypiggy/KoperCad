@@ -516,6 +516,7 @@ fn cabinet_with_wire(colour: Option<novo_view3d::build::WireColour>) -> Scene {
         heights: vec![],
         ducts: vec![1],
         diameter_mm: Some(6.0),
+        gland_end: None,
         colour,
     }];
     from_layout(

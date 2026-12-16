@@ -288,7 +288,7 @@ impl NovoApp {
         let mut save_only = false;
         let mut reveal: Option<WireId> = None;
         let mut row_edit: Option<RowEdit> = None;
-        super::panel::dialog(ctx, "Wire numbering", [560.0, 620.0])
+        let window = super::panel::dialog(ctx, "Wire numbering", [560.0, 620.0])
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -422,6 +422,12 @@ impl NovoApp {
                             .add_enabled(false, egui::Button::new(label))
                             .on_disabled_hover_text(why),
                     };
+                    super::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "numbering.apply",
+                        "Number button",
+                        &number,
+                    );
                     if number.clicked() {
                         apply = true;
                     }
@@ -434,6 +440,15 @@ impl NovoApp {
                 });
                 win.shown = Some(shown);
             });
+        if let Some(window) = window {
+            super::cabinet::bar::note_rect(
+                ctx,
+                "numbering.window",
+                "Wire numbering window",
+                window.response.rect,
+                false,
+            );
+        }
         if let Some(wire) = reveal {
             self.reveal_wire(wire);
         }

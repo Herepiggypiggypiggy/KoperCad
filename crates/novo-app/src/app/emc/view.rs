@@ -529,6 +529,9 @@ pub(in crate::app) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcS
         );
         fold.set_open(false);
         fold.store(ctx);
+        // Docked at the right it is a pane in the stack: it starts folded there too, or at
+        // 1366 it took the lower half and only two hot-spot rows showed.
+        crate::app::panel_dock::set_folded(ctx, "view3d_emc_legend", true);
     }
     crate::app::panel::Panel::new(
         "view3d_emc_legend",

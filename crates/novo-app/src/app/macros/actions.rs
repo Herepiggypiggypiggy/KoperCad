@@ -406,6 +406,11 @@ impl NovoApp {
         };
         let mut save = false;
         let mut replace = false;
+        if !draft.focused {
+            // Docked under the Learn card and the Inspector, the form's Save sat below the
+            // fold at 1366: the Inspector folds while the form opens.
+            crate::app::panel_dock::set_folded(ctx, "inspector", true);
+        }
         let modal =
             crate::app::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
                 crate::app::window_help::add(
@@ -848,12 +853,17 @@ impl NovoApp {
                 }
                 ui.add_space(6.0);
                 let ready = can_place && win.shown.as_ref().is_some_and(|s| s.report.is_ok());
-                if ui
+                let button = ui
                     .add_enabled_ui(ready, |ui| novo_theme::widgets::primary_button(ui, "Place"))
                     .inner
-                    .on_disabled_hover_text("Open a page and pick a macro")
-                    .clicked()
-                {
+                    .on_disabled_hover_text("Open a page and pick a macro");
+                super::super::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "macro.place_button",
+                    "Place button",
+                    &button,
+                );
+                if button.clicked() {
                     place = true;
                 }
             });

@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-handover"
+name = "Handover documents"
+description = "Data sheet, test and inspection checklist and class table of the open crane project (estimate)."
+verb = "Crane handover"
+wizard = "crane-handover"
+keywords = ["crane", "handover", "data sheet", "checklist", "inspection", "load test", "ISO 9927"]

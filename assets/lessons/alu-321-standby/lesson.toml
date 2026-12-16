@@ -1,0 +1,119 @@
+# ALU-321 lesson 5 (norm note from NEN 1010-8 81.10.2.2.3). The 60 W idle figure is invented for the lesson; the Heat panel numbers are read from the program, not quoted.
+format = 1
+id = "alu-321-standby"
+version = 1
+status = "early"
+title = "Power drawn while nothing runs"
+title_nl = "Vermogen terwijl er niets draait"
+summary = "Find where a machine at rest still turns power into heat, add up a year of it, and see where the Heat panel lists it per device."
+summary_nl = "Zoek waar een machine in rust toch vermogen in warmte omzet, tel er een jaar van op en zie waar het Heat-paneel het per apparaat toont."
+track = "outputs"
+order = 3214
+level = "advanced"
+minutes = 7
+topics = ["energy", "standby", "heat", "cabinet"]
+needs = ["alu-321-plate-to-kwh"]
+next = ["alu-321-metering"]
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+
+[[step]]
+id = "why"
+title = "Idle is not free"
+title_nl = "Stilstand is niet gratis"
+text = """
+A machine that stands still still has its 24 V supply on, drives with live electronics, coils held in and perhaps a cabinet heater. Each loses a little. Added over 8 760 hours a year, a little is a lot.
+Here you find where that power goes in this cabinet and count one year of it.
+"""
+text_nl = """
+Een machine die stilstaat heeft nog zijn 24 V voeding aan, regelaars met spanning op de elektronica, spoelen die vastgehouden worden en misschien een kastverwarming. Elk verliest een beetje. Over 8 760 uur per jaar is een beetje veel.
+Hier zoek je waar dat vermogen in deze kast naartoe gaat en tel je er een jaar van.
+"""
+
+[[step]]
+id = "idle-sum"
+title = "Predict a year of idle power"
+title_nl = "Voorspel een jaar stilstandvermogen"
+text = "Say the 24 V supply and the two drives together lose 60 W while the machine is stopped, and the machine is stopped all year. How much energy is that?"
+text_nl = "Stel dat de 24 V voeding en de twee regelaars samen 60 W verliezen terwijl de machine stilstaat, en de machine staat het hele jaar stil. Hoeveel energie is dat?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "About 53 kWh",
+  "About 525 kWh",
+  "About 5 250 kWh",
+  "About 60 kWh",
+]
+options_nl = [
+  "Ongeveer 53 kWh",
+  "Ongeveer 525 kWh",
+  "Ongeveer 5 250 kWh",
+  "Ongeveer 60 kWh",
+]
+answer = 1
+why = "60 W is 0.06 kW. Times 8 760 hours is 525.6 kWh. The figure is invented, but the method holds: a watt that runs all year is about 8.8 kWh."
+why_nl = "60 W is 0,06 kW. Maal 8 760 uur is 525,6 kWh. Het getal is verzonnen, maar de methode klopt: een watt die het hele jaar loopt is ongeveer 8,8 kWh."
+
+[[step]]
+id = "open-heat"
+title = "Open the Heat panel in the cabinet"
+title_nl = "Open het Heat-paneel in de kast"
+text = "Every watt lost in a device ends up as heat in the cabinet, so the Heat panel knows the loss of each device. Open it."
+text_nl = "Elke watt die in een apparaat verloren gaat wordt warmte in de kast, dus het Heat-paneel kent het verlies van elk apparaat. Open het."
+how = [
+  "Press {key:heat.toggle}, or open the Cabinet and click the thermometer in the rail on the left.",
+]
+how_nl = [
+  "Druk op {key:heat.toggle}, of open de Cabinet en klik op de thermometer in de balk links.",
+]
+expect = { command = "heat.toggle" }
+solve = [ { command = "heat.toggle" } ]
+
+[[step]]
+id = "read-heat"
+title = "Find where each device's heat goes"
+title_nl = "Zoek waar de warmte van elk apparaat heen gaat"
+text = """
+The panel needs one heat run. Under Result, open "Where each device's heat goes": it lists each device with its loss. Look for the drives and the 24 V supply, then press Next.
+The numbers are a model estimate, not a measurement, and the panel says so.
+"""
+text_nl = """
+Het paneel heeft een warmteberekening nodig. Open onder Result "Where each device's heat goes": het toont elk apparaat met zijn verlies. Zoek de regelaars en de 24 V voeding en druk dan op Volgende.
+De getallen zijn een modelschatting, geen meting, en het paneel zegt dat.
+"""
+manual = "A looking step: needs a heat run on the shared panel and reads figures off it, no state to check"
+
+[[step]]
+id = "what-to-do"
+title = "What can be switched off"
+title_nl = "Wat kan uit"
+text = "Some idle loads can be cut when the machine is stopped for a long time, such as the 24 V supply behind a contactor, a heater with a thermostat or a drive that powers down. Which one saves the most is read from the list, not guessed."
+text_nl = "Sommige stilstandsbelastingen kunnen uit als de machine lang stilstaat, zoals de 24 V voeding achter een contactor, een verwarming met thermostaat of een regelaar die uitschakelt. Welke het meest oplevert lees je uit de lijst, je raadt het niet."
+
+[[step]]
+id = "norm-note"
+title = "What the standard neglects"
+title_nl = "Wat de norm verwaarloost"
+text = "NEN 1010-8 (81.10.2.2.3) treats the own consumption of switchgear, relays and monitors as under one per mille of the load energy, and neglects it. The note names only those three; for drives and power supplies count the figure yourself."
+text_nl = "NEN 1010-8 (81.10.2.2.3) rekent het eigen verbruik van schakelmaterieel, relais en bewakers tot minder dan een promille van de belastingenergie en verwaarloost het. De norm noemt alleen die drie; tel bij regelaars en voedingen het cijfer zelf mee."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can turn an idle power into kWh per year, find each device's loss in the Heat panel and decide what is worth switching off.
+The panel shows watts as heat, not hours as energy; an energy figure per page from a profile and an idle state is specified for the app lane. Next: where to put a meter to know the real numbers.
+"""
+text_nl = """
+Je kunt een stilstandvermogen omzetten in kWh per jaar, het verlies van elk apparaat in het Heat-paneel vinden en bepalen wat uitschakelen waard is.
+Het paneel toont watt als warmte, geen uren als energie; een energiegetal per pagina uit een profiel en een stilstandstoestand is gespecificeerd voor de app-lane. Hierna: waar je een meter plaatst om de echte getallen te kennen.
+"""

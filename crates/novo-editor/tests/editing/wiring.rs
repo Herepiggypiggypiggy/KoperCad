@@ -758,3 +758,52 @@ fn two_wires_drawn_open_to_one_point_join_there_with_no_loose_end() {
         );
     }
 }
+
+#[test]
+fn a_wire_corner_is_a_node_that_takes_a_three_way_junction_exactly() {
+    use novo_editor::geometry::{Target, wire_points};
+    let (mut doc, page, [a, _b, c, _d]) = two_rows();
+    let w1 = doc
+        .transact("w1", |tx| {
+            edit::draw_wire(
+                tx,
+                page,
+                target(tx.project(), a, "14"),
+                &[],
+                target(tx.project(), c, "13"),
+            )
+        })
+        .unwrap()
+        .0;
+    let pts = wire_points(doc.project(), w1).unwrap();
+    assert!(pts.len() >= 4, "{pts:?}");
+    let corner = pts[1];
+    // Near the corner (not on it) the target is the corner itself, and the grid snap
+    // does not move it to a free spot along one of the runs.
+    let near = p(corner.x + 0.4, corner.y + 0.4);
+    let Some(Target::Wire(w, q)) = novo_editor::geometry::target_at(doc.project(), page, near, 2.0)
+    else {
+        panic!("no wire target near the corner");
+    };
+    assert_eq!(w, w1);
+    assert_eq!(q, corner);
+    assert_eq!(
+        novo_editor::geometry::snap_along_wire(doc.project(), w1, q, 15.0),
+        corner
+    );
+    // Splitting there leaves two clean wires meeting on the corner: no stub, no repeat.
+    let (j, second) = doc
+        .transact("split", |tx| tx.split_wire(w1, corner))
+        .unwrap()
+        .0;
+    let at = doc.project().junction(j).unwrap().position;
+    assert_eq!(at, corner);
+    let first = wire_points(doc.project(), w1).unwrap();
+    let rest = wire_points(doc.project(), second).unwrap();
+    assert_eq!(first.last(), Some(&corner));
+    assert_eq!(rest.first(), Some(&corner));
+    for run in [&first, &rest] {
+        assert!(run.windows(2).all(|s| s[0] != s[1]), "{run:?}");
+    }
+    assert_eq!(first.len() + rest.len(), pts.len() + 1);
+}

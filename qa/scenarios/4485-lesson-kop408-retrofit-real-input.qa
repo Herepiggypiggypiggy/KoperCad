@@ -1,0 +1,81 @@
+@title KOP-408 retrofit lesson by real input: issue, unlock, edit the motor, compare, issue B (kop408-retrofit)
+@area Learn
+@sizes 1366x768
+# Hand-written companion of 4482: the generated walk issues revisions with "Do it for me". Every step here is typed and clicked.
+key ctrl+k
+wait 4
+text "Retrofit: change one thing and prove nothing else moved"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 12
+shot 01-as-found-card
+key ctrl+k
+wait 4
+text "issue revision"
+wait 6
+key Enter
+wait 10
+text "As found"
+shot 02-issue-dialog
+key Enter
+wait 20
+shot 03-issued
+key ctrl+k
+wait 4
+text "unlock page"
+wait 6
+key Enter
+wait 20
+shot 04-unlocked
+click_sheet 48 220
+wait 14
+shot 05-motor-selected
+scroll 1180 640 -330
+wait 8
+shot 06-inspector-scrolled
+click 1232 581
+wait 4
+text "6.5"
+key Enter
+wait 12
+shot 07-flc-typed
+try click_text "Next"
+key ctrl+k
+wait 4
+text "show changes"
+wait 6
+key Enter
+wait 20
+shot 08-changes
+key ctrl+k
+wait 4
+text "compare revisions"
+wait 6
+key Enter
+wait 20
+shot 09-compare
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait 20
+shot 10-calculations
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "issue revision"
+wait 6
+key Enter
+wait 10
+text "Motor replaced, 6.5 A"
+shot 11-issue-b-dialog
+key Enter
+wait 20
+shot 12-issued-b
+check_layout

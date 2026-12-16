@@ -1,0 +1,186 @@
+# ALU-312 lesson 3: the punch list from first item to a signed close-out.
+# Needs three anchors added by this PR in crates/novo-app/src/app/commissioning/mod.rs:
+# commissioning.punch_title (New punch item box), commissioning.punch_add (Add), commissioning.sign_name (name box
+# of the signature pad). Add photo opens a file dialog, so it is read, not scripted.
+format = 1
+id = "alu-312-punch"
+version = 1
+status = "ready"
+title = "Take the punch list to zero"
+title_nl = "Breng de puntenlijst naar nul"
+summary = "Add a punch item with a severity, mark it fixed, verify it with a signature, and know which items close how, with photos and a list to carry round the cabinet."
+summary_nl = "Voeg een punt toe met een ernst, markeer het als hersteld, controleer het met een handtekening en weet hoe punten sluiten, met foto's en een lijst om rond de kast mee te nemen."
+track = "cabinet"
+order = 302
+level = "advanced"
+minutes = 24
+topics = ["commissioning", "punch list", "sign-off", "alu-312"]
+needs = ["alu-312-walk"]
+next = ["alu-312-redlines"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "Everything that is not right yet"
+title_nl = "Alles wat nog niet goed is"
+text = """
+The punch list keeps every issue until it is closed. Some arrive by themselves: a failed check or a missed reading raises one. Some you add: a damaged door seal is on no drawing. An item has a severity, a state and, when it is about a part of the drawing, a link to it.
+"""
+text_nl = """
+De puntenlijst bewaart elk probleem tot het gesloten is. Sommige komen vanzelf: een afgekeurde controle of een afwijkende meting maakt er een aan. Andere voeg je zelf toe: een beschadigde deurafdichting staat op geen tekening. Een punt heeft een ernst, een status en, als het over een deel van de tekening gaat, een koppeling ernaar.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "open"
+title = "Open Commissioning"
+title_nl = "Open Inbedrijfstelling"
+text = """
+The punch list is the second tab of the tick list.
+"""
+text_nl = """
+De puntenlijst is het tweede tabblad van de afvinklijst.
+"""
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}."]
+point = { ui = "switcher.commissioning" }
+expect = { command = "view.commissioning" }
+solve = [ { command = "view.commissioning" } ]
+
+[[step]]
+id = "tab"
+title = "Open the Punch tab"
+title_nl = "Open het tabblad Punch"
+text = """
+It lists the open items first. A new project has none until a check fails or you add one.
+"""
+text_nl = """
+Het toont eerst de open punten. Een nieuw project heeft er geen tot een controle faalt of je er een toevoegt.
+"""
+how = ["Click {ui:commissioning.punch} in the tab row."]
+how_nl = ["Klik op {ui:commissioning.punch} in de tabbladenrij."]
+point = { ui = "commissioning.punch" }
+expect = { clicked = "commissioning.punch" }
+solve = [ { ui_click = "commissioning.punch" } ]
+
+[[step]]
+id = "add"
+title = "Add an item of your own"
+title_nl = "Voeg een eigen punt toe"
+text = """
+Type a title for something found that is not drawn, pick a severity in the menu beside Add, and press Add. The item starts Open, raised by you with the time.
+"""
+text_nl = """
+Typ een titel voor iets wat je vond en niet getekend is, kies een ernst in het menu naast Add en druk op Add. Het punt begint als Open, aangemaakt door jou met de tijd.
+"""
+how = ["Click {ui:commissioning.punch_title} and type a title.", "Pick a severity in the menu.", "Click {ui:commissioning.punch_add}."]
+how_nl = ["Klik op {ui:commissioning.punch_title} en typ een titel.", "Kies een ernst in het menu.", "Klik op {ui:commissioning.punch_add}."]
+point = { ui = "commissioning.punch_add" }
+expect = { clicked = "commissioning.punch_add" }
+solve = [ { ui_click = "commissioning.punch_title" }, { type_text = "Door seal damaged" }, { ui_click = "commissioning.punch_add" } ]
+
+[[step]]
+id = "severity"
+title = "Choose the right severity"
+title_nl = "Kies de juiste ernst"
+text = """
+Minor, Major and Blocking say how much the item matters. A Blocking item shows a red triangle, a Major one a yellow triangle, and a Minor one none. The test sheet itself opens a Blocking item when insulation reads too low.
+"""
+text_nl = """
+Minor, Major en Blocking zeggen hoe zwaar het punt weegt. Een Blocking-punt toont een rode driehoek, een Major-punt een gele driehoek en een Minor-punt geen. Het testblad zelf opent een Blocking-punt als de isolatie te laag meet.
+"""
+how = ["Pick the item that should be Blocking."]
+how_nl = ["Kies het punt dat Blocking moet zijn."]
+point = { ui = "commissioning.punch" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["A label sits crooked", "The door seal is damaged", "Insulation reads far below the least value"]
+options_nl = ["Een label zit scheef", "De deurafdichting is beschadigd", "De isolatie meet ver onder de laagste waarde"]
+answer = 2
+why = "Low insulation is the one the sheet raises as Blocking itself: the panel must not get power until it is repaired. A crooked label is Minor. A damaged seal is yours to rate, and Major is a fair choice."
+why_nl = "Lage isolatie is het punt dat het blad zelf als Blocking aanmaakt: de kast mag geen spanning krijgen tot het hersteld is. Een scheef label is Minor. Een beschadigde afdichting beoordeel je zelf, en Major is een redelijke keuze."
+
+[[step]]
+id = "fixed"
+title = "Mark it fixed"
+title_nl = "Markeer het als hersteld"
+text = """
+When the work is done the person who did it presses Fixed. Fixed is not closed: the item waits for someone to look. If the item came from a failed check, that check goes back to open so it must be passed again.
+"""
+text_nl = """
+Als het werk klaar is drukt degene die het deed op Fixed. Fixed is niet gesloten: het punt wacht tot iemand kijkt. Kwam het punt van een afgekeurde controle, dan wordt die controle weer open en moet ze opnieuw goedgekeurd worden.
+"""
+how = ["Click {ui:commissioning.resolve} on your item."]
+how_nl = ["Klik op {ui:commissioning.resolve} bij je punt."]
+point = { ui = "commissioning.resolve" }
+expect = { clicked = "commissioning.resolve" }
+solve = [ { ui_click = "commissioning.resolve" } ]
+
+[[step]]
+id = "verify"
+title = "Start the verification"
+title_nl = "Start de controle"
+text = """
+A second pair of eyes presses Verified. Verifying is signed, so a pad opens under the item instead of closing it at once.
+"""
+text_nl = """
+Een tweede paar ogen drukt op Verified. Controleren wordt ondertekend, dus onder het punt opent een vlak in plaats van dat het meteen sluit.
+"""
+how = ["Click {ui:commissioning.resolve} again, now on Verified."]
+how_nl = ["Klik nogmaals op {ui:commissioning.resolve}, nu bij Verified."]
+point = { ui = "commissioning.resolve" }
+expect = { clicked = "commissioning.resolve" }
+solve = [ { ui_click = "commissioning.resolve" } ]
+
+[[step]]
+id = "sign"
+title = "Sign and close it"
+title_nl = "Onderteken en sluit het"
+text = """
+Type the name of the person verifying, draw a signature in the pad with the mouse or a finger, and press Sign and verify. The item closes, and the name, the time and the drawing stay with it. Clear starts the signature over.
+"""
+text_nl = """
+Typ de naam van degene die controleert, teken een handtekening in het vlak met de muis of een vinger en druk op Sign and verify. Het punt sluit en de naam, de tijd en de tekening blijven erbij. Clear begint de handtekening opnieuw.
+"""
+how = ["Type a name in {ui:commissioning.sign_name}.", "Draw a signature in the pad.", "Click {ui:commissioning.sign}."]
+how_nl = ["Typ een naam in {ui:commissioning.sign_name}.", "Teken een handtekening in het vlak.", "Klik op {ui:commissioning.sign}."]
+point = { ui = "commissioning.sign" }
+expect = { clicked = "commissioning.sign" }
+solve = [ { ui_click = "commissioning.sign_name" }, { type_text = "Inspector" }, { ui_click = "commissioning.sign" } ]
+
+[[step]]
+id = "other-closes"
+title = "The other ways to close"
+title_nl = "De andere manieren om te sluiten"
+text = """
+Won't fix closes an Open item that will not be repaired, and it stays on record. Reopen puts a closed or fixed item back to Open and drops its signature, which vouched only for that verification. Show closed lists the closed items too.
+"""
+text_nl = """
+Won't fix sluit een open punt dat niet hersteld wordt, en het blijft vastgelegd. Reopen zet een gesloten of hersteld punt terug naar Open en laat zijn handtekening vervallen, die alleen voor die controle instond. Show closed toont ook de gesloten punten.
+"""
+point = { ui = "commissioning.punch" }
+
+[[step]]
+id = "photos"
+title = "Photos and a list for the cabinet"
+title_nl = "Foto's en een lijst voor bij de kast"
+text = """
+Add photo under an item attaches pictures of the issue; they travel inside the field results file. In the By menu, Write punch list PDF writes only the open items, to carry round the cabinet with a pen.
+"""
+text_nl = """
+Add photo onder een punt voegt foto's van het probleem toe; ze reizen mee in het veldresultatenbestand. In het menu By schrijft Write punch list PDF alleen de open punten, om met een pen rond de kast te dragen.
+"""
+point = { ui = "commissioning.photo" }
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can add a punch item with the right severity, move it from Open through Fixed to a signed Verified, close the ones that will not be repaired, attach photos and print the open list. Next: record what differs on the machine as redlines.
+"""
+text_nl = """
+Je kunt een punt met de juiste ernst toevoegen, het van Open via Fixed naar een ondertekend Verified brengen, de punten sluiten die niet hersteld worden, foto's toevoegen en de open lijst printen. Hierna: leg vast wat op de machine afwijkt als redlines.
+"""

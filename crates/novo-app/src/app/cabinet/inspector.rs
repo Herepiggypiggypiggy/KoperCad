@@ -355,7 +355,7 @@ fn show(
                 ("Height", &mut p.height, 100.0, MAX_MM),
                 ("Margin", &mut p.margin, 0.0, 200.0),
             ] {
-                ui.horizontal(|ui| {
+                let row = ui.horizontal(|ui| {
                     ui.label(label);
                     changed |= crate::app::cabinet::surface_size::bounded_value(
                         ui,
@@ -366,6 +366,14 @@ fn show(
                         &mut limited,
                     );
                 });
+                let anchor = match label {
+                    "Width" => Some(("cabinet.plate_width", "Plate width")),
+                    "Height" => Some(("cabinet.plate_height", "Plate height")),
+                    _ => None,
+                };
+                if let Some((id, name)) = anchor {
+                    crate::app::cabinet::bar::note_rect_in(ui, id, name, row.response.rect, false);
+                }
             }
             for note in &limited {
                 ui.weak(note);

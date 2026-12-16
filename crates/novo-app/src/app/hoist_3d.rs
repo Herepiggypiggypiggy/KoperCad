@@ -15,7 +15,7 @@ use novo_view3d::camera::ViewPreset;
 use novo_view3d::crane::jib::{self, JibLayout, JibState};
 use novo_view3d::crane::{
     CRANE_PICTURE_LEAVES_OUT, CraneLayout, CraneState, Lamp, LimitFlag, LimitMark, TravelMark,
-    build, hook_bounds, machine_bounds, rope_length_mm,
+    block_bounds, build, hook_bounds, machine_bounds, rope_length_mm,
 };
 use novo_view3d::crane_model::MODEL_PICTURE_LEAVES_OUT;
 use novo_view3d::palette::View3dTheme;
@@ -56,6 +56,7 @@ pub(crate) struct Hoist3d {
     pending_preset: Option<ViewPreset>,
     /// Frame the hook on the next frame.
     frame_hook: bool,
+    frame_block: bool,
     /// The crane model of the user's own that replaces the generic crane, when one is asked for.
     pub(super) model: ModelSlot,
     /// The scene of the model's last frame with what it was built from, and the meshes it needs.
@@ -114,6 +115,7 @@ impl Default for Hoist3d {
             needs_fit: true,
             pending_preset: None,
             frame_hook: false,
+            frame_block: false,
             model: ModelSlot::default(),
             model_built: None,
             flags_clear: None,
@@ -799,6 +801,13 @@ impl NovoApp {
                     {
                         g.frame_hook = true;
                     }
+                    if ui
+                        .button("Block")
+                        .on_hover_text("Close-up of the hook block")
+                        .clicked()
+                    {
+                        g.frame_block = true;
+                    }
                     for (label, preset) in [
                         ("Front", ViewPreset::Front),
                         ("Side", ViewPreset::Right),
@@ -961,6 +970,15 @@ impl NovoApp {
                     g.view
                         .go_to_bounds(p, &machine_bounds(&scene), now, reduced);
                 }
+                if std::mem::take(&mut g.frame_block) {
+                    // The close-up is of the drawn crane; a placed model has its own hook view.
+                    if g.model.shown() || g.jib.is_some() {
+                        g.frame_hook = true;
+                    } else {
+                        g.view
+                            .frame_bounds(&block_bounds(&g.layout, &state), now, reduced);
+                    }
+                }
                 if std::mem::take(&mut g.frame_hook) {
                     let b = g
                         .model
@@ -1035,7 +1053,6 @@ impl NovoApp {
     }
 }
 
-/// A combo box over the travel axes with "none" first.
 /// Rows of the status block in Hoist in 3D: the most that can show at once (hook line, end note,
 /// limits not drawn, two axis states, swing; a jib has the slew state and no swing).
 const STATUS_SLOTS: usize = 6;
@@ -1089,6 +1106,7 @@ fn status_rows(
     rows
 }
 
+/// A combo box over the travel axes with "none" first.
 fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option<String>) {
     egui::ComboBox::from_id_salt(id)
         .selected_text(choice.clone().unwrap_or_else(|| "none".to_owned()))
