@@ -424,6 +424,7 @@ impl Store {
         for rec in &registry.addons {
             set.entries.push(self.check_one(rec));
         }
+        crate::deps::enforce(&mut set.entries);
         set
     }
 
