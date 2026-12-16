@@ -34,7 +34,7 @@ READY. After each push, send the new head SHA to the main reviewer.
 ## Decisions and traps
 - docs/DESIGN.md is on main; §7 = part is the style of a device. Not done:
   persisting declined proposals (suggested a declined_parts property)
-- No UI until DESIGN.md merges (Tadjiro: own program, not EPLAN-like).
+- No UI until DESIGN.md merges (the owner: own program, not EPLAN-like).
 - Part data stays on the project Part; per-device values are overrides
   (Row::overrides_part, reset_to_part). The idea is going into DESIGN.md §7.
 - Catalog import is not in project undo (the catalog lives outside the project); preview_merge first.

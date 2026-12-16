@@ -1,6 +1,6 @@
 # Windows test: the supplier browser (PR 1864)
 
-For Tadjiro, on the work PC, with the newest build (close KoperCAD before updating). About 15 minutes. Nothing here needs admin rights. The built-in browser has only been type-checked for Windows; this is its first real run. Report any problem with Help > Copy problem report, plus the numbered step.
+For the owner, on the work PC, with the newest build (close KoperCAD before updating). About 15 minutes. Nothing here needs admin rights. The built-in browser has only been type-checked for Windows; this is its first real run. Report any problem with Help > Copy problem report, plus the numbered step.
 
 ## 0. Is WebView2 there?
 Press Win, type "Apps & features", look for **Microsoft Edge WebView2 Runtime**. Windows 11 and current Windows 10 have it. If it is missing, step 1 should still work through your normal browser (that is test 6).

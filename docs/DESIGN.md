@@ -7,7 +7,7 @@ architecture after two critique rounds with the main reviewer; the
 integration lead arbitrates changes. It replaces `docs/WORKFLOW.md` and
 `docs/design/interaction-model.md`.
 
-KoperCAD is not EPLAN with fewer clicks. Tadjiro's EPLAN complaints
+KoperCAD is not EPLAN with fewer clicks. The owner's EPLAN complaints
 (appendix) are treated as symptoms of page-first CAD, not as a feature list.
 The visual language (colours, type, spacing, icons) is in
 `docs/design/ui-guidelines.md`.
@@ -604,7 +604,7 @@ other.
   and R flips it (R is already rotate while placing, so no new key; in
   Lines R does nothing, and it never rotates the wire in progress). Click
   a pin, a junction or a wire to finish.
-  *Corner and T pieces (a default Tadjiro can overrule after trying
+  *Corner and T pieces (a default the owner can overrule after trying
   it).* In Corners a click places a corner piece with an orientation, as
   in EPLAN: the preview shows which two arms it has and R flips it. The
   piece is drawn as a visible handle on the stored route, so the route
@@ -1195,7 +1195,7 @@ Changes mode, WS-09 the PDF.
 | Saving | Save command and prompts; continuous | **Continuous**, into the project's own file; revisions are the checkpoints (see Checkpoints) |
 | Checkpoints | Every export; revisions only; both | **Revisions only:** issuing a revision freezes the schematic pages and keeps a snapshot; a plain export prints the current state and checkpoints nothing, so Changes always compares against something with a name |
 | Junction dots | Every meeting point; three or more conductors | **Three or more**; straight runs, corners and crossings get none |
-| Wiring modes | One automatic mode only; Corners and Lines as one merged mode; Corners and Lines as two modes | **Two modes, Corners (default) and Lines.** They match the two ways Tadjiro knows from EPLAN and AutoCAD, and they differ in a real way: Corners lets the router join the points and nudges its own legs clear, Lines routes nothing and refuses an overlap instead of nudging it. A drag from pin to pin stays the cheapest connection in both. Overlaps are refused wherever a person is acting (drawing, an interactive move) and only reported where nothing can ask (scripts, AI edits, undo, opening a file) |
+| Wiring modes | One automatic mode only; Corners and Lines as one merged mode; Corners and Lines as two modes | **Two modes, Corners (default) and Lines.** They match the two ways the owner knows from EPLAN and AutoCAD, and they differ in a real way: Corners lets the router join the points and nudges its own legs clear, Lines routes nothing and refuses an overlap instead of nudging it. A drag from pin to pin stays the cheapest connection in both. Overlaps are refused wherever a person is acting (drawing, an interactive move) and only reported where nothing can ask (scripts, AI edits, undo, opening a file) |
 
 ## 9. What we leave behind
 
