@@ -76,3 +76,7 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+first-tags = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_tags_quotes_the_full_names_and_the_letters"]
+first-pages = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_pages_quotes_the_drawn_pages_and_the_count"]
+first-xref = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_pages_quotes_the_drawn_pages_and_the_count"]
+first-standard = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_standard_choosing_a_set_is_one_undo_step"]

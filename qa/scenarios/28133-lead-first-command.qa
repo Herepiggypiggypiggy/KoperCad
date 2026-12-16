@@ -1,0 +1,67 @@
+@title Lesson walk: first-command
+@area Learn
+# Hand-edited walk of first-command (real clicks and keys; the first draft came from `kopercad-cli lesson qa`).
+key ctrl+k
+wait 4
+text "Find anything with the command field"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "One field for everything"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the command field"
+shot 02-open-card
+key ctrl+k
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 find-device
+expect "Jump to a device by its tag"
+shot 03-find-device-card
+text -F2
+wait 8
+shot 03-find-device-typed
+key Enter
+wait 20
+wait 12
+shot 03-find-device-after
+check_layout
+note step 4 run-command
+expect "Run a command by name"
+shot 04-run-command-card
+key ctrl+k
+wait 6
+text "next page"
+wait 8
+shot 04-run-command-typed
+key Enter
+wait 20
+wait 12
+shot 04-run-command-after
+check_layout
+note step 5 use-key
+expect "Use the key instead"
+shot 05-use-key-card
+key PageUp
+wait 6
+wait 12
+shot 05-use-key-after
+check_layout
+note step 6 done
+expect "What you can do now"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

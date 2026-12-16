@@ -138,3 +138,11 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "lea-102"
+title = "Lead 102: Reading a drawing"
+title_nl = "Lead 102: Een tekening lezen"
+summary = "Read tags and cross references, move between pages, find anything with the command field and check a project against a standard."
+summary_nl = "Lees tags en kruisverwijzingen, wissel tussen pagina's, vind alles met het opdrachtveld en controleer een project aan een norm."
+lessons = ["first-tags", "first-pages", "first-xref", "first-command", "first-standard"]

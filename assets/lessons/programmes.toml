@@ -28,6 +28,7 @@ path = "first-hour"
 code = "LEA-102"
 title = "Reading a drawing"
 title_nl = "Een tekening lezen"
+path = "lea-102"
 
 [[programme.course]]
 code = "LEA-103"

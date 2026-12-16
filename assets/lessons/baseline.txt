@@ -53,6 +53,11 @@ fault-start-dead early done done done done done n/a done partial n/a
 fault-welded-contactor early done done done done done n/a done partial n/a
 fault-wont-hold early done done done done done n/a done partial n/a
 fault-wont-stop early done done done done done n/a done partial n/a
+first-command ready done done partial done done missing done done n/a
+first-pages ready done done partial partial done missing done done n/a
+first-standard ready done done partial partial done missing done done n/a
+first-tags ready done done partial partial done missing done done n/a
+first-xref ready done done partial partial done missing done done n/a
 generated-pages early missing done missing done done missing done partial n/a
 handover-package early done partial done done done missing done partial missing
 heat-and-sizing ready missing missing done done done missing done done done

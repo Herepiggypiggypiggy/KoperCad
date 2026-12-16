@@ -1,0 +1,164 @@
+format = 1
+id = "first-xref"
+version = 1
+status = "ready"
+title = "Read the cross references on a page"
+title_nl = "Lees de kruisverwijzingen op een pagina"
+summary = "Read the contact table under a coil and the number beside a contact, then hide the references of one device and bring them back."
+summary_nl = "Lees de contacttabel onder een spoel en het getal naast een contact, verberg dan de verwijzingen van één apparaat en haal ze terug."
+track = "start"
+order = 17
+level = "beginner"
+minutes = 6
+topics = ["cross references", "contacts", "reading", "lead"]
+needs = []
+next = ["first-command"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Reading without a jump key"
+title_nl = "Lezen zonder springtoets"
+text = """
+On paper nobody can press a jump key. So the drawing itself tells where the other parts of a device are: a small table under a coil and a small number beside a contact.
+"""
+text_nl = """
+Op papier kan niemand een springtoets indrukken. Daarom vertelt de tekening zelf waar de andere delen van een apparaat zijn: een kleine tabel onder een spoel en een klein getal naast een contact.
+"""
+point = { at = { device = "-K1" } }
+
+[[step]]
+id = "to-control"
+title = "Open the control page"
+title_nl = "Open de stuurpagina"
+text = """
+The coil of the contactor is drawn on the second page.
+"""
+text_nl = """
+De spoel van de contactor staat op de tweede pagina.
+"""
+how = [
+  "Press {key:nav.next_page}. The view moves to **Control circuit**.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page}. Het beeld gaat naar **Control circuit**.",
+]
+expect = { page = "Control circuit" }
+solve = [ { command = "nav.next_page" } ]
+
+[[step]]
+id = "select-coil"
+title = "Select the coil"
+title_nl = "Selecteer de spoel"
+text = """
+The coil **-K1** is the square near the bottom of the page.
+"""
+text_nl = """
+De spoel **-K1** is het vierkant onderaan de pagina.
+"""
+how = [
+  "Click the coil **-K1**.",
+]
+how_nl = [
+  "Klik op de spoel **-K1**.",
+]
+point = { at = { page = "Control circuit", x = 40, y = 200 } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1:A1" } ]
+hints = ["Click the square itself, not the tag beside it."]
+hints_nl = ["Klik op het vierkant zelf, niet op de tag ernaast."]
+
+[[step]]
+id = "read-table"
+title = "Read the contact table"
+title_nl = "Lees de contacttabel"
+text = """
+Beside the coil is a table of its contacts. Each row is one contact with its pin numbers, and the number after it is the page and the column where that contact sits.
+"""
+text_nl = """
+Naast de spoel staat een tabel met zijn contacten. Elke rij is één contact met zijn pinnummers en het getal erachter is de pagina en de kolom waar dat contact zit.
+"""
+how = [
+  "Look at the table beside the coil. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Kijk naar de tabel naast de spoel. Druk dan op {ui:build_order.next}.",
+]
+point = { area = { page = "Control circuit", x = 30, y = 188, w = 56, h = 24 } }
+manual = "A looking step: the learner reads the table, then presses Next."
+
+[[step]]
+id = "read-note"
+title = "Read the number beside a contact"
+title_nl = "Lees het getal naast een contact"
+text = """
+The other way round, a contact says where its coil is. The holding contact near the top has a small **-K1** and a number: the page and the column of the coil.
+"""
+text_nl = """
+Andersom zegt een contact waar zijn spoel is. Het houdcontact bovenaan heeft een kleine **-K1** en een getal: de pagina en de kolom van de spoel.
+"""
+how = [
+  "Find the small **-K1** beside the holding contact at the top. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Zoek de kleine **-K1** naast het houdcontact bovenaan. Druk dan op {ui:build_order.next}.",
+]
+point = { at = { device = "-K1", pin = "13" } }
+manual = "A looking step: the learner finds the number beside the contact, then presses Next."
+
+[[step]]
+id = "hide"
+title = "Hide them for one device"
+title_nl = "Verberg ze voor één apparaat"
+text = """
+A crowded page may be easier to read without them. You can hide the references of the selected device. The printed drawing still carries them.
+"""
+text_nl = """
+Een drukke pagina leest soms makkelijker zonder. Je kunt de verwijzingen van het geselecteerde apparaat verbergen. De afgedrukte tekening draagt ze nog steeds.
+"""
+how = [
+  "With the coil selected, press {key:view.command_palette}, type **references of the selected** and press Enter.",
+  "The table beside the coil disappears.",
+]
+how_nl = [
+  "Druk met de spoel geselecteerd op {key:view.command_palette}, typ **references of the selected** en druk op Enter.",
+  "De tabel naast de spoel verdwijnt.",
+]
+point = { ui = "palette.field" }
+expect = { command = "view.hide_references_device" }
+solve = [ { command = "view.hide_references_device" } ]
+hints = ["Select the coil first: the command works on the selected device."]
+hints_nl = ["Selecteer eerst de spoel: de opdracht werkt op het geselecteerde apparaat."]
+
+[[step]]
+id = "undo"
+title = "Bring them back"
+title_nl = "Haal ze terug"
+text = """
+Hiding is one undo step, like every edit.
+"""
+text_nl = """
+Verbergen is één undo-stap, zoals elke bewerking.
+"""
+how = [
+  "Press {key:edit.undo}. The table is back.",
+]
+how_nl = [
+  "Druk op {key:edit.undo}. De tabel is terug.",
+]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a coil's contact table and a contact's coil number on screen or on paper, and hide the references of one device when a page is crowded.
+Next: the command field.
+"""
+text_nl = """
+Je kunt de contacttabel van een spoel en het spoelnummer van een contact lezen op scherm of papier en de verwijzingen van één apparaat verbergen als een pagina vol is.
+Hierna: het opdrachtveld.
+"""

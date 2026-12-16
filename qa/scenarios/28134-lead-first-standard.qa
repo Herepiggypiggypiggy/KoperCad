@@ -1,0 +1,71 @@
+@title Lesson walk: first-standard
+@area Learn
+# Hand-edited walk of first-standard (real clicks and keys; the first draft came from `kopercad-cli lesson qa`).
+key ctrl+k
+wait 4
+text "Check a drawing against a standard"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A standard is a list of things to check"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the Standards check"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Standards check"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tick
+expect "Tick the standard"
+shot 03-tick-card
+click_anchor standards.iec60204
+wait 10
+wait_s 4
+shot 03-tick-after
+check_layout
+note step 4 pill
+expect "Open the problem list"
+shot 04-pill-card
+click_anchor issue.pill
+wait 10
+wait_s 2
+shot 04-pill-after
+check_layout
+note step 5 read
+expect "Read a finding"
+shot 05-read-card
+wait_s 2
+shot 05-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 undo
+expect "Take the tick back"
+shot 06-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 06-undo-after
+check_layout
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

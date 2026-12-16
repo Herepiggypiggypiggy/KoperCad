@@ -1,0 +1,86 @@
+@title Lesson walk: first-tags
+@area Learn
+# Hand-edited walk of first-tags (real clicks and keys; the first draft came from `kopercad-cli lesson qa`).
+key ctrl+k
+wait 4
+text "Read a tag: what =A1+CAB-K1 says"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Every part has a name"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-k1
+expect "Select the contactor"
+shot 02-select-k1-card
+click_device -K1
+wait 6
+wait 12
+shot 02-select-k1-after
+check_layout
+note step 3 select-m1
+expect "Select the motor"
+shot 03-select-m1-card
+click_sheet 48 220
+wait 6
+wait 12
+shot 03-select-m1-after
+check_layout
+note step 4 select-again
+expect "Select the contactor again"
+shot 04-select-again-card
+click_device -K1
+wait 6
+wait 12
+shot 04-select-again-after
+check_layout
+note step 5 rename
+expect "Give it another tag"
+shot 05-rename-card
+key f2
+wait 8
+text -K7
+wait 4
+key Enter
+wait 25
+shot 05-rename-after
+check_layout
+note step 6 follow
+expect "See the other parts follow"
+shot 06-follow-card
+key g
+wait 6
+wait 12
+shot 06-follow-after
+check_layout
+note step 7 undo
+expect "Take the new tag back"
+shot 07-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 07-undo-after
+check_layout
+note step 8 letters
+expect "Read the letters"
+shot 08-letters-card
+wait 12
+shot 08-letters-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
