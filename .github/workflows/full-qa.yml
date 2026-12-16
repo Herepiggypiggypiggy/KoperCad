@@ -1,8 +1,8 @@
 name: Full QA
 
-# Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split over six machines with
-# `scripts/qa.sh --shard N/6` (the whole list is about 1,500 runs; one machine needs about 9 hours,
-# each shard about 1.5 to 2.5). A red shard names the scenarios that fail on main: the selective
+# Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split over eight machines with
+# `scripts/qa.sh --shard N/8` (the whole list is about 1,500 runs; one machine needs about 9 hours,
+# each shard about 1.5 to 3.5). A red shard names the scenarios that fail on main: the selective
 # gate (docs/testing/selective-gate.md) only runs the areas a change touches, this is the net
 # behind it, including the red-on-main scenarios nobody's change touched.
 #
@@ -29,13 +29,13 @@ env:
 
 jobs:
   shard:
-    name: QA shard ${{ matrix.shard }} of 6
+    name: QA shard ${{ matrix.shard }} of 8
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -50,16 +50,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
-      # 1,500 scenarios divided by six is far from empty; an empty shard would exit with code 2.
+      # 1,500 scenarios divided by eight is far from empty; an empty shard would exit with code 2.
       - name: Run the shard
-        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/6 --out "$RUNNER_TEMP/qa-shard"
+        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/8 --out "$RUNNER_TEMP/qa-shard"
       - name: Result in the job summary
         if: always()
         run: |
           d="$RUNNER_TEMP/qa-shard"
           [ -d "$d" ] || exit 0
           {
-            echo "### Full QA, shard ${{ matrix.shard }} of 6, commit $GITHUB_SHA"
+            echo "### Full QA, shard ${{ matrix.shard }} of 8, commit $GITHUB_SHA"
             [ -f "$d/summary.md" ] && cat "$d/summary.md"
           } | tee -a "$GITHUB_STEP_SUMMARY"   # also in the job log, which the API serves without the artifact host
       - name: Shard evidence (artifact, not committed)
