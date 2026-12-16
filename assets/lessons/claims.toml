@@ -32,6 +32,28 @@ wire-test = [
   "crates/novo-app/src/app/commissioning/test.rs::the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values",
   "crates/novo-app/src/app/commissioning/test.rs::the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item",
 ]
+kop408-spares-and-obsolescence = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_spares_lesson_quotes_the_cable_and_the_bill_of_materials"]
+kop408-retrofit = ["crates/novo-app/src/app/lesson/claims_kop408_tests.rs::the_retrofit_lesson_quotes_a_relay_range_no_check_compares"]
+
+
+kop407-read-for-intent = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_insulation_method_rule_stays_open_until_a_method_is_stated",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
+kop407-justified-deviation = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_brown_and_grey_wires_are_cores_of_cables",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
+kop407-compensating-measures = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_risk_assessment_names_its_measure_kinds_in_the_order_the_lesson_gives",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_brown_and_grey_wires_are_cores_of_cables",
+]
+kop407-record-the-rationale = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::a_waived_finding_reaches_the_report_with_its_reason",
+]
 
 # ALU-318 and ALU-321 (Aluminium lanes), crates/novo-examples/tests/alu_lessons_claims.rs
 alu-318-site-zone = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_hazardous_area_lessons_quote_the_zone_lines_the_check_writes"]
@@ -41,3 +63,16 @@ alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+
+kop404-site-brief = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open",
+]
+kop404-decompose-into-cabinets = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open"]
+kop404-supply-and-space-limits = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::a_diversity_factor_of_0_4_brings_the_supply_figure_to_220_amps",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_motor_cables_are_36_and_1368_metres",
+]
+kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
+kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]

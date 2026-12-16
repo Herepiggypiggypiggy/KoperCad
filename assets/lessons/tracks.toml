@@ -66,3 +66,10 @@ title = "Aluminium: professional courses"
 title_nl = "Aluminium: vakcursussen"
 summary = "The 3xx courses: professional and specialist work on whole machines and plants, from retrofit to documentation and large-project design."
 summary_nl = "De 3xx-cursussen: professioneel en specialistisch werk aan hele machines en installaties, van retrofit tot documentatie en grote projecten."
+
+[[track]]
+id = "koper"
+title = "Koper: mastery"
+title_nl = "Koper: meesterschap"
+summary = "Courses for senior engineers: review a design you did not draw, trace faults to their cause, weigh trade-offs and teach it on."
+summary_nl = "Cursussen voor senior engineers: een ontwerp reviewen dat je niet zelf tekende, storingen naar hun oorzaak herleiden, afwegingen maken en het doorgeven."

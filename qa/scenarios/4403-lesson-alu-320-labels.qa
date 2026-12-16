@@ -1,0 +1,102 @@
+@title Lesson walk by real input: Labels that match the drawing and fit the sheet (alu-320-labels)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-320-labels`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+scroll 600 450 -600
+wait 3
+shot list-scrolled
+click_text Start #10
+wait 40
+note step 1 why
+expect "A label says what the drawing says"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the bench output"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Bench output..."
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Open the Labels tab"
+shot 03-tab-card
+click_anchor bench.tab.labels
+wait 10
+wait 12
+shot 03-tab-after
+check_layout
+note step 4 stock
+expect "Choose the stock you really have"
+shot 04-stock-card
+wait 12
+shot 04-stock-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 start
+expect "A half-used sheet"
+shot 05-start-card
+scroll 1200 300 -300
+wait 3
+shot 05-start-scrolled
+click_text "Start at label"
+wait 8
+wait 12
+shot 05-start-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 fit
+expect "Printer fit on plain paper"
+shot 06-fit-card
+wait 12
+shot 06-fit-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 scale
+expect "Check the scale once"
+shot 07-scale-card
+wait 12
+shot 07-scale-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 export
+expect "Export the sheets"
+shot 08-export-card
+wait 12
+shot 08-export-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

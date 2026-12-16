@@ -35,7 +35,8 @@ fn tracks_and_glossary_parse() {
             "data",
             "machines",
             "fault-finding",
-            "aluminium"
+            "aluminium",
+            "koper"
         ]
     );
     assert!(catalog.glossary.contains_key("pin"));

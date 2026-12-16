@@ -221,6 +221,12 @@ impl NovoApp {
         }
     }
 
+    /// The open card's header line (what the title bar says).
+    #[cfg(test)]
+    pub(in crate::app) fn card_header(&self) -> Option<String> {
+        self.card().map(|c| c.header)
+    }
+
     /// The card's "Open finished version". A drawing with unsaved changes is asked about first,
     /// as for any other project that replaces it, except the lesson's own scratch drawing: that
     /// one is kept on the card ("Back to my work"), so nothing is lost and nothing to save.
@@ -267,7 +273,8 @@ impl NovoApp {
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
-        let title = if challenge {
+        // "Fix it" says there is a fault: not while the lesson hides one to be found.
+        let title = if challenge && !self.wb.live.defects.any_masked() {
             format!("{} · {}", say("fix_it"), lesson.title(lang))
         } else {
             lesson.title(lang).to_owned()

@@ -208,6 +208,14 @@ fn transform_with(
             }
         })?;
     }
+    // The wires that are routed again forget their old bends first: those lead to where the
+    // node was, and would otherwise count as a stretch the first re-routed neighbour runs along
+    // (so a node with three wires could never move).
+    for (&wire, &both) in &wires {
+        if !both {
+            tx.update::<Wire>(wire, |w| w.route.clear())?;
+        }
+    }
     for (&wire, &both) in &wires {
         if !both {
             reroute_with(tx, wire, refuse)?;

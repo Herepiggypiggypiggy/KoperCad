@@ -237,6 +237,7 @@ code = "ALU-312"
 lane = 2
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
+path = "alu-312"
 
 [[programme.course]]
 code = "ALU-313"
@@ -278,6 +279,7 @@ code = "ALU-320"
 lane = 1
 title = "Panel building II"
 title_nl = "Kast bouwen II"
+path = "alu-320"
 
 [[programme.course]]
 code = "ALU-321"
@@ -316,6 +318,7 @@ requires = "aluminium"
 code = "KOP-401"
 title = "Design review"
 title_nl = "Ontwerpreview"
+path = "kop-401"
 
 [[programme.course]]
 code = "KOP-402"
@@ -333,6 +336,7 @@ code = "KOP-404"
 lane = 1
 title = "Whole-site design under constraints"
 title_nl = "Ontwerp van een hele fabriek onder randvoorwaarden"
+path = "kop-404"
 
 [[programme.course]]
 code = "KOP-405"
@@ -351,11 +355,13 @@ code = "KOP-407"
 lane = 2
 title = "Standards judgement"
 title_nl = "Normen beoordelen"
+path = "kop-407"
 
 [[programme.course]]
 code = "KOP-408"
 title = "Lifecycle and maintainability"
 title_nl = "Levensduur en onderhoudbaarheid"
+path = "kop-408"
 
 [[programme.course]]
 code = "KOP-409"

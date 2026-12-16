@@ -61,6 +61,9 @@ struct PartDrag {
 }
 
 /// Rows shown in the insert search.
+/// How long a press on a node must rest before a drag moves the node instead of drawing a wire.
+const NODE_HOLD_SECS: f64 = 0.35;
+
 const SEARCH_ROWS: usize = 14;
 /// Room the part search keeps below its field, so it opens upward from
 /// the bottom of the window instead of showing two rows.
@@ -970,7 +973,19 @@ impl SchematicView {
                 .viewport
                 .screen_to_world(Vec2::new(local.x, local.y));
             self.editor.hover(document, page, point(w), tolerance);
-            if self.editor.begin_drag()
+            // A drag from a node starts a wire there; a node that is already selected,
+            // Alt held, or a press held still for a moment before the drag moves it instead.
+            let held = ui.input(|i| {
+                i.pointer
+                    .press_start_time()
+                    .is_some_and(|t| i.time - t >= NODE_HOLD_SECS)
+            });
+            let node_ok = self.editor.node_hovered().is_some_and(|j| {
+                !held
+                    && !ui.input(|i| i.modifiers.alt)
+                    && !self.selection().contains(&AnyId::Junction(j))
+            });
+            if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor
                     .begin_open_end(document, page, point(w), tolerance, true)
@@ -1173,6 +1188,17 @@ impl SchematicView {
         {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
+        } else if !self.swallow
+            && !self.popup_open()
+            && matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && response.double_clicked_by(egui::PointerButton::Primary)
+            && out.cursor_raw.is_some_and(|w| {
+                self.editor.hover(document, page, point(w), tolerance);
+                self.editor.begin_wire_at_node()
+            })
+        {
+            // A double click on a node starts a wire from it.
+            self.canvas.selection.clear();
         } else if !self.swallow
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)

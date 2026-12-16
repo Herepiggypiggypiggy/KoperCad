@@ -103,6 +103,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `outline.filter`: {ui:outline.filter} shows **Filter pages field**
 - `page.switcher`: {ui:page.switcher} shows **Page switcher**
 - `commissioning.who`: {ui:commissioning.who} shows **By menu**
+- `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
 - `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
 - `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
 - `commissioning.punch`: {ui:commissioning.punch} shows **Punch tab**
@@ -124,6 +125,12 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.pass`: {ui:commissioning.pass} shows **Pass button**
 - `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
 - `commissioning.resolve`: {ui:commissioning.resolve} shows **Resolve button**
+- `commissioning.punch_title`: {ui:commissioning.punch_title} shows **New punch item box**
+- `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add punch item button**
+- `commissioning.sign_name`: {ui:commissioning.sign_name} shows **Name of the person verifying**
+- `commissioning.redline_change`: {ui:commissioning.redline_change} shows **New value chip**
+- `commissioning.redline_text`: {ui:commissioning.redline_text} shows **Redline box**
+- `commissioning.redline_add`: {ui:commissioning.redline_add} shows **Add redline button**
 - `cabinet.unplaced`: {ui:cabinet.unplaced} shows **Unplaced list**
 - `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
 - `cabinet.inspector`: {ui:cabinet.inspector} shows **Cabinet inspector**
@@ -139,8 +146,38 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.plate_drawing`: {ui:cabinet.plate_drawing} shows **Plate drawing**
 - `cabinet.more`: {ui:cabinet.more} shows **More**
 - `issues.list`: {ui:issues.list} shows **Issues list**
+- `safety.new_function`: {ui:safety.new_function} shows **New safety function**
+- `safety.from_drawing`: {ui:safety.from_drawing} shows **From drawing**
+- `safety.severity.s1`: {ui:safety.severity.s1} shows **S1**
+- `safety.severity.s2`: {ui:safety.severity.s2} shows **S2**
+- `safety.exposure.f1`: {ui:safety.exposure.f1} shows **F1**
+- `safety.exposure.f2`: {ui:safety.exposure.f2} shows **F2**
+- `safety.avoidance.p1`: {ui:safety.avoidance.p1} shows **P1**
+- `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
+- `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
+- `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
+- `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
+- `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
+- `safety.stop.other`: {ui:safety.stop.other} shows **Other**
+- `safety.stop.category`: {ui:safety.stop.category} shows **Stop category**
+- `safety.stop.category.none`: {ui:safety.stop.category.none} shows **Stop category not stated**
+- `safety.stop.category.c0`: {ui:safety.stop.category.c0} shows **Stop category 0**
+- `safety.stop.category.c1`: {ui:safety.stop.category.c1} shows **Stop category 1**
+- `safety.stop.category.c2`: {ui:safety.stop.category.c2} shows **Stop category 2**
+- `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
+- `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
+- `safety.latching`: {ui:safety.latching} shows **Latching**
+- `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
+- `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**
+- `safety.tab.distance`: {ui:safety.tab.distance} shows **Safe distance and stop**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
+- `review.open`: {ui:review.open} shows **Open flawed project**
+- `review.subject`: {ui:review.subject} shows **Device or cable field**
+- `review.use_selection`: {ui:review.use_selection} shows **Use selection**
+- `review.add`: {ui:review.add} shows **Add finding**
+- `review.grade`: {ui:review.grade} shows **Grade**
+- `review.copy`: {ui:review.copy} shows **Copy findings**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
@@ -159,6 +196,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `build.screen`: {ui:build.screen} shows **Build mode**
 - `build.done`: {ui:build.done} shows **Done button**
 - `build.problem`: {ui:build.problem} shows **Problem button**
+- `build.raise`: {ui:build.raise} shows **Raise problem button**
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
@@ -207,6 +245,8 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `bench_labels`
 - `bench_kitting`
 - `build_step_done`
+- `build_problem_raised`
+- `commissioning_failed`
 - `supply_current_set`
 - `autopilot_applied`
 - `terminals_bridged`

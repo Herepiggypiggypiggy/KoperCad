@@ -63,6 +63,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "bench_labels",
     "bench_kitting",
     "build_step_done",
+    "build_problem_raised",
+    "commissioning_failed",
     "supply_current_set",
     "autopilot_applied",
     "terminals_bridged",
@@ -166,6 +168,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "outline.filter",
     "page.switcher",
     "commissioning.who",
+    "commissioning.who_name",
     "settings.standard.nfpa",
     "settings.standard.switch",
     "commissioning.punch",
@@ -187,6 +190,12 @@ pub(crate) const ANCHORS: &[&str] = &[
     "commissioning.pass",
     "commissioning.fail",
     "commissioning.resolve",
+    "commissioning.punch_title",
+    "commissioning.punch_add",
+    "commissioning.sign_name",
+    "commissioning.redline_change",
+    "commissioning.redline_text",
+    "commissioning.redline_add",
     "cabinet.unplaced",
     "cabinet.problems",
     "cabinet.inspector",
@@ -202,8 +211,38 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.plate_drawing",
     "cabinet.more",
     "issues.list",
+    "safety.new_function",
+    "safety.from_drawing",
+    "safety.severity.s1",
+    "safety.severity.s2",
+    "safety.exposure.f1",
+    "safety.exposure.f2",
+    "safety.avoidance.p1",
+    "safety.avoidance.p2",
+    "safety.route.pl",
+    "safety.route.sil",
+    "safety.stop.estop",
+    "safety.stop.protective",
+    "safety.stop.other",
+    "safety.stop.category",
+    "safety.stop.category.none",
+    "safety.stop.category.c0",
+    "safety.stop.category.c1",
+    "safety.stop.category.c2",
+    "safety.reset.manual",
+    "safety.reset.auto",
+    "safety.latching",
+    "safety.restart_on_reset",
+    "safety.tab.functions",
+    "safety.tab.distance",
     "issues.waive_reason",
     "issues.waive",
+    "review.open",
+    "review.subject",
+    "review.use_selection",
+    "review.add",
+    "review.grade",
+    "review.copy",
     "issues.restore",
     "macro.place",
     "macros.window",
@@ -222,6 +261,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "build.screen",
     "build.done",
     "build.problem",
+    "build.raise",
     "handover.fix",
     "handover.anyway",
     "protection.tab.curves",
@@ -1547,6 +1587,13 @@ impl NovoApp {
         if !self.learn.opening {
             self.learn_end();
         }
+    }
+
+    /// While set, opening a project does not end the running lesson: the
+    /// Design review window opens its flawed project in the middle of a
+    /// lesson (KOP-401), as a lesson's own project open does.
+    pub(in crate::app) fn learn_keep_through_open(&mut self, on: bool) {
+        self.learn.opening = on;
     }
 
     fn learn_end(&mut self) {
