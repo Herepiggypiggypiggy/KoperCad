@@ -863,6 +863,8 @@ impl<'p> Tx<'p> {
             })
             .unwrap_or(0);
         let at = closest_on_segment(at, points[segment], points[segment + 1]);
+        // At a corner the junction takes the corner's place: neither half keeps it.
+        let corner = (1..points.len() - 1).find(|&i| at.approx_eq(points[i], 1e-9));
         // Splitting at an end would leave a zero-length wire.
         if at.approx_eq(start, 1e-9) || at.approx_eq(end, 1e-9) {
             return Err(ModelError::SplitAtEnd(wire));
@@ -871,12 +873,12 @@ impl<'p> Tx<'p> {
         let mut tail = original.clone();
         self.update::<Wire>(wire, |w| {
             w.to = Endpoint::junction(junction);
-            w.route.truncate(segment);
+            w.route.truncate(corner.map_or(segment, |i| i - 1));
         })?;
         let second = self.insert(|id| {
             tail.id = id;
             tail.from = Endpoint::junction(junction);
-            tail.route = original.route[segment..].to_vec();
+            tail.route = original.route[corner.unwrap_or(segment)..].to_vec();
             tail.number = None;
             tail
         })?;
