@@ -54,10 +54,10 @@ id = "issue-a-fill"
 title = "Fill it in and issue"
 title_nl = "Vul het in en geef uit"
 text = """
-Type the line under **What changed**, check **Index**, **Date** and **By**, and press **Issue A**. Press Next when the status bar says the revision is issued.
+Type the line under **What changed**, check **Index**, **Date** and **By**, and press the Issue button. Press Next when the status bar says the revision is issued.
 """
 text_nl = """
-Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op **Issue A**. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
+Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op de knop Issue. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
 """
 
 [[step]]
