@@ -76,20 +76,18 @@ id = "open-list"
 title = "Open the page list"
 title_nl = "Open de paginalijst"
 text = """
-The page list keeps all pages in a tree, so a big project stays easy to walk.
+The page list keeps all pages in a tree, so a big project stays easy to walk. A wide window shows it already.
 """
 text_nl = """
-De paginalijst houdt alle pagina's in een boom, zodat een groot project overzichtelijk blijft.
+De paginalijst houdt alle pagina's in een boom, zodat een groot project overzichtelijk blijft. Een breed venster toont hem al.
 """
 how = [
-  "Click {ui:outline.toggle} next to the page name. The Navigator opens on the left.",
+  "Look at the left side. If the Navigator is closed, click {ui:outline.toggle} next to the page name. Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Klik op {ui:outline.toggle} naast de paginanaam. Links opent de Navigator.",
+  "Kijk naar links. Is de Navigator dicht, klik dan op {ui:outline.toggle} naast de paginanaam. Druk dan op {ui:build_order.next}.",
 ]
-point = { ui = "outline.toggle" }
-expect = { clicked = "outline.toggle" }
-solve = [ { ui_click = "outline.toggle" } ]
+manual = "A looking step: the list may already be open on a wide window, so there is no click to check."
 
 [[step]]
 id = "read-tree"

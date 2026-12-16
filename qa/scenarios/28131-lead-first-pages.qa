@@ -36,11 +36,13 @@ check_layout
 note step 4 open-list
 expect "Open the page list"
 shot 04-open-list-card
-click_anchor outline.toggle
+try click_anchor outline.toggle
 wait 10
 wait 12
 shot 04-open-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read-tree
 expect "Read the tree"
 shot 05-read-tree-card
