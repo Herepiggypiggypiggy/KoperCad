@@ -24,7 +24,7 @@ wait 10
 shot palette-battery
 key Enter
 wait 8
-click 400 250
+click_sheet 60 60
 wait 10
 key Escape
 wait 6
@@ -34,7 +34,7 @@ text dc busbar
 wait 10
 key Enter
 wait 8
-click 800 250
+click_sheet 120 60
 wait 10
 key Escape
 wait 6
@@ -44,7 +44,7 @@ text smoke
 wait 10
 key Enter
 wait 8
-click 1100 250
+click_sheet 180 60
 wait 10
 key Escape
 wait 6
