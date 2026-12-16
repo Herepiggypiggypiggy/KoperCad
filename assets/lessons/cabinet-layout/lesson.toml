@@ -28,8 +28,8 @@ finished = "finished.json"
 
 [[step]]
 id = "open-cabinet"
-how = ["Press {key:view.cabinet}.", "Check that the window now shows the plate of +CAB."]
-how_nl = ["Druk op {key:view.cabinet}.", "Controleer dat het venster nu de plaat van +CAB toont."]
+how = ["Press {key:view.cabinet}.", "The window shows the plate of +CAB."]
+how_nl = ["Druk op {key:view.cabinet}.", "Het venster toont nu de plaat van +CAB."]
 title = "Open the cabinet"
 title_nl = "Open de kast"
 text = """

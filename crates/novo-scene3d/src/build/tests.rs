@@ -207,6 +207,7 @@ fn wires_are_runs_mid_duct_or_in_free_air() {
                 heights: vec![],
                 ducts: vec![9],
                 diameter_mm: Some(4.0),
+                gland_end: None,
                 colour: None,
             },
             WireInput {
@@ -216,6 +217,7 @@ fn wires_are_runs_mid_duct_or_in_free_air() {
                 heights: vec![],
                 ducts: vec![],
                 diameter_mm: None,
+                gland_end: None,
                 colour: None,
             },
         ],

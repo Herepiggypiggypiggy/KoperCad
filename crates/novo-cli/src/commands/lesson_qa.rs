@@ -29,6 +29,8 @@ struct State {
     armed: bool,
     /// The wire tool is active.
     wiring: bool,
+    /// The Cabinet is on screen (a device cannot be clicked there by its tag).
+    cabinet: bool,
 }
 
 /// A step's text, safe inside the scenario's double quotes.
@@ -68,6 +70,11 @@ fn op_lines(
             }
             if c.command == "tool.connect" {
                 st.wiring = true;
+            }
+            match c.command.as_str() {
+                "view.cabinet" => st.cabinet = true,
+                "view.schematic" | "view.3d" => st.cabinet = false,
+                _ => {}
             }
             if let Some(key) = key_of(&c.command) {
                 let _ = writeln!(out, "key {key}");
@@ -165,6 +172,9 @@ fn op_lines(
             if s.select.is_empty() {
                 return Err("clicking on empty sheet".into());
             }
+            if st.cabinet && !s.select.contains(':') {
+                return Err("a click on a device in the Cabinet".into());
+            }
             let _ = writeln!(
                 out,
                 "{target} {}{}\nwait 6",
@@ -255,17 +265,28 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         {
             let _ = writeln!(body, "click_text {}\nwait 8", quote(option));
         }
-        if let Some(why) = &step.manual {
+        // A reading step (nothing to tick) with a `manual` note is still read and moved on with Next.
+        if let Some(why) = step
+            .manual
+            .as_ref()
+            .filter(|_| step.expect.is_some() || step.predict.is_some())
+        {
             gaps.push(format!("step {n} {}: manual ({why})", step.id));
             walked = false;
-            st = State::default();
+            st = State {
+                cabinet: st.cabinet,
+                ..State::default()
+            };
         } else {
             for op in &step.solve {
                 if let Err(why) = op_lines(op, &mut st, library, &mut body) {
                     gaps.push(format!("step {n} {}: {why}", step.id));
                     walked = false;
                     // "Do it for me" leaves no tool in hand.
-                    st = State::default();
+                    st = State {
+                        cabinet: st.cabinet,
+                        ..State::default()
+                    };
                 }
             }
         }
@@ -390,6 +411,36 @@ mod tests {
         }
         assert!(w.text.contains("drag_pin -F1:2 -S1:13"), "{}", w.text);
         assert!(w.text.contains("click_device -S1"), "{}", w.text);
+    }
+
+    #[test]
+    fn a_device_in_the_cabinet_is_not_clicked_by_its_tag() {
+        // The Cabinet has no click_device: the step is left to Skip and listed, not run and failed.
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Open\"\ntext = \"x\"\nexpect = { command = \"view.cabinet\" }\nsolve = [ { command = \"view.cabinet\" } ]\n\n[[step]]\nid = \"b\"\ntitle = \"Pick\"\ntext = \"x\"\nexpect = { selected = \"-K1\" }\nsolve = [ { select = \"-K1\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(!w.text.contains("click_device"), "{}", w.text);
+        assert!(
+            w.gaps.iter().any(|g| g.contains("in the Cabinet")),
+            "{:?}",
+            w.gaps
+        );
+    }
+
+    #[test]
+    fn a_reading_step_with_a_manual_note_is_walked_with_next() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Read\"\ntext = \"x\"\nmanual = \"not anchored\"\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.text.contains("click_text \"Next\""), "{}", w.text);
+        assert!(
+            !w.text.contains("click_text \"Do it for me\""),
+            "{}",
+            w.text
+        );
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
     }
 
     #[test]

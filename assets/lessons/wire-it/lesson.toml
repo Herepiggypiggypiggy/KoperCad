@@ -18,24 +18,15 @@ next = []
 project = "@example"
 
 [[step]]
-id = "why"
-title = "The wiring pass, one wire at a time"
-title_nl = "De bedradingsronde, een draad tegelijk"
-text = """
-The cabinet is built and the wires are next. **Wire-it** walks them in bench order: earth first, then power, 24 V and signals. Each wire lights both of its ends and its path in 3D.
-A strip at the bottom says what to cut, strip, crimp and label, so the hands stay on the wire.
-"""
-text_nl = """
-De kast is gebouwd en de draden zijn aan de beurt. **Wire-it** loopt ze langs in werkbankvolgorde: eerst aarde, dan voeding, 24 V en signalen. Elke draad verlicht beide uiteinden en zijn pad in 3D.
-Een strook onderaan zegt wat te knippen, strippen, krimpen en labelen, zodat de handen aan de draad blijven.
-"""
-
-[[step]]
 id = "open-3d"
 title = "Open the 3D view"
 title_nl = "Open de 3D-weergave"
-text = "The wiring pass is drawn on the 3D cabinet, with the same routes as the cut list."
-text_nl = "De bedradingsronde wordt op de 3D-kast getekend, met dezelfde routes als de zaaglijst."
+text = """
+**Wire-it** walks the wires in bench order: earth first, then power, 24 V and signals. Each wire lights both of its ends and its path in 3D, with the same routes as the cut list.
+"""
+text_nl = """
+**Wire-it** loopt de draden langs in werkbankvolgorde: eerst aarde, dan voeding, 24 V en signalen. Elke draad verlicht beide uiteinden en zijn pad in 3D, met dezelfde routes als de zaaglijst.
+"""
 how = [
   "Press {key:view.3d}, or choose the {ui:switcher.view3d}.",
 ]
@@ -217,3 +208,16 @@ how_nl = [
 point = { ui = "wire_it.show_all" }
 expect = { clicked = "wire_it.show_all" }
 solve = [ { ui_click = "wire_it.show_all" } ]
+
+[[step]]
+id = "done"
+title = "The wires, one at a time"
+title_nl = "De draden, een voor een"
+text = """
+You stepped through the wires in bench order, ran one and saw the mark saved in the project, and printed the list for the bench.
+Next you can print the work cards, or build the cabinet in Build mode with the same order.
+"""
+text_nl = """
+Je liep de draden in werkbankvolgorde langs, trok er een en zag de markering in het project bewaard worden, en printte de lijst voor de werkbank.
+Hierna kun je de werkkaarten printen, of de kast bouwen in Build mode met dezelfde volgorde.
+"""

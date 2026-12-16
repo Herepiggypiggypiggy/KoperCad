@@ -220,6 +220,7 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -730,6 +731,57 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(report);
             }
             Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's handover documents (data sheet, test and inspection checklist, class
+    /// table) of the open crane project, from the answers the configurator keeps. Shows them and
+    /// keeps the text as the property `crane.handover.report`.
+    fn run_crane_handover(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::crane_config::CraneInputs;
+        use novo_drive::sizing::handover::{Document, handover};
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Info,
+                "The handover documents need an open crane project.",
+            );
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let number = |key: &str| match props.get(&format!("crane.config.{key}")) {
+            Some(novo_core::Value::Float(v)) => Some(*v),
+            Some(novo_core::Value::Int(v)) => Some(*v as f64),
+            _ => None,
+        };
+        let Some(inputs) = CraneInputs::from_pairs(number) else {
+            self.message(
+                Level::Info,
+                "The open project is not a configured crane (it keeps no crane.config answers). \
+Create the crane with the Crane kit configurator first.",
+            );
+            return;
+        };
+        let which = get("document")
+            .as_str()
+            .and_then(Document::from_id)
+            .unwrap_or(Document::All);
+        match handover(&inputs, which) {
+            Ok(text) => {
+                let kept = text.clone();
+                self.edit_project("Crane handover documents", |tx| {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        "crane.handover.report",
+                        Some(kept.into()),
+                    )
+                });
+                self.wb.addons.sizing_title = Some("Crane handover");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The handover documents could not be written: {e}"),
+            ),
         }
     }
 }
