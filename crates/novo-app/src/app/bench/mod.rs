@@ -1186,7 +1186,7 @@ fn ferrule_tab(
         novo_theme::widgets::section_label(ui, "Ferrule standard");
         super::window_help::note(
             ui,
-            "Colour, contact length, overall length, crimp profile and tool die per cross-section. The default is the DIN 46228-4 colour code as commonly sold; makers differ, above 16 mm² in particular. Edit it to match your stock.",
+            "Colour, contact length, overall length, crimp profile and tool die per cross-section. The default is the KoperCAD default colour set, as ferrules are commonly sold; makers differ, above 16 mm² in particular. Edit it to match your stock.",
         );
     });
     let mut remove = None;

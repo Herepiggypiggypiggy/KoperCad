@@ -107,7 +107,7 @@ pub(in crate::app) fn section(
             String::new()
         },
     );
-    egui::CollapsingHeader::new(title)
+    let header = egui::CollapsingHeader::new(title)
         .id_salt(("safety_validation", &function.name))
         .default_open(false)
         .show(ui, |ui| {
@@ -141,11 +141,16 @@ pub(in crate::app) fn section(
                     state.entry(&function.name).start = (!list.is_empty()).then_some(list);
                     changed = true;
                 }
-                if ui
+                let run = ui
                     .button("Run pre-tests")
-                    .on_hover_text("Plays each test on the drawing with the fault injected")
-                    .clicked()
-                {
+                    .on_hover_text("Plays each test on the drawing with the fault injected");
+                crate::app::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "safety.run_pretests",
+                    "Run pre-tests",
+                    &run,
+                );
+                if run.clicked() {
                     let start = state
                         .list
                         .iter()
@@ -194,18 +199,30 @@ pub(in crate::app) fn section(
                     let results: Vec<PreTest> = pre.map(<[PreTest]>::to_vec).unwrap_or_default();
                     *copy = Some(validation::to_markdown(function, &tests, &current, &results));
                 }
-                if ui
+                let export = ui
                     .button("Export validation record (PDF)")
                     .on_hover_text(
                         "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file",
-                    )
-                    .clicked()
-                {
+                    );
+                crate::app::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "safety.export_validation",
+                    "Export validation record",
+                    &export,
+                );
+                if export.clicked() {
                     state.export_requested = true;
                 }
             });
             state.dirty |= changed;
         });
+    crate::app::cabinet::bar::note_rect_in(
+        ui,
+        "safety.validation_plan",
+        "Validation plan",
+        header.header_response.rect,
+        header.header_response.clicked(),
+    );
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -246,7 +263,7 @@ fn test_ui(
             let rec = &mut entry.records[at];
             let mut chosen = OUTCOMES.iter().position(|o| *o == rec.outcome).unwrap_or(0);
             let labels: Vec<&str> = OUTCOMES.iter().map(|o| o.label()).collect();
-            ui.horizontal(|ui| {
+            let result_row = ui.horizontal(|ui| {
                 ui.label("Result on the machine");
                 if widgets::segmented(ui, &mut chosen, &labels) {
                     rec.outcome = OUTCOMES[chosen];
@@ -257,6 +274,13 @@ fn test_ui(
                     changed = true;
                 }
             });
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "safety.result",
+                "Result on the machine",
+                result_row.response.rect,
+                false,
+            );
             ui.horizontal(|ui| {
                 ui.label("By");
                 changed |= ui
