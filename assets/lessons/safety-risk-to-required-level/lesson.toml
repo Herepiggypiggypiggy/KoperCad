@@ -1,0 +1,183 @@
+# TIN-207 Machine safety I. Sources held: ISO 13849-1:2016 Annex A (risk graph, Figure A.1, A.2.2 rule of
+# thumb for F2), summarised in handoff/norms/iso-13849-1-2016-reading.md. ISO 12100:2010 gives the method
+# but no graph or numbers. The eight results are novo_safety::required_pl (claims test).
+format = 1
+id = "safety-risk-to-required-level"
+version = 1
+status = "early"
+title = "From risk to a required level"
+title_nl = "Van risico naar een vereist niveau"
+summary = "Three answers about a hazard (how bad, how often, can it be avoided) give a required level from a to e. You changed each answer and watched the level move."
+summary_nl = "Drie antwoorden over een gevaar (hoe erg, hoe vaak, te vermijden) geven een vereist niveau van a tot e. Je veranderde elk antwoord en zag het niveau bewegen."
+track = "machines"
+order = 9
+level = "intermediate"
+minutes = 11
+topics = ["safety", "risk graph", "required performance level", "iso 13849-1", "annex a"]
+needs = ["safety-first-function"]
+next = []
+project = "@example"
+
+[[step]]
+id = "idea"
+title = "How reliable must the function be?"
+title_nl = "Hoe betrouwbaar moet de functie zijn?"
+text = """
+A hazard needs a safety function that is reliable enough. How reliable depends on three answers: how bad the harm is, how long or often a person is exposed, and whether the person can avoid it. Together they give a required level from a (lowest) to e (highest).
+"""
+text_nl = """
+Een gevaar vraagt een veiligheidsfunctie die betrouwbaar genoeg is. Hoe betrouwbaar hangt af van drie antwoorden: hoe erg de schade is, hoe lang of vaak iemand wordt blootgesteld en of die persoon het kan vermijden. Samen geven ze een vereist niveau van a (laagst) tot e (hoogst).
+"""
+
+[[step]]
+id = "window"
+title = "Open the Safety functions window"
+title_nl = "Open het venster Veiligheidsfuncties"
+text = """
+The three answers are typed into a safety function.
+"""
+text_nl = """
+De drie antwoorden vul je in bij een veiligheidsfunctie.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "new"
+title = "Add a function"
+title_nl = "Voeg een functie toe"
+text = """
+**Goal:** add a new safety function. Under its name are three pairs of choices: Severity, Exposure and Avoidance.
+"""
+text_nl = """
+**Doel:** voeg een nieuwe veiligheidsfunctie toe. Onder zijn naam staan drie paren keuzes: Severity, Exposure en Avoidance.
+"""
+how = ["Press {ui:safety.new_function}."]
+how_nl = ["Druk op {ui:safety.new_function}."]
+point = { ui = "safety.new_function" }
+expect = { safety = { function = "Safety function", at_least = 1 } }
+solve = [ { ui_click = "safety.new_function" } ]
+
+[[step]]
+id = "predict"
+title = "Predict the starting level"
+title_nl = "Voorspel het beginniveau"
+text = """
+A new function starts at S2 (serious harm), F1 (seldom exposed) and P1 (avoidance possible). Which required level is that?
+"""
+text_nl = """
+Een nieuwe functie begint op S2 (ernstige schade), F1 (zelden blootgesteld) en P1 (vermijden mogelijk). Welk vereist niveau is dat?
+"""
+how = ["Pick the level you expect."]
+how_nl = ["Kies het niveau dat je verwacht."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["PL a", "PL c", "PL e"]
+options_nl = ["PL a", "PL c", "PL e"]
+answer = 1
+why = "Serious harm puts the level at c at least, because avoidance is possible and exposure is seldom. Every answer that makes the situation worse raises it."
+why_nl = "Ernstige schade zet het niveau minstens op c, omdat vermijden mogelijk is en de blootstelling zeldzaam. Elk antwoord dat de situatie slechter maakt verhoogt het."
+
+[[step]]
+id = "read"
+title = "Read the required level"
+title_nl = "Lees het vereiste niveau"
+text = """
+Under the blocks the window writes a line that starts with Required and the level. It says PL c for these three answers, and that the function is not rated until every part has a device and data.
+"""
+text_nl = """
+Onder de blokken schrijft het venster een regel die begint met Required en het niveau. Er staat PL c bij deze drie antwoorden, en dat de functie niet beoordeeld wordt tot elk onderdeel een apparaat en gegevens heeft.
+"""
+manual = "a reading step"
+
+[[step]]
+id = "avoid"
+title = "Make avoiding the hazard hard"
+title_nl = "Maak het vermijden moeilijk"
+text = """
+**Goal:** set Avoidance to P2, scarcely possible: the hazard comes too fast to get away from. The required level rises to d.
+"""
+text_nl = """
+**Doel:** zet Avoidance op P2, nauwelijks mogelijk: het gevaar komt te snel om weg te komen. Het vereiste niveau stijgt naar d.
+"""
+how = ["Press {ui:safety.avoidance.p2}."]
+how_nl = ["Druk op {ui:safety.avoidance.p2}."]
+point = { ui = "safety.avoidance.p2" }
+expect = { safety = { function = "Safety function", field = "avoidance", equals = "P2" } }
+solve = [ { ui_click = "safety.avoidance.p2" } ]
+
+[[step]]
+id = "exposure"
+title = "Make the exposure frequent"
+title_nl = "Maak de blootstelling vaak"
+text = """
+**Goal:** set Exposure to F2, frequent or long. The required level rises to e, the highest.
+"""
+text_nl = """
+**Doel:** zet Exposure op F2, vaak of lang. Het vereiste niveau stijgt naar e, het hoogste.
+"""
+how = ["Press {ui:safety.exposure.f2}."]
+how_nl = ["Druk op {ui:safety.exposure.f2}."]
+point = { ui = "safety.exposure.f2" }
+expect = { safety = { function = "Safety function", field = "frequency", equals = "F2" } }
+solve = [ { ui_click = "safety.exposure.f2" } ]
+
+[[step]]
+id = "severity"
+title = "Make the harm slight"
+title_nl = "Maak de schade licht"
+text = """
+**Goal:** set Severity to S1, slight and normally reversible. With F2 and P2 the required level falls to c.
+"""
+text_nl = """
+**Doel:** zet Severity op S1, licht en normaal omkeerbaar. Met F2 en P2 daalt het vereiste niveau naar c.
+"""
+how = ["Press {ui:safety.severity.s1}."]
+how_nl = ["Druk op {ui:safety.severity.s1}."]
+point = { ui = "safety.severity.s1" }
+expect = { safety = { function = "Safety function", field = "severity", equals = "S1" } }
+solve = [ { ui_click = "safety.severity.s1" } ]
+
+[[step]]
+id = "avoid-back"
+title = "Make avoiding possible again"
+title_nl = "Maak vermijden weer mogelijk"
+text = """
+**Goal:** set Avoidance back to P1. With S1 and F2 the required level is b.
+"""
+text_nl = """
+**Doel:** zet Avoidance terug op P1. Met S1 en F2 is het vereiste niveau b.
+"""
+how = ["Press {ui:safety.avoidance.p1}."]
+how_nl = ["Druk op {ui:safety.avoidance.p1}."]
+point = { ui = "safety.avoidance.p1" }
+expect = { safety = { function = "Safety function", field = "avoidance", equals = "P1" } }
+solve = [ { ui_click = "safety.avoidance.p1" } ]
+
+[[step]]
+id = "judgement"
+title = "The graph is yours, the lookup is ours"
+title_nl = "De grafiek is van jou, het opzoeken van ons"
+text = """
+The graph is a rough, qualitative estimate that assumes the harm will certainly happen. The answers are your judgement about the machine as it is before this function. KoperCAD only does the lookup, and a machine standard can ask for another level.
+"""
+text_nl = """
+De grafiek is een grove, kwalitatieve schatting die ervan uitgaat dat de schade zeker optreedt. De antwoorden zijn jouw oordeel over de machine zoals hij is vóór deze functie. KoperCAD doet alleen het opzoeken, en een machinenorm kan een ander niveau eisen.
+"""
+manual = "a reading step"
+
+[[step]]
+id = "done"
+title = "You can find a required level"
+title_nl = "Je kunt een vereist niveau vinden"
+text = """
+You can now turn three answers about a hazard into a required level, and you know the answers are a judgement and not a measurement. The next step is to design a function that reaches that level.
+"""
+text_nl = """
+Je kunt nu drie antwoorden over een gevaar omzetten in een vereist niveau en je weet dat de antwoorden een oordeel zijn en geen meting. De volgende stap is een functie ontwerpen die dat niveau haalt.
+"""
