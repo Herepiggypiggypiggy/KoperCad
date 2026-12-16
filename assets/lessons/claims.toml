@@ -141,7 +141,10 @@ kop405-cost-vs-heat = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::t
 kop405-margin-vs-availability = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_margin_lesson_quotes_each_hotter_day"]
 kop405-pareto-with-engine-numbers = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_pareto_lesson_quotes_the_three_fixes"]
 kop405-when-a-margin-is-the-product = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_product_lesson_quotes_the_motor_stop"]
-
+first-tags = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_tags_quotes_the_full_names_and_the_letters"]
+first-pages = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_pages_quotes_the_drawn_pages_and_the_count"]
+first-xref = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_pages_quotes_the_drawn_pages_and_the_count"]
+first-standard = ["crates/novo-app/src/app/lesson/claims_lea102_tests.rs::first_standard_choosing_a_set_is_one_undo_step"]
 tin201-clean-schematic = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::clean_schematic_says_the_example_is_already_on_the_grid"]
 tin201-page-structure = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::page_structure_names_the_two_pages_the_group_and_the_new_page"]
 tin201-naming-and-tags = ["crates/novo-app/src/app/lesson/claims_tin201_tests.rs::naming_names_the_full_tag_and_description_of_k1"]

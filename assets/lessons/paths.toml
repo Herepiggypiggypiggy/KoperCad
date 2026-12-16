@@ -180,6 +180,14 @@ summary_nl = "Weeg kosten tegen warmte met de eigen getallen van het programma, 
 lessons = ["kop405-cost-vs-heat", "kop405-margin-vs-availability", "kop405-pareto-with-engine-numbers", "kop405-when-a-margin-is-the-product"]
 
 [[path]]
+id = "lea-102"
+title = "Lead 102: Reading a drawing"
+title_nl = "Lead 102: Een tekening lezen"
+summary = "Read tags and cross references, move between pages, find anything with the command field and check a project against a standard."
+summary_nl = "Lees tags en kruisverwijzingen, wissel tussen pagina's, vind alles met het opdrachtveld en controleer een project aan een norm."
+lessons = ["first-tags", "first-pages", "first-xref", "first-command", "first-standard"]
+
+[[path]]
 id = "tin-201"
 title = "Elegant design I"
 title_nl = "Elegant ontwerpen I"
