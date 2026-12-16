@@ -1,0 +1,55 @@
+@title alu-320-labels step 5: the card keeps its predict options beside Bench output (1366)
+@sizes 1366x768
+@area Learning
+# AC-23 guard: the pinned card reserves its content height (`fits`, never `CUT`), so the three options up to "Start at label" are not cut by Bench output. Walk written from `kopercad-cli lesson qa alu-320-labels`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Labels that match
+wait 6
+click_text "Labels that match the drawing and fit the sheet"
+wait 40
+note step 1 why
+expect "A label says what the drawing says"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the bench output"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Bench output..."
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Open the Labels tab"
+shot 03-tab-card
+click_anchor bench.tab.labels
+wait 10
+wait 12
+shot 03-tab-after
+check_layout
+note step 4 stock
+expect "Choose the stock you really have"
+shot 04-stock-card
+wait 12
+shot 04-stock-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 start
+expect "A half-used sheet"
+shot 05-start-card
+expect_scene "pinned ok fits"
+expect_scene_not "CUT"
+expect "Start at label"
+check_layout

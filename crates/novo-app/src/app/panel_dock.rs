@@ -2165,7 +2165,13 @@ mod tests {
         // Content taller than three quarters of the slot is capped there.
         let (items, _) = pin_rule(640.0, &[pin, big], 900.0);
         let (rects, _) = stack_layout(640.0, &items);
-        assert!(rects[0].1 <= 640.0 * PINNED_WANT_SHARE + 160.0);
+        assert!(
+            (rects[0].1 - 640.0 * PINNED_WANT_SHARE).abs() <= 1.0,
+            "card got {:?}",
+            rects[0]
+        );
+        // And the pane beside it keeps a usable height.
+        assert!(rects[1].1 >= PANE_MIN_HEIGHT.min(640.0 * (1.0 - PINNED_WANT_SHARE)) - 1.0);
     }
 
     #[test]
