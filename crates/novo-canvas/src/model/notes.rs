@@ -628,7 +628,7 @@ impl PageScene {
                     })
                 })
         };
-        for at in crate::note_place::candidates(preferred, &slot.ink, height) {
+        for at in crate::note_place::note_candidates(preferred, &slot.ink, height) {
             let (p, l) = self.note_parts(slot, at, false);
             if !on_frame(&l) && !obstacles.blocks(&p, &l) {
                 return (at, false);

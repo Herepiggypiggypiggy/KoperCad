@@ -29,13 +29,6 @@ const SLIDES: [f32; 5] = [0.0, 1.0, -1.0, 2.0, -2.0];
 /// each slid a little along its side). `height` is the note's text height.
 pub fn candidates(preferred: (Vec2, Anchor), ink: &Aabb, height: f32) -> Vec<(Vec2, Anchor)> {
     let mut out = vec![preferred];
-    // Right next to the symbol first: beside its lower left corner, touching it, before anything
-    // slides away along a side. A table blocked below (wires leave the poles there) stays attached
-    // to its device instead of drifting off to a far corner.
-    out.push((
-        Vec2::new(ink.min.x - 1.0, ink.max.y + 1.0),
-        Anchor::TopRight,
-    ));
     let c = ink.center();
     for ring in RINGS {
         for slide in SLIDES {
@@ -67,6 +60,22 @@ pub fn candidates(preferred: (Vec2, Anchor), ink: &Aabb, height: f32) -> Vec<(Ve
             ));
         }
     }
+    out
+}
+
+/// [`candidates`] for a note (a contact table or a cross reference): right next to the symbol
+/// comes second, beside its lower left corner, touching it, before anything slides away along a
+/// side. A table blocked below (wires leave the poles there) stays attached to its device instead
+/// of drifting off to a far corner. Device tags keep the plain list.
+pub fn note_candidates(preferred: (Vec2, Anchor), ink: &Aabb, height: f32) -> Vec<(Vec2, Anchor)> {
+    let mut out = candidates(preferred, ink, height);
+    out.insert(
+        1,
+        (
+            Vec2::new(ink.min.x - 1.0, ink.max.y + 1.0),
+            Anchor::TopRight,
+        ),
+    );
     out
 }
 
@@ -344,8 +353,12 @@ mod tests {
         let b = candidates(pref, &ink, 2.5);
         assert_eq!(a, b);
         assert_eq!(a[0], pref);
-        // Second: beside the symbol's lower left corner, touching it.
-        assert_eq!(a[1], (Vec2::new(-1.0, 11.0), Anchor::TopRight));
-        assert_eq!(a.len(), 2 + 6 * 4 * 5);
+        assert_eq!(a.len(), 1 + 6 * 4 * 5);
+        // A note's list has the symbol's lower left corner second; a tag's list does not.
+        let n = note_candidates(pref, &ink, 2.5);
+        assert_eq!(n[1], (Vec2::new(-1.0, 11.0), Anchor::TopRight));
+        assert_eq!(n.len(), 2 + 6 * 4 * 5);
+        assert_eq!(n[0], a[0]);
+        assert_eq!(n[2..], a[1..]);
     }
 }
