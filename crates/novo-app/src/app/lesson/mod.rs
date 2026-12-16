@@ -3,6 +3,7 @@
 //! Find the lessons in the app under Help, Learn.
 
 mod claims_bench_tests;
+mod claims_kop402_tests;
 mod claims_kop407_tests;
 mod claims_kop408_tests;
 mod claims_tests;

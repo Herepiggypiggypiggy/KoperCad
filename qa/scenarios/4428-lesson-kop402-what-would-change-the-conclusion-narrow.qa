@@ -1,0 +1,98 @@
+@title [narrow window] KOP-402 lesson 5 by real input: collect the evidence, say what it excludes, write only what it supports and repair (kop402-what-would-change-the-conclusion) (kop402-what-would-change-the-conclusion)
+@area Learn
+@sizes 1366x768
+# Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
+key ctrl+k
+wait 4
+text "What would change the conclusion"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+key shift+l
+wait 20
+check_layout
+note step 2 call
+expect "The call"
+try click_text "Next"
+wait 15
+note step 3 hold
+expect "Collect the evidence"
+click_text "Pages"
+wait 10
+click_text "Control circuit" #1
+wait 15
+hold_text "Hold to press" #2
+wait 30
+shot 03-evidence-held
+release
+wait 20
+check_layout
+note step 4 excluded
+expect "What does the picture exclude?"
+shot 04-excluded
+click_text "The stop button is open"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 5 relay
+expect "What would separate the relay?"
+shot 05-relay
+click_text "The position of the relay's trip indicator and reset button"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 6 coil
+expect "What would separate the coil?"
+shot 06-coil
+click_text "Measure resistance across the coil terminals, then tighten the terminal and measure again"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 7 conclusion
+expect "Write only what you can support"
+shot 07-conclusion
+click_text "The path is open at or just before the coil; coil, terminal and relay are not yet told apart"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 8 repair
+expect "Repair it"
+key ctrl+k
+wait 4
+text defects
+wait 6
+key Enter
+wait 20
+shot 08-defects
+click 1061 72
+wait 8
+click_text "Repair" Button
+wait 20
+click 1061 72
+wait 8
+shot 08-repaired
+note step 9 prove
+expect "Prove the repair"
+click_text "Defects and walk-throughs"
+wait 8
+click_text "Live potentials"
+wait 8
+hold_text "Hold to press" #2
+wait 30
+shot 09-prove-held
+release
+wait 20
+check_layout
+note last report-back
+expect "Write the report"
+shot 99-report-back
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

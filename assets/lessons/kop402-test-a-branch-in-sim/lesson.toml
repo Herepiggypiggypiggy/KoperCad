@@ -1,0 +1,283 @@
+# KOP-402 lesson 2 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37).
+# No fault is planted: the learner injects three hypotheses by hand on the Defects card, one at a time, and compares
+# what each one does with a written site report. Facts (claims_kop402_tests): with the contactor in, supply L1 lost
+# leaves -F1:2 dead, a conductor broken at -M1:U1 leaves wire 3 live and the motor terminal dead, and a broken wire 3
+# leaves wire 2 live and wire 3 and the motor terminal dead, which is the report.
+format = 1
+id = "kop402-test-a-branch-in-sim"
+version = 1
+status = "ready"
+title = "Test a branch in the simulator"
+title_nl = "Toets een tak in de simulator"
+summary = "Turn a guess into a test: inject each hypothesis on the Defects card, operate the plant and keep the ones that match the site report on every measurement."
+summary_nl = "Maak van een vermoeden een proef: breng elke hypothese aan op de Defects-kaart, bedien de installatie en houd wat bij het rapport past op elke meting."
+track = "koper"
+order = 20
+level = "advanced"
+minutes = 18
+topics = ["fault-finding", "forensics", "defects", "koper"]
+needs = ["live-view"]
+next = ["kop402-intermittent-and-welded"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The simulator can hold the plant in any broken state you choose. Switch the live view on: the defects you inject act on it.
+"""
+text_nl = """
+De simulator kan de installatie in elke kapotte toestand houden die je kiest. Zet de live-weergave aan: de defecten die je aanbrengt werken erop.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is also in the Simulate menu.",
+]
+hints_nl = [
+  "De live-weergave staat ook in het menu Simulate.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The site report"
+title_nl = "Het rapport van de locatie"
+text = """
+A pump starter is reported. With the contactor in, an electrician found wire 2 live, wire 3 and wire 4 dead, the other two phases fine, and the coil holding. A test only counts if it matches every line.
+"""
+text_nl = """
+Er is een pompstarter gemeld. Met de contactor aan vond een monteur draad 2 onder spanning, draad 3 en draad 4 dood, de andere twee fasen in orde en de spoel die aanblijft. Een proef telt alleen als hij bij elke regel past.
+"""
+
+[[step]]
+id = "h1"
+title = "Hypothesis one: the supply"
+title_nl = "Hypothese een: de voeding"
+text = """
+**Goal:** inject the first guess, phase L1 lost as a blown fuse would do, then start the pump. The Defects card breaks the drawn circuit on purpose, one thing at a time.
+"""
+text_nl = """
+**Doel:** breng het eerste vermoeden aan, fase L1 weg zoals bij een doorgebrande zekering, en start dan de pomp. De Defects-kaart breekt het getekende schema opzettelijk, een ding tegelijk.
+"""
+how = [
+  "Press {key:view.command_palette}, type defects and press Enter.",
+  "Choose Supply lost in the list on the card, choose L1 as the supply and press Inject defect.",
+  "Open the page Control circuit. Press and hold Hold to press next to -S1 on the Live card, then let go.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
+  "Kies Supply lost in de lijst op de kaart, kies L1 als voeding en druk op Inject defect.",
+  "Open de pagina Control circuit. Houd Hold to press naast -S1 op de Live-kaart ingedrukt en laat dan los.",
+]
+hints = [
+  "The first list on the card is the kind of defect. Supply lost needs only the name of the supply.",
+  "Start only reacts while it is held down. The buttons are on the Control circuit page.",
+]
+hints_nl = [
+  "De eerste lijst op de kaart is het soort defect. Supply lost vraagt alleen de naam van de voeding.",
+  "Start reageert alleen zolang je hem ingedrukt houdt. De knoppen staan op de pagina Control circuit.",
+]
+expect = { all = [ { fault = "L1" }, { faults_left = 1 }, { coil_on = "-K1" }, { pole_closed = "-S1" } ] }
+solve = [ { command = "sim.defects" }, { fault = { defect = "phase_lost", potential = "L1" } }, { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "c1"
+title = "Compare with the report: wire 2"
+title_nl = "Vergelijk met het rapport: draad 2"
+text = """
+Open the page Main circuit and look at wire 2, above the contactor. The report says it is live. Does this guess give that?
+"""
+text_nl = """
+Open de pagina Main circuit en kijk naar draad 2, boven de contactor. Het rapport zegt dat hij onder spanning staat. Geeft dit vermoeden dat?
+"""
+how = ["Pick the answer that fits what the live view shows on the Main circuit page."]
+how_nl = ["Kies het antwoord dat past bij wat de live-weergave op de pagina Main circuit toont."]
+hints = [
+  "A live wire is drawn in colour, a dead one in grey.",
+]
+hints_nl = [
+  "Een draad onder spanning is gekleurd, een dode grijs.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes: wire 2 is live, so it fits",
+  "No: wire 2 is dead, so the report excludes it",
+]
+options_nl = [
+  "Ja: draad 2 staat onder spanning, dus het past",
+  "Nee: draad 2 is dood, dus het rapport sluit het uit",
+]
+answer = 1
+why = "With L1 lost nothing feeds the first phase, so wire 2 is dead as well as wire 3. The report found wire 2 live. One measurement is enough to strike the guess off."
+why_nl = "Met L1 weg voedt niets de eerste fase, dus draad 2 is net als draad 3 dood. Het rapport vond draad 2 onder spanning. Een meting is genoeg om het vermoeden te schrappen."
+
+[[step]]
+id = "h2"
+title = "Hypothesis two: the motor end"
+title_nl = "Hypothese twee: de motorkant"
+text = """
+**Goal:** take the first defect out, inject the second guess, a conductor broken at motor terminal **U1**, and start the pump again.
+"""
+text_nl = """
+**Doel:** haal het eerste defect weg, breng het tweede vermoeden aan, een geleider onderbroken bij motorklem **U1**, en start de pomp opnieuw.
+"""
+how = [
+  "Press Repair next to the first defect.",
+  "Choose Conductor broken at a pin, choose the motor =A1+FLD-M1 as the device and U1 as the pin, and press Inject defect.",
+  "Open the page Control circuit. Press and hold Hold to press next to -S1 on the Live card, then let go.",
+]
+how_nl = [
+  "Druk op Repair naast het eerste defect.",
+  "Kies Conductor broken at a pin, kies de motor =A1+FLD-M1 als apparaat en U1 als pen en druk op Inject defect.",
+  "Open de pagina Control circuit. Houd Hold to press naast -S1 op de Live-kaart ingedrukt en laat dan los.",
+]
+hints = [
+  "Only one defect may be in the plant at a time, or you cannot tell which one does what.",
+  "In the list of devices type M1 to find the motor.",
+]
+hints_nl = [
+  "Er mag maar een defect tegelijk in de installatie zitten, anders weet je niet welk wat doet.",
+  "Typ M1 in de lijst met apparaten om de motor te vinden.",
+]
+expect = { all = [ { fault = "-M1" }, { faults_left = 1 }, { coil_on = "-K1" }, { pole_closed = "-S1" } ] }
+solve = [ { repair = "*" }, { fault = { defect = "conductor_open", at = "-M1:U1" } }, { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "c2"
+title = "Compare with the report: wire 3"
+title_nl = "Vergelijk met het rapport: draad 3"
+text = """
+On the Main circuit page look at wire 3, below the contactor. The report says it is dead. Does this guess give that?
+"""
+text_nl = """
+Kijk op de pagina Main circuit naar draad 3, onder de contactor. Het rapport zegt dat hij dood is. Geeft dit vermoeden dat?
+"""
+how = ["Pick the answer that fits what the live view shows on the Main circuit page."]
+how_nl = ["Kies het antwoord dat past bij wat de live-weergave op de pagina Main circuit toont."]
+hints = [
+  "Wire 3 runs from the contactor to the overload relay. A break at the motor cannot reach back past the overload relay.",
+]
+hints_nl = [
+  "Draad 3 loopt van de contactor naar het overstroomrelais. Een onderbreking bij de motor reikt niet terug voorbij het overstroomrelais.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes: wire 3 is dead, so it fits",
+  "No: wire 3 is still live, so the report excludes it",
+]
+options_nl = [
+  "Ja: draad 3 is dood, dus het past",
+  "Nee: draad 3 staat nog onder spanning, dus het rapport sluit het uit",
+]
+answer = 1
+why = "A break at U1 only cuts the last stretch to the motor. Wires 2 and 3 stay live up to it. The report found wire 3 dead, so this guess is struck off as well."
+why_nl = "Een onderbreking bij U1 snijdt alleen het laatste stuk naar de motor af. Draad 2 en 3 blijven tot daar onder spanning. Het rapport vond draad 3 dood, dus ook dit vermoeden vervalt."
+
+[[step]]
+id = "h3"
+title = "Hypothesis three: wire 3"
+title_nl = "Hypothese drie: draad 3"
+text = """
+**Goal:** take the second defect out, inject the third guess, wire 3 itself broken, and start the pump again.
+"""
+text_nl = """
+**Doel:** haal het tweede defect weg, breng het derde vermoeden aan, draad 3 zelf gebroken, en start de pomp opnieuw.
+"""
+how = [
+  "Press Repair next to the second defect.",
+  "Choose Wire broken, choose wire number 3 and press Inject defect.",
+  "Open the page Control circuit. Press and hold Hold to press next to -S1 on the Live card, then let go.",
+]
+how_nl = [
+  "Druk op Repair naast het tweede defect.",
+  "Kies Wire broken, kies draadnummer 3 en druk op Inject defect.",
+  "Open de pagina Control circuit. Houd Hold to press naast -S1 op de Live-kaart ingedrukt en laat dan los.",
+]
+hints = [
+  "Wire numbers are printed on the wires in the drawing.",
+  "Typing 3 in the list also shows 13. Pick the entry that reads exactly 3.",
+]
+hints_nl = [
+  "Draadnummers staan op de draden in de tekening gedrukt.",
+  "Als je 3 typt in de lijst staat ook 13 erbij. Kies de regel die precies 3 is.",
+]
+expect = { all = [ { fault = "3" }, { faults_left = 1 }, { coil_on = "-K1" }, { pole_closed = "-S1" } ] }
+solve = [ { repair = "*" }, { fault = { defect = "wire_broken", number = "3" } }, { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "c3"
+title = "Compare with every line"
+title_nl = "Vergelijk met elke regel"
+text = """
+On the Main circuit page compare wire 2 (live), wire 3 and wire 4 (dead) and the other phases with the report. How many lines does this guess match?
+"""
+text_nl = """
+Vergelijk op de pagina Main circuit draad 2 (onder spanning), draad 3 en 4 (dood) en de andere fasen met het rapport. Bij hoeveel regels past dit vermoeden?
+"""
+how = ["Pick the answer that fits what the live view shows on the Main circuit page."]
+how_nl = ["Kies het antwoord dat past bij wat de live-weergave op de pagina Main circuit toont."]
+hints = [
+  "Check each line of the report against the colours of the wires, one after the other.",
+]
+hints_nl = [
+  "Controleer elke regel van het rapport tegen de kleuren van de draden, een voor een.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "All of them",
+  "Some of them",
+  "None of them",
+]
+options_nl = [
+  "Alle",
+  "Sommige",
+  "Geen",
+]
+answer = 0
+why = "Wire 2 stays live, wire 3 and wire 4 go dead, the other phases work and the coil holds. This guess reproduces the whole report. The first two failed on one line each."
+why_nl = "Draad 2 blijft onder spanning, draad 3 en 4 gaan dood, de andere fasen werken en de spoel houdt aan. Dit vermoeden geeft het hele rapport weer. De eerste twee faalden elk op een regel."
+
+[[step]]
+id = "clean-up"
+title = "Leave the plant as you found it"
+title_nl = "Laat de installatie zoals je hem vond"
+text = """
+**Goal:** take the last defect out. A test plant that is left broken misleads the next person who uses it.
+"""
+text_nl = """
+**Doel:** haal het laatste defect weg. Een testinstallatie die kapot blijft, misleidt de volgende die hem gebruikt.
+"""
+how = ["Press Repair next to the defect."]
+how_nl = ["Druk op Repair naast het defect."]
+hints = ["The card lists every defect that is in the plant right now."]
+hints_nl = ["De kaart toont elk defect dat nu in de installatie zit."]
+expect = { faults_left = 0 }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "report-back"
+title = "What the test proved"
+title_nl = "Wat de proef bewees"
+text = """
+A match proves little and a mismatch proves a lot. Two guesses fell on one measurement each and the third survived all of them. It stays a candidate, not yet a diagnosis: the next lesson shows what else gives the same picture.
+"""
+text_nl = """
+Een overeenkomst bewijst weinig en een afwijking veel. Twee vermoedens vielen elk op een meting en het derde overleefde ze allemaal. Het blijft een kandidaat, nog geen diagnose: de volgende les toont wat nog meer hetzelfde beeld geeft.
+"""

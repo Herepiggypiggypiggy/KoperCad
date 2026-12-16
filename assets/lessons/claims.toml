@@ -76,3 +76,23 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+
+kop402-symptoms-to-tree = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::the_wires_the_lessons_number_are_the_u_phase_wires_of_the_starter",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_pole_that_never_closes_leaves_the_coil_in_and_one_motor_terminal_dead",
+]
+kop402-test-a-branch-in-sim = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::the_wires_the_lessons_number_are_the_u_phase_wires_of_the_starter",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::each_hypothesis_of_the_test_lesson_matches_or_misses_the_report",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_defect_that_is_the_only_one_is_counted_as_one",
+]
+kop402-intermittent-and-welded = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_welded_holding_contact_pulls_the_coil_in_but_a_stuck_stop_button_does_not",
+]
+kop402-earth-fault-and-nuisance-trip = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::an_earth_leak_lights_the_stretch_below_an_open_contactor_and_hides_when_the_pump_runs",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_tripped_overload_relay_leaves_start_doing_nothing_and_the_defect_does_not_say_why",
+]
+kop402-what-would-change-the-conclusion = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::an_open_coil_a_loose_terminal_and_a_tripped_relay_leave_the_same_picture",
+]
