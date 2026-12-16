@@ -14,6 +14,7 @@ topics = ["documentation", "technical file", "handover", "languages", "alu-319"]
 needs = ["alu-319-standards-record"]
 next = []
 project = "@example:pump-station"
+drawing = false
 
 [[step]]
 id = "intro"

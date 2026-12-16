@@ -14,6 +14,7 @@ topics = ["documentation", "marking", "cover pages", "project information", "alu
 needs = ["alu-319-document-register"]
 next = ["alu-319-names-at-scale"]
 project = "@example:pump-station"
+finished = "finished.json"
 
 [[step]]
 id = "intro"

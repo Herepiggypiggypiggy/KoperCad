@@ -14,6 +14,7 @@ topics = ["retrofit", "import", "dxf", "eplan", "spreadsheet", "parts"]
 needs = ["alu-313-as-found"]
 next = ["alu-313-change-and-compare"]
 project = "@blank"
+drawing = false
 
 [[step]]
 id = "intro"

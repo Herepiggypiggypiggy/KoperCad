@@ -14,6 +14,7 @@ topics = ["retrofit", "revision", "lock", "as found"]
 needs = ["read-an-example"]
 next = ["alu-313-change-and-compare"]
 project = "@example:motor-starter"
+finished = "finished.json"
 page = "Main circuit"
 
 [[step]]

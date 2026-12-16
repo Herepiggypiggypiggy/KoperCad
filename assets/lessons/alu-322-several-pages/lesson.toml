@@ -14,6 +14,7 @@ topics = ["structure", "pages", "cabinets", "page group"]
 needs = ["alu-322-duplicate-a-starter"]
 next = ["alu-322-feeder-macro"]
 project = "@blank"
+finished = "finished.json"
 
 [[step]]
 id = "intro"

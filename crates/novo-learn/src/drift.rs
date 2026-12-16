@@ -140,6 +140,11 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                     add("rename", Kind::Device, &r.rename.target);
                     new_names.push(r.rename.to.clone());
                 }
+                SolveOp::Options(o) => {
+                    if let Some(tie) = &o.options.tie {
+                        add("options.tie", Kind::Device, &tie.device);
+                    }
+                }
                 SolveOp::AssignPart(a) => add("assign_part", Kind::Device, &a.assign_part.device),
                 SolveOp::LivePole(l) => add("live_pole", Kind::Device, &l.live_pole.device),
                 SolveOp::LiveCoil(l) => add("live_coil", Kind::Device, &l.live_coil.device),

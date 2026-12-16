@@ -65,7 +65,7 @@ title = "ALU-313: Retrofit"
 title_nl = "ALU-313: Retrofit"
 summary = "Take over a machine that already runs: freeze it as found, bring in its old documentation, change it with a revision behind you, plan the cut-over and hand it back."
 summary_nl = "Neem een machine over die al draait: leg hem vast zoals aangetroffen, haal zijn oude documentatie binnen, wijzig hem met een revisie achter je, plan de overschakeling en lever hem terug."
-lessons = ["alu-313-as-found", "alu-313-import-ways", "alu-313-reuse-parts", "alu-313-change-and-compare", "alu-313-cut-over"]
+lessons = ["alu-313-as-found", "alu-313-import-ways", "alu-313-reuse-parts", "alu-313-change-and-compare", "alu-313-cut-over", "alu-313-two-states"]
 
 [[path]]
 id = "alu-319"

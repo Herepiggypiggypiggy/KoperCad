@@ -15,6 +15,7 @@ needs = []
 next = ["alu-322-template-start"]
 # A spec-built example is rebuilt from its recipe, so the lesson never keeps old wiring or layout.
 project = "@example:site-plant"
+drawing = false
 page = "Incoming supply and 24 V"
 
 [[step]]

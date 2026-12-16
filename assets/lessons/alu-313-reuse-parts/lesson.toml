@@ -14,6 +14,7 @@ topics = ["retrofit", "parts", "assign parts", "survey"]
 needs = ["alu-313-as-found"]
 next = ["alu-313-change-and-compare"]
 project = "@example:template-pump-station"
+finished = "finished.json"
 page = "Pump 1 feeder and motor protection"
 
 [[step]]

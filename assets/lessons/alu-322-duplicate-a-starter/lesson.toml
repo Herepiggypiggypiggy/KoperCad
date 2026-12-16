@@ -14,6 +14,7 @@ topics = ["duplicate", "pages", "tags", "reuse"]
 needs = ["alu-322-template-start"]
 next = ["alu-322-several-pages"]
 project = "@example:template-motor-control-centre"
+finished = "finished.json"
 page = "Feeder 4"
 
 [[step]]

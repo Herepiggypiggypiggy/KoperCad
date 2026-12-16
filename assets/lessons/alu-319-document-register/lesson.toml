@@ -14,6 +14,7 @@ topics = ["documentation", "contents", "reports", "register", "alu-319"]
 needs = []
 next = ["alu-319-marking-and-cover"]
 project = "@example:pump-station"
+finished = "finished.json"
 
 [[step]]
 id = "intro"

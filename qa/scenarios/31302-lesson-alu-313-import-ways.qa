@@ -30,24 +30,30 @@ check_layout
 note step 3 pick-dxf
 expect "Pick the DXF background tile"
 shot 03-pick-dxf-card
+answer_dialog qa/fixtures/dxf/skipped-entities.dxf
 click_anchor cmd.file.import_dxf_background
 wait 10
+wait 20
 wait 12
 shot 03-pick-dxf-after
 check_layout
 note step 4 pick-sheet
 expect "Pick the spreadsheet tile"
 shot 04-pick-sheet-card
+answer_dialog qa/fixtures/Devices-import-1867.csv
 click_anchor cmd.import.spreadsheet
 wait 10
+wait 20
 wait 12
 shot 04-pick-sheet-after
 check_layout
 note step 5 pick-eplan
 expect "Pick the EPLAN project tile"
 shot 05-pick-eplan-card
+answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj
 click_anchor cmd.file.import_eplan
 wait 10
+wait 20
 wait 12
 shot 05-pick-eplan-after
 check_layout
@@ -56,8 +62,10 @@ expect "Pick the part table tile"
 shot 06-pick-parts-card
 scroll 360 500 -600 line
 wait 8
+answer_dialog qa/fixtures/parts/price-list-de.csv
 click_anchor cmd.parts.import_table
 wait 10
+wait 20
 wait 12
 shot 06-pick-parts-after
 check_layout

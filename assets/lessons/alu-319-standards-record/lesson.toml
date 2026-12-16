@@ -14,6 +14,7 @@ topics = ["documentation", "standards", "records", "iec 60204-1", "alu-319"]
 needs = ["alu-319-revision-records"]
 next = ["alu-319-technical-file"]
 project = "@example:pump-station"
+finished = "finished.json"
 
 [[step]]
 id = "intro"

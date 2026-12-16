@@ -97,3 +97,51 @@ fn alu_313_the_surveyed_pump_station_starts_without_parts() {
     // The page the parts lesson opens on.
     page_of(project, "Pump 1 feeder and motor protection");
 }
+
+#[test]
+fn alu_313_two_states_the_tied_motor_is_in_as_built_and_not_in_as_found() {
+    use novo_core::Value;
+    use novo_workflow::options as opts;
+    let mut doc = build("motor-starter");
+    let motor = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-M1"))
+        .expect("-M1")
+        .id;
+    let def = opts::OptionDef::yes_no("retrofit", "Retrofit", false);
+    doc.transact("lesson", |tx| opts::define_option(tx, def.clone()))
+        .unwrap();
+    doc.transact("lesson", |tx| {
+        opts::tie_to(
+            tx,
+            &[novo_core::AnyId::Device(motor)],
+            &def,
+            &Value::Bool(true),
+        )
+    })
+    .unwrap();
+    doc.transact("lesson", |tx| opts::save_variant(tx, "As found", ""))
+        .unwrap();
+    doc.transact("lesson", |tx| {
+        opts::set_option(tx, "retrofit", Value::Bool(true))
+    })
+    .unwrap();
+    doc.transact("lesson", |tx| opts::save_variant(tx, "As built", ""))
+        .unwrap();
+    let project = doc.project();
+    assert_eq!(opts::variants(project).len(), 2);
+    // The working project always shows the motor; the variant of the machine as found leaves it out.
+    let has_motor = |p: &Project| p.devices().any(|d| d.tag.to_string().ends_with("-M1"));
+    assert!(has_motor(project));
+    let found = opts::variant_assignment(project, "As found").unwrap();
+    let built = opts::variant_assignment(project, "As built").unwrap();
+    assert!(!has_motor(&opts::variant_project(project, &found).unwrap()));
+    assert!(has_motor(&opts::variant_project(project, &built).unwrap()));
+    // The comparison of the current choice (as built) with As found names something it adds.
+    let diff = opts::diff(project, &found, &built);
+    assert!(
+        !diff.is_empty(),
+        "the comparison must name what the retrofit adds"
+    );
+}

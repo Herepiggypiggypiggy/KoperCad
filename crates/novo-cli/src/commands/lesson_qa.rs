@@ -250,6 +250,7 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::Rename(_) => "a rename",
+        SolveOp::Options(_) => "the Project options window",
         SolveOp::ListRow(_) => "a click on a list row",
         SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {

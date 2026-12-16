@@ -14,6 +14,7 @@ topics = ["documentation", "revisions", "records", "change report", "alu-319"]
 needs = ["alu-319-names-at-scale"]
 next = ["alu-319-standards-record"]
 project = "@example:pump-station"
+finished = "finished.json"
 page = "1"
 
 [[step]]

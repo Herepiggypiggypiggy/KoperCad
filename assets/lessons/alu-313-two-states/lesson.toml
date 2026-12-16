@@ -1,0 +1,199 @@
+format = 1
+id = "alu-313-two-states"
+version = 1
+status = "ready"
+title = "Retrofit: keep the old and the new state in one project"
+title_nl = "Retrofit: bewaar de oude en de nieuwe toestand in één project"
+summary = "Make the retrofit an option, tie the new motor to it, save the as-found and as-built choices as variants and compare them."
+summary_nl = "Maak de retrofit een optie, koppel de nieuwe motor eraan, bewaar de keuzes zoals aangetroffen en zoals gebouwd als varianten en vergelijk ze."
+track = "aluminium"
+order = 3136
+level = "advanced"
+minutes = 9
+topics = ["retrofit", "variants", "options", "cut-over"]
+needs = ["alu-313-cut-over"]
+next = []
+project = "@example:motor-starter"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Two states, one project"
+title_nl = "Twee toestanden, één project"
+text = """
+A cut-over has a before and an after, and the electrician may need either one on paper. A variant keeps both states in the same project, so nothing has to be copied and the two cannot drift apart.
+"""
+text_nl = """
+Een overschakeling heeft een voor en een na, en de monteur kan beide op papier nodig hebben. Een variant bewaart beide toestanden in hetzelfde project, dus er wordt niets gekopieerd en de twee lopen niet uit elkaar.
+"""
+
+[[step]]
+id = "open"
+title = "Open the Project options"
+title_nl = "Open de projectopties"
+text = """
+Options say what this machine can have. Pages and devices tied to an option appear in the documents only when it is on. The working project always shows everything.
+"""
+text_nl = """
+Opties zeggen wat deze machine kan hebben. Pagina's en apparaten die aan een optie hangen komen alleen in de documenten als de optie aan staat. Het werkproject toont altijd alles.
+"""
+how = [
+  "Press {key:view.command_palette}, type **options** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **options** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.options" }
+solve = [ { command = "project.options" } ]
+
+[[step]]
+id = "add-option"
+title = "Add the option Retrofit"
+title_nl = "Voeg de optie Retrofit toe"
+text = """
+A yes or no option is enough here: either the retrofit is done or it is not.
+"""
+text_nl = """
+Een ja-of-nee-optie is genoeg: de retrofit is gedaan of niet.
+"""
+how = [
+  "Open Add an option, type Retrofit in the field Name and press Add option.",
+]
+how_nl = [
+  "Open Add an option, typ Retrofit in het veld Name en druk op Add option.",
+]
+hints = ["Leave the kind on Yes or no."]
+hints_nl = ["Laat het soort op Yes or no staan."]
+expect = { option = "retrofit" }
+solve = [ { options = { define = "Retrofit" } } ]
+
+[[step]]
+id = "select-motor"
+title = "Select the new motor"
+title_nl = "Selecteer de nieuwe motor"
+text = """
+The window acts on what is selected. The new motor should exist only after the retrofit.
+"""
+text_nl = """
+Het venster werkt op wat geselecteerd is. De nieuwe motor hoort er pas na de retrofit te zijn.
+"""
+how = [
+  "Click the motor **-M1** at the bottom of the page.",
+]
+how_nl = [
+  "Klik op de motor **-M1** onderaan de pagina.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "tie"
+title = "Tie the motor to the option"
+title_nl = "Koppel de motor aan de optie"
+text = """
+Tied to Retrofit, the motor appears in the documents only while Retrofit is on. In the drawing you are working on it stays visible.
+"""
+text_nl = """
+Gekoppeld aan Retrofit komt de motor alleen in de documenten zolang Retrofit aan staat. In de tekening waar je aan werkt blijft hij zichtbaar.
+"""
+how = [
+  "The Inspector now shares the side with the window. Press the button Float this window in the title of the window, so that all of it shows.",
+  "Under Tie the selection, press the button Retrofit.",
+]
+how_nl = [
+  "De Inspecteur deelt nu de zijkant met het venster. Druk in de titelbalk van het venster op de knop Float this window, zodat alles zichtbaar is.",
+  "Druk onder Tie the selection op de knop Retrofit.",
+]
+hints = ["The line under Tie the selection then says that the motor appears only with Retrofit."]
+hints_nl = ["De regel onder Tie the selection zegt dan dat de motor alleen met Retrofit verschijnt."]
+expect = { conditioned = "-M1" }
+solve = [ { options = { tie = { device = "-M1", option = "retrofit", on = true } } } ]
+
+[[step]]
+id = "save-found"
+title = "Save the as-found choice"
+title_nl = "Bewaar de keuze zoals aangetroffen"
+text = """
+Retrofit is off now, which is the machine as it was found. Save that choice under a name.
+"""
+text_nl = """
+Retrofit staat nu uit: dat is de machine zoals aangetroffen. Bewaar die keuze onder een naam.
+"""
+how = [
+  "Type As found in the field Name of this choice and press Save current choice as a variant.",
+]
+how_nl = [
+  "Typ As found in het veld Name of this choice en druk op Save current choice as a variant.",
+]
+expect = { variants = 1 }
+solve = [ { options = { save = "As found" } } ]
+
+[[step]]
+id = "switch-on"
+title = "Switch Retrofit on"
+title_nl = "Zet Retrofit aan"
+text = """
+The same project now answers for the machine after the work.
+"""
+text_nl = """
+Hetzelfde project antwoordt nu voor de machine na het werk.
+"""
+how = [
+  "Tick the box next to Retrofit at the top of the list of options.",
+]
+how_nl = [
+  "Vink het vakje naast Retrofit aan, bovenaan de lijst met opties.",
+]
+expect = { option_on = "retrofit" }
+solve = [ { options = { set = { option = "retrofit", on = true } } } ]
+
+[[step]]
+id = "save-built"
+title = "Save the as-built choice"
+title_nl = "Bewaar de keuze zoals gebouwd"
+text = """
+Two names now stand for the two states of the machine.
+"""
+text_nl = """
+Twee namen staan nu voor de twee toestanden van de machine.
+"""
+how = [
+  "Type As built in the field Name of this choice and press Save current choice as a variant.",
+]
+how_nl = [
+  "Typ As built in het veld Name of this choice en druk op Save current choice as a variant.",
+]
+expect = { variants = 2 }
+solve = [ { options = { save = "As built" } } ]
+
+[[step]]
+id = "compare"
+title = "Compare the two states"
+title_nl = "Vergelijk de twee toestanden"
+text = """
+The comparison names what the current choice adds to the other one. Here it is the new motor and the parts that come with it.
+"""
+text_nl = """
+De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de nieuwe motor en de onderdelen die erbij horen.
+"""
+how = [
+  "Press Compare next to As found and read what the window says the current choice adds.",
+]
+how_nl = [
+  "Druk op Compare naast As found en lees wat het venster zegt dat de huidige keuze toevoegt.",
+]
+manual = "Compare only changes what the window shows; nothing in the project records it, so the step is read."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can keep the machine before and after a retrofit in one project and name the difference, for the cut-over sheet and for the documents of either state.
+"""
+text_nl = """
+Je kunt de machine voor en na een retrofit in één project bewaren en het verschil benoemen, voor de overschakellijst en voor de documenten van elke toestand.
+"""

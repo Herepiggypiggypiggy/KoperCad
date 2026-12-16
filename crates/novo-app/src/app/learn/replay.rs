@@ -22,6 +22,11 @@ thread_local! {
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+thread_local! {
+    /// Set by `write_lesson_finished`: click the sheet for a step the replay cannot play.
+    static FINISH_BY_CLICKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// A `manual` reason that only says the replay could not click a panel button.
 fn is_click_only(why: &str) -> bool {
     why.contains("no script clicks panel buttons")
@@ -90,6 +95,7 @@ impl Drive {
             | SolveOp::FeedRow(_)
             | SolveOp::Cable(_)
             | SolveOp::IssueRevision(_)
+            | SolveOp::Options(_)
             | SolveOp::AssignPart(_)
             | SolveOp::Rename(_)
             | SolveOp::Fault(_)
@@ -444,6 +450,37 @@ impl Drive {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
                 other => other,
             };
+            // Writing a finished drawing: the Save as macro window is confirmed (Enter) here.
+            if FINISH_BY_CLICKING.with(std::cell::Cell::get)
+                && let Some(draft) = self.app.wb.macro_windows.save.take()
+            {
+                self.app.submit_macro_save(draft);
+                self.frame();
+            }
+            // Writing a finished drawing: a step that needs a click on the sheet (dropping a
+            // macro) is clicked here, on spots in turn, until it ticks.
+            if matches!(outcome, Outcome::Manual(_))
+                && FINISH_BY_CLICKING.with(std::cell::Cell::get)
+            {
+                if step.id == "drop" {
+                    self.app.begin_macro_ghost("feeder-dol");
+                    self.frame();
+                }
+                'spots: for y in [0.55, 0.7, 0.4, 0.8] {
+                    for x in [0.6, 0.45, 0.75] {
+                        self.pointer_click(egui::pos2(1600.0 * x, 900.0 * y), false);
+                        if self
+                            .app
+                            .learn
+                            .run
+                            .as_ref()
+                            .is_some_and(|r| r.phase() == Phase::Ticked)
+                        {
+                            break 'spots;
+                        }
+                    }
+                }
+            }
             // Once a click was only simulated, or a step could not be played,
             // the panels after it are not where a learner's would be.
             if SYNTHETIC_CLICKS.with(std::cell::Cell::get) != synthetic
@@ -940,89 +977,60 @@ fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
     assert_eq!(with_drift("x".into(), "two", &drifts), "x");
 }
 
+/// Writes the finished drawing of each lesson named in `WRITE_LESSON_FINISHED` (comma
+/// separated) to `assets/lessons/<id>/finished.json`: the lesson's own solve is replayed and the
+/// project it leaves is saved. Run by hand when a lesson's solve changes:
+/// `WRITE_LESSON_FINISHED=alu-322-feeder-macro cargo test -p novo-app write_lesson_finished`.
 #[test]
-fn zz_scratch_replay_alu322() {
-    let only = std::env::var("ALU322_ONLY").unwrap_or_default();
-    let probe = tempfile::tempdir().unwrap();
-    let mut d0 = Drive::new(&probe.path().join("untitled"));
-    d0.app.learn.reload();
-    let ids: Vec<String> = d0
-        .app
-        .learn
-        .catalog
-        .entries
-        .iter()
-        .map(|e| e.lesson.id.clone())
-        .filter(|i| i.starts_with("alu-322") && (only.is_empty() || i.contains(&only)))
-        .collect();
-    for id in ids {
+fn write_lesson_finished() {
+    let Ok(ids) = std::env::var("WRITE_LESSON_FINISHED") else {
+        return;
+    };
+    for id in ids.split(',').filter(|i| !i.is_empty()) {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
         d.app.learn.reload();
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
         d.app.learn.advance_after = std::time::Duration::ZERO;
-        let out = d.replay_lesson(&id);
-        eprintln!("== {id}: {} steps", out.len());
-        for (step, outcome) in out {
-            eprintln!(
-                "{id}/{step}: {}",
-                match outcome {
-                    Outcome::Ticked => "ticked".to_string(),
-                    Outcome::Reading => "reading".into(),
-                    Outcome::Failed(w) => format!("FAILED {w}"),
-                    Outcome::Manual(w) => format!("manual {w}"),
-                    Outcome::Unverified => "unverified".into(),
-                    Outcome::Unsupported(n) => format!("unsupported {n}"),
+        // `WRITE_LESSON_FINISHED_PROBE=1` also reports whether the drawing changed at all.
+        let probe = std::env::var("WRITE_LESSON_FINISHED_PROBE").is_ok();
+        let before = probe.then(|| {
+            d.app.start_lesson(id);
+            d.frame();
+            d.doc().project().to_json()
+        });
+        FINISH_BY_CLICKING.with(|f| f.set(true));
+        let mut failed = None;
+        for (step, outcome) in d.replay_lesson(id) {
+            match outcome {
+                Outcome::Failed(why) if failed.is_none() => {
+                    failed = Some(format!("{id}/{step}: {why}"))
                 }
+                _ => {}
+            }
+        }
+        FINISH_BY_CLICKING.with(|f| f.set(false));
+        if let Some(why) = failed {
+            panic!("{why}");
+        }
+        let after = d.doc().project().to_json();
+        if let Some(before) = before {
+            let same = before == after;
+            let differing = before
+                .lines()
+                .zip(after.lines())
+                .filter(|(a, b)| a != b)
+                .count()
+                + before.lines().count().abs_diff(after.lines().count());
+            eprintln!(
+                "FINISHED {id}: drawing {} ({differing} lines differ)",
+                if same { "UNCHANGED" } else { "changed" }
             );
         }
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/lessons")
+            .join(id)
+            .join("finished.json");
+        std::fs::write(&path, d.doc().project().to_json()).unwrap();
     }
-}
-
-#[test]
-fn zz_scratch_pages() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.learn.reload();
-    d.app.learn.use_progress_file(dir.path().join("learn.json"));
-    d.app.start_lesson("alu-322-duplicate-a-starter");
-    eprintln!(
-        "page-pre {:?} lesson.page {:?}",
-        d.app
-            .current_page()
-            .and_then(|p| d.doc().project().page(p).map(|p| p.title.clone())),
-        d.app
-            .learn
-            .catalog
-            .get("alu-322-duplicate-a-starter")
-            .map(|e| e.lesson.page.clone())
-    );
-    for i in 0..3 {
-        d.frame();
-        eprintln!(
-            "frame {i}: {:?}",
-            d.app
-                .current_page()
-                .and_then(|p| d.doc().project().page(p).map(|p| p.title.clone()))
-        );
-    }
-    let show = |d: &Drive| {
-        let page = d.app.current_page();
-        let title = page.and_then(|p| {
-            d.doc()
-                .project()
-                .page(p)
-                .map(|p| format!("{} / {}", p.name, p.title))
-        });
-        eprintln!("page {title:?}");
-    };
-    show(&d);
-    let op = novo_learn::lesson::SolveOp::Command(novo_learn::lesson::CommandOp {
-        command: "nav.next_page".into(),
-        arg: None,
-    });
-    d.replay_op(&op).unwrap();
-    show(&d);
-    d.replay_op(&op).unwrap();
-    show(&d);
 }

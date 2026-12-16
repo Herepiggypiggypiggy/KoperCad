@@ -113,6 +113,15 @@ pub enum Check {
     Revisions(usize),
     /// The page of this name (or title) is locked with an issued revision.
     PageLocked(String),
+    /// The project defines an option with this id (Project options and variants).
+    #[serde(rename = "option")]
+    OptionDefined(String),
+    /// The yes/no option with this id is switched on in the project's current choice.
+    OptionOn(String),
+    /// At least this many variants are saved.
+    Variants(usize),
+    /// The device of this tag has a condition: it appears only with some choice of the options.
+    Conditioned(String),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
     /// [`crate::grade::GATES`]).
@@ -343,6 +352,23 @@ impl Check {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
             Check::Revisions(n) => cx.project.revisions().count() >= *n,
+            Check::OptionDefined(id) => options_json(cx.project, "kc.options")
+                .iter()
+                .any(|o| o.get("id").and_then(|v| v.as_str()) == Some(id)),
+            Check::OptionOn(id) => matches!(
+                cx.project.info().properties.get(&format!("kc.option.{id}")),
+                Some(Value::Bool(true))
+            ),
+            Check::Variants(n) => options_json(cx.project, "kc.variants").len() >= *n,
+            Check::Conditioned(tag) => cx.project.devices().any(|d| {
+                tag_matches(&d.tag, tag)
+                    && cx.project.record(d.id.into()).is_some_and(|r| {
+                        matches!(
+                            r.properties().get("kc.when"),
+                            Some(Value::Text(t)) if !t.trim().is_empty()
+                        )
+                    })
+            }),
             Check::PageLocked(name) => cx
                 .project
                 .pages()
@@ -425,6 +451,14 @@ impl Check {
 /// Whether a lesson's tag text names a device tag. A tag written with only a
 /// product level (`-K1`) matches the same product in any function or
 /// location (`=A1+CAB1-K1`); a fuller tag must match exactly.
+/// The JSON list the options module keeps in a project property (`kc.options`, `kc.variants`).
+fn options_json(project: &Project, key: &str) -> Vec<serde_json::Value> {
+    match project.info().properties.get(key) {
+        Some(Value::Text(t)) => serde_json::from_str(t).unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
 pub fn tag_matches(tag: &DeviceTag, text: &str) -> bool {
     let Ok(wanted) = DeviceTag::parse(text) else {
         return false;
