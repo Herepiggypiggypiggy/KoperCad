@@ -3,6 +3,7 @@
 //! Find the lessons in the app under Help, Learn.
 
 mod claims_bench_tests;
+mod claims_kop407_tests;
 mod claims_tests;
 mod claims_tin_tests;
 #[cfg(test)]
