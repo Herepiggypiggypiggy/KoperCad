@@ -1,0 +1,97 @@
+@title Lesson walk by real input: Carry the results between cabinet and desk (alu-312-field)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-312-field`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #5
+wait 40
+note step 1 why
+expect "The cabinet has no network"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open Commissioning"
+shot 02-open-card
+key ctrl+7
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 menu
+expect "Open the By menu"
+shot 03-menu-card
+click_anchor commissioning.who
+wait 10
+wait 12
+shot 03-menu-after
+check_layout
+note step 4 export
+expect "Export the field results"
+shot 04-export-card
+answer_dialog ~/Documents/KoperCAD/alu-312-field.kcfield
+click_text "Export field results"
+wait 15
+expect_file "~/Documents/KoperCAD/alu-312-field*" 100
+shot 04-export-after
+check_layout
+note step 5 what-travels
+expect "What is in the file"
+shot 05-what-travels-card
+click_text "The ticks, punch items, redlines and photos, so both sides must hold the same drawing"
+wait 8
+wait 12
+shot 05-what-travels-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 tablet
+expect "The tablet layout"
+shot 06-tablet-card
+wait 12
+shot 06-tablet-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 import
+expect "Import at the other end"
+shot 07-import-card
+click_anchor commissioning.who
+wait 6
+answer_dialog ~/Documents/KoperCAD/alu-312-field.kcfield
+click_text "Import field results"
+wait 15
+shot 07-import-after
+check_layout
+note step 8 who-wins
+expect "Which decision wins"
+shot 08-who-wins-card
+click_text "Failed, because the later decision stays"
+wait 8
+wait 12
+shot 08-who-wins-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
