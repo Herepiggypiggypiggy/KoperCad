@@ -1,0 +1,38 @@
+@title A drag from a node in the middle of a wire ends on an open end of another wire and makes a wire from the node
+@area Schematic
+open_starter_example
+wait 30
+key Escape
+wait 5
+key w
+wait 3
+click_sheet 160 60 double
+wait 25
+click_sheet 200 60
+wait 15
+click_sheet 200 100 double
+wait 15
+click_sheet 160 30 double
+wait 25
+click_sheet 200 30
+wait 15
+click_sheet 201 61
+wait 15
+expect_scene "junction at 200.0, 60.0 mm"
+key Escape
+key Escape
+wait 15
+key w
+wait 5
+click_sheet 240 120 double
+wait 25
+click_sheet 260 120 double
+wait 25
+key Escape
+key Escape
+wait 15
+drag_sheet 200 60 240 120 14
+wait 20
+expect_scene_not wire_in_progress
+shot wire-from-node-to-open-end
+check_layout
