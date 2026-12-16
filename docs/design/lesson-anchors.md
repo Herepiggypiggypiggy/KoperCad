@@ -92,6 +92,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `wire_it.next_open`: {ui:wire_it.next_open} shows **Next not run**
 - `wire_it.print`: {ui:wire_it.print} shows **Print list (PDF)**
 - `wire_it.show_all`: {ui:wire_it.show_all} shows **Show all**
+- `emc.plate.classes`: {ui:emc.plate.classes} shows **Classes**
+- `emc.plate.keepclear`: {ui:emc.plate.keepclear} shows **Keep-clear**
+- `emc.plate.hotspots`: {ui:emc.plate.hotspots} shows **Hot spots chip**
+- `emc.plate.exposure`: {ui:emc.plate.exposure} shows **Exposure map**
+- `emc.hotspot.worst`: {ui:emc.hotspot.worst} shows **Worst hot spot**
+- `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
+- `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `emc.plate.bonding`: {ui:emc.plate.bonding} shows **Bonding**
 - `emc.plate.shields`: {ui:emc.plate.shields} shows **Shields**
 - `emc.nets.motor`: {ui:emc.nets.motor} shows **Motor and drive output**

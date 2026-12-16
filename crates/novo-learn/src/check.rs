@@ -71,6 +71,15 @@ pub struct Facts {
     /// by defect project id (`motor-starter`). A project not graded yet is
     /// absent and counts as 0.
     pub reviews: std::collections::BTreeMap<String, u32>,
+    /// How many findings each EMC rule (`EMC-01`) reports on the open project. The application
+    /// fills it only while the open lesson has an `emc` check; a project not measured has no
+    /// entries and every `emc` check on it is false.
+    pub emc: std::collections::BTreeMap<String, usize>,
+    /// Whether `emc` was measured for the open project (an absent rule then means no finding).
+    pub emc_measured: bool,
+    /// How many vents and fans the cabinet shown has in its Vents and fans list (the stored heat
+    /// setup), if the project has a cabinet.
+    pub openings: Option<usize>,
 }
 
 /// A check, as written in a lesson file (`expect = { ... }`).
@@ -124,9 +133,32 @@ pub enum Check {
     /// this much on the named defect project (found percent less 10 per
     /// false finding). Skip never passes it: findings are not a command.
     Review(ReviewCheck),
+    /// The EMC rule reports at most this many findings on the open project (`0`: none), as the
+    /// EMC check window counts them. A state check, so it survives undo and redo.
+    Emc(EmcCheck),
+    /// The cabinet's Vents and fans list holds a number of openings in this range.
+    Openings(RangeCheck),
     All(Vec<Check>),
     Any(Vec<Check>),
     Not(Box<Check>),
+}
+
+/// An EMC rule reports at most `at_most` findings (`rule = "EMC-01"`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmcCheck {
+    pub rule: String,
+    pub at_most: usize,
+}
+
+/// A count between `at_least` and `at_most`; a bound left out is open.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RangeCheck {
+    #[serde(default)]
+    pub at_least: Option<usize>,
+    #[serde(default)]
+    pub at_most: Option<usize>,
 }
 
 /// A design review of a defect project is scored at least `score`.
@@ -365,6 +397,13 @@ impl Check {
             }),
             Check::ProblemFree(id) => !cx.facts.problems.contains(id),
             Check::Gate(name) => cx.facts.gates.get(name).copied().unwrap_or(false),
+            Check::Emc(e) => {
+                cx.facts.emc_measured
+                    && cx.facts.emc.get(&e.rule).copied().unwrap_or(0) <= e.at_most
+            }
+            Check::Openings(r) => cx.facts.openings.is_some_and(|n| {
+                r.at_least.is_none_or(|lo| n >= lo) && r.at_most.is_none_or(|hi| n <= hi)
+            }),
             Check::Review(r) => cx.facts.reviews.get(&r.example).copied().unwrap_or(0) >= r.score,
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
@@ -398,6 +437,13 @@ impl Check {
                 "`{name}` is not a gate; the gates are {}",
                 crate::grade::GATES.join(", ")
             )),
+            Check::Emc(e) if !is_emc_rule(&e.rule) => Err(format!(
+                "`{}` is not an EMC rule id; write it as EMC-01",
+                e.rule
+            )),
+            Check::Openings(r) if r.at_least.is_none() && r.at_most.is_none() => {
+                Err("an openings check needs at_least, at_most or both".to_owned())
+            }
             Check::WireField(f) if !crate::lesson::WIRE_FIELDS.contains(&f.name.as_str()) => {
                 Err(format!(
                     "`{}` is not a wire panel field; the fields are {}",
@@ -423,6 +469,16 @@ impl Check {
             Check::All(v) | Check::Any(v) => v.iter().try_for_each(Check::validate),
             Check::Not(c) => c.validate(),
             _ => Ok(()),
+        }
+    }
+
+    /// Whether the check reads the EMC findings, so the application measures them.
+    pub fn uses_emc(&self) -> bool {
+        match self {
+            Check::Emc(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::uses_emc),
+            Check::Not(c) => c.uses_emc(),
+            _ => false,
         }
     }
 
@@ -455,6 +511,12 @@ impl Check {
             _ => {}
         }
     }
+}
+
+/// `EMC-` and two digits.
+fn is_emc_rule(rule: &str) -> bool {
+    rule.strip_prefix("EMC-")
+        .is_some_and(|n| n.len() == 2 && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// Whether a lesson's tag text names a device tag. A tag written with only a
@@ -888,6 +950,64 @@ mod tests {
                 .validate()
                 .is_err()
         );
+    }
+
+    #[test]
+    fn an_emc_check_counts_the_findings_of_one_rule_and_needs_them_measured() {
+        let c = check(r#"{ emc = { rule = "EMC-01", at_most = 2 } }"#);
+        let doc = starter();
+        let mut facts = Facts::default();
+        assert!(!holds(&c, &doc, &facts, &[]), "not measured is not met");
+        facts.emc_measured = true;
+        assert!(
+            holds(&c, &doc, &facts, &[]),
+            "a rule with no entry has no finding"
+        );
+        facts.emc.insert("EMC-01".into(), 3);
+        assert!(!holds(&c, &doc, &facts, &[]));
+        facts.emc.insert("EMC-01".into(), 2);
+        assert!(holds(&c, &doc, &facts, &[]));
+        facts.emc.insert("EMC-01".into(), 0);
+        facts.emc.insert("EMC-04".into(), 5);
+        assert!(holds(&c, &doc, &facts, &[]), "another rule does not count");
+        assert!(!c.reads_events(), "findings are state, not an event");
+        assert!(c.uses_emc());
+        assert!(c.validate().is_ok());
+        assert!(
+            check(r#"{ emc = { rule = "EMC-1", at_most = 0 } }"#)
+                .validate()
+                .is_err()
+        );
+        assert!(
+            check(r#"{ emc = { rule = "XMC-01", at_most = 0 } }"#)
+                .validate()
+                .is_err()
+        );
+        let all = check(
+            r#"{ all = [ { page = "x" }, { not = { emc = { rule = "EMC-04", at_most = 0 } } } ] }"#,
+        );
+        assert!(all.uses_emc(), "found through all and not");
+        assert!(!check(r#"{ page = "x" }"#).uses_emc());
+    }
+
+    #[test]
+    fn an_openings_check_reads_the_vents_and_fans_count() {
+        let doc = starter();
+        let none = check(r#"{ openings = { at_most = 0 } }"#);
+        let some = check(r#"{ openings = { at_least = 1 } }"#);
+        let two = check(r#"{ openings = { at_least = 2, at_most = 2 } }"#);
+        let mut facts = Facts::default();
+        assert!(!holds(&none, &doc, &facts, &[]), "no cabinet, no answer");
+        facts.openings = Some(0);
+        assert!(holds(&none, &doc, &facts, &[]));
+        assert!(!holds(&some, &doc, &facts, &[]));
+        facts.openings = Some(2);
+        assert!(!holds(&none, &doc, &facts, &[]));
+        assert!(holds(&some, &doc, &facts, &[]));
+        assert!(holds(&two, &doc, &facts, &[]));
+        facts.openings = Some(3);
+        assert!(!holds(&two, &doc, &facts, &[]));
+        assert!(check("{ openings = {} }").validate().is_err());
     }
 
     #[test]
