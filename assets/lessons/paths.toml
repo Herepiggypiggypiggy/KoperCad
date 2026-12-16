@@ -84,6 +84,14 @@ summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkka
 lessons = ["workshop-pack", "bench-output", "drill-plan", "work-cards", "kitting", "wire-it"]
 
 [[path]]
+id = "kop-407"
+title = "KOP-407 Standards judgement"
+title_nl = "KOP-407 Normen beoordelen"
+summary = "Read a requirement for its purpose, decide when a deviation is justified, put a compensating measure against it and write the rationale down."
+summary_nl = "Lees een eis op zijn doel, bepaal wanneer een afwijking terecht is, zet er een compenserende maatregel tegenover en leg de onderbouwing vast."
+lessons = ["kop407-read-for-intent", "kop407-justified-deviation", "kop407-compensating-measures", "kop407-record-the-rationale"]
+
+[[path]]
 id = "alu-318"
 title = "ALU-318 Hazardous areas"
 title_nl = "ALU-318 Explosiegevaarlijke gebieden"
