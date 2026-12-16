@@ -108,6 +108,8 @@ pub enum Check {
     Device(DeviceCheck),
     Count(CountCheck),
     Field(FieldCheck),
+    /// A safety function stored in the project (Check > Safety functions) has this field.
+    Safety(SafetyCheck),
     Cable(CableCheck),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
@@ -335,6 +337,7 @@ impl Check {
             Check::Device(d) => device_present(cx.project, d),
             Check::Count(c) => count(cx.project, c) >= c.at_least,
             Check::Field(f) => field_holds(cx.project, f),
+            Check::Safety(c) => safety_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
@@ -373,6 +376,10 @@ impl Check {
                 "`{name}` is not a gate; the gates are {}",
                 crate::grade::GATES.join(", ")
             )),
+            Check::Safety(c) if c.field.is_none() && c.equals.is_some() => {
+                Err("a safety check with `equals` needs a `field`".to_owned())
+            }
+            Check::Safety(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
             Check::Review(r) if r.score == 0 || r.score > 100 => {
                 Err("a review score is 1 to 100".to_owned())
             }
@@ -569,6 +576,78 @@ fn count(project: &Project, check: &CountCheck) -> usize {
         CountKind::Device => project.devices().count(),
         CountKind::Cable => project.cables().count(),
     }
+}
+
+/// The stored safety functions the lesson can read: `function` picks them by a part of the name
+/// (any case; none: every function), then `field` names a key of the stored function
+/// (`severity`, `frequency`, `avoidance`, `route`, `kind`, `stop_category`, `reset`, `latching`,
+/// `restart_on_reset`, `feedback`, `contact_set`, `series_devices`, `blocks`, ...). With `equals`
+/// the value must read the same (`S2`, `true`, `1`); with `at_least` a number must reach it, or a
+/// list must be that long. With no `field` the check counts the functions picked.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SafetyCheck {
+    #[serde(default)]
+    pub function: Option<String>,
+    #[serde(default)]
+    pub field: Option<String>,
+    #[serde(default, deserialize_with = "scalar_text")]
+    pub equals: Option<String>,
+    #[serde(default)]
+    pub at_least: Option<usize>,
+}
+
+/// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).
+const SAFETY_FUNCTIONS_KEY: &str = "safety.functions";
+
+fn safety_holds(project: &Project, check: &SafetyCheck) -> bool {
+    let Some(Value::Text(text)) = project.info().properties.get(SAFETY_FUNCTIONS_KEY) else {
+        return false;
+    };
+    let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(text) else {
+        return false;
+    };
+    let wanted = check.function.as_ref().map(|f| f.to_lowercase());
+    let picked: Vec<&serde_json::Value> = list
+        .iter()
+        .filter(|f| {
+            wanted.as_ref().is_none_or(|w| {
+                f.get("name")
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| n.to_lowercase().contains(w))
+            })
+        })
+        .collect();
+    let Some(field) = &check.field else {
+        return picked.len() >= check.at_least.unwrap_or(1);
+    };
+    picked.iter().any(|f| {
+        let Some(value) = f.get(field) else {
+            return false;
+        };
+        let shown = match value {
+            serde_json::Value::String(t) => Some(t.clone()),
+            serde_json::Value::Bool(b) => Some(b.to_string()),
+            serde_json::Value::Number(n) => Some(
+                n.as_f64()
+                    .filter(|v| v.fract() == 0.0)
+                    .map_or_else(|| n.to_string(), |v| format!("{v}")),
+            ),
+            _ => None,
+        };
+        let size = match value {
+            serde_json::Value::Array(a) => Some(a.len() as f64),
+            serde_json::Value::Number(n) => n.as_f64(),
+            _ => None,
+        };
+        check
+            .equals
+            .as_ref()
+            .is_none_or(|e| shown.as_deref() == Some(e.as_str()))
+            && check
+                .at_least
+                .is_none_or(|n| size.is_some_and(|s| s >= n as f64))
+    })
 }
 
 fn field_holds(project: &Project, check: &FieldCheck) -> bool {
@@ -963,5 +1042,51 @@ mod tests {
         assert!(!tag_matches(&full, "=A2-K1"));
         assert!(!tag_matches(&full, "-K2"));
         assert!(!tag_matches(&full, "not a tag"));
+    }
+
+    #[test]
+    fn a_safety_check_reads_the_stored_functions() {
+        let mut doc = starter();
+        let stored = r#"[{"name":"Door stop","severity":"S2","frequency":"F1","latching":true,"stop_category":1,"blocks":[{},{}]}]"#;
+        let yes = |text: &str, doc: &Document| holds(&check(text), doc, &Facts::default(), &[]);
+        assert!(!yes("{ safety = {} }", &doc), "no function stored yet");
+        doc.transact("Store", |tx| {
+            tx.set_info(|i| {
+                i.properties
+                    .insert("safety.functions".to_owned(), Value::Text(stored.into()));
+            })
+        })
+        .unwrap();
+        assert!(yes(
+            r#"{ safety = { field = "severity", equals = "S2" } }"#,
+            &doc
+        ));
+        assert!(!yes(
+            r#"{ safety = { field = "severity", equals = "S1" } }"#,
+            &doc
+        ));
+        assert!(yes(
+            r#"{ safety = { function = "DOOR", field = "stop_category", equals = 1 } }"#,
+            &doc
+        ));
+        assert!(yes(
+            r#"{ safety = { field = "latching", equals = true } }"#,
+            &doc
+        ));
+        assert!(yes(
+            r#"{ safety = { field = "blocks", at_least = 2 } }"#,
+            &doc
+        ));
+        assert!(!yes(
+            r#"{ safety = { field = "blocks", at_least = 3 } }"#,
+            &doc
+        ));
+        assert!(!yes(r#"{ safety = { function = "estop" } }"#, &doc));
+        assert!(yes("{ safety = {} }", &doc));
+        assert!(
+            check(r#"{ safety = { equals = "S2" } }"#)
+                .validate()
+                .is_err()
+        );
     }
 }
