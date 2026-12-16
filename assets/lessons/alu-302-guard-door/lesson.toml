@@ -1,0 +1,229 @@
+# ALU-302 lesson 1: a guard door on a two-channel safety relay.
+# Drawn on @blank with the coordinates of the "Emergency stop with safety relay"
+# macro (crates/novo-parts/src/macros/starter/safety.rs), so the wires are the
+# proven square ones. Rules: docs/learning/PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-guard-door"
+version = 1
+status = "ready"
+title = "A guard door on a safety relay"
+title_nl = "Een hekdeur op een veiligheidsrelais"
+summary = "Wire a guard door switch to a two-channel safety relay, channel by channel, and see why doors in series hide each other's faults."
+summary_nl = "Sluit een hekdeurschakelaar kanaal voor kanaal aan op een tweekanaals veiligheidsrelais en zie waarom deuren in serie elkaars storingen verbergen."
+track = "machines"
+order = 100
+level = "advanced"
+minutes = 10
+topics = ["safety", "guard door", "interlock", "safety relay", "two channel", "aluminium"]
+needs = ["safety-circuit", "safety-functions"]
+next = ["alu-302-light-curtain"]
+project = "@blank"
+finished = "finished.json"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "A door that stops the machine"
+title_nl = "Een deur die de machine stopt"
+text = """
+A guard door keeps people away from a moving part. Its switch has two contacts that are closed while the door is shut. Opening the door opens both, and the safety relay takes the power off.
+"""
+text_nl = """
+Een hekdeur houdt mensen weg van een bewegend deel. De schakelaar heeft twee contacten die dicht zijn zolang de deur dicht is. Opent de deur, dan gaan beide open en haalt het veiligheidsrelais de spanning eraf.
+"""
+
+[[step]]
+id = "place-relay"
+title = "Place the safety relay"
+title_nl = "Plaats het veiligheidsrelais"
+text = """
+The relay watches the two door contacts and switches the outputs. It goes in first, on the ring.
+"""
+text_nl = """
+Het relais bewaakt de twee deurcontacten en schakelt de uitgangen. Het komt eerst, op de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **safety relay**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **safety relay**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 88 } }
+note = [ { at = { page = "1", x = 80, y = 88 }, text = "Safety relay", text_nl = "Veiligheidsrelais" } ]
+hints = ["Type the words safety relay in the picker, not just relay: a plain relay coil is another part."]
+hints_nl = ["Typ de woorden safety relay in de keuzelijst, niet alleen relay: een gewone relaisspoel is een ander onderdeel."]
+expect = { device = { symbol = "iec/safety/relay" } }
+solve = [ { place = { symbol = "iec/safety/relay", page = "1", x = 80, y = 88 } } ]
+
+[[step]]
+id = "place-door"
+title = "Place the door switch"
+title_nl = "Plaats de deurschakelaar"
+text = """
+The door switch sits above and right of the relay. Its two contacts are drawn side by side.
+"""
+text_nl = """
+De deurschakelaar staat boven en rechts van het relais. De twee contacten staan naast elkaar getekend.
+"""
+how = [
+  "Tap {key:tool.place}, type **door switch**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **door switch**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 176, y = 48 } }
+note = [ { at = { page = "1", x = 176, y = 48 }, text = "Door switch", text_nl = "Deurschakelaar" } ]
+expect = { device = { symbol = "iec/safety/door_switch_nc" } }
+solve = [ { place = { symbol = "iec/safety/door_switch_nc", page = "1", x = 176, y = 48 } } ]
+
+[[step]]
+id = "channel-1-out"
+title = "Channel 1: out to the door"
+title_nl = "Kanaal 1: heen naar de deur"
+text = """
+Channel 1 leaves the relay at **S11** and goes to the first contact of the door switch, pin **11**. Draw it in the corner mode.
+"""
+text_nl = """
+Kanaal 1 verlaat het relais bij **S11** en gaat naar het eerste contact van de deurschakelaar, pen **11**. Teken het in de hoekmodus.
+"""
+how = [
+  "Pick the wire tool with {key:tool.connect} and press {key:wire.mode} until the corner mode shows.",
+  "Click pin **S11** on top of the relay, then each ring in turn, then pin **11** of the door switch.",
+]
+how_nl = [
+  "Kies het draadgereedschap met {key:tool.connect} en druk op {key:wire.mode} tot de hoekmodus verschijnt.",
+  "Klik op pen **S11** bovenop het relais, dan op elke ring om de beurt en dan op pen **11** van de deurschakelaar.",
+]
+point = { at = { device = "-K1", pin = "S11" } }
+note = [
+  { at = { page = "1", x = 112, y = 32 }, text = "Corner", text_nl = "Hoek" },
+  { at = { page = "1", x = 176, y = 32 }, text = "Corner", text_nl = "Hoek" },
+]
+hints = ["The wire goes up from S11, across, and down into pin 11. Two corners."]
+hints_nl = ["De draad gaat omhoog vanaf S11, opzij en omlaag in pen 11. Twee hoeken."]
+expect = { wire = { from = "-K1:S11", to = "-S1:11" } }
+solve = [ { wire = ["-K1:S11", "-S1:11"], via = [[112, 32], [176, 32]], mode = "corners" } ]
+
+[[step]]
+id = "channel-1-back"
+title = "Channel 1: back to the relay"
+title_nl = "Kanaal 1: terug naar het relais"
+text = """
+The first contact leaves at pin **12** and returns to the relay at **S12**. If the contact opens, S12 loses the signal.
+"""
+text_nl = """
+Het eerste contact gaat bij pen **12** weer weg en komt terug op het relais bij **S12**. Opent het contact, dan verliest S12 het signaal.
+"""
+how = [
+  "With the wire tool still on, click pin **12** under the door switch.",
+  "Click each ring in turn, then pin **S12** on top of the relay.",
+]
+how_nl = [
+  "Klik met het draadgereedschap nog aan op pen **12** onder de deurschakelaar.",
+  "Klik op elke ring om de beurt en dan op pen **S12** bovenop het relais.",
+]
+point = { at = { device = "-S1", pin = "12" } }
+note = [
+  { at = { page = "1", x = 176, y = 72 }, text = "Corner", text_nl = "Hoek" },
+  { at = { page = "1", x = 120, y = 72 }, text = "Corner", text_nl = "Hoek" },
+]
+expect = { wire = { from = "-S1:12", to = "-K1:S12" } }
+solve = [ { wire = ["-S1:12", "-K1:S12"], via = [[176, 72], [120, 72]], mode = "corners" } ]
+
+[[step]]
+id = "channel-2-out"
+title = "Channel 2: out to the door"
+title_nl = "Kanaal 2: heen naar de deur"
+text = """
+Channel 2 is a second, separate loop. It leaves at **S21** and goes to the second contact, pin **21**. It runs higher than channel 1 so the two never touch.
+"""
+text_nl = """
+Kanaal 2 is een tweede, aparte lus. Hij verlaat het relais bij **S21** en gaat naar het tweede contact, pen **21**. Hij loopt hoger dan kanaal 1, zodat ze elkaar nooit raken.
+"""
+how = [
+  "Click pin **S21** on top of the relay, then each ring in turn, then pin **21** of the door switch.",
+]
+how_nl = [
+  "Klik op pen **S21** bovenop het relais, dan op elke ring om de beurt en dan op pen **21** van de deurschakelaar.",
+]
+point = { at = { device = "-K1", pin = "S21" } }
+note = [
+  { at = { page = "1", x = 128, y = 24 }, text = "Corner", text_nl = "Hoek" },
+  { at = { page = "1", x = 184, y = 24 }, text = "Corner", text_nl = "Hoek" },
+]
+expect = { wire = { from = "-K1:S21", to = "-S1:21" } }
+solve = [ { wire = ["-K1:S21", "-S1:21"], via = [[128, 24], [184, 24]], mode = "corners" } ]
+
+[[step]]
+id = "channel-2-back"
+title = "Channel 2: back to the relay"
+title_nl = "Kanaal 2: terug naar het relais"
+text = """
+The second contact returns from pin **22** to **S22**. Now both loops go through the door, each through its own contact.
+"""
+text_nl = """
+Het tweede contact keert terug van pen **22** naar **S22**. Nu lopen beide lussen door de deur, elk door zijn eigen contact.
+"""
+how = [
+  "Click pin **22** under the door switch, then each ring in turn, then pin **S22** on top of the relay.",
+]
+how_nl = [
+  "Klik op pen **22** onder de deurschakelaar, dan op elke ring om de beurt en dan op pen **S22** bovenop het relais.",
+]
+point = { at = { device = "-S1", pin = "22" } }
+note = [
+  { at = { page = "1", x = 184, y = 76 }, text = "Corner", text_nl = "Hoek" },
+  { at = { page = "1", x = 136, y = 76 }, text = "Corner", text_nl = "Hoek" },
+]
+expect = { wire = { from = "-S1:22", to = "-K1:S22" } }
+solve = [ { wire = ["-S1:22", "-K1:S22"], via = [[184, 76], [136, 76]], mode = "corners" } ]
+
+[[step]]
+id = "predict-one-channel"
+title = "Predict: one contact welds shut"
+title_nl = "Voorspel: een contact last vast"
+text = """
+Years later the contact on channel 1 sticks closed. The door is opened. What does the relay do?
+"""
+text_nl = """
+Jaren later blijft het contact van kanaal 1 vastzitten. De deur gaat open. Wat doet het relais?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "It stays on, because channel 1 still says closed.",
+  "It switches off, because channel 2 opened, and it refuses to start again until both channels were open together.",
+  "It does nothing until the next service.",
+], options_nl = [
+  "Het blijft aan, want kanaal 1 zegt nog dicht.",
+  "Het schakelt uit, want kanaal 2 ging open, en het weigert opnieuw te starten tot beide kanalen samen open zijn geweest.",
+  "Het doet niets tot de volgende onderhoudsbeurt.",
+], answer = 1, why = "One failure does not lose the stop: the second channel still opens. The relay also notices that the two channels disagree and will not start again until both opened, so the fault is found, not hidden.", why_nl = "Eén storing laat de stop niet verloren gaan: het tweede kanaal gaat nog open. Het relais merkt ook dat de kanalen niet gelijk zijn en start niet opnieuw tot beide open waren geweest, zodat de storing gevonden wordt in plaats van verborgen." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "series"
+title = "Two doors in series"
+title_nl = "Twee deuren in serie"
+text = """
+A machine often has several doors, wired one after another in the same two channels. It saves relay inputs, but the relay can only see that the chain opened, not which door nor which contact stuck. How much that costs in the achieved level is worked out in the Safety window, not claimed here.
+"""
+text_nl = """
+Een machine heeft vaak meer deuren, na elkaar in dezelfde twee kanalen gezet. Dat bespaart relaisingangen, maar het relais ziet alleen dat de keten opende, niet welke deur en welk contact vastzat. Wat dat kost in het bereikte niveau wordt in het veiligheidsvenster uitgerekend, niet hier beweerd.
+"""
+
+[[step]]
+id = "done"
+title = "A door you can defend"
+title_nl = "Een deur die je kunt verdedigen"
+text = """
+You can wire a guard door to two safety relay channels and say why doors in series hide each other's faults. The relay's category and level still come from the whole function: record the door switch under Check > Safety functions with its datasheet values, and read the estimate there.
+"""
+text_nl = """
+Je kunt een hekdeur op twee relaiskanalen aansluiten en zeggen waarom deuren in serie elkaars storingen verbergen. De categorie en het niveau komen nog steeds uit de hele functie: leg de deurschakelaar vast onder Check > Safety functions met de waarden uit zijn gegevensblad en lees daar de schatting.
+"""

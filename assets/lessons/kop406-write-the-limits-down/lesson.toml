@@ -1,0 +1,143 @@
+# KOP-406 Honest numbers (docs/learning/CURRICULUM.md), lesson 4 of 4.
+# Rules: PIPELINE.md section 10 (W-rules). No norm content (W37): the statements come from the program's
+# own labels and notes (app/model_labels.rs, novo-safety DISCLAIMER, novo-emc NOT_CHECKED, the heat
+# accuracy statement), checked by crates/novo-app/src/app/lesson/claims_kop406_tests.rs.
+format = 1
+id = "kop406-write-the-limits-down"
+version = 1
+status = "ready"
+title = "Write the limits into the documents"
+title_nl = "Schrijf de grenzen in de documenten"
+summary = "Find where the safety and EMC windows state their limits, answer a customer honestly and issue a revision that carries the limits of your numbers."
+summary_nl = "Zoek waar de veiligheids- en EMC-vensters hun grenzen noemen, beantwoord een klant eerlijk en geef een revisie uit die de grenzen van je getallen meedraagt."
+track = "koper"
+order = 63
+level = "advanced"
+minutes = 14
+topics = ["honest numbers", "documentation", "limits", "koper"]
+needs = ["kop406-heat-and-cfd-limits"]
+next = []
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "A limit that stays in your head helps nobody"
+title_nl = "Een grens die in je hoofd blijft helpt niemand"
+text = """
+The reader of your documents cannot ask you. A number leaves your desk with its label, its source and its limit, or it leaves as a claim. This lesson writes the limits down.
+"""
+text_nl = """
+De lezer van je documenten kan jou niets vragen. Een getal verlaat je bureau met zijn label, zijn bron en zijn grens, of het verlaat je bureau als bewering. Deze les schrijft de grenzen op.
+"""
+
+[[step]]
+id = "customer"
+title = "Is the cabinet heat validated?"
+title_nl = "Is de warmte van de kast gevalideerd?"
+text = """
+A customer asks whether the heat result of the cabinet is validated. Which answer is honest?
+"""
+text_nl = """
+Een klant vraagt of het warmteresultaat van de kast gevalideerd is. Welk antwoord is eerlijk?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes, the solver matches published benchmarks within 1 percent",
+  "It is a model that is not validated against a measured cabinet; benchmarks cover the flow core",
+  "Yes, two engines agree",
+]
+options_nl = [
+  "Ja, de solver komt binnen 1 procent overeen met gepubliceerde benchmarks",
+  "Het is een model dat niet gevalideerd is tegen een gemeten kast; benchmarks dekken de stromingskern",
+  "Ja, twee engines komen overeen",
+]
+answer = 1
+why = "The first answer is true of the flow core only, and the third is two models agreeing. The honest answer says what the result is, what it was checked against and what it was not."
+why_nl = "Het eerste antwoord geldt alleen voor de stromingskern en het derde is twee modellen die overeenkomen. Het eerlijke antwoord zegt wat het resultaat is, waartegen het getoetst is en waartegen niet."
+
+[[step]]
+id = "safety"
+title = "Open Safety functions"
+title_nl = "Open Safety functions"
+text = "The safety window carries its limit on screen. Open it."
+text_nl = "Het veiligheidsvenster draagt zijn grens op het scherm. Open het."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "safety-read"
+title = "Find the safety limit"
+title_nl = "Zoek de grens van de veiligheidsfunctie"
+text = "Find the orange line at the top and the small label under the function name. Both say that the figure is a calculation aid, not exact. Close the window with its x, then press Next."
+text_nl = "Zoek de oranje regel bovenaan en het kleine label onder de functienaam. Beide zeggen dat het getal een rekenhulp is, niet exact. Sluit het venster met het kruisje en druk op Next."
+
+[[step]]
+id = "emc"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = "The EMC check opens with a line that says what kind of result it is. Open it."
+text_nl = "De EMC-controle opent met een regel die zegt wat voor resultaat het is. Open haar."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.emc}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.emc}.",
+]
+point = { ui = "cmd.check.emc" }
+expect = { command = "check.emc" }
+solve = [ { command = "check.emc" } ]
+
+[[step]]
+id = "emc-read"
+title = "Find what the EMC check does not check"
+title_nl = "Zoek wat de EMC-controle niet controleert"
+text = "The window starts with Design aid, not a test result. Scroll down to the list Not checked and read its last line about compliance. Close the window with its x, then press Next."
+text_nl = "Het venster begint met Design aid, not a test result. Scrol naar de lijst Not checked en lees de laatste regel over naleving. Sluit het venster met het kruisje en druk op Next."
+
+[[step]]
+id = "issue"
+title = "Issue a revision that carries the limits"
+title_nl = "Geef een revisie uit die de grenzen meedraagt"
+text = """
+The revision list travels with the project. Issue one whose description names the limits: heat is a model not validated against a measurement, PL is a calculation aid, EMC is an estimate.
+"""
+text_nl = """
+De revisielijst reist mee met het project. Geef er een uit waarvan de omschrijving de grenzen noemt: warmte is een model dat niet tegen een meting is gevalideerd, PL is een rekenhulp, EMC is een schatting.
+"""
+how = [
+  "Press {key:view.command_palette}, type issue and press Enter.",
+  "Write the limits in the What changed box and press Issue A.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ issue en druk op Enter.",
+  "Schrijf de grenzen in het vak What changed en druk op Issue A.",
+]
+hints = [
+  "Name each number and its label, not just the word limits.",
+]
+hints_nl = [
+  "Noem elk getal met zijn label, niet alleen het woord grenzen.",
+]
+point = { ui = "cmd.revision.issue" }
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "Heat: model, not validated against a measurement. PL: calculation aid. EMC: estimate." } } ]
+
+[[step]]
+id = "done"
+title = "Numbers that carry their limits"
+title_nl = "Getallen die hun grenzen meedragen"
+text = "You can now answer a customer honestly about what is validated, find the limits the program states, and leave them in the project's revision list. That completes honest numbers."
+text_nl = "Je kunt nu een klant eerlijk antwoorden over wat gevalideerd is, de grenzen vinden die het programma noemt en ze achterlaten in de revisielijst van het project. Daarmee zijn eerlijke getallen compleet."
