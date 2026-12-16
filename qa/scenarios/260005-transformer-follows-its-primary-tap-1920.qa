@@ -11,5 +11,5 @@ shot live
 click_text Details
 wait 4
 shot live-details
-expect "assumed from typical data"
+expect "4 value(s) assumed from typical data"
 check_layout
