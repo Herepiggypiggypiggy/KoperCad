@@ -61,3 +61,16 @@ alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 circuit-protects-cable = ["crates/novo-app/src/app/lesson/claims_tests.rs::circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker"]
+
+kop404-site-brief = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open",
+]
+kop404-decompose-into-cabinets = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open"]
+kop404-supply-and-space-limits = [
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::a_diversity_factor_of_0_4_brings_the_supply_figure_to_220_amps",
+  "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_motor_cables_are_36_and_1368_metres",
+]
+kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
+kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]

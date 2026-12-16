@@ -975,6 +975,11 @@ pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState)
     }
     chips = chips.union(control.response.rect);
     chips = chips.union(chip(ui, &mut state.badges, "Badges"));
+    // The Colours choice is a compound widget and does not wrap: on a new row when the rest of
+    // this one is too short (it was cut at the right edge of the docked pane at 1920).
+    if ui.max_rect().right() - ui.cursor().left() < 250.0 {
+        ui.end_row();
+    }
     chips = chips.union(colours_control(ui));
     super::cabinet::bar::note_rect_in(ui, "heat.chips", "Heat chips", chips, false);
 }
@@ -1351,6 +1356,9 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 state.advice.close();
                 state.whatif.request();
             }
+            // A row of its own: the minutes field is a compound widget and does not wrap, so
+            // with Cooling advice docked it ran off the right edge of the pane.
+            ui.end_row();
             heat_up_controls(ui, state);
             compare_controls(ui, state);
             if state.solution.is_some() {

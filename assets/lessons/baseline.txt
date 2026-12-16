@@ -1,7 +1,18 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
+alu-312-field ready done done done done done missing done done n/a
+alu-312-punch ready done done done done done missing done done n/a
+alu-312-records ready done done done done done missing done done n/a
+alu-312-redlines ready done done done done done missing done done n/a
+alu-312-walk ready done done done done done missing done done n/a
+alu-312-wire-test ready done done done done done missing done done n/a
 alu-318-device-zone draft done done partial partial done missing done missing done
 alu-318-site-zone early done done done done done n/a done partial done
+alu-320-ferrules ready done done done done done missing done done n/a
+alu-320-labels ready done done done done done missing done done n/a
+alu-320-sequence ready done done done done done missing done done n/a
+alu-320-ship ready done done done done done missing done done n/a
+alu-320-terminals ready done done done done done missing done done n/a
 alu-321-drive-savings early done done done done done missing done partial done
 alu-321-load-profile early done done done done done missing done partial done
 alu-321-metering early done done partial done done missing done partial n/a
@@ -17,7 +28,7 @@ cabinet-layout ready missing partial done done done done done done done
 cables-and-shields early missing done missing partial partial done done partial n/a
 circuit-protects-cable early done done done done done done done partial done
 coil-wont-pull-in early missing partial missing done done n/a done partial n/a
-commissioning ready missing partial done done done missing done done missing
+commissioning retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 connection-screens early missing done missing done done done done partial n/a
 conveyor-line early missing partial missing done done done done partial missing
 cooler-layout early missing partial partial done done missing done partial done
@@ -50,6 +61,11 @@ kop401-names-layout-heat ready done done partial partial done missing done done 
 kop401-numbers-safety-emc ready done done partial partial done missing done done n/a
 kop401-review-capstone ready done partial partial done done missing done done n/a
 kop401-review-method ready done done partial partial done missing done done n/a
+kop404-cables-between-locations early done done partial done done missing done partial done
+kop404-decompose-into-cabinets early done done done done done missing done partial n/a
+kop404-defend-the-split early done done partial done done missing done partial done
+kop404-site-brief early done done partial done done missing done partial done
+kop404-supply-and-space-limits early done done partial done done missing done partial done
 kop407-compensating-measures ready done done done done done missing done done n/a
 kop407-justified-deviation ready done done done done done missing done done n/a
 kop407-read-for-intent ready done done done done done missing done done n/a
@@ -89,7 +105,7 @@ wire-it early done done done done done missing done partial missing
 wire-list-and-bom early missing partial missing partial partial missing done partial n/a
 wire-numbers early missing done partial done done done done partial done
 wire-routing ready missing done done done done missing done done done
-wire-test early missing partial done done done n/a done partial done
+wire-test retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 wiring-modes early missing done done done done done done partial n/a
 work-cards early done partial done done done missing done partial done
 workshop-pack early done done done done done n/a done partial done
