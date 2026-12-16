@@ -69,6 +69,10 @@ kop407-compensating-measures ready done done done done done missing done done n/
 kop407-justified-deviation ready done done done done done missing done done n/a
 kop407-read-for-intent ready done done done done done missing done done n/a
 kop407-record-the-rationale ready done done done done done missing done done n/a
+kop408-design-for-fault-finding ready done done done partial done n/a done done n/a
+kop408-documentation-that-survives-the-author ready done done done done done missing done done n/a
+kop408-retrofit ready done done done done done missing done done done
+kop408-spares-and-obsolescence ready done done done partial done missing done done n/a
 lead-capstone draft done missing n/a n/a n/a n/a done missing n/a
 lead-selfcheck draft done missing n/a n/a n/a n/a done missing n/a
 live-view early missing done partial partial partial missing done partial n/a

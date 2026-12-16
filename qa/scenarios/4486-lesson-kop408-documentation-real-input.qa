@@ -1,0 +1,61 @@
+@title KOP-408 documentation lesson by real input: device list, a note, an issued revision, the handover question (kop408-documentation-that-survives-the-author)
+@area Learn
+# Hand-written companion of 4483: the generated walk issues the revision and writes the handover with "Do it for me".
+key ctrl+k
+wait 4
+text "Documentation that survives its author"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 12
+key ctrl+k
+wait 4
+text "device list"
+wait 6
+key Enter
+wait 20
+shot 01-device-list
+key ctrl+k
+wait 4
+text "schematic"
+wait 6
+key Enter
+wait 20
+key ctrl+k
+wait 4
+text "add review note"
+wait 6
+key Enter
+wait 12
+shot 02-note-box
+text "The motor has no spare terminals because the cabinet is full."
+wait 6
+click_text "Add as Me"
+wait 12
+shot 03-note-added
+key ctrl+k
+wait 4
+text "issue revision"
+wait 6
+key Enter
+wait 10
+text "Issued for maintenance handover"
+shot 04-issue-dialog
+key Enter
+wait 20
+shot 05-issued
+key ctrl+k
+wait 4
+text "handover"
+wait 6
+key Enter
+wait 20
+shot 06-handover-question
+click_text "Hand over anyway" Button
+wait 60
+shot 07-handed-over
+click_text "0 Contents: it is written last and names everything that was left out"
+wait 12
+shot 08-stranger-answered
+check_layout
