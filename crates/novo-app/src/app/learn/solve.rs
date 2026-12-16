@@ -425,6 +425,8 @@ impl NovoApp {
         Ok(())
     }
 
+    /// The rename box's Enter: a terminal by designation, an interruption
+    /// point by name, or a device by tag.
     pub(in crate::app) fn solve_rename(&mut self, target: &str, to: &str) -> Result<(), String> {
         let project = self.solve_doc()?.project();
         let label_symbol: Option<SymbolId> = if let Some((strip, name)) = target.rsplit_once(':') {
