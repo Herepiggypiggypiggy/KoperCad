@@ -52,6 +52,14 @@ summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Prob
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
 
 [[path]]
+id = "kop-408"
+title = "KOP-408 Lifecycle and maintainability"
+title_nl = "KOP-408 Levensduur en onderhoudbaarheid"
+summary = "Design for the person who repairs it, plan spares and obsolescence, retrofit without breaking what works, and document so the project outlives its author."
+summary_nl = "Ontwerp voor wie het repareert, plan reserve en veroudering, bouw om zonder te breken wat werkt, en documenteer zodat het project zijn maker overleeft."
+lessons = ["kop408-design-for-fault-finding", "kop408-spares-and-obsolescence", "kop408-retrofit", "kop408-documentation-that-survives-the-author"]
+
+[[path]]
 id = "alu-312"
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"

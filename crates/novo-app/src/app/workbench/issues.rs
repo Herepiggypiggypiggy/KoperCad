@@ -33,6 +33,11 @@ pub(crate) struct IssueState {
     pub(in crate::app) flash: Option<(usize, std::time::Instant, u64, bool)>,
     /// A problem being waived (its index in the list) and the reason typed.
     pub(in crate::app) waiving: Option<(usize, String)>,
+    /// The rest of the waiver record being typed: author, date and measure.
+    /// The author stays for the next waiver; date and measure are cleared.
+    pub(in crate::app) waiver_author: String,
+    pub(in crate::app) waiver_date: String,
+    pub(in crate::app) waiver_measure: String,
 }
 
 impl Default for IssueState {
@@ -52,6 +57,9 @@ impl Default for IssueState {
             at: None,
             flash: None,
             waiving: None,
+            waiver_author: String::new(),
+            waiver_date: String::new(),
+            waiver_measure: String::new(),
         }
     }
 }

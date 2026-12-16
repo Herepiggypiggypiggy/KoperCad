@@ -174,8 +174,8 @@ use novo_core::{
 pub use conn_points::{PointData, point_data};
 pub use contacts::{ContactKind, contact_limit_property};
 pub use waiver::{
-    Waived, check_open, report_lines, report_lines_of, split_waived, waive, waived_problems,
-    waiver_of,
+    Waived, WaiverRecord, check_open, report_lines, report_lines_of, split_waived, waive,
+    waive_with, waived_problems, waiver_of,
 };
 
 /// How bad a problem is. Orders from most to least severe.

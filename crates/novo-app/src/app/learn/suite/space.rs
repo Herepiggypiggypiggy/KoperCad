@@ -217,6 +217,7 @@ impl NovoApp {
         let ctx = ui.ctx().clone();
         let page = self.space_page();
         let metal = self.space_metal(&page);
+        self.learn.space_block = None;
         let first_frame = !self.learn.window_drawn;
         self.learn.window_drawn = true;
         let mut start: Start = None;
