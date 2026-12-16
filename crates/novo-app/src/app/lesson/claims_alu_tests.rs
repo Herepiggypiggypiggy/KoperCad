@@ -1,64 +1,157 @@
-//! Numbers the Aluminium lessons of ALU-315 quote: the rated current the motor starter macro
-//! calculates for the powers and voltages they type, and the tag the second starter gets.
+//! The Aluminium capstone and self-checks are graded by the engine gates. A graded lesson that
+//! nobody can finish is worse than none, so these tests do what the lessons ask in code on the
+//! example each one opens, and assert the gates: open before, all met after. They also pin the
+//! one fact the lesson text leans on, that cabinet, heat and checks already hold at the start
+//! (those steps wait for Next, `pause`, instead of ticking at once).
 
-use novo_core::Document;
-use novo_workflow::generate::{self, Mode, SpecSheet};
-use novo_workflow::options;
+use novo_checks::calc::tables::TableSet;
+use novo_checks::calc_view::{StarterChoice, calc_sheet};
+use novo_checks::safety::{Basis, Block, PartRef, Role, SafetyFunction, encode};
+use novo_core::{Document, Project, Value};
 
-/// Generates the sheet on an empty project and returns `(tag, description)` of every motor.
-fn motors(csv: &str) -> Vec<(String, String)> {
-    let sheet = SpecSheet::from_csv(csv);
-    let (macros, missing) = crate::app::variants::load_macros(&["Motor starter DOL".to_string()]);
-    assert!(missing.is_empty(), "{missing:?}");
-    let lookup = move |n: &str| macros.get(&n.to_lowercase()).cloned();
-    let mut doc = Document::default();
-    let assignment = options::current(doc.project());
-    let (result, _) = doc
-        .transact("Generate", |tx| {
-            generate::generate(tx, &sheet, &lookup, &assignment, Mode::Add)
-        })
-        .unwrap();
-    result.unwrap();
-    let mut out: Vec<(String, String)> = doc
-        .project()
-        .devices()
-        .filter(|d| d.description.contains(" kW"))
-        .map(|d| (d.tag.to_string(), d.description.clone()))
-        .collect();
-    out.sort();
-    out
-}
+use crate::app::learn::gates::measure;
 
-#[test]
-fn the_spec_sheet_lesson_quotes_the_rated_currents_of_its_two_motors() {
-    // The sheet the lesson has the learner type: 7.5 kW on 400 V, 15 kW on 480 V.
-    let first = motors(
-        "Macro,Page,Structure,power,voltage\n\
-Motor starter DOL,Pumps,=A1,7.5,400\n\
-Motor starter DOL,Pumps,=A1,15,480\n",
-    );
-    let text: Vec<&str> = first.iter().map(|(_, d)| d.as_str()).collect();
-    assert_eq!(text, ["Motor 7.5 kW, 13.5 A", "Motor 15 kW, 22.6 A"]);
-    // The edited sheet: the second row is 11 kW on 400 V, about 19.8 A, and is the tag -M2 the
-    // last step checks.
-    let edited = motors(
-        "Macro,Page,Structure,power,voltage\n\
-Motor starter DOL,Pumps,=A1,7.5,400\n\
-Motor starter DOL,Pumps,=A1,11,400\n",
-    );
-    let second = edited
+fn gates(project: &Project) -> std::collections::BTreeMap<String, bool> {
+    let all: Vec<String> = novo_learn::grade::GATES
         .iter()
-        .find(|(t, _)| t.ends_with("-M2"))
-        .expect("the second starter is -M2");
-    assert_eq!(second.1, "Motor 11 kW, 19.8 A");
+        .map(|g| g.to_string())
+        .collect();
+    measure(project, &all)
+}
+
+fn build(id: &str) -> Document {
+    let spec = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == id)
+        .expect("the example is registered");
+    let mut doc = Document::new(Project::new(""));
+    (spec.build)(&mut doc).expect("the example builds");
+    doc
+}
+
+/// What the learner does: the protective devices get a breaking capacity and a trip curve, the
+/// wires a length, and the stop becomes a safety function bound by tag.
+fn do_the_work(doc: &mut Document, stop: &str, contactors: &[&str]) {
+    let devices: Vec<_> = {
+        let p = doc.project();
+        calc_sheet(
+            p,
+            &p.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        )
+        .circuits
+        .iter()
+        .map(|c| c.device)
+        .collect()
+    };
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("alu capstone work", |tx| {
+        for d in &devices {
+            tx.set_property(*d, "trip_curve", Some(Value::Text("C".into())))?;
+            tx.set_property(*d, "breaking_capacity_ka", Some(Value::Float(10.0)))?;
+        }
+        for w in &wires {
+            tx.set_property(*w, "length_m", Some(Value::Float(5.0)))?;
+        }
+        let part = |name: &str, device: &str, b10d: f64| PartRef {
+            name: name.into(),
+            device: Some(device.into()),
+            basis: Basis::B10d,
+            value: Some(b10d),
+            response_ms: None,
+        };
+        let mut f = SafetyFunction::new("Emergency stop");
+        f.kind = "other".into();
+        f.blocks = vec![
+            Block {
+                category: "1".into(),
+                dc_percent: 0.0,
+                ccf: 0,
+                channel1: vec![part("Stop button", stop, 150_000.0)],
+                ..Block::new(Role::Sensor, "Stop")
+            },
+            Block {
+                category: "1".into(),
+                dc_percent: 0.0,
+                ccf: 0,
+                channel1: contactors
+                    .iter()
+                    .map(|c| part("Contactor", c, 1_300_000.0))
+                    .collect(),
+                ..Block::new(Role::Actuator, "Contactors")
+            },
+        ];
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            encode(&[f]),
+        )
+    })
+    .expect("the work applies");
+}
+
+fn assert_open_then_met(id: &str, stop: &str, contactors: &[&str]) {
+    let mut doc = build(id);
+    let before = gates(doc.project());
+    assert_eq!(
+        before,
+        [
+            ("safety", false),
+            ("calcs", false),
+            ("cabinet", true),
+            ("heat", true),
+            ("checks", true),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect(),
+        "{id}: the safety and calculation gates start open, the other three held"
+    );
+    do_the_work(&mut doc, stop, contactors);
+    let after = gates(doc.project());
+    assert!(
+        after.values().all(|met| *met),
+        "{id}: every gate is met after the work: {after:?}"
+    );
 }
 
 #[test]
-fn the_parametric_macro_lesson_quotes_4_kw_on_400_v_and_15_kw_on_480_v() {
-    let four = motors("Macro,Page,Structure,power,voltage\nMotor starter DOL,P,=A1,4,400\n");
-    assert_eq!(four[0].1, "Motor 4 kW, 7.2 A");
-    // The lesson's last placement is the first starter of an empty page: tag -M1.
-    let fifteen = motors("Macro,Page,Structure,power,voltage\nMotor starter DOL,P,=A1,15,480\n");
-    assert!(fifteen[0].0.ends_with("-M1"), "{:?}", fifteen[0]);
-    assert_eq!(fifteen[0].1, "Motor 15 kW, 22.6 A");
+fn the_alu_capstone_can_be_finished_on_the_conveyor_line() {
+    assert_open_then_met(
+        "conveyor-line",
+        "=CNV+CAB-S0",
+        &["=CNV+CAB-K1", "=CNV+CAB-K2", "=CNV+CAB-K3"],
+    );
+}
+
+#[test]
+fn the_alu_hoist_selfcheck_can_be_finished_on_the_hoist() {
+    assert_open_then_met(
+        "hoist-basic",
+        "=HST+CAB-S0",
+        &["=HST+CAB-K1", "=HST+CAB-K2"],
+    );
+}
+
+#[test]
+fn the_alu_lessons_grade_the_gates_the_tests_measure() {
+    for (text, gates) in [
+        (
+            include_str!("../../../../../assets/lessons/alu-capstone/lesson.toml"),
+            vec!["safety", "calcs", "cabinet", "heat", "checks"],
+        ),
+        (
+            include_str!("../../../../../assets/lessons/alu-selfcheck-hoist/lesson.toml"),
+            vec!["safety", "calcs", "cabinet", "heat", "checks"],
+        ),
+        (
+            include_str!("../../../../../assets/lessons/alu-selfcheck-faults/lesson.toml"),
+            vec!["checks"],
+        ),
+    ] {
+        let lesson = novo_learn::Lesson::parse(text).unwrap();
+        assert!(lesson.kind.is_graded(), "{}", lesson.id);
+        assert_eq!(lesson.grade, gates, "{}", lesson.id);
+    }
 }

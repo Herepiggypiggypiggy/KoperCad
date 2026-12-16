@@ -78,6 +78,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "macro.save_confirm",
     "menu.project",
     "palette.button",
     "dock.select",

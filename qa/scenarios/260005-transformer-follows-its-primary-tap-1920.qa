@@ -8,5 +8,8 @@ key shift+l
 wait 30
 shot live
 # Each secondary potential that follows the winding ratio counts as an assumption: 2 on main (the load), 4 here (L+ and the 48 V tap).
+click_text Details
+wait 4
+shot live-details
 expect "4 value(s) assumed from typical data"
 check_layout

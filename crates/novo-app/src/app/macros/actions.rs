@@ -403,6 +403,7 @@ impl NovoApp {
             // fold at 1366: the Inspector folds while the form opens.
             crate::app::panel_dock::set_folded(ctx, "inspector", true);
         }
+        let mut save_button = None;
         let modal =
             crate::app::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
                 crate::app::window_help::add(
@@ -445,15 +446,15 @@ impl NovoApp {
                 }
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui
+                    let button = ui
                         .add_enabled_ui(!draft.name.trim().is_empty(), |ui| {
                             novo_theme::widgets::primary_button(ui, "Save")
                         })
-                        .inner
-                        .clicked()
-                    {
+                        .inner;
+                    if button.clicked() {
                         save = true;
                     }
+                    save_button = Some(button);
                     if draft.exists
                         && ui
                             .button(format!("Replace “{}”", draft.name.trim()))
@@ -464,6 +465,15 @@ impl NovoApp {
                     ui.weak("Enter saves · Esc cancels");
                 });
             });
+        if let Some(button) = &save_button {
+            // Enter in the name field saves as the button does: either is the learner confirming.
+            self.anchor_clicked(
+                "macro.save_confirm",
+                button.rect,
+                "Save macro",
+                save || replace,
+            );
+        }
         if modal.should_close() {
             return;
         }
