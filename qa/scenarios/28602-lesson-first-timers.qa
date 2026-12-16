@@ -1,0 +1,90 @@
+@title Lesson walk by real input: Timers: belts that start one after another (first-timers)
+@area Learn
+# Based on `kopercad-cli lesson qa first-timers`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Timers: belts that start one after another"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Why a belt waits"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 live-on
+expect "Switch the live view on"
+shot 02-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-on-after
+check_layout
+note step 3 to-control
+expect "Go to the control page"
+shot 03-to-control-card
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 15
+shot 03-control-page-card
+shot 03-to-control-after
+check_layout
+note step 4 guess-first
+expect "Predict: which belt starts first"
+shot 04-guess-first-card
+click_text "Belt 3, the discharge"
+wait 8
+wait 12
+shot 04-guess-first-after
+check_layout
+note step 5 start
+expect "Press line start"
+shot 05-start-card
+hold_text "Hold to press" #2
+wait 15
+release
+wait 12
+shot 05-start-after
+check_layout
+note step 6 wait-belts
+expect "Watch the timers count"
+shot 06-wait-belts-card
+wait_s 2
+shot 06-timer-k11-counting
+wait_s 8
+shot 06-all-belts-running
+shot 06-wait-belts-after
+check_layout
+note step 7 guess-stop
+expect "Predict: stopping the line"
+shot 07-guess-stop-card
+click_text "Together, at once"
+wait 8
+wait 12
+shot 07-guess-stop-after
+check_layout
+note step 8 stop
+expect "Press line stop"
+shot 08-stop-card
+hold_text "Hold to press" #1
+wait 15
+release
+wait 12
+shot 08-stop-after
+check_layout
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
