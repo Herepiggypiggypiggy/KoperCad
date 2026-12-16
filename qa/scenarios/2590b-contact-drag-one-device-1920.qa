@@ -1,7 +1,7 @@
 @title (1920) Dragging four NC contacts places one device with four contacts
 @area Schematic
 @sizes 1920x1080
-# Tadjiro: Q, relay, NC, press and drag used to give -K1..-K4. The drag is one
+# The owner: Q, relay, NC, press and drag used to give -K1..-K4. The drag is one
 # device (the leftmost, -K1) with four contacts; Alt-drag keeps one each.
 click_text "New project"
 wait 20

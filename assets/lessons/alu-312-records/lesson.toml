@@ -1,7 +1,7 @@
 # ALU-312 lesson 6: FAT and SAT papers. KoperCAD has no FAT or SAT template and the lesson says so; it names the
 # papers the app writes: wire test sheet (workshop), routine verification record per unit (Check > Assembly),
 # the commissioning report and the punch list PDF (site), and where they land in the handover package.
-# STANDARDS RULE (Tadjiro): no norm values here. The Routine tab's own words are not quoted; the lesson says the
+# STANDARDS RULE (the owner): no norm values here. The Routine tab's own words are not quoted; the lesson says the
 # app's copy of the table values is to be checked against the licensed edition, as the window itself says.
 format = 1
 id = "alu-312-records"

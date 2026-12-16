@@ -1,7 +1,7 @@
 # Cabinet start from a real Rittal enclosure: design
 
 Status: design, 2026-11-04. Owner: thread "Start cabinet workflow from a real Rittal enclosure".
-Ask (Tadjiro): the cabinet workflow starts by choosing a real Rittal enclosure in a designed panel
+Ask (the owner): the cabinet workflow starts by choosing a real Rittal enclosure in a designed panel
 like the start screen (#1833), and the cabinet is built from that enclosure and its CAD files.
 Everything downstream (heat, door, routing, drilling, EMC, BOM) must use the same enclosure:
 see `CHAIN.md`.
@@ -122,7 +122,7 @@ CADENAS PARTcommunity forbids automation: the program never fetches, scrapes or 
 STEP in his browser; the program reads it locally. STEP files stay out of the repository, the project file and the
 QA evidence; evidence uses synthetic enclosures. Only catalogue data without CAD geometry ships.
 
-## Open questions for Tadjiro (batched, not blocking)
+## Open questions for the owner (batched, not blocking)
 
 1. Which series does he really use (TS 8, AX, KX, CM)? Start with those.
 2. A Rittal BMEcat file, to fill the catalogue from the maker instead of hand-checked rows.

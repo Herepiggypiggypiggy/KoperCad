@@ -3,7 +3,7 @@
 Status: plan (stage 0 and 1 in progress). Owner: the "Text placement plan" thread.
 Companion: the "Text collision stress test" thread supplies the scenarios and the measurement (section 9).
 
-Problem (Tadjiro): texts conflict too often when parts and terminals are placed. A terminal on the left
+Problem (the owner): texts conflict too often when parts and terminals are placed. A terminal on the left
 side of a strip puts its name on top of the strip name, and neighbouring terminals' names run into each
 other. The goal is a placement system, not more nudging by hand: every kind of text has a defined home,
 a defined fallback order, and the result is deterministic, stable while you edit, and fast on big pages.

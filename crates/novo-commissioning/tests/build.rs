@@ -552,13 +552,13 @@ fn the_build_sheet_prints_every_cell_whole_even_with_long_notes() {
         &c.tag,
         &c.steps[1],
         long,
-        "Tadjiro Velzel",
+        "Test Operator",
         "t2",
     );
     mark_done(
         &mut store,
         &c.steps[0],
-        "Tadjiro Velzel",
+        "Test Operator",
         "2026-10-22T08:12:00Z",
     );
     let sheet = build_sheet(&plan, &store, 1);
