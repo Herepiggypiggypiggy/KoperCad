@@ -5,6 +5,9 @@
 # that does not exist. Add the entry in the same change that adds the claims test.
 
 [claims]
+safety-estop-stop-categories = ["crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_stop_lessons_start_from_a_new_function_and_see_each_rule_object"]
+safety-reset-in-the-window = ["crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_stop_lessons_start_from_a_new_function_and_see_each_rule_object"]
+safety-risk-to-required-level = ["crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_risk_lesson_names_the_levels_of_the_risk_graph"]
 heat-and-sizing = [
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_losses_and_the_hottest_place_the_preview_shows",
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_sizing_window",

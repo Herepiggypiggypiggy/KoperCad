@@ -183,6 +183,12 @@ fn op_lines(
             );
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
+        // The lesson's own `page` opens the page; the jump only matters to the replay.
+        SolveOp::Page(_) => {}
+        // A held press on the badge of a button (`hold_device` presses at the badge, waits, lets go).
+        SolveOp::LivePole(l) if !l.live_pole.shift => {
+            let _ = writeln!(out, "hold_device {}\nwait 12", l.live_pole.device);
+        }
         SolveOp::ListRow(l) if !l.list_row.right && l.list_row.choose.is_none() => {
             let _ = writeln!(
                 out,

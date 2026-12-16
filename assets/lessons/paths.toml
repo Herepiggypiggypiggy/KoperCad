@@ -221,6 +221,22 @@ summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags
 lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
 
 [[path]]
+id = "safety-fundamentals"
+title = "Safety fundamentals"
+title_nl = "Veiligheid: de basis"
+summary = "After the first hour: what a safety function is, the emergency stop and its stop category, and why a reset never restarts the machine."
+summary_nl = "Na het eerste uur: wat een veiligheidsfunctie is, de noodstop en zijn stopcategorie en waarom een reset de machine nooit herstart."
+lessons = ["safety-first-function", "safety-estop-stop-categories", "safety-reset-never-restarts"]
+
+[[path]]
+id = "machine-safety-1"
+title = "Machine safety I"
+title_nl = "Machineveiligheid I"
+summary = "From risk to a required level, and the reset rules of an emergency stop written down in the Safety functions window."
+summary_nl = "Van risico naar een vereist niveau, en de resetregels van een noodstop vastgelegd in het venster Veiligheidsfuncties."
+lessons = ["safety-risk-to-required-level", "safety-reset-in-the-window"]
+
+[[path]]
 id = "tin-207-circuits"
 title = "Machine safety I: circuits and records"
 title_nl = "Machineveiligheid I: schakelingen en vastlegging"
