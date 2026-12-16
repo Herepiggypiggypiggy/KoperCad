@@ -151,6 +151,13 @@ kop403-common-cause-across-all-three = [
   "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::the_measures_the_common_cause_lesson_adds_up_as_it_says",
   "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::the_score_to_beta_steps_are_the_ones_the_lesson_quotes",
 ]
+
+# ALU-304 (Aluminium lane 1: validation and documentation), crates/novo-examples/tests/alu_304_claims.rs
+alu-304-test-plan = ["crates/novo-examples/tests/alu_304_claims.rs::the_test_plan_lesson_quotes_the_six_tests_of_the_example_function"]
+alu-304-pre-test = ["crates/novo-examples/tests/alu_304_claims.rs::the_pre_test_lesson_quotes_what_the_rehearsal_loses_and_holds"]
+alu-304-record = ["crates/novo-examples/tests/alu_304_claims.rs::the_record_lessons_quote_the_counts_and_the_outdated_rule"]
+alu-304-faults = ["crates/novo-examples/tests/alu_304_claims.rs::the_record_lessons_quote_the_counts_and_the_outdated_rule"]
+alu-304-technical-file = ["crates/novo-examples/tests/alu_304_claims.rs::the_record_lessons_quote_the_counts_and_the_outdated_rule"]
 first-motor-run = ["crates/novo-app/src/app/lesson/claims_lead106_tests.rs::the_motor_protection_stops_the_motor_and_leaves_the_coil_in"]
 first-poke = ["crates/novo-app/src/app/lesson/claims_lead106_tests.rs::the_motor_protection_stops_the_motor_and_leaves_the_coil_in"]
 first-timers = ["crates/novo-app/src/app/lesson/claims_lead106_tests.rs::the_conveyor_timers_are_three_and_four_seconds"]

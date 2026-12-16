@@ -206,6 +206,7 @@ code = "ALU-304"
 lane = 1
 title = "Validation and documentation"
 title_nl = "Validatie en documentatie"
+path = "alu-304"
 
 [[programme.course]]
 code = "ALU-305"

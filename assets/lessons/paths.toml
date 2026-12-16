@@ -124,6 +124,14 @@ summary_nl = "Ontwerp voor wie het repareert, plan reserve en veroudering, bouw 
 lessons = ["kop408-design-for-fault-finding", "kop408-spares-and-obsolescence", "kop408-retrofit", "kop408-documentation-that-survives-the-author"]
 
 [[path]]
+id = "alu-304"
+title = "ALU-304 Validation and documentation"
+title_nl = "ALU-304 Validatie en documentatie"
+summary = "Read the test plan of a safety function, rehearse it on the drawing, record what the machine did, handle the faults you cannot make and put the validation record in the technical file."
+summary_nl = "Lees het testplan van een veiligheidsfunctie, oefen het op de tekening, leg vast wat de machine deed, ga om met de fouten die je niet kunt maken en zet het validatierecord in het technisch dossier."
+lessons = ["alu-304-test-plan", "alu-304-pre-test", "alu-304-record", "alu-304-faults", "alu-304-technical-file"]
+
+[[path]]
 id = "alu-312"
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
