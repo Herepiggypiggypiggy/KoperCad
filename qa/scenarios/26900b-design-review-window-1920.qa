@@ -17,7 +17,7 @@ expect "6 planted defects"
 click_text "" TextInput #2
 text "-X1"
 wait 2
-click_text "Add"
+click_text "Add finding"
 wait 3
 click_text "Grade"
 wait 5
