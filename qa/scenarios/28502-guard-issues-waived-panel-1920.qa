@@ -2,43 +2,16 @@
 @area Issues
 @sizes 1920x1080
 # Guard for the issues_list_rows fix in checks.rs. The list area used to fill the whole panel, so the
-# expanded "Waived" section and its Restore button sat below the panel edge (clicking by anchor failed).
-# Same route as 28500b, without the scroll that hid the fault.
-key ctrl+k
-wait 4
-text "Read the checks and answer a note"
-wait 6
-key Enter
-wait 40
-note step 1 see-pill
-expect "A count that updates while you draw"
-wait 12
-try click_text "Next"
-wait 12
-note step 2 open-list
-expect "Open the list"
+# expanded "Waived" section and its Restore button sat below the panel edge and Restore could not be pressed.
+# Needs no lesson: it works on the starter example alone, so it can run on main and fail there.
+open_starter_example
+wait 20
 click_anchor issue.pill
-wait 6
 wait 12
-note step 3 read-list
-expect "Three kinds of problem"
-wait 12
-try click_text "Next"
-wait 12
-note step 4 jump
-expect "Jump to a problem"
-key f8
-wait 6
-wait 12
-note step 5 warning
-expect "What the warning is about"
-wait 12
-try click_text "Next"
-wait 12
-note step 6 waive
-expect "Answer a note on purpose"
+shot guard-list-open
 click 120 240 right
 wait 8
+shot guard-menu
 click_text "Waive with a reason…"
 wait 8
 click 120 208
@@ -46,21 +19,13 @@ wait 3
 text "Sizes follow later"
 wait 4
 click_text "Waive"
-wait 10
 wait 25
-note step 7 kept
-expect "The note is kept, with your reason"
-wait 12
-try click_text "Next"
-wait 12
-note step 8 restore
-expect "Bring it back"
+shot guard-waived
 click_text "Waived (1)"
 wait 8
 shot guard-waived-open
 expect_enabled "Restore"
 click_anchor issues.restore
-wait 8
 wait 25
 shot guard-restore-after
 expect_not "Waived (1)"
