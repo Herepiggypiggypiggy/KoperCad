@@ -1,0 +1,96 @@
+# LEA-105 lesson 5: the handover folder. Base: the shipped motor starter (@example), which still has 1 warning, so the
+# program asks before it writes. The files it writes are listed by claims_lea105_tests.rs.
+format = 1
+id = "first-handover"
+version = 1
+status = "ready"
+title = "Hand the project over"
+title_nl = "Draag het project over"
+summary = "Start the handover, read the question the program asks about open problems, hand over knowingly and read the contents page first."
+summary_nl = "Start de overdracht, lees de vraag die het programma stelt over openstaande problemen, draag bewust over en lees eerst de inhoudspagina."
+track = "outputs"
+order = 1055
+level = "beginner"
+minutes = 10
+topics = ["handover", "export", "customer", "lea-105"]
+needs = []
+next = []
+project = "@example"
+show_problems = true
+
+[[step]]
+id = "why"
+title = "One folder instead of eleven attachments"
+title_nl = "Eén map in plaats van elf bijlagen"
+text = """
+The customer expects more than a PDF: the lists, the revisions and a page that says what each file is. The handover writes all of it into one folder with the exports you already know.
+"""
+text_nl = """
+De klant verwacht meer dan een pdf: de lijsten, de revisies en een pagina die zegt wat elk bestand is. De overdracht schrijft dat alles in één map met de exports die je al kent.
+"""
+point = { ui = "cmd.export.handover" }
+
+[[step]]
+id = "start"
+title = "Start the handover"
+title_nl = "Start de overdracht"
+text = """
+The program checks the design first.
+"""
+text_nl = """
+Het programma controleert eerst het ontwerp.
+"""
+how = ["Press {key:view.command_palette}, type handover and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ handover en druk op Enter."]
+point = { ui = "cmd.export.handover" }
+expect = { opened = "handover.anyway" }
+solve = [ { command = "export.handover" } ]
+
+[[step]]
+id = "choose"
+title = "Answer the question"
+title_nl = "Beantwoord de vraag"
+text = """
+The program says the design still has open problems and names the warning about the door of +CAB. Fix these first opens the list of problems. Hand over anyway writes the folder and lists the open problem in it, so the customer sees it. Choose that for this practice run.
+"""
+text_nl = """
+Het programma zegt dat het ontwerp nog openstaande problemen heeft en noemt de waarschuwing over de deur van +CAB. Fix these first opent de lijst met problemen. Hand over anyway schrijft de map en noemt het openstaande probleem erin, zodat de klant het ziet. Kies dat voor deze oefenronde.
+"""
+how = ["Click {ui:handover.anyway}."]
+how_nl = ["Klik op {ui:handover.anyway}."]
+point = { ui = "handover.anyway" }
+expect = { clicked = "handover.anyway" }
+manual = "writes a folder next to the project; scenario 28540 keeps the files"
+
+[[step]]
+id = "folder"
+title = "What the folder holds"
+title_nl = "Wat de map bevat"
+text = """
+The folder holds the drawing set, the revisions, the parts list, the wire list, the terminal plan, the cable schedule, the safety pages, an Excel with the lists and a Workshop folder. A file with nothing to say is left out: here the commissioning record, the review notes and the assembly documents.
+"""
+text_nl = """
+Het bevat de tekeningenset, de revisies, de stuklijst, de draadlijst, het klemmenplan, het kabelschema, de veiligheidspagina's, een Excel met de lijsten en een map Workshop. Een bestand zonder inhoud blijft weg: hier het inbedrijfstellingsrapport, de reviewnotities en de montagedocumenten.
+"""
+
+[[step]]
+id = "contents-first"
+title = "Read the contents first"
+title_nl = "Lees eerst de inhoud"
+text = """
+The contents file is written last, so it describes what really happened. It names what each file is and why a file was left out. It marks the lists as exact and the wire lengths as estimates, says the parts list is incomplete, and notes the 1 warning you handed over.
+"""
+text_nl = """
+Het inhoudsbestand wordt als laatste geschreven, dus het beschrijft wat echt gebeurd is. Het noemt wat elk bestand is en waarom een bestand ontbreekt. Het markeert de lijsten als exact en de draadlengtes als schatting, zegt dat de stuklijst onvolledig is en noteert de 1 waarschuwing die je hebt overgedragen.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can start a handover, read what the program asks about open problems, hand over knowingly and know which file to read first. That ends the checks and issue course.
+"""
+text_nl = """
+Je kunt een overdracht starten, lezen wat het programma vraagt over openstaande problemen, bewust overdragen en weten welk bestand je eerst leest. Daarmee eindigt de cursus controles en uitgifte.
+"""

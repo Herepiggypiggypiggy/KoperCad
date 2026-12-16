@@ -26,6 +26,7 @@ mod claims_kop406_tests;
 mod claims_kop407_tests;
 mod claims_kop408_tests;
 mod claims_kop409_tests;
+mod claims_lea105_tests;
 mod claims_lead106_tests;
 mod claims_tests;
 mod claims_tin201_tests;
