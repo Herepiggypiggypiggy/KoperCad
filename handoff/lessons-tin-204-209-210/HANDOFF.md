@@ -20,8 +20,8 @@ Branch `claude/project-thread-56ih1q` of kopercad. Not merged yet; see the PR fo
 - Lessons that open examples rely on PR 2688 (worker-thread example opening, W15) for correct behaviour in the real app.
 
 ## Findings to route (walk 1366/1920)
-- Cooling advice window and Cooler layout window at 1366: Add / Apply sit below the fold; ring and click anchor are stale after the window scrolls, so the step does not tick (walks use Skip step).
-- Learn card text is clipped at 1366 while Heat panels stack (known pane-stack finding).
+- FIXED: Cooling advice now has a pinned footer button "Add the best pair" (anchor `heat.advice.add`) and the Cooler layout "Apply the moves" row sits above the scroll area; walks click both by anchor at 1366 and 1920.
+- Learn card text is clipped at 1366 while Heat panels stack: the pane-stack thread has a local fix in `panel_dock.rs` `pin_rule` (card reserves its content height); it uses 29422/29424 as its repro. Not in this PR.
 - 1920: Heat panel rows cut off by the window edge (S3 from check_layout).
 - Bonding chip n/a in all shipped examples (no plate finish/bonding data).
 - EMC banner Apply was clipped under the Learn card at 1366 (moved the step to the schematic card).

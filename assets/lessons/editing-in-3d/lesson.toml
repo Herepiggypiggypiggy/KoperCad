@@ -73,18 +73,22 @@ id = "move"
 title = "Drag, turn, remove"
 title_nl = "Sleep, draai, verwijder"
 text = """
-A left drag that starts on a device, rail or duct moves it across the plate. **R** turns it and **Delete** takes it off the plate. While you drag, the landing spot shows red where the Cabinet would flag it, and the gap to its neighbours is shown.
+With **Move mode** on, a left drag that starts on a device, rail or duct moves it across the plate. **R** turns it and **Delete** takes it off the plate. While you drag, the landing spot shows red where the Cabinet would flag it, and the gap to its neighbours is shown.
 A rail that moves carries the devices mounted on it.
 """
 text_nl = """
-Een linkersleep die op een apparaat, rail of kanaal begint verplaatst het over de plaat. **R** draait het en **Delete** haalt het van de plaat. Tijdens het slepen toont de landingsplek rood waar de kast een probleem zou melden en wordt de ruimte tot de buren getoond.
+Met de **verplaatsmodus** aan verplaatst een linkersleep die op een apparaat, rail of kanaal begint het over de plaat. **R** draait het en **Delete** haalt het van de plaat. Tijdens het slepen toont de landingsplek rood waar de kast een probleem zou melden en wordt de ruimte tot de buren getoond.
 Een rail die verschuift neemt de apparaten erop mee.
 """
 how = [
+  "Press Esc twice to leave the Measure tool.",
+  "Press {key:view.command_palette}, type **move** and press Enter. Without Move mode a drag draws a selection box.",
   "Drag a device a few centimetres along its rail. Release.",
   "Press {key:edit.undo} to put it back.",
 ]
 how_nl = [
+  "Druk twee keer op Esc om het Meet-gereedschap te verlaten.",
+  "Druk op {key:view.command_palette}, typ **move** en druk op Enter. Zonder verplaatsmodus tekent een sleep een selectiekader.",
   "Sleep een apparaat enkele centimeters langs zijn rail. Laat los.",
   "Druk op {key:edit.undo} om het terug te zetten.",
 ]

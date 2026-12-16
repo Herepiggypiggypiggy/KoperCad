@@ -1,6 +1,5 @@
 @title Lesson walk by real input: Cooler places for hot devices: cooler layout (cooler-layout)
 @area Learn
-# Hand-patched from `kopercad-cli lesson qa cooler-layout`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Cooler places for hot devices: cooler layout"
@@ -79,8 +78,8 @@ wait 12
 note step 9 apply
 expect "Apply the moves"
 shot 09-apply-card
-note finding: Apply the moves sits below the fold of the Cooler layout window so Skip step
-try click_text "Skip step"
+click_anchor heat.layout.apply
+wait 8
 wait 25
 shot 09-apply-after
 check_layout
@@ -88,9 +87,6 @@ note step 10 undo
 expect "Take it back"
 shot 10-undo-card
 key ctrl+z
-note finding: Apply was skipped so Undo has nothing to take back
-try click_text "Do it for me"
-wait 8
 wait 6
 wait 12
 shot 10-undo-after

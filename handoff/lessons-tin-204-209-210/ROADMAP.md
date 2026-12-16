@@ -12,7 +12,7 @@ Rules: docs/learning/PIPELINE.md plus handoff/curriculum-lead/PIPELINE-with-W1-W
 ## Next
 - Real-input walks at 1920 and the 1366 re-run after review findings; scenario files 29400-29424 in qa/scenarios.
 - A cabinet-sizing lesson (Size enclosure window, `cabinet.sizing`), not written yet.
-- 3D drag steps (move, align) stay "Do it for me" in walks: no script drags in 3D.
+- 3D drag and align are walked by real input: QA steps `click_device3d TAG [mods]` and `drag_device3d TAG DX DY [STEPS]`. The editing-in-3d lesson now says to turn Move mode on first (a plain drag draws a selection box).
 
 ## Open questions
 - Bonding chip is n/a in every shipped example (no part states plate finish): an example gap for the EMC lessons.

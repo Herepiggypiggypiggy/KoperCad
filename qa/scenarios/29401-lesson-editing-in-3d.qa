@@ -1,6 +1,5 @@
 @title Lesson walk by real input: Edit in 3D, follow a wire through the ducts (editing-in-3d)
 @area Learn
-# Hand-patched from `kopercad-cli lesson qa editing-in-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Edit in 3D, follow a wire through the ducts"
@@ -37,12 +36,28 @@ shot 03-measure-after
 check_layout
 note step 4 move
 expect "Drag, turn, remove"
+key Escape
+key Escape
+wait 3
+key ctrl+k
+wait 3
+text "move"
+wait 4
+key Enter
+wait 4
+shot predrag
+drag_device3d -U1 25 0
+wait 10
+shot dragged
+expect_shots_differ predrag dragged 0.05
+key ctrl+z
+wait 6
 shot 04-move-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Next"
-wait 25
+wait 12
 shot 04-move-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 typed
 expect "Type exact values"
 shot 05-typed-card
@@ -53,12 +68,23 @@ try click_text "Next"
 wait 12
 note step 6 align
 expect "Align and spread"
+click_device3d -U1
+click_device3d -U2 shift
+wait 4
+key ctrl+k
+wait 4
+text "align"
+wait 6
+shot palette
+key Enter
+wait 8
+shot aligned
 shot 06-align-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Next"
-wait 25
+wait 12
 shot 06-align-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 duplicate
 expect "Duplicate in the nearest free slot"
 shot 07-duplicate-card

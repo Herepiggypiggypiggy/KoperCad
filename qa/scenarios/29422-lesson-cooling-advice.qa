@@ -1,6 +1,5 @@
 @title Lesson walk by real input: Where a vent and fan should go: cooling advice (cooling-advice)
 @area Learn
-# Hand-patched from `kopercad-cli lesson qa cooling-advice`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Where a vent and fan should go: cooling advice"
@@ -71,13 +70,8 @@ wait 12
 note step 8 add
 expect "Add the one you choose"
 shot 08-add-card
-scroll 1100 610 -400
-wait 2
-shot scrolled
-click 960 598
-wait 2
-note finding: the click works but the step does not tick (ring and anchor rect are stale after the window scrolled) so Skip step
-try click_text "Skip step"
+click_anchor heat.advice.add
+wait 5
 wait 25
 shot 08-add-after
 check_layout
