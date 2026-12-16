@@ -1,0 +1,111 @@
+@title Lesson walk by real input: Preview an EMC fix (emc-fix-it)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa emc-fix-it`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Preview an EMC fix"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Look before you change"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 classes
+expect "Switch the class view on"
+shot 02-classes-card
+key ctrl+k
+wait 4
+text "EMC net classes on the schematic (indicative)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-classes-after
+check_layout
+note step 3 pick
+expect "Pick a wire of the motor cable"
+shot 03-pick-card
+click_sheet 40.3 91
+wait 10
+wait 25
+shot 03-pick-after
+check_layout
+note step 4 preview
+expect "Preview the repair"
+shot 04-preview-card
+click_anchor emc.nets.preview
+wait 10
+wait 12
+shot 04-preview-after
+check_layout
+note step 5 read-card
+expect "Read what the preview says"
+shot 05-read-card-card
+wait 12
+shot 05-read-card-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 on-the-plate
+expect "Open the plate view"
+shot 06-on-the-plate-card
+click_anchor emc.check.show_plate
+wait 10
+wait 12
+shot 06-on-the-plate-after
+check_layout
+note step 7 before
+expect "Switch to Before"
+shot 07-before-card
+click_anchor emc.whatif.before
+wait 10
+wait 12
+shot 07-before-after
+check_layout
+note step 8 after
+expect "And back to After"
+shot 08-after-card
+click_anchor emc.whatif.after
+wait 10
+wait 12
+shot 08-after-after
+check_layout
+note step 9 back
+expect "Back to the drawing"
+shot 09-back-card
+key ctrl+1
+wait 6
+wait 12
+shot 09-back-after
+check_layout
+note step 10 apply
+expect "Apply it"
+shot 10-apply-card
+click_anchor emc.nets.apply
+wait 10
+wait 12
+shot 10-apply-after
+check_layout
+note step 11 undo
+expect "Take it back"
+shot 11-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 11-undo-after
+check_layout
+note step 12 done
+expect "What is left to you"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

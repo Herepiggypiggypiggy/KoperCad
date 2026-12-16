@@ -1,23 +1,22 @@
-# The sample project is the EMC example (Ctrl+K "Open EMC example"): the motor starter plus a page
-# "Drive and signals" with a frequency converter, an unshielded motor cable, a 24 V supply and a PLC
-# analog input. `project.json` is written by the test `the_emc_net_classes_lesson_project_is_the_emc_example`
-# in crates/novo-app/src/app/emc/demo.rs (UPDATE_LESSONS=1 rewrites it).
+# TIN-210 EMC I, lesson 1. Base: the EMC example (`examples/emc`), page 3 "Drive and signals": a 2.2 kW drive,
+# an unshielded motor cable, a 24 V supply, a PLC and an analog input, drawn as a typical first draft.
+# Wire 21 (-U1:U to -X2:1) is on cable -W2 (no shield core); wire 33 (-A1:L+ to -G1:L+) is the 24 V feed of the PLC.
 format = 1
 id = "emc-net-classes"
-version = 1
-status = "early"
+version = 2
+status = "ready"
 title = "Interference: give every wire its class"
 title_nl = "Storing: geef elke draad zijn klasse"
-summary = "Colour the wires of a drive page by cable class, read why a wire has its class, fix an unshielded motor cable and set a class by hand."
-summary_nl = "Kleur de draden van een aandrijfpagina naar kabelklasse, lees waarom een draad zijn klasse heeft, herstel een niet-afgeschermde motorkabel en zet een klasse met de hand."
+summary = "You coloured the wires of a drive page by class, asked why a wire has its class, set a class by hand and undid it."
+summary_nl = "Je kleurde de draden van een aandrijfpagina naar klasse, vroeg waarom een draad zijn klasse heeft, zette een klasse met de hand en maakte dat ongedaan."
 track = "outputs"
 order = 15
 level = "intermediate"
 minutes = 8
-topics = ["emc", "net class", "shield", "check"]
+topics = ["emc", "net class", "shield"]
 needs = ["design-checks"]
-next = ["emc-on-the-plate"]
-project = "project.json"
+next = ["emc-check"]
+project = "@example:emc"
 page = "Drive and signals"
 
 [[step]]
@@ -25,20 +24,20 @@ id = "why"
 title = "Wires are not equal"
 title_nl = "Draden zijn niet gelijk"
 text = """
-A drive's motor wires carry fast switching edges. An analog sensor wire carries millivolts. Run them side by side and the sensor reading jumps.
-Before any check can say that, every wire needs a **class**: mains, motor and drive output, 24 V control, analog and sensor, fieldbus, safety or earth.
+A drive's motor wires carry fast switching edges. An analog sensor wire carries millivolts. Side by side, the sensor reading jumps.
+So every wire gets a **class**: mains, motor, 24 V control, analog, fieldbus, safety or earth.
 """
 text_nl = """
-De motordraden van een aandrijving voeren snelle schakelflanken. Een analoge sensordraad voert millivolts. Leg ze naast elkaar en de sensorwaarde springt.
-Voordat een controle dat kan zeggen, heeft elke draad een **klasse** nodig: net, motor en aandrijfuitgang, 24 V sturing, analoog en sensor, veldbus, veiligheid of aarde.
+De motordraden van een aandrijving voeren snelle schakelflanken. Een analoge sensordraad voert millivolts. Naast elkaar springt de sensorwaarde.
+Daarom krijgt elke draad een **klasse**: net, motor, 24 V sturing, analoog, veldbus, veiligheid of aarde.
 """
 
 [[step]]
 id = "switch-on"
 title = "Colour the wires by class"
 title_nl = "Kleur de draden naar klasse"
-text = "This page is a drive with its motor cable, a 24 V supply and a PLC analog input, laid out the way a first draft often is. Switch the class colours on."
-text_nl = "Deze pagina is een aandrijving met motorkabel, een 24 V voeding en een PLC-analoge ingang, ingedeeld zoals een eerste ontwerp vaak is. Zet de klassekleuren aan."
+text = "This page is a drive, a motor cable, a 24 V supply and a PLC, drawn the way a first draft often is. Switch the class colours on."
+text_nl = "Deze pagina is een aandrijving, een motorkabel, een 24 V voeding en een PLC, getekend zoals een eerste ontwerp vaak is. Zet de klassekleuren aan."
 how = [
   "Press {key:view.command_palette}, type **EMC net classes** and choose {ui:cmd.view.emc_nets}.",
   "A panel opens on the right and every wire takes the colour of its class, with a small word on it.",
@@ -56,20 +55,18 @@ id = "read-colours"
 title = "Colour is never the only sign"
 title_nl = "Kleur is nooit het enige teken"
 text = """
-Each wire carries its class as a word as well, so the picture still reads in print and for anyone who cannot tell the colours apart. A word with a **?** means the program guessed: nothing in the drawing says what that wire carries.
-The panel counts the wires of each class.
+Each wire also carries its class as a word, so the picture reads in print and for anyone who cannot tell the colours apart. A word with a **?** means the program guessed: nothing in the drawing says what that wire carries.
 """
 text_nl = """
 Elke draad draagt zijn klasse ook als woord, zodat het beeld ook op papier leesbaar blijft en voor wie kleuren niet kan onderscheiden. Een woord met een **?** betekent dat het programma raadde: niets in de tekening zegt wat die draad voert.
-Het paneel telt de draden per klasse.
 """
 point = { ui = "emc.nets.motor" }
 
 [[step]]
 id = "keep-one"
-title = "Look at one class at a time"
-title_nl = "Bekijk één klasse tegelijk"
-text = "A busy page hides what you are looking for. Keep only the motor wires in colour."
+title = "Show one class at a time"
+title_nl = "Toon één klasse tegelijk"
+text = "A busy page hides what you look for. Keep only the motor wires in colour."
 text_nl = "Een drukke pagina verbergt wat je zoekt. Houd alleen de motordraden in kleur."
 how = [
   "Click {ui:emc.nets.motor} in the panel. The other classes step back.",
@@ -87,56 +84,46 @@ solve = [ { ui_click = "emc.nets.motor" } ]
 id = "pick-motor-wire"
 title = "Ask why a wire has its class"
 title_nl = "Vraag waarom een draad zijn klasse heeft"
-text = "Pick the wire from the drive output **U** to the terminal. The panel names its class and where the class came from: set by hand, read from the drawing, or guessed."
-text_nl = "Kies de draad van de aandrijfuitgang **U** naar de klem. Het paneel noemt zijn klasse en waar die vandaan komt: met de hand gezet, uit de tekening gelezen of geraden."
+text = "Click the wire that leaves the drive pin **U** and ends on terminal **X2:1**. A card opens in the panel and says what the class rests on: set by hand, read from the drawing, or guessed."
+text_nl = "Klik op de draad die de aandrijfpen **U** verlaat en eindigt op klem **X2:1**. In het paneel opent een kaart die zegt waarop de klasse rust: met de hand gezet, uit de tekening gelezen of geraden."
 how = [
-  "Click the wire that leaves the drive pin **U** and ends on terminal **X2:1**.",
-  "Read the card below the class list: the class, the reason and the cable the wire belongs to.",
+  "Click the pink wire just below the drive, between its label and terminal strip X2.",
+  "The card shows the class, the reason, and the cable the wire belongs to.",
 ]
 how_nl = [
-  "Klik op de draad die de aandrijfpen **U** verlaat en eindigt op klem **X2:1**.",
-  "Lees de kaart onder de klassenlijst: de klasse, de reden en de kabel waar de draad bij hoort.",
+  "Klik op de roze draad vlak onder de aandrijving, tussen zijn label en klemmenstrook X2.",
+  "De kaart toont de klasse, de reden en de kabel waar de draad bij hoort.",
 ]
 point = { at = { device = "-U1", pin = "U" } }
 expect = { opened = "emc.nets.set_control" }
 solve = [ { select = "-U1:U~-X2:1", pick = true } ]
 
 [[step]]
-id = "shield-core"
-title = "The cable has no shield"
-title_nl = "De kabel heeft geen scherm"
+id = "no-shield"
+title = "The card already knows a problem"
+title_nl = "De kaart kent al een probleem"
 text = """
-The wire belongs to the motor cable **-W2**: four cores and no shield. The EMC check wants a shield on a drive's output cable, and the card says so.
-Where the program can make the repair itself the card has a **Preview** button: it shows what the repair would clear on a copy of the project, and then **Apply** does it. Apply is one undo step.
+The wire belongs to cable **-W2** (the Inspector shows the long tag =A1+CAB-W2; the short part is the one used here): four cores and no shield. The card quotes rule **EMC-04** and offers a repair you can look at before it is made.
+The next lessons use it; here you only read it.
 """
 text_nl = """
-De draad hoort bij de motorkabel **-W2**: vier aders en geen scherm. De EMC-controle wil een scherm op de uitgangskabel van een aandrijving, en de kaart zegt dat.
-Waar het programma de reparatie zelf kan doen, heeft de kaart een knop **Preview**: die toont op een kopie van het project wat de reparatie oplost, en daarna doet **Apply** het. Apply is één undo-stap.
+De draad hoort bij kabel **-W2** (de Inspector toont de lange tag =A1+CAB-W2; het korte deel is wat hier wordt gebruikt): vier aders en geen scherm. De kaart noemt regel **EMC-04** en biedt een reparatie die je kunt bekijken voordat hij gemaakt wordt.
+De volgende lessen gebruiken dat; hier lees je het alleen.
 """
-how = [
-  "Click {ui:emc.nets.preview} on the card to see what the repair does. Nothing changes yet.",
-  "Then click {ui:emc.nets.apply} in the preview. The cable gets a shield core.",
-]
-how_nl = [
-  "Klik op {ui:emc.nets.preview} op de kaart om te zien wat de reparatie doet. Er verandert nog niets.",
-  "Klik dan op {ui:emc.nets.apply} in het voorbeeld. De kabel krijgt een schermader.",
-]
 point = { ui = "emc.nets.preview" }
-expect = { cable = { name = "-W2", cores_at_least = 5 } }
-solve = [ { select = "-U1:U~-X2:1", pick = true }, { ui_click = "emc.nets.preview" }, { ui_click = "emc.nets.apply" } ]
 
 [[step]]
 id = "set-class"
 title = "Set a class by hand"
 title_nl = "Zet een klasse met de hand"
-text = "The program reads classes from symbols, pin names and wire colours. When it guesses wrong, or cannot tell, you decide. Pick the wire that feeds the PLC from the 24 V supply and say it is control."
-text_nl = "Het programma leest klassen uit symbolen, pinnamen en draadkleuren. Als het fout raadt, of het niet kan zien, beslis jij. Kies de draad die de PLC vanuit de 24 V voeding voedt en zeg dat het sturing is."
+text = "The program reads classes from symbols, pin names and wire colours. When it guesses, or you know better, you decide. Click the wire that feeds the PLC **A1** from the supply **G1**, pin **L+**, and say it is control."
+text_nl = "Het programma leest klassen uit symbolen, pinnamen en draadkleuren. Als het raadt, of jij het beter weet, beslis jij. Klik op de draad die PLC **A1** voedt vanuit voeding **G1**, pen **L+**, en zeg dat het sturing is."
 how = [
-  "Click the wire from the supply **G1** pin **L+** to the PLC **A1** pin **L+**.",
+  "Click the short wire between the supply **G1** pin **L+** and the PLC **A1** pin **L+**.",
   "Under **Set the class** click {ui:emc.nets.set_control}.",
 ]
 how_nl = [
-  "Klik op de draad van voeding **G1** pen **L+** naar PLC **A1** pen **L+**.",
+  "Klik op de korte draad tussen voeding **G1** pen **L+** en PLC **A1** pen **L+**.",
   "Klik onder **Set the class** op {ui:emc.nets.set_control}.",
 ]
 point = { at = { device = "-G1", pin = "L+" } }
@@ -159,19 +146,6 @@ expect = { command = "edit.undo" }
 solve = [ { command = "edit.undo" } ]
 
 [[step]]
-id = "honest"
-title = "What this is, and is not"
-title_nl = "Wat dit is, en wat niet"
-text = """
-The classes feed **Check > EMC check**, which compares the wires and parts of the drawing with a set of rules. It is a design aid built on a model, never a test result: it does not say a machine passes or complies.
-A class you set by hand is used by the check, so setting it right matters more than the colour.
-"""
-text_nl = """
-De klassen voeden **Check > EMC check**, die de draden en onderdelen van de tekening vergelijkt met een reeks regels. Het is een ontwerphulp op basis van een model, nooit een testresultaat: het zegt niet dat een machine slaagt of voldoet.
-Een klasse die je met de hand zet wordt door de controle gebruikt, dus goed zetten telt zwaarder dan de kleur.
-"""
-
-[[step]]
 id = "close"
 title = "Close the panel"
 title_nl = "Sluit het paneel"
@@ -186,3 +160,16 @@ how_nl = [
 point = { ui = "emc.nets.close" }
 expect = { clicked = "emc.nets.close" }
 solve = [ { ui_click = "emc.nets.close" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can colour a page by class, read why a wire has its class and set a class yourself. The classes feed {ui:cmd.check.emc}, which compares wires and parts with a set of rules.
+That check is a design aid built on a model, never a test result: it does not say a machine passes or complies. The next lesson reads its findings.
+"""
+text_nl = """
+Je kunt een pagina naar klasse kleuren, lezen waarom een draad zijn klasse heeft en zelf een klasse zetten. De klassen voeden {ui:cmd.check.emc}, die draden en onderdelen met een reeks regels vergelijkt.
+Die controle is een ontwerphulp op basis van een model, nooit een testresultaat: ze zegt niet dat een machine slaagt of voldoet. De volgende les leest de bevindingen.
+"""

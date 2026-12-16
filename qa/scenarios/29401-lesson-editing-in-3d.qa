@@ -1,0 +1,145 @@
+@title Lesson walk by real input: Edit in 3D, follow a wire through the ducts (editing-in-3d)
+@area Learn
+key ctrl+k
+wait 4
+text "Edit in 3D, follow a wire through the ducts"
+wait 6
+key Enter
+wait 40
+note step 1 same-project
+expect "The 3D view edits the real project"
+shot 01-same-project-card
+wait 12
+shot 01-same-project-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the 3D view"
+shot 02-open-card
+key ctrl+6
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 measure
+expect "Measure before you move"
+shot 03-measure-card
+key ctrl+k
+wait 4
+text "Measure distances in 3D"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-measure-after
+check_layout
+note step 4 move
+expect "Drag, turn, remove"
+key Escape
+key Escape
+wait 3
+key ctrl+k
+wait 3
+text "move"
+wait 4
+key Enter
+wait 4
+shot predrag
+drag_device3d -U1 25 0
+wait 10
+shot dragged
+expect_shots_differ predrag dragged 0.05
+key ctrl+z
+wait 6
+shot 04-move-card
+wait 12
+shot 04-move-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 typed
+expect "Type exact values"
+shot 05-typed-card
+wait 12
+shot 05-typed-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 align
+expect "Align and spread"
+click_device3d -U1
+click_device3d -U2 shift
+wait 4
+key ctrl+k
+wait 4
+text "align"
+wait 6
+shot palette
+key Enter
+wait 8
+shot aligned
+shot 06-align-card
+wait 12
+shot 06-align-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 duplicate
+expect "Duplicate in the nearest free slot"
+shot 07-duplicate-card
+wait 12
+shot 07-duplicate-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 runs
+expect "Show the wire runs"
+shot 08-runs-card
+key ctrl+k
+wait 4
+text "Show cable and wire runs in 3D: routed path, length, duct fill"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 08-runs-after
+check_layout
+note step 9 one-number
+expect "One length everywhere"
+shot 09-one-number-card
+wait 12
+shot 09-one-number-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 fill
+expect "An over-full duct is visible from across the panel"
+shot 10-fill-card
+wait 12
+shot 10-fill-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 section
+expect "Cut the view open"
+shot 11-section-card
+key ctrl+k
+wait 4
+text "Cut the 3D view with a section plane"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 11-section-after
+check_layout
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

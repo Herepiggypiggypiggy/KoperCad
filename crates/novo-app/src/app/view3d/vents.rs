@@ -83,14 +83,17 @@ pub(in crate::app) fn proposal(
                         sg.button(specs.len(), companion.is_some())
                     )
                 };
-                if ui
-                    .button(label)
-                    .on_hover_text(
-                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
-                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
-                    )
-                    .clicked()
-                {
+                let add = ui.button(label).on_hover_text(
+                    "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
+                     shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
+                );
+                crate::app::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "heat.selection.add",
+                    "Add the proposed fan button",
+                    &add,
+                );
+                if add.clicked() {
                     for spec in specs.into_iter().chain(companion) {
                         settings.add(spec);
                     }

@@ -98,6 +98,7 @@ path = "tin-203"
 
 [[programme.course]]
 code = "TIN-204"
+path = "tin-204"
 lane = 1
 title = "3D and review"
 title_nl = "3D en controle"
@@ -126,11 +127,13 @@ title_nl = "Vermogen en beveiliging I"
 
 [[programme.course]]
 code = "TIN-209"
+path = "tin-209"
 title = "Heat I"
 title_nl = "Warmte I"
 
 [[programme.course]]
 code = "TIN-210"
+path = "tin-210"
 title = "EMC I"
 title_nl = "EMC I"
 

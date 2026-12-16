@@ -140,6 +140,30 @@ summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentier
 lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]
 
 [[path]]
+id = "tin-210"
+title = "EMC I"
+title_nl = "EMC I"
+summary = "Net classes, the EMC check, a previewed shield repair and the EMC picture of a mounting plate."
+summary_nl = "Netklassen, de EMC-controle, een bekeken schermreparatie en het EMC-beeld van een montageplaat."
+lessons = ["emc-net-classes", "emc-check", "emc-fix-it", "emc-on-the-plate"]
+
+[[path]]
+id = "tin-209"
+title = "Heat I"
+title_nl = "Warmte I"
+summary = "Read the heat verdict, add a fan and a grille, and let the model advise on cooling."
+summary_nl = "Lees het warmteoordeel, voeg een ventilator en rooster toe en laat het model over koeling adviseren."
+lessons = ["heat-and-sizing", "cooling-selection", "cooling-advice", "cooling-what-if", "cooler-layout"]
+
+[[path]]
+id = "tin-204"
+title = "3D and review"
+title_nl = "3D en controle"
+summary = "Walk the cabinet in 3D, edit and measure there, read the build order and check a simulation."
+summary_nl = "Loop door de kast in 3D, bewerk en meet daar, lees de bouwvolgorde en controleer een simulatie."
+lessons = ["view-3d", "editing-in-3d", "build-order-3d", "simulate-3d"]
+
+[[path]]
 id = "alu-capstone"
 title = "Aluminium: capstone and self-checks"
 title_nl = "Aluminium: eindopdracht en zelftoetsen"

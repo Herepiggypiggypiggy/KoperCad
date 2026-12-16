@@ -65,9 +65,7 @@
 19041b-drill-spec-b-1920.qa 19041bb-drill-spec-b-1920.qa
 19041c-drill-narrow-1920.qa 19041cb-drill-narrow-1920.qa
 1923-docked-rename-terminals.qa 21048-docked-rename-terminals.qa
-200-learn-emc-net-classes.qa 21049-learn-emc-net-classes.qa
 200-reports-list-counts.qa 21050-reports-list-counts.qa
-201-learn-emc-on-the-plate.qa 21051-learn-emc-on-the-plate.qa
 202-learn-build-order-3d.qa 21052-learn-build-order-3d.qa
 21-learn-challenge.qa 21053-learn-challenge.qa
 21-learning-suite.qa 21054-learning-suite.qa
