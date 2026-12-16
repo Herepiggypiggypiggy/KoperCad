@@ -1,0 +1,16 @@
+@title Safety functions window: a derived SFF on the IEC 62061 route is labelled an assumption
+@area Calculations
+# Guard for PR 2930: the block says the SFF is an assumption (62061 asks for an analysis); fails on main, which printed no such line.
+open_starter_example
+wait 20
+key ctrl+k
+text safety functions
+wait 5
+key Return
+wait 10
+expect "Export one sheet per function (PDF)"
+click_text "IEC 62061"
+wait 8
+expect "is an assumption"
+shot sff-assumption
+check_layout
