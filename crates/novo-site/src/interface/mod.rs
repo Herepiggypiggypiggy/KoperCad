@@ -3,6 +3,7 @@
 pub mod descriptor;
 pub mod ids;
 pub mod port;
+pub mod validate;
 
 pub use descriptor::{
     AttachKind, AttachPoint, DocsHooks, Domain, Identity, ModuleDescriptor, Physical,
@@ -10,3 +11,4 @@ pub use descriptor::{
 };
 pub use ids::{ModuleId, PortId, valid_id};
 pub use port::*;
+pub use validate::{LoadError, Severity, ValidationIssue};
