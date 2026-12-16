@@ -164,6 +164,14 @@ summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentier
 lessons = ["alu-321-plate-to-kwh", "alu-321-load-profile", "alu-321-drive-savings", "alu-321-power-factor", "alu-321-standby", "alu-321-metering"]
 
 [[path]]
+id = "alu-capstone"
+title = "Aluminium: capstone and self-checks"
+title_nl = "Aluminium: eindopdracht en zelftoetsen"
+summary = "Graded by the engine on your own project: a hoist self-check, a fault-finding self-check and the capstone that takes a conveyor line to handover."
+summary_nl = "Door de engine beoordeeld op je eigen project: een zelftoets met de lier, een zelftoets storingzoeken en de eindopdracht die een transportlijn tot overdracht brengt."
+lessons = ["alu-selfcheck-hoist", "alu-selfcheck-faults", "alu-capstone"]
+
+[[path]]
 id = "kop-401"
 title = "KOP-401 Design review"
 title_nl = "KOP-401 Ontwerpreview"
