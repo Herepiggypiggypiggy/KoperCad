@@ -335,6 +335,7 @@ path = "kop-401"
 code = "KOP-402"
 title = "Fault forensics"
 title_nl = "Storingsonderzoek"
+path = "kop-402"
 
 [[programme.course]]
 code = "KOP-403"

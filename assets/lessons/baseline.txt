@@ -91,6 +91,10 @@ kop401-names-layout-heat ready done done partial partial done missing done done 
 kop401-numbers-safety-emc ready done done partial partial done missing done done n/a
 kop401-review-capstone ready done partial partial done done missing done done n/a
 kop401-review-method ready done done partial partial done missing done done n/a
+kop402-intermittent-and-welded ready done done done done done n/a done done n/a
+kop402-symptoms-to-tree ready done done done done done n/a done done n/a
+kop402-test-a-branch-in-sim ready done done done done done missing done done n/a
+kop402-what-would-change-the-conclusion ready done done done done done n/a done done n/a
 kop404-cables-between-locations early done done partial done done missing done partial done
 kop404-decompose-into-cabinets early done done done done done missing done partial n/a
 kop404-defend-the-split early done done partial done done missing done partial done

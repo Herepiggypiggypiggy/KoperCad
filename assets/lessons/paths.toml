@@ -156,6 +156,14 @@ summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsa
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
 
 [[path]]
+id = "kop-402"
+title = "KOP-402 Fault forensics"
+title_nl = "KOP-402 Storingsonderzoek"
+summary = "Go from symptoms to a fault tree, test each branch in the simulator, tell a welded contact from a stuck one, and say what evidence would change your conclusion."
+summary_nl = "Ga van verschijnselen naar een foutenboom, toets elke tak in de simulator, onderscheid een vastgelast van een vastzittend contact en zeg welk bewijs je conclusie zou veranderen."
+lessons = ["kop402-symptoms-to-tree", "kop402-test-a-branch-in-sim", "kop402-intermittent-and-welded", "kop402-what-would-change-the-conclusion"]
+
+[[path]]
 id = "tin-215"
 title = "TIN-215 Installation I"
 title_nl = "TIN-215 Installatie I"

@@ -1,0 +1,260 @@
+# KOP-402 lesson 5 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37).
+# Fault planted on "call": coil open at -K1. In the simulator an open coil, a conductor broken at -K1:A1 and a tripped
+# overload relay -F2 leave exactly the same lit pins; a stuck-open stop button does not (claims_kop402_tests). The
+# separating tests (trip indicator, coil resistance) are bench practice outside the model and the lesson says so.
+format = 1
+id = "kop402-what-would-change-the-conclusion"
+version = 1
+status = "ready"
+title = "What would change the conclusion"
+title_nl = "Wat de conclusie zou veranderen"
+summary = "Say what the picture proves and what it leaves open, name the observation that would separate the remaining causes, and write a conclusion that claims no more than that."
+summary_nl = "Zeg wat het beeld bewijst en wat het openlaat, noem de waarneming die de overgebleven oorzaken zou scheiden en schrijf een conclusie die niet meer beweert dan dat."
+track = "koper"
+order = 50
+level = "advanced"
+minutes = 18
+topics = ["fault-finding", "forensics", "conclusions", "koper"]
+needs = ["live-view"]
+next = []
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+A good diagnosis states what the evidence proves and what it leaves open. Switch the live view on and collect the evidence first.
+"""
+text_nl = """
+Een goede diagnose zegt wat het bewijs aantoont en wat het openlaat. Zet de live-weergave aan en verzamel eerst het bewijs.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is also in the Simulate menu.",
+]
+hints_nl = [
+  "De live-weergave staat ook in het menu Simulate.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "call"
+title = "The call"
+title_nl = "De melding"
+text = """
+A pump starter does nothing when start is pressed. One fault sits in the circuit and nobody tells you where.
+"""
+text_nl = """
+Een pompstarter doet niets als start wordt ingedrukt. In het schema zit een fout en niemand zegt waar.
+"""
+plant = [ { defect = "coil_open", device = "-K1" } ]
+
+[[step]]
+id = "hold"
+title = "Collect the evidence"
+title_nl = "Verzamel het bewijs"
+text = """
+Press and hold start (**-S1**) and look at which wires are lit between the stop button, the start button, the overload relay and the coil **-K1**.
+"""
+text_nl = """
+Houd start (**-S1**) ingedrukt en kijk welke draden verlicht zijn tussen de stopknop, de startknop, het overstroomrelais en de spoel **-K1**.
+"""
+how = [
+  "Press and hold Hold to press next to -S1 on the Live card.",
+]
+how_nl = [
+  "Houd Hold to press naast -S1 op de Live-kaart ingedrukt.",
+]
+hints = [
+  "Start only reacts while it is held down.",
+]
+hints_nl = [
+  "Start reageert alleen zolang je hem ingedrukt houdt.",
+]
+expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "excluded"
+title = "What does the picture exclude?"
+title_nl = "Wat sluit het beeld uit?"
+text = """
+Voltage reaches the start button and does not get further. Which of these causes can the picture rule out?
+"""
+text_nl = """
+Er komt spanning bij de startknop en verder niet. Welke van deze oorzaken sluit het beeld uit?
+"""
+how = ["Pick the cause the picture rules out."]
+how_nl = ["Kies de oorzaak die het beeld uitsluit."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The stop button is open",
+  "The coil winding is open",
+  "A terminal is loose at the coil",
+  "The overload relay has tripped",
+]
+options_nl = [
+  "De stopknop is open",
+  "De spoelwikkeling is onderbroken",
+  "Een klem zit los bij de spoel",
+  "Het overstroomrelais is uitgeschakeld",
+]
+answer = 0
+why = "With the stop button open the start button would not have voltage either, and it has. The other three causes all sit after the start button and look the same in the picture."
+why_nl = "Met een open stopknop zou de startknop ook geen spanning hebben en die heeft hij wel. De andere drie oorzaken zitten na de startknop en zien er in het beeld hetzelfde uit."
+
+[[step]]
+id = "same"
+title = "What would separate the relay?"
+title_nl = "Wat scheidt het relais af?"
+text = """
+Three causes give the same picture here: the coil, a loose terminal at the coil, and a tripped overload relay. Which observation, taken at the cabinet, separates the relay from the other two?
+"""
+text_nl = """
+Drie oorzaken geven hier hetzelfde beeld: de spoel, een losse klem bij de spoel en een uitgeschakeld overstroomrelais. Welke waarneming in de kast scheidt het relais van de andere twee?
+"""
+how = ["Pick the observation that separates the relay."]
+how_nl = ["Kies de waarneming die het relais afscheidt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The position of the relay's trip indicator and reset button",
+  "Press start again, harder",
+  "Switch the live view off and on",
+]
+options_nl = [
+  "De stand van de uitschakelindicator en de resetknop van het relais",
+  "Start nog eens indrukken, harder",
+  "De live-weergave uit- en aanzetten",
+]
+answer = 0
+why = "The simulator shows a tripped relay as open contacts and nothing more. At the cabinet the relay itself tells you, and that takes seconds. The other two options give no new information."
+why_nl = "De simulator toont een uitgeschakeld relais als open contacten en niet meer. In de kast vertelt het relais zelf het, en dat kost seconden. De andere twee opties geven geen nieuwe informatie."
+
+[[step]]
+id = "coil-test"
+title = "What would separate the coil?"
+title_nl = "Wat scheidt de spoel af?"
+text = """
+Now the coil against a loose terminal at the coil. KoperCAD has no resistance meter, so this is a bench test, switched off. Which test separates the two?
+"""
+text_nl = """
+Nu de spoel tegenover een losse klem bij de spoel. KoperCAD heeft geen weerstandsmeter, dus dit is een proef aan de werkbank, spanningsloos. Welke proef scheidt de twee?
+"""
+how = ["Pick the test that separates the coil from the terminal."]
+how_nl = ["Kies de proef die de spoel van de klem scheidt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Look at the drawing again",
+  "Measure resistance across the coil terminals, then tighten the terminal and measure again",
+  "Press start for longer",
+]
+options_nl = [
+  "Nog eens naar de tekening kijken",
+  "Weerstand meten over de spoelklemmen, de klem vastdraaien en opnieuw meten",
+  "Start langer indrukken",
+]
+answer = 1
+why = "An open winding reads open however well the terminals are tightened. A loose terminal reads open only until it is tight. The reading before and after the tightening tells them apart, and nothing in the drawing can."
+why_nl = "Een onderbroken wikkeling leest open hoe goed de klemmen ook zijn vastgedraaid. Een losse klem leest alleen open tot hij vast zit. De meting voor en na het vastdraaien onderscheidt ze en niets in de tekening kan dat."
+
+[[step]]
+id = "conclusion"
+title = "Write only what you can support"
+title_nl = "Schrijf alleen wat je kunt onderbouwen"
+text = """
+Which conclusion does the evidence you have support, before any of those two tests is done?
+"""
+text_nl = """
+Welke conclusie ondersteunt het bewijs dat je hebt, voordat een van die twee proeven is gedaan?
+"""
+how = ["Pick the conclusion that claims no more than the evidence shows."]
+how_nl = ["Kies de conclusie die niet meer beweert dan het bewijs laat zien."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The coil -K1 is open",
+  "The path is open at or just before the coil; coil, terminal and relay are not yet told apart",
+  "The overload relay has tripped",
+]
+options_nl = [
+  "De spoel -K1 is onderbroken",
+  "Het pad is onderbroken bij of vlak voor de spoel; spoel, klem en relais zijn nog niet gescheiden",
+  "Het overstroomrelais is uitgeschakeld",
+]
+answer = 1
+why = "A conclusion that names one cause goes beyond the picture, which three causes share. The honest conclusion says where the path is open, lists what is still undecided and names the tests that decide it."
+why_nl = "Een conclusie die een oorzaak noemt gaat verder dan het beeld, dat drie oorzaken delen. De eerlijke conclusie zegt waar het pad onderbroken is, noemt wat nog openstaat en geeft de proeven die het beslissen."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault by picking the device that holds it on the Defects card. The card names what it was once it is repaired. On site you would have found out by testing, not by being told.
+"""
+text_nl = """
+**Doel:** herstel de fout door op de Defects-kaart het apparaat te kiezen dat hem draagt. De kaart noemt wat het was zodra hij hersteld is. Op locatie zou je het met proeven hebben ontdekt en niet doordat het je verteld wordt.
+"""
+how = [
+  "Press {key:view.command_palette}, type defects and press Enter.",
+  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
+  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
+]
+hints = [
+  "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
+]
+hints_nl = [
+  "In een klein venster kan de knop Repair buiten beeld staan. Laat de Defects-kaart eerst zweven: druk op de zweefknop in zijn titelbalk.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** press and hold start once more, then let go. The coil pulls in and stays in.
+"""
+text_nl = """
+**Doel:** houd start nog eens ingedrukt en laat los. De spoel trekt aan en blijft aan.
+"""
+how = ["Press and hold Hold to press next to -S1 on the Live card, then let go."]
+how_nl = ["Houd Hold to press naast -S1 op de Live-kaart ingedrukt en laat dan los."]
+hints = ["Start only reacts while it is held down."]
+hints_nl = ["Start reageert alleen zolang je hem ingedrukt houdt."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = """
+Four lines: the evidence, what it excludes, what it leaves open and the test that decides, and the repair with its proof. A conclusion is as strong as the weakest line, so write the open line down.
+"""
+text_nl = """
+Vier regels: het bewijs, wat het uitsluit, wat het openlaat en de proef die beslist, en het herstel met zijn bewijs. Een conclusie is zo sterk als de zwakste regel, dus schrijf de open regel op.
+"""
