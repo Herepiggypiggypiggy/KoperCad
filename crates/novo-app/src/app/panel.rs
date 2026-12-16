@@ -932,6 +932,16 @@ fn dialog_window<'a>(
     if reserved_bottom_right(ctx) > 0.0 {
         screen.max.x = (full.max.x - CORNER_CARD_WIDTH - MARGIN).max(full.min.x + DIALOG_MIN_WIDTH);
     }
+    // Docked panes along the right (a lesson's Learn card among them) are a strip of the
+    // window: a dialog opens beside it, not over it (Assembly at 1366 and Parts at 1920
+    // covered the docked card and its Next button).
+    if let Some(strip) = super::panel_dock::right_strip_left(ctx) {
+        screen.max.x = screen
+            .max
+            .x
+            .min(strip - MARGIN)
+            .max(screen.min.x + DIALOG_MIN_WIDTH);
+    }
     // While the outline flyout (Pages, Issues) is open the dialog is kept
     // beside it, so the flyout does not cut off the dialog's left edge.
     screen.min.x = (screen.min.x + reserved_left(ctx) + reserved_dock(ctx))
