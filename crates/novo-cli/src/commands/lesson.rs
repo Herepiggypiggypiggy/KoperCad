@@ -304,13 +304,12 @@ fn base_project(
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
         ProjectRef::Gallery(id) => from_spec(id),
-        // The app opens a blank lesson on one page named "1" (`new_document`).
+        // The app opens a blank lesson on one empty page named "1".
         ProjectRef::Blank => {
-            let mut project = Project::new("");
-            project
-                .transact("New project", |tx| tx.add_page("1"))
-                .map_err(|e| e.to_string())?;
-            Ok(project)
+            let mut doc = Document::new(Project::new(""));
+            doc.transact("blank page", |tx| tx.add_page("1"))
+                .map_err(|e| format!("{e:?}"))?;
+            Ok(doc.project().clone())
         }
         ProjectRef::File(path) => {
             let text = files
