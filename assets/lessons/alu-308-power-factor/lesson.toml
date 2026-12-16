@@ -1,0 +1,264 @@
+# ALU-308 Power quality and supply: power factor correction and detuning.
+# Teaching knowledge: handoff/research/advanced-power-circuits-knowledge.md section 7 (capacitor bank current, long-time
+# setting by bank type, resonance order, detuned reactors, motors). Numbers are worked from formulas in claims_alu308c_tests.rs.
+# GAP (status draft): the app has no capacitor bank model, no kvar balance and no resonance check yet (research build lane E).
+# What exists today: the motor's typical power factor in Calculations and the single line (novo_checks::calc::starter::typical_cos_phi).
+# Everything that can be taught without a bank model is a real step (select, predict); the app step waits for lane E.
+
+format = 1
+id = "alu-308-power-factor"
+version = 1
+status = "draft"
+title = "Power factor correction and detuning"
+title_nl = "Blindstroomcompensatie en verstemming"
+summary = "Size a capacitor bank's current and breaker, find where it resonates with the supply, choose the detuning reactor and know which motors never get a capacitor."
+summary_nl = "Bepaal stroom en automaat van een condensatorbank, vind waar hij met de voeding resoneert, kies de verstemmingsspoel en weet welke motoren nooit een condensator krijgen."
+track = "machines"
+order = 410
+level = "advanced"
+minutes = 27
+topics = ["power-quality", "power-factor", "capacitors"]
+needs = ["alu-308-harmonics"]
+next = ["alu-308-earthing-systems"]
+project = "@example:motor-control-centre"
+page = "2"
+
+[[step]]
+id = "intro"
+title = "Why a plant corrects its power factor"
+title_nl = "Waarom een installatie haar arbeidsfactor corrigeert"
+text = """
+A motor draws reactive current that does no work but loads cables and transformer. A capacitor bank supplies it locally. The bank is a source of trouble too: it can resonate with the supply and with the drives' harmonics. Every number here is worked from a formula; the bank itself is not modelled in KoperCAD yet.
+"""
+text_nl = """
+Een motor neemt blindstroom die geen arbeid levert maar kabels en transformator belast. Een condensatorbank levert die ter plaatse. De bank kan ook problemen geven: hij kan resoneren met het net en met de harmonischen van de aandrijvingen. Elk getal hier is uit een formule berekend; de bank zelf is nog niet in KoperCAD gemodelleerd.
+"""
+point = { area = { page = "2", x = 30, y = 140, w = 80, h = 70 } }
+
+[[step]]
+id = "find-motor"
+title = "Select the feed pump motor"
+title_nl = "Selecteer de voedpompmotor"
+text = """
+This 4 kW motor is the load. When its plate gives no power factor, KoperCAD plans with a typical one for its size, 0.80 for 4 kW: an estimate, so read your plate.
+"""
+text_nl = """
+Deze motor van 4 kW is de belasting. Geeft het typeplaatje geen arbeidsfactor, dan rekent KoperCAD met een typische voor de grootte, 0,80 bij 4 kW: een schatting, dus lees je typeplaatje.
+"""
+how = [
+  "Click the motor symbol **-M1** at the bottom of the page; it shows as selected.",
+]
+how_nl = [
+  "Klik op het motorsymbool **-M1** onderaan de pagina; het wordt geselecteerd.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "guess-current"
+title = "Predict: the bank's current"
+title_nl = "Voorspel: de stroom van de bank"
+text = """
+A bank of 50 kvar sits on a 400 V supply. The current it draws is its reactive power divided by the square root of three times the voltage. How many amperes?
+"""
+text_nl = """
+Een bank van 50 kvar hangt aan een voeding van 400 V. De stroom die hij trekt is zijn blindvermogen gedeeld door wortel drie maal de spanning. Hoeveel ampère?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["About 36 A", "About 72 A", "About 125 A", "About 216 A"]
+options_nl = ["Ongeveer 36 A", "Ongeveer 72 A", "Ongeveer 125 A", "Ongeveer 216 A"]
+answer = 1
+why = "50 000 var divided by (1.732 times 400 V) is 72 A. Series parts of the bank (switch, fuse, cable) must carry more than that: the margin comes from the bank maker, not from a number in this lesson."
+why_nl = "50 000 var gedeeld door (1,732 maal 400 V) is 72 A. De serie-onderdelen van de bank (schakelaar, smeltveiligheid, kabel) moeten meer aankunnen: de marge komt van de bankfabrikant, niet uit een getal in deze les."
+
+[[step]]
+id = "guess-setting"
+title = "Predict: the breaker's long-time setting"
+title_nl = "Voorspel: de lange-tijdinstelling van de automaat"
+text = """
+The bank draws 72 A at its nominal rating. Its breaker must not trip on the current the bank is allowed to carry in practice. Where does the long-time setting sit?
+"""
+text_nl = """
+De bank neemt op zijn nominale waarde 72 A op. Zijn automaat mag niet uitschakelen op de stroom die de bank in de praktijk mag voeren. Waar ligt de lange-tijdinstelling?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["At exactly 72 A", "Above 72 A, by the factor the bank maker's data gives", "Far below 72 A, to protect the capacitors"]
+options_nl = ["Precies op 72 A", "Boven 72 A, met de factor uit de gegevens van de bankfabrikant", "Ver onder 72 A, om de condensatoren te beschermen"]
+answer = 1
+why = "Capacitor currents run above nominal because of tolerance and harmonics, and the switching surge is far above it, so a setting on 72 A trips in normal use. The margin depends on the bank type, with or without a detuning reactor. KoperCAD holds no copy of the capacitor standard, so no factor is quoted here: take it from the bank maker."
+why_nl = "Condensatorstromen liggen boven de nominale waarde door tolerantie en harmonischen, en de inschakelstoot ligt er ver boven, dus een instelling op 72 A schakelt bij normaal gebruik uit. De marge hangt af van het banktype, met of zonder verstemmingsspoel. KoperCAD heeft geen exemplaar van de condensatornorm, dus er staat hier geen factor: neem hem van de bankfabrikant."
+
+[[step]]
+id = "guess-resonance"
+title = "Predict: where the bank resonates"
+title_nl = "Voorspel: waar de bank resoneert"
+text = """
+The supply at the bank has a short-circuit power of 10 MVA. The bank is 350 kvar. Its natural resonance sits at the order square root of (short-circuit power divided by bank power). Which order?
+"""
+text_nl = """
+De voeding bij de bank heeft een kortsluitvermogen van 10 MVA. De bank is 350 kvar. De natuurlijke resonantie ligt op de orde wortel uit (kortsluitvermogen gedeeld door bankvermogen). Welke orde?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["About 2.7", "About 3.8", "About 5.35", "About 11"]
+options_nl = ["Ongeveer 2,7", "Ongeveer 3,8", "Ongeveer 5,35", "Ongeveer 11"]
+answer = 2
+why = "10 000 kVA divided by 350 kvar is 28.6, and its square root is 5.35: 267 Hz on a 50 Hz supply. The 5th harmonic of a plain drive is at 250 Hz, so this bank would amplify it. Resonance risk is greatest when 20 to 50 % of the supply is non-linear load."
+why_nl = "10 000 kVA gedeeld door 350 kvar is 28,6 en de wortel daarvan is 5,35: 267 Hz bij een voeding van 50 Hz. De 5e harmonische van een gewone aandrijving ligt op 250 Hz, dus deze bank zou haar versterken. Het resonantierisico is het grootst als 20 tot 50 % van de voeding niet-lineaire belasting is."
+
+[[step]]
+id = "guess-reactor"
+title = "Predict: the detuning reactor"
+title_nl = "Voorspel: de verstemmingsspoel"
+text = """
+A reactor of 7 % in series with each capacitor moves the bank's own resonance below the lowest harmonic. The bank then tunes to the order one divided by the square root of 0.07. Which order?
+"""
+text_nl = """
+Een spoel van 7 % in serie met elke condensator verplaatst de eigen resonantie van de bank onder de laagste harmonische. De bank stemt dan af op de orde één gedeeld door de wortel uit 0,07. Welke orde?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["About 2.7", "About 3.8", "About 4.2", "About 5.0"]
+options_nl = ["Ongeveer 2,7", "Ongeveer 3,8", "Ongeveer 4,2", "Ongeveer 5,0"]
+answer = 1
+why = "1 divided by the square root of 0.07 is 3.78, about 190 Hz on 50 Hz. A 5.7 % reactor tunes to 4.2, a 14 % reactor to 2.7. Tune below the lowest harmonic that is present: with a strong 3rd harmonic take the 14 % reactor."
+why_nl = "1 gedeeld door de wortel uit 0,07 is 3,78, ongeveer 190 Hz bij 50 Hz. Een spoel van 5,7 % stemt af op 4,2, een spoel van 14 % op 2,7. Stem af onder de laagste harmonische die aanwezig is: bij een sterke 3e harmonische neem je de spoel van 14 %."
+
+[[step]]
+id = "guess-bank"
+title = "Predict: which bank for a drive-heavy plant"
+title_nl = "Voorspel: welke bank voor een installatie met veel aandrijvingen"
+text = """
+Drives are a large share of the supply transformer's rating, and the bank is 350 kvar on a 10 MVA supply. What do you do before you buy a plain capacitor bank?
+"""
+text_nl = """
+Aandrijvingen zijn een groot deel van het vermogen van de voedingstransformator en de bank is 350 kvar op een voeding van 10 MVA. Wat doe je voordat je een gewone condensatorbank koopt?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Buy it: capacitors only help", "Choose a bank with a detuning reactor, or a filter, from a harmonic measurement or the supplier's study", "Add more capacitors until the resonance goes away"]
+options_nl = ["Koop hem: condensatoren helpen altijd", "Kies een bank met verstemmingsspoel, of een filter, op basis van een harmonische meting of de studie van de leverancier", "Voeg meer condensatoren toe tot de resonantie weg is"]
+answer = 1
+why = "A large share of non-linear load makes a plain bank likely to resonate with the drives, as the last step showed. The way out is a detuning reactor or a harmonic filter, sized from a measurement or a supplier's study. Selection tables in guides give thresholds, but KoperCAD holds none as a norm, so none is quoted."
+why_nl = "Een groot aandeel niet-lineaire belasting maakt dat een gewone bank waarschijnlijk met de aandrijvingen in resonantie komt, zoals de vorige stap liet zien. De uitweg is een verstemmingsspoel of een harmonisch filter, bepaald met een meting of een studie van de leverancier. Keuzetabellen in gidsen geven drempels, maar KoperCAD heeft er geen als norm, dus er staat er geen."
+
+[[step]]
+id = "guess-motor"
+title = "Predict: the overload relay"
+title_nl = "Voorspel: het motorrelais"
+text = """
+You fit a capacitor at the terminals of a 4-pole motor. The current in the line before the capacitor drops. The overload relay sits in that line. What do you do with its setting?
+"""
+text_nl = """
+Je monteert een condensator op de klemmen van een 4-polige motor. De stroom in de leiding vóór de condensator daalt. Het motorrelais zit in die leiding. Wat doe je met de instelling?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Leave it, the motor is the same", "Raise it, the capacitor adds load", "Lower it by the ratio of the power factors, cos before over cos after"]
+options_nl = ["Laten staan, de motor is dezelfde", "Verhogen, de condensator voegt belasting toe", "Verlagen met de verhouding van de arbeidsfactoren, cos voor gedeeld door cos na, ongeveer 0,91 bij 1500 omw/min"]
+answer = 2
+why = "The relay sees only the line current, which fell. Left at the old value it would let the motor run hot. Set it to the motor's own current times the factor. A bank at the motor terminals is also limited so it cannot self-excite when the supply drops."
+why_nl = "Het relais ziet alleen de leidingstroom, die daalde. Op de oude waarde laat het de motor te heet worden. Stel het in op de eigen stroom van de motor maal de factor. Een bank op de motorklemmen is ook begrensd, zodat hij niet zelf kan exciteren als de voeding wegvalt."
+
+[[step]]
+id = "guess-no"
+title = "Predict: a motor that gets no capacitor"
+title_nl = "Voorspel: een motor die geen condensator krijgt"
+text = """
+Which motor must not have its own capacitor at the terminals?
+"""
+text_nl = """
+Welke motor mag geen eigen condensator op de klemmen krijgen?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["A pump that runs for hours", "A motor that is reversed by plugging or stepped in short bursts", "A fan on a soft starter bypass"]
+options_nl = ["Een pomp die uren draait", "Een motor die wordt omgekeerd door tegenstroomremmen of in korte stoten wordt gestapt", "Een ventilator op een softstarter-bypass"]
+answer = 1
+why = "When the motor is reversed or stepped, the capacitor still holds charge and drives a high current back through the contactor and the motor. Such motors are corrected at the main bus with a bank that switches in stages after a discharge delay."
+why_nl = "Als de motor wordt omgekeerd of gestapt, heeft de condensator nog lading en drijft een hoge stroom terug door de contactor en de motor. Zulke motoren corrigeer je op de hoofdrail met een bank die in stappen schakelt na een ontlaadtijd."
+
+[[step]]
+id = "bank-check"
+title = "Check the bank in KoperCAD"
+title_nl = "Controleer de bank in KoperCAD"
+text = """
+Planned: you place a capacitor bank on the main bus, KoperCAD works out its current, the breaker setting by bank type, the resonance order against the supply and the harmonics from the drives, and flags a bank that resonates near the 5th or 7th. This step turns on when that check exists.
+"""
+text_nl = """
+Gepland: je plaatst een condensatorbank op de hoofdrail, KoperCAD rekent zijn stroom, de automaatinstelling per banktype, de resonantieorde tegen de voeding en de harmonischen van de aandrijvingen uit, en markeert een bank die dicht bij de 5e of 7e resoneert. Deze stap gaat aan zodra die controle bestaat.
+"""
+# GAP (research build lane E, harmonics and PFC): needs a capacitor bank record (kvar, voltage, reactor percent, stages), the
+# natural resonance order sqrt(Ssc/Q) flagged near orders 5 and 7 per stage, the breaker factors by bank type, the motor-terminal limit
+# 0.9 x I0 x Un x sqrt(3). Until it exists this is a reading step.
+manual = "GAP: waits on the capacitor bank check (research lane E)"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can size a capacitor bank's current and breaker by hand, find where the bank resonates with the supply, choose the detuning reactor from the lowest harmonic present and name the motors that never get a capacitor. Check every result with the maker's data and a measurement.
+"""
+text_nl = """
+Je kunt stroom en automaat van een condensatorbank met de hand bepalen, vinden waar de bank met de voeding resoneert, de verstemmingsspoel kiezen op basis van de laagste aanwezige harmonische en de motoren noemen die nooit een condensator krijgen. Controleer elk resultaat met de gegevens van de fabrikant en een meting.
+"""

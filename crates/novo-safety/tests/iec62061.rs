@@ -188,3 +188,12 @@ fn a_relay_pair_with_ten_percent_beta_is_beta_times_lambda() {
     assert_eq!(r.beta, 0.10);
     assert!(near(r.pfh, 0.10 * l, 0.001), "{}", r.pfh);
 }
+
+/// IEC 62061 asks for an SFF analysis (6.7.7); a derived value is flagged as an assumption.
+#[test]
+fn a_derived_sff_is_flagged_as_assumed_and_a_stated_one_is_not() {
+    let mut s = SilSubsystem::basic("t", 1e-7);
+    assert!(s.calculate().sff_assumed);
+    s.sff_percent = Some(92.0);
+    assert!(!s.calculate().sff_assumed);
+}

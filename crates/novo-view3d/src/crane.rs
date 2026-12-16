@@ -1207,6 +1207,19 @@ fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
     }
 }
 
+/// The box around the hook block alone (a close-up: the sheaves, the block and the top of the
+/// hook), centred on the block at its place.
+pub fn block_bounds(layout: &CraneLayout, state: &CraneState) -> crate::math::Aabb {
+    let (top, _) = block_top_mm(layout, state.hook_m);
+    let rope_x = state.bridge_m.clamp(0.0, layout.runway_m) * 1000.0 + size::ROPE_OFFSET;
+    let z = state.trolley_m.clamp(0.0, layout.span_m) * 1000.0;
+    let pad = 500.0;
+    crate::math::Aabb::new(
+        Vec3::new(rope_x - pad, top - size::BLOCK[1] - 250.0, z - pad),
+        Vec3::new(rope_x + pad, top + 250.0, z + pad),
+    )
+}
+
 /// The box around the drum, the rope, the hook block and the load: what a camera frames to look at
 /// the hook rather than at the whole crane.
 pub fn hook_bounds(layout: &CraneLayout, state: &CraneState) -> crate::math::Aabb {
@@ -1439,6 +1452,23 @@ mod tests {
             },
         );
         assert!(s.world_bounds(item(&s, RAW_HOOK)).min.y >= -0.5);
+    }
+
+    #[test]
+    fn the_block_close_up_is_small_and_holds_the_block() {
+        let l = CraneLayout::default();
+        let st = CraneState {
+            hook_m: 0.5,
+            ..Default::default()
+        };
+        let near = block_bounds(&l, &st);
+        let far = hook_bounds(&l, &st);
+        let s = build(&l, &st);
+        let b = s.world_bounds(item(&s, RAW_BLOCK));
+        assert!(near.min.x <= b.min.x && near.max.x >= b.max.x);
+        assert!(near.min.y <= b.min.y && near.max.y >= b.max.y);
+        assert!(near.min.z <= b.min.z && near.max.z >= b.max.z);
+        assert!(near.max.y - near.min.y < (far.max.y - far.min.y) * 0.5);
     }
 
     #[test]

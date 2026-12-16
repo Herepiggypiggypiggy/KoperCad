@@ -1,0 +1,23 @@
+@title Learn card: a window that opens (Parts) stays beside the docked strip, not over the card
+@area Learn
+@sizes 1366x768
+# Laptop walk (PR 2907, 2902): the Assembly window at 1366 and the Parts window at 1920 opened over the docked Learn card and hid Next. A dialog is kept left of the docked right strip. check_layout fails on a covered control.
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+shot 01-lesson
+key ctrl+k
+wait 4
+text parts
+wait 6
+key Enter
+wait 20
+shot 02-parts-open
+check_layout
+expect_scene_not " covered"
+expect_scene " clear"
+expect "Do it for me"
+expect "Restart lesson"

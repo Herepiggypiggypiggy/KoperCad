@@ -69,6 +69,10 @@ No new crate: everything extends `novo-learn` and `novo-cli`.
 7. Flip `status` to `ready` in the PR that lands the feature the lesson teaches. The PR says where
    the learner finds it (Learn window, path, topic).
 
+## 4b. Screen room for the Learn card (2026-12-15)
+
+A running lesson's card (`lesson_card`) is pinned in the right pane stack (`panel_dock.rs`, `PINNED`): it keeps at least 300 points of height (60 % of a short slot), and the other docked cards give way first. Open panes shrink to a share of what is left; when even 120 points each does not fit (1366x768 with Inspector, Heat and Defects), they fold up to their header, from the top down. The fold is automatic and not remembered; clicking a header the rule folded opens it and folds the other unpinned panes. For authors: do not write steps that need a second docked card to be tall; a step that points at a button inside a docked card (Heat's Cooler layout) must reveal it (`reveal_when_pointed`), because the card may be a short scroll area at 1366x768. Guards: scenarios 616250 and 616250b (the QA scene dump says `pinned ok` or `pinned SHORT` on the `dock_right` line).
+
 ## 5. Retiring a lesson
 
 `status = "retired"` hides the lesson from every list, search and path, and skips its replay;
@@ -260,3 +264,90 @@ Design source: `docs/learning/CURRICULUM.md` KOP-401. Done when the goldens for 
 change and a test grades a sample findings list.
 
 Course writing lanes (Lead, Tin, Aluminium, Koper) follow `CURRICULUM.md` and the track list in section 6.
+
+## 10. Writer's rules from the literal walks (kept up to date; cite the rule number in every fix)
+
+This section is the running list of what went wrong in real walks and the rule that prevents it. A walk
+is a person (or the walk thread) following the lesson text literally with the real mouse and keys, never
+"Do it for me". Every lesson fix names the rule it applies (for example "W7"). New findings from any
+lesson thread are added here by the Lead lesson thread; ask it, do not edit in parallel.
+
+### 10.1 Rules
+
+| # | Rule | Why (first seen) |
+| --- | --- | --- |
+| W1 | One action per step. "Place A, B, C and D" is four steps, or one step per part with its own ring. | Lessons 1, 2, 3, 8 placed three or four parts in one step; one wrong ring blocked the whole step |
+| W2 | At most three lines of text on the card, and the step text is at most 400 characters (the lint allows 500; the scorecard column `shape` wants 400). | Lesson 8 intro was 413; cards of 4 to 6 lines push the buttons off at 1366x768 |
+| W3 | Rings and labels agree with the text. A step that names N parts shows N rings, numbered 1..N, labelled with the kind the text names. A `point` ring and a `note` are different things: say "the plain ring" for the one that has no number. | Lesson 2: three rings for four parts, ring 1 labelled "Push button" while the text said mcb |
+| W4 | Say what the input really is. A push button reacts to a HELD press, not a click; a breaker badge toggles on a click. The text says "press and hold" for push buttons and says a quick click only selects. | Lessons 5 to 8 said "click the round badge"; the walk needed a hold |
+| W5 | A tick is honest: `expect` is false when the step opens and true only when the learner has done the thing the text asks. A reading step uses `pause` (Next); it never ticks for opening a list or pressing a key. | Lesson 4 Shift+G ticked when the list opened; lesson 1 step 6 ticked on Q |
+| W6 | The text matches what the engine does. A name, tag or number the text promises (feed "N", "L1 to L3") has a check that fails when the engine gives another one (`potential_kind`, claims test). Test the click spot the ring marks, not a spot that only works in the QA harness. | Lesson 8 said the feed lands as N; it landed as L2 when clicked away from the pin. Lesson 3 PE ring centre gave an ordinary feed |
+| W7 | Geometry in the text must be possible. Check pin positions: a wire "dropping below" a pin needs room below it. | Lesson 2 Lines wire: lower pin and coil top pin were level, the wire ran through the coil body |
+| W8 | Control names use `{ui:...}` and keys use `{key:...}`; never bold a control. Name the place correctly: the Shape chip is in the floating bar at the bottom of the sheet, not the status bar; the menus are under the KoperCAD button top left. | Plain-text gate; lessons 2 and 7 |
+| W9 | Plain words. Explain a term once with `{tip:term}` or avoid it ("branch", "pole", "library", "symbol", "potential"). | Critical walk batches 1 and 2 |
+| W10 | A fault lesson never spoils the fault: no status chip, card or text names it before the learner finds it (the chip says "FAULT IN THE PLANT", not "DEFECT INJECTED"). A test step must not give the result before the test. | Lesson 7, lesson 6 step 6 |
+| W11 | Do not rely on digits or order of the picker: Recent reorders and a digit can appear on two cards. Use a name ("pb") or say to read the digit off the card each time. | Lesson 1 step 7 placed a thermal relay |
+| W12 | One meaning per key. Esc means "put the part down" everywhere, not "stop placing" in one step and "put it down" in the next. | Lesson 1 |
+| W13 | Every lesson has a one-line `summary` (the Done card shows it, never a blank "?") and a `next` that shows as a button on the Done card. | Lessons 2, 4 to 7 |
+| W14 | Reading steps that carry `how` lines need a `manual` reason, an `expect` or a `pause`; action steps need a pointer, hints or a prediction. | Scorecard columns teaching, checks and scripted |
+| W15 | Lessons that start from an example must work when the example builds on a worker thread (the real app does; the QA harness builds inline). Scenario 28108 sets `KOPERCAD_EXAMPLE_BACKGROUND=1`. | Lesson 4 lost its card in the real app only |
+| W16 | After editing a lesson run `touch crates/novo-app/build.rs` and rebuild: the embedded copy beats `KOPERCAD_LESSONS`. Walk with fresh `--out` folders, at 1366x768 and 1920x1080. | Stale builds hid fixes |
+| W17 | The sample project is clean: axis-aligned wires, no overlapping labels, the drawing fills the sheet at lesson zoom. Wrong geometry in an example is fixed in `novo-examples`, not worked around in text. | Starter example has diagonal holding-contact wires and a slanted PE core (open) |
+| W18 | Course placement: a lesson sits in the course its content belongs to (`CURRICULUM.md` s3), and in `paths.toml`. | Lessons 5 to 8 are in LEA-101 but belong to LEA-106, LEA-108 and LEA-103 (open) |
+| W19 | "Do it for me" and the replay must leave the same names the text quotes, also after a partial manual try (feeds L1 to L3, not L2 to L4 and a stray L1). | Lesson 3 walk |
+| W20 | The card shows one action's worth of text: the step `text` is about three lines (about 200 characters), each `how` line one or two lines. Reading-only steps (intro, done) may be longer but stay under 400. | Walk batches 1 and 2 |
+| W21 | A step that places several parts is split, one part per step, each with its own ring and a one-word label; a lesson that would pass 12 steps is split into two lessons or drops its intro (the first action step carries the recap). | Lessons 2, 3, 8 |
+| W22 | A "looking" step (browse the library, open a list) is a reading step: `pause = true` and a `manual` reason, never an `expect` that holds when the panel opens. The scorecard column `checks` still counts it as partial until the scorecard treats `pause` plus `manual` as done (open for the scorecard owner). | Lesson 1 step 6, lesson 4 step 5 |
+| W23 | A lesson that does not change the drawing (live, predict, read) has no `finished`; the scorecard shows `missing` until it learns an n/a for them (open for the scorecard owner). | Lessons 4 to 7 |
+| W24 | Course placement lives in `paths.toml` (one path per CURRICULUM course code, listed in course order after the paths its `needs` come from) and `programmes.toml` names the path. | Lessons 1 to 8 now in LEA-101, 102, 103, 106, 108 |
+| W25 | A step names a ring by number only when the step draws that numbered ring (one numbered ring per step reads 1). Otherwise say "the ring" or name the part. Checked by `lesson quality` (`[rings]`). | first-wires place-second-button and place-coil said "Ring 2" and "Ring 3" |
+| W26 | A step's text names a feed, tag or pin only if that step's `solve` draws it. The step that draws L1 does not mention N. Checked by `lesson quality` (`[names]`). | first-control supply said N while the solve drew L1 |
+| W27 | A QA walk and a step ring on a starter part click or point by tag or pin (`point = { at = { device = "-F2" } }`, `drag_pin`), and an unnamed spot is measured from a part, never fixed sheet coordinates of the starter example. Fixed coordinates are fine on a `@blank` page the lesson draws itself. Check: move one starter part in a scratch build and rerun the walks. | PR 2883 moved the starter 24 mm and broke walks 28103-28105 and 28109 (lesson 9 used y=144) |
+| W28 | A lesson build is requested only when every finding of the last walk (FINDINGS.md) is fixed in it, the shipped examples pass `example_drawings` (no slanted wire), and `lesson quality --strict` is clean. The request lists each finding with its fix commit and names the example commit it includes. | The e912005 build still had diagonal starter wires because the example fix was not merged into 2688 |
+| W29 | Place a part or a feed before anything that draws over its pins. A contact table or a cross reference drawn under a coil sits on its lower pin, so a feed asked for after the contact lands unwired (named L2 instead of N). Put the coil's N feed right after the coil. | first-control: the N feed after the holding contact landed on the contact table |
+| W30 | A step with `expect = coil_on` for a push button also requires the button to be let go (`not pole_closed`), so the step does not move on while the learner still holds it. | first-live moved on while S1 was held |
+| W31 | Ring points are measured on the accepting spot, not the pin drawing: walk the lesson with real clicks on the ring centre and keep the ring and the note on the same coordinates (one ring per spot). | first-supply PE ring was 14 px under the spot that accepts PE |
+| W32 | A hidden fault stays hidden everywhere: status chip, hover text and card titles say "Defects card", never "fault in the plant" or the fault name, while a lesson masks the plant. | the first-fault status chip read FAULT IN THE PLANT |
+| W33 | An English line never ends in a lone key chip followed by a period: end with words ("press {key:edit.escape} to put it down."), so the period cannot wrap onto its own line. | first-parts showed a stray "." after the Esc chip |
+| W34 | Words a beginner has not met are replaced or explained at first use: say "circuit", not "branch", "break contact" or "pole"; name a card button only when the step uses it. The first lesson says that a step moves on by itself when done and a looking step has a Next button. | first-live branch, break contact, Details, Why? and Controller |
+| W35 | When the Inspector or a card shows a longer name than the lesson (=A1+CAB-K1 against -K1), say once that the tag is the short part. | L4 and L7 text said -K1, the Inspector said =A1+CAB-K1 |
+| W36 | Every button on every card state does something visible when pressed. A button that sets a flag (Restart lesson asks "are you sure?") must have the thing that reads the flag drawn in the same state; the finished card has no question, so Restart restarts at once. Check: scenario 28113 finishes a lesson and presses Restart lesson. | Restart lesson on the finished Lead capstone did nothing: the confirm question is only drawn on an unfinished card |
+| W37 | Anything in a lesson that should come from a norm comes only from a norm we hold a readable copy of (project rule: norm content comes only from a norm we hold, otherwise it is left out). Lessons may still be written: where we do not hold the norm, that content is left out, never filled from other sources or from memory. A lesson that cites a standard, clause, table or limit names its source in its `HANDOFF.md`, and the source is a copy the project can read (summaries in `handoff/norms/`). Check: the writer lists every norm-derived statement with its source before asking for a build. | Limits, colours, marking letters, clause numbers, safety levels: use the held summary or omit |
+| W38 | A walk is only evidence if it ends at the Done step: every walk scenario finishes with `expect "<title of the done step>"`, so a lesson whose last card is not reached fails the walk. A fault a lesson plants is hidden, so its Repair step names the device in the drop-down list of the Defects card and the repair button under it; at 1366 the card must be floated (hold the mouse button on its float icon) or the list is below the fold. A conductor, wire or phase fault sits on no device in that list: plant faults that sit on a device (coil_open, tripped, contact welded or stuck open). | first-fault and first-overload stood still at the Repair step while their walks reported pass |
+
+### 10.2 Checks that should exist (status)
+
+| Check | Catches | Status |
+| --- | --- | --- |
+| Ring/solve agreement lint (ring numbers 1..N, label kind equals the `solve` kind) | W3 | not built |
+| Hold-versus-click wording lint (a held solve needs "hold" in the text) | W4 | not built |
+| Real-pointer walk of ring clicks, never "Do it for me" | W3, W6 | scenarios 28100 to 28108 for Lead; generator not yet |
+| Picker digit uniqueness test | W11 | not built |
+| `expect` must be false on entry, for every step | W5 | lint covers the first step only |
+| Done card needs `summary` | W13 | not built |
+| Example geometry gate (axis-aligned wires, no overlapping labels, fill) | W17 | not built |
+| Example opened on a worker thread keeps the lesson card | W15 | scenario 28108 |
+| Spoiler check for fault lessons | W10 | scenario 26830 expects the new chip text |
+
+### 10.3 How to use this section
+
+Before writing: read W1 to W18 and the column table in section 1. While walking: note each finding as a
+new rule or as a case of an existing one, and send it to the Lead lesson thread. After a fix: name the
+rule (W-number) in the commit and in the PR text, and update the status column of 10.2.
+
+### 10.4 Walk thread's R1 to R10 (09:12Z proposal) mapped to the rules
+
+| Proposed | Rule here |
+| --- | --- |
+| R1 Rings | W3 and W21 (count, numbering, labels agree with the text and the `solve`) |
+| R2 Pointer wording | W4 |
+| R3 Geometry | W7 |
+| R4 Names | W6 and W19 |
+| R5 Honest ticks | W5 and W22 |
+| R6 Picker digits | W11 (never a digit; use the name or click the card) |
+| R7 Sample project | W17 |
+| R8 Done card | W13 |
+| R9 No spoilers | W10 |
+| R10 Esc side effects | W12; the Esc-opens-the-Inspector side effect is an app finding (the Learn card must not move), sent to the app side |
+
+Ask for a fix by citing the W-number; new findings get the next number.

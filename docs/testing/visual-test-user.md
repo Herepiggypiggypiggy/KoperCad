@@ -69,7 +69,7 @@ scripts/test-user-mcp.sh --size 1366x768
 Options: `--size WxH`, `--project FILE`, `--shots DIR`, `--real-profile`,
 `--app PATH`, `--connect PORT`.
 
-## Windows, on Tadjiro's PC (through Remote Control)
+## Windows, on the owner's PC (through Remote Control)
 
 Nothing here needs admin rights; the app and the tool are the normal per-user
 files from a build (`kopercad.exe`, `kopercad-cli.exe`).

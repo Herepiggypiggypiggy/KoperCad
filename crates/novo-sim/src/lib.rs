@@ -13,6 +13,11 @@
 //! own definition, and a net reached by two different potentials is `Shorted`.
 //! A pole is one group of `SymbolInstance::pass_through`: with the group
 //! closed every pin of it conducts to every other.
+//!
+//! A converter or transformer (power supply, drive, rectifier, transformer) defines its output
+//! potentials only while its wired input carries a potential: behind an open breaker its output is
+//! dead. One whose input pins are not wired to anything stays a plain source, so a drawing that
+//! shows only the output side still has its supply.
 
 pub mod analog;
 pub mod cog;
@@ -171,6 +176,97 @@ pub fn solve_with(
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
 ) -> Solution {
+    // A converter or transformer whose input is wired gives its output only while the input
+    // carries something: solve, see which of them are fed, solve again until it settles (a
+    // converter can feed the input of the next one). Without any such device this is one pass.
+    let gates = converter_gates(project, netlist);
+    let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
+    if gates.is_empty() {
+        return solve_pass(project, netlist, state, drives, defects, &gates, &active);
+    }
+    let mut solution = solve_pass(project, netlist, state, drives, defects, &gates, &active);
+    for _ in 0..gates.len() + 1 {
+        let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
+            .iter()
+            .filter(|g| {
+                g.inputs
+                    .iter()
+                    .all(|&n| !matches!(solution.nets[n], Live::Dead))
+            })
+            .map(|g| g.symbol)
+            .collect();
+        if next == active {
+            break;
+        }
+        active = next;
+        solution = solve_pass(project, netlist, state, drives, defects, &gates, &active);
+    }
+    solution
+}
+
+/// A source device whose output exists only while its input is live: the nets of its wired
+/// input pins.
+struct Gate {
+    symbol: novo_core::SymbolId,
+    inputs: Vec<usize>,
+}
+
+/// The converters and transformers with a wired input. A device whose input pins are not wired
+/// to anything stays a plain source (an example may draw only the output side of a supply).
+fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
+    use novo_symbols::{Library, Pack};
+    let mut out = Vec::new();
+    for symbol in project.symbols() {
+        if symbol.feeds.is_empty() {
+            continue;
+        }
+        let Some(pack) = Pack::of(&symbol.symbol.0) else {
+            continue;
+        };
+        let Some(def) = Library::shared(pack).get(&symbol.symbol.0) else {
+            continue;
+        };
+        let b = &def.behavior;
+        if !matches!(b.kind.as_str(), "converter" | "transformer")
+            || b.params.get("carries").and_then(|v| v.as_bool()) == Some(true)
+        {
+            continue;
+        }
+        let ports = b.ports();
+        let [input, _] = &ports[..] else { continue };
+        let inputs: Vec<usize> = input
+            .iter()
+            .filter_map(|id| symbol.pins.iter().position(|p| p.name == *id))
+            .filter_map(|i| u16::try_from(i).ok())
+            .filter_map(|i| netlist.net_of(Endpoint::pin(symbol.id, i)))
+            .map(|n| n.0 as usize)
+            .filter(|&n| {
+                // Wired: the net has more than this device's own pins on it.
+                netlist.nets()[n].endpoints.iter().any(|e| match e {
+                    Endpoint::Pin { symbol: s, .. } => *s != symbol.id,
+                    _ => true,
+                })
+            })
+            .collect();
+        if !inputs.is_empty() {
+            out.push(Gate {
+                symbol: symbol.id,
+                inputs,
+            });
+        }
+    }
+    out
+}
+
+fn solve_pass(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    drives: &[(Endpoint, PotentialId)],
+    defects: &Defects,
+    gates: &[Gate],
+    active: &std::collections::BTreeSet<novo_core::SymbolId>,
+) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
     let mut edges: Vec<Vec<usize>> = vec![Vec::new(); count];
@@ -217,7 +313,8 @@ pub fn solve_with(
                         s.potential == p
                             && match s.by {
                                 novo_core::AnyId::Symbol(id) => {
-                                    !project.symbol(id).is_some_and(plc::is_plc_output)
+                                    (active.contains(&id) || !gates.iter().any(|g| g.symbol == id))
+                                        && !project.symbol(id).is_some_and(plc::is_plc_output)
                                         || drives
                                             .iter()
                                             .any(|(pin, _)| *pin == Endpoint::pin(id, 0))

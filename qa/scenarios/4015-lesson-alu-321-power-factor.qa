@@ -1,0 +1,77 @@
+@title Lesson walk by real input: The current you pay for twice (alu-321-power-factor)
+@area Learn
+# Started from the walk `kopercad-cli lesson qa alu-321-power-factor` writes, then edited by hand: the reading steps press Next instead of Skip, and the search text is the part of the title before the colon (the palette finds no lesson by a title with a colon). Not regenerated, so the generated-walks test skips it.
+key ctrl+k
+wait 4
+text "The current you pay for twice"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Work and the current that does no work"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 apparent
+expect "Predict the apparent power"
+shot 02-apparent-card
+click_text "3.18 kVA"
+wait 8
+wait 12
+shot 02-apparent-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 open-single-line
+expect "Open the single-line diagram"
+shot 03-open-single-line-card
+key ctrl+k
+wait 4
+text "Single-line diagram"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-single-line-after
+check_layout
+note step 4 compare
+expect "Compare -M1 with your sum"
+shot 04-compare-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Next"
+wait 25
+shot 04-compare-after
+check_layout
+note step 5 better
+expect "Predict the current at power factor 0.95"
+shot 05-better-card
+click_text "About 3.9 A"
+wait 8
+wait 12
+shot 05-better-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 losses
+expect "Predict the cable loss"
+shot 06-losses-card
+click_text "About 29 % less"
+wait 8
+wait 12
+shot 06-losses-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,6 +1,6 @@
 # Bench output: roadmap
 
-Scope (gap analysis item 2, Tadjiro 2026-10-16): printable output for a workshop that cuts wires and drills by hand.
+Scope (gap analysis item 2, the owner 2026-10-16): printable output for a workshop that cuts wires and drills by hand.
 
 Done in the first PR (branch `bench-output`):
 - Ferrule standard (colour, contact length per cross-section, spares, twin limit), editable, stored in the project (`bench.ferrule_standard`).
