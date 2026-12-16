@@ -16,7 +16,7 @@ No lesson text here comes from a standard. No norm content (no trip curves, no R
 
 ## W38 (2026-12-16)
 - Hidden-fault repair steps now say: open the drop-down list in the Defects card, pick the device (e.g. =A1+CAB-K1) and press Repair this device; at 1366 the walks float the card first (fold Learn, press the float icon at 1351,130, unfold Learn).
-- kop402-earth-fault-and-nuisance-trip is a DRAFT: `Defect::device()` in novo-sim returns None for earth faults and open conductors, so a planted earth fault cannot be repaired by device. Needed app change: return the tag part of `at` for EarthFault and ConductorOpen. Its walks (4423, 4427) wait in `walks-pending/` and go back to qa/scenarios when the lesson is promoted to ready.
+- kop402-earth-fault-and-nuisance-trip is NOT in this PR (waits for PR 2966, ALU-323; comes back in its own PR). Its lesson is in `lesson4-pending/`, its walks in `walks-pending/`, its claims tests stay in claims_kop402_tests.rs. Reason: `Defect::device()` in novo-sim returns None for earth faults and open conductors, so a planted earth fault cannot be repaired by device. Needed app change: return the tag part of `at` for EarthFault and ConductorOpen. Put the lesson back under assets/lessons/, add it to path kop-402 after kop402-intermittent-and-welded, claims.toml and the baseline, restore the `next` of lesson 3, and move the walks back to qa/scenarios.
 - Lessons 1, 3 and 5 plant only device faults (-K1 pin 1, -K1 pin 13, -K1 coil). Lesson 2 injects its conductor, phase and wire faults itself on the Defects card (not hidden).
 - Walks end by expecting the last step title.
 

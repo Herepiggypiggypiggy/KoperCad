@@ -147,10 +147,6 @@ kop402-test-a-branch-in-sim = [
 kop402-intermittent-and-welded = [
   "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_welded_holding_contact_pulls_the_coil_in_but_a_stuck_stop_button_does_not",
 ]
-kop402-earth-fault-and-nuisance-trip = [
-  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::an_earth_leak_lights_the_stretch_below_an_open_contactor_and_hides_when_the_pump_runs",
-  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_tripped_overload_relay_leaves_start_doing_nothing_and_the_defect_does_not_say_why",
-]
 kop402-what-would-change-the-conclusion = [
   "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::an_open_coil_a_loose_terminal_and_a_tripped_relay_leave_the_same_picture",
 ]
