@@ -20,6 +20,9 @@ alu-312-records ready done done done done done missing done done n/a
 alu-312-redlines ready done done done done done missing done done n/a
 alu-312-walk ready done done done done done missing done done n/a
 alu-312-wire-test ready done done done done done missing done done n/a
+alu-314-buying-list early done done partial done done missing done partial n/a
+alu-314-one-part-per-job early done done partial done done n/a done partial done
+alu-314-plate-and-enclosure early done done partial done done missing done partial done
 alu-318-device-zone draft done done partial partial done missing done missing done
 alu-318-site-zone early done done done done done n/a done partial done
 alu-320-ferrules ready done done done done done missing done done n/a

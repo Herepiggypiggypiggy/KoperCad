@@ -1,0 +1,121 @@
+# ALU-314 Cost-smart design, lesson 1. Base: the roller door example.
+# GAP (cost lane): the bill of materials has no price column and the project's parts carry no prices, so
+# this lesson reads the buying list the way a buyer would and says what is missing. When the cost estimate
+# lands, add a step after "cables" that opens it (docs/learning/COST-LANE.md in handoff/lessons-alu-307-314).
+# Claims: crates/novo-app/src/app/lesson/claims_cost_tests.rs.
+format = 1
+id = "alu-314-buying-list"
+version = 1
+status = "early"
+title = "Read the buying list like a buyer"
+title_nl = "Lees de inkooplijst als een inkoper"
+summary = "Read the bill of materials and the cut list for what a buyer sees first: the articles you need most of, the cable you buy by the metre and the rows with no maker."
+summary_nl = "Lees de stuklijst en de zaaglijst zoals een inkoper: de artikelen waar je er het meest van nodig hebt, de kabel die je per meter koopt en de regels zonder fabrikant."
+track = "outputs"
+order = 300
+level = "advanced"
+minutes = 8
+topics = ["cost", "bill of materials", "cut list", "cable", "generic parts"]
+needs = ["wire-list-and-bom"]
+next = ["alu-314-plate-and-enclosure"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "Two lists decide most of the price"
+title_nl = "Twee lijsten bepalen het grootste deel van de prijs"
+text = """
+A panel costs what you buy, what you build and what you design. The two lists a buyer opens first are the bill of materials and the cut list.
+KoperCAD writes both from the drawing. It does not price them yet, so here you only read them.
+"""
+text_nl = """
+Een kast kost wat je koopt, wat je bouwt en wat je ontwerpt. De twee lijsten die een inkoper het eerst opent zijn de stuklijst en de zaaglijst.
+KoperCAD schrijft ze allebei vanuit de tekening. Het geeft er nog geen prijs bij, dus hier lees je ze alleen.
+"""
+
+[[step]]
+id = "open-bom"
+title = "Open the bill of materials"
+title_nl = "Open de stuklijst"
+text = "Open {ui:switcher.reports} and pick {ui:cmd.report.bom}. Each row is one article: the quantity, the maker and order number, and the devices that use it."
+text_nl = "Open {ui:switcher.reports} en kies {ui:cmd.report.bom}. Elke regel is één artikel: het aantal, de fabrikant en het bestelnummer, en de apparaten die het gebruiken."
+how = [
+  "Click {ui:switcher.reports}.",
+  "Click {ui:cmd.report.bom} in the list on the left.",
+]
+how_nl = [
+  "Klik op {ui:switcher.reports}.",
+  "Klik links in de lijst op {ui:cmd.report.bom}.",
+]
+point = { ui = "switcher.reports" }
+expect = { command = "report.bom" }
+solve = [ { command = "report.bom" } ]
+
+[[step]]
+id = "most"
+title = "Which article is there most of?"
+title_nl = "Van welk artikel zijn er de meeste?"
+text = "Look at the Qty column before you choose. Cheap things in large numbers add up as fast as dear things in small numbers."
+text_nl = "Kijk eerst naar de kolom Qty voor je kiest. Goedkope dingen in grote aantallen tellen even snel op als dure dingen in kleine aantallen."
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The contactors", "The terminal blocks", "The motor protection breakers"]
+options_nl = ["De contactors", "De klemmen", "De motorbeveiligingsautomaten"]
+answer = 1
+why = "The feed-through terminal block has the highest Qty: every wire that leaves the panel ends on a terminal. Small parts, but the count carries the row."
+why_nl = "Het doorgangsklemblok heeft de hoogste Qty: elke draad die de kast verlaat eindigt op een klem. Kleine onderdelen, maar het aantal bepaalt de regel."
+
+[[step]]
+id = "cables"
+title = "Cable is bought by the metre"
+title_nl = "Kabel koop je per meter"
+text = """
+The first rows are cables, and only they have a number in the Length (m) column. A cable costs its price per metre times that length.
+The sensor cables are the thinnest, but three of them together are the longest row, so check the metres as well as the cross-section.
+"""
+text_nl = """
+De eerste regels zijn kabels en alleen die hebben een getal in de kolom Length (m). Een kabel kost de prijs per meter maal die lengte.
+De sensorkabels zijn de dunste, maar drie samen zijn de langste regel, dus kijk naar de meters en niet alleen naar de doorsnede.
+"""
+
+[[step]]
+id = "generic"
+title = "Rows with no maker"
+title_nl = "Regels zonder fabrikant"
+text = """
+Rows whose maker is **Generic** are planning articles: the example needed a part of that size and the catalogue has none. A buyer cannot order them, so a price on such a row would be a guess.
+"""
+text_nl = """
+Regels waarvan de fabrikant **Generic** is, zijn planningsartikelen: het voorbeeld had een onderdeel van die maat nodig en de catalogus heeft dat niet. Een inkoper kan ze niet bestellen, dus een prijs op zo'n regel zou een gok zijn.
+"""
+
+[[step]]
+id = "open-cutlist"
+title = "Open the cut list"
+title_nl = "Open de zaaglijst"
+text = "The bill of materials counts cables as one article. {ui:cmd.report.cutlist} counts the wires: how many of each size, and how many metres together."
+text_nl = "De stuklijst telt kabels als één artikel. {ui:cmd.report.cutlist} telt de draden: hoeveel van elke maat en hoeveel meter samen."
+how = [
+  "Click {ui:cmd.report.cutlist} in the list on the left.",
+]
+how_nl = [
+  "Klik links in de lijst op {ui:cmd.report.cutlist}.",
+]
+point = { ui = "cmd.report.cutlist" }
+expect = { command = "report.cutlist" }
+solve = [ { command = "report.cutlist" } ]
+
+[[step]]
+id = "no-price"
+title = "What is still missing"
+title_nl = "Wat er nog ontbreekt"
+text = """
+Neither list has a price column, and the parts in this project carry no prices. A cost estimate needs a price on every row you can order, and a flag on every row you cannot.
+Until that exists, use the lists to find where the money sits: large counts, long cables, rows with no maker.
+"""
+text_nl = """
+Geen van beide lijsten heeft een prijskolom en de onderdelen in dit project hebben geen prijzen. Een kostenraming heeft een prijs nodig op elke regel die je kunt bestellen en een markering op elke regel die dat niet kan.
+Gebruik de lijsten tot het zover is om te zien waar het geld zit: grote aantallen, lange kabels, regels zonder fabrikant.
+"""

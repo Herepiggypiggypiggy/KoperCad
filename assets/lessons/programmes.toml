@@ -264,6 +264,7 @@ code = "ALU-314"
 lane = 2
 title = "Cost-smart design"
 title_nl = "Kostenbewust ontwerpen"
+path = "alu-314"
 
 [[programme.course]]
 code = "ALU-315"

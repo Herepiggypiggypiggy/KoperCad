@@ -60,6 +60,14 @@ summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Prob
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
 
 [[path]]
+id = "alu-314"
+title = "Cost-smart design"
+title_nl = "Kostenbewust ontwerpen"
+summary = "Aluminium course ALU-314, draft: read the buying list, size the plate before the enclosure and standardise the parts. Prices wait for the cost estimate."
+summary_nl = "Aluminium-cursus ALU-314, concept: lees de inkooplijst, maat de plaat voor de kast en standaardiseer de onderdelen. Prijzen wachten op de kostenraming."
+lessons = ["alu-314-buying-list", "alu-314-plate-and-enclosure", "alu-314-one-part-per-job"]
+
+[[path]]
 id = "plc-analog-fieldbus"
 title = "PLC analog and fieldbus"
 title_nl = "PLC analoog en veldbus"
