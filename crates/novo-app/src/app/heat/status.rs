@@ -61,10 +61,12 @@ impl HeatState {
     /// Between two levels (or before the first iteration): the level that is coming up with
     /// "it 0", so the line keeps the shape of a running level; setup stage names otherwise.
     pub(in crate::app) fn waiting_label(&self, secs: f64) -> String {
-        match self.run.as_ref().and_then(|r| r.levels.get(self.levels_done)) {
-            Some(f) if self.levels_done > 0 => {
-                crate::app::heat::progress::label_at(*f, 0, secs)
-            }
+        match self
+            .run
+            .as_ref()
+            .and_then(|r| r.levels.get(self.levels_done))
+        {
+            Some(f) if self.levels_done > 0 => crate::app::heat::progress::label_at(*f, 0, secs),
             _ => crate::app::heat::progress::preparing_label(
                 self.run.as_ref().map_or("", heat::Runner::phase),
                 secs,

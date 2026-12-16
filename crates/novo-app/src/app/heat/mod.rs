@@ -1351,8 +1351,8 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 );
                 ui.label(
                     egui::RichText::new(state.waiting_label(secs))
-                    .small()
-                    .color(crate::theme::ui_palette().text_secondary),
+                        .small()
+                        .color(crate::theme::ui_palette().text_secondary),
                 );
             }
         }
