@@ -13,7 +13,7 @@ Before: 19 hits in 13 files. After: 0 hits for the old name and its spellings in
 - Two old binaries (`kopercad.exe`, `kopercad-cli.exe`) were once committed; they were on the build branch, now rewritten.
 - GitHub keeps every pull request as `refs/pull/N/head`. A normal history rewrite does not remove those; only GitHub Support can purge them. The repo has about 1,400 branches on origin, each a path to old commits. Forks and clones made while public keep the data.
 
-## Options (NOT run; needs Tadjiro's decision)
+## Options (NOT run; needs the owner's decision)
 1. **Leave it.** The data is a machine nickname and some site codes, no plots, no files. Cheapest, no risk to open PRs. Residual: anyone can find them in history.
 2. **Targeted rewrite with git-filter-repo** (replace-text for the name and codes, drop the two binaries), then force-push all branches and tags. Every open PR, every thread branch and every clone breaks and must be re-created; about 1,400 branches. Needs a freeze of all threads, a full backup mirror first, and a GitHub Support request to expire the `refs/pull/*` and cached views. Medium effort, real cleanup only after Support acts.
 3. **Fresh public repo with squashed history** (keep this one private as the archive). Cleanest result; loses PR history, issue links and the free Actions setup would be redone; release URLs and the launcher script change.
