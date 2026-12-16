@@ -49,8 +49,8 @@ plant = [
 id = "first"
 title = "Repair the first fault"
 title_nl = "Herstel de eerste storing"
-text = "Find a fault and repair it. One fault is left afterwards."
-text_nl = "Vind een storing en herstel hem. Daarna blijft er een over."
+text = "Find a fault and repair it: the Defects card repairs the device you name, and refuses one that works. One fault is left afterwards."
+text_nl = "Vind een storing en herstel hem: de Defects-kaart herstelt het apparaat dat je noemt en weigert een apparaat dat werkt. Daarna blijft er een over."
 expect = { faults_left = 1 }
 solve = [ { command = "sim.defects" }, { repair = "-K2" } ]
 
