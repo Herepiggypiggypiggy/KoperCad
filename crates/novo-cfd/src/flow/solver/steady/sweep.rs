@@ -19,6 +19,10 @@ pub(super) struct Coef {
 /// Below this many points a loop runs on the calling thread.
 const MIN_POINTS: usize = 4096;
 
+/// Below this many points a Gauss-Seidel sweep stays on the calling thread: a sweep
+/// is short and two thread hand-overs per sweep cost more than they save.
+const SWEEP_MIN_POINTS: usize = 16384;
+
 /// Calls `f(k, plane)` for every k-plane of `out`.
 pub(super) fn par_planes<T, F>(out: &mut [T], plane_len: usize, f: F)
 where
@@ -57,7 +61,7 @@ pub(super) fn sweep(coef: &[Coef], x: &mut [f64], d: [usize; 3], forward: bool) 
     if plane_len == 0 {
         return 0.0;
     }
-    let parallel = x.len() >= MIN_POINTS;
+    let parallel = x.len() >= SWEEP_MIN_POINTS;
     let mut change: f64 = 0.0;
     let colours = if forward { [0, 1] } else { [1, 0] };
     for colour in colours {

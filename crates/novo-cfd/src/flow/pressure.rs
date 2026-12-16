@@ -172,7 +172,7 @@ impl Level {
     fn sweep_planes(&self, x: &mut [f64], b: &[f64], forward: bool) {
         let (nx, ny, nz) = (self.n[0], self.n[1], self.n[2]);
         let plane_len = nx * ny;
-        let parallel = x.len() >= MIN_VALUES;
+        let parallel = x.len() >= 16384;
         let colours = if forward { [0, 1] } else { [1, 0] };
         for colour in colours {
             let mut mine: Vec<(usize, &mut [f64])> = Vec::with_capacity(nz / 2 + 1);
