@@ -288,10 +288,11 @@ fn reactive(ui: &mut egui::Ui, sheet: &EnergySheet, form: &mut EnergyForm) {
     ui.horizontal(|ui| {
         ui.label("Target power factor");
         ui.add(
-            egui::DragValue::new(&mut form.target_pf)
-                .speed(0.005)
+            novo_theme::kit::NumberField::new(&mut form.target_pf)
                 .range(0.5..=1.0)
-                .fixed_decimals(2),
+                .step(0.005)
+                .decimals(2)
+                .width(60.0),
         );
         let pf = weighted_pf(sheet);
         let kvar = correction_kvar(p, pf, form.target_pf);
@@ -339,20 +340,21 @@ fn drive(ui: &mut egui::Ui, sheet: &EnergySheet, form: &mut EnergyForm) {
             novo_theme::kit::dropdown_of(ui, "energy_drive_motor", &mut form.pick, &choices);
             ui.label("Static head");
             ui.add(
-                egui::DragValue::new(&mut form.static_head_pct)
+                novo_theme::kit::NumberField::new(&mut form.static_head_pct)
                     .range(0.0..=100.0)
-                    .suffix(" %"),
+                    .unit("%"),
             );
             ui.end_row();
             ui.label("Drive losses");
             ui.add(
-                egui::DragValue::new(&mut form.drive_loss_pct)
+                novo_theme::kit::NumberField::new(&mut form.drive_loss_pct)
                     .range(0.0..=15.0)
-                    .speed(0.1)
-                    .suffix(" %"),
+                    .step(0.1)
+                    .decimals(1)
+                    .unit("%"),
             );
             ui.label("Drive price");
-            ui.add(egui::DragValue::new(&mut form.drive_price).range(0.0..=1.0e7));
+            ui.add(novo_theme::kit::NumberField::new(&mut form.drive_price).range(0.0..=1.0e7));
             ui.end_row();
         });
     let case = drive_case(
