@@ -14,6 +14,8 @@
 pub enum ColumnKind {
     Number,
     Text,
+    /// A switch: the generator reads true or false.
+    Bool,
 }
 
 /// What a parameter accepts, and what it is when the wizard does not say.
