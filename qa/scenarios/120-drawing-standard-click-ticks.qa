@@ -9,6 +9,7 @@ click_text "IEC or NFPA: the Drawing Standard"
 wait 40
 try click_text "Next"
 wait 30
+shot step2-open-standard
 try click_text "Do it for me"
 wait 30
 shot step3-ring-on-nfpa
