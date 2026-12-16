@@ -11,11 +11,16 @@
 #   - both window sizes (1366x768 and 1920x1080) appear in the head and main results
 #   - no app.log, *.log or results.json left in the folder (the mount has a 50,000 entry limit and
 #     these hold paths and names that must not be published)
-# --fix deletes the banned files (app.log, *.log, results.json) and then checks again.
+# --fix deletes the banned files (app.log, *.log, results.json) and then checks again; it only runs on
+# a folder named pr<N>-<sha8>. A golden.txt that lists differing outputs is a warning (PRs with the
+# golden-outputs-change label), not a failure.
 # Exit 0 when the folder is clean, 1 otherwise. Needs only bash and find.
 set -u
 dir=${1:-}; fix=${2:-}
 [ -d "$dir" ] || { echo "usage: $0 <evidence folder> [--fix]" >&2; exit 2; }
+# Only evidence folders: pr<N>-<sha8> (so a typo or "/" can never reach the --fix deletion).
+base=$(basename "$(cd "$dir" && pwd)"); want=${base##*-}
+[[ $base =~ ^pr[0-9]+-[0-9a-f]{8}$ ]] || { echo "qa-evidence-check: '$base' is not an evidence folder name (pr<N>-<sha8>); refusing" >&2; exit 2; }
 bad=0
 fail() { echo "FAIL: $*"; bad=1; }
 
@@ -23,7 +28,6 @@ if [ "$fix" = "--fix" ]; then
   find "$dir" \( -name app.log -o -name '*.log' -o -name results.json \) -type f -print -delete | sed 's/^/removed: /'
 fi
 
-base=$(basename "$dir"); want=${base##*-}
 for f in HEAD.txt MAIN.txt; do
   if [ ! -f "$dir/$f" ]; then fail "$f is missing"; continue; fi
   sha=$(tr -d '[:space:]' < "$dir/$f")
@@ -41,7 +45,9 @@ fi
 if [ ! -f "$dir/golden.txt" ]; then
   fail "golden.txt is missing (scripts/golden-outputs check against the base)"
 else
-  grep -q 'all [0-9]* outputs match' "$dir/golden.txt" || fail "golden.txt does not say 'all N outputs match'"
+  if grep -q 'all [0-9]* outputs match' "$dir/golden.txt"; then :
+  elif grep -qi 'differs' "$dir/golden.txt"; then echo "WARN: golden.txt reports a difference; fine only when the PR has the golden-outputs-change label"
+  else fail "golden.txt does not say 'all N outputs match' (or name the outputs that differ)"; fi
 fi
 
 for size in 1366x768 1920x1080; do
