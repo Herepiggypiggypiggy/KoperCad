@@ -52,6 +52,22 @@ summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Prob
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
 
 [[path]]
+id = "plc-analog-fieldbus"
+title = "PLC analog and fieldbus"
+title_nl = "PLC analoog en veldbus"
+summary = "Aluminium course ALU-305: the 4-20 mA loop, shield and segregation, ground loops, the I/O list with spares, and the planning rules for PROFINET, IO-Link and remote I/O."
+summary_nl = "Aluminium-cursus ALU-305: de 4-20 mA-lus, scherm en scheiding, aardlussen, de I/O-lijst met reserves en de planregels voor PROFINET, IO-Link en decentrale I/O."
+lessons = ["alu-305-analog-loop", "alu-305-analog-shield", "alu-305-ground-loop", "alu-305-io-list-spares", "alu-305-profinet-topology", "alu-305-io-link", "alu-305-remote-io"]
+
+[[path]]
+id = "power-quality"
+title = "Power quality and supply"
+title_nl = "Netkwaliteit en voeding"
+summary = "Aluminium course ALU-308: harmonics, power factor and detuning, earthing systems, RCDs with drives, redundant 24 V and UPS, generator supply, and metering with current transformers."
+summary_nl = "Aluminium-cursus ALU-308: harmonischen, arbeidsfactor en verstemming, aardingsstelsels, aardlekschakelaars bij aandrijvingen, redundante 24 V en UPS, generatorvoeding en meten met stroomtransformatoren."
+lessons = ["alu-308-harmonics", "alu-308-power-factor", "alu-308-earthing-systems", "alu-308-rcd-and-drives", "alu-308-redundant-24v-ups", "alu-308-generator-supply", "alu-308-metering-ct"]
+
+[[path]]
 id = "kop-408"
 title = "KOP-408 Lifecycle and maintainability"
 title_nl = "KOP-408 Levensduur en onderhoudbaarheid"
@@ -132,12 +148,36 @@ summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsa
 lessons = ["kop401-review-method", "kop401-numbers-safety-emc", "kop401-names-layout-heat", "kop401-emc-and-documents", "kop401-review-capstone"]
 
 [[path]]
+id = "tin-215"
+title = "TIN-215 Installation I"
+title_nl = "TIN-215 Installatie I"
+summary = "Choose and check the protection of a final circuit: the load, the breaker and the cable, and what the overload verdict says."
+summary_nl = "De beveiliging van een eindgroep kiezen en controleren: de belasting, de automaat en de kabel, en wat het oordeel over overbelasting zegt."
+lessons = ["circuit-protects-cable"]
+
+[[path]]
 id = "kop-404"
 title = "KOP-404 Whole-site design"
 title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "tin-201"
+title = "Elegant design I"
+title_nl = "Elegant ontwerpen I"
+summary = "Clean schematics, page structure, names that survive, reuse through macros and a self-review before anyone else sees the drawing."
+summary_nl = "Nette schema's, paginastructuur, namen die blijven kloppen, hergebruik met macro's en een eigen controle voordat een ander de tekening ziet."
+lessons = ["tin201-clean-schematic", "tin201-page-structure", "tin201-naming-and-tags", "tin201-reuse-macros", "tin201-review-your-own"]
+
+[[path]]
+id = "tin-213"
+title = "Standards and numbering"
+title_nl = "Normen en nummering"
+summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
+summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
+lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
 
 [[path]]
 id = "kop-409"
