@@ -58,6 +58,26 @@ impl SimStatus {
 }
 
 impl HeatState {
+    /// Between two levels (or before the first iteration): the level that is coming up with
+    /// "it 0", so the line keeps the shape of a running level; setup stage names otherwise.
+    pub(in crate::app) fn waiting_label(&self, secs: f64) -> String {
+        match self.run.as_ref().and_then(|r| r.levels.get(self.levels_done)) {
+            Some(f) if self.levels_done > 0 => {
+                crate::app::heat::progress::label_at(*f, 0, secs)
+            }
+            _ => crate::app::heat::progress::preparing_label(
+                self.run.as_ref().map_or("", heat::Runner::phase),
+                secs,
+            ),
+        }
+    }
+
+    /// How far the run is while a level has not reported yet: the finished levels.
+    fn levels_done_fraction(&self, r: &heat::Runner) -> Option<f32> {
+        (self.levels_done > 0)
+            .then(|| (self.levels_done as f32 / r.levels.len().max(1) as f32).clamp(0.0, 1.0))
+    }
+
     /// The state of the heat simulation as the views show it.
     pub(in crate::app) fn sim_status(&self) -> SimStatus {
         if self.running() {
@@ -70,8 +90,8 @@ impl HeatState {
                     )
                 }
                 (None, Some(r)) => (
-                    None,
-                    crate::app::heat::progress::preparing_label(r.phase(), r.elapsed_s()),
+                    self.levels_done_fraction(r),
+                    self.waiting_label(r.elapsed_s()),
                 ),
                 _ => (None, "heat-up".into()),
             };

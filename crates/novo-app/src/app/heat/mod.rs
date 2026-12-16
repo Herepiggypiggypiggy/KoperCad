@@ -174,6 +174,8 @@ pub(super) struct HeatState {
     /// What the log last said about the run's stage, and when the level began (run seconds), for the heat log lines.
     log_phase: &'static str,
     log_level_from: f64,
+    /// Levels of the current run that have finished: between two levels the label names the next one.
+    levels_done: usize,
     /// Latest iteration report of the running level, with the residuals seen
     /// so far in this level for the sparkline.
     pub(super) progress: Option<Progress>,
@@ -292,6 +294,7 @@ impl HeatState {
             cancel_grace: CANCEL_GRACE,
             log_phase: "",
             log_level_from: 0.0,
+            levels_done: 0,
             progress: None,
             history: Vec::new(),
             solution: None,
@@ -491,6 +494,7 @@ impl HeatState {
         self.history.clear();
         self.log_phase = "";
         self.log_level_from = 0.0;
+        self.levels_done = 0;
     }
 
     #[cfg(test)]
@@ -647,6 +651,7 @@ impl HeatState {
                     // an iteration: say so instead of showing the finished level
                     // at its last percentage.
                     self.progress = None;
+                    self.levels_done += 1;
                     self.history.clear();
                 }
                 Event::Lost => {
@@ -1345,10 +1350,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                         .animate(true),
                 );
                 ui.label(
-                    egui::RichText::new(crate::app::heat::progress::preparing_label(
-                        state.run.as_ref().map_or("", Runner::phase),
-                        secs,
-                    ))
+                    egui::RichText::new(state.waiting_label(secs))
                     .small()
                     .color(crate::theme::ui_palette().text_secondary),
                 );
