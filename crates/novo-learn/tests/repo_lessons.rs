@@ -35,7 +35,8 @@ fn tracks_and_glossary_parse() {
             "data",
             "machines",
             "fault-finding",
-            "koper"
+            "koper",
+            "installation"
         ]
     );
     assert!(catalog.glossary.contains_key("pin"));

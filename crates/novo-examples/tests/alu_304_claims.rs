@@ -6,7 +6,7 @@
 use novo_checks::safety::{self, SafetyFunction};
 use novo_checks::standards::set_info_property;
 use novo_checks::validation::{
-    self, Outcome, PreTest, Record, Status, TestKind, Validation, VALIDATION_KEY,
+    self, Outcome, PreTest, Record, Status, TestKind, VALIDATION_KEY, Validation,
 };
 use novo_core::Document;
 
@@ -121,11 +121,22 @@ fn the_record_lessons_quote_the_counts_and_the_outdated_rule() {
     }];
     let p = validation::progress(&tests, &list[0], &f);
     assert_eq!(
-        (p.total, p.passed, p.failed, p.not_applicable, p.outdated, p.open),
+        (
+            p.total,
+            p.passed,
+            p.failed,
+            p.not_applicable,
+            p.outdated,
+            p.open
+        ),
         (6, 1, 1, 1, 0, 3),
         "one passed, one failed, one not applicable, three open"
     );
-    assert_eq!(p.passed + p.not_applicable, 2, "the header counts 2 of 6 passed");
+    assert_eq!(
+        p.passed + p.not_applicable,
+        2,
+        "the header counts 2 of 6 passed"
+    );
     assert!(!p.complete(), "failed and open tests are not complete");
 
     // The stored form is what the lesson check reads.

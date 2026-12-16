@@ -25,6 +25,9 @@ pub(in crate::app) struct ValidationState {
     pub export_requested: bool,
     /// The anchor a lesson step points at; the window scrolls to it until it shows.
     pub reveal: Option<&'static str>,
+    /// The test whose header was opened last: the result and record controls of this test carry
+    /// the lesson anchors, so with several tests open a step points at the right one.
+    pub focus: Option<String>,
 }
 
 /// The anchors of the Safety window that can sit below the fold, which a lesson step brings into
@@ -309,6 +312,7 @@ fn test_ui(
                 ui.colored_label(pre_color(pt), format!("Pre-test: {}", pt.text()));
             }
             let mut slot = state.reveal;
+            let mine = state.focus.as_deref().is_none_or(|f| f == test.id);
             let entry = state.entry(&function.name);
             let at = match entry.records.iter().position(|r| r.id == test.id) {
                 Some(at) => at,
@@ -326,7 +330,11 @@ fn test_ui(
             let result_row = ui.horizontal(|ui| {
                 ui.label("Result on the machine");
                 let (picked, rects) = widgets::segmented_with_rects(ui, &mut chosen, &labels);
-                for ((id, name), (rect, _)) in RESULT_ANCHORS.iter().zip(rects.iter().skip(1)) {
+                for ((id, name), (rect, _)) in RESULT_ANCHORS
+                    .iter()
+                    .zip(rects.iter().skip(1))
+                    .filter(|_| mine)
+                {
                     reveal(ui, &mut slot, id, *rect);
                     crate::app::cabinet::bar::note_rect_in(ui, id, name, *rect, false);
                 }
@@ -339,24 +347,28 @@ fn test_ui(
                     changed = true;
                 }
             });
-            reveal(ui, &mut slot, "safety.result", result_row.response.rect);
-            crate::app::cabinet::bar::note_rect_in(
-                ui,
-                "safety.result",
-                "Result on the machine",
-                result_row.response.rect,
-                false,
-            );
+            if mine {
+                reveal(ui, &mut slot, "safety.result", result_row.response.rect);
+                crate::app::cabinet::bar::note_rect_in(
+                    ui,
+                    "safety.result",
+                    "Result on the machine",
+                    result_row.response.rect,
+                    false,
+                );
+            }
             ui.horizontal(|ui| {
                 ui.label("By");
                 let by = ui.add(egui::TextEdit::singleline(&mut rec.by).desired_width(110.0));
-                reveal(ui, &mut slot, "safety.record_by", by.rect);
-                crate::app::cabinet::bar::note_ctx(
-                    ui.ctx(),
-                    "safety.record_by",
-                    "Tester name box",
-                    &by,
-                );
+                if mine {
+                    reveal(ui, &mut slot, "safety.record_by", by.rect);
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "safety.record_by",
+                        "Tester name box",
+                        &by,
+                    );
+                }
                 changed |= by.changed();
                 ui.label("Date");
                 changed |= ui
@@ -365,29 +377,40 @@ fn test_ui(
                 ui.label("Measured");
                 let measured =
                     ui.add(egui::TextEdit::singleline(&mut rec.measured).desired_width(90.0));
-                reveal(ui, &mut slot, "safety.record_measured", measured.rect);
-                crate::app::cabinet::bar::note_ctx(
-                    ui.ctx(),
-                    "safety.record_measured",
-                    "Measured value box",
-                    &measured,
-                );
+                if mine {
+                    reveal(ui, &mut slot, "safety.record_measured", measured.rect);
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "safety.record_measured",
+                        "Measured value box",
+                        &measured,
+                    );
+                }
                 changed |= measured.changed();
             });
             ui.horizontal(|ui| {
                 ui.label("Note");
                 let note = ui.add(egui::TextEdit::singleline(&mut rec.note).desired_width(380.0));
-                reveal(ui, &mut slot, "safety.record_note", note.rect);
-                crate::app::cabinet::bar::note_ctx(
-                    ui.ctx(),
-                    "safety.record_note",
-                    "Result note box",
-                    &note,
-                );
+                if mine {
+                    reveal(ui, &mut slot, "safety.record_note", note.rect);
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "safety.record_note",
+                        "Result note box",
+                        &note,
+                    );
+                }
                 changed |= note.changed();
             });
             state.reveal = slot;
         });
+    if shown.header_response.clicked() {
+        if shown.body_returned.is_some() {
+            state.focus = Some(test.id.clone());
+        } else if state.focus.as_deref() == Some(test.id.as_str()) {
+            state.focus = None;
+        }
+    }
     if first_of_kind {
         reveal(ui, &mut state.reveal, anchor, shown.header_response.rect);
         crate::app::cabinet::bar::note_rect_in(
