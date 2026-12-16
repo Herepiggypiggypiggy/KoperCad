@@ -76,3 +76,13 @@ kop404-supply-and-space-limits = [
 ]
 kop404-cables-between-locations = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables"]
 kop404-defend-the-split = ["crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size"]
+kop403-safety-meets-plc = [
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::a_new_function_starts_as_an_emergency_stop_with_a_manual_latching_reset",
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::scarcely_avoidable_serious_harm_seldom_exposed_requires_level_d",
+]
+kop403-safety-meets-supply = ["crates/novo-app/src/app/lesson/claims_kop403_tests.rs::a_new_function_starts_as_an_emergency_stop_with_a_manual_latching_reset"]
+kop403-common-cause-across-all-three = [
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::every_block_starts_at_the_common_cause_line_of_65",
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::the_measures_the_common_cause_lesson_adds_up_as_it_says",
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::the_score_to_beta_steps_are_the_ones_the_lesson_quotes",
+]

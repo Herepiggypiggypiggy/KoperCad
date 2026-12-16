@@ -138,3 +138,11 @@ title_nl = "KOP-404 Ontwerp van een hele fabriek"
 summary = "Read a site's limits, decompose it into cabinets, test the split against supply, space and cost, tie the cabinets with cables and defend the result."
 summary_nl = "Lees de grenzen van een fabriek, verdeel hem in kasten, toets de verdeling aan voeding, ruimte en kosten, knoop de kasten met kabels aan elkaar en verdedig het resultaat."
 lessons = ["kop404-site-brief", "kop404-decompose-into-cabinets", "kop404-supply-and-space-limits", "kop404-cables-between-locations", "kop404-defend-the-split"]
+
+[[path]]
+id = "kop-403"
+title = "KOP-403 Co-design"
+title_nl = "KOP-403 Co-design"
+summary = "Design the safety function together with the PLC, the drive and the supply, and ask which one cause could reach all three."
+summary_nl = "Ontwerp de veiligheidsfunctie samen met de PLC, de regelaar en de voeding, en vraag welke ene oorzaak ze alle drie kan treffen."
+lessons = ["kop403-safety-meets-plc", "kop403-safety-meets-drive-sto", "kop403-safety-meets-supply", "kop403-common-cause-across-all-three"]

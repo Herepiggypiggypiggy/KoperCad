@@ -4,6 +4,7 @@
 
 mod claims_alu_tests;
 mod claims_bench_tests;
+mod claims_kop403_tests;
 mod claims_kop407_tests;
 mod claims_kop408_tests;
 mod claims_tests;

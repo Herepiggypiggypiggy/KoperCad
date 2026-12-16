@@ -329,6 +329,7 @@ code = "KOP-403"
 lane = 1
 title = "Co-design"
 title_nl = "Co-design"
+path = "kop-403"
 
 [[programme.course]]
 code = "KOP-404"

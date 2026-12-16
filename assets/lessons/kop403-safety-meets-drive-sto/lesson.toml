@@ -1,0 +1,122 @@
+# KOP-403 Co-design, lesson 2 of 4. DRAFT. Rules: PIPELINE.md section 10 (W-rules).
+# GAP (W37): IEC 61800-5-2 (STO, SS1) is not a norm we hold a readable copy of, so this lesson states nothing about
+# what the standard asks of STO or SS1. It teaches only what the app models and says: the Safe distance and stop
+# tab, the drive findings of novo-safety safestop.rs (a plain enable is not STO, separate STO channels, feedback to
+# the safety logic) and the stop-category meaning of IEC 60204-1 9.2.2 (held). It stays a draft until the norm is
+# read (reading thread for 61800-5-2) and the stop time of the drive model is checked by a claims test.
+format = 1
+id = "kop403-safety-meets-drive-sto"
+version = 1
+status = "draft"
+title = "Safety meets the drive"
+title_nl = "Veiligheid ontmoet de regelaar"
+summary = "See what safe torque off does and does not do on a hoist, and what the drive must report back to the safety logic, using the stop model of the Safety window."
+summary_nl = "Zie wat veilig uitschakelen van het koppel wel en niet doet bij een hijsinstallatie, en wat de regelaar aan de veiligheidslogica moet terugmelden, met het stopmodel van het venster Safety."
+track = "koper"
+order = 20
+level = "advanced"
+minutes = 12
+topics = ["safety", "drive", "sto", "ss1", "koper"]
+needs = ["kop403-safety-meets-plc"]
+next = ["kop403-safety-meets-supply"]
+project = "@example:hoist-basic"
+
+[[step]]
+id = "intro"
+title = "Torque off is not stopped"
+title_nl = "Koppel uit is niet gestopt"
+text = """
+A drive can take its torque away on a safety signal. That is not the same as the load being stopped: whether the hoist stays where it is depends on the brake and on what the load does.
+"""
+text_nl = """
+Een regelaar kan op een veiligheidssignaal zijn koppel wegnemen. Dat is niet hetzelfde als een gestopte last: of de hijsinstallatie blijft staan hangt af van de rem en van wat de last doet.
+"""
+manual = "A reading step: it only sets the question for the lesson."
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The drive stop model lives in the Safety functions window, on its second tab."
+text_nl = "Het stopmodel van de regelaar zit in het venster Safety functions, op het tweede tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "tab"
+title = "Open the stop tab"
+title_nl = "Open het stoptabblad"
+text = "Press the tab Safe distance and stop. Its section is marked as an estimate: a model, not a measurement."
+text_nl = "Druk op het tabblad Safe distance and stop. De sectie is als schatting gemarkeerd: een model, geen meting."
+how = [
+  "Press {ui:safety.tab.distance}.",
+]
+how_nl = [
+  "Druk op {ui:safety.tab.distance}.",
+]
+point = { ui = "safety.tab.distance" }
+manual = "GAP: a click on the tab of the Safety window raises no lesson event, so nothing can tick this step; the learner moves on with Next."
+
+[[step]]
+id = "load"
+title = "What does the load do?"
+title_nl = "Wat doet de last?"
+text = """
+The torque goes off on a hoist with a raised load and no brake. What does the load do?
+"""
+text_nl = """
+Het koppel gaat uit bij een hijsinstallatie met een opgetilde last en zonder rem. Wat doet de last?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "It starts to move down, because only the drive held it",
+  "It stays where it is",
+  "It rises a little, then stops",
+]
+options_nl = [
+  "Hij begint te zakken, want alleen de regelaar hield hem vast",
+  "Hij blijft waar hij is",
+  "Hij stijgt iets en stopt dan",
+]
+answer = 0
+why = "Safe torque off removes the drive's torque, and nothing else. A load that pulls with its own weight is held only by the brake, which is why the model has a field for it and a finding when the brake is not on the safety function."
+why_nl = "Veilig uitschakelen van het koppel haalt het koppel van de regelaar weg en niets anders. Een last die met zijn eigen gewicht trekt wordt alleen door de rem vastgehouden, daarom heeft het model er een veld voor en een bevinding als de rem niet op de veiligheidsfunctie zit."
+
+[[step]]
+id = "wiring"
+title = "What the drive must report back"
+title_nl = "Wat de regelaar moet terugmelden"
+text = """
+The Safety window gives three findings about drive wiring: a plain enable is not a safe torque off, a high level needs both STO channels wired separately, and the STO feedback must reach the safety logic so a stuck channel is seen.
+"""
+text_nl = """
+Het venster Safety geeft drie bevindingen over de bedrading van de regelaar: een gewone vrijgave is geen veilig uitschakelen van het koppel, een hoog niveau vraagt twee apart bedrade STO-kanalen, en de STO-terugmelding moet de veiligheidslogica bereiken zodat een vastzittend kanaal wordt gezien.
+"""
+how = [
+  "Read the three findings under the drive stop inputs.",
+]
+how_nl = [
+  "Lees de drie bevindingen onder de ingangen van de stop van de regelaar.",
+]
+manual = "A reading step: the findings are read, nothing is changed. GAP: what the drive norm asks is not stated until it has been read."
+
+[[step]]
+id = "done"
+title = "Torque off, and what else"
+title_nl = "Koppel uit, en wat nog meer"
+text = """
+You can now say what torque off removes and what it leaves to the brake, and which wiring facts the safety logic needs from the drive. Next: what the supply does to every stop.
+"""
+text_nl = """
+Je kunt nu zeggen wat het uitschakelen van het koppel wegneemt en wat het aan de rem overlaat, en welke bedradingsfeiten de veiligheidslogica van de regelaar nodig heeft. Hierna: wat de voeding met elke stop doet.
+"""
