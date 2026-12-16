@@ -1,0 +1,110 @@
+@title Lesson walk by real input: Test every wire: continuity and insulation records (alu-312-wire-test)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-312-wire-test`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #2
+wait 40
+note step 1 why
+expect "Two questions for every wire"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open Commissioning"
+shot 02-open-card
+key ctrl+7
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Open the Test tab"
+shot 03-tab-card
+click_anchor commissioning.test
+wait 10
+wait 12
+shot 03-tab-after
+check_layout
+note step 4 count
+expect "The count and the dead wires"
+shot 04-count-card
+wait 12
+shot 04-count-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 expected
+expect "What the sheet expects"
+shot 05-expected-card
+wait 12
+shot 05-expected-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 record-ohm
+expect "Record a continuity reading"
+shot 06-record-ohm-card
+click_anchor commissioning.test_ohm
+wait 4
+text 0.1
+click_anchor commissioning.test_record
+wait 10
+shot 06-record-ohm-after
+check_layout
+note step 7 record-open
+expect "Record an open circuit"
+shot 07-record-open-card
+click_anchor commissioning.test_open
+wait 10
+wait 12
+shot 07-record-open-after
+check_layout
+note step 8 record-mohm
+expect "Record an insulation reading"
+shot 08-record-mohm-card
+click_anchor commissioning.test_mohm
+wait 4
+text 50
+click_anchor commissioning.test_record
+wait 10
+shot 08-record-mohm-after
+check_layout
+note step 9 list
+expect "The wiring order list"
+shot 09-list-card
+wait 12
+shot 09-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 pdf
+expect "Print the sheet for the bench"
+shot 10-pdf-card
+click_anchor commissioning.test_pdf
+wait 10
+wait 12
+shot 10-pdf-after
+check_layout
+note step 11 done
+expect "What you can do now"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

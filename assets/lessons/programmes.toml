@@ -237,6 +237,7 @@ code = "ALU-312"
 lane = 2
 title = "Commissioning and testing"
 title_nl = "Inbedrijfstelling en testen"
+path = "alu-312"
 
 [[programme.course]]
 code = "ALU-313"
@@ -276,6 +277,7 @@ code = "ALU-320"
 lane = 1
 title = "Panel building II"
 title_nl = "Kast bouwen II"
+path = "alu-320"
 
 [[programme.course]]
 code = "ALU-321"
@@ -313,6 +315,7 @@ requires = "aluminium"
 code = "KOP-401"
 title = "Design review"
 title_nl = "Ontwerpreview"
+path = "kop-401"
 
 [[programme.course]]
 code = "KOP-402"
