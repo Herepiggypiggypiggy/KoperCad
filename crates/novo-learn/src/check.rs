@@ -59,6 +59,9 @@ pub struct Facts {
     pub faults: BTreeSet<String>,
     /// How many faults sit in the live circuit (a lesson with two faults counts them down).
     pub fault_count: usize,
+    /// Tags of the protective devices that are tripped in the live circuit (breakers, overload
+    /// relays, residual current devices, fuses).
+    pub tripped: BTreeSet<String>,
     /// Inside depth in mm of the enclosure stored for the cabinet shown, if
     /// one is stored (Inside and door, Apply).
     pub enclosure_depth: Option<f64>,
@@ -93,6 +96,9 @@ pub enum Check {
     Fault(String),
     /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
     FaultsLeft(usize),
+    /// This protective device has tripped in the live circuit (`"*"`: any of them). Use
+    /// `{ not = { tripped = "-F2" } }` for a device that has been reset.
+    Tripped(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
@@ -341,6 +347,16 @@ impl Check {
                 }
             }
             Check::FaultsLeft(n) => cx.facts.fault_count == *n,
+            Check::Tripped(tag) => {
+                if tag == "*" {
+                    !cx.facts.tripped.is_empty()
+                } else {
+                    cx.facts
+                        .tripped
+                        .iter()
+                        .any(|have| have == tag || tag_matches_text(have, tag))
+                }
+            }
             Check::PoleClosed(tag) => cx
                 .facts
                 .live_closed

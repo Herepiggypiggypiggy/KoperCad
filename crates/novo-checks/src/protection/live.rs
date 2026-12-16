@@ -1083,7 +1083,7 @@ pub fn flows(
                 if seen.contains(net) {
                     pole_a += ac.abs().max(dc.abs());
                     if seen_leak.insert(*net) {
-                        residual = residual + *ac;
+                        residual += *ac;
                         residual_dc += dc;
                     }
                 }
