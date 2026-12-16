@@ -61,7 +61,9 @@ shot 06-done-card
 wait 12
 shot 06-done-after
 check_layout
+expect "What you can do now"
 try click_text "Next"
 wait 12
+expect "Done"
 shot 99-finished
 check_layout
