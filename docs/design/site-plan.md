@@ -116,3 +116,26 @@ model says; they do not read the real plant. Not a certification, not a machiner
 2. Checks SP-01..11 and SI-01..05 with one failing and one passing project each.
 3. Checks SS-01..14 with hand-calculated cases.
 4. Page type in the app: drawing, drag, snap, link display, Check > Site checks list, captures at 1366x768 and 1920x1080.
+
+## 8. Norm basis of the safety checks (project rule)
+
+A check may only use values from norms we hold (`handoff/norms/` summaries or the owner's Normen folder). Held: IEC 60204-1:2018 and -32:2008, ISO 13850, ISO 13849-1 and -2, IEC 62061, ISO 12100, EN 12077-2, EN 15011, ISO 10245-5, and the Control Techniques STO guide (a maker guide, not the norm). **Not held: ISO 13855, ISO 14119, IEC 61800-5-2, ISO 12480-1.** A check on a norm that is not held is built as a structural check with no numeric limit, its finding says "norm not held, limit not checked", and it is listed here for the owner.
+
+| Check | Basis held | Status |
+| --- | --- | --- |
+| SS-01 E-stop chain | ISO 13850, IEC 60204-1 9.2.3.4.2, 10.7 | buildable |
+| SS-02 zones | ISO 13850 (own-words reading) | buildable, structural |
+| SS-03 stop category matrix | IEC 60204-1 stop categories 0/1/2 | buildable |
+| SS-04 guard without lock or interlock | ISO 14119 | norm not held: structural only (door has no interlock device), no access-time limit |
+| SS-05 guard locking and run-down | ISO 14119 | norm not held: placeholder |
+| SS-06 light curtain safe distance | ISO 13855 | norm not held: placeholder; core `novo-safety` distance code exists and its source must be confirmed before use |
+| SS-07 muting | ISO 13855 / IEC 62046 | norm not held: structural (two sensors, not one) only |
+| SS-08 STO, SS1, safe speed | IEC 61800-5-2 | norm not held: structural only; maker guide may back wording |
+| SS-09 hard-wired cross-boundary | ISO 13849-1 categories | buildable |
+| SS-10 safety PLC allocation | ISO 13849-1, IEC 62061 | buildable |
+| SS-11 reset | ISO 13850, IEC 60204-1 | buildable |
+| SS-12 validation record | ISO 13849-2 | buildable |
+| SS-13 crane zone | EN 12077-2 (held, NL 1998) | buildable, structural |
+| SS-14 fire damper permit | none | placeholder, kit-declared only |
+
+Norms to ask the owner for: ISO 13855, ISO 14119, IEC 61800-5-2, ISO 12480-1 (and IEC 62046 for muting).
