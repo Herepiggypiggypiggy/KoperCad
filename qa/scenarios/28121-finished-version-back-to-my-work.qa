@@ -128,12 +128,11 @@ expect "What you have now"
 shot 10-done-card-with-example-button
 check_layout
 click_text "Open finished version"
-wait 12
-expect "Save changes?"
-shot 11-asks-about-unsaved-drawing
-check_layout
-click_text "Don't save"
 wait 20
+# The lesson's own drawing is kept for Back to my work: no question about saving it (L3-10).
+expect_not "Save changes?"
+shot 11-opens-without-asking
+check_layout
 expect "Back to my work"
 expect_not "Open finished version"
 expect_scene "Finished: Placing parts fast"

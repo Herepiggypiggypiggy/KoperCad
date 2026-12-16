@@ -1072,6 +1072,7 @@ impl NovoApp {
             return;
         };
         let mut changed = false;
+        let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
             && run.update(doc.project(), &facts).is_some()
         {
@@ -1093,6 +1094,9 @@ impl NovoApp {
                 }
             }
             Phase::Finished => {}
+        }
+        if !was_finished && run.phase() == Phase::Finished {
+            self.learn_leave_tool();
         }
         self.learn.run = Some(run);
         if changed {
@@ -1374,8 +1378,9 @@ impl NovoApp {
     /// step.
     pub(in crate::app) fn start_lesson(&mut self, id: &str) {
         // The sample project replaces the open one: ask about unsaved
-        // changes first.
-        if !self.leave_later(Leaving::Lesson(id.to_owned())) {
+        // changes first, except while the finished version is open: that drawing is the
+        // lesson's example, and the learner's own is kept for "Back to my work".
+        if self.learn.my_work.is_some() || !self.leave_later(Leaving::Lesson(id.to_owned())) {
             self.start_lesson_now(id);
         }
     }
@@ -1419,6 +1424,8 @@ impl NovoApp {
             self.show_page(page);
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        // The drawing kept for "Back to my work" belonged to the lesson before.
+        self.learn.my_work = None;
         self.learn.planted = None;
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
@@ -1627,6 +1634,12 @@ impl NovoApp {
         self.learn_move(if ticked { Move::Next } else { Move::Skip });
     }
 
+    /// A lesson is running on the drawing it opened itself and nobody saved
+    /// to a file: the drawing is a scratch page, with nothing worth saving.
+    pub(in crate::app) fn learn_on_scratch(&self) -> bool {
+        self.learn.run.is_some() && self.project_path.is_none()
+    }
+
     /// Back, Skip, Next and Restart, from the card or the commands.
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
@@ -1639,7 +1652,23 @@ impl NovoApp {
         };
         if moved {
             self.learn.ticked_at = None;
+            if self
+                .learn
+                .run
+                .as_ref()
+                .is_some_and(|r| r.phase() == Phase::Finished)
+            {
+                self.learn_leave_tool();
+            }
             self.learn.record();
+        }
+    }
+
+    /// The lesson is over: the wire (or place) tool its last steps left on must not stay on
+    /// under the Done card.
+    fn learn_leave_tool(&mut self) {
+        if let Some(view) = self.canvas.schematic() {
+            view.editor.leave_tool();
         }
     }
 
