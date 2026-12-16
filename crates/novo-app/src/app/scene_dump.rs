@@ -62,9 +62,26 @@ impl NovoApp {
         })
     }
 
+    /// Learn space: whether the page body is centred in its area (2 % of the width of slack),
+    /// so a QA scenario can tell a page that hugs the left edge from a centred one.
+    fn learn_space_json(&self) -> Option<Value> {
+        let [l, r, al, ar] = self.learn.space_block?;
+        let centred = ((l - al) - (ar - r)).abs() <= 0.02 * (ar - al);
+        Some(json!({
+            "block": [l, r],
+            "area": [al, ar],
+            "centred": centred,
+            "summary": if centred { "learn page is centred" } else { "learn page is off centre" },
+        }))
+    }
+
     pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
-            return json!({"project": null, "workspace": format!("{:?}", self.workspace)});
+            let mut d = json!({"project": null, "workspace": format!("{:?}", self.workspace)});
+            if let Some(v) = self.learn_space_json() {
+                d["learn_space"] = v;
+            }
+            return d;
         };
         let p = doc.project();
         let page = self.current_page();
@@ -504,6 +521,9 @@ impl NovoApp {
                 let c = r.center();
                 anchors.insert(id, json!([c.x, c.y]));
             }
+        }
+        if let Some(v) = self.learn_space_json() {
+            dump["learn_space"] = v;
         }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
