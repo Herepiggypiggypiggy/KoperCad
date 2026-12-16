@@ -1,0 +1,20 @@
+@title Place macro: the emergency stop connection of a drive hoist stays in the visible sentence
+@area Parts
+@sizes 1366x768 1920x1080
+# A safety connection may use 25 words in the visible sentence instead of 20; it is never cut to fit.
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+text "braking resistor"
+wait 10
+click_text "Hoist frequency controlled with brake and braking resistor" Label
+wait 10
+expect "K1 coil from your emergency stop chain"
+expect "Wiring example, not a validated design."
+check_text 25
+check_layout
+shot emergency-stop-chain
