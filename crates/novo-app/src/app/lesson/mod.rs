@@ -15,6 +15,7 @@ mod claims_bench_tests;
 mod claims_kop402_tests;
 mod claims_kop407_tests;
 mod claims_kop408_tests;
+mod claims_lead106_tests;
 mod claims_tests;
 mod claims_tin201_tests;
 mod claims_tin213_tests;
