@@ -64,7 +64,7 @@ per-device short-circuit current, selectivity curves, transformers, busbars, 614
 | 15 | Generator supply: dip and fault current | any | Verify; waits on supply model |
 | 16 | Energy metering: CT ratio, burden, the open-secondary mistake | any | Waits on an engine step |
 
-Lessons 3 to 7 are the same features Tadjiro's threads built in the last days; they come first because
+Lessons 3 to 7 are the same features the owner's threads built in the last days; they come first because
 nothing teaches them yet. Lessons 8 to 16 are written last, and each says when a step is a plan.
 
 ## L14 Advanced control (13 lessons)
@@ -92,7 +92,7 @@ Also in L14 and not in the research list because the app has them today: the Con
 (model a device), fault scenarios and "Why is this lit or dead?". They give three more lessons that ship
 now; A1 to A4 use them.
 
-## Open questions for Tadjiro (from the research)
+## Open questions for the owner (from the research)
 
 - Which fieldbuses do your machines use (PROFINET most likely)? Sets the order of A8 to A10.
 - Earthed 0 V or floating in your standard designs? Sets A7.

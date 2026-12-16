@@ -2,9 +2,23 @@
 //! real window and check the lesson claims against the engines. Test code only.
 //! Find the lessons in the app under Help, Learn.
 
+#[cfg(test)]
+mod claims_alu305a_tests;
+#[cfg(test)]
+mod claims_alu305b_tests;
+#[cfg(test)]
+mod claims_alu308c_tests;
+#[cfg(test)]
+mod claims_alu308d_tests;
+mod claims_alu_tests;
 mod claims_bench_tests;
+mod claims_kop407_tests;
+mod claims_kop408_tests;
+mod claims_lead106_tests;
 mod claims_tests;
 mod claims_tin208_tests;
+mod claims_tin201_tests;
+mod claims_tin213_tests;
 #[cfg(test)]
 mod placing_parts_walk_tests;
 pub(in crate::app) mod verify_cables_tests;

@@ -1,0 +1,91 @@
+@title Lesson walk by real input: Ship with the right papers (alu-320-ship)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-320-ship`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+scroll 600 450 -900
+wait 3
+shot list-scrolled
+click_text Start #11
+wait 40
+note step 1 why
+expect "What leaves with the panel"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 problems
+expect "Open the problem list"
+shot 02-problems-card
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-problems-after
+check_layout
+note step 3 ask
+expect "What the handover does with open problems"
+shot 03-ask-card
+click_text "Asks first, and if you go on lists the open problems on the contents page and in the drawing set"
+wait 8
+wait 12
+shot 03-ask-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 routine
+expect "The record per unit"
+shot 04-routine-card
+key ctrl+k
+wait 4
+text "Assembly (IEC 61439)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-routine-after
+check_layout
+note step 5 start
+expect "Start the handover"
+shot 05-start-card
+key ctrl+k
+wait 4
+text handover
+wait 6
+shot 05-palette
+key Enter
+wait 25
+shot 05-start-after
+check_layout
+note step 6 contents
+expect "Read the contents page first"
+shot 06-contents-card
+wait 12
+shot 06-contents-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -8,7 +8,7 @@ a machine-readable result plus an audit report.
 scripts/qa.sh                                  # quick scenarios, 1366x768 and 1920x1080
 scripts/qa.sh --only workspaces --size 1366x768
 scripts/qa.sh --slow --out /mnt/project-files/qa/2026-10-21-sweep
-scripts/qa.sh --shard 2/6 --out /tmp/qa-shard-2   # every 6th scenario from the 2nd: six machines together run the whole list once
+scripts/qa.sh --shard 2/8 --out /tmp/qa-shard-2   # every 8th scenario from the 2nd: eight machines together run the whole list once
 scripts/qa.sh list
 ```
 
@@ -17,8 +17,8 @@ Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH
 1 when a step failed or a finding of severity S1 to S3 was raised, 2 for a usage error
 (an unknown `--size`, no scenario file found) or when a scenario file was skipped because
 it does not parse (the run reports which file and why, and runs the others).
-The whole list (about 1,500 runs, roughly 9 hours on one 4-core machine) runs every night on main as six shards
-(`.github/workflows/full-qa.yml`, `--slow --shard N/6`, so the sweeps too; by hand: Actions > Full QA). A red shard names scenarios that fail
+The whole list (about 1,500 runs, roughly 9 hours on one 4-core machine) runs every night on main as eight shards
+(`.github/workflows/full-qa.yml`, `--slow --shard N/8`, so the sweeps too; by hand: Actions > Full QA). A red shard names scenarios that fail
 on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
 `--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
 `wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped

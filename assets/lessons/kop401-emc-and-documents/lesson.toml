@@ -1,0 +1,283 @@
+# KOP-401 Design review (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W-rules).
+format = 1
+id = "kop401-emc-and-documents"
+version = 1
+status = "ready"
+title = "Review: screens and documents"
+title_nl = "Review: schermen en documenten"
+summary = "On the ventilation unit, find the cable screen that is open at the motor, the blank description and the other planted defects; four of six passes."
+summary_nl = "Zoek op de ventilatie-unit het kabelscherm dat bij de motor open is, de lege omschrijving en de andere fouten; vier van zes haalt de les."
+track = "koper"
+order = 40
+level = "advanced"
+minutes = 20
+topics = ["design-review","koper"]
+needs = ["kop401-names-layout-heat"]
+next = ["kop401-review-capstone"]
+project = "@blank"
+show_problems = true
+
+[[step]]
+id = "open"
+title = "Open the Design review window"
+title_nl = "Open het venster Ontwerpreview"
+text = """
+The review has its own window. It builds a flawed project for you and scores your findings; nothing in it changes the drawing.
+"""
+text_nl = """
+De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
+"""
+how = [
+  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+]
+how_nl = [
+  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+]
+hints = [
+  "The button sits in the footer of the Learn window, under the lesson list.",
+]
+hints_nl = [
+  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+]
+expect = { command = "help.design_review" }
+solve = [ { command = "help.design_review" } ]
+
+[[step]]
+id = "project"
+title = "Open the flawed Ventilation unit"
+title_nl = "Open het gebrekkige project Ventilatie-unit"
+text = """
+Pick Ventilation unit in the list and press Open flawed project. The window now says how many defects are planted and of which kinds. It does not say where.
+"""
+text_nl = """
+Kies Ventilatie-unit in de lijst en druk op Open flawed project. Het venster zegt nu hoeveel fouten er zitten en van welke soort. Niet waar.
+"""
+how = [
+  "Pick Ventilation unit in the list.",
+  "Press {ui:review.open}.",
+]
+how_nl = [
+  "Kies Ventilatie-unit in de lijst.",
+  "Druk op {ui:review.open}.",
+]
+expect = { clicked = "review.open" }
+solve = [ { ui_click = "review.open" } ]
+
+[[step]]
+id = "screen"
+title = "A screen works only at both ends"
+title_nl = "Een scherm werkt alleen aan beide kanten"
+text = """
+The screen of a drive's motor cable carries the noise current back to the drive. Open at the motor end, it carries nothing. Check both ends of every screened cable.
+"""
+text_nl = """
+Het scherm van de motorkabel van een regelaar voert de stoorstroom terug naar de regelaar. Aan de motorkant open voert het niets. Controleer beide kanten van elke afgeschermde kabel.
+"""
+
+[[step]]
+id = "emc"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = """
+Open the EMC check and read what it reports for the screened cables.
+"""
+text_nl = """
+Open de EMC-controle en lees wat hij voor de afgeschermde kabels meldt.
+"""
+how = [
+  "Open {ui:cmd.check.emc} from the Check menu.",
+]
+how_nl = [
+  "Open {ui:cmd.check.emc} in het menu Check.",
+]
+manual = "a looking step: the learner reads a list, nothing a script can tick"
+
+[[step]]
+id = "f-screen"
+title = "File the open screen"
+title_nl = "Dien het open scherm in"
+text = """
+File the cable whose screen is not connected at the motor end, with the kind EMC.
+"""
+text_nl = """
+Dien de kabel in waarvan het scherm aan de motorkant niet is aangesloten, met de soort EMC.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Compare the two fans: each has a screened cable from its drive.",
+  "One screen ends before the motor.",
+  "It is the supply fan cable W11.",
+]
+hints_nl = [
+  "Vergelijk de twee ventilatoren: elk heeft een afgeschermde kabel van zijn regelaar.",
+  "Een scherm eindigt voor de motor.",
+  "Het is de kabel van de toevoerventilator W11.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=VNT-W11" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "docs"
+title = "Documents are the part a stranger sees"
+title_nl = "Documenten zijn wat een vreemde ziet"
+text = """
+Everything the workshop, the buyer and the next engineer read is built from the project: parts list, device list, wire list. An empty description is an empty line in every one of them.
+"""
+text_nl = """
+Alles wat de werkplaats, de koper en de volgende engineer lezen is gebouwd uit het project: stuklijst, apparatenlijst, draadlijst. Een lege omschrijving is een lege regel in elk ervan.
+"""
+
+[[step]]
+id = "bom"
+title = "Read the parts list"
+title_nl = "Lees de stuklijst"
+text = """
+Open the parts list and look for a line that says nothing about what the part is.
+"""
+text_nl = """
+Open de stuklijst en zoek een regel die niets zegt over wat het onderdeel is.
+"""
+how = [
+  "Open {ui:cmd.report.bom} from the Reports menu.",
+]
+how_nl = [
+  "Open {ui:cmd.report.bom} in het menu Reports.",
+]
+manual = "a looking step: the learner reads a list, nothing a script can tick"
+
+[[step]]
+id = "f-doc"
+title = "File the blank description"
+title_nl = "Dien de lege omschrijving in"
+text = """
+File the device with no description, with the kind Documentation.
+"""
+text_nl = """
+Dien het apparaat zonder omschrijving in, met de soort Documentation.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Read the device list down the description column.",
+  "It is a switch in the main circuit.",
+  "It is the main switch Q0.",
+]
+hints_nl = [
+  "Lees de apparatenlijst langs de kolom omschrijving.",
+  "Het is een schakelaar in het hoofdcircuit.",
+  "Het is de hoofdschakelaar Q0.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=VNT+CAB-Q0" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "f-rest"
+title = "File the thin cable"
+title_nl = "Dien de dunne kabel in"
+text = """
+File the extract fan cable, which is too thin for what it feeds, with the kind Calculation.
+"""
+text_nl = """
+Dien de kabel van de afzuigventilator in, die te dun is voor wat hij voedt, met de soort Calculation.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Open {ui:cmd.check.calculations} and read the fan cables.",
+  "Compare the two fan cables: one has thinner cores for a longer run.",
+  "It is W12.",
+]
+hints_nl = [
+  "Open {ui:cmd.check.calculations} en lees de ventilatorkabels.",
+  "Vergelijk de twee ventilatorkabels: een heeft dunnere aders voor een langere weg.",
+  "Het is W12.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=VNT-W12" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "f-rest2"
+title = "File the motor without earth"
+title_nl = "Dien de motor zonder aarde in"
+text = """
+File the extract fan motor with no protective earth, with the kind Safety. Four of six passes.
+"""
+text_nl = """
+Dien de motor van de afzuigventilator zonder beschermingsaarde in, met de soort Safety. Vier van zes haalt het.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Follow the protective earth to each fan motor.",
+  "One fan motor has no earth wire.",
+  "It is the extract fan motor M12.",
+]
+hints_nl = [
+  "Volg de beschermingsaarde naar elke ventilatormotor.",
+  "Een ventilatormotor heeft geen aardedraad.",
+  "Het is de motor van de afzuigventilator M12.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=VNT+FLD-M12" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "grade"
+title = "Grade the review"
+title_nl = "Beoordeel de review"
+text = """
+Grade. Four of six with no false finding passes this step.
+"""
+text_nl = """
+Beoordeel. Vier van zes zonder valse bevinding haalt deze stap.
+"""
+how = [
+  "Press {ui:review.grade} and read the score.",
+]
+how_nl = [
+  "Druk op {ui:review.grade} en lees de score.",
+]
+hints = [
+  "Each false finding costs ten points. Remove any you cannot defend.",
+]
+hints_nl = [
+  "Elke valse bevinding kost tien punten. Haal weg wat je niet kunt verdedigen.",
+]
+expect = { review = { example = "ventilation-unit", score = 66 } }
+manual = "findings are not a command; the engine reads the score from the review window"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can check a screen at both ends and read the generated lists for gaps. Together with the first three lessons you now know all six kinds the review course plants.
+"""
+text_nl = """
+Je kunt een scherm aan beide kanten controleren en de gegenereerde lijsten op gaten lezen. Samen met de eerste drie lessen ken je alle zes soorten die de reviewcursus plant.
+"""
+
