@@ -541,3 +541,83 @@ fn the_simulate_3d_lesson_quotes_the_panel_and_the_chip_words() {
     };
     assert_eq!(done.text(), "Heat: Coarse 3D · not validated");
 }
+
+/// What `circuit-protects-cable` says the Calculations window shows for the pump breaker -Q1 at
+/// each stage: nothing judged before the inputs, then the Overload line with its three numbers,
+/// then the failing line for a 9 A load on a 6.3 A breaker, then the passing line for 10 A.
+#[test]
+fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    use novo_core::{Document, Value, Wire};
+
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = novo_examples::all_examples(&root)
+        .into_iter()
+        .find(|s| s.id == "pump-station")
+        .expect("the pump station example");
+    let mut doc = Document::default();
+    (spec.build)(&mut doc).unwrap();
+    let q1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-Q1"))
+        .unwrap()
+        .id;
+    let wires: Vec<_> = {
+        let p = doc.project();
+        p.symbols()
+            .flat_map(|s| (0..s.pins.len()).map(move |i| novo_core::PinRef::new(s.id, i as u16)))
+            .filter(|r| p.pin_designation(*r).is_some_and(|d| d.ends_with("-Q1:2")))
+            .flat_map(|r| p.wires_at(r))
+            .collect()
+    };
+    assert!(!wires.is_empty(), "a wire ends at pin 2 of -Q1");
+    let overload = |doc: &Document| -> Option<(String, String)> {
+        let p = doc.project();
+        let sheet = calc_sheet(
+            p,
+            &p.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        let c = sheet.circuits.iter().find(|c| c.tag.ends_with("-Q1"))?;
+        let row = c.report.as_ref()?.rows.iter().find(|r| r.title == "Overload")?;
+        Some((format!("{:?}", row.status), row.text.clone()))
+    };
+    // Step "blank": nothing is judged before the inputs are stated.
+    assert_eq!(overload(&doc), None);
+    let set = |doc: &mut Document, rated: f64, load: f64| {
+        doc.transact("inputs", |tx| {
+            tx.set_property(q1, "rated_current_a", Some(Value::Float(rated)))?;
+            for w in &wires {
+                tx.update::<Wire>(*w, |w| {
+                    w.properties
+                        .insert("length_m".into(), Value::Float(25.0));
+                    w.properties
+                        .insert("load_current_a".into(), Value::Float(load));
+                })?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    };
+    // Steps "rated", "length", "load", "read": 6.3 A, 25 m, 5 A.
+    set(&mut doc, 6.3, 5.0);
+    let (status, text) = overload(&doc).expect("judged now");
+    assert_eq!(status, "Pass");
+    assert!(text.contains("Ib 5 A ≤ In 6.3 A ≤ Iz 24 A"), "{text}");
+    // Steps "predict" and "bigger": a 9 A load on the 6.3 A breaker.
+    set(&mut doc, 6.3, 9.0);
+    let (status, text) = overload(&doc).unwrap();
+    assert_eq!(status, "Fail");
+    assert!(
+        text.contains("the load draws 9 A but the device is rated 6.3 A"),
+        "{text}"
+    );
+    // Step "fix": a 10 A breaker.
+    set(&mut doc, 10.0, 9.0);
+    let (status, text) = overload(&doc).unwrap();
+    assert_eq!(status, "Pass");
+    assert!(text.contains("Ib 9 A ≤ In 10 A ≤ Iz 24 A"), "{text}");
+}

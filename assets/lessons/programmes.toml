@@ -157,6 +157,13 @@ lane = 2
 title = "Energy efficiency I"
 title_nl = "Energie-efficiëntie I"
 
+[[programme.course]]
+code = "TIN-215"
+lane = 2
+title = "Installation I"
+title_nl = "Installatie I"
+path = "tin-215"
+
 [[programme]]
 id = "aluminium"
 title = "Aluminium"

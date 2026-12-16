@@ -60,3 +60,4 @@ alu-321-power-factor = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
+circuit-protects-cable = ["crates/novo-app/src/app/lesson/claims_tests.rs::circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker"]
