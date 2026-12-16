@@ -1,6 +1,6 @@
 # Crane simulation realism: plan
 
-Goal (Tadjiro, 2026-11-04): the crane in the simulation (hoist, bridge, crab driven from the circuit)
+Goal (the owner, 2026-11-04): the crane in the simulation (hoist, bridge, crab driven from the circuit)
 should look and move far more like a real crane. A real crane project STEP file was uploaded as the
 reference for shapes. Ambition stays high: real shapes first, then behaviour.
 
