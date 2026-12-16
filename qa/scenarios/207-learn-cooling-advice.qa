@@ -21,6 +21,15 @@ try click_text "Do it for me"
 wait 30
 shot 04-press
 check_layout
+# Heat Auto runs the first solve and hides the result buttons while it goes: stop it and untick Auto first.
+try click_text "Cancel"
+wait 4
+try click_text "Auto"
+wait 4
+try click_text "Quick"
+wait 2
+click_text "Simulate" Button
+wait_s 90
 click_text "Cooling advice" Button
 wait_s 120
 expect "Tightest margin"
