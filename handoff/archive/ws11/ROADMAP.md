@@ -2,7 +2,7 @@
 
 Scope (roadmap WS-11): the terminal strip engine (order, levels, jumpers, PE, spares) and the terminal connection screen showing internal and external targets. Done when the Gate 1 project's terminal screens generate with no manual drawing.
 Spec: docs/WORKFLOW.md J5/J10 (PR #24), the "Lessons from EPLAN" table in the roadmap, and the Workflow thread's ranked list (below).
-Direction (Tadjiro via the lead): NovoElectric is its own program, not an EPLAN copy. Engine and commands first, with no UI until docs/DESIGN.md and #35 land.
+Direction (the owner via the lead): NovoElectric is its own program, not an EPLAN copy. Engine and commands first, with no UI until docs/DESIGN.md and #35 land.
 
 ## Done (PR #30, crate crates/novo-terminals)
 - Placement of terminals into wires (place_terminals, place_named, strip_in_use, strip_by_tag), numbered next free; PE and N inferred

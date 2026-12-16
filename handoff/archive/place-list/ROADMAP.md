@@ -9,4 +9,4 @@ Next, in order:
 1. Put a "Place from list" entry in the Q place palette footer (today Ctrl+K only).
 2. Excel file picker next to the paste box (cells already work when pasted).
 3. Wires between placed devices are not drawn; this only places.
-4. Real maker part lists from Tadjiro's shop to tune the word matching.
+4. Real maker part lists from the owner's shop to tune the word matching.

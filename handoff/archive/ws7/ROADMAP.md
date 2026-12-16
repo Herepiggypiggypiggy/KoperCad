@@ -7,7 +7,7 @@ device in the Gate 1 circuit carries a real part.
 
 Spec sources: docs/WORKFLOW.md J12 (and J2/J5/J7 where parts appear), the
 roadmap "Lessons from EPLAN" table, the workflow thread's criteria (P1-P3),
-and docs/DESIGN.md once it lands (owned by the workflow thread). Tadjiro's
+and docs/DESIGN.md once it lands (owned by the workflow thread). The owner's
 direction: NovoElectric is its own program, not an EPLAN copy; until
 DESIGN.md merges, build engines and commands only, no UI layout.
 

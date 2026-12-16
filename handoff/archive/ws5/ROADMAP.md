@@ -25,7 +25,7 @@ It does not depend on `novo-core`. The format reference is `crates/novo-symbols/
 
 1. **Small alias requests** go in a new PR from main.
    - WS-08 asked, at low priority, for `arrow` as an alias on `connectivity/interruption_point`, which already has `ip`.
-2. **Human visual check of the delay arcs** on the timer contacts (`contacts/*_delay_*`, `coils/timer_*`) against IEC 60617 S00243 to S00246. Tadjiro said the gallery "looks good", but the arcs were never checked one by one.
+2. **Human visual check of the delay arcs** on the timer contacts (`contacts/*_delay_*`, `coils/timer_*`) against IEC 60617 S00243 to S00246. The owner said the gallery "looks good", but the arcs were never checked one by one.
 3. **When WS-19 (novo-sim) starts:** settle the simulation meaning of the behavior parameters with them. WS-19 owns those meanings.
    - Parameters: `center_off`, `delay`, `latching`, breaker `trip`, `passive.type`.
    - The validator in `src/validate.rs` (BEHAVIOR_SCHEMA) must accept any new keys WS-19 adds.

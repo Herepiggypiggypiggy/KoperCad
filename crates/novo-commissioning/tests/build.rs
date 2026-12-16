@@ -547,18 +547,11 @@ fn the_build_sheet_prints_every_cell_whole_even_with_long_notes() {
     let c = &plan.cabinets[0];
     let mut store = CommissioningStore::new();
     let long = "the drill walked off the centre punch and the hole is 3 mm too far left, so the device does not sit square on the plate and the rail must be moved as well";
-    mark_problem(
-        &mut store,
-        &c.tag,
-        &c.steps[1],
-        long,
-        "Tadjiro Velzel",
-        "t2",
-    );
+    mark_problem(&mut store, &c.tag, &c.steps[1], long, "Test Operator", "t2");
     mark_done(
         &mut store,
         &c.steps[0],
-        "Tadjiro Velzel",
+        "Test Operator",
         "2026-10-22T08:12:00Z",
     );
     let sheet = build_sheet(&plan, &store, 1);
