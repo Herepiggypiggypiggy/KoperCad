@@ -8,6 +8,7 @@ title_nl = "Revisies die iets betekenen"
 summary = "Issue a revision, change the drawing, see what changed and issue the next one with a line a reader can use."
 summary_nl = "Geef een revisie uit, wijzig de tekening, zie wat er veranderd is en geef de volgende uit met een regel waar een lezer iets aan heeft."
 track = "outputs"
+paths = [{ id = "tin-212", order = 11 }]
 order = 200
 level = "intermediate"
 minutes = 8

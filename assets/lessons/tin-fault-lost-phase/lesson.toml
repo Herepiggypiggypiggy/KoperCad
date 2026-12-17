@@ -12,6 +12,7 @@ explain_nl = "De voedingsfase **L3** ontbrak voor de zekeringen **-F1**: een voe
 summary = "The motor hums on two phases. Walk back along the power circuit, find out whether the fault is inside the cabinet, repair it and prove it."
 summary_nl = "De motor bromt op twee fasen. Loop terug langs het hoofdcircuit, zoek uit of de fout in de kast zit, herstel hem en bewijs het."
 track = "fault-finding"
+paths = [{ id = "tin-211", order = 61 }]
 order = 110
 level = "intermediate"
 minutes = 9

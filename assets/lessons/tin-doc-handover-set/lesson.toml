@@ -8,6 +8,7 @@ title_nl = "De overdrachtsset"
 summary = "Start the handover, read the question about open problems and write the folder the customer gets, then read its contents first."
 summary_nl = "Start de overdracht, beantwoord de vraag over open problemen, schrijf de map voor de klant en lees eerst de inhoud."
 track = "outputs"
+paths = [{ id = "tin-212", order = 51 }]
 order = 240
 level = "intermediate"
 minutes = 7

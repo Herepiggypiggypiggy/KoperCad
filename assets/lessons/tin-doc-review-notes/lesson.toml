@@ -8,6 +8,7 @@ title_nl = "Laat opmerkingen achter op een tekening"
 summary = "Write a note on a device, find it again in the Review notes panel, step through the open ones and see where notes end up on paper."
 summary_nl = "Schrijf een notitie bij een apparaat, vind hem terug in het paneel Review notes, loop door de open notities en zie waar notities op papier terechtkomen."
 track = "outputs"
+paths = [{ id = "tin-212", order = 31 }]
 order = 220
 level = "intermediate"
 minutes = 8

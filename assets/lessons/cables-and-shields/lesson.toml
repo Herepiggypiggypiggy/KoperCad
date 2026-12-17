@@ -11,6 +11,7 @@ title_nl = "Kabels en schermen"
 summary = "Turn the wires that leave the cabinet into cables, read their cores, and learn what the program can and cannot yet store on a cable."
 summary_nl = "Maak van de draden die de kast verlaten kabels, lees de aders en leer wat het programma al wel en nog niet op een kabel kan vastleggen."
 track = "terminals"
+paths = [{ id = "draftsperson", order = 60 }]
 order = 40
 level = "intermediate"
 minutes = 8

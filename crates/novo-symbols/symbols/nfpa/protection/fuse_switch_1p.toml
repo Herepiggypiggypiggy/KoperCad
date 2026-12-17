@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/fuse_switch_1p"
 name = "Fuse switch-disconnector, 1-pole"
-description = "1-pole switch-disconnector whose moving contact carries the fuse link."
+description = "1-pole switch-disconnector whose moving contact carries the fuse link. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.fuse_switch"

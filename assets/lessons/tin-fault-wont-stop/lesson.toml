@@ -12,6 +12,7 @@ explain_nl = "De startknop **-S1** had een vastgelast contact (pen **13**): hij 
 summary = "The pump runs on its own and stop only works while it is held. Find the fault, repair it and prove that start and stop both work."
 summary_nl = "De pomp draait uit zichzelf en stop werkt alleen zolang je hem vasthoudt. Zoek de fout, herstel hem en bewijs dat start en stop allebei werken."
 track = "fault-finding"
+paths = [{ id = "tin-211", order = 41 }]
 order = 90
 level = "intermediate"
 minutes = 9

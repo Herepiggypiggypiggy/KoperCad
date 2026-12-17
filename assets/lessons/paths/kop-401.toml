@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "kop-401"
+order = 230
+title = "KOP-401 Design review"
+title_nl = "KOP-401 Ontwerpreview"
+summary = "Review projects you did not draw: numbers, protective earth, bonding, names, layout, heat and documents, ending in a clean sweep."
+summary_nl = "Review projecten die je niet zelf tekende: getallen, beschermingsaarde, aarding, namen, indeling, warmte en documenten, met een schone sweep als afsluiting."

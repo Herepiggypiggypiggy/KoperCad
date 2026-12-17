@@ -12,6 +12,7 @@ explain_nl = "Het overstroomrelais **-F2** had aangesproken: zijn verbreekcontac
 summary = "The pump does nothing when start is pressed. Something in the live circuit is broken, and you are not told what. Find it, name it, repair it."
 summary_nl = "De pomp doet niets als je op start drukt. Er is iets stuk in het live schema en je hoort niet wat. Zoek het, benoem het en herstel het."
 track = "fault-finding"
+paths = [{ id = "tin-211", order = 31 }]
 order = 80
 level = "intermediate"
 minutes = 9

@@ -8,6 +8,7 @@ title_nl = "Rapporten als pagina's van de set"
 summary = "Open a report, add it as a page of the drawing set and see why you edit the drawing, never the page."
 summary_nl = "Open een rapport, voeg het toe als pagina van de tekeningenset en zie waarom je de tekening bewerkt en nooit de pagina."
 track = "outputs"
+paths = [{ id = "tin-212", order = 41 }]
 order = 230
 level = "intermediate"
 minutes = 7

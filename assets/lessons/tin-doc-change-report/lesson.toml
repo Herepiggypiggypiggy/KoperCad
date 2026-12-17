@@ -8,6 +8,7 @@ title_nl = "Vertel de klant wat er veranderd is"
 summary = "Issue a revision, change the drawing and write a PDF that lists the changes by page, for someone who will never open the project."
 summary_nl = "Geef een revisie uit, wijzig de tekening en schrijf een pdf die de wijzigingen per pagina toont, voor iemand die het project nooit opent."
 track = "outputs"
+paths = [{ id = "tin-212", order = 21 }]
 order = 210
 level = "intermediate"
 minutes = 7

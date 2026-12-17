@@ -16,6 +16,7 @@ title_nl = "Aardlekschakelaars en aandrijvingen: detectie en lekstroom"
 summary = "Ask which RCD can see a three-phase drive's fault, see how the standing leakage of several drives adds up and eats the margin, and know why raising the setting is the wrong fix for nuisance trips."
 summary_nl = "Vraag welke aardlekschakelaar de fout van een driefasen-aandrijving ziet, zie hoe de blijvende lekstroom van meer aandrijvingen optelt en de marge opeet, en weet waarom een hogere instelling de verkeerde oplossing is bij hinderlijk uitschakelen."
 track = "machines"
+paths = [{ id = "power-quality", order = 40 }]
 order = 430
 level = "advanced"
 minutes = 22

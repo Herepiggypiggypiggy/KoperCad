@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-lineup-check"
+name = "MCC lineup check"
+description = "Demand against the incoming switch and each section against its busbar, for the open lineup (estimate)."
+verb = "Lineup check"
+wizard = "check-mcc-lineup"
+keywords = ["mcc", "lineup", "busbar", "incomer", "demand", "diversity", "check"]

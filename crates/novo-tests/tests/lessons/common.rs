@@ -68,6 +68,8 @@ const LESSON_KEYS: &[&str] = &[
     "explain",
     "explain_nl",
     "show_problems",
+    "paths",
+    "programme",
     "step",
 ];
 const STEP_KEYS: &[&str] = &[

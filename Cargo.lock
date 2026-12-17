@@ -3407,6 +3407,11 @@ dependencies = [
 [[package]]
 name = "novo-site"
 version = "0.1.0"
+dependencies = [
+ "novo-core",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "novo-storage"

@@ -12,6 +12,7 @@ explain_nl = "De geleider op pen **12** van de stopknop **-S0** was onderbroken.
 summary = "The pump will not start. Ask the live view why each part is dead, find where the voltage stops, repair it and prove it."
 summary_nl = "De pomp start niet. Vraag de live-weergave waarom elk onderdeel dood is, zoek waar de spanning stopt, herstel het en bewijs het."
 track = "fault-finding"
+paths = [{ id = "tin-211", order = 21 }]
 order = 70
 level = "intermediate"
 minutes = 9

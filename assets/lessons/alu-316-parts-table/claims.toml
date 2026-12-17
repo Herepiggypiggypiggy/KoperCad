@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-parts/tests/alu_316_table_lesson.rs::the_price_list_of_the_lesson_maps_by_header_units_and_adds_two_new_parts",
+  "crates/novo-parts/tests/alu_316_table_lesson.rs::the_lesson_source_label_defaults_to_not_stated_and_typed_by_a_person_is_recorded",
+]

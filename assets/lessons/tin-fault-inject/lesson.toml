@@ -12,6 +12,7 @@ explain_nl = "Een spoel die nooit werkt en een houdcontact dat open blijft geven
 summary = "Inject two faults yourself on the live starter, predict what each one does, then repair it. The way to test your own drawing."
 summary_nl = "Breng zelf twee fouten aan op de live starter, voorspel wat elke fout doet en herstel hem. Zo test je je eigen tekening."
 track = "fault-finding"
+paths = [{ id = "tin-211", order = 11 }]
 order = 60
 level = "intermediate"
 minutes = 9

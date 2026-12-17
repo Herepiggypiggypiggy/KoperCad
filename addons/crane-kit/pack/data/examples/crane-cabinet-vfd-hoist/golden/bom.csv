@@ -14,7 +14,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 13,2,Generic,RADIO-OUT-48VAC-6R,RADIO-OUT-48VAC-6R,"Radio receiver output module, 6 relay outputs, 48 V AC",,"=""=CRN+CAB-A2, =CRN+CAB-A3"""
 14,1,Generic,RADIO-RX-48VAC-14R,RADIO-RX-48VAC-14R,"Radio remote receiver, 48 V AC supply, 14 relay outputs",,"=""=CRN+CAB-A1"""
 15,1,Generic,RECT-BRAKE-400V,RECT-BRAKE-400V,"Brake rectifier, 400 V AC to 180 V DC, 1 A",,"=""=CRN+CAB-G2"""
-16,9,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"=""=CRN+CAB-K11, =CRN+CAB-K12, =CRN+CAB-K14, =CRN+CAB-K23, =CRN+CAB-K24, =CRN+CAB-K25, =CRN+CAB-K26, =CRN+CAB-K27, =CRN+CAB-K28"""
+16,11,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"=""=CRN+CAB-K11, =CRN+CAB-K12, =CRN+CAB-K14, =CRN+CAB-K17, =CRN+CAB-K18, =CRN+CAB-K23, =CRN+CAB-K24, =CRN+CAB-K25, =CRN+CAB-K26, =CRN+CAB-K27, =CRN+CAB-K28"""
 17,1,Generic,SD-3P-32A,SD-3P-32A,"Switch-disconnector 3 pole, 32 A, lockable handle",,"=""=CRN+CAB-Q0"""
 18,1,Generic,TRAFO-400-48-400VA,TRAFO-400-48-400VA,"Control transformer 400 V / 48 V, 400 VA",,"=""=CRN+CAB-T1"""
 19,2,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, 3 phase, built-in brake chopper",,"=""=CRN+CAB-U21, =CRN+CAB-U22"""

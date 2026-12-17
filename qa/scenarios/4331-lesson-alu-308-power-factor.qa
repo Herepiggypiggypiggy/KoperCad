@@ -23,7 +23,7 @@ wait 12
 note step 2 find-motor
 expect "Select the feed pump motor"
 shot 02-find-motor-card
-click_device -M1
+click_device =MCC+FLD-M1
 wait 6
 wait 12
 shot 02-find-motor-after

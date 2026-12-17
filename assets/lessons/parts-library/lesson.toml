@@ -5,6 +5,7 @@ status = "early"
 title = "Find a part and import it in one click"
 summary = "Search the parts library, import a maker's part and assign it to a device."
 track = "data"
+paths = [{ id = "project-lead", order = 50 }]
 order = 10
 level = "beginner"
 minutes = 7

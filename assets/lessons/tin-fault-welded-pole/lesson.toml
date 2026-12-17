@@ -12,6 +12,7 @@ explain_nl = "Een hoofdcontact van **-K1** (pen **3**) was vastgelast, bijvoorbe
 summary = "The pump stands still, yet a motor terminal has voltage. Find the device, repair it and prove all three terminals go dead after stop."
 summary_nl = "De pomp staat stil, maar een motorklem heeft spanning. Zoek het apparaat, herstel het en bewijs dat alle drie de klemmen na stop dood zijn."
 track = "fault-finding"
+paths = [{ id = "tin-211", order = 51 }]
 order = 100
 level = "intermediate"
 minutes = 10
