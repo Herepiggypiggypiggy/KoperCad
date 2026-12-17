@@ -262,15 +262,29 @@ impl NovoApp {
             }
         };
         let name = supply.name.clone();
+        let kept = got.config.to_pairs();
         self.open_built(
             &name,
             |doc| {
-                novo_examples::build::build_spec(doc, &spec)
+                let mut changes = novo_examples::build::build_spec(doc, &spec)
                     .map(|built| built.changes)
                     .map_err(|e| novo_core::ModelError::Refused {
                         what: "Motor control centre".into(),
                         reason: e.to_string(),
-                    })
+                    })?;
+                // The answers the lineup check reads later (Lineup check, MCC kit).
+                let ((), more) = doc.transact("MCC lineup answers", |tx| {
+                    for (key, value) in kept {
+                        novo_checks::standards::set_info_property(
+                            tx,
+                            &format!("mcc.config.{key}"),
+                            Some(value.into()),
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                changes.merge(&more);
+                Ok(changes)
             },
             "New motor control centre from your feeder list. Sizes and ratings are planning values, not a verified design.",
             false,
