@@ -1,25 +1,18 @@
-KoperCAD experimental build 2026-12-17T00:38:41Z
+KoperCAD experimental build 2026-12-17T06:31:13Z
 
 Included:
-main 8276bf584
-#2910 14bb88748 Lessons: TIN-211 fault scenarios and TIN-212 documentation craft
+main 70b880a5b
+#2910 733864355 Lessons: TIN-211 fault scenarios and TIN-212 documentation craft
 #2938 5e2b7c750 Live view: a click on a pole or coil badge also selects the device (AC-17)
 #2939 a1643f2ca Hoist, basic example: limit rails cut when a limit opens, brake off at rest
 #2946 c5f5a422d QA: Heat, cooling and EMC scenarios, batch 3 (docked cards)
 #2951 fcd9d17cf LEA-107: hazard intro and two-channel e-stop lessons
 #2952 6da50b964 qa: 37b run card checks picks run 3 in the list (red since full QA run 2)
 #2959 da822f238 Live view: overload relay, RCD and breaker trips in time
-#2968 adcda78d2 Add the 54 missing NFPA symbol twins (AC-27)
-#2975 fc8a69580 Add the empty novo-site crate for the Factory builder
-#2976 ea25796a3 Heat solver: plane-colour parallel sweeps
-#2978 3e68e90a5 Add the factory site data model (S3)
-#2984 85d130587 Add the MCC kit add-on package (T3)
-#2990 bb13a35e0 Simulator: built-in two-channel safety relay model (monitored reset, discrepancy, EDM, stop category 1)
-#2996 96b0d8b6c Add the e-stop machine example
-#3004 dfaae95b7 To PLC takes a card tag or station name (ALU-305 remote I/O gap)
+#2968 a541cbd5b Add the 54 missing NFPA symbol twins (AC-27)
+#2978 65110c193 Add the factory site data model (S3)
 #3005 218824041 CI: express lane carries its own nextest profile
-#3006 5c5da8a53 Kit wizards: table columns of kind choice and toggle, column defaults, Paste rows (K0)
-#3008 51e8a599d MCC lineup from a feeder table (kit T1 step 3)
+#3017 d1effa55b Lessons can state a project field (earthing drop-down in ALU-308)
 
 Skipped:
 #2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
