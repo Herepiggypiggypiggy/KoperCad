@@ -7,6 +7,7 @@ title_nl = "Script het: kopercad-cli en Python"
 summary = "Save the project, then check it, query it and export its parts list from a terminal with kopercad-cli, and read what the Python module adds."
 summary_nl = "Bewaar het project en controleer het, bevraag het en exporteer de onderdelenlijst vanuit een terminal met kopercad-cli, en lees wat de Python-module toevoegt."
 track = "data"
+paths = [{ id = "alu-315", order = 60 }]
 order = 60
 level = "advanced"
 minutes = 14

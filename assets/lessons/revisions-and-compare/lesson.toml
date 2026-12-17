@@ -5,6 +5,7 @@ status = "early"
 title = "Issue a revision and see what changed"
 summary = "Freeze the drawing as revision A, change it, compare, and issue revision B."
 track = "outputs"
+paths = [{ id = "project-lead", order = 30 }]
 order = 40
 level = "beginner"
 minutes = 8

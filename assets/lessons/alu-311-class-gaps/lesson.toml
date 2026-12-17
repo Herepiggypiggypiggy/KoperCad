@@ -11,6 +11,7 @@ title_nl = "Hoe ver uit elkaar moeten twee soorten draad lopen?"
 summary = "See how the planning gap between two wire classes sets a keep-clear band on the plate, read the EMC finding that quotes it, and know what a shield does to the gap."
 summary_nl = "Zie hoe de planningsafstand tussen twee draadklassen een keep-clear-band op de plaat bepaalt, lees de EMC-bevinding die hem noemt en weet wat een scherm met de afstand doet."
 track = "cabinet"
+paths = [{ id = "alu-311", order = 10 }]
 order = 3110
 level = "advanced"
 minutes = 9

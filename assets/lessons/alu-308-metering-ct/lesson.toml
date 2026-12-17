@@ -15,6 +15,7 @@ title_nl = "Energiemeting en de belasting van de stroomtransformator"
 summary = "Wire a current transformer to a meter, work out the secondary current and the burden of the wiring, and learn why a secondary is never left open."
 summary_nl = "Sluit een stroomtransformator op een meter aan, bereken de secundaire stroom en de belasting van de bedrading en leer waarom een secundair nooit open blijft."
 track = "machines"
+paths = [{ id = "power-quality", order = 70 }]
 order = 460
 level = "advanced"
 minutes = 22

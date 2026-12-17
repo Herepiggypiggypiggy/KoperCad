@@ -13,6 +13,7 @@ title_nl = "Schat een gevaar voor en na de maatregelen"
 summary = "Open the risk assessment, describe the machine's limits, enter a hazard, read the estimate it gives, add a safe-design measure and see the risk fall to a level that needs no safety function."
 summary_nl = "Open de risicobeoordeling, beschrijf de grenzen van de machine, voer een gevaar in, lees de schatting die het geeft, voeg een maatregel van veilig ontwerp toe en zie het risico dalen tot een niveau dat geen veiligheidsfunctie vraagt."
 track = "machines"
+paths = [{ id = "tin-207-circuits", order = 10 }]
 order = 410
 level = "intermediate"
 minutes = 12

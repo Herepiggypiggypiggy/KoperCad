@@ -5,6 +5,7 @@ status = "early"
 title = "Names that say where things are"
 summary = "Read a tag like =A1+CAB-K1, see how pages are filed by function and location, and let the program renumber devices without breaking a single reference."
 track = "start"
+paths = [{ id = "first-hour", order = 130 }]
 order = 47
 level = "beginner"
 minutes = 7

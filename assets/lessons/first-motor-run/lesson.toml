@@ -7,6 +7,7 @@ title_nl = "Een aangetrokken contactor is nog geen draaiende motor"
 summary = "Start the demo starter, switch its motor protection off and see that the coil and the lamp stay on while the motor stops."
 summary_nl = "Start de demo-starter, zet de motorbeveiliging uit en zie dat de spoel en de lamp aan blijven terwijl de motor stopt."
 track = "start"
+paths = [{ id = "lea-106-live", order = 20 }]
 order = 17
 level = "beginner"
 minutes = 6

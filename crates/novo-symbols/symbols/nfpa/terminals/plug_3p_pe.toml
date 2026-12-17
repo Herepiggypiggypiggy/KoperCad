@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/plug_3p_pe"
 name = "Power plug, 3P+PE"
-description = "Male power plug with 3 contacts and protective earth (three phases). Poles in a row, one wire each."
+description = "Male power plug with 3 contacts and protective earth (three phases). Poles in a row, one wire each. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "connector.male"

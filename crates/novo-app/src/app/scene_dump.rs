@@ -650,6 +650,11 @@ fn body_centre(app: &NovoApp, key: &str) -> Option<[f64; 2]> {
                 size[0].abs() * size[1].abs(),
                 [at[0], at[1] + size[1] / 2.0],
             )),
+            // A motor or a lamp is a circle: its ring at the left edge is ink to pick.
+            novo_symbols::Graphic::Circle { center, r, .. } => Some((
+                std::f64::consts::PI * r * r,
+                [center[0] - r.abs(), center[1]],
+            )),
             _ => None,
         })
         .max_by(|a, b| a.0.total_cmp(&b.0))
