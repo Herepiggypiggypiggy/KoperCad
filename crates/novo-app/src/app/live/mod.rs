@@ -1527,7 +1527,12 @@ impl NovoApp {
             let ink = crate::theme::ui_palette().text_strong;
             let alpha = flow::dash_alpha(time);
             // A dark halo under a bright, thick dash: visible on every wire colour (walk W-CUR).
-            let halo = egui::Stroke::new(5.0, egui::Color32::BLACK.gamma_multiply(0.55 * alpha));
+            let halo = egui::Stroke::new(
+                5.0,
+                crate::theme::ui_palette()
+                    .sunken
+                    .gamma_multiply(0.85 * alpha),
+            );
             let stroke = egui::Stroke::new(3.0, ink.gamma_multiply(alpha));
             for wire in wires
                 .iter()
