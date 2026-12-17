@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/overload_relay"
 name = "Thermal overload relay, 3-pole"
-description = "Main circuit of a 3-pole thermal overload relay; its auxiliary contacts are 95-96 and 97-98."
+description = "Main circuit of a 3-pole thermal overload relay; its auxiliary contacts are 95-96 and 97-98. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.overload"

@@ -338,6 +338,12 @@ pub struct Faults {
     /// Potentials put on pins from outside the drawing (a device model's driven terminal),
     /// as `(pin, potential)` sources like an output switched on.
     pub drives: Vec<(Endpoint, PotentialId)>,
+    /// Pins that reach protective earth through a resistance in ohm (0 for a bolted earth
+    /// fault). Unlike [`Defects::leaks`] this does not change the potentials of the nets: it
+    /// is what a residual current device and the overcurrent devices measure.
+    pub earth_paths: Vec<(Endpoint, f64)>,
+    /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
+    pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
 }
 
 impl Faults {

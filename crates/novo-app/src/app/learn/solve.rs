@@ -60,6 +60,7 @@ impl NovoApp {
             SolveOp::AssignPart(a) => self.solve_assign_part(&a.assign_part),
             SolveOp::Rename(r) => self.solve_rename(&r.rename.target, &r.rename.to),
             SolveOp::SetPotential(p) => self.solve_set_potential(&p.set_potential),
+            SolveOp::SetSafety(p) => self.solve_set_safety(&p.set_safety),
             SolveOp::SetProperty(p) => self.solve_set_property(&p.set_property),
             SolveOp::SetWire(w) => self.solve_set_wire(&w.set_wire),
             SolveOp::SetProjectField(f) => self.solve_set_project_field(&f.set_project_field),
@@ -705,6 +706,54 @@ impl NovoApp {
                 .notice()
                 .unwrap_or("the chip was refused")
                 .to_owned());
+        }
+        self.settle();
+        Ok(())
+    }
+
+    /// Sets one field of a stored safety function (or of one of its blocks) and writes the
+    /// list into the project, as the window does; an open window takes the new list.
+    pub(in crate::app) fn solve_set_safety(
+        &mut self,
+        args: &novo_learn::lesson::SetSafetyArgs,
+    ) -> Result<(), String> {
+        use novo_checks::safety::{SafetyFunction, functions};
+        let mut list = match self.wb.engineering.safety.as_ref() {
+            Some(win) if win.bound.dirty => win.bound.list.clone(),
+            _ => functions(self.solve_doc()?.project()),
+        };
+        let wanted = args.function.to_lowercase();
+        let at = list
+            .iter()
+            .position(|f| f.name.to_lowercase().contains(&wanted))
+            .ok_or_else(|| format!("no safety function named `{}`", args.function))?;
+        let mut json = serde_json::to_value(&list[at]).map_err(|e| e.to_string())?;
+        let target = match &args.block {
+            None => &mut json,
+            Some(role) => json
+                .get_mut("blocks")
+                .and_then(|b| b.as_array_mut())
+                .and_then(|bs| {
+                    bs.iter_mut().find(|b| {
+                        b.get("role")
+                            .and_then(|r| r.as_str())
+                            .is_some_and(|r| r.eq_ignore_ascii_case(role))
+                    })
+                })
+                .ok_or_else(|| format!("the function has no `{role}` block"))?,
+        };
+        target
+            .as_object_mut()
+            .ok_or("not an object")?
+            .insert(args.field.clone(), args.value.clone());
+        list[at] = serde_json::from_value::<SafetyFunction>(json)
+            .map_err(|e| format!("`{}` cannot take that value: {e}", args.field))?;
+        if !self.store_safety_functions(&list) {
+            return Err("the project refused the safety functions".to_owned());
+        }
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.list = list;
+            win.bound.dirty = false;
         }
         self.settle();
         Ok(())

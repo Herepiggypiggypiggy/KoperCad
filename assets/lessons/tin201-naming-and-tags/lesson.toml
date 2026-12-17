@@ -79,14 +79,16 @@ manual = "reading the Inspector; nothing for the program to check"
 id = "renumber"
 title = "Renumber the whole project"
 title_nl = "Hernummer het hele project"
-text = "After a lot of editing the numbers have gaps. Renumber devices shows every old and new tag in a preview first, for the project, the page or the selection, and applies it as one undo step."
-text_nl = "Na veel bewerken hebben de nummers gaten. Apparaten hernummeren toont eerst elke oude en nieuwe tag in een voorbeeld, voor het project, de pagina of de selectie, en past het toe als één undo-stap."
+text = "Renumber devices shows every old and new tag in a preview first, and applies it as one undo step. The window opens on the selection, so choose the Project scope or the preview only covers what is selected. Here it lists two changes: -S0 would become -S1 and -S1 would become -S2, because numbers start at 1. The preview names devices in full, such as =A1+CAB-S0: =A1+CAB is where the device is, and -S0 is the short tag the drawing shows."
+text_nl = "Hernummer apparaten toont eerst elke oude en nieuwe tag in een voorbeeld en voert het uit als één undo-stap. Het venster opent op de selectie, dus kies het bereik Project, anders omvat het voorbeeld alleen wat geselecteerd is. Hier staan twee wijzigingen: -S0 wordt -S1 en -S1 wordt -S2, omdat nummers bij 1 beginnen. Het voorbeeld noemt apparaten voluit, zoals =A1+CAB-S0: =A1+CAB is waar het apparaat staat en -S0 is de korte tag die de tekening toont."
 how = [
   "Open the command field, type renumber and choose {ui:cmd.edit.renumber}.",
+  "In the window pick the Project scope and read the two changes.",
   "Close the preview window without applying anything.",
 ]
 how_nl = [
   "Open het opdrachtveld, typ renumber en kies {ui:cmd.edit.renumber}.",
+  "Kies in het venster het bereik Project en lees de twee wijzigingen.",
   "Sluit het voorbeeldvenster zonder iets toe te passen.",
 ]
 point = { ui = "cmd.edit.renumber" }

@@ -14,6 +14,7 @@ pub mod heat_cabinet;
 pub mod hoist;
 pub mod hoist_drive;
 pub mod motor_starter;
+pub mod protection_plant;
 pub mod radio_hoist;
 pub mod radio_machine;
 pub mod stress;
