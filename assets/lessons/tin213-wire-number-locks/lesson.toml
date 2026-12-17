@@ -31,7 +31,6 @@ When you type a number on a net it is fixed: numbering runs may change every oth
 text_nl = """
 Als je een nummer op een net typt, staat het vast: nummeringsrondes mogen elk ander nummer wijzigen, maar dat nooit. Je zet er één vast, probeert het te breken en geeft het dan vrij.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "type-number"

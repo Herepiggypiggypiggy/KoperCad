@@ -27,7 +27,6 @@ Every list, label and cross reference finds a device by its name. A name that ch
 text_nl = """
 Elke lijst, elk label en elke kruisverwijzing vindt een apparaat via zijn naam. Een naam die per ongeluk verandert, of die twee apparaten delen, breekt ze allemaal. Dus namen kies je één keer en verander je met opzet.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "select-k1"

@@ -168,6 +168,12 @@ fn review_your_own_names_the_part_information_lines() {
                 && x.message.contains("has no part")),
         "no part information line"
     );
+    // The Problems list is only shown while a lesson says so; the list is the point of this one.
+    let lesson = novo_learn::Lesson::parse(include_str!(
+        "../../../../../assets/lessons/tin201-review-your-own/lesson.toml"
+    ))
+    .expect("parses");
+    assert!(lesson.show_problems, "the lesson reads the Problems list");
     // The breaker the learner leaves unconnected on purpose: a warning in the list.
     assert!(
         problems
