@@ -501,6 +501,8 @@ impl SchematicView {
     fn leave_page(&mut self) {
         self.editor.page_changed();
         self.canvas.selection.clear();
+        // A picked wire run belongs to the old page too (wire commands act on it).
+        self.wire_part = None;
         self.insert = None;
         self.rename = None;
         self.menu = None;
