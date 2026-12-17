@@ -1,0 +1,4 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_table_edges_lesson_quotes_only_what_table_6_gives_and_names_the_missing_column",
+]
