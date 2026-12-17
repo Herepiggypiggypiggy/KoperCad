@@ -1,0 +1,229 @@
+# Case packer: groups six 1 l bottles and drops them into a carton. Takes compressed air.
+# Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "packaging.case-packer"
+version = "0.1.0"
+name = "Case packer, 6 x 1 l"
+kit = "conveyor-kit"
+kit_version = "0.1.0"
+domain = "packaging"
+generator = "generate.packaging_cell"
+
+[module.wizard_defaults]
+bottles_per_case = 6
+bottle = "bottle-1l"
+
+[physical]
+footprint_mm = [2600.0, 1800.0]
+height_mm = 2200.0
+service_clearance_mm = 1000.0
+floor_load_kg_m2 = 700.0
+scene = "packaging.case-packer"
+
+[[physical.attach]]
+id = "bottles_in"
+kind = "transfer-edge"
+port = "bottles_in"
+x_mm = 0.0
+y_mm = 900.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "cases_out"
+kind = "transfer-edge"
+port = "cases_out"
+x_mm = 2600.0
+y_mm = 900.0
+z_mm = 800.0
+
+[[physical.attach]]
+id = "air"
+kind = "pipe-flange"
+port = "air_in"
+x_mm = 1300.0
+y_mm = 0.0
+z_mm = 1000.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 400.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 12.0
+peak_current_a = 70.0
+simultaneity = 1.0
+feeders = ["breaker-contactor", "drive"]
+behaviour = "gripper drive, carton magazine and infeed belt; one feeder for the machine"
+basis = "estimate"
+source = "planning value: 4 kW installed; not from a maker data sheet"
+
+[[port]]
+id = "air_in"
+name = "Compressed air"
+kind = "air"
+direction = "in"
+medium = "compressed-air"
+dn_mm = 12.0
+pressure_bar = 5.5
+max_pressure_bar = 10.0
+flow_m3h = 20.0
+max_temp_c = 50.0
+behaviour = "operates the gripper and the carton opener; a pressure switch stops the machine below the minimum"
+basis = "estimate"
+source = "planning value for a machine with a few pneumatic cylinders; the real use follows the cylinder data"
+
+[[port]]
+id = "bottles_in"
+name = "Bottles in"
+kind = "product"
+direction = "in"
+item = "bottle-1l"
+size_mm = [100.0, 100.0, 300.0]
+mass_kg = 1.5
+rate_per_min = 100.0
+height_mm = 900.0
+merge = true
+behaviour = "collects six bottles in a 3 by 2 group and lowers them into the carton"
+basis = "estimate"
+source = "planning value for a 3 by 2 group of 1 l bottles"
+
+[[port]]
+id = "cases_out"
+name = "Closed cases out"
+kind = "product"
+direction = "out"
+item = "case-6x1l"
+size_mm = [300.0, 200.0, 300.0]
+mass_kg = 6.6
+rate_per_min = 15.0
+height_mm = 800.0
+split = true
+behaviour = "one closed case per six bottles; 90 bottles a minute make 15 cases"
+basis = "estimate"
+source = "planning value: six filled bottles of 1.0 kg plus a 0.6 kg carton"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "starts the packing cycle"
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while cartons are in the magazine and the air pressure is present"
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Packer fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on an empty magazine, a gripper timeout or an air pressure loss; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "downstream_blocked"
+name = "Downstream blocked"
+kind = "interlock"
+direction = "in"
+role = "blocked_downstream"
+condition = "next machine cannot take product"
+behaviour = "the packer finishes the case in the gripper and holds"
+basis = "exact"
+
+[[port]]
+id = "inlet_blocked"
+name = "Infeed blocked"
+kind = "interlock"
+direction = "out"
+role = "blocked_downstream"
+condition = "group is complete and the carton is not ready"
+behaviour = "set while the bottle group waits for a carton"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "packing-area"
+reset = "manual"
+safe_state = "sto"
+behaviour = "removes the gripper drive torque and vents the pneumatic supply to the gripper"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[[port]]
+id = "guard"
+name = "Guard door"
+kind = "safety"
+direction = "in"
+function = "guard-door"
+category = 3
+channels = 2
+zone = "packing-area"
+reset = "manual"
+safe_state = "sto"
+behaviour = "opening the guard around the gripper stops the cycle with the torque removed"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+address_start = 80
+address_count = 16
+update_ms = 8.0
+behaviour = "cycle state, case counter and alarms as process data"
+basis = "estimate"
+source = "typical remote I/O update time; not from a maker data sheet"
+
+[sim]
+solver = "plant.flow"
+stand_in = "core.belt"
+startup_order = 74
+
+[sim.params]
+bottles_per_case = 6
+
+[docs]
+tag_prefix = "CP"
+numbering = "plain"
+pages = ["supply", "drive", "pneumatics", "signals"]
