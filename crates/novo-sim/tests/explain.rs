@@ -515,7 +515,7 @@ fn fed_coils(count: usize) -> Document {
         let n = tx.add_potential("N", PotentialKind::Neutral)?;
         for i in 0..count {
             let y = 20.0 * i as f64;
-            let device = tx.add_device(DeviceTag::product(&format!("K{}", i + 1)), "")?;
+            let device = tx.add_device(DeviceTag::product(format!("K{}", i + 1)), "")?;
             let feed_l = put(
                 tx,
                 page,
