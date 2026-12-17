@@ -26,7 +26,7 @@ wait 30
 expect "Crane model parts"
 click_text "other"
 wait 10
-click_text "girder" #2
+click_text "gearbox"
 wait 30
 expect_enabled "Guess from names"
 shot before-save

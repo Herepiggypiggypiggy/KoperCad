@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/transformer_1ph_pe"
 name = "Single-phase transformer with PE"
-description = "Single-phase transformer with two separate windings and a protective earth connection (the earthed core or screen), as a control transformer in a cabinet."
+description = "Single-phase transformer with two separate windings and a protective earth connection (the earthed core or screen), as a control transformer in a cabinet. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph"

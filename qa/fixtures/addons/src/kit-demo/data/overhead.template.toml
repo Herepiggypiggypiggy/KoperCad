@@ -1,0 +1,7 @@
+format = 1
+[template]
+id = "overhead-crane"
+name = "Overhead crane (kit demo)"
+description = "Girder, hoists and radio."
+wizard = "configure"
+keywords = ["crane"]

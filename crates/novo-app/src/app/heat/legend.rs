@@ -152,6 +152,7 @@ fn scale(ui: &mut egui::Ui, range: Range, title: &str) {
                 egui::vec2(step + 0.5, BAR_H),
             ),
             0.0,
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             egui::Color32::from_rgb(r, g, b),
         );
     }

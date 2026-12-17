@@ -1,0 +1,97 @@
+format = 1
+id = "tin201-review-your-own"
+version = 1
+status = "ready"
+title = "Review your own drawing before anyone else does"
+title_nl = "Controleer je eigen tekening voordat een ander het doet"
+summary = "Open the problem list, read what each severity means, jump from a problem to the place on the drawing and decide what to fix or explain."
+summary_nl = "Open de probleemlijst, lees wat elke ernst betekent, spring van een probleem naar de plek op de tekening en beslis wat je repareert of toelicht."
+track = "circuits"
+paths = [{ id = "tin-201", order = 50 }]
+order = 650
+level = "intermediate"
+minutes = 7
+topics = ["tin", "elegant-design", "checks", "review"]
+needs = ["tin201-reuse-macros"]
+next = []
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Be your own first reviewer"
+title_nl = "Wees je eigen eerste controleur"
+text = """
+The program checks the drawing while you work. Read what it says before you hand the drawing on. Every problem you fix yourself is one a colleague does not have to find.
+"""
+text_nl = """
+Het programma controleert de tekening terwijl je werkt. Lees wat het zegt voordat je de tekening doorgeeft. Elk probleem dat je zelf oplost hoeft een collega niet te vinden.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+
+[[step]]
+id = "open-problems"
+title = "Open the problem list"
+title_nl = "Open de probleemlijst"
+text = "The list shows every problem with its severity. This example shows information lines about parts that are not chosen yet."
+text_nl = "De lijst toont elk probleem met zijn ernst. Dit voorbeeld toont informatieregels over onderdelen die nog niet gekozen zijn."
+how = [
+  "Open the command field, type problems and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ problems en kies {ui:cmd.check.problems}.",
+]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "severity"
+title = "Read the severity first"
+title_nl = "Lees eerst de ernst"
+text = "An error stops the drawing from being right. A warning is something to fix or to explain. Information is a note, for example a part not chosen yet. Fix in that order."
+text_nl = "Een fout maakt de tekening onjuist. Een waarschuwing is iets om te herstellen of toe te lichten. Informatie is een notitie, bijvoorbeeld een onderdeel dat nog niet gekozen is. Herstel in die volgorde."
+how = [
+  "Read the severity word at the start of each line.",
+]
+how_nl = [
+  "Lees het ernstwoord aan het begin van elke regel.",
+]
+manual = "reading the list; nothing for the program to check"
+
+[[step]]
+id = "next"
+title = "Jump to the next problem"
+title_nl = "Spring naar het volgende probleem"
+text = "Each problem knows where it is. Jumping takes you to the page and the spot, so you see it in its drawing and not only in a list."
+text_nl = "Elk probleem weet waar het is. Springen brengt je naar de pagina en de plek, zodat je het in zijn tekening ziet en niet alleen in een lijst."
+how = [
+  "Press {key:check.next_problem}.",
+]
+how_nl = [
+  "Druk op {key:check.next_problem}.",
+]
+point = { ui = "cmd.check.next_problem" }
+expect = { command = "check.next_problem" }
+solve = [ { command = "check.next_problem" } ]
+
+[[step]]
+id = "decide"
+title = "Fix it, or explain it"
+title_nl = "Herstel het, of leg het uit"
+text = "A problem is fixed on the drawing, or waived with a reason a reviewer can read. A waiver with no reason is a hole. Use waivers only for things that are right on purpose."
+text_nl = "Een probleem herstel je op de tekening, of je zet het uit met een reden die een controleur kan lezen. Een uitzondering zonder reden is een gat. Gebruik uitzonderingen alleen voor wat bewust goed is."
+how = [
+  "In the list, find the waive control for a problem you could explain.",
+]
+how_nl = [
+  "Zoek in de lijst de uitzonderingsknop voor een probleem dat je kunt toelichten.",
+]
+manual = "waiving changes the project; this lesson only looks"
+
+[[step]]
+id = "done"
+title = "Review before you hand over"
+title_nl = "Controleer voor je overdraagt"
+text = "Open the list, read errors first, jump to each problem, fix it or explain it. Do this before every handover and again after the last edit."
+text_nl = "Open de lijst, lees eerst fouten, spring naar elk probleem, herstel of licht toe. Doe dit voor elke overdracht en nogmaals na de laatste bewerking."

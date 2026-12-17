@@ -286,6 +286,13 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
 
     let diameter = |w: &novo_core::Wire| wire_diameter_mm(wire_section_mm2(project, w));
     let mut out: Vec<Connection> = Vec::new();
+    let placements: HashMap<DeviceId, &CabinetPlacement> = project
+        .all::<CabinetPlacement>()
+        .map(|p| (p.device, p))
+        .collect();
+    // The placed pins that wires tie to a potential feed, by potential: (wire id, pin, diameter).
+    type Ends = Vec<(u64, novo_core::PinRef, Option<f64>)>;
+    let mut feeds: BTreeMap<novo_core::PotentialId, Ends> = BTreeMap::new();
     // Junctions grouped by the wires between them; each group's pin ends.
     let mut parent: BTreeMap<JunctionId, JunctionId> = BTreeMap::new();
     fn find(parent: &mut BTreeMap<JunctionId, JunctionId>, j: JunctionId) -> JunctionId {
@@ -297,10 +304,71 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
         parent.insert(j, root);
         root
     }
+    // The supply of a potential arrives at a terminal strip from outside the cabinet, by the
+    // first wire (lowest id) from its feed to a terminal; that wire stays a leg to the cabinet
+    // entry and its terminal is where the potential's pins are joined to.
+    let mut supply: BTreeMap<novo_core::PotentialId, u64> = BTreeMap::new();
+    for w in project.wires() {
+        if let (Some(from), Some(to)) = (w.from.as_pin(), w.to.as_pin())
+            && let Some(net) = feed_potential(project, from)
+            && is_terminal_pin(project, to)
+        {
+            let id = supply.entry(net).or_insert(w.id.raw());
+            *id = (*id).min(w.id.raw());
+        }
+    }
+    let mut anchors: std::collections::BTreeSet<u64> = Default::default();
+    // The two pins of each wire to a feed that is joined to its net instead (feed end included).
+    // The wires of a pin of a power supply or transformer to a feed: that device drives the net.
+    let mut sources: std::collections::BTreeSet<u64> = Default::default();
+    let mut leads: BTreeMap<u64, (novo_core::PinRef, novo_core::PinRef)> = BTreeMap::new();
     for w in project.wires() {
         match (w.from, w.to) {
             (Endpoint::Pin { .. }, Endpoint::Pin { .. }) => {
                 if let (Some(from), Some(to)) = (w.from.as_pin(), w.to.as_pin()) {
+                    // A wire to a potential feed is the schematic's way to say "this pin is on that
+                    // net": on the plate the pins of a net are joined to each other (below).
+                    let feed = |pin: novo_core::PinRef| feed_potential(project, pin);
+                    let placed =
+                        |pin: novo_core::PinRef| anchor_of(project, &placements, pin).is_some();
+                    match (feed(from), feed(to)) {
+                        (Some(net), None)
+                            if is_terminal_pin(project, to)
+                                && supply.get(&net) == Some(&w.id.raw()) =>
+                        {
+                            // Stays a leg to the cabinet entry, and is where the net starts.
+                            if placed(to) {
+                                anchors.insert(w.id.raw());
+                                feeds
+                                    .entry(net)
+                                    .or_default()
+                                    .push((w.id.raw(), to, diameter(w)));
+                            }
+                        }
+                        (Some(net), None) if placed(to) => {
+                            feeds
+                                .entry(net)
+                                .or_default()
+                                .push((w.id.raw(), to, diameter(w)));
+                            leads.insert(w.id.raw(), (from, to));
+                            if supplies(project, to) {
+                                sources.insert(w.id.raw());
+                            }
+                            continue;
+                        }
+                        (None, Some(net)) if placed(from) => {
+                            feeds
+                                .entry(net)
+                                .or_default()
+                                .push((w.id.raw(), from, diameter(w)));
+                            leads.insert(w.id.raw(), (from, to));
+                            if supplies(project, from) {
+                                sources.insert(w.id.raw());
+                            }
+                            continue;
+                        }
+                        _ => {}
+                    }
                     out.push(Connection {
                         id: w.id.raw(),
                         from,
@@ -322,8 +390,7 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
         }
     }
     // The pin ends per junction group, with the wire that reaches each.
-    let mut groups: BTreeMap<JunctionId, Vec<(u64, novo_core::PinRef, Option<f64>)>> =
-        BTreeMap::new();
+    let mut groups: BTreeMap<JunctionId, Ends> = BTreeMap::new();
     for w in project.wires() {
         let (pin, junction) = match (w.from, w.to) {
             (Endpoint::Pin { .. }, Endpoint::Junction { junction }) => (w.from.as_pin(), junction),
@@ -338,18 +405,52 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
                 .push((w.id.raw(), pin, diameter(w)));
         }
     }
-    let placements: HashMap<DeviceId, &CabinetPlacement> = project
-        .all::<CabinetPlacement>()
-        .map(|p| (p.device, p))
-        .collect();
-    for (_, mut pins) in groups {
-        pins.sort_by_key(|p| p.0);
+    let feed_groups = feeds.into_values().map(|pins| (true, pins));
+    for (feed_net, mut pins) in groups.into_values().map(|g| (false, g)).chain(feed_groups) {
+        // The supply terminal of a net comes first: it is the root, and its own wire is the
+        // entry leg, so it is never a link's far end.
+        // Of a net supplied from outside a terminal takes the supply, else the pin lowest on the plate (its way to
+        // the entry, which sits at the bottom wall, is the shortest and crosses the fewest
+        // devices).
+        let low = |p: &(u64, novo_core::PinRef, Option<f64>)| {
+            if !feed_net {
+                return 0;
+            }
+            anchor_of(project, &placements, p.1).map_or(0, |(_, a)| -((a.pos.y * 10.0) as i64))
+        };
+        pins.sort_by_key(|p| {
+            (
+                !(anchors.contains(&p.0) || sources.contains(&p.0)),
+                feed_net && !is_terminal_pin(project, p.1),
+                low(p),
+                p.0,
+            )
+        });
+        // A net that nothing on the plate drives (no supply terminal, no device output) is
+        // supplied from outside at its first pin: that pin keeps its wire to the feed, a leg to
+        // the cabinet entry (or none when the cabinet has no entry), and the other pins are
+        // joined to it.
+        if feed_net
+            && !anchors.contains(&pins[0].0)
+            && !sources.contains(&pins[0].0)
+            && let Some((from, to)) = leads.get(&pins[0].0).copied()
+        {
+            out.push(Connection {
+                id: pins[0].0,
+                from,
+                to,
+                diameter_mm: pins[0].2,
+            });
+        }
         // Where each pin sits on its plate; `None` when its device is not placed.
         let at: Vec<Option<(StructureId, Point)>> = pins
             .iter()
             .map(|p| anchor_of(project, &placements, p.1).map(|(s, a)| (s, a.pos)))
             .collect();
         for (child, parent) in junction_tree(&at) {
+            if anchors.contains(&pins[child].0) {
+                continue;
+            }
             out.push(Connection {
                 id: pins[child].0,
                 from: pins[parent].1,
@@ -360,6 +461,28 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
     }
     out.sort_by_key(|c| c.id);
     out
+}
+
+/// Whether a pin is on a power supply or a transformer (tag letter G or T): a device that makes
+/// the potential it is wired to, not only takes it.
+fn supplies(project: &Project, pin: novo_core::PinRef) -> bool {
+    device_of_pin(project, pin)
+        .and_then(|d| project.device(d))
+        .is_some_and(|d| matches!(d.tag.letter_code().to_ascii_uppercase().as_str(), "G" | "T"))
+}
+
+fn is_terminal_pin(project: &Project, pin: novo_core::PinRef) -> bool {
+    project
+        .symbol(pin.symbol)
+        .is_some_and(|s| matches!(s.role, SymbolRole::Terminal { .. }))
+}
+
+/// The potential a feed symbol's pin stands for; `None` for any other pin.
+fn feed_potential(project: &Project, pin: novo_core::PinRef) -> Option<novo_core::PotentialId> {
+    match &project.symbol(pin.symbol)?.role {
+        novo_core::SymbolRole::PotentialFeed { potential } => Some(*potential),
+        _ => None,
+    }
 }
 
 /// The links that join the pins of one junction: `(child, parent)` indices into
@@ -383,21 +506,27 @@ fn junction_tree(at: &[Option<(StructureId, Point)>]) -> Vec<(usize, usize)> {
         return links;
     }
     joined[0] = true;
+    // For every pin outside the tree, its cheapest link into it (distance, then the later pin).
+    let mut near: Vec<(f64, usize)> = (0..n).map(|c| (dist(c, 0), 0)).collect();
     while links.len() + 1 < n {
         // Cheapest link from the tree to a pin outside it; ties go to the lowest
         // pin outside and, for it, the nearest earlier pin (the chain in id order).
-        let mut best: Option<(f64, usize, usize)> = None;
+        let mut best: Option<(f64, usize)> = None;
         for c in (0..n).filter(|&c| !joined[c]) {
-            for p in (0..n).filter(|&p| joined[p]) {
-                let d = dist(c, p);
-                if best.is_none_or(|(bd, bc, bp)| (d, c, n - p) < (bd, bc, n - bp)) {
-                    best = Some((d, c, p));
-                }
+            if best.is_none_or(|(bd, _)| near[c].0 < bd) {
+                best = Some((near[c].0, c));
             }
         }
-        let Some((_, c, p)) = best else { break };
+        let Some((_, c)) = best else { break };
         joined[c] = true;
-        links.push((c, p));
+        links.push((c, near[c].1));
+        for o in (0..n).filter(|&o| !joined[o]) {
+            let d = dist(o, c);
+            // Among equal distances the pin with the higher index wins.
+            if d < near[o].0 || (d == near[o].0 && c > near[o].1) {
+                near[o] = (d, c);
+            }
+        }
     }
     links
 }
@@ -901,6 +1030,11 @@ pub struct Routed {
     /// The leg of a cross-cabinet connection inside one plate, by
     /// connection id and plate. Ends at that plate's entry point.
     pub cross_routes: BTreeMap<(u64, StructureId), Route>,
+    /// Connections between two sections of one line-up (`crate::lineup`): each end is routed to
+    /// the side-wall passage of its own plate (the legs are in `cross_routes`, the ends in
+    /// `cross_legs`) and the transit between the plates is known, so these connections have a whole
+    /// length ([`Routed::whole_length`]) and are not in `unrouted`.
+    pub transits: BTreeMap<u64, crate::lineup::Transit>,
     /// Enclosures with a chosen `EnclosureSpec` that lacks a number the
     /// wiring needs (plate to door distance), with the field's name. Their
     /// door wires are cut without that distance; the checks say so, one line
@@ -911,6 +1045,22 @@ pub struct Routed {
     /// an enclosure's spec while a number of that spec is a catalogue or
     /// default value: the length is an estimate, not a measurement.
     pub spec_estimate: std::collections::BTreeSet<u64>,
+}
+
+impl Routed {
+    /// The whole length of a connection between two sections of a line-up: both plate legs and the
+    /// transit through the side walls, mm. `None` for any other connection or when a leg is
+    /// missing.
+    pub fn whole_length(&self, id: u64) -> Option<f64> {
+        let t = self.transits.get(&id)?;
+        let legs: Vec<f64> = t
+            .ends
+            .iter()
+            .filter_map(|s| self.cross_routes.get(&(id, *s)))
+            .map(|r| r.length_mm)
+            .collect();
+        (legs.len() == 2).then(|| legs.iter().sum::<f64>() + t.length_mm)
+    }
 }
 
 /// The part of a wire that runs on a surface other than the mounting plate.
@@ -1180,6 +1330,28 @@ fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)
             .and_then(|plan| plan.wire.get(&c.id))
             .map(|(n, p)| (Some(n.clone()), *p))
             .or_else(|| crate::entry::entry_point(project, plate).map(|p| (None, p)))
+            // A wire without a cable on a plate with named entries still has to get in: it
+            // takes the entry nearest to its terminal.
+            .or_else(|| {
+                // (A wire of a cable that fits no entry stays unrouted: that is said, not guessed.)
+                if project
+                    .cable_of_wire(novo_core::WireId::from(c.id))
+                    .is_some()
+                    || !is_terminal_pin(project, if inside_is_from { c.from } else { c.to })
+                {
+                    return None;
+                }
+                crate::entry::entries(project, plate)
+                    .0
+                    .iter()
+                    .min_by(|a, b| {
+                        let d = |e: &novo_layout::entries::Entry| {
+                            (e.x - inside.pos.x).abs() + (e.y - inside.pos.y).abs()
+                        };
+                        d(a).total_cmp(&d(b))
+                    })
+                    .map(|e| (Some(e.name.clone()), Point::new(e.x, e.y)))
+            })
     {
         if let Some(name) = name {
             out.entry_names.insert(c.id, name);
@@ -1223,11 +1395,25 @@ fn cross_structure(
         out,
         ..
     } = st;
-    out.unrouted.push(c.id);
-    let (e1, e2) = (
-        crate::entry::entry_point(project, s1),
-        crate::entry::entry_point(project, s2),
-    );
+    // Sections of one line-up: through the side walls, a whole length.
+    let transit = crate::lineup::transit(project, s1, s2);
+    let lined = transit.is_some();
+    if !lined {
+        out.unrouted.push(c.id);
+    }
+    let (e1, e2) = match &transit {
+        Some(_) => {
+            let up = crate::lineup::leaves_toward_higher(project, s1, s2).unwrap_or(true);
+            (
+                crate::lineup::link_point(project, s1, up),
+                crate::lineup::link_point(project, s2, !up),
+            )
+        }
+        None => (
+            crate::entry::entry_point(project, s1),
+            crate::entry::entry_point(project, s2),
+        ),
+    };
     let mut off_plate = |plate: StructureId, pin: PinRef| {
         surfaces
             .entry(plate)
@@ -1260,6 +1446,12 @@ fn cross_structure(
             diameter_mm: c.diameter_mm,
         });
         out.cross_legs.insert(c.id, [s1, s2]);
+        if let Some(t) = transit {
+            out.transits.insert(c.id, t);
+        }
+    } else if lined {
+        // A device on a door or another surface: no length is claimed.
+        out.unrouted.push(c.id);
     }
 }
 
@@ -1535,6 +1727,31 @@ pub fn duct_bands(project: &Project, structure: StructureId) -> Vec<crate::look:
             }
         })
         .collect()
+}
+
+/// How many wires of the schematic no route was made for although a placed device is at one end
+/// and the other end is a placed device or a potential feed: wires the cabinet shows missing
+/// (a device standing unconnected). The scene dump reports it, and the example guard tests count it.
+pub fn undrawn_wires(project: &Project) -> usize {
+    let routed = route_project(project);
+    let placed: std::collections::BTreeSet<_> = project
+        .all::<novo_core::CabinetPlacement>()
+        .map(|p| p.device)
+        .collect();
+    let feed = |pin: PinRef| {
+        project
+            .symbol(pin.symbol)
+            .is_some_and(|s| matches!(s.role, novo_core::SymbolRole::PotentialFeed { .. }))
+    };
+    let device = |pin: PinRef| device_of_pin(project, pin).filter(|d| placed.contains(d));
+    let ends_ok = |p: PinRef| feed(p) || device(p).is_some();
+    wire_connections(project)
+        .into_iter()
+        .filter(|c| routed.unrouted.contains(&c.id))
+        .filter(|c| {
+            ends_ok(c.from) && ends_ok(c.to) && (device(c.from).is_some() || device(c.to).is_some())
+        })
+        .count()
 }
 
 #[cfg(test)]

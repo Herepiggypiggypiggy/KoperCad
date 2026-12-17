@@ -1,0 +1,119 @@
+schema = 1
+id = "plc-cabinet"
+name = "PLC cabinet (example)"
+description = "PLC cabinet for a conveyor and mixing line: 230 V incoming, 24 V DC supply with three protected branches, a CPU, a 16 input, an 8 output and a 4 analog input card with the field wiring on terminal strips, a laid-out cabinet with heat and parts list. Ratings, parts without a maker and the supply are planning values to replace with your own."
+plant = "=PLC"
+cabinet = "+CAB"
+supply_v = 230.0
+short_circuit_ka = 6.0
+safety_function = []
+
+[[potential]]
+name = "L"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[potential]]
+name = "+24V.PLC"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT"
+kind = "dc_positive"
+
+[[potential]]
+name = "=PLC+CAB-G1:L+"
+kind = "dc_positive"
+
+[[potential]]
+name = "=PLC+CAB-G1:L-"
+kind = "dc_negative"
+
+[[potential]]
+name = "BUS.A"
+kind = "signal"
+
+[[potential]]
+name = "BUS.B"
+kind = "signal"
+
+[[potential]]
+name = "BUS.SH"
+kind = "signal"
+
+[[potential]]
+name = "ETH1"
+kind = "signal"
+
+[[potential]]
+name = "ETH2"
+kind = "signal"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "2"
+title = "PLC and cards"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "3"
+title = "Digital inputs: operator panel"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "4"
+title = "Digital inputs: machine"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "5"
+title = "Digital outputs"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "6"
+title = "Analog inputs"
+structure = "=PLC+CAB"
+
+[[strip]]
+tag = "=PLC+CAB-X0"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+CAB-X1"
+blocks = 24
+
+[[strip]]
+tag = "=PLC+CAB-X2"
+blocks = 8
+
+[[strip]]
+tag = "=PLC+CAB-X3"
+blocks = 4
+
+[[strip]]
+tag = "=PLC+CAB-X4"
+blocks = 3

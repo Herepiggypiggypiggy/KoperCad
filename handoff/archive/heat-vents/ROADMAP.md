@@ -1,6 +1,6 @@
 # Vents and airflow in 3D heat: roadmap
 
-Scope: Tadjiro found vent placement arbitrary, vents invisible in 3D and the airflow hard to see.
+Scope: the owner found vent placement arbitrary, vents invisible in 3D and the airflow hard to see.
 
 ## Done (PR 1, branch claude/project-thread-827buu)
 - Openings model in `heat_settings.rs`: grille, fan, filter fan; walls incl. the door; centre in mm;

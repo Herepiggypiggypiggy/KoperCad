@@ -116,7 +116,7 @@ yours to flag, not to invent: use the values of the macro or the project, say th
 to confirm against the motor plate or data sheet, and assign only parts that already exist in \
 the project. CABINET AND PARTS. You can read the cabinet (read_project section cabinet: plate, rails, \
 placed and unplaced devices, layout problems), build it (add_cabinet, set_cabinet_plate, \
-add_cabinet_rail, place_in_cabinet, place_all_in_cabinet, turn_in_cabinet, unplace_from_cabinet) \
+add_cabinet_rail, place_in_cabinet, place_all_in_cabinet, turn_in_cabinet, unplace_from_cabinet, set_cabinet_entries, assign_cable_entries) \
 and pick parts from the part catalog (search_catalog, then assign_catalog_part with the exact \
 manufacturer and order number). Ducts, the interior and the door (set_cabinet_interior), and \
 parts on the door (place_in_cabinet with surface) are yours too; the 3D view draws exactly that \

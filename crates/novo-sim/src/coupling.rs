@@ -297,13 +297,47 @@ pub struct Faults {
     /// Poles that stay open (burnt out, tripped).
     pub stuck_open: BTreeSet<(SymbolId, usize)>,
     pub defects: Defects,
+    /// PLC output channels that never drive their pin.
+    pub plc_out_dead: BTreeSet<SymbolId>,
+    /// PLC output channels that drive their pin all the time.
+    pub plc_out_stuck_on: BTreeSet<SymbolId>,
+    /// PLC input channels that read off whatever their pin carries.
+    pub plc_in_dead: BTreeSet<SymbolId>,
+    /// PLC input channels that read on whatever their pin carries.
+    pub plc_in_stuck_on: BTreeSet<SymbolId>,
     /// Potentials put on pins from outside the drawing (a device model's driven terminal),
     /// as `(pin, potential)` sources like an output switched on.
     pub drives: Vec<(Endpoint, PotentialId)>,
+    /// Pins that reach protective earth through a resistance in ohm (0 for a bolted earth
+    /// fault). Unlike [`Defects::leaks`] this does not change the potentials of the nets: it
+    /// is what a residual current device and the overcurrent devices measure.
+    pub earth_paths: Vec<(Endpoint, f64)>,
+    /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
+    pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
 }
 
 impl Faults {
     /// Drives `potential` onto `pin` (see [`Faults::drives`]).
+    /// The PLC inputs a program reads, given the ones whose pin carries a potential: dead
+    /// channels read off, stuck ones on.
+    pub fn read_inputs(&self, seen: &BTreeSet<SymbolId>) -> BTreeSet<SymbolId> {
+        seen.iter()
+            .copied()
+            .filter(|s| !self.plc_in_dead.contains(s))
+            .chain(self.plc_in_stuck_on.iter().copied())
+            .collect()
+    }
+
+    /// The output channels that really drive their pin, given those switched on by hand or by
+    /// a program.
+    pub fn drive_outputs(&self, on: &BTreeSet<SymbolId>) -> BTreeSet<SymbolId> {
+        on.iter()
+            .copied()
+            .filter(|s| !self.plc_out_dead.contains(s))
+            .chain(self.plc_out_stuck_on.iter().copied())
+            .collect()
+    }
+
     pub fn defects_drive(&mut self, pin: Endpoint, potential: PotentialId) {
         self.drives.push((pin, potential));
     }
@@ -336,7 +370,7 @@ pub fn settle_faulted(
         .filter(|c| coils.iter().any(|k| k.id == *c) && !faults.coil_open.contains(c))
         .collect();
     // Outputs switched on by hand put their supply on their pin.
-    let mut drives = output_drives(project, forced);
+    let mut drives = output_drives(project, &faults.drive_outputs(forced));
     drives.extend(faults.drives.iter().copied());
     let mut last = None;
     for _ in 0..ROUNDS {

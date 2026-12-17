@@ -31,7 +31,7 @@ impl Builder {
                 if last == Some(c) {
                     *val.last_mut().expect("entry exists") += v;
                 } else {
-                    col.push(c);
+                    col.push(c as u32);
                     val.push(v);
                     last = Some(c);
                 }
@@ -50,16 +50,19 @@ impl Builder {
 pub struct Csr {
     pub n: usize,
     row_ptr: Vec<usize>,
-    col: Vec<usize>,
+    col: Vec<u32>,
     val: Vec<f64>,
 }
 
 impl Csr {
+    /// `out = A x`. Each row is summed left to right in column order, as before, so the numbers
+    /// do not change; the row slices spare the bounds checks of the matrix arrays.
     pub fn mul(&self, x: &[f64], out: &mut [f64]) {
-        for (i, o) in out.iter_mut().enumerate().take(self.n) {
+        for (o, w) in out.iter_mut().zip(self.row_ptr.windows(2)) {
+            let (cols, vals) = (&self.col[w[0]..w[1]], &self.val[w[0]..w[1]]);
             let mut s = 0.0;
-            for k in self.row_ptr[i]..self.row_ptr[i + 1] {
-                s += self.val[k] * x[self.col[k]];
+            for (c, v) in cols.iter().zip(vals) {
+                s += v * x[*c as usize];
             }
             *o = s;
         }
@@ -69,7 +72,7 @@ impl Csr {
         let mut d = vec![0.0; self.n];
         for (i, di) in d.iter_mut().enumerate() {
             for k in self.row_ptr[i]..self.row_ptr[i + 1] {
-                if self.col[k] == i {
+                if self.col[k] as usize == i {
                     *di += self.val[k];
                 }
             }

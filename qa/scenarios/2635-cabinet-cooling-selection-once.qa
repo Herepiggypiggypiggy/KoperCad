@@ -1,0 +1,24 @@
+@title Cabinet heat: the Cooling selection is drawn once, in the Heat panel, not again in the Temperature card
+@area Heat
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Guard for heat panel follow-up 1: after a finished run the Cabinet shows the Cooling selection in the Heat panel only. On main the Temperature card repeats it, so the label is on screen twice.
+open qa/fixtures/cabinet-wire-heat.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key shift+h
+wait 40
+try click_text Cancel
+wait 10
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 200
+expect_not "Preliminary"
+wait 10
+shot once
+expect_one "Cooling selection"
+check_layout

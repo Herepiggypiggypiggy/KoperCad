@@ -182,10 +182,9 @@ fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them()
             .flat_map(|(_, rows)| rows.into_iter().map(|r| r.id))
             .collect()
     };
-    assert!(ids("crane").contains(&"file.new_crane"));
-    assert!(ids("crane").contains(&"file.example_crane"));
+    assert!(ids("pump").contains(&"file.new_pump"));
     assert!(ids("emc").contains(&"file.example_emc"));
-    assert!(!ids("pump").contains(&"file.new_crane"));
+    assert!(!ids("pump").contains(&"file.new_mcc"));
     assert!(ids("zzzz").is_empty());
 
     let dir = tempfile::tempdir().unwrap();
@@ -211,7 +210,7 @@ fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them()
     assert_eq!(named("Templates and examples"), 1);
     assert_eq!(named("New from template"), 0);
     assert_eq!(named("Examples"), 0);
-    let fallback = crate::app::learn::labels::anchor_fallback("cmd.file.new_crane")
+    let fallback = crate::app::learn::labels::anchor_fallback("cmd.file.new_mcc")
         .expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.file.start_centre");
 }

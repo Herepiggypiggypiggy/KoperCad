@@ -108,22 +108,44 @@ fn the_list_cache_follows_changes_on_disk() {
 }
 
 /// Guard for the per-frame list: 650 macros listed again and again must not
-/// parse the files each time.
+/// parse the files each time. Proved by what the cache returns, not by a clock:
+/// a file rewritten with the same size and the same modified time (so the
+/// cache cannot tell) still lists under its old name when the list is cached,
+/// and a different size is picked up.
 #[test]
-fn listing_a_big_library_again_is_fast() {
+fn listing_a_big_library_again_is_cached() {
     let (_d, lib) = lib();
     for i in 0..650 {
-        lib.save(&format!("F{}", i % 13), &file(&format!("Macro {i}")))
+        lib.save(&format!("F{}", i % 13), &file(&format!("Macro {i:03}")))
             .unwrap();
     }
-    assert_eq!(lib.list().0.len(), 650);
-    let start = std::time::Instant::now();
-    for _ in 0..10 {
-        assert_eq!(lib.list().0.len(), 650);
-    }
-    let each = start.elapsed() / 10;
-    assert!(
-        each < std::time::Duration::from_millis(60),
-        "a cached list of 650 macros took {each:?}"
+    let (first, _) = lib.list();
+    assert_eq!(first.len(), 650);
+    let target = first
+        .iter()
+        .find(|e| e.name == "Macro 000")
+        .expect("the first macro");
+    let path = lib.root().join(&target.path);
+    let old = std::fs::read(&path).unwrap();
+    let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
+    // Same length, other name, same modified time.
+    let text = String::from_utf8(old.clone()).unwrap();
+    let swapped = text.replace("Macro 000", "Macro XYZ");
+    assert_eq!(swapped.len(), old.len());
+    std::fs::write(&path, swapped).unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(modified)
+        .unwrap();
+    let names = |l: &(Vec<novo_parts::MacroEntry>, Vec<novo_parts::MacroError>)| {
+        l.0.iter().map(|e| e.name.clone()).collect::<Vec<_>>()
+    };
+    let again = lib.list();
+    assert_eq!(
+        names(&again),
+        names(&(first.clone(), Vec::new())),
+        "an unchanged stamp is served from the cache, not parsed again"
     );
 }

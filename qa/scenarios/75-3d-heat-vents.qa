@@ -1,5 +1,6 @@
 @title 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed
 @area 3D
+@sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 # Vents and fans panel: add a filter fan low on the door and two grilles; they show on their walls with arrows and labels before any run; a Quick run then shows the airflow from them, coloured by air speed with a legend.
 open_starter_example
@@ -47,9 +48,15 @@ key Enter
 wait 20
 expect "3  Fan"
 shot added-by-command
+# An opened form takes the panel and scrolls its row to the top: scroll back up to the rows.
+scroll 800 450 400
+wait 10
 click_text "2  Grille, in the right wall"
 wait 10
 expect "Free area"
+# An opened form takes the panel and scrolls its row to the top: scroll back up to the rows.
+scroll 800 450 400
+wait 10
 click_text "1  Filter fan, in the door"
 wait 10
 expect "Blows"
@@ -60,7 +67,9 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait_s 150
+# The software solver of a small cloud box needs about seven minutes for this run: wait for it in two steps.
+wait_s 300
+wait_s 240
 # Undo and the cooling card wait for the finished run: no "Preliminary" left.
 expect_not "Preliminary"
 shot airflow-result
@@ -76,13 +85,16 @@ check_blank airflow-result
 check_layout
 wait_s 5
 shot after-run
+# The opened form fills the panel: scroll down to the operating point line under it.
+scroll 800 450 -100
+wait 10
 expect "at free air; this run moves about"
-move 170 560
+move 800 450
 wait 5
-scroll 170 560 -200
+scroll 800 450 -200
 wait 10
 shot operating-point
-scroll 170 560 200
+scroll 800 450 900
 wait 10
 click_text "Cooling selection"
 wait 10
@@ -98,12 +110,12 @@ click_text Undo
 wait 10
 expect "Result out of date"
 shot stale-after-edit
-# What it means is behind the "?" in the Vents and fans title bar (painted by hand, so it has no tree node: clicked by position).
-click 317 215
+# What it means is behind the "?" in the Heat panel title bar (painted by hand, so it has no tree node: clicked by position).
+click 975 215
 wait 6
 expect "from before your last change"
 shot stale-help
-click 317 215
+click 975 215
 wait 6
 check_layout
 key ctrl+k

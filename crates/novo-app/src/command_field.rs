@@ -145,6 +145,11 @@ impl CommandField {
         self.open.is_some()
     }
 
+    /// The place menu (the part search) is the open surface.
+    pub fn is_place_open(&self) -> bool {
+        self.open.as_ref().is_some_and(|o| o.mode == Mode::Place)
+    }
+
     /// What has the keyboard while the field is open, for the keymap.
     pub fn focus(&self) -> Option<Focus> {
         let open = self.open.as_ref()?;

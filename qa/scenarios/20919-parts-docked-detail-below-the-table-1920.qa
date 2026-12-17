@@ -10,7 +10,7 @@ text parts
 wait 6
 key Enter
 wait 30
-click 1704 80
+click_text "Dock at the right edge"
 wait 30
 expect "More"
 expect_not "No part picked"

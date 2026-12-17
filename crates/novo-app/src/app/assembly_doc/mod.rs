@@ -109,13 +109,23 @@ pub(in crate::app) struct AssemblyDocWindow {
     tab: usize,
     bufs: BTreeMap<&'static str, String>,
     loaded_rev: Option<u64>,
-    cache: Option<(u64, Analysis)>,
+    /// Project revision, the heat fingerprint it was computed with, the study.
+    cache: Option<(u64, Option<String>, Analysis)>,
     design_sel: Option<&'static str>,
     routine_sel: Option<&'static str>,
     form: Option<Form>,
     form_for: Option<(bool, String, &'static str)>,
     unit: String,
     last_by: String,
+    /// Lesson anchors seen this frame: id, rect, label, clicked.
+    marks: Vec<(&'static str, egui::Rect, &'static str, bool)>,
+}
+
+impl AssemblyDocWindow {
+    /// A lesson step names an item of the Design tab: show that tab.
+    pub(in crate::app) fn show_design_tab(&mut self) {
+        self.tab = 1;
+    }
 }
 
 impl NovoApp {
@@ -133,8 +143,14 @@ impl NovoApp {
             return;
         };
         let rev = project.revision();
-        if win.cache.as_ref().is_none_or(|(r, _)| *r != rev) {
-            win.cache = Some((rev, analyse(project)));
+        let heat_now = heat_now(self.wb.engineering.calculations.as_ref(), project);
+        if win
+            .cache
+            .as_ref()
+            .is_none_or(|(r, h, _)| *r != rev || *h != heat_now)
+        {
+            let a = analyse(project, heat_now.as_deref());
+            win.cache = Some((rev, heat_now, a));
         }
         if win.loaded_rev != Some(rev) && ctx.memory(|m| m.focused()).is_none() {
             for f in FIELDS {
@@ -159,13 +175,17 @@ impl NovoApp {
         }
         let mut open = true;
         let mut edits: Vec<Edit> = Vec::new();
-        let analysis = win.cache.as_ref().map(|(_, a)| a.clone());
+        let analysis = win.cache.as_ref().map(|(_, _, a)| a.clone());
         let Some(analysis) = analysis else { return };
-        super::window_help::scope(ctx, "Assembly (IEC 61439)", || {
-            super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
-                .open(super::panel::esc(ctx, &mut open))
-                .show(ctx, |ui| show(ui, &mut win, project, &analysis, &mut edits));
-        });
+        super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                win.marks.clear();
+                show(ui, &mut win, project, &analysis, &mut edits)
+            });
+        for (id, rect, label, clicked) in std::mem::take(&mut win.marks) {
+            self.anchor_clicked(id, rect, label, clicked);
+        }
         for e in edits {
             match e {
                 Edit::Set(key, value, label) => {
@@ -185,6 +205,32 @@ impl NovoApp {
     }
 }
 
+/// The heat calculation form as it stands: the live one of the Calculations
+/// window when it is open, else the one kept with the stored result, else the
+/// defaults.
+fn effective_heat_form(
+    calc: Option<&crate::app::calculations::CalcWindow>,
+    project: &Project,
+) -> crate::app::calculations::assembly_heat::AssemblyForm {
+    use crate::app::calculations::assembly_heat::AssemblyForm;
+    if let Some(c) = calc {
+        return c.assembly_form().clone();
+    }
+    novo_checks::assembly::heat::read(project)
+        .map(|h| AssemblyForm::from_text(&h.form))
+        .unwrap_or_default()
+}
+
+/// Fingerprint of the heat calculation input as it stands now (`None`: no
+/// input can be built), for the stale check of the stored result.
+pub(in crate::app) fn heat_now(
+    calc: Option<&crate::app::calculations::CalcWindow>,
+    project: &Project,
+) -> Option<String> {
+    let form = effective_heat_form(calc, project);
+    crate::app::calculations::assembly_heat::current_hash(project, &form)
+}
+
 impl NovoApp {
     /// Runs the Assembly heat calculation with the form of the Calculations
     /// window (or its defaults) and stores the verdict as `assembly.heat`.
@@ -192,16 +238,10 @@ impl NovoApp {
         use crate::app::calculations::assembly_heat as heat;
         use novo_checks::assembly::heat::{HeatResult, KEY, Verdict as V};
         use novo_thermal::assembly::{self, Verdict};
-        let form = self
-            .wb
-            .engineering
-            .calculations
-            .as_ref()
-            .map(|c| c.assembly_form().clone())
-            .unwrap_or_default();
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
+        let form = effective_heat_form(self.wb.engineering.calculations.as_ref(), project);
         let result = heat::build_input(project, &form).map(|input| {
             let r = assembly::verify(&input);
             let id = form
@@ -221,8 +261,9 @@ impl NovoApp {
                 total_w: r.total_w,
                 rise_top_k: r.rise_top_k,
                 surface_rise_k: r.surface_rise_k,
-                device_loss_w: novo_checks::assembly::analysis::device_loss_w(project),
+                input_hash: heat::input_hash(&input),
                 enclosure,
+                form: form.to_text(),
             }
         });
         match result {
@@ -448,6 +489,14 @@ fn design(ui: &mut egui::Ui, win: &mut AssemblyDocWindow, a: &Analysis, edits: &
                         ui.colored_label(status_color(r.status), r.status.label());
                     });
                 });
+                if r.item.id == "temperature" {
+                    win.marks.push((
+                        "assembly.design.temperature",
+                        row.rect,
+                        "Temperature rise item",
+                        row.clicked(),
+                    ));
+                }
                 if row.clicked() {
                     win.design_sel = Some(r.item.id);
                 }
@@ -482,6 +531,12 @@ fn design(ui: &mut egui::Ui, win: &mut AssemblyDocWindow, a: &Analysis, edits: &
                 b.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Calculate heat rise")
                 });
+                win.marks.push((
+                    "assembly.heat.keep",
+                    b.rect,
+                    "Calculate heat rise and keep",
+                    b.clicked(),
+                ));
                 if b.clicked() {
                     edits.push(Edit::HeatCalc);
                 }
@@ -609,20 +664,56 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
         ui.label("No protective devices with a rated current in the project.");
     }
     egui::Grid::new("assembly_devices")
-        .num_columns(5)
+        .num_columns(10)
         .spacing([14.0, 4.0])
         .show(ui, |ui| {
-            for h in ["Device", "In (A)", "Icu (kA)", "Ics (kA)", "Ik (kA)"] {
+            for h in [
+                "Device",
+                "In (A)",
+                "Icu (kA)",
+                "Ics (kA)",
+                "Ik max (kA)",
+                "Ik min (kA)",
+                "Ik earth min (kA)",
+                "Earth fault clears (s)",
+                "Motors (kA)",
+                "Ik basis",
+            ] {
                 ui.strong(h);
             }
             ui.end_row();
-            let n = |v: Option<f64>| v.map_or("-".to_owned(), |v| format!("{v}"));
+            let n = |v: Option<f64>| {
+                v.map_or("-".to_owned(), |v| {
+                    format!("{:.2}", v)
+                        .trim_end_matches('0')
+                        .trim_end_matches('.')
+                        .to_owned()
+                })
+            };
             for r in &a.devices {
                 ui.label(&r.tag);
                 ui.label(format!("{}", r.rated_a));
                 ui.label(n(r.icu_ka));
                 ui.label(n(r.ics_ka));
                 ui.label(n(r.ik_ka));
+                ui.label(n(r.ik_min_ka));
+                ui.label(n(r.ik_earth_min_ka));
+                ui.label(match r.clear_s {
+                    Some(t) if t.is_finite() => n(Some(t)),
+                    Some(_) => "not certain".to_owned(),
+                    None => "-".to_owned(),
+                });
+                ui.label(n(r.motor_ka));
+                let basis = match r.ik_how.as_str() {
+                    "typed" => "typed".to_owned(),
+                    "supply" => "at the supply".to_owned(),
+                    "calculated" if r.ik_gaps.is_empty() => "calculated (estimate)".to_owned(),
+                    "calculated" => {
+                        format!("calculated (estimate), no cable {}", r.ik_gaps.join(", "))
+                    }
+                    _ => "-".to_owned(),
+                };
+                ui.label(basis);
                 ui.end_row();
             }
         });

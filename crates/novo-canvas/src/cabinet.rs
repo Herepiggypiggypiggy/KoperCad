@@ -49,7 +49,7 @@ pub struct DuctView {
 impl DuctView {
     /// Corners of the strip. `(x, y)` is the start of the centre line, as
     /// for a rail; the strip is centred across the run.
-    fn corners(&self) -> (Vec2, Vec2) {
+    pub fn corners(&self) -> (Vec2, Vec2) {
         let half = self.width / 2.0;
         if self.vertical {
             (
@@ -103,6 +103,8 @@ pub struct CabinetView {
     pub plate: Option<PlateView>,
     pub rails: Vec<RailView>,
     pub ducts: Vec<DuctView>,
+    /// Busbars: drawn as solid strips, `width` across.
+    pub busbars: Vec<DuctView>,
     pub boxes: Vec<BoxView>,
 }
 
@@ -275,6 +277,21 @@ impl CabinetScene {
                 ))
                 .unselectable();
             out.push((rail_item(r.id), item));
+        }
+        for d in &view.busbars {
+            let (min, max) = d.corners();
+            let copper = Color::rgb(200, 120, 60);
+            let item = Item::new(l.rails)
+                .with(Primitive::filled(
+                    Shape::rect(min, max),
+                    copper.with_alpha(200),
+                ))
+                .with(Primitive::stroked(
+                    Shape::rect(min, max),
+                    Stroke::world(0.4, copper),
+                ))
+                .unselectable();
+            out.push((rail_item(d.id), item));
         }
         for d in &view.ducts {
             let (min, max) = d.corners();
@@ -651,7 +668,7 @@ pub fn view_bounds(view: &CabinetView) -> Aabb {
         };
         b = b.union(&Aabb::new(min, max));
     }
-    for d in &view.ducts {
+    for d in view.ducts.iter().chain(&view.busbars) {
         let (min, max) = d.corners();
         b = b.union(&Aabb::new(min, max));
     }
@@ -802,6 +819,7 @@ mod tests {
 
     fn view() -> CabinetView {
         CabinetView {
+            busbars: Vec::new(),
             plate: Some(PlateView {
                 width: 600.0,
                 height: 800.0,

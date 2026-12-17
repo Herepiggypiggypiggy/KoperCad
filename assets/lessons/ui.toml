@@ -13,10 +13,6 @@ text_nl = "Leren…"
 text = "Learn KoperCAD"
 text_nl = "KoperCAD leren"
 
-[early_note]
-text = "Lessons are early access: a step may still be rough."
-text_nl = "Lessen zijn in vroege toegang: een stap kan nog ruw zijn."
-
 [learn_hint]
 text = "Short lessons on a small drawing, with a pointer on the control."
 text_nl = "Korte lessen op een kleine tekening, met een aanwijzer op het bedieningselement."
@@ -180,9 +176,9 @@ text_nl = "Nog geen lessen."
 text = "Open finished version"
 text_nl = "Afgeronde versie openen"
 
-[open_finished_confirm]
-text = "Replace this drawing with the finished version? Press Ctrl+S first to keep yours."
-text_nl = "Deze tekening vervangen door de afgeronde versie? Druk eerst op Ctrl+S om de jouwe te bewaren."
+[back_to_mine]
+text = "Back to my work"
+text_nl = "Terug naar mijn werk"
 
 [finished_project]
 text = "Finished: {title}"
@@ -207,6 +203,10 @@ text_nl = "Vroege toegang"
 [show_drafts]
 text = "Show draft lessons"
 text_nl = "Conceptlessen tonen"
+
+[design_review]
+text = "Design review"
+text_nl = "Ontwerpreview"
 
 [how_title]
 text = "How"
@@ -407,3 +407,145 @@ text_nl = "Een goede plek om te beginnen"
 [no_level]
 text = "No lessons at this level here yet."
 text_nl = "Hier nog geen lessen op dit niveau."
+
+[suite_programmes]
+text = "Programmes"
+text_nl = "Programma's"
+
+[eyebrow_programme]
+text = "Programme"
+text_nl = "Programma"
+
+[programme_completed]
+text = "{programme} completed on {date}"
+text_nl = "{programme} afgerond op {date}"
+
+[programme_do_first]
+text = "Do first: {programme}"
+text_nl = "Eerst doen: {programme}"
+
+[programme_entry]
+text = "Entry:"
+text_nl = "Instap:"
+
+[programme_exit]
+text = "Exit:"
+text_nl = "Afronding:"
+
+[programme_next]
+text = "Next:"
+text_nl = "Volgende:"
+
+[programme_courses]
+text = "Courses"
+text_nl = "Cursussen"
+
+[programme_capstone]
+text = "Capstone"
+text_nl = "Eindopdracht"
+
+[programme_selfcheck]
+text = "Self-check"
+text_nl = "Zelftoets"
+
+[course_planned]
+text = "Planned, not written yet"
+text_nl = "Gepland, nog niet geschreven"
+
+[gates_met]
+text = "Gates met: {met}/{total}"
+text_nl = "Poorten gehaald: {met}/{total}"
+
+[gate_checks]
+text = "Checks clean"
+text_nl = "Controles schoon"
+
+[gate_safety]
+text = "Safety functions met"
+text_nl = "Veiligheidsfuncties gehaald"
+
+[gate_cabinet]
+text = "Cabinet fits"
+text_nl = "Kast past"
+
+[gate_heat]
+text = "Heat inside limits (estimate)"
+text_nl = "Warmte binnen grenzen (schatting)"
+
+[gate_calcs]
+text = "Calculations pass"
+text_nl = "Berekeningen kloppen"
+
+# The Learn space (full-screen Learn: levels, path, course).
+
+[space_all_lessons]
+text = "All lessons"
+text_nl = "Alle lessen"
+
+[space_back_home]
+text = "Learn"
+text_nl = "Leren"
+
+[space_open]
+text = "Open"
+text_nl = "Openen"
+
+[space_open_course]
+text = "Open course"
+text_nl = "Cursus openen"
+
+[space_sub_lead]
+text = "Foundations"
+text_nl = "Basis"
+
+[space_sub_tin]
+text = "Practitioner"
+text_nl = "Vakman"
+
+[space_sub_aluminium]
+text = "Professional"
+text_nl = "Professional"
+
+[space_sub_koper]
+text = "Mastery"
+text_nl = "Meesterschap"
+
+[space_level_n]
+text = "Level {n}"
+text_nl = "Niveau {n}"
+
+[space_courses_n]
+text = "{n} courses"
+text_nl = "{n} cursussen"
+
+[space_courses_done]
+text = "{done} of {total} courses"
+text_nl = "{done} van {total} cursussen"
+
+[space_course_of]
+text = "COURSE {n} OF {total}"
+text_nl = "CURSUS {n} VAN {total}"
+
+[space_course_size]
+text = "{n} lessons · about {min} min"
+text_nl = "{n} lessen · ca. {min} min"
+
+[space_minutes]
+text = "{n} min"
+text_nl = "{n} min"
+
+[space_next_lesson]
+text = "NEXT · LESSON {n}"
+text_nl = "VOLGENDE · LES {n}"
+
+[space_lesson_n]
+text = "LESSON {n}"
+text_nl = "LES {n}"
+
+[space_again]
+text = "Again"
+text_nl = "Opnieuw"
+
+[space_help]
+text = "Pick a level to see its courses. The path splits where two courses can be taken in either order; a double click opens a course. All lessons lists every lesson by topic and level, and Continue picks up where you stopped."
+text_nl = "Kies een niveau om de cursussen te zien. Het pad splitst waar twee cursussen in willekeurige volgorde kunnen; dubbelklikken opent een cursus. Alle lessen toont elke les per onderwerp en niveau, en Doorgaan gaat verder waar je gebleven was."

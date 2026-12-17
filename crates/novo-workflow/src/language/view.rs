@@ -21,6 +21,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &[],
         &["onderbrekingspunten nummeren"],
     ),
+    nl("feeds.number", &[], &["voedingen nummeren"]),
     nl("wires.number", &[], &["draden nummeren", "draadnummers"]),
     nl(
         "wires.numbering",
@@ -92,6 +93,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["klemniveau", "niveau", "etage", "klemmenstrook"],
     ),
     nl(
+        "terminal.set_block",
+        &[],
+        &[
+            "klemblok",
+            "meerpolige klem",
+            "verdeelblok",
+            "klemmenstrook",
+        ],
+    ),
+    nl(
         "terminal.set_jumper",
         &[],
         &["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"],
@@ -105,6 +116,25 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "terminal.order_down",
         &[],
         &["klem omlaag", "volgorde", "klemmenstrook"],
+    ),
+    nl(
+        "terminal.order_potential",
+        &[],
+        &["klemmen op potentiaal", "volgorde", "klemmenstrook"],
+    ),
+    nl(
+        "terminal.order_wire",
+        &[],
+        &["klemmen op draadnummer", "volgorde", "klemmenstrook"],
+    ),
+    nl(
+        "terminal.rename_strip",
+        &[],
+        &[
+            "klemmenstrook hernoemen",
+            "klemmenstrook tag",
+            "locatie wijzigen",
+        ],
     ),
     nl(
         "terminal.style",
@@ -272,6 +302,21 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "fasebreuk",
             "aardsluiting",
             "scenario",
+        ],
+    ),
+    nl(
+        "sim.protection",
+        &["beveiligingen in de live weergave"],
+        &[
+            "overbelasting",
+            "thermisch relais",
+            "motorbeveiliging",
+            "aardlek",
+            "aardlekschakelaar",
+            "lekstroom",
+            "automaat",
+            "uitgeschakeld",
+            "testknop",
         ],
     ),
     nl(

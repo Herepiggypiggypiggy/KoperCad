@@ -13,7 +13,6 @@ use super::store;
 use super::verification::{self, Evidence, Record, Row};
 use crate::Severity;
 use crate::protection::coordination::Rule as ProtRule;
-use crate::protection::devices::MakerTables;
 use crate::protection::model::{self, Study};
 use crate::protection::selectivity::Settings;
 
@@ -41,10 +40,15 @@ pub fn device_loss_w(project: &Project) -> f64 {
 }
 
 /// Studies the project.
-pub fn analyse(project: &Project) -> Analysis {
+///
+/// `heat_now` is the fingerprint of the heat calculation input as it stands
+/// now (see [`heat::HeatResult::stale`]); the app computes it, this crate does
+/// not know the heat engine.
+pub fn analyse(project: &Project, heat_now: Option<&str>) -> Analysis {
     let ratings = store::read_ratings(project);
     let study = Study::read(project, &project.netlist());
-    let report = study.report(&MakerTables::default(), &Settings::default());
+    let (tables, _) = crate::protection::pairs::project_tables(project);
+    let report = study.report(&tables, &Settings::default());
     let icu_fail = |tag: &str| {
         report.findings.iter().any(|f| {
             f.rule == ProtRule::BreakingCapacity
@@ -151,9 +155,9 @@ pub fn analyse(project: &Project) -> Analysis {
                         super::num(h.rise_top_k),
                         super::num(h.surface_rise_k)
                     );
-                    if h.stale(loss_w) {
+                    if h.stale(heat_now) {
                         return Some(Evidence::warn(format!(
-                            "heat result is out of date, device losses changed ({numbers}, estimate)"
+                            "heat result is out of date, an input changed, recalculate ({numbers}, estimate)"
                         )));
                     }
                     match h.verdict {

@@ -1,0 +1,168 @@
+use super::*;
+use crate::registry;
+use novo_core::{Document, Project};
+
+fn built(id: &str) -> Document {
+    let spec = registry().into_iter().find(|s| s.id == id).expect("id");
+    let mut doc = Document::new(Project::new(""));
+    (spec.build)(&mut doc).expect("builds");
+    doc
+}
+
+fn only(d: &Defects, id: &str) -> Defects {
+    Defects {
+        defects: d.defects.iter().filter(|x| x.id == id).cloned().collect(),
+        ..d.clone()
+    }
+}
+
+#[test]
+fn both_defect_projects_have_six_defects_and_name_their_example() {
+    for id in IDS {
+        let d = embedded(id).expect("embedded");
+        assert_eq!(d.example, id);
+        assert_eq!(d.defects.len(), 6, "{id}");
+        let kinds: BTreeSet<_> = d.defects.iter().map(|x| x.kind).collect();
+        assert!(kinds.len() >= 5, "{id} should mix kinds, has {kinds:?}");
+    }
+}
+
+#[test]
+fn every_defect_changes_the_project_and_the_clean_one_is_untouched() {
+    for id in IDS {
+        let d = embedded(id).expect("embedded");
+        let base = built(id);
+        let clean = base.project().to_json();
+        for x in &d.defects {
+            let mut doc = Document::new(base.project().clone());
+            plant(&mut doc, &only(&d, &x.id)).unwrap_or_else(|e| panic!("{id}: {e}"));
+            assert_ne!(
+                doc.project().to_json(),
+                clean,
+                "{id} {} changed nothing",
+                x.id
+            );
+        }
+        let mut all = Document::new(base.project().clone());
+        plant(&mut all, &d).expect("all defects plant together");
+        // Planting works on a copy: the clean project is not affected.
+        assert_eq!(base.project().to_json(), clean);
+    }
+}
+
+#[test]
+fn a_drifted_defects_file_fails_loudly() {
+    let mut d = embedded("motor-starter").expect("embedded");
+    d.defects[0].edits = vec![Edit::SetDescription {
+        device: "=A1+CAB-GONE".into(),
+        text: String::new(),
+    }];
+    let mut doc = built("motor-starter");
+    let e = plant(&mut doc, &d).expect_err("no such device");
+    assert!(e.0.contains("defect D1") && e.0.contains("GONE"), "{e}");
+}
+
+#[test]
+fn the_planted_edits_do_what_they_say() {
+    let d = embedded("motor-starter").expect("embedded");
+    let mut doc = built("motor-starter");
+    plant(&mut doc, &d).expect("plants");
+    let p = doc.project();
+    let w1 = p.cables().find(|c| c.tag.to_string() == "=A1-W1").unwrap();
+    assert!(
+        w1.cores
+            .iter()
+            .filter(|c| !c.shield)
+            .all(|c| c.cross_section_mm2 == Some(0.5))
+    );
+    assert!(!p.devices().any(|x| x.tag.to_string() == "=A1+CAB-S0"));
+    assert!(p.devices().any(|x| x.tag.to_string() == "=A1+CAB-H0"));
+    let f1 = p
+        .devices()
+        .find(|x| x.tag.to_string() == "=A1+CAB-F1")
+        .unwrap();
+    assert!(f1.description.is_empty());
+}
+
+fn findings(text: &str) -> Findings {
+    Findings::parse(text).expect("parses")
+}
+
+#[test]
+fn a_sample_findings_list_is_graded_found_missed_and_false() {
+    let d = embedded("motor-starter").expect("embedded");
+    let g = grade(
+        &d,
+        &findings(
+            r#"
+[[finding]]
+subject = "=A1-W1"
+kind = "calculation"
+text = "motor cable too small"
+
+[[finding]]
+subject = "-X1"
+text = "no PE"
+
+[[finding]]
+subject = "F3"
+kind = "heat"
+text = "wrong kind"
+
+[[finding]]
+subject = "=A1+CAB-K1"
+text = "not a defect"
+
+[[finding]]
+subject = "=A1-W1"
+text = "the same cable again"
+"#,
+        ),
+    );
+    assert_eq!(g.found, ["D1", "D2"]);
+    assert_eq!(
+        g.missed.iter().map(|(i, _)| i.as_str()).collect::<Vec<_>>(),
+        ["D3", "D4", "D5", "D6"]
+    );
+    assert_eq!(g.false_findings, [3, 4, 5]);
+    assert_eq!(g.percent_found(), 33);
+    assert_eq!(g.score(), 3);
+    assert!(!g.clean_sweep());
+}
+
+#[test]
+fn naming_every_defect_once_is_a_clean_sweep() {
+    let d = embedded("pump-station").expect("embedded");
+    let list = Findings {
+        findings: d
+            .defects
+            .iter()
+            .map(|x| Reported {
+                subject: x.subject.clone(),
+                kind: Some(x.kind.word().to_owned()),
+                text: String::new(),
+            })
+            .collect(),
+    };
+    let g = grade(&d, &list);
+    assert!(g.clean_sweep());
+    assert_eq!(g.score(), 100);
+    assert_eq!(grade(&d, &Findings { findings: vec![] }).score(), 0);
+}
+
+#[test]
+fn short_names_match_the_product_level_only() {
+    assert!(same_subject("=A1+CAB-K1", "-K1"));
+    assert!(same_subject("=A1+CAB-K1", "k1"));
+    assert!(!same_subject("=A1+CAB-K11", "K1"));
+    assert!(!same_subject("=A1+CAB-K1", "+CAB"));
+    assert!(!same_subject("=A1+CAB-K1", ""));
+}
+
+#[test]
+fn bad_files_are_refused() {
+    assert!(Defects::parse("schema = 2\nexample = \"x\"").is_err());
+    let twice = "schema = 1\nexample = \"x\"\n[[defect]]\nid=\"D1\"\nkind=\"heat\"\nsubject=\"a\"\nfinding=\"b\"\n[[defect.edit]]\nop=\"unplace\"\ndevice=\"a\"\n[[defect]]\nid=\"D1\"\nkind=\"heat\"\nsubject=\"a\"\nfinding=\"b\"\n[[defect.edit]]\nop=\"unplace\"\ndevice=\"a\"\n";
+    assert!(Defects::parse(twice).unwrap_err().0.contains("twice"));
+    assert!(Defects::parse("schema = 1\nexample = \"x\"\nbogus = 1").is_err());
+}

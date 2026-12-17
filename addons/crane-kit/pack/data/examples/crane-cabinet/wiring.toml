@@ -1,0 +1,1593 @@
+[[wire]]
+page = "1"
+from = "s36:1"
+to = "s29:1"
+mm2 = 6.0
+cable = "=CRN-W0"
+
+[[wire]]
+page = "1"
+from = "s38:1"
+to = "s31:1"
+mm2 = 6.0
+cable = "=CRN-W0"
+
+[[wire]]
+page = "1"
+from = "s40:1"
+to = "s33:1"
+mm2 = 6.0
+cable = "=CRN-W0"
+
+[[wire]]
+page = "1"
+from = "s42:1"
+to = "s35:1"
+mm2 = 6.0
+cable = "=CRN-W0"
+
+[[wire]]
+page = "1"
+from = "s35:2"
+to = "s44:1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s29:2"
+to = "s47:1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s31:2"
+to = "s47:3"
+mm2 = 6.0
+via = [[56.0, 50.0], [48.0, 50.0]]
+
+[[wire]]
+page = "1"
+from = "s33:2"
+to = "s47:5"
+mm2 = 6.0
+via = [[72.0, 54.0], [56.0, 54.0]]
+
+[[wire]]
+page = "1"
+from = "s47:2"
+to = "s52:1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s47:4"
+to = "s52:3"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s47:6"
+to = "s52:5"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s52:2"
+to = "s56:1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s52:4"
+to = "s58:1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s52:6"
+to = "s60:1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "s62:1"
+to = "s65:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s63:1"
+to = "s65:3"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s65:2"
+to = "s69:1.1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s65:4"
+to = "s69:1.2"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s69:L+"
+to = "s75:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s69:L-"
+to = "s75:3"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s75:2"
+to = "s78:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "s75:4"
+to = "s79:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s83:1"
+to = "s87:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s84:1"
+to = "s87:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s85:1"
+to = "s87:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s87:2"
+to = "jx1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "jx1"
+to = "s92:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "jx1"
+to = "s94:5"
+mm2 = 2.5
+via = [[116.0, 70.0]]
+
+[[wire]]
+page = "2"
+from = "s87:4"
+to = "jx2"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "jx2"
+to = "s92:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "jx2"
+to = "s94:3"
+mm2 = 2.5
+via = [[108.0, 74.0]]
+
+[[wire]]
+page = "2"
+from = "s87:6"
+to = "jx3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "jx3"
+to = "s92:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "jx3"
+to = "s94:1"
+mm2 = 2.5
+via = [[100.0, 78.0]]
+
+[[wire]]
+page = "2"
+from = "s92:2"
+to = "s101:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s92:4"
+to = "s103:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s92:6"
+to = "s105:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s94:2"
+to = "s107:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s94:4"
+to = "s109:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s94:6"
+to = "s111:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s117:1"
+to = "s114:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s119:1"
+to = "s114:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s121:1"
+to = "s114:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s123:1"
+to = "s116:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s125:1"
+to = "s116:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s127:1"
+to = "s116:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s114:2"
+to = "j145"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "j145"
+to = "s130:1"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "j145"
+to = "s148:1"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "s150:1"
+to = "s144:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s114:4"
+to = "j152"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "j152"
+to = "s132:1"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "j152"
+to = "s155:1"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "s157:1"
+to = "s144:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s114:6"
+to = "j159"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "j159"
+to = "s134:1"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "j159"
+to = "s162:1"
+mm2 = 0.75
+
+[[wire]]
+page = "2"
+from = "s164:1"
+to = "s144:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s116:2"
+to = "s136:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s116:4"
+to = "s138:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s116:6"
+to = "s140:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s144:2"
+to = "s169:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s144:4"
+to = "s169:2"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s144:6"
+to = "s169:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s173:1"
+to = "s142:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s130:2"
+to = "s176:1U"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s132:2"
+to = "s176:1V"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s134:2"
+to = "s176:1W"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s136:2"
+to = "s176:2W"
+mm2 = 0.75
+via = [[110.0, 266.0], [56.0, 266.0]]
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s138:2"
+to = "s176:2V"
+mm2 = 0.75
+via = [[118.0, 270.0], [48.0, 270.0]]
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s140:2"
+to = "s176:2U"
+mm2 = 0.75
+via = [[126.0, 274.0], [40.0, 274.0]]
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s142:2"
+to = "s176:PE"
+mm2 = 2.5
+cable = "=CRN-W11"
+
+[[wire]]
+page = "2"
+from = "s185:1"
+to = "s188:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s186:1"
+to = "s188:3"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s188:2"
+to = "s192:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s188:4"
+to = "s192:3"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s192:2"
+to = "s196:~1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s192:4"
+to = "s196:~2"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s196:+"
+to = "s202:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s196:-"
+to = "s204:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s202:2"
+to = "s208:A1"
+mm2 = 1.5
+via = [[210.0, 184.0], [250.0, 184.0]]
+cable = "=CRN-W12"
+
+[[wire]]
+page = "2"
+from = "s204:2"
+to = "s208:A2"
+mm2 = 0.75
+via = [[218.0, 248.0], [250.0, 248.0]]
+cable = "=CRN-W12"
+
+[[wire]]
+page = "3"
+from = "s212:1"
+to = "s216:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s213:1"
+to = "s216:3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s214:1"
+to = "s216:5"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s216:2"
+to = "s221:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s216:4"
+to = "s221:3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s216:6"
+to = "s221:5"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s221:2"
+to = "s226:L1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s221:4"
+to = "s226:L2"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s221:6"
+to = "s226:L3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s233:1"
+to = "s226:PE"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s226:U"
+to = "s236:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s226:V"
+to = "s238:1"
+mm2 = 1.5
+via = [[48.0, 150.0], [56.0, 150.0]]
+
+[[wire]]
+page = "3"
+from = "s226:W"
+to = "s240:1"
+mm2 = 1.5
+via = [[56.0, 146.0], [72.0, 146.0]]
+
+[[wire]]
+page = "3"
+from = "s226:PE2"
+to = "s242:1"
+mm2 = 1.5
+via = [[64.0, 142.0], [88.0, 142.0]]
+
+[[wire]]
+page = "3"
+from = "s236:2"
+to = "s248:U1"
+mm2 = 1.5
+cable = "=CRN-W21"
+
+[[wire]]
+page = "3"
+from = "s238:2"
+to = "s248:V1"
+mm2 = 1.5
+via = [[48.0, 176.0]]
+cable = "=CRN-W21"
+
+[[wire]]
+page = "3"
+from = "s240:2"
+to = "s248:W1"
+mm2 = 1.5
+via = [[72.0, 180.0], [56.0, 180.0]]
+cable = "=CRN-W21"
+
+[[wire]]
+page = "3"
+from = "s242:2"
+to = "jx4"
+mm2 = 1.5
+via = [[88.0, 184.0], [64.0, 184.0]]
+cable = "=CRN-W21"
+
+[[wire]]
+page = "3"
+from = "s254:2"
+to = "jx4"
+mm2 = 0.75
+via = [[104.0, 206.0]]
+cable = "=CRN-W21"
+
+[[wire]]
+page = "3"
+from = "jx4"
+to = "s248:PE"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s255:1"
+to = "s254:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s259:1"
+to = "s263:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s260:1"
+to = "s263:3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s261:1"
+to = "s263:5"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s263:2"
+to = "s268:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s263:4"
+to = "s268:3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s263:6"
+to = "s268:5"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s268:2"
+to = "s273:L1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s268:4"
+to = "s273:L2"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s268:6"
+to = "s273:L3"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s277:1"
+to = "s273:PE"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s273:U"
+to = "s280:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s273:V"
+to = "s282:1"
+mm2 = 1.5
+via = [[198.0, 150.0], [206.0, 150.0]]
+
+[[wire]]
+page = "3"
+from = "s273:W"
+to = "s284:1"
+mm2 = 1.5
+via = [[206.0, 146.0], [222.0, 146.0]]
+
+[[wire]]
+page = "3"
+from = "s273:PE2"
+to = "s286:1"
+mm2 = 1.5
+via = [[214.0, 142.0], [238.0, 142.0]]
+
+[[wire]]
+page = "3"
+from = "s280:2"
+to = "s292:U1"
+mm2 = 1.5
+cable = "=CRN-W22"
+
+[[wire]]
+page = "3"
+from = "s282:2"
+to = "s292:V1"
+mm2 = 1.5
+via = [[198.0, 176.0]]
+cable = "=CRN-W22"
+
+[[wire]]
+page = "3"
+from = "s284:2"
+to = "s292:W1"
+mm2 = 1.5
+via = [[222.0, 180.0], [206.0, 180.0]]
+cable = "=CRN-W22"
+
+[[wire]]
+page = "3"
+from = "s286:2"
+to = "jx5"
+mm2 = 1.5
+via = [[238.0, 184.0], [214.0, 184.0]]
+cable = "=CRN-W22"
+
+[[wire]]
+page = "3"
+from = "s298:2"
+to = "jx5"
+mm2 = 0.75
+via = [[254.0, 206.0]]
+cable = "=CRN-W22"
+
+[[wire]]
+page = "3"
+from = "jx5"
+to = "s292:PE"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s299:1"
+to = "s298:1"
+mm2 = 1.5
+
+[[wire]]
+page = "4"
+from = "s306:1"
+to = "s310:E1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s310:E2"
+to = "s312:M1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s312:M2"
+to = "s314:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s314:A2"
+to = "s316:1"
+mm2 = 0.75
+via = [[30.0, 132.0], [38.0, 132.0], [38.0, 148.0], [30.0, 148.0]]
+
+[[wire]]
+page = "4"
+from = "s318:1"
+to = "s319:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s319:14"
+to = "s321:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s324:1"
+to = "s323:COM"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s323:1"
+to = "s326:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s323:2"
+to = "s328:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s323:3"
+to = "s330:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s323:4"
+to = "s332:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s334:1"
+to = "s335:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s335:12"
+to = "s337:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s337:12"
+to = "s339:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s339:A2"
+to = "s341:1"
+mm2 = 0.75
+via = [[170.0, 108.0], [178.0, 108.0], [178.0, 124.0], [170.0, 124.0]]
+
+[[wire]]
+page = "4"
+from = "s343:1"
+to = "s344:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s344:12"
+to = "s346:21"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s346:22"
+to = "s348:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s348:A2"
+to = "s350:1"
+mm2 = 0.75
+via = [[210.0, 108.0], [218.0, 108.0], [218.0, 124.0], [210.0, 124.0]]
+
+[[wire]]
+page = "4"
+from = "s352:1"
+to = "j353"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j353"
+to = "s355:23"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j353"
+to = "s356:23"
+mm2 = 0.75
+via = [[266.0, 40.0]]
+
+[[wire]]
+page = "4"
+from = "s355:24"
+to = "j359"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s356:24"
+to = "j359"
+mm2 = 0.75
+via = [[266.0, 72.0]]
+
+[[wire]]
+page = "4"
+from = "j359"
+to = "s362:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s362:12"
+to = "s364:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s364:A2"
+to = "s366:1"
+mm2 = 0.75
+via = [[250.0, 124.0], [258.0, 124.0], [258.0, 140.0], [250.0, 140.0]]
+
+[[wire]]
+page = "4"
+from = "s368:1"
+to = "s370:21"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s370:22"
+to = "s372:33"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s374:1"
+to = "s376:21"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s376:22"
+to = "s378:33"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s372:34"
+to = "j380"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s378:34"
+to = "j380"
+mm2 = 0.75
+via = [[306.0, 92.0]]
+
+[[wire]]
+page = "4"
+from = "j380"
+to = "s383:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s383:A2"
+to = "s385:1"
+mm2 = 0.75
+via = [[290.0, 116.0], [298.0, 116.0], [298.0, 132.0], [290.0, 132.0]]
+
+[[wire]]
+page = "4"
+from = "s387:1"
+to = "s388:23"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s388:24"
+to = "s390:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s390:A2"
+to = "s392:1"
+mm2 = 0.75
+via = [[330.0, 84.0], [338.0, 84.0], [338.0, 100.0], [330.0, 100.0]]
+
+[[wire]]
+page = "4"
+from = "s394:1"
+to = "j395"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j395"
+to = "s397:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j395"
+to = "s398:33"
+mm2 = 0.75
+via = [[386.0, 40.0]]
+
+[[wire]]
+page = "4"
+from = "s397:14"
+to = "j401"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s398:34"
+to = "j401"
+mm2 = 0.75
+via = [[386.0, 72.0]]
+
+[[wire]]
+page = "4"
+from = "j401"
+to = "s404:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s404:A2"
+to = "s406:1"
+mm2 = 0.75
+via = [[370.0, 100.0], [378.0, 100.0], [378.0, 116.0], [370.0, 116.0]]
+
+[[wire]]
+page = "5"
+from = "s409:1"
+to = "s408:COM"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s408:1"
+to = "s411:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s408:2"
+to = "s413:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s408:3"
+to = "s415:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s408:4"
+to = "s417:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s420:1"
+to = "s419:COM"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s419:1"
+to = "s422:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s419:2"
+to = "s424:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s419:3"
+to = "s426:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s419:4"
+to = "s428:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s430:1"
+to = "s432:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s432:12"
+to = "s435:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s435:A2"
+to = "s437:1"
+mm2 = 0.75
+via = [[140.0, 84.0], [148.0, 84.0], [148.0, 100.0], [140.0, 100.0]]
+
+[[wire]]
+page = "5"
+from = "s439:1"
+to = "s440:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s440:12"
+to = "s442:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s442:A2"
+to = "s444:1"
+mm2 = 0.75
+via = [[168.0, 84.0], [176.0, 84.0], [176.0, 100.0], [168.0, 100.0]]
+
+[[wire]]
+page = "5"
+from = "s446:1"
+to = "s448:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s448:12"
+to = "s451:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s451:A2"
+to = "s453:1"
+mm2 = 0.75
+via = [[250.0, 84.0], [258.0, 84.0], [258.0, 100.0], [250.0, 100.0]]
+
+[[wire]]
+page = "5"
+from = "s455:1"
+to = "s456:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s456:12"
+to = "s458:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s458:A2"
+to = "s460:1"
+mm2 = 0.75
+via = [[278.0, 84.0], [286.0, 84.0], [286.0, 100.0], [278.0, 100.0]]
+
+[[wire]]
+page = "5"
+from = "s462:1"
+to = "s464:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s464:22"
+to = "s466:23"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s468:1"
+to = "s470:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s470:22"
+to = "s472:23"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s466:24"
+to = "j474"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s472:24"
+to = "j474"
+mm2 = 0.75
+via = [[212.0, 92.0]]
+
+[[wire]]
+page = "5"
+from = "j474"
+to = "s478:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s478:A2"
+to = "s480:1"
+mm2 = 0.75
+via = [[196.0, 116.0], [204.0, 116.0], [204.0, 132.0], [196.0, 132.0]]
+
+[[wire]]
+page = "5"
+from = "s482:1"
+to = "s484:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s484:22"
+to = "s486:23"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s488:1"
+to = "s490:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s490:22"
+to = "s492:23"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s486:24"
+to = "j494"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s492:24"
+to = "j494"
+mm2 = 0.75
+via = [[322.0, 92.0]]
+
+[[wire]]
+page = "5"
+from = "j494"
+to = "s498:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s498:A2"
+to = "s500:1"
+mm2 = 0.75
+via = [[306.0, 116.0], [314.0, 116.0], [314.0, 132.0], [306.0, 132.0]]
+
+[[wire]]
+page = "5"
+from = "s502:1"
+to = "s503:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s503:A2"
+to = "s505:1"
+mm2 = 0.75
+via = [[352.0, 60.0], [360.0, 60.0], [360.0, 76.0], [352.0, 76.0]]
+
+[[wire]]
+page = "5"
+from = "s507:1"
+to = "s508:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s508:A2"
+to = "s510:1"
+mm2 = 0.75
+via = [[380.0, 60.0], [388.0, 60.0], [388.0, 76.0], [380.0, 76.0]]
+
+[[wire]]
+page = "6"
+from = "s512:1"
+to = "s513:33"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s513:34"
+to = "s516:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s516:2"
+to = "s519:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s521:1"
+to = "s522:33"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s522:34"
+to = "s525:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s525:2"
+to = "s528:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s530:1"
+to = "s531:13"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s531:14"
+to = "s534:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s534:2"
+to = "s537:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s539:1"
+to = "s540:33"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s540:34"
+to = "s543:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s543:2"
+to = "s546:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s548:1"
+to = "s549:33"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s549:34"
+to = "s552:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s552:2"
+to = "s555:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s557:1"
+to = "s558:13"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s558:14"
+to = "s561:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s561:2"
+to = "s564:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "pm1:1"
+to = "pmr:L1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pm2:1"
+to = "pmr:L2"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pm3:1"
+to = "pmr:L3"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmr:15"
+to = "pm4:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmr:18"
+to = "sr:13"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmr:16"
+to = "pmlamp:X1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "pmlamp:X2"
+to = "pm5:1"
+mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "sr1:1"
+to = "sr:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:A2"
+to = "sr2:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:S11"
+to = "es:11"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "es:12"
+to = "sr:S12"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:S21"
+to = "es:21"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "es:22"
+to = "sr:S22"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "st1:1"
+to = "st:13"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "st:14"
+to = "sr:S34"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:14"
+to = "runok:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:42"
+to = "h2:X1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "h2:X2"
+to = "sr5:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr6:1"
+to = "sr:41"
+mm2 = 0.75
+
+[[cable]]
+tag = "=CRN-W0"
+cores = ["L1", "L2", "L3", "PE"]
+mm2 = 6.0
+length_m = 30.0
+description = "Supply cable 4G6"
+
+[[cable]]
+tag = "=CRN-W11"
+cores = ["1U", "1V", "1W", "2W", "2V", "2U", "GNYE"]
+mm2 = 2.5
+length_m = 20.0
+description = "Hoist motor cable 7G2.5"
+
+[[cable]]
+tag = "=CRN-W12"
+cores = ["B1", "B2"]
+mm2 = 1.5
+length_m = 20.0
+description = "Hoist brake cable 2x1.5"
+
+[[cable]]
+tag = "=CRN-W21"
+cores = ["U", "V", "W", "GNYE", "SH"]
+mm2 = 1.5
+length_m = 35.0
+description = "Bridge motor cable, screened"
+shields = ["SH"]
+
+[[cable]]
+tag = "=CRN-W22"
+cores = ["U", "V", "W", "GNYE", "SH"]
+mm2 = 1.5
+length_m = 15.0
+description = "Crab motor cable, screened"
+shields = ["SH"]

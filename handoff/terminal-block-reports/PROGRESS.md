@@ -1,0 +1,2 @@
+- 2026-12-10: blocks engine, BOM count, query column, 7 tests (crates/novo-reports/tests/terminal_blocks.rs).
+- 2026-12-10 pass 2 (after model PR 2748): blocks() reads Terminal.positions / Terminal.block. Bar with positions, comb, stack are one block per record (never merged with neighbours); chain definition sets block size; definition part is the article when the record and strip have none. Tests added.

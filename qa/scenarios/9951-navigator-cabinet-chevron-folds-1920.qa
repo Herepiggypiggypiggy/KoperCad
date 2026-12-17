@@ -9,22 +9,22 @@ wait 20
 click_text Pages
 wait 20
 shot before
-click 94 336
+click 46 336
 wait 10
 expect "1 Main circuit"
 shot plate-folded
 expect_shots_differ before plate-folded 0.3
-click 94 336
+click 46 336
 wait 10
 expect "1 Main circuit"
 shot plate-unfolded
 expect_shots_differ plate-folded plate-unfolded 0.3
-click 80 307
+click 32 307
 wait 10
 expect "1 Main circuit"
 shot cabinet-folded
 expect_shots_differ plate-unfolded cabinet-folded 0.3
-click 80 307
+click 32 307
 wait 10
 expect "1 Main circuit"
 shot cabinet-unfolded

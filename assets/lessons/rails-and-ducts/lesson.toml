@@ -17,6 +17,7 @@ title_nl = "Rails en bedradingskanalen"
 summary = "See how devices sit on DIN rails, why Place all lays ducts beside the rows, and how many bars of rail and duct to buy."
 summary_nl = "Zie hoe componenten op DIN-rails zitten, waarom Place all kanalen naast de rijen legt en hoeveel staven rail en kanaal je moet kopen."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 20 }, { id = "tin-202", order = 20 }]
 order = 20
 level = "beginner"
 minutes = 9
@@ -67,28 +68,38 @@ solve = [ { select = "-K1" } ]
 
 [[step]]
 id = "rules-window"
-how = ["Click Rules in the header.", "Read one card per kind of device, then close the panel."]
-how_nl = ["Klik op Rules in de kop.", "Lees één kaart per soort apparaat en sluit het paneel."]
-title = "Read the place rules"
-title_nl = "Lees de plaatsingsregels"
+how = ["Click Rules in the header."]
+how_nl = ["Klik op Rules in de kop."]
+title = "Open the place rules"
+title_nl = "Open de plaatsingsregels"
 text = """
-Click **Rules**. The panel **Place rules** shows one card per kind of device: which letters it covers, the zone on the plate (top, middle or bottom),
-whether it gets a rail of its own or shares one, and whether it carries power or signals. These are practice values, not a standard.
-Each card has a sentence that says what it does, and a **?** explains each setting. Changes apply at once; **Save** keeps them. This lesson only reads. Close the panel when you are done.
+Click **Rules**. The panel **Place rules** opens with one card per kind of device.
 """
 text_nl = """
-Klik op **Rules**. Het paneel **Place rules** toont een kaart per soort apparaat: welke letters erbij horen, de zone op de plaat (top, middle of bottom),
-of de soort een eigen rail krijgt of er een deelt en of ze vermogen of signalen voert. Dit zijn praktijkwaarden, geen norm.
-Elke kaart heeft een zin die zegt wat ze doet, en een **?** legt elke instelling uit. Wijzigingen werken direct; **Save** bewaart ze. Deze les leest alleen. Sluit het paneel als je klaar bent.
+Klik op **Rules**. Het paneel **Place rules** opent met een kaart per soort apparaat.
 """
 point = { ui = "cabinet.rules" }
 expect = { clicked = "cabinet.rules" }
 solve = [ { ui_click = "cabinet.rules" } ]
 
 [[step]]
+id = "rules-read"
+title = "What a rule card says"
+title_nl = "Wat een regelkaart zegt"
+text = """
+A card says which letters it covers, the zone on the plate (top, middle or bottom), whether the kind gets a rail of its own or shares one, and whether it carries power or signals.
+These are practice values, not a standard. A **?** explains each setting and **Save** keeps a change. This lesson only reads: close the panel when you are done.
+"""
+text_nl = """
+Een kaart zegt welke letters erbij horen, de zone op de plaat (top, middle of bottom), of de soort een eigen rail krijgt of er een deelt en of ze vermogen of signalen voert.
+Dit zijn praktijkwaarden, geen norm. Een **?** legt elke instelling uit en **Save** bewaart een wijziging. Deze les leest alleen: sluit het paneel als je klaar bent.
+"""
+point = { ui = "cabinet.rules" }
+
+[[step]]
 id = "plate-card"
-how = ["Click an empty spot on the plate to clear the selection.", "Click Plate setup in the Arrange group of the bar.", "Read Placed and Plate used in the inspector."]
-how_nl = ["Klik op een lege plek op de plaat om de selectie te wissen.", "Klik op Plate setup in de groep Arrange van de balk.", "Lees Placed en Plate used in de inspecteur."]
+how = ["Click an empty spot on the plate to clear the selection.", "Click Plate setup in the Arrange group of the bar (under More in a narrow window)."]
+how_nl = ["Klik op een lege plek op de plaat om de selectie te wissen.", "Klik op Plate setup in de groep Arrange van de balk (onder More in een smal venster)."]
 title = "How full is the plate?"
 title_nl = "Hoe vol is de plaat?"
 text = """
@@ -191,8 +202,8 @@ solve = [ { command = "cabinet.rails" } ]
 
 [[step]]
 id = "cut-list"
-how = ["Click Cut list in the header.", "Read which pieces come out of which 2000 mm bar."]
-how_nl = ["Klik op Cut list in de kop.", "Lees welke stukken uit welke staaf van 2000 mm komen."]
+how = ["Click Cut list in the header.", "The window shows which pieces come out of which 2000 mm bar."]
+how_nl = ["Klik op Cut list in de kop.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
 title = "How many bars to buy"
 title_nl = "Hoeveel staven je moet kopen"
 text = """
@@ -223,3 +234,4 @@ Componenten zitten op rails, de kanalen lopen naast de rijen en je weet hoeveel 
 Eén hoog kanaal langs de linkerrand raakt alle vijf de rijkanalen, dus een draad kan van de ene rij naar de andere.
 De volgende les laat zien wat dat met de draadlengtes doet.
 """
+

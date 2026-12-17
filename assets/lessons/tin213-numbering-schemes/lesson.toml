@@ -1,0 +1,179 @@
+# TIN-213 Standards and numbering, lesson 1. Own scheme of the program (novo-numbering), no norm text.
+# Claims: crates/novo-app/src/app/lesson/claims_tin213_tests.rs
+# GAPs (app): the Wire numbering window has no anchors and raises no signal, so choosing a scheme and
+# pressing Renumber cannot be ticked or scripted; those steps are reading steps with a `manual` reason.
+format = 1
+id = "tin213-numbering-schemes"
+version = 1
+status = "early"   # GAP: the Wire numbering window has no anchors or signals (scheme list, mode, Renumber button), so choosing a scheme and pressing Renumber cannot be ticked or walked by real input. Ready when anchors and a numbered signal exist.
+title = "Choose how wire numbers look"
+title_nl = "Kies hoe draadnummers eruitzien"
+summary = "Meet the six numbering schemes, preview one on the motor starter, apply it as one step and take it back."
+summary_nl = "Maak kennis met de zes nummeringsschema's, bekijk er een vooraf op de motorstarter, pas het in één stap toe en maak het ongedaan."
+track = "terminals"
+paths = [{ id = "tin-213", order = 10 }]
+order = 52
+level = "intermediate"
+minutes = 9
+topics = ["tin", "numbering", "wire numbers"]
+needs = []
+next = ["tin213-wire-number-locks"]
+project = "@example"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "A number for every net"
+title_nl = "Een nummer voor elk net"
+text = """
+Wires joined at a terminal or junction are one net, and a net has one number. The starter is numbered 1, 2, 3 in reading order. A scheme decides how those numbers look; you will change it and take it back.
+"""
+text_nl = """
+Draden die bij een klem of verbinding samenkomen vormen één net, en een net heeft één nummer. De starter is genummerd 1, 2, 3 in leesvolgorde. Een schema bepaalt hoe die nummers eruitzien; je past het aan en maakt het weer ongedaan.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+
+[[step]]
+id = "open-window"
+title = "Open the Wire numbering window"
+title_nl = "Open het venster Wire numbering"
+text = """
+Everything about numbers lives in one window. Opening it changes nothing.
+"""
+text_nl = """
+Alles over nummers zit in één venster. Het openen verandert niets.
+"""
+how = [
+  "Press {key:view.command_palette}, type **wire numbering** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter.",
+]
+point = { ui = "cmd.wires.numbering" }
+expect = { command = "wires.numbering" }
+solve = [ { command = "wires.numbering" } ]
+
+[[step]]
+id = "read-count"
+title = "Nets, not wires"
+title_nl = "Netten, geen draden"
+text = """
+The Numbers tab counts nets: Numbers (19). The line above it says 19 numbers for 33 wires, because wires joined at a terminal, junction or shared pin share one number.
+"""
+text_nl = """
+Het tabblad Numbers telt netten: Numbers (19). De regel erboven zegt 19 nummers voor 33 draden, omdat draden die bij een klem, verbinding of gedeelde pen samenkomen één nummer delen.
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "read-schemes"
+title = "Six schemes"
+title_nl = "Zes schema's"
+text = """
+Open Scheme and mode. The Scheme list offers Sequential (1, 2, 3), By page (3.1, 3.2, 4.1), By page and column (3.4.1), By potential (L1.1, PE), By cable and core (W1.1) and By function (A2.1).
+"""
+text_nl = """
+Open Scheme and mode. De lijst Scheme biedt Sequential (1, 2, 3), By page (3.1, 3.2, 4.1), By page and column (3.4.1), By potential (L1.1, PE), By cable and core (W1.1) en By function (A2.1).
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "predict-page"
+title = "Guess the first number of page 2"
+title_nl = "Raad het eerste nummer van pagina 2"
+text = """
+The Control circuit page is page 2. With the scheme By page, which number would its first net get?
+"""
+text_nl = """
+De pagina Control circuit is pagina 2. Welk nummer krijgt het eerste net met het schema By page?
+"""
+predict = { options = ["2.1", "1.14", "14.1"], options_nl = ["2.1", "1.14", "14.1"], answer = 0, why = "By page writes the page, a dot and a count that restarts on every page. The first net of page 2 is 2.1.", why_nl = "By page schrijft de pagina, een punt en een teller die op elke pagina opnieuw begint. Het eerste net van pagina 2 is 2.1." }
+expect = { predicted = true }
+manual = "The answer is a choice on the card; the replay has nothing to click."
+
+[[step]]
+id = "choose-scheme"
+title = "Choose By page and Renumber all"
+title_nl = "Kies By page en Renumber all"
+text = """
+Set Scheme to By page and What to number to Renumber all. Nothing changes on the drawing yet.
+"""
+text_nl = """
+Zet Scheme op By page en What to number op Renumber all. Op de tekening verandert nog niets.
+"""
+how = [
+  "In Scheme and mode, pick By page in the Scheme list.",
+  "Click Renumber all.",
+]
+how_nl = [
+  "Kies in Scheme and mode By page in de lijst Scheme.",
+  "Klik op Renumber all.",
+]
+hints = ["Scheme and mode is the folded header at the top of the window."]
+hints_nl = ["Scheme and mode is de ingeklapte kop bovenin het venster."]
+manual = "The window has no anchors, so a script cannot click the list or the mode; the replay lists this step."
+
+[[step]]
+id = "read-preview"
+title = "Preview before you press"
+title_nl = "Eerst voorbeeld, dan indrukken"
+text = """
+Open the Preview tab. Every net shows its old number, an arrow and the new one: 1 becomes 1.1, 14 becomes 2.1. It says 19 would be renumbered.
+"""
+text_nl = """
+Open het tabblad Preview. Elk net toont zijn oude nummer, een pijl en het nieuwe: 1 wordt 1.1, 14 wordt 2.1. Er staat dat 19 nets hernummerd worden.
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "apply"
+title = "Press Renumber"
+title_nl = "Druk op Renumber"
+text = """
+The button at the foot applies the plan and saves the scheme in the same step. The wire numbers on both pages now read 1.1 to 1.13 and 2.1 to 2.6.
+"""
+text_nl = """
+De knop onderaan voert het plan uit en bewaart het schema in dezelfde stap. De draadnummers op beide pagina's lopen nu van 1.1 tot 1.13 en van 2.1 tot 2.6.
+"""
+how = [
+  "Press Renumber at the foot of the window.",
+]
+how_nl = [
+  "Druk onderaan het venster op Renumber.",
+]
+hints = ["The Renumber button is the blue one at the foot of the window."]
+hints_nl = ["De knop Renumber is de blauwe onderaan het venster."]
+manual = "The window has no anchors, so a script cannot press Renumber; the replay lists this step."
+
+[[step]]
+id = "undo"
+title = "Take it back"
+title_nl = "Maak het ongedaan"
+text = """
+Renumbering was one step, so one Undo returns the old numbers and the old scheme together.
+"""
+text_nl = """
+Hernummeren was één stap, dus één Undo geeft de oude nummers en het oude schema samen terug.
+"""
+how = [
+  "Close the window, then press {key:edit.undo}.",
+]
+how_nl = [
+  "Sluit het venster en druk dan op {key:edit.undo}.",
+]
+hints = ["Undo is also the arrow at the top left of the sheet."]
+hints_nl = ["Undo is ook de pijl linksboven bij het blad."]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can choose a scheme, preview what it would do and apply it as one Undo step. Next you will type a number yourself and see how numbering runs leave it alone.
+"""
+text_nl = """
+Je kunt een schema kiezen, vooraf zien wat het zou doen en het als één Undo-stap toepassen. Hierna typ je zelf een nummer en zie je hoe nummeringsrondes het met rust laten.
+"""

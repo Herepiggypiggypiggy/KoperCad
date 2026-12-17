@@ -715,3 +715,95 @@ fn joining_a_wire_never_glides_along_it_off_the_grid() {
         p(52.4, 88.0)
     );
 }
+
+#[test]
+fn two_wires_drawn_open_to_one_point_join_there_with_no_loose_end() {
+    for lines in [false, true] {
+        let (mut doc, page, mut editor, _) = three_contacts();
+        if lines {
+            editor.toggle_wire_mode();
+        }
+        editor.begin_wire();
+        let (s, corner, e) = (p(200.0, 200.0), p(240.0, 200.0), p(240.0, 240.0));
+        let (corner2, back) = (p(200.0, 240.0), p(200.0, 200.0));
+        // Half a square: a double click starts, a corner, a double click ends.
+        editor.hover(&doc, page, s, TOL);
+        editor.click(&mut doc, page, s, TOL);
+        assert!(editor.key(&mut doc, EditorKey::StartFree, &[]));
+        editor.hover(&doc, page, corner, TOL);
+        editor.click(&mut doc, page, corner, TOL);
+        editor.hover(&doc, page, e, TOL);
+        editor.click(&mut doc, page, e, TOL);
+        assert!(editor.key(&mut doc, EditorKey::FinishOpen, &[]));
+        // The other half starts at that end and runs back to the first start.
+        editor.hover(&doc, page, e, TOL);
+        editor.click(&mut doc, page, e, TOL);
+        // The click on the open end starts the wire from that exact point; the double
+        // click's second half has nothing more to start.
+        editor.key(&mut doc, EditorKey::StartFree, &[]);
+        editor.hover(&doc, page, corner2, TOL);
+        editor.click(&mut doc, page, corner2, TOL);
+        editor.hover(&doc, page, back, TOL);
+        editor.click(&mut doc, page, back, TOL);
+        // The click on the first start's open end already ended the wire there.
+        editor.key(&mut doc, EditorKey::FinishOpen, &[]);
+        let wires: Vec<_> = doc.project().wires().map(|w| (w.from, w.to)).collect();
+        assert_eq!(wires.len(), 2, "{wires:?}");
+        assert!(
+            wires
+                .iter()
+                .all(|(f, t)| !matches!(f, Endpoint::Free { .. })
+                    && !matches!(t, Endpoint::Free { .. })),
+            "a loose end is left: {wires:?}"
+        );
+    }
+}
+
+#[test]
+fn a_wire_corner_is_a_node_that_takes_a_three_way_junction_exactly() {
+    use novo_editor::geometry::{Target, wire_points};
+    let (mut doc, page, [a, _b, c, _d]) = two_rows();
+    let w1 = doc
+        .transact("w1", |tx| {
+            edit::draw_wire(
+                tx,
+                page,
+                target(tx.project(), a, "14"),
+                &[],
+                target(tx.project(), c, "13"),
+            )
+        })
+        .unwrap()
+        .0;
+    let pts = wire_points(doc.project(), w1).unwrap();
+    assert!(pts.len() >= 4, "{pts:?}");
+    let corner = pts[1];
+    // Near the corner (not on it) the target is the corner itself, and the grid snap
+    // does not move it to a free spot along one of the runs.
+    let near = p(corner.x + 0.4, corner.y + 0.4);
+    let Some(Target::Wire(w, q)) = novo_editor::geometry::target_at(doc.project(), page, near, 2.0)
+    else {
+        panic!("no wire target near the corner");
+    };
+    assert_eq!(w, w1);
+    assert_eq!(q, corner);
+    assert_eq!(
+        novo_editor::geometry::snap_along_wire(doc.project(), w1, q, 15.0),
+        corner
+    );
+    // Splitting there leaves two clean wires meeting on the corner: no stub, no repeat.
+    let (j, second) = doc
+        .transact("split", |tx| tx.split_wire(w1, corner))
+        .unwrap()
+        .0;
+    let at = doc.project().junction(j).unwrap().position;
+    assert_eq!(at, corner);
+    let first = wire_points(doc.project(), w1).unwrap();
+    let rest = wire_points(doc.project(), second).unwrap();
+    assert_eq!(first.last(), Some(&corner));
+    assert_eq!(rest.first(), Some(&corner));
+    for run in [&first, &rest] {
+        assert!(run.windows(2).all(|s| s[0] != s[1]), "{run:?}");
+    }
+    assert_eq!(first.len() + rest.len(), pts.len() + 1);
+}

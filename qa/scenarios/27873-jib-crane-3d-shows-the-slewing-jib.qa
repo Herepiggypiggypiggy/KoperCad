@@ -1,0 +1,30 @@
+@title Jib crane example: Hoist in 3D draws the slewing jib with its slew axis and outreach
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K14b: the jib crane example is a slewing jib in Simulate > Hoist in 3D (crane3d.kind = jib), not a
+# bridge crane: the window offers the outreach, the jib and mast sizes and the slew axis in place
+# of bridge, trolley and runway. Fails on main (no jib picture, the kit fixture has no jib crane).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: jib crane
+wait 8
+key Enter
+wait 60
+expect "Supply, main contactor and 48 V"
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+expect "Hoist in 3D"
+expect "Slew driven by"
+expect "Outreach"
+expect_not "Bridge driven by"
+expect_not "Runway"
+shot jib-3d
+check_layout

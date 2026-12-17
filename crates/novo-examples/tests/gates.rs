@@ -18,7 +18,8 @@ fn spec() -> ExampleSpec {
         command: None,
         palette: None,
         keyword: "motor starter",
-        build: starter,
+        build: std::sync::Arc::new(starter),
+        dir: None,
     }
 }
 
@@ -151,9 +152,27 @@ fn the_scorecard_is_not_worse_than_the_baseline() {
         repo,
         evidence: None,
     };
-    let reports: Vec<_> = novo_examples::registry()
-        .iter()
-        .map(|s| gates::run(s, &roots))
+    // The examples are independent and the large ones take minutes each in a debug build, so the
+    // gates run on one thread per example (at most the cores of the machine), in registry order.
+    let specs = novo_examples::all_examples(&roots.repo);
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let slots: Vec<std::sync::Mutex<Option<gates::ExampleReport>>> =
+        specs.iter().map(|_| std::sync::Mutex::new(None)).collect();
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get().min(4));
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let Some(spec) = specs.get(i) else { break };
+                    *slots[i].lock().unwrap() = Some(gates::run(spec, &roots));
+                }
+            });
+        }
+    });
+    let reports: Vec<_> = slots
+        .into_iter()
+        .map(|s| s.into_inner().unwrap().expect("every example was run"))
         .collect();
     let worse = gates::baseline::regressions(&baseline, &reports);
     assert!(
@@ -192,4 +211,97 @@ fn a_removed_cell_or_example_is_flagged() {
     let extra = format!("{text}starter-test\tG-invented\tdone\n");
     let one = gates::baseline::regressions(&extra, &reports);
     assert_eq!(one.len(), 1, "{one:?}");
+}
+
+/// The heat result rests on catalogue limits that are estimates, so the scorecard says so wherever
+/// it reports one: the cell reads "(estimate)" next to its margin, whatever the status.
+#[test]
+fn the_heat_cell_says_estimate() {
+    let pump = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "pump-station")
+        .expect("the pump station");
+    let dir = std::env::temp_dir().join("novo-examples-heat-estimate");
+    let report = gates::run(&pump, &roots(&dir));
+    let cell = report.gate(Gate::Heat);
+    assert!(
+        cell.detail.contains("(estimate)"),
+        "G-heat says no estimate: {}",
+        cell.detail
+    );
+}
+
+// ---- examples an add-on carries (K10a) ----
+
+fn repo_root() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+#[test]
+fn an_example_in_an_add_on_folder_gets_the_same_gates_from_its_own_folder() {
+    // A copy of the roller door under another id, in the place the crane kit keeps its examples.
+    let dir = std::env::temp_dir().join("novo-examples-external-1");
+    let _ = std::fs::remove_dir_all(&dir);
+    let src = repo_root().join("examples/roller-door");
+    let dst = dir.join("addons/kit/pack/data/examples/kit-door");
+    for entry in walk(&src) {
+        let to = dst.join(entry.strip_prefix(&src).unwrap());
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(&entry, &to).unwrap();
+    }
+    let toml = std::fs::read_to_string(dst.join("example.toml")).unwrap();
+    std::fs::write(
+        dst.join("example.toml"),
+        toml.replacen("id = \"roller-door\"", "id = \"kit-door\"", 1),
+    )
+    .unwrap();
+
+    let specs = novo_examples::external_registry(&dir);
+    assert_eq!(specs.len(), 1);
+    let spec = &specs[0];
+    assert_eq!(spec.id, "kit-door");
+    assert_eq!(spec.dir.as_deref(), Some(dst.as_path()));
+    let own = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "roller-door")
+        .unwrap();
+    let a = gates::run(spec, &roots(&dir));
+    let b = gates::run(&own, &roots(&repo_root()));
+    assert_eq!(a.gate(Gate::Build).status, Status::Done);
+    for gate in [Gate::Golden, Gate::Cabinet, Gate::Sim, Gate::Docs] {
+        assert_eq!(
+            a.gate(gate).status,
+            b.gate(gate).status,
+            "{gate:?}: {} / {}",
+            a.gate(gate).detail,
+            b.gate(gate).detail
+        );
+    }
+}
+
+#[test]
+fn an_example_the_program_carries_itself_is_not_listed_twice() {
+    // The crane kit's folders hold copies of examples the program still carries (until K10b).
+    for s in novo_examples::external_registry(&repo_root()) {
+        assert!(
+            !novo_examples::registry::registry()
+                .iter()
+                .any(|o| o.id == s.id),
+            "{} is listed twice",
+            s.id
+        );
+    }
+}
+
+fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            out.extend(walk(&p));
+        } else {
+            out.push(p);
+        }
+    }
+    out
 }

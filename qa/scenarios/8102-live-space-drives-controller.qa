@@ -6,11 +6,9 @@ key shift+l
 wait 20
 click_text "Controller…"
 wait 20
-move 1160 500
-wait 3
-scroll 1160 500 -2000
-wait 6
-click_text "Keyboard"
+click_text "Pop out"
+wait 20
+click_text "Keyboard here"
 wait 10
 shot keyboard-ticked
 wait 10

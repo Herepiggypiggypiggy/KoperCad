@@ -26,6 +26,7 @@ mod crane;
 mod custom_device;
 mod defects_card;
 mod describe_recipes;
+mod design_review;
 mod designer;
 mod device_renumber;
 mod device_table;
@@ -44,7 +45,7 @@ mod empty_export;
 mod enclosure_pick;
 mod eplan;
 mod error_words;
-mod example;
+pub(crate) mod example;
 mod faults;
 mod flags;
 mod handover;
@@ -56,6 +57,7 @@ mod input_devices;
 #[cfg(windows)]
 mod input_gilrs;
 mod inspector;
+mod inspector_taps;
 mod interop;
 mod kitting;
 mod languages;
@@ -97,6 +99,7 @@ mod probe;
 mod project_rules;
 mod project_settings;
 mod project_tree;
+mod protect_live;
 mod protection;
 mod rail;
 mod reports;
@@ -124,6 +127,7 @@ mod symbol_folder;
 mod symbol_preview;
 mod system_open;
 mod template;
+mod terminal_configurator;
 mod terminal_edit;
 mod terminals;
 #[cfg(test)]
@@ -203,6 +207,8 @@ mod scale_tests;
 #[cfg(test)]
 mod small_window_tests;
 mod state;
+#[cfg(test)]
+mod toast_open_folder_tests;
 #[cfg(test)]
 mod ui_gaps_tests;
 #[cfg(test)]

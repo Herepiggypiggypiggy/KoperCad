@@ -1,7 +1,7 @@
 # Workspaces thread: handoff
 
 Design: `docs/design/workspaces.md` (PR #438, draft). Plan is §10, decisions for other threads §11.
-Repo herepiggypiggypiggy/kopercad. Coordinator told us Tadjiro chose "Menu and status bar" at 18:44Z: go with the design.
+Repo herepiggypiggypiggy/kopercad. Coordinator told us the owner chose "Menu and status bar" at 18:44Z: go with the design.
 
 ## PRs (stacked in this order; each branch contains the ones above it)
 | Step | PR | Branch |
@@ -26,5 +26,5 @@ project menu by id prefix: told them to register commands in COMMANDS and map in
 ## Traps
 `app.rs` is huge and busy: new code in new files under crates/novo-app/src/app/. New COMMANDS rows need Dutch words
 (language.rs) and a menu placement or PALETTE_ONLY reason (menus.rs), or tests fail. Cloud cannot render the app
-(no libxkbcommon-x11 / GL), so UI needs a Windows hands-on look. No build until Tadjiro asks.
+(no libxkbcommon-x11 / GL), so UI needs a Windows hands-on look. No build until the owner asks.
 After a stacked PR below merges, rebase the next onto main and say so (threads.md rule).

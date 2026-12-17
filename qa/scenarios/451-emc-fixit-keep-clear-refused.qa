@@ -11,6 +11,8 @@ wait 8
 key Enter
 wait 30
 expect "Preview: Route the two wires in ducts at least"
+scroll 360 400 -300
+wait 6
 click_text "Preview: Route the two wires in ducts at least" #1
 wait 10
 expect "Cannot preview"

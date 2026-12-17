@@ -1,0 +1,132 @@
+format = 1
+
+[wizard]
+id = "check-crane-duty"
+title = "Crane duty class and motor check"
+generator = "generate.crane_duty_check"
+submit = "Run the check"
+help = "Checks the duty group from the load spectrum and the lifts per hour, and whether the hoist motor stays cool over the lift cycle. It reads the answers of the open crane project, or the ones you type. An estimate and a calculation aid, not a design approval."
+
+[[field]]
+id = "from_project"
+label = "Use the open crane project"
+kind = "toggle"
+param = "from_project"
+section = "Source"
+default = true
+help = "On: the answers the Crane kit configurator kept in the open project (crane.config.*). Off: the answers typed below."
+
+[[field]]
+id = "capacity"
+label = "Rated load"
+kind = "number"
+param = "capacity_kg"
+unit = "kg"
+min = 50
+max = 200000
+step = 50
+default = 5000
+section = "Typed answers"
+help = "The heaviest load the hook may carry."
+
+[[field]]
+id = "height"
+label = "Lifting height"
+kind = "number"
+param = "hoist_height_m"
+unit = "m"
+min = 1
+max = 80
+step = 0.5
+default = 8
+section = "Typed answers"
+
+[[field]]
+id = "hoist_speed"
+label = "Hoisting speed"
+kind = "number"
+param = "hoist_speed_m_min"
+unit = "m/min"
+min = 0.5
+max = 60
+step = 0.5
+default = 8
+section = "Typed answers"
+
+[[field]]
+id = "falls"
+label = "Rope falls"
+kind = "choice"
+param = "falls"
+section = "Typed answers"
+options = [
+  { value = "2", label = "2 falls" },
+  { value = "4", label = "4 falls" },
+  { value = "6", label = "6 falls" },
+  { value = "8", label = "8 falls" },
+]
+default = "4"
+
+[[field]]
+id = "spectrum"
+label = "Typical load"
+kind = "choice"
+param = "spectrum"
+section = "Typed answers"
+estimate = true
+help = "How near the rated load a typical lift is: light about a third, moderate half, heavy three quarters, very heavy near the rated load. The duty group comes from this and the lifts per hour; the class tables are not yet compared with the standards."
+options = [
+  { value = "light", label = "Light" },
+  { value = "moderate", label = "Moderate" },
+  { value = "heavy", label = "Heavy" },
+  { value = "very_heavy", label = "Very heavy" },
+]
+default = "moderate"
+
+[[field]]
+id = "lifts"
+label = "Lifts per hour"
+kind = "number"
+param = "lifts_per_hour"
+min = 1
+max = 120
+step = 1
+default = 20
+section = "Typed answers"
+
+[[field]]
+id = "hours"
+label = "Working hours per day"
+kind = "number"
+param = "hours_per_day"
+unit = "h"
+min = 0.5
+max = 24
+step = 0.5
+default = 8
+section = "Typed answers"
+
+[[field]]
+id = "years"
+label = "Service life"
+kind = "number"
+param = "years"
+unit = "years"
+min = 1
+max = 60
+step = 1
+default = 20
+section = "Typed answers"
+
+[[field]]
+id = "motor"
+label = "Hoist motor"
+kind = "number"
+param = "motor_kw"
+unit = "kW"
+min = 0
+max = 200
+step = 0.5
+default = 0
+section = "Motor"
+help = "The motor to check. 0 takes the motor the configurator sized (or the next standard size above the power at rated load)."

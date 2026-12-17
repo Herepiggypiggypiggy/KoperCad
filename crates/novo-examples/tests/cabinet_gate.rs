@@ -36,8 +36,10 @@ fn codes(r: &Report) -> Vec<&'static str> {
 }
 
 #[test]
-fn the_gate_runs_on_every_registered_example_and_finds_no_physical_fault() {
-    for spec in novo_examples::registry::registry() {
+fn the_gate_runs_on_every_registered_example_and_passes_with_only_warnings() {
+    for spec in
+        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    {
         let Some(cab) = spec.cabinet else { continue };
         let mut doc = Document::default();
         (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
@@ -50,23 +52,14 @@ fn the_gate_runs_on_every_registered_example_and_finds_no_physical_fault() {
             .id;
         let r = run(doc.project(), id, &Rules::default());
         println!("== {}\n{}", spec.id, text(&r));
-        let hard: Vec<_> = r
+        let failed: Vec<_> = r
             .findings
             .iter()
-            .filter(|f| {
-                f.level == Level::Fail
-                    && matches!(
-                        f.code,
-                        "device-overlap"
-                            | "duct-overlap"
-                            | "unplaced"
-                            | "outside-plate"
-                            | "heat-over"
-                            | "rail-short"
-                    )
-            })
+            .filter(|f| f.level == Level::Fail)
             .collect();
-        assert!(hard.is_empty(), "{}: {hard:#?}", spec.id);
+        assert!(failed.is_empty(), "{}: {failed:#?}", spec.id);
+        let fit = novo_layout::fit::report(doc.project(), id).unwrap();
+        assert_eq!(fit.defects(), 0, "{}: {fit:?}", spec.id);
     }
 }
 
@@ -95,7 +88,25 @@ fn an_overlap_and_an_off_plate_device_are_named() {
 
 #[test]
 fn no_entries_is_a_warning_not_a_failure() {
-    let (doc, cab) = door();
+    let (mut doc, cab) = door();
+    let keys: Vec<String> = doc
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .map(|s| {
+            s.properties
+                .keys()
+                .filter(|k| k.starts_with("entry."))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    doc.transact("no entries", |tx| {
+        for k in &keys {
+            tx.set_property(cab, k, None)?;
+        }
+        Ok(())
+    })
+    .unwrap();
     let r = run(doc.project(), cab, &Rules::default());
     let f = r.findings.iter().find(|f| f.code == "no-entries").unwrap();
     assert_eq!(f.level, Level::Warn);

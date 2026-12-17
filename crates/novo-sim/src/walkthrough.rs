@@ -20,6 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use novo_core::{Endpoint, Netlist, PotentialId, Project, SymbolId};
 use serde::{Deserialize, Serialize};
 
+use crate::cog::{CogBench, Lookup, embedded_lookup};
 use crate::devices::{DeviceStates, MotorRun, device_states};
 use crate::inject::{
     Defect, DefectSet, Prepared, device_by_text, full_pin_name, pin_endpoints, poles_of_device,
@@ -30,7 +31,9 @@ use crate::machine::{
 };
 use crate::pins::{operate_poles, pole_of_pin};
 use crate::winch_check::{self, WinchIs};
-use crate::{Clock, Direction, Live, PoleState, Settled, is_coil, rest_state, settle_timed};
+use crate::{
+    Clock, Direction, Faults, Live, PoleState, Settled, is_coil, rest_state, settle_faulted,
+};
 
 /// File format revision of [`Walkthrough`].
 pub const WALKTHROUGH_FORMAT: u32 = 1;
@@ -403,7 +406,13 @@ struct Side {
     clock: Clock,
     held: BTreeSet<SymbolId>,
     settled: Option<Settled>,
+    /// The device models (cogs) running on this plant.
+    bench: CogBench,
 }
+
+/// Most zero-time rescans after an operator step: a cog reads the last solution, so a chain of
+/// them (relay, then contactor, then relay) needs one scan per link to settle.
+const COG_RESCANS: usize = 8;
 
 impl Side {
     fn new() -> Self {
@@ -411,7 +420,67 @@ impl Side {
             clock: Clock::new(),
             held: BTreeSet::new(),
             settled: None,
+            bench: CogBench::new(),
         }
+    }
+
+    /// Settles `project` on this side for `dt` seconds with the cogs scanning on it. `faults`
+    /// are the injected defects (none on the healthy side).
+    #[allow(clippy::too_many_arguments)]
+    fn settle(
+        &mut self,
+        project: &Project,
+        netlist: &Netlist,
+        manual: &PoleState,
+        forced: &BTreeSet<SymbolId>,
+        faults: &Faults,
+        dt: f64,
+    ) -> Settled {
+        if self.bench.is_empty() {
+            let s = settle_faulted(
+                project,
+                netlist,
+                manual,
+                forced,
+                &self.held,
+                &mut self.clock,
+                faults,
+            );
+            self.held = s.energized.clone();
+            return s;
+        }
+        let mut s = self.bench.run(
+            project,
+            netlist,
+            manual,
+            forced,
+            &self.held,
+            &mut self.clock,
+            faults,
+            dt,
+        );
+        // No time passes in a rescan: the cogs only catch up with what they just did.
+        for _ in 0..COG_RESCANS {
+            self.held = s.energized.clone();
+            let next = self.bench.run(
+                project,
+                netlist,
+                manual,
+                forced,
+                &self.held,
+                &mut self.clock,
+                faults,
+                0.0,
+            );
+            let same =
+                next.energized == s.energized && next.driven == s.driven && next.poles == s.poles;
+            s = next;
+            if same {
+                break;
+            }
+        }
+        self.held = s.energized.clone();
+        s
     }
 }
 
@@ -448,15 +517,7 @@ fn machine_tick(
         } = &mut m.0;
         let mut port = PlantPort::new(project, healthy_net, by_tag, state, contacts, |st, dt| {
             clean.clock.advance(dt);
-            let s = settle_timed(
-                project,
-                healthy_net,
-                st,
-                forced,
-                &clean.held,
-                &mut clean.clock,
-            );
-            clean.held = s.energized.clone();
+            let s = clean.settle(project, healthy_net, st, forced, &Faults::default(), dt);
             clean.settled = Some(s.clone());
             s
         });
@@ -485,8 +546,14 @@ fn machine_tick(
         contacts,
         |st, dt| {
             faulty.clock.advance(dt);
-            let s = prepared.settle(project, st, forced, &faulty.held, &mut faulty.clock);
-            faulty.held = s.energized.clone();
+            let s = faulty.settle(
+                working,
+                prepared.netlist(),
+                st,
+                forced,
+                prepared.faults(),
+                dt,
+            );
             faulty.settled = Some(s.clone());
             s
         },
@@ -541,7 +608,8 @@ pub fn run_with_machinery(
                   machine: Option<&Machines>,
                   prepared: &Prepared,
                   clean: &mut Side,
-                  faulty: &mut Side| {
+                  faulty: &mut Side,
+                  dt: f64| {
         let (manual_clean, manual_faulty) = match machine {
             Some(m) => (
                 machine::with_contacts(project, manual, &m.0.contacts),
@@ -550,26 +618,33 @@ pub fn run_with_machinery(
             None => (manual.clone(), manual.clone()),
         };
         let (manual, manual_f) = (&manual_clean, &manual_faulty);
-        let s = settle_timed(
+        let s = clean.settle(
             project,
             &healthy_net,
             manual,
             &forced,
-            &clean.held,
-            &mut clean.clock,
+            &Faults::default(),
+            dt,
         );
-        clean.held = s.energized.clone();
         clean.settled = Some(s);
-        let s = prepared.settle(project, manual_f, &forced, &faulty.held, &mut faulty.clock);
-        faulty.held = s.energized.clone();
+        let s = faulty.settle(
+            prepared.project(project),
+            prepared.netlist(),
+            manual_f,
+            &forced,
+            prepared.faults(),
+            dt,
+        );
         faulty.settled = Some(s);
     };
+    bind_cogs(machinery.cogs, project, &prepared, &mut clean, &mut faulty);
     settle(
         &manual,
         machine.as_ref(),
         &prepared,
         &mut clean,
         &mut faulty,
+        0.0,
     );
     let diffs = |clean: &Side, prepared: &Prepared, faulty: &Side, machine: Option<&Machines>| {
         let mut out = differences(project, &healthy_net, clean, prepared, faulty);
@@ -620,7 +695,7 @@ pub fn run_with_machinery(
                     clean.clock.advance(dt);
                     faulty.clock.advance(dt);
                     now += dt;
-                    settle(&manual, None, &prepared, &mut clean, &mut faulty);
+                    settle(&manual, None, &prepared, &mut clean, &mut faulty, dt);
                 }
             }
         }};
@@ -743,6 +818,7 @@ pub fn run_with_machinery(
                     problems.push(p.clone());
                 }
             }
+            bind_cogs(machinery.cogs, project, &prepared, &mut clean, &mut faulty);
         }
         settle(
             &manual,
@@ -750,6 +826,7 @@ pub fn run_with_machinery(
             &prepared,
             &mut clean,
             &mut faulty,
+            0.0,
         );
         match verdict {
             Verdict::Pass => passed += 1,
@@ -793,10 +870,27 @@ pub fn run_with_machinery(
 
 /// The next time step: fine while a timer counts, else straight to the next event, since
 /// nothing changes by itself.
+/// Binds the device models of the drawing to both plants (the healthy one and the one with the
+/// defects in it). Program state is kept while a model stays the same. Models the project's
+/// own copies do not hold are looked up with `lookup`.
+fn bind_cogs(
+    lookup: Option<Lookup<'_>>,
+    project: &Project,
+    prepared: &Prepared,
+    clean: &mut Side,
+    faulty: &mut Side,
+) {
+    let own = embedded_lookup(project);
+    let lookup: Lookup<'_> = lookup.unwrap_or(&own);
+    clean.bench.sync(project, lookup);
+    faulty.bench.sync(prepared.project(project), lookup);
+}
+
 fn next_dt(clean: &Side, faulty: &Side, left: f64) -> f64 {
+    // A cog counts time of its own (its program's timers), so it steps like a running timer.
     let counting = [clean, faulty]
         .iter()
-        .any(|s| s.settled.as_ref().is_none_or(|x| x.timing));
+        .any(|s| !s.bench.is_empty() || s.settled.as_ref().is_none_or(|x| x.timing));
     if counting { TICK.min(left) } else { left }
 }
 

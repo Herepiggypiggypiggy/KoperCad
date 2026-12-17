@@ -1,0 +1,36 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,6,Generic,CABLE-4G1.5-SCREENED,CABLE-4G1.5-SCREENED,"Motor cable 4G1.5 mm², screened, for frequency drives",210,"=""=PHM-W22, =PHM-W23, =PHM-W24, =PHM-W25, =PHM-W26, =PHM-W27"""
+2,4,Generic,CABLE-4G6-SCREENED,CABLE-4G6-SCREENED,"Motor cable 4G6 mm² plus screen, for frequency drives",180,"=""=PHM-W28, =PHM-W29, =PHM-W30, =PHM-W31"""
+3,1,Generic,CABLE-5G35,CABLE-5G35,Power cable 5G35 mm²,12,"=""=PHM-W0"""
+4,4,Generic,CONT-3P-25A-24VDC,CONT-3P-25A-24VDC,"Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC",,"=""=PHM+CAB-K28, =PHM+CAB-K29, =PHM+CAB-K30, =PHM+CAB-K31"""
+5,7,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=PHM+CAB-S01, =PHM+CAB-S02, =PHM+CAB-S03, =PHM+CAB-S04, =PHM+CAB-S05, =PHM+CAB-S06, =PHM+CAB-S07"""
+6,21,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"'=PHM+CAB-H11, =PHM+CAB-H12, =PHM+CAB-H13, =PHM+CAB-H14, =PHM+CAB-H15, =PHM+CAB-H16, =PHM+CAB-H17, =PHM+CAB-H18, =PHM+CAB-H19, =PHM+CAB-H20, =PHM+CAB-H21, =PHM+CAB-H22, =PHM+CAB-H23, =PHM+CAB-H24, =PHM+CAB-H25, =PHM+CAB-H26, =PHM+CAB-H27, =PHM+CAB-H28, =PHM+CAB-H29, =PHM+CAB-H30, =PHM+CAB-H31"
+7,4,Generic,GEN-MOT-4K0,Motor 4 kW,"Three phase induction motor, 4 kW, 4 pole, IE3, 400 V (generic)",,"=""=PHM+FLD-M18, =PHM+FLD-M19, =PHM+FLD-M20, =PHM+FLD-M21"""
+8,4,Generic,GEN-MOT-7K5,Motor 7.5 kW,"Three phase induction motor, 7.5 kW, 4 pole, IE3, 400 V (generic)",,"=""=PHM+FLD-M28, =PHM+FLD-M29, =PHM+FLD-M30, =PHM+FLD-M31"""
+9,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=PHM+CAB-G1"""
+10,6,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=PHM+CAB-U22, =PHM+CAB-U23, =PHM+CAB-U24, =PHM+CAB-U25, =PHM+CAB-U26, =PHM+CAB-U27"""
+11,4,Generic,GEN-VFD-7K5,VFD 7.5 kW,"Frequency converter 7.5 kW, 3 x 400 V AC input, 16.5 A output, IP20 (generic)",,"=""=PHM+CAB-U28, =PHM+CAB-U29, =PHM+CAB-U30, =PHM+CAB-U31"""
+12,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=PHM+CAB-Q10"""
+13,4,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=PHM+CAB-Q28, =PHM+CAB-Q29, =PHM+CAB-Q30, =PHM+CAB-Q31"""
+14,1,Generic,SD-3P-125A,SD-3P-125A,"Switch-disconnector 3 pole, 125 A, lockable handle",,"=""=PHM+CAB-Q0"""
+15,11,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",370,"=""=PHM-W11, =PHM-W12, =PHM-W13, =PHM-W14, =PHM-W15, =PHM-W16, =PHM-W17, =PHM-W18, =PHM-W19, =PHM-W20, =PHM-W21"""
+16,67,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=PHM+CAB-X0:L1, =PHM+CAB-X0:L2, =PHM+CAB-X0:L3, =PHM+CAB-X0:N, =PHM+CAB-X1:11U, =PHM+CAB-X1:11V, =PHM+CAB-X1:11W, =PHM+CAB-X1:12U, =PHM+CAB-X1:12V, =PHM+CAB-X1:12W, =PHM+CAB-X1:13U, =PHM+CAB-X1:13V, =PHM+CAB-X1:13W, =PHM+CAB-X1:14U, =PHM+CAB-X1:14V, =PHM+CAB-X1:14W, =PHM+CAB-X1:15U, =PHM+CAB-X1:15V, =PHM+CAB-X1:15W, =PHM+CAB-X1:16U, =PHM+CAB-X1:16V, =PHM+CAB-X1:16W, =PHM+CAB-X1:17U, =PHM+CAB-X1:17V, =PHM+CAB-X1:17W, =PHM+CAB-X1:18U, =PHM+CAB-X1:18V, =PHM+CAB-X1:18W, =PHM+CAB-X1:19U, =PHM+CAB-X1:19V, =PHM+CAB-X1:19W, =PHM+CAB-X1:20U, =PHM+CAB-X1:20V, =PHM+CAB-X1:20W, =PHM+CAB-X1:21U, =PHM+CAB-X1:21V, =PHM+CAB-X1:21W, =PHM+CAB-X1:22U, =PHM+CAB-X1:22V, =PHM+CAB-X1:22W, =PHM+CAB-X1:23U, =PHM+CAB-X1:23V, =PHM+CAB-X1:23W, =PHM+CAB-X1:24U, =PHM+CAB-X1:24V, =PHM+CAB-X1:24W, =PHM+CAB-X1:25U, =PHM+CAB-X1:25V, =PHM+CAB-X1:25W, =PHM+CAB-X1:26U, =PHM+CAB-X1:26V, =PHM+CAB-X1:26W, =PHM+CAB-X1:27U, =PHM+CAB-X1:27V, =PHM+CAB-X1:27W, =PHM+CAB-X1:28U, =PHM+CAB-X1:28V, =PHM+CAB-X1:28W, =PHM+CAB-X1:29U, =PHM+CAB-X1:29V, =PHM+CAB-X1:29W, =PHM+CAB-X1:30U, =PHM+CAB-X1:30V, =PHM+CAB-X1:30W, =PHM+CAB-X1:31U, =PHM+CAB-X1:31V, =PHM+CAB-X1:31W"
+17,32,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"'=PHM+CAB-X0:PE, =PHM+CAB-X1:11PE, =PHM+CAB-X1:12PE, =PHM+CAB-X1:13PE, =PHM+CAB-X1:14PE, =PHM+CAB-X1:15PE, =PHM+CAB-X1:16PE, =PHM+CAB-X1:17PE, =PHM+CAB-X1:18PE, =PHM+CAB-X1:19PE, =PHM+CAB-X1:20PE, =PHM+CAB-X1:21PE, =PHM+CAB-X1:22PE, =PHM+CAB-X1:22SH, =PHM+CAB-X1:23PE, =PHM+CAB-X1:23SH, =PHM+CAB-X1:24PE, =PHM+CAB-X1:24SH, =PHM+CAB-X1:25PE, =PHM+CAB-X1:25SH, =PHM+CAB-X1:26PE, =PHM+CAB-X1:26SH, =PHM+CAB-X1:27PE, =PHM+CAB-X1:27SH, =PHM+CAB-X1:28PE, =PHM+CAB-X1:28SH, =PHM+CAB-X1:29PE, =PHM+CAB-X1:29SH, =PHM+CAB-X1:30PE, =PHM+CAB-X1:30SH, =PHM+CAB-X1:31PE, =PHM+CAB-X1:31SH"
+18,13,Siemens,1LE1003-0EB42-2AA4,1LE1003,"Three phase induction motor SIMOTICS GP, 2.2 kW, 4 pole, IE3",,"=""=PHM+FLD-M11, =PHM+FLD-M12, =PHM+FLD-M13, =PHM+FLD-M14, =PHM+FLD-M15, =PHM+FLD-M16, =PHM+FLD-M17, =PHM+FLD-M22, =PHM+FLD-M23, =PHM+FLD-M24, =PHM+FLD-M25, =PHM+FLD-M26, =PHM+FLD-M27"""
+19,17,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=PHM+CAB-K11, =PHM+CAB-K12, =PHM+CAB-K13, =PHM+CAB-K14, =PHM+CAB-K15, =PHM+CAB-K16, =PHM+CAB-K17, =PHM+CAB-K18, =PHM+CAB-K19, =PHM+CAB-K20, =PHM+CAB-K21, =PHM+CAB-K22, =PHM+CAB-K23, =PHM+CAB-K24, =PHM+CAB-K25, =PHM+CAB-K26, =PHM+CAB-K27"""
+20,13,Siemens,3RV2011-1FA10,3RV2011,"Motor protection circuit breaker S00, 3.5 to 5 A",,"=""=PHM+CAB-Q11, =PHM+CAB-Q12, =PHM+CAB-Q13, =PHM+CAB-Q14, =PHM+CAB-Q15, =PHM+CAB-Q16, =PHM+CAB-Q17, =PHM+CAB-Q22, =PHM+CAB-Q23, =PHM+CAB-Q24, =PHM+CAB-Q25, =PHM+CAB-Q26, =PHM+CAB-Q27"""
+21,4,Siemens,3RV2011-1JA10,3RV2011,"Motor protection circuit breaker S00, 7 to 10 A",,"=""=PHM+CAB-Q18, =PHM+CAB-Q19, =PHM+CAB-Q20, =PHM+CAB-Q21"""
+22,21,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"'=PHM+CAB-S111, =PHM+CAB-S121, =PHM+CAB-S131, =PHM+CAB-S141, =PHM+CAB-S151, =PHM+CAB-S161, =PHM+CAB-S171, =PHM+CAB-S181, =PHM+CAB-S191, =PHM+CAB-S201, =PHM+CAB-S211, =PHM+CAB-S221, =PHM+CAB-S231, =PHM+CAB-S241, =PHM+CAB-S251, =PHM+CAB-S261, =PHM+CAB-S271, =PHM+CAB-S281, =PHM+CAB-S291, =PHM+CAB-S301, =PHM+CAB-S311"
+23,21,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"'=PHM+CAB-S112, =PHM+CAB-S122, =PHM+CAB-S132, =PHM+CAB-S142, =PHM+CAB-S152, =PHM+CAB-S162, =PHM+CAB-S172, =PHM+CAB-S182, =PHM+CAB-S192, =PHM+CAB-S202, =PHM+CAB-S212, =PHM+CAB-S222, =PHM+CAB-S232, =PHM+CAB-S242, =PHM+CAB-S252, =PHM+CAB-S262, =PHM+CAB-S272, =PHM+CAB-S282, =PHM+CAB-S292, =PHM+CAB-S302, =PHM+CAB-S312"
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M40, clamps 16 to 28 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M40, 46 mm across flats",typical,e1
+"=""+CAB""",11,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12"
+"=""+CAB""",11,,"Lock nut M16, 20 mm across flats",typical,"e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12"
+"=""+CAB""",6,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e13, e14, e15, e16, e17, e18"
+"=""+CAB""",6,,"Lock nut M20, 24 mm across flats",typical,"e13, e14, e15, e16, e17, e18"
+"=""+CAB""",4,,"Cable gland EMC M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,"e19, e20, e21, e22"
+"=""+CAB""",4,,"Lock nut M25, 30 mm across flats",typical,"e19, e20, e21, e22"

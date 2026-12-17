@@ -11,22 +11,33 @@ use novo_terminals::{RenameProblem, Style};
 use super::{Level, NovoApp};
 
 /// The commands the drawer toolbar and the row menu offer, in order.
-pub(super) const EDIT_COMMANDS: [&str; 11] = [
+pub(super) const EDIT_COMMANDS: [&str; 15] = [
     "terminal.add_spares",
     "terminal.rename",
     "terminal.renumber",
     "terminal.join_duplicates",
     "terminal.set_kind",
     "terminal.set_level",
+    "terminal.set_block",
     "terminal.set_jumper",
     "terminal.order_up",
     "terminal.order_down",
+    "terminal.order_potential",
+    "terminal.order_wire",
+    "terminal.rename_strip",
     "terminal.style",
     "terminal.restore_declined",
 ];
 
 /// The edit commands the toolbar keeps behind its "Order and style" menu.
-const TOOLBAR_MORE: [&str; 3] = ["terminal.order_up", "terminal.order_down", "terminal.style"];
+const TOOLBAR_MORE: [&str; 6] = [
+    "terminal.order_up",
+    "terminal.order_down",
+    "terminal.order_potential",
+    "terminal.order_wire",
+    "terminal.rename_strip",
+    "terminal.style",
+];
 
 /// Every terminal kind, in the order the pickers list them.
 pub(super) const KINDS: [TerminalKind; 5] = [
@@ -47,9 +58,15 @@ pub(super) enum EditWindow {
     Kind,
     /// The level to give the targets (from 1).
     Level(u8),
+    /// The block definition (id, 0 for none) and the positions to give the
+    /// targets.
+    Block(u64, u8),
     /// The jumper group to give the targets.
     Jumper(u32),
     Style,
+    /// The strip's tag as typed, e.g. `=G1+CAB1-X1`, and whether the field
+    /// still has to take the keyboard (the first frame).
+    StripTag(String, bool),
 }
 
 /// State of the strip editor in the Terminals drawer.
@@ -63,6 +80,9 @@ pub(super) struct TerminalEdit {
     /// How many spares "Add spares" adds from the toolbar.
     pub spares: usize,
     pub window: Option<EditWindow>,
+    /// The drawn terminals the last frame saw selected, to tell a new click
+    /// from a selection that stayed.
+    seen_terminals: Vec<TerminalId>,
 }
 
 impl Default for TerminalEdit {
@@ -73,6 +93,7 @@ impl Default for TerminalEdit {
             rows: Vec::new(),
             spares: 1,
             window: None,
+            seen_terminals: Vec::new(),
         }
     }
 }
@@ -119,6 +140,27 @@ impl NovoApp {
             AnyId::Device(d) => Some(d),
             _ => None,
         })
+    }
+
+    /// Clicking a drawn terminal opens the Terminals drawer on its strip,
+    /// with the clicked row in view. Only a new selection of terminals does
+    /// it, so closing the drawer sticks until the next click.
+    pub(super) fn open_strip_for_clicked_terminal(&mut self, ctx: &egui::Context) {
+        let now = if self.only_terminals_selected() {
+            self.selected_terminals()
+        } else {
+            Vec::new()
+        };
+        if now == self.wb.terminal_edit.seen_terminals {
+            return;
+        }
+        self.wb.terminal_edit.seen_terminals = now.clone();
+        if now.is_empty() || !self.is_open() {
+            return;
+        }
+        self.wb.drawer = Some(super::workbench::Drawer::Terminals);
+        self.wb.terminal_edit.picked = self.selection_strip();
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("strip_scroll_to_selection"), true));
     }
 
     /// Moving the selection to another strip moves the drawer along; the
@@ -212,6 +254,16 @@ impl NovoApp {
                     }
                 }
             }
+            "terminal.set_block" => {
+                let typed = argument.map(str::trim).filter(|a| !a.is_empty());
+                match typed {
+                    Some(text) => self.set_block_by_name(&targets, text),
+                    None => {
+                        let (id, positions) = self.first_block(&targets);
+                        self.wb.terminal_edit.window = Some(EditWindow::Block(id, positions));
+                    }
+                }
+            }
             "terminal.set_jumper" => {
                 let free = self.free_jumper(strip);
                 match argument.map(|a| a.trim().to_lowercase()).as_deref() {
@@ -226,6 +278,18 @@ impl NovoApp {
             }
             "terminal.order_up" | "terminal.order_down" => {
                 self.move_in_strip(strip, &targets, id == "terminal.order_up");
+            }
+            "terminal.order_potential" => {
+                self.order_strip(strip, novo_terminals::OrderBy::Potential);
+            }
+            "terminal.order_wire" => self.order_strip(strip, novo_terminals::OrderBy::WireNumber),
+            "terminal.rename_strip" => {
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().device(strip).map(|d| d.tag.to_string()))
+                    .unwrap_or_default();
+                self.wb.terminal_edit.window = Some(EditWindow::StripTag(tag, true));
             }
             "terminal.style" => self.wb.terminal_edit.window = Some(EditWindow::Style),
             "terminal.restore_declined" => {
@@ -296,6 +360,72 @@ impl NovoApp {
             .map_or(1, |d| novo_terminals::free_jumper(d.project(), strip))
     }
 
+    /// The block and positions of the first target, to start the window on.
+    fn first_block(&self, targets: &[TerminalId]) -> (u64, u8) {
+        self.backend
+            .document()
+            .and_then(|d| targets.first().and_then(|&t| d.project().terminal(t)))
+            .map_or((0, 1), |t| (t.block.map_or(0, |b| b.0), t.positions.max(1)))
+    }
+
+    /// `none`, or the name of a definition with an optional position count
+    /// (`Comb 8`, `Chain 4 x4`): the part after `x` is the positions.
+    fn set_block_by_name(&mut self, targets: &[TerminalId], text: &str) {
+        if text.eq_ignore_ascii_case("none") {
+            self.set_block(targets, None, 1);
+            return;
+        }
+        let (name, positions) = match text.rsplit_once(" x") {
+            Some((n, p)) if p.trim().parse::<u8>().is_ok() => {
+                (n.trim(), p.trim().parse::<u8>().unwrap_or(1))
+            }
+            _ => (text, 0),
+        };
+        let found = self.backend.document().and_then(|d| {
+            d.project()
+                .block_defs()
+                .into_iter()
+                .find(|b| b.name.eq_ignore_ascii_case(name))
+        });
+        match found {
+            Some(def) => {
+                let positions = if positions == 0 {
+                    default_positions(&def)
+                } else {
+                    positions
+                };
+                self.set_block(targets, Some(def.id), positions);
+            }
+            None => self.refuse_titled(
+                Level::Warning,
+                "No such block",
+                format!("There is no terminal block named {name}"),
+            ),
+        }
+    }
+
+    fn set_block(
+        &mut self,
+        targets: &[TerminalId],
+        block: Option<novo_core::TerminalBlockId>,
+        positions: u8,
+    ) {
+        if targets.is_empty() {
+            self.refuse_titled(
+                Level::Warning,
+                "No terminal chosen",
+                "Tick terminals in the table (or select them) first",
+            );
+            return;
+        }
+        self.edit_strip("Set terminal block", |tx| {
+            for &t in targets {
+                tx.set_terminal_block(t, block, positions)?;
+            }
+            Ok(())
+        });
+    }
+
     fn set_level(&mut self, targets: &[TerminalId], level: u8) {
         if targets.is_empty() {
             self.refuse_titled(
@@ -336,6 +466,48 @@ impl NovoApp {
         self.edit_strip("Set terminal jumper", |tx| {
             novo_terminals::set_jumper(tx, targets, jumper).map(|_| ())
         });
+    }
+
+    /// Orders the whole strip by potential or wire number, as one undo step.
+    fn order_strip(&mut self, strip: DeviceId, by: novo_terminals::OrderBy) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let current: Vec<TerminalId> = project
+            .terminals_of_strip(strip)
+            .into_iter()
+            .map(|t| t.id)
+            .collect();
+        let order = novo_terminals::ordered_by(project, strip, by);
+        if order == current {
+            self.message(Level::Info, "The strip is already in that order");
+            return;
+        }
+        let (label, done) = match by {
+            novo_terminals::OrderBy::Potential => (
+                "Order terminals by potential",
+                "Terminals ordered by potential",
+            ),
+            novo_terminals::OrderBy::WireNumber => (
+                "Order terminals by wire number",
+                "Terminals ordered by wire number",
+            ),
+        };
+        if self.edit_strip(label, |tx| novo_terminals::reorder(tx, strip, &order)) {
+            self.message(Level::Info, done);
+        }
+    }
+
+    /// Renames the strip's tag like a device tag: one undo step, a tag in
+    /// use or a malformed one is refused with the reason.
+    fn rename_strip(&mut self, strip: DeviceId, text: &str) -> bool {
+        match self.with_editor(|editor, doc| editor.rename(doc, strip, text)) {
+            Some(Err(reason)) => {
+                self.refuse_titled(Level::Warning, "Strip not renamed", &reason);
+                false
+            }
+            _ => true,
+        }
     }
 
     fn move_in_strip(&mut self, strip: DeviceId, targets: &[TerminalId], up: bool) {
@@ -448,225 +620,325 @@ impl NovoApp {
                 EditWindow::Renumber => ("Renumber terminals", "terminal_renumber"),
                 EditWindow::Kind => ("Terminal kind", "terminal_kind"),
                 EditWindow::Level(_) => ("Terminal level", "terminal_level"),
+                EditWindow::Block(..) => ("Terminal block", "terminal_block"),
                 EditWindow::Jumper(_) => ("Terminal jumper", "terminal_jumper"),
                 EditWindow::Style => ("Strip style", "terminal_style"),
+                EditWindow::StripTag(..) => ("Rename strip", "terminal_strip_tag"),
             };
-            super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
+            let shown = super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
                 .scroll([false, true])
                 .open(super::panel::esc(ctx, &mut keep))
-                .show(ctx, |ui| match &mut window {
-                    EditWindow::Rename { find, replace } => {
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label("Find");
-                            ui.text_edit_singleline(find);
-                            ui.label("Replace with");
-                            ui.text_edit_singleline(replace);
-                        });
-                        let changes = novo_terminals::rename_preview(project, strip, find, replace);
-                        let blocked = changes.iter().any(|c| c.problem.is_some());
-                        if changes.is_empty() {
-                            ui.weak("Nothing matches yet");
-                        }
-                        for c in &changes {
-                            let line = format!("{}  ->  {}", c.old, c.new);
-                            // A rename that cannot happen is red: the button
-                            // stays off until it is fixed.
-                            match c.problem {
-                                Some(RenameProblem::Empty) => {
-                                    super::flags::inline::note_row(
-                                        ui,
-                                        novo_flags::Severity::Red,
-                                        false,
-                                        &format!("{line}: the new name is empty"),
-                                        &["The new name is empty".to_owned()],
-                                    );
-                                }
-                                Some(p @ (RenameProblem::Invalid | RenameProblem::TooLong)) => {
-                                    let why =
-                                        novo_terminals::strings::rename_problem(&c.new, p, "");
-                                    super::flags::inline::note_row(
-                                        ui,
-                                        novo_flags::Severity::Red,
-                                        false,
-                                        &format!("{line}: {why}"),
-                                        &[why],
-                                    );
-                                }
-                                Some(RenameProblem::Taken(o)) => {
-                                    let why =
-                                        format!("{} is already used by {}", c.new, name_of(o));
-                                    super::flags::inline::note_row(
-                                        ui,
-                                        novo_flags::Severity::Red,
-                                        false,
-                                        &format!("{line}: {why}"),
-                                        &[why],
-                                    );
-                                }
-                                None => {
-                                    ui.label(line);
-                                }
-                            }
-                        }
-                        ui.add_space(6.0);
-                        if ui
-                            .add_enabled_ui(!changes.is_empty() && !blocked, |ui| {
-                                novo_theme::widgets::primary_button(
-                                    ui,
-                                    &format!("Rename {}", changes.len()),
-                                )
-                            })
-                            .inner
-                            .clicked()
-                        {
-                            apply = Some(Apply::Rename(find.clone(), replace.clone()));
-                        }
-                    }
-                    EditWindow::Renumber => {
-                        let rows: Vec<_> = novo_terminals::renumber_preview(project, strip)
-                            .into_iter()
-                            .filter(|(_, old, new)| old != new)
-                            .collect();
-                        if rows.is_empty() {
-                            ui.weak("The numbers already run 1, 2, 3 ...");
-                        }
-                        for (_, old, new) in &rows {
-                            ui.label(format!("{old}  ->  {new}"));
-                        }
-                        ui.add_space(6.0);
-                        if ui
-                            .add_enabled_ui(!rows.is_empty(), |ui| {
-                                novo_theme::widgets::primary_button(
-                                    ui,
-                                    &format!("Renumber {}", rows.len()),
-                                )
-                            })
-                            .inner
-                            .clicked()
-                        {
-                            apply = Some(Apply::Renumber);
-                        }
-                    }
-                    EditWindow::Kind => {
-                        super::window_help::add(
-                            ui.ctx(),
-                            "Applies to the ticked rows and the selected terminals",
-                        );
-                        ui.horizontal_wrapped(|ui| {
-                            for kind in KINDS {
-                                if ui.button(novo_terminals::kind_label(kind)).clicked() {
-                                    apply = Some(Apply::Kind(kind));
-                                }
-                            }
-                        });
-                    }
-                    EditWindow::Level(level) => {
-                        super::window_help::add(
-                            ui.ctx(),
-                            "Applies to the ticked rows and the selected terminals",
-                        );
-                        super::window_help::add(
-                            ui.ctx(),
-                            "Level 1 is the lowest level of a multi-level terminal",
-                        );
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label("Level");
-                            novo_theme::kit::integer_field(ui, level, "", 1..=8);
-                            if novo_theme::widgets::primary_button(ui, "Set level").clicked() {
-                                apply = Some(Apply::Level(*level));
-                            }
-                        });
-                    }
-                    EditWindow::Jumper(number) => {
-                        super::window_help::add(
-                            ui.ctx(),
-                            "Applies to the ticked rows and the selected terminals",
-                        );
-                        super::window_help::add(
-                            ui.ctx(),
-                            "Terminals with the same jumper number are bridged",
-                        );
-                        let groups = jumper_groups(project, strip);
-                        for (n, names) in &groups {
+                .show(ctx, |ui| {
+                    crate::app::window_help::add(
+                        ui.ctx(),
+                        "Every change here is previewed first, applies to this strip only and is \
+one undo step.",
+                    );
+                    match &mut window {
+                        EditWindow::Rename { find, replace } => {
                             ui.horizontal_wrapped(|ui| {
-                                ui.label(format!("J{n}: {}", names.join(", ")));
-                                if ui.small_button("Join").clicked() {
-                                    apply = Some(Apply::Jumper(Some(*n)));
+                                ui.label("Find");
+                                ui.text_edit_singleline(find);
+                                ui.label("Replace with");
+                                ui.text_edit_singleline(replace);
+                            });
+                            let changes =
+                                novo_terminals::rename_preview(project, strip, find, replace);
+                            let blocked = changes.iter().any(|c| c.problem.is_some());
+                            if changes.is_empty() {
+                                ui.weak("Nothing matches yet");
+                            }
+                            for c in &changes {
+                                let line = format!("{}  ->  {}", c.old, c.new);
+                                // A rename that cannot happen is red: the button
+                                // stays off until it is fixed.
+                                match c.problem {
+                                    Some(RenameProblem::Empty) => {
+                                        super::flags::inline::note_row(
+                                            ui,
+                                            novo_flags::Severity::Red,
+                                            false,
+                                            &format!("{line}: the new name is empty"),
+                                            &["The new name is empty".to_owned()],
+                                        );
+                                    }
+                                    Some(p @ (RenameProblem::Invalid | RenameProblem::TooLong)) => {
+                                        let why =
+                                            novo_terminals::strings::rename_problem(&c.new, p, "");
+                                        super::flags::inline::note_row(
+                                            ui,
+                                            novo_flags::Severity::Red,
+                                            false,
+                                            &format!("{line}: {why}"),
+                                            &[why],
+                                        );
+                                    }
+                                    Some(RenameProblem::Taken(o)) => {
+                                        let why =
+                                            format!("{} is already used by {}", c.new, name_of(o));
+                                        super::flags::inline::note_row(
+                                            ui,
+                                            novo_flags::Severity::Red,
+                                            false,
+                                            &format!("{line}: {why}"),
+                                            &[why],
+                                        );
+                                    }
+                                    None => {
+                                        ui.label(line);
+                                    }
+                                }
+                            }
+                            ui.add_space(6.0);
+                            if ui
+                                .add_enabled_ui(!changes.is_empty() && !blocked, |ui| {
+                                    novo_theme::widgets::primary_button(
+                                        ui,
+                                        &format!("Rename {}", changes.len()),
+                                    )
+                                })
+                                .inner
+                                .clicked()
+                            {
+                                apply = Some(Apply::Rename(find.clone(), replace.clone()));
+                            }
+                        }
+                        EditWindow::Renumber => {
+                            let rows: Vec<_> = novo_terminals::renumber_preview(project, strip)
+                                .into_iter()
+                                .filter(|(_, old, new)| old != new)
+                                .collect();
+                            if rows.is_empty() {
+                                ui.weak("The numbers already run 1, 2, 3 ...");
+                            }
+                            for (_, old, new) in &rows {
+                                ui.label(format!("{old}  ->  {new}"));
+                            }
+                            ui.add_space(6.0);
+                            let button = ui
+                                .add_enabled_ui(!rows.is_empty(), |ui| {
+                                    novo_theme::widgets::primary_button(
+                                        ui,
+                                        &format!("Renumber {}", rows.len()),
+                                    )
+                                })
+                                .inner;
+                            super::cabinet::bar::note_ctx(
+                                ui.ctx(),
+                                "terminal.renumber_apply",
+                                "Renumber button",
+                                &button,
+                            );
+                            if button.clicked() {
+                                apply = Some(Apply::Renumber);
+                            }
+                        }
+                        EditWindow::Kind => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Applies to the ticked rows and the selected terminals",
+                            );
+                            ui.horizontal_wrapped(|ui| {
+                                for kind in KINDS {
+                                    if ui.button(novo_terminals::kind_label(kind)).clicked() {
+                                        apply = Some(Apply::Kind(kind));
+                                    }
                                 }
                             });
                         }
-                        if groups.is_empty() {
-                            ui.weak("No jumper on this strip yet");
-                        }
-                        ui.separator();
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label("Number");
-                            ui.label("J");
-                            novo_theme::kit::integer_field(ui, number, "", 1..=9999);
-                            let joins = groups.iter().any(|(n, _)| n == number);
-                            let label = if joins {
-                                format!("Join J{number}")
-                            } else {
-                                format!("Bridge as J{number}")
-                            };
-                            if novo_theme::widgets::primary_button(ui, &label).clicked() {
-                                apply = Some(Apply::Jumper(Some(*number)));
-                            }
-                            if ui.button("Remove from jumper").clicked() {
-                                apply = Some(Apply::Jumper(None));
-                            }
-                        });
-                    }
-                    EditWindow::Style => {
-                        super::window_help::add(
-                            ui.ctx(),
-                            "One symbol per kind for the whole strip",
-                        );
-                        for kind in KINDS {
-                            let style = novo_terminals::strip_style(project, strip, kind);
+                        EditWindow::Level(level) => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Applies to the ticked rows and the selected terminals",
+                            );
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Level 1 is the lowest level of a multi-level terminal",
+                            );
                             ui.horizontal_wrapped(|ui| {
-                                ui.label(novo_terminals::kind_label(kind));
-                                let keys: Vec<&str> = KINDS
-                                    .iter()
-                                    .map(|k| novo_terminals::default_symbol(*k))
-                                    .collect();
-                                let mut at =
-                                    keys.iter().position(|k| *k == style.symbol.0).unwrap_or(0);
-                                if !keys.iter().any(|k| *k == style.symbol.0) {
-                                    ui.weak(style.symbol.0.clone());
+                                ui.label("Level");
+                                novo_theme::kit::integer_field(ui, level, "", 1..=8);
+                                if novo_theme::widgets::primary_button(ui, "Set level").clicked() {
+                                    apply = Some(Apply::Level(*level));
                                 }
-                                if novo_theme::kit::dropdown(
-                                    ui,
-                                    ("strip_style", kind as u8),
-                                    &mut at,
-                                    &keys,
+                            });
+                        }
+                        EditWindow::Block(id, positions) => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Applies to the ticked rows and the selected terminals",
+                            );
+                            let defs = project.block_defs();
+                            let mut labels = vec!["Ordinary terminal".to_owned()];
+                            labels.extend(defs.iter().map(|d| d.name.clone()));
+                            let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+                            let mut at =
+                                defs.iter().position(|d| d.id.0 == *id).map_or(0, |i| i + 1);
+                            let (_, changed) = novo_theme::kit::dropdown_sized(
+                                ui,
+                                "terminal_block_picker",
+                                &mut at,
+                                &refs,
+                                220.0,
+                            );
+                            if changed {
+                                match at.checked_sub(1).and_then(|i| defs.get(i)) {
+                                    Some(d) => {
+                                        *id = d.id.0;
+                                        *positions = default_positions(d);
+                                    }
+                                    None => {
+                                        *id = 0;
+                                        *positions = 1;
+                                    }
+                                }
+                            }
+                            if let Some(d) = defs.iter().find(|d| d.id.0 == *id) {
+                                ui.weak(novo_terminals::strings::block_label(d, *positions));
+                                if matches!(
+                                    d.shape,
+                                    novo_core::BlockShape::Bar | novo_core::BlockShape::Chain
                                 ) {
-                                    apply = Some(Apply::Style(
-                                        kind,
-                                        Style {
-                                            symbol: novo_core::SymbolKey(keys[at].into()),
-                                            part: style.part,
-                                        },
-                                    ));
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label("Positions");
+                                        let mut n = u32::from(*positions);
+                                        novo_theme::kit::integer_field(ui, &mut n, "", 1..=16);
+                                        *positions = n.clamp(1, 16) as u8;
+                                    });
                                 }
-                            });
+                            }
+                            if novo_theme::widgets::primary_button(ui, "Set block").clicked() {
+                                apply = Some(Apply::Block(*id, *positions));
+                            }
                         }
-                        let overrides = novo_terminals::overrides(project, strip);
-                        ui.separator();
-                        if overrides.is_empty() {
-                            ui.weak("No terminal differs from the strip style");
-                        }
-                        for t in overrides {
+                        EditWindow::Jumper(number) => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Applies to the ticked rows and the selected terminals",
+                            );
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Terminals with the same jumper number are bridged",
+                            );
+                            let groups = jumper_groups(project, strip);
+                            for (n, names) in &groups {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(format!("J{n}: {}", names.join(", ")));
+                                    if ui.small_button("Join").clicked() {
+                                        apply = Some(Apply::Jumper(Some(*n)));
+                                    }
+                                });
+                            }
+                            if groups.is_empty() {
+                                ui.weak("No jumper on this strip yet");
+                            }
+                            ui.separator();
                             ui.horizontal_wrapped(|ui| {
-                                ui.label(format!("{} has its own symbol or part", name_of(t)));
-                                if ui.small_button("Clear override").clicked() {
-                                    apply = Some(Apply::ClearOverride(t));
+                                ui.label("Number");
+                                ui.label("J");
+                                novo_theme::kit::integer_field(ui, number, "", 1..=9999);
+                                let joins = groups.iter().any(|(n, _)| n == number);
+                                let label = if joins {
+                                    format!("Join J{number}")
+                                } else {
+                                    format!("Bridge as J{number}")
+                                };
+                                if novo_theme::widgets::primary_button(ui, &label).clicked() {
+                                    apply = Some(Apply::Jumper(Some(*number)));
+                                }
+                                if ui.button("Remove from jumper").clicked() {
+                                    apply = Some(Apply::Jumper(None));
                                 }
                             });
+                        }
+                        EditWindow::StripTag(text, focus) => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "Location and function follow the new tag; terminals and wires stay",
+                            );
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label("Tag");
+                                let field = ui.text_edit_singleline(text);
+                                // Ask for the keyboard until the field has it (the
+                                // dock can move the window on its first frames).
+                                if *focus {
+                                    if field.has_focus() {
+                                        *focus = false;
+                                    } else {
+                                        field.request_focus();
+                                    }
+                                }
+                                let enter = field.lost_focus()
+                                    && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                                if novo_theme::widgets::primary_button(ui, "Rename strip").clicked()
+                                    || enter
+                                {
+                                    apply = Some(Apply::StripTag(text.clone()));
+                                }
+                            });
+                        }
+                        EditWindow::Style => {
+                            super::window_help::add(
+                                ui.ctx(),
+                                "One symbol per kind for the whole strip",
+                            );
+                            for kind in KINDS {
+                                let style = novo_terminals::strip_style(project, strip, kind);
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(novo_terminals::kind_label(kind));
+                                    let keys: Vec<&str> = KINDS
+                                        .iter()
+                                        .map(|k| novo_terminals::default_symbol(*k))
+                                        .collect();
+                                    let mut at =
+                                        keys.iter().position(|k| *k == style.symbol.0).unwrap_or(0);
+                                    if !keys.iter().any(|k| *k == style.symbol.0) {
+                                        ui.weak(style.symbol.0.clone());
+                                    }
+                                    if novo_theme::kit::dropdown(
+                                        ui,
+                                        ("strip_style", kind as u8),
+                                        &mut at,
+                                        &keys,
+                                    ) {
+                                        apply = Some(Apply::Style(
+                                            kind,
+                                            Style {
+                                                symbol: novo_core::SymbolKey(keys[at].into()),
+                                                part: style.part,
+                                            },
+                                        ));
+                                    }
+                                });
+                            }
+                            let overrides = novo_terminals::overrides(project, strip);
+                            ui.separator();
+                            if overrides.is_empty() {
+                                ui.weak("No terminal differs from the strip style");
+                            }
+                            for t in overrides {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(format!("{} has its own symbol or part", name_of(t)));
+                                    if ui.small_button("Clear override").clicked() {
+                                        apply = Some(Apply::ClearOverride(t));
+                                    }
+                                });
+                            }
                         }
                     }
                 });
+            if let Some(shown) = shown
+                && matches!(window, EditWindow::Renumber)
+            {
+                super::cabinet::bar::note_rect(
+                    ctx,
+                    "terminal.renumber_window",
+                    "Renumber terminals window",
+                    shown.response.rect,
+                    false,
+                );
+            }
         }
         let mut close = !keep;
         if let Some(apply) = apply {
@@ -701,6 +973,11 @@ impl NovoApp {
                     self.set_level(&targets, level);
                     true
                 }
+                Apply::Block(id, positions) => {
+                    let block = (id != 0).then_some(novo_core::TerminalBlockId(id));
+                    self.set_block(&targets, block, positions);
+                    true
+                }
                 Apply::Jumper(number) => {
                     self.set_jumper(&targets, number);
                     true
@@ -708,6 +985,7 @@ impl NovoApp {
                 Apply::Style(kind, style) => self.edit_strip("Change strip style", |tx| {
                     novo_terminals::set_strip_style(tx, strip, kind, &style)
                 }),
+                Apply::StripTag(text) => self.rename_strip(strip, &text),
                 Apply::ClearOverride(t) => self.edit_strip("Clear terminal override", |tx| {
                     novo_terminals::clear_override(tx, t)
                 }),
@@ -718,6 +996,15 @@ impl NovoApp {
         if !close {
             self.wb.terminal_edit.window = Some(window);
         }
+    }
+}
+
+/// The positions a definition starts with: its bar or chain length, 1 for a
+/// comb or stack (their pins are in the definition).
+fn default_positions(def: &novo_core::TerminalBlockDef) -> u8 {
+    match def.shape {
+        novo_core::BlockShape::Bar | novo_core::BlockShape::Chain => def.levels[0].outputs.max(1),
+        _ => 1,
     }
 }
 
@@ -738,8 +1025,10 @@ enum Apply {
     Renumber,
     Kind(TerminalKind),
     Level(u8),
+    Block(u64, u8),
     Jumper(Option<u32>),
     Style(TerminalKind, Style),
+    StripTag(String),
     ClearOverride(TerminalId),
 }
 
@@ -806,6 +1095,13 @@ fn strip_toolbar_row(
         if changed && at >= offset {
             out.push(ToolbarAction::Pick(all[at - offset]));
         }
+        // Bars, chains, combs and stacks: the configurator window.
+        let custom = ui
+            .small_button("Custom…")
+            .on_hover_text("Make a bar, chain, comb or stacked terminal block");
+        if custom.clicked() {
+            out.push(ToolbarAction::Command("terminal.custom"));
+        }
         if strip.is_none() {
             return;
         }
@@ -821,7 +1117,10 @@ fn strip_toolbar_row(
             // menu: the toolbar is already a full row.
             if matches!(
                 id,
-                "terminal.restore_declined" | "terminal.set_level" | "terminal.set_jumper"
+                "terminal.restore_declined"
+                    | "terminal.set_level"
+                    | "terminal.set_block"
+                    | "terminal.set_jumper"
             ) || TOOLBAR_MORE.contains(&id)
             {
                 continue;
@@ -1087,6 +1386,58 @@ mod tests {
     }
 
     #[test]
+    fn rename_strip_opens_with_the_tag_and_renames_in_one_undo_step() {
+        let (_dir, mut d, x1, _) = drive_with_strip();
+        let tag = |d: &Drive| {
+            d.app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .device(x1)
+                .unwrap()
+                .tag
+                .to_string()
+        };
+        let old = tag(&d);
+        d.app.wb.queued.push("terminal.rename_strip");
+        d.frame();
+        assert!(
+            matches!(&d.app.wb.terminal_edit.window, Some(EditWindow::StripTag(t, _)) if *t == old)
+        );
+        let before = d.app.backend.document().unwrap().undo_depth();
+        let ok = d.app.rename_strip(x1, "-X9");
+        assert!(ok);
+        assert_eq!(tag(&d), "-X9");
+        assert_eq!(d.app.backend.document().unwrap().undo_depth(), before + 1);
+        undo(&mut d);
+        assert_eq!(tag(&d), old);
+    }
+
+    #[test]
+    fn ordering_by_potential_and_wire_number_run_from_the_queue_as_one_undo_step() {
+        let (_dir, mut d, x1, _) = drive_with_strip();
+        let ids = |d: &Drive| -> Vec<TerminalId> {
+            d.app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .terminals_of_strip(x1)
+                .into_iter()
+                .map(|t| t.id)
+                .collect()
+        };
+        let before = ids(&d);
+        for id in ["terminal.order_potential", "terminal.order_wire"] {
+            d.app.wb.queued.push(id);
+            d.frame();
+            let after = ids(&d);
+            assert_eq!(after.len(), before.len(), "{id} keeps every terminal");
+        }
+    }
+
+    #[test]
     fn the_join_message_reports_the_count_and_a_failed_edit_says_nothing_else() {
         assert_eq!(join_message(0), "No duplicate terminals on this strip");
         assert_eq!(join_message(2), "Joined 2 duplicate terminal records");
@@ -1233,6 +1584,56 @@ mod tests {
             d.app.wb.terminal_edit.window,
             Some(EditWindow::Level(1))
         ));
+    }
+
+    #[test]
+    fn a_block_is_set_by_name_in_one_undo_step_and_the_window_shows_it() {
+        use novo_core::{BlockLevel, BlockShape, TerminalBlockDef, TerminalBlockId};
+        let (_dir, mut d, x1, _) = drive_with_strip();
+        d.app
+            .backend
+            .document_mut()
+            .unwrap()
+            .transact("def", |tx| {
+                tx.add_block_def(TerminalBlockDef {
+                    id: TerminalBlockId(0),
+                    name: "Comb 8".into(),
+                    shape: BlockShape::Comb,
+                    part: None,
+                    levels: vec![BlockLevel::new("", 1, 7)],
+                })
+                .map(|_| ())
+            })
+            .unwrap();
+        let ids = terminal_ids(&d, x1);
+        d.app.wb.terminal_edit.rows = vec![ids[1]];
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("comb 8"));
+        let blocks = |d: &Drive| -> Vec<bool> {
+            novo_terminals::strip_view(d.app.backend.document().unwrap().project(), x1)
+                .rows
+                .iter()
+                .map(|r| r.block.is_some())
+                .collect()
+        };
+        assert_eq!(blocks(&d), [false, true, false]);
+        undo(&mut d);
+        assert_eq!(blocks(&d), [false, false, false]);
+        // An unknown name changes nothing.
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("Nope"));
+        assert_eq!(blocks(&d), [false, false, false]);
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("Comb 8"));
+        d.app
+            .terminal_edit_command("terminal.set_block", Some("none"));
+        assert_eq!(blocks(&d), [false, false, false]);
+        d.app.terminal_edit_command("terminal.set_block", None);
+        assert!(matches!(
+            d.app.wb.terminal_edit.window,
+            Some(EditWindow::Block(0, 1))
+        ));
+        d.frame();
     }
 
     #[test]

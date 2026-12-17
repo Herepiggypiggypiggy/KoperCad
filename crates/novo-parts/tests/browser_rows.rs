@@ -3,6 +3,9 @@
 
 use novo_parts::*;
 
+mod common;
+use common::speed;
+
 #[test]
 fn five_thousand_rows_read_the_library_once_and_still_mark_stored_parts() {
     let dir = tempfile::tempdir().unwrap();
@@ -27,9 +30,12 @@ fn five_thousand_rows_read_the_library_once_and_still_mark_stored_parts() {
         .unwrap();
     }
     let sources = SourceTable::builtin();
-    let t = std::time::Instant::now();
-    let rows = browser_rows(&catalog, &lib, &sources, "");
-    let took = t.elapsed();
+    let (rows, _) = speed::within(
+        "browser rows for 5000 parts",
+        std::time::Duration::from_millis(100),
+        std::time::Duration::from_millis(1000),
+        || browser_rows(&catalog, &lib, &sources, ""),
+    );
     assert_eq!(rows.len(), 5000);
     let stored: Vec<_> = rows
         .iter()
@@ -37,7 +43,6 @@ fn five_thousand_rows_read_the_library_once_and_still_mark_stored_parts() {
         .map(|r| r.part.order_number.as_str())
         .collect();
     assert_eq!(stored, ["BIG-00007", "BIG-04999"]);
-    assert!(took.as_millis() < 500, "{took:?}");
 }
 
 #[test]

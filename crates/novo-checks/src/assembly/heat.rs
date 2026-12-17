@@ -3,8 +3,11 @@
 //! The heat lane (`novo-thermal::assembly`) computes; the app keeps its
 //! verdict here as the project property `assembly.heat`, so the sheet and
 //! the verification list show it without recalculating. The result is a
-//! calculated estimate and is marked stale when the device losses of the
-//! project no longer match the ones it was computed from.
+//! calculated estimate and is marked stale when any input of the heat
+//! calculation (enclosure size, ambient, devices and their losses, wiring,
+//! busbars, statements, ...) differs from the one it was computed from: the
+//! result keeps a fingerprint of the full input, and the caller compares it
+//! with the fingerprint of the input as it stands now.
 
 use novo_core::{Project, Value};
 
@@ -47,27 +50,30 @@ pub struct HeatResult {
     pub rise_top_k: f64,
     /// Rise of the outer shell, K.
     pub surface_rise_k: f64,
-    /// Device losses of the project when it was computed, W.
-    pub device_loss_w: f64,
+    /// Fingerprint of the complete calculation input it was computed from.
+    pub input_hash: String,
     /// Enclosure it was computed for (free text).
     pub enclosure: String,
+    /// The form values behind it, as the app wrote them (opaque here).
+    pub form: String,
 }
 
 impl HeatResult {
     pub fn to_text(&self) -> String {
         format!(
-            "{}|{}|{}|{}|{}|{}",
+            "{}|{}|{}|{}|{}|{}|{}",
             self.verdict.code(),
             self.total_w,
             self.rise_top_k,
             self.surface_rise_k,
-            self.device_loss_w,
-            self.enclosure.replace('|', "/")
+            self.input_hash.replace('|', "/"),
+            self.enclosure.replace('|', "/"),
+            self.form.replace('|', "/")
         )
     }
 
     pub fn from_text(t: &str) -> Option<HeatResult> {
-        let p: Vec<&str> = t.splitn(6, '|').collect();
+        let p: Vec<&str> = t.splitn(7, '|').collect();
         if p.len() < 5 {
             return None;
         }
@@ -77,14 +83,17 @@ impl HeatResult {
             total_w: n(1)?,
             rise_top_k: n(2)?,
             surface_rise_k: n(3)?,
-            device_loss_w: n(4)?,
+            input_hash: p[4].trim().to_string(),
             enclosure: p.get(5).map(|s| s.trim().to_string()).unwrap_or_default(),
+            form: p.get(6).map(|s| s.trim().to_string()).unwrap_or_default(),
         })
     }
 
-    /// True when the project's device losses moved since the calculation.
-    pub fn stale(&self, device_loss_w: f64) -> bool {
-        (device_loss_w - self.device_loss_w).abs() > 0.01 * self.device_loss_w.abs().max(1.0)
+    /// True unless the input as it stands now (`now`, its fingerprint; `None`
+    /// when no input can be built, e.g. the enclosure is gone) is the input
+    /// the result was computed from.
+    pub fn stale(&self, now: Option<&str>) -> bool {
+        now != Some(self.input_hash.as_str())
     }
 }
 
@@ -106,8 +115,9 @@ mod tests {
             total_w: 412.5,
             rise_top_k: 18.2,
             surface_rise_k: 9.1,
-            device_loss_w: 300.0,
+            input_hash: "abc123".into(),
             enclosure: "=A+K1 | main".into(),
+            form: "ambient=35".into(),
         }
     }
 
@@ -118,12 +128,15 @@ mod tests {
         assert_eq!(back.total_w, 412.5);
         assert_eq!(back.enclosure, "=A+K1 / main");
         assert!(HeatResult::from_text("nonsense").is_none());
-        assert!(HeatResult::from_text("within|x|1|1|1").is_none());
+        assert!(HeatResult::from_text("within|x|1|1|h").is_none());
+        assert_eq!(back.input_hash, "abc123");
+        assert_eq!(back.form, "ambient=35");
     }
 
     #[test]
-    fn stale_when_losses_move() {
-        assert!(!r().stale(301.0));
-        assert!(r().stale(350.0));
+    fn stale_unless_the_input_fingerprint_is_the_same() {
+        assert!(!r().stale(Some("abc123")));
+        assert!(r().stale(Some("abc124")));
+        assert!(r().stale(None));
     }
 }

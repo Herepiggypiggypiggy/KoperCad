@@ -1,0 +1,21 @@
+@title A click on a docked pane's title folds and unfolds it like the arrow (Temperature card)
+@area Heat
+@sizes 1366x768 1920x1080
+# The Temperature card starts folded in the Cabinet. Clicking its name opens it, clicking again folds it; before, only the arrow did.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key shift+h
+wait 40
+expect_not "ambient 35"
+click_text Temperature #1
+wait 20
+expect "ambient 35"
+shot opened-by-title
+check_layout
+click_text Temperature #1
+wait 20
+expect_not "ambient 35"
+shot folded-by-title
+check_layout

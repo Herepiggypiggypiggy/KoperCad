@@ -1,0 +1,32 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,CABLE-5G16,CABLE-5G16,Power cable 5G16 mm²,25,"=""=MCC-W0"""
+2,1,Generic,CABLE-7G6,CABLE-7G6,Motor cable 7G6 mm² (6 cores and PE for star-delta),18,"=""=MCC-W4"""
+3,3,Generic,CONT-3P-25A-24VDC,CONT-3P-25A-24VDC,"Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC",,"=""=MCC+CAB-K4, =MCC+CAB-K5, =MCC+CAB-K6"""
+4,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=MCC+CAB-S0"""
+5,4,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=MCC+CAB-H1, =MCC+CAB-H2, =MCC+CAB-H3, =MCC+CAB-H4"""
+6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=MCC+CAB-Q10"""
+7,2,Generic,MOTOR-4KW-4P-IE3,MOTOR-4KW-4P-IE3,"Three phase induction motor 4 kW, 4 pole, IE3, 400 V",,"=""=MCC+FLD-M1, =MCC+FLD-M3"""
+8,1,Generic,MOTOR-11KW-4P-IE3,MOTOR-11KW-4P-IE3,"Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals",,"=""=MCC+FLD-M4"""
+9,1,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=MCC+CAB-Q4"""
+10,1,Generic,SD-3P-63A,SD-3P-63A,"Switch-disconnector 3 pole, 63 A, lockable handle",,"=""=MCC+CAB-Q0"""
+11,1,Generic,TIMER-ON-24VDC,TIMER-ON-24VDC,"Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover",,"=""=MCC+CAB-K7"""
+12,3,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",60,"=""=MCC-W1, =MCC-W2, =MCC-W3"""
+13,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=MCC+CAB-G1"""
+14,19,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=MCC+CAB-X0:L1, =MCC+CAB-X0:L2, =MCC+CAB-X0:L3, =MCC+CAB-X0:N, =MCC+CAB-X1:1U, =MCC+CAB-X1:1V, =MCC+CAB-X1:1W, =MCC+CAB-X1:2U, =MCC+CAB-X1:2V, =MCC+CAB-X1:2W, =MCC+CAB-X1:3U, =MCC+CAB-X1:3V, =MCC+CAB-X1:3W, =MCC+CAB-X2:U1, =MCC+CAB-X2:U2, =MCC+CAB-X2:V1, =MCC+CAB-X2:V2, =MCC+CAB-X2:W1, =MCC+CAB-X2:W2"
+15,5,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=MCC+CAB-X0:PE, =MCC+CAB-X1:1PE, =MCC+CAB-X1:2PE, =MCC+CAB-X1:3PE, =MCC+CAB-X2:PE"""
+16,1,Siemens,1LE1003-0EB42-2AA4,1LE1003,"Three phase induction motor SIMOTICS GP, 2.2 kW, 4 pole, IE3",,"=""=MCC+FLD-M2"""
+17,3,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=MCC+CAB-K1, =MCC+CAB-K2, =MCC+CAB-K3"""
+18,1,Siemens,3RV2011-1FA10,3RV2011,"Motor protection circuit breaker S00, 3.5 to 5 A",,"=""=MCC+CAB-Q2"""
+19,2,Siemens,3RV2011-1JA10,3RV2011,"Motor protection circuit breaker S00, 7 to 10 A",,"=""=MCC+CAB-Q1, =MCC+CAB-Q3"""
+20,4,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"=""=MCC+CAB-S11, =MCC+CAB-S21, =MCC+CAB-S31, =MCC+CAB-S41"""
+21,4,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=MCC+CAB-S12, =MCC+CAB-S22, =MCC+CAB-S32, =MCC+CAB-S42"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M32, 36 mm across flats",typical,e1
+"=""+CAB""",3,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3, e4"
+"=""+CAB""",3,,"Lock nut M20, 24 mm across flats",typical,"e2, e3, e4"
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e5
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e5

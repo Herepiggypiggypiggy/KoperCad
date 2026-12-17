@@ -1,0 +1,25 @@
+@title Live potentials card: compact on the right, details folded away
+@area Live
+# The owner 2026-12-14: the card showed status sentences, "Operate", device tags, a nets legend,
+# Why? and the value readouts all at once. Now it opens compact at the right edge, with the
+# operate buttons and a one-line state; the rest sits behind a Details fold.
+open_starter_example
+wait 20
+key shift+l
+wait 40
+click_text "Go to page 2 Control circuit"
+wait 30
+shot live-card-compact
+expect "Reset"
+expect "Why?"
+expect "Details"
+expect_not "Operate"
+expect_not "Nothing is switched on yet"
+expect_not "assumed from typical data"
+expect_not "=A1+CAB-S0"
+check_layout
+click_text "Details"
+wait 20
+shot live-card-details
+expect "assumed from typical data"
+check_layout

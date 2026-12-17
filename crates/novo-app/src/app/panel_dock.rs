@@ -236,6 +236,9 @@ pub(super) fn reset(ctx: &egui::Context) {
         d.insert_persisted(floated_id(), Vec::<String>::new());
         d.insert_persisted(folded_id(), Vec::<String>::new());
         d.insert_persisted(heights_id(), Vec::<(String, f32)>::new());
+        for slot in Slot::ALL {
+            d.remove::<bool>(sized_id(slot));
+        }
     });
     set_navigator_right(ctx, false);
 }
@@ -305,6 +308,18 @@ pub(super) fn navigator_dock_button(ui: &mut egui::Ui, name: &str, what: &str) {
         .clicked()
     {
         set(&ctx, name, Some(slot));
+    }
+}
+
+/// A header button named for screen readers and the QA harness: its glyph alone says nothing.
+trait Named {
+    fn named(self, name: &str) -> Self;
+}
+
+impl Named for egui::Response {
+    fn named(self, name: &str) -> Self {
+        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+        self
     }
 }
 
@@ -421,11 +436,18 @@ fn pane_height(ctx: &egui::Context, name: &str) -> f32 {
             // needs (up to its slot): a form whose buttons sit below the
             // fold used to end at the default height with them cut off.
             let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+            if CONTENT_SIZED.contains(&name) && want > 0.0 {
+                // A short card takes only what it needs, so the pane under it gets the rest.
+                return want.clamp(PANE_MIN_HEIGHT.min(want), PANE_MAX_HEIGHT);
+            }
             PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
         },
         |(_, h)| h,
     )
 }
+
+/// Panes that open as tall as their content (not the default height) until the person sizes them.
+const CONTENT_SIZED: &[&str] = &["live_card"];
 
 /// Header and padding around the body of a docked pane.
 const FORM_CHROME: f32 = HEADER + 1.0 + 12.0;
@@ -437,6 +459,79 @@ fn wanted_id(name: &str) -> egui::Id {
 /// The size the body of a pane used last pass (content, not clipped).
 pub(super) fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
     ctx.data(|d| d.get_temp(wanted_id(name)))
+}
+
+fn scrolls_id(name: &str) -> egui::Id {
+    egui::Id::new(("dock_scrolls", name))
+}
+
+/// What a pane that clips (no scroll area of its own) needs to show all of its content:
+/// the height of its body used last pass plus its chrome. 0 for a pane that scrolls
+/// and is not content sized (a long form shares the room instead) or that has not been shown yet.
+fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
+    let scrolls = ctx
+        .data(|d| d.get_temp::<bool>(scrolls_id(name)))
+        .unwrap_or(true);
+    if scrolls && !CONTENT_SIZED.contains(&name) {
+        return 0.0;
+    }
+    wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME)
+}
+
+fn sized_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_sized", slot.code()))
+}
+
+fn edge_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_edge", slot.code()))
+}
+
+/// The slot's inner edge as a strip inside the pane's own area. The panel's resize handle sits
+/// under the pane, so any widget of the pane near the edge (a scroll area, a row of buttons)
+/// took the drag and the slot could not be resized while a pane had content. This strip is
+/// registered after the content and has no content of its own, so it wins; a drag asks
+/// `spacers` for a new size, which clamps it like the panel's own handle does.
+fn edge_grip(ui: &mut egui::Ui, id: egui::Id, slot: Slot, sub: egui::Rect, slot_area: egui::Rect) {
+    let ctx = ui.ctx().clone();
+    let grip = match slot {
+        Slot::Right => {
+            egui::Rect::from_x_y_ranges(sub.left()..=sub.left() + DIVIDER, sub.y_range())
+        }
+        Slot::Left => {
+            egui::Rect::from_x_y_ranges(sub.right() - DIVIDER..=sub.right(), sub.y_range())
+        }
+        Slot::Bottom => egui::Rect::from_x_y_ranges(sub.x_range(), sub.top()..=sub.top() + DIVIDER),
+    }
+    .intersect(slot_area);
+    let response = ui.interact(grip, id.with("edge"), egui::Sense::click_and_drag());
+    if response.hovered() || response.dragged() {
+        ctx.set_cursor_icon(if slot == Slot::Bottom {
+            egui::CursorIcon::ResizeVertical
+        } else {
+            egui::CursorIcon::ResizeHorizontal
+        });
+    }
+    if response.double_clicked() {
+        // The usual size again, as a double click on the panel's own handle gives.
+        ctx.data_mut(|d| {
+            d.remove::<egui::containers::panel::PanelState>(egui::Id::new(slot.name()));
+            d.remove::<bool>(sized_id(slot));
+        });
+        ctx.request_repaint();
+    } else if response.dragged()
+        && let Some(at) = response.interact_pointer_pos()
+    {
+        let size = match slot {
+            Slot::Right => slot_area.right() - at.x,
+            Slot::Left => at.x - slot_area.left(),
+            Slot::Bottom => slot_area.bottom() - at.y,
+        };
+        ctx.data_mut(|d| {
+            d.insert_temp(edge_id(slot), size);
+            d.insert_temp(sized_id(slot), true);
+        });
+        ctx.request_repaint();
+    }
 }
 
 fn widen_id(slot: Slot) -> egui::Id {
@@ -458,7 +553,16 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     }
     let need = used.x + 12.0;
     let most = SIDE_MAX.min(ctx.content_rect().width() * 0.5);
-    if need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
+    // While a button is held the person may be dragging the strip's edge: content that is wider
+    // than the strip must not push it back out (it clips or scrolls instead).
+    let held = ctx.input(|i| i.pointer.any_down());
+    // A strip the person sized stays that size: wider content clips or scrolls in it.
+    let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+    if !held
+        && !sized
+        && need > strip_width + 2.0
+        && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0)
+    {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
             ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
@@ -508,6 +612,99 @@ fn set_pane_height(ctx: &egui::Context, name: &str, height: Option<f32>) {
         all.remove(0);
     }
     ctx.data_mut(|d| d.insert_persisted(heights_id(), all));
+}
+
+fn pane_rect_id(name: &str) -> egui::Id {
+    egui::Id::new(("dock_pane_rect", name))
+}
+
+/// What each side slot shows, for the scene dump: the panes in order with
+/// their height, and `gap`, the empty room under the last open pane (0 when
+/// the stack fills the slot).
+pub(super) fn dump(ctx: &egui::Context) -> Vec<String> {
+    let mut out = Vec::new();
+    for slot in [Slot::Left, Slot::Right] {
+        let Some(area) = slot_rect(ctx, slot) else {
+            continue;
+        };
+        let shown = shown_before(ctx, slot);
+        let panes: Vec<(String, egui::Rect)> = list(ctx)
+            .into_iter()
+            .filter(|(n, c)| *c == slot.code() && shown.contains(n))
+            .filter_map(|(n, _)| {
+                let r: egui::Rect = ctx.data(|d| d.get_temp(pane_rect_id(&n)))?;
+                Some((n, r))
+            })
+            .collect();
+        if panes.is_empty() {
+            continue;
+        }
+        let bottom = panes
+            .iter()
+            .map(|(_, r)| r.bottom())
+            .fold(f32::MIN, f32::max);
+        let names: Vec<String> = panes
+            .iter()
+            .map(|(n, r)| format!("{n} {:.0}", r.height()))
+            .collect();
+        // A pinned pane (the lesson card) shorter than its guaranteed minimum is
+        // flagged, for the QA guard scenarios.
+        let pinned = panes
+            .iter()
+            .find(|(n, _)| is_pinned(n))
+            .map(|(n, r)| {
+                let least = PINNED_MIN.min(area.height() * PINNED_SHARE) - 1.0;
+                // What its content needs (capped like the rule does): `fits` or `CUT`.
+                let want = wanted(ctx, n)
+                    .map_or(0.0, |w| w.y + FORM_CHROME)
+                    .min(area.height() * PINNED_WANT_SHARE);
+                match (r.height() >= least, r.height() >= want - 1.0) {
+                    (true, true) => " pinned ok fits",
+                    (true, false) => " pinned ok CUT",
+                    (false, _) => " pinned SHORT",
+                }
+            })
+            .unwrap_or("");
+        // A window floating over the strip hides the panes under it (a lesson's Next button);
+        // flagged for the QA guard scenarios when a pinned pane is shown.
+        let covered = if pinned.is_empty() {
+            ""
+        } else {
+            let over = ctx.memory(|m| {
+                m.layer_ids()
+                    .filter(|l| l.order == egui::Order::Middle)
+                    .filter_map(|l| m.area_rect(l.id))
+                    .any(|r| r.intersect(area).width() > 8.0 && r.intersect(area).height() > 8.0)
+            });
+            if over { " covered" } else { " clear" }
+        };
+        // A pane that clips (Live) with part of its content out of reach: `content CUT`.
+        let cut: Vec<&str> = panes
+            .iter()
+            .filter(|(n, r)| clipped_need(ctx, n) > r.height() + 1.0 && !is_pinned(n))
+            .map(|(n, _)| n.as_str())
+            .collect();
+        let content = if cut.is_empty() {
+            // `content fits` when a pane that clips is shown and none hides content.
+            if panes
+                .iter()
+                .any(|(n, _)| CONTENT_SIZED.contains(&n.as_str()))
+            {
+                " content fits".to_owned()
+            } else {
+                String::new()
+            }
+        } else {
+            format!(" content CUT {}", cut.join("+"))
+        };
+        out.push(format!(
+            "{} panes {} gap {:.0}{pinned}{covered}{content}",
+            slot.name(),
+            names.join(", "),
+            (area.bottom() - bottom).max(0.0).round()
+        ));
+    }
+    out
 }
 
 fn scroll_id(slot: Slot) -> egui::Id {
@@ -578,8 +775,8 @@ fn share(room: f32, asked: &[f32]) -> Vec<f32> {
 /// the top of the stack and its height, and how much the stack is taller than
 /// `total`. A folded pane is its header; the others have the height they ask
 /// for, and when they do not all fit they shrink together (each keeps
-/// [`PANE_MIN_HEIGHT`]) before the stack scrolls. Nothing is stretched: what
-/// is left below the last pane stays empty.
+/// [`PANE_MIN_HEIGHT`]) before the stack scrolls. The last open pane is
+/// stretched to the end of the slot, so nothing is left empty below it.
 /// `items` are the (asked height, folded) of the panes in order.
 fn stack_layout(total: f32, items: &[(f32, bool)]) -> (Vec<(f32, f32)>, f32) {
     let header = HEADER + 1.0;
@@ -603,7 +800,173 @@ fn stack_layout(total: f32, items: &[(f32, bool)]) -> (Vec<(f32, f32)>, f32) {
         out.push((top, height));
         top += height;
     }
+    // The last open pane takes what is left of the slot, so a docked stack
+    // fills its height and a body with its own scroll area has the room
+    // instead of a short cropped strip above an empty slot.
+    if let Some(last) = items.iter().rposition(|(_, folded)| !*folded) {
+        let spare = total - top;
+        if spare > 0.0 {
+            out[last].1 += spare;
+            for entry in &mut out[last + 1..] {
+                entry.0 += spare;
+            }
+            top += spare;
+        }
+    }
     (out, (top - total).max(0.0))
+}
+
+/// Panes a running lesson (or similar guided card) lives in: they keep a
+/// guaranteed minimum height in a side stack, and the other panes fold up
+/// (shown as their header, nothing persisted) or shrink before they take it.
+const PINNED: &[&str] = &["lesson_card"];
+/// The least height a pinned pane keeps: its text and the Next / Skip / Show me
+/// buttons. Capped at [`PINNED_SHARE`] of a short slot.
+const PINNED_MIN: f32 = 300.0;
+const PINNED_SHARE: f32 = 0.6;
+/// The most of a slot the pinned pane reserves for its content.
+const PINNED_WANT_SHARE: f32 = 0.75;
+
+fn is_pinned(name: &str) -> bool {
+    PINNED.contains(&name)
+}
+
+/// Without a pinned pane: the open panes that state a need (the Live card with its Reset
+/// button and operate rows) keep what they need, and the others share what is left, so
+/// a tall Controller card and a docked panel beside it cannot squeeze Live to a sliver.
+fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32, bool)> {
+    let mut out: Vec<(f32, bool)> = items.iter().map(|(h, f, _)| (*h, *f)).collect();
+    let header = HEADER + 1.0;
+    let need_of = |i: usize| needs.get(i).copied().unwrap_or(0.0);
+    let open: Vec<usize> = (0..items.len()).filter(|i| !items[*i].1).collect();
+    let stated: Vec<usize> = open.iter().copied().filter(|i| need_of(*i) > 0.0).collect();
+    let plain: Vec<usize> = open
+        .iter()
+        .copied()
+        .filter(|i| need_of(*i) <= 0.0)
+        .collect();
+    if stated.is_empty() || plain.is_empty() {
+        return out;
+    }
+    let folded = items.iter().filter(|(_, f, _)| *f).count() as f32;
+    let kept: f32 = stated
+        .iter()
+        .map(|i| need_of(*i).min(items[*i].0).max(PANE_MIN_HEIGHT))
+        .sum();
+    let left = total - folded * header - kept;
+    let each = (left / plain.len() as f32).max(PANE_MIN_HEIGHT);
+    for i in plain {
+        out[i].0 = out[i].0.min(each);
+    }
+    out
+}
+
+/// Applies the pinned-pane rule to the (asked height, folded, pinned) of a
+/// side stack: the pinned open pane is guaranteed [`PINNED_MIN`]; the other
+/// open panes are capped to what is left and, when even [`PANE_MIN_HEIGHT`]
+/// each does not fit, fold from the top down (the person's own fold state is
+/// untouched). Returns the (asked, folded) for [`stack_layout`] and which panes
+/// were folded by the rule.
+fn pin_rule(
+    total: f32,
+    items: &[(f32, bool, bool)],
+    pin_want: f32,
+    needs: &[f32],
+) -> (Vec<(f32, bool)>, Vec<bool>) {
+    let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
+    let none = vec![false; items.len()];
+    let Some(pin) = items.iter().position(|(_, f, p)| *p && !*f) else {
+        return (need_rule(total, items, needs), none);
+    };
+    let header = HEADER + 1.0;
+    // The pinned pane keeps its minimum, and what its content needs (up to three quarters
+    // of the slot): a card with three answer options must not be cut at the bottom by the
+    // pane beside it.
+    let least = PINNED_MIN.min(total * PINNED_SHARE);
+    let folded_now = items.iter().filter(|(_, f, _)| *f).count() as f32;
+    // The panes beside it need their content too (a Live card with its Why? answer, a PLC
+    // program with its Run button): the card yields what it wanted above its minimum to
+    // them, so their controls stay on screen instead of below the fold.
+    let need_of = |i: usize| {
+        let need = needs.get(i).copied().unwrap_or(0.0);
+        if need > 0.0 {
+            need.min(items[i].0).max(PANE_MIN_HEIGHT)
+        } else {
+            0.0
+        }
+    };
+    // Panes with no stated need still keep PANE_MIN_HEIGHT.
+    let others_need: f32 = (0..items.len())
+        .filter(|i| *i != pin && !items[*i].1)
+        .map(|i| match need_of(i) {
+            n if n > 0.0 => n,
+            _ => PANE_MIN_HEIGHT,
+        })
+        .sum();
+    let room_for_card = total - folded_now * header - others_need;
+    let floor = least.max(pin_want.min(total * PINNED_WANT_SHARE).min(room_for_card));
+    let mut out = plain();
+    let mut auto = none;
+    let mut open: Vec<usize> = (0..items.len())
+        .filter(|i| *i != pin && !items[*i].1)
+        .collect();
+    let mut budget = total - floor - folded_now * header;
+    let least_of = |i: usize| match need_of(i) {
+        n if n > 0.0 => n,
+        _ => PANE_MIN_HEIGHT,
+    };
+    // Fold from the top down, but a pane that states a need (Live) outlasts the ones that
+    // only share (Inspector, Defects).
+    while !open.is_empty() {
+        let wanted_sum: f32 = open.iter().map(|i| least_of(*i)).sum();
+        let at = if wanted_sum <= budget {
+            break;
+        } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0) {
+            at
+        } else if open.len() as f32 * PANE_MIN_HEIGHT > budget {
+            0
+        } else {
+            break;
+        };
+        let i = open.remove(at);
+        out[i].1 = true;
+        auto[i] = true;
+        budget -= header;
+    }
+    // Panes that state a need get it first (never taking the minimum of the others); the rest
+    // split what is left.
+    let mut left = budget;
+    let mut rest: Vec<usize> = Vec::new();
+    for (k, i) in open.iter().enumerate() {
+        let need = need_of(*i);
+        if need > 0.0 {
+            let after = (open.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
+            let got = need.min(left - after).max(PANE_MIN_HEIGHT);
+            out[*i].0 = out[*i].0.min(got);
+            left -= got;
+        } else {
+            rest.push(*i);
+        }
+    }
+    if !rest.is_empty() {
+        let each = (left / rest.len() as f32).max(PANE_MIN_HEIGHT);
+        for i in rest {
+            out[i].0 = out[i].0.min(each);
+        }
+    }
+    // The card asks for what the others leave of the slot (not the whole slot), so
+    // `share` hands the others the heights set above untouched.
+    let others: f32 = (0..items.len())
+        .filter(|i| *i != pin)
+        .map(|i| if out[i].1 { header } else { out[i].0 })
+        .sum();
+    let rest = total - others - 0.01;
+    out[pin].0 = if rest + 1.0 >= floor {
+        rest
+    } else {
+        PANE_MAX_HEIGHT
+    };
+    (out, auto)
 }
 
 /// Like [`split`], with folded panes taking only their header: the others
@@ -772,6 +1135,23 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
                 ctx.data_mut(|d| d.insert_persisted(id, state));
             }
         }
+        if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(edge_id(slot))) {
+            let asked = if slot == Slot::Bottom {
+                asked.clamp(BOTTOM_MIN, (screen.height() * 0.5).max(BOTTOM_MIN))
+            } else {
+                asked.clamp(SIDE_MIN, side_max)
+            };
+            let id = egui::Id::new(slot.name());
+            if let Some(mut state) = egui::containers::panel::PanelState::load(&ctx, id) {
+                let r = &mut state.outer_rect;
+                match slot {
+                    Slot::Right => r.min.x = r.max.x - asked,
+                    Slot::Left => r.max.x = r.min.x + asked,
+                    Slot::Bottom => r.min.y = r.max.y - asked,
+                }
+                ctx.data_mut(|d| d.insert_persisted(id, state));
+            }
+        }
         let panel = match slot {
             Slot::Left => egui::Panel::left(slot.name())
                 .default_size(SIDE_DEFAULT.min(side_max))
@@ -846,22 +1226,38 @@ pub(super) fn show_docked<R>(
     } else {
         order.iter().map(|n| is_folded(ctx, n)).collect()
     };
-    let is_fold = folded.get(at).copied().unwrap_or(false);
+    let mut is_fold = folded.get(at).copied().unwrap_or(false);
+    let mut auto_folded = false;
     let mut overflow = 0.0;
     let sub = if slot == Slot::Bottom {
         split_folded(slot_area, slot, &w, &folded, at)
     } else {
         // A side slot is a stack from the top: stable order, folded panes
         // are their header in place, an unfolded one grows downward.
-        let items: Vec<(f32, bool)> = if order.is_empty() {
-            vec![(pane_height(ctx, name), false)]
+        let raw: Vec<(f32, bool, bool)> = if order.is_empty() {
+            vec![(pane_height(ctx, name), false, is_pinned(name))]
         } else {
             order
                 .iter()
                 .zip(&folded)
-                .map(|(n, f)| (pane_height(ctx, n), *f))
+                .map(|(n, f)| (pane_height(ctx, n), *f, is_pinned(n)))
                 .collect()
         };
+        let pin_want = order
+            .iter()
+            .find(|n| is_pinned(n))
+            .and_then(|n| wanted(ctx, n))
+            .map_or(0.0, |w| w.y + FORM_CHROME);
+        let needs: Vec<f32> = if order.is_empty() {
+            vec![0.0]
+        } else {
+            order.iter().map(|n| clipped_need(ctx, n)).collect()
+        };
+        let (items, auto) = pin_rule(slot_area.height(), &raw, pin_want, &needs);
+        if auto.get(at).copied().unwrap_or(false) {
+            is_fold = true;
+            auto_folded = true;
+        }
         let (rects, over) = stack_layout(slot_area.height(), &items);
         overflow = over;
         let scroll = stack_scroll(ctx, slot).clamp(0.0, over);
@@ -886,6 +1282,9 @@ pub(super) fn show_docked<R>(
         .order(egui::Order::Background)
         .fixed_pos(sub.min)
         .constrain(false)
+        // The area covers the slot's edge; a click sense there would beat the slot's resize
+        // handle underneath it for every drag, so the area only hovers.
+        .sense(egui::Sense::hover())
         .show(ctx, |ui| {
             ui.scope_builder(egui::UiBuilder::new().max_rect(sub), |ui| {
                 ui.set_clip_rect(clip);
@@ -921,6 +1320,7 @@ pub(super) fn show_docked<R>(
                         .frame(false),
                     )
                     .on_hover_text(if is_fold { "Unfold" } else { "Fold up" });
+                let fold = fold.named(if is_fold { "Unfold" } else { "Fold up" });
                 fold_clicked = fold.clicked();
                 let help = super::window_help::text(ctx, name);
                 let title_x = if let Some(help) = &help {
@@ -941,12 +1341,29 @@ pub(super) fn show_docked<R>(
                 let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
-                ui.painter().text(
-                    header.left_center() + egui::vec2(title_x, 0.0),
-                    egui::Align2::LEFT_CENTER,
-                    shown,
-                    title_font,
-                    pal.text_strong,
+                // A label, not painted text: the title is in the widget tree (screen
+                // readers, QA `expect`), as it is on a floating panel.
+                ui.scope_builder(
+                    egui::UiBuilder::new()
+                        .max_rect(egui::Rect::from_min_size(
+                            header.min + egui::vec2(title_x, 0.0),
+                            egui::vec2(title_room, HEADER),
+                        ))
+                        .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                    |ui| {
+                        // A click on the title folds or unfolds the pane like the
+                        // arrow at its left (people click the name).
+                        let title = ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(shown)
+                                    .font(title_font)
+                                    .color(pal.text_strong),
+                            )
+                            .selectable(false)
+                            .sense(egui::Sense::click()),
+                        );
+                        fold_clicked |= title.clicked();
+                    },
                 );
                 ui.scope_builder(
                     egui::UiBuilder::new()
@@ -961,6 +1378,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text("Close")
+                                .named("Close pane")
                                 .clicked()
                         {
                             closed = true;
@@ -972,6 +1390,7 @@ pub(super) fn show_docked<R>(
                                     .min_size(egui::vec2(BUTTON, BUTTON)),
                             )
                             .on_hover_text(float_tip)
+                            .named(float_tip)
                             .clicked()
                         {
                             ask = Some(Ask::Float);
@@ -984,6 +1403,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text(to.tip())
+                                .named(to.tip())
                                 .clicked()
                             {
                                 ask = Some(Ask::Move(to));
@@ -1029,6 +1449,7 @@ pub(super) fn show_docked<R>(
                     })
                     .inner;
                 if let Some(used) = used {
+                    ctx.data_mut(|d| d.insert_temp(scrolls_id(name), scrolls));
                     remember_want(ctx, name, slot, used, slot_area.width());
                 }
                 if slot == Slot::Bottom {
@@ -1038,6 +1459,7 @@ pub(super) fn show_docked<R>(
                 } else if !is_fold {
                     resize_handle(ui, id, ctx, name, sub);
                 }
+                edge_grip(ui, id, slot, sub, slot_area);
                 // The wheel over a header scrolls a stack taller than its slot.
                 if overflow > 0.0 && ui.rect_contains_pointer(header.intersect(slot_area)) {
                     let dy = ctx.input(|i| i.smooth_scroll_delta.y);
@@ -1053,7 +1475,18 @@ pub(super) fn show_docked<R>(
             .inner
         });
     if fold_clicked {
-        set_folded(ctx, name, !is_fold);
+        if auto_folded {
+            // Folded by the pinned-pane rule: open this one and fold the other
+            // unpinned panes of the stack, so it has the room it asked for.
+            for other in pane(ctx, slot, name).1.iter().filter(|n| *n != name) {
+                if !is_pinned(other) {
+                    set_folded(ctx, other, true);
+                }
+            }
+            set_folded(ctx, name, false);
+        } else {
+            set_folded(ctx, name, !is_fold);
+        }
     }
     match ask {
         Some(Ask::Float) => set(ctx, name, None),
@@ -1064,6 +1497,7 @@ pub(super) fn show_docked<R>(
         ctx.data_mut(|d| d.insert_temp(id.with("closed"), true));
     }
     // The pane fills its share of the slot whatever its content used.
+    ctx.data_mut(|d| d.insert_temp(pane_rect_id(name), sub));
     out.response.rect = sub;
     Some(egui::InnerResponse::new(out.inner, out.response))
 }
@@ -1105,8 +1539,6 @@ pub(super) fn title_buttons(
     let layer = egui::LayerId::new(order, id);
     let pal = crate::theme::ui_palette();
     let painter = ctx.layer_painter(layer);
-    let pointer = ctx.input(|i| i.pointer.hover_pos());
-    let clicked = ctx.input(|i| i.pointer.primary_clicked());
     let right = title.rect.right() - 4.0;
     let mut chosen = None;
     if let Some(help) = super::window_help::text(ctx, name) {
@@ -1124,21 +1556,29 @@ pub(super) fn title_buttons(
             ),
             egui::vec2(BUTTON, BUTTON),
         );
-        let hovered = pointer.is_some_and(|p| rect.contains(p))
-            && pointer.and_then(|p| ctx.layer_id_at(p)) == Some(layer);
+        // A real widget on the window's layer (not hand hit-testing), so it
+        // has an accessible name the QA harness and screen readers can use.
+        let ui = egui::Ui::new(
+            ctx.clone(),
+            id.with(("dock_ui", slot.code())),
+            egui::UiBuilder::new().layer_id(layer).max_rect(rect),
+        );
+        let response = ui
+            .interact(
+                rect,
+                id.with(("dock_button", slot.code())),
+                egui::Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(slot.tip());
+        response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, slot.tip()));
+        let hovered = response.hovered();
         if hovered {
             painter.rect_filled(rect, 4.0, pal.hover);
-            ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-            egui::Tooltip::always_open(
-                ctx.clone(),
-                layer,
-                id.with(("dock_button", slot.code())),
-                egui::PopupAnchor::Pointer,
-            )
-            .show(|ui| ui.label(slot.tip()));
-            if clicked {
-                chosen = Some(slot);
-            }
+        }
+        if response.clicked() {
+            chosen = Some(slot);
         }
         painter.text(
             rect.center(),
@@ -1380,11 +1820,12 @@ mod tests {
             pane.left() < 1.0 && (pane.width() - SIDE_DEFAULT).abs() < 2.0,
             "{pane:?}"
         );
-        // Top-anchored at its default height: the rest of the strip stays empty.
+        // Top-anchored, and the only pane fills the strip to its end.
         assert!(pane.top() < 1.0, "{pane:?}");
         assert!(
-            (pane.height() - PANE_DEFAULT_HEIGHT).abs() < 2.0,
-            "{pane:?}"
+            (pane.bottom() - out.canvas.bottom()).abs() < 2.0,
+            "{pane:?} {:?}",
+            out.canvas
         );
     }
 
@@ -1444,7 +1885,7 @@ mod tests {
         assert!((pane.width() - SIDE_DEFAULT).abs() < 2.0, "{pane:?}");
         assert!(pane.top() < 1.0, "{pane:?}");
         assert!(
-            (pane.height() - PANE_DEFAULT_HEIGHT).abs() < 2.0,
+            (pane.bottom() - out.canvas.bottom()).abs() < 2.0,
             "{pane:?}"
         );
         set(&h.ctx, "dock_test_a", None);
@@ -1629,6 +2070,41 @@ mod tests {
         assert!((back - SIDE_DEFAULT).abs() < 2.0, "{back}");
     }
 
+    /// A right pane whose body is taller (and maybe wider) than the pane: the left edge still drags.
+    fn edge_drag_with_body(body: egui::Vec2, grow: bool) -> (f32, f32) {
+        let mut h = Harness::new();
+        h.body = Some(body);
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Right));
+        let out = h.settle(ONE);
+        let before = out.canvas.right();
+        let edge = egui::pos2(before + 1.0, 300.0);
+        let to = if grow { -80.0 } else { 80.0 };
+        h.drag(ONE, edge, edge + egui::vec2(to, 0.0));
+        (before, h.settle(ONE).canvas.right())
+    }
+
+    #[test]
+    fn the_right_edge_drags_whatever_the_body_holds() {
+        for body in [
+            egui::vec2(100.0, 40.0),
+            egui::vec2(100.0, 3000.0),
+            egui::vec2(260.0, 3000.0),
+            egui::vec2(900.0, 3000.0),
+        ] {
+            let (before, narrow) = edge_drag_with_body(body, false);
+            assert!(
+                narrow > before + 40.0,
+                "{body:?} narrower: {before} -> {narrow}"
+            );
+            // A strip already at its widest (the wide body asked for it) cannot grow.
+            let (before, wide) = edge_drag_with_body(body, true);
+            if before > SCREEN.x - SIDE_MAX + 1.0 {
+                assert!(wide < before - 40.0, "{body:?} wider: {before} -> {wide}");
+            }
+        }
+    }
+
     /// Two panes stacked in the right slot and the point on the divider.
     fn stacked(h: &mut Harness) -> (Out, egui::Pos2) {
         h.settle(TWO);
@@ -1653,7 +2129,12 @@ mod tests {
             "{a0:?} {a1:?}"
         );
         assert!((b1.top() - b0.top() - 80.0).abs() < 3.0, "{b0:?} {b1:?}");
-        assert!((b1.height() - b0.height()).abs() < 3.0, "{b0:?} {b1:?}");
+        // The last pane fills the rest of the slot, so it gives the room up.
+        assert!(
+            (b1.height() - (b0.height() - 80.0)).abs() < 3.0,
+            "{b0:?} {b1:?}"
+        );
+        assert!((b1.bottom() - b0.bottom()).abs() < 3.0, "{b0:?} {b1:?}");
     }
 
     #[test]
@@ -1777,6 +2258,97 @@ mod tests {
     }
 
     #[test]
+    fn a_pinned_pane_keeps_its_minimum_and_the_others_fold_first() {
+        // 1366x768: a slot of about 600. Inspector, Heat and Defects ask for a lot.
+        let big = (PANE_MAX_HEIGHT, false, false);
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        for total in [560.0_f32, 600.0, 900.0] {
+            for raw in [
+                vec![big, pin],
+                vec![big, big, pin],
+                vec![big, big, big, pin],
+                vec![pin, big, big, big],
+            ] {
+                let (items, auto) = pin_rule(total, &raw, 0.0, &[]);
+                let (rects, over) = stack_layout(total, &items);
+                let at = raw.iter().position(|r| r.2).unwrap();
+                assert!(
+                    rects[at].1 >= PINNED_MIN.min(total * PINNED_SHARE) - 0.5,
+                    "total {total} {raw:?}: pinned got {:?}",
+                    rects[at]
+                );
+                assert_eq!(over, 0.0, "total {total} {raw:?} scrolls");
+                assert!(!auto[at]);
+            }
+        }
+        // Nothing pinned: the rule changes nothing.
+        let (items, auto) = pin_rule(
+            600.0,
+            &[(340.0, false, false), (340.0, true, false)],
+            0.0,
+            &[],
+        );
+        assert_eq!(items, vec![(340.0, false), (340.0, true)]);
+        assert!(auto.iter().all(|a| !a));
+    }
+
+    #[test]
+    fn a_pinned_pane_also_keeps_the_height_its_content_needs() {
+        // 1366x768: slot about 640. The card needs 420; Bench output beside it must not cut it.
+        let big = (PANE_MAX_HEIGHT, false, false);
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let (items, _) = pin_rule(640.0, &[pin, big], 420.0, &[]);
+        let (rects, over) = stack_layout(640.0, &items);
+        assert!(rects[0].1 >= 420.0 - 0.5, "card got {:?}", rects[0]);
+        assert_eq!(over, 0.0);
+        // Content taller than three quarters of the slot is capped there.
+        let (items, _) = pin_rule(640.0, &[pin, big], 900.0, &[]);
+        let (rects, _) = stack_layout(640.0, &items);
+        assert!(
+            (rects[0].1 - 640.0 * PINNED_WANT_SHARE).abs() <= 1.0,
+            "card got {:?}",
+            rects[0]
+        );
+        // And the pane beside it keeps a usable height.
+        assert!(rects[1].1 >= PANE_MIN_HEIGHT.min(640.0 * (1.0 - PINNED_WANT_SHARE)) - 1.0);
+    }
+
+    #[test]
+    fn a_pinned_pane_yields_to_the_content_of_the_panes_beside_it() {
+        // 1366x768: slot about 640. The card wants 480; Live needs 330 (its Why? answer is open).
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let live = (330.0, false, false);
+        let (items, _) = pin_rule(640.0, &[pin, live], 480.0, &[0.0, 330.0]);
+        let (rects, over) = stack_layout(640.0, &items);
+        assert_eq!(over, 0.0);
+        assert!(rects[1].1 >= 330.0 - 1.0, "live got {:?}", rects[1]);
+        assert!(rects[0].1 >= PINNED_MIN - 1.0, "card got {:?}", rects[0]);
+        // Nothing beside it needs much: the card keeps what its content wants.
+        let (items, _) = pin_rule(640.0, &[pin, live], 480.0, &[0.0, 100.0]);
+        let (rects, _) = stack_layout(640.0, &items);
+        assert!(rects[0].1 >= 480.0 - 1.0, "card got {:?}", rects[0]);
+    }
+
+    #[test]
+    fn a_pane_that_states_a_need_keeps_it_beside_tall_panes() {
+        // 1366x768: Live needs 330; the Controller card and a popped panel ask for the whole slot.
+        let big = (PANE_MAX_HEIGHT, false, false);
+        let live = (330.0, false, false);
+        let (items, auto) = pin_rule(640.0, &[live, big, big], 0.0, &[330.0, 0.0, 0.0]);
+        assert!(auto.iter().all(|a| !a));
+        let (rects, over) = stack_layout(640.0, &items);
+        assert_eq!(over, 0.0, "{rects:?}");
+        assert!(rects[0].1 >= 330.0 - 1.0, "live got {:?}", rects[0]);
+        assert!(rects[1].1 >= PANE_MIN_HEIGHT - 1.0 && rects[2].1 >= PANE_MIN_HEIGHT - 1.0);
+        // No stated need anywhere: nothing changes.
+        let (items, _) = pin_rule(640.0, &[big, big], 0.0, &[0.0, 0.0]);
+        assert_eq!(
+            items,
+            vec![(PANE_MAX_HEIGHT, false), (PANE_MAX_HEIGHT, false)]
+        );
+    }
+
+    #[test]
     fn a_stack_taller_than_its_slot_shrinks_then_scrolls() {
         let (rects, over) = stack_layout(700.0, &[(340.0, false), (340.0, false)]);
         assert_eq!(over, 0.0);
@@ -1792,7 +2364,11 @@ mod tests {
         // Folded panes keep to their header.
         let (rects, _) = stack_layout(700.0, &[(340.0, true), (340.0, false), (340.0, true)]);
         assert!((rects[1].0 - (HEADER + 1.0)).abs() < 0.01);
-        assert!((rects[2].0 - (HEADER + 1.0 + 340.0)).abs() < 0.01);
+        // The open pane takes what the slot has left; the folded one sits under it.
+        assert!(
+            (rects[2].0 - (700.0 - (HEADER + 1.0))).abs() < 0.01,
+            "{rects:?}"
+        );
     }
 
     #[test]

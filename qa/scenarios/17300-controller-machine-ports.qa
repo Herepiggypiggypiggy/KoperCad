@@ -15,28 +15,47 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-drag 1000 82 480 82
-wait 10
 click_text "Controller…"
 wait 20
 expect "Controller: radio-1/HOIST_UP_SLOW"
-shot before-main
-# Main on, then hold up step 2: the machine port lifts the hook with no drawn circuit.
-click 395 387
+# The Live card is folded and the Controller scrolled to its Keyboard switch (Hoist run folded meanwhile), then the Hoist run card is opened again.
+click 861 72
 wait 10
-mouse_down 426 554
+click 861 100
+wait 20
+move 1061 500
+scroll 1061 500 -400
+wait 10
+click_text "Keyboard"
+wait 10
+click 861 72
+wait 20
+wait 1
+wait 10
+shot before-main
+# Main on (Space), then hold up step 1 (fine winding): the hook rises slowly.
+key space
+wait 10
+key_down up
 wait 120
 expect "brake open"
-shot hook-rising
-mouse_up 426 554
+shot fine-rising
+key_up up
+wait 10
+# Hold up step 2 (coarse winding): faster.
+key_down shift+up
+wait 120
+expect "brake open"
+shot coarse-rising
+key_up shift+up
 wait 120
 expect "0 rpm"
-# E-stop with the rocker held: the permit port stops the hoist.
-mouse_down 426 554
+# E-stop with the rocker held again: every output drops, the motor stops, the brake closes.
+key_down shift+up
 wait 60
-click 396 338
+key x
 wait 60
 expect "brake closed"
 shot e-stop
-mouse_up 426 554
+key_up shift+up
 check_layout

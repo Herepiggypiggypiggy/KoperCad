@@ -107,6 +107,10 @@ pub enum Verdict {
     Cut(Route),
     /// Dead, and no supply reaches it even with every pole closed.
     Isolated,
+    /// Dead: the supply it would get comes from a PLC output channel that is
+    /// off (no running program drives it, nothing forces it). The route is
+    /// the way from that output; its open poles, if any, stop it too.
+    OutputOff(Route, SymbolId),
 }
 
 /// What one net carries and why.
@@ -157,7 +161,7 @@ impl Explanation {
     /// The route, if the answer has one.
     pub fn route(&self) -> Option<&Route> {
         match &self.verdict {
-            Verdict::Carries(r) | Verdict::Cut(r) => Some(r),
+            Verdict::Carries(r) | Verdict::Cut(r) | Verdict::OutputOff(r, _) => Some(r),
             _ => None,
         }
     }
@@ -208,6 +212,21 @@ impl Explanation {
             Verdict::Isolated => vec![Line::plain(
                 "It is dead: no supply reaches it through contacts. Check the wiring, or a device that is not a contact (a transformer winding) may feed it.",
             )],
+            Verdict::OutputOff(route, output) => {
+                let mut out = vec![Line::about(
+                    format!(
+                        "It is dead. {} would come from PLC output {}, which is off. A running program or a force switches it on.",
+                        pot(route.potential),
+                        name(*output)
+                    ),
+                    *output,
+                )];
+                for step in route.breaks() {
+                    let text = open_text(step.why, &name(step.pole.symbol), name);
+                    out.push(Line::about(text, step.pole.symbol));
+                }
+                out
+            }
             Verdict::Cut(route) => {
                 let breaks: Vec<&Step> = route.breaks().collect();
                 let mut out = vec![Line::plain(format!(
@@ -296,11 +315,31 @@ pub fn explain_net(
             |q| Some(q) != avoid,
             true,
         ) {
-            Some(route) => Verdict::Cut(route),
+            Some(route) => match off_output(project, netlist, route.source) {
+                Some(output) => Verdict::OutputOff(route, output),
+                None => Verdict::Cut(route),
+            },
             None => Verdict::Isolated,
         },
     };
     Explanation { net, verdict }
+}
+
+/// The PLC output channel that defines the potential of `net`, when the net
+/// is defined only by output channels (their feed is live only while on).
+fn off_output(project: &Project, netlist: &Netlist, net: NetId) -> Option<SymbolId> {
+    let sources = &netlist.net(net).sources;
+    let mut output = None;
+    for s in sources {
+        let novo_core::AnyId::Symbol(id) = s.by else {
+            return None;
+        };
+        if !project.symbol(id).is_some_and(crate::is_plc_output) {
+            return None;
+        }
+        output.get_or_insert(id);
+    }
+    output
 }
 
 /// Explains what the net of `end` carries; `None` for an endpoint in no net.
@@ -364,6 +403,10 @@ fn route_to(
     let mut heap = BinaryHeap::new();
     let mut origin: HashMap<usize, PotentialId> = HashMap::new();
     for (i, net) in netlist.nets().iter().enumerate() {
+        // A supply that is dead right now (an output that is off) explains nothing live.
+        if !through_open && matches!(settled.solution.net(net.id), Live::Dead) {
+            continue;
+        }
         if let Some(&p) = net.defined.iter().find(|&&p| wanted(p)) {
             best.insert(i, (0, 0));
             origin.insert(i, p);

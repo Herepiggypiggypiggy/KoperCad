@@ -61,6 +61,9 @@ struct PartDrag {
 }
 
 /// Rows shown in the insert search.
+/// How long a press on a node must rest before a drag moves the node instead of drawing a wire.
+const NODE_HOLD_SECS: f64 = 0.35;
+
 const SEARCH_ROWS: usize = 14;
 /// Room the part search keeps below its field, so it opens upward from
 /// the bottom of the window instead of showing two rows.
@@ -203,6 +206,11 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// The last click that landed on a text label: when (egui time) and where.
+    /// A card that opens between the two clicks of a double click (the
+    /// Inspector docking on the first) can take the second press from the
+    /// canvas, so egui never reports the pair; this makes the pair count anyway.
+    text_click: Option<(f64, egui::Pos2)>,
     /// The Corners/Lines switch on the wire guide, as drawn last frame, and
     /// whether a press began on it.
     guide_pill: Option<egui::Rect>,
@@ -372,6 +380,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            text_click: None,
             guide_pill: None,
             guide_pill_down: false,
             drag_move: false,
@@ -964,7 +973,19 @@ impl SchematicView {
                 .viewport
                 .screen_to_world(Vec2::new(local.x, local.y));
             self.editor.hover(document, page, point(w), tolerance);
-            if self.editor.begin_drag()
+            // A drag from a node starts a wire there; a node that is already selected,
+            // Alt held, or a press held still for a moment before the drag moves it instead.
+            let held = ui.input(|i| {
+                i.pointer
+                    .press_start_time()
+                    .is_some_and(|t| i.time - t >= NODE_HOLD_SECS)
+            });
+            let node_ok = self.editor.node_hovered().is_some_and(|j| {
+                !held
+                    && !ui.input(|i| i.modifiers.alt)
+                    && !self.selection().contains(&AnyId::Junction(j))
+            });
+            if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor
                     .begin_open_end(document, page, point(w), tolerance, true)
@@ -1157,6 +1178,11 @@ impl SchematicView {
                 .is_some_and(|(hit, scene)| {
                     hit.label.is_some() && scene.label_hit(document.project(), hit).is_some()
                 });
+        // Shift or Ctrl with the select tool is "add to the selection" (or
+        // toggle): it never starts a wire on a pin under the pointer, such as
+        // the end of a wire running through a symbol.
+        let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
@@ -1167,6 +1193,17 @@ impl SchematicView {
         {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
+        } else if !self.swallow
+            && !self.popup_open()
+            && matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && response.double_clicked_by(egui::PointerButton::Primary)
+            && out.cursor_raw.is_some_and(|w| {
+                self.editor.hover(document, page, point(w), tolerance);
+                self.editor.begin_wire_at_node()
+            })
+        {
+            // A double click on a node starts a wire from it.
+            self.canvas.selection.clear();
         } else if !self.swallow
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)
@@ -1185,6 +1222,7 @@ impl SchematicView {
             && !self.swallow
             && !on_flag
             && !on_text
+            && !selecting_more
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);
@@ -1270,7 +1308,33 @@ impl SchematicView {
 
         // Double click on text renames it: a device tag in place, a wire
         // number in place. Other text and bare devices fall through.
-        if response.double_clicked_by(egui::PointerButton::Primary)
+        let release = ctx.input(|i| {
+            i.events.iter().find_map(|e| match e {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } => Some(*pos),
+                _ => None,
+            })
+        });
+        let now = ctx.input(|i| i.time);
+        let mut double = response.double_clicked_by(egui::PointerButton::Primary);
+        if double {
+            self.text_click = None;
+        } else if response.clicked_by(egui::PointerButton::Primary) {
+            self.text_click = on_text.then(|| (now, release.unwrap_or(rect.center())));
+        } else if let (Some((at, pos)), Some(up)) = (self.text_click, release)
+            && response.hovered()
+            && now - at < 0.6
+            && pos.distance(up) < 6.0
+        {
+            // The second press of the pair never reached the canvas.
+            double = true;
+            self.text_click = None;
+        }
+        if double
             && !followed
             && !self.editor.tool_active()
             && !self.popup_open()
@@ -1279,9 +1343,11 @@ impl SchematicView {
         {
             let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
             let start = match (label.kind, label.owner) {
-                (LabelKind::DeviceTag, owner) => device_of(document.project(), owner)
-                    .and_then(|d| document.project().device(d))
-                    .map(|d| (RenameTarget::Device(d.id), d.tag.to_string())),
+                (LabelKind::DeviceTag | LabelKind::StripTag, owner) => {
+                    device_of(document.project(), owner)
+                        .and_then(|d| document.project().device(d))
+                        .map(|d| (RenameTarget::Device(d.id), d.tag.to_string()))
+                }
                 (
                     LabelKind::TerminalName | LabelKind::InterruptionName | LabelKind::Potential,
                     AnyId::Symbol(s),

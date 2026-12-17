@@ -424,6 +424,22 @@ pub fn target_at(project: &Project, page: PageId, p: Point, tolerance: f64) -> O
             );
         }
     }
+    // An open end is a place to connect too: a click near one lands on its exact point, and
+    // not on the wire a little inside it (which left a stub of the wire past a junction).
+    for &wid in &contents.wires {
+        let Some(wire) = project.wire(wid) else {
+            continue;
+        };
+        for end in [wire.from, wire.to] {
+            if let Endpoint::Free { at } = end {
+                offer(
+                    &mut best,
+                    at.distance(p),
+                    Target::Endpoint(Endpoint::Free { at }, at),
+                );
+            }
+        }
+    }
     let found_endpoint = best.is_some();
     for &wid in &contents.wires {
         let Some(pts) = wire_points(project, wid) else {
@@ -432,8 +448,18 @@ pub fn target_at(project: &Project, page: PageId, p: Point, tolerance: f64) -> O
         if found_endpoint {
             break;
         }
+        // A corner of a wire is a node too: near one, the junction goes exactly on the
+        // corner, not on the grid line next to it along one of its two runs.
+        let last = pts.len() - 1;
+        for &c in &pts[1..last] {
+            let d = c.distance(p);
+            // Weighted so a corner beats the run it sits on while the pointer is near it.
+            if d <= tolerance {
+                offer(&mut best, d * 0.3, Target::Wire(wid, c));
+            }
+        }
         if let Some((_, q, d)) = locate_on_polyline(&pts, p) {
-            let at_end = q.approx_eq(pts[0], EPS) || q.approx_eq(pts[pts.len() - 1], EPS);
+            let at_end = q.approx_eq(pts[0], EPS) || q.approx_eq(pts[last], EPS);
             if !at_end {
                 offer(&mut best, d, Target::Wire(wid, q));
             }
@@ -456,6 +482,10 @@ pub fn snap_along_wire(project: &Project, wire: WireId, q: Point, grid: f64) -> 
         return q;
     };
     if grid <= 0.0 {
+        return q;
+    }
+    // A corner stays where it is: a junction there is a real node of the wire.
+    if pts[1..pts.len() - 1].iter().any(|c| c.approx_eq(q, EPS)) {
         return q;
     }
     let (a, b) = (pts[seg], pts[seg + 1]);

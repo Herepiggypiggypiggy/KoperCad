@@ -1,0 +1,428 @@
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s17"
+potential = "L1"
+at = [40.0, 10.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s18"
+potential = "L2"
+at = [48.0, 10.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s19"
+potential = "L3"
+at = [56.0, 10.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s20"
+potential = "PE"
+at = [72.0, 10.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s21"
+symbol = "iec/protection/fuse_3p"
+at = [40.0, 40.0]
+tag = "=A1+CAB-F1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s22"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 72.0]
+tag = "=A1+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s23"
+symbol = "iec/protection/overload_relay"
+at = [40.0, 104.0]
+tag = "=A1+CAB-F2"
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s25"
+strip = "=A1+CAB-X1"
+name = "1"
+symbol = "terminal"
+at = [40.0, 136.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s27"
+strip = "=A1+CAB-X1"
+name = "2"
+symbol = "terminal"
+at = [48.0, 136.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s29"
+strip = "=A1+CAB-X1"
+name = "3"
+symbol = "terminal"
+at = [56.0, 136.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s31"
+strip = "=A1+CAB-X1"
+name = "PE"
+symbol = "terminal_pe"
+at = [72.0, 136.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s32"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 180.0]
+tag = "=A1+FLD-M1"
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s35"
+strip = "=A1+CAB-X0"
+name = "L1"
+symbol = "terminal"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s37"
+strip = "=A1+CAB-X0"
+name = "L2"
+symbol = "terminal"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s39"
+strip = "=A1+CAB-X0"
+name = "L3"
+symbol = "terminal"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s41"
+strip = "=A1+CAB-X0"
+name = "PE"
+symbol = "terminal_pe"
+at = [72.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s65"
+potential = "L"
+at = [40.0, 10.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s66"
+symbol = "iec/protection/mcb_1p"
+at = [40.0, 40.0]
+tag = "=A1+CAB-F3"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s67"
+symbol = "iec/operators/pushbutton_nc"
+at = [40.0, 72.0]
+tag = "=A1+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s68"
+symbol = "iec/operators/pushbutton_no"
+at = [40.0, 104.0]
+tag = "=A1+CAB-S1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s69"
+symbol = "iec/contacts/no"
+at = [56.0, 104.0]
+tag = "=A1+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s70"
+symbol = "iec/contacts/thermal_nc"
+at = [40.0, 136.0]
+tag = "=A1+CAB-F2"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s71"
+symbol = "iec/coils/relay"
+at = [40.0, 168.0]
+tag = "=A1+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s72"
+potential = "N"
+at = [40.0, 204.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s74"
+strip = "=A1+CAB-X0"
+name = "L"
+symbol = "terminal"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s76"
+strip = "=A1+CAB-X0"
+name = "N"
+symbol = "terminal_n"
+at = [40.0, 188.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "j80"
+at = [40.0, 96.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "j84"
+at = [40.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s104"
+potential = "L1"
+at = [40.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s105"
+potential = "L2"
+at = [48.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s106"
+potential = "L3"
+at = [56.0, 20.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s108"
+symbol = "iec/drives/frequency_converter"
+at = [40.0, 40.0]
+tag = "=A1+CAB-U1"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s117"
+strip = "=A1+CAB-X2"
+name = "1"
+symbol = "terminal"
+at = [40.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s119"
+strip = "=A1+CAB-X2"
+name = "2"
+symbol = "terminal"
+at = [48.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s121"
+strip = "=A1+CAB-X2"
+name = "3"
+symbol = "terminal"
+at = [56.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s123"
+strip = "=A1+CAB-X2"
+name = "PE"
+symbol = "terminal_pe"
+at = [64.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s130"
+symbol = "iec/supplies/power_supply_dc"
+at = [140.0, 40.0]
+tag = "=A1+CAB-G1"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s134"
+symbol = "iec/plc/cpu"
+at = [200.0, 40.0]
+tag = "=A1+CAB-A1"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s138"
+symbol = "iec/plc/analog_input"
+at = [200.0, 130.0]
+tag = "=A1+CAB-A2"
+channel = "AI 0"
+signal = "Process pressure"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s141"
+strip = "=A1+CAB-X3"
+name = "2"
+symbol = "terminal"
+at = [128.0, 100.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s500"
+potential = "L"
+at = [140.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s501"
+potential = "N"
+at = [148.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s502"
+potential = "PE"
+at = [156.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s503"
+potential = "PE"
+at = [64.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s504"
+potential = "PE"
+at = [216.0, 20.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s140"
+symbol = "iec/plc/remote_io"
+at = [260.0, 40.0]
+tag = "=A1+CAB-A3"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s142"
+symbol = "iec/network/port_rs485"
+at = [200.0, 100.0]
+tag = "=A1+FLD-A4"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s505"
+potential = "=A1+CAB-G1:L+"
+at = [260.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s506"
+potential = "=A1+CAB-G1:L-"
+at = [268.0, 20.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s507"
+potential = "PE"
+at = [276.0, 20.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s143"
+strip = "=A1+CAB-X3"
+name = "1"
+symbol = "terminal"
+at = [120.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s150"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 180.0]
+tag = "=A1+FLD-M2"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s152"
+symbol = "iec/sensors/transmitter"
+at = [120.0, 170.0]
+tag = "=A1+FLD-B1"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s508"
+potential = "=A1+CAB-G1:L+"
+at = [120.0, 80.0]

@@ -12,11 +12,11 @@ wait 40
 expect "Claude is off"
 shot ask-claude-docked
 check_layout
-click 1063 72
+click_text "Fold up"
 wait 30
 expect_not "Claude is off"
 shot ask-claude-folded
-click 1063 72
+click_text Unfold
 wait 30
 expect "Claude is off"
 shot ask-claude-unfolded

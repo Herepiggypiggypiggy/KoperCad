@@ -198,9 +198,8 @@ impl SchematicView {
                         if menu_row(ui, &self.shortcuts, "Rename", "edit.rename") {
                             chosen = Some(MenuChoice::RenameLabel);
                         }
-                        if kit_row(ui, "Number automatically", Some("L1, L2, L3 ... from left to right"))
-                        {
-                            chosen = Some(MenuChoice::Command("interruption.renumber"));
+                        if menu_row(ui, &self.shortcuts, "Number feeds", "feeds.number") {
+                            chosen = Some(MenuChoice::Command("feeds.number"));
                         }
                         ui.separator();
                     }

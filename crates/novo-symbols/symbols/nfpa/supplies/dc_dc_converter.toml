@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/supplies/dc_dc_converter"
 name = "DC/DC converter"
-description = "DC/DC converter, for example 24 V to 12 V or an isolated supply."
+description = "DC/DC converter, for example 24 V to 12 V or an isolated supply. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "supplies"
 function = "converter.dc_dc"

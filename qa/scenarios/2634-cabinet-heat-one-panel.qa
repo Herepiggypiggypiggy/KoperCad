@@ -1,0 +1,15 @@
+@title Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet
+@area Heat
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Guard for step 2 of the heat panel: in the Cabinet, Heat opens the same panel as in 3D (Setup, Run, Result, Display) over the plate, not a second toolbar row, and stays in the Cabinet (the rail's Vents and fans no longer jumps to 3D, a unit test covers that). On main the Cabinet draws a Heat strip row and has no "Settings for the next run" section.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot plate
+key shift+h
+wait 40
+shot panel
+expect "Settings for the next run"
+check_layout

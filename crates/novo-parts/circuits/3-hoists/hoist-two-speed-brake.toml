@@ -8,7 +8,7 @@ tags = ["hoist", "crane", "two-speed", "pole-change", "brake", "rectifier", "lim
 notes = """Step 1 (slow) closes S1 or S3, step 2 (fast) closes S2 or S4 as well. Step 2 also opens the break contacts of S2 and S4 in the slow rung, so K3 drops before K4 pulls in; K3 and K4 lock each other, K1 and K2 lock each other. \
 The brake is released through V1 while a direction contactor feeds the motor, and falls when it drops; switch the DC side as well for a quicker brake. \
 B2 and B3 are the end limits, B4 takes the hoist off fast speed before the upper end. \
-You connect: L1 L2 L3 above Q1, PE above the PE terminal, the control supply above F1 and its return (0 V) above the N terminal."""
+You connect: L1 L2 L3 above Q1, PE, the control supply above F1 and 0 V above the N terminal."""
 
 parameter = [
   { name = "power_fast", default = 5.5, description = "Motor power at fast speed in kW" },

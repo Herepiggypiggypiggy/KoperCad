@@ -1,0 +1,129 @@
+# ALU-318 Hazardous areas, lesson 2 (draft). Waits on the app: Inspector rows `zone` and a part field `ex_marking`
+# (SPEC.md A1, A2). The `field` checks below already work on the property; the anchors do not exist yet.
+# Norm-free: it only records a zone and a marking text and reads the program's own check message.
+format = 1
+id = "alu-318-device-zone"
+version = 1
+status = "draft"
+title = "Hazardous areas: zone and marking on the devices"
+title_nl = "Explosiegevaarlijke gebieden: zone en markering op de apparaten"
+summary = "Say which devices of the pump station stand in the zone, then see the program ask for the marking text of each part."
+summary_nl = "Geef aan welke apparaten van het pompstation in de zone staan en zie hoe het programma om de markeringstekst van elk onderdeel vraagt."
+track = "outputs"
+paths = [{ id = "alu-318", order = 20 }]
+order = 3181
+level = "advanced"
+minutes = 8
+topics = ["hazardous areas", "zone", "marking", "inspector"]
+needs = ["alu-318-site-zone"]
+next = []
+project = "@example:pump-station"
+page = "Pump drives"
+show_problems = true
+
+[[step]]
+id = "where"
+title = "Zones belong to places"
+title_nl = "Zones horen bij plaatsen"
+text = """
+The site zone is one number for the plant. Each device needs its own: the zone of the place it stands in.
+In this project the field devices (+FLD) hang in the wet well and the cabinet (+CAB) stands in a kiosk outside it. Zone follows place, so the field devices get zone 1 and the cabinet devices get none.
+"""
+text_nl = """
+De zone van de installatie is een getal voor de hele installatie. Elk apparaat heeft zijn eigen zone nodig: die van de plek waar het staat.
+In dit project hangen de veldapparaten (+FLD) in de natte put en staat de kast (+CAB) in een huisje erbuiten. De zone volgt de plek: de veldapparaten krijgen zone 1 en de kastapparaten geen.
+"""
+
+[[step]]
+id = "select-motor"
+title = "Select pump motor -M1"
+title_nl = "Selecteer pompmotor -M1"
+text = "The Inspector opens on the right with the facts of the device."
+text_nl = "De Inspector opent rechts met de gegevens van het apparaat."
+how = [
+  "Click the motor -M1 on the drawing.",
+]
+how_nl = [
+  "Klik op de motor -M1 in de tekening.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "zone-m1"
+title = "Put -M1 in zone 1"
+title_nl = "Zet -M1 in zone 1"
+text = "The row sits in the Inspector next to the other plant facts of the device, such as its network and its distance from the supply."
+text_nl = "De rij staat in de Inspector bij de andere installatiegegevens van het apparaat, zoals zijn netwerk en afstand tot de voeding."
+how = [
+  "In the Inspector, set the zone row to 1 and press Enter.",
+]
+how_nl = [
+  "Zet in de Inspector the zone row op 1 en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "zone", equals = "1" } }
+manual = "Needs the Inspector row zone (GAP A1, SPEC.md); until then the lesson stays a draft"
+
+[[step]]
+id = "zone-b2"
+title = "Do the same for the float switch -B2"
+title_nl = "Doe hetzelfde voor de vlotterschakelaar -B2"
+text = "The float switch hangs in the same wet well. Page 3 shows it. Select it and set its zone."
+text_nl = "De vlotterschakelaar hangt in dezelfde natte put. Pagina 3 toont hem. Selecteer hem en zet zijn zone."
+how = [
+  "Press {key:nav.next_page} until page 3 shows.",
+  "Select -B2, then set the zone row to 1.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} tot pagina 3 verschijnt.",
+  "Selecteer -B2 en zet the zone row op 1.",
+]
+point = { at = { device = "-B2" } }
+expect = { field = { device = "-B2", name = "zone", equals = "1" } }
+manual = "Needs the Inspector row zone (GAP A1, SPEC.md)"
+
+[[step]]
+id = "marking-warning"
+title = "The program asks for the marking"
+title_nl = "Het programma vraagt om de markering"
+text = """
+Open the issue list. Each device with a zone now has a line like "=PMP+FLD-M1: in zone 1 but no Ex marking is stated on its part". The line starts with the long tag; -M1 is the short part drawn on the page. An ordinary motor carries no such marking, so the line is right.
+Find the line for -M1, then press Next.
+"""
+text_nl = """
+Open de lijst met problemen. Elk apparaat met een zone heeft nu een regel als "=PMP+FLD-M1: in zone 1 but no Ex marking is stated on its part". De regel begint met de lange tag; -M1 is het korte deel dat op de pagina staat. Een gewone motor draagt zo'n markering niet, dus de regel klopt.
+Zoek de regel voor -M1 en druk dan op Volgende.
+"""
+point = { ui = "issue.pill" }
+manual = "A looking step: the line is found in the issue list"
+
+[[step]]
+id = "marking-text"
+title = "Store the marking of the part"
+title_nl = "Bewaar de markering van het onderdeel"
+text = "The marking is text from the part's plate or certificate. The program stores it on the part as it is written, and only checks that it exists."
+text_nl = "De markering is tekst van het plaatje of certificaat van het onderdeel. Het programma bewaart hem op het onderdeel zoals hij er staat en controleert alleen dat hij er is."
+how = [
+  "Open the part of -M1 in {ui:cmd.parts.table}.",
+  "Type the marking from the plate in the column ex_marking.",
+]
+how_nl = [
+  "Open het onderdeel van -M1 in {ui:cmd.parts.table}.",
+  "Typ de markering van het plaatje in de kolom ex_marking.",
+]
+manual = "Needs the part field ex_marking in the Parts table (GAP A2, SPEC.md)"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can put a zone on a device, store the marking text of its part and read the program's note when one is missing.
+What the marking means, and whether it suits the zone, is not checked: that waits for the explosion protection standards, which this course does not hold yet.
+"""
+text_nl = """
+Je kunt een zone op een apparaat zetten, de markeringstekst van zijn onderdeel bewaren en de melding van het programma lezen als hij ontbreekt.
+Wat de markering betekent en of hij bij de zone past wordt niet gecontroleerd: dat wacht op de normen voor explosiebeveiliging, die deze cursus nog niet heeft.
+"""

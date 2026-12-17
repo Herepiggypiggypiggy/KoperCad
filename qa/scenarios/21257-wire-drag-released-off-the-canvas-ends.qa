@@ -7,11 +7,14 @@ wait 20
 key q
 text fuse
 key Return
-click 400 200
+click_sheet 68 56
 wait 10
 key Escape
 wait 6
-drag 401 236 680 752
+# Released far below the sheet, on the status bar (the sheet's millimetres reach past the window edge).
+click_sheet 200 40
+wait 4
+drag_sheet 68 72 197 311 8
 wait 10
 shot released-on-status-bar
 expect_scene_not wire_in_progress

@@ -19,7 +19,7 @@ click_text "Use 500 x 700 mm (5 holes)"
 wait 15
 shot c-plate-in-use
 expect "Rittal 8806500"
-click_text "Export"
+click_text More Button
 wait 6
 click_text "Drill plan (hand, PDF)"
 wait 20

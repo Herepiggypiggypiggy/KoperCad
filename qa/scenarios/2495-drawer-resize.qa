@@ -6,16 +6,16 @@ open_starter_example
 wait 30
 key ctrl+5
 wait 20
-expect "8 devices"
+expect "9 devices"
 shot drawer-open
 check_layout
 resize 1100 700
 wait 30
-expect "8 devices"
+expect "9 devices"
 shot drawer-small
 check_layout
 resize 1600 900
 wait 30
-expect "8 devices"
+expect "9 devices"
 shot drawer-large
 check_layout

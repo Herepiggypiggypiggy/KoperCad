@@ -138,6 +138,18 @@ impl Widget for NumberField<'_> {
         });
         let drag = inner.inner;
         let mut response = inner.response;
+        // The frame is the field: a click on its padding or on the unit starts typing too,
+        // not only a click on the digits (the scenarios 614391 and 614392 click the unit side).
+        let on_frame_only = ui.input(|i| {
+            i.pointer.primary_released()
+                && i.pointer
+                    .interact_pos()
+                    .is_some_and(|pos| response.rect.contains(pos))
+        }) && !drag.contains_pointer()
+            && !drag.has_focus();
+        if on_frame_only && ui.is_enabled() {
+            drag.request_focus();
+        }
         if drag.changed() {
             response.mark_changed();
         }
@@ -260,6 +272,70 @@ mod tests {
             assert!(!integer_field(ui, &mut margin, "mm", 0..=40).changed());
         });
         assert_eq!((percent, margin), (100, 10));
+    }
+
+    #[test]
+    fn a_click_on_the_unit_side_of_the_field_starts_typing() {
+        let ctx = egui::Context::default();
+        crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+        let mut v = 35.0;
+        let frame = |ctx: &egui::Context, events: Vec<egui::Event>, v: &mut f64| -> egui::Rect {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut rect = egui::Rect::NOTHING;
+            let mut out = ctx.run_ui(input, |ui| {
+                rect = ui
+                    .add(NumberField::new(v).unit("°C").range(-20.0..=60.0))
+                    .rect;
+            });
+            out.textures_delta.clear();
+            rect
+        };
+        let rect = frame(&ctx, vec![], &mut v);
+        // Near the right edge: the unit label and the padding, not the digits.
+        let pos = egui::pos2(rect.right() - 6.0, rect.center().y);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(&ctx, vec![egui::Event::PointerMoved(pos)], &mut v);
+        frame(&ctx, vec![button(true)], &mut v);
+        frame(&ctx, vec![button(false)], &mut v);
+        frame(&ctx, vec![], &mut v);
+        assert!(
+            ctx.memory(|m| m.focused()).is_some(),
+            "the click focused nothing"
+        );
+        // Typing now replaces the text and Enter commits it.
+        frame(
+            &ctx,
+            vec![egui::Event::Key {
+                key: egui::Key::A,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::COMMAND,
+            }],
+            &mut v,
+        );
+        frame(&ctx, vec![egui::Event::Text("45".into())], &mut v);
+        frame(
+            &ctx,
+            vec![egui::Event::Key {
+                key: egui::Key::Enter,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            &mut v,
+        );
+        frame(&ctx, vec![], &mut v);
+        assert_eq!(v, 45.0);
     }
 
     #[test]

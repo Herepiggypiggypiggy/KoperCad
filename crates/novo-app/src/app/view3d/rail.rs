@@ -193,7 +193,11 @@ pub(in crate::app) fn card(
         .count();
     let title = format!(
         "{} {}{}{}",
-        if duct { "Duct" } else { "DIN rail" },
+        match kind {
+            RailKind::Duct => "Duct",
+            RailKind::Busbar => "Busbar",
+            _ => "DIN rail",
+        },
         id,
         if vertical { " (down)" } else { "" },
         match on {

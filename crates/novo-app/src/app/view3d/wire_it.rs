@@ -213,8 +213,10 @@ pub(in crate::app) fn inputs(
                     WireKind::Ducted
                 },
                 points: path.points.clone(),
+                heights: Vec::new(),
                 ducts: s.ducts.iter().map(|d| d.duct).collect(),
                 diameter_mm: novo_routing::model::wire_diameter_mm(s.cross_section_mm2),
+                gland_end: None,
                 colour: first_colour(&s.colour),
             })
         })

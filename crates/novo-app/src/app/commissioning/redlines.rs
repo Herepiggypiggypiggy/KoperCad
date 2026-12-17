@@ -80,7 +80,15 @@ pub(in crate::app) fn redlines_tab(
             }
             ui.horizontal_wrapped(|ui| {
                 for &(kind, label) in kinds {
-                    ui.selectable_value(&mut mode.redline.kind, kind, label);
+                    let chip = ui.selectable_value(&mut mode.redline.kind, kind, label);
+                    if kind != Kind::Note {
+                        note_ctx(
+                            ui.ctx(),
+                            "commissioning.redline_change",
+                            "New value chip",
+                            &chip,
+                        );
+                    }
                 }
             });
             let hint = match mode.redline.kind {
@@ -89,16 +97,21 @@ pub(in crate::app) fn redlines_tab(
                 Kind::DeviceTag => "Tag on the machine, e.g. -F33",
                 Kind::TerminalName => "Designation on the machine, e.g. 3 or PE",
             };
-            ui.add(
+            let text = ui.add(
                 egui::TextEdit::singleline(&mut mode.redline.text)
                     .hint_text(hint)
                     .desired_width(f32::INFINITY),
             );
+            note_ctx(ui.ctx(), "commissioning.redline_text", "Redline box", &text);
             let can_add = !mode.redline.text.trim().is_empty();
-            if ui
-                .add_enabled(can_add, egui::Button::new("Add redline"))
-                .clicked()
-            {
+            let add = ui.add_enabled(can_add, egui::Button::new("Add redline"));
+            note_ctx(
+                ui.ctx(),
+                "commissioning.redline_add",
+                "Add redline button",
+                &add,
+            );
+            if add.clicked() {
                 add_redline(mode, info);
             }
         }

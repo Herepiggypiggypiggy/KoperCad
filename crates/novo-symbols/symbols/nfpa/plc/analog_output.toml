@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/plc/analog_output"
 name = "PLC analog output"
-description = "One analog output channel of a PLC card (for example 0-10 V)."
+description = "One analog output channel of a PLC card (for example 0-10 V). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "plc"
 function = "plc.output.analog"

@@ -228,6 +228,18 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "sim.protection",
+        "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
+    (
+        "report.distribution",
+        "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
+    ),
+    (
+        "terminal.custom",
+        "the Place wheel (hold Q, Terminal, item 8) and tap Q (Terminals folder, or type comb, bar, chain)",
+    ),
+    (
         "heat.show",
         "the command field and scripts: Heat switched on, never off (the Heat button toggles)",
     ),
@@ -281,6 +293,7 @@ pub const MOVED: &[&str] = &[
     "view.3d_device_shapes",
     "view.3d_surfaces",
     "view.3d_duct_fill",
+    "view.3d_lineup",
     "view.3d_pins",
     "view.3d_ground_grid",
     "view.3d_flag_markers",
@@ -297,6 +310,7 @@ pub const MOVED: &[&str] = &[
     "cabinet.rules",
     "cabinet.plate",
     "cabinet.cutlist",
+    "cabinet.entries",
     "cabinet.arrange_all",
     "cabinet.arrange_onto_rail",
     "cabinet.arrange_rails",
@@ -518,6 +532,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
                 "check.calculations",
                 "check.electrical_inputs",
                 "check.safety",
+                "check.risk",
             ],
             &["check.next_problem", "check.previous_problem"],
             &["notes.panel", "notes.add", "notes.next"],
@@ -923,7 +938,9 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             ("Draw", 14),
             ("View", 53),
-            ("Check", 11),
+            // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
+            // panel holds it.
+            ("Check", 12),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
             ("Reports", 18),
@@ -949,7 +966,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 176, "the menus hold {total} rows");
+        assert!(total <= 177, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

@@ -1,0 +1,7 @@
+Info check.unplaced_device: =FIL+OP-H1 is not placed on a mounting plate
+Info check.unplaced_device: =FIL+OP-S0 is not placed on a mounting plate
+Info check.unplaced_device: =FIL+OP-S1 is not placed on a mounting plate
+Info check.unplaced_device: =FIL+OP-S2 is not placed on a mounting plate
+Info check.unplaced_device: =FIL+OP-S3 is not placed on a mounting plate
+Info check.unplaced_device: =FIL+OP-S4 is not placed on a mounting plate
+Info check.unplaced_device: =FIL+OP-S5 is not placed on a mounting plate

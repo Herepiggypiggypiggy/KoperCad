@@ -446,3 +446,121 @@ fn an_earth_symbol_wired_to_a_pin_gives_that_net_the_pe_potential() {
         .expect("the motor's PE pin is on the earth net");
     assert_eq!(doc.project().potential(potential).unwrap().name, "PE");
 }
+
+mod number_feeds {
+    use super::*;
+    use novo_core::PotentialKind;
+    use novo_editor::potential::{self, FeedSymbols};
+
+    fn row(
+        count: usize,
+        kind: PotentialKind,
+        name: &str,
+        column: bool,
+    ) -> (Document, Vec<SymbolId>) {
+        let mut doc = Document::default();
+        let feeds = doc
+            .transact("feeds", |tx| {
+                let page = tx.add_page("1")?;
+                let mut ids = Vec::new();
+                // Placed right to left (or bottom to top) so drawing order is not creation order.
+                for i in (0..count).rev() {
+                    let at = if column {
+                        p(0.0, 40.0 * i as f64)
+                    } else {
+                        p(40.0 * i as f64, 0.0)
+                    };
+                    let pot = tx.add_potential(format!("{name}{i}"), kind)?;
+                    ids.push(tx.place_symbol(
+                        page,
+                        potential::FEED_SYMBOL,
+                        Placement::at(at),
+                        vec![novo_core::Pin::new("1", 0.0, 8.0)],
+                        SymbolRole::PotentialFeed { potential: pot },
+                    )?);
+                }
+                Ok(ids)
+            })
+            .unwrap()
+            .0;
+        (doc, feeds)
+    }
+
+    fn names(doc: &Document, feeds: &[SymbolId]) -> Vec<String> {
+        let mut at: Vec<(f64, f64, String)> = feeds
+            .iter()
+            .map(|&f| {
+                let s = doc.project().symbol(f).unwrap();
+                (
+                    s.placement.origin.x,
+                    s.placement.origin.y,
+                    feed_name(doc, f),
+                )
+            })
+            .collect();
+        at.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+        at.into_iter().map(|a| a.2).collect()
+    }
+
+    fn run(doc: &mut Document, feeds: &[SymbolId]) -> usize {
+        doc.transact("Number feeds", |tx| {
+            potential::number_feeds(tx, feeds, &FeedSymbols::default())
+        })
+        .unwrap()
+        .0
+        .unwrap()
+    }
+
+    #[test]
+    fn one_to_five_feeds_get_l1_l2_l3_then_pe_then_n_only_at_five() {
+        let want: [&[&str]; 5] = [
+            &["L1"],
+            &["L1", "L2"],
+            &["L1", "L2", "L3"],
+            &["L1", "L2", "L3", "PE"],
+            &["L1", "L2", "L3", "N", "PE"],
+        ];
+        for (i, want) in want.iter().enumerate() {
+            let (mut doc, feeds) = row(i + 1, PotentialKind::Line, "X", false);
+            run(&mut doc, &feeds);
+            assert_eq!(names(&doc, &feeds), *want, "{} feeds", i + 1);
+        }
+    }
+
+    #[test]
+    fn a_column_reads_top_to_bottom_and_the_whole_run_is_one_undo_step() {
+        let (mut doc, feeds) = row(4, PotentialKind::Line, "X", true);
+        let before = doc.undo_depth();
+        run(&mut doc, &feeds);
+        let mut at: Vec<(f64, String)> = feeds
+            .iter()
+            .map(|&f| {
+                (
+                    doc.project().symbol(f).unwrap().placement.origin.y,
+                    feed_name(&doc, f),
+                )
+            })
+            .collect();
+        at.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let got: Vec<String> = at.into_iter().map(|a| a.1).collect();
+        assert_eq!(got, ["L1", "L2", "L3", "PE"]);
+        assert_eq!(doc.undo_depth(), before + 1);
+        doc.undo().unwrap();
+        assert!(feed_name(&doc, feeds[0]).starts_with('X'));
+    }
+
+    #[test]
+    fn dc_feeds_get_l_plus_and_m() {
+        let (mut doc, feeds) = row(2, PotentialKind::DcPositive, "D", false);
+        run(&mut doc, &feeds);
+        assert_eq!(names(&doc, &feeds), ["L+", "M"]);
+        let (mut doc, feeds) = row(5, PotentialKind::DcPositive, "D", false);
+        let r = doc
+            .transact("n", |tx| {
+                potential::number_feeds(tx, &feeds, &FeedSymbols::default())
+            })
+            .unwrap()
+            .0;
+        assert!(r.is_err());
+    }
+}

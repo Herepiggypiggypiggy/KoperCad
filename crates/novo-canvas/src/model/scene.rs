@@ -32,6 +32,8 @@ pub struct PageScene {
     /// The first terminal symbol of each run of one strip on this page,
     /// with the strip's tag it shows (see [`strip_heads`]).
     strip_heads: HashMap<SymbolId, String>,
+    /// The label index of each drawn strip tag, before any cross-reference notes.
+    pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
     name_levels: HashMap<SymbolId, f32>,
@@ -82,6 +84,7 @@ impl PageScene {
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
+            strip_tag_slots: HashMap::new(),
             name_levels: HashMap::new(),
             crowded: Default::default(),
             focus: None,
@@ -133,6 +136,7 @@ impl PageScene {
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
+        self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -379,6 +383,7 @@ impl PageScene {
     }
 
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
+        self.strip_tag_slots.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
             self.remove(id.into());
             self.note_slots.remove(&id);
@@ -501,16 +506,41 @@ impl PageScene {
             } else {
                 Label::new(Vec2::new(x - 2.0, y), strip.clone(), h).anchored(Anchor::CenterRight)
             };
+            self.strip_tag_slots.insert(id, item.labels.len());
             item.labels.push(label.colored(self.style.tag_color));
         }
         let ink = item
             .primitives
             .iter()
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+        // A cross reference wins; a transformer otherwise shows its part and
+        // rating under the tag.
+        let part_note = || {
+            let SymbolRole::Device { device, .. } = &sym.role else {
+                return None;
+            };
+            let lines = part_text_lines(project, *device);
+            (!lines.is_empty() && art.shows_part_text(sym)).then(|| SymbolNote {
+                symbol: id,
+                lines,
+                warning: false,
+                anchor: NoteAnchor::Part,
+                rows: Vec::new(),
+                density: NoteDensity::default(),
+                fade: NoteFade::Clear,
+            })
+        };
         let slot = self
             .notes
             .get(&id)
-            .and_then(|note| self.add_note(id, &mut item, tag.as_ref(), note, sym));
+            .cloned()
+            .or_else(part_note)
+            .and_then(|note| {
+                // Poles in a row keep their notes at the same place by their
+                // own ink, not under the one tag the row shows.
+                let tag = tag.as_ref().filter(|_| !in_pole_row(project, sym));
+                self.add_note(id, &mut item, tag, &note, sym)
+            });
         match slot {
             Some(slot) => self.note_slots.insert(id, slot),
             None => self.note_slots.remove(&id),

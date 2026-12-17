@@ -72,6 +72,22 @@ fn paint(fill: bool, stroke: Stroke) -> String {
 /// Renders `symbol` as an SVG document. Colours use `currentColor` so the
 /// embedding page decides them.
 pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
+    let tints: Vec<_> = symbol
+        .tints
+        .iter()
+        .map(|t| (t.from..t.to, t.color))
+        .collect();
+    to_svg_tinted(symbol, options, &tints)
+}
+
+/// Like [`to_svg`], with some runs of the artwork drawn in a colour: each
+/// tint is a range of indices into `symbol.graphics` and an `[r, g, b]`
+/// colour. Used for the colour-coded levels of a stacked terminal block.
+pub fn to_svg_tinted(
+    symbol: &Symbol,
+    options: &SvgOptions,
+    tints: &[(std::ops::Range<usize>, [u8; 3])],
+) -> String {
     let (mut min, mut max) = symbol.bounds();
     if options.show_anchors {
         for a in &symbol.anchors {
@@ -110,7 +126,14 @@ pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
         "<g stroke=\"currentColor\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\">",
         n(options.stroke_width)
     );
-    for g in &symbol.graphics {
+    for (index, g) in symbol.graphics.iter().enumerate() {
+        if let Some((_, c)) = tints.iter().find(|(r, _)| r.start == index) {
+            let _ = writeln!(
+                s,
+                "<g color=\"#{:02x}{:02x}{:02x}\" stroke=\"currentColor\">",
+                c[0], c[1], c[2]
+            );
+        }
         let _ = match g {
             Graphic::Line { from, to, stroke } => writeln!(
                 s,
@@ -228,6 +251,9 @@ pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
                 escape(text)
             ),
         };
+        if tints.iter().any(|(r, _)| r.end == index + 1) {
+            s.push_str("</g>\n");
+        }
     }
     s.push_str("</g>\n");
 
@@ -235,14 +261,21 @@ pub fn to_svg(symbol: &Symbol, options: &SvgOptions) -> String {
         s.push_str("<g fill=\"#d9480f\" stroke=\"none\" font-family=\"sans-serif\">\n");
         for c in &symbol.connections {
             let v = c.dir.vector();
-            let label = [c.at[0] + v[0] * 1.6 + 1.2, c.at[1] + v[1] * 1.6];
+            // A pin on the left prints its name to the left of the pin, clear of a clamp ring on the lead.
+            let left = c.dir == crate::symbol::Direction::Left;
+            let label = if left {
+                [c.at[0] - 1.2, c.at[1]]
+            } else {
+                [c.at[0] + v[0] * 1.6 + 1.2, c.at[1] + v[1] * 1.6]
+            };
             let _ = writeln!(
                 s,
-                "<circle cx=\"{}\" cy=\"{}\" r=\"0.6\"/><text x=\"{}\" y=\"{}\" font-size=\"1.8\" dominant-baseline=\"central\">{}</text>",
+                "<circle cx=\"{}\" cy=\"{}\" r=\"0.6\"/><text x=\"{}\" y=\"{}\" font-size=\"1.8\" dominant-baseline=\"central\"{}>{}</text>",
                 n(c.at[0]),
                 n(c.at[1]),
                 n(label[0]),
                 n(label[1]),
+                if left { " text-anchor=\"end\"" } else { "" },
                 escape(&c.id)
             );
         }

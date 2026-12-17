@@ -1,0 +1,16 @@
+# One shipped example as add-on content (add-on API 3, kind example), for tests and screenshots.
+
+[addon]
+id = "kit-example"
+name = "Example kit"
+version = "0.1.0"
+publisher = "KoperVonk (test fixture)"
+description = "An example an add-on carries."
+requires_app = ">=0.1.0"
+license = "MIT OR Apache-2.0"
+api_version = 3
+permissions = []
+
+[[contribute]]
+kind = "example"
+file = "data/examples/door/example.toml"

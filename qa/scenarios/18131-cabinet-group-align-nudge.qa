@@ -33,7 +33,7 @@ move 300 600
 wait 5
 expect "119, 25 mm"
 shot aligned-bottom
-click 497 19
+click_text Undo Button
 wait 15
 move 300 600
 wait 5

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/connectivity/device_pin"
 name = "Device connection point"
-description = "One connection point of a device that is drawn on another page or in another place: a lead ending in a small circle. The designation (A1, 13, L1) is the pin name. Turn it to face any side."
+description = "One connection point of a device that is drawn on another page or in another place: a lead ending in a small circle. The designation (A1, 13, L1) is the pin name. Turn it to face any side. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "connectivity"
 function = "connectivity.device_pin"

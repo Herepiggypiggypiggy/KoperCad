@@ -12,11 +12,12 @@ format = 1
 id = "panel-labels"
 version = 2
 status = "ready"
-title = "Labels for wires, terminals and devices"
-title_nl = "Labels voor draden, klemmen en componenten"
+title = "Stick-on labels from the project"
+title_nl = "Stickerlabels uit het project"
 summary = "Export the four kinds of labels to a CSV for your label printer, with the command line tool."
 summary_nl = "Exporteer de vier soorten labels naar een CSV voor je labelprinter, met het opdrachtregelprogramma."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 70 }, { id = "tin-202", order = 50 }]
 order = 80
 level = "beginner"
 minutes = 6
@@ -51,10 +52,10 @@ text_nl = """
 
 [[step]]
 id = "see-labels"
-how = ["Run Labels from the command field, or open Reports in the switcher and click Labels in the list.", "Read the first rows of the table."]
-how_nl = ["Voer Labels uit in het opdrachtveld, of open Reports in de schakelaar en klik op Labels in de lijst.", "Lees de eerste rijen van de tabel."]
-title = "See the labels in the app"
-title_nl = "Bekijk de labels in de app"
+how = ["Run Labels from the command field, or open Reports in the switcher and click Labels in the list.", "The first rows of the table are the labels as they will print."]
+how_nl = ["Voer Labels uit in het opdrachtveld, of open Reports in de schakelaar en klik op Labels in de lijst.", "De eerste rijen van de tabel zijn de labels zoals ze worden geprint."]
+title = "Open the Labels report"
+title_nl = "Open het rapport Labels"
 text = """
 Run **Labels** from the command field, or open **Reports** in the switcher at the top and click **Labels** in the list. The report has one table per kind: wires (50 rows, one per wire end), terminals (4), devices (9) and cables (1).
 Each row is one label with up to three lines, exactly the text that will be printed.

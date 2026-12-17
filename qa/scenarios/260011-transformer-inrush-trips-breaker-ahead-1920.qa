@@ -1,0 +1,13 @@
+@title Issues: a transformer whose magnetising inrush trips the 6 A B breaker ahead of it says so, as an estimate (1920)
+@area Checks
+@sizes 1920x1080
+# The inrush fixture has -T1 (1 kVA, 230 V) behind -Q1 (6 A, curve B). Issues names the inrush peak, that it will trip -Q1 and that the inrush is typical for the size. Guard: fails on a program without the inrush check.
+open qa/fixtures/transformer-inrush.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "magnetising inrush of about"
+expect "will trip -Q1"
+expect "typical inrush for its size"
+check_layout

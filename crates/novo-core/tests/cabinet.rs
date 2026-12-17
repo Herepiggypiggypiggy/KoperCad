@@ -447,3 +447,35 @@ fn heat_setup_is_model_data_with_undo_and_the_old_properties_migrate() {
         .is_err()
     );
 }
+
+/// Projects saved before the busbar kind existed: a rail or duct record reads back as it was,
+/// a record without a kind is a DIN rail, and a busbar record round-trips.
+#[test]
+fn old_rail_records_read_back_unchanged_and_a_busbar_round_trips() {
+    use novo_core::RailKind;
+    let old_din = r#"{"id":1,"structure":2,"x":10.0,"y":20.0,"length":300.0}"#;
+    let old_duct = r#"{"id":3,"structure":2,"x":0.0,"y":0.0,"length":500.0,"kind":"duct","width":45.0,"height":60.0}"#;
+    let din: Rail = serde_json::from_str(old_din).unwrap();
+    assert_eq!(
+        (din.kind, din.length, din.width),
+        (RailKind::DinRail, 300.0, 0.0)
+    );
+    let duct: Rail = serde_json::from_str(old_duct).unwrap();
+    assert_eq!(
+        (duct.kind, duct.width, duct.height),
+        (RailKind::Duct, 45.0, 60.0)
+    );
+    let mut bar = din.clone();
+    bar.kind = RailKind::Busbar;
+    bar.width = 30.0;
+    bar.height = 10.0;
+    let text = serde_json::to_string(&bar).unwrap();
+    assert!(text.contains("\"busbar\""), "{text}");
+    assert_eq!(serde_json::from_str::<Rail>(&text).unwrap(), bar);
+    // The old kinds still serialise as before.
+    assert!(
+        !serde_json::to_string(&din)
+            .unwrap()
+            .contains("kind\":\"busbar")
+    );
+}

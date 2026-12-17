@@ -94,12 +94,27 @@ fn the_pins_of_a_plug_show_its_tag_once() {
 
 #[test]
 fn other_symbols_of_a_device_keep_their_tag_each() {
+    // Two different symbols of a device, and two contacts far apart, keep a
+    // tag each.
     let mut doc = Document::default();
     let ids = doc
         .transact("setup", |tx| {
             let page = tx.add_page("1")?;
             let d = tx.add_device(DeviceTag::parse("-K1")?, "Relay")?;
-            Ok(pins(tx, page, d, "iec/contacts/no", 2))
+            let mut ids = pins(tx, page, d, "iec/contacts/no", 1);
+            ids.extend(pins(tx, page, d, "iec/contacts/nc", 1));
+            let role = SymbolRole::Device {
+                device: d,
+                main: false,
+            };
+            ids.push(tx.place_symbol(
+                page,
+                "iec/contacts/no",
+                Placement::at(Point::new(200.0, 0.0)),
+                vec![Pin::new("13", 0.0, 0.0)],
+                role,
+            )?);
+            Ok(ids)
         })
         .unwrap()
         .0;
@@ -108,6 +123,89 @@ fn other_symbols_of_a_device_keep_their_tag_each() {
         ids.iter()
             .all(|&s| !repeats_pin_tag(p, p.symbol(s).unwrap()))
     );
+}
+
+/// Three contacts of one device in a row, placed in this x order.
+fn contact_row(xs: [f64; 3]) -> (Document, novo_core::PageId, Vec<SymbolId>) {
+    let mut doc = Document::default();
+    let (page, ids) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-K12")?, "Contactor")?;
+            let role = SymbolRole::Device {
+                device: d,
+                main: false,
+            };
+            let ids = xs
+                .iter()
+                .map(|&x| {
+                    tx.place_symbol(
+                        page,
+                        "iec/contacts/no",
+                        Placement::at(Point::new(x, 50.0)),
+                        vec![Pin::new("13", 0.0, 0.0), Pin::new("14", 0.0, 16.0)],
+                        role.clone(),
+                    )
+                    .unwrap()
+                })
+                .collect::<Vec<_>>();
+            Ok((page, ids))
+        })
+        .unwrap()
+        .0;
+    (doc, page, ids)
+}
+
+#[test]
+fn the_contacts_of_a_row_show_the_tag_once_on_the_leftmost_whatever_the_order() {
+    let (doc, _, ids) = contact_row([24.0, 0.0, 12.0]);
+    let p = doc.project();
+    let repeats: Vec<bool> = ids
+        .iter()
+        .map(|&s| repeats_pin_tag(p, p.symbol(s).unwrap()))
+        .collect();
+    assert_eq!(repeats, [true, false, true]);
+}
+
+#[test]
+fn the_notes_of_a_row_sit_alike_whichever_pole_shows_the_tag() {
+    use super::PlaceholderArt;
+    for xs in [[0.0, 12.0, 24.0], [24.0, 12.0, 0.0], [12.0, 24.0, 0.0]] {
+        let (doc, page, ids) = contact_row(xs);
+        let mut ps = super::PageScene::new(doc.project(), page, &PlaceholderArt);
+        let notes: Vec<_> = ids
+            .iter()
+            .map(|&s| super::SymbolNote {
+                symbol: s,
+                lines: vec!["1.5".into()],
+                warning: false,
+                anchor: super::NoteAnchor::Right,
+                rows: Vec::new(),
+                density: Default::default(),
+                fade: Default::default(),
+            })
+            .collect();
+        ps.set_notes(doc.project(), notes, &PlaceholderArt);
+        let rel: Vec<(f32, f32)> = ids
+            .iter()
+            .zip(xs)
+            .map(|(&s, x)| {
+                let l = ps
+                    .scene()
+                    .get(super::item_id(s))
+                    .unwrap()
+                    .labels
+                    .last()
+                    .unwrap()
+                    .clone();
+                (l.pos.x - x as f32, l.pos.y)
+            })
+            .collect();
+        assert!(
+            rel.iter().all(|r| *r == rel[0]),
+            "{xs:?}: notes at {rel:?} are not at one place relative to their poles"
+        );
+    }
 }
 
 #[test]

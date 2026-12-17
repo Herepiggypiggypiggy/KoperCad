@@ -147,21 +147,27 @@ pub const START_SECTIONS: &[Section] = &[
     Section {
         name: "Templates",
         about: "A new project with the pages, tags and structure of a kind of machine.",
-        ids: &["file.new_crane", "file.new_mcc", "file.new_pump"],
+        ids: &["file.new_mcc", "file.new_pump"],
     },
     Section {
         name: "Examples",
         about: "Finished projects to open, look through and learn from.",
         ids: &[
             "file.example_starter",
-            "file.example_crane",
-            "file.example_crane_sim",
             "file.example_mcc",
             "file.example_plc",
             "file.example_pump",
             "file.example_door",
+            "file.example_hoist_basic",
+            "file.example_live_demo",
+            "file.example_estop_machine",
             "file.example_conveyor",
             "file.example_filling",
+            "file.example_site",
+            "file.example_process_site",
+            "file.example_ventilation",
+            "file.example_water",
+            "file.example_hall",
             "file.example_emc",
         ],
     },
@@ -216,8 +222,13 @@ pub const NUMBERING_SECTIONS: &[Section] = &[
     },
     Section {
         name: "Devices and points",
-        about: "Tags of devices, interruption points and PLC I/O.",
-        ids: &["edit.renumber", "interruption.renumber", "plc.renumber_io"],
+        about: "Tags of devices, feeds, interruption points and PLC I/O.",
+        ids: &[
+            "edit.renumber",
+            "interruption.renumber",
+            "feeds.number",
+            "plc.renumber_io",
+        ],
     },
 ];
 
@@ -300,8 +311,11 @@ pub const EXPORT_SECTIONS: &[Section] = &[
             "export.plate",
             "export.plate_dxf",
             "export.wiring_dxf",
+            "export.lineup_dxf",
+            "export.lineup_pdf",
             "export.drill_plan",
             "export.step",
+            "export.glb",
         ],
     },
     Section {
@@ -389,8 +403,11 @@ pub fn describe(id: &str) -> &'static str {
         "export.plate" => "The mounting plate drawing.",
         "export.plate_dxf" => "The mounting plate drawing as DXF.",
         "export.wiring_dxf" => "The wiring plan as DXF.",
+        "export.lineup_dxf" => "The front view of all cabinet sections as DXF.",
+        "export.lineup_pdf" => "The front view of all cabinet sections as a PDF sheet.",
         "export.drill_plan" => "The plan for drilling the plate by hand.",
         "export.step" => "The cabinet as a STEP 3D model.",
+        "export.glb" => "Cabinet geometry as a GLB web model, in metres; no electrical data.",
         "heat.export_vtk" => "The heat and airflow result as a ParaView file.",
         "heat.open_paraview" => "The heat and airflow result, opened in ParaView on this PC.",
         "export.print_preview" => "Paper size, scale, margins and plot sets, with a preview.",
@@ -443,23 +460,36 @@ pub fn describe(id: &str) -> &'static str {
         "import.spreadsheet" => "Changes made in Excel or CSV, checked before they apply.",
         "plc.import_list" => "A machine's signal list as PLC cards and pages, reviewed first.",
         "plc.import_tags" => "The tags a PLC programmer wrote, matched to the I/O list.",
-        "file.new_crane" => "An overhead crane project with its structure tree and covers.",
         "file.new_mcc" => "A motor control centre with feeders, control supply and cabinet.",
         "file.new_pump" => "A pump station with its motor starters and control.",
         "file.example" => "Opens the Templates and examples window.",
         "file.example_starter" => "A small motor starter, to try the program on.",
-        "file.example_crane" => "An overhead crane cabinet: 2-speed hoist, drives, 48 V control.",
-        "file.example_crane_sim" => "A crane you can run: the radio drives hoist, bridge and crab.",
         "file.example_mcc" => "A motor control centre: 4 feeders, 24 V control, full cabinet.",
         "file.example_plc" => "A PLC cabinet: CPU, I/O cards and a 24 V supply.",
         "file.example_pump" => "A pump system with its starter and control.",
         "file.example_door" => "Small: roller door, reversing. Illustration, not a safety design.",
+        "file.example_estop_machine" => "Small: two-channel emergency stop. Not a safety design.",
+        "file.example_live_demo" => {
+            "Small: motor starter drawn for the live view. Illustration only."
+        }
+        "file.example_hoist_basic" => {
+            "Small: one hoist, brake and limits. Illustration, not safety."
+        }
         "file.example_conveyor" => {
             "Medium: three belts in sequence, full cabinet. Illustration only."
         }
         "file.example_filling" => {
             "Large: filling line with PLC. Illustration, not a safety design."
         }
+        "file.example_site" => "Largest: seven cabinet sections, 36 motors. Illustration only.",
+        "file.example_process_site" => "Very large: 10 sections, 51 motors, PLC, 24 on drives.",
+        "file.example_ventilation" => {
+            "Small: air handling unit, fan on a drive. Illustration only."
+        }
+        "file.example_water" => {
+            "Medium: water treatment, six motors, two drives. Illustration only."
+        }
+        "file.example_hall" => "Large: 21 motors in one cabinet, drives. Illustration only.",
         "file.example_emc" => "A drive with a motor cable and signal wires, for the EMC checks.",
         "project.standard" => "The drawing standard: sheet, title block, tag and wire style.",
         "project.rules" => "The rules for wire numbers, tags and numbering of this project.",
@@ -482,6 +512,7 @@ pub fn describe(id: &str) -> &'static str {
         "wires.unlock_number" => "Lets numbering runs change the selected wire's number again.",
         "edit.renumber" => "Gives the devices new tags in order, page by page.",
         "interruption.renumber" => "Numbers the interruption points of the wires automatically.",
+        "feeds.number" => "Names the selected feeds L1, L2, L3, PE and N by how many there are.",
         "plc.renumber_io" => "Gives the PLC inputs and outputs new addresses in order.",
         "project.generate" => "Pages and devices made from an Excel or CSV spec sheet.",
         _ => "",
@@ -553,9 +584,9 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 13);
+        assert_eq!(seen.len(), 18);
         // Only the small example keeps its row (the Open submenu); the rest live here.
-        assert!(replaces_menu_row("file.new_crane") && replaces_menu_row("file.example_emc"));
+        assert!(replaces_menu_row("file.new_mcc") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));
         assert_eq!(Centre::Start.button("file.new_pump"), "Create");
         assert_eq!(Centre::Start.button("file.example_pump"), "Open");
@@ -579,7 +610,7 @@ mod tests {
     }
 
     #[test]
-    fn the_numbering_centre_lists_the_nine_numbering_commands_once() {
+    fn the_numbering_centre_lists_the_ten_numbering_commands_once() {
         let mut seen = HashSet::new();
         for id in Centre::Numbering.ids() {
             assert!(get(id).is_some(), "{id} is not a command");
@@ -587,7 +618,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Numbering), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 9);
+        assert_eq!(seen.len(), 10);
         assert_eq!(Centre::Numbering.button("wires.renumber"), "Open");
         assert_eq!(Centre::Numbering.button("wires.number"), "Run");
     }

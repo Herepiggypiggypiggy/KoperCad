@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "updated": "2026-12-10",
+  "addons": [
+    {
+      "id": "catalogue-demo",
+      "name": "Catalogue demo",
+      "version": "0.1.0",
+      "publisher": "KoperVonk",
+      "description": "A row for the QA scenario; its download is never fetched.",
+      "requires_app": ">=0.1.0",
+      "api_version": 2,
+      "requires_addons": [],
+      "size": 1024,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "url": "https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/catalogue-demo-0.1.0/catalogue-demo-0.1.0.kcaddon"
+    }
+  ]
+}

@@ -27,6 +27,10 @@ use super::NovoApp;
 pub(super) const FIX_ASSIGN_PARTS: &str = "parts.auto_assign";
 /// The command id of the "usual pin names" fix.
 pub(super) const FIX_PIN_NAMES: &str = "pin_names.fix";
+/// The command id of "convert the one-pole contacts to a 3-pole device".
+pub(super) const FIX_POWER_CONTACTS: &str = "power_contacts.convert";
+/// The command id of "convert the one-pole contacts to a 3-pole overload relay".
+pub(super) const FIX_OVERLOAD: &str = "overload.convert";
 /// The command id of the "preview the EMC suggestion" fix.
 pub(super) const FIX_EMC_PREVIEW: &str = "emc.preview";
 
@@ -61,6 +65,31 @@ pub(super) struct FlagUi {
     pub(super) sim: std::collections::BTreeMap<&'static str, Vec<FlagDraft>>,
     /// The project revision and Place rules the Cabinet's own flags were built from.
     layout_synced: Option<(u64, novo_layout::rules::RuleSet)>,
+}
+
+impl FlagUi {
+    /// A different project was opened: nothing built from the old one stays.
+    /// The caches are keyed by project revision, which two projects can share
+    /// (the starter example and an add-on example both open at the same one), so
+    /// without this the first project's door-swing triangle stayed on the second.
+    pub(super) fn forget_project(&mut self) {
+        self.synced = None;
+        self.layout_synced = None;
+        self.revealed_at = None;
+        self.index.clear();
+        self.open = None;
+        self.group.clear();
+        self.emc_fix = None;
+        for source in [
+            Source::Issues(String::new()),
+            Source::Emc,
+            Source::Safety,
+            Source::Calc,
+            Source::Layout,
+        ] {
+            self.store.replace_source(&source, Vec::new());
+        }
+    }
 }
 
 impl Default for FlagUi {
@@ -232,6 +261,10 @@ pub(super) fn draft(p: &Problem) -> Option<FlagDraft> {
         ProblemKind::MissingPart => actions.push(Action::Fix(FIX_ASSIGN_PARTS.into())),
         ProblemKind::PinNames => actions.push(Action::Fix(FIX_PIN_NAMES.into())),
         ProblemKind::Emc => actions.push(Action::Fix(FIX_EMC_PREVIEW.into())),
+        ProblemKind::CoilOnPowerFeed if p.message.contains("one-pole contact") => {
+            actions.push(Action::Fix(FIX_POWER_CONTACTS.into()));
+            actions.push(Action::Fix(FIX_OVERLOAD.into()));
+        }
         _ => {}
     }
     // The window with the whole picture (scores, assumptions, tables).
@@ -509,6 +542,8 @@ impl NovoApp {
                                 Action::Locate => "Locate",
                                 Action::Fix(c) if c == FIX_ASSIGN_PARTS => "Assign parts",
                                 Action::Fix(c) if c == FIX_PIN_NAMES => "Use the usual pin names",
+                                Action::Fix(c) if c == FIX_POWER_CONTACTS => "Convert to 3-pole",
+                                Action::Fix(c) if c == FIX_OVERLOAD => "Convert to overload",
                                 Action::Fix(c) if c == FIX_EMC_PREVIEW && emc_fix.is_some() => {
                                     "Preview the fix"
                                 }
@@ -623,6 +658,16 @@ impl NovoApp {
             Action::Fix(cmd) if cmd == FIX_PIN_NAMES => {
                 if let Some(i) = index {
                     self.fix_pin_names(i);
+                }
+            }
+            Action::Fix(cmd) if cmd == FIX_POWER_CONTACTS => {
+                if let Some(i) = index {
+                    self.convert_power_contacts(i, false);
+                }
+            }
+            Action::Fix(cmd) if cmd == FIX_OVERLOAD => {
+                if let Some(i) = index {
+                    self.convert_power_contacts(i, true);
                 }
             }
             Action::Fix(cmd) if cmd == FIX_EMC_PREVIEW => {

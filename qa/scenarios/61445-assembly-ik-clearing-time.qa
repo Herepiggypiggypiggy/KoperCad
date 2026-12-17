@@ -1,0 +1,18 @@
+@title Assembly (IEC 61439): the Short-circuit tab shows how fast each device clears an earth fault and the motor share of Ik
+@area Check
+# The device table has an Earth fault clears (s) column (time from the device's trip band, estimate) and a Motors (kA) column (motor feed-back in Ik max).
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Short-circuit"
+wait 6
+expect "BUILT-IN PROTECTIVE DEVICES"
+expect "Earth fault clears (s)"
+expect "Motors (kA)"
+shot devices-clearing-time
+check_layout
+check_blank devices-clearing-time

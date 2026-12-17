@@ -1,0 +1,40 @@
+@title Crane kit duty class and motor check: after the configurator, Ctrl+K "Crane check" reads the project and shows the verdict
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K12 (docs/design/crane-kit.md, section 5B): the kit's check wizard feeds generate.crane_duty_check, which reads
+# the answers the configurator kept in the open crane project (crane.config.*) and runs the duty group and the
+# motor heat check over the lift cycle (estimate, class tables unverified). Fails on main, which has no such check.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Overhead crane (configurator)
+wait 8
+key Enter
+wait 12
+click_text "Create and size"
+wait 40
+expect "Crane sizing"
+click 1351 72
+wait 6
+key ctrl+k
+wait 6
+text Crane check
+wait 8
+expect "Crane check: Duty class and motor check"
+shot ctrl-k-row
+key Enter
+wait 12
+expect "Use the open crane project"
+shot form
+check_layout
+click_text "Run the check"
+wait 20
+expect "Crane duty check"
+expect "Hoist motor checked"
+expect "Verdict: motor"
+expect "class tables unverified"
+shot report
+check_layout

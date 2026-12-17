@@ -1,0 +1,22 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+
+Devices without parts
+Tag,Description,Kind
+"=""=MCC+CTL-F1""",Primary fuses,Device
+"=""=MCC+CTL-F2""",48 V circuit breaker,Device
+"=""=MCC+CTL-F3""",24 V DC circuit breaker,Device
+"=""=MCC+CTL-G1""","Power supply 48 V AC to 24 V DC, 5 A",Device
+"=""=MCC+CTL-T1""","Control transformer 250 VA, 400 V to 48 V",Device
+"=""=MCC+F1-K1""",Motor contactor,Device
+"=""=MCC+F1-M1""",Motor 2.2 kW,Device
+"=""=MCC+F1-Q1""",Motor protection breaker,Device
+"=""=MCC+F2-K1""",Motor contactor,Device
+"=""=MCC+F2-M1""",Motor 2.2 kW,Device
+"=""=MCC+F2-Q1""",Motor protection breaker,Device
+"=""=MCC+F3-K1""",Motor contactor,Device
+"=""=MCC+F3-M1""",Motor 2.2 kW,Device
+"=""=MCC+F3-Q1""",Motor protection breaker,Device
+"=""=MCC+F4-K1""",Motor contactor,Device
+"=""=MCC+F4-M1""",Motor 2.2 kW,Device
+"=""=MCC+F4-Q1""",Motor protection breaker,Device

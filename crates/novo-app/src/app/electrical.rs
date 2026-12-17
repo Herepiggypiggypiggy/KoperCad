@@ -236,6 +236,8 @@ fn method_of(project: &Project) -> Method {
 pub(super) struct ElectricalWindow {
     buffers: HashMap<&'static str, String>,
     plant_buffers: HashMap<&'static str, String>,
+    /// A drop-down a lesson step points at: the window scrolls it into view once.
+    pub(in crate::app) reveal: Option<&'static str>,
 }
 
 impl NovoApp {
@@ -254,6 +256,7 @@ impl NovoApp {
         };
         let mut commits: Vec<(Field, String)> = Vec::new();
         let mut text_commits: Vec<super::electrical_plant::TextCommit> = Vec::new();
+        let mut anchors: Vec<super::electrical_plant::Anchored> = Vec::new();
         let mut estop = estop_of(&project);
         let estop_before = estop;
         let mut phase_risk = stated_of(&project, PHASE_RISK);
@@ -267,6 +270,10 @@ impl NovoApp {
         super::panel::dialog(ctx, "Electrical inputs", [560.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(ui.ctx(),
+                    "The numbers the standards rules and the calculations read. A blank box is \
+unknown and is never guessed; results that need it say so.",
+                );
                 super::dialog_ui::explained(ui, "Blank means unknown, never guessed", "The numbers the standards rules and the calculations read. A blank box is unknown: the rule says so and the calculation stays silent, nothing is guessed.");
                 ui.add_space(4.0);
                 let supplied = project
@@ -288,7 +295,11 @@ impl NovoApp {
                     ui,
                     &project,
                     &mut win.plant_buffers,
-                    &mut text_commits,
+                    &mut super::electrical_plant::Out {
+                        commits: &mut text_commits,
+                        anchors: &mut anchors,
+                        reveal: &mut win.reveal,
+                    },
                 );
                 super::dialog_ui::explained(ui, "Networks and distance", "One network per line: name; volts; hertz or DC; phases. Name each voltage network (3.3 kV, 1 kV drive side, 440 V 60 Hz, 12 V DC) on its own line. A device says which one it is on, and how far it sits from its supply, under Calculation inputs in the Inspector. Drop figures are a model: copper at working temperature, planning reactance, nominal voltage.");
                 widgets::section_label(ui, "Limits");
@@ -344,6 +355,9 @@ impl NovoApp {
                     ui.weak("Installation method and ambient temperature are in Standards check.");
                 });
             });
+        for (id, rect, label) in anchors {
+            self.anchor(id, rect, label);
+        }
         for (field, text) in commits {
             self.apply_electrical_input(&field, &text);
         }

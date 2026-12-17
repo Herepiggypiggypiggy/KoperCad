@@ -14,7 +14,7 @@ tree Go
 try click_text "Go to page 2 Control circuit"
 wait 20
 shot live-control-page
-expect "Operate"
+expect "Hold to press"
 check_layout
 click_text "Why?"
 wait 10

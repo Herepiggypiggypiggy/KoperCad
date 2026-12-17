@@ -8,7 +8,7 @@ Code: `crates/novo-interop/src/eplan/pxf/{write,dialect}.rs`. Knowledge source: 
 
 ## Target release
 
-EPLAN **2024** (PxfVersion 1.23), which is what Tadjiro runs now. Everything that belongs to one
+EPLAN **2024** (PxfVersion 1.23), which is what the owner runs now. Everything that belongs to one
 release lives in `Dialect` (`pxf/dialect.rs`): root `Version`/`PxfVersion`/`SchemaVersion`, the
 `ESymLib` rows, the sheet size the position origin refers to and the default language. A new
 release is a new `Dialect` constant plus a check of the rows below against a file it wrote.

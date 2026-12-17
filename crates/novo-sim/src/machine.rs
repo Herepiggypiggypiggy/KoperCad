@@ -160,6 +160,8 @@ pub struct Machinery<'a> {
     pub winches: Option<&'a dyn Fn() -> ClWinchLoop>,
     /// Two closed-loop winches on one beam.
     pub pairs: Option<&'a dyn Fn() -> ClPairLoop>,
+    /// Where device models (cogs) are found. Left out, the project's own copies run.
+    pub cogs: Option<crate::cog::Lookup<'a>>,
 }
 
 impl Machinery<'_> {

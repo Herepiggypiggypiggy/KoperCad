@@ -81,6 +81,12 @@ impl Piece<'_> {
                 Cell::Number(self.rail.height)
             ),
             RailKind::Duct => "Wiring duct".into(),
+            RailKind::Busbar if self.rail.width > 0.0 && self.rail.height > 0.0 => format!(
+                "Busbar {} x {}",
+                Cell::Number(self.rail.width),
+                Cell::Number(self.rail.height)
+            ),
+            RailKind::Busbar => "Busbar".into(),
         }
     }
 }
@@ -99,7 +105,7 @@ fn pieces<'a>(project: &'a Project, enclosure: &Structure) -> Vec<Piece<'a>> {
         .filter(|r| r.structure == enclosure.id)
         .collect();
     rails.sort_by(|a, b| position_cmp(a, b));
-    let (mut din, mut duct) = (0, 0);
+    let (mut din, mut duct, mut bar) = (0, 0, 0);
     rails
         .into_iter()
         .map(|rail| {
@@ -111,6 +117,10 @@ fn pieces<'a>(project: &'a Project, enclosure: &Structure) -> Vec<Piece<'a>> {
                 RailKind::Duct => {
                     duct += 1;
                     format!("D{duct}")
+                }
+                RailKind::Busbar => {
+                    bar += 1;
+                    format!("B{bar}")
                 }
             };
             Piece { mark, rail }
@@ -765,5 +775,6 @@ fn kind_order(kind: RailKind) -> u8 {
     match kind {
         RailKind::DinRail => 0,
         RailKind::Duct => 1,
+        RailKind::Busbar => 2,
     }
 }

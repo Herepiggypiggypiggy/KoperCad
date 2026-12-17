@@ -12,6 +12,16 @@ text show or hide heat
 wait 8
 key Enter
 wait 20
+# Opening Heat starts an automatic run, and the run hides these buttons while it goes: stop it, switch Auto off so it does not restart, and stop again.
+click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+wait 30
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
 expect "Cooling what-if"
 shot cabinet-heat-strip
 check_layout

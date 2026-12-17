@@ -4,12 +4,12 @@
 # The chips of the feed menu ignored clicks when the menu was shifted up to stay on screen.
 open_starter_example
 wait 20
-click 340 127
+click_sheet 40 12
 wait 4
-drag 340 127 700 600
+drag_sheet 40 12 207 284 8
 wait 6
 shot feed-low
-click 700 600 right
+click_sheet 207 280 right
 wait 6
 shot menu-low
 expect "Potential: L1"
@@ -18,7 +18,7 @@ wait 8
 shot chip-applied
 check_layout
 # The menu closed and the feed now carries the chosen potential.
-click 700 600 right
+click_sheet 207 280 right
 wait 6
 expect "Potential: +24 V"
 shot menu-after

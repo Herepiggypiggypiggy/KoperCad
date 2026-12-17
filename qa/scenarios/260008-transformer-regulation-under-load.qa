@@ -1,0 +1,13 @@
+@title Issues: a 63 VA control transformer that sags under its load and while its coil pulls in says so, as an estimate
+@area Checks
+@sizes 1366x768
+# The regulation fixture has -T1 (230 V to 24 V, 63 VA, no uk stated) with a 40 W lamp and a 20 W contactor coil. Issues names the secondary voltage and percentage under load, the pull-in dip and that it is an estimate. Guard: fails on a program without the transformer regulation check.
+open qa/fixtures/transformer-regulation.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "Transformer -T1 secondary falls to"
+expect "while the contactor coils pull in"
+expect "estimate: uk and ukr are not stated"
+check_layout

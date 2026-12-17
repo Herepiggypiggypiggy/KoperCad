@@ -4,9 +4,9 @@ Lane: Controller add-on signing. Code: `crates/novo-addons/src/{trust,keyfile,pa
 
 ## What this gives, in one paragraph
 
-Today every install of the Controllers add-on asks the person to tick "I trust this file", because KoperCAD ships with no publisher key. With a KoperVonk signing key, the release job signs the `.kcaddon`, KoperCAD carries the **public** half, and the file installs without the question and shows "Signed by KoperVonk". The private half exists only on Tadjiro's PC (and as a GitHub secret). **Until Tadjiro does the steps below, nothing changes for users: `BUILTIN_KEYS` and `addons/keys/kopervonk.pub` hold no key, so the add-on is published unsigned and the job summary says so.** This lane cannot create the real key; it builds the tools, the workflow and the checks.
+Today every install of the Controllers add-on asks the person to tick "I trust this file", because KoperCAD ships with no publisher key. With a KoperVonk signing key, the release job signs the `.kcaddon`, KoperCAD carries the **public** half, and the file installs without the question and shows "Signed by KoperVonk". The private half exists only on the owner's PC (and as a GitHub secret). **Until the owner does the steps below, nothing changes for users: `BUILTIN_KEYS` and `addons/keys/kopervonk.pub` hold no key, so the add-on is published unsigned and the job summary says so.** This lane cannot create the real key; it builds the tools, the workflow and the checks.
 
-## What Tadjiro does, once (about 10 minutes)
+## What the owner does, once (about 10 minutes)
 
 You need a build that contains this change (the next `experimental` build or release; the portable zip has `kopercad-cli.exe`). Everything runs as your normal Windows user. No admin rights.
 

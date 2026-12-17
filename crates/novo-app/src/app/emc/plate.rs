@@ -219,7 +219,18 @@ pub(in crate::app) fn draw(
     let mut picked = None;
     if layers.spots {
         let font = egui::FontId::proportional(12.0);
-        let mut spots: Vec<_> = pic.hotspots.iter().collect();
+        // Only what is on screen, and only the worst of it (see `MAX_BADGES`).
+        let mut spots: Vec<_> = pic
+            .hotspots
+            .iter()
+            .filter(|h| rect.contains(to_screen(h.at[0], h.at[1])))
+            .collect();
+        let total = crate::app::emc::view::worst_in_view(
+            &mut spots,
+            |h| h.risk,
+            |h| selected == Some(h.id),
+        );
+        crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
         spots.sort_by(|a, b| a.risk.total_cmp(&b.risk));
         let mut placed: Vec<egui::Rect> = Vec::new();
         // Where every marker points: a badge keeps off the other markers'

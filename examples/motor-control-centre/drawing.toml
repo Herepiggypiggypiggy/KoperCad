@@ -1,0 +1,1174 @@
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s17"
+strip = "=MCC+CAB-X0"
+name = "L1"
+symbol = "terminal"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s19"
+strip = "=MCC+CAB-X0"
+name = "L2"
+symbol = "terminal"
+at = [56.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s21"
+strip = "=MCC+CAB-X0"
+name = "L3"
+symbol = "terminal"
+at = [72.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s23"
+strip = "=MCC+CAB-X0"
+name = "N"
+symbol = "terminal_n"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "s25"
+strip = "=MCC+CAB-X0"
+name = "PE"
+symbol = "terminal_pe"
+at = [104.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s26"
+potential = "L1"
+at = [40.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s28"
+potential = "L2"
+at = [56.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s30"
+potential = "L3"
+at = [72.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s32"
+potential = "N"
+at = [88.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s34"
+potential = "PE"
+at = [104.0, 12.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s36"
+potential = "N"
+at = [88.0, 56.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s38"
+potential = "PE"
+at = [104.0, 56.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s41"
+symbol = "iec/switches/switch_disconnector_3p"
+at = [40.0, 66.0]
+tag = "=MCC+CAB-Q0"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s45"
+potential = "L1"
+at = [40.0, 94.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s47"
+potential = "L2"
+at = [48.0, 94.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s49"
+potential = "L3"
+at = [56.0, 94.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s51"
+potential = "L1"
+at = [120.0, 56.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s52"
+potential = "N"
+at = [128.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s54"
+symbol = "iec/protection/mcb_2p"
+at = [120.0, 76.0]
+tag = "=MCC+CAB-Q10"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s58"
+symbol = "iec/supplies/power_supply_dc"
+at = [120.0, 116.0]
+tag = "=MCC+CAB-G1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s63"
+potential = "PE"
+at = [136.0, 92.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s65"
+potential = "+24V"
+at = [120.0, 148.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "s66"
+potential = "0V"
+at = [128.0, 148.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s70"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s71"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s72"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s74"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=MCC+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s76"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=MCC+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s83"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s85"
+strip = "=MCC+CAB-X1"
+name = "1U"
+symbol = "terminal"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s87"
+strip = "=MCC+CAB-X1"
+name = "1V"
+symbol = "terminal"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s89"
+strip = "=MCC+CAB-X1"
+name = "1W"
+symbol = "terminal"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s91"
+strip = "=MCC+CAB-X1"
+name = "1PE"
+symbol = "terminal_pe"
+at = [64.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s97"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 160.0]
+tag = "=MCC+FLD-M1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s103"
+potential = "L1"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s104"
+potential = "L2"
+at = [158.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s105"
+potential = "L3"
+at = [166.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s107"
+symbol = "iec/protection/motor_protection_breaker"
+at = [150.0, 48.0]
+tag = "=MCC+CAB-Q2"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s109"
+symbol = "iec/contactors/main_3p"
+at = [150.0, 84.0]
+tag = "=MCC+CAB-K2"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s116"
+potential = "PE"
+at = [174.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s118"
+strip = "=MCC+CAB-X1"
+name = "2U"
+symbol = "terminal"
+at = [150.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s120"
+strip = "=MCC+CAB-X1"
+name = "2V"
+symbol = "terminal"
+at = [158.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s122"
+strip = "=MCC+CAB-X1"
+name = "2W"
+symbol = "terminal"
+at = [166.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s124"
+strip = "=MCC+CAB-X1"
+name = "2PE"
+symbol = "terminal_pe"
+at = [174.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s130"
+symbol = "iec/motors/motor_3ph"
+at = [150.0, 160.0]
+tag = "=MCC+FLD-M2"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s136"
+potential = "L1"
+at = [260.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s137"
+potential = "L2"
+at = [268.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s138"
+potential = "L3"
+at = [276.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s140"
+symbol = "iec/protection/motor_protection_breaker"
+at = [260.0, 48.0]
+tag = "=MCC+CAB-Q3"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s142"
+symbol = "iec/contactors/main_3p"
+at = [260.0, 84.0]
+tag = "=MCC+CAB-K3"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "s149"
+potential = "PE"
+at = [284.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s151"
+strip = "=MCC+CAB-X1"
+name = "3U"
+symbol = "terminal"
+at = [260.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s153"
+strip = "=MCC+CAB-X1"
+name = "3V"
+symbol = "terminal"
+at = [268.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s155"
+strip = "=MCC+CAB-X1"
+name = "3W"
+symbol = "terminal"
+at = [276.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "s157"
+strip = "=MCC+CAB-X1"
+name = "3PE"
+symbol = "terminal_pe"
+at = [284.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s163"
+symbol = "iec/motors/motor_3ph"
+at = [260.0, 160.0]
+tag = "=MCC+FLD-M3"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s169"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s170"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s171"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s173"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=MCC+CAB-Q4"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s178"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s180"
+symbol = "iec/contactors/main_3p"
+at = [100.0, 84.0]
+tag = "=MCC+CAB-K6"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s182"
+symbol = "iec/contactors/main_3p"
+at = [160.0, 84.0]
+tag = "=MCC+CAB-K5"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s190"
+strip = "=MCC+CAB-X2"
+name = "U1"
+symbol = "terminal"
+at = [40.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s192"
+strip = "=MCC+CAB-X2"
+name = "V1"
+symbol = "terminal"
+at = [48.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s194"
+strip = "=MCC+CAB-X2"
+name = "W1"
+symbol = "terminal"
+at = [56.0, 116.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s196"
+strip = "=MCC+CAB-X2"
+name = "PE"
+symbol = "terminal_pe"
+at = [64.0, 116.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "s200"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s203"
+strip = "=MCC+CAB-X2"
+name = "W2"
+symbol = "terminal"
+at = [100.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s205"
+strip = "=MCC+CAB-X2"
+name = "U2"
+symbol = "terminal"
+at = [108.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "s207"
+strip = "=MCC+CAB-X2"
+name = "V2"
+symbol = "terminal"
+at = [116.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s229"
+symbol = "iec/motors/motor_3ph_6t"
+at = [40.0, 160.0]
+tag = "=MCC+FLD-M4"
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j208"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j212"
+at = [160.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j213"
+at = [108.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j217"
+at = [168.0, 76.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j218"
+at = [116.0, 116.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j222"
+at = [176.0, 76.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s238"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s240"
+symbol = "iec/operators/emergency_stop"
+at = [40.0, 40.0]
+tag = "=MCC+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s243"
+symbol = "iec/operators/pushbutton_nc"
+at = [40.0, 64.0]
+tag = "=MCC+CAB-S11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s248"
+symbol = "iec/operators/pushbutton_no"
+at = [40.0, 96.0]
+tag = "=MCC+CAB-S12"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s249"
+symbol = "iec/contacts/no"
+at = [56.0, 96.0]
+tag = "=MCC+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s255"
+symbol = "iec/contacts/nc"
+at = [40.0, 128.0]
+tag = "=MCC+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s257"
+symbol = "iec/coils/contactor"
+at = [40.0, 152.0]
+tag = "=MCC+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s259"
+potential = "0V"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s261"
+potential = "+24V"
+at = [88.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s262"
+symbol = "iec/contacts/no"
+at = [88.0, 40.0]
+tag = "=MCC+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s265"
+symbol = "iec/signalling/lamp_green"
+at = [88.0, 64.0]
+tag = "=MCC+CAB-H1"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s267"
+potential = "0V"
+at = [88.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s269"
+potential = "+24V"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s270"
+symbol = "iec/contacts/nc"
+at = [150.0, 40.0]
+tag = "=MCC+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s273"
+symbol = "iec/operators/pushbutton_nc"
+at = [150.0, 64.0]
+tag = "=MCC+CAB-S21"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s278"
+symbol = "iec/operators/pushbutton_no"
+at = [150.0, 96.0]
+tag = "=MCC+CAB-S22"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s279"
+symbol = "iec/contacts/no"
+at = [166.0, 96.0]
+tag = "=MCC+CAB-K2"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s285"
+symbol = "iec/contacts/nc"
+at = [150.0, 128.0]
+tag = "=MCC+CAB-Q2"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s287"
+symbol = "iec/coils/contactor"
+at = [150.0, 152.0]
+tag = "=MCC+CAB-K2"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s289"
+potential = "0V"
+at = [150.0, 176.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s291"
+potential = "+24V"
+at = [198.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s292"
+symbol = "iec/contacts/no"
+at = [198.0, 40.0]
+tag = "=MCC+CAB-K2"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s295"
+symbol = "iec/signalling/lamp_green"
+at = [198.0, 64.0]
+tag = "=MCC+CAB-H2"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s297"
+potential = "0V"
+at = [198.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s299"
+potential = "+24V"
+at = [260.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s300"
+symbol = "iec/contacts/nc"
+at = [260.0, 40.0]
+tag = "=MCC+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s303"
+symbol = "iec/operators/pushbutton_nc"
+at = [260.0, 64.0]
+tag = "=MCC+CAB-S31"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s308"
+symbol = "iec/operators/pushbutton_no"
+at = [260.0, 96.0]
+tag = "=MCC+CAB-S32"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s309"
+symbol = "iec/contacts/no"
+at = [276.0, 96.0]
+tag = "=MCC+CAB-K3"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s315"
+symbol = "iec/contacts/nc"
+at = [260.0, 128.0]
+tag = "=MCC+CAB-Q3"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s317"
+symbol = "iec/coils/contactor"
+at = [260.0, 152.0]
+tag = "=MCC+CAB-K3"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s319"
+potential = "0V"
+at = [260.0, 176.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s321"
+potential = "+24V"
+at = [308.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s322"
+symbol = "iec/contacts/no"
+at = [308.0, 40.0]
+tag = "=MCC+CAB-K3"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s325"
+symbol = "iec/signalling/lamp_green"
+at = [308.0, 64.0]
+tag = "=MCC+CAB-H3"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "s327"
+potential = "0V"
+at = [308.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j245"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j252"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j275"
+at = [150.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j282"
+at = [150.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j305"
+at = [260.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j312"
+at = [260.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s329"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s330"
+symbol = "iec/contacts/nc"
+at = [40.0, 40.0]
+tag = "=MCC+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s333"
+symbol = "iec/operators/pushbutton_nc"
+at = [40.0, 64.0]
+tag = "=MCC+CAB-S41"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s338"
+symbol = "iec/operators/pushbutton_no"
+at = [40.0, 96.0]
+tag = "=MCC+CAB-S42"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s339"
+symbol = "iec/contacts/no"
+at = [56.0, 96.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s345"
+symbol = "iec/contacts/nc"
+at = [40.0, 128.0]
+tag = "=MCC+CAB-Q4"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s347"
+symbol = "iec/coils/contactor"
+at = [40.0, 152.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s349"
+potential = "0V"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s351"
+potential = "+24V"
+at = [130.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s352"
+symbol = "iec/contacts/no"
+at = [130.0, 40.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s355"
+symbol = "iec/coils/timer_on_delay"
+at = [130.0, 64.0]
+tag = "=MCC+CAB-K7"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s357"
+potential = "0V"
+at = [130.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s359"
+potential = "+24V"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s360"
+symbol = "iec/contacts/no"
+at = [200.0, 40.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s362"
+symbol = "iec/contacts/nc_delay_on"
+at = [200.0, 64.0]
+tag = "=MCC+CAB-K7"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s364"
+symbol = "iec/contacts/nc"
+at = [200.0, 88.0]
+tag = "=MCC+CAB-K6"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s366"
+symbol = "iec/coils/contactor"
+at = [200.0, 112.0]
+tag = "=MCC+CAB-K5"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s368"
+potential = "0V"
+at = [200.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s370"
+potential = "+24V"
+at = [270.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s371"
+symbol = "iec/contacts/no"
+at = [270.0, 40.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s373"
+symbol = "iec/contacts/no_delay_on"
+at = [270.0, 64.0]
+tag = "=MCC+CAB-K7"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s375"
+symbol = "iec/contacts/nc"
+at = [270.0, 88.0]
+tag = "=MCC+CAB-K5"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s377"
+symbol = "iec/coils/contactor"
+at = [270.0, 112.0]
+tag = "=MCC+CAB-K6"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s379"
+potential = "0V"
+at = [270.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s381"
+potential = "+24V"
+at = [340.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s382"
+symbol = "iec/contacts/no"
+at = [340.0, 40.0]
+tag = "=MCC+CAB-K4"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s385"
+symbol = "iec/signalling/lamp_green"
+at = [340.0, 64.0]
+tag = "=MCC+CAB-H4"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "s387"
+potential = "0V"
+at = [340.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "5"
+id = "j335"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "5"
+id = "j342"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j301"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j302"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "j303"
+at = [56.0, 78.0]

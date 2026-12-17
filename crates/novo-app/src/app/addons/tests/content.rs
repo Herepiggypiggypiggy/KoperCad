@@ -1,0 +1,694 @@
+//! Templates, wizards and parts files of an add-on, through the whole window: the template is
+//! found in Ctrl K, opens its wizard, the wizard feeds a generator the program offers and the
+//! new project opens; turning the add-on off takes all of it away.
+
+use eframe::egui;
+use novo_addons::{Content, InstallOptions};
+use novo_workflow::palette::{Mode, Target};
+use serde_json::json;
+
+use crate::app::gate1_tests::Drive;
+
+fn fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/kit-demo-0.1.0.kcaddon")
+}
+
+fn drive_with_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &fixture(),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+fn rows(d: &mut Drive, query: &str) -> Vec<novo_workflow::palette::Row> {
+    d.app.wb.field.open(Mode::All, None);
+    d.app.wb.field.type_text(query);
+    let rows = d.app.with_field(|field, sources| field.rows(sources));
+    d.app.wb.field.close();
+    rows
+}
+
+#[test]
+fn the_content_is_read_and_a_template_is_found_in_ctrl_k() {
+    let (mut d, _dir) = drive_with_kit();
+    let c: &Content = &d.app.wb.addons.content;
+    assert!(c.problems.is_empty(), "{:?}", c.problems);
+    assert_eq!(
+        (c.templates.len(), c.wizards.len(), c.parts.len()),
+        (2, 1, 1)
+    );
+    let found = rows(&mut d, "overhead crane kit demo");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.target == Target::Addon("addon.kit-demo.template.overhead-crane".into())),
+        "Ctrl K finds the template"
+    );
+}
+
+#[test]
+fn a_template_opens_its_wizard_and_the_answers_make_the_project() {
+    let (mut d, _dir) = drive_with_kit();
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.frame();
+    d.frame();
+    let w = d.app.wb.addons.wizard.as_mut().expect("the wizard is open");
+    assert_eq!(w.wizard.title, "New crane project");
+    assert_eq!(w.answers["units"], json!(1));
+    w.answers.insert("units".into(), json!(2));
+    w.answers.insert("hoist".into(), json!("frequency"));
+    let params = w
+        .wizard
+        .params(&w.answers, novo_addons::kit_content::generators::GENERATORS)
+        .unwrap();
+    assert_eq!(params["hoist_units"], json!(2));
+    let name = w.template_name.clone();
+    d.app
+        .run_generator("generate.crane_project", &params, &name);
+    d.frame();
+    assert_eq!(
+        d.app.project_name().as_deref(),
+        Some(crate::app::template::crane::CRANE_TEMPLATE_NAME)
+    );
+}
+
+#[test]
+fn a_template_with_fixed_answers_runs_its_generator_at_once() {
+    let (mut d, _dir) = drive_with_kit();
+    d.app
+        .run_addon_command("addon.kit-demo.template.three-pumps");
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.addons.wizard.is_none(), "no wizard for this one");
+    assert_eq!(
+        d.app.project_name().as_deref(),
+        Some(Plant::PumpStation.project_name())
+    );
+}
+
+use crate::app::template::plants::Plant;
+
+#[test]
+fn the_wizard_window_is_drawn_and_names_a_bad_answer() {
+    let (mut d, _dir) = drive_with_kit();
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.frame();
+    d.frame();
+    {
+        let w = d.app.wb.addons.wizard.as_mut().unwrap();
+        w.answers.insert("units".into(), json!(9));
+        w.tried = true;
+    }
+    d.frame();
+    assert!(
+        d.ctx
+            .memory(|m| m.area_rect(egui::Id::new(("modal", "addon_wizard"))))
+            .is_some(),
+        "the window is on screen"
+    );
+}
+
+#[test]
+fn turning_the_add_on_off_takes_the_content_away() {
+    let (mut d, _dir) = drive_with_kit();
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store.set_enabled("kit-demo", false).unwrap();
+    d.app.refresh_addons();
+    assert_eq!(d.app.wb.addons.content, Content::default());
+    assert!(
+        !rows(&mut d, "overhead crane kit demo")
+            .iter()
+            .any(|r| matches!(&r.target, Target::Addon(_)))
+    );
+    d.app
+        .run_addon_command("addon.kit-demo.template.overhead-crane");
+    d.frame();
+    assert!(d.app.wb.addons.wizard.is_none());
+}
+
+#[test]
+fn every_generator_the_program_exposes_has_a_builder() {
+    for spec in novo_addons::kit_content::generators::GENERATORS {
+        let (mut d, _dir) = drive_with_kit();
+        let before = d.app.messages().len();
+        // A generator that draws from a table of rows has nothing to draw from an empty one.
+        let mut params = std::collections::BTreeMap::new();
+        if spec.id == "generate.mcc_lineup" {
+            params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
+        }
+        d.app.run_generator(spec.id, &params, "test");
+        d.frame();
+        let said: Vec<_> = d.app.messages()[before..]
+            .iter()
+            .map(|m| m.text.clone())
+            .collect();
+        assert!(
+            !said.iter().any(|t| t.contains("no builder")),
+            "{}: {said:?}",
+            spec.id
+        );
+        assert!(
+            !spec.opens_project || d.app.project_name().is_some(),
+            "{} opened a project",
+            spec.id
+        );
+    }
+}
+
+#[test]
+fn the_start_centre_lists_the_add_on_templates_at_both_sizes() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let (mut d, _dir) = drive_with_kit();
+        d.app.open_centre(novo_workflow::centres::Centre::Start);
+        d.frame_sized(size, Vec::new());
+        d.frame_sized(size, Vec::new());
+        assert!(d.app.wb.shell.centre.is_some(), "the centre is open");
+    }
+}
+
+#[test]
+fn add_on_parts_are_labelled_as_the_add_ons_own_data() {
+    let (d, _dir) = drive_with_kit();
+    let (rows, problems) = crate::app::addons::content::read_parts(&d.app.wb.addons.content);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(rows.len(), 1);
+    let p = rows[0].provenance.as_ref().unwrap();
+    assert_eq!(p.file, "Add-on: Kit demo (data/kit.parts.toml)");
+}
+
+#[test]
+fn the_configured_crane_is_sized_and_the_report_stays_in_the_project() {
+    use novo_core::Value as V;
+    let (mut d, _dir) = drive_with_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(10_000));
+    params.insert("span_m".to_owned(), json!(20.0));
+    params.insert("runway_m".to_owned(), json!(60.0));
+    params.insert("hoist_units".to_owned(), json!("2"));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    let props = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .clone();
+    assert_eq!(props.get("crane3d.span_m"), Some(&V::Float(20.0)));
+    assert_eq!(props.get("crane3d.runway_m"), Some(&V::Float(60.0)));
+    let Some(V::Text(report)) = props.get("crane.config.report") else {
+        panic!("the report is kept in the project");
+    };
+    assert!(report.contains("Hoist motor"));
+    assert!(report.contains("estimate, table unverified"));
+    assert!(d.app.wb.addons.sizing_report.is_some(), "the window is up");
+}
+
+#[test]
+fn an_impossible_crane_is_refused_with_a_message() {
+    let (mut d, _dir) = drive_with_kit();
+    let before = d.app.messages().len();
+    let project_of = |d: &Drive| {
+        d.app.backend.document().map(|doc| {
+            let info = doc.project().info();
+            (info.name.clone(), info.properties.len())
+        })
+    };
+    let project_before = project_of(&d);
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(0));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    // Nothing was created: the open project is the same one and carries no sizing.
+    assert_eq!(project_of(&d), project_before, "no project was created");
+    assert!(d.app.wb.addons.sizing_report.is_none(), "no sizing window");
+    if let Some(doc) = d.app.backend.document() {
+        assert!(
+            !doc.project()
+                .info()
+                .properties
+                .contains_key("crane.config.report")
+        );
+    }
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("could not be sized"))
+    );
+}
+
+fn crane_kit_fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/crane-kit-0.1.0.kcaddon")
+}
+
+fn drive_with_crane_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &crane_kit_fixture(),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+fn info_text(d: &Drive, key: &str) -> Option<String> {
+    use novo_core::Value as V;
+    match d
+        .app
+        .backend
+        .document()?
+        .project()
+        .info()
+        .properties
+        .get(key)
+    {
+        Some(V::Text(t)) => Some(t.clone()),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_duty_check_reads_the_answers_of_the_open_crane_project_and_keeps_its_report() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let found = rows(&mut d, "duty class");
+    assert!(
+        d.app.wb.addons.content.problems.is_empty(),
+        "{:?}",
+        d.app.wb.addons.content.problems
+    );
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.starts_with("Crane check: Duty class")),
+        "Ctrl K row says what it does: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(8_000));
+    params.insert("lifts_per_hour".to_owned(), json!(10));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    d.app.wb.addons.sizing_report = None;
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_duty_check", &none, "Duty check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("Verdict: motor stays under the winding limit"),
+        "{report}"
+    );
+    assert!(report.contains("Hoist motor checked"));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Crane duty check"));
+    assert_eq!(
+        info_text(&d, "crane.duty.report").as_deref(),
+        Some(report.as_str())
+    );
+}
+
+#[test]
+fn the_duty_check_asks_for_a_configured_crane_when_the_open_project_is_none() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    // A crane project made by the plain generator keeps no answers.
+    d.app.run_generator(
+        "generate.crane_project",
+        &std::collections::BTreeMap::new(),
+        "Crane",
+    );
+    d.frame();
+    let before = d.app.messages().len();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_duty_check", &none, "Duty check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("not a configured crane"))
+    );
+    assert!(info_text(&d, "crane.duty.report").is_none());
+}
+
+#[test]
+fn the_handover_documents_come_from_the_open_crane_project_and_are_kept() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let found = rows(&mut d, "handover");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.starts_with("Crane handover: Handover documents")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(8_000));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    d.app.wb.addons.sizing_report = None;
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert("document".to_owned(), json!("checklist"));
+    d.app
+        .run_generator("generate.crane_handover", &ask, "Handover");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the checklist is up");
+    assert!(
+        report.contains("10000 kg"),
+        "static test load of 8 t: {report}"
+    );
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Crane handover"));
+    assert_eq!(
+        info_text(&d, "crane.handover.report").as_deref(),
+        Some(report.as_str())
+    );
+}
+
+#[test]
+fn the_handover_documents_ask_for_a_configured_crane() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    d.app.run_generator(
+        "generate.crane_project",
+        &std::collections::BTreeMap::new(),
+        "Crane",
+    );
+    d.frame();
+    let before = d.app.messages().len();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_handover", &none, "Handover");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("not a configured crane"))
+    );
+    assert!(info_text(&d, "crane.handover.report").is_none());
+}
+
+#[test]
+fn typed_answers_run_the_duty_check_without_touching_the_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("from_project".to_owned(), json!(false));
+    params.insert("spectrum".to_owned(), json!("very_heavy"));
+    params.insert("lifts_per_hour".to_owned(), json!(18));
+    params.insert("motor_kw".to_owned(), json!(3.0));
+    d.app
+        .run_generator("generate.crane_duty_check", &params, "Duty check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Verdict: motor runs too hot"), "{report}");
+    assert!(
+        info_text(&d, "crane.duty.report").is_none(),
+        "no project was changed"
+    );
+    // An impossible cycle is refused with a message and no report.
+    d.app.wb.addons.sizing_report = None;
+    let before = d.app.messages().len();
+    params.insert("lifts_per_hour".to_owned(), json!(120));
+    d.app
+        .run_generator("generate.crane_duty_check", &params, "Duty check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("could not run"))
+    );
+}
+
+#[test]
+fn a_crane_kit_lesson_starts_from_the_kits_own_example() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let learn = &d.app.learn;
+    assert!(
+        learn.catalog.get("crane-drive-hoist-tour").is_some(),
+        "the lesson pack of the kit is read: {:?}",
+        learn.notes
+    );
+    d.app.start_lesson_now("crane-drive-hoist-tour");
+    d.frame();
+    // The lesson's base is the kit's drive hoist example, not an empty project.
+    let tags: Vec<String> = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    assert!(
+        tags.iter().any(|t| t.ends_with("-U11")),
+        "the hoist drive U11 is in the project: {} devices",
+        tags.len()
+    );
+}
+
+#[test]
+fn the_crane_safety_lesson_starts_from_the_monorail_example() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    assert!(
+        d.app
+            .learn
+            .catalog
+            .get("crane-safety-set-coverage")
+            .is_some(),
+        "{:?}",
+        d.app.learn.notes
+    );
+    d.app.start_lesson_now("crane-safety-set-coverage");
+    d.frame();
+    let has_stop = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .any(|dev| dev.tag.to_string().ends_with("-K2"));
+    assert!(
+        has_stop,
+        "the monorail hoist (with its second main contactor K2) is open"
+    );
+}
+
+fn mcc_kit_fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/mcc-kit-0.1.0.kcaddon")
+}
+
+fn feeder(name: &str, count: u32, kw: f64, starter: &str) -> serde_json::Value {
+    json!({
+        "name": name, "count": count, "power_kw": kw, "starter": starter,
+        "control": "local", "length_m": 30.0, "heater": false, "spare": false, "section": ""
+    })
+}
+
+fn drive_with_mcc_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &mcc_kit_fixture(),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+#[test]
+fn a_feeder_table_draws_the_lineup_and_says_what_it_estimated() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "feeders".to_owned(),
+        json!([
+            feeder("Conveyor", 4, 2.2, "dol"),
+            feeder("Pump", 2, 2.2, "drive"),
+        ]),
+    );
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    // six feeders: contactors K11 to K16 in the one enclosure
+    for n in 11..=16 {
+        assert!(
+            tags.iter().any(|t| t.ends_with(&format!("-K{n}"))),
+            "no contactor K{n} in {tags:?}"
+        );
+    }
+    assert!(
+        tags.iter().any(|t| t.ends_with("-U15")),
+        "the pumps are on drives"
+    );
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.contains("estimate from the feeder list")),
+        "the incomer size is said to be an estimate"
+    );
+}
+
+#[test]
+fn feeder_rows_with_section_names_draw_one_enclosure_each() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut fans = feeder("Fan", 2, 4.0, "dol");
+    fans["section"] = json!("Fans");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps, fans]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    for cab in ["+CAB2", "+CAB3"] {
+        assert!(
+            tags.iter().any(|t| t.contains(cab)),
+            "nothing in {cab}: {tags:?}"
+        );
+    }
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.contains("Section Pumps (+CAB2): 3 feeders")
+                && m.text.contains("(estimate)")),
+        "each section says its estimated load"
+    );
+}
+
+#[test]
+fn the_lineup_check_reads_what_the_configurator_kept() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    // Without a configured lineup there is nothing to read: said in words, no report.
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Lineup check (estimate"), "{report}");
+    assert!(report.contains("Section Pumps: 3 feeders"), "{report}");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .info()
+            .properties
+            .contains_key("mcc.check.report"),
+        "the report is kept in the project"
+    );
+}
+
+#[test]
+fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let before = d.app.messages().len();
+    let name_before = d
+        .app
+        .backend
+        .document()
+        .map(|doc| doc.project().info().name.clone());
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "feeders".to_owned(),
+        json!([feeder("Big fan", 1, 5.5, "dol")]),
+    );
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    assert_eq!(
+        d.app
+            .backend
+            .document()
+            .map(|doc| doc.project().info().name.clone()),
+        name_before,
+        "no project was created"
+    );
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("2.2 and 4 kW")),
+        "the refusal names the sizes that exist"
+    );
+}

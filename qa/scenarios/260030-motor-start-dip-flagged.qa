@@ -1,0 +1,25 @@
+@title Motor start: a 30 kW motor started direct on a weak supply is flagged with the dip, and Calculations compares the methods
+@area Checks
+@sizes 1366x768
+# The fixture has the Gate 1 starter with a 2 kA supply and a 30 kW, 55 A motor, direct on line. Issues names the method, the line current multiple, the busbar step and a method that passes; Calculations > Motor starters shows the Starting (estimate) table. Guard: fails on a program without the motor start check.
+open qa/fixtures/motor-start-weak-supply.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "started direct on line draws"
+expect "the busbar voltage steps down"
+expect "passes"
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+click_text "Motor starters"
+wait 10
+shot starting-table
+expect "Starting (estimate)"
+expect "Star-delta"
+expect "Soft starter"
+check_layout

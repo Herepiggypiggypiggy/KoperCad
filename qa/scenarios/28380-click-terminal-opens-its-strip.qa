@@ -1,0 +1,34 @@
+@title Clicking a drawn terminal opens its strip in the Terminals drawer
+@area Terminals
+@sizes 1366x768 1920x1080
+# Where it is: select or click a terminal symbol on a schematic page; the Terminals drawer opens on its strip with the row highlighted. On main the selection only highlights the symbol and no drawer opens. The terminal-strips lesson supplies the drawn terminals (two selected).
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+expect "2 selected"
+click_text "Close"
+wait 10
+expect_not "8 terminals"
+shot drawer-closed
+click_pin -X1:4
+wait 20
+shot strip-opened
+expect "8 terminals"
+check_layout

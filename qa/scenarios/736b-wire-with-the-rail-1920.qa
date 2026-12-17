@@ -26,12 +26,12 @@ wait 10
 shot rail-still
 key w
 wait 3
-click 403 248
+click_pin -F1:1
 wait 5
 shot wire-started-rail-stays
 expect_scene wire_in_progress
 check_layout
-click 23 66
+click_text Select Button
 wait 5
 shot select-from-rail
 expect_scene_not wire_in_progress

@@ -3,8 +3,9 @@
 
 use super::picture::Class;
 
-/// Which layers of the EMC view are on. The first four are the default look;
-/// the others answer a question each.
+/// Which layers of the EMC view are on. Classes, noise glow and the exposure
+/// map are the default look (cheap to draw on a big project); the others answer
+/// a question each and cost more, so they start off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EmcLayers {
     /// Runs coloured by cable class (and devices by role).
@@ -29,10 +30,10 @@ impl Default for EmcLayers {
     fn default() -> Self {
         EmcLayers {
             classes: true,
-            halos: true,
+            halos: false,
             sources: true,
-            spots: true,
-            risk: false,
+            spots: false,
+            risk: true,
             loops: false,
             bonding: false,
             shields: false,

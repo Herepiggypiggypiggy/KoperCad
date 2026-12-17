@@ -86,10 +86,11 @@ fn differ(a: &Live, b: &Live) -> bool {
 
 /// Trailing digit of a potential's name (`L2` is 2), for phase order.
 fn phase_digit(project: &Project, id: PotentialId) -> Option<i64> {
-    project
-        .potential(id)?
-        .name
-        .chars()
+    let name = &project.potential(id)?.name;
+    if name.contains(':') {
+        return None;
+    }
+    name.chars()
         .rev()
         .find_map(|c| c.to_digit(10))
         .map(i64::from)

@@ -1,0 +1,80 @@
+# Generic planning articles: the example has no maker data except the contactor and push buttons.
+
+[[article]]
+id = "MCB-1P-C2"
+description = "Miniature circuit breaker 1 pole, C 2 A, 6 kA"
+size = [18.0, 90.0, 70.0]
+loss_w = 1.5
+props = { "rated_current_a" = 2.0, "poles" = 1.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MPCB-1.6-2.5A"
+description = "Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.0
+props = { "rated_current_a" = 2.5, "poles" = 3.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "STOP-22MM-1NC"
+description = "Push button 22 mm, red, 1 NC"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "LAMP-22MM-GN-230V"
+description = "Pilot light 22 mm, green, LED, 230 V AC"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MOTOR-0.75KW-4P-IE3"
+description = "Three phase induction motor 0.75 kW, 4 pole, IE3"
+size = [150.0, 130.0, 260.0]
+loss_w = 0.0
+props = { "rated_current_a" = 1.9, "rated_power_kw" = 0.75 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[device]]
+tag = "=MSL+CAB-F3"
+article = "MCB-1P-C2"
+description = "Control circuit breaker"
+
+[[device]]
+tag = "=MSL+CAB-Q1"
+article = "MPCB-1.6-2.5A"
+description = "Motor protection"
+
+[[device]]
+tag = "=MSL+CAB-K1"
+catalog = ["Siemens", "3RT2016-1AP01"]
+description = "Motor contactor"
+
+[[device]]
+tag = "=MSL+CAB-S0"
+article = "STOP-22MM-1NC"
+description = "Stop"
+
+[[device]]
+tag = "=MSL+CAB-S1"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+description = "Start"
+
+[[device]]
+tag = "=MSL+CAB-H1"
+article = "LAMP-22MM-GN-230V"
+description = "Motor running"
+
+[[device]]
+tag = "=MSL+FLD-M1"
+article = "MOTOR-0.75KW-4P-IE3"
+description = "Motor 0.75 kW"
+props = { "power_kw" = 0.75 }

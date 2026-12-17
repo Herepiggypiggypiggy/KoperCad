@@ -1,0 +1,38 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,CABLE-4G0.75-SCREENED,CABLE-4G0.75-SCREENED,"Signal cable 4x0.75 mm², screened",18,"=""=PLC-W4"""
+2,1,Generic,CABLE-8X0.75,CABLE-8X0.75,Control cable 8x0.75 mm²,20,"=""=PLC-W3"""
+3,2,Generic,CABLE-12X0.75,CABLE-12X0.75,Control cable 12x0.75 mm²,50,"=""=PLC-W1, =PLC-W2"""
+4,2,Generic,CONT-3P-9A-24VDC,CONT-3P-9A-24VDC,"Contactor 3 pole, AC-3 9 A, coil 24 V DC",,"=""=PLC+CAB-K21, =PLC+CAB-K22"""
+5,1,Generic,FLOAT-NC-10M,FLOAT-NC-10M,"Float switch, break contact, 10 m cable",,"=""=PLC+FLD-B4"""
+6,1,Generic,FLOW-SWITCH-NO,FLOW-SWITCH-NO,"Flow switch, 1 NO",,"=""=PLC+FLD-B3"""
+7,1,Generic,KEYSWITCH-22MM-2POS,KEYSWITCH-22MM-2POS,"Key switch 22 mm, 2 position, 1 NO",,"=""=PLC+OP-S5"""
+8,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=PLC+OP-H1"""
+9,1,Generic,LAMP-22MM-RD-24V,LAMP-22MM-RD-24V,"Pilot light 22 mm, red, LED, 24 V",,"=""=PLC+OP-H2"""
+10,3,Generic,MCB-1P-C2-DC,MCB-1P-C2-DC,"Miniature circuit breaker 1 pole, C 2 A, 24 V DC",,"=""=PLC+CAB-Q11, =PLC+CAB-Q12, =PLC+CAB-Q13"""
+11,1,Generic,MCB-2P-B10,MCB-2P-B10,"Miniature circuit breaker 2 pole, B 10 A, 6 kA",,"=""=PLC+CAB-Q1"""
+12,1,Generic,PB-22MM-NC-24V,PB-22MM-NC-24V,"Pushbutton 22 mm, 1 NC",,"=""=PLC+OP-S2"""
+13,2,Generic,PB-22MM-NO-24V,PB-22MM-NO-24V,"Pushbutton 22 mm, 1 NO",,"=""=PLC+OP-S1, =PLC+OP-S3"""
+14,1,Generic,PLC-AI4-420MA,PLC-AI4-420MA,"Analog input card, 4 channels, 4 to 20 mA",,"=""=PLC+CAB-A4"""
+15,1,Generic,PLC-CPU-24VDC,PLC-CPU-24VDC,"PLC CPU 24 V DC, Ethernet, serial fieldbus",,"=""=PLC+CAB-A1"""
+16,1,Generic,PLC-DI16-24VDC,PLC-DI16-24VDC,"Digital input card, 16 channels, 24 V DC",,"=""=PLC+CAB-A2"""
+17,1,Generic,PLC-DQ8-24VDC,PLC-DQ8-24VDC,"Digital output card, 8 channels, 24 V DC, 0.5 A",,"=""=PLC+CAB-A3"""
+18,2,Generic,PROX-M18-PNP-NO,PROX-M18-PNP-NO,"Inductive proximity sensor M18, PNP, 1 NO",,"=""=PLC+FLD-B1, =PLC+FLD-B2"""
+19,1,Generic,PS-NC-6BAR,PS-NC-6BAR,"Pressure switch 0.5 to 6 bar, 1 NC",,"=""=PLC+FLD-B5"""
+20,1,Generic,PSU-24V-10A,PSU-24V-10A,"Power supply 24 V DC, 10 A, 230 V AC input, DIN rail",,"=""=PLC+CAB-G1"""
+21,1,Generic,SAFETY-RELAY-24VDC,SAFETY-RELAY-24VDC,"Emergency stop safety relay, 24 V DC, 3 safety contacts",,"=""=PLC+CAB-K1"""
+22,1,Generic,SELECTOR-22MM-2POS,SELECTOR-22MM-2POS,"Selector switch 22 mm, 2 position, 1 NO",,"=""=PLC+OP-S4"""
+23,1,Generic,THERMO-NC-120C,THERMO-NC-120C,"Thermal contact in the motor winding, 1 NC, 120 C",,"=""=PLC+FLD-B8"""
+24,2,Generic,TX-420MA-2W,TX-420MA-2W,"Transmitter 4 to 20 mA, 2 wire",,"=""=PLC+FLD-B6, =PLC+FLD-B7"""
+25,2,Generic,VALVE-24VDC-2/2,VALVE-24VDC-2/2,"Solenoid valve 2/2 way, 24 V DC",,"=""=PLC+FLD-Y1, =PLC+FLD-Y2"""
+26,41,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=PLC+CAB-X0:L, =PLC+CAB-X0:N, =PLC+CAB-X1:B1.1, =PLC+CAB-X1:B1.2, =PLC+CAB-X1:B2.1, =PLC+CAB-X1:B2.2, =PLC+CAB-X1:B3.1, =PLC+CAB-X1:B3.2, =PLC+CAB-X1:B4.1, =PLC+CAB-X1:B4.2, =PLC+CAB-X1:B5.1, =PLC+CAB-X1:B5.2, =PLC+CAB-X1:B8.1, =PLC+CAB-X1:B8.2, =PLC+CAB-X1:K1.1, =PLC+CAB-X1:K1.2, =PLC+CAB-X1:S1.1, =PLC+CAB-X1:S1.2, =PLC+CAB-X1:S2.1, =PLC+CAB-X1:S2.2, =PLC+CAB-X1:S3.1, =PLC+CAB-X1:S3.2, =PLC+CAB-X1:S4.1, =PLC+CAB-X1:S4.2, =PLC+CAB-X1:S5.1, =PLC+CAB-X1:S5.2, =PLC+CAB-X2:H1.1, =PLC+CAB-X2:H1.2, =PLC+CAB-X2:H2.1, =PLC+CAB-X2:H2.2, =PLC+CAB-X2:Y1.1, =PLC+CAB-X2:Y1.2, =PLC+CAB-X2:Y2.1, =PLC+CAB-X2:Y2.2, =PLC+CAB-X3:B6+, =PLC+CAB-X3:B6-, =PLC+CAB-X3:B7+, =PLC+CAB-X3:B7-, =PLC+CAB-X4:A, =PLC+CAB-X4:B, =PLC+CAB-X4:SH"
+27,1,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=PLC+CAB-X0:PE"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",2,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e3"
+"=""+CAB""",2,,"Lock nut M20, 24 mm across flats",typical,"e1, e3"
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e2
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e2
+"=""+CAB""",1,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e4
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e4

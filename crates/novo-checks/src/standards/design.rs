@@ -105,6 +105,10 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::DisconnectionTime,
             ProblemKind::MotorStarter,
             ProblemKind::PartRating,
+            ProblemKind::TransformerTap,
+            ProblemKind::TransformerRegulation,
+            ProblemKind::MotorStart,
+            ProblemKind::StarterCoordination,
         ],
         source: "Supply short-circuit current and impedance stated in Project settings, device ratings and breaking capacities from the devices and their parts, wire lengths from the drawing or routing, motor nameplate current.",
         assumptions: "Short-circuit currents follow a simplified method (supply, transformer and cable impedance, no motor contribution beyond what is stated). Protective device curves come from the part data; without a curve the check skips the device and says so. Selectivity and SCCR are models, see the Basis table.",
@@ -159,6 +163,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::LoneInterruption,
             ProblemKind::AmbiguousInterruption,
             ProblemKind::PotentialConflict,
+            ProblemKind::SourceInterlock,
             ProblemKind::ZeroLengthWire,
             ProblemKind::WireOverlap,
             ProblemKind::OpenWire,
@@ -211,6 +216,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WrongTerminalBlock,
             ProblemKind::UnnamedTerminal,
             ProblemKind::DuplicatePin,
+            ProblemKind::EntryPointName,
             ProblemKind::UnwiredTerminal,
             ProblemKind::PlugPinOneSided,
             ProblemKind::PlugPins,
@@ -243,6 +249,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WireWithoutDuct,
             ProblemKind::WireThroughDevice,
             ProblemKind::OverfullDuct,
+            ProblemKind::SectionBusbar,
             ProblemKind::UnsizedDuct,
             ProblemKind::DepthUnknown,
             ProblemKind::UnplacedDevice,
@@ -658,7 +665,7 @@ pub fn rows(project: &Project, input: &DesignInput) -> Vec<Row> {
             .chain(waived.iter().map(|w| Finding {
                 text: w.problem.message.clone(),
                 page: page_name(project, w.problem.page),
-                reason: Some(w.reason.clone()),
+                reason: Some(w.record.full()),
             }))
             .collect();
         let total = findings.len();

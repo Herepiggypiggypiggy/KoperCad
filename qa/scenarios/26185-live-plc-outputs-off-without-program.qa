@@ -1,0 +1,26 @@
+@title Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on
+@area Simulation
+@env KOPERCAD_MENU_NAMES=1
+# The filling line draws its contactor coils on PLC output channels. In Live with no PLC program running, none of them is energised.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: bottle filling line
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 25
+shot live-no-program
+# K9 (emergency stop relay) is fed straight from 24 V: the scene dump lists it, so the check is live.
+expect_scene "live coil on =FIL+CAB-K9"
+# K1 and K10 share a prefix: this one text covers both.
+expect_scene_not "live coil on =FIL+CAB-K1"
+expect_scene_not "live coil on =FIL+CAB-K2"
+expect_scene_not "live coil on =FIL+CAB-K3"
+expect_scene_not "live coil on =FIL+CAB-K4"
+expect_scene_not "live coil on =FIL+CAB-K5"
+check_layout

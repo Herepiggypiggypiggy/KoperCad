@@ -5,22 +5,19 @@
 # T0b: a problem is a red solid or yellow hollow triangle on its symbol or wire; the pill counts them; the list leads with the same triangle.
 click_text "New project"
 wait 20
-move 300 200
+move_sheet 21 55
 key ctrl+k
 text "place macro"
 wait 5
 key Enter
 wait 10
-# The macro window docks at the right edge; its search field is at x 1205 at this size.
-click 1205 103
-wait 4
 text motor starter dol
 wait 5
 click_text "Motor starter DOL" Label
 wait 10
 click_text Place Button
 wait 5
-click 335 235
+click_sheet 37 71
 wait 30
 expect_scene "-K1"
 # Unfinished work is quiet while drawing (no triangle yet); F8 asks for the full picture.
@@ -30,7 +27,7 @@ wait 10
 shot triangles-on-drawing
 check_layout
 # F8 centres the first problem, so its triangle (top right of -F1) is here. A click on a triangle opens its popover: title, source badge, the numbers, actions.
-click 760 368
+click_sheet 54 72
 wait 6
 expect "Locate"
 expect "Waive"
