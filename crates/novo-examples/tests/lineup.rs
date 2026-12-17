@@ -253,3 +253,22 @@ fn a_section_over_eight_feeders_and_star_delta_without_sections_are_refused() {
         .0;
     assert!(e.contains("give the rows a section"), "{e}");
 }
+
+#[test]
+fn each_section_says_its_estimated_load_against_the_busbar() {
+    let mut a = row("Pump", 4, 7.5, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 1, 4.0, "dol");
+    b.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    let n = got.notes.join("\n");
+    assert!(
+        n.contains("Section Pumps (+CAB2): 4 feeders, 30.0 kW connected"),
+        "{n}"
+    );
+    assert!(n.contains("(estimate)"), "{n}");
+    assert!(
+        n.contains("Section Mixers (+CAB3): 1 feeder, 4.0 kW"),
+        "{n}"
+    );
+}

@@ -25,6 +25,18 @@ brake relay output closes and the brake contactor releases the brake. The walk-t
 closed by hand) and the command reaching the hoist drive input; the speed is the Drive run's job. A model
 with generic values, not a measurement.
 
+Safe torque off: two interface relays, `-K17` (safety relay contact 23/24) and `-K18` (contact 33/34), stand
+for the two channels of the hoist drive. Energised means torque allowed. When the emergency stop drops
+the safety relay, both open: the Drive run shows "Safe torque off", the drive makes no torque at once
+and the brake closes at once, so the load is only held by the brake (the hook travel until it stops is
+listed). The same press also drops the main contactor, so the run lists the lost mains as well. After the reset the drive runs again only on a new run command. When the two
+channels disagree for longer than the discrepancy time, torque stays off until both have been low and
+then high again. The discrepancy time is 0.5 s, estimated: it is a property of the motor (`dh_sto_discrepancy_s`)
+and no norm value. The phase fault lamp `-H1` is wired as the external fault input of the drive
+(`dh_ext_fault`): a lit lamp (lost phase) trips a stopped drive with an external fault, latched until the
+reset input; a running drive trips on the lost mains first.
+A behavioural model, no performance level or SIL is evaluated.
+
 Built from this spec folder (`kopercad-cli example build addons/crane-kit/pack/data/examples/crane-cabinet-vfd-hoist out.kopercad`).
 Find it in the app under Start centre, "Overhead crane with drive hoist (example)", once the
 Crane kit add-on is installed.

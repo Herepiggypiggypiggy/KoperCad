@@ -7,7 +7,7 @@ QA numbers: 4324-4326 (302; 4320-4323 went to alu-305), 4360-4369 (306). Ruleboo
 ## Done
 - alu-302-guard-door (drawn on @blank), alu-302-light-curtain, alu-302-relay-or-plc: ready.
 - alu-306-io-naming, program-structure, failsafe-io (on @example:plc-cabinet), cogs-model: ready.
-- Standards rule (Tadjiro): nothing that should come from a norm unless we hold the norm. Hence guard-locking
+- Standards rule (owner): nothing that should come from a norm unless we hold the norm. Hence guard-locking
   (ISO 14119), two-hand (ISO 13851), enabling-mode, muting (IEC 62046) are drafts; the light curtain lesson
   has no distance figures (ISO 13855).
 
