@@ -18,9 +18,13 @@ wait 12
 note step 2 outline
 expect "Find the Control circuit page in the list"
 shot 02-outline-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+wait 12
 shot 02-outline-after
 check_layout
 note step 3 new-page

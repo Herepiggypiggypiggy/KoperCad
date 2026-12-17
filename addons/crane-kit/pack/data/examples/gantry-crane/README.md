@@ -51,3 +51,7 @@ PLC). A model of the wiring, not a safety function. The enclosure is derived fro
 
 Rebuild after changing the generator: `python3 addons/crane-kit/tools/gen_gantry_example.py`, then
 `kopercad-cli example update-golden gantry-crane`.
+
+The long travel motors (`-M21`, `-M23`) and the trolley motor (`-M22`) carry the travel drive properties and the
+radio profile is embedded, so Simulate > Drive run drives them from the drawing (Controller: Main, reset with `-S1`,
+then Bridge for the long travel, Trolley for the trolley). A model with generic values, not a measurement.
