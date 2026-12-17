@@ -698,7 +698,8 @@ kind = "feed"
 page = "4"
 id = "s316"
 potential = "0V48"
-at = [30.0, 136.0]
+at = [30.0, 144.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -803,7 +804,8 @@ kind = "feed"
 page = "4"
 id = "s341"
 potential = "0V48"
-at = [170.0, 112.0]
+at = [170.0, 120.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -842,7 +844,8 @@ kind = "feed"
 page = "4"
 id = "s350"
 potential = "0V48"
-at = [210.0, 112.0]
+at = [210.0, 120.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -889,7 +892,8 @@ kind = "feed"
 page = "4"
 id = "s366"
 potential = "0V48"
-at = [250.0, 128.0]
+at = [250.0, 136.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -952,7 +956,8 @@ kind = "feed"
 page = "4"
 id = "s385"
 potential = "0V48"
-at = [290.0, 120.0]
+at = [290.0, 128.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -983,7 +988,8 @@ kind = "feed"
 page = "4"
 id = "s392"
 potential = "0V48"
-at = [330.0, 88.0]
+at = [330.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1022,7 +1028,8 @@ kind = "feed"
 page = "4"
 id = "s406"
 potential = "0V48"
-at = [370.0, 104.0]
+at = [370.0, 112.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -1127,7 +1134,8 @@ kind = "feed"
 page = "5"
 id = "s453"
 potential = "0V48"
-at = [80.0, 88.0]
+at = [80.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1158,7 +1166,8 @@ kind = "feed"
 page = "5"
 id = "s460"
 potential = "0V48"
-at = [108.0, 88.0]
+at = [108.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1221,7 +1230,8 @@ kind = "feed"
 page = "5"
 id = "s500"
 potential = "0V48"
-at = [136.0, 120.0]
+at = [136.0, 128.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1244,7 +1254,8 @@ kind = "feed"
 page = "5"
 id = "s510"
 potential = "0V48"
-at = [210.0, 64.0]
+at = [210.0, 72.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -1524,14 +1535,16 @@ kind = "feed"
 page = "1"
 id = "k2f"
 potential = "48V"
-at = [262.0, 110.0]
+at = [262.0, 118.0]
+down = true
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "k2z"
 potential = "0V48"
-at = [270.0, 178.0]
+at = [270.0, 186.0]
+down = true
 
 [[element]]
 kind = "symbol"

@@ -251,14 +251,15 @@ kind = "feed"
 page = "2"
 id = "s101"
 potential = "ETH1"
-at = [96.0, 60.0]
+at = [96.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "2"
 id = "s104"
 potential = "ETH2"
-at = [96.0, 72.0]
+at = [96.0, 80.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -346,7 +347,8 @@ kind = "feed"
 page = "2"
 id = "s125"
 potential = "0V"
-at = [290.0, 64.0]
+at = [290.0, 60.0]
+down = true
 
 [[element]]
 kind = "feed"
