@@ -15,17 +15,17 @@ check_layout
 click 628 330
 wait 10
 expect "55, 210 mm"
-click 1100 441
+click 1107 291
 wait 10
 expect "Mounted on"
 shot k1-selected
-drag 628 330 644 335
+drag 627 323 643 328
 wait 20
 expect "210 mm"
 expect_not "55, 210 mm"
 expect "Mounted on"
 shot k1-slid
-drag 644 335 790 436
+drag 643 328 789 429
 wait 20
 expect_not "Mounted on"
 shot k1-off-the-rail

@@ -20,7 +20,7 @@ wait 8
 key Enter
 wait 20
 shot page
-click 561 520
+click_sheet 40 94
 wait 12
 expect "Cable =A1+CAB-W2"
 shot before-preview

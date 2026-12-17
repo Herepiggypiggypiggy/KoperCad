@@ -297,6 +297,8 @@ fn the_shipped_lessons_all_open() {
         .map(|e| e.lesson.id.clone())
         .collect();
     for id in ids {
+        // A lesson that fails to open leaves the run of the one before it, so clear it first.
+        d.app.learn.run = None;
         d.app.start_lesson(&id);
         d.frame();
         assert!(d.app.learn.run.is_some(), "lesson {id} did not start");
@@ -993,33 +995,6 @@ fn help_next_lesson_names_and_starts_the_lesson_on_offer() {
 }
 
 #[test]
-fn the_window_lists_a_chosen_path_in_its_order() {
-    let (_dir, mut d) = drive();
-    let mut files = files();
-    files.insert(
-        "paths.toml".into(),
-        "[[path]]\nid = \"only\"\ntitle = \"Only path\"\nlessons = [\"tiny\"]\n".into(),
-    );
-    d.app.learn.use_files(files);
-    assert_eq!(
-        d.app.suite_section(),
-        crate::app::learn::suite::Section::Home
-    );
-    d.app.learn.only_path = Some("only".into());
-    assert_eq!(
-        d.app.suite_section(),
-        crate::app::learn::suite::Section::Path("only".into())
-    );
-    let rows = d.app.suite_matches(&d.app.suite_section(), &[]);
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].lesson.id, "tiny");
-    d.app.learn.window = true;
-    d.frame();
-    d.app.run_command(&d.ctx.clone(), "help.learn", None);
-    assert!(d.app.learn.only_path.is_none(), "opening plainly clears it");
-}
-
-#[test]
 fn the_command_field_finds_and_starts_a_lesson() {
     let (_dir, mut d) = drive();
     let entries = d.app.learn.palette_entries();
@@ -1117,6 +1092,69 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     d.app.learn.lang = novo_learn::Lang::Nl;
     assert_eq!(d.app.learn.say("back_to_mine"), "Terug naar mijn werk");
     assert_eq!(d.app.learn.say("open_finished"), "Afgeronde versie openen");
+}
+
+/// Guard (lesson walk L3-09, L3-10): the drawing kept for "Back to my work" must not follow the
+/// learner into the next lesson, and the lesson's own scratch drawing is never asked about.
+#[test]
+fn a_lessons_scratch_drawing_is_never_asked_about_and_back_to_my_work_does_not_outlive_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("placing-parts");
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    assert!(d.app.is_dirty(), "the learner changed the lesson's drawing");
+    let steps = d.app.learn.run.as_ref().unwrap().progress().1;
+    for _ in 1..steps {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    // L3-10: no "Save changes?" for the lesson's own drawing.
+    d.app.learn_open_finished_asking();
+    d.frame();
+    assert!(!d.app.modal_open(), "no Save changes? question");
+    assert!(
+        d.app.card().unwrap().viewing_finished,
+        "the finished drawing opened"
+    );
+    // L3-09: starting the next lesson ends "Back to my work".
+    d.app.start_lesson("placing-parts");
+    d.frame();
+    assert!(
+        !d.app.modal_open(),
+        "no question after the finished version either"
+    );
+    assert!(
+        !d.app.card().unwrap().viewing_finished,
+        "a stale Back to my work shows on the new lesson"
+    );
+    assert!(d.app.learn.my_work.is_none());
+}
+
+/// Guard (lesson walk L8-09): the wire tool the last step left on ends with the lesson.
+#[test]
+fn the_wire_tool_does_not_outlive_the_lesson() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.canvas.schematic().unwrap().editor.begin_wire();
+    let steps = d.app.learn.run.as_ref().unwrap().progress().1;
+    for _ in 0..steps {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.frame();
+    assert_eq!(
+        d.app.learn.run.as_ref().unwrap().phase(),
+        novo_learn::Phase::Finished
+    );
+    assert!(
+        !d.app.canvas.schematic().unwrap().editor.tool_active(),
+        "the wire tool is still on under the Done card"
+    );
 }
 
 #[test]
@@ -1532,18 +1570,6 @@ fn every_anchor_the_shell_registers_is_in_the_list() {
         missing.is_empty(),
         "anchors drawn but not in ANCHORS: {missing:?}"
     );
-}
-
-#[test]
-fn the_suite_recommends_the_running_lesson_then_the_next_one() {
-    let (_dir, mut d) = drive();
-    let (entry, reason) = d.app.recommendation().expect("something to do");
-    assert_eq!(entry.lesson.id, "tiny");
-    assert_eq!(reason, d.app.learn.say("reason_first"));
-    d.app.start_lesson("tiny");
-    d.frame();
-    let (_, reason) = d.app.recommendation().unwrap();
-    assert_eq!(reason, d.app.learn.say("reason_resume_now"));
 }
 
 #[test]

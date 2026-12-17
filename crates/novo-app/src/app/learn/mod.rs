@@ -63,9 +63,13 @@ pub(crate) const SIGNALS: &[&str] = &[
     "bench_labels",
     "bench_kitting",
     "build_step_done",
+    "build_problem_raised",
+    "commissioning_failed",
     "supply_current_set",
     "autopilot_applied",
     "terminals_bridged",
+    "outline_rename_started",
+    "outline_renamed",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -74,6 +78,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "macro.save_confirm",
     "menu.project",
     "palette.button",
     "dock.select",
@@ -110,6 +115,40 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.accept",
     "cabinet.rules",
     "cabinet.plate",
+    "cable.list",
+    "electrical.earthing",
+    "electrical.zone",
+    "cable.shields",
+    "cable.add_shield",
+    "issues.waive_author",
+    "issues.waive_date",
+    "issues.waive_measure",
+    "cabinet.plate_width",
+    "cabinet.plate_height",
+    "cabinet.plate_apply",
+    "cabinet.plate_check",
+    "sizing.free_space",
+    "sizing.ducts",
+    "sizing.ambient_max",
+    "sizing.inside_max",
+    "sizing.enclosures",
+    "parts.tab_parts",
+    "parts.tab_quality",
+    "parts.tab_duplicates",
+    "parts.tab_review",
+    "parts.quality_chips",
+    "safety.validation_plan",
+    "safety.run_pretests",
+    "safety.result",
+    "safety.export_validation",
+    "safety.doc_pack",
+    "numbering.window",
+    "numbering.apply",
+    "renumber.devices_window",
+    "renumber.devices_apply",
+    "terminal.renumber_window",
+    "terminal.renumber_apply",
+    "macro.place_button",
     "cabinet.routes",
     "cabinet.emc",
     "build_order.previous",
@@ -123,6 +162,13 @@ pub(crate) const ANCHORS: &[&str] = &[
     "wire_it.next_open",
     "wire_it.print",
     "wire_it.show_all",
+    "emc.plate.classes",
+    "emc.plate.keepclear",
+    "emc.plate.hotspots",
+    "emc.plate.exposure",
+    "emc.hotspot.worst",
+    "assembly.design.temperature",
+    "assembly.heat.keep",
     "emc.plate.bonding",
     "emc.plate.shields",
     "emc.nets.motor",
@@ -157,10 +203,12 @@ pub(crate) const ANCHORS: &[&str] = &[
     "switcher.view3d",
     "switcher.reports",
     "switcher.commissioning",
+    "switcher.learn",
     "outline.pages",
     "outline.toggle",
     "page.switcher",
     "commissioning.who",
+    "commissioning.who_name",
     "settings.standard.nfpa",
     "settings.standard.switch",
     "commissioning.punch",
@@ -182,6 +230,12 @@ pub(crate) const ANCHORS: &[&str] = &[
     "commissioning.pass",
     "commissioning.fail",
     "commissioning.resolve",
+    "commissioning.punch_title",
+    "commissioning.punch_add",
+    "commissioning.sign_name",
+    "commissioning.redline_change",
+    "commissioning.redline_text",
+    "commissioning.redline_add",
     "cabinet.unplaced",
     "cabinet.problems",
     "cabinet.inspector",
@@ -197,8 +251,38 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.plate_drawing",
     "cabinet.more",
     "issues.list",
+    "safety.new_function",
+    "safety.from_drawing",
+    "safety.severity.s1",
+    "safety.severity.s2",
+    "safety.exposure.f1",
+    "safety.exposure.f2",
+    "safety.avoidance.p1",
+    "safety.avoidance.p2",
+    "safety.route.pl",
+    "safety.route.sil",
+    "safety.stop.estop",
+    "safety.stop.protective",
+    "safety.stop.other",
+    "safety.stop.category",
+    "safety.stop.category.none",
+    "safety.stop.category.c0",
+    "safety.stop.category.c1",
+    "safety.stop.category.c2",
+    "safety.reset.manual",
+    "safety.reset.auto",
+    "safety.latching",
+    "safety.restart_on_reset",
+    "safety.tab.functions",
+    "safety.tab.distance",
     "issues.waive_reason",
     "issues.waive",
+    "review.open",
+    "review.subject",
+    "review.use_selection",
+    "review.add",
+    "review.grade",
+    "review.copy",
     "issues.restore",
     "macro.place",
     "macros.window",
@@ -217,6 +301,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "build.screen",
     "build.done",
     "build.problem",
+    "build.raise",
     "handover.fix",
     "handover.anyway",
     "protection.tab.curves",
@@ -260,6 +345,21 @@ pub(crate) struct LearnState {
     pub(in crate::app) hidden: bool,
     /// The Learn window is open.
     pub(in crate::app) window: bool,
+    /// The Learn space shows the All lessons page.
+    pub(in crate::app) all_lessons: bool,
+    /// The All lessons page: the level (Lead, Tin, Aluminium, Koper) it is narrowed to.
+    pub(in crate::app) all_level: Option<&'static str>,
+    /// The course picked on the level page (index in its programme).
+    pub(in crate::app) space_sel: Option<usize>,
+    /// The lesson picked on the course page.
+    pub(in crate::app) space_lesson: Option<String>,
+    /// What the Learn space asked for this frame: a lesson to start (and
+    /// whether it is a resume), Reload, Reset progress.
+    pub(in crate::app) space_pending: (Option<(String, bool)>, bool, bool),
+    /// Where the page body of the Learn space was drawn this frame: left and right edge of the
+    /// block and of the area it sits in (window points). The scene dump turns it into a
+    /// `centred` flag, so a QA scenario can prove the page does not hug one side.
+    pub(in crate::app) space_block: Option<[f32; 4]>,
     pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
     pub(in crate::app) only_track: Option<String>,
@@ -326,6 +426,9 @@ pub(crate) struct LearnState {
     /// The gates of the open graded lesson, measured at this project
     /// revision: lesson id, revision, gate to met.
     gates: Option<(String, u64, BTreeMap<String, bool>)>,
+    /// The EMC findings per rule of the open project, measured again only when the project
+    /// changed (an `emc` check of the open lesson reads them): lesson, revision, counts.
+    emc: Option<(String, u64, BTreeMap<String, usize>)>,
     /// The programme the Programme page shows.
     pub(in crate::app) programme: Option<String>,
 }
@@ -346,6 +449,12 @@ impl LearnState {
             run: None,
             hidden: false,
             window: false,
+            all_lessons: false,
+            all_level: None,
+            space_sel: None,
+            space_lesson: None,
+            space_pending: (None, false, false),
+            space_block: None,
             filter: String::new(),
             only_track: None,
             only_path: None,
@@ -380,6 +489,7 @@ impl LearnState {
             opening: false,
             advance_after: TICK_SHOWN,
             gates: None,
+            emc: None,
             programme: None,
         };
         state.reload();
@@ -534,6 +644,26 @@ impl LearnState {
         gates
     }
 
+    /// The number of findings per EMC rule of the open project, for a lesson with an `emc` check;
+    /// `None` for any other lesson. Measured again only when the project changed.
+    fn emc_for(&mut self, project: &Project) -> Option<BTreeMap<String, usize>> {
+        let run = self.run.as_ref().filter(|r| r.lesson().needs_emc())?;
+        let id = run.lesson().id.clone();
+        let revision = project.revision();
+        if let Some((cached, rev, counts)) = &self.emc
+            && *cached == id
+            && *rev == revision
+        {
+            return Some(counts.clone());
+        }
+        let mut counts = BTreeMap::new();
+        for f in &novo_emc::project::analyse_project(project).findings {
+            *counts.entry(f.rule.to_owned()).or_insert(0) += 1;
+        }
+        self.emc = Some((id, revision, counts.clone()));
+        Some(counts)
+    }
+
     /// Records where the run is, and saves.
     fn record(&mut self) {
         if let Some(run) = &self.run {
@@ -567,6 +697,36 @@ impl LearnState {
         running
             .or_else(|| self.catalog.next_lesson(&self.progress, self.show_drafts))
             .cloned()
+    }
+
+    /// The level (Lead, Tin, Aluminium, Koper) the person is working on: the first one that
+    /// still has a next lesson, with that lesson.
+    pub(in crate::app) fn level_current(&self) -> Option<(&'static str, Entry)> {
+        for m in novo_theme::metals::METALS.iter() {
+            let Some(programme) = self.catalog.programme(m.id) else {
+                continue;
+            };
+            let standing =
+                self.catalog
+                    .programme_standing(&self.progress, programme, self.show_drafts);
+            if let Some(next) = standing.next
+                && let Some(e) = self.catalog.get(next.lesson_id())
+            {
+                return Some((m.id, e.clone()));
+            }
+        }
+        None
+    }
+
+    /// What Continue offers in the Learn space: the lesson on the card, else the next lesson of
+    /// the level being worked on, else [`Self::offered`].
+    pub(in crate::app) fn level_offer(&self) -> Option<Entry> {
+        if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
+            return Some(e.clone());
+        }
+        self.level_current()
+            .map(|(_, e)| e)
+            .or_else(|| self.offered())
     }
 
     /// The lessons the command field searches: title, and the summary and
@@ -797,6 +957,17 @@ impl NovoApp {
         find(&self.learn.rows).or_else(|| find(&self.learn.rows_seen))
     }
 
+    /// Where the rows of the lists a lesson picks from are drawn now, as window points (the middle
+    /// of each), for `click_row` of the QA harness: `[list, text, x, y]`.
+    pub(in crate::app) fn learn_rows_json(&self) -> Vec<serde_json::Value> {
+        self.learn
+            .rows_seen
+            .iter()
+            .chain(self.learn.rows.iter())
+            .map(|((l, t), r)| serde_json::json!([l, t, r.center().x, r.center().y]))
+            .collect()
+    }
+
     /// The rows of `list` drawn lately, for a failure message.
     #[cfg(test)]
     pub(in crate::app) fn learn_rows_drawn(&self, list: &str) -> String {
@@ -938,6 +1109,11 @@ impl NovoApp {
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
         facts.gates = self.learn.gates_for(project);
+        if let Some(counts) = self.learn.emc_for(project) {
+            facts.emc = counts;
+            facts.emc_measured = true;
+        }
+        facts.openings = self.learn_openings(project);
         facts.reviews = self.wb.engineering.review_scores.clone();
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
@@ -956,6 +1132,14 @@ impl NovoApp {
             .filter(|s| s.enclosure)
             .find_map(|s| novo_layout::model::load(project, s.id))
             .and_then(|layout| layout.enclosure.map(|e| e.depth))
+    }
+
+    /// How many vents and fans the cabinet shown has stored in its Vents and fans list: what an
+    /// `openings` check reads.
+    fn learn_openings(&self, project: &Project) -> Option<usize> {
+        let id = crate::app::view3d::enclosure(project, self.cabinet.location.as_ref())?;
+        let stored = crate::app::heat::openings_store::stored_text(project, id);
+        Some(crate::app::heat::openings_store::parse(&stored).0.len())
     }
 
     /// The zoom that fits the page, so `zoom_at_least` reads 1.0 at fit.
@@ -992,6 +1176,7 @@ impl NovoApp {
             return;
         };
         let mut changed = false;
+        let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
             && run.update(doc.project(), &facts).is_some()
         {
@@ -1013,6 +1198,9 @@ impl NovoApp {
                 }
             }
             Phase::Finished => {}
+        }
+        if !was_finished && run.phase() == Phase::Finished {
+            self.learn_leave_tool();
         }
         self.learn.run = Some(run);
         if changed {
@@ -1122,6 +1310,21 @@ impl NovoApp {
         let Some(target) = step.point.clone() else {
             return;
         };
+        let step_target = target.clone();
+        // The heat panel scrolls: a button the step points at comes into view. Set before the
+        // hidden-target return: the button often only appears after a run, and the reveal
+        // waits for it.
+        self.cabinet.heat.reveal = step_target.ui.as_ref().and_then(|ui| {
+            let ids = ui.ids();
+            [
+                "heat.simulate",
+                "heat.cooling_advice",
+                "heat.cooling_whatif",
+                "heat.cooler_layout",
+            ]
+            .into_iter()
+            .find(|id| ids.contains(id))
+        });
         if self.learn_point_hidden() {
             return;
         }
@@ -1129,6 +1332,18 @@ impl NovoApp {
         // points at, so the ring is not drawn around a clipped control.
         if let Some(ui) = &target.ui {
             let ids = ui.ids();
+            // The assembly record's items are on its Design tab.
+            if (ids.contains(&"assembly.design.temperature") || ids.contains(&"assembly.heat.keep"))
+                && let Some(w) = self.wb.engineering.assembly_doc.as_mut()
+            {
+                w.show_design_tab();
+            }
+            // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
+            if let Some(win) = self.wb.engineering.electrical.as_mut() {
+                win.reveal = ["electrical.earthing", "electrical.zone"]
+                    .into_iter()
+                    .find(|id| ids.contains(id));
+            }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
             } else if ids.contains(&"cabinet.door") {
@@ -1142,25 +1357,20 @@ impl NovoApp {
                 .as_ref()
                 .is_some_and(|ui| ui.ids().contains(&"heat.whatif.apply")),
         );
-        // The heat panel scrolls: a button the step points at comes into view.
-        self.cabinet.heat.reveal = target.ui.as_ref().and_then(|ui| {
-            let ids = ui.ids();
-            [
-                "heat.simulate",
-                "heat.cooling_advice",
-                "heat.cooling_whatif",
-                "heat.cooler_layout",
-            ]
-            .into_iter()
-            .find(|id| ids.contains(id))
-        });
         // The EMC panel is short beside the lesson card: its Apply button and
         // class chips scroll into view.
         self.cabinet.emc.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
-            ["emc.plate.bonding", "emc.plate.shields"]
-                .into_iter()
-                .find(|id| ids.contains(id))
+            [
+                "emc.plate.bonding",
+                "emc.plate.shields",
+                "emc.hotspot.worst",
+                "emc.whatif.before",
+                "emc.whatif.after",
+                "emc.whatif.apply",
+            ]
+            .into_iter()
+            .find(|id| ids.contains(id))
         });
         self.wb.emc_sch.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
@@ -1291,8 +1501,9 @@ impl NovoApp {
     /// step.
     pub(in crate::app) fn start_lesson(&mut self, id: &str) {
         // The sample project replaces the open one: ask about unsaved
-        // changes first.
-        if !self.leave_later(Leaving::Lesson(id.to_owned())) {
+        // changes first, except while the finished version is open: that drawing is the
+        // lesson's example, and the learner's own is kept for "Back to my work".
+        if self.learn.my_work.is_some() || !self.leave_later(Leaving::Lesson(id.to_owned())) {
             self.start_lesson_now(id);
         }
     }
@@ -1336,6 +1547,8 @@ impl NovoApp {
             self.show_page(page);
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        // The drawing kept for "Back to my work" belonged to the lesson before.
+        self.learn.my_work = None;
         self.learn.planted = None;
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
@@ -1395,6 +1608,23 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    // The other shipped examples, by their registry ids
+                    // (`kopercad-cli example list`): the capstones and the
+                    // machine courses start from the larger machines.
+                    "motor-starter-live" => self.open_live_demo_example(),
+                    "hoist-basic" => self.open_hoist_basic_example(),
+                    "estop-machine" => self.open_estop_machine_example(),
+                    "conveyor-line" => self.open_conveyor_example(),
+                    "bottle-filling-line" => self.open_filling_example(),
+                    "ventilation-unit" => self.open_ventilation_example(),
+                    "water-treatment-plant" => self.open_water_example(),
+                    "production-hall-mcc" => self.open_hall_example(),
+                    "motor-control-centre" => self.open_mcc_example(),
+                    "pump-station" => self.open_pump_example(),
+                    "plc-cabinet" => self.open_plc_example(),
+                    "emc" => self.open_emc_example(),
+                    "site-plant" => self.open_site_example(),
+                    "process-site" => self.open_process_site_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
@@ -1451,6 +1681,13 @@ impl NovoApp {
         if !self.learn.opening {
             self.learn_end();
         }
+    }
+
+    /// While set, opening a project does not end the running lesson: the
+    /// Design review window opens its flawed project in the middle of a
+    /// lesson (KOP-401), as a lesson's own project open does.
+    pub(in crate::app) fn learn_keep_through_open(&mut self, on: bool) {
+        self.learn.opening = on;
     }
 
     fn learn_end(&mut self) {
@@ -1528,6 +1765,12 @@ impl NovoApp {
         self.learn_move(if ticked { Move::Next } else { Move::Skip });
     }
 
+    /// A lesson is running on the drawing it opened itself and nobody saved
+    /// to a file: the drawing is a scratch page, with nothing worth saving.
+    pub(in crate::app) fn learn_on_scratch(&self) -> bool {
+        self.learn.run.is_some() && self.project_path.is_none()
+    }
+
     /// Back, Skip, Next and Restart, from the card or the commands.
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
@@ -1540,7 +1783,23 @@ impl NovoApp {
         };
         if moved {
             self.learn.ticked_at = None;
+            if self
+                .learn
+                .run
+                .as_ref()
+                .is_some_and(|r| r.phase() == Phase::Finished)
+            {
+                self.learn_leave_tool();
+            }
             self.learn.record();
+        }
+    }
+
+    /// The lesson is over: the wire (or place) tool its last steps left on must not stay on
+    /// under the Done card.
+    fn learn_leave_tool(&mut self) {
+        if let Some(view) = self.canvas.schematic() {
+            view.editor.leave_tool();
         }
     }
 
@@ -1875,6 +2134,8 @@ mod fault_tests;
 mod framework_tests;
 #[cfg(test)]
 mod nav_tests;
+#[cfg(test)]
+mod project_field_tests;
 #[cfg(test)]
 mod replay;
 

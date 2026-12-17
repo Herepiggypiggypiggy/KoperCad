@@ -1,0 +1,159 @@
+# ALU-302 lesson 3: a light curtain and the distance question. Uses the Safety window
+# section "Safe distance and safe stop (estimate)". The light curtain symbols
+# (iec/safety/light_curtain_tx and _rx) exist. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-light-curtain"
+version = 1
+status = "ready"
+title = "A light curtain and how far away it must stand"
+title_nl = "Een lichtscherm en hoe ver het moet staan"
+summary = "Place a light curtain pair, then work out how far it must stand from a hazard from its detection size and the stop time."
+summary_nl = "Plaats een lichtschermpaar en bereken hoe ver het van een gevaar moet staan uit zijn detectiegrootte en de stoptijd."
+track = "machines"
+order = 120
+level = "advanced"
+minutes = 10
+topics = ["safety", "light curtain", "safe distance", "stop time", "aluminium"]
+needs = ["alu-302-guard-door"]
+next = ["alu-302-relay-or-plc"]
+project = "@blank"
+finished = "finished.json"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "A door made of light"
+title_nl = "Een deur van licht"
+text = """
+A light curtain is a transmitter and a receiver with beams between them. A hand that breaks a beam makes the receiver's two outputs drop, and the machine stops. There is nothing to open, so it suits places where people load by hand.
+"""
+text_nl = """
+Een lichtscherm is een zender en een ontvanger met stralen ertussen. Een hand die een straal onderbreekt laat de twee uitgangen van de ontvanger vallen en de machine stopt. Er valt niets te openen, dus mensen gebruiken het waar ze met de hand laden.
+"""
+
+[[step]]
+id = "place-tx"
+title = "Place the transmitter"
+title_nl = "Plaats de zender"
+text = """
+The transmitter only needs a supply. It goes on the ring.
+"""
+text_nl = """
+De zender heeft alleen een voeding nodig. Hij komt op de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **light curtain**, pick the transmitter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **light curtain**, kies de zender, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 64, y = 56 } }
+note = [ { at = { page = "1", x = 64, y = 56 }, text = "Transmitter", text_nl = "Zender" } ]
+hints = ["The picker lists two light curtain parts. Take the one called transmitter."]
+hints_nl = ["De keuzelijst toont twee lichtschermonderdelen. Neem het onderdeel met de naam zender."]
+expect = { device = { symbol = "iec/safety/light_curtain_tx" } }
+solve = [ { place = { symbol = "iec/safety/light_curtain_tx", page = "1", x = 64, y = 56 } } ]
+
+[[step]]
+id = "place-rx"
+title = "Place the receiver"
+title_nl = "Plaats de ontvanger"
+text = """
+The receiver faces the transmitter. Its two outputs, OSSD1 and OSSD2, are the two safety channels.
+"""
+text_nl = """
+De ontvanger staat tegenover de zender. Zijn twee uitgangen, OSSD1 en OSSD2, zijn de twee veiligheidskanalen.
+"""
+how = [
+  "Tap {key:tool.place}, type **light curtain**, pick the receiver, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **light curtain**, kies de ontvanger, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 136, y = 56 } }
+note = [ { at = { page = "1", x = 136, y = 56 }, text = "Receiver", text_nl = "Ontvanger" } ]
+expect = { device = { symbol = "iec/safety/light_curtain_rx" } }
+solve = [ { place = { symbol = "iec/safety/light_curtain_rx", page = "1", x = 136, y = 56 } } ]
+
+[[step]]
+id = "ossd"
+title = "Two outputs, two channels"
+title_nl = "Twee uitgangen, twee kanalen"
+text = """
+The two outputs switch themselves and carry a test pulse, so they go to the safety inputs of a relay or safety controller, not to a plain coil. A fault on one output, or a short between them, is seen by the curtain itself.
+"""
+text_nl = """
+De twee uitgangen schakelen zelf en voeren een testpuls, dus ze gaan naar de veiligheidsingangen van een relais of veiligheidsbesturing, niet naar een gewone spoel. Een fout op een uitgang, of een sluiting ertussen, ziet het scherm zelf.
+"""
+note = [
+  { at = { device = "-B2", pin = "OSSD1" }, text = "Channel 1", text_nl = "Kanaal 1" },
+  { at = { device = "-B2", pin = "OSSD2" }, text = "Channel 2", text_nl = "Kanaal 2" },
+]
+
+[[step]]
+id = "formula"
+title = "The distance question"
+title_nl = "De afstandsvraag"
+text = """
+The curtain must stand far enough from the hazard that a person cannot reach it before the machine has stopped. How far depends on how fast a person approaches, how long the whole stop takes and how the curtain is mounted. This lesson gives no figures: they come from the standard for the distance of protective devices.
+"""
+text_nl = """
+Het scherm moet ver genoeg van het gevaar staan zodat niemand het bereikt voordat de machine stilstaat. Hoe ver hangt af van hoe snel iemand nadert, hoe lang de hele stop duurt en hoe het scherm gemonteerd is. Deze les geeft geen getallen: die komen uit de norm voor de afstand van beveiligingen.
+"""
+
+[[step]]
+id = "open-window"
+title = "Open the distance section"
+title_nl = "Open het afstandsdeel"
+text = """
+The safety window has a tab for this, marked as an estimate. Open the window and switch to its tab Safe distance and stop.
+"""
+text_nl = """
+Het veiligheidsvenster heeft hiervoor een tabblad, als schatting gemarkeerd. Open het venster en ga naar het tabblad Safe distance and stop.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+  "Then press the tab Safe distance and stop.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+  "Druk dan op het tabblad Safe distance and stop.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "try-times"
+title = "Add up the stop time"
+title_nl = "Tel de stoptijd op"
+text = """
+The stop time is the curtain's response, the logic's response, the output's response and the machine's run-down. A slow or worn brake lengthens the run-down and the curtain would stand further away. On the tab Safe distance and stop, change Sensor ms, Logic ms, Output ms and Wear %, and watch the total.
+"""
+text_nl = """
+De stoptijd is de reactie van het scherm, de reactie van de logica, de reactie van de uitgang en het uitlopen van de machine. Een trage of versleten rem verlengt het uitlopen en het scherm zou verder weg staan. Verander op het tabblad Safe distance and stop Sensor ms, Logic ms, Output ms en Wear % en kijk naar het totaal.
+"""
+
+[[step]]
+id = "honest"
+title = "An estimate, not a design"
+title_nl = "Een schatting, geen ontwerp"
+text = """
+The numbers in the window are planning values, and the program says they are to be confirmed in the licensed standard. Measure the real stop time on the machine. Where the curtain stands is a decision for the person who signs the design.
+"""
+text_nl = """
+De getallen in het venster zijn planwaarden en het programma zegt dat ze in de gelicentieerde norm bevestigd moeten worden. Meet de echte stoptijd aan de machine. Waar het scherm staat is een besluit voor degene die het ontwerp tekent.
+"""
+
+[[step]]
+id = "done"
+title = "A curtain in the right place"
+title_nl = "Een scherm op de juiste plek"
+text = """
+You can place a light curtain pair, say why its outputs go to safety inputs, and explain what lengthens the stop time and so pushes the curtain further from the hazard. The figures themselves wait for the standard.
+"""
+text_nl = """
+Je kunt een lichtschermpaar plaatsen, zeggen waarom de uitgangen naar veiligheidsingangen gaan en uitleggen wat de stoptijd verlengt en het scherm dus verder van het gevaar zet. De getallen zelf wachten op de norm.
+"""

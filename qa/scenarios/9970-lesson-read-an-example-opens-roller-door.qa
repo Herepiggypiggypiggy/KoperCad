@@ -5,6 +5,8 @@ fresh
 wait 10
 click_text "Learn…"
 wait 15
+click_text "All lessons"
+wait 15
 text Read a shipped example
 wait 8
 shot learn-list

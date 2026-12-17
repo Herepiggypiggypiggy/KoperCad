@@ -1,0 +1,28 @@
+@title Lessons can point at the Safety validation controls and the Parts tabs
+@area Check
+@sizes 1366x768
+# AC-11: no anchors for these controls.
+open_starter_example
+wait 20
+key ctrl+k
+text safety functions
+wait 5
+key Return
+wait 10
+click_anchor safety.doc_pack
+wait 6
+shot safety
+key Escape
+wait 4
+key ctrl+k
+text parts library
+wait 5
+key Return
+wait 10
+shot parts
+click_anchor parts.tab_quality
+wait 6
+shot quality
+click_anchor parts.tab_duplicates
+wait 6
+shot duplicates

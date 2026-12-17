@@ -1,5 +1,5 @@
 //! The Z slice of the heat view must not be cut open by wire ducts that the
-//! plane has already passed (reported by Tadjiro on older builds: the slice
+//! plane has already passed (reported by the owner on older builds: the slice
 //! looked pierced by the troughs even when placed past them).
 
 use std::time::Duration;

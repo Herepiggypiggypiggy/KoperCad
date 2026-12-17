@@ -1169,6 +1169,28 @@ impl NovoApp {
             egui::vec2(ui.available_width(), ROW_H),
             egui::Sense::click_and_drag(),
         );
+        // The row is painted by hand, so it gets its name here: screen
+        // readers and the QA harness find a page or group by what it is
+        // called.
+        let name = match &row.kind {
+            RowKind::Group { function, .. } => Some(group_name(function)),
+            RowKind::Cabinet { location, .. } => Some(cabinet_name(location)),
+            RowKind::Page { label, .. } | RowKind::Item { label, .. } => Some(label.clone()),
+            RowKind::Generated { .. } | RowKind::Empty => None,
+        };
+        // A row cut by the edge of the scroll area stays unnamed: its full
+        // rectangle would read as overlapping the bar below the panel.
+        let whole = ui.clip_rect().contains_rect(rect);
+        if let Some(name) = name.filter(|_| whole) {
+            resp.widget_info(|| {
+                egui::WidgetInfo::selected(
+                    egui::WidgetType::Button,
+                    true,
+                    self.ol.selected.as_deref() == Some(row.key.as_str()),
+                    name.as_str(),
+                )
+            });
+        }
         #[cfg(test)]
         self.ol.rects.insert(row.key.clone(), rect);
         if !ui.is_rect_visible(rect) {
@@ -1676,6 +1698,9 @@ impl NovoApp {
     }
 
     pub(super) fn finish_rename(&mut self, rename: Rename) {
+        // Renaming a page, group or cabinet in the tree goes through no
+        // command, so a lesson step checks this signal instead.
+        self.learn_signal("outline_renamed");
         match rename.of {
             RenameOf::Page(page) => {
                 let unchanged = self
@@ -2275,6 +2300,12 @@ impl NovoApp {
         if press(Modifiers::NONE, Key::F2)
             && let Some(row) = &row
         {
+            if matches!(
+                &row.kind,
+                RowKind::Page { drawn: true, .. } | RowKind::Group { .. } | RowKind::Cabinet { .. }
+            ) {
+                self.learn_signal("outline_rename_started");
+            }
             match &row.kind {
                 RowKind::Page {
                     page, drawn: true, ..

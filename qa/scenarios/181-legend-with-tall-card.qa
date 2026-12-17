@@ -4,6 +4,8 @@
 # The heat picture and its legend only exist once devices are on the plate: Place all comes first. After it is accepted the legend also gets the total-loss line, so at 1280x688 it overflows; the scroll step reaches the last note.
 click_text "Learn…"
 wait 15
+click_text "All lessons"
+wait 15
 text cabinet layout
 wait 8
 click_text Start #1

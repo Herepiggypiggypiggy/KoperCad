@@ -121,6 +121,8 @@ pub(super) enum Leaving {
     PumpExample,
     DoorExample,
     HoistBasicExample,
+    LiveDemoExample,
+    EstopMachineExample,
     ConveyorExample,
     FillingExample,
     SiteExample,

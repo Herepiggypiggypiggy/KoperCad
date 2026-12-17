@@ -112,6 +112,12 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             registry,
             warnings,
         } => lint(&dir, registry.as_deref(), warnings, out),
+        Lesson::Quality {
+            dir,
+            strict,
+            update,
+            lesson,
+        } => quality(&dir, strict, update, lesson.as_deref(), out),
         Lesson::Steps { id, dir } => {
             let cat = load(&dir)?;
             let entry = cat
@@ -298,7 +304,13 @@ fn base_project(
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
         ProjectRef::Gallery(id) => from_spec(id),
-        ProjectRef::Blank => Ok(Project::new("")),
+        // The app opens a blank lesson on one empty page named "1".
+        ProjectRef::Blank => {
+            let mut doc = Document::new(Project::new(""));
+            doc.transact("blank page", |tx| tx.add_page("1"))
+                .map_err(|e| format!("{e:?}"))?;
+            Ok(doc.project().clone())
+        }
         ProjectRef::File(path) => {
             let text = files
                 .get(path)
@@ -363,6 +375,65 @@ fn drift(id: Option<&str>, dir: &Path, out: &mut dyn Write) -> Result<i32, Failu
     } else {
         Ok(exit::PROBLEMS)
     }
+}
+
+/// The quality checks of every lesson in `dir` against the ratchet file.
+fn quality(
+    dir: &Path,
+    strict: bool,
+    update: bool,
+    only: Option<&str>,
+    out: &mut dyn Write,
+) -> Result<i32, Failure> {
+    let cat = load(dir)?;
+    let (mut files, _) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    // The shipped examples lessons start from, built from their specs, so the checks read what is
+    // drawn (a push button holds, an emergency stop is clicked).
+    for entry in &cat.entries {
+        if let Some(ProjectRef::Gallery(id)) = &entry.project
+            && let Ok(project) = base_project(&ProjectRef::Gallery(id.clone()), &files)
+        {
+            files.insert(format!("@example:{id}"), project.to_json());
+        }
+    }
+    let example = example_project();
+    let mut found = novo_learn::quality::quality(&cat, &files, example.as_ref());
+    if let Some(id) = only {
+        found.retain(|f| f.lesson == id);
+    }
+    let path = dir.join("quality-baseline.txt");
+    if update {
+        let mut keys: Vec<String> = found.iter().map(novo_learn::quality::key).collect();
+        keys.sort();
+        keys.dedup();
+        let text = format!(
+            "# Findings of `kopercad-cli lesson quality` that older lessons may keep. Remove a line when the lesson is fixed; never add one for a new lesson.\n{}\n",
+            keys.join("\n")
+        );
+        std::fs::write(&path, text).map_err(|e| {
+            Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+        })?;
+        writeln!(out, "wrote {}", path.display()).map_err(write_error)?;
+        return Ok(exit::OK);
+    }
+    let allowed = if strict {
+        Default::default()
+    } else {
+        novo_learn::quality::parse_baseline(&std::fs::read_to_string(&path).unwrap_or_default())
+    };
+    let mut bad = 0;
+    for f in &found {
+        let new = !allowed.contains(&novo_learn::quality::key(f));
+        bad += usize::from(new);
+        writeln!(out, "{}{f}", if new { "" } else { "(allowed) " }).map_err(write_error)?;
+    }
+    writeln!(out, "{} findings, {bad} not allowed", found.len()).map_err(write_error)?;
+    Ok(if bad == 0 { exit::OK } else { exit::PROBLEMS })
 }
 
 /// The lint of every lesson in `dir`, as the app's own test runs it, with the registry the app
@@ -567,6 +638,17 @@ fn retire_text(text: &str, by: &str, reason: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The quality ratchet: no shipped lesson gains a finding of `kopercad-cli lesson quality`.
+    /// Fix the lesson; remove a line from `quality-baseline.txt` once it is fixed. Never add one.
+    #[test]
+    fn no_shipped_lesson_gains_a_quality_finding() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+        let mut out = Vec::new();
+        let code = quality(&dir, false, false, None, &mut out).unwrap_or(exit::USAGE);
+        let text = String::from_utf8_lossy(&out);
+        assert!(code == exit::OK, "{text}");
+    }
 
     #[test]
     fn retiring_rewrites_the_status_line_once() {

@@ -70,6 +70,8 @@ impl NovoApp {
             Leaving::PumpExample => self.open_pump_example(),
             Leaving::DoorExample => self.open_door_example(),
             Leaving::HoistBasicExample => self.open_hoist_basic_example(),
+            Leaving::LiveDemoExample => self.open_live_demo_example(),
+            Leaving::EstopMachineExample => self.open_estop_machine_example(),
             Leaving::ConveyorExample => self.open_conveyor_example(),
             Leaving::FillingExample => self.open_filling_example(),
             Leaving::SiteExample => self.open_site_example(),
@@ -437,6 +439,8 @@ impl NovoApp {
         self.forget_jobs();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
+        // Flags built from the old project's problems and Cabinet rules.
+        self.wb.flags.forget_project();
         self.learn_project_changed();
         self.canvas.document_replaced();
         self.wb.reports = Default::default();

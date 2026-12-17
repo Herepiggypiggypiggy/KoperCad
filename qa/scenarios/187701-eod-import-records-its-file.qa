@@ -17,7 +17,7 @@ wait 4
 click_text "Import CAD parts export"
 wait 2
 click_text "Import" Button #1
-wait 40
+wait_s 6
 click_text "Add to catalog"
 wait 20
 key ctrl+k

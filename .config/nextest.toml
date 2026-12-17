@@ -1,0 +1,4 @@
+# The express lane on the owner's PC (.github/workflows/express.yml): a hung test is named after
+# two minutes and stopped after twenty, instead of holding the job until its timeout.
+[profile.express]
+slow-timeout = { period = "120s", terminate-after = 10 }

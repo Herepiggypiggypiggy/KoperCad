@@ -1,0 +1,49 @@
+@title Safety functions window: every control group takes a real click and the stop lines sit under them
+@area Calculations
+# Guard for PR 2895: the window's controls are registered as anchors (click_anchor needs them), so this fails on main.
+# The orange stop-side lines sit directly under the stop and reset controls and stay on screen at both sizes.
+open_starter_example
+wait 20
+key ctrl+k
+text safety functions
+wait 5
+key Return
+wait 10
+expect "Export one sheet per function (PDF)"
+shot 01-window
+check_layout
+click_anchor safety.new_function
+wait 8
+shot 02-new-function
+click_anchor safety.severity.s1
+wait 6
+click_anchor safety.route.sil
+wait 6
+shot 03-sil-route
+click_anchor safety.route.pl
+wait 6
+click_anchor safety.stop.estop
+wait 6
+click_anchor safety.stop.category
+wait 6
+shot 04-category-list
+click_anchor safety.stop.category.c2
+wait 8
+expect "an emergency stop works as stop category 0 or 1, never 2"
+shot 05-category-two
+check_layout
+click_anchor safety.reset.auto
+wait 8
+expect "an emergency stop is reset by hand, not automatically"
+shot 06-reset-auto
+check_layout
+click_anchor safety.reset.manual
+wait 8
+click_anchor safety.tab.distance
+wait 8
+shot 07-distance-tab
+check_layout
+click_anchor safety.tab.functions
+wait 8
+shot 08-functions-tab
+check_layout

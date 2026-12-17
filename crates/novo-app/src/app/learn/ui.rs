@@ -121,7 +121,7 @@ struct Words {
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if !self.learn.card_on() {
+        if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
             return;
@@ -148,9 +148,10 @@ impl NovoApp {
         } else {
             crate::app::panel::Side::BottomRight
         };
-        // Docked, the card opens tall enough for its text and the Next, Skip
-        // and Show me buttons (a person's own height stays).
-        crate::app::panel_dock::open_at(ctx, "lesson_card", 520.0);
+        // Docked, the card asks for the whole strip: next to the Inspector, Live and Defects it keeps at
+        // least the larger share, so its text and the Next, Skip
+        // and Show me buttons stay on screen (a person's own height stays).
+        crate::app::panel_dock::open_tall(ctx, "lesson_card");
         let card_rect = crate::app::panel::Panel::new(
             "lesson_card",
             self.learn.say("learn"),
@@ -210,17 +211,28 @@ impl NovoApp {
             Some(CardAction::Predict(choice)) => {
                 let _ = self.learn_predict(choice);
             }
-            // A drawing with unsaved changes is asked about first, as for any other
-            // project that replaces it.
             Some(CardAction::OpenFinished) => {
-                if !self.leave_later(super::super::Leaving::Finished) {
-                    self.learn_open_finished();
-                }
+                self.learn_open_finished_asking();
             }
             Some(CardAction::BackToMine) => {
                 self.learn_back_to_my_work();
             }
             None => {}
+        }
+    }
+
+    /// The open card's header line (what the title bar says).
+    #[cfg(test)]
+    pub(in crate::app) fn card_header(&self) -> Option<String> {
+        self.card().map(|c| c.header)
+    }
+
+    /// The card's "Open finished version". A drawing with unsaved changes is asked about first,
+    /// as for any other project that replaces it, except the lesson's own scratch drawing: that
+    /// one is kept on the card ("Back to my work"), so nothing is lost and nothing to save.
+    pub(in crate::app) fn learn_open_finished_asking(&mut self) {
+        if self.learn_on_scratch() || !self.leave_later(super::super::Leaving::Finished) {
+            self.learn_open_finished();
         }
     }
 
@@ -261,7 +273,8 @@ impl NovoApp {
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
-        let title = if challenge {
+        // "Fix it" says there is a fault: not while the lesson hides one to be found.
+        let title = if challenge && !self.wb.live.defects.any_masked() {
             format!("{} · {}", say("fix_it"), lesson.title(lang))
         } else {
             lesson.title(lang).to_owned()
@@ -407,7 +420,9 @@ impl NovoApp {
                 }
             }
             ui.add_space(4.0);
-            ui.horizontal(|ui| {
+            // One row of buttons, so the card keeps its buttons in the same
+            // places whether the finished drawing is open or not.
+            ui.horizontal_wrapped(|ui| {
                 let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
                 if novo_theme::widgets::primary_button(ui, &all).clicked() {
                     action = Some(CardAction::Contents);
@@ -415,6 +430,13 @@ impl NovoApp {
                 let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
                 if ui.button(again).clicked() {
                     action = Some(CardAction::Restart);
+                }
+                if card.viewing_finished {
+                    if ui.button(&card.words.back_to_mine).clicked() {
+                        action = Some(CardAction::BackToMine);
+                    }
+                } else if card.can_open_finished && ui.button(&card.words.open_finished).clicked() {
+                    action = Some(CardAction::OpenFinished);
                 }
             });
         } else {
@@ -568,7 +590,9 @@ impl NovoApp {
                 action = Some(CardAction::Restart);
             }
         }
-        if card.viewing_finished {
+        if card.finished {
+            // Its buttons sit in the Done card's row above.
+        } else if card.viewing_finished {
             ui.add_space(2.0);
             if ui.button(&card.words.back_to_mine).clicked() {
                 action = Some(CardAction::BackToMine);

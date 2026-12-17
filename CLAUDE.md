@@ -81,6 +81,7 @@ coordinator in its own small PR first.
 | `novo-util` | Shared helpers | Small helpers that several crates used to copy: slugs, CSV fields, trimmed number formatting and three-vector math (pure, no dependencies; restructure lane 3) |
 | `novo-wiring` | Restructure lane 2 follow-up | Wiring editor core: routes, overlap, naming, catalog, potentials and the edits, headless (pure move out of `novo-editor`, which re-exports it) |
 | `novo-tree` | Project tree | The unified project tree: locations, function groups, pages and cabinet items, filters, breadcrumb and landing (pure, depends on novo-core and novo-layout; handoff `project-tree`) |
+| `novo-site` | Factory builder | Site core: machine module interface schema, port matcher, site world (pure, headless, no internal dependencies at first; plan `handoff/kits/factory-builder-plan.md`) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
 | `novo-examples` | Restructure lane 2, example pipeline P2 | Shipped example projects and templates (headless builders in `gallery`), page filing, and the example gate runner and scorecard (`gates`); engine crates only, never the app or a UI crate (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |
@@ -113,10 +114,11 @@ Rules:
 
 ## Experimental builds
 
-When started by hand (Actions > Experimental build > Run workflow; there is no
-schedule), the `experimental` pre-release is rebuilt: main plus all open pull
-requests merged in PR order (conflicting or non-compiling PRs are skipped).
-It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
+Every two hours (schedule) and when started by hand (Actions > Experimental build
+> Run workflow), the `experimental` pre-release is rebuilt: main plus all open
+pull requests merged in PR order (conflicting or non-compiling PRs are skipped).
+A scheduled run builds only when main or an open PR head changed since the
+published build. It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
 Linux on every PR and main push; Windows only on main pushes and nightly. The
 owner's desktop shortcut runs `scripts/run-latest.ps1`, which always starts
 the newest of these builds. Keep main and open PRs buildable on Windows.

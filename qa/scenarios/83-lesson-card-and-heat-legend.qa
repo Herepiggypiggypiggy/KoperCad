@@ -4,6 +4,8 @@
 # The plate is empty at this step (0 placed), so the map is the preview gradient from the part losses.
 click_text "Learn…"
 wait 15
+click_text "All lessons"
+wait 15
 text cabinet layout
 wait 8
 click_text Start #1

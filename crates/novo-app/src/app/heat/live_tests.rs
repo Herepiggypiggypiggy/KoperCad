@@ -307,3 +307,28 @@ fn a_cancel_by_the_user_is_not_undone_by_the_automatic_restart() {
     frame(&mut state, &ctx, &p, cab, 10.6);
     assert!(state.running(), "an edit starts the automatic run again");
 }
+
+#[test]
+fn with_auto_on_the_first_run_starts_by_itself() {
+    let (p, cab, _) = fixture();
+    let ctx = egui::Context::default();
+    let mut state = HeatState::new();
+    assert!(state.live.auto_on());
+    frame(&mut state, &ctx, &p, cab, 0.0);
+    assert!(!state.running(), "inside the quiet time");
+    frame(&mut state, &ctx, &p, cab, 1.0);
+    assert!(state.running(), "no result yet: auto starts the first run");
+    settle(&mut state, &ctx, &p, cab, 1.0);
+    assert!(state.solution().is_some());
+}
+
+#[test]
+fn with_auto_off_no_first_run_starts() {
+    let (p, cab, _) = fixture();
+    let ctx = egui::Context::default();
+    let mut state = HeatState::new();
+    state.live.set_auto(false);
+    frame(&mut state, &ctx, &p, cab, 0.0);
+    frame(&mut state, &ctx, &p, cab, 5.0);
+    assert!(!state.running());
+}

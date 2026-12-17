@@ -220,6 +220,8 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_handover" => self.run_crane_handover(&get),
+            "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -234,6 +236,49 @@ impl NovoApp {
             }
             _ => self.message(Level::Info, format!("{name}: no builder for {id}")),
         }
+    }
+
+    /// The MCC kit's lineup configurator: the feeder table and the supply answers become a project
+    /// through `novo_examples::lineup`. A table the planning catalogue cannot draw is refused with
+    /// the reason in plain words, and nothing is created.
+    fn run_mcc_lineup(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{FeederRow, SupplyInput};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let rows: Vec<FeederRow> = get("feeders")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| FeederRow {
+                        name: text(r, "name"),
+                        count: r
+                            .get("count")
+                            .and_then(Value::as_f64)
+                            .unwrap_or(1.0)
+                            .max(0.0) as usize,
+                        power_kw: r.get("power_kw").and_then(Value::as_f64).unwrap_or(0.0),
+                        starter: text(r, "starter"),
+                        control: text(r, "control"),
+                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                        heater: r.get("heater").and_then(Value::as_bool).unwrap_or(false),
+                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                        section: text(r, "section"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let supply = SupplyInput {
+            id: "mcc-lineup".into(),
+            name: "Motor control centre (configured)".into(),
+            plant: "=MCC".into(),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(25.0),
+            diversity: get("diversity").as_f64().unwrap_or(0.7),
+        };
+        self.new_mcc_lineup(&rows, &supply);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
@@ -586,73 +631,181 @@ fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     }
 }
 
+fn column_label(c: &novo_addons::kit_content::wizard::ColumnDecl) -> String {
+    if c.unit.is_empty() {
+        c.label.clone()
+    } else {
+        format!("{} [{}]", c.label, c.unit)
+    }
+}
+
+fn table_cell(
+    ui: &mut egui::Ui,
+    f: &FieldDecl,
+    c: &novo_addons::kit_content::wizard::ColumnDecl,
+    n: usize,
+    row: &mut Value,
+    text_width: f32,
+) {
+    use novo_addons::kit_content::wizard::ColumnType;
+    match (c.kind, row.get_mut(&c.id)) {
+        (ColumnType::Number, Some(v)) => {
+            let mut x = v.as_f64().unwrap_or(0.0);
+            let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
+            let mut field = novo_theme::kit::NumberField::new(&mut x).range(lo..=hi);
+            if c.integer {
+                field = field.decimals(0).step(1.0).width(64.0);
+            }
+            if ui.add(field).changed() {
+                *v = json!(if c.integer { x.round() } else { x });
+            }
+        }
+        (ColumnType::Text, Some(v)) => {
+            let mut s = v.as_str().unwrap_or("").to_owned();
+            if ui
+                .add(egui::TextEdit::singleline(&mut s).desired_width(text_width))
+                .changed()
+            {
+                s.truncate(60);
+                *v = json!(s);
+            }
+        }
+        (ColumnType::Choice, Some(v)) => {
+            let labels: Vec<&str> = c.options.iter().map(|o| o.label.as_str()).collect();
+            let mut at = c
+                .options
+                .iter()
+                .position(|o| Some(o.value.as_str()) == v.as_str())
+                .unwrap_or(0);
+            if novo_theme::kit::dropdown(ui, ("wizard_cell", &f.id, &c.id, n), &mut at, &labels) {
+                *v = json!(c.options[at].value);
+            }
+        }
+        (ColumnType::Toggle, Some(v)) => {
+            let mut on = v.as_bool().unwrap_or(false);
+            if ui.checkbox(&mut on, "").changed() {
+                *v = json!(on);
+            }
+        }
+        _ => {
+            ui.label("");
+        }
+    }
+}
+
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
     let mut remove = None;
-    egui::Grid::new(("wizard_table", &f.id)).show(ui, |ui| {
-        for c in &f.columns {
-            let unit = if c.unit.is_empty() {
-                String::new()
-            } else {
-                format!(" [{}]", c.unit)
-            };
-            ui.label(egui::RichText::new(format!("{}{unit}", c.label)).small());
-        }
-        ui.end_row();
+    // A table that is wider than the panel stacks each row as a small card instead of scrolling sideways.
+    ui.set_min_width(440.0);
+    let stacked = ui.available_width() < f.columns.len() as f32 * 105.0 + 90.0;
+    if stacked {
         for (n, row) in rows.iter_mut().enumerate() {
-            for c in &f.columns {
-                let cell = row.get_mut(&c.id);
-                match (c.kind, cell) {
-                    (novo_addons::kit_content::wizard::ColumnType::Number, Some(v)) => {
-                        let mut x = v.as_f64().unwrap_or(0.0);
-                        let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
-                        if ui
-                            .add(novo_theme::kit::NumberField::new(&mut x).range(lo..=hi))
-                            .changed()
-                        {
-                            *v = json!(x);
-                        }
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(format!("Row {}", n + 1)).strong());
+                    if widgets::ghost_button(ui, "Remove").clicked() {
+                        remove = Some(n);
                     }
-                    (novo_addons::kit_content::wizard::ColumnType::Text, Some(v)) => {
-                        let mut s = v.as_str().unwrap_or("").to_owned();
-                        if ui
-                            .add(egui::TextEdit::singleline(&mut s).desired_width(120.0))
-                            .changed()
-                        {
-                            s.truncate(60);
-                            *v = json!(s);
-                        }
+                });
+                // Cells go left to right and start a new line when the next one would pass the panel edge
+                // (a wrapped layout decides per widget, so it cut cells off).
+                let room = ui.available_width() - 8.0;
+                let width_of = |c: &novo_addons::kit_content::wizard::ColumnDecl| match c.kind {
+                    novo_addons::kit_content::wizard::ColumnType::Choice => 156.0,
+                    _ if c.integer => 70.0,
+                    _ => 104.0,
+                };
+                let mut lines: Vec<Vec<&novo_addons::kit_content::wizard::ColumnDecl>> =
+                    vec![Vec::new()];
+                let mut used = 0.0;
+                for c in &f.columns {
+                    let w = width_of(c) + 8.0;
+                    if used + w > room && !lines.last().is_some_and(|l| l.is_empty()) {
+                        lines.push(Vec::new());
+                        used = 0.0;
                     }
-                    _ => {
-                        ui.label("");
-                    }
+                    used += w;
+                    lines.last_mut().expect("a line").push(c);
                 }
-            }
-            if widgets::ghost_button(ui, "Remove").clicked() {
-                remove = Some(n);
+                for line in lines {
+                    ui.horizontal(|ui| {
+                        for c in line {
+                            ui.vertical(|ui| {
+                                ui.set_width(width_of(c));
+                                ui.label(egui::RichText::new(column_label(c)).small());
+                                table_cell(ui, f, c, n, row, 96.0);
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    } else {
+        egui::Grid::new(("wizard_table", &f.id)).show(ui, |ui| {
+            for c in &f.columns {
+                ui.label(egui::RichText::new(column_label(c)).small());
             }
             ui.end_row();
-        }
-    });
+            for (n, row) in rows.iter_mut().enumerate() {
+                for c in &f.columns {
+                    table_cell(ui, f, c, n, row, 120.0);
+                }
+                if widgets::ghost_button(ui, "Remove").clicked() {
+                    remove = Some(n);
+                }
+                ui.end_row();
+            }
+        });
+    }
     if let Some(n) = remove {
         rows.remove(n);
     }
-    if rows.len() < max && widgets::ghost_button(ui, "Add row").clicked() {
-        let mut row = serde_json::Map::new();
-        for c in &f.columns {
-            row.insert(
-                c.id.clone(),
-                match c.kind {
-                    novo_addons::kit_content::wizard::ColumnType::Number => {
-                        json!(c.min.unwrap_or(0.0))
-                    }
-                    novo_addons::kit_content::wizard::ColumnType::Text => json!(""),
-                },
-            );
+    ui.horizontal(|ui| {
+        if rows.len() < max && widgets::ghost_button(ui, "Add row").clicked() {
+            rows.push(novo_addons::kit_content::wizard::new_row(&f.columns));
         }
-        rows.push(Value::Object(row));
-    }
+    });
+    // Paste rows: a spreadsheet copy or CSV text, one line per row, checked like typed rows.
+    let id = egui::Id::new(("wizard_paste", &f.id));
+    egui::CollapsingHeader::new("Paste rows")
+        .id_salt(id)
+        .show(ui, |ui| {
+            let mut text: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
+            let mut problem: String =
+                ui.data_mut(|d| d.get_temp(id.with("why")).unwrap_or_default());
+            if ui
+                .add(
+                    egui::TextEdit::multiline(&mut text)
+                        .desired_rows(3)
+                        .desired_width(f32::INFINITY),
+                )
+                .changed()
+            {
+                problem.clear();
+            }
+            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+                match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
+                    Ok(new) if rows.len() + new.len() > max => {
+                        problem = format!("at most {max} rows");
+                    }
+                    Ok(new) => {
+                        rows.extend(new);
+                        text.clear();
+                        problem.clear();
+                    }
+                    Err(why) => problem = why,
+                }
+            }
+            if !problem.is_empty() {
+                ui.label(egui::RichText::new(&problem).small());
+            }
+            ui.data_mut(|d| {
+                d.insert_temp(id, text);
+                d.insert_temp(id.with("why"), problem);
+            });
+        });
     *value = Value::Array(rows);
 }
 
@@ -730,6 +883,57 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(report);
             }
             Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's handover documents (data sheet, test and inspection checklist, class
+    /// table) of the open crane project, from the answers the configurator keeps. Shows them and
+    /// keeps the text as the property `crane.handover.report`.
+    fn run_crane_handover(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::crane_config::CraneInputs;
+        use novo_drive::sizing::handover::{Document, handover};
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Info,
+                "The handover documents need an open crane project.",
+            );
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let number = |key: &str| match props.get(&format!("crane.config.{key}")) {
+            Some(novo_core::Value::Float(v)) => Some(*v),
+            Some(novo_core::Value::Int(v)) => Some(*v as f64),
+            _ => None,
+        };
+        let Some(inputs) = CraneInputs::from_pairs(number) else {
+            self.message(
+                Level::Info,
+                "The open project is not a configured crane (it keeps no crane.config answers). \
+Create the crane with the Crane kit configurator first.",
+            );
+            return;
+        };
+        let which = get("document")
+            .as_str()
+            .and_then(Document::from_id)
+            .unwrap_or(Document::All);
+        match handover(&inputs, which) {
+            Ok(text) => {
+                let kept = text.clone();
+                self.edit_project("Crane handover documents", |tx| {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        "crane.handover.report",
+                        Some(kept.into()),
+                    )
+                });
+                self.wb.addons.sizing_title = Some("Crane handover");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The handover documents could not be written: {e}"),
+            ),
         }
     }
 }

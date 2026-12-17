@@ -203,6 +203,9 @@ pub struct SilResult {
     pub pfh: f64,
     pub beta: f64,
     pub sff_percent: f64,
+    /// True when `sff_percent` was derived from the diagnostic coverage (50 % + 50 % x DC) because
+    /// none was stated. That is an assumption of this program: IEC 62061 (6.7.7) asks for an analysis.
+    pub sff_assumed: bool,
     pub hft: u8,
     /// SIL from PFH alone.
     pub sil_from_pfh: Sil,
@@ -269,6 +272,7 @@ impl SilSubsystem {
             pfh,
             beta,
             sff_percent: sff,
+            sff_assumed: self.sff_percent.is_none(),
             hft,
             sil_from_pfh: from_pfh,
             claim_limit: limit,

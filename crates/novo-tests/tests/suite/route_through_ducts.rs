@@ -236,7 +236,18 @@ fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
                     let (Some(f), Some(l)) =
                         (ins.iter().position(|b| *b), ins.iter().rposition(|b| *b))
                     else {
-                        panic!("{}: wire {} touches no duct", spec.id, r.job);
+                        // A link inside one row (its ends level, under 150 mm apart) may only cross
+                        // a duct, with no corner in it.
+                        let (lo, hi) = r.points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+                            (lo.min(p.y), hi.max(p.y))
+                        });
+                        assert!(
+                            !r.ducts.is_empty() && hi - lo < 150.0,
+                            "{}: wire {} touches no duct",
+                            spec.id,
+                            r.job
+                        );
+                        continue;
                     };
                     assert!(
                         (f..=l).all(|i| ins[i]),

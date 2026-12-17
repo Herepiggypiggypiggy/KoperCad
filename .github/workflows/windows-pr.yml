@@ -10,7 +10,7 @@ name: Windows build check
 # Windows-only test failure blocks the merge too. Doc tests and the other
 # crates' tests still run on main pushes, nightly and manual starts (ci.yml).
 # novo-cfd is left out as in ci.yml: its tests take over 35 minutes on Windows.
-# Clippy runs in its own job and the tests in two nextest shards, side by side; the job named
+# Clippy runs in its own job and the tests in three nextest shards, side by side; the job named
 # `windows clippy and tests of changed crates` at the end is the one result to look at.
 on:
   pull_request:
@@ -27,6 +27,8 @@ on:
       - ".cargo/**"
       - ".gitattributes"
       - "crates/**"
+      # Lesson claim tests are plain Rust test files that Linux CI already runs; they cannot fail only on Windows.
+      - "!crates/novo-app/src/app/lesson/claims_*"
 
 concurrency:
   group: windows-pr-${{ github.event.pull_request.number }}
@@ -37,6 +39,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # The example builders ask the heat engine the same few questions in every test process (nextest
+  # runs one process per test); the answers are shared through this folder (gallery::disk_cache).
+  KOPERCAD_EXAMPLE_CACHE: ${{ github.workspace }}/example-cache
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_INCREMENTAL: 0
 
@@ -60,14 +65,14 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   tests:
-    name: windows tests ${{ matrix.shard }}/2
+    name: windows tests ${{ matrix.shard }}/3
     if: github.event.pull_request.draft != true
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,7 +104,7 @@ jobs:
             if ($f -match '^crates/([^/]+)/') { $crates += $Matches[1] } else { $all = $true }
           }
           $crates = @($crates | Where-Object { $_ -ne 'novo-cfd' } | Sort-Object -Unique)
-          $part = '--partition', 'count:${{ matrix.shard }}/2'
+          $part = '--partition', 'count:${{ matrix.shard }}/3'
           if ($all) {
             Write-Host 'Changes outside crates/<name>/: testing the whole workspace (without novo-cfd).'
             cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
