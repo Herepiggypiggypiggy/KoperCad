@@ -1,0 +1,15 @@
+@title Linked selection: a contactor's coil and contacts and a selected wire stay readable with the wider related highlight
+@sizes 1920x1080
+@area Schematic
+# PR 3060 widened the "related" highlight (theme.rs extra_width 5.0), which every linked selection uses.
+open_starter_example
+wait 20
+click 588 395
+wait 20
+expect "RELATIONS"
+shot contactor-and-its-coil
+key escape
+click 588 448
+wait 20
+expect "Wire 7"
+shot selected-wire
