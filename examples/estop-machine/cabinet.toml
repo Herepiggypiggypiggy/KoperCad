@@ -1,0 +1,4 @@
+# The enclosure is derived from the placed parts: the smallest standard size with 20 % free plate.
+free_space = 0.2
+duct_allowance = 0.2
+note = "Eight small devices (breaker, relay, two contactors, two buttons, one lamp) on the smallest standard enclosure: the plate stays mostly free, so fill-low stays as a warning."

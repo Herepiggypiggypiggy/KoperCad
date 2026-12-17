@@ -14,13 +14,21 @@ use rayon::prelude::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Smoother {
     /// Cell by cell in index order: serial, the reference.
-    #[default]
     Lexicographic,
     /// Red cells, then black cells (chequerboard). The cells of one colour
     /// do not touch each other, so each half sweep runs on all threads.
     /// Forward is red then black, backward is black then red, which keeps
     /// the V-cycle symmetric for the conjugate gradients.
     RedBlack,
+    /// Planes of constant `k`, even then odd. The cells of one plane only
+    /// touch the planes of the other parity, so every plane of a colour runs
+    /// on its own thread; inside a plane the cells are updated in index
+    /// order with fresh values (Gauss-Seidel, no scratch copy). Forward is
+    /// even then odd with rising indices, backward is odd then even with
+    /// falling indices, which keeps the V-cycle symmetric. The result does
+    /// not depend on the number of threads.
+    #[default]
+    PlaneColour,
 }
 
 /// Face coupling coefficients and the diagonal of one level.
@@ -107,6 +115,7 @@ impl Level {
     fn sweep(&self, x: &mut [f64], b: &[f64], forward: bool, smoother: Smoother) {
         match smoother {
             Smoother::Lexicographic => self.sweep_lex(x, b, forward),
+            Smoother::PlaneColour => self.sweep_planes(x, b, forward),
             Smoother::RedBlack => {
                 let order = if forward { [0, 1] } else { [1, 0] };
                 for colour in order {
@@ -157,6 +166,70 @@ impl Level {
             x.par_chunks_mut(nx * ny)
                 .enumerate()
                 .for_each(|(k, p)| copy(k, p));
+        }
+    }
+
+    fn sweep_planes(&self, x: &mut [f64], b: &[f64], forward: bool) {
+        let (nx, ny, nz) = (self.n[0], self.n[1], self.n[2]);
+        let plane_len = nx * ny;
+        let parallel = x.len() >= 16384;
+        let colours = if forward { [0, 1] } else { [1, 0] };
+        for colour in colours {
+            let mut mine: Vec<(usize, &mut [f64])> = Vec::with_capacity(nz / 2 + 1);
+            let mut other: Vec<&[f64]> = vec![&[]; nz];
+            for (k, p) in x.chunks_mut(plane_len).enumerate() {
+                if k % 2 == colour {
+                    mine.push((k, p));
+                } else {
+                    let shared: &[f64] = p;
+                    other[k] = shared;
+                }
+            }
+            let other = &other;
+            let work = |(k, plane): &mut (usize, &mut [f64])| {
+                let k = *k;
+                let base = k * plane_len;
+                let below: &[f64] = if k > 0 { other[k - 1] } else { &[] };
+                let above: &[f64] = if k + 1 < nz { other[k + 1] } else { &[] };
+                let (cf0, cf1, cf2) = (&self.cf[0], &self.cf[1], &self.cf[2]);
+                for jj in 0..ny {
+                    let j = if forward { jj } else { ny - 1 - jj };
+                    for ii in 0..nx {
+                        let i = if forward { ii } else { nx - 1 - ii };
+                        let l = j * nx + i;
+                        let c = base + l;
+                        let d = self.diag[c];
+                        if d <= 0.0 {
+                            continue;
+                        }
+                        let mut s = 0.0;
+                        if i > 0 {
+                            s += cf0[c] * plane[l - 1];
+                        }
+                        if i + 1 < nx {
+                            s += cf0[c + 1] * plane[l + 1];
+                        }
+                        if j > 0 {
+                            s += cf1[c] * plane[l - nx];
+                        }
+                        if j + 1 < ny {
+                            s += cf1[c + nx] * plane[l + nx];
+                        }
+                        if k > 0 {
+                            s += cf2[c] * below[l];
+                        }
+                        if k + 1 < nz {
+                            s += cf2[c + plane_len] * above[l];
+                        }
+                        plane[l] = (b[c] + s) / d;
+                    }
+                }
+            };
+            if parallel {
+                mine.par_iter_mut().for_each(work);
+            } else {
+                mine.iter_mut().for_each(work);
+            }
         }
     }
 

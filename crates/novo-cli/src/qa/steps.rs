@@ -1180,6 +1180,49 @@ impl Ctx<'_> {
                 }
                 Ok(())
             }
+            "wait_text" => {
+                // `wait_text TEXT [SECONDS]`: polls the widget tree until a control or text
+                // containing TEXT shows (default 60 s, at most 300), for a state that lasts
+                // only a moment, such as the heat label between two levels. Not found in
+                // time is the same finding as `expect`.
+                let want = need(1, "text")?.to_lowercase();
+                let secs = match a(2) {
+                    Some(v) => v
+                        .parse::<f64>()
+                        .map_err(|_| format!("wait_text: `{v}` is not a number of seconds"))?,
+                    None => 60.0,
+                };
+                if !secs.is_finite() {
+                    return Err("wait_text needs a finite number of seconds".into());
+                }
+                let limit = std::time::Duration::from_secs_f64(secs.clamp(0.0, 300.0));
+                let start = std::time::Instant::now();
+                let found = loop {
+                    let nodes = self.tree()?;
+                    let found = nodes.iter().any(|n| {
+                        n["label"]
+                            .as_str()
+                            .is_some_and(|l| l.to_lowercase().contains(&want))
+                            || n["value"]
+                                .as_str()
+                                .is_some_and(|l| l.to_lowercase().contains(&want))
+                    });
+                    if found || start.elapsed() >= limit {
+                        break found;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                };
+                if !found {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{}` not on screen within {secs} s", words[1]),
+                        &format!("a control or text containing `{}`", words[1]),
+                        "not found in the widget tree".into(),
+                    );
+                }
+                Ok(())
+            }
             "expect_enabled" | "expect_disabled" => {
                 // The control with this label (exact first) is enabled or disabled.
                 let want = need(1, "a label")?.trim().to_lowercase();
