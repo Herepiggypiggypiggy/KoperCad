@@ -7,6 +7,7 @@ title_nl = "Ask Claude: wat het verstuurt, wat het mag wijzigen"
 summary = "Open the Ask Claude window, read what is sent and when, see that nothing leaves your computer while it is off, and learn how its edits reach your drawing through the same undoable commands as yours."
 summary_nl = "Open het venster Ask Claude, lees wat wanneer wordt verstuurd, zie dat niets je computer verlaat zolang het uit staat en leer hoe zijn bewerkingen je tekening bereiken via dezelfde terugdraaibare opdrachten als de jouwe."
 track = "data"
+paths = [{ id = "alu-316", order = 70 }]
 order = 70
 level = "advanced"
 minutes = 10

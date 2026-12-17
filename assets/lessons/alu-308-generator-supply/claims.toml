@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu308d_tests.rs::the_generator_lesson_quotes_a_short_circuit_that_stays_below_the_pickup",
+  "crates/novo-app/src/app/lesson/claims_alu308d_tests.rs::the_generator_lesson_quotes_no_maker_decrement_figures",
+]

@@ -14,6 +14,7 @@ explain_nl = "Het houdcontact van **-K1** (13-14) was niet met de startknop verb
 summary = "The pump starter drops out the moment you let go of start. Find the fault and fix it."
 summary_nl = "De pompstarter valt af zodra je start loslaat. Zoek de fout en herstel hem."
 track = "circuits"
+paths = [{ id = "first-hour", order = 90 }]
 order = 40
 level = "intermediate"
 minutes = 5

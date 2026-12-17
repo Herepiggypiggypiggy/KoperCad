@@ -19,6 +19,7 @@ summary_nl = "Een omkeerbare transportband, een ster-driehoekmixer, een noodstop
 explain = "Real machines are the same small circuits you met one at a time, on several pages, sharing a supply. Faults show up first as open pins in the problem list, then in the live view. The three repairs here were: the stop button was not wired to the overload contact on the conveyor (no control supply), the delta contactor's interlock was not wired to the star coil on the mixer, and the reset button was not wired to the safety relay. The Standards check and the handover gate are what you run last, because they look at the whole project."
 explain_nl = "Echte machines zijn dezelfde kleine schema's die je een voor een zag, op meerdere pagina's met een gedeelde voeding. Fouten verschijnen eerst als open pennen in de probleemlijst, daarna in de live-weergave. De drie herstellingen hier waren: de stopknop was niet met het overbelastingscontact verbonden op de transportband (geen stuurspanning), de blokkering van de driehoekcontactor was niet met de sterspoel verbonden op de mixer, en de resetknop was niet met het veiligheidsrelais verbonden. De normencontrole en de overdrachtscontrole voer je als laatste uit, omdat ze naar het hele project kijken."
 track = "machines"
+paths = [{ id = "machine-builder", order = 50 }]
 order = 100
 level = "advanced"
 minutes = 20

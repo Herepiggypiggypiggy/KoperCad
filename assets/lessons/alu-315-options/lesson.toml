@@ -7,6 +7,7 @@ title_nl = "Eén tekening, twee machines: machine-opties"
 summary = "Add a yes/no option to the motor control centre, tie the screw compressor pages to it and switch it off and on to see what the documents lose and get back."
 summary_nl = "Voeg een ja/nee-optie toe aan de motorgroepenkast, koppel de pagina's van de schroefcompressor eraan en zet hem uit en aan om te zien wat de documenten kwijtraken en terugkrijgen."
 track = "data"
+paths = [{ id = "alu-315", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 14

@@ -9,6 +9,7 @@ title_nl = "De resetregels vastleggen"
 summary = "An emergency stop is reset by hand, latches until reset, and resetting must not restart the machine. You broke each rule on purpose and saw the window object."
 summary_nl = "Een noodstop wordt met de hand gereset, blijft vergrendeld tot de reset en resetten mag de machine niet herstarten. Je brak elke regel expres en zag het venster bezwaar maken."
 track = "machines"
+paths = [{ id = "machine-safety-1", order = 20 }]
 order = 8
 level = "intermediate"
 minutes = 9

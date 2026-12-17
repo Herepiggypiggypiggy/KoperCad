@@ -28,11 +28,11 @@ Course codes: `LEA-101`, `TIN-210`, `ALU-330`, `KOP-410`. A course is a learning
 
 ## 2. What the engine gives us and what it needs
 
-Exists: lessons, learning paths (`paths.toml`), `needs`, challenge lessons with hints and an explanation
+Exists: lessons, learning paths (`paths/<id>.toml`), `needs`, challenge lessons with hints and an explanation
 (`kind = "challenge"`), progress per user, replay and claims gates, the scorecard (this PR).
 Needed, in one small lane first (the "programme layer"):
 
-- `programmes.toml`: programme, level, courses (ordered path ids), entry and exit criteria text.
+- `programmes/<id>.toml` and `programmes/<id>/<code>.toml`: programme, level, courses (ordered path ids), entry and exit criteria text.
 - A **capstone** is a lesson with `kind = "capstone"`: the learner builds or repairs a whole project and
   the engine grades it with the same checks the examples use (Check, safety functions, calculations,
   cabinet fit, heat). A capstone is passed when the listed gates are green.

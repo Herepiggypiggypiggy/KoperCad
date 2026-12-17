@@ -14,6 +14,7 @@ title_nl = "Blindstroomcompensatie en verstemming"
 summary = "Size a capacitor bank's current and breaker, find where it resonates with the supply, choose the detuning reactor and know which motors never get a capacitor."
 summary_nl = "Bepaal stroom en automaat van een condensatorbank, vind waar hij met de voeding resoneert, kies de verstemmingsspoel en weet welke motoren nooit een condensator krijgen."
 track = "machines"
+paths = [{ id = "power-quality", order = 20 }]
 order = 410
 level = "advanced"
 minutes = 27

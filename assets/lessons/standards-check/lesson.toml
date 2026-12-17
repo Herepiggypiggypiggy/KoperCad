@@ -5,6 +5,7 @@ status = "early"
 title = "Check the drawing against a standard"
 summary = "Tick the standards your machine is built to, read what passes, fails and cannot be judged yet, and save the report for the customer."
 track = "outputs"
+paths = [{ id = "project-lead", order = 90 }]
 order = 60
 level = "intermediate"
 minutes = 7

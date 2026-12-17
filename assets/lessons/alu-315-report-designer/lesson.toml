@@ -7,6 +7,7 @@ title_nl = "Je eigen rapporten: Mijn rapporten en de Rapportontwerper"
 summary = "Ask the project a question as a saved report, group devices by location with a total, then design your own report page from a built-in template and keep it in the project."
 summary_nl = "Stel het project een vraag als opgeslagen rapport, groepeer apparaten per locatie met een totaal en ontwerp daarna je eigen rapportpagina uit een ingebouwd sjabloon en bewaar die in het project."
 track = "data"
+paths = [{ id = "alu-315", order = 50 }]
 order = 50
 level = "advanced"
 minutes = 16
