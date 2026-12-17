@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/photoresistor"
 name = "Light-dependent resistor"
-description = "Photoresistor (LDR) whose resistance falls with light."
+description = "Photoresistor (LDR) whose resistance falls with light. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "passive.resistor.ldr"

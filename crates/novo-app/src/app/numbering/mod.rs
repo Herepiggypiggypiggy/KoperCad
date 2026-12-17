@@ -117,7 +117,7 @@ impl NovoApp {
 
     /// The wires in the canvas selection.
     pub(super) fn selected_wires(&self) -> Vec<WireId> {
-        self.selection()
+        self.selection_or_picked_wire()
             .into_iter()
             .filter_map(|id| match id {
                 AnyId::Wire(w) => Some(w),

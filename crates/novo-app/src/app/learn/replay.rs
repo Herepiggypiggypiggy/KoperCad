@@ -97,6 +97,7 @@ impl Drive {
             | SolveOp::SetProjectField(_)
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
+            | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
                 // its calls, as the window gives it to a person.
@@ -143,8 +144,20 @@ impl Drive {
                 Ok(())
             }
             SolveOp::Key(k) => {
+                // `ctrl+a`: a key with the control key held (select all in a field).
+                let (name, modifiers) = match k.key.strip_prefix("ctrl+") {
+                    Some(rest) => (
+                        rest,
+                        egui::Modifiers {
+                            ctrl: true,
+                            command: true,
+                            ..Default::default()
+                        },
+                    ),
+                    None => (k.key.as_str(), egui::Modifiers::NONE),
+                };
                 let key =
-                    egui::Key::from_name(&k.key).ok_or_else(|| format!("no key `{}`", k.key))?;
+                    egui::Key::from_name(name).ok_or_else(|| format!("no key `{}`", k.key))?;
                 if let Some(seconds) = k.hold {
                     let event = |pressed| egui::Event::Key {
                         key,
@@ -168,7 +181,7 @@ impl Drive {
                     physical_key: None,
                     pressed: true,
                     repeat: false,
-                    modifiers: egui::Modifiers::NONE,
+                    modifiers,
                 }]);
                 self.frame();
                 Ok(())
@@ -969,6 +982,37 @@ fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
         "{own}"
     );
     assert_eq!(with_drift("x".into(), "two", &drifts), "x");
+}
+
+/// Writes `assets/lessons/<id>/finished.json` for the lessons named in `KOPERCAD_FINISHED_IDS`
+/// (comma separated): each lesson is replayed on a fresh app and the project it leaves is saved
+/// in the diffable form. Run by hand when a lesson's solve changes:
+/// `KOPERCAD_FINISHED_IDS=tin-doc-revisions cargo test -p novo-app write_finished_projects -- --ignored`.
+#[test]
+#[ignore = "writes files under assets/lessons; run by hand"]
+fn write_finished_projects() {
+    let Ok(ids) = std::env::var("KOPERCAD_FINISHED_IDS") else {
+        return;
+    };
+    for id in ids.split(',').filter(|s| !s.is_empty()) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        let outcome = d.replay_lesson(id);
+        let bad: Vec<_> = outcome
+            .iter()
+            .filter(|(_, o)| matches!(o, Outcome::Failed(_)))
+            .collect();
+        assert!(bad.is_empty(), "{id} did not replay: {bad:?}");
+        let json = d.app.backend.document().unwrap().project().to_json();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/lessons")
+            .join(id)
+            .join("finished.json");
+        std::fs::write(&path, json).unwrap();
+        eprintln!("wrote {}", path.display());
+    }
 }
 
 #[test]

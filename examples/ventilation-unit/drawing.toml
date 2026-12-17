@@ -261,7 +261,8 @@ kind = "feed"
 page = "4"
 id = "f33"
 potential = "0V"
-at = [40.0, 176.0]
+at = [40.0, 172.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -303,7 +304,8 @@ kind = "feed"
 page = "4"
 id = "f39"
 potential = "0V"
-at = [88.0, 88.0]
+at = [88.0, 84.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -365,7 +367,8 @@ kind = "feed"
 page = "4"
 id = "f47"
 potential = "0V"
-at = [150.0, 176.0]
+at = [150.0, 172.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -407,4 +410,6 @@ kind = "feed"
 page = "4"
 id = "f53"
 potential = "0V"
-at = [198.0, 88.0]
+at = [198.0, 84.0]
+down = true
+

@@ -11,6 +11,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `plc.example`: {ui:plc.example} shows **Example**
+- `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
+- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
@@ -43,6 +47,11 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
 - `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
 - `live.card`: {ui:live.card} shows **Live potentials**
+- `live.protection`: {ui:live.protection} shows **Protective devices card**
+- `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
+- `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
+- `live.protection.test`: {ui:live.protection.test} shows **RCD test button**
+- `live.protection.cool`: {ui:live.protection.cool} shows **Cool down button**
 - `live.controller`: {ui:live.controller} shows **Controller card**
 - `live.controller.gamepad`: {ui:live.controller.gamepad} shows **Gamepad section**
 - `live.pole`: {ui:live.pole} shows **Pole badge**
@@ -213,6 +222,34 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
 - `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**
 - `safety.tab.distance`: {ui:safety.tab.distance} shows **Safe distance and stop**
+- `safety.sensor.category.b`: {ui:safety.sensor.category.b} shows **Sensor category B**
+- `safety.sensor.category.1`: {ui:safety.sensor.category.1} shows **Sensor category 1**
+- `safety.sensor.category.2`: {ui:safety.sensor.category.2} shows **Sensor category 2**
+- `safety.sensor.category.3`: {ui:safety.sensor.category.3} shows **Sensor category 3**
+- `safety.sensor.category.4`: {ui:safety.sensor.category.4} shows **Sensor category 4**
+- `safety.sensor.dc`: {ui:safety.sensor.dc} shows **DCavg %**
+- `safety.sensor.ccf`: {ui:safety.sensor.ccf} shows **CCF score**
+- `safety.sensor.value`: {ui:safety.sensor.value} shows **Reliability value**
+- `safety.logic.category.b`: {ui:safety.logic.category.b} shows **Logic category B**
+- `safety.logic.category.1`: {ui:safety.logic.category.1} shows **Logic category 1**
+- `safety.logic.category.2`: {ui:safety.logic.category.2} shows **Logic category 2**
+- `safety.logic.category.3`: {ui:safety.logic.category.3} shows **Logic category 3**
+- `safety.logic.category.4`: {ui:safety.logic.category.4} shows **Logic category 4**
+- `safety.logic.dc`: {ui:safety.logic.dc} shows **DCavg %**
+- `safety.logic.ccf`: {ui:safety.logic.ccf} shows **CCF score**
+- `safety.logic.value`: {ui:safety.logic.value} shows **Reliability value**
+- `safety.actuator.category.b`: {ui:safety.actuator.category.b} shows **Actuator category B**
+- `safety.actuator.category.1`: {ui:safety.actuator.category.1} shows **Actuator category 1**
+- `safety.actuator.category.2`: {ui:safety.actuator.category.2} shows **Actuator category 2**
+- `safety.actuator.category.3`: {ui:safety.actuator.category.3} shows **Actuator category 3**
+- `safety.actuator.category.4`: {ui:safety.actuator.category.4} shows **Actuator category 4**
+- `safety.actuator.dc`: {ui:safety.actuator.dc} shows **DCavg %**
+- `safety.actuator.ccf`: {ui:safety.actuator.ccf} shows **CCF score**
+- `safety.actuator.value`: {ui:safety.actuator.value} shows **Reliability value**
+- `safety.duty.cycle`: {ui:safety.duty.cycle} shows **Cycle s**
+- `safety.achieved`: {ui:safety.achieved} shows **Achieved against required**
+- `safety.limited_by`: {ui:safety.limited_by} shows **Limited by**
+- `safety.copy`: {ui:safety.copy} shows **Copy function as text**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
 - `review.open`: {ui:review.open} shows **Open flawed project**
@@ -254,6 +291,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
 - `calc.tab.busbar_heat`: {ui:calc.tab.busbar_heat} shows **Busbar heat tab**
 - `calc.tab.assembly_heat`: {ui:calc.tab.assembly_heat} shows **Assembly heat tab**
+- `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 
@@ -295,3 +333,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `terminals_bridged`
 - `outline_rename_started`
 - `outline_renamed`
+- `plc_program_run`

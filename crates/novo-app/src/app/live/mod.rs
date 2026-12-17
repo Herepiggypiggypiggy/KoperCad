@@ -15,8 +15,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use eframe::egui;
 use novo_canvas::model::WireLook;
 use novo_core::{
-    Endpoint, NetId, Netlist, PageId, PinRef, Potential, PotentialId, PotentialKind, Project,
-    SymbolId, SymbolRole, WireId,
+    DeviceId, Endpoint, NetId, Netlist, PageId, PinRef, Potential, PotentialId, PotentialKind,
+    Project, SymbolId, SymbolRole, WireId,
 };
 use novo_sim::{
     Clock, Live, PoleState, Settled, Solution, inputs_seen, is_coil, is_lamp, is_load, is_motor,
@@ -86,6 +86,8 @@ pub(crate) struct LiveView {
     pub(super) defects: super::defects_card::DefectsLive,
     /// Devices that behave as a cog says (Simulate > Cogs).
     pub(super) cogs: super::cogs::CogsLive,
+    /// Breakers, fuses, overload relays and residual current devices acting in time.
+    pub(super) protect: super::protect_live::ProtectLive,
 }
 
 /// A page and the name to show for it.
@@ -170,6 +172,110 @@ impl LiveView {
             .filter_map(|d| project.device(d))
             .map(|d| format!("live coil on {}", d.tag))
             .collect()
+    }
+
+    /// The netlist and settled poles of the last solution, for the analog analysis.
+    pub(super) fn solved_parts(&self) -> Option<(std::sync::Arc<Netlist>, PoleState)> {
+        let s = self.solved.as_ref()?;
+        Some((s.netlist.clone(), s.settled.poles.clone()))
+    }
+
+    /// Lets the protective devices run for `dt` wall-clock seconds on the last solution:
+    /// currents through them, residual currents behind them, heat, trips. A tripped device
+    /// becomes a `Tripped` defect, so the next solution has its poles open. Returns the
+    /// notices to show (what tripped and why).
+    pub(super) fn protect_tick(
+        &mut self,
+        project: &Project,
+        analysis: &novo_sim::network::Analysis,
+        dt: f64,
+    ) -> Vec<String> {
+        let Some(solved) = self.solved.as_ref() else {
+            return Vec::new();
+        };
+        self.protect.sync(project, &solved.netlist);
+        // A device whose Tripped defect was repaired by hand (the Defects card, a lesson) is
+        // reset; a relay that is still hot refuses and trips again.
+        let mut notices = Vec::new();
+        let tripped: Vec<(DeviceId, String)> = self
+            .protect
+            .bench
+            .guards
+            .iter()
+            .filter(|g| g.tripped.is_some())
+            .map(|g| (g.id, g.tag.clone()))
+            .collect();
+        for (id, tag) in tripped {
+            if self.defects.has(&super::protect_live::trip_defect(&tag)) {
+                continue;
+            }
+            match self.protect.bench.reset(id) {
+                Ok(()) => {}
+                Err(why) => {
+                    self.defects.inject(super::protect_live::trip_defect(&tag));
+                    self.protect.refused = Some(format!("{tag}: {why}"));
+                }
+            }
+        }
+        let faults = self
+            .defects
+            .prepared_for(project)
+            .map(|p| p.faults().clone())
+            .unwrap_or_default();
+        let Some(solved) = self.solved.as_ref() else {
+            return notices;
+        };
+        let flows = novo_checks::protection::live::flows(
+            project,
+            &solved.netlist,
+            &solved.settled.solution,
+            &solved.settled.poles,
+            analysis,
+            &faults.earth_paths,
+            &faults.load_factor,
+            &self.protect.bench,
+        );
+        self.protect.flows = flows;
+        for g in &mut self.protect.bench.guards {
+            g.last = self.protect.flows.get(&g.id).copied().unwrap_or_default();
+        }
+        let Some(sim_dt) = self.protect.take(dt) else {
+            return notices;
+        };
+        let spread = self.protect.spread();
+        let step = self.protect.bench.step(&self.protect.flows, sim_dt, spread);
+        for id in step.trips {
+            let Some(g) = self.protect.bench.guard(id) else {
+                continue;
+            };
+            let (tag, why) = (
+                g.tag.clone(),
+                g.tripped
+                    .as_ref()
+                    .map(super::protect_live::trip_text)
+                    .unwrap_or_default(),
+            );
+            self.defects.inject(super::protect_live::trip_defect(&tag));
+            self.protect.log.insert(0, format!("{tag}: {why}"));
+            self.protect.log.truncate(6);
+            self.protect.refused = None;
+            notices.push(format!("{tag} tripped: {why}"));
+        }
+        notices
+    }
+
+    /// Resets a tripped device by hand (the Reset button, a click on its pole).
+    pub(super) fn protect_reset(&mut self, _project: &Project, id: DeviceId) {
+        let Some(tag) = self.protect.bench.guard(id).map(|g| g.tag.clone()) else {
+            return;
+        };
+        match self.protect.bench.reset(id) {
+            Ok(()) => {
+                self.defects.repair(&super::protect_live::trip_defect(&tag));
+                self.protect.refused = None;
+            }
+            Err(why) => self.protect.refused = Some(format!("{tag}: {why}")),
+        }
     }
 
     /// The solution for `project` under the current poles, solved again only
@@ -454,6 +560,7 @@ impl LiveView {
     pub(super) fn leave(&mut self) {
         self.on = false;
         self.defects.repair_all();
+        self.protect.leave();
         self.why_mode = false;
         self.why = None;
         self.held = None;
@@ -947,6 +1054,7 @@ struct CardOut {
     open_all: bool,
     open_plc: bool,
     open_controller: bool,
+    open_protection: bool,
     open_motor: Option<SymbolId>,
     toggle_why: bool,
     toggle_flow: bool,
@@ -1351,7 +1459,10 @@ impl NovoApp {
                 // The route of a "Why?" answer is drawn heavier, in amber when
                 // it ends in a break.
                 let on_path = wire.net.is_some_and(|n| path_nets.contains(&n));
+                // The dead part itself stays in the dead colour, only heavier: drawn in the amber
+                // of the live route it read as lit (walk F9-2).
                 let (color, width) = match (on_path, answer_dead) {
+                    (true, true) if matches!(wire.live, Live::Dead) => (color, width + 2.0),
                     (true, true) => (crate::theme::ui_palette().warning, LIT_WIDTH + 2.0),
                     (true, false) => (color, width + 2.5),
                     _ => (color, width),
@@ -1440,17 +1551,19 @@ impl NovoApp {
                             .join(" meets ")
                     ),
                 };
-                let text = match wire.net {
-                    Some(net) if flow.contains(&net) => {
-                        format!(
-                            "{text} · on a current path · {}",
-                            super::sim::reading_text(analysis.net(net))
-                        )
-                    }
-                    Some(net) if !matches!(wire.live, Live::Shorted(_)) => {
-                        format!("{text} · {}", super::sim::reading_text(analysis.net(net)))
-                    }
-                    _ => text,
+                // A lit wire never says "0 V": a net the analysis has no voltage for (a plain
+                // feed, no source model) is left without a reading instead of a wrong one.
+                let reading = wire
+                    .net
+                    .map(|net| super::sim::reading_text(analysis.net(net)))
+                    .filter(|r| !(matches!(wire.live, Live::Carries(_)) && r == "0 V"));
+                let on_path = wire.net.is_some_and(|net| flow.contains(&net));
+                let text = match (on_path, reading, &wire.live) {
+                    (true, Some(r), _) => format!("{text} · on a current path · {r}"),
+                    (true, None, _) => format!("{text} · on a current path"),
+                    (false, Some(_), Live::Shorted(_)) => text,
+                    (false, Some(r), _) => format!("{text} · {r}"),
+                    (false, None, _) => text,
                 };
                 egui::Area::new(egui::Id::new("live_wire_tip"))
                     .order(egui::Order::Tooltip)
@@ -1765,6 +1878,7 @@ impl NovoApp {
         let mut leave = false;
         let mut open_plc = false;
         let mut open_controller = false;
+        let mut open_protection = false;
         let plc_running = self.wb.live.plc.is_running();
         let mut open_motor: Option<SymbolId> = None;
         let mut toggle_why = false;
@@ -1845,7 +1959,15 @@ impl NovoApp {
                 if badges.is_empty() {
                     ui.weak("No switched contacts on this page");
                 } else {
-                    let said = story.as_deref().unwrap_or("At rest");
+                    // "At rest" only for the plant at rest: after a switch or a fault is changed
+                    // and nothing runs, the card says so instead (walk F9-4, SO-38).
+                    let said = story.as_deref().unwrap_or_else(|| {
+                        if *poles == novo_sim::rest_state(project) {
+                            "At rest"
+                        } else {
+                            "Nothing running"
+                        }
+                    });
                     if supply {
                         ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
                             .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
@@ -1970,6 +2092,15 @@ impl NovoApp {
                 {
                     open_controller = true;
                 }
+                if ui
+                    .small_button("Protection…")
+                    .on_hover_text(
+                        "Overload relays, RCDs and breakers act in time on the drawn currents (also in the command field: protective devices)",
+                    )
+                    .clicked()
+                {
+                    open_protection = true;
+                }
                 if plc_running {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
@@ -2051,6 +2182,7 @@ impl NovoApp {
             open_all,
             open_plc,
             open_controller,
+            open_protection,
             open_motor,
             toggle_why,
             toggle_flow,
@@ -2085,6 +2217,7 @@ impl NovoApp {
             open_all,
             open_plc,
             open_controller,
+            open_protection,
             open_motor,
             toggle_why,
             toggle_flow,
@@ -2114,6 +2247,19 @@ impl NovoApp {
         if held_now {
             self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
         }
+        // The card floats over the sheet: tell the canvas how much of its edge it takes, so a
+        // drawing fitted close sits beside it, not under it.
+        if let Some(rect) = card_rect
+            && let Some(view) = self.canvas.schematic()
+        {
+            let taken = (rect.right() - canvas.left() + 12.0).max(0.0);
+            if rect.center().x < canvas.center().x {
+                view.canvas.card_room[0] = view.canvas.card_room[0].max(taken);
+            } else {
+                view.canvas.card_room[1] =
+                    view.canvas.card_room[1].max((canvas.right() - rect.left() + 12.0).max(0.0));
+            }
+        }
         for (id, rect, label) in [
             ("live.card", card_rect, "Live potentials"),
             ("live.pole", pole_rect, "Pole badge"),
@@ -2131,6 +2277,9 @@ impl NovoApp {
         }
         if open_controller {
             self.wb.live.ctl.open ^= true;
+        }
+        if open_protection {
+            self.wb.live.protect.open ^= true;
         }
         let cogs_running = self.wb.live.cogs.running();
         if leave
@@ -2223,10 +2372,20 @@ impl NovoApp {
         }
         self.controller_card(ctx, canvas);
         self.defects_card(ctx, canvas);
+        self.protect_card(ctx, canvas);
+    }
+
+    /// A click on a badge works the device and also selects it, as a click on the device does
+    /// (AC-17: selecting devices in the live view is allowed).
+    fn live_select(&mut self, symbol: SymbolId) {
+        if let Some(view) = self.canvas.schematic() {
+            view.select_ids(&[novo_core::AnyId::Symbol(symbol)]);
+        }
     }
 
     /// A click on a coil or output badge: the coil is switched by hand.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
+        self.live_select(coil);
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
@@ -2239,6 +2398,7 @@ impl NovoApp {
     pub(super) fn live_pole_pressed(&mut self, symbol: SymbolId, group: usize) {
         if self.wb.live.held.is_none() {
             self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
+            self.live_select(symbol);
         }
         if let Some(doc) = self.backend.document() {
             self.wb.live.press(doc.project(), symbol, group);
@@ -2248,6 +2408,7 @@ impl NovoApp {
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
+        self.live_select(symbol);
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         if together {
             if let Some(doc) = self.backend.document() {
@@ -2276,6 +2437,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod select;
 
     #[test]
     fn the_status_line_names_only_what_the_page_has() {

@@ -31,6 +31,8 @@ struct State {
     wiring: bool,
     /// The Cabinet is on screen (a device cannot be clicked there by its tag).
     cabinet: bool,
+    /// `ctrl+a` selected the text of the focused field, so typing replaces it.
+    selected: bool,
 }
 
 /// A step's text, safe inside the scenario's double quotes.
@@ -128,6 +130,7 @@ fn op_lines(
                     st.armed = false;
                     st.wiring = false;
                 }
+                st.selected = k.key.eq_ignore_ascii_case("ctrl+a");
                 let _ = writeln!(out, "key {}\nwait 6", k.key);
             }
         },
@@ -217,6 +220,12 @@ fn op_lines(
         SolveOp::UiClick(u) => {
             let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
         }
+        // Typing into a field is real input once `ctrl+a` has selected what is in it; typing into
+        // whatever has focus stays a step the walk cannot prove.
+        SolveOp::TypeText(t) if st.selected => {
+            st.selected = false;
+            let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
+        }
         // The window's own drop-down: open it by its anchor, then click the entry by its text.
         SolveOp::SetProjectField(f)
             if !f.set_project_field.value.trim().is_empty()
@@ -258,18 +267,19 @@ fn op_lines(
 fn op_name(op: &SolveOp) -> &'static str {
     match op {
         SolveOp::Tee(_) => "a tee onto a wire",
-        SolveOp::Page(_) => "a jump to a page",
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::Page(_) => "a jump to a page",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
+        SolveOp::SetSafety(_) => "a value in the Safety functions window",
+        SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::Rename(_) => "a rename",
         SolveOp::SetProperty(_) => "typing a device property in the Inspector",
         SolveOp::SetWire(_) => "typing a wire value in the Wire panel",
         SolveOp::SetProjectField(_) => "typing or clearing a project field",
         SolveOp::ListRow(_) => "a click on a list row",
-        SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {
             "a Cabinet edit"
         }

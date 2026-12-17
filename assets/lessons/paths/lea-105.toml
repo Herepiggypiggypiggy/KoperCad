@@ -1,0 +1,6 @@
+id = "lea-105"
+order = 900
+title = "LEA-105 Checks and issue"
+title_nl = "LEA-105 Controles en uitgifte"
+summary = "Read the checks, see the pages KoperCAD writes, read the bill of materials, issue a revision as PDF and hand the project over."
+summary_nl = "Lees de controles, zie de pagina's die KoperCAD schrijft, lees de stuklijst, geef een revisie uit als pdf en draag het project over."
