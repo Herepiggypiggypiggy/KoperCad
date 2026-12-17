@@ -1,0 +1,45 @@
+@title Part numbers add no text conflict on five shipped examples
+@area Schematic
+@sizes 1366x768
+# Dense breaker rows were the hard case: a part number label must find a free place (or wrap to two lines).
+# The safety machine example still has two label conflicts in its tightly packed coil row (known, see PR 3027).
+fresh
+click_text "Open example"
+wait 10
+click_text "Open PLC cabinet example"
+click_text "Open" Button
+wait 40
+expect_scene "text conflicts 0 end"
+shot PLC-cabinet
+fresh
+click_text "Open example"
+wait 10
+click_text "Open filling line example"
+click_text "Open" Button
+wait 40
+expect_scene "text conflicts 0 end"
+shot filling-line
+fresh
+click_text "Open example"
+wait 10
+click_text "Open conveyor line example"
+click_text "Open" Button
+wait 40
+expect_scene "text conflicts 0 end"
+shot conveyor-line
+fresh
+click_text "Open example"
+wait 10
+click_text "Open pump example"
+click_text "Open" Button
+wait 40
+expect_scene "text conflicts 0 end"
+shot pump
+fresh
+click_text "Open example"
+wait 10
+click_text "Open motor centre example"
+click_text "Open" Button
+wait 40
+expect_scene "text conflicts 0 end"
+shot motor-centre

@@ -26,7 +26,11 @@ pub struct PageScene {
     /// Device tags that may move off their library place.
     pub(super) tag_slots: HashMap<SymbolId, TagSlot>,
     /// Symbols that draw their device's part number (the label after the tag).
-    pub(super) part_slots: std::collections::HashSet<SymbolId>,
+    /// The inner drawing frame of an ordinary page, which part texts stay inside.
+    pub(super) inner_frame: Option<crate::Aabb>,
+    pub(super) part_slots: HashMap<SymbolId, NoteSlot>,
+    /// Part labels drawn on two lines because one line found no free place.
+    pub(super) part_wrapped: std::collections::HashSet<SymbolId>,
     /// What a generated page shows; see [`Self::set_sheet`].
     pub(super) sheet: Option<SheetContent>,
     /// The revision fields of the title block; see [`Self::set_revisions`].
@@ -83,7 +87,9 @@ impl PageScene {
             notes: HashMap::new(),
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
-            part_slots: std::collections::HashSet::new(),
+            inner_frame: None,
+            part_slots: HashMap::new(),
+            part_wrapped: std::collections::HashSet::new(),
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
@@ -140,6 +146,7 @@ impl PageScene {
         self.note_slots.clear();
         self.tag_slots.clear();
         self.part_slots.clear();
+        self.part_wrapped.clear();
         self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
@@ -161,6 +168,7 @@ impl PageScene {
             self.sync_text(project, id);
         }
         self.place_tags(None);
+        self.place_part_labels(None);
         self.refresh_notes(None);
     }
 
@@ -370,6 +378,8 @@ impl PageScene {
         }
         let moved = self.place_tags(Some(&touched));
         touched.extend(moved);
+        let parts = self.place_part_labels(Some(&touched));
+        touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.scene.revision() != rev
     }
@@ -389,6 +399,7 @@ impl PageScene {
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
         self.strip_tag_slots.remove(&id);
         self.part_slots.remove(&id);
+        self.part_wrapped.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
             self.remove(id.into());
             self.note_slots.remove(&id);
@@ -536,11 +547,8 @@ impl PageScene {
             // Placed like a note (clear of wires, symbols and text) but kept
             // by the symbol, not by the cross reference slot, and not moved
             // by a dragged note.
-            if self
-                .add_note(id, &mut item, Some(tag), &note, sym, false)
-                .is_some()
-            {
-                self.part_slots.insert(id);
+            if let Some(slot) = self.add_note(id, &mut item, Some(tag), &note, sym, false) {
+                self.part_slots.insert(id, slot);
             }
         }
         let part_note = || {

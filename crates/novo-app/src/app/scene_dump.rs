@@ -167,6 +167,37 @@ impl NovoApp {
                             format!("drawn {tag} x{n}")
                         })
                         .collect::<Vec<_>>(),
+                    // How often each device's part number is drawn: `part Siemens 3RT2015-1BB41 x1`.
+                    "parts_drawn": self
+                        .backend
+                        .document()
+                        .map(|d| {
+                            d.project()
+                                .devices()
+                                .filter_map(|dev| d.project().part_number_text(dev.id))
+                                .collect::<std::collections::BTreeSet<_>>()
+                                .into_iter()
+                                .map(|text| {
+                                    let n = s
+                                        .scene()
+                                        .iter()
+                                        .flat_map(|(_, it)| it.labels.iter())
+                                        .filter(|l| l.text == text)
+                                        .count();
+                                    format!("part {text} x{n}")
+                                })
+                                .collect::<Vec<_>>()
+                        })
+                        .unwrap_or_default(),
+                    // One token for `expect_scene`: every text conflict of the page added up.
+                    "text_conflicts": format!(
+                        "text conflicts {} end",
+                        a.text_on_text.len()
+                            + a.text_on_ink.len()
+                            + a.text_on_wire.len()
+                            + a.tight.len()
+                            + a.outside_sheet.len()
+                    ),
                     "text_on_text": a.text_on_text.len(),
                     "text_on_symbol": a.text_on_ink.len(),
                     "text_on_wire": a.text_on_wire.len(),

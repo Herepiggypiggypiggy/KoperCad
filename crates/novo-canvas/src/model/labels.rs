@@ -278,7 +278,7 @@ impl PageScene {
                     text: None,
                     kind: if tag {
                         role_label_kind(&sym.role)
-                    } else if index == 1 && self.part_slots.contains(&s) {
+                    } else if self.part_slots.get(&s).is_some_and(|p| p.labels == index) {
                         LabelKind::PartNumber
                     } else if self.note_slots.get(&s).is_some_and(|n| index >= n.labels) {
                         LabelKind::Note

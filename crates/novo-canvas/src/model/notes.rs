@@ -78,6 +78,21 @@ fn note_offset(sym: &SymbolInstance) -> Option<Vec2> {
     (dx.is_some() || dy.is_some()).then(|| Vec2::new(dx.unwrap_or(0.0), dy.unwrap_or(0.0)))
 }
 
+/// `text` on two lines, cut at a `-` or a space near the middle (the dash
+/// stays on the first line); `None` for text with no place to cut.
+fn wrap_two_lines(text: &str) -> Option<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let mid = chars.len() / 2;
+    let cut = (1..chars.len().saturating_sub(1))
+        .filter(|&i| chars[i] == '-' || chars[i] == ' ')
+        .min_by_key(|&i| i.abs_diff(mid))?;
+    let (first, second) = chars.split_at(cut + 1);
+    let first: String = first.iter().collect();
+    let second: String = second.iter().collect();
+    let (first, second) = (first.trim_end().to_owned(), second.trim_start().to_owned());
+    (!first.is_empty() && !second.is_empty()).then(|| format!("{first}\n{second}"))
+}
+
 /// A device's tag in its symbol's item (the first label): where the symbol's
 /// library asks for it, and where it is drawn after the free place search
 /// (see `PageScene::place_tags`).
@@ -618,7 +633,7 @@ impl PageScene {
         // tag does (`place_tags`).
         let on_frame = |labels: &[Label], force: bool| {
             (slot.off_frame || force)
-                && self.scene.sheet().is_some_and(|sheet| {
+                && (self.scene.sheet().is_some_and(|sheet| {
                     labels.iter().any(|l| {
                         let b = l.bounds().expand(crate::note_place::PAD);
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
@@ -627,7 +642,14 @@ impl PageScene {
                                 .iter()
                                 .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
                     })
-                })
+                }) || self.inner_frame.is_some_and(|frame| {
+                    // An ordinary page: the drawing frame is not an obstacle
+                    // item, so a part text keeps inside it by this check.
+                    labels.iter().any(|l| {
+                        let b = l.bounds().expand(crate::note_place::PAD);
+                        !(frame.contains_point(b.min) && frame.contains_point(b.max))
+                    })
+                }))
         };
         for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
             .into_iter()
@@ -728,6 +750,83 @@ impl PageScene {
             self.scene.insert(key, item);
             if let Some(slot) = self.tag_slots.get_mut(&id) {
                 slot.at = at;
+            }
+            let after = self.scene.item_bounds(key);
+            for b in before.into_iter().chain(after) {
+                touched.push(b);
+                if let Some(boxes) = &mut changed {
+                    boxes.push(b);
+                }
+            }
+        }
+        touched
+    }
+
+    /// Places every part number label again against the drawing as it is now
+    /// (wires are drawn after the symbols, so the first place was chosen
+    /// without them). Returns where labels were and are, for the notes to
+    /// follow.
+    pub(super) fn place_part_labels(
+        &mut self,
+        changed: Option<&[crate::Aabb]>,
+    ) -> Vec<crate::Aabb> {
+        let mut ids: Vec<SymbolId> = self.part_slots.keys().copied().collect();
+        ids.sort();
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut touched = Vec::new();
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            let slot = &self.part_slots[&id];
+            if let Some(boxes) = &changed {
+                let reach = slot.ink.expand(slot.reach(self.style.tag_height) + 8.0);
+                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                    continue;
+                }
+            }
+            let (mut at, mut crossed) = self.chosen_place(slot, item, id);
+            // No free place for one line: the same text on two lines is
+            // about half as wide, and fits between the columns of a row of
+            // breakers.
+            let mut alt = slot.clone();
+            let mut wrapped = false;
+            if crossed
+                && let NoteWhat::Text(base) = &slot.what
+                && let Some(text) = wrap_two_lines(&base.text)
+            {
+                let mut label = base.clone();
+                label.text = text;
+                alt.what = NoteWhat::Text(label);
+                let (a, c) = self.chosen_place(&alt, item, id);
+                if !c {
+                    (at, crossed, wrapped) = (a, c, true);
+                }
+            }
+            if at == slot.at
+                && crossed == slot.crossed
+                && wrapped == self.part_wrapped.contains(&id)
+            {
+                continue;
+            }
+            let (_, labels) = self.note_parts(if wrapped { &alt } else { slot }, at, crossed);
+            if wrapped {
+                self.part_wrapped.insert(id);
+            } else {
+                self.part_wrapped.remove(&id);
+            }
+            let before = self.scene.item_bounds(key);
+            let mut item = item.clone();
+            if let (Some(new), Some(old)) =
+                (labels.into_iter().next(), item.labels.get_mut(slot.labels))
+            {
+                *old = new;
+            }
+            self.scene.insert(key, item);
+            if let Some(slot) = self.part_slots.get_mut(&id) {
+                slot.at = at;
+                slot.crossed = crossed;
             }
             let after = self.scene.item_bounds(key);
             for b in before.into_iter().chain(after) {

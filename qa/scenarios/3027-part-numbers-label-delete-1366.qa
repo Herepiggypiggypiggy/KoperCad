@@ -1,0 +1,24 @@
+@title Part numbers are written by default; Delete on the label hides it and Undo brings it back (1366)
+@area Schematic
+@sizes 1366x768
+# The part of a device is drawn from its assigned part next to the tag, so the panel builder reads it on the drawing.
+open_starter_example
+wait 30
+expect_scene "part Siemens 3NW7033 x1"
+expect_scene "part Siemens 1LE1003 x1"
+shot default-on
+check_layout
+click 292 240
+wait 8
+shot label-picked
+key Delete
+wait 12
+shot label-deleted
+expect_scene "part Siemens 3NW7033 x0"
+expect_scene "part Siemens 1LE1003 x1"
+expect_scene "-F1"
+key ctrl+z
+wait 12
+expect_scene "part Siemens 3NW7033 x1"
+shot undone
+check_layout
