@@ -251,8 +251,7 @@ kind = "feed"
 page = "2"
 id = "s101"
 potential = "ETH1"
-at = [96.0, 68.0]
-down = true
+at = [96.0, 64.0]
 
 [[element]]
 kind = "feed"

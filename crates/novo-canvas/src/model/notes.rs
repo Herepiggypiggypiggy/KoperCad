@@ -752,10 +752,10 @@ impl PageScene {
             let Some(item) = self.scene.get(key) else {
                 continue;
             };
-            if let Some(boxes) = &changed {
-                if !item_bounds_near(self, key, boxes) {
-                    continue;
-                }
+            if let Some(boxes) = &changed
+                && !item_bounds_near(self, key, boxes)
+            {
+                continue;
             }
             let had = item.labels.iter().filter(|l| l.alt.is_some()).count();
             let mut own = item.clone();
