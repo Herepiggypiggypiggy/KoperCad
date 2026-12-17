@@ -15,7 +15,7 @@
 //! - `[done]` the done card has a real summary (both languages) and the last step says what was
 //!   learned.
 //!
-//! Findings are all errors; the ratchet (`assets/lessons/quality-baseline.txt`) lists the ones
+//! Findings are all errors; the ratchet (each lesson's `quality-allow.txt`) lists the ones
 //! older lessons are allowed to keep so that none may be added.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -133,6 +133,56 @@ pub fn new_findings<'a>(found: &'a [Finding], allowed: &BTreeSet<String>) -> Vec
         .iter()
         .filter(|f| !allowed.contains(&key(f)))
         .collect()
+}
+
+/// The lesson a ratchet key belongs to: the text before the first `/` or space.
+pub fn key_lesson(key: &str) -> &str {
+    key.split(['/', ' ']).next().unwrap_or(key)
+}
+
+/// Everything the ratchet allows: each lesson folder's own `quality-allow.txt`, joined, plus a
+/// root `quality-baseline.txt` when there still is one.
+pub fn read_baseline_dir(dir: &std::path::Path) -> String {
+    let mut text = std::fs::read_to_string(dir.join("quality-baseline.txt")).unwrap_or_default();
+    for (_, own) in crate::scorecard::per_lesson_files(dir, "quality-allow.txt").unwrap_or_default()
+    {
+        text.push('\n');
+        text.push_str(&own);
+    }
+    text
+}
+
+/// Records `keys` in each lesson's own `quality-allow.txt`; a lesson with none has no file.
+/// Only the lessons in `only` are touched when it is given.
+pub fn write_baseline_dir(
+    dir: &std::path::Path,
+    keys: &[String],
+    only: Option<&str>,
+) -> std::io::Result<()> {
+    let mut by: std::collections::BTreeMap<&str, Vec<&str>> = std::collections::BTreeMap::new();
+    for k in keys {
+        by.entry(key_lesson(k)).or_default().push(k);
+    }
+    for entry in std::fs::read_dir(dir)?.flatten() {
+        let id = entry.file_name().to_string_lossy().into_owned();
+        if !entry.path().is_dir() || only.is_some_and(|o| o != id) {
+            continue;
+        }
+        let file = entry.path().join("quality-allow.txt");
+        match by.get(id.as_str()) {
+            Some(own) => std::fs::write(
+                file,
+                format!(
+                    "# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.\n{}\n",
+                    own.join("\n")
+                ),
+            )?,
+            None => {
+                let _ = std::fs::remove_file(file);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The ratchet file: one key per line, `#` comments.

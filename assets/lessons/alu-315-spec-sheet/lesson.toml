@@ -7,6 +7,7 @@ title_nl = "Genereer de starters uit een specificatieblad"
 summary = "Write a two-row spec sheet, generate two motor starters with their rated current from it, export the sheet back, change a power in it and regenerate."
 summary_nl = "Schrijf een specificatieblad van twee rijen, genereer er twee motorstarters met hun nominale stroom uit, exporteer het blad terug, wijzig een vermogen en genereer opnieuw."
 track = "data"
+paths = [{ id = "alu-315", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 16
