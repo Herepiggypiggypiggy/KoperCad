@@ -61,10 +61,10 @@ id = "choose-scope"
 title = "Limit it to this page"
 title_nl = "Beperk het tot deze pagina"
 text = """
-Set Scheme to By page and Wires to This page. Page 1 is then out of reach of the run.
+Set Scheme to By page and Wires to This page. Page 1 is then out of reach of the run. The Conflicts tab can show a count such as (13) for page 1 and keep it after you renumber; read the Preview tab to see what changes, because the count does not mean page 1 was touched.
 """
 text_nl = """
-Zet Scheme op By page en Wires op This page. Pagina 1 valt dan buiten de ronde.
+Zet Scheme op By page en Wires op This page. Pagina 1 valt dan buiten de ronde. Het tabblad Conflicts kan een aantal tonen, zoals (13), voor pagina 1 en dat houden na het hernummeren; lees het tabblad Preview om te zien wat verandert, want het aantal betekent niet dat pagina 1 is aangeraakt.
 """
 how = [
   "In Scheme and mode, pick By page in the Scheme list.",
@@ -115,10 +115,10 @@ id = "undo"
 title = "Take it back"
 title_nl = "Maak het ongedaan"
 text = """
-One Undo returns the numbers and the old scheme.
+One Undo returns the numbers on the drawing. The window may still show your choices.
 """
 text_nl = """
-Eén Undo geeft de nummers en het oude schema terug.
+Eén Undo geeft de nummers op de tekening terug. Het venster kan je keuzes nog tonen.
 """
 how = [
   "Close the window, then press {key:edit.undo}.",

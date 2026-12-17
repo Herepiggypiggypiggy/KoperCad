@@ -46,11 +46,13 @@ how = [
   "Tap {key:tool.place}. A search field opens.",
   "Type **mcb**. The single-pole breaker is the first match.",
   "Press Enter. The breaker hangs on your pointer.",
+  "This step ticks as soon as the search opens; do not go on until the breaker hangs on your pointer.",
 ]
 how_nl = [
   "Tik op {key:tool.place}. Er opent een zoekveld.",
   "Typ **mcb**. De eenpolige automaat is de eerste treffer.",
   "Druk op Enter. De automaat hangt aan je aanwijzer.",
+  "Deze stap vinkt af zodra het zoekveld opent; ga pas verder als de automaat aan je aanwijzer hangt.",
 ]
 demo = [
   { press = "tool.place" },
@@ -105,12 +107,12 @@ Als je de naam niet weet, toont het wiel de groepen onderdelen rond je aanwijzer
 how = [
   "Hold {key:tool.place} down for a moment, until a ring of groups opens around the pointer.",
   "Keep it held and move the pointer onto a group such as **Switch**: its parts fan out around it.",
-  "Press {key:edit.escape} to close the wheel again.",
+  "The step ticks when the wheel opens. Then press {key:edit.escape} to close it again before you go on.",
 ]
 how_nl = [
   "Houd {key:tool.place} even ingedrukt, tot een ring met groepen opent rond de aanwijzer.",
   "Houd de toets vast en beweeg de aanwijzer naar een groep zoals **Switch**: de onderdelen waaieren eromheen uit.",
-  "Druk op {key:edit.escape} om het wiel weer te sluiten.",
+  "De stap vinkt af zodra het wiel opent. Druk dan op {key:edit.escape} om het weer te sluiten voor je verder gaat.",
 ]
 demo = [
   { hold = "tool.place", secs = 1.5 },

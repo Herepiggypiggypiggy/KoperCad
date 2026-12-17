@@ -22,19 +22,19 @@ summary_nl = "Maak van een motorstarter een macro, plaats hem op een andere pagi
 id = "select-circuit"
 title = "Select the starter"
 title_nl = "Selecteer de starter"
-text = "A macro is a saved copy of a circuit, so first say which part of the drawing you want to save. Page **Motor 1** has a breaker, a contactor and an overload relay, wired in a chain."
-text_nl = "Een macro is een bewaard exemplaar van een schakeling, dus geef eerst aan welk deel van de tekening je wilt bewaren. Pagina **Motor 1** heeft een automaat, een contactor en een motorbeveiliging, in een keten verbonden."
+text = "A macro is a saved copy of a circuit, so first say which part of the drawing you want to save. Page **Motor 1** has a three-pole protection (drawn as three fuses), a contactor and an overload relay, wired in a chain."
+text_nl = "Een macro is een bewaard exemplaar van een schakeling, dus geef eerst aan welk deel van de tekening je wilt bewaren. Pagina **Motor 1** heeft een driepolige beveiliging (getekend als drie smeltveiligheden), een contactor en een motorbeveiliging, in een keten verbonden."
 how = [
   "Put the pointer on empty paper just above and left of the top device.",
   "Hold the left button and drag a box down and right until it covers all three devices, then let go.",
-  "The three devices turn blue. If one is missing, drag the box again.",
+  "The Inspector counts what you picked: the three devices and the wires between them. If a device is missing, drag the box again.",
 ]
 how_nl = [
   "Zet de aanwijzer op leeg papier net boven en links van het bovenste apparaat.",
   "Houd de linkermuisknop ingedrukt en sleep een kader naar rechtsonder tot alle drie de apparaten erin zitten, en laat los.",
-  "De drie apparaten worden blauw. Mist er een, sleep het kader dan opnieuw.",
+  "De inspector telt wat je koos: de drie apparaten en de draden ertussen. Mist er een apparaat, sleep het kader dan opnieuw.",
 ]
-point = { area = { page = "Motor 1", x = 30, y = 30, w = 40, h = 100 } }
+point = { area = { page = "Motor 1", x = 20, y = 25, w = 60, h = 110 } }
 expect = { selected_count = 3 }
 solve = [ { page = "Motor 1" }, { select = "-Q1" }, { select = "-K1", add = true }, { select = "-F1", add = true } ]
 demo = [ { drag = { from = { area = { page = "Motor 1", x = 20, y = 20, w = 1, h = 1 } }, to = { area = { page = "Motor 1", x = 80, y = 140, w = 1, h = 1 } } } } ]
@@ -43,15 +43,15 @@ demo = [ { drag = { from = { area = { page = "Motor 1", x = 20, y = 20, w = 1, h
 id = "save-macro"
 title = "Save it as a macro"
 title_nl = "Bewaar het als macro"
-text = "When you place a macro again, the devices get new names (tags), such as -K2 instead of -K1, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
-text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten nieuwe namen (tags), zoals -K2 in plaats van -K1, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
+text = "When you place a macro again, the devices get tags that are free where you place them, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
+text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten tags die vrij zijn waar je plaatst, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
 how = [
-  "Open the **Draw** menu, then **Macros**, then **Save selection as macro**.",
+  "Right-click one of the selected devices and choose **Save as macro** (or press {key:view.command_palette}, type **save as macro** and press Enter).",
   "Type **dol-starter** in the **Name** box. The description may stay empty.",
   "Press **Save** (or Enter).",
 ]
 how_nl = [
-  "Open het menu **Draw**, dan **Macros** en kies **Save selection as macro**.",
+  "Klik met de rechtermuisknop op een van de gekozen apparaten en kies **Save as macro** (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
   "Typ **dol-starter** in het vak **Name**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter).",
 ]
@@ -98,17 +98,17 @@ solve = [ { page = "Motor 2" } ]
 id = "preview"
 title = "Place it and read the preview"
 title_nl = "Plaats hem en lees het voorbeeld"
-text = "The Place window shows what will happen before anything changes. One line says which tags the new devices take, for example -Q2, -K2 and -F2 because -Q1, -K1 and -F1 are already used."
-text_nl = "Het venster Place toont wat er gaat gebeuren voordat er iets verandert. Een regel zegt welke tags de nieuwe apparaten krijgen, bijvoorbeeld -Q2, -K2 en -F2 omdat -Q1, -K1 en -F1 al bestaan."
+text = "The Place window shows what will happen before anything changes. One line says which tags the new devices take; read it there, because the tags depend on what is free on the page you place it on."
+text_nl = "Het venster Place toont wat er gaat gebeuren voordat er iets verandert. Een regel zegt welke tags de nieuwe apparaten krijgen; lees die daar, want de tags hangen af van wat er vrij is op de pagina waar je plaatst."
 how = [
-  "Open **Draw**, then **Macros**, then **Place macro**. The {ui:macro.place} window opens.",
+  "Press {key:view.command_palette}, type **place macro** and press Enter. The {ui:macro.place} window opens.",
   "Click **dol-starter** in its list. The line under the list reads **Takes** followed by the new tags.",
-  "Press **Place**. The three devices land in a free spot on the page and stay selected.",
+  "Press **Place**. The window steps aside and the three devices hang on the pointer: move over the empty page and click to drop them.",
 ]
 how_nl = [
-  "Open **Draw**, dan **Macros** en kies **Place macro**. Het venster {ui:macro.place} opent.",
+  "Druk op {key:view.command_palette}, typ **place macro** en druk op Enter. Het venster {ui:macro.place} opent.",
   "Klik op **dol-starter** in de lijst. De regel onder de lijst begint met **Takes** gevolgd door de nieuwe tags.",
-  "Druk op **Place**. De drie apparaten komen op een vrije plek op de pagina en blijven geselecteerd.",
+  "Druk op **Place**. Het venster gaat opzij en de drie apparaten hangen aan de aanwijzer: ga over de lege pagina en klik om ze neer te zetten.",
 ]
 expect = { count = { kind = "symbol", page = "Motor 2", at_least = 3 } }
 
@@ -116,15 +116,15 @@ expect = { count = { kind = "symbol", page = "Motor 2", at_least = 3 } }
 id = "tags"
 title = "See the new tags"
 title_nl = "Bekijk de nieuwe tags"
-text = "The new devices took the next free numbers, so the first motor's tags did not repeat. One undo step removes the whole placement again."
-text_nl = "De nieuwe apparaten kregen de volgende vrije nummers, zodat de tags van de eerste motor niet dubbel voorkomen. Eén stap ongedaan maken haalt de hele plaatsing weer weg."
+text = "The new devices got tags that are free on this page, the same ones the preview named. One undo step removes the whole placement again."
+text_nl = "De nieuwe apparaten kregen tags die op deze pagina vrij zijn, dezelfde als het voorbeeld noemde. Eén stap ongedaan maken haalt de hele plaatsing weer weg."
 how = [
   "Click the new contactor on page **Motor 2**.",
-  "The inspector shows its tag, **-K2**. Press {key:edit.undo} to take the placement back if you want to try again.",
+  "The inspector shows its tag. Press {key:edit.undo} to take the placement back if you want to try again.",
 ]
 how_nl = [
   "Klik op de nieuwe contactor op pagina **Motor 2**.",
-  "De inspector toont de tag, **-K2**. Druk op {key:edit.undo} om de plaatsing terug te nemen als je het opnieuw wilt proberen.",
+  "De inspector toont de tag. Druk op {key:edit.undo} om de plaatsing terug te nemen als je het opnieuw wilt proberen.",
 ]
 expect = { count = { kind = "device", at_least = 6 } }
 
