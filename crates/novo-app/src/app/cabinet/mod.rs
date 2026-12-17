@@ -3557,7 +3557,10 @@ impl NovoApp {
             }
             Ask::ToggleTable => self.cabinet.table ^= true,
             Ask::TogglePlateCard => {
-                self.cabinet.plate_card ^= true;
+                // Plate setup opens the card and never closes it (F31-2): a lesson
+                // that says "click Plate setup" while the card is open must not
+                // close it. The card's own close button and Escape close it.
+                self.cabinet.plate_card = true;
                 self.cabinet.maker_plates.reset();
             }
             Ask::CloseInspector => {
