@@ -444,6 +444,18 @@ fn lint_expect(cx: &Cx<'_>, sink: &mut Sink<'_>, i: usize, step: &Step) {
             if !registry.commands.contains(id) {
                 sink.ahead(Some(step), format!("command `{id}` is not in this build"));
             }
+            // A lesson that is not about the design checks runs with the problem list
+            // silenced (F23-1: the list read "No issues" with a loose breaker placed).
+            if matches!(
+                id,
+                "check.problems" | "check.next_problem" | "check.prev_problem"
+            ) && !sink.lesson.show_problems
+            {
+                sink.error(
+                    Some(step),
+                    format!("the step waits for `{id}` but the lesson has no `show_problems = true`, so the problem list stays empty"),
+                );
+            }
         }
         let mut signals = Vec::new();
         check.signals(&mut signals);
@@ -1010,6 +1022,28 @@ manual = "the fixture has no such device"
 
     fn messages(report: &Report) -> Vec<String> {
         report.findings.iter().map(Finding::to_string).collect()
+    }
+
+    #[test]
+    fn a_step_that_waits_for_the_problem_list_needs_show_problems() {
+        let steps = GOOD_STEPS.replace(
+            "command = \"tool.connect\" }\nsolve",
+            "command = \"check.problems\" }\nsolve",
+        );
+        let shut = messages(&run(&lesson_toml("", &steps), &example()));
+        assert!(
+            shut.iter()
+                .any(|m| m.starts_with("error") && m.contains("show_problems")),
+            "{shut:?}"
+        );
+        let open = messages(&run(
+            &lesson_toml("show_problems = true", &steps),
+            &example(),
+        ));
+        assert!(
+            !open.iter().any(|m| m.contains("show_problems")),
+            "{open:?}"
+        );
     }
 
     #[test]

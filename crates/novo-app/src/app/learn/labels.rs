@@ -43,6 +43,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("live.coil", "Coil badge"),
     ("live.output", "Output badge"),
     ("live.current_paths", "Current paths"),
+    ("variants.name", "Name of this choice"),
+    ("variants.save", "Save current choice as a variant"),
     ("plc.example", "Example"),
     ("plc.mixing", "Mixing line"),
     ("plc.run", "Run program"),

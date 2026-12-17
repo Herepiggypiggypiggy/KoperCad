@@ -386,7 +386,7 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         }
         // A ticked step moves on by itself; a reading or paused step waits for Next, and a Next
         // after a step that moved on would skip one.
-        if walked && (step.expect.is_none() || step.pause) {
+        if walked && (step.expect.is_none() || !step.auto_advances()) {
             let _ = writeln!(text, "try click_text \"Next\"\nwait 12");
         }
         st.armed = st.armed && step_leaves_armed(step);

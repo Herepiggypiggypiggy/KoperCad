@@ -107,6 +107,8 @@ pub struct SafetyRatingFact {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Check {
     Command(String),
+    /// A variant of this name is saved in the project (`kc.variants`).
+    Variant(String),
     Tool(String),
     Opened(String),
     Clicked(String),
@@ -391,6 +393,7 @@ impl Check {
             Check::SelectedCount(n) => cx.facts.selection.len() == *n,
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
+            Check::Variant(name) => variant_saved(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
@@ -456,6 +459,15 @@ impl Check {
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
             Check::Not(c) => !c.eval(cx),
+        }
+    }
+
+    /// Whether the check holds because something is absent (it has a `not`).
+    pub fn has_negation(&self) -> bool {
+        match self {
+            Check::Not(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_negation),
+            _ => false,
         }
     }
 
@@ -632,6 +644,8 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
 fn same_pin(have: &str, want: &str) -> bool {
     match (have.rsplit_once(':'), want.rsplit_once(':')) {
         (Some((ht, hp)), Some((wt, wp))) => hp == wp && tag_matches_text(ht, wt),
+        // A bare tag (`-P1`) means any pin of that device: a lamp is lit when it carries voltage.
+        (Some((ht, _)), None) => tag_matches_text(ht, want),
         _ => false,
     }
 }
@@ -771,6 +785,21 @@ fn same_value(have: &str, want: &str) -> bool {
         (Ok(a), Ok(b)) => (a - b).abs() < 1e-9,
         _ => have.trim().eq_ignore_ascii_case(want.trim()),
     }
+}
+
+/// Whether the project holds a saved variant of this name (the JSON list the options module
+/// writes into the project info), ignoring case.
+fn variant_saved(project: &Project, name: &str) -> bool {
+    let Some(Value::Text(json)) = project.info().properties.get("kc.variants") else {
+        return false;
+    };
+    serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
+        all.iter().any(|v| {
+            v.get("name")
+                .and_then(|n| n.as_str())
+                .is_some_and(|n| n.trim().eq_ignore_ascii_case(name.trim()))
+        })
+    })
 }
 
 fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
@@ -1285,6 +1314,8 @@ mod tests {
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
+        assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");
+        assert!(!yes("{ lit = \"-K2\" }", &[]));
         assert!(!yes("{ signal = \"wheel_opened\" }", &[]));
         assert!(yes(
             "{ signal = \"wheel_opened\" }",
