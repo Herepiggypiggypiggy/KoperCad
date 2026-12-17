@@ -383,10 +383,24 @@ fn tidy(doc: &mut Document) -> Result<()> {
                         .and_then(|pin| pin.direction),
                     _ => None,
                 };
-                Some((
-                    w.id,
-                    novo_editor::geometry::route(a, dir(&w.from), b, dir(&w.to)),
-                ))
+                // A wire to a junction leaves the pin along its direction and meets the
+                // junction square on, so it never runs back over the wire that sits at the pin.
+                let vertical = |d: Option<novo_core::Direction>| {
+                    matches!(
+                        d,
+                        Some(novo_core::Direction::Up | novo_core::Direction::Down)
+                    )
+                };
+                let route = match (&w.from, &w.to) {
+                    (Endpoint::Pin { .. }, Endpoint::Junction { .. }) if vertical(dir(&w.from)) => {
+                        vec![Point::new(a.x, b.y)]
+                    }
+                    (Endpoint::Junction { .. }, Endpoint::Pin { .. }) if vertical(dir(&w.to)) => {
+                        vec![Point::new(b.x, a.y)]
+                    }
+                    _ => novo_editor::geometry::route(a, dir(&w.from), b, dir(&w.to)),
+                };
+                Some((w.id, route))
             })
             .collect()
     };
