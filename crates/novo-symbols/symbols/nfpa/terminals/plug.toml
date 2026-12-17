@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/plug"
 name = "Plug (male contact)"
-description = "Male contact of a plug connector."
+description = "Male contact of a plug connector. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "connector.male"
