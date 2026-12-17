@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/terminal_tap"
 name = "Terminal with tap"
-description = "Feed-through terminal with a third connection that taps the same conductor (a cross-connection or measuring point on the field side). All three connections are one potential."
+description = "Feed-through terminal with a third connection that taps the same conductor (a cross-connection or measuring point on the field side). All three connections are one potential. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.tap"

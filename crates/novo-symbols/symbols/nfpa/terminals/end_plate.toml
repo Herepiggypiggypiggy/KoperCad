@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/end_plate"
 name = "Terminal end plate"
-description = "End plate closing the open side of the last terminal on a strip."
+description = "End plate closing the open side of the last terminal on a strip. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "accessory.terminal.end_plate"

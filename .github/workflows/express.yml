@@ -59,10 +59,19 @@ jobs:
             throw "Pull request $env:PR is not one of our own; the express lane refuses it."
           }
           "head=$($pr.head.sha)" | Out-File -FilePath $env:GITHUB_ENV -Append
+      # The pull request merged with the current main, as the hosted CI checks it: a branch that
+      # started before a fix reached main still hits the bug the fix removed (the CON export hang).
+      # The job summary names the exact head and main commits.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.head }}
+          ref: refs/pull/${{ github.event.pull_request.number || inputs.pr }}/merge
           fetch-depth: 2
+      - name: Which commits are checked
+        shell: pwsh
+        run: |
+          $merge = git rev-parse HEAD
+          $parents = git rev-list --parents -n 1 HEAD
+          "Express run: PR head $env:head merged into main as $merge ($parents)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       # Same check as scripts/fmt.sh --check, in batches: `cargo fmt --all` makes a command line
       # too long for Windows (os error 206) with the runner's folder paths.
       - name: formatting
@@ -78,8 +87,12 @@ jobs:
       - name: tests (workspace without novo-cfd)
         shell: pwsh
         run: |
+          # The profile lives in this workflow, not in the checked-out branch: a pull request
+          # that started before .config/nextest.toml was on main does not have that file.
+          $cfg = Join-Path $env:RUNNER_TEMP 'express-nextest.toml'
+          Set-Content -Path $cfg -Value "[profile.express]`nslow-timeout = { period = `"120s`", terminate-after = 10 }"
           if (Get-Command cargo-nextest -ErrorAction SilentlyContinue) {
-            cargo nextest run --profile express --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast
+            cargo nextest run --config-file $cfg --profile express --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast
           } else {
             cargo test --workspace --exclude novo-cfd --no-fail-fast
           }

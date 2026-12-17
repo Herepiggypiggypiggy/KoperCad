@@ -37,24 +37,24 @@ wait 12
 wait 12
 shot 03-start-after
 check_layout
-note step 4 stop
-expect "Stop it"
-shot 04-stop-card
-hold_device -S0
-wait 12
-wait 12
-shot 04-stop-after
-check_layout
-note step 5 predict
-expect "Predict what happens now"
-shot 05-predict-card
+note step 4 predict
+expect "Predict what happens when you let go"
+shot 04-predict-card
 click_text "It stays off until I press start"
 wait 8
 wait 12
-shot 05-predict-after
+shot 04-predict-after
 check_layout
 try click_text "Next"
 wait 12
+note step 5 stop
+expect "Stop it"
+shot 05-stop-card
+hold_device -S0
+wait 12
+wait 12
+shot 05-stop-after
+check_layout
 note step 6 restart
 expect "Start again by hand"
 shot 06-restart-card

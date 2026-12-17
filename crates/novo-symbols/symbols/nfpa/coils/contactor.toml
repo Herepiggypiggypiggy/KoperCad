@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/coils/contactor"
 name = "Contactor coil"
-description = "Operating coil of a power contactor that switches a main circuit; its main and auxiliary contacts carry the same device tag."
+description = "Operating coil of a power contactor that switches a main circuit; its main and auxiliary contacts carry the same device tag. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "coils"
 function = "coil.contactor"

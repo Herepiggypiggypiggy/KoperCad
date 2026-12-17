@@ -90,16 +90,16 @@ id = "select"
 title = "Select the motor"
 title_nl = "Selecteer de motor"
 text = """
-Select the motor **-M1** on the main circuit. The pump is being replaced by a stronger one, and the motor's data is where that shows.
+Select the pump motor on the main circuit, the field device that the drawing prints as **=A1+FLD-M1** (short form -M1). The pump is being replaced by a stronger one, and the motor's data is where that shows.
 """
 text_nl = """
-Selecteer de motor **-M1** in het hoofdstroomschema. De pomp wordt vervangen door een sterkere en de gegevens van de motor laten dat zien.
+Selecteer de pompmotor in het hoofdstroomschema, het veldapparaat dat de tekening afdrukt als **=A1+FLD-M1** (korte vorm -M1). De pomp wordt vervangen door een sterkere en de gegevens van de motor laten dat zien.
 """
 how = [
-  "Click the motor symbol at the bottom of the page.",
+  "Click the motor symbol at the bottom of the page, the circle with the M next to the label =A1+FLD-M1.",
 ]
 how_nl = [
-  "Klik op het motorsymbool onderaan de pagina.",
+  "Klik op het motorsymbool onderaan de pagina, de cirkel met de M naast het label =A1+FLD-M1.",
 ]
 point = { at = { device = "-M1" } }
 expect = { selected = "-M1" }
