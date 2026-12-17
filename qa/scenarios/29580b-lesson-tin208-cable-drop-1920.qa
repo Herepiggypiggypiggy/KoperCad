@@ -13,7 +13,7 @@ wait 5
 click_device -Q1
 wait 8
 shot 02-pick-q1
-click 1785 927
+click 1785 794
 key ctrl+a
 text "10"
 key Enter
@@ -72,7 +72,7 @@ note step 10 section 4
 scroll 1740 850 300 line
 wait 6
 shot 10-inspector-up
-click 1728 780
+click 1728 647
 key ctrl+a
 text "4"
 key Enter

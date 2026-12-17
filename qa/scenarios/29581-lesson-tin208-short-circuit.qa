@@ -28,7 +28,7 @@ wait 12
 shot 03-breaking-typed
 note step 4 curve C (ticks and advances by itself)
 shot 04-curve-card
-click 1220 629
+click 1220 608
 wait 2
 text "C"
 key Enter

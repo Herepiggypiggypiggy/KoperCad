@@ -13,13 +13,13 @@ wait 5
 click_device -Q10
 wait 8
 shot 02-picked
-click 1785 893
+click 1785 744
 key ctrl+a
 text "6"
 key Enter
 wait 12
 shot 03-breaking-typed
-click 1775 920
+click 1775 728
 key ctrl+a
 text "C"
 key Enter
@@ -61,7 +61,7 @@ wait 4
 click_device -Q10
 wait 8
 shot 09-q10-picked
-click 1785 760
+click 1785 776
 key ctrl+a
 text "10"
 key Enter
