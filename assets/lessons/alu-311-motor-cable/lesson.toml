@@ -1,0 +1,149 @@
+# ALU-311 EMC deep dive, lesson 2. Base: the spec-built EMC example. The drive's motor cable has no shield;
+# the lesson previews the shield repair, reads what it clears and what it brings, applies it, and reads the
+# pigtail and the 360 degree end. Numbers are read back in claims_alu_tests.rs. Shield rule of thumb after
+# Armstrong (EMC Compliance Club) and the drive makers' guides; the program's own factors, not a standard.
+format = 1
+id = "alu-311-motor-cable"
+version = 1
+status = "ready"
+title = "The motor cable: shield, both ends, and no pigtail"
+title_nl = "De motorkabel: scherm, beide einden en geen pigtail"
+summary = "Preview the shield repair of a drive's motor cable, read what it clears and what it brings, apply it, and know why the screen must end all round and not on a wire."
+summary_nl = "Bekijk vooraf de schermreparatie van de motorkabel van een aandrijving, lees wat hij oplost en wat hij erbij brengt, pas hem toe en weet waarom het scherm rondom moet eindigen en niet op een draad."
+track = "cabinet"
+order = 3111
+level = "advanced"
+minutes = 10
+topics = ["emc", "shield", "pigtail", "motor cable", "drive", "aluminium"]
+needs = ["alu-311-class-gaps"]
+next = ["alu-311-hot-spots"]
+project = "@example:emc"
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = """
+The motor cable of the drive is the loudest wire on this plate: it carries the steep switching edges of the drive to the motor. The EMC check starts from the Cabinet.
+"""
+text_nl = """
+De motorkabel van de aandrijving is de luidste draad op deze plaat: hij voert de steile schakelflanken van de aandrijving naar de motor. De EMC-controle start vanuit de kast.
+"""
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "open-check"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = """
+The first draft has 63 findings, most of them wires that share a duct (EMC-01). This lesson follows the rule about the shield of the motor cable, EMC-04: its message says the motor cable has no shield and that its steep edges leave the cabinet as noise.
+"""
+text_nl = """
+De eerste opzet heeft 63 bevindingen, de meeste over draden die een kanaal delen (EMC-01). Deze les volgt de regel over het scherm van de motorkabel, EMC-04: de melding zegt dat de motorkabel geen scherm heeft en dat zijn steile flanken als ruis de kast verlaten.
+"""
+how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}."]
+how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}."]
+point = { ui = "cmd.check.emc" }
+expect = { command = "check.emc" }
+solve = [ { command = "check.emc" } ]
+
+[[step]]
+id = "preview"
+title = "Preview the shield repair"
+title_nl = "Bekijk de schermreparatie vooraf"
+text = """
+Under a finding, each repair the program can make is a Preview. The first one the plate can draw is the shield. A preview is worked out on a copy: nothing in your project changes yet.
+"""
+text_nl = """
+Onder een bevinding is elke reparatie die het programma kan doen een Preview. De eerste die de plaat kan tekenen is het scherm. Een preview wordt op een kopie uitgerekend: in je project verandert nog niets.
+"""
+how = ["Click {ui:emc.check.preview}."]
+how_nl = ["Klik op {ui:emc.check.preview}."]
+point = { ui = "emc.check.preview" }
+expect = { clicked = "emc.check.preview" }
+solve = [ { ui_click = "emc.check.preview" } ]
+
+[[step]]
+id = "read-card"
+title = "Read what it clears and what it brings"
+title_nl = "Lees wat het oplost en wat het erbij brengt"
+text = """
+The card counts the findings before and after, and lists what the repair clears in green and what it brings in amber. This first repair clears EMC-04 and brings nothing. Always read the amber lines: the next lesson has a repair that brings a new finding.
+"""
+text_nl = """
+De kaart telt de bevindingen voor en na, en toont wat de reparatie oplost in groen en wat ze erbij brengt in oranje. Deze eerste reparatie lost EMC-04 op en brengt niets mee. Lees altijd de oranje regels: de volgende les heeft een reparatie die een nieuwe bevinding meebrengt.
+"""
+
+[[step]]
+id = "on-the-plate"
+title = "Draw the shield on the plate"
+title_nl = "Teken het scherm op de plaat"
+text = """
+The plate can draw the repair. The window closes so it does not cover the picture, and a banner says that you are previewing a fix.
+"""
+text_nl = """
+De plaat kan de reparatie tekenen. Het venster sluit zodat het de tekening niet bedekt, en een balk zegt dat je een reparatie bekijkt.
+"""
+how = ["Click {ui:emc.check.show_plate} on the card."]
+how_nl = ["Klik op {ui:emc.check.show_plate} op de kaart."]
+point = { ui = "emc.check.show_plate" }
+expect = { clicked = "emc.check.show_plate" }
+solve = [ { ui_click = "emc.check.show_plate" } ]
+
+[[step]]
+id = "after"
+title = "Flip to Before and After"
+title_nl = "Wissel tussen Before en After"
+text = """
+Before draws the plate as it is, After as it would be. Nothing is changed in either. Watch the ring at the end of the motor cable: after the repair it is a plain ring, the sign of a screen that ends all round.
+"""
+text_nl = """
+Before tekent de plaat zoals hij is, After zoals hij zou worden. In geen van beide verandert iets. Let op de ring aan het einde van de motorkabel: na de reparatie is het een gewone ring, het teken van een scherm dat rondom eindigt.
+"""
+how = ["Click {ui:emc.whatif.before}, then {ui:emc.whatif.after}."]
+how_nl = ["Klik op {ui:emc.whatif.before} en dan op {ui:emc.whatif.after}."]
+point = { ui = "emc.whatif.after" }
+expect = { clicked = "emc.whatif.after" }
+solve = [ { ui_click = "emc.whatif.before" }, { ui_click = "emc.whatif.after" } ]
+
+[[step]]
+id = "apply"
+title = "Apply the repair"
+title_nl = "Pas de reparatie toe"
+text = """
+Apply does the repair as one undo step. It states what the build must be: the cable gets a shield core and every shield end is stated as all round. It does not move any geometry.
+"""
+text_nl = """
+Toepassen doet de reparatie als één undo-stap. Het legt vast hoe de bouw moet zijn: de kabel krijgt een afschermader en elk schermeinde staat vermeld als rondom. Er beweegt geen geometrie.
+"""
+how = ["Click {ui:emc.whatif.apply}."]
+how_nl = ["Klik op {ui:emc.whatif.apply}."]
+point = { ui = "emc.whatif.apply" }
+expect = { emc = { rule = "EMC-04", at_most = 1 } }
+solve = [ { ui_click = "emc.whatif.apply" } ]
+
+[[step]]
+id = "pigtail"
+title = "Why all round and not on a wire"
+title_nl = "Waarom rondom en niet op een draad"
+text = """
+A shield led away on a wire of 25 mm adds about 15 nH. At 10 MHz, the frequency the program assumes, that is about 0.9 ohm in series with the shield. A clamp that holds the screen all round on the plate or the gland adds almost nothing. KoperCAD flags a pigtail longer than 50 mm as EMC-05.
+"""
+text_nl = """
+Een scherm dat op een draad van 25 mm wordt weggevoerd voegt ongeveer 15 nH toe. Bij 10 MHz, de frequentie die het programma aanneemt, is dat ongeveer 0,9 ohm in serie met het scherm. Een klem die het scherm rondom op de plaat of de wartel vasthoudt voegt bijna niets toe. KoperCAD meldt een pigtail langer dan 50 mm als EMC-05.
+"""
+
+[[step]]
+id = "what-is-left"
+title = "What is left to you"
+title_nl = "Wat voor jou overblijft"
+text = """
+The repair stated the shield ends, it did not build them: the gland or shield bar at both ends is still work at the bench. The finding for the unscreened analog cable that leaves the cabinet, EMC-14, has the same repair; the fieldbus cables have none and need a decision of yours.
+"""
+text_nl = """
+De reparatie legde de schermeinden vast, ze bouwde ze niet: de wartel of schermrail aan beide einden blijft werk op de bank. De bevinding voor de ongeschermde analoge kabel die de kast verlaat, EMC-14, heeft dezelfde reparatie; voor de veldbuskabels is er geen en vraagt het een beslissing van jou.
+"""

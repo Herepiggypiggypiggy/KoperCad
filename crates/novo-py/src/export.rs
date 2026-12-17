@@ -158,6 +158,10 @@ pub fn is_project_path(path: &Path) -> bool {
             return true;
         }
     }
+    // Opening a device name such as CON waits for keyboard input forever on Windows.
+    if novo_storage::reserved_device_name(path) {
+        return false;
+    }
     let mut head = [0u8; 16];
     std::fs::File::open(path)
         .and_then(|mut f| f.read_exact(&mut head))

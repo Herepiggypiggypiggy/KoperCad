@@ -57,6 +57,7 @@ title_nl = "Live proberen"
 code = "LEA-107"
 title = "Safety fundamentals"
 title_nl = "Veiligheid: de basis"
+path = "safety-fundamentals"
 
 [[programme.course]]
 code = "LEA-108"
@@ -118,6 +119,7 @@ title_nl = "PLC programmeren met de simulator"
 code = "TIN-207"
 title = "Machine safety I"
 title_nl = "Machineveiligheid I"
+path = "machine-safety-1"
 
 [[programme.course]]
 code = "TIN-208"
@@ -191,6 +193,7 @@ code = "ALU-302"
 lane = 1
 title = "Machine safety III: devices and circuits"
 title_nl = "Machineveiligheid III: componenten en schakelingen"
+path = "alu-302"
 
 [[programme.course]]
 code = "ALU-303"
@@ -235,12 +238,14 @@ title_nl = "Aandrijvingen en motoren"
 [[programme.course]]
 code = "ALU-310"
 lane = 1
+path = "alu-310"
 title = "Heat II"
 title_nl = "Warmte II"
 
 [[programme.course]]
 code = "ALU-311"
 lane = 1
+path = "alu-311"
 title = "EMC deep dive"
 title_nl = "EMC verdieping"
 
@@ -359,6 +364,7 @@ code = "KOP-406"
 lane = 2
 title = "Honest numbers"
 title_nl = "Eerlijke getallen"
+path = "kop-406"
 
 [[programme.course]]
 code = "KOP-407"

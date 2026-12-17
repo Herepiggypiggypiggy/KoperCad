@@ -66,6 +66,9 @@ pub(in crate::app) fn describe(status: &SimStatus, heat_visible: bool) -> Chip {
             marker: "●",
             short: match (stopping, fraction) {
                 (true, _) => "Heat stopping".into(),
+                // The share is residual-based and stays at zero while the residual is still
+                // above 1: "Heat 0%" read as stuck next to a panel that counts iterations.
+                (false, Some(f)) if *f < 0.005 => "Heat running".into(),
                 (false, Some(f)) => format!("Heat {:.0}%", f * 100.0),
                 (false, None) => "Heat starting".into(),
             },

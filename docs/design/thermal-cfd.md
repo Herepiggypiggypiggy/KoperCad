@@ -1,6 +1,6 @@
 # Thermal CFD: the full solve behind the instant estimate
 
-Scope change (Tadjiro, 2026-10-15): not a reduced-order model alone. Real 3D
+Scope change (the owner, 2026-10-15): not a reduced-order model alone. Real 3D
 CFD with conjugate heat transfer, local, Rust, no admin rights, on a normal
 laptop. The 2D engine of `thermal-simulation.md` (PR #505) stays as the
 **instant preview and the starting guess**; the CFD refines it in the

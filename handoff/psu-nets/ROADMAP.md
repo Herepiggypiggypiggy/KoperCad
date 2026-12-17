@@ -1,6 +1,6 @@
 # PSU and transformer output nets
 
-Scope: functional output pins (L+, M, L-), IEC 61666 net names, voltage from device then part, information alert when none. Reporter feedback relayed by Tadjiro 2026-12-07.
+Scope: functional output pins (L+, M, L-), IEC 61666 net names, voltage from device then part, information alert when none. Reporter feedback relayed by the owner 2026-12-07.
 
 Done (PR 2514): pins and two centre-tap symbols; names `-T1:L+`; `novo_wiring::sources` (declare_symbols, refresh, yield_on_net, pending); check `PowerConverterVoltage`; Inspector Output/Secondary voltage; templates, circuits and macros declare outputs; EPLAN map rows.
 

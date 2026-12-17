@@ -1,0 +1,23 @@
+@title PLC program window: Run stays on screen beside the Learn card and Live (1366)
+@area Learn
+@sizes 1366x768
+# Finding TIN-205/206: with the Learn card, Live and the PLC program window stacked in the right strip, the PLC program's Run button sat below the pane and lessons told the learner to float the Learn card. The pane the rule folded opens with one click and shows Run.
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+shot 01-plc
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+click_text "Unfold"
+wait 30
+shot 02-plc-unfolded
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+expect "Run"

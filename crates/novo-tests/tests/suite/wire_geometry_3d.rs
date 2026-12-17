@@ -3,7 +3,7 @@
 //! terminals and ducts it connects and comes back), nothing hangs in free air, and every cable
 //! entry has a gland marker where its wires end.
 //!
-//! Found by Tadjiro on the 3D cabinet of kopercad.com: wires changed height while moving sideways
+//! Found by the owner on the 3D cabinet of kopercad.com: wires changed height while moving sideways
 //! (tilted runs from the terminals up to the ducts), and bundles ran along the floor to cable
 //! entries that were not drawn, so they ended in nothing.
 

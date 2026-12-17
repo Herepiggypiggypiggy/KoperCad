@@ -18,9 +18,11 @@
 //! Findings are all errors; the ratchet (`assets/lessons/quality-baseline.txt`) lists the ones
 //! older lessons are allowed to keep so that none may be added.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use crate::catalog::Catalog;
+use novo_core::Project;
+
+use crate::catalog::{Catalog, Files, ProjectRef};
 use crate::check::Check;
 use crate::lesson::{Lesson, SolveOp, Status, Step, Target};
 use crate::lint::{Finding, Severity};
@@ -29,27 +31,82 @@ use crate::lint::{Finding, Severity};
 const RING_REACH: f64 = 4.0;
 
 /// Every quality finding of every visible lesson.
-pub fn quality(catalog: &Catalog) -> Vec<Finding> {
+///
+/// `files` and `example` give the sample projects (`files` also holds shipped examples under
+/// `@example:<id>`), so a tag's kind is read from the drawing.
+pub fn quality(catalog: &Catalog, files: &Files, example: Option<&Project>) -> Vec<Finding> {
     let mut found = Vec::new();
     for entry in &catalog.entries {
         let lesson = &*entry.lesson;
         if lesson.status == Status::Retired {
             continue;
         }
-        found.extend(lesson_quality(lesson));
+        let project = match &entry.project {
+            Some(ProjectRef::Example) => example.cloned(),
+            Some(ProjectRef::File(path)) => files
+                .get(path)
+                .and_then(|text| Project::from_json(text).ok()),
+            // A shipped example the caller built from its spec and put in `files` under
+            // `@example:<id>` (the lesson tool does), so a tag's kind is read from its drawing.
+            Some(ProjectRef::Gallery(id)) => files
+                .get(&format!("@example:{id}"))
+                .and_then(|text| Project::from_json(text).ok()),
+            _ => None,
+        };
+        found.extend(lesson_quality(lesson, &Buttons::of(project.as_ref())));
     }
     found
 }
 
+/// Which device tags of a lesson's sample project are push buttons, by the symbol that draws them.
+/// A tag the project does not have (a part the lesson has the learner place, or an example built
+/// at run time) is a push button when its letter is S, the letter a placed push button is given;
+/// B is also the letter of sensors (level switches, proximity), so it counts only when the
+/// project says the device is a push button.
+#[derive(Debug, Default)]
+pub struct Buttons {
+    known: BTreeMap<String, bool>,
+}
+
+impl Buttons {
+    pub fn of(project: Option<&Project>) -> Buttons {
+        let mut known = BTreeMap::new();
+        if let Some(project) = project {
+            for device in project.devices() {
+                let button = project.symbols_of_device(device.id).iter().any(|s| {
+                    let key = s.symbol.0.as_str();
+                    key.contains("pushbutton") || key.contains("push_button")
+                });
+                known.insert(plain_tag(&device.tag.to_string()), button);
+            }
+        }
+        Buttons { known }
+    }
+
+    /// Whether `tag` (`-S1`, `=A1+CAB-S1`, any case) is a push button.
+    pub fn is_button(&self, tag: &str) -> bool {
+        let tag = plain_tag(tag);
+        match self.known.get(&tag) {
+            Some(button) => *button,
+            None => tag.starts_with('S'),
+        }
+    }
+}
+
+/// `=A1+CAB-s1` is `S1`.
+fn plain_tag(tag: &str) -> String {
+    tag.rsplit('-').next().unwrap_or(tag).to_uppercase()
+}
+
 /// The findings of one lesson.
-pub fn lesson_quality(lesson: &Lesson) -> Vec<Finding> {
+pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
     let mut sink = Sink {
         lesson,
         out: Vec::new(),
     };
     for step in &lesson.steps {
         rings(&mut sink, step);
-        hold(&mut sink, step);
+        hold(&mut sink, step, buttons);
         names(&mut sink, step);
         ticks(&mut sink, step);
     }
@@ -374,20 +431,12 @@ fn rings(sink: &mut Sink<'_>, step: &Step) {
 
 // ---------------------------------------------------------------- hold
 
-/// Whether the tag is a push button by its letter (IEC 81346: S switches).
-fn is_button_tag(tag: &str) -> bool {
-    tag.trim_start_matches('-')
-        .chars()
-        .next()
-        .is_some_and(|c| c == 'S' || c == 'B')
-}
-
-fn hold(sink: &mut Sink<'_>, step: &Step) {
+fn hold(sink: &mut Sink<'_>, step: &Step, buttons: &Buttons) {
     let text = corpus(step);
     let lower = text.to_lowercase();
     let holds_button = step.solve.iter().any(|op| match op {
-        SolveOp::LivePole(p) => is_button_tag(&p.live_pole.device),
-        SolveOp::LiveCoil(c) => is_button_tag(&c.live_coil.device),
+        SolveOp::LivePole(p) => buttons.is_button(&p.live_pole.device),
+        SolveOp::LiveCoil(c) => buttons.is_button(&c.live_coil.device),
         SolveOp::Key(k) => k.hold.is_some(),
         _ => false,
     });
@@ -414,7 +463,7 @@ fn hold(sink: &mut Sink<'_>, step: &Step) {
                     .then_some(tag)
             })
             .collect::<Vec<_>>();
-        let button = tags.iter().any(|t| is_button_tag(&t.to_uppercase()))
+        let button = tags.iter().any(|t| buttons.is_button(t))
             || sentence.contains("start button")
             || sentence.contains("stop button");
         let negated =
@@ -561,7 +610,10 @@ mod tests {
     }
 
     fn rules(l: &Lesson) -> Vec<String> {
-        lesson_quality(l).into_iter().map(|f| f.message).collect()
+        lesson_quality(l, &Buttons::default())
+            .into_iter()
+            .map(|f| f.message)
+            .collect()
     }
 
     const DONE: &str = "\n[[step]]\nid = \"done\"\ntitle = \"Done\"\ntext = \"You can place parts and know what each one does now.\"\n";
@@ -630,12 +682,52 @@ mod tests {
         assert!(r.contains("last step must be a reading step"), "{r}");
     }
 
+    /// A -B device may be a sensor or a push button: the drawing decides, not the letter.
+    #[test]
+    fn a_b_tag_is_a_push_button_only_when_the_drawing_says_so() {
+        let buttons = Buttons {
+            known: [("B1".to_owned(), false), ("B2".to_owned(), true)].into(),
+        };
+        assert!(!buttons.is_button("-B1"), "a level switch");
+        assert!(buttons.is_button("=A1+CAB-B2"), "a push button named B2");
+        assert!(
+            buttons.is_button("-S9"),
+            "an unknown S is a placed push button"
+        );
+        assert!(!buttons.is_button("-B5"), "an unknown B is not assumed");
+        let step = |tag: &str| {
+            lesson(&format!(
+                "[[step]]\nid = \"a\"\ntitle = \"Level\"\ntext = \"x\"\nhow = [\"Click the round badge on **{tag}**.\"]\nexpect = {{ coil_on = \"-K1\" }}\nsolve = [ {{ live_pole = {{ device = \"{tag}\" }} }} ]\n{DONE}"
+            ))
+        };
+        assert!(lesson_quality(&step("-B1"), &buttons).is_empty());
+        let r: Vec<String> = lesson_quality(&step("-B2"), &buttons)
+            .into_iter()
+            .map(|f| f.message)
+            .collect();
+        assert!(r.iter().any(|m| m.contains("never says hold")), "{r:?}");
+    }
+
+    /// The kinds come from the sample project's symbols.
+    #[test]
+    fn the_buttons_of_a_sample_project_are_read_from_its_symbols() {
+        let mut doc = novo_core::Document::default();
+        novo_tests::motor_starter(&mut doc).expect("builds");
+        let buttons = Buttons::of(Some(doc.project()));
+        let known: Vec<(&String, &bool)> = buttons.known.iter().collect();
+        assert!(known.iter().any(|(_, b)| **b), "a push button: {known:?}");
+        assert!(
+            known.iter().any(|(_, b)| !**b),
+            "a device that is not: {known:?}"
+        );
+    }
+
     #[test]
     fn the_ratchet_key_names_lesson_step_and_rule() {
         let l = lesson(&format!(
             "[[step]]\nid = \"a\"\ntitle = \"Start\"\ntext = \"x\"\nhow = [\"Click the round badge on **-S1**.\"]\nexpect = {{ coil_on = \"-K1\" }}\n{DONE}"
         ));
-        let found = lesson_quality(&l);
+        let found = lesson_quality(&l, &Buttons::default());
         let keys: Vec<String> = found.iter().map(key).collect();
         assert!(keys.contains(&"t/a [hold]".to_owned()), "{keys:?}");
         let allowed = parse_baseline("# old\nt/a [hold]\n");
