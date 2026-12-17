@@ -150,6 +150,17 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
+    "safety.result.pass",
+    "safety.result.fail",
+    "safety.result.na",
+    "safety.record_by",
+    "safety.record_measured",
+    "safety.record_note",
+    "safety.test.trigger",
+    "safety.test.reset",
+    "safety.test.response",
+    "safety.test.fault",
+    "safety.test.drive",
     "safety.export_validation",
     "safety.doc_pack",
     "numbering.window",
@@ -1366,6 +1377,15 @@ impl NovoApp {
             .into_iter()
             .find(|id| ids.contains(id))
         });
+        // The Safety window scrolls: a validation control the step points at comes into view.
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+                let ids = ui.ids();
+                crate::app::safety::REVEALED
+                    .into_iter()
+                    .find(|id| ids.contains(id))
+            });
+        }
         if self.learn_point_hidden() {
             return;
         }
