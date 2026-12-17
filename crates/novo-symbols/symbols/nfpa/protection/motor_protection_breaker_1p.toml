@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/motor_protection_breaker_1p"
 name = "Motor protection circuit breaker, 1-pole"
-description = "1-pole motor protection circuit breaker (MPCB) with adjustable thermal and magnetic trip, for a single-phase motor or one leg of a larger starter."
+description = "1-pole motor protection circuit breaker (MPCB) with adjustable thermal and magnetic trip, for a single-phase motor or one leg of a larger starter. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.mpcb"

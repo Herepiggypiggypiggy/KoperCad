@@ -48,7 +48,7 @@ Legend for the last column: **today** = can be written on the current engine; **
 the named lane (see `ADVANCED-PLANS.md`); **new** = no lesson exists. Existing lessons are rewritten on
 spec-built examples as `PIPELINE.md` says.
 
-### Lead: foundations (1xx), about 8 courses, 40 lessons, 8 hours
+### Lead: foundations (1xx), about 6 courses, 30 lessons, 6 hours
 
 | Code | Course | Content | Source track | Status |
 | --- | --- | --- | --- | --- |
@@ -58,11 +58,9 @@ spec-built examples as `PIPELINE.md` says.
 | LEA-104 | Terminals and cables | Strips, screens, cables, wire numbers | L3 | rewrite |
 | LEA-105 | Checks and issue | Design checks, generated pages, BOM, PDF, handover | L4 | rewrite |
 | LEA-106 | Try it live | Live view, coils and contacts, predict the starter | L2 | rewrite |
-| LEA-107 | Safety fundamentals | Hazard, safety function, e-stop, stop categories, why two channels | L11 (part) | today |
-| LEA-108 | Fault finding basics | The three "won't" challenges, why is it lit or dead | Fault track | today |
 | Capstone | Draw, check and issue a starter project from a blank page | | | today |
 
-### Tin: practitioner (2xx), about 14 courses, 75 lessons, 16 hours
+### Tin: practitioner (2xx), about 16 courses, 85 lessons, 18 hours
 
 | Code | Course | Content | Source | Status |
 | --- | --- | --- | --- | --- |
@@ -80,6 +78,8 @@ spec-built examples as `PIPELINE.md` says.
 | TIN-212 | Documentation craft | Revisions, change reports, review notes, report pages, handover set | L4 | rewrite+new |
 | TIN-213 | Standards and numbering | Drawing standard, tags, wire numbering schemes, IEC 81346 | L1, L3 | rewrite |
 | TIN-214 | Energy efficiency I | Standby, power factor, motor choice, drive vs bypass at part load | new | builds: energy estimate lane |
+| TIN-217 | Safety fundamentals | Hazard, safety function, e-stop, stop categories, why two channels; the entry to TIN-207 (moved from Lead on 2026-12-17 by the owner; was LEA-107) | L11 (part) | today |
+| TIN-218 | Fault finding basics | The three "won't" challenges, why is it lit or dead, finding a fault by measuring and reasoning; the entry to TIN-211 (moved from Lead on 2026-12-17 by the owner; was LEA-108) | Fault track | today |
 | Capstone | Design a small packaged machine (conveyor with a drive and an e-stop) to a handover pack | | | today |
 
 ### Aluminium: professional and specialist (3xx), about 24 courses, 110 lessons, 25 hours
@@ -137,7 +137,7 @@ features. Koper courses use the engine to grade work, and every one ends in a re
 Is there already a fault scenarios track? No. Today there are three challenge lessons (coil won't pull
 in, motor won't hold, motor won't stop), `emc-fix-it`, and the simulation features for faults
 (`sim.faults`, `sim.add_fault`, "Why is this lit or dead?") with no lesson. TIN-211 and ALU-323 and the
-Fault finding basics in LEA-108 make it a track of its own, about 12 lessons.
+Fault finding basics in TIN-218 make it a track of its own, about 12 lessons.
 
 The owner's additions, and what else is worth considering (energy efficiency, panel building, documentation craft and hazardous areas confirmed 2026-12-09; IEC vs NFPA/UL dropped for now):
 
@@ -164,7 +164,7 @@ evidence. Order:
 1. Programme layer (one thread): `programmes.toml`, capstone and self-check kinds, the Programme page,
    scorecard columns. Needs the coordinator's OK for the engine change in `novo-learn` (no new crate).
 2. Lead, rewritten first: it is the front door, and most of it is rewrites on spec-built bases.
-3. Machine Safety (LEA-107, TIN-207, ALU-301 to 304) and PLC (TIN-205, 206, ALU-305, 306): the two
+3. Machine Safety (TIN-217, TIN-207, ALU-301 to 304) and PLC (TIN-205, 206, ALU-305, 306): the two
    largest programmes; lessons that "ship today" first, the rest as drafts that flip when the build
    lane merges.
 4. Tin and Aluminium in parallel threads by area; Koper last, because its capstones grade with the

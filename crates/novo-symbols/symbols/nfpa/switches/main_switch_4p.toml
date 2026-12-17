@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/switches/main_switch_4p"
 name = "Main switch, 4-pole"
-description = "4-pole main switch (rotary switch-disconnector) with handle, switching the neutral too."
+description = "4-pole main switch (rotary switch-disconnector) with handle, switching the neutral too. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "switches"
 function = "switch.main"

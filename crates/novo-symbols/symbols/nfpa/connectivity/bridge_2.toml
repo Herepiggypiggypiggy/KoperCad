@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/connectivity/bridge_2"
 name = "Terminal bridge, 2 positions"
-description = "Jumper bridge linking two adjacent terminals."
+description = "Jumper bridge linking two adjacent terminals. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "connectivity"
 function = "connectivity.bridge"

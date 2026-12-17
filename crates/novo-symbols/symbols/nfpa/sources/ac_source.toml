@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/ac_source"
 name = "AC voltage source"
-description = "AC voltage source, such as a supply feed."
+description = "AC voltage source, such as a supply feed. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.ac"
