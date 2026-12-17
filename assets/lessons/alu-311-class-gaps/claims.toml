@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_finding",
+  "crates/novo-app/src/app/emc/adapter.rs::classes_findings_and_provenance_come_from_the_engine",
+]

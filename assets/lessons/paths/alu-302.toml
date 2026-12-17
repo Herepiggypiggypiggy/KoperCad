@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-302"
+order = 80
+title = "Machine safety III: devices and circuits"
+title_nl = "Machineveiligheid III: componenten en schakelingen"
+summary = "Guard doors, light curtains and the choice between a safety relay and a safety controller."
+summary_nl = "Hekdeuren, lichtschermen en de keuze tussen een veiligheidsrelais en een veiligheidsbesturing."

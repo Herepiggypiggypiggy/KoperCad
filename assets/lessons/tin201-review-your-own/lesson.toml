@@ -7,6 +7,7 @@ title_nl = "Controleer je eigen tekening voordat een ander het doet"
 summary = "Open the problem list, read what each severity means, jump from a problem to the place on the drawing and decide what to fix or explain."
 summary_nl = "Open de probleemlijst, lees wat elke ernst betekent, spring van een probleem naar de plek op de tekening en beslis wat je repareert of toelicht."
 track = "circuits"
+paths = [{ id = "tin-201", order = 50 }]
 order = 650
 level = "intermediate"
 minutes = 7

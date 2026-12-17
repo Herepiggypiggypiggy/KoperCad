@@ -629,6 +629,38 @@ fn feeder_rows_with_section_names_draw_one_enclosure_each() {
 }
 
 #[test]
+fn the_lineup_check_reads_what_the_configurator_kept() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    // Without a configured lineup there is nothing to read: said in words, no report.
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Lineup check (estimate"), "{report}");
+    assert!(report.contains("Section Pumps: 3 feeders"), "{report}");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .info()
+            .properties
+            .contains_key("mcc.check.report"),
+        "the report is kept in the project"
+    );
+}
+
+#[test]
 fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     let (mut d, _dir) = drive_with_mcc_kit();
     let before = d.app.messages().len();

@@ -10,6 +10,7 @@ title_nl = "De noodstop en zijn stopcategorie"
 summary = "An emergency stop works as stop category 0 or 1, never 2. You wrote one down in the Safety functions window and saw the window refuse category 2."
 summary_nl = "Een noodstop werkt als stopcategorie 0 of 1, nooit 2. Je schreef er een op in het venster Veiligheidsfuncties en zag het venster categorie 2 afwijzen."
 track = "machines"
+paths = [{ id = "safety-fundamentals", order = 20 }]
 order = 6
 level = "beginner"
 minutes = 10

@@ -9,6 +9,7 @@ title_nl = "Een reset start de machine nooit"
 summary = "After a stop, letting go of the button must not start anything. Only a new start command does. You saw the starter keep to that rule."
 summary_nl = "Na een stop mag het loslaten van de knop niets starten. Alleen een nieuw startcommando doet dat. Je zag de starter zich aan die regel houden."
 track = "machines"
+paths = [{ id = "safety-fundamentals", order = 30 }]
 order = 7
 level = "beginner"
 minutes = 7
