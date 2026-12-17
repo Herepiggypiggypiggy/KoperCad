@@ -3,3 +3,4 @@ code = "ALU-303"
 title = "Drives and safe motion"
 title_nl = "Aandrijvingen en veilige beweging"
 lane = 1
+path = "alu-303"
