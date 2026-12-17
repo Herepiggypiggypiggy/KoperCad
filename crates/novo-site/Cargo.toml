@@ -7,3 +7,8 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+novo-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
