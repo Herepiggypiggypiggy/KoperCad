@@ -53,12 +53,12 @@ title_nl = "Bewaar ze als macro"
 text = "The macro keeps the symbols, the wires between them and their parts. Give it a name that says the job, such as dol-main, so you find it again."
 text_nl = "De macro bewaart de symbolen, de draden ertussen en hun onderdelen. Geef hem een naam die de taak zegt, zoals dol-main, zodat je hem terugvindt."
 how = [
-  "Open {ui:menu.Draw}, then Macros, then Save selection as macro.",
-  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the {ui:macro.save_confirm} button).",
+  "Right-click one of the selected devices and choose **Save as macro** (or press {key:view.command_palette}, type **save as macro** and press Enter).",
+  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the **Save** button).",
 ]
 how_nl = [
-  "Open {ui:menu.Draw}, dan Macros, dan Save selection as macro.",
-  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
+  "Klik met de rechtermuisknop op een van de gekozen apparaten en kies **Save as macro** (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
+  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop **Save**).",
 ]
 manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"
 
@@ -69,10 +69,10 @@ title_nl = "Voeg een pagina toe voor de kopie"
 text = "The copy belongs on a page of its own, one job per page."
 text_nl = "De kopie hoort op een eigen pagina, één taak per pagina."
 how = [
-  "Open the command field, type page and choose {ui:cmd.page.new}.",
+  "Open the command field, type **new page** and choose {ui:cmd.page.new}. Other rows that mention pages are different commands.",
 ]
 how_nl = [
-  "Open het opdrachtveld, typ page en kies {ui:cmd.page.new}.",
+  "Open het opdrachtveld, typ **new page** en kies {ui:cmd.page.new}. Andere rijen met pagina's zijn andere opdrachten.",
 ]
 point = { ui = "cmd.page.new" }
 expect = { command = "page.new" }
@@ -82,15 +82,15 @@ solve = [ { command = "page.new" } ]
 id = "place"
 title = "Place the macro"
 title_nl = "Plaats de macro"
-text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy lands on the new page, and one undo step takes it all back."
-text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie komt op de nieuwe pagina en één undo-stap haalt alles terug."
+text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy hangs on the pointer until you click to drop it on the new page, and one undo step takes it all back."
+text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie hangt aan de aanwijzer tot je klikt om hem op de nieuwe pagina neer te zetten, en één undo-stap haalt alles terug."
 how = [
-  "Open {ui:menu.Draw}, then Macros, then Place macro.",
-  "Click **dol-main** in the list and press the Place button.",
+  "Press {key:view.command_palette}, type **place macro** and press Enter.",
+  "Click **dol-main** in the list and press the **Place** button. The window steps aside and the copy hangs on the pointer: move over the new page and click to drop it.",
 ]
 how_nl = [
-  "Open {ui:menu.Draw}, dan Macros, dan Place macro.",
-  "Klik op **dol-main** in de lijst en druk op de knop Place.",
+  "Druk op {key:view.command_palette}, typ **place macro** en druk op Enter.",
+  "Klik op **dol-main** in de lijst en druk op de knop **Place**. Het venster gaat opzij en de kopie hangt aan de aanwijzer: ga over de nieuwe pagina en klik om hem neer te zetten.",
 ]
 point = { ui = "macro.place" }
 manual = "the Place button of the window has no anchor a script can click, so the step cannot tick on it; the claims test places the macro by the same call and counts the devices"

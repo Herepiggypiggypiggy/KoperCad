@@ -89,10 +89,10 @@ title_nl = "Zet de pagina op leesvolgorde"
 text = "Pages read in the order of the list. Power first, control next, extras last. Move the new page up one place to see that the list, not the page number you typed, decides."
 text_nl = "Pagina's lezen in de volgorde van de lijst. Eerst vermogen, dan sturing, extra's laatst. Verplaats de nieuwe pagina één plaats omhoog en zie dat de lijst beslist, niet het paginanummer dat je typte."
 how = [
-  "Open the command field, type move and choose {ui:cmd.page.move_up}.",
+  "Open the command field, type **move page up** and choose {ui:cmd.page.move_up}; the row **Move mode in 3D** is a different command.",
 ]
 how_nl = [
-  "Open het opdrachtveld, typ move en kies {ui:cmd.page.move_up}.",
+  "Open het opdrachtveld, typ **move page up** en kies {ui:cmd.page.move_up}; de rij **Move mode in 3D** is een andere opdracht.",
 ]
 point = { ui = "cmd.page.move_up" }
 expect = { command = "page.move_up" }

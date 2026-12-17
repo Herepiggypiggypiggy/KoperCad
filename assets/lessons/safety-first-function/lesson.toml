@@ -132,10 +132,12 @@ text_nl = """
 KoperCAD kan zo'n keten opschrijven als een functie die naar echte apparaten wijst. Open het venster waarin ze staan.
 """
 how = [
+  "Press {key:sim.live} to switch the live view off, so the drawing stands still.",
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
   "Or press {key:view.command_palette}, type safety functions and press Enter.",
 ]
 how_nl = [
+  "Druk op {key:sim.live} om de live-weergave uit te zetten, zodat de tekening stilstaat.",
   "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
   "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
 ]
@@ -148,10 +150,10 @@ id = "read"
 title = "Read the function"
 title_nl = "Lees de functie"
 text = """
-The example carries one function. Its first block is the sensor, bound to the stop button by its tag, and its last block is the actuator, bound to the contactor. Its name says the numbers are illustrative.
+The example carries one function. Its first block is the sensor, bound to the stop button by its tag, and its last block is the actuator, bound to the contactor. Its name says the numbers are illustrative. The window is taller than the screen: scroll down in it to reach the last block and the device it is bound to.
 """
 text_nl = """
-Het voorbeeld heeft een functie. Het eerste blok is de sensor, gekoppeld aan de stopknop via zijn tag, het laatste blok is de actuator, gekoppeld aan de contactor. De naam zegt dat de getallen ter illustratie zijn.
+Het voorbeeld heeft een functie. Het eerste blok is de sensor, gekoppeld aan de stopknop via zijn tag, het laatste blok is de actuator, gekoppeld aan de contactor. De naam zegt dat de getallen ter illustratie zijn. Het venster is hoger dan het scherm: scroll erin naar beneden om bij het laatste blok en het apparaat waaraan het gekoppeld is te komen.
 """
 manual = "a reading step: the learner reads the window; there is no state to check"
 note = [
@@ -176,8 +178,8 @@ id = "done"
 title = "You can name the three parts"
 title_nl = "Je kunt de drie delen benoemen"
 text = """
-You can now point at the sensor, the logic and the actuator of a stop on a drawing, try the chain live, and find the Safety functions window. Next: the emergency stop, and what stop categories mean.
+You can now point at the sensor, the logic and the actuator of a stop on a drawing, try the chain live, and find the Safety functions window. Close the window when you are done. Next in the Learn list: **The emergency stop and its stop category**.
 """
 text_nl = """
-Je kunt nu op een tekening de sensor, de logica en de actuator van een stop aanwijzen, de keten live proberen en het venster Veiligheidsfuncties vinden. Straks: de noodstop en wat stopcategorieën betekenen.
+Je kunt nu op een tekening de sensor, de logica en de actuator van een stop aanwijzen, de keten live proberen en het venster Veiligheidsfuncties vinden. Sluit het venster als je klaar bent. Hierna in de Leerlijst: **De noodstop en zijn stopcategorie**.
 """

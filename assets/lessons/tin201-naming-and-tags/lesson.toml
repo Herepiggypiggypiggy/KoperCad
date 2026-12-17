@@ -49,17 +49,17 @@ solve = [ { select = "-K1" } ]
 id = "rename"
 title = "Rename on purpose"
 title_nl = "Hernoem met opzet"
-text = "Rename changes the name of the selected device, and every list and cross reference follows, because they point at the device and not at the text. Try it, then take it back."
-text_nl = "Hernoemen verandert de naam van het geselecteerde apparaat, en elke lijst en kruisverwijzing volgt, omdat ze naar het apparaat wijzen en niet naar de tekst. Probeer het en maak het ongedaan."
+text = "Rename changes the name of the selected device, and every list and cross reference follows, because they point at the device and not at the text. Here you only look at the name box and close it again: nothing is renamed in this step."
+text_nl = "Hernoemen verandert de naam van het geselecteerde apparaat, en elke lijst en kruisverwijzing volgt, omdat ze naar het apparaat wijzen en niet naar de tekst. Hier kijk je alleen naar het naamvak en sluit je het weer: in deze stap wordt niets hernoemd."
 how = [
   "With **-K1** selected, press {key:edit.rename} with the pointer over the drawing.",
-  "Press {key:edit.escape} to leave the name as it was.",
+  "The name box shows the current name. Press {key:edit.escape} to close it and leave the name as it was, then press Next.",
 ]
 how_nl = [
   "Druk met **-K1** geselecteerd op {key:edit.rename} terwijl de muisaanwijzer boven de tekening staat.",
-  "Druk op {key:edit.escape} om de naam te laten zoals hij was.",
+  "Het naamvak toont de huidige naam. Druk op {key:edit.escape} om het te sluiten en de naam te laten zoals hij was, en druk dan op Volgende.",
 ]
-manual = "the F2 popup on the drawing sends no command or signal, so nothing can tick on it; it is a try-it step with Next"
+manual = "the F2 popup on the drawing sends no command or signal, so nothing can tick on it; it is a look-only step with Next"
 
 [[step]]
 id = "description"
