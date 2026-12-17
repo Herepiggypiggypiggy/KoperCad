@@ -1,0 +1,21 @@
+@title Navigator page rows have names: a filtered page is opened by clicking its name
+@area Navigator
+@sizes 1366x768 1920x1080
+open qa/fixtures/text-stress-matrix.novo
+wait 30
+click_text Pages
+wait 6
+click_text "Not now" Button
+wait 6
+click_text "" TextInput
+key ctrl+a
+text symbols r0 part 1
+wait 10
+click_text "symbols r0 part 1" Button
+wait 20
+key Escape
+wait 10
+expect "symbols r0 part 1"
+expect_not "cables and cores"
+shot opened-by-name
+check_layout

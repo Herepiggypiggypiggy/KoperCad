@@ -171,6 +171,11 @@ pub(super) struct HeatState {
     cancel_at: Option<std::time::Instant>,
     /// [`CANCEL_GRACE`]; tests shorten it.
     cancel_grace: std::time::Duration,
+    /// What the log last said about the run's stage, and when the level began (run seconds), for the heat log lines.
+    log_phase: &'static str,
+    log_level_from: f64,
+    /// Levels of the current run that have finished: between two levels the label names the next one.
+    levels_done: usize,
     /// Latest iteration report of the running level, with the residuals seen
     /// so far in this level for the sparkline.
     pub(super) progress: Option<Progress>,
@@ -287,6 +292,9 @@ impl HeatState {
             run: None,
             cancel_at: None,
             cancel_grace: CANCEL_GRACE,
+            log_phase: "",
+            log_level_from: 0.0,
+            levels_done: 0,
             progress: None,
             history: Vec::new(),
             solution: None,
@@ -374,6 +382,8 @@ impl HeatState {
     pub(super) fn forget_results(&mut self) {
         self.cancel();
         self.run = None;
+        // The run it was told to stop is gone: a run started later is not "stopping".
+        self.cancel_at = None;
         self.pending = None;
         self.solution = None;
         self.clear_kept();
@@ -467,10 +477,24 @@ impl HeatState {
             .unwrap_or_else(|| self.settings.solver());
         #[cfg(not(test))]
         let solver = self.settings.solver();
+        log::info!(
+            "Heat: run {} started up to {top:?} on {} worker threads (of {} logical); enclosure {:.0} x {:.0} x {:.0} mm, {} devices, {} openings",
+            self.runs,
+            novo_cfd::sched::default_threads(),
+            std::thread::available_parallelism().map_or(1, |n| n.get()),
+            scenario.enclosure.width_mm,
+            scenario.enclosure.height_mm,
+            scenario.enclosure.depth_mm,
+            scenario.devices.len(),
+            scenario.vents.len() + scenario.fans.len(),
+        );
         self.run = Some(Runner::start(solver, scenario, top));
         self.cancel_at = None;
         self.progress = None;
         self.history.clear();
+        self.log_phase = "";
+        self.log_level_from = 0.0;
+        self.levels_done = 0;
     }
 
     #[cfg(test)]
@@ -515,6 +539,9 @@ impl HeatState {
     /// Stops the run and keeps the latest result, labelled not converged.
     pub(super) fn cancel(&mut self) {
         if let Some(r) = &self.run {
+            if self.cancel_at.is_none() {
+                log::info!("Heat: cancel asked after {:.1} s", r.elapsed_s());
+            }
             r.cancel();
             self.cancel_at.get_or_insert_with(std::time::Instant::now);
         }
@@ -539,6 +566,16 @@ impl HeatState {
     /// A run ended: its notice, and a failed run leaves no numbers behind
     /// (the last snapshot of a diverged solve holds absurd values).
     pub(super) fn finished(&mut self, outcome: Outcome) {
+        log::info!(
+            "Heat: run {} ended after {:.1} s: {}",
+            self.runs,
+            self.run.as_ref().map_or(0.0, Runner::elapsed_s),
+            match &outcome {
+                Outcome::Completed => "completed".to_owned(),
+                Outcome::Cancelled => "cancelled".to_owned(),
+                Outcome::Failed(e) => format!("failed ({e})"),
+            }
+        );
         if matches!(outcome, Outcome::Failed(_)) {
             self.solution = None;
         }
@@ -558,6 +595,12 @@ impl HeatState {
             return;
         };
         let mut done = false;
+        let elapsed = run.elapsed_s();
+        let phase = run.phase();
+        if phase != self.log_phase {
+            self.log_phase = phase;
+            log::info!("Heat: stage \"{phase}\" at {elapsed:.1} s");
+        }
         for e in run.poll() {
             match e {
                 Event::Snapshot(snapshot) => {
@@ -589,6 +632,28 @@ impl HeatState {
                     crate::app::heat::progress::push(&mut self.history, &p);
                     self.progress = Some(p);
                 }
+                Event::LevelDone => {
+                    log::info!(
+                        "Heat: level done after {:.1} s{}",
+                        elapsed,
+                        self.progress.as_ref().map_or_else(String::new, |p| format!(
+                            ": {:?}, {} iterations in {:.1} s ({:.1} per s), residual {:.1e}, converged {}",
+                            p.fidelity,
+                            p.iteration,
+                            elapsed - self.log_level_from,
+                            p.iteration as f64 / (elapsed - self.log_level_from).max(1e-3),
+                            p.residuals.max(),
+                            p.converged
+                        ))
+                    );
+                    self.log_level_from = elapsed;
+                    // The next level meshes and builds its model before it reports
+                    // an iteration: say so instead of showing the finished level
+                    // at its last percentage.
+                    self.progress = None;
+                    self.levels_done += 1;
+                    self.history.clear();
+                }
                 Event::Lost => {
                     done = true;
                     self.notice = Some("The simulation stopped unexpectedly".into());
@@ -608,6 +673,11 @@ impl HeatState {
             // flag: let it go (dropping the run cancels it once more) so the
             // person is not left with a Cancel that does nothing.
             done = true;
+            log::warn!(
+                "Heat: the worker did not stop within {:?} of Cancel; let go after {:.1} s",
+                self.cancel_grace,
+                elapsed
+            );
             self.notice = Some(self.stopped_notice());
         }
         if done {
@@ -921,6 +991,7 @@ fn with_alpha(c: Color32, alpha: f32) -> Color32 {
 }
 
 fn rgb(c: [u8; 3], alpha: f32) -> Color32 {
+    // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
     Color32::from_rgba_unmultiplied(
         c[0],
         c[1],
@@ -965,7 +1036,37 @@ pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState)
     }
     chips = chips.union(control.response.rect);
     chips = chips.union(chip(ui, &mut state.badges, "Badges"));
+    // The Colours choice is a compound widget and does not wrap: on a new row when the rest of
+    // this one is too short (it was cut at the right edge of the docked pane at 1920).
+    if ui.max_rect().right() - ui.cursor().left() < 250.0 {
+        ui.end_row();
+    }
+    chips = chips.union(colours_control(ui));
     super::cabinet::bar::note_rect_in(ui, "heat.chips", "Heat chips", chips, false);
+}
+
+/// The Colours choice: the map the temperature and air speed scales are
+/// painted with. Per user (`Settings::heat_colours`); the numbers never change.
+pub(crate) fn colours_control(ui: &mut egui::Ui) -> egui::Rect {
+    let scope = ui.scope(|ui| {
+        ui.label("Colours");
+        let labels: Vec<&str> = heat::HeatMap::ALL.iter().map(|m| m.label()).collect();
+        let mut index = heat::HeatMap::ALL
+            .iter()
+            .position(|m| *m == heat::map())
+            .unwrap_or(0);
+        let (changed, rects) = novo_theme::widgets::segmented_with_rects(ui, &mut index, &labels);
+        for (rect, _) in &rects {
+            ui.interact(*rect, ui.id().with("heat_colours_tip"), egui::Sense::hover())
+                .on_hover_text(
+                    "Colours of the temperature and air speed scales; only the painting changes, never a number",
+                );
+        }
+        if changed {
+            heat::set_map(heat::HeatMap::ALL[index]);
+        }
+    });
+    scope.response.rect
 }
 
 /// Keep as A, the Δ chip and Clear A.
@@ -1140,11 +1241,34 @@ pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
 
 /// Scrolls a button a lesson points at into view, once, so the ring and the
 /// replayed click do not land on a control the panel's scroll area clips.
-fn reveal_when_pointed(state: &mut HeatState, id: &'static str, response: &egui::Response) {
-    if state.reveal == Some(id) {
+fn reveal_when_pointed(
+    state: &mut HeatState,
+    ui: &egui::Ui,
+    id: &'static str,
+    response: &egui::Response,
+) {
+    if state.reveal != Some(id) {
+        return;
+    }
+    // The panel's layout keeps changing for a while (a result lands, sections
+    // fold and animate), so one scroll lands a row off. Keep bringing the
+    // button into view until it has stayed fully visible for a while, and give
+    // up after a few hundred frames so it never fights the person's scrolling.
+    let ctx = &response.ctx;
+    let key = egui::Id::new(("heat_reveal", id));
+    let (stable, tries): (u32, u32) = ctx.data(|d| d.get_temp(key)).unwrap_or((0, 0));
+    let visible = ui.clip_rect().contains_rect(response.rect);
+    let stable = if visible { stable + 1 } else { 0 };
+    if stable >= 30 || tries >= 600 {
         state.reveal = None;
+        ctx.data_mut(|d| d.remove::<(u32, u32)>(key));
+        return;
+    }
+    ctx.data_mut(|d| d.insert_temp(key, (stable, tries + 1)));
+    if !visible {
         response.scroll_to_me(Some(egui::Align::Center));
     }
+    ctx.request_repaint();
 }
 
 fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Part) {
@@ -1226,12 +1350,9 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                         .animate(true),
                 );
                 ui.label(
-                    egui::RichText::new(crate::app::heat::progress::preparing_label(
-                        state.run.as_ref().map_or("", Runner::phase),
-                        secs,
-                    ))
-                    .small()
-                    .color(crate::theme::ui_palette().text_secondary),
+                    egui::RichText::new(state.waiting_label(secs))
+                        .small()
+                        .color(crate::theme::ui_palette().text_secondary),
                 );
             }
         }
@@ -1241,7 +1362,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 .button("Simulate")
                 .on_hover_text("Simulate the heat and airflow of this cabinet");
             super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
-            reveal_when_pointed(state, "heat.simulate", &simulate);
+            reveal_when_pointed(state, ui, "heat.simulate", &simulate);
             if simulate.clicked() {
                 state.request_run();
             }
@@ -1258,7 +1379,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling advice button",
                 &advice,
             );
-            reveal_when_pointed(state, "heat.cooling_advice", &advice);
+            reveal_when_pointed(state, ui, "heat.cooling_advice", &advice);
             if advice.clicked() {
                 state.advice.request();
             }
@@ -1273,7 +1394,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooler layout button",
                 &cooler,
             );
-            reveal_when_pointed(state, "heat.cooler_layout", &cooler);
+            reveal_when_pointed(state, ui, "heat.cooler_layout", &cooler);
             if cooler.clicked() {
                 state.layout.request();
             }
@@ -1288,11 +1409,14 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 "Cooling what-if button",
                 &whatif,
             );
-            reveal_when_pointed(state, "heat.cooling_whatif", &whatif);
+            reveal_when_pointed(state, ui, "heat.cooling_whatif", &whatif);
             if whatif.clicked() {
                 state.advice.close();
                 state.whatif.request();
             }
+            // A row of its own: the minutes field is a compound widget and does not wrap, so
+            // with Cooling advice docked it ran off the right edge of the pane.
+            ui.end_row();
             heat_up_controls(ui, state);
             compare_controls(ui, state);
             if state.solution.is_some() {
@@ -1837,6 +1961,7 @@ fn paint_airflow(
         let share = (mean / scale_top).clamp(0.0, 1.0);
         let width = 1.6 + 2.8 * share;
         let [r, g, b] = crate::app::heat::flow::colour(mean, scale_top);
+        // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
         let line = Color32::from_rgb(r, g, b);
         painter.add(Shape::line(
             pts.clone(),
@@ -1906,6 +2031,7 @@ fn paint_arrows(
                 y + 0.5 * len * f64::from(d.1),
             );
             let [cr, cg, cb] = crate::app::heat::flow::colour(speed, top);
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             let colour = Color32::from_rgb(cr, cg, cb);
             let width = 1.6 + 2.0 * share;
             let dir = (tip - tail).normalized();
@@ -2343,6 +2469,14 @@ fn one_warning(warns: &[(u8, String, String)]) -> Option<(String, String)> {
 }
 
 fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: bool) {
+    // The Heat pane above it needs the height of the stack (Display and the
+    // Result buttons were below the fold at 1366x768): the card starts folded
+    // to its title bar, once. Opening it is the person's choice and is kept.
+    let seen = egui::Id::new("heat_legend_start_fold_done");
+    if ctx.data_mut(|d| d.get_persisted::<bool>(seen)).is_none() {
+        super::panel_dock::set_folded(ctx, "heat_legend", true);
+        ctx.data_mut(|d| d.insert_persisted(seen, true));
+    }
     let shown = super::panel::Panel::new(
         "heat_legend",
         "Temperature",

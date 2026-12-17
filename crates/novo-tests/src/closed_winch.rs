@@ -89,6 +89,17 @@ pub fn closed_winch_load(doc: &mut Document, swl_kg: f64) -> Result<ClosedWinch>
         .0)
 }
 
+/// Builds the single winch with an emergency stop `=A1+RAD-S0` in series with both STO channel
+/// relays (STOA and STOB), as one undo step: pressing it opens both coils, so the drive goes to
+/// safe torque off and the brake closes.
+pub fn closed_winch_estop(doc: &mut Document) -> Result<ClosedWinch> {
+    Ok(doc
+        .transact("Draw closed-loop winch with an emergency stop", |tx| {
+            build(tx, false, Extra::EStop)
+        })?
+        .0)
+}
+
 /// What the single winch gets besides its rungs: a second encoder channel monitor, or a rated
 /// load and the load cell signal device.
 #[derive(Clone, Copy, PartialEq)]
@@ -96,6 +107,8 @@ enum Extra {
     None,
     Channel,
     Load(f64),
+    /// An emergency stop contact (`=A1+RAD-S0`, normally closed) in series with both STO channels.
+    EStop,
     /// A down button (radio S3, relay KA2) for lowering the hook onto the ground.
     Ground,
 }
@@ -122,6 +135,9 @@ fn build(tx: &mut Tx<'_>, pair: bool, extra: Extra) -> Result<ClosedWinch> {
     let m1 = tx.add_device(tag("=A1+FLD-M1"), "Hoist motor")?;
     let s1 = tx.add_device(tag("=A1+RAD-S1"), "Up, step 1")?;
     let s2 = tx.add_device(tag("=A1+RAD-S2"), "Up, step 2")?;
+    let s0 = (extra == Extra::EStop)
+        .then(|| tx.add_device(tag("=A1+RAD-S0"), "Emergency stop"))
+        .transpose()?;
 
     let feed = |tx: &mut Tx<'_>, potential, x, y| {
         tx.place_symbol(
@@ -206,7 +222,16 @@ fn build(tx: &mut Tx<'_>, pair: bool, extra: Extra) -> Result<ClosedWinch> {
         let f = feed(tx, l, x, 20.0)?;
         let k = sym(tx, coil, x, 112.0, device, true)?;
         let fnn = feed(tx, n, x, 136.0)?;
-        tx.connect(Endpoint::pin(f, 0), Endpoint::pin(k, 0))?;
+        match s0.filter(|_| device != enc) {
+            Some(s0) => {
+                let nc = sym(tx, "iec/operators/pushbutton_nc", x, 52.0, s0, true)?;
+                tx.connect(Endpoint::pin(f, 0), Endpoint::pin(nc, 0))?;
+                tx.connect(Endpoint::pin(nc, 1), Endpoint::pin(k, 0))?;
+            }
+            None => {
+                tx.connect(Endpoint::pin(f, 0), Endpoint::pin(k, 0))?;
+            }
+        }
         tx.connect(Endpoint::pin(k, 1), Endpoint::pin(fnn, 0))?;
     }
 

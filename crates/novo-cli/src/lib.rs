@@ -26,7 +26,9 @@ mod testuser;
 
 use cli::{Cli, Cmd, Export, Import, Revisions};
 use commands::export::{interchange, pdf, plate, reports};
-use commands::{calc, check, commissioning, example, import, info, manual, query, revisions};
+use commands::{
+    calc, check, commissioning, example, import, info, lesson, manual, query, revisions,
+};
 
 /// Process exit codes.
 pub mod exit {
@@ -204,6 +206,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
         } => calc::calc(&file, tables.as_deref(), pairs.as_deref(), json, out),
         Cmd::Check { file, json } => check::check(file, json, out),
         Cmd::Example(command) => example::run(command, out),
+        Cmd::Lesson(command) => lesson::run(command, out),
     }
 }
 
@@ -267,6 +270,15 @@ fn dispatch_export(command: Export, out: &mut dyn Write) -> Result<i32, Failure>
         } => {
             let project = commands::read(&file)?;
             interchange::export_dxf(&project, &file, &output, &pages, out)?;
+            Ok(exit::OK)
+        }
+        Export::Glb {
+            file,
+            output,
+            enclosure,
+        } => {
+            let project = commands::read(&file)?;
+            interchange::export_glb(&project, &file, &output, enclosure.as_deref(), out)?;
             Ok(exit::OK)
         }
         Export::Step {

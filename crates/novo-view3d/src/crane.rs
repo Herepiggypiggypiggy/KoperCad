@@ -153,16 +153,23 @@ pub mod size {
     /// Where the trolley frame's middle is across the girder, from the girder's centre line.
     pub const TROLLEY_SHIFT: f32 = 325.0;
     /// Trolley rails on the girder top (each side of the centre line) and the trolley wheels.
+    /// How close the generic crane's trolley may come to either end of the girder, mm: the hoist drive's reach beyond the trolley, half the
+    /// drum's length, the end truck's half thickness and a gap. Closer, the drum and the trolley
+    /// ran into the end truck and its buffers and parts of them were cut away in the picture.
+    pub const TROLLEY_END_CLEARANCE: f32 = 1000.0;
     pub const TROLLEY_GAUGE: f32 = 220.0;
+    /// How far the trolley's travel motor reaches out sideways from the girder's centre line:
+    /// gauge, motor offset and the motor's length with its end cap.
+    pub const TROLLEY_DRIVE_REACH: f32 = 680.0;
     pub const TROLLEY_WHEEL: f32 = 200.0;
     pub const TROLLEY_WHEEL_W: f32 = 70.0;
     /// Rope drum: diameter, (unused), length.
     pub const DRUM: [f32; 3] = [500.0, 500.0, 900.0];
     pub const ROPE: f32 = 24.0;
     /// The block: width (x), height, depth (z). Two falls hang from it, `FALL_SPACING` apart in z.
-    pub const BLOCK: [f32; 3] = [300.0, 520.0, 420.0];
+    pub const BLOCK: [f32; 3] = [300.0, 520.0, 520.0];
     pub const FALL_SPACING: f32 = 260.0;
-    pub const SHEAVE: f32 = 250.0;
+    pub const SHEAVE: f32 = 190.0;
     pub const HOOK: [f32; 3] = [160.0, 330.0, 70.0];
     pub const FLAG: [f32; 3] = [260.0, 40.0, 40.0];
     /// An upright flag of a travel end limit: along the travel, up, across.
@@ -240,13 +247,25 @@ pub fn swung_offset_mm(rope_mm: f32, swing_rad: [f32; 2]) -> (f32, f32, f32) {
 ///
 /// The block cannot rise above the underside of the drum: a hook height that asks for more is
 /// clamped and reported, so a limit switch bound too high shows as a hook pressed against the drum.
+/// Downwards the load (or the hook) rests on the floor and goes no lower.
 pub fn block_top_mm(layout: &CraneLayout, hook_m: f32) -> (f32, bool) {
     let wanted = (layout.hook_start_m + hook_m) * 1000.0;
-    let floor = size::BLOCK[1];
+    // The lowest the block's top can be: the load (or else the hook) stands on the floor.
+    let hook_h = crate::crane_parts::entry(crate::crane_parts::Part::Hook {
+        h: crate::crane_parts::mm(size::HOOK[1]),
+    })
+    .size
+    .y;
+    let floor = size::BLOCK[1]
+        + hook_h
+        + layout
+            .load_m
+            .map_or(0.0, |[_, h, _]| size::SLING + h * 1000.0);
     // A rail lower than the block is tall leaves no room: the ceiling never drops below the floor.
     let ceiling = drum_underside_mm(layout).max(floor);
     let top = wanted.clamp(floor, ceiling);
-    (top, (wanted - top).abs() > 0.5)
+    // Only the drum stops the block with a warning; resting on the floor is normal (the rope goes slack).
+    (top, wanted - top > 0.5)
 }
 
 /// Height of the drum's underside, mm: the highest the block's top can be.
@@ -515,8 +534,15 @@ struct Hook {
     bottom: f32,
 }
 
+pub mod jib;
+
 /// The scene for one frame.
 pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
+    build_generic(layout, state)
+}
+
+/// The bridge crane scene (also what the jib picture takes its hoist parts from).
+fn build_generic(layout: &CraneLayout, state: &CraneState) -> Scene {
     let cx = Cx::new(layout, state);
     let mut scene = Scene::new(PlateFrame {
         width: cx.runway,
@@ -1164,9 +1190,11 @@ fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
         push(boxed(
             RAW_TROLLEY_FLAG + k as u64,
             ItemKind::Other,
+            // Beside the girder, outside the trolley's travel motor, from the girder's underside up: on the girder's
+            // centre line the trolley drove through it.
             Vec3::new(
-                bridge - size::TRAVEL_FLAG[2] * 0.5,
-                girder_top,
+                bridge - size::TROLLEY_DRIVE_REACH - size::TRAVEL_FLAG[2] - 60.0,
+                girder_top - size::GIRDER_DEPTH,
                 mark.position_m * 1000.0 - size::TRAVEL_FLAG[0] * 0.5,
             ),
             Vec3::new(
@@ -1177,6 +1205,19 @@ fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
             tint_of(mark.kind),
         ));
     }
+}
+
+/// The box around the hook block alone (a close-up: the sheaves, the block and the top of the
+/// hook), centred on the block at its place.
+pub fn block_bounds(layout: &CraneLayout, state: &CraneState) -> crate::math::Aabb {
+    let (top, _) = block_top_mm(layout, state.hook_m);
+    let rope_x = state.bridge_m.clamp(0.0, layout.runway_m) * 1000.0 + size::ROPE_OFFSET;
+    let z = state.trolley_m.clamp(0.0, layout.span_m) * 1000.0;
+    let pad = 500.0;
+    crate::math::Aabb::new(
+        Vec3::new(rope_x - pad, top - size::BLOCK[1] - 250.0, z - pad),
+        Vec3::new(rope_x + pad, top + 250.0, z + pad),
+    )
 }
 
 /// The box around the drum, the rope, the hook block and the load: what a camera frames to look at
@@ -1229,6 +1270,90 @@ pub fn shared(layout: &CraneLayout, state: &CraneState) -> Arc<Scene> {
     Arc::new(build(layout, state))
 }
 
+/// Whether every part that rides with the trolley (body, drum, drives, cheeks, wheels, rope and
+/// block) stays clear of the trolley's end-limit flags in `scene`, a built generic crane. `None`
+/// when the scene has no such flag. The girder and the walkway stand still and are not asked.
+/// The flag is a picture of where the model's end limit is (model), not a safety device.
+pub fn trolley_clear_of_limit_flags(scene: &Scene) -> Option<bool> {
+    flags_clear_of(scene, rides_with_trolley)
+}
+
+/// Whether the trolley and what it carries stay clear of the two end trucks and their buffers in
+/// `scene`, a built generic crane: the trolley stops short of the girder's ends.
+pub fn trolley_clear_of_end_trucks(scene: &Scene) -> bool {
+    let trucks = |raw: u64| {
+        [RAW_TRUCK, RAW_TRUCK + 100].contains(&raw) || (RAW_BUFFER..RAW_BUFFER + 4).contains(&raw)
+    };
+    let hit = |a: &novo_scene3d::math::Aabb, b: &novo_scene3d::math::Aabb| {
+        a.min.x < b.max.x
+            && a.max.x > b.min.x
+            && a.min.y < b.max.y
+            && a.max.y > b.min.y
+            && a.min.z < b.max.z
+            && a.max.z > b.min.z
+    };
+    !scene
+        .items
+        .iter()
+        .filter(|i| rides_with_trolley(i.id.raw))
+        .any(|a| {
+            let x = scene.world_bounds(a);
+            scene
+                .items
+                .iter()
+                .filter(|i| trucks(i.id.raw))
+                .any(|b| hit(&x, &scene.world_bounds(b)))
+        })
+}
+
+/// The ids of the parts of a generic crane that ride with the trolley.
+fn rides_with_trolley(raw: u64) -> bool {
+    {
+        [
+            RAW_TROLLEY,
+            RAW_DRUM,
+            RAW_ROPE,
+            RAW_BLOCK,
+            RAW_HOOK,
+            RAW_SHEAVE,
+        ]
+        .contains(&raw)
+            || (RAW_TROLLEY_WHEEL..RAW_TROLLEY_WHEEL + 10).contains(&raw)
+            || (RAW_HOIST_DRIVE..RAW_HOIST_DRIVE + 2).contains(&raw)
+            || (RAW_TROLLEY_DRIVE..RAW_TROLLEY_DRIVE + 2).contains(&raw)
+            || (RAW_PLATE..RAW_PLATE + 2).contains(&raw)
+    }
+}
+
+/// [`trolley_clear_of_limit_flags`] for any crane scene: `moving` says which item ids ride with
+/// the trolley.
+pub(crate) fn flags_clear_of(scene: &Scene, moving: impl Fn(u64) -> bool) -> Option<bool> {
+    let flags: Vec<_> = scene
+        .items
+        .iter()
+        .filter(|i| (RAW_TROLLEY_FLAG..RAW_TROLLEY_FLAG + 100).contains(&i.id.raw))
+        .collect();
+    if flags.is_empty() {
+        return None;
+    }
+    let hit = |a: &novo_scene3d::math::Aabb, b: &novo_scene3d::math::Aabb| {
+        a.min.x < b.max.x
+            && a.max.x > b.min.x
+            && a.min.y < b.max.y
+            && a.max.y > b.min.y
+            && a.min.z < b.max.z
+            && a.max.z > b.min.z
+    };
+    Some(!flags.iter().any(|f| {
+        let fb = scene.world_bounds(f);
+        scene
+            .items
+            .iter()
+            .filter(|i| moving(i.id.raw))
+            .any(|i| hit(&scene.world_bounds(i), &fb))
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1279,7 +1404,7 @@ mod tests {
         };
         assert!((at(0.0) - l.hook_start_m * 1000.0).abs() < 1e-2);
         assert!((at(1.5) - at(0.0) - 1500.0).abs() < 1e-2);
-        assert!((at(0.0) - at(-1.0) - 1000.0).abs() < 1e-2);
+        assert!((at(0.0) - at(-0.5) - 500.0).abs() < 1e-2);
     }
 
     #[test]
@@ -1306,10 +1431,68 @@ mod tests {
         assert!((top - drum_underside_mm(&l)).abs() < 1e-3);
         let (_, clamped) = block_top_mm(&l, 0.5);
         assert!(!clamped);
-        // And below the floor: the block rests on it.
+        // And below the floor: the load rests on it, no warning.
         let (top, clamped) = block_top_mm(&l, -100.0);
-        assert!(clamped);
-        assert!((top - size::BLOCK[1]).abs() < 1e-3);
+        assert!(!clamped);
+        let s = build(
+            &l,
+            &CraneState {
+                hook_m: -100.0,
+                ..Default::default()
+            },
+        );
+        assert!(s.world_bounds(item(&s, RAW_LOAD)).min.y >= -0.5);
+        assert!(top > size::BLOCK[1]);
+        let l = CraneLayout { load_m: None, ..l };
+        let s = build(
+            &l,
+            &CraneState {
+                hook_m: -100.0,
+                ..Default::default()
+            },
+        );
+        assert!(s.world_bounds(item(&s, RAW_HOOK)).min.y >= -0.5);
+    }
+
+    #[test]
+    fn the_block_close_up_is_small_and_holds_the_block() {
+        let l = CraneLayout::default();
+        let st = CraneState {
+            hook_m: 0.5,
+            ..Default::default()
+        };
+        let near = block_bounds(&l, &st);
+        let far = hook_bounds(&l, &st);
+        let s = build(&l, &st);
+        let b = s.world_bounds(item(&s, RAW_BLOCK));
+        assert!(near.min.x <= b.min.x && near.max.x >= b.max.x);
+        assert!(near.min.y <= b.min.y && near.max.y >= b.max.y);
+        assert!(near.min.z <= b.min.z && near.max.z >= b.max.z);
+        assert!(near.max.y - near.min.y < (far.max.y - far.min.y) * 0.5);
+    }
+
+    #[test]
+    fn the_sheaves_stay_inside_the_hook_block_while_they_turn() {
+        let l = CraneLayout::default();
+        for hook_m in [0.0, 0.37, 1.1, 2.9] {
+            let s = build(
+                &l,
+                &CraneState {
+                    hook_m,
+                    ..Default::default()
+                },
+            );
+            let b = s.world_bounds(item(&s, RAW_BLOCK));
+            for k in 0..2 {
+                let w = s.world_bounds(item(&s, RAW_SHEAVE + k));
+                assert!(
+                    w.min.z >= b.min.z - 0.5 && w.max.z <= b.max.z + 0.5,
+                    "{w:?} {b:?}"
+                );
+                assert!(w.min.x >= b.min.x - 0.5 && w.max.x <= b.max.x + 0.5);
+                assert!(w.min.y >= b.min.y - 0.5 && w.max.y <= b.max.y + 0.5);
+            }
+        }
     }
 
     #[test]
@@ -1403,8 +1586,33 @@ mod tests {
         );
         let t = s.world_bounds(item(&s, RAW_TROLLEY_FLAG));
         assert!(((t.min.z + t.max.z) * 0.5 - 2500.0).abs() < 1e-2);
-        assert!(((t.min.x + t.max.x) * 0.5 - 4000.0).abs() < 1e-2);
+        // Beside the girder (centre line 4000), not on it.
+        assert!(t.max.x < 4000.0 - size::TROLLEY_DRIVE_REACH);
         assert_eq!(item(&s, RAW_TROLLEY_FLAG).tint, Some(LOWER_FLAG));
+    }
+
+    #[test]
+    fn the_trolley_drives_past_its_end_limit_flag_without_touching_it() {
+        let l = CraneLayout::default();
+        for at in [0.5, 2.5, l.span_m - 0.5, 10.15, 9.0, 9.5, 10.5, 11.0] {
+            let s = build(
+                &l,
+                &CraneState {
+                    bridge_m: 4.0,
+                    trolley_m: at,
+                    trolley_limits: vec![TravelMark {
+                        position_m: if at > 8.9 { 10.0 } else { at },
+                        kind: LimitFlag::Lower,
+                    }],
+                    ..Default::default()
+                },
+            );
+            assert_eq!(
+                trolley_clear_of_limit_flags(&s),
+                Some(true),
+                "a moving part passes through the flag at {at} m"
+            );
+        }
     }
 
     #[test]
@@ -1659,5 +1867,56 @@ mod tests {
         assert_eq!(pieces(0.3), 1);
         assert_eq!(pieces(3.0), 5);
         assert_eq!(pieces(100.0), SLACK_PIECES_MAX);
+    }
+
+    #[test]
+    fn at_either_end_stop_the_trolley_does_not_touch_the_end_trucks_or_their_buffers() {
+        let l = CraneLayout::default();
+        let m = size::TROLLEY_END_CLEARANCE / 1000.0;
+        let trucks = |raw: u64| {
+            [RAW_TRUCK, RAW_TRUCK + 100].contains(&raw)
+                || (RAW_BUFFER..RAW_BUFFER + 4).contains(&raw)
+        };
+        let moving = |raw: u64| {
+            [
+                RAW_TROLLEY,
+                RAW_DRUM,
+                RAW_ROPE,
+                RAW_BLOCK,
+                RAW_HOOK,
+                RAW_SHEAVE,
+            ]
+            .contains(&raw)
+                || (RAW_TROLLEY_WHEEL..RAW_TROLLEY_WHEEL + 4).contains(&raw)
+                || (RAW_HOIST_DRIVE..RAW_HOIST_DRIVE + 2).contains(&raw)
+                || (RAW_TROLLEY_DRIVE..RAW_TROLLEY_DRIVE + 2).contains(&raw)
+                || (RAW_PLATE..RAW_PLATE + 2).contains(&raw)
+        };
+        for at in [m, l.span_m - m] {
+            let s = build(
+                &l,
+                &CraneState {
+                    bridge_m: 4.0,
+                    trolley_m: at,
+                    ..Default::default()
+                },
+            );
+            for a in s.items.iter().filter(|i| moving(i.id.raw)) {
+                for b in s.items.iter().filter(|i| trucks(i.id.raw)) {
+                    let (x, y) = (s.world_bounds(a), s.world_bounds(b));
+                    let hit = x.min.x < y.max.x
+                        && x.max.x > y.min.x
+                        && x.min.y < y.max.y
+                        && x.max.y > y.min.y
+                        && x.min.z < y.max.z
+                        && x.max.z > y.min.z;
+                    assert!(
+                        !hit,
+                        "part {} runs into part {} at {at} m",
+                        a.id.raw, b.id.raw
+                    );
+                }
+            }
+        }
     }
 }

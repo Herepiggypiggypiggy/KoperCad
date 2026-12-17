@@ -227,16 +227,45 @@ impl LiveView {
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
-            let netlist = match self.solved.take() {
-                Some(s) if s.revision == project.revision() && s.netlist.is_current(project) => {
-                    s.netlist
+            let previous = self.solved.take();
+            // Injected defects reach the scan: a dead channel, a welded contact, a cut wire.
+            // Nothing is copied but an `Arc`: the faulted drawing is borrowed from the set.
+            let dt = dt.min(0.1);
+            let (netlist, scanned) = match self.defects.prepare(project) {
+                Some(p) => {
+                    let netlist = p.netlist().clone();
+                    let scanned = self.plc.step(
+                        p.project(project),
+                        &netlist,
+                        &self.poles,
+                        &self.forced,
+                        dt,
+                        p.faults(),
+                    );
+                    (netlist, scanned)
                 }
-                _ => project.netlist(),
+                None => {
+                    let netlist = match previous {
+                        Some(s)
+                            if s.revision == project.revision()
+                                && s.netlist.is_current(project) =>
+                        {
+                            s.netlist
+                        }
+                        _ => project.netlist(),
+                    };
+                    let scanned = self.plc.step(
+                        project,
+                        &netlist,
+                        &self.poles,
+                        &self.forced,
+                        dt,
+                        &novo_sim::Faults::default(),
+                    );
+                    (netlist, scanned)
+                }
             };
-            if let Some(settled) =
-                self.plc
-                    .step(project, &netlist, &self.poles, &self.forced, dt.min(0.1))
-            {
+            if let Some(settled) = scanned {
                 self.solved = Some(Solved {
                     revision: project.revision(),
                     poles: self.poles.clone(),
@@ -341,6 +370,11 @@ impl LiveView {
             novo_sim::device_states(project, &solved.netlist, &solved.settled),
             solved.settled.energized.clone(),
         )
+    }
+
+    /// The coil symbols that are energised in the frame's solution (no clock step).
+    pub(super) fn energized_coils(&mut self, project: &Project) -> BTreeSet<SymbolId> {
+        self.solved(project, 0.0).settled.energized.clone()
     }
 
     /// Forgets the last solution: the next frame solves again.
@@ -1074,7 +1108,12 @@ impl NovoApp {
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).
         let controller_driven = live.ctl.driven().clone();
-        let solved = live.solved(project, solve_dt);
+        live.solved(project, solve_dt);
+        let input_faults = live
+            .defects
+            .prepared_for(project)
+            .map(|p| p.faults().clone());
+        let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
         let wires = lit_wires(project, page, &solved.netlist, &solved.settled.solution);
         let legend = legend(
@@ -1090,7 +1129,10 @@ impl NovoApp {
         let energized = solved.settled.energized.clone();
         let shown: BTreeSet<SymbolId> = solved.forced.union(&solved.plc_on).copied().collect();
         let coils = coil_badges(project, page, &energized, &shown);
-        let seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
+        let mut seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
+        if let Some(f) = &input_faults {
+            seen = f.read_inputs(&seen);
+        }
         let inputs = input_marks(project, page, &seen);
         let colors: BTreeMap<PotentialId, (String, egui::Color32)> = project
             .potentials()
@@ -1755,7 +1797,7 @@ impl NovoApp {
             "live_card",
             "Live potentials",
             canvas,
-            super::panel::Side::Left,
+            super::panel::Side::Right,
             240.0,
         )
         .top(10.0)
@@ -1803,7 +1845,7 @@ impl NovoApp {
                 if badges.is_empty() {
                     ui.weak("No switched contacts on this page");
                 } else {
-                    let said = story.as_deref().unwrap_or("Nothing is switched on yet.");
+                    let said = story.as_deref().unwrap_or("At rest");
                     if supply {
                         ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
                             .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
@@ -1821,22 +1863,37 @@ impl NovoApp {
                                 ui.weak("This drawing has no push button to press.");
                             }
                         }
-                    } else if story.is_none() && supply {
-                        ui.weak("Hold a push button below.");
                     }
-                    if ui
-                        .small_button("Reset")
-                        .on_hover_text("Back to the plant at rest")
-                        .clicked()
+                }
+                ui.horizontal(|ui| {
+                    if !badges.is_empty()
+                        && ui
+                            .small_button("Reset")
+                            .on_hover_text("Back to the plant at rest")
+                            .clicked()
                     {
                         open_all = true;
                     }
-                }
+                    if ui
+                        .selectable_label(why_mode, "Why?")
+                        .on_hover_text(
+                            "Then click a wire or a device to see why it is lit or dead. Holding Alt while you click does the same at any time",
+                        )
+                        .clicked()
+                    {
+                        toggle_why = true;
+                    }
+                    if answer.is_some() && ui.small_button("Clear").clicked() {
+                        clear_why = true;
+                    }
+                    if let Some(left) = timing {
+                        ui.weak(format!("{left:.1} s"));
+                    }
+                });
             });
             head_seen = head.response.rect.height();
             if !operators.is_empty() {
                 ui.add_space(2.0);
-                ui.label(egui::RichText::new("Operate").strong());
                 // As tall as the canvas allows, so no row is cut off.
                 egui::ScrollArea::vertical()
                     .max_height((canvas.height() - 330.0).clamp(120.0, 420.0))
@@ -1844,30 +1901,42 @@ impl NovoApp {
                     .id_salt("live_operate")
                     .show(ui, |ui| {
                         for op in operators.iter() {
-                            ui.horizontal_wrapped(|ui| {
-                                ui.label(&op.label);
-                                ui.weak(format!("{} · {}", op.kind, op.state));
-                            });
-                            // An explicit id: an id from the widget count shifts
-                            // when the lines above change, which drops a held press.
-                            let response = ui
-                                .scope_builder(
-                                    egui::UiBuilder::new().id(egui::Id::new((
-                                        "live_operate_button",
-                                        op.symbol,
-                                    ))),
-                                    |ui| {
-                                        // Click and drag: a plain click sense stops counting
-                                        // as hands.pressed after egui's click delay (0.8 s), so a
-                                        // button held longer would spring back early.
-                                        ui.add(
-                                            egui::Button::new(op.action)
-                                                .selected(op.active)
-                                                .sense(egui::Sense::click_and_drag()),
-                                        )
-                                    },
-                                )
-                                .inner;
+                            let response = ui.horizontal(|ui| {
+                                // The device name alone (-S1); the full tag is in the hover.
+                                let short = match op.label.rsplit_once('-') {
+                                    Some((_, name)) if !name.is_empty() => format!("-{name}"),
+                                    _ => op.label.clone(),
+                                };
+                                ui.label(short).on_hover_text(format!(
+                                    "{} · {} · {}",
+                                    op.label, op.kind, op.state
+                                ));
+                                // An explicit id: an id from the widget count shifts
+                                // when the lines above change, which drops a held press.
+                                let button = ui
+                                    .scope_builder(
+                                        egui::UiBuilder::new().id(egui::Id::new((
+                                            "live_operate_button",
+                                            op.symbol,
+                                        ))),
+                                        |ui| {
+                                            // Click and drag: a plain click sense stops counting
+                                            // as hands.pressed after egui's click delay (0.8 s), so a
+                                            // button held longer would spring back early.
+                                            ui.add(
+                                                egui::Button::new(op.action)
+                                                    .selected(op.active)
+                                                    .sense(egui::Sense::click_and_drag()),
+                                            )
+                                        },
+                                    )
+                                    .inner;
+                                if op.active {
+                                    ui.weak(op.state);
+                                }
+                                button
+                            })
+                            .inner;
                             let tip = if op.momentary {
                                 "Hold the mouse button down; it springs back when you let go"
                             } else {
@@ -1903,47 +1972,6 @@ impl NovoApp {
                 }
                 if plc_running {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
-                }
-            });
-            ui.add_space(2.0);
-            for (potential, nets) in &legend.carried {
-                let Some((name, color)) = colors.get(potential) else {
-                    continue;
-                };
-                ui.horizontal(|ui| {
-                    let (rect, _) =
-                        ui.allocate_exact_size(egui::vec2(14.0, 4.0), egui::Sense::hover());
-                    ui.painter().rect_filled(rect, 2.0, *color);
-                    ui.label(name);
-                    ui.weak(format!("{nets} net{}", if *nets == 1 { "" } else { "s" }));
-                });
-            }
-            if let Some(left) = timing {
-                ui.weak(format!("A timer is running, {left:.1} s left"));
-            }
-            if !flow.is_empty() || hide_flow {
-                let mut shown = !hide_flow;
-                let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
-                    "Thin dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
-                );
-                flow_rect = Some(check.rect);
-                if check.changed() {
-                    toggle_flow = true;
-                }
-            }
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                if ui
-                    .selectable_label(why_mode, "Why?")
-                    .on_hover_text(
-                        "Then click a wire or a device to see why it is lit or dead. Holding Alt while you click does the same at any time",
-                    )
-                    .clicked()
-                {
-                    toggle_why = true;
-                }
-                if answer.is_some() && ui.small_button("Clear").clicked() {
-                    clear_why = true;
                 }
             });
             if why_mode && answer.is_none() {
@@ -1983,12 +2011,40 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
-            ui.add_space(2.0);
-            open_motor =
-                super::sim::values_block(ui, project, analysis, &|s| symbol_name(project, s));
-            if legend.carried.is_empty() && legend.shorted == 0 {
-                ui.weak("Nothing is energized");
-            }
+            egui::CollapsingHeader::new("Details")
+                .id_salt("live_details")
+                .default_open(false)
+                .show(ui, |ui| {
+                ui.add_space(2.0);
+                for (potential, nets) in &legend.carried {
+                    let Some((name, color)) = colors.get(potential) else {
+                        continue;
+                    };
+                    ui.horizontal(|ui| {
+                        let (rect, _) =
+                            ui.allocate_exact_size(egui::vec2(14.0, 4.0), egui::Sense::hover());
+                        ui.painter().rect_filled(rect, 2.0, *color);
+                        ui.label(name);
+                        ui.weak(format!("{nets} net{}", if *nets == 1 { "" } else { "s" }));
+                    });
+                }
+                if !flow.is_empty() || hide_flow {
+                    let mut shown = !hide_flow;
+                    let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
+                        "Thin dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
+                    );
+                    flow_rect = Some(check.rect);
+                    if check.changed() {
+                        toggle_flow = true;
+                    }
+                }
+                ui.add_space(2.0);
+                open_motor =
+                    super::sim::values_block(ui, project, analysis, &|s| symbol_name(project, s));
+                if legend.carried.is_empty() && legend.shorted == 0 {
+                    ui.weak("Nothing is energized");
+                }
+                });
         });
         CardOut {
             leave,

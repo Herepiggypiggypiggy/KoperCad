@@ -32,6 +32,8 @@ pub struct PageScene {
     /// The first terminal symbol of each run of one strip on this page,
     /// with the strip's tag it shows (see [`strip_heads`]).
     strip_heads: HashMap<SymbolId, String>,
+    /// The label index of each drawn strip tag, before any cross-reference notes.
+    pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
     name_levels: HashMap<SymbolId, f32>,
@@ -82,6 +84,7 @@ impl PageScene {
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
+            strip_tag_slots: HashMap::new(),
             name_levels: HashMap::new(),
             crowded: Default::default(),
             focus: None,
@@ -133,6 +136,7 @@ impl PageScene {
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
+        self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -379,6 +383,7 @@ impl PageScene {
     }
 
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
+        self.strip_tag_slots.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
             self.remove(id.into());
             self.note_slots.remove(&id);
@@ -501,6 +506,7 @@ impl PageScene {
             } else {
                 Label::new(Vec2::new(x - 2.0, y), strip.clone(), h).anchored(Anchor::CenterRight)
             };
+            self.strip_tag_slots.insert(id, item.labels.len());
             item.labels.push(label.colored(self.style.tag_color));
         }
         let ink = item

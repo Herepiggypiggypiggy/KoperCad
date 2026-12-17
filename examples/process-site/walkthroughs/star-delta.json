@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "name": "Star-delta start",
+  "description": "The star-delta starter of Compressor 1 pulls in its mains and star contactors, changes over to delta after the timer, and the bay emergency stop drops it.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K59",
+        "on": false
+      },
+      "note": "everything is off at rest"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "-S592",
+      "operated": true,
+      "note": "Compressor 1 START"
+    },
+    {
+      "t": 1.2,
+      "do": "operate",
+      "device": "-S592",
+      "operated": false
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K59",
+        "on": true
+      },
+      "note": "mains contactor in"
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K591",
+        "on": true
+      },
+      "note": "star contactor in"
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K592",
+        "on": false
+      },
+      "note": "delta waits for the timer"
+    },
+    {
+      "t": 40.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K591",
+        "on": false
+      },
+      "note": "after the timer the star contactor drops"
+    },
+    {
+      "t": 40.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K592",
+        "on": true
+      },
+      "note": "and the delta contactor pulls in"
+    },
+    {
+      "t": 40.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K59",
+        "on": true
+      }
+    },
+    {
+      "t": 41.0,
+      "do": "operate",
+      "device": "-S20",
+      "operated": true,
+      "note": "emergency stop of the bay"
+    },
+    {
+      "t": 41.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K59",
+        "on": false
+      }
+    },
+    {
+      "t": 41.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K592",
+        "on": false
+      }
+    }
+  ]
+}

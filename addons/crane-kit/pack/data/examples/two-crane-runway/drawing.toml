@@ -1,0 +1,4233 @@
+[[element]]
+kind = "terminal"
+page = "1"
+id = "c1_s29"
+strip = "=CRN+CAB1-X0"
+name = "L1"
+symbol = "terminal"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "c1_s31"
+strip = "=CRN+CAB1-X0"
+name = "L2"
+symbol = "terminal"
+at = [56.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "c1_s33"
+strip = "=CRN+CAB1-X0"
+name = "L3"
+symbol = "terminal"
+at = [72.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "c1_s35"
+strip = "=CRN+CAB1-X0"
+name = "PE"
+symbol = "terminal_pe"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s36"
+potential = "L1"
+at = [40.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s38"
+potential = "L2"
+at = [56.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s40"
+potential = "L3"
+at = [72.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s42"
+potential = "PE"
+at = [88.0, 12.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s44"
+potential = "PE"
+at = [88.0, 56.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_s47"
+symbol = "iec/switches/switch_disconnector_3p"
+at = [40.0, 66.0]
+tag = "=CRN+CAB1-Q0"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_s52"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 106.0]
+tag = "=CRN+CAB1-K0"
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "c1_s56"
+name = "C1.L1.1"
+at = [40.0, 134.0]
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "c1_s58"
+name = "C1.L2.1"
+at = [48.0, 134.0]
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "c1_s60"
+name = "C1.L3.1"
+at = [56.0, 134.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s62"
+potential = "L1"
+at = [120.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s63"
+potential = "L2"
+at = [128.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_s65"
+symbol = "iec/protection/mcb_2p"
+at = [120.0, 56.0]
+tag = "=CRN+CAB1-Q1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_s69"
+symbol = "iec/transformers/transformer_1ph"
+at = [120.0, 96.0]
+tag = "=CRN+CAB1-T1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_s75"
+symbol = "iec/protection/mcb_2p"
+at = [120.0, 144.0]
+tag = "=CRN+CAB1-Q2"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s78"
+potential = "C1.48V"
+at = [120.0, 180.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_s79"
+potential = "C1.0V48"
+at = [128.0, 180.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s83"
+name = "C1.L1.1"
+at = [40.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s84"
+name = "C1.L2.1"
+at = [48.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s85"
+name = "C1.L3.1"
+at = [56.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s87"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=CRN+CAB1-Q11"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s92"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=CRN+CAB1-K11"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s94"
+symbol = "iec/contactors/main_3p"
+at = [100.0, 84.0]
+tag = "=CRN+CAB1-K12"
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s101"
+name = "C1.HU"
+at = [40.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s103"
+name = "C1.HV"
+at = [48.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s105"
+name = "C1.HW"
+at = [56.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s107"
+name = "C1.HU"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s109"
+name = "C1.HV"
+at = [108.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s111"
+name = "C1.HW"
+at = [116.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s114"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 140.0]
+tag = "=CRN+CAB1-K13"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s116"
+symbol = "iec/contactors/main_3p"
+at = [110.0, 140.0]
+tag = "=CRN+CAB1-K14"
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s117"
+name = "C1.HU"
+at = [40.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s119"
+name = "C1.HV"
+at = [48.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s121"
+name = "C1.HW"
+at = [56.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s123"
+name = "C1.HW"
+at = [110.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s125"
+name = "C1.HV"
+at = [118.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s127"
+name = "C1.HU"
+at = [126.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s130"
+strip = "=CRN+CAB1-X11"
+name = "1U"
+symbol = "terminal"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s132"
+strip = "=CRN+CAB1-X11"
+name = "1V"
+symbol = "terminal"
+at = [48.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s134"
+strip = "=CRN+CAB1-X11"
+name = "1W"
+symbol = "terminal"
+at = [56.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s136"
+strip = "=CRN+CAB1-X11"
+name = "2W"
+symbol = "terminal"
+at = [110.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s138"
+strip = "=CRN+CAB1-X11"
+name = "2V"
+symbol = "terminal"
+at = [118.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s140"
+strip = "=CRN+CAB1-X11"
+name = "2U"
+symbol = "terminal"
+at = [126.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s142"
+strip = "=CRN+CAB1-X11"
+name = "PE"
+symbol = "terminal_pe"
+at = [64.0, 176.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s144"
+symbol = "iec/contactors/main_3p"
+at = [170.0, 140.0]
+tag = "=CRN+CAB1-K15"
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s148"
+name = "C1.M1U"
+at = [44.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s150"
+name = "C1.M1U"
+at = [170.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s155"
+name = "C1.M1V"
+at = [52.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s157"
+name = "C1.M1V"
+at = [178.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s162"
+name = "C1.M1W"
+at = [60.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s164"
+name = "C1.M1W"
+at = [186.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s169"
+symbol = "iec/connectivity/bridge_3"
+at = [170.0, 164.0]
+tag = ""
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "c1_s173"
+potential = "PE"
+at = [64.0, 140.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s176"
+symbol = "iec/motors/motor_3ph_dahlander"
+at = [40.0, 216.0]
+tag = "=CRN+FLD1-M11"
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s185"
+name = "C1.L1.1"
+at = [210.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "2"
+id = "c1_s186"
+name = "C1.L2.1"
+at = [218.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s188"
+symbol = "iec/protection/mcb_2p"
+at = [210.0, 48.0]
+tag = "=CRN+CAB1-Q12"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s192"
+symbol = "iec/contactors/main_2p"
+at = [210.0, 84.0]
+tag = "=CRN+CAB1-K16"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s196"
+symbol = "iec/passive/bridge_rectifier"
+at = [210.0, 112.0]
+tag = "=CRN+CAB1-G2"
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s202"
+strip = "=CRN+CAB1-X11"
+name = "B1"
+symbol = "terminal"
+at = [210.0, 144.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "c1_s204"
+strip = "=CRN+CAB1-X11"
+name = "B2"
+symbol = "terminal"
+at = [218.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "c1_s208"
+symbol = "iec/coils/brake"
+at = [250.0, 216.0]
+tag = "=CRN+FLD1-Y11"
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "c1_j145"
+at = [40.0, 164.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "c1_j152"
+at = [48.0, 164.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "c1_j159"
+at = [56.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "c1_s212"
+name = "C1.L1.1"
+at = [40.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "c1_s213"
+name = "C1.L2.1"
+at = [48.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "c1_s214"
+name = "C1.L3.1"
+at = [56.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s216"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=CRN+CAB1-Q21"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s221"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=CRN+CAB1-K21"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s226"
+symbol = "iec/drives/frequency_converter"
+at = [40.0, 120.0]
+tag = "=CRN+CAB1-U21"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "c1_s233"
+potential = "PE"
+at = [64.0, 100.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s236"
+strip = "=CRN+CAB1-X2"
+name = "21U"
+symbol = "terminal"
+at = [40.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s238"
+strip = "=CRN+CAB1-X2"
+name = "21V"
+symbol = "terminal"
+at = [56.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s240"
+strip = "=CRN+CAB1-X2"
+name = "21W"
+symbol = "terminal"
+at = [72.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s242"
+strip = "=CRN+CAB1-X2"
+name = "21PE"
+symbol = "terminal_pe"
+at = [88.0, 168.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s248"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 224.0]
+tag = "=CRN+FLD1-M21"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s254"
+strip = "=CRN+CAB1-X2"
+name = "21SH"
+symbol = "terminal_pe"
+at = [104.0, 168.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "c1_s255"
+potential = "PE"
+at = [104.0, 148.0]
+pe = true
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "c1_s259"
+name = "C1.L1.1"
+at = [190.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "c1_s260"
+name = "C1.L2.1"
+at = [198.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "c1_s261"
+name = "C1.L3.1"
+at = [206.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s263"
+symbol = "iec/protection/motor_protection_breaker"
+at = [190.0, 48.0]
+tag = "=CRN+CAB1-Q22"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s268"
+symbol = "iec/contactors/main_3p"
+at = [190.0, 84.0]
+tag = "=CRN+CAB1-K22"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s273"
+symbol = "iec/drives/frequency_converter"
+at = [190.0, 120.0]
+tag = "=CRN+CAB1-U22"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "c1_s277"
+potential = "PE"
+at = [214.0, 100.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s280"
+strip = "=CRN+CAB1-X2"
+name = "22U"
+symbol = "terminal"
+at = [190.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s282"
+strip = "=CRN+CAB1-X2"
+name = "22V"
+symbol = "terminal"
+at = [206.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s284"
+strip = "=CRN+CAB1-X2"
+name = "22W"
+symbol = "terminal"
+at = [222.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s286"
+strip = "=CRN+CAB1-X2"
+name = "22PE"
+symbol = "terminal_pe"
+at = [238.0, 168.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "c1_s292"
+symbol = "iec/motors/motor_3ph"
+at = [190.0, 224.0]
+tag = "=CRN+FLD1-M22"
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "c1_s298"
+strip = "=CRN+CAB1-X2"
+name = "22SH"
+symbol = "terminal_pe"
+at = [254.0, 168.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "c1_s299"
+potential = "PE"
+at = [254.0, 148.0]
+pe = true
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s306"
+name = "C1.RUN_OK"
+at = [30.0, 24.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s310"
+symbol = "iec/controllers/output_dry"
+at = [30.0, 64.0]
+tag = "=CRN+CAB1-A1"
+pins = ["E1", "E2"]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s312"
+symbol = "iec/controllers/output_dry"
+at = [30.0, 88.0]
+tag = "=CRN+CAB1-A1"
+pins = ["M1", "M2"]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s314"
+symbol = "iec/coils/contactor"
+at = [30.0, 112.0]
+tag = "=CRN+CAB1-K0"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s316"
+potential = "C1.0V48"
+at = [30.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s318"
+potential = "C1.48V"
+at = [70.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s319"
+symbol = "iec/contacts/no"
+at = [70.0, 40.0]
+tag = "=CRN+CAB1-K0"
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s321"
+name = "C1.E48"
+at = [70.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s323"
+symbol = "iec/controllers/outputs_6"
+at = [110.0, 56.0]
+tag = "=CRN+CAB1-A1"
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s324"
+name = "C1.E48"
+at = [130.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s326"
+name = "C1.H.UP1"
+at = [110.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s328"
+name = "C1.H.UP2"
+at = [118.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s330"
+name = "C1.H.DN1"
+at = [126.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s332"
+name = "C1.H.DN2"
+at = [134.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s334"
+name = "C1.H.UP1"
+at = [170.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s335"
+symbol = "iec/contacts/nc"
+at = [170.0, 40.0]
+tag = "=CRN+CAB1-K12"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s337"
+symbol = "iec/contacts/nc"
+at = [170.0, 64.0]
+tag = "=CRN+CAB1-Q11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s339"
+symbol = "iec/coils/contactor"
+at = [170.0, 88.0]
+tag = "=CRN+CAB1-K11"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s341"
+potential = "C1.0V48"
+at = [170.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s343"
+name = "C1.H.DN1"
+at = [210.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s344"
+symbol = "iec/contacts/nc"
+at = [210.0, 40.0]
+tag = "=CRN+CAB1-K11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s346"
+symbol = "iec/contacts/nc"
+at = [210.0, 64.0]
+tag = "=CRN+CAB1-Q11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s348"
+symbol = "iec/coils/contactor"
+at = [210.0, 88.0]
+tag = "=CRN+CAB1-K12"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s350"
+potential = "C1.0V48"
+at = [210.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s352"
+name = "C1.E48"
+at = [250.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s355"
+symbol = "iec/contacts/no"
+at = [250.0, 48.0]
+tag = "=CRN+CAB1-K11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s356"
+symbol = "iec/contacts/no"
+at = [266.0, 48.0]
+tag = "=CRN+CAB1-K12"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s362"
+symbol = "iec/contacts/nc"
+at = [250.0, 80.0]
+tag = "=CRN+CAB1-K14"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s364"
+symbol = "iec/coils/contactor"
+at = [250.0, 104.0]
+tag = "=CRN+CAB1-K13"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s366"
+potential = "C1.0V48"
+at = [250.0, 128.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s368"
+name = "C1.H.UP2"
+at = [290.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s370"
+symbol = "iec/sensors/proximity_nc"
+at = [290.0, 40.0]
+tag = "=CRN+CAB1-S11"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s372"
+symbol = "iec/contacts/no"
+at = [290.0, 64.0]
+tag = "=CRN+CAB1-K11"
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s374"
+name = "C1.H.DN2"
+at = [306.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s376"
+symbol = "iec/sensors/proximity_nc"
+at = [306.0, 40.0]
+tag = "=CRN+CAB1-S12"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s378"
+symbol = "iec/contacts/no"
+at = [306.0, 64.0]
+tag = "=CRN+CAB1-K12"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s383"
+symbol = "iec/coils/contactor"
+at = [290.0, 96.0]
+tag = "=CRN+CAB1-K14"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s385"
+potential = "C1.0V48"
+at = [290.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s387"
+name = "C1.E48"
+at = [330.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s388"
+symbol = "iec/contacts/no"
+at = [330.0, 40.0]
+tag = "=CRN+CAB1-K14"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s390"
+symbol = "iec/coils/contactor"
+at = [330.0, 64.0]
+tag = "=CRN+CAB1-K15"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s392"
+potential = "C1.0V48"
+at = [330.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "c1_s394"
+name = "C1.E48"
+at = [370.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s397"
+symbol = "iec/contacts/no"
+at = [370.0, 48.0]
+tag = "=CRN+CAB1-K13"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s398"
+symbol = "iec/contacts/no"
+at = [386.0, 48.0]
+tag = "=CRN+CAB1-K14"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "c1_s404"
+symbol = "iec/coils/contactor"
+at = [370.0, 80.0]
+tag = "=CRN+CAB1-K16"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "c1_s406"
+potential = "C1.0V48"
+at = [370.0, 104.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "c1_j353"
+at = [250.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "c1_j359"
+at = [250.0, 72.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "c1_j380"
+at = [290.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "c1_j395"
+at = [370.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "c1_j401"
+at = [370.0, 72.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s408"
+symbol = "iec/controllers/outputs_6"
+at = [20.0, 56.0]
+tag = "=CRN+CAB1-A2"
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s409"
+name = "C1.E48"
+at = [40.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s411"
+name = "C1.B.FW1.RX"
+at = [20.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s413"
+name = "C1.B.FW2.RX"
+at = [28.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s415"
+name = "C1.B.BK1"
+at = [36.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s417"
+name = "C1.B.BK2"
+at = [44.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s419"
+symbol = "iec/controllers/outputs_6"
+at = [90.0, 56.0]
+tag = "=CRN+CAB1-A3"
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s420"
+name = "C1.E48"
+at = [110.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s422"
+name = "C1.C.FW1"
+at = [90.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s424"
+name = "C1.C.FW2"
+at = [98.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s426"
+name = "C1.C.BK1"
+at = [106.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s428"
+name = "C1.C.BK2"
+at = [114.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s430"
+name = "C1.B.FW1"
+at = [140.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s432"
+symbol = "iec/contacts/nc"
+at = [140.0, 40.0]
+tag = "=CRN+CAB1-K24"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s435"
+symbol = "iec/coils/relay"
+at = [140.0, 64.0]
+tag = "=CRN+CAB1-K23"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s437"
+potential = "C1.0V48"
+at = [140.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s439"
+name = "C1.B.BK1"
+at = [168.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s440"
+symbol = "iec/contacts/nc"
+at = [168.0, 40.0]
+tag = "=CRN+CAB1-K23"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s442"
+symbol = "iec/coils/relay"
+at = [168.0, 64.0]
+tag = "=CRN+CAB1-K24"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s444"
+potential = "C1.0V48"
+at = [168.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s446"
+name = "C1.C.FW1"
+at = [250.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s448"
+symbol = "iec/contacts/nc"
+at = [250.0, 40.0]
+tag = "=CRN+CAB1-K27"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s451"
+symbol = "iec/coils/relay"
+at = [250.0, 64.0]
+tag = "=CRN+CAB1-K26"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s453"
+potential = "C1.0V48"
+at = [250.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s455"
+name = "C1.C.BK1"
+at = [278.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s456"
+symbol = "iec/contacts/nc"
+at = [278.0, 40.0]
+tag = "=CRN+CAB1-K26"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s458"
+symbol = "iec/coils/relay"
+at = [278.0, 64.0]
+tag = "=CRN+CAB1-K27"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s460"
+potential = "C1.0V48"
+at = [278.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s462"
+name = "C1.B.FW2"
+at = [196.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s464"
+symbol = "iec/sensors/proximity_nc"
+at = [196.0, 40.0]
+tag = "=CRN+FLD1-S21"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s466"
+symbol = "iec/contacts/no"
+at = [196.0, 64.0]
+tag = "=CRN+CAB1-K23"
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s468"
+name = "C1.B.BK2"
+at = [212.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s470"
+symbol = "iec/sensors/proximity_nc"
+at = [212.0, 40.0]
+tag = "=CRN+FLD1-S22"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s472"
+symbol = "iec/contacts/no"
+at = [212.0, 64.0]
+tag = "=CRN+CAB1-K24"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s478"
+symbol = "iec/coils/relay"
+at = [196.0, 96.0]
+tag = "=CRN+CAB1-K25"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s480"
+potential = "C1.0V48"
+at = [196.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s482"
+name = "C1.C.FW2"
+at = [306.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s484"
+symbol = "iec/sensors/proximity_nc"
+at = [306.0, 40.0]
+tag = "=CRN+FLD1-S23"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s486"
+symbol = "iec/contacts/no"
+at = [306.0, 64.0]
+tag = "=CRN+CAB1-K26"
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s488"
+name = "C1.C.BK2"
+at = [322.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s490"
+symbol = "iec/sensors/proximity_nc"
+at = [322.0, 40.0]
+tag = "=CRN+FLD1-S24"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s492"
+symbol = "iec/contacts/no"
+at = [322.0, 64.0]
+tag = "=CRN+CAB1-K27"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s498"
+symbol = "iec/coils/relay"
+at = [306.0, 96.0]
+tag = "=CRN+CAB1-K28"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s500"
+potential = "C1.0V48"
+at = [306.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s502"
+name = "C1.E48"
+at = [352.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s503"
+symbol = "iec/coils/contactor"
+at = [352.0, 40.0]
+tag = "=CRN+CAB1-K21"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s505"
+potential = "C1.0V48"
+at = [352.0, 64.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "c1_s507"
+name = "C1.E48"
+at = [380.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "c1_s508"
+symbol = "iec/coils/contactor"
+at = [380.0, 40.0]
+tag = "=CRN+CAB1-K22"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "c1_s510"
+potential = "C1.0V48"
+at = [380.0, 64.0]
+
+[[element]]
+kind = "junction"
+page = "5"
+id = "c1_j474"
+at = [196.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "5"
+id = "c1_j494"
+at = [306.0, 92.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s512"
+potential = "C1.24V.U21"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "c1_s513"
+symbol = "iec/contacts/no"
+at = [40.0, 40.0]
+tag = "=CRN+CAB1-K23"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "c1_s516"
+strip = "=CRN+CAB1-X3"
+name = "U21.FWD"
+symbol = "terminal"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s519"
+potential = "C1.U21:FWD"
+at = [40.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s521"
+potential = "C1.24V.U21"
+at = [80.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "c1_s522"
+symbol = "iec/contacts/no"
+at = [80.0, 40.0]
+tag = "=CRN+CAB1-K24"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "c1_s525"
+strip = "=CRN+CAB1-X3"
+name = "U21.REV"
+symbol = "terminal"
+at = [80.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s528"
+potential = "C1.U21:REV"
+at = [80.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s530"
+potential = "C1.24V.U21"
+at = [120.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "c1_s531"
+symbol = "iec/contacts/no"
+at = [120.0, 40.0]
+tag = "=CRN+CAB1-K25"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "c1_s534"
+strip = "=CRN+CAB1-X3"
+name = "U21.FAST"
+symbol = "terminal"
+at = [120.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s537"
+potential = "C1.U21:FAST"
+at = [120.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s539"
+potential = "C1.24V.U22"
+at = [160.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "c1_s540"
+symbol = "iec/contacts/no"
+at = [160.0, 40.0]
+tag = "=CRN+CAB1-K26"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "c1_s543"
+strip = "=CRN+CAB1-X3"
+name = "U22.FWD"
+symbol = "terminal"
+at = [160.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s546"
+potential = "C1.U22:FWD"
+at = [160.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s548"
+potential = "C1.24V.U22"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "c1_s549"
+symbol = "iec/contacts/no"
+at = [200.0, 40.0]
+tag = "=CRN+CAB1-K27"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "c1_s552"
+strip = "=CRN+CAB1-X3"
+name = "U22.REV"
+symbol = "terminal"
+at = [200.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s555"
+potential = "C1.U22:REV"
+at = [200.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s557"
+potential = "C1.24V.U22"
+at = [240.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "c1_s558"
+symbol = "iec/contacts/no"
+at = [240.0, 40.0]
+tag = "=CRN+CAB1-K28"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "c1_s561"
+strip = "=CRN+CAB1-X3"
+name = "U22.FAST"
+symbol = "terminal"
+at = [240.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "c1_s564"
+potential = "C1.U22:FAST"
+at = [240.0, 88.0]
+down = true
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "c1_jx1"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "c1_jx2"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "c1_jx3"
+at = [56.0, 78.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "c1_jx4"
+at = [64.0, 206.0]
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "c1_jx5"
+at = [214.0, 206.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_pm1"
+potential = "L1"
+at = [160.0, 54.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_pm2"
+potential = "L2"
+at = [168.0, 54.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_pm3"
+potential = "L3"
+at = [176.0, 54.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_pmr"
+symbol = "iec/protection/phase_monitor_relay"
+at = [160.0, 70.0]
+tag = "=CRN+CAB1-B1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_pm4"
+potential = "C1.48V"
+at = [160.0, 102.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_pmlamp"
+symbol = "iec/signalling/lamp_red"
+at = [168.0, 112.0]
+tag = "=CRN+CAB1-H1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_pm5"
+potential = "C1.0V48"
+at = [168.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_sr1"
+potential = "C1.48V"
+at = [230.0, 54.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_sr"
+symbol = "iec/safety/relay"
+at = [230.0, 70.0]
+tag = "=CRN+CAB1-K1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_sr2"
+potential = "C1.0V48"
+at = [230.0, 110.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_es"
+symbol = "iec/safety/emergency_stop_2ch"
+at = [320.0, 30.0]
+tag = "=CRN+CAB1-S0"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_st1"
+potential = "C1.48V"
+at = [360.0, 30.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_st"
+symbol = "iec/operators/pushbutton_no"
+at = [360.0, 46.0]
+tag = "=CRN+CAB1-S1"
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "c1_runok"
+name = "C1.RUN_OK"
+at = [254.0, 118.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1_h2"
+symbol = "iec/signalling/lamp_green"
+at = [302.0, 118.0]
+tag = "=CRN+CAB1-H2"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_sr5"
+potential = "C1.0V48"
+at = [302.0, 142.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "c1_sr6"
+potential = "C1.48V"
+at = [294.0, 110.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "c1_ac1"
+name = "C1.E48"
+at = [40.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "c1_ac2"
+strip = "=CRN+CAB1-X4"
+name = "COM"
+symbol = "terminal"
+at = [40.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac3"
+symbol = "iec/controllers/outputs_6"
+at = [20.0, 96.0]
+tag = "=CRN+FLD1-B2"
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "c1_ac4"
+strip = "=CRN+CAB1-X4"
+name = "Z1"
+symbol = "terminal"
+at = [20.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "c1_ac5"
+strip = "=CRN+CAB1-X4"
+name = "Z2"
+symbol = "terminal"
+at = [48.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "c1_ac6"
+strip = "=CRN+CAB1-X4"
+name = "Z3"
+symbol = "terminal"
+at = [76.0, 140.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac7"
+symbol = "iec/coils/relay"
+at = [20.0, 160.0]
+tag = "=CRN+CAB1-K91"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac8"
+symbol = "iec/coils/relay"
+at = [48.0, 160.0]
+tag = "=CRN+CAB1-K92"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac9"
+symbol = "iec/coils/relay"
+at = [76.0, 160.0]
+tag = "=CRN+CAB1-K93"
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "c1_ac10"
+potential = "C1.0V48"
+at = [20.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "c1_ac11"
+potential = "C1.0V48"
+at = [48.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "c1_ac12"
+potential = "C1.0V48"
+at = [76.0, 184.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "c1_ac13"
+name = "C1.B.FW1.RX"
+at = [130.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac14"
+symbol = "iec/contacts/no"
+at = [130.0, 40.0]
+tag = "=CRN+CAB1-K92"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac15"
+symbol = "iec/contacts/no"
+at = [130.0, 64.0]
+tag = "=CRN+CAB1-K93"
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "c1_ac16"
+name = "C1.B.FW1"
+at = [130.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "c1_ac17"
+name = "C1.B.FW2.RX"
+at = [170.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac18"
+symbol = "iec/contacts/no"
+at = [170.0, 40.0]
+tag = "=CRN+CAB1-K92"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac19"
+symbol = "iec/contacts/no"
+at = [170.0, 64.0]
+tag = "=CRN+CAB1-K93"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac20"
+symbol = "iec/contacts/no"
+at = [170.0, 88.0]
+tag = "=CRN+CAB1-K91"
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "c1_ac21"
+name = "C1.B.FW2"
+at = [170.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "c1_ac22"
+name = "C1.E48"
+at = [230.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac23"
+symbol = "iec/contacts/nc"
+at = [230.0, 40.0]
+tag = "=CRN+CAB1-K91"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "c1_ac24"
+symbol = "iec/signalling/lamp_amber"
+at = [230.0, 64.0]
+tag = "=CRN+CAB1-H3"
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "c1_ac25"
+potential = "C1.0V48"
+at = [230.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "c2_s29"
+strip = "=CRN+CAB2-X0"
+name = "L1"
+symbol = "terminal"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "c2_s31"
+strip = "=CRN+CAB2-X0"
+name = "L2"
+symbol = "terminal"
+at = [56.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "c2_s33"
+strip = "=CRN+CAB2-X0"
+name = "L3"
+symbol = "terminal"
+at = [72.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "c2_s35"
+strip = "=CRN+CAB2-X0"
+name = "PE"
+symbol = "terminal_pe"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s36"
+potential = "L1"
+at = [40.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s38"
+potential = "L2"
+at = [56.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s40"
+potential = "L3"
+at = [72.0, 12.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s42"
+potential = "PE"
+at = [88.0, 12.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s44"
+potential = "PE"
+at = [88.0, 56.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_s47"
+symbol = "iec/switches/switch_disconnector_3p"
+at = [40.0, 66.0]
+tag = "=CRN+CAB2-Q0"
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_s52"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 106.0]
+tag = "=CRN+CAB2-K0"
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "c2_s56"
+name = "C2.L1.1"
+at = [40.0, 134.0]
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "c2_s58"
+name = "C2.L2.1"
+at = [48.0, 134.0]
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "c2_s60"
+name = "C2.L3.1"
+at = [56.0, 134.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s62"
+potential = "L1"
+at = [120.0, 40.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s63"
+potential = "L2"
+at = [128.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_s65"
+symbol = "iec/protection/mcb_2p"
+at = [120.0, 56.0]
+tag = "=CRN+CAB2-Q1"
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_s69"
+symbol = "iec/transformers/transformer_1ph"
+at = [120.0, 96.0]
+tag = "=CRN+CAB2-T1"
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_s75"
+symbol = "iec/protection/mcb_2p"
+at = [120.0, 144.0]
+tag = "=CRN+CAB2-Q2"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s78"
+potential = "C2.48V"
+at = [120.0, 180.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_s79"
+potential = "C2.0V48"
+at = [128.0, 180.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s83"
+name = "C2.L1.1"
+at = [40.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s84"
+name = "C2.L2.1"
+at = [48.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s85"
+name = "C2.L3.1"
+at = [56.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s87"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=CRN+CAB2-Q11"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s92"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=CRN+CAB2-K11"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s94"
+symbol = "iec/contactors/main_3p"
+at = [100.0, 84.0]
+tag = "=CRN+CAB2-K12"
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s101"
+name = "C2.HU"
+at = [40.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s103"
+name = "C2.HV"
+at = [48.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s105"
+name = "C2.HW"
+at = [56.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s107"
+name = "C2.HU"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s109"
+name = "C2.HV"
+at = [108.0, 108.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s111"
+name = "C2.HW"
+at = [116.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s114"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 140.0]
+tag = "=CRN+CAB2-K13"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s116"
+symbol = "iec/contactors/main_3p"
+at = [110.0, 140.0]
+tag = "=CRN+CAB2-K14"
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s117"
+name = "C2.HU"
+at = [40.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s119"
+name = "C2.HV"
+at = [48.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s121"
+name = "C2.HW"
+at = [56.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s123"
+name = "C2.HW"
+at = [110.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s125"
+name = "C2.HV"
+at = [118.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s127"
+name = "C2.HU"
+at = [126.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s130"
+strip = "=CRN+CAB2-X11"
+name = "1U"
+symbol = "terminal"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s132"
+strip = "=CRN+CAB2-X11"
+name = "1V"
+symbol = "terminal"
+at = [48.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s134"
+strip = "=CRN+CAB2-X11"
+name = "1W"
+symbol = "terminal"
+at = [56.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s136"
+strip = "=CRN+CAB2-X11"
+name = "2W"
+symbol = "terminal"
+at = [110.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s138"
+strip = "=CRN+CAB2-X11"
+name = "2V"
+symbol = "terminal"
+at = [118.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s140"
+strip = "=CRN+CAB2-X11"
+name = "2U"
+symbol = "terminal"
+at = [126.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s142"
+strip = "=CRN+CAB2-X11"
+name = "PE"
+symbol = "terminal_pe"
+at = [64.0, 176.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s144"
+symbol = "iec/contactors/main_3p"
+at = [170.0, 140.0]
+tag = "=CRN+CAB2-K15"
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s148"
+name = "C2.M1U"
+at = [44.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s150"
+name = "C2.M1U"
+at = [170.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s155"
+name = "C2.M1V"
+at = [52.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s157"
+name = "C2.M1V"
+at = [178.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s162"
+name = "C2.M1W"
+at = [60.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s164"
+name = "C2.M1W"
+at = [186.0, 132.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s169"
+symbol = "iec/connectivity/bridge_3"
+at = [170.0, 164.0]
+tag = ""
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "c2_s173"
+potential = "PE"
+at = [64.0, 140.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s176"
+symbol = "iec/motors/motor_3ph_dahlander"
+at = [40.0, 216.0]
+tag = "=CRN+FLD2-M11"
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s185"
+name = "C2.L1.1"
+at = [210.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "c2_s186"
+name = "C2.L2.1"
+at = [218.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s188"
+symbol = "iec/protection/mcb_2p"
+at = [210.0, 48.0]
+tag = "=CRN+CAB2-Q12"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s192"
+symbol = "iec/contactors/main_2p"
+at = [210.0, 84.0]
+tag = "=CRN+CAB2-K16"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s196"
+symbol = "iec/passive/bridge_rectifier"
+at = [210.0, 112.0]
+tag = "=CRN+CAB2-G2"
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s202"
+strip = "=CRN+CAB2-X11"
+name = "B1"
+symbol = "terminal"
+at = [210.0, 144.0]
+
+[[element]]
+kind = "terminal"
+page = "9"
+id = "c2_s204"
+strip = "=CRN+CAB2-X11"
+name = "B2"
+symbol = "terminal"
+at = [218.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "c2_s208"
+symbol = "iec/coils/brake"
+at = [250.0, 216.0]
+tag = "=CRN+FLD2-Y11"
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "c2_j145"
+at = [40.0, 164.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "c2_j152"
+at = [48.0, 164.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "c2_j159"
+at = [56.0, 164.0]
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "c2_s212"
+name = "C2.L1.1"
+at = [40.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "c2_s213"
+name = "C2.L2.1"
+at = [48.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "c2_s214"
+name = "C2.L3.1"
+at = [56.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s216"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 48.0]
+tag = "=CRN+CAB2-Q21"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s221"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 84.0]
+tag = "=CRN+CAB2-K21"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s226"
+symbol = "iec/drives/frequency_converter"
+at = [40.0, 120.0]
+tag = "=CRN+CAB2-U21"
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "c2_s233"
+potential = "PE"
+at = [64.0, 100.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s236"
+strip = "=CRN+CAB2-X2"
+name = "21U"
+symbol = "terminal"
+at = [40.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s238"
+strip = "=CRN+CAB2-X2"
+name = "21V"
+symbol = "terminal"
+at = [56.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s240"
+strip = "=CRN+CAB2-X2"
+name = "21W"
+symbol = "terminal"
+at = [72.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s242"
+strip = "=CRN+CAB2-X2"
+name = "21PE"
+symbol = "terminal_pe"
+at = [88.0, 168.0]
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s248"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 224.0]
+tag = "=CRN+FLD2-M21"
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s254"
+strip = "=CRN+CAB2-X2"
+name = "21SH"
+symbol = "terminal_pe"
+at = [104.0, 168.0]
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "c2_s255"
+potential = "PE"
+at = [104.0, 148.0]
+pe = true
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "c2_s259"
+name = "C2.L1.1"
+at = [190.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "c2_s260"
+name = "C2.L2.1"
+at = [198.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "c2_s261"
+name = "C2.L3.1"
+at = [206.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s263"
+symbol = "iec/protection/motor_protection_breaker"
+at = [190.0, 48.0]
+tag = "=CRN+CAB2-Q22"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s268"
+symbol = "iec/contactors/main_3p"
+at = [190.0, 84.0]
+tag = "=CRN+CAB2-K22"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s273"
+symbol = "iec/drives/frequency_converter"
+at = [190.0, 120.0]
+tag = "=CRN+CAB2-U22"
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "c2_s277"
+potential = "PE"
+at = [214.0, 100.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s280"
+strip = "=CRN+CAB2-X2"
+name = "22U"
+symbol = "terminal"
+at = [190.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s282"
+strip = "=CRN+CAB2-X2"
+name = "22V"
+symbol = "terminal"
+at = [206.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s284"
+strip = "=CRN+CAB2-X2"
+name = "22W"
+symbol = "terminal"
+at = [222.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s286"
+strip = "=CRN+CAB2-X2"
+name = "22PE"
+symbol = "terminal_pe"
+at = [238.0, 168.0]
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "c2_s292"
+symbol = "iec/motors/motor_3ph"
+at = [190.0, 224.0]
+tag = "=CRN+FLD2-M22"
+
+[[element]]
+kind = "terminal"
+page = "10"
+id = "c2_s298"
+strip = "=CRN+CAB2-X2"
+name = "22SH"
+symbol = "terminal_pe"
+at = [254.0, 168.0]
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "c2_s299"
+potential = "PE"
+at = [254.0, 148.0]
+pe = true
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s306"
+name = "C2.RUN_OK"
+at = [30.0, 24.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s310"
+symbol = "iec/controllers/output_dry"
+at = [30.0, 64.0]
+tag = "=CRN+CAB2-A1"
+pins = ["E1", "E2"]
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s312"
+symbol = "iec/controllers/output_dry"
+at = [30.0, 88.0]
+tag = "=CRN+CAB2-A1"
+pins = ["M1", "M2"]
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s314"
+symbol = "iec/coils/contactor"
+at = [30.0, 112.0]
+tag = "=CRN+CAB2-K0"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s316"
+potential = "C2.0V48"
+at = [30.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s318"
+potential = "C2.48V"
+at = [70.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s319"
+symbol = "iec/contacts/no"
+at = [70.0, 40.0]
+tag = "=CRN+CAB2-K0"
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s321"
+name = "C2.E48"
+at = [70.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s323"
+symbol = "iec/controllers/outputs_6"
+at = [110.0, 56.0]
+tag = "=CRN+CAB2-A1"
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s324"
+name = "C2.E48"
+at = [130.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s326"
+name = "C2.H.UP1"
+at = [110.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s328"
+name = "C2.H.UP2"
+at = [118.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s330"
+name = "C2.H.DN1"
+at = [126.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s332"
+name = "C2.H.DN2"
+at = [134.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s334"
+name = "C2.H.UP1"
+at = [170.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s335"
+symbol = "iec/contacts/nc"
+at = [170.0, 40.0]
+tag = "=CRN+CAB2-K12"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s337"
+symbol = "iec/contacts/nc"
+at = [170.0, 64.0]
+tag = "=CRN+CAB2-Q11"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s339"
+symbol = "iec/coils/contactor"
+at = [170.0, 88.0]
+tag = "=CRN+CAB2-K11"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s341"
+potential = "C2.0V48"
+at = [170.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s343"
+name = "C2.H.DN1"
+at = [210.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s344"
+symbol = "iec/contacts/nc"
+at = [210.0, 40.0]
+tag = "=CRN+CAB2-K11"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s346"
+symbol = "iec/contacts/nc"
+at = [210.0, 64.0]
+tag = "=CRN+CAB2-Q11"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s348"
+symbol = "iec/coils/contactor"
+at = [210.0, 88.0]
+tag = "=CRN+CAB2-K12"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s350"
+potential = "C2.0V48"
+at = [210.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s352"
+name = "C2.E48"
+at = [250.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s355"
+symbol = "iec/contacts/no"
+at = [250.0, 48.0]
+tag = "=CRN+CAB2-K11"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s356"
+symbol = "iec/contacts/no"
+at = [266.0, 48.0]
+tag = "=CRN+CAB2-K12"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s362"
+symbol = "iec/contacts/nc"
+at = [250.0, 80.0]
+tag = "=CRN+CAB2-K14"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s364"
+symbol = "iec/coils/contactor"
+at = [250.0, 104.0]
+tag = "=CRN+CAB2-K13"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s366"
+potential = "C2.0V48"
+at = [250.0, 128.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s368"
+name = "C2.H.UP2"
+at = [290.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s370"
+symbol = "iec/sensors/proximity_nc"
+at = [290.0, 40.0]
+tag = "=CRN+CAB2-S11"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s372"
+symbol = "iec/contacts/no"
+at = [290.0, 64.0]
+tag = "=CRN+CAB2-K11"
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s374"
+name = "C2.H.DN2"
+at = [306.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s376"
+symbol = "iec/sensors/proximity_nc"
+at = [306.0, 40.0]
+tag = "=CRN+CAB2-S12"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s378"
+symbol = "iec/contacts/no"
+at = [306.0, 64.0]
+tag = "=CRN+CAB2-K12"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s383"
+symbol = "iec/coils/contactor"
+at = [290.0, 96.0]
+tag = "=CRN+CAB2-K14"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s385"
+potential = "C2.0V48"
+at = [290.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s387"
+name = "C2.E48"
+at = [330.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s388"
+symbol = "iec/contacts/no"
+at = [330.0, 40.0]
+tag = "=CRN+CAB2-K14"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s390"
+symbol = "iec/coils/contactor"
+at = [330.0, 64.0]
+tag = "=CRN+CAB2-K15"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s392"
+potential = "C2.0V48"
+at = [330.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "c2_s394"
+name = "C2.E48"
+at = [370.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s397"
+symbol = "iec/contacts/no"
+at = [370.0, 48.0]
+tag = "=CRN+CAB2-K13"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s398"
+symbol = "iec/contacts/no"
+at = [386.0, 48.0]
+tag = "=CRN+CAB2-K14"
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "c2_s404"
+symbol = "iec/coils/contactor"
+at = [370.0, 80.0]
+tag = "=CRN+CAB2-K16"
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "c2_s406"
+potential = "C2.0V48"
+at = [370.0, 104.0]
+
+[[element]]
+kind = "junction"
+page = "11"
+id = "c2_j353"
+at = [250.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "11"
+id = "c2_j359"
+at = [250.0, 72.0]
+
+[[element]]
+kind = "junction"
+page = "11"
+id = "c2_j380"
+at = [290.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "11"
+id = "c2_j395"
+at = [370.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "11"
+id = "c2_j401"
+at = [370.0, 72.0]
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s408"
+symbol = "iec/controllers/outputs_6"
+at = [20.0, 56.0]
+tag = "=CRN+CAB2-A2"
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s409"
+name = "C2.E48"
+at = [40.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s411"
+name = "C2.B.FW1"
+at = [20.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s413"
+name = "C2.B.FW2"
+at = [28.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s415"
+name = "C2.B.BK1.RX"
+at = [36.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s417"
+name = "C2.B.BK2.RX"
+at = [44.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s419"
+symbol = "iec/controllers/outputs_6"
+at = [90.0, 56.0]
+tag = "=CRN+CAB2-A3"
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s420"
+name = "C2.E48"
+at = [110.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s422"
+name = "C2.C.FW1"
+at = [90.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s424"
+name = "C2.C.FW2"
+at = [98.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s426"
+name = "C2.C.BK1"
+at = [106.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s428"
+name = "C2.C.BK2"
+at = [114.0, 92.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s430"
+name = "C2.B.FW1"
+at = [140.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s432"
+symbol = "iec/contacts/nc"
+at = [140.0, 40.0]
+tag = "=CRN+CAB2-K24"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s435"
+symbol = "iec/coils/relay"
+at = [140.0, 64.0]
+tag = "=CRN+CAB2-K23"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s437"
+potential = "C2.0V48"
+at = [140.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s439"
+name = "C2.B.BK1"
+at = [168.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s440"
+symbol = "iec/contacts/nc"
+at = [168.0, 40.0]
+tag = "=CRN+CAB2-K23"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s442"
+symbol = "iec/coils/relay"
+at = [168.0, 64.0]
+tag = "=CRN+CAB2-K24"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s444"
+potential = "C2.0V48"
+at = [168.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s446"
+name = "C2.C.FW1"
+at = [250.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s448"
+symbol = "iec/contacts/nc"
+at = [250.0, 40.0]
+tag = "=CRN+CAB2-K27"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s451"
+symbol = "iec/coils/relay"
+at = [250.0, 64.0]
+tag = "=CRN+CAB2-K26"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s453"
+potential = "C2.0V48"
+at = [250.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s455"
+name = "C2.C.BK1"
+at = [278.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s456"
+symbol = "iec/contacts/nc"
+at = [278.0, 40.0]
+tag = "=CRN+CAB2-K26"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s458"
+symbol = "iec/coils/relay"
+at = [278.0, 64.0]
+tag = "=CRN+CAB2-K27"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s460"
+potential = "C2.0V48"
+at = [278.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s462"
+name = "C2.B.FW2"
+at = [196.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s464"
+symbol = "iec/sensors/proximity_nc"
+at = [196.0, 40.0]
+tag = "=CRN+FLD2-S21"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s466"
+symbol = "iec/contacts/no"
+at = [196.0, 64.0]
+tag = "=CRN+CAB2-K23"
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s468"
+name = "C2.B.BK2"
+at = [212.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s470"
+symbol = "iec/sensors/proximity_nc"
+at = [212.0, 40.0]
+tag = "=CRN+FLD2-S22"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s472"
+symbol = "iec/contacts/no"
+at = [212.0, 64.0]
+tag = "=CRN+CAB2-K24"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s478"
+symbol = "iec/coils/relay"
+at = [196.0, 96.0]
+tag = "=CRN+CAB2-K25"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s480"
+potential = "C2.0V48"
+at = [196.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s482"
+name = "C2.C.FW2"
+at = [306.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s484"
+symbol = "iec/sensors/proximity_nc"
+at = [306.0, 40.0]
+tag = "=CRN+FLD2-S23"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s486"
+symbol = "iec/contacts/no"
+at = [306.0, 64.0]
+tag = "=CRN+CAB2-K26"
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s488"
+name = "C2.C.BK2"
+at = [322.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s490"
+symbol = "iec/sensors/proximity_nc"
+at = [322.0, 40.0]
+tag = "=CRN+FLD2-S24"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s492"
+symbol = "iec/contacts/no"
+at = [322.0, 64.0]
+tag = "=CRN+CAB2-K27"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s498"
+symbol = "iec/coils/relay"
+at = [306.0, 96.0]
+tag = "=CRN+CAB2-K28"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s500"
+potential = "C2.0V48"
+at = [306.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s502"
+name = "C2.E48"
+at = [352.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s503"
+symbol = "iec/coils/contactor"
+at = [352.0, 40.0]
+tag = "=CRN+CAB2-K21"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s505"
+potential = "C2.0V48"
+at = [352.0, 64.0]
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "c2_s507"
+name = "C2.E48"
+at = [380.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "c2_s508"
+symbol = "iec/coils/contactor"
+at = [380.0, 40.0]
+tag = "=CRN+CAB2-K22"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "c2_s510"
+potential = "C2.0V48"
+at = [380.0, 64.0]
+
+[[element]]
+kind = "junction"
+page = "12"
+id = "c2_j474"
+at = [196.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "12"
+id = "c2_j494"
+at = [306.0, 92.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s512"
+potential = "C2.24V.U21"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "c2_s513"
+symbol = "iec/contacts/no"
+at = [40.0, 40.0]
+tag = "=CRN+CAB2-K23"
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "c2_s516"
+strip = "=CRN+CAB2-X3"
+name = "U21.FWD"
+symbol = "terminal"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s519"
+potential = "C2.U21:FWD"
+at = [40.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s521"
+potential = "C2.24V.U21"
+at = [80.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "c2_s522"
+symbol = "iec/contacts/no"
+at = [80.0, 40.0]
+tag = "=CRN+CAB2-K24"
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "c2_s525"
+strip = "=CRN+CAB2-X3"
+name = "U21.REV"
+symbol = "terminal"
+at = [80.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s528"
+potential = "C2.U21:REV"
+at = [80.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s530"
+potential = "C2.24V.U21"
+at = [120.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "c2_s531"
+symbol = "iec/contacts/no"
+at = [120.0, 40.0]
+tag = "=CRN+CAB2-K25"
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "c2_s534"
+strip = "=CRN+CAB2-X3"
+name = "U21.FAST"
+symbol = "terminal"
+at = [120.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s537"
+potential = "C2.U21:FAST"
+at = [120.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s539"
+potential = "C2.24V.U22"
+at = [160.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "c2_s540"
+symbol = "iec/contacts/no"
+at = [160.0, 40.0]
+tag = "=CRN+CAB2-K26"
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "c2_s543"
+strip = "=CRN+CAB2-X3"
+name = "U22.FWD"
+symbol = "terminal"
+at = [160.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s546"
+potential = "C2.U22:FWD"
+at = [160.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s548"
+potential = "C2.24V.U22"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "c2_s549"
+symbol = "iec/contacts/no"
+at = [200.0, 40.0]
+tag = "=CRN+CAB2-K27"
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "c2_s552"
+strip = "=CRN+CAB2-X3"
+name = "U22.REV"
+symbol = "terminal"
+at = [200.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s555"
+potential = "C2.U22:REV"
+at = [200.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s557"
+potential = "C2.24V.U22"
+at = [240.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "c2_s558"
+symbol = "iec/contacts/no"
+at = [240.0, 40.0]
+tag = "=CRN+CAB2-K28"
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "c2_s561"
+strip = "=CRN+CAB2-X3"
+name = "U22.FAST"
+symbol = "terminal"
+at = [240.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "c2_s564"
+potential = "C2.U22:FAST"
+at = [240.0, 88.0]
+down = true
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "c2_jx1"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "c2_jx2"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "c2_jx3"
+at = [56.0, 78.0]
+
+[[element]]
+kind = "junction"
+page = "10"
+id = "c2_jx4"
+at = [64.0, 206.0]
+
+[[element]]
+kind = "junction"
+page = "10"
+id = "c2_jx5"
+at = [214.0, 206.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_pm1"
+potential = "L1"
+at = [160.0, 54.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_pm2"
+potential = "L2"
+at = [168.0, 54.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_pm3"
+potential = "L3"
+at = [176.0, 54.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_pmr"
+symbol = "iec/protection/phase_monitor_relay"
+at = [160.0, 70.0]
+tag = "=CRN+CAB2-B1"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_pm4"
+potential = "C2.48V"
+at = [160.0, 102.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_pmlamp"
+symbol = "iec/signalling/lamp_red"
+at = [168.0, 112.0]
+tag = "=CRN+CAB2-H1"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_pm5"
+potential = "C2.0V48"
+at = [168.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_sr1"
+potential = "C2.48V"
+at = [230.0, 54.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_sr"
+symbol = "iec/safety/relay"
+at = [230.0, 70.0]
+tag = "=CRN+CAB2-K1"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_sr2"
+potential = "C2.0V48"
+at = [230.0, 110.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_es"
+symbol = "iec/safety/emergency_stop_2ch"
+at = [320.0, 30.0]
+tag = "=CRN+CAB2-S0"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_st1"
+potential = "C2.48V"
+at = [360.0, 30.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_st"
+symbol = "iec/operators/pushbutton_no"
+at = [360.0, 46.0]
+tag = "=CRN+CAB2-S1"
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "c2_runok"
+name = "C2.RUN_OK"
+at = [254.0, 118.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "c2_h2"
+symbol = "iec/signalling/lamp_green"
+at = [302.0, 118.0]
+tag = "=CRN+CAB2-H2"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_sr5"
+potential = "C2.0V48"
+at = [302.0, 142.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "c2_sr6"
+potential = "C2.48V"
+at = [294.0, 110.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "14"
+id = "c2_ac1"
+name = "C2.E48"
+at = [40.0, 40.0]
+leaves_down = true
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "c2_ac2"
+strip = "=CRN+CAB2-X4"
+name = "COM"
+symbol = "terminal"
+at = [40.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac3"
+symbol = "iec/controllers/outputs_6"
+at = [20.0, 96.0]
+tag = "=CRN+FLD2-B2"
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "c2_ac4"
+strip = "=CRN+CAB2-X4"
+name = "Z1"
+symbol = "terminal"
+at = [20.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "c2_ac5"
+strip = "=CRN+CAB2-X4"
+name = "Z2"
+symbol = "terminal"
+at = [48.0, 140.0]
+
+[[element]]
+kind = "terminal"
+page = "14"
+id = "c2_ac6"
+strip = "=CRN+CAB2-X4"
+name = "Z3"
+symbol = "terminal"
+at = [76.0, 140.0]
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac7"
+symbol = "iec/coils/relay"
+at = [20.0, 160.0]
+tag = "=CRN+CAB2-K91"
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac8"
+symbol = "iec/coils/relay"
+at = [48.0, 160.0]
+tag = "=CRN+CAB2-K92"
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac9"
+symbol = "iec/coils/relay"
+at = [76.0, 160.0]
+tag = "=CRN+CAB2-K93"
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "c2_ac10"
+potential = "C2.0V48"
+at = [20.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "c2_ac11"
+potential = "C2.0V48"
+at = [48.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "c2_ac12"
+potential = "C2.0V48"
+at = [76.0, 184.0]
+
+[[element]]
+kind = "interruption"
+page = "14"
+id = "c2_ac13"
+name = "C2.B.BK1.RX"
+at = [130.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac14"
+symbol = "iec/contacts/no"
+at = [130.0, 40.0]
+tag = "=CRN+CAB2-K92"
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac15"
+symbol = "iec/contacts/no"
+at = [130.0, 64.0]
+tag = "=CRN+CAB2-K93"
+
+[[element]]
+kind = "interruption"
+page = "14"
+id = "c2_ac16"
+name = "C2.B.BK1"
+at = [130.0, 88.0]
+
+[[element]]
+kind = "interruption"
+page = "14"
+id = "c2_ac17"
+name = "C2.B.BK2.RX"
+at = [170.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac18"
+symbol = "iec/contacts/no"
+at = [170.0, 40.0]
+tag = "=CRN+CAB2-K92"
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac19"
+symbol = "iec/contacts/no"
+at = [170.0, 64.0]
+tag = "=CRN+CAB2-K93"
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac20"
+symbol = "iec/contacts/no"
+at = [170.0, 88.0]
+tag = "=CRN+CAB2-K91"
+
+[[element]]
+kind = "interruption"
+page = "14"
+id = "c2_ac21"
+name = "C2.B.BK2"
+at = [170.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "14"
+id = "c2_ac22"
+name = "C2.E48"
+at = [230.0, 32.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac23"
+symbol = "iec/contacts/nc"
+at = [230.0, 40.0]
+tag = "=CRN+CAB2-K91"
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "c2_ac24"
+symbol = "iec/signalling/lamp_amber"
+at = [230.0, 64.0]
+tag = "=CRN+CAB2-H3"
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "c2_ac25"
+potential = "C2.0V48"
+at = [230.0, 80.0]

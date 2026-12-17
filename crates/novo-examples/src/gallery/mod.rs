@@ -5,16 +5,22 @@
 
 pub mod blocks;
 pub mod conveyor;
-pub mod crane;
-pub mod crane_sim;
 pub mod door;
 pub mod emc_demo;
+pub mod estop_machine;
 pub mod filling;
+pub mod hall;
+pub mod hoist_basic;
 pub mod kit;
+pub mod live_demo;
 pub mod mcc;
 pub mod plc;
+pub mod process_site;
 pub mod pump;
+pub mod site;
 pub mod template;
+pub mod ventilation;
+pub mod water;
 
 use novo_core::{
     Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,
@@ -313,7 +319,7 @@ pub fn plan_cabinet_with(
     // it needs.
     let mut pair: Option<Vec<HeatOpening>> = None;
     let mut cooled = |project: &novo_core::Project| {
-        routes_clean(project)
+        routes_clean_for(project, cab)
             && match cooling_for(project, cab) {
                 Cooled::Not => true,
                 Cooled::Pair(openings, _) => {
@@ -351,6 +357,7 @@ use novo_core::Opening as HeatOpening;
 const MIN_MARGIN_K: f64 = 2.0;
 
 /// What the heat engine says an example cabinet needs.
+#[derive(Clone)]
 enum Cooled {
     /// Every device keeps the margin in the closed box.
     Not,
@@ -396,7 +403,6 @@ pub fn cooled_scenario(
 }
 
 fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
-    use novo_thermal::sweep::{Control, Pairing, Settings, sweep_with};
     let Ok(bridge) = novo_thermal::bridge::scenario_from_project(
         project,
         cab,
@@ -405,10 +411,169 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
         return Cooled::Not;
     };
     let bare = bridge.scenario;
-    if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
-        return Cooled::Not;
+    // The answer is a pure function of the scenario and costs seconds per cabinet: a fine-grid
+    // solve of the bare box (3 to 4 s on a drive section), and for a hot one a sweep (7 to 12 s).
+    // Sections with the same parts, and every later build of the same example in this process
+    // (the gates build each example several times), reuse it, "no cooling needed" included. The
+    // key leaves out the device ids, which differ from section to section, so CAB2 and CAB3 with
+    // the same parts share one answer.
+    use std::sync::{LazyLock, Mutex};
+    static MEMO: LazyLock<Mutex<std::collections::HashMap<u64, Cooled>>> =
+        LazyLock::new(Default::default);
+    let key = {
+        let mut anonymous = bare.clone();
+        for (i, d) in anonymous.devices.iter_mut().enumerate() {
+            d.id = i as u64;
+        }
+        let text = format!("{anonymous:?}");
+        text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        }) ^ (text.len() as u64).rotate_left(32)
+    };
+    if let Some(hit) = MEMO.lock().ok().and_then(|m| m.get(&key).cloned()) {
+        return match hit {
+            // The pair only adds vents and fans: put them on this cabinet's own scenario, so the
+            // device ids are its own.
+            Cooled::Pair(openings, found) => {
+                let mut own = bare;
+                own.vents = found.vents;
+                own.fans = found.fans;
+                Cooled::Pair(openings, Box::new(own))
+            }
+            other => other,
+        };
     }
-    let Ok(found) = sweep_with(&bare, &Settings::quick(), &Control::default()) else {
+    let result = match disk_cache::read(key) {
+        Some(stored) => stored.into_cooled(&bare),
+        None => {
+            let fresh = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+                Cooled::Not
+            } else {
+                sweep_for(&bare)
+            };
+            disk_cache::write(key, &fresh);
+            fresh
+        }
+    };
+    if let Ok(mut m) = MEMO.lock() {
+        m.insert(key, result.clone());
+    }
+    result
+}
+
+/// The cooling answers on disk, shared by the processes of one test run. Nextest runs every test in
+/// its own process, and every test that builds the examples asked the same few seconds-long
+/// questions again (the answer is a pure function of the scenario, see `cooling_for`). Off unless
+/// `KOPERCAD_EXAMPLE_CACHE` names a folder (CI sets it); an entry is only read by the same
+/// executable (size and modified time in the file name), so a change of the solver can never
+/// serve an old answer. Any trouble with the folder means no cache, never a failure.
+mod disk_cache {
+    use super::Cooled;
+    use novo_core::Opening;
+    use novo_thermal::model::{Fan, Scenario, Vent};
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Serialize, Deserialize)]
+    pub enum Stored {
+        Not,
+        Pair(Vec<Opening>, Vec<Vent>, Vec<Fan>),
+        Impossible,
+    }
+
+    impl Stored {
+        pub fn into_cooled(self, bare: &Scenario) -> Cooled {
+            match self {
+                Stored::Not => Cooled::Not,
+                Stored::Impossible => Cooled::Impossible,
+                Stored::Pair(openings, vents, fans) => {
+                    let mut own = bare.clone();
+                    own.vents = vents;
+                    own.fans = fans;
+                    Cooled::Pair(openings, Box::new(own))
+                }
+            }
+        }
+    }
+
+    fn file(key: u64) -> Option<std::path::PathBuf> {
+        let dir = std::path::PathBuf::from(std::env::var_os("KOPERCAD_EXAMPLE_CACHE")?);
+        let meta = std::fs::metadata(std::env::current_exe().ok()?).ok()?;
+        let stamp = meta
+            .modified()
+            .ok()?
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_nanos();
+        std::fs::create_dir_all(&dir).ok()?;
+        Some(dir.join(format!("cooling-{}-{stamp}-{key:016x}.json", meta.len())))
+    }
+
+    pub fn read(key: u64) -> Option<Stored> {
+        serde_json::from_slice(&std::fs::read(file(key)?).ok()?).ok()
+    }
+
+    pub fn write(key: u64, cooled: &Cooled) {
+        let stored = match cooled {
+            Cooled::Not => Stored::Not,
+            Cooled::Impossible => Stored::Impossible,
+            Cooled::Pair(openings, found) => {
+                Stored::Pair(openings.clone(), found.vents.clone(), found.fans.clone())
+            }
+        };
+        let Some(path) = file(key) else { return };
+        let Ok(bytes) = serde_json::to_vec(&stored) else {
+            return;
+        };
+        // Write beside it and rename, so a process that reads at the same time never sees half a file.
+        let tmp = path.with_extension(format!("tmp{}", std::process::id()));
+        if std::fs::write(&tmp, bytes).is_ok() && std::fs::rename(&tmp, &path).is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use novo_thermal::model::{FanMode, Opening as Hole, Placement};
+
+        /// What is stored comes back bit for bit, so a cached answer is the answer that was computed.
+        #[test]
+        fn a_stored_pair_comes_back_exactly() {
+            let hole = Hole {
+                placement: Placement::Front {
+                    x_mm: 123.456_789_012_345,
+                    y_mm: 0.1 + 0.2,
+                },
+                width_mm: 120.0,
+                height_mm: 1.0 / 3.0,
+            };
+            let stored = Stored::Pair(
+                vec![Opening::default()],
+                vec![Vent {
+                    opening: hole,
+                    free_area_fraction: 0.55,
+                }],
+                vec![Fan {
+                    opening: hole,
+                    mode: FanMode::Exhaust,
+                    free_flow_m3h: 205.5,
+                    max_pressure_pa: 62.0,
+                }],
+            );
+            let text = serde_json::to_string(&stored).unwrap();
+            let back: Stored = serde_json::from_str(&text).unwrap();
+            let (Stored::Pair(_, v, f), Stored::Pair(_, v2, f2)) = (stored, back) else {
+                panic!("a pair")
+            };
+            assert_eq!((v, f), (v2, f2));
+        }
+    }
+}
+
+/// The fan pair that gives every device of `bare` its margin, found by the quick sweep.
+fn sweep_for(bare: &novo_thermal::model::Scenario) -> Cooled {
+    use novo_thermal::sweep::{Control, Pairing, Settings, sweep_with};
+    let Ok(found) = sweep_with(bare, &Settings::quick(), &Control::default()) else {
         return Cooled::Impossible;
     };
     // A fan pair is preferred over two passive grilles: a crane hall is dusty, and a filter fan
@@ -417,11 +582,11 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
     ranked.sort_by_key(|o| o.candidate.pairing == Pairing::VentPair);
     for outcome in ranked {
         // Checked again on the default grid, the one the Heat panel and the gallery test use.
-        if worst_margin(&outcome.candidate.apply(&bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
+        if worst_margin(&outcome.candidate.apply(bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
             let c = &outcome.candidate;
             return Cooled::Pair(
                 vec![heat_opening(&c.inlet, true), heat_opening(&c.outlet, false)],
-                Box::new(c.apply(&bare)),
+                Box::new(c.apply(bare)),
             );
         }
     }
@@ -475,6 +640,7 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         device: Some(device.into()),
         basis: Basis::B10d,
         value: Some(b10d),
+        response_ms: None,
     };
     let mut f = SafetyFunction::new("Motor stop, ordinary stop not e-stop (illustrative values)");
     f.kind = "other".into();
@@ -499,15 +665,46 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 /// True when every wire between placed devices has a duct to run in and no duct is overfull or
 /// crosses a device: what Check reports as a wire without duct.
-pub(crate) fn routes_clean(project: &novo_core::Project) -> bool {
+/// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
+/// cabinet are planned one after the other.
+pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab)
+}
+
+/// How far past its limit a duct may be while an example is sized. The sections of an example are
+/// planned one after the other, and while the later ones are not placed their wires to this one
+/// are routed to its cabinet entry, which crowds the ducts more than the finished line-up does (a
+/// duct at 104 percent while sized came out at 65 percent). The checks still judge the finished
+/// example against the exact limit.
+const DUCT_FILL_SLACK: f64 = 1.05;
+
+fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
     use novo_routing::Problem as P;
     let routed = novo_routing::model::route_project(project);
-    routed.plans.iter().all(|(_, plan)| {
-        plan.problems.iter().all(|p| {
-            !matches!(
-                p,
-                P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-            )
+    // The slack is only for a line-up that is still being planned: with every part placed the
+    // exact limit holds (the entries added afterwards fill the ducts further).
+    let unfinished = routed.plans.iter().any(|(id, _)| {
+        !only(*id) && {
+            let Some(layout) = load(project, *id) else {
+                return true;
+            };
+            let placed: std::collections::BTreeSet<u64> =
+                layout.placements.iter().map(|q| q.id).collect();
+            let off = novo_layout::model::off_plate_devices(project, *id);
+            novo_layout::model::belonging(project, *id)
+                .into_iter()
+                .any(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
+        }
+    });
+    let slack = if unfinished { DUCT_FILL_SLACK } else { 1.0 };
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| only(*id))
+        .all(|(_, plan)| {
+            plan.problems.iter().all(|p| {
+                !matches!(p, P::FreeAir { .. } | P::StubThroughDevice { .. })
+                    && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > slack)
+            })
         })
-    })
 }

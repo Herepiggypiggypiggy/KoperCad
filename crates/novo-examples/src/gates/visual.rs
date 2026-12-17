@@ -173,7 +173,8 @@ mod tests {
             command: None,
             palette: None,
             keyword: "roller door",
-            build: |_: &mut Document| Ok(()),
+            build: std::sync::Arc::new(|_: &mut Document| Ok(())),
+            dir: None,
         }
     }
 

@@ -112,19 +112,30 @@ pub(super) enum Leaving {
     /// Recover a damaged file, already chosen.
     RecoverPath(PathBuf),
     OpenPath(PathBuf),
+    /// The example model of the running lesson (the card's Open finished version).
+    Finished,
     Example,
     EmcExample,
     MccExample,
-    CraneExample,
-    CraneSimExample,
     PlcExample,
     PumpExample,
     DoorExample,
+    HoistBasicExample,
+    LiveDemoExample,
+    EstopMachineExample,
     ConveyorExample,
     FillingExample,
-    CraneTemplate,
+    SiteExample,
+    ProcessSiteExample,
+    VentilationExample,
+    WaterExample,
+    HallExample,
+    /// An example an add-on carries: add-on id, example id.
+    AddonExample(String, String),
     PumpTemplate,
     MccTemplate,
+    /// A template an add-on brings, by its full id (`addon.<id>.template.<id>`).
+    AddonTemplate(String),
     Practice,
     /// Open this lesson's sample project and start the lesson.
     Lesson(String),
@@ -139,6 +150,8 @@ pub struct NovoApp {
     pub(super) project_path: Option<PathBuf>,
     /// Set while a file is being opened: opening never adds pages to it.
     pub(super) opening_file: bool,
+    /// An example being built on a worker thread (see `example::ExampleJob`).
+    pub(super) example_job: Option<super::example::ExampleJob>,
     pub(super) current_page: Option<PageId>,
     /// The hosted engines: command field, keys, cross references,
     /// terminals, problems and export.
@@ -161,6 +174,8 @@ pub struct NovoApp {
     pub(super) window_title: String,
     /// Opened on the first frame, so errors show in the window.
     pub(super) open_on_start: Option<PathBuf>,
+    /// A lesson to start on the first frame (`--lesson <id>`).
+    pub(super) lesson_on_start: Option<String>,
     /// The first frame has run its start-up work.
     pub(super) started: bool,
     /// The theme and density last applied to the egui context.

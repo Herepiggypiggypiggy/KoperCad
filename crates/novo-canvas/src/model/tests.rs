@@ -2030,7 +2030,7 @@ fn double_click_tells_text_component_and_wire_apart() {
 #[test]
 fn label_hits_name_the_owner_and_the_kind_of_text() {
     let mut doc = Document::default();
-    let ((page, sym, wire, free), _) = doc
+    let ((page, x1, sym, wire, free), _) = doc
         .transact("labels", |tx| {
             let page = tx.add_page("1")?;
             let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
@@ -2059,7 +2059,7 @@ fn label_hits_name_the_owner_and_the_kind_of_text() {
                 },
                 None,
             )?;
-            Ok((page, sym, wire, free))
+            Ok((page, x1, sym, wire, free))
         })
         .unwrap();
     let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
@@ -2079,8 +2079,9 @@ fn label_hits_name_the_owner_and_the_kind_of_text() {
         (tag.owner, tag.kind),
         (AnyId::Symbol(sym), LabelKind::TerminalName)
     );
-    // Any later label of a symbol is the canvas's own text.
-    assert_eq!(label(item_id(sym), Some(1)).unwrap().kind, LabelKind::Fixed);
+    let strip = label(item_id(sym), Some(1)).unwrap();
+    assert_eq!(strip.owner, AnyId::Device(x1));
+    assert_eq!(strip.kind, LabelKind::StripTag);
     assert_eq!(
         label(item_id(wire), Some(0)).unwrap().kind,
         LabelKind::WireNumber
@@ -2698,4 +2699,44 @@ fn custom_art_is_used() {
         matches!(coil.primitives[0].shape, Shape::Circle { center, .. } if center == Vec2::new(100.0, 100.0))
     );
     assert!(is_placeholder(&Art, doc.project().symbol(s1).unwrap()));
+}
+
+#[test]
+fn a_contact_table_blocked_below_stays_against_its_device() {
+    // The overload relay case of the motor starter: wires leave the poles under the symbol, so the
+    // table cannot sit below it. It goes beside the symbol's lower left corner, touching it, and
+    // not off to a far side (it read as detached from its contact).
+    let (mut doc, page, k1, _s1, _w) = doc();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let table = SymbolNote {
+        symbol: k1,
+        lines: Vec::new(),
+        warning: false,
+        anchor: NoteAnchor::Below,
+        rows: vec![NoteRow::new(NoteGlyph::NormallyClosed, "95-96", "2.1")],
+        density: NoteDensity::default(),
+        fade: NoteFade::Clear,
+    };
+    ps.set_notes(doc.project(), [table], &PlaceholderArt);
+    let item = |ps: &PageScene| ps.scene().get(item_id(k1)).unwrap().clone();
+    let first = |it: &Item| it.labels.iter().position(|l| l.text == "95").unwrap();
+    let home = item(&ps);
+    let home_box = home.labels[first(&home)..]
+        .iter()
+        .map(Label::bounds)
+        .fold(crate::Aabb::EMPTY, |b, l| b.union(&l));
+    wire_at(&mut doc, page, home_box.center().x);
+    ps.rebuild(doc.project(), &PlaceholderArt);
+    let moved = item(&ps);
+    let moved_box = moved.labels[first(&moved)..]
+        .iter()
+        .map(Label::bounds)
+        .fold(crate::Aabb::EMPTY, |b, l| b.union(&l));
+    assert_ne!(moved_box.min, home_box.min, "the table moved off the wire");
+    // The coil sits at (100, 100), pins at y 95 and 105: the table's right edge is at the symbol's
+    // left side and its top at the symbol's bottom, within a few millimetres.
+    assert!(
+        (moved_box.max.x - 100.0).abs() < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
+        "table at {moved_box:?} is not against the symbol"
+    );
 }

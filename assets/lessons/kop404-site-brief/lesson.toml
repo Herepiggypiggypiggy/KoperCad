@@ -1,0 +1,125 @@
+# KOP-404 lesson 1 of 5. Base: the Site cabinet example (examples/site-plant), a whole small site in
+# seven enclosures. Judgement course: the learner reads the limits off the project and records them.
+# No statement here comes from a standard text (rule W37); the standards step only reads names the
+# program itself lists.
+format = 1
+id = "kop404-site-brief"
+version = 1
+status = "early"
+title = "Read the site and its limits"
+title_nl = "Lees de fabriek en zijn grenzen"
+summary = "Read a whole site's supply, space and standards off the project before drawing anything, and decide what the supply figure means."
+summary_nl = "Lees de voeding, de ruimte en de normen van een hele fabriek af van het project voordat je iets tekent, en bepaal wat het voedingsgetal betekent."
+track = "koper"
+paths = [{ id = "kop-404", order = 10 }]
+order = 10
+level = "advanced"
+minutes = 10
+topics = ["site", "supply", "limits", "single-line", "standards"]
+needs = []
+next = ["kop404-decompose-into-cabinets"]
+project = "@example:site-plant"
+
+[[step]]
+id = "brief"
+title = "Four limits before one line"
+title_nl = "Vier grenzen voor de eerste lijn"
+text = """
+A whole site is designed inside four limits you do not choose: the supply, the space, the money and the standards. The Site cabinet example stands for a finished site of 36 motors in seven cabinets. In this course you judge its split, not draw it.
+"""
+text_nl = """
+Een hele fabriek wordt ontworpen binnen vier grenzen die je niet kiest: de voeding, de ruimte, het geld en de normen. Het voorbeeld Site cabinet is een afgeronde fabriek van 36 motoren in zeven kasten. In deze cursus beoordeel je de indeling, je tekent haar niet.
+"""
+
+[[step]]
+id = "navigator"
+title = "Open a page of one cabinet"
+title_nl = "Open een pagina van één kast"
+text = """
+The Pages list groups the site by location: +CAB1 takes the incoming supply and +CAB2 to +CAB7 each take one process area. Open the page Raw water pumps 1 under +CAB2.
+"""
+text_nl = """
+De paginalijst groepeert de fabriek per locatie: +CAB1 neemt de binnenkomende voeding en +CAB2 tot +CAB7 nemen elk een procesdeel. Open de pagina Raw water pumps 1 onder +CAB2.
+"""
+how = [
+  "Open the Pages list with {ui:outline.toggle} if it is not open yet.",
+  "Click the page Raw water pumps 1 under +CAB2.",
+]
+how_nl = [
+  "Open de paginalijst met {ui:outline.toggle} als hij nog niet open is.",
+  "Klik op de pagina Raw water pumps 1 onder +CAB2.",
+]
+point = { ui = "outline.pages" }
+expect = { page = "Raw water pumps 1" }
+solve = [ { page = "Raw water pumps 1" } ]
+
+[[step]]
+id = "single-line"
+title = "Open the single-line diagram"
+title_nl = "Open het enkelpolig schema"
+text = """
+The single-line diagram draws the whole site from the supply down to the motors. The top box is the supply: read the line that starts with Ib, the current the site would draw.
+"""
+text_nl = """
+Het enkelpolig schema tekent de hele fabriek van de voeding tot de motoren. Het bovenste vak is de voeding: lees de regel die met Ib begint, de stroom die de fabriek zou trekken.
+"""
+how = [
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
+]
+point = { ui = "cmd.report.singleline" }
+expect = { command = "report.singleline" }
+solve = [ { command = "report.singleline" } ]
+
+[[step]]
+id = "supply-figure"
+title = "550 A from a 250 A switch?"
+title_nl = "550 A uit een schakelaar van 250 A?"
+text = """
+The top box shows Ib 550.2 A, and the main switch -Q0 is a 250 A switch. The note under the diagram says that figure sums every load below it with no diversity. What does that tell you?
+"""
+text_nl = """
+Het bovenste vak toont Ib 550.2 A en de hoofdschakelaar -Q0 is een schakelaar van 250 A. De noot onder het schema zegt dat dit getal alle belastingen eronder optelt zonder gelijktijdigheid. Wat zegt dat?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The design is wrong: the switch is too small", "Nothing is settled yet: the sum assumes every motor runs at once, and how many really do is a decision", "The cables are the limit, not the switch"]
+options_nl = ["Het ontwerp is fout: de schakelaar is te klein", "Er is nog niets beslist: de som neemt aan dat elke motor tegelijk draait, en hoeveel er echt draaien is een besluit", "De kabels zijn de grens, niet de schakelaar"]
+answer = 1
+why = "The sum adds the nameplate current of all 36 motors and the 24 V supply as if they ran together. Whether 250 A is enough depends on how many run at the same time. That is your decision to state and defend, and lesson 3 sets it."
+why_nl = "De som telt de plaatstroom van alle 36 motoren en de 24 V-voeding op alsof ze samen draaien. Of 250 A genoeg is hangt af van hoeveel er tegelijk draaien. Dat besluit moet jij vastleggen en verdedigen, en les 3 doet dat."
+
+[[step]]
+id = "standards"
+title = "Name the standards set"
+title_nl = "Noem de normenset"
+text = """
+The fourth limit is the standards set the site is checked against. Open the Standards window and read which sets it offers. Choosing one is part of the brief, because it decides which rules the checks apply.
+"""
+text_nl = """
+De vierde grens is de normenset waartegen de fabriek wordt gecontroleerd. Open het venster Standards en lees welke sets het aanbiedt. Er één kiezen hoort bij het ontwerpvoorstel, want het bepaalt welke regels de controles toepassen.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.standards}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.standards}.",
+]
+point = { ui = "cmd.check.standards" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "done"
+title = "The brief, in four lines"
+title_nl = "De opdracht in vier regels"
+text = """
+You can now state the site's limits: a main switch of 250 A on 400 V, seven cabinets of one size, a cost you must keep down, and a chosen standards set. Next: decide how the site splits into cabinets.
+"""
+text_nl = """
+Je kunt nu de grenzen van de fabriek noemen: een hoofdschakelaar van 250 A op 400 V, zeven kasten van één maat, kosten die je laag moet houden en een gekozen normenset. Hierna: bepaal hoe de fabriek in kasten wordt verdeeld.
+"""

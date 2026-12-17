@@ -101,6 +101,11 @@ fn press(at: egui::Pos2, pressed: bool) -> egui::Event {
 /// Holds the button 400 frames; `drift` moves the pointer that many points down at frame 100.
 fn hold_survives(size: egui::Vec2, drift: f32) {
     let mut rig = Rig::new(size);
+    rig.find("Hold to press").expect("a Hold to press button");
+    // The card sits at the right edge: let its width settle before taking the button's place.
+    for _ in 0..10 {
+        rig.frame(Vec::new());
+    }
     let at = rig.find("Hold to press").expect("a Hold to press button");
     rig.frame(vec![egui::Event::PointerMoved(at)]);
     rig.frame(vec![press(at, true)]);
@@ -160,4 +165,29 @@ fn the_button_does_not_move_while_it_is_held() {
         at.y,
         now.y
     );
+}
+
+#[test]
+fn the_drive_run_window_opens_beside_the_live_card() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let mut rig = Rig::new(size);
+        for _ in 0..30 {
+            rig.frame(Vec::new());
+        }
+        let rect = |name: &str| {
+            rig.d
+                .ctx
+                .memory(|m| m.area_rect(crate::app::panel::id(name)))
+        };
+        let live = rect("live_card").expect("the live card is shown");
+        let run = rig
+            .d
+            .ctx
+            .memory(|m| m.area_rect(egui::Id::new(Some("Drive run"))))
+            .expect("the drive run window is shown");
+        assert!(
+            !live.intersects(run),
+            "{run:?} over the card {live:?} at {size:?}"
+        );
+    }
 }

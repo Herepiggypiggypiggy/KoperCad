@@ -209,8 +209,18 @@ pub(crate) fn paint_symbol(
         )
     };
     let width = (0.3 * scale).clamp(1.0, 2.2);
-    let stroke = Stroke::new(width, color);
-    for piece in pieces(symbol) {
+    let ink = color;
+    for (index, piece) in pieces(symbol).into_iter().enumerate() {
+        // The tinted runs of a symbol (the levels of a terminal stack) keep their colour.
+        let color = symbol
+            .tints
+            .iter()
+            .find(|t| (t.from..t.to).contains(&index))
+            .map_or(ink, |t| {
+                // ui-lint: allow colour-literal
+                Color32::from_rgb(t.color[0], t.color[1], t.color[2])
+            });
+        let stroke = Stroke::new(width, color);
         match piece {
             Piece::Line { a, b, dashed } => {
                 if dashed {
@@ -272,7 +282,12 @@ pub(crate) fn paint_symbol(
         for c in &symbol.connections {
             let at = map(pt(c.at));
             painter.circle_filled(at, (0.5 * scale).clamp(1.5, 3.0), p.accent);
-            if labels {
+            // A symbol that prints the pin name itself (a terminal block) needs no second one.
+            let printed = symbol
+                .graphics
+                .iter()
+                .any(|g| matches!(g, novo_symbols::Graphic::Text { text, .. } if *text == c.id));
+            if labels && !printed {
                 let d = c.dir.vector();
                 let off = Vec2::new(d[0] as f32, d[1] as f32) * 7.0;
                 painter.text(
@@ -480,9 +495,25 @@ pub(crate) fn rows_for(
             let Some(library) = sources.library else {
                 return Vec::new();
             };
-            if query.trim().is_empty() {
-                let mut symbols: Vec<&Symbol> =
-                    library.iter().filter(|s| &s.category == folder).collect();
+            // The Terminals folder starts with the configurator and the
+            // project's saved blocks.
+            let mut blocks: Vec<Row> = if folder == "terminals"
+                && let Some(project) = sources.project
+            {
+                novo_workflow::palette::terminal_block_rows(
+                    query,
+                    project,
+                    !sources.context.has_page,
+                )
+            } else {
+                Vec::new()
+            };
+            let symbols: Vec<Row> = if query.trim().is_empty() {
+                let mut symbols: Vec<&Symbol> = library
+                    .iter()
+                    .filter(|s| &s.category == folder)
+                    .filter(|s| !novo_workflow::palette::is_saved_block_symbol(&s.id))
+                    .collect();
                 symbols.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
                 symbols
                     .into_iter()
@@ -493,9 +524,12 @@ pub(crate) fn rows_for(
                     .search(library, query)
                     .into_iter()
                     .filter(|hit| &hit.symbol.category == folder)
+                    .filter(|hit| !novo_workflow::palette::is_saved_block_symbol(&hit.symbol.id))
                     .map(|hit| symbol_row(hit.symbol, disabled))
                     .collect()
-            }
+            };
+            blocks.extend(symbols);
+            blocks
         }
     }
 }
@@ -801,6 +835,11 @@ fn grid_scale(ui: &egui::Ui, rows: &[Row], symbols: &[Option<&Symbol>]) -> f32 {
 pub(crate) fn row_symbol<'l>(row: &Row, library: Option<&'l Library>) -> Option<&'l Symbol> {
     match &row.target {
         Target::Symbol(id) | Target::Child { symbol: id, .. } => library.and_then(|l| l.get(id)),
+        // A saved terminal block shows the symbol it is drawn as.
+        Target::Block(block) => library.and_then(|l| {
+            l.iter()
+                .find(|s| novo_terminals::configurator::def_of_symbol_id(&s.id) == Some(*block))
+        }),
         _ => None,
     }
 }
@@ -1068,7 +1107,7 @@ pub(crate) fn kind_glyph(row: &Row) -> Glyph {
             Kind::Wire => i::ARROW_UP_RIGHT,
             Kind::Symbol => i::DOT_OUTLINE,
             Kind::Lesson => i::GRADUATION_CAP,
-            Kind::Macro => i::STACK,
+            Kind::Macro | Kind::Block => i::STACK,
             Kind::Command => i::DOT_OUTLINE,
         }),
     }

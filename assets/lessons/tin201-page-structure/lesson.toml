@@ -1,0 +1,122 @@
+format = 1
+id = "tin201-page-structure"
+version = 1
+status = "ready"
+title = "Page structure: one job per page, in reading order"
+title_nl = "Paginastructuur: één taak per pagina, in leesvolgorde"
+summary = "Read how the starter splits power and control over two pages, add and name a page, put it in order and let the contents page follow."
+summary_nl = "Lees hoe de starter vermogen en sturing over twee pagina's verdeelt, voeg een pagina toe en geef hem een naam, zet hem op volgorde en laat de inhoudspagina meegaan."
+track = "circuits"
+paths = [{ id = "tin-201", order = 20 }]
+order = 620
+level = "intermediate"
+minutes = 7
+topics = ["tin", "elegant-design", "pages", "contents"]
+needs = ["tin201-clean-schematic"]
+next = ["tin201-naming-and-tags"]
+project = "@example"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "One job per page"
+title_nl = "Eén taak per pagina"
+text = """
+The starter keeps the power side on **Main circuit** and the decision side on **Control circuit**. A reader who wants to know why the motor runs goes to one page, not two. That split is the whole idea of page structure.
+"""
+text_nl = """
+De starter houdt de vermogenskant op **Main circuit** en de beslissende kant op **Control circuit**. Een lezer die wil weten waarom de motor draait gaat naar één pagina, niet naar twee. Die splitsing is de kern van paginastructuur.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+
+[[step]]
+id = "outline"
+title = "Find the Control circuit page in the list"
+title_nl = "Zoek de pagina Control circuit in de lijst"
+text = "The page list is the table of contents of your drawing set. Every page sits under its group and its place, here =A1 and +CAB. Go to the second page through the list."
+text_nl = "De paginalijst is de inhoudsopgave van je tekeningenset. Elke pagina staat onder zijn groep en zijn plaats, hier =A1 en +CAB. Ga via de lijst naar de tweede pagina."
+how = [
+  "If the {ui:outline.pages} is closed, open it with {ui:outline.toggle}.",
+  "Click the page named Control circuit in the list.",
+]
+how_nl = [
+  "Is de {ui:outline.pages} dicht, open hem dan met {ui:outline.toggle}.",
+  "Klik in de lijst op de pagina Control circuit.",
+]
+point = { ui = "outline.pages" }
+expect = { page = "Control circuit" }
+solve = [ { page = "Control circuit" } ]
+
+[[step]]
+id = "new-page"
+title = "Add a page for a new job"
+title_nl = "Voeg een pagina toe voor een nieuwe taak"
+text = "A new function, such as a signal lamp, gets a page of its own. Do not squeeze it into a page that already has a job."
+text_nl = "Een nieuwe functie, zoals een signaallamp, krijgt een eigen pagina. Prop hem niet in een pagina die al een taak heeft."
+how = [
+  "Open the command field, type page and choose {ui:cmd.page.new}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ page en kies {ui:cmd.page.new}.",
+]
+point = { ui = "cmd.page.new" }
+expect = { command = "page.new" }
+solve = [ { command = "page.new" } ]
+
+[[step]]
+id = "rename"
+title = "Name the page for its job"
+title_nl = "Geef de pagina een naam naar zijn taak"
+text = "A title says what the page does, not where it came from: Signal lamps, not Page 3. The title is what the contents page and the page list show."
+text_nl = "Een titel zegt wat de pagina doet, niet waar hij vandaan komt: Signaallampen, niet Pagina 3. De titel is wat de inhoudspagina en de paginalijst tonen."
+how = [
+  "Open the command field, type rename and choose {ui:cmd.page.rename}.",
+  "Type **Signal lamps** and press Enter.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ rename en kies {ui:cmd.page.rename}.",
+  "Typ **Signal lamps** en druk op Enter.",
+]
+point = { ui = "cmd.page.rename" }
+expect = { page = "Signal lamps" }
+solve = [ { command = "page.rename" }, { command = "page.rename" }, { type_text = "Signal lamps" }, { key = "Enter" } ]
+
+[[step]]
+id = "order"
+title = "Put the page in reading order"
+title_nl = "Zet de pagina op leesvolgorde"
+text = "Pages read in the order of the list. Power first, control next, extras last. Move the new page up one place to see that the list, not the page number you typed, decides."
+text_nl = "Pagina's lezen in de volgorde van de lijst. Eerst vermogen, dan sturing, extra's laatst. Verplaats de nieuwe pagina één plaats omhoog en zie dat de lijst beslist, niet het paginanummer dat je typte."
+how = [
+  "Open the command field, type move and choose {ui:cmd.page.move_up}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ move en kies {ui:cmd.page.move_up}.",
+]
+point = { ui = "cmd.page.move_up" }
+expect = { command = "page.move_up" }
+solve = [ { command = "page.move_up" } ]
+
+[[step]]
+id = "contents"
+title = "Let the contents page follow"
+title_nl = "Laat de inhoudspagina meegaan"
+text = "You never type a contents page. The program writes it from the page list, so the order and titles you just set are the ones it prints."
+text_nl = "Je typt nooit een inhoudspagina. Het programma schrijft hem uit de paginalijst, dus de volgorde en titels die je net koos zijn de gedrukte."
+how = [
+  "Open the command field, type contents and choose {ui:cmd.report.toc}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ contents en kies {ui:cmd.report.toc}.",
+]
+point = { ui = "cmd.report.toc" }
+expect = { command = "report.toc" }
+solve = [ { command = "report.toc" } ]
+
+[[step]]
+id = "done"
+title = "A set that reads like a book"
+title_nl = "Een set die leest als een boek"
+text = "One job per page, a title that says the job, the order of the list, a contents page you never type. Use {key:edit.undo} to take back the practice page if you do not want it."
+text_nl = "Eén taak per pagina, een titel die de taak zegt, de volgorde van de lijst, een inhoudspagina die je nooit typt. Gebruik {key:edit.undo} om de oefenpagina terug te nemen als je hem niet wilt."

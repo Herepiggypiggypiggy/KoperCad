@@ -188,6 +188,15 @@ pub fn place(
                         t.order = order;
                     }
                 })?;
+                // A block drawn from a saved definition carries it, with the
+                // positions of its level, in this same step.
+                if let Some(def) = novo_terminals::configurator::def_of_symbol_id(&symbol.id)
+                    .filter(|d| tx.project().block_def(*d).is_some())
+                    && let Some(d) = tx.project().block_def(def)
+                {
+                    let positions = novo_terminals::configurator::positions_of_level(&d, level);
+                    tx.set_terminal_block(t, Some(def), positions)?;
+                }
                 terminals.push(t);
             }
             renumber_after = first.then_some(strip);

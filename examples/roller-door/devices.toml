@@ -10,20 +10,28 @@ generic = true
 reason = "illustrative planning article, no maker part chosen"
 
 [[article]]
-id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
-size = [36.0, 90.0, 70.0]
-loss_w = 3.0
-props = { "rated_current_a" = 6.0, "poles" = 2.0 }
-generic = true
-reason = "illustrative planning article, no maker part chosen"
-
-[[article]]
 id = "PSU-24V-5A"
 description = "Power supply 24 V DC, 5 A, 230 V AC input, DIN rail"
 size = [45.0, 125.0, 120.0]
 loss_w = 12.0
 props = { "rated_current_a" = 5.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "LAMP-22MM-GN-24V"
+description = "Pilot light 22 mm, green, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+props = { "rated_current_a" = 6.0, "poles" = 2.0 }
 generic = true
 reason = "illustrative planning article, no maker part chosen"
 
@@ -37,43 +45,10 @@ generic = true
 reason = "illustrative planning article, no maker part chosen"
 
 [[article]]
-id = "CONT-3P-9A-24VDC"
-description = "Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC"
-size = [45.0, 85.0, 93.0]
-loss_w = 2.5
-props = { "ac3_current_a" = 9.0, "rated_power_kw" = 4.0, "poles" = 3.0 }
-generic = true
-reason = "illustrative planning article, no maker part chosen"
-
-[[article]]
 id = "RELAY-1CO-24VDC"
 description = "Interface relay 1 changeover, 24 V DC coil"
 size = [15.0, 78.0, 70.0]
 loss_w = 0.5
-generic = true
-reason = "illustrative planning article, no maker part chosen"
-
-[[article]]
-id = "PB-22MM-GN-1NO"
-description = "Push button 22 mm, green, 1 NO"
-size = [40.0, 60.0, 60.0]
-loss_w = 0.0
-generic = true
-reason = "illustrative planning article, no maker part chosen"
-
-[[article]]
-id = "PB-22MM-RD-1NC"
-description = "Push button 22 mm, red, 1 NC"
-size = [40.0, 60.0, 60.0]
-loss_w = 0.0
-generic = true
-reason = "illustrative planning article, no maker part chosen"
-
-[[article]]
-id = "LAMP-22MM-GN-24V"
-description = "Pilot light 22 mm, green, LED, 24 V"
-size = [30.0, 30.0, 40.0]
-loss_w = 0.1
 generic = true
 reason = "illustrative planning article, no maker part chosen"
 
@@ -131,12 +106,12 @@ description = "Door motor protection"
 
 [[device]]
 tag = "=DOR+CAB-K1"
-article = "CONT-3P-9A-24VDC"
+catalog = ["Siemens", "3RT2016-1BB41"]
 description = "Door up contactor"
 
 [[device]]
 tag = "=DOR+CAB-K2"
-article = "CONT-3P-9A-24VDC"
+catalog = ["Siemens", "3RT2016-1BB41"]
 description = "Door down contactor"
 
 [[device]]
@@ -146,17 +121,17 @@ description = "Safety edge relay"
 
 [[device]]
 tag = "=DOR+CAB-S1"
-article = "PB-22MM-GN-1NO"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 description = "Door up"
 
 [[device]]
 tag = "=DOR+CAB-S2"
-article = "PB-22MM-GN-1NO"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 description = "Door down"
 
 [[device]]
 tag = "=DOR+CAB-S3"
-article = "PB-22MM-RD-1NC"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 description = "Door stop"
 
 [[device]]

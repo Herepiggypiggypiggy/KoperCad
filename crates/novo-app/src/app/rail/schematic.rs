@@ -393,6 +393,7 @@ impl NovoApp {
                     view.editor.leave_tool();
                 }
             }
+            "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => self.wb.field.open(Mode::Place, None),
             "tool.connect" => {
                 if let Some(view) = self.canvas.schematic() {

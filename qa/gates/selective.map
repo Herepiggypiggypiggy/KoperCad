@@ -33,10 +33,10 @@ assets/branding/*              @chrome Start Display
 # ---- nothing to run ----
 docs/*                         none
 handoff/*                      none
+addons/*                       none
 plans/*                        none
 *.md                           none
 LICENSE*                       none
-qa/scenarios/INDEX.md          none
 qa/scenarios/numbers-alias.txt none
 crates/*/tests/*               none
 crates/*/src/*_tests.rs        none
@@ -46,6 +46,7 @@ crates/*/src/*/tests/*         none
 crates/novo-app/src/app/gate1_tests/*  none
 crates/novo-py/*               none
 crates/novo-tests/*            none
+crates/novo-site/*             none
 
 # ---- everything can notice these ----
 Cargo.toml                     full
@@ -133,6 +134,7 @@ crates/novo-controller/*       @sim
 crates/novo-addons/*           Add-ons Live
 crates/novo-ai/*               Assistant
 crates/novo-examples/*         Examples Start Journeys Fixtures
+examples/*                       Examples Start Journeys Fixtures
 
 # ---- novo-app: chrome, then each feature folder ----
 crates/novo-app/src/app/rail/cabinet.rs   @chrome @cabinet
@@ -180,6 +182,7 @@ crates/novo-app/src/app/manual.rs         Help
 crates/novo-app/src/app/example/*         Examples Start Journeys
 crates/novo-app/src/app/template/*        Examples Start Journeys
 crates/novo-app/src/app/learn/*           Learn Learning
+crates/novo-app/src/app/design_review/*  Learn Learning
 crates/novo-app/src/app/lesson/*          Learn Learning
 crates/novo-app/src/app/assistant/*       Assistant
 crates/novo-app/src/app/autopilot/*       Reports Check Journeys
@@ -241,6 +244,7 @@ crates/novo-app/src/app/winch_scenarios.rs  @sim
 crates/novo-app/src/app/controller/*      @sim
 crates/novo-app/src/app/cogs/*            @sim Schematic
 crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
+crates/novo-app/src/app/terminal_configurator/*  Terminals Schematic Palette
 crates/novo-app/src/app/input_devices.rs  @sim Options
 crates/novo-app/src/app/input_gilrs.rs    @sim Options
 crates/novo-app/src/app/addons/*          Add-ons Live

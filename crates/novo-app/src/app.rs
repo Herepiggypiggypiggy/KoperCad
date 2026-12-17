@@ -36,6 +36,7 @@ use crate::canvas::{CanvasView, OpenPage};
 use crate::settings::Settings;
 use crate::{APP_NAME, PROJECT_EXTENSION, PROJECT_EXTENSIONS};
 pub(crate) use input_devices::control_fake as control_pad;
+pub(crate) use learn::build_registry as lesson_registry;
 use novo_theme::widgets::primary_button;
 pub(crate) use revisions::index_rule;
 use state::{
@@ -88,7 +89,7 @@ impl eframe::App for NovoApp {
         motion::publish_reduce(ui.ctx(), self.settings.reduce_motion);
         self.show(ui);
         if crate::control::scene_wanted() {
-            crate::control::publish_scene(self.scene_json());
+            crate::control::publish_scene(self.scene_json(&ctx));
         }
     }
 

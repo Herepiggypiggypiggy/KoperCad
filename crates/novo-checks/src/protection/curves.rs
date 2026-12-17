@@ -809,7 +809,11 @@ impl TripCurve {
                 } else {
                     st + opening_s
                 };
-                t = t.min(st);
+                // Above the short-time pickup the delay governs: the
+                // long-time law is cut off there (taking the faster of the
+                // two would make a delayed unit trip in milliseconds at high
+                // currents and hide time selectivity).
+                t = st;
             }
             if let Some(i) = ii
                 && m >= i * pick
@@ -1129,6 +1133,24 @@ mod tests {
         assert_eq!(c.clears(20_000.0, 0.05), Clears::Yes);
         // Below pickup nothing for two hours.
         assert_eq!(c.trip_time_range(1040.0), None);
+    }
+
+    #[test]
+    fn short_time_delay_holds_at_high_currents_with_a_fast_long_time_setting() {
+        // tr of 1 s: the long-time law alone would give 0.8 * 1 * (6/200)^2
+        // = 0.7 ms at 200 Ir, far under the 0.3 s delay the unit waits.
+        let c = TripCurve::lsi(Lsi {
+            ir_a: 100.0,
+            tr_s: 1.0,
+            isd: Some(8.0),
+            tsd_s: 0.3,
+            i2t_ramp: false,
+            ii: None,
+            opening_s: 0.02,
+        })
+        .unwrap();
+        let (lo, hi) = c.trip_time_range(20_000.0).unwrap();
+        assert!(close(lo, 0.3) && close(hi, 0.32), "{lo} {hi}");
     }
 
     #[test]

@@ -57,7 +57,7 @@ impl EditFlags {
 /// the plate and in 3D, not on the schematic symbols of the device.
 fn is_physical(source: &Source) -> bool {
     use novo_checks::ProblemKind as K;
-    const PHYSICAL: [K; 21] = [
+    const PHYSICAL: [K; 22] = [
         K::DeviceCollision,
         K::DeviceOffRail,
         K::DeviceOutsidePlate,
@@ -69,6 +69,7 @@ fn is_physical(source: &Source) -> bool {
         K::FieldDeviceInCabinet,
         K::CableEntry,
         K::OverfullDuct,
+        K::SectionBusbar,
         K::PlateTooBig,
         K::MachiningData,
         K::RailOverflow,

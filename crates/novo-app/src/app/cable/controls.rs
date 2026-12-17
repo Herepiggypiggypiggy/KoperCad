@@ -207,19 +207,26 @@ pub(in crate::app) fn cable_controls(
         .filter(|(_, c)| c.shield)
         .map(|(i, _)| i)
         .collect();
-    ui.horizontal(|ui| {
+    let shield_row_ui = ui.horizontal(|ui| {
         ui.label("Shield");
         if shields.is_empty() {
             ui.weak("none");
         }
-        if ui
+        let add = ui
             .small_button("Add shield")
-            .on_hover_text("Adds a shield core (SH); connect it to PE or a shield terminal")
-            .clicked()
-        {
+            .on_hover_text("Adds a shield core (SH); connect it to PE or a shield terminal");
+        crate::app::cabinet::bar::note_ctx(ui.ctx(), "cable.add_shield", "Add shield button", &add);
+        if add.clicked() {
             actions.push(CableAction::AddShield);
         }
     });
+    crate::app::cabinet::bar::note_rect_in(
+        ui,
+        "cable.shields",
+        "Shield list",
+        shield_row_ui.response.rect,
+        false,
+    );
     for core in shields {
         shield_row(ui, project, record, core, actions);
     }

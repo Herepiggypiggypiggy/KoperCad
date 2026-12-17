@@ -32,8 +32,6 @@ check_layout
 click 234 351
 wait 10
 # Hot spots off and the panel folded: the ring on every device end is free to see.
-click_text "Hot spots" #1
-wait 10
 click 1034 253
 wait 10
 shot plate-shields-rings

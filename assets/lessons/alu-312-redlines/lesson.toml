@@ -1,0 +1,151 @@
+# ALU-312 lesson 4: as-built redlines. Anchors added by this PR: commissioning.redline_change (the New number /
+# New tag / New designation chip), commissioning.redline_text (the box), commissioning.redline_add (Add redline).
+# Apply to drawing is one undo step; the lesson ticks on the click, the drawing change is the app's own test.
+format = 1
+id = "alu-312-redlines"
+version = 1
+status = "ready"
+title = "Mark what differs on the machine"
+title_nl = "Leg vast wat op de machine afwijkt"
+summary = "Note a wire number that differs on the machine as a redline, then apply it to the drawing in one undo step, with a revision if you want one."
+summary_nl = "Noteer een draadnummer dat op de machine afwijkt als redline en pas het daarna in één ongedaan-maakstap toe op de tekening, desgewenst met een revisie."
+track = "cabinet"
+paths = [{ id = "alu-312", order = 40 }]
+order = 303
+level = "advanced"
+minutes = 21
+topics = ["commissioning", "redlines", "as built", "alu-312"]
+needs = ["alu-312-walk"]
+next = ["alu-312-field"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "The machine is never exactly the drawing"
+title_nl = "De machine is nooit precies de tekening"
+text = """
+A wire carries another number than drawn, a tag sits on the wrong device. On paper you would mark it in red pencil. At the cabinet the drawing is read only, so a redline records the difference now and the change is made in the drawing afterwards.
+"""
+text_nl = """
+Een draad draagt een ander nummer dan getekend, een tag zit op het verkeerde component. Op papier teken je het in rood potlood aan. Bij de kast is de tekening alleen-lezen, dus een redline legt het verschil nu vast en de wijziging wordt daarna in de tekening gemaakt.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "open"
+title = "Open Commissioning"
+title_nl = "Open Inbedrijfstelling"
+text = """
+Redlines are the third tab of the tick list.
+"""
+text_nl = """
+Redlines zijn het derde tabblad van de afvinklijst.
+"""
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}."]
+point = { ui = "switcher.commissioning" }
+expect = { command = "view.commissioning" }
+solve = [ { command = "view.commissioning" } ]
+
+[[step]]
+id = "pick"
+title = "Pick the wire that differs"
+title_nl = "Kies de draad die afwijkt"
+text = """
+A redline belongs to one wire, terminal or device, picked on the Checks tab. Next open picks the first open wire for you; click another row of the list to change it.
+"""
+text_nl = """
+Een redline hoort bij één draad, klem of component, gekozen op het tabblad Checks. Next open kiest de eerste open draad voor je; klik op een andere rij van de lijst om dat te wijzigen.
+"""
+how = ["Click {ui:commissioning.next_open}."]
+how_nl = ["Klik op {ui:commissioning.next_open}."]
+point = { ui = "commissioning.next_open" }
+expect = { clicked = "commissioning.next_open" }
+solve = [ { ui_click = "commissioning.next_open" } ]
+
+[[step]]
+id = "tab"
+title = "Open the Redlines tab"
+title_nl = "Open het tabblad Redlines"
+text = """
+The tab names the picked object and offers what you can note about it: a plain note, or for a wire a new number, for a device a new tag, for a terminal a new designation.
+"""
+text_nl = """
+Het tabblad noemt het gekozen object en biedt aan wat je erover kunt noteren: een gewone notitie, of bij een draad een nieuw nummer, bij een component een nieuwe tag, bij een klem een nieuwe aanduiding.
+"""
+how = ["Click {ui:commissioning.redlines} in the tab row."]
+how_nl = ["Klik op {ui:commissioning.redlines} in de tabbladenrij."]
+point = { ui = "commissioning.redlines" }
+expect = { clicked = "commissioning.redlines" }
+solve = [ { ui_click = "commissioning.redlines" } ]
+
+[[step]]
+id = "kind"
+title = "Choose New number"
+title_nl = "Kies New number"
+text = """
+A note only records a remark. A new number is a change the drawing can take over, so choose it for this wire.
+"""
+text_nl = """
+Een notitie legt alleen een opmerking vast. Een nieuw nummer is een wijziging die de tekening kan overnemen, dus kies dat voor deze draad.
+"""
+how = ["Click {ui:commissioning.redline_change}."]
+how_nl = ["Klik op {ui:commissioning.redline_change}."]
+point = { ui = "commissioning.redline_change" }
+expect = { clicked = "commissioning.redline_change" }
+solve = [ { ui_click = "commissioning.redline_change" } ]
+
+[[step]]
+id = "add"
+title = "Add the redline"
+title_nl = "Voeg de redline toe"
+text = """
+Type the number the wire has on the machine and press Add redline. It stays Open and appears in the list below with a yellow triangle: the machine differs from the drawing.
+"""
+text_nl = """
+Typ het nummer dat de draad op de machine heeft en druk op Add redline. Het blijft Open en verschijnt in de lijst eronder met een gele driehoek: de machine wijkt af van de tekening.
+"""
+how = ["Click {ui:commissioning.redline_text} and type a number.", "Click {ui:commissioning.redline_add}."]
+how_nl = ["Klik op {ui:commissioning.redline_text} en typ een nummer.", "Klik op {ui:commissioning.redline_add}."]
+point = { ui = "commissioning.redline_add" }
+expect = { clicked = "commissioning.redline_add" }
+solve = [ { ui_click = "commissioning.redline_text" }, { type_text = "9001" }, { ui_click = "commissioning.redline_add" } ]
+
+[[step]]
+id = "list"
+title = "The list of redlines"
+title_nl = "De lijst met redlines"
+text = """
+Each row says what it is about and what it should become. Click a row to jump to the object in the drawing. Reject drops a redline that was a mistake, and Reopen brings back one you rejected or one that an undo took out of the drawing.
+"""
+text_nl = """
+Elke rij zegt waar het over gaat en wat het moet worden. Klik op een rij om naar het object in de tekening te springen. Reject laat een redline vallen die een vergissing was en Reopen haalt er een terug die je afwees of die een ongedaanmaking uit de tekening haalde.
+"""
+point = { ui = "commissioning.redlines" }
+
+[[step]]
+id = "apply"
+title = "Apply it to the drawing"
+title_nl = "Pas het toe op de tekening"
+text = """
+At the desk, Apply to drawing makes every open change in one undo step. One that cannot be made, for example a tag that does not parse, is named in a message and stays Open. Apply and issue revision does the same and then opens the revision dialog with a line per change.
+"""
+text_nl = """
+Aan het bureau maakt Apply to drawing elke open wijziging in één ongedaan-maakstap. Een wijziging die niet kan, bijvoorbeeld een tag die niet te lezen is, wordt in een melding genoemd en blijft Open. Apply and issue revision doet hetzelfde en opent daarna het revisiedialoog met een regel per wijziging.
+"""
+how = ["Click {ui:commissioning.redline_apply}."]
+how_nl = ["Klik op {ui:commissioning.redline_apply}."]
+point = { ui = "commissioning.redline_apply" }
+expect = { clicked = "commissioning.redline_apply" }
+solve = [ { ui_click = "commissioning.redline_apply" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can note a difference at the machine without touching the drawing, choose between a remark and a change the drawing can take over, and apply the changes at the desk in one undo step, with a revision when the customer needs one. Next: carry the results between the cabinet and the desk.
+"""
+text_nl = """
+Je kunt een verschil bij de machine noteren zonder de tekening aan te raken, kiezen tussen een opmerking en een wijziging die de tekening kan overnemen, en de wijzigingen aan het bureau in één ongedaan-maakstap toepassen, met een revisie als de klant die wil. Hierna: draag de resultaten tussen kast en bureau.
+"""

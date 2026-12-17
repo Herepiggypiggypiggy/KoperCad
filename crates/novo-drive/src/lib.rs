@@ -23,6 +23,7 @@ pub mod mechanics;
 pub mod motor;
 pub mod rope;
 pub mod sequencer;
+pub mod sizing;
 pub mod supply;
 
 pub use error::InputError;

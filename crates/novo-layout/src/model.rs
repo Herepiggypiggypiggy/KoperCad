@@ -757,6 +757,46 @@ pub fn move_to_new_cabinet(
     Ok(Some((new_id, tag, moved)))
 }
 
+/// Writes the surface of `device`'s placement in `structure`; the plate clears the property.
+/// Errors name what is missing.
+pub fn set_surface(
+    tx: &mut Tx<'_>,
+    structure: StructureId,
+    device: u64,
+    surface: &str,
+) -> Result<()> {
+    let id = tx
+        .project()
+        .all::<CabinetPlacement>()
+        .find(|p| p.structure == structure && p.device == DeviceId::from(device))
+        .map(|p| p.id)
+        .ok_or_else(|| novo_core::ModelError::Format("that device is not placed".into()))?;
+    let value = (surface != MAIN_PLATE).then(|| Value::Text(surface.to_owned()));
+    tx.set_property(
+        novo_core::AnyId::CabinetPlacement(id),
+        SURFACE_PROPERTY,
+        value,
+    )
+}
+
+/// The plans for the devices the surface rules send to the door or another surface, applied the
+/// way the Cabinet's Accept does (each plan, then the surface of its devices). A surface the
+/// enclosure does not have gets none.
+pub fn place_other_surfaces(tx: &mut Tx<'_>, id: StructureId) -> Result<()> {
+    let Some(layout) = load(tx.project(), id) else {
+        return Ok(());
+    };
+    let split = crate::autoplan::surface_split(tx.project(), id, &layout);
+    let plans = crate::autoplan::surface_plans(tx.project(), id, &layout, &split);
+    for (surface, plan) in &plans {
+        apply_plan(tx, id, plan)?;
+        for p in &plan.placements {
+            set_surface(tx, id, p.id, surface)?;
+        }
+    }
+    Ok(())
+}
+
 /// Applies a plan inside one edit, so `place all` is one undo step: adds the
 /// plan's rails, then places each device on its rail. Devices that are
 /// already placed are left where they are.

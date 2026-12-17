@@ -16,6 +16,8 @@ click_text "Motor starter DOL" Label
 wait 10
 click_text Place Button
 wait 20
+click 700 200
+wait 6
 key ctrl+k
 text "wire numbering"
 wait 5
@@ -23,7 +25,7 @@ key Enter
 wait 10
 click_text "Scheme and mode"
 wait 3
-click 1135 176
+click 1108 176
 text W
 wait 3
 click_text "Also fix off-scheme"
@@ -31,6 +33,8 @@ wait 3
 click_text Project Button
 wait 5
 shot before-number
+scroll 1200 600 -600
+wait 10
 click_text Number Button #2
 wait 15
 shot after-number

@@ -18,7 +18,8 @@ use crate::lesson::{At, Lesson, SolveOp, Status, Step, Target};
 use crate::markup::{self, Span};
 
 /// What this build offers, supplied by the application.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Registry {
     /// Every command id the command palette knows.
     pub commands: BTreeSet<String>,
@@ -26,6 +27,38 @@ pub struct Registry {
     pub anchors: BTreeSet<String>,
     /// Every signal name the shell raises (`wheel_opened`, ...).
     pub signals: BTreeSet<String>,
+}
+
+impl Registry {
+    /// The registry as the JSON file `assets/lessons/registry.json` holds it
+    /// (sorted, one entry per line, so a change is a readable diff).
+    pub fn to_json(&self) -> String {
+        let mut out = String::from("{\n");
+        let lists = [
+            ("commands", &self.commands),
+            ("anchors", &self.anchors),
+            ("signals", &self.signals),
+        ];
+        for (i, (name, set)) in lists.iter().enumerate() {
+            out.push_str(&format!("  \"{name}\": [\n"));
+            for (j, id) in set.iter().enumerate() {
+                let comma = if j + 1 < set.len() { "," } else { "" };
+                out.push_str(&format!("    {}{comma}\n", serde_json::json!(id)));
+            }
+            out.push_str(if i + 1 < lists.len() {
+                "  ],\n"
+            } else {
+                "  ]\n"
+            });
+        }
+        out.push_str("}\n");
+        out
+    }
+
+    /// Reads the file [`Registry::to_json`] writes.
+    pub fn from_json(text: &str) -> Result<Registry, String> {
+        serde_json::from_str(text).map_err(|e| e.to_string())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -223,6 +256,32 @@ fn lint_lesson(
 ) {
     let lesson = &*entry.lesson;
     let mut sink = Sink { lesson, out };
+    if lesson.status == Status::Retired {
+        match lesson.replaced_by.as_deref() {
+            Some(id) if !lesson_ids.contains(id) => {
+                sink.error(None, format!("replaced_by `{id}` is not a lesson"));
+            }
+            Some(id)
+                if catalog
+                    .get(id)
+                    .is_some_and(|e| e.lesson.status == Status::Retired) =>
+            {
+                sink.error(None, format!("replaced_by `{id}` is retired too"));
+            }
+            None => sink.warn(None, "retired without `replaced_by`".to_owned()),
+            _ => {}
+        }
+        if lesson.retired_reason.is_none() {
+            sink.warn(None, "retired without `retired_reason`".to_owned());
+        }
+        return;
+    }
+    if lesson.replaced_by.is_some() {
+        sink.error(
+            None,
+            "`replaced_by` is only for a retired lesson".to_owned(),
+        );
+    }
     let project = lint_links(entry, (catalog, files), example, lesson_ids, &mut sink);
     let project = project.as_ref();
     if let (Some(page), Some(project)) = (&lesson.page, project)
@@ -474,6 +533,20 @@ fn lint_predict(sink: &mut Sink<'_>, step: &Step) {
 }
 
 fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
+    for fault in &step.plant {
+        if let Some(why) = fault.problem() {
+            sink.error(Some(step), why);
+        } else if let Some(device) = &fault.device
+            && cx
+                .project
+                .is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, device)))
+        {
+            sink.warn(
+                Some(step),
+                format!("device `{device}` is not in the sample project"),
+            );
+        }
+    }
     let (registry, project) = (cx.registry, cx.project);
     let pages_ok = |name: &str| cx.pages_ok(name);
     for op in &step.solve {
@@ -554,6 +627,52 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                         Some(step),
                         format!("device `{}` is not in the sample project", s.select),
                     );
+                }
+            }
+            SolveOp::SetProperty(p) => {
+                let a = &p.set_property;
+                if a.name.trim().is_empty() {
+                    sink.error(Some(step), "set_property needs a property name".to_owned());
+                }
+                if project.is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, &a.device))) {
+                    sink.warn(
+                        Some(step),
+                        format!("device `{}` is not in the sample project", a.device),
+                    );
+                }
+            }
+            SolveOp::SetProjectField(f) => {
+                let a = &f.set_project_field;
+                if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str()) {
+                    sink.error(
+                        Some(step),
+                        format!(
+                            "`{}` is not a project field a lesson can set; the fields are {}",
+                            a.name,
+                            crate::lesson::PROJECT_FIELDS.join(", ")
+                        ),
+                    );
+                }
+            }
+            SolveOp::SetWire(w) => {
+                let a = &w.set_wire;
+                if a.fields().is_empty() {
+                    sink.error(
+                        Some(step),
+                        "set_wire needs at least one of length, section, load, method, insulation, grouped"
+                            .to_owned(),
+                    );
+                }
+                if project.is_some_and(|p| pins_named(p, &a.at).is_empty()) {
+                    sink.warn(
+                        Some(step),
+                        format!("pin `{}` is not in the sample project", a.at),
+                    );
+                }
+            }
+            SolveOp::Fault(f) => {
+                if let Some(why) = f.fault.problem() {
+                    sink.error(Some(step), why);
                 }
             }
             SolveOp::Page(p) if !pages_ok(&p.page) => {
@@ -665,6 +784,12 @@ fn lint_check_targets(
                     );
                 }
             }
+        }
+        Check::WireField(f) if pins_named(project, &f.at).is_empty() => {
+            sink.warn(
+                Some(step),
+                format!("pin `{}` is not in the sample project at the start", f.at),
+            );
         }
         Check::Page(name) if !pages_ok(name) => {
             sink.warn(

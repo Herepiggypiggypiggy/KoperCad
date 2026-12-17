@@ -36,6 +36,21 @@ fn id_of_run(app: &crate::app::NovoApp) -> String {
         .unwrap_or_default()
 }
 
+/// The failure text, followed by the drift sentences that belong to the step: which device, pin or
+/// page it names that the example no longer has (`kopercad-cli lesson drift` prints the same).
+fn with_drift(why: String, step: &str, drifts: &[(String, novo_learn::drift::Drift)]) -> String {
+    let mine: Vec<String> = drifts
+        .iter()
+        .filter(|(_, d)| d.reference.step == step)
+        .map(|(lesson, d)| format!("drift: {}", d.sentence(lesson)))
+        .collect();
+    if mine.is_empty() {
+        why
+    } else {
+        format!("{why} [{}]", mine.join("; "))
+    }
+}
+
 /// Steps whose `solve` the editor cannot carry out today, each with the
 /// reason. A step that starts working must come off this list.
 const KNOWN_BROKEN: &[(&str, &str)] = &[];
@@ -77,6 +92,11 @@ impl Drive {
             | SolveOp::IssueRevision(_)
             | SolveOp::AssignPart(_)
             | SolveOp::Rename(_)
+            | SolveOp::SetProperty(_)
+            | SolveOp::SetWire(_)
+            | SolveOp::SetProjectField(_)
+            | SolveOp::Fault(_)
+            | SolveOp::Repair(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
                 // its calls, as the window gives it to a person.
@@ -317,6 +337,18 @@ impl Drive {
         Ok(())
     }
 
+    /// Names the running lesson's solve steps use that the open project does not have.
+    fn lesson_drift(&self) -> Vec<(String, novo_learn::drift::Drift)> {
+        let Some(run) = self.app.learn.run.as_ref() else {
+            return Vec::new();
+        };
+        let lesson = run.lesson();
+        novo_learn::drift::drift(lesson, self.doc().project())
+            .into_iter()
+            .map(|d| (lesson.id.clone(), d))
+            .collect()
+    }
+
     /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         // Windows an earlier lesson's solve left open would sit over the
@@ -336,6 +368,7 @@ impl Drive {
         self.app.wb.engineering.calculations = None;
         self.app.wb.engineering.electrical = None;
         self.app.wb.engineering.safety = None;
+        self.app.wb.engineering.risk = None;
         self.app.wb.modes.bench = None;
         self.app.wb.modes.build = None;
         self.app.wb.modes.autopilot = None;
@@ -360,6 +393,9 @@ impl Drive {
         self.app.start_lesson(id);
         self.frame();
         self.frame();
+        // What the lesson names that the project it opened no longer has, taken before any step
+        // changes the project; a failing step then says which name and which example.
+        let drifts = self.lesson_drift();
         let mut out = Vec::new();
         let mut guard = 0;
         let mut next = 0;
@@ -407,7 +443,10 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
-            let outcome = self.replay_step(&step);
+            let outcome = match self.replay_step(&step) {
+                Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
+                other => other,
+            };
             // Once a click was only simulated, or a step could not be played,
             // the panels after it are not where a learner's would be.
             if SYNTHETIC_CLICKS.with(std::cell::Cell::get) != synthetic
@@ -835,8 +874,7 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
 /// A lesson is played on a fresh app, as a learner opens it: the gate above
 /// plays all lessons in one app, so a window or a setting an earlier lesson
 /// left behind could be what lets a later one tick.
-#[test]
-fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
+fn replay_alone_shard(shard: usize, shards: usize) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
@@ -847,6 +885,9 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
+        .enumerate()
+        .filter(|(i, _)| i % shards == shard)
+        .map(|(_, id)| id)
         .collect();
     // Steps that name something this build lacks fail in any case.
     let ahead: std::collections::BTreeSet<(String, String)> = d
@@ -880,5 +921,257 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         failed.is_empty(),
         "alone on a fresh app:\n{}",
         failed.join("\n")
+    );
+}
+
+/// The lessons are cut into eight shards (lesson number modulo eight), one test each, so the test
+/// runner plays them side by side: all in one test took 20 minutes on Windows. A new lesson falls
+/// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
+/// still selects all of them.
+macro_rules! replay_alone_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                replay_alone_shard($n, 8);
+            }
+        )+
+    };
+}
+
+replay_alone_shards! {
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_0 = 0,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_1 = 1,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_2 = 2,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_3 = 3,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_4 = 4,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_5 = 5,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_6 = 6,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_7 = 7,
+}
+
+#[test]
+fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
+    let lesson = novo_learn::lesson::Lesson::parse(
+        "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+         [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = { command = \"x\" }\nsolve = [ { rename = { target = \"-K77\", to = \"-K78\" } } ]\n",
+    )
+    .unwrap();
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_tests::motor_starter(&mut doc).unwrap();
+    let drifts: Vec<_> = novo_learn::drift::drift(&lesson, doc.project())
+        .into_iter()
+        .map(|d| (lesson.id.clone(), d))
+        .collect();
+    let own = with_drift("nothing named `-K77`".into(), "one", &drifts);
+    assert!(
+        own.contains("drift: lesson `t`, step `one`") && own.contains("`-K77`"),
+        "{own}"
+    );
+    assert_eq!(with_drift("x".into(), "two", &drifts), "x");
+}
+
+#[test]
+fn set_property_and_set_wire_do_what_the_inspector_and_the_wire_panel_do() {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    use novo_learn::check::{Context, Facts, pins_named};
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let ms = novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    let (f1, pin) = {
+        let p = d.app.backend.document().unwrap().project();
+        let w = p.wire(ms.motor_wires[0]).unwrap();
+        let end = |e: &novo_core::Endpoint| match e {
+            novo_core::Endpoint::Pin { symbol, pin } => {
+                p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
+            }
+            _ => None,
+        };
+        let pin = end(&w.from)
+            .filter(|s| s.contains(':'))
+            .or_else(|| end(&w.to))
+            .expect("a designated pin");
+        (p.device(ms.f1).unwrap().tag.to_string(), pin)
+    };
+    // The lesson parser is the only reader of these files: one throwaway step per op or check.
+    let step = |solve: &str, expect: &str| -> novo_learn::Step {
+        let text = format!(
+            "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+             [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = {expect}\nsolve = [ {solve} ]\n"
+        );
+        novo_learn::lesson::Lesson::parse(&text)
+            .unwrap()
+            .steps
+            .remove(0)
+    };
+    let op = |text: String| -> SolveOp { step(&text, "{ command = \"x\" }").solve.remove(0) };
+    d.replay_op(&op(format!(
+        "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = 16 }} }}"
+    )))
+    .unwrap();
+    d.replay_op(&op(format!(
+        "{{ set_wire = {{ at = \"{pin}\", length = 30, section = 2.5, load = 13.5 }} }}"
+    )))
+    .unwrap();
+    // A bad entry is refused with the Inspector's own reason, and nothing changes.
+    let why = d
+        .replay_op(&op(format!(
+            "{{ set_property = {{ device = \"{f1}\", name = \"trip_curve\", value = \"Z\" }} }}"
+        )))
+        .unwrap_err();
+    assert!(!why.is_empty());
+    let project = d.app.backend.document().unwrap().project();
+    let netlist = project.netlist();
+    let facts = Facts::default();
+    let events = std::collections::BTreeSet::new();
+    let cx = Context {
+        project,
+        netlist: &netlist,
+        facts: &facts,
+        events: &events,
+    };
+    let holds = |c: &str| {
+        let expect = step("{ command = \"x\" }", c).expect.expect("an expect");
+        expect.eval(&cx)
+    };
+    assert!(holds(&format!(
+        "{{ field = {{ device = \"{f1}\", name = \"rated_current_a\", equals = 16 }} }}"
+    )));
+    for (name, equals) in [("length", "30"), ("section", "2.5"), ("load", "13.5")] {
+        assert!(
+            holds(&format!(
+                "{{ wire_field = {{ at = \"{pin}\", name = \"{name}\", equals = {equals} }} }}"
+            )),
+            "{name}"
+        );
+    }
+    assert!(!pins_named(project, &pin).is_empty());
+    // The Calculations sheet reads the same values: the length and cross-section are no longer missing.
+    let sheet = calc_sheet(
+        project,
+        &netlist,
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    let circuit = sheet
+        .circuits
+        .iter()
+        .find(|c| c.tag.ends_with("F1"))
+        .unwrap();
+    assert!(
+        !circuit
+            .missing
+            .iter()
+            .any(|m| m.contains("rated_current_a")),
+        "{:?}",
+        circuit.missing
+    );
+}
+
+#[test]
+fn set_wire_is_all_or_nothing_and_both_ops_refuse_what_is_not_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let ms = novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    let (f1, pin) = {
+        let p = d.app.backend.document().unwrap().project();
+        let w = p.wire(ms.motor_wires[0]).unwrap();
+        let end = |e: &novo_core::Endpoint| match e {
+            novo_core::Endpoint::Pin { symbol, pin } => p
+                .pin_designation(novo_core::PinRef::new(*symbol, *pin))
+                .filter(|s| s.contains(':')),
+            _ => None,
+        };
+        (
+            p.device(ms.f1).unwrap().tag.to_string(),
+            end(&w.from)
+                .or_else(|| end(&w.to))
+                .expect("a designated pin"),
+        )
+    };
+    let op = |solve: &str| -> SolveOp {
+        let text = format!(
+            "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+             [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = {{ command = \"x\" }}\nsolve = [ {solve} ]\n"
+        );
+        novo_learn::lesson::Lesson::parse(&text)
+            .unwrap()
+            .steps
+            .remove(0)
+            .solve
+            .remove(0)
+    };
+    let wire_text = |d: &Drive, name: &str| -> Option<String> {
+        let p = d.app.backend.document().unwrap().project();
+        let wires: Vec<_> = novo_learn::check::pins_named(p, &pin)
+            .into_iter()
+            .flat_map(|r| p.wires_at(r))
+            .filter_map(|id| p.wire(id))
+            .map(|w| novo_learn::check::wire_field_text(w, name))
+            .collect();
+        assert!(!wires.is_empty(), "no wire at {pin}");
+        wires.into_iter().next().unwrap()
+    };
+    d.replay_op(&op(&format!(
+        "{{ set_wire = {{ at = \"{pin}\", length = 30 }} }}"
+    )))
+    .unwrap();
+    assert_eq!(wire_text(&d, "length").as_deref(), Some("30"));
+    let undo_depth = d.app.backend.document().unwrap().undo_depth();
+    // The second field is refused: the first one must not stay.
+    let why = d
+        .replay_op(&op(&format!(
+            "{{ set_wire = {{ at = \"{pin}\", length = 55, section = \"wide\" }} }}"
+        )))
+        .unwrap_err();
+    assert!(why.contains("wide"), "{why}");
+    assert_eq!(
+        wire_text(&d, "length").as_deref(),
+        Some("30"),
+        "rolled back"
+    );
+    assert_eq!(wire_text(&d, "section"), None);
+    assert_eq!(
+        d.app.backend.document().unwrap().undo_depth(),
+        undo_depth,
+        "a refused edit leaves no undo step"
+    );
+    // Things that are not in the project are named in the refusal.
+    let why = d
+        .replay_op(&op("{ set_wire = { at = \"-Q99:1\", length = 5 } }"))
+        .unwrap_err();
+    assert!(why.contains("-Q99:1"), "{why}");
+    let why = d
+        .replay_op(&op(
+            "{ set_property = { device = \"-Q99\", name = \"rated_current_a\", value = 6 } }",
+        ))
+        .unwrap_err();
+    assert!(why.contains("-Q99"), "{why}");
+    // A value the Inspector refuses leaves the property as it was.
+    d.replay_op(&op(&format!(
+        "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = 10 }} }}"
+    )))
+    .unwrap();
+    assert!(
+        d.replay_op(&op(&format!(
+            "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = \"ten\" }} }}"
+        )))
+        .is_err()
+    );
+    let p = d.app.backend.document().unwrap().project();
+    let dev = p.device(ms.f1).unwrap();
+    assert_eq!(
+        dev.properties.get("rated_current_a"),
+        Some(&novo_core::Value::Float(10.0))
     );
 }

@@ -923,6 +923,96 @@ fn dragging_an_object_moves_it_without_m() {
 }
 
 #[test]
+fn double_clicking_a_strip_tag_renames_the_strip_in_place() {
+    use novo_core::{DeviceTag, Endpoint, Pin, Placement, Terminal};
+
+    let mut h = Harness::new();
+    let page = h.page;
+    let old = "=G1+CAB1-X1";
+    let new = "=G2+CAB2-X1";
+    let ((strip, terminal, symbol, wire, part), changes) = h
+        .doc
+        .transact("Draw terminal strip", |tx| {
+            tx.execute(Command::SetPageStructure {
+                page,
+                structure: DeviceTag::parse("=G1+CAB1")?,
+            })?;
+            let strip = tx.add_terminal_strip(DeviceTag::parse(old)?)?;
+            let terminal = tx.add_terminal(strip, "1")?;
+            let part = tx.add_part("Example", "TB1")?;
+            tx.assign_part(strip, part)?;
+            tx.update::<Terminal>(terminal, |t| t.part = Some(part))?;
+            let symbol = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(100.0, 60.0)),
+                vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?;
+            let wire = tx.connect(
+                Endpoint::pin(symbol, 0),
+                Endpoint::Free {
+                    at: Point::new(100.0, 30.0),
+                },
+            )?;
+            Ok((strip, terminal, symbol, wire, part))
+        })
+        .unwrap();
+    h.view.document_changed(&h.doc, &changes);
+    h.frame(Vec::new());
+
+    let label_center = |h: &Harness, text: &str| {
+        h.view
+            .scene
+            .as_ref()
+            .unwrap()
+            .scene()
+            .get(item_id(symbol))
+            .unwrap()
+            .labels
+            .iter()
+            .find(|label| label.text == text)
+            .unwrap()
+            .bounds()
+            .center()
+    };
+    let at = label_center(&h, "-X1");
+    for _ in 0..2 {
+        h.click(
+            f64::from(at.x),
+            f64::from(at.y),
+            egui::PointerButton::Primary,
+        );
+    }
+    let rename = h
+        .view
+        .rename
+        .as_ref()
+        .expect("strip tag opens the rename field");
+    assert!(matches!(rename.target, RenameTarget::Device(d) if d == strip));
+    assert_eq!(rename.text, old);
+
+    let before = h.doc.project().terminal(terminal).unwrap().clone();
+    let connection = h.doc.project().wire(wire).unwrap().clone();
+    let depth = h.doc.undo_depth();
+    h.frame(vec![egui::Event::Text(new.into())]);
+    h.key(Key::Enter);
+    h.frame(Vec::new());
+    assert!(h.view.rename.is_none());
+    let project = h.doc.project();
+    let device = project.device(strip).unwrap();
+    assert_eq!(device.tag.to_string(), new);
+    assert_eq!(device.parts, [part]);
+    assert_eq!(project.terminal(terminal), Some(&before));
+    assert_eq!(project.wire(wire), Some(&connection));
+    assert_eq!(h.doc.undo_depth(), depth + 1);
+    label_center(&h, new);
+    label_center(&h, "1");
+}
+
+#[test]
 fn dragging_a_tag_moves_the_text_and_not_the_device() {
     let mut h = Harness::new();
     h.view.editor.auto_connect = false;

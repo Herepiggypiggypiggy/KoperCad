@@ -399,15 +399,14 @@ impl super::NovoApp {
         panel::dialog(ctx, "Winch scenarios", [680.0, 720.0])
             .open(panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Closed-loop hoists with an encoder, and two winches carrying one load. \
+Choose what goes wrong and read what the drives, the brakes and the ropes do. A model, not a \
+measurement: generic hardware, averaged drive. The notes at the end say what is exact and what is \
+left out.",
+                );
                 egui::ScrollArea::vertical().show(ui, |ui| {
-                    ui.label(
-                        "Closed-loop hoists with an encoder, and two winches carrying one load. \
-                         Choose what goes wrong and read what the drives, the brakes and the ropes do.",
-                    );
-                    ui.weak(
-                        "A model, not a measurement: generic hardware, averaged drive. See the \
-                         notes at the end for what is exact and what is left out.",
-                    );
                     ui.add_space(4.0);
                     if controls(ui, state) {
                         state.run();

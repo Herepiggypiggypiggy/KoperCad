@@ -15,7 +15,7 @@ wait 40
 click 485 90
 wait 40
 wait 40
-expect "Nothing is switched on yet."
+expect "At rest"
 shot both-docked
 check_layout
 drag 1574 300 1000 300 40

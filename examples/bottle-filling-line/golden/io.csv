@@ -1,0 +1,47 @@
+Address,Type,Card,Ch.,Pin,Signal,Terminal,Connected to,Drawn at
+%IX0.0,DI,"=""=FIL+CAB-A2""",0,1,Start,"=""=FIL+CAB-X5:S1.2""","=""=FIL+OP-S1:14""","=""=FIL+CAB/6.1"""
+%IX0.1,DI,"=""=FIL+CAB-A2""",1,1,Stop,"=""=FIL+CAB-X5:S2.2""","=""=FIL+OP-S2:12""","=""=FIL+CAB/6.2"""
+%IX0.2,DI,"=""=FIL+CAB-A2""",2,1,Reset,"=""=FIL+CAB-X5:S3.2""","=""=FIL+OP-S3:14""","=""=FIL+CAB/6.3"""
+%IX0.3,DI,"=""=FIL+CAB-A2""",3,1,Auto,"=""=FIL+CAB-X5:S4.2""","=""=FIL+OP-S4:14""","=""=FIL+CAB/6.4"""
+%IX0.4,DI,"=""=FIL+CAB-A2""",4,1,Maintenance,"=""=FIL+CAB-X5:S5.2""","=""=FIL+OP-S5:14""","=""=FIL+CAB/6.5"""
+%IX0.5,DI,"=""=FIL+CAB-A2""",5,1,Emergency stop ok,"=""=FIL+CAB-X5:K9.2""","=""=FIL+CAB-K9:14""","=""=FIL+CAB/6.6"""
+%IX0.6,DI,"=""=FIL+CAB-A2""",6,1,Bottle at infeed,"=""=FIL+CAB-X2:B1.2""","=""=FIL+FLD-B1:14""","=""=FIL+CAB/7.1"""
+%IX0.7,DI,"=""=FIL+CAB-A2""",7,1,Bottle at filler,"=""=FIL+CAB-X2:B2.2""","=""=FIL+FLD-B2:14""","=""=FIL+CAB/7.2"""
+%IX1.0,DI,"=""=FIL+CAB-A2""",8,1,Bottle at capper,"=""=FIL+CAB-X2:B3.2""","=""=FIL+FLD-B3:14""","=""=FIL+CAB/7.3"""
+%IX1.1,DI,"=""=FIL+CAB-A2""",9,1,Product tank level low,"=""=FIL+CAB-X2:B4.2""","=""=FIL+FLD-B4:22""","=""=FIL+CAB/7.4"""
+%IX1.2,DI,"=""=FIL+CAB-A2""",10,1,Air pressure ok,"=""=FIL+CAB-X2:B5.2""","=""=FIL+FLD-B5:22""","=""=FIL+CAB/7.5"""
+%IX1.3,DI,"=""=FIL+CAB-A2""",11,,Spare,,,
+%IX1.4,DI,"=""=FIL+CAB-A2""",12,,Spare,,,
+%IX1.5,DI,"=""=FIL+CAB-A2""",13,,Spare,,,
+%IX1.6,DI,"=""=FIL+CAB-A2""",14,,Spare,,,
+%IX1.7,DI,"=""=FIL+CAB-A2""",15,,Spare,,,
+%IW2,AI,"=""=FIL+CAB-A4""",0,1,Product tank level,"=""=FIL+CAB-X3:B6-""","=""=FIL+FLD-B6:-""","=""=FIL+CAB/10.3"""
+%IW4,AI,"=""=FIL+CAB-A4""",1,1,Filler pressure,"=""=FIL+CAB-X3:B7-""","=""=FIL+FLD-B7:-""","=""=FIL+CAB/10.4"""
+%IW6,AI,"=""=FIL+CAB-A4""",2,,Spare,,,
+%IW8,AI,"=""=FIL+CAB-A4""",3,,Spare,,,
+%IX10.0,DI,"=""=FIL+CAB-A5""",0,1,Infeed belt protection ok,,"=""=FIL+CAB-Q1:14""","=""=FIL+CAB/8.1"""
+%IX10.1,DI,"=""=FIL+CAB-A5""",1,1,Outfeed belt protection ok,,"=""=FIL+CAB-Q2:14""","=""=FIL+CAB/8.2"""
+%IX10.2,DI,"=""=FIL+CAB-A5""",2,1,Capper protection ok,,"=""=FIL+CAB-Q3:14""","=""=FIL+CAB/8.3"""
+%IX10.3,DI,"=""=FIL+CAB-A5""",3,1,Labeller protection ok,,"=""=FIL+CAB-Q4:14""","=""=FIL+CAB/8.4"""
+%IX10.4,DI,"=""=FIL+CAB-A5""",4,1,Filler drive protection ok,,"=""=FIL+CAB-Q5:14""","=""=FIL+CAB/8.5"""
+%IX10.5,DI,"=""=FIL+CAB-A5""",5,,Spare,,,
+%IX10.6,DI,"=""=FIL+CAB-A5""",6,,Spare,,,
+%IX10.7,DI,"=""=FIL+CAB-A5""",7,,Spare,,,
+%IX11.0,DI,"=""=FIL+CAB-A5""",8,,Spare,,,
+%IX11.1,DI,"=""=FIL+CAB-A5""",9,,Spare,,,
+%IX11.2,DI,"=""=FIL+CAB-A5""",10,,Spare,,,
+%IX11.3,DI,"=""=FIL+CAB-A5""",11,,Spare,,,
+%IX11.4,DI,"=""=FIL+CAB-A5""",12,,Spare,,,
+%IX11.5,DI,"=""=FIL+CAB-A5""",13,,Spare,,,
+%IX11.6,DI,"=""=FIL+CAB-A5""",14,,Spare,,,
+%IX11.7,DI,"=""=FIL+CAB-A5""",15,,Spare,,,
+%QX0.0,DQ,"=""=FIL+CAB-A3""",0,1,Infeed belt contactor,,"=""=FIL+CAB-K1:A1""","=""=FIL+CAB/9.1"""
+%QX0.1,DQ,"=""=FIL+CAB-A3""",1,1,Outfeed belt contactor,,"=""=FIL+CAB-K2:A1""","=""=FIL+CAB/9.2"""
+%QX0.2,DQ,"=""=FIL+CAB-A3""",2,1,Capper contactor,,"=""=FIL+CAB-K3:A1""","=""=FIL+CAB/9.3"""
+%QX0.3,DQ,"=""=FIL+CAB-A3""",3,1,Labeller contactor,,"=""=FIL+CAB-K4:A1""","=""=FIL+CAB/9.4"""
+%QX0.4,DQ,"=""=FIL+CAB-A3""",4,1,Filler pump line contactor,,"=""=FIL+CAB-K5:A1""","=""=FIL+CAB/9.5"""
+%QX0.5,DQ,"=""=FIL+CAB-A3""",5,1,Filler pump run relay,,"=""=FIL+CAB-K10:A1""","=""=FIL+CAB/9.6"""
+%QX0.6,DQ,"=""=FIL+CAB-A3""",6,1,Filler valve,"=""=FIL+CAB-X2:Y1.1""","=""=FIL+FLD-Y1:A1""","=""=FIL+CAB/9.7"""
+%QX0.7,DQ,"=""=FIL+CAB-A3""",7,1,Line running,,"=""=FIL+OP-H1:X1""","=""=FIL+CAB/9.7"""
+
+PLC

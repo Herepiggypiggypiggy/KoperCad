@@ -439,6 +439,10 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
         ("live_pole", "badge drawn on a symbol"),
         ("live_coil", "badge drawn on a symbol"),
         (
+            "example_job_overlay",
+            "the Building box while an example builds: not a window, nothing to move or close",
+        ),
+        (
             "flag_popover",
             "popover of a problem triangle, closes on Esc or a click elsewhere",
         ),

@@ -8,6 +8,10 @@ fn main() -> eframe::Result {
     if let Some(code) = novo_app::supplier_browser::run_if_requested() {
         std::process::exit(code);
     }
+    // `--dump-lesson-registry <file>` writes what lessons may name and exits (no window).
+    if let Some(code) = novo_app::dump_lesson_registry_if_requested() {
+        std::process::exit(code);
+    }
     novo_app::apply_profile_flag();
     novo_app::diag::init();
     // A native crash in the graphics driver leaves no report, so the program

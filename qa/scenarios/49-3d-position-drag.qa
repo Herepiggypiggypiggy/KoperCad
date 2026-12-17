@@ -8,7 +8,7 @@ click_text 3D #1
 wait 30
 click 975 124
 wait 40
-click 376 360
+click 410 420
 wait 20
 expect "Top left from the plate"
 click 1110 303
@@ -20,7 +20,7 @@ expect "150, 210 mm"
 shot typed-position
 click 24 118
 wait 10
-drag 486 360 586 360
+drag 540 430 640 430
 wait 30
 expect_not "150, 210 mm"
 shot dragged

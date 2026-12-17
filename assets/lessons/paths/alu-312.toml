@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-312"
+order = 140
+title = "Commissioning and testing"
+title_nl = "Inbedrijfstelling en testen"
+summary = "Walk a panel with the tick list, test every wire, take the punch list to zero, mark what differs on the machine, carry results between cabinet and desk and know the papers behind a factory and a site test."
+summary_nl = "Loop een kast af met de afvinklijst, test elke draad, breng de puntenlijst naar nul, leg vast wat op de machine afwijkt, draag resultaten tussen kast en bureau en ken de papieren achter een fabrieks- en een locatietest."

@@ -1,0 +1,183 @@
+# KOP-407 Standards judgement, lesson 4 of 4. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): none beyond lessons 1 to 3; the waiver and the report line "WAIVED, reason" are app behaviour,
+# backed by a claims test. A waiver stores reason, author, date and compensating measure (PR 2923).
+format = 1
+id = "kop407-record-the-rationale"
+version = 1
+status = "ready"
+title = "Write the decision down so it survives"
+title_nl = "Leg het besluit vast zodat het blijft"
+summary = "Write a waiver reason that a reviewer can use in a year: the clause, what differs, why the purpose still holds, what compensates and who decided, and see where it lands in the report."
+summary_nl = "Schrijf een waiver-reden waar een reviewer over een jaar iets aan heeft: de clausule, wat afwijkt, waarom het doel blijft gelden, wat compenseert en wie besloot, en zie waar hij in het rapport terechtkomt."
+track = "koper"
+paths = [{ id = "kop-407", order = 40 }]
+order = 40
+level = "advanced"
+minutes = 12
+topics = ["standards", "judgement", "documentation", "koper"]
+needs = ["kop407-compensating-measures"]
+next = []
+project = "@example"
+show_problems = true
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "A decision nobody can read is a guess"
+title_nl = "Een besluit dat niemand kan lezen is een gok"
+text = """
+A good reason answers five things in a line or two: which clause, what differs, why the purpose still holds, what compensates and who decided when. The reason line carries the clause, what differs and why the purpose holds. The waiver form has its own fields for who decided, when, and the compensating measure.
+"""
+text_nl = """
+Een goede reden beantwoordt vijf dingen in een regel of twee: welke clausule, wat afwijkt, waarom het doel blijft gelden, wat compenseert en wie wanneer besloot. De redenregel draagt de clausule, wat afwijkt en waarom het doel blijft gelden. Het waiver-formulier heeft eigen velden voor wie besloot, wanneer en de compenserende maatregel.
+"""
+
+[[step]]
+id = "pick"
+title = "Which reason survives a review?"
+title_nl = "Welke reden overleeft een review?"
+text = """
+Three reasons are on the table for the brown wire. Which one would still help a reviewer a year from now?
+"""
+text_nl = """
+Er liggen drie redenen klaar voor de bruine draad. Welke helpt een reviewer over een jaar nog?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "OK",
+  "The customer accepted it",
+  "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15",
+]
+options_nl = [
+  "OK",
+  "De klant heeft het geaccepteerd",
+  "13.2.4: ader van een kabel, kleur door de maker bepaald; draden dragen nummers; besloten XX 2026-01-15",
+]
+answer = 2
+why = "Only the third names the clause, what differs, why it is acceptable, the measure and the decider with a date. The first says nothing. The second may be true, but it records who approved and not why the purpose still holds."
+why_nl = "Alleen de derde noemt de clausule, wat afwijkt, waarom het acceptabel is, de maatregel en de beslisser met een datum. De eerste zegt niets. De tweede kan waar zijn, maar legt vast wie akkoord ging en niet waarom het doel blijft gelden."
+
+[[step]]
+id = "open"
+title = "Open the standards check"
+title_nl = "Open de normcontrole"
+text = "Start where the findings are."
+text_nl = "Begin waar de bevindingen staan."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.standards}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.standards}.",
+]
+point = { ui = "cmd.check.standards" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "tick"
+title = "Tick IEC 60204-1"
+title_nl = "Vink IEC 60204-1 aan"
+text = "The ticked standard adds its findings to the Issues list."
+text_nl = "De aangevinkte norm voegt zijn bevindingen toe aan de lijst met problemen."
+how = [
+  "Tick {ui:standards.iec60204} under **Check against**.",
+  "Close the Standards check window with its x once it is ticked. The tick stays.",
+]
+how_nl = [
+  "Vink {ui:standards.iec60204} aan onder **Check against**.",
+  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { ui_click = "standards.iec60204" } ]
+
+[[step]]
+id = "issues"
+title = "Open the Issues list"
+title_nl = "Open de lijst met problemen"
+text = "You will waive the colour finding for net L1 and write the full reason."
+text_nl = "Je negeert de kleurbevinding voor net L1 en schrijft de volledige reden."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "waive"
+title = "Waive the brown wire with the full reason"
+title_nl = "Negeer de bruine draad met de volledige reden"
+text = """
+Waive the finding for net L1. The reason names the clause, the difference and why the purpose holds. Then fill the other fields: who decided, and the measure. The date is already today's date.
+"""
+text_nl = """
+Negeer de bevinding voor net L1. De reden noemt de clausule, het verschil en waarom het doel blijft gelden. Vul daarna de andere velden: wie besloot en de maatregel. De datum staat al op vandaag.
+"""
+how = [
+  "Right-click the finding about power net L1 and choose the menu entry that waives it with a reason.",
+  "Type **13.2.4: core of a cable, colour set by the maker; the purpose holds** in {ui:issues.waive_reason}.",
+  "Type your initials in {ui:issues.waive_author}, for example **AB**, and **Every wire carries its wire number** in {ui:issues.waive_measure}.",
+  "Press {ui:issues.waive}.",
+]
+how_nl = [
+  "Klik met de rechtermuisknop op de bevinding over vermogensnet L1 en kies de menuoptie die hem met een reden negeert.",
+  "Typ **13.2.4: core of a cable, colour set by the maker; the purpose holds** in {ui:issues.waive_reason}.",
+  "Typ je initialen in {ui:issues.waive_author}, bijvoorbeeld **AB**, en **Every wire carries its wire number** in {ui:issues.waive_measure}.",
+  "Druk op {ui:issues.waive}.",
+]
+hints = [
+  "The finding sits in the {ui:issues.list}. Use the right mouse button on its row, not the left.",
+]
+hints_nl = [
+  "De bevinding staat in de {ui:issues.list}. Gebruik de rechtermuisknop op de rij, niet de linker.",
+]
+point = { ui = "issues.list" }
+expect = { signal = "problem_waived" }
+solve = [
+  { list_row = { list = "issues.list", row = "power net L1 is brown", right = true, choose = "Waive with a reason…" } },
+  { ui_click = "issues.waive_reason" },
+  { type_text = "13.2.4: core of a cable, colour set by the maker; the purpose holds" },
+  { ui_click = "issues.waive_author" },
+  { type_text = "AB" },
+  { ui_click = "issues.waive_measure" },
+  { type_text = "Every wire carries its wire number" },
+  { ui_click = "issues.waive" },
+]
+
+[[step]]
+id = "report"
+title = "Save the report with the reason in it"
+title_nl = "Bewaar het rapport met de reden erin"
+text = """
+The standards report lists each waived finding as waived, with your reason, who decided and when, and the measure, and counts the waived ones. That is the page a customer or auditor reads.
+"""
+text_nl = """
+Het normrapport toont elke genegeerde bevinding als genegeerd, met jouw reden, wie besloot en wanneer en de maatregel, en telt de genegeerde mee. Dat is de pagina die een klant of auditor leest.
+"""
+how = [
+  "If you closed the Standards check window, open {ui:menu.Check} and choose {ui:cmd.check.standards} again.",
+  "Press {ui:standards.save_pdf}. A toast names the file.",
+]
+how_nl = [
+  "Heb je het venster Standards check gesloten, open dan {ui:menu.Check} en kies opnieuw {ui:cmd.check.standards}.",
+  "Druk op {ui:standards.save_pdf}. Een melding noemt het bestand.",
+]
+point = { ui = "standards.save_pdf" }
+expect = { clicked = "standards.save_pdf" }
+solve = [ { ui_click = "standards.save_pdf" } ]
+
+[[step]]
+id = "done"
+title = "A deviation you can defend"
+title_nl = "Een afwijking die je kunt verdedigen"
+text = "You can now weigh a finding by its purpose, justify a deviation, put a measure against it and leave a reason that carries the clause, the measure, the person and the date. That completes standards judgement."
+text_nl = "Je kunt nu een bevinding wegen op zijn doel, een afwijking rechtvaardigen, er een maatregel tegenover zetten en een reden achterlaten met de clausule, de maatregel, de persoon en de datum. Daarmee is normenbeoordeling compleet."

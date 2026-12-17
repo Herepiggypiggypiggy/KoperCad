@@ -1,0 +1,14 @@
+@title Issues lists a terminal that exists next to its own entry points
+@area Check
+@sizes 1920x1080
+# Lane E norms. IEC 61666 Annex A: entry points of terminal 11 are -X1:11.1 and -X1:11.2. The fixture has 11 as well, so -X1:11 does not name one terminal. On main nothing is flagged and this scenario fails.
+open qa/fixtures/terminal-entry-points.kopercad
+wait 30
+key ctrl+k
+text "Issues"
+wait 10
+key Return
+wait 20
+expect "does not name one terminal"
+shot issues-entry-points
+check_layout

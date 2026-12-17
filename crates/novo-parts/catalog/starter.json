@@ -58,6 +58,62 @@
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
+      "manufacturer": "Siemens", "order_number": "3RT2016-1AH02", "type_number": "3RT2016",
+      "description": "Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 48 V AC, 1 NC",
+      "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 48vac", "s00"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 57.5, "depth_mm": 73.0 },
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 0.9, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "48 V AC", "auxiliary_contacts": "1 NC", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "ac3_current_a": "maker_datasheet", "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Siemens", "order_number": "3RT2018-1AH02", "type_number": "3RT2018",
+      "description": "Contactor S00, 3 pole, AC-3 16 A / 7.5 kW at 400 V, coil 48 V AC, 1 NC",
+      "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 48vac", "s00"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 58.0, "depth_mm": 73.0 },
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 16.0, "power_loss_w": 3.0, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 16.0, "rated_power_kw": 7.5, "coil_voltage": "48 V AC", "auxiliary_contacts": "1 NC", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "ac3_current_a": "maker_datasheet", "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Siemens", "order_number": "3RT2026-1AH00", "type_number": "3RT2026",
+      "description": "Contactor S0, 3 pole, AC-3 25 A / 11 kW at 400 V, coil 48 V AC",
+      "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 48vac", "s0"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 85.0, "depth_mm": 97.0 },
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 25.0, "power_loss_w": 5.7, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 25.0, "rated_power_kw": 11.0, "coil_voltage": "48 V AC", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "ac3_current_a": "maker_datasheet", "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Siemens", "order_number": "3RV2011-1GA10", "type_number": "3RV2011",
+      "description": "Motor protection circuit breaker S00, 4.5 to 6.3 A",
+      "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 97.0, "depth_mm": 97.0 },
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 5.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 4.5, "setting_max_a": 6.3, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "breaking_capacity_ka": "maker_datasheet", "power_loss_w": "estimated", "max_ambient_c": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Siemens", "order_number": "3RV2011-1KA10", "type_number": "3RV2011",
+      "description": "Motor protection circuit breaker S00, 9 to 12.5 A",
+      "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 97.0, "depth_mm": 97.0 },
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 9.25, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 9.0, "setting_max_a": 12.5, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "breaking_capacity_ka": "maker_datasheet", "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Siemens", "order_number": "3UG4513-1BR20", "type_number": "3UG4513",
+      "description": "Phase monitoring relay, phase failure and sequence, 3 x 160 to 690 V AC, 2 changeover contacts",
+      "letter_codes": ["B", "K"], "keywords": ["phase monitor", "monitoring relay", "phase sequence", "3ug4"],
+      "dimensions": { "width_mm": 22.5, "height_mm": 92.0, "depth_mm": 91.0 },
+      "data": { "rated_voltage": "690 V", "input": "3 x 160 to 690 V AC", "power_loss_w": 1.5, "max_ambient_c": 55.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+    },
+    {
+      "manufacturer": "Pilz", "order_number": "777313", "type_number": "PNOZ X3P",
+      "description": "Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 240 V AC/DC",
+      "letter_codes": ["K", "F"], "keywords": ["safety relay", "emergency stop relay", "pnoz", "pilz"],
+      "dimensions": { "width_mm": 45.0, "height_mm": 94.0, "depth_mm": 121.0 },
+      "data": { "rated_voltage": "240 V", "coil_voltage": "24 to 240 V AC/DC", "power_loss_w": 2.5, "max_ambient_c": 55.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "maker_datasheet", "power_loss_w": "estimated", "max_ambient_c": "maker_datasheet" }
+    },
+    {
       "manufacturer": "Siemens", "order_number": "3RU2116-1EB0", "type_number": "3RU2116",
       "description": "Thermal overload relay S00, 2.8 to 4 A, 1 NO + 1 NC",
       "letter_codes": ["F", "B"], "keywords": ["overload", "ol", "thermal overload relay"],

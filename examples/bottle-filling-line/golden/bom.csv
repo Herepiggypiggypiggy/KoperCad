@@ -1,0 +1,51 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,CABLE-2X0.75,CABLE-2X0.75,Sensor cable 2x0.75 mm²,12,"=""=FIL-W7"""
+2,4,Generic,CABLE-4G1.5,CABLE-4G1.5,Motor cable 4G1.5 mm²,44,"=""=FIL-W1, =FIL-W2, =FIL-W3, =FIL-W4"""
+3,1,Generic,CABLE-4G1.5-SCREENED,CABLE-4G1.5-SCREENED,"Motor cable 4G1.5 mm², screened, for frequency drives",16,"=""=FIL-W5"""
+4,1,Generic,CABLE-4X0.75,CABLE-4X0.75,Sensor cable 4x0.75 mm²,18,"=""=FIL-W8"""
+5,1,Generic,CABLE-5G6,CABLE-5G6,Power cable 5G6 mm²,12,"=""=FIL-W0"""
+6,1,Generic,CABLE-10X0.75,CABLE-10X0.75,Control cable 10x0.75 mm²,22,"=""=FIL-W6"""
+7,5,Generic,CONT-3P-9A-24VDC,CONT-3P-9A-24VDC,"Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC",,"=""=FIL+CAB-K1, =FIL+CAB-K2, =FIL+CAB-K3, =FIL+CAB-K4, =FIL+CAB-K5"""
+8,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=FIL+OP-S0"""
+9,1,Generic,FLOAT-NC-10M,FLOAT-NC-10M,"Float switch, break contact, 10 m cable",,"=""=FIL+FLD-B4"""
+10,1,Generic,KEYSWITCH-22MM-2POS,KEYSWITCH-22MM-2POS,"Key switch 22 mm, 2 position, 1 NO",,"=""=FIL+OP-S5"""
+11,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=FIL+OP-H1"""
+12,3,Generic,MCB-1P-C2-DC,MCB-1P-C2-DC,"Miniature circuit breaker 1 pole, C 2 A, for 24 V DC branches",,"=""=FIL+CAB-Q21, =FIL+CAB-Q22, =FIL+CAB-Q23"""
+13,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=FIL+CAB-Q10"""
+14,2,Generic,MOTOR-0.75KW-4P-IE3,MOTOR-0.75KW-4P-IE3,"Three phase induction motor 0.75 kW, 4 pole, IE3",,"=""=FIL+FLD-M3, =FIL+FLD-M4"""
+15,2,Generic,MOTOR-1.1KW-4P-IE3,MOTOR-1.1KW-4P-IE3,"Three phase induction motor 1.1 kW, 4 pole, IE3, geared",,"=""=FIL+FLD-M1, =FIL+FLD-M2"""
+16,1,Generic,MOTOR-2.2KW-4P-IE3,MOTOR-2.2KW-4P-IE3,"Three phase induction motor 2.2 kW, 4 pole, IE3",,"=""=FIL+FLD-M5"""
+17,2,Generic,MPCB-1.6-2.5A,MPCB-1.6-2.5A,"Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact",,"=""=FIL+CAB-Q3, =FIL+CAB-Q4"""
+18,2,Generic,MPCB-2.5-4A,MPCB-2.5-4A,"Motor protection circuit breaker, 2.5 to 4 A, with trip contact",,"=""=FIL+CAB-Q1, =FIL+CAB-Q2"""
+19,1,Generic,MPCB-4-6.3A,MPCB-4-6.3A,"Motor protection circuit breaker, 4 to 6.3 A, with trip contact",,"=""=FIL+CAB-Q5"""
+20,2,Generic,PB-22MM-GN-1NO,PB-22MM-GN-1NO,"Push button 22 mm, green, 1 NO",,"=""=FIL+OP-S1, =FIL+OP-S3"""
+21,1,Generic,PB-22MM-RD-1NC,PB-22MM-RD-1NC,"Push button 22 mm, red, 1 NC",,"=""=FIL+OP-S2"""
+22,1,Generic,PLC-AI4-420MA,PLC-AI4-420MA,"Analog input card, 4 channels, 4 to 20 mA",,"=""=FIL+CAB-A4"""
+23,1,Generic,PLC-CPU-24VDC,PLC-CPU-24VDC,"PLC CPU, 24 V DC, 2 Ethernet ports, fieldbus",,"=""=FIL+CAB-A1"""
+24,2,Generic,PLC-DI16-24VDC,PLC-DI16-24VDC,"Digital input card, 16 channels, 24 V DC",,"=""=FIL+CAB-A2, =FIL+CAB-A5"""
+25,1,Generic,PLC-DQ8-24VDC,PLC-DQ8-24VDC,"Digital output card, 8 channels, 24 V DC, 0.5 A",,"=""=FIL+CAB-A3"""
+26,3,Generic,PROX-M18-PNP-NO,PROX-M18-PNP-NO,"Inductive proximity sensor M18, PNP, 1 NO",,"=""=FIL+FLD-B1, =FIL+FLD-B2, =FIL+FLD-B3"""
+27,1,Generic,PS-0-10BAR-NC,PS-0-10BAR-NC,"Pressure switch, adjustable 1 to 10 bar, 1 NC",,"=""=FIL+FLD-B5"""
+28,1,Generic,PSU-24V-10A,PSU-24V-10A,"Power supply 24 V DC, 10 A, 230 V AC input, DIN rail",,"=""=FIL+CAB-G1"""
+29,1,Generic,RELAY-1CO-24VDC,RELAY-1CO-24VDC,"Interface relay 1 changeover, 24 V DC coil",,"=""=FIL+CAB-K10"""
+30,1,Generic,SAFETY-RELAY-24VDC,SAFETY-RELAY-24VDC,"Emergency stop relay, 24 V DC, 3 safety contacts, manual reset",,"=""=FIL+CAB-K9"""
+31,1,Generic,SD-3P-63A,SD-3P-63A,"Switch-disconnector 3 pole, 63 A, lockable handle",,"=""=FIL+CAB-Q0"""
+32,1,Generic,SELECTOR-22MM-2POS,SELECTOR-22MM-2POS,"Selector switch 22 mm, 2 position, 1 NO",,"=""=FIL+OP-S4"""
+33,2,Generic,TX-420MA-2W,TX-420MA-2W,"Transmitter 4 to 20 mA, 2 wire",,"=""=FIL+FLD-B6, =FIL+FLD-B7"""
+34,1,Generic,VALVE-24VDC-2/2,VALVE-24VDC-2/2,"Solenoid valve 2/2 way, 24 V DC",,"=""=FIL+FLD-Y1"""
+35,1,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, built-in EMC filter, 24 V control inputs",,"=""=FIL+CAB-U5"""
+36,50,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=FIL+CAB-X0:L1, =FIL+CAB-X0:L2, =FIL+CAB-X0:L3, =FIL+CAB-X0:N, =FIL+CAB-X1:1U, =FIL+CAB-X1:1V, =FIL+CAB-X1:1W, =FIL+CAB-X1:2U, =FIL+CAB-X1:2V, =FIL+CAB-X1:2W, =FIL+CAB-X1:3U, =FIL+CAB-X1:3V, =FIL+CAB-X1:3W, =FIL+CAB-X1:4U, =FIL+CAB-X1:4V, =FIL+CAB-X1:4W, =FIL+CAB-X1:5U, =FIL+CAB-X1:5V, =FIL+CAB-X1:5W, =FIL+CAB-X2:B1.1, =FIL+CAB-X2:B1.2, =FIL+CAB-X2:B2.1, =FIL+CAB-X2:B2.2, =FIL+CAB-X2:B3.1, =FIL+CAB-X2:B3.2, =FIL+CAB-X2:B4.1, =FIL+CAB-X2:B4.2, =FIL+CAB-X2:B5.1, =FIL+CAB-X2:B5.2, =FIL+CAB-X2:Y1.1, =FIL+CAB-X2:Y1.2, =FIL+CAB-X3:B6+, =FIL+CAB-X3:B6-, =FIL+CAB-X3:B7+, =FIL+CAB-X3:B7-, =FIL+CAB-X4:A, =FIL+CAB-X4:B, =FIL+CAB-X4:SH, =FIL+CAB-X5:K9.1, =FIL+CAB-X5:K9.2, =FIL+CAB-X5:S1.1, =FIL+CAB-X5:S1.2, =FIL+CAB-X5:S2.1, =FIL+CAB-X5:S2.2, =FIL+CAB-X5:S3.1, =FIL+CAB-X5:S3.2, =FIL+CAB-X5:S4.1, =FIL+CAB-X5:S4.2, =FIL+CAB-X5:S5.1, =FIL+CAB-X5:S5.2"
+37,7,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=FIL+CAB-X0:PE, =FIL+CAB-X1:1PE, =FIL+CAB-X1:2PE, =FIL+CAB-X1:3PE, =FIL+CAB-X1:4PE, =FIL+CAB-X1:5PE, =FIL+CAB-X1:5SH"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e1
+"=""+CAB""",5,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3, e4, e5, e7"
+"=""+CAB""",6,,"Lock nut M20, 24 mm across flats",typical,"e2, e3, e4, e5, e6, e7"
+"=""+CAB""",1,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,e6
+"=""+CAB""",1,,"Cable gland M12, clamps 3 to 6.5 mm, pitch 1.5 mm",typical,e8
+"=""+CAB""",1,,"Lock nut M12, 15 mm across flats",typical,e8
+"=""+CAB""",1,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e9
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e9

@@ -5,7 +5,7 @@
 # 1791 is the 1366x768 walk-through, 1791b the same at 1920x1080 (the motor and the Live card buttons sit elsewhere there).
 open qa/fixtures/travel-brake-wind.novo
 wait 20
-click 644 311
+click_sheet 68 68
 wait 20
 shot motor-selected
 scroll 1720 400 -450
@@ -44,15 +44,18 @@ text Hoist in 3D
 wait 4
 key Enter
 wait 30
+# The Hoist window floats over the Live card (docked in the right strip): move it left, then press S2 by label.
+drag 1380 102 700 102
+wait 20
 click_text "none"
 wait 10
 click_text "=A1+FLD-M1"
 wait 10
-mouse_down 371 359
+hold_text "Hold to press" #2
 wait 800
 expect "pushes with"
 expect "last stop"
 shot status-line-running
-mouse_up 371 359
+release
 wait 20
 check_layout

@@ -1,0 +1,206 @@
+# ALU-321 lesson 6. Metering by method: which points to meter and how a reading reaches the engineer.
+# Accuracy classes and PMD kinds are quoted from NEN 1010-8 chapter 81 (table 81.2, 81.1), summary in handoff/norms/nen-1010-710-81-figures.md.
+format = 1
+id = "alu-321-metering"
+version = 1
+status = "early"
+title = "Where to put the meter"
+title_nl = "Waar je de meter plaatst"
+summary = "Choose the points of the pump station worth metering, draw an energy meter on the incoming page and see it counted in the parts list."
+summary_nl = "Kies de punten van het pompstation die meten waard zijn, teken een energiemeter op de pagina met de voeding en zie hem geteld in de stuklijst."
+track = "outputs"
+paths = [{ id = "alu-321", order = 60 }]
+order = 3215
+level = "advanced"
+minutes = 9
+topics = ["energy", "metering", "monitoring", "parts list"]
+needs = ["alu-321-plate-to-kwh"]
+next = []
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+
+[[step]]
+id = "why"
+title = "Measure where a decision hangs on it"
+title_nl = "Meet waar een beslissing van afhangt"
+text = """
+A meter costs money and a place on the plate, so each one answers a question. Where does the energy of the whole station go? Which pump uses more? Is the idle power worth chasing?
+The incoming supply answers the first, one meter per pump answers the second.
+"""
+text_nl = """
+Een meter kost geld en een plek op de plaat, dus elke meter beantwoordt een vraag. Waar gaat de energie van het hele station heen? Welke pomp gebruikt meer? Is het stilstandvermogen de moeite?
+De voeding beantwoordt de eerste, een meter per pomp de tweede.
+"""
+
+[[step]]
+id = "which"
+title = "Which point answers which question"
+title_nl = "Welk punt beantwoordt welke vraag"
+text = "You want to know whether pump 2 runs more hours than pump 1, and by how much. Where do you put the meter?"
+text_nl = "Je wilt weten of pomp 2 meer uren draait dan pomp 1 en hoeveel. Waar zet je de meter?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "Only on the incoming supply",
+  "On the 24 V supply",
+  "On the feeder of each pump",
+  "In the motor terminal box",
+]
+options_nl = [
+  "Alleen op de voeding",
+  "Op de 24 V voeding",
+  "Op de groep van elke pomp",
+  "In de klemmenkast van de motor",
+]
+answer = 2
+why = "Only a reading per pump separates them. The incoming meter gives the total and cannot tell which pump used it. A meter in the terminal box of a motor would need the cable to the field and a place there."
+why_nl = "Alleen een meting per pomp scheidt ze. De meter op de voeding geeft het totaal en kan niet zeggen welke pomp het gebruikte. Een meter in de klemmenkast van een motor vraagt de kabel naar het veld en een plek daar."
+
+[[step]]
+id = "accuracy"
+title = "How exact each meter must be"
+title_nl = "Hoe nauwkeurig elke meter moet zijn"
+text = "NEN 1010-8, chapter 81, ties the accuracy to the level: finest where the energy is billed, coarser further down. Compare the incoming supply of the pump station with the feeder of one pump. What does table 81.2 ask?"
+text_nl = "NEN 1010-8, hoofdstuk 81, koppelt de nauwkeurigheid aan het niveau: het fijnst waar de energie wordt gefactureerd, grover verder naar beneden. Vergelijk de voeding van het pompstation met de groep van een pomp. Wat vraagt tabel 81.2?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Both class 1 or better",
+  "Incomer class 1 or better, pump feeder class 2 or better",
+  "Both class 2 or better",
+  "The standard sets no classes",
+]
+options_nl = [
+  "Beide klasse 1 of beter",
+  "Voeding klasse 1 of beter, pompgroep klasse 2 of beter",
+  "Beide klasse 2 of beter",
+  "De norm stelt geen klassen",
+]
+answer = 1
+why = "Table 81.2 asks system accuracy class 1 or better at the incomer and class 2 or better for main, sub and final meters. The system includes the current sensors, which must be of the same class or better than the meter."
+why_nl = "Tabel 81.2 vraagt systeemnauwkeurigheid klasse 1 of beter bij de voeding en klasse 2 of beter voor hoofd-, sub- en eindmeters. Het systeem omvat de stroomsensoren, die van dezelfde klasse of beter moeten zijn dan de meter."
+
+[[step]]
+id = "what-it-measures"
+title = "What the meter must measure"
+title_nl = "Wat de meter moet meten"
+text = "To read the power factor of pump 1 as well as its energy, which kind of power measuring device of NEN 1010-8 (table 81.1) is the least you need?"
+text_nl = "Om naast de energie ook de arbeidsfactor van pomp 1 af te lezen, welk soort vermogensmeter uit NEN 1010-8 (tabel 81.1) heb je minimaal nodig?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "PMD-I, active energy only",
+  "PMD-II",
+  "PMD-III",
+  "Any kWh meter",
+]
+options_nl = [
+  "PMD-I, alleen werkzame energie",
+  "PMD-II",
+  "PMD-III",
+  "Elke kWh-meter",
+]
+answer = 1
+why = "PMD-I measures active energy only. PMD-II adds power, reactive and apparent power, energies, frequency, current, voltage and power factor. PMD-III also adds neutral current and voltage and the distortion of the current."
+why_nl = "PMD-I meet alleen werkzame energie. PMD-II voegt vermogen, blind- en schijnbaar vermogen, energieën, frequentie, stroom, spanning en arbeidsfactor toe. PMD-III voegt ook nulstroom en -spanning en de vervorming van de stroom toe."
+
+[[step]]
+id = "place-meter"
+title = "Draw an energy meter for the incoming supply"
+title_nl = "Teken een energiemeter voor de voeding"
+text = "Hold {key:tool.place}, move onto the Measuring family and let go over the energy meter, then click on the empty part of the page, right of the drawing. Press {key:edit.escape} to put it down."
+text_nl = "Houd {key:tool.place} ingedrukt, ga naar de familie Measuring en laat los boven de energiemeter. Klik dan op het lege deel van de pagina, rechts van de tekening. Druk op {key:edit.escape} om hem neer te zetten."
+how = [
+  "Hold {key:tool.place} and pick the energy meter from the Measuring family.",
+  "Click on the empty spot of the page marked by the ring.",
+  "Press {key:edit.escape} so the next click does not place a second one.",
+]
+how_nl = [
+  "Houd {key:tool.place} ingedrukt en kies de energiemeter uit de familie Measuring.",
+  "Klik op de lege plek van de pagina die de ring aanwijst.",
+  "Druk op {key:edit.escape} zodat de volgende klik geen tweede plaatst.",
+]
+point = { at = { page = "Incoming supply and 24 V", x = 260, y = 110 } }
+expect = { device = { symbol = "iec/measuring/energy_meter" } }
+solve = [ { place = { symbol = "iec/measuring/energy_meter", page = "Incoming supply and 24 V", x = 260, y = 110 } } ]
+
+[[step]]
+id = "tag"
+title = "Read the tag it got"
+title_nl = "Lees de tag die hij kreeg"
+text = "Meters get the letter P. Look at the new symbol: its tag starts with -P. A meter drawn here only counts as a part of the drawing; the wires to the supply it measures are yours to draw."
+text_nl = "Meters krijgen de letter P. Kijk naar het nieuwe symbool: zijn tag begint met -P. Een meter die hier staat telt alleen als onderdeel van de tekening; de draden naar de voeding die hij meet teken je zelf."
+manual = "A looking step: the tag is read off the new symbol, which the engine names"
+
+[[step]]
+id = "open-parts"
+title = "Open the parts list"
+title_nl = "Open de stuklijst"
+text = "The parts list counts every device, so a meter that is drawn is a meter that is ordered. Open it. The next step reads it."
+text_nl = "De stuklijst telt elk apparaat, dus een meter die getekend is wordt ook besteld. Open hem. De volgende stap leest hem."
+how = [
+  "Open {ui:menu.Reports} and choose Bill of materials.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies Bill of materials.",
+]
+expect = { command = "report.bom" }
+solve = [ { command = "report.bom" } ]
+
+[[step]]
+id = "read-parts"
+title = "Find the meter in the list"
+title_nl = "Zoek de meter in de lijst"
+text = "Find the line for the energy meter in the parts list, then press Next. Without a part assigned it shows as a device with no article."
+text_nl = "Zoek de regel van de energiemeter in de stuklijst en druk dan op Volgende. Zonder toegewezen onderdeel staat hij er als apparaat zonder artikel."
+manual = "A looking step: the line is found in the report, no state to check"
+
+[[step]]
+id = "reading"
+title = "How a reading reaches you"
+title_nl = "Hoe een meting bij je komt"
+text = """
+A meter shows energy on its own display. To use it, the reading must leave the cabinet: as pulses to a PLC input, or as numbers over a bus to a system that logs them.
+The program draws the meter and its wires; it does not read values from it in the live view yet.
+"""
+text_nl = """
+Een meter toont energie op zijn eigen display. Om hem te gebruiken moet de meting de kast uit: als pulsen naar een PLC-ingang, of als getallen over een bus naar een systeem dat ze logt.
+Het programma tekent de meter en zijn draden; het leest nog geen waarden uit hem in de live-weergave.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can choose metering points by the question each answers, draw an energy meter and see it in the parts list.
+A meter that shows its reading in the live view, a metering plan per page and a monitoring signal list are specified for the app lane. Efficiency classes and the standards behind the meters themselves (IEC 62053, 61557-12) are not taught here yet.
+"""
+text_nl = """
+Je kunt meetpunten kiezen naar de vraag die elk beantwoordt, een energiemeter tekenen en hem in de stuklijst zien.
+Een meter die zijn meting in de live-weergave toont, een meetplan per pagina en een lijst met bewakingssignalen zijn gespecificeerd voor de app-lane. Rendementsklassen en de normen achter de meters zelf (IEC 62053, 61557-12) komen hier nog niet aan bod.
+"""

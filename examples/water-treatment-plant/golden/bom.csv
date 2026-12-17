@@ -1,0 +1,36 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,2,Generic,CABLE-4G1.5-SCREENED,CABLE-4G1.5-SCREENED,"Motor cable 4G1.5 mm², screened, for frequency drives",70,"=""=WTP-W14, =WTP-W15"""
+2,1,Generic,CABLE-4G6-SCREENED,CABLE-4G6-SCREENED,"Motor cable 4G6 mm² plus screen, for frequency drives",45,"=""=WTP-W16"""
+3,1,Generic,CABLE-5G16,CABLE-5G16,Power cable 5G16 mm²,12,"=""=WTP-W0"""
+4,1,Generic,CONT-3P-25A-24VDC,CONT-3P-25A-24VDC,"Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC",,"=""=WTP+CAB-K16"""
+5,2,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=WTP+CAB-S01, =WTP+CAB-S02"""
+6,6,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"=""=WTP+CAB-H11, =WTP+CAB-H12, =WTP+CAB-H13, =WTP+CAB-H14, =WTP+CAB-H15, =WTP+CAB-H16"""
+7,1,Generic,GEN-MOT-4K0,Motor 4 kW,"Three phase induction motor, 4 kW, 4 pole, IE3, 400 V (generic)",,"=""=WTP+FLD-M13"""
+8,1,Generic,GEN-MOT-7K5,Motor 7.5 kW,"Three phase induction motor, 7.5 kW, 4 pole, IE3, 400 V (generic)",,"=""=WTP+FLD-M16"""
+9,2,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=WTP+CAB-U14, =WTP+CAB-U15"""
+10,1,Generic,GEN-VFD-7K5,VFD 7.5 kW,"Frequency converter 7.5 kW, 3 x 400 V AC input, 16.5 A output, IP20 (generic)",,"=""=WTP+CAB-U16"""
+11,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=WTP+CAB-Q10"""
+12,1,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=WTP+CAB-Q16"""
+13,1,Generic,SD-3P-63A,SD-3P-63A,"Switch-disconnector 3 pole, 63 A, lockable handle",,"=""=WTP+CAB-Q0"""
+14,3,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",80,"=""=WTP-W11, =WTP-W12, =WTP-W13"""
+15,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=WTP+CAB-G1"""
+16,22,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=WTP+CAB-X0:L1, =WTP+CAB-X0:L2, =WTP+CAB-X0:L3, =WTP+CAB-X0:N, =WTP+CAB-X1:11U, =WTP+CAB-X1:11V, =WTP+CAB-X1:11W, =WTP+CAB-X1:12U, =WTP+CAB-X1:12V, =WTP+CAB-X1:12W, =WTP+CAB-X1:13U, =WTP+CAB-X1:13V, =WTP+CAB-X1:13W, =WTP+CAB-X1:14U, =WTP+CAB-X1:14V, =WTP+CAB-X1:14W, =WTP+CAB-X1:15U, =WTP+CAB-X1:15V, =WTP+CAB-X1:15W, =WTP+CAB-X1:16U, =WTP+CAB-X1:16V, =WTP+CAB-X1:16W"
+17,10,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=WTP+CAB-X0:PE, =WTP+CAB-X1:11PE, =WTP+CAB-X1:12PE, =WTP+CAB-X1:13PE, =WTP+CAB-X1:14PE, =WTP+CAB-X1:14SH, =WTP+CAB-X1:15PE, =WTP+CAB-X1:15SH, =WTP+CAB-X1:16PE, =WTP+CAB-X1:16SH"""
+18,4,Siemens,1LE1003-0EB42-2AA4,1LE1003,"Three phase induction motor SIMOTICS GP, 2.2 kW, 4 pole, IE3",,"=""=WTP+FLD-M11, =WTP+FLD-M12, =WTP+FLD-M14, =WTP+FLD-M15"""
+19,5,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=WTP+CAB-K11, =WTP+CAB-K12, =WTP+CAB-K13, =WTP+CAB-K14, =WTP+CAB-K15"""
+20,4,Siemens,3RV2011-1FA10,3RV2011,"Motor protection circuit breaker S00, 3.5 to 5 A",,"=""=WTP+CAB-Q11, =WTP+CAB-Q12, =WTP+CAB-Q14, =WTP+CAB-Q15"""
+21,1,Siemens,3RV2011-1JA10,3RV2011,"Motor protection circuit breaker S00, 7 to 10 A",,"=""=WTP+CAB-Q13"""
+22,6,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"=""=WTP+CAB-S111, =WTP+CAB-S121, =WTP+CAB-S131, =WTP+CAB-S141, =WTP+CAB-S151, =WTP+CAB-S161"""
+23,6,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=WTP+CAB-S112, =WTP+CAB-S122, =WTP+CAB-S132, =WTP+CAB-S142, =WTP+CAB-S152, =WTP+CAB-S162"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M32, 36 mm across flats",typical,e1
+"=""+CAB""",3,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e2, e3, e4"
+"=""+CAB""",3,,"Lock nut M16, 20 mm across flats",typical,"e2, e3, e4"
+"=""+CAB""",2,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e5, e6"
+"=""+CAB""",2,,"Lock nut M20, 24 mm across flats",typical,"e5, e6"
+"=""+CAB""",1,,"Cable gland EMC M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e7
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e7

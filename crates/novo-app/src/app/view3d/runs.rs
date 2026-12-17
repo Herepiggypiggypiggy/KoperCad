@@ -114,6 +114,9 @@ pub(in crate::app) struct EntryFacts {
     /// The tag of the other cabinet when the wire ends in a second cabinet:
     /// this is its leg inside this one, the other leg is drawn there.
     pub across: Option<String>,
+    /// The way through the side walls when the other cabinet is a section of the same line-up:
+    /// the wire has a whole length, so it is not a gap.
+    pub link: Option<String>,
 }
 
 impl EntryFacts {
@@ -130,6 +133,9 @@ impl EntryFacts {
             ),
             None => String::new(),
         };
+        if let Some(link) = &self.link {
+            return format!("Drawn to the side-wall passage{at}; {link}");
+        }
         if let Some(other) = &self.across {
             return format!(
                 "Drawn to the cabinet entry{at}{wall}; the other end is in {other}, where the rest is \
@@ -263,7 +269,7 @@ pub(in crate::app) fn bases(
                 Gap::CableTooShort
             } else if is_drawn
                 .and_then(|f| f.entry.as_ref())
-                .is_some_and(|e| e.across.is_some())
+                .is_some_and(|e| e.across.is_some() && e.link.is_none())
             {
                 Gap::AcrossCabinets
             } else if is_drawn
@@ -1111,6 +1117,7 @@ mod tests {
             wall: None,
             outside_mm: None,
             across: None,
+            link: None,
         };
         assert_eq!(
             e.line(),
@@ -1119,6 +1126,7 @@ mod tests {
         let e = EntryFacts {
             outside_mm: Some(3000.0),
             across: None,
+            link: None,
             ..e
         };
         assert!(
@@ -1134,7 +1142,7 @@ mod tests {
         ));
         let stated = EntryFacts {
             wall: Some(("Left", true)),
-            ..e
+            ..e.clone()
         };
         assert!(stated.line().contains("gland in the left wall"));
         assert!(why("estimate", Gap::OutsideNotStated).contains("State it in Cabinet > Routes"));

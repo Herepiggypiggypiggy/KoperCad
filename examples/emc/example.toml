@@ -80,7 +80,7 @@ blocks = 4
 
 [[strip]]
 tag = "=A1+CAB-X3"
-blocks = 1
+blocks = 2
 
 [[safety_function]]
 name = "Motor stop, ordinary stop not e-stop (illustrative values)"

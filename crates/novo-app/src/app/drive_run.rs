@@ -40,6 +40,7 @@ use novo_sim::is_motor;
 use super::hoist_run::LiveCircuit;
 use super::live::LiveView;
 use super::{Level, NovoApp};
+use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section, switch};
 
 /// Most ticks run in one frame, so a slow frame cannot snowball.
 const MAX_TICKS: usize = 40;
@@ -50,8 +51,12 @@ pub(crate) struct DriveRun {
     pub(super) open: bool,
     active: Option<Active>,
     duty: DutyUi,
+    /// Display section: the controller's line under each row is hidden.
+    hide_controller: bool,
     /// Why the last start did not run, or what it found.
     notice: Vec<(Level, String)>,
+    /// Asked for again while open: bring the window to the front instead of closing it.
+    raise: bool,
 }
 
 #[cfg(test)]
@@ -582,7 +587,7 @@ impl DriveRun {
 pub(super) fn travel_ids(project: &Project) -> Vec<String> {
     project
         .devices()
-        .filter(|d| d.properties.contains_key(travel_spec::TRAVEL_KEY))
+        .filter(|d| travel_spec::is_axis(&|k| d.properties.contains_key(k)))
         .map(|d| d.tag.to_string())
         .collect()
 }
@@ -594,11 +599,17 @@ pub(super) fn travel_limits_of(project: &Project, tag: &str) -> Vec<(bool, f64)>
     let Some(device) = project.devices().find(|d| d.tag.to_string() == tag) else {
         return Vec::new();
     };
+    // A slewing axis gives its limits as angles: the overlay turns them into the arc at the ring.
+    let get = |key: &str| device.properties.get(key).map(|v: &Value| v.to_string());
+    let overlay = travel_spec::slew_overlay(&get)
+        .ok()
+        .flatten()
+        .unwrap_or_default();
     let text = |key: &str| {
-        device
-            .properties
+        overlay
             .get(key)
-            .map(|v: &Value| v.to_string())
+            .cloned()
+            .or_else(|| get(key))
             .filter(|t| !t.trim().is_empty())
     };
     let mut out = Vec::new();
@@ -616,13 +627,23 @@ pub(super) fn travel_limits_of(project: &Project, tag: &str) -> Vec<(bool, f64)>
     out
 }
 
+/// The pitch radius of the slew ring of a slewing axis, m; 1 for any other motor (the position of
+/// a travel axis is then the arc at a radius of one metre, never used as an angle).
+pub(super) fn slew_ring_m(project: &Project, tag: &str) -> f64 {
+    let Some(device) = project.devices().find(|d| d.tag.to_string() == tag) else {
+        return 1.0;
+    };
+    let get = |key: &str| device.properties.get(key).map(|v: &Value| v.to_string());
+    travel_spec::slew_ring_radius_m(&get).unwrap_or(1.0)
+}
+
 /// The travel axes of a project: every motor with a moving mass set. An axis whose numbers the
 /// engine refuses is reported and left out. The notes are what the motor fit assumed.
 pub(super) fn axes_of(project: &Project) -> (Vec<TravelModule>, Vec<(Level, String)>) {
     let mut modules = Vec::new();
     let mut notes = Vec::new();
     for device in project.devices() {
-        if !device.properties.contains_key(travel_spec::TRAVEL_KEY) {
+        if !travel_spec::is_axis(&|k| device.properties.contains_key(k)) {
             continue;
         }
         let tag = device.tag.to_string();
@@ -687,6 +708,100 @@ pub(super) fn advance(
     true
 }
 
+/// The poles each high controller signal closes: (signal text, poles).
+pub(in crate::app) type HighPoles = Vec<(String, Vec<novo_sim::pins::PoleRef>)>;
+
+/// What the card needs to say which coil a switched-on control should pull in but did not:
+/// "-K0 (for Main / start)". The pole is closed, so something between the supply and the coil is
+/// open: a reset not pressed, an interlock, a tripped breaker. The coils that sit on the nets of
+/// the poles are worked out once per drawing and set of high signals and kept; a frame only asks
+/// which of them are energised.
+#[derive(Default)]
+pub(in crate::app) struct WaitingCache {
+    key: Option<(u64, HighPoles)>,
+    /// Coil device tag, the signal that feeds it, and the coil symbols of that device.
+    candidates: Vec<(String, String, Vec<novo_core::SymbolId>)>,
+    /// How often the candidates were worked out again (for the timing test).
+    pub(in crate::app) rebuilds: u32,
+}
+
+impl WaitingCache {
+    /// The coils (tag, signal) not pulled in, given the energised coil symbols of this frame.
+    pub(in crate::app) fn not_pulled(
+        &mut self,
+        project: &Project,
+        high: &[(String, Vec<novo_sim::pins::PoleRef>)],
+        energised: &std::collections::BTreeSet<novo_core::SymbolId>,
+    ) -> Vec<(String, String)> {
+        if high.is_empty() {
+            self.key = None;
+            self.candidates.clear();
+            return Vec::new();
+        }
+        let fresh = matches!(&self.key, Some((rev, h)) if *rev == project.revision() && h == high);
+        if !fresh {
+            self.candidates = coils_on_poles(project, high);
+            self.key = Some((project.revision(), high.to_vec()));
+            self.rebuilds += 1;
+        }
+        self.candidates
+            .iter()
+            .filter(|(_, _, ids)| !ids.iter().any(|id| energised.contains(id)))
+            .map(|(tag, signal, _)| (tag.clone(), signal.clone()))
+            .collect()
+    }
+}
+
+/// The coils on the nets of the closed poles of the high signals, once for each tag.
+fn coils_on_poles(
+    project: &Project,
+    high: &[(String, Vec<novo_sim::pins::PoleRef>)],
+) -> Vec<(String, String, Vec<novo_core::SymbolId>)> {
+    let netlist = project.netlist();
+    let by_tag = novo_sim::machine::symbols_by_tag(project);
+    let mut out: Vec<(String, String, Vec<novo_core::SymbolId>)> = Vec::new();
+    for (signal, poles) in high {
+        for pole in poles {
+            let Some(symbol) = project.symbol(pole.symbol) else {
+                continue;
+            };
+            let Some(group) = symbol.pass_through.get(pole.group) else {
+                continue;
+            };
+            let nets: Vec<_> = group
+                .iter()
+                .filter_map(|&pin| netlist.net_of(novo_core::Endpoint::pin(symbol.id, pin)))
+                .collect();
+            for coil in project.symbols() {
+                let Some(device) = coil.device() else {
+                    continue;
+                };
+                if !(coil.pass_through.is_empty()
+                    && coil.pins.len() >= 2
+                    && coil.symbol.0.contains("coil"))
+                {
+                    continue;
+                }
+                let on_net = (0..coil.pins.len()).any(|pin| {
+                    netlist
+                        .net_of(novo_core::Endpoint::pin(coil.id, pin as u16))
+                        .is_some_and(|n| nets.contains(&n))
+                });
+                let Some(tag) = project.device(device).map(|d| d.tag.to_string()) else {
+                    continue;
+                };
+                if on_net && !out.iter().any(|(t, _, _)| *t == tag) {
+                    let ids = by_tag.get(&tag).cloned().unwrap_or_default();
+                    if !ids.is_empty() {
+                        out.push((tag, signal.clone(), ids));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// A one-line reading of an axis, for the badge (short: the badge sits on the drawing) and the
 /// window. [`travel_detail`] adds the wind and the last stop in the window.
 pub(super) fn reading(module: &TravelModule) -> String {
@@ -731,10 +846,27 @@ pub(super) fn travel_detail(module: &TravelModule) -> String {
     text
 }
 
-/// Badges on the motors of the axes, on the page shown.
+/// Where the badge under a motor goes: centred below the body, kept inside the canvas so a motor
+/// near the page edge does not cut it off (the box's 6 and 3 point margins included).
+pub(super) fn badge_pos(
+    canvas: egui::Rect,
+    centre: egui::Pos2,
+    r: f32,
+    size: egui::Vec2,
+) -> egui::Pos2 {
+    let pos = centre + egui::vec2(-size.x / 2.0, r * 3.0 + 6.0);
+    let (lo, hi) = (
+        canvas.left() + 6.0 + 2.0,
+        canvas.right() - size.x - 6.0 - 2.0,
+    );
+    let x = if lo <= hi { pos.x.clamp(lo, hi) } else { lo };
+    egui::pos2(x, pos.y)
+}
+
 /// Width of the device tag column in the Drive run window's rows.
 const ROW_TAG_WIDTH: f32 = 110.0;
 
+/// Badges on the motors of the axes, on the page shown.
 pub(super) fn paint_badges(
     ctx: &egui::Context,
     canvas: egui::Rect,
@@ -806,7 +938,7 @@ pub(super) fn paint_badges(
                 egui::FontId::proportional(12.0),
                 palette.text_strong,
             );
-            let pos = centre + egui::vec2(-galley.size().x / 2.0, r * 3.0 + 6.0);
+            let pos = badge_pos(canvas, centre, r, galley.size());
             let rect = egui::Rect::from_min_size(pos, galley.size()).expand2(egui::vec2(6.0, 3.0));
             painter.rect_filled(rect, 4.0, palette.raised);
             painter.rect_stroke(
@@ -915,14 +1047,28 @@ fn duty_cycle_form(
 }
 
 impl NovoApp {
-    /// `sim.drive_run`: opens or closes the window.
+    /// `sim.drive_run`: opens the window; asked again while it is open it comes to the
+    /// front (it used to close, which surprised: the close button closes it).
     pub(super) fn toggle_drive_run(&mut self) {
-        self.wb.sim_windows.drive_run.open ^= true;
+        let run = &mut self.wb.sim_windows.drive_run;
+        if run.open {
+            run.raise = true;
+        } else {
+            run.open = true;
+        }
     }
 
     pub(super) fn drive_run_window(&mut self, ctx: &egui::Context) {
         if !self.wb.sim_windows.drive_run.open {
             return;
+        }
+        if std::mem::take(&mut self.wb.sim_windows.drive_run.raise) {
+            // Docked or folded it is a pane: show it open; floating it goes above the rest.
+            super::panel_dock::set_folded(ctx, "window:Drive run", false);
+            ctx.move_to_top(egui::LayerId::new(
+                egui::Order::Foreground,
+                egui::Id::new(Some("Drive run")),
+            ));
         }
         let Some(doc) = self.backend.document() else {
             return;
@@ -934,6 +1080,7 @@ impl NovoApp {
         let live_on = self.wb.live.on;
         let hoist_props = hoist_properties(doc.project());
         let mut duty = std::mem::take(&mut self.wb.sim_windows.drive_run.duty);
+        let mut hide_controller = self.wb.sim_windows.drive_run.hide_controller;
         if let Some(job) = duty.job.as_ref() {
             match job.rx.try_recv() {
                 Ok(result) => {
@@ -949,8 +1096,8 @@ impl NovoApp {
         }
         let mut open = true;
         let (mut start, mut stop, mut live_toggle) = (false, false, false);
-        let run = &self.wb.sim_windows.drive_run;
         let drivers = self.wb.live.ctl.machine_drivers();
+        let run = &self.wb.sim_windows.drive_run;
         let rows: Vec<(String, String)> = run.active.as_ref().map_or_else(Vec::new, |a| {
             a.lp.modules
                 .iter()
@@ -1034,10 +1181,20 @@ impl NovoApp {
                     .map(|p| format!("{} + {}", p.names[0], p.names[1])),
             )
             .collect();
+        // The Live potentials card docks at the right edge: the window opens beside it, not on it.
+        let drive_run_x = match live_card_left(ctx).filter(|_| self.wb.live.on) {
+            Some(left) => {
+                // The window grows with the screen: use the width it will really get.
+                let width = super::panel::dialog_default_size(ctx, [560.0, 560.0])
+                    .map_or(560.0, |size| size.x);
+                (left - width - 8.0).max(0.0)
+            }
+            None => ctx.content_rect().max.x,
+        };
         // Foreground: the marks of the live view (contacts, coil rings) are painted on the Middle
         // layer and must not run through the notes.
         super::panel::dialog(ctx, "Drive run", [560.0, 560.0])
-            .default_pos([ctx.content_rect().max.x, 60.0])
+            .default_pos([drive_run_x, 60.0])
             .order(egui::Order::Foreground)
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -1047,91 +1204,105 @@ impl NovoApp {
                      the drive ramps its frequency, the motor follows with its current fed back, \
                      and the end limits you bound open their contacts at their position.",
                 );
-                if names.is_empty() {
-                    ui.weak("No axis, drive hoist or winch yet");
-                    super::window_help::add(
-                        ui.ctx(),
-                        "No travel axis, drive hoist or closed-loop winch yet. Select a motor and \
-                         enter its moving mass under Travel drive, or its hook load under Drive \
-                         hoist or Closed-loop winch, in the property sheet.",
-                    );
-                } else {
-                    ui.label(format!("In this project: {}", names.join(", ")));
-                }
-                ui.horizontal(|ui| {
-                    if !live_on && ui.button("Switch on Live").clicked() {
-                        live_toggle = true;
-                    }
-                    let can = live_on && !names.is_empty();
-                    if running {
-                        if ui.button("Stop").clicked() {
-                            stop = true;
-                        }
-                    } else if ui.add_enabled(can, egui::Button::new("Start")).clicked() {
-                        start = true;
+                sim_section(ui, "drive_run", SimSection::Setup, true, |ui| {
+                    if names.is_empty() {
+                        ui.weak("No axis, drive hoist or winch yet");
+                        super::window_help::add(
+                            ui.ctx(),
+                            "No travel axis, drive hoist or closed-loop winch yet. Select a motor and \
+                             enter its moving mass under Travel drive, or its hook load under Drive \
+                             hoist or Closed-loop winch, in the property sheet.",
+                        );
+                    } else {
+                        ui.label(format!("In this project: {}", names.join(", ")));
                     }
                     if !live_on {
-                        ui.weak("Live is off");
-                        super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
+                        ui.horizontal(|ui| {
+                            if ui.button("Switch on Live").clicked() {
+                                live_toggle = true;
+                            }
+                            ui.weak("Live is off");
+                            super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
+                        });
                     }
                 });
-                // Solid behind the notes: marks of the drawing must not run through them.
-                let palette = crate::theme::ui_palette();
-                let fit: Vec<&str> = notice
-                    .iter()
-                    .filter(|(l, _)| matches!(l, Level::Info))
-                    .map(|(_, t)| t.as_str())
-                    .collect();
-                egui::Frame::new().fill(palette.raised).show(ui, |ui| {
-                    if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
-                        flag_click = Some(c);
-                    }
-                    if !fit.is_empty() {
-                        let mut text = String::from("What the motor fit assumed:");
-                        for line in &fit {
-                            text.push_str(&format!("\n\u{2022} {line}"));
+                sim_section(ui, "drive_run", SimSection::Run, true, |ui| {
+                    let state = if running {
+                        SimRunState::Continuous { caption: "Running" }
+                    } else {
+                        SimRunState::Idle
+                    };
+                    let can = live_on && !names.is_empty();
+                    ui.add_enabled_ui(running || can, |ui| {
+                        let out = sim_run_bar(ui, "Start", None, None, state);
+                        stop |= out.cancel;
+                        start |= out.run;
+                    });
+                });
+                sim_section(ui, "drive_run", SimSection::Result, true, |ui| {
+                    // Solid behind the notes: marks of the drawing must not run through them.
+                    let palette = crate::theme::ui_palette();
+                    let fit: Vec<&str> = notice
+                        .iter()
+                        .filter(|(l, _)| matches!(l, Level::Info))
+                        .map(|(_, t)| t.as_str())
+                        .collect();
+                    egui::Frame::new().fill(palette.raised).show(ui, |ui| {
+                        if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
+                            flag_click = Some(c);
                         }
-                        super::window_help::add(ui.ctx(), text);
+                        if !fit.is_empty() {
+                            let mut text = String::from("What the motor fit assumed:");
+                            for line in &fit {
+                                text.push_str(&format!("\n\u{2022} {line}"));
+                            }
+                            super::window_help::add(ui.ctx(), text);
+                        }
+                    });
+                    if !rows.is_empty() {
+                        ui.separator();
+                        // Rows, not a Grid: a Grid column takes the width its text had last
+                        // frame, and these texts change every frame while the run goes, so a
+                        // wrapping value collapsed to a one-word-wide column.
+                        for (tag, text) in &rows {
+                            ui.horizontal_top(|ui| {
+                                ui.add_sized([ROW_TAG_WIDTH, 0.0], egui::Label::new(egui::RichText::new(tag).strong()));
+                                ui.vertical(|ui| {
+                                    ui.label(text);
+                                    if !hide_controller && let Some(list) = drivers.get(tag) {
+                                        ui.weak(format!(
+                                            "Controller: {}",
+                                            super::controller::machine::driver_line(list)
+                                        ));
+                                    }
+                                });
+                            });
+                        }
+                    }
+                    if !findings.is_empty() {
+                        ui.separator();
+                        ui.label(egui::RichText::new("What the run found").strong());
+                        for (when, text) in findings.iter().rev().take(12) {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.weak(when);
+                                ui.label(text);
+                            });
+                        }
+                    }
+                    if !hoist_props.is_empty() {
+                        ui.separator();
+                        egui::CollapsingHeader::new("Duty cycle: heat over time")
+                            .id_salt("duty_cycle")
+                            .show(ui, |ui| {
+                                duty_cycle_form(ui, &mut duty, &hoist_props);
+                            });
                     }
                 });
-                if !rows.is_empty() {
-                    ui.separator();
-                    // Rows, not a Grid: a Grid column takes the width its text had last
-                    // frame, and these texts change every frame while the run goes, so a
-                    // wrapping value collapsed to a one-word-wide column.
-                    for (tag, text) in &rows {
-                        ui.horizontal_top(|ui| {
-                            ui.add_sized([ROW_TAG_WIDTH, 0.0], egui::Label::new(egui::RichText::new(tag).strong()));
-                            ui.vertical(|ui| {
-                                ui.label(text);
-                                if let Some(list) = drivers.get(tag) {
-                                    ui.weak(format!(
-                                        "Controller: {}",
-                                        super::controller::machine::driver_line(list)
-                                    ));
-                                }
-                            });
-                        });
-                    }
-                }
-                if !findings.is_empty() {
-                    ui.separator();
-                    ui.label(egui::RichText::new("What the run found").strong());
-                    for (when, text) in findings.iter().rev().take(12) {
-                        ui.horizontal_wrapped(|ui| {
-                            ui.weak(when);
-                            ui.label(text);
-                        });
-                    }
-                }
-                if !hoist_props.is_empty() {
-                    ui.separator();
-                    egui::CollapsingHeader::new("Duty cycle: heat over time")
-                        .id_salt("duty_cycle")
-                        .show(ui, |ui| {
-                            duty_cycle_form(ui, &mut duty, &hoist_props);
-                        });
-                }
+                sim_section(ui, "drive_run", SimSection::Display, true, |ui| {
+                    let mut controller = !hide_controller;
+                    switch(ui, &mut controller, "Controller line under each row");
+                    hide_controller = !controller;
+                });
                 ui.separator();
                 ui.label(egui::RichText::new("Model, not measurement. Not a safety function.").strong());
                 let mut model = String::from("Model, not measurement:");
@@ -1223,6 +1394,7 @@ impl NovoApp {
                 super::window_help::add(ui.ctx(), model);
             });
         self.wb.sim_windows.drive_run.duty = duty;
+        self.wb.sim_windows.drive_run.hide_controller = hide_controller;
         if flag_click.is_some() {
             self.wb.flags.open = flag_click;
         }
@@ -1351,9 +1523,31 @@ impl NovoApp {
     }
 }
 
+/// The left edge of the Live potentials card: the right strip it docks in, or the card itself
+/// when it floats. `None` when neither is shown.
+pub(super) fn live_card_left(ctx: &eframe::egui::Context) -> Option<f32> {
+    super::panel_dock::right_strip_left(ctx).or_else(|| {
+        ctx.memory(|m| m.area_rect(super::panel::id("live_card")))
+            .map(|card| card.left())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asking_for_the_open_window_again_raises_it_and_does_not_close_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.toggle_drive_run();
+        assert!(d.app.wb.sim_windows.drive_run.open);
+        d.app.toggle_drive_run();
+        assert!(d.app.wb.sim_windows.drive_run.open, "still open");
+        d.frame();
+        assert!(!d.app.wb.sim_windows.drive_run.raise, "the raise was taken");
+        assert!(d.app.wb.sim_windows.drive_run.open);
+    }
     use novo_core::{
         DeviceTag, Document, Endpoint, Pin, Placement, Point, PotentialKind, SymbolId,
         SymbolInstance, SymbolRole,
@@ -1468,6 +1662,93 @@ mod tests {
 
     fn position(run: &DriveRun) -> f64 {
         run.active.as_ref().unwrap().lp.modules[0].position_m()
+    }
+
+    #[test]
+    fn a_high_control_whose_coil_is_not_pulled_in_is_named() {
+        use std::collections::BTreeSet;
+        let (doc, _) = axis(None);
+        let project = doc.project();
+        // The limit switch is the contact that touches the coil.
+        let limit = project
+            .symbols()
+            .find(|s| s.symbol.0.contains("contact/nc"))
+            .map(|s| s.id)
+            .expect("limit contact");
+        let coil = project
+            .symbols()
+            .find(|s| s.symbol.0.contains("coil"))
+            .map(|s| s.id)
+            .expect("coil");
+        let high = vec![(
+            "radio/MAIN".to_owned(),
+            vec![novo_sim::pins::PoleRef {
+                symbol: limit,
+                group: 0,
+            }],
+        )];
+        let mut cache = WaitingCache::default();
+        let named = cache.not_pulled(project, &high, &BTreeSet::new());
+        assert_eq!(named.len(), 1, "{named:?}");
+        assert!(
+            named[0].0.contains("KF") && named[0].1 == "radio/MAIN",
+            "{named:?}"
+        );
+        let pulled: BTreeSet<_> = [coil].into_iter().collect();
+        assert!(cache.not_pulled(project, &high, &pulled).is_empty());
+        assert!(cache.not_pulled(project, &[], &BTreeSet::new()).is_empty());
+    }
+
+    /// The card asks every frame while a control is high: on a drawing with thousands of coils the
+    /// work is done once, and a frame only looks the coils up.
+    #[test]
+    fn the_card_works_the_coils_out_once_and_a_frame_only_looks_them_up() {
+        use std::collections::BTreeSet;
+        let mut doc = Document::default();
+        let (button, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let dev = |d, main| SymbolRole::Device { device: d, main };
+                let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+                let feed = put(
+                    tx,
+                    page,
+                    "t/feed",
+                    0.0,
+                    SymbolRole::PotentialFeed { potential: l1 },
+                );
+                let s1 = tx.add_device(DeviceTag::product("S1"), "")?;
+                let button = put(tx, page, "t/contact/no", 80.0, dev(s1, true));
+                tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(button, 0))?;
+                for n in 0..3000 {
+                    let k = tx.add_device(DeviceTag::product(format!("K{n}")), "")?;
+                    put(tx, page, "t/coil", 100.0 + n as f64, dev(k, true));
+                }
+                Ok(button)
+            })
+            .unwrap();
+        let project = doc.project();
+        let high = vec![(
+            "radio/MAIN".to_owned(),
+            vec![novo_sim::pins::PoleRef {
+                symbol: button,
+                group: 0,
+            }],
+        )];
+        let mut cache = WaitingCache::default();
+        let none = BTreeSet::new();
+        cache.not_pulled(project, &high, &none);
+        let start = std::time::Instant::now();
+        for _ in 0..1000 {
+            cache.not_pulled(project, &high, &none);
+        }
+        let per_frame = start.elapsed().as_secs_f64() * 1000.0 / 1000.0;
+        assert_eq!(
+            cache.rebuilds, 1,
+            "the same drawing and signals reuse the work"
+        );
+        // 3000 coils on the drawing; a frame must stay far under a 60 Hz frame (16 ms), debug build too.
+        assert!(per_frame < 2.0, "{per_frame:.3} ms per frame");
     }
 
     #[test]
@@ -1726,7 +2007,7 @@ mod tests {
         use novo_machine::drive_hoist_loop::FindingKind;
         let mut doc = Document::default();
         novo_tests::hoist_drive::drive_hoist_with_limits(&mut doc).unwrap();
-        let s2: Vec<SymbolId> = doc
+        let s2: Vec<novo_core::SymbolId> = doc
             .project()
             .symbols()
             .filter(|s| {
@@ -2227,5 +2508,28 @@ mod tests {
         let (modules, _) = axes_of(doc.project());
         assert_eq!(modules.len(), 1);
         assert_eq!(modules[0].position_m(), 0.0);
+    }
+
+    #[test]
+    fn a_badge_of_a_motor_at_the_page_edge_stays_on_the_canvas() {
+        let canvas = egui::Rect::from_min_max(egui::pos2(100.0, 50.0), egui::pos2(900.0, 700.0));
+        let size = egui::vec2(180.0, 14.0);
+        // Centred under a motor in the middle: unchanged.
+        let mid = badge_pos(canvas, egui::pos2(500.0, 300.0), 20.0, size);
+        assert_eq!(mid.x, 500.0 - 90.0);
+        // A motor at the left edge: the box (6 points of margin each side) starts inside.
+        let left = badge_pos(canvas, egui::pos2(110.0, 300.0), 20.0, size);
+        assert!(left.x - 6.0 >= canvas.left(), "{left:?}");
+        // A motor at the right edge.
+        let right = badge_pos(canvas, egui::pos2(895.0, 300.0), 20.0, size);
+        assert!(right.x + size.x + 6.0 <= canvas.right(), "{right:?}");
+        // A badge wider than the canvas starts at the left edge instead of panicking.
+        let wide = badge_pos(
+            canvas,
+            egui::pos2(500.0, 300.0),
+            20.0,
+            egui::vec2(2000.0, 14.0),
+        );
+        assert!(wide.x - 6.0 >= canvas.left(), "{wide:?}");
     }
 }

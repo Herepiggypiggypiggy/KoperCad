@@ -1,0 +1,345 @@
+[set]
+id = "crane"
+title = "Crane safety functions"
+summary = "Safety functions of an overhead crane with a hoist and travel. Starting values to confirm, not a risk assessment or certification."
+
+[[function]]
+name = "Emergency stop"
+kind = "estop"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "Any emergency stop button on the crane or the pendant removes power from every motion and the brake closes. Resetting does not restart a motion."
+
+[[function.block]]
+role = "sensor"
+name = "Emergency stop buttons"
+category = "4"
+dc_percent = 99
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "4"
+dc_percent = 99
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Main and motion contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Hoist upper ultimate limit"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "Cuts the hoist and closes the brake when the hook passes the upper working limit, independent of the normal upper limit."
+
+[[function.block]]
+role = "sensor"
+name = "Ultimate limit switch"
+category = "3"
+dc_percent = 60
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Hoist contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Hoist lower ultimate limit"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 0
+reset = "manual"
+requirement = "Stops the hoist before the rope is paid out below the minimum turns on the drum."
+
+[[function.block]]
+role = "sensor"
+name = "Lower ultimate limit switch"
+category = "3"
+dc_percent = 60
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Hoist contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Overload"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "Blocks lifting when the load is above the rated load; lowering stays possible."
+
+[[function.block]]
+role = "sensor"
+name = "Load cell and evaluation"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Hoist contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Slack rope"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 0
+reset = "manual"
+requirement = "Stops lowering when the rope goes slack, so the rope does not jump off the drum."
+
+[[function.block]]
+role = "sensor"
+name = "Slack rope switch"
+category = "2"
+dc_percent = 60
+channels = 1
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Hoist contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Travel end limit"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 1
+reset = "manual"
+requirement = "Stops the travel before the end of the runway or bridge and holds there until the machine is moved away."
+
+[[function.block]]
+role = "sensor"
+name = "Travel end limit switch"
+category = "3"
+dc_percent = 60
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Travel contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Buffer contact"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 0
+reset = "manual"
+requirement = "Cuts the travel when a buffer is touched."
+
+[[function.block]]
+role = "sensor"
+name = "Buffer contact switch"
+category = "3"
+dc_percent = 60
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Travel contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Brake monitoring"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "Detects a brake that does not close or open and blocks the next motion."
+
+[[function.block]]
+role = "sensor"
+name = "Brake position switch"
+category = "2"
+dc_percent = 90
+channels = 1
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Hoist contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Hoist safe torque off"
+kind = "protective"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 1
+reset = "manual"
+requirement = "Removes the torque of the hoist drive on demand through the safe torque off input, with a safe stop 1 ramp when a delay is set."
+
+[[function.block]]
+role = "sensor"
+name = "Safety demand input"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Drive safe torque off"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Drive power stage"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Anti-collision"
+kind = "protective"
+severity = "S2"
+frequency = "F2"
+avoidance = "P2"
+stop_category = 1
+reset = "auto"
+requirement = "Stops the travel when another crane or an obstacle is within the stopping distance."
+
+[[function.block]]
+role = "sensor"
+name = "Distance sensor"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Travel contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Radio loss"
+kind = "protective"
+severity = "S2"
+frequency = "F2"
+avoidance = "P1"
+stop_category = 0
+reset = "auto"
+requirement = "Stops every motion when the radio link to the operator is lost or the transmitter stops."
+
+[[function.block]]
+role = "sensor"
+name = "Radio receiver safety output"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Motion contactors"
+category = "3"
+dc_percent = 90
+channels = 2

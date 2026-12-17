@@ -14,11 +14,11 @@ EPLAN rule: no EPLAN macros, libraries, manual text or motor data are copied; cu
 ## Next (in order)
 1. Inbox bulk import reads `.xlsx` through the same mapping when a saved mapping or an unambiguous suggestion exists, else lists the file for the dialog.
 2. Datasheet-to-part flow writes through the same preview (one validation path); show coverage there.
-3. Real maker files: when Tadjiro sends one, add its header words and units to the suggestion tables and a golden test.
+3. Real maker files: when the owner sends one, add its header words and units to the suggestion tables and a golden test.
 4. Row-per-terminal and row-per-variant tables (fold into one part).
 5. `.xls`/`.ods` if a maker still ships them (calamine features are off; keep the build small).
 6. ETIM feature-level mapping UI for BMEcat files that the recipes do not know.
 
 ## Open questions
-- Which makers' Excel price lists does Tadjiro actually use? (header words, units, currency)
+- Which makers' Excel price lists does the owner actually use? (header words, units, currency)
 - Should "This file is" default to Maker data when the folder is a known maker? Today: Not stated.

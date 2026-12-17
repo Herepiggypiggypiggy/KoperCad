@@ -140,6 +140,8 @@ pub struct Dol<'a> {
     pub kw: f64,
     /// Motor cable length, m.
     pub cable_m: f64,
+    /// Cross-section of the power wires and the motor cable cores, mm2.
+    pub mm2: f64,
 }
 
 /// A direct-on-line feeder in a column: motor protection breaker `Q{n}`,
@@ -172,9 +174,9 @@ pub fn dol_feeder(
     );
     kit.describe(&format!("{cab}-K{n_}"), &format!("{} contactor", f.what));
     for (i, pin) in ["1", "3", "5"].into_iter().enumerate() {
-        kit.wire_mm2((ft[i], "1"), (q, pin), 1.5);
+        kit.wire_mm2((ft[i], "1"), (q, pin), f.mm2);
     }
-    kit.wire3((q, ["2", "4", "6"]), (k, ["1", "3", "5"]), 1.5);
+    kit.wire3((q, ["2", "4", "6"]), (k, ["1", "3", "5"]), f.mm2);
     let fpe = kit.feed_pe(p.pe, (x + 24.0, 24.0));
     let mut ts = Vec::new();
     for (i, (nm, key)) in [("U", TERM), ("V", TERM), ("W", TERM), ("PE", TERM_PE)]
@@ -189,25 +191,35 @@ pub fn dol_feeder(
         ));
     }
     for (i, pin) in ["2", "4", "6"].into_iter().enumerate() {
-        kit.wire_mm2((k, pin), (ts[i], "1"), 1.5);
+        kit.wire_mm2((k, pin), (ts[i], "1"), f.mm2);
     }
-    kit.wire_mm2((fpe, "1"), (ts[3], "1"), 1.5);
+    kit.wire_mm2((fpe, "1"), (ts[3], "1"), f.mm2);
     let m = kit.put("iec/motors/motor_3ph", (x, 160.0), &format!("{fld}-M{n_}"));
     kit.describe(&format!("{fld}-M{n_}"), &format!("{} {} kW", f.what, f.kw));
     kit.props(&format!("{fld}-M{n_}"), &[("power_kw", f.kw)]);
     let mut mw = Vec::new();
     for (i, pin) in ["U1", "V1", "W1"].into_iter().enumerate() {
-        mw.push(kit.wire_mm2((ts[i], "2"), (m, pin), 1.5));
+        mw.push(kit.wire_mm2((ts[i], "2"), (m, pin), f.mm2));
     }
-    mw.push(kit.wire_mm2((ts[3], "2"), (m, "PE"), 1.5));
+    mw.push(kit.wire_mm2((ts[3], "2"), (m, "PE"), f.mm2));
     kit.cable(
         &format!("{plant}-W{n_}"),
         &["BK", "BN", "GY", "GNYE"],
         &mw,
-        1.5,
+        f.mm2,
         f.cable_m,
-        &format!("{} motor cable 4G1.5", f.what),
+        &format!("{} motor cable 4G{}", f.what, f.mm2),
     )?;
+    // The control rung beside the column: the run selector in series with the contactor coil.
+    let mut col = kit.rung(p.p24, x + 40.0);
+    kit.series(
+        &mut col,
+        "iec/operators/selector_no",
+        &format!("{cab}-S{n_}"),
+    );
+    kit.describe(&format!("{cab}-S{n_}"), &format!("{} run", f.what));
+    kit.series(&mut col, "iec/coils/contactor", &format!("{cab}-K{n_}"));
+    kit.close(&col, p.p0);
     Ok(())
 }
 

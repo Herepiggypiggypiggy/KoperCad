@@ -26,9 +26,20 @@ fn in_a_duct(rects: &[(f64, f64, f64, f64)], x: f64, y: f64) -> bool {
 }
 
 /// The footprints of the placed devices, `(x0, y0, x1, y1)`.
-fn device_bodies(project: &Project) -> Vec<(f64, f64, f64, f64)> {
+/// The device bodies on the plate of `only` (every plate when `None`): a cabinet of several
+/// sections has one plate each, and their coordinates overlap.
+fn device_bodies(
+    project: &Project,
+    only: Option<novo_core::StructureId>,
+) -> Vec<(f64, f64, f64, f64)> {
     project
         .all::<novo_core::CabinetPlacement>()
+        .filter(|p| only.is_none_or(|s| p.structure == s))
+        // A device on the door (or another surface) has that surface's coordinates, not the plate's.
+        .filter(|p| {
+            !p.properties
+                .contains_key(novo_layout::surfaces::SURFACE_PROPERTY)
+        })
         .filter_map(|p| {
             let size = novo_layout::model::device_size(project, project.device(p.device)?);
             let (w, h) = if p.rotated {
@@ -69,7 +80,7 @@ fn ducted_wires_of_every_shipped_cabinet_lie_in_the_ducts() {
             continue;
         }
         cabinets += 1;
-        let bodies = device_bodies(&project);
+        let bodies = device_bodies(&project, None);
         for (id, r) in route_project(&project).routes {
             if r.kind != Kind::Ducted {
                 continue;
@@ -133,7 +144,9 @@ fn ducted_wires_of_every_shipped_cabinet_lie_in_the_ducts() {
 #[test]
 fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
     let (mut checked, mut crowded) = (0, 0);
-    for spec in novo_examples::registry() {
+    for spec in
+        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    {
         if spec.cabinet.is_none() {
             continue;
         }
@@ -185,15 +198,17 @@ fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
 #[test]
 fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
     let mut wires = 0;
-    for spec in novo_examples::registry() {
+    for spec in
+        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    {
         if spec.cabinet.is_none() {
             continue;
         }
         let mut doc = novo_core::Document::default();
         (spec.build)(&mut doc).unwrap();
         let project = doc.project();
-        let bodies = device_bodies(project);
         for (structure, plan) in &route_project(project).plans {
+            let bodies = device_bodies(project, Some(*structure));
             let rects: Vec<_> = novo_routing::model::duct_bands(project, *structure)
                 .iter()
                 .map(|b| (b.x0, b.y0, b.x1, b.y1))
@@ -221,7 +236,18 @@ fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
                     let (Some(f), Some(l)) =
                         (ins.iter().position(|b| *b), ins.iter().rposition(|b| *b))
                     else {
-                        panic!("{}: wire {} touches no duct", spec.id, r.job);
+                        // A link inside one row (its ends level, under 150 mm apart) may only cross
+                        // a duct, with no corner in it.
+                        let (lo, hi) = r.points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+                            (lo.min(p.y), hi.max(p.y))
+                        });
+                        assert!(
+                            !r.ducts.is_empty() && hi - lo < 150.0,
+                            "{}: wire {} touches no duct",
+                            spec.id,
+                            r.job
+                        );
+                        continue;
                     };
                     assert!(
                         (f..=l).all(|i| ins[i]),

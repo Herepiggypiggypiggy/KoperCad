@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{AnyId, Endpoint, Netlist, SymbolRole};
+use novo_core::{AnyId, DeviceId, Endpoint, Netlist, SymbolRole};
 
 use crate::{Context, Problem, ProblemKind};
 
@@ -158,6 +158,74 @@ pub(crate) fn unnamed_terminals(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 vec![terminal.id.into()],
                 "A terminal has no number or name".to_owned(),
             ));
+        }
+    }
+}
+
+/// Entry points of one terminal. IEC 61666:2010 Annex A (informative) shows
+/// a terminal with several entry points for conductors, designated by a full
+/// stop and a suffix behind the terminal's marking: `-X1:11.1`, `-X1:11.2`, or
+/// `-X1:11.A`, `-X1:11.B`. Two things make that scheme unclear on a strip:
+/// the base `11` also exists as a terminal of its own (then `-X1:11` names
+/// the terminal and its entries), and the entries of one terminal use
+/// numbers for some and letters for others. Terminals whose names only
+/// contain a full stop without a base (`1.5`) are plain names and are not
+/// touched; a base counts when at least one entry `<base>.<suffix>` exists.
+pub(crate) fn entry_point_names(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    // strip -> base -> (suffix kinds, terminals of the entries)
+    type Entries = BTreeMap<String, (BTreeSet<bool>, Vec<AnyId>)>;
+    let mut strips: BTreeMap<DeviceId, (BTreeMap<String, AnyId>, Entries)> = BTreeMap::new();
+    for terminal in cx.project.terminals() {
+        let name = terminal.name.trim();
+        let slot = strips.entry(terminal.strip).or_default();
+        match name.rsplit_once('.') {
+            Some((base, suffix))
+                if !base.is_empty()
+                    && !suffix.is_empty()
+                    && (suffix.chars().all(|c| c.is_ascii_digit())
+                        || suffix.chars().all(|c| c.is_ascii_alphabetic())) =>
+            {
+                let entry = slot.1.entry(base.to_owned()).or_default();
+                entry.0.insert(suffix.chars().all(|c| c.is_ascii_digit()));
+                entry.1.push(terminal.id.into());
+            }
+            _ => {
+                if !name.is_empty() {
+                    slot.0.insert(name.to_owned(), terminal.id.into());
+                }
+            }
+        }
+    }
+    for (strip, (whole, entries)) in strips {
+        let Some(device) = cx.project.device(strip) else {
+            continue;
+        };
+        for (base, (kinds, mut at)) in entries {
+            if let Some(&base_id) = whole.get(&base) {
+                let mut both = at.clone();
+                both.push(base_id);
+                both.sort();
+                out.push(Problem::new(
+                    ProblemKind::EntryPointName,
+                    both,
+                    format!(
+                        "{}: terminal {base} and its entry points {base}.x both exist, so {}:{base} does not name one terminal",
+                        device.tag, device.tag
+                    ),
+                ));
+            }
+            if kinds.len() > 1 {
+                at.sort();
+                at.dedup();
+                out.push(Problem::new(
+                    ProblemKind::EntryPointName,
+                    at,
+                    format!(
+                        "{}: entry points of terminal {base} are named with numbers and with letters; use one convention (IEC 61666 Annex A)",
+                        device.tag
+                    ),
+                ));
+            }
         }
     }
 }

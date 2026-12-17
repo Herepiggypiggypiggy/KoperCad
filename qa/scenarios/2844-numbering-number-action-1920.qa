@@ -18,6 +18,8 @@ click_text Place Button
 wait 5
 click 500 300
 wait 20
+click 1000 200
+wait 6
 key ctrl+k
 text "wire numbering"
 wait 5
@@ -25,7 +27,7 @@ key Enter
 wait 10
 click_text "Scheme and mode"
 wait 3
-click 1690 176
+click 1662 176
 text W
 wait 3
 click_text "Also fix off-scheme"
@@ -33,6 +35,8 @@ wait 3
 click_text Project Button
 wait 5
 shot before-number
+scroll 1750 600 -600
+wait 10
 click_text Number Button #2
 wait 15
 shot after-number

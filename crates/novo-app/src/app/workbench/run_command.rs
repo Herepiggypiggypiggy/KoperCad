@@ -187,6 +187,8 @@ impl NovoApp {
                     self.cabinet.heat.settings.requested = preset;
                 }
             }
+            // The wheel and the place menu are never open together.
+            "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
                 None => self.wb.field.open(Mode::Place, pointer),
@@ -248,6 +250,7 @@ impl NovoApp {
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
             "device.create" => self.open_custom_device(argument),
+            "terminal.custom" => self.open_terminal_config(argument),
             "edit.delete" if self.declines_proposal() => self.dismiss_proposal(),
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
@@ -302,9 +305,13 @@ impl NovoApp {
             | "terminal.join_duplicates"
             | "terminal.set_kind"
             | "terminal.set_level"
+            | "terminal.set_block"
             | "terminal.set_jumper"
             | "terminal.order_up"
             | "terminal.order_down"
+            | "terminal.order_potential"
+            | "terminal.order_wire"
+            | "terminal.rename_strip"
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
@@ -482,6 +489,11 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
+                    if self.wb.live.defects.open {
+                        // Below the Learn card the stack has no room for both: the Live card
+                        // folds so the Defects card (its Repair buttons) is reachable at 1366.
+                        crate::app::panel_dock::set_folded(ctx, "live_card", true);
+                    }
                 } else if id == "sim.why" {
                     self.ask_why();
                 } else if id == "sim.cogs" {
@@ -518,8 +530,10 @@ impl NovoApp {
             "notes.next" => self.next_note(),
             "check.problems" => self.show_issues(false),
             "check.calculations" => self.toggle_calculations(),
+            "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
             "check.safety" => self.toggle_safety(),
+            "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
             "check.next_problem" => self.step_problem(true),
@@ -657,6 +671,12 @@ impl NovoApp {
                 self.export_wire_production();
             }
             "export.wiring_dxf" => self.export_wiring_dxf_of_panel(),
+            "export.lineup_dxf" => {
+                self.export_lineup_dxf();
+            }
+            "export.lineup_pdf" => {
+                self.export_lineup_pdf();
+            }
             "export.wirecut_page" => self.add_wire_production_page(),
             "view.bench" => self.open_bench(),
             "view.build" => self.open_build_mode(),
@@ -688,6 +708,9 @@ impl NovoApp {
             "export.step" => {
                 self.export_step();
             }
+            "export.glb" => {
+                self.export_glb();
+            }
             "export.eplan" => self.open_eplan_export(),
             "export.aml" => {
                 self.export_aml();
@@ -714,7 +737,7 @@ impl NovoApp {
             "file.choose_dwg_converter" => self.choose_dwg_converter(),
             "file.eplan_export_script" => self.eplan_export_script(),
             "plc.add_card" => self.plc_add_card(argument),
-            "plc.to_plc" => self.plc_to_plc(),
+            "plc.to_plc" => self.plc_to_plc(argument),
             "plc.renumber_io" => self.plc_renumber_io(),
             "plc.import_tags" => self.plc_import_tags(),
             "plc.import_list" => self.plc_import_list(),

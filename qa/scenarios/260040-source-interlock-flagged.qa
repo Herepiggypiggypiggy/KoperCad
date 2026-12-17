@@ -1,0 +1,12 @@
+@title Source interlock: a drive output contactor and a bypass contactor that can close together are flagged in Issues
+@area Checks
+@sizes 1366x768
+# The fixture is the Drive with bypass starter with the bypass contactor's break contact taken out of the drive contactors' coil circuit. Issues names -K2 and -K3. Guard: fails on a program without the source interlock check.
+open qa/fixtures/source-interlock.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "not interlocked in the drawing"
+expect "-K3"
+check_layout

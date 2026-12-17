@@ -3037,6 +3037,7 @@ dependencies = [
  "novo-wiring",
  "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]
@@ -3058,6 +3059,7 @@ dependencies = [
  "novo-examples",
  "novo-interop",
  "novo-layout",
+ "novo-learn",
  "novo-parts",
  "novo-pdf",
  "novo-plc",
@@ -3403,6 +3405,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-site"
+version = "0.1.0"
+dependencies = [
+ "novo-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "novo-storage"
 version = "0.1.0"
 dependencies = [
@@ -3431,6 +3442,7 @@ dependencies = [
  "novo-core",
  "novo-symbols",
  "novo-tests",
+ "toml",
 ]
 
 [[package]]
@@ -3460,6 +3472,7 @@ dependencies = [
  "novo-py",
  "novo-reports",
  "novo-routing",
+ "novo-scene3d",
  "novo-sim",
  "novo-storage",
  "novo-symbols",

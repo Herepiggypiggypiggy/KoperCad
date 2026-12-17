@@ -1,0 +1,31 @@
+Address,Type,Card,Ch.,Pin,Signal,Terminal,Connected to,Drawn at
+%IX0.0,DI,"=""=PLC+CAB-A2""",0,1,Start,"=""=PLC+CAB-X1:S1.2""","=""=PLC+OP-S1:14""","=""=PLC+CAB/3.1"""
+%IX0.1,DI,"=""=PLC+CAB-A2""",1,1,Stop,"=""=PLC+CAB-X1:S2.2""","=""=PLC+OP-S2:12""","=""=PLC+CAB/3.2"""
+%IX0.2,DI,"=""=PLC+CAB-A2""",2,1,Reset,"=""=PLC+CAB-X1:S3.2""","=""=PLC+OP-S3:14""","=""=PLC+CAB/3.3"""
+%IX0.3,DI,"=""=PLC+CAB-A2""",3,1,Auto,"=""=PLC+CAB-X1:S4.2""","=""=PLC+OP-S4:14""","=""=PLC+CAB/3.4"""
+%IX0.4,DI,"=""=PLC+CAB-A2""",4,1,Maintenance,"=""=PLC+CAB-X1:S5.2""","=""=PLC+OP-S5:14""","=""=PLC+CAB/3.5"""
+%IX0.5,DI,"=""=PLC+CAB-A2""",5,1,Emergency stop ok,"=""=PLC+CAB-X1:K1.2""","=""=PLC+CAB-K1:14""","=""=PLC+CAB/3.6"""
+%IX0.6,DI,"=""=PLC+CAB-A2""",6,1,Conveyor start position,"=""=PLC+CAB-X1:B1.2""","=""=PLC+FLD-B1:14""","=""=PLC+CAB/4.1"""
+%IX0.7,DI,"=""=PLC+CAB-A2""",7,1,Conveyor end position,"=""=PLC+CAB-X1:B2.2""","=""=PLC+FLD-B2:14""","=""=PLC+CAB/4.2"""
+%IX1.0,DI,"=""=PLC+CAB-A2""",8,1,Water flow,"=""=PLC+CAB-X1:B3.2""","=""=PLC+FLD-B3:14""","=""=PLC+CAB/4.3"""
+%IX1.1,DI,"=""=PLC+CAB-A2""",9,1,Tank level low,"=""=PLC+CAB-X1:B4.2""","=""=PLC+FLD-B4:22""","=""=PLC+CAB/4.4"""
+%IX1.2,DI,"=""=PLC+CAB-A2""",10,1,Air pressure,"=""=PLC+CAB-X1:B5.2""","=""=PLC+FLD-B5:22""","=""=PLC+CAB/4.5"""
+%IX1.3,DI,"=""=PLC+CAB-A2""",11,1,Mixer motor thermistor,"=""=PLC+CAB-X1:B8.2""","=""=PLC+FLD-B8:22""","=""=PLC+CAB/4.6"""
+%IX1.4,DI,"=""=PLC+CAB-A2""",12,,Spare,,,
+%IX1.5,DI,"=""=PLC+CAB-A2""",13,,Spare,,,
+%IX1.6,DI,"=""=PLC+CAB-A2""",14,,Spare,,,
+%IX1.7,DI,"=""=PLC+CAB-A2""",15,,Spare,,,
+%IW2,AI,"=""=PLC+CAB-A4""",0,1,Tank pressure,"=""=PLC+CAB-X3:B6-""","=""=PLC+FLD-B6:-""","=""=PLC+CAB/6.3"""
+%IW4,AI,"=""=PLC+CAB-A4""",1,1,Tank level,"=""=PLC+CAB-X3:B7-""","=""=PLC+FLD-B7:-""","=""=PLC+CAB/6.4"""
+%IW6,AI,"=""=PLC+CAB-A4""",2,,Spare,,,
+%IW8,AI,"=""=PLC+CAB-A4""",3,,Spare,,,
+%QX0.0,DQ,"=""=PLC+CAB-A3""",0,1,Conveyor contactor,,"=""=PLC+CAB-K21:A1""","=""=PLC+CAB/5.1"""
+%QX0.1,DQ,"=""=PLC+CAB-A3""",1,1,Mixer contactor,,"=""=PLC+CAB-K22:A1""","=""=PLC+CAB/5.2"""
+%QX0.2,DQ,"=""=PLC+CAB-A3""",2,1,Water inlet valve,"=""=PLC+CAB-X2:Y1.1""","=""=PLC+FLD-Y1:A1""","=""=PLC+CAB/5.3"""
+%QX0.3,DQ,"=""=PLC+CAB-A3""",3,1,Drain valve,"=""=PLC+CAB-X2:Y2.1""","=""=PLC+FLD-Y2:A1""","=""=PLC+CAB/5.4"""
+%QX0.4,DQ,"=""=PLC+CAB-A3""",4,1,Line running,"=""=PLC+CAB-X2:H1.1""","=""=PLC+OP-H1:X1""","=""=PLC+CAB/5.5"""
+%QX0.5,DQ,"=""=PLC+CAB-A3""",5,1,Line fault,"=""=PLC+CAB-X2:H2.1""","=""=PLC+OP-H2:X1""","=""=PLC+CAB/5.6"""
+%QX0.6,DQ,"=""=PLC+CAB-A3""",6,,Spare,,,
+%QX0.7,DQ,"=""=PLC+CAB-A3""",7,,Spare,,,
+
+PLC

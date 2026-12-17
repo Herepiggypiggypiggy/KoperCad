@@ -4,9 +4,12 @@
 //! `novo-tests` use the same builders.
 
 pub mod build;
+pub mod defects;
+pub mod external;
 pub mod filing;
 pub mod gallery;
 pub mod gates;
+pub mod lineup;
 pub mod motor_starter;
 pub mod registry;
 pub mod spec;
@@ -17,4 +20,4 @@ pub use motor_starter::{
     IncomingSupply, MotorStarter, motor_starter, motor_starter_in, motor_starter_with_changes,
     motor_starter_with_supply_in,
 };
-pub use registry::registry;
+pub use registry::{all_examples, external_registry, registry};

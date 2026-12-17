@@ -128,6 +128,8 @@ pub(crate) struct ControllerLive {
     pub(in crate::app) selected: Option<String>,
     /// Instances shown in a floating panel of their own, so several can be operated at once.
     pub(in crate::app) popped: BTreeSet<String>,
+    /// The coils a switched-on control should pull in, kept between frames.
+    pub(in crate::app) waiting: crate::app::drive_run::WaitingCache,
     /// The keyboard drives the selected instance (off until asked, so the canvas keys stay free).
     pub(in crate::app) keys: bool,
     /// A click keeps a button or the stick held until clicked again (several motions at once).
@@ -542,6 +544,27 @@ impl ControllerLive {
             HoldBy::Pad => &mut entry.pad,
         };
         *slot = position.map(str::to_owned);
+    }
+
+    /// The poles of the drawing that every high signal closes, for explaining a dead crane:
+    /// (signal text, poles).
+    pub(in crate::app) fn high_poles(&self) -> Vec<(String, Vec<PoleRef>)> {
+        let mut out = Vec::new();
+        let Some(resolved) = &self.resolved else {
+            return out;
+        };
+        for b in &self.table.bindings {
+            let high = self.set.level(&b.key).is_some_and(|l| l != 0.0) != b.invert;
+            if !high {
+                continue;
+            }
+            match resolved.by_target.get(&b.target) {
+                Some(Resolved::Pole(p)) => out.push((b.key.to_string(), vec![*p])),
+                Some(Resolved::Hand(list)) => out.push((b.key.to_string(), list.clone())),
+                _ => {}
+            }
+        }
+        out
     }
 
     /// Applies one action to an instance and keeps what the engine refused, in words.

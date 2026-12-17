@@ -16,6 +16,7 @@ summary_nl = "Houd-om-te-lopen-knoppen, eindschakelaars, een noodstop, een blokk
 explain = "The spring-applied brake **-Y1** must be released by either contactor: the auxiliary contacts of **-K1** (up) and **-K2** (down) feed it in parallel. The wire from the auxiliary contact of **-K1** (pin 14) was missing, so going up the motor was powered against a locked brake: it hums, overheats and wears the brake lining. Going down worked, which made the fault easy to miss. A brake that releases only when a contactor is in is also the safe design: lose the power and the load is held."
 explain_nl = "De veerremmende rem **-Y1** moet door elke contactor gelost worden: de hulpcontacten van **-K1** (omhoog) en **-K2** (omlaag) voeden hem parallel. De draad van het hulpcontact van **-K1** (pen 14) ontbrak, dus omhoog werd de motor bekrachtigd tegen een vastzittende rem: hij bromt, wordt heet en slijt de remvoering. Omlaag werkte wel, waardoor de fout makkelijk gemist werd. Een rem die alleen lost als een contactor aan is, is ook het veilige ontwerp: valt de spanning weg, dan wordt de last vastgehouden."
 track = "machines"
+paths = [{ id = "machine-builder", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 12

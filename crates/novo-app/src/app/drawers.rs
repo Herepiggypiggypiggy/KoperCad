@@ -21,6 +21,10 @@ use super::{Level, NovoApp};
 pub(super) enum DrawerAction {
     Go(Place),
     ShowCable(CableId),
+    /// Where a row of a list a lesson can pick from is drawn (list anchor, row text).
+    NoteRow(&'static str, String, egui::Rect),
+    /// Where a list a lesson can pick from is drawn (anchor, label).
+    NoteList(&'static str, egui::Rect, &'static str),
     /// A change from the cable controls, for this cable.
     Cable(CableId, CableAction),
     AcceptCables,
@@ -229,6 +233,31 @@ impl NovoApp {
                                         symbol: Some(o.symbol),
                                     }));
                                 }
+                                // Left and Right nudge the ticked terminals one
+                                // place, while the pointer is over the table and
+                                // no text field has the keyboard.
+                                if !ticked.is_empty()
+                                    && ui.ui_contains_pointer()
+                                    && !ui.ctx().egui_wants_keyboard_input()
+                                {
+                                    let (left, right) = ui.input_mut(|i| {
+                                        (
+                                            i.consume_key(
+                                                egui::Modifiers::NONE,
+                                                egui::Key::ArrowLeft,
+                                            ),
+                                            i.consume_key(
+                                                egui::Modifiers::NONE,
+                                                egui::Key::ArrowRight,
+                                            ),
+                                        )
+                                    });
+                                    if left {
+                                        toolbar.push(ToolbarAction::Command("terminal.order_up"));
+                                    } else if right {
+                                        toolbar.push(ToolbarAction::Command("terminal.order_down"));
+                                    }
+                                }
                                 self.wb.terminal_edit.rows = ticked;
                             }
                             None => {
@@ -302,6 +331,8 @@ impl NovoApp {
             match action {
                 DrawerAction::Go(place) => self.jump(place, true),
                 DrawerAction::ShowCable(cable) => self.wb.drawer_cable = Some(cable),
+                DrawerAction::NoteRow(list, text, rect) => self.learn_row(list, &text, rect),
+                DrawerAction::NoteList(id, rect, label) => self.anchor(id, rect, label),
                 DrawerAction::Cable(cable, action) => self.cable_action(cable, action),
                 DrawerAction::AcceptCables => self.accept_cable_proposals(),
                 DrawerAction::AcceptTerminals => self.accept_all_proposals(),
@@ -440,7 +471,7 @@ fn cables_tab(
                 &mut edit.ui,
                 actions,
             );
-            egui::Grid::new("cables")
+            let list = egui::Grid::new("cables")
                 .striped(true)
                 .num_columns(5)
                 .spacing([20.0, 4.0])
@@ -450,7 +481,13 @@ fn cables_tab(
                     }
                     ui.end_row();
                     for row in &overview {
-                        if ui.selectable_label(row.cable == shown, &row.tag).clicked() {
+                        let label = ui.selectable_label(row.cable == shown, &row.tag);
+                        actions.push(DrawerAction::NoteRow(
+                            "cable.list",
+                            row.tag.clone(),
+                            label.rect,
+                        ));
+                        if label.clicked() {
                             actions.push(DrawerAction::ShowCable(row.cable));
                         }
                         ui.label(&row.type_name);
@@ -460,6 +497,11 @@ fn cables_tab(
                         ui.end_row();
                     }
                 });
+            actions.push(DrawerAction::NoteList(
+                "cable.list",
+                list.response.rect,
+                "Cable list",
+            ));
             if let Some(screen) = novo_cables::cable_screen(project, shown) {
                 let ui = &mut cols[1];
                 ui.horizontal(|ui| {

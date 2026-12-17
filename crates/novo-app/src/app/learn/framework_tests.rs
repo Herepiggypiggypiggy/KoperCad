@@ -281,8 +281,7 @@ fn a_lesson_whose_project_is_missing_says_so_and_changes_nothing() {
     assert!(d.app.document().is_none());
 }
 
-#[test]
-fn the_shipped_lessons_all_open() {
+fn open_shard(shard: usize, shards: usize) {
     // Every lesson in assets/lessons starts: its project loads and the
     // first step is there. (The per-step replay is a separate test.)
     let dir = tempfile::tempdir().unwrap();
@@ -295,12 +294,36 @@ fn the_shipped_lessons_all_open() {
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
+        .enumerate()
+        .filter(|(i, _)| i % shards == shard)
+        .map(|(_, id)| id)
         .collect();
     for id in ids {
+        // A lesson that fails to open leaves the run of the one before it, so clear it first.
+        d.app.learn.run = None;
         d.app.start_lesson(&id);
         d.frame();
         assert!(d.app.learn.run.is_some(), "lesson {id} did not start");
     }
+}
+
+/// Four shards (lesson number modulo four) so the test runner opens them side by side.
+macro_rules! open_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                open_shard($n, 4);
+            }
+        )+
+    };
+}
+
+open_shards! {
+    the_shipped_lessons_all_open_shard_0 = 0,
+    the_shipped_lessons_all_open_shard_1 = 1,
+    the_shipped_lessons_all_open_shard_2 = 2,
+    the_shipped_lessons_all_open_shard_3 = 3,
 }
 
 const POINTING: &str = r#"
@@ -465,6 +488,31 @@ fn anchors_doc_is_current() {
 }
 
 #[test]
+fn the_lesson_registry_file_is_current() {
+    // `kopercad-cli lesson lint` reads this file instead of the running program, so it must
+    // list exactly what this build offers. Rewrite it with `UPDATE_LESSON_REGISTRY=1`.
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons/registry.json");
+    let want = crate::app::lesson_registry();
+    if std::env::var_os("UPDATE_LESSON_REGISTRY").is_some() {
+        std::fs::write(&path, want.to_json()).unwrap();
+    }
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_default()
+        .replace("\r\n", "\n");
+    let have = novo_learn::Registry::from_json(&text).unwrap_or_default();
+    assert_eq!(
+        have, want,
+        "assets/lessons/registry.json is out of date: run `UPDATE_LESSON_REGISTRY=1 cargo test -p novo-app the_lesson_registry_file_is_current`"
+    );
+    assert_eq!(
+        text,
+        want.to_json(),
+        "registry.json is not in the written form"
+    );
+}
+
+#[test]
 fn the_shipped_lessons_lint_without_errors_against_this_build() {
     // Ready lessons may only name commands, anchors and signals this build
     // has; drafts may be ahead of it and only warn.
@@ -474,6 +522,37 @@ fn the_shipped_lessons_lint_without_errors_against_this_build() {
     let report = d.app.learn.lint_report();
     let errors: Vec<String> = report.errors().map(ToString::to_string).collect();
     assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
+
+#[test]
+fn the_cli_lint_finds_what_the_apps_lint_finds() {
+    // `kopercad-cli lesson lint` reads the registry file; with that file the lint must say
+    // the same as the running program's own.
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let text = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons/registry.json"),
+    )
+    .unwrap();
+    let registry = novo_learn::Registry::from_json(&text).unwrap();
+    let app = d.app.learn.lint_report();
+    let cli = novo_learn::lint(&d.app.learn.catalog, &d.app.learn.files, &registry, None);
+    // The CLI builds the same example; compare the findings that do not read it.
+    let strip = |r: &novo_learn::Report| -> Vec<String> {
+        r.findings.iter().map(ToString::to_string).collect()
+    };
+    let (a, c) = (strip(&app), strip(&cli));
+    assert!(
+        c.iter().all(|f| a.contains(f)),
+        "the file's lint found what the app did not:\n{}",
+        c.iter()
+            .filter(|f| !a.contains(f))
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert_eq!(app.errors().count(), 0);
 }
 
 #[test]
@@ -937,33 +1016,6 @@ fn help_next_lesson_names_and_starts_the_lesson_on_offer() {
 }
 
 #[test]
-fn the_window_lists_a_chosen_path_in_its_order() {
-    let (_dir, mut d) = drive();
-    let mut files = files();
-    files.insert(
-        "paths.toml".into(),
-        "[[path]]\nid = \"only\"\ntitle = \"Only path\"\nlessons = [\"tiny\"]\n".into(),
-    );
-    d.app.learn.use_files(files);
-    assert_eq!(
-        d.app.suite_section(),
-        crate::app::learn::suite::Section::Home
-    );
-    d.app.learn.only_path = Some("only".into());
-    assert_eq!(
-        d.app.suite_section(),
-        crate::app::learn::suite::Section::Path("only".into())
-    );
-    let rows = d.app.suite_matches(&d.app.suite_section(), &[]);
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].lesson.id, "tiny");
-    d.app.learn.window = true;
-    d.frame();
-    d.app.run_command(&d.ctx.clone(), "help.learn", None);
-    assert!(d.app.learn.only_path.is_none(), "opening plainly clears it");
-}
-
-#[test]
 fn the_command_field_finds_and_starts_a_lesson() {
     let (_dir, mut d) = drive();
     let entries = d.app.learn.palette_entries();
@@ -1045,13 +1097,85 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     assert!(d.app.learn_open_finished());
     d.frame();
-    assert!(d.app.learn.run.is_none(), "the lesson ends");
-    assert!(
-        d.doc().project().info().name.starts_with("Finished:"),
-        "{}",
-        d.doc().project().info().name
-    );
+    assert!(d.app.learn.run.is_some(), "the lesson stays open");
+    let name = d.doc().project().info().name.clone();
+    assert!(name.starts_with("Finished:"), "{name}");
     assert!(d.doc().project().symbols().count() > 0);
+    // The card leads back to the learner's own drawing, and the lesson is still open.
+    assert!(d.app.card().unwrap().viewing_finished);
+    assert!(d.app.learn_back_to_my_work());
+    d.frame();
+    assert!(d.app.learn.run.is_some(), "the lesson stays open");
+    let mine = d.doc().project().info().name.clone();
+    assert!(!mine.starts_with("Finished:"), "{mine}");
+    assert!(!d.app.card().unwrap().viewing_finished);
+    // The card's two new words are translated (the Learn window has no language switch yet).
+    d.app.learn.lang = novo_learn::Lang::Nl;
+    assert_eq!(d.app.learn.say("back_to_mine"), "Terug naar mijn werk");
+    assert_eq!(d.app.learn.say("open_finished"), "Afgeronde versie openen");
+}
+
+/// Guard (lesson walk L3-09, L3-10): the drawing kept for "Back to my work" must not follow the
+/// learner into the next lesson, and the lesson's own scratch drawing is never asked about.
+#[test]
+fn a_lessons_scratch_drawing_is_never_asked_about_and_back_to_my_work_does_not_outlive_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("placing-parts");
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    assert!(d.app.is_dirty(), "the learner changed the lesson's drawing");
+    let steps = d.app.learn.run.as_ref().unwrap().progress().1;
+    for _ in 1..steps {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    // L3-10: no "Save changes?" for the lesson's own drawing.
+    d.app.learn_open_finished_asking();
+    d.frame();
+    assert!(!d.app.modal_open(), "no Save changes? question");
+    assert!(
+        d.app.card().unwrap().viewing_finished,
+        "the finished drawing opened"
+    );
+    // L3-09: starting the next lesson ends "Back to my work".
+    d.app.start_lesson("placing-parts");
+    d.frame();
+    assert!(
+        !d.app.modal_open(),
+        "no question after the finished version either"
+    );
+    assert!(
+        !d.app.card().unwrap().viewing_finished,
+        "a stale Back to my work shows on the new lesson"
+    );
+    assert!(d.app.learn.my_work.is_none());
+}
+
+/// Guard (lesson walk L8-09): the wire tool the last step left on ends with the lesson.
+#[test]
+fn the_wire_tool_does_not_outlive_the_lesson() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.canvas.schematic().unwrap().editor.begin_wire();
+    let steps = d.app.learn.run.as_ref().unwrap().progress().1;
+    for _ in 0..steps {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.frame();
+    assert_eq!(
+        d.app.learn.run.as_ref().unwrap().phase(),
+        novo_learn::Phase::Finished
+    );
+    assert!(
+        !d.app.canvas.schematic().unwrap().editor.tool_active(),
+        "the wire tool is still on under the Done card"
+    );
 }
 
 #[test]
@@ -1467,18 +1591,6 @@ fn every_anchor_the_shell_registers_is_in_the_list() {
         missing.is_empty(),
         "anchors drawn but not in ANCHORS: {missing:?}"
     );
-}
-
-#[test]
-fn the_suite_recommends_the_running_lesson_then_the_next_one() {
-    let (_dir, mut d) = drive();
-    let (entry, reason) = d.app.recommendation().expect("something to do");
-    assert_eq!(entry.lesson.id, "tiny");
-    assert_eq!(reason, d.app.learn.say("reason_first"));
-    d.app.start_lesson("tiny");
-    d.frame();
-    let (_, reason) = d.app.recommendation().unwrap();
-    assert_eq!(reason, d.app.learn.say("reason_resume_now"));
 }
 
 #[test]

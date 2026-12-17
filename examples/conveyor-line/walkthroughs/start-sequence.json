@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "name": "Line start, belts follow from the discharge end, emergency stop",
+  "description": "LINE START runs the run relay and belt 3 (discharge) at once; belt 2 follows after 3 s and belt 1 after a further 4 s. The emergency stop drops everything.",
+  "tail": 0.5,
+  "steps": [
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": false}, "note": "at rest nothing runs"},
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K3", "on": false}},
+    {"t": 1.0, "do": "operate", "device": "-S2", "operated": true, "note": "LINE START"},
+    {"t": 1.2, "do": "operate", "device": "-S2", "operated": false},
+    {"t": 1.6, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": true}, "note": "run relay holds itself"},
+    {"t": 1.6, "do": "expect", "check": {"what": "coil", "device": "-K3", "on": true}, "note": "belt 3 first"},
+    {"t": 1.6, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": false}},
+    {"t": 1.6, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": true}},
+    {"t": 5.0, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": true}, "note": "belt 2 after its delay"},
+    {"t": 5.0, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}},
+    {"t": 10.0, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": true}, "note": "belt 1 last"},
+    {"t": 12.0, "do": "operate", "device": "-B1", "operated": true, "note": "belt 1 backs up: sensor blocked"},
+    {"t": 12.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}, "note": "belt 1 stops, the others run on"},
+    {"t": 12.5, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": true}},
+    {"t": 12.5, "do": "expect", "check": {"what": "lamp", "device": "-H2", "lit": true}},
+    {"t": 14.0, "do": "operate", "device": "-B1", "operated": false},
+    {"t": 14.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": true}},
+    {"t": 15.0, "do": "operate", "device": "-S0", "operated": true, "note": "emergency stop"},
+    {"t": 15.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}},
+    {"t": 15.5, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": false}},
+    {"t": 15.5, "do": "expect", "check": {"what": "coil", "device": "-K3", "on": false}},
+    {"t": 15.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}}
+  ]
+}

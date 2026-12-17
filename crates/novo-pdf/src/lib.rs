@@ -32,6 +32,7 @@ mod draw;
 pub mod drill_plan;
 mod font;
 mod inter;
+pub mod lineup;
 pub use inter::set_fallback_fonts;
 mod picture;
 pub mod plate;

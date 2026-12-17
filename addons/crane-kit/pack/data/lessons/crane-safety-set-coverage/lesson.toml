@@ -1,0 +1,93 @@
+format = 1
+id = "crane-safety-set-coverage"
+version = 1
+status = "early"
+title = "Check a crane's emergency stop and the open safety functions"
+title_nl = "Controleer de noodstop van een kraan en de openstaande veiligheidsfuncties"
+explain = "Open the Safety functions window of the monorail hoist, read the rating of its emergency stop and use Set coverage as the to-do list."
+summary = "See how the kit's crane safety set gives a design its list of safety functions, what the rated level means and what is still open."
+summary_nl = "Zie hoe de kraan-veiligheidsset van de kit een ontwerp zijn lijst veiligheidsfuncties geeft, wat het berekende niveau betekent en wat er nog openstaat."
+track = "crane-kit"
+order = 20
+level = "intermediate"
+minutes = 8
+topics = ["crane", "safety", "emergency stop"]
+needs = ["crane-drive-hoist-tour"]
+project = "@example:monorail-hoist"
+
+[[step]]
+id = "overview"
+title = "A crane has more than one safety function"
+title_nl = "Een kraan heeft meer dan één veiligheidsfunctie"
+text = """
+The emergency stop is only one of the things that must be able to stop a crane. Upper and lower ultimate limits, overload, slack rope, travel end limits and buffers, brake monitoring, a safe torque off on the drive, anti-collision and radio loss each have their own job.
+The Crane kit brings this list as a safety set, so a design starts with every function named instead of the ones somebody remembered.
+"""
+text_nl = """
+De noodstop is maar één van de dingen die een kraan moeten kunnen stoppen. Boven- en onder-eindschakelaars, overbelasting, slappe kabel, rij-eindschakelaars en buffers, remcontrole, een veilig koppel uit op de omvormer, antibotsing en radioverlies hebben elk hun eigen taak.
+De Kraankit levert deze lijst als veiligheidsset, zodat een ontwerp begint met alle functies benoemd in plaats van de functies die iemand nog wist.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "This monorail hoist already carries one function from the set, the emergency stop, bound to its stop buttons, safety relay and contactors."
+text_nl = "Deze monorail-takel heeft al één functie uit de set, de noodstop, gekoppeld aan de stopknoppen, het veiligheidsrelais en de contactors."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "rating"
+title = "What the rated level means"
+title_nl = "Wat het berekende niveau betekent"
+text = """
+The window rates the emergency stop against the level the set asks for (PL d). The rating is a calculation aid: it combines the reliability values of the parts bound to the function. Those values are illustrative starting values here, to replace with the maker's data.
+It is not a certification, and the set's risk graph values are a starting point you confirm for your own machine.
+"""
+text_nl = """
+Het venster beoordeelt de noodstop tegen het niveau dat de set vraagt (PL d). De beoordeling is een rekenhulp: zij combineert de betrouwbaarheidswaarden van de onderdelen die aan de functie gekoppeld zijn. Die waarden zijn hier illustratieve beginwaarden, te vervangen door de gegevens van de fabrikant.
+Het is geen certificering, en de risicograafwaarden van de set zijn een startpunt dat je voor je eigen machine bevestigt.
+"""
+
+[[step]]
+id = "coverage"
+title = "Set coverage is the to-do list"
+title_nl = "Set coverage is de to-do-lijst"
+text = """
+Under the function buttons, the lines starting with Set coverage say how many functions of the set are done and name each one that is not added yet, has parts not bound to a device, or does not reach its required level.
+Here ten functions are still open. That is the honest picture of this example: it shows one function done properly, not a finished safety design.
+"""
+text_nl = """
+Onder de functieknoppen zeggen de regels die met Set coverage beginnen hoeveel functies van de set klaar zijn en noemen elke functie die nog niet is toegevoegd, onderdelen heeft die niet aan een apparaat gekoppeld zijn of haar vereiste niveau niet haalt.
+Hier staan nog tien functies open. Dat is het eerlijke beeld van dit voorbeeld: het toont één functie netjes, geen afgerond veiligheidsontwerp.
+"""
+
+[[step]]
+id = "add"
+title = "Adding the next function"
+title_nl = "De volgende functie toevoegen"
+text = """
+To add one, use From add-on set and pick, for example, Hoist upper ultimate limit. It arrives with its blocks, categories and requirement sentence; you then bind each part to a device of the drawing and confirm the risk graph values.
+Repeat until Set coverage reports every function done.
+"""
+text_nl = """
+Om er een toe te voegen gebruik je From add-on set en kies je bijvoorbeeld Hoist upper ultimate limit. Hij komt met zijn blokken, categorieën en eisentekst; daarna koppel je elk onderdeel aan een apparaat van de tekening en bevestig je de risicograafwaarden.
+Herhaal tot Set coverage meldt dat elke functie klaar is.
+"""
+
+[[step]]
+id = "now"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can open the Safety functions of a crane, read the rating and its limits, and use Set coverage to see which safety functions a design still lacks."
+text_nl = "Je kunt de veiligheidsfuncties van een kraan openen, de beoordeling en haar grenzen lezen en met Set coverage zien welke veiligheidsfuncties een ontwerp nog mist."

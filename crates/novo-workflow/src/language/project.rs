@@ -47,16 +47,6 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["motorgroepenkast voorbeeld", "kast voorbeeld"],
     ),
     nl(
-        "file.example_crane",
-        &[],
-        &["kraan voorbeeld", "kraankast voorbeeld"],
-    ),
-    nl(
-        "file.example_crane_sim",
-        &[],
-        &["kraan simulatie voorbeeld", "kraan simulatie"],
-    ),
-    nl(
         "file.example_plc",
         &[],
         &["plc kast voorbeeld", "plc voorbeeld"],
@@ -71,6 +61,17 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &[],
         &["deur voorbeeld", "rolpoort voorbeeld"],
     ),
+    nl("file.example_live_demo", &[], &["demo voorbeeld"]),
+    nl(
+        "file.example_estop_machine",
+        &[],
+        &["veiligheid voorbeeld", "noodstop voorbeeld"],
+    ),
+    nl(
+        "file.example_hoist_basic",
+        &[],
+        &["hijs voorbeeld", "lier voorbeeld"],
+    ),
     nl(
         "file.example_conveyor",
         &[],
@@ -82,9 +83,29 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["vullijn voorbeeld", "bottelarij voorbeeld"],
     ),
     nl(
-        "file.new_crane",
+        "file.example_site",
         &[],
-        &["nieuw kraan", "kraan sjabloon", "kraanproject"],
+        &["installatie voorbeeld", "kastenrij voorbeeld"],
+    ),
+    nl(
+        "file.example_process_site",
+        &[],
+        &["procesinstallatie voorbeeld", "procesinstallatie"],
+    ),
+    nl(
+        "file.example_ventilation",
+        &[],
+        &["ventilatie voorbeeld", "luchtbehandeling voorbeeld"],
+    ),
+    nl(
+        "file.example_water",
+        &[],
+        &["waterzuivering voorbeeld", "water voorbeeld"],
+    ),
+    nl(
+        "file.example_hall",
+        &[],
+        &["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"],
     ),
     nl(
         "file.new_pump",
@@ -184,6 +205,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "help.learn",
         &["leren", "les"],
         &["leren", "training", "cursus", "uitleg"],
+    ),
+    nl(
+        "help.design_review",
+        &["ontwerpreview"],
+        &["ontwerpreview", "review", "fouten zoeken", "bevindingen"],
     ),
     nl("learn.next", &[], &["les volgende stap", "les verder"]),
     nl("learn.back", &[], &["les vorige stap", "les terug"]),

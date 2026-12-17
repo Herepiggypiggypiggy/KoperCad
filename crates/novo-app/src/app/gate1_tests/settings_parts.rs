@@ -187,6 +187,8 @@ fn the_editor_catalog_follows_the_project_standard_and_the_wheel_hides_missing_t
         d.app
             .wheel_items(sector)
             .into_iter()
+            // "Custom" opens the configurator and is in every pack.
+            .filter(|(k, _)| !k.starts_with('@'))
             .map(|(k, _)| (sector, k))
             .find(|(_, k)| Pack::counterpart(k, Pack::Nfpa).is_none_or(|t| nfpa.get(&t).is_none()))
     });

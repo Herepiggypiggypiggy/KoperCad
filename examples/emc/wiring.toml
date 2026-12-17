@@ -226,7 +226,7 @@ via = [[148.0, 72.0], [184.0, 72.0], [184.0, 32.0], [208.0, 32.0]]
 page = "3"
 from = "s138:1"
 to = "s141:1"
-via = [[200.0, 76.0], [120.0, 76.0]]
+via = [[200.0, 126.0], [136.0, 126.0], [136.0, 90.0], [128.0, 90.0]]
 
 [[cable]]
 tag = "=A1-W1"
@@ -273,3 +273,100 @@ to = "s108:PE"
 page = "3"
 from = "s504:1"
 to = "s134:PE"
+
+[[wire]]
+page = "3"
+from = "s505:1"
+to = "s140:L+"
+
+[[wire]]
+page = "3"
+from = "s506:1"
+to = "s140:M"
+
+[[wire]]
+page = "3"
+from = "s507:1"
+to = "s140:PE"
+
+[[wire]]
+page = "3"
+from = "s134:P1"
+to = "s140:P1"
+via = [[240.0, 52.0], [240.0, 90.0], [300.0, 90.0], [300.0, 52.0]]
+
+[[wire]]
+page = "3"
+from = "s140:P2"
+to = "s134:P2"
+via = [[306.0, 60.0], [306.0, 96.0], [246.0, 96.0], [246.0, 60.0]]
+
+[[wire]]
+page = "3"
+from = "s134:A"
+to = "s142:A"
+
+[[wire]]
+page = "3"
+from = "s134:B"
+to = "s142:B"
+
+[[wire]]
+page = "3"
+from = "s134:SH"
+to = "s142:SH"
+
+[[wire]]
+page = "3"
+from = "s117:2"
+to = "s150:U1"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s119:2"
+to = "s150:V1"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s121:2"
+to = "s150:W1"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s123:2"
+to = "s150:PE"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s508:1"
+to = "s143:1"
+
+[[wire]]
+page = "3"
+from = "s143:2"
+to = "s152:+"
+cable = "=A1-W4"
+
+[[wire]]
+page = "3"
+from = "s141:2"
+to = "s152:-"
+cable = "=A1-W4"
+
+[[cable]]
+tag = "=A1-W3"
+cores = ["U", "V", "W", "PE"]
+mm2 = 0.75
+length_m = 8.0
+description = "Drive motor cable 4G0.75, unscreened"
+
+[[cable]]
+tag = "=A1-W4"
+cores = ["BN", "WH"]
+mm2 = 0.75
+length_m = 15.0
+description = "Transmitter cable 2x0.75, screened"

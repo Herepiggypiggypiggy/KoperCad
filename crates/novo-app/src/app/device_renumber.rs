@@ -123,10 +123,11 @@ impl NovoApp {
         }
         let mut open = true;
         let mut apply = false;
-        super::panel::dialog(ctx, "Renumber devices", [420.0, 0.0])
+        let window = super::panel::dialog(ctx, "Renumber devices", [420.0, 0.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.weak(
+                crate::app::window_help::add(
+                    ui.ctx(),
                     "Numbers each letter code from 1 in reading order: page, column, top to \
 bottom. Numbers used outside the scope are skipped. Terminal strips keep their tags.",
                 );
@@ -180,17 +181,31 @@ bottom. Numbers used outside the scope are skipped. Terminal strips keep their t
                         });
                 }
                 ui.add_space(6.0);
-                if ui
+                let button = ui
                     .add_enabled_ui(!plan.is_empty(), |ui| {
                         novo_theme::widgets::primary_button(ui, "Renumber")
                     })
                     .inner
-                    .on_hover_text("One undo step")
-                    .clicked()
-                {
+                    .on_hover_text("One undo step");
+                super::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "renumber.devices_apply",
+                    "Renumber button",
+                    &button,
+                );
+                if button.clicked() {
                     apply = true;
                 }
             });
+        if let Some(window) = window {
+            super::cabinet::bar::note_rect(
+                ctx,
+                "renumber.devices_window",
+                "Renumber devices window",
+                window.response.rect,
+                false,
+            );
+        }
         if apply {
             let plan = win.shown.take().map(|(_, _, p)| p).unwrap_or_default();
             self.apply_device_renumber(&plan);

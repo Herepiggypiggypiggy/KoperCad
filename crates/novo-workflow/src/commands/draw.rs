@@ -94,6 +94,30 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "make device",
         ],
     ),
+    // Opens the custom terminal configurator: bar, chain, comb or stack, and
+    // the saved blocks. Reached from the Place wheel (Terminal, item 8) and Q.
+    verb(
+        cmd(
+            "terminal.custom",
+            "Custom terminal",
+            "Draw",
+            &[
+                "terminal",
+                "block",
+                "comb",
+                "bar",
+                "chain",
+                "stack",
+                "distribution",
+                "bridge",
+                "levels",
+                "potential",
+                "multi",
+            ],
+            Needs::Nothing,
+        ),
+        &["custom terminal", "terminal block", "comb terminal"],
+    ),
     cmd(
         "tool.connect",
         "Connect",

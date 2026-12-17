@@ -117,6 +117,15 @@ pub(in crate::app) struct AssemblyDocWindow {
     form_for: Option<(bool, String, &'static str)>,
     unit: String,
     last_by: String,
+    /// Lesson anchors seen this frame: id, rect, label, clicked.
+    marks: Vec<(&'static str, egui::Rect, &'static str, bool)>,
+}
+
+impl AssemblyDocWindow {
+    /// A lesson step names an item of the Design tab: show that tab.
+    pub(in crate::app) fn show_design_tab(&mut self) {
+        self.tab = 1;
+    }
 }
 
 impl NovoApp {
@@ -168,11 +177,15 @@ impl NovoApp {
         let mut edits: Vec<Edit> = Vec::new();
         let analysis = win.cache.as_ref().map(|(_, _, a)| a.clone());
         let Some(analysis) = analysis else { return };
-        super::window_help::scope(ctx, "Assembly (IEC 61439)", || {
-            super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
-                .open(super::panel::esc(ctx, &mut open))
-                .show(ctx, |ui| show(ui, &mut win, project, &analysis, &mut edits));
-        });
+        super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                win.marks.clear();
+                show(ui, &mut win, project, &analysis, &mut edits)
+            });
+        for (id, rect, label, clicked) in std::mem::take(&mut win.marks) {
+            self.anchor_clicked(id, rect, label, clicked);
+        }
         for e in edits {
             match e {
                 Edit::Set(key, value, label) => {
@@ -476,6 +489,14 @@ fn design(ui: &mut egui::Ui, win: &mut AssemblyDocWindow, a: &Analysis, edits: &
                         ui.colored_label(status_color(r.status), r.status.label());
                     });
                 });
+                if r.item.id == "temperature" {
+                    win.marks.push((
+                        "assembly.design.temperature",
+                        row.rect,
+                        "Temperature rise item",
+                        row.clicked(),
+                    ));
+                }
                 if row.clicked() {
                     win.design_sel = Some(r.item.id);
                 }
@@ -510,6 +531,12 @@ fn design(ui: &mut egui::Ui, win: &mut AssemblyDocWindow, a: &Analysis, edits: &
                 b.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Calculate heat rise")
                 });
+                win.marks.push((
+                    "assembly.heat.keep",
+                    b.rect,
+                    "Calculate heat rise and keep",
+                    b.clicked(),
+                ));
                 if b.clicked() {
                     edits.push(Edit::HeatCalc);
                 }

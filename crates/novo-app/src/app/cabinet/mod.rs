@@ -302,6 +302,8 @@ pub(super) enum Ask {
     SetWireRule(&'static str, Option<f64>),
     /// Set or clear the cabinet entry point of a plate (mm, plate coordinates).
     SetEntryPoint(StructureId, Option<(f64, f64)>),
+    /// Put a section in a cabinet row (name, place) with the side-wall passage height, or take it out.
+    SetRow(StructureId, Option<(String, i64)>, Option<f64>),
     /// Set or clear the stated wire length outside the entry (mm).
     SetEntryOutside(StructureId, Option<f64>),
     /// Set or clear the wall the gland is in (the way out is drawn through it).
@@ -654,6 +656,20 @@ impl NovoApp {
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
         }
+        // What each section holds, to tell the sections of a lineup apart in the Panel list
+        // (the generic "Control cabinet" says nothing).
+        let panel_notes: Vec<String> = locations
+            .iter()
+            .map(|l| {
+                project
+                    .structures()
+                    .find(|s| s.enclosure && &s.tag == l)
+                    .map(|s| s.description.trim())
+                    .filter(|d| !d.is_empty() && *d != "Control cabinet")
+                    .map(|d| format!("  {d}"))
+                    .unwrap_or_default()
+            })
+            .collect();
         let location = self.cabinet.location.clone();
         let structure: Option<StructureId> = location.as_ref().and_then(|l| {
             project
@@ -958,11 +974,11 @@ impl NovoApp {
                         egui::ComboBox::from_id_salt("cabinet_panel")
                             .selected_text(current)
                             .show_ui(ui, |ui| {
-                                for l in &locations {
+                                for (l, note) in locations.iter().zip(&panel_notes) {
                                     if ui
                                         .selectable_label(
                                             location.as_ref() == Some(l),
-                                            l.to_string(),
+                                            format!("{l}{note}"),
                                         )
                                         .clicked()
                                     {
@@ -1521,16 +1537,23 @@ impl NovoApp {
                 if ui.button(format!("{}  Cancel   Esc", icons::X)).clicked() {
                     accept = Some(Ask::Cancel);
                 }
-                if let Some(plate) = plate_offer
-                    && ui
+                if let Some(plate) = plate_offer {
+                    let apply = ui
                         .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
                         .on_hover_text(
                             "Cancels this preview and sets a plate that holds every device",
-                        )
-                        .clicked()
-                    && let Some(s) = structure
-                {
-                    accept = Some(Ask::SetPlateSize(s, plate));
+                        );
+                    let apply = cabinet_bar::note(
+                        &mut anchors,
+                        "cabinet.plate_apply",
+                        "Apply plate",
+                        &apply,
+                    );
+                    if apply.clicked()
+                        && let Some(s) = structure
+                    {
+                        accept = Some(Ask::SetPlateSize(s, plate));
+                    }
                 }
                 // The preview's own count: the devices this plan leaves out.
                 if let Some(n) = (left > 0 && plate_offer.is_none()).then_some(left)
@@ -1560,15 +1583,23 @@ impl NovoApp {
                     current_plate.map_or(0.0, |c| c.height)
                 ),
             };
+            let banner_top = ui.cursor().top();
             novo_theme::widgets::banner(ui, novo_theme::widgets::Level::Warning, &text, |ui| {
-                if let Some(plate) = plate_offer
-                    && ui
+                if let Some(plate) = plate_offer {
+                    let apply = ui
                         .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
-                        .on_hover_text("Sets the plate of this panel to that size (one undo step)")
-                        .clicked()
-                    && let Some(s) = structure
-                {
-                    ask = Some(Ask::SetPlateSize(s, plate));
+                        .on_hover_text("Sets the plate of this panel to that size (one undo step)");
+                    let apply = cabinet_bar::note(
+                        &mut anchors,
+                        "cabinet.plate_apply",
+                        "Apply plate",
+                        &apply,
+                    );
+                    if apply.clicked()
+                        && let Some(s) = structure
+                    {
+                        ask = Some(Ask::SetPlateSize(s, plate));
+                    }
                 }
                 if plate_offer.is_none()
                     && let Some(n) = more_cabinet
@@ -1583,6 +1614,21 @@ impl NovoApp {
                     ask = Some(Ask::MoveToNewCabinet(s));
                 }
             });
+            let area = ui.min_rect();
+            let check = ui.interact(
+                egui::Rect::from_min_max(
+                    egui::pos2(area.left(), banner_top),
+                    egui::pos2(area.right(), ui.cursor().top()),
+                ),
+                egui::Id::new("plate_size_check"),
+                egui::Sense::hover(),
+            );
+            cabinet_bar::note(
+                &mut anchors,
+                "cabinet.plate_check",
+                "Plate size check",
+                &check,
+            );
         }
         if !has_plan && let Some((text, warn)) = self.cabinet.result.clone() {
             let level = if warn {
@@ -3526,6 +3572,16 @@ impl NovoApp {
                         tx,
                         plate,
                         point.map(|(x, y)| novo_routing::Point::new(x, y)),
+                    )
+                });
+            }
+            Ask::SetRow(plate, row, link_y) => {
+                self.cabinet_edit("Cabinet row", move |tx| {
+                    novo_routing::lineup::set_place(
+                        tx,
+                        plate,
+                        row.as_ref().map(|(n, o)| (n.as_str(), *o)),
+                        link_y,
                     )
                 });
             }

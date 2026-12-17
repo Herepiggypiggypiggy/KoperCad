@@ -1,0 +1,410 @@
+[[block]]
+kind = "supply"
+page = "1"
+strip = "=VNT+CAB-X0"
+mm2 = 10.0
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f1"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f2"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f3"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s4"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=VNT+CAB-Q11"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s5"
+symbol = "iec/contactors/main_3p"
+tag = "=VNT+CAB-K11"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s6"
+symbol = "iec/drives/frequency_converter"
+tag = "=VNT+CAB-U11"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f7"
+potential = "PE"
+at = [64.0, 100.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t8"
+strip = "=VNT+CAB-X1"
+name = "11U"
+at = [40.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t9"
+strip = "=VNT+CAB-X1"
+name = "11V"
+at = [48.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t10"
+strip = "=VNT+CAB-X1"
+name = "11W"
+at = [56.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t11"
+symbol = "terminal_pe"
+strip = "=VNT+CAB-X1"
+name = "11PE"
+at = [64.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t12"
+symbol = "terminal_pe"
+strip = "=VNT+CAB-X1"
+name = "11SH"
+at = [72.0, 168.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f13"
+potential = "PE"
+at = [72.0, 148.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s14"
+symbol = "iec/motors/motor_3ph"
+tag = "=VNT+FLD-M11"
+at = [40.0, 224.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f15"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f16"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f17"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s18"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=VNT+CAB-Q12"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s19"
+symbol = "iec/contactors/main_3p"
+tag = "=VNT+CAB-K12"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f20"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t21"
+strip = "=VNT+CAB-X1"
+name = "12U"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t22"
+strip = "=VNT+CAB-X1"
+name = "12V"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t23"
+strip = "=VNT+CAB-X1"
+name = "12W"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t24"
+symbol = "terminal_pe"
+strip = "=VNT+CAB-X1"
+name = "12PE"
+at = [64.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s25"
+symbol = "iec/motors/motor_3ph"
+tag = "=VNT+FLD-M12"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f26"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s27"
+symbol = "iec/operators/emergency_stop"
+tag = "=VNT+CAB-S01"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s28"
+symbol = "iec/operators/pushbutton_nc"
+tag = "=VNT+CAB-S111"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s29"
+symbol = "iec/operators/pushbutton_no"
+tag = "=VNT+CAB-S112"
+at = [40.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s30"
+symbol = "iec/contacts/no"
+tag = "=VNT+CAB-K11"
+at = [56.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s31"
+symbol = "iec/contacts/nc"
+tag = "=VNT+CAB-Q11"
+at = [40.0, 128.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s32"
+symbol = "iec/coils/contactor"
+tag = "=VNT+CAB-K11"
+at = [40.0, 152.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f33"
+potential = "0V"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j34"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j35"
+at = [40.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f36"
+potential = "+24V"
+at = [88.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s37"
+symbol = "iec/contacts/no"
+tag = "=VNT+CAB-K11"
+at = [88.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s38"
+symbol = "iec/signalling/lamp_green"
+tag = "=VNT+CAB-H11"
+at = [88.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f39"
+potential = "0V"
+at = [88.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f40"
+potential = "+24V"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s41"
+symbol = "iec/contacts/nc"
+tag = "=VNT+CAB-S01"
+at = [150.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s42"
+symbol = "iec/operators/pushbutton_nc"
+tag = "=VNT+CAB-S121"
+at = [150.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s43"
+symbol = "iec/operators/pushbutton_no"
+tag = "=VNT+CAB-S122"
+at = [150.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s44"
+symbol = "iec/contacts/no"
+tag = "=VNT+CAB-K12"
+at = [166.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s45"
+symbol = "iec/contacts/nc"
+tag = "=VNT+CAB-Q12"
+at = [150.0, 128.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s46"
+symbol = "iec/coils/contactor"
+tag = "=VNT+CAB-K12"
+at = [150.0, 152.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f47"
+potential = "0V"
+at = [150.0, 176.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j48"
+at = [150.0, 88.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j49"
+at = [150.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f50"
+potential = "+24V"
+at = [198.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s51"
+symbol = "iec/contacts/no"
+tag = "=VNT+CAB-K12"
+at = [198.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s52"
+symbol = "iec/signalling/lamp_green"
+tag = "=VNT+CAB-H12"
+at = [198.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f53"
+potential = "0V"
+at = [198.0, 88.0]

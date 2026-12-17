@@ -54,6 +54,8 @@ pub(crate) struct Controls {
     pub(in crate::app) pins: bool,
     /// Ducts tinted by how full the routed wires leave them.
     pub(in crate::app) duct_fill: bool,
+    /// All sections of a multi-section cabinet side by side (read-only view).
+    pub(in crate::app) lineup: bool,
     /// The grid on the floor under the cabinet.
     pub(in crate::app) ground_grid: bool,
     /// The problem triangles on parts and openings.
@@ -82,6 +84,7 @@ impl Default for Controls {
             surfaces: false,
             pins: false,
             duct_fill: false,
+            lineup: false,
             ground_grid: true,
             flag_markers: true,
             models_text: None,
@@ -191,6 +194,18 @@ pub(in crate::app) fn toolbar(
     // A short pane: it opens at the height of its rows, so a lesson or the
     // Fast keys card above it keeps the room (the default is 340).
     crate::app::panel_dock::open_at(ctx, "view3d_toolbar", 150.0);
+    // A pane that holds only the folded Views row would eat 150 px of the
+    // stack (the Heat pane below it lost its Cooling what-if button below the
+    // fold at 1366x768): the first time it has nothing else, it starts folded
+    // to its title bar. Opening it is the person's choice and is kept.
+    let only_views = !(limit.is_some() && values.get(ViewOption::Door))
+        && !values.get(ViewOption::Section)
+        && !controls.reduced;
+    let seen = egui::Id::new("view3d_toolbar_start_fold_done");
+    if only_views && ctx.data_mut(|d| d.get_persisted::<bool>(seen)).is_none() {
+        crate::app::panel_dock::set_folded(ctx, "view3d_toolbar", true);
+        ctx.data_mut(|d| d.insert_persisted(seen, true));
+    }
     let panel = crate::app::panel::Panel::new(
         "view3d_toolbar",
         "3D view",

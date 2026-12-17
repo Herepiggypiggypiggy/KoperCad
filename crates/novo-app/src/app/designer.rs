@@ -337,6 +337,12 @@ impl NovoApp {
         super::panel::dialog(ctx, "Report designer", [1040.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Pick a template, change it, check it, see it, save it. Duplicate makes an \
+editable copy of a built-in template; your own are kept in your KoperCAD folder. The preview shows \
+sample rows or your project's own data.",
+                );
                 ui.horizontal_top(|ui| {
                     // The form takes 430 points at least and grows with the
                     // window; the preview keeps the rest.
