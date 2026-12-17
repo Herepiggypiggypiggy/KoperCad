@@ -9,6 +9,7 @@ title_nl = "Van motorplaatje naar kWh"
 summary = "Follow pump motor -M1 from its 2.2 kW plate to kWh per year: input power, hours, and the part that turns into heat."
 summary_nl = "Volg pompmotor -M1 van zijn plaatje van 2,2 kW naar kWh per jaar: opgenomen vermogen, uren en het deel dat warmte wordt."
 track = "outputs"
+paths = [{ id = "alu-321", order = 10 }]
 order = 3210
 level = "advanced"
 minutes = 8

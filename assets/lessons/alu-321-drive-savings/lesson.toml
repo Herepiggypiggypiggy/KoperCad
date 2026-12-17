@@ -8,6 +8,7 @@ title_nl = "Wat een frequentieregelaar bespaart op een pomp"
 summary = "Use the cube law to see what slowing a pump saves, with the pump-station drives as the example, and why a real saving is smaller."
 summary_nl = "Gebruik de derdemachtswet om te zien wat een pomp langzamer laten draaien bespaart, met de regelaars van het pompstation als voorbeeld, en waarom een echte besparing kleiner is."
 track = "outputs"
+paths = [{ id = "alu-321", order = 30 }]
 order = 3212
 level = "advanced"
 minutes = 8

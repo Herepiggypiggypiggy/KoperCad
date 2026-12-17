@@ -9,6 +9,7 @@ title_nl = "Waar je de meter plaatst"
 summary = "Choose the points of the pump station worth metering, draw an energy meter on the incoming page and see it counted in the parts list."
 summary_nl = "Kies de punten van het pompstation die meten waard zijn, teken een energiemeter op de pagina met de voeding en zie hem geteld in de stuklijst."
 track = "outputs"
+paths = [{ id = "alu-321", order = 60 }]
 order = 3215
 level = "advanced"
 minutes = 9

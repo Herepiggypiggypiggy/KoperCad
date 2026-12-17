@@ -1,0 +1,152 @@
+format = 1
+id = "alu-316-step"
+version = 1
+status = "early"
+title = "STEP and GLB: the cabinet for mechanical CAD, and parts as 3D"
+title_nl = "STEP en GLB: de kast voor mechanische CAD, en onderdelen in 3D"
+summary = "Hand the cabinet to mechanical CAD as STEP, give web viewers a GLB with the wires, and give a part its real 3D shape from a maker's STEP file."
+summary_nl = "Lever de kast aan mechanische CAD als STEP, geef webviewers een GLB met de draden en geef een onderdeel zijn echte 3D-vorm uit het STEP-bestand van een fabrikant."
+track = "data"
+paths = [{ id = "alu-316", order = 50 }]
+order = 50
+level = "advanced"
+minutes = 14
+topics = ["STEP", "GLB", "3D", "mechanical CAD", "parts", "ALU-316"]
+needs = ["alu-316-parts-table"]
+next = ["alu-316-addons"]
+project = "@example:motor-control-centre"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "Hand the cabinet over without redrawing it"
+title_nl = "Lever de kast over zonder hem opnieuw te tekenen"
+text = """
+The mechanical designer wants the cabinet as solids in their CAD, and a viewer in a browser wants a light 3D file. Both come from the cabinet you already built, in millimetres, one named and coloured solid per part.
+"""
+text_nl = """
+De mechanisch ontwerper wil de kast als volumes in zijn CAD en een viewer in een browser wil een licht 3D-bestand. Beide komen uit de kast die je al bouwde, in millimeters, één benoemd en gekleurd volume per onderdeel.
+"""
+
+[[step]]
+id = "export-step"
+title = "Export the cabinet as STEP"
+title_nl = "Exporteer de kast als STEP"
+text = """
+The STEP assembly holds the housing, mounting plate, rails, ducts, devices and the door. An enclosure without a mounting plate has nothing to export, and the message says so.
+"""
+text_nl = """
+De STEP-assemblage bevat de behuizing, montageplaat, rails, kanalen, apparaten en de deur. Een kast zonder montageplaat heeft niets te exporteren en de melding zegt dat.
+"""
+how = [
+  "Press {key:view.command_palette} and type **export step**.",
+  "Pick {ui:cmd.export.step} and press Enter.",
+  "The message at the bottom gives the path of the .stp file.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **export step**.",
+  "Kies {ui:cmd.export.step} en druk op Enter.",
+  "De melding onderaan geeft het pad van het .stp-bestand.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.step" }
+solve = [ { command = "export.step" } ]
+
+[[step]]
+id = "predict-wires"
+title = "Predict: which of the two files holds the wires?"
+title_nl = "Voorspel: welk van de twee bestanden bevat de draden?"
+text = """
+STEP is for mechanical CAD. GLB is for web viewers and 3D tools. Only one of them carries the wires as the 3D view shows them.
+"""
+text_nl = """
+STEP is voor mechanische CAD. GLB is voor webviewers en 3D-programma's. Slechts één van beide bevat de draden zoals de 3D-weergave ze toont.
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["STEP: a CAD file holds everything", "GLB: it carries the wires; the STEP holds housing, plate, rails, ducts, devices and door"]
+options_nl = ["STEP: een CAD-bestand bevat alles", "GLB: het bevat de draden; de STEP bevat behuizing, plaat, rails, kanalen, apparaten en deur"]
+answer = 1
+why = "The STEP is a solid model for mechanical work. The GLB is made for viewing and adds the wires as the 3D view shows them, in metres."
+why_nl = "De STEP is een volumemodel voor mechanisch werk. De GLB is gemaakt om te bekijken en voegt de draden toe zoals de 3D-weergave ze toont, in meters."
+
+[[step]]
+id = "export-glb"
+title = "Export the same cabinet as GLB"
+title_nl = "Exporteer dezelfde kast als GLB"
+text = """
+GLB is the binary form of glTF. The units are metres, as viewers expect.
+"""
+text_nl = """
+GLB is de binaire vorm van glTF. De eenheid is meter, zoals viewers verwachten.
+"""
+how = [
+  "Press {key:view.command_palette} and type **glb**.",
+  "Pick {ui:cmd.export.glb} and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **glb**.",
+  "Kies {ui:cmd.export.glb} en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.glb" }
+solve = [ { command = "export.glb" } ]
+
+[[step]]
+id = "open-parts"
+title = "Open the Parts window"
+title_nl = "Open het onderdelenvenster"
+text = """
+STEP also comes the other way. A part from the catalog is drawn as a box from its size until it has a 3D model. A maker's STEP file gives it its real shape.
+"""
+text_nl = """
+STEP komt ook de andere kant op. Een onderdeel uit de catalogus wordt als doos uit zijn afmetingen getekend tot het een 3D-model heeft. Het STEP-bestand van een fabrikant geeft het zijn echte vorm.
+"""
+how = [
+  "Press {key:view.command_palette} and type **parts**.",
+  "Pick {ui:cmd.parts.browser} and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **parts**.",
+  "Kies {ui:cmd.parts.browser} en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "parts.browser" }
+solve = [ { command = "parts.browser" } ]
+
+[[step]]
+id = "import-model"
+title = "Give a part its 3D model"
+title_nl = "Geef een onderdeel zijn 3D-model"
+text = """
+KoperCAD never contacts a maker site: you download the STEP file yourself and it reads it. Without a file of your own, the cabinet STEP you just wrote shows how the import behaves, even if it is not a real part.
+"""
+text_nl = """
+KoperCAD neemt nooit contact op met de site van een fabrikant: jij downloadt het STEP-bestand zelf en het leest het. Zonder eigen bestand laat de kast-STEP die je net schreef zien hoe de import zich gedraagt, ook al is het geen echt onderdeel.
+"""
+how = [
+  "Pick a part in the list of the Parts window.",
+  "Press **Import 3D model (STEP)...** and choose a .stp file.",
+  "Read the report under the list: what was saved and the size read from the file, or a plain sentence saying why it could not be read.",
+  "Press **Done**, close the Parts window with the cross at its top right, and press {ui:build_order.next}.",
+]
+how_nl = [
+  "Kies een onderdeel in de lijst van het onderdelenvenster.",
+  "Druk op **Import 3D model (STEP)...** en kies een .stp-bestand.",
+  "Lees het verslag onder de lijst: wat is bewaard en de afmeting uit het bestand, of een gewone zin die zegt waarom het niet gelezen kon worden.",
+  "Druk op **Done**, sluit het onderdelenvenster met het kruisje rechtsboven en druk op {ui:build_order.next}.",
+]
+manual = "A native file dialog picks the model, after a part is picked in the Parts window; no script can answer it."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can give mechanical CAD the cabinet as STEP, give a viewer a GLB with wires, and give a part its true 3D shape from a maker's file. A file KoperCAD cannot read gets a plain sentence, never a silent box.
+"""
+text_nl = """
+Je kunt mechanische CAD de kast als STEP geven, een viewer een GLB met draden en een onderdeel zijn ware 3D-vorm geven uit het bestand van een fabrikant. Een bestand dat KoperCAD niet kan lezen krijgt een gewone zin, nooit een stille doos.
+"""

@@ -42,6 +42,11 @@ struct Cmd {
     limit_cuts_up: bool,
     /// The slow-down switch cuts the speed step inputs when its contact opens.
     slow_cuts_steps: bool,
+    /// The two safe-torque-off channels and the external fault input (only read when the rig
+    /// has them bound).
+    sto1: bool,
+    sto2: bool,
+    ext_fault: bool,
 }
 
 type Shared = Rc<RefCell<Cmd>>;
@@ -118,6 +123,8 @@ struct Rig {
     clearance_m: Option<f64>,
     rope: Option<RopeConfig>,
     heat: Option<HeatConfig>,
+    /// Bind the two STO channels and the external fault input.
+    sto: bool,
 }
 
 impl Rig {
@@ -133,6 +140,7 @@ impl Rig {
             clearance_m: None,
             rope: None,
             heat: None,
+            sto: false,
         }
     }
 
@@ -179,6 +187,12 @@ impl Rig {
                 brake_feed: Some("=K-BRAKE".into()),
                 brake_feedback: self.feedback.then(|| "=K-BRAKE".to_owned()),
                 reset: Some("=S-RESET".into()),
+                sto: if self.sto {
+                    [Some("=K-STO1".into()), Some("=K-STO2".into())]
+                } else {
+                    [None, None]
+                },
+                ext_fault: self.sto.then(|| "=K-EXT".to_owned()),
                 limits,
             },
         )
@@ -198,6 +212,8 @@ impl Rig {
         let cmd: Shared = Rc::new(RefCell::new(Cmd {
             mains: true,
             contactor_wired: true,
+            sto1: true,
+            sto2: true,
             ..Cmd::default()
         }));
         let shared = Rc::clone(&cmd);
@@ -214,6 +230,9 @@ impl Rig {
                 (c.step2 && steps_ok, "=K-S2"),
                 (c.step3 && steps_ok, "=K-S3"),
                 (c.mains, "=K-MAIN"),
+                (c.sto1, "=K-STO1"),
+                (c.sto2, "=K-STO2"),
+                (c.ext_fault, "=K-EXT"),
             ] {
                 if on {
                     s.energised.insert(tag.to_owned());
@@ -958,4 +977,198 @@ fn without_a_floor_nothing_changes_and_there_is_no_rope_reading() {
     run_for(&mut lp, &mut c, 3.0);
     assert!(m(&lp).snapshot().unwrap().rope.is_none());
     assert!(m(&lp).rope().is_none());
+}
+
+fn sto_rig() -> Rig {
+    let mut rig = Rig::new();
+    rig.sto = true;
+    rig
+}
+
+fn both_sto(cmd: &Shared, on: bool) {
+    let mut c = cmd.borrow_mut();
+    c.sto1 = on;
+    c.sto2 = on;
+}
+
+/// STO while the hoist moves: no torque at once, no trip, the brake closes at once and the hook
+/// stops. The drive's own ramp (2 s) is not used.
+fn sto_while_moving(up: bool) -> (DriveHoistLoop, FakeCircuit, Shared) {
+    let (mut lp, mut c, cmd) = sto_rig().start();
+    {
+        let mut cm = cmd.borrow_mut();
+        cm.up = up;
+        cm.down = !up;
+        cm.step2 = true;
+    }
+    run_for(&mut lp, &mut c, 10.0);
+    let v = m(&lp).snapshot().unwrap().speed_m_s;
+    assert!(if up { v > 0.05 } else { v < -0.05 }, "{v}");
+    // The safety relay that requests STO also drops the run commands of the pendant.
+    both_sto(&cmd, false);
+    {
+        let mut cm = cmd.borrow_mut();
+        cm.up = false;
+        cm.down = false;
+    }
+    run_for(&mut lp, &mut c, 0.1);
+    (lp, c, cmd)
+}
+
+#[test]
+fn sto_while_rising_removes_torque_at_once_and_the_brake_stops_the_hook() {
+    let (mut lp, mut c, cmd) = sto_while_moving(true);
+    let h_sto = m(&lp).height_m();
+    let s = m(&lp).snapshot().unwrap();
+    assert!(!s.drive.running, "{:?}", s.drive);
+    assert_eq!(s.drive.fault, None);
+    assert!(s.drive.sto_active);
+    assert!(kinds(&lp).contains(&FindingKind::StoRequested));
+    // The brake logic saw the drive as not ok: no "late" reaction, the relay is open at once.
+    assert!(!m(&lp).snapshot().unwrap().logic.brake_relay);
+    run_for(&mut lp, &mut c, 4.0);
+    let rest = m(&lp).height_m();
+    assert_eq!(m(&lp).snapshot().unwrap().speed_m_s, 0.0);
+    run_for(&mut lp, &mut c, 5.0);
+    assert_eq!(m(&lp).height_m(), rest);
+    // The hook moved only millimetres while the brake closed: below the reporting threshold
+    // of the travel finding, so none is listed here (the lowering case below lists one).
+    assert!((rest - h_sto).abs() < 0.02, "{}", rest - h_sto);
+    // STO is not a reset: with the channels back and the command still held, it runs again only
+    // after a new run command.
+    both_sto(&cmd, true);
+    run_for(&mut lp, &mut c, 3.0);
+    assert!(kinds(&lp).contains(&FindingKind::StoReleased));
+    assert_eq!(m(&lp).snapshot().unwrap().speed_m_s, 0.0);
+    run_for(&mut lp, &mut c, 1.0);
+    cmd.borrow_mut().up = true;
+    run_for(&mut lp, &mut c, 8.0);
+    assert!(m(&lp).snapshot().unwrap().speed_m_s > 0.05);
+}
+
+#[test]
+fn sto_while_lowering_stops_the_hook_with_the_brake_and_it_drops_further_than_rising() {
+    let (mut lp, mut c, _cmd) = sto_while_moving(false);
+    let s = m(&lp).snapshot().unwrap();
+    assert!(!s.drive.running);
+    assert_eq!(s.drive.fault, None);
+    assert!(!s.logic.brake_relay);
+    let h = m(&lp).height_m();
+    run_for(&mut lp, &mut c, 5.0);
+    assert_eq!(m(&lp).snapshot().unwrap().speed_m_s, 0.0);
+    // Lowering with the brake applied late: the hook goes on down while the brake closes.
+    assert!(m(&lp).height_m() < h);
+    assert!(kinds(&lp).contains(&FindingKind::StoRequested));
+    // The load comes down while the brake closes, and the run says how far.
+    let travel = kinds(&lp).into_iter().find_map(|k| match k {
+        FindingKind::StopTravel { metres } => Some(metres),
+        _ => None,
+    });
+    assert!(travel.is_some_and(|t| t < -0.005), "{travel:?}");
+}
+
+#[test]
+fn channels_that_disagree_too_long_latch_until_both_are_low_and_then_high() {
+    let (mut lp, mut c, cmd) = sto_rig().start();
+    cmd.borrow_mut().up = true;
+    run_for(&mut lp, &mut c, 6.0);
+    assert!(m(&lp).snapshot().unwrap().speed_m_s > 0.02);
+    // Under the discrepancy time (0.5 s): one low channel removes torque, no latch.
+    cmd.borrow_mut().sto1 = false;
+    run_for(&mut lp, &mut c, 0.3);
+    cmd.borrow_mut().sto1 = true;
+    run_for(&mut lp, &mut c, 0.2);
+    assert!(
+        !kinds(&lp)
+            .iter()
+            .any(|k| matches!(k, FindingKind::StoDiscrepancy { .. }))
+    );
+    // Over the time: latched.
+    cmd.borrow_mut().sto1 = false;
+    run_for(&mut lp, &mut c, 0.7);
+    let disc = |lp: &DriveHoistLoop| {
+        kinds(lp)
+            .iter()
+            .filter(|k| matches!(k, FindingKind::StoDiscrepancy { .. }))
+            .count()
+    };
+    assert_eq!(disc(&lp), 1);
+    // Channel 1 back up: still latched, because the channels were not both low.
+    cmd.borrow_mut().sto1 = true;
+    run_for(&mut lp, &mut c, 1.0);
+    assert!(m(&lp).snapshot().unwrap().drive.sto_active);
+    // Both low, then both high: cleared.
+    both_sto(&cmd, false);
+    run_for(&mut lp, &mut c, 0.2);
+    both_sto(&cmd, true);
+    run_for(&mut lp, &mut c, 0.2);
+    assert!(!m(&lp).snapshot().unwrap().drive.sto_active);
+}
+
+#[test]
+fn a_bad_discrepancy_time_is_refused() {
+    for bad in [0.0, -0.5, f64::NAN] {
+        assert!(
+            Rig::new().module().with_sto_discrepancy(bad).is_err(),
+            "{bad}"
+        );
+    }
+    assert!(Rig::new().module().with_sto_discrepancy(0.5).is_ok());
+}
+
+#[test]
+fn the_external_fault_trips_and_is_cleared_by_the_reset_edge() {
+    let (mut lp, mut c, cmd) = sto_rig().start();
+    cmd.borrow_mut().up = true;
+    run_for(&mut lp, &mut c, 6.0);
+    cmd.borrow_mut().ext_fault = true;
+    run_for(&mut lp, &mut c, 1.0);
+    assert!(kinds(&lp).contains(&FindingKind::DriveTrip(Fault::External)));
+    assert_eq!(
+        m(&lp).snapshot().unwrap().drive.fault,
+        Some(Fault::External)
+    );
+    assert_eq!(m(&lp).snapshot().unwrap().speed_m_s, 0.0);
+    // Still tripped with the input released: latched.
+    cmd.borrow_mut().ext_fault = false;
+    run_for(&mut lp, &mut c, 1.0);
+    assert_eq!(
+        m(&lp).snapshot().unwrap().drive.fault,
+        Some(Fault::External)
+    );
+}
+
+#[test]
+fn with_nothing_wired_the_outputs_are_what_they_were() {
+    // The STO channels and the external fault input unbound: the same run with the circuit
+    // offering those devices (energised or not) gives byte-identical findings and height.
+    let go = |noise: bool| {
+        let (mut lp, mut c, cmd) = Rig::new().start();
+        if noise {
+            let mut cm = cmd.borrow_mut();
+            cm.sto1 = false;
+            cm.sto2 = false;
+            cm.ext_fault = true;
+        }
+        cmd.borrow_mut().up = true;
+        run_for(&mut lp, &mut c, 4.0);
+        cmd.borrow_mut().step2 = true;
+        run_for(&mut lp, &mut c, 4.0);
+        cmd.borrow_mut().up = false;
+        run_for(&mut lp, &mut c, 4.0);
+        (m(&lp).height_m(), kinds(&lp))
+    };
+    assert_eq!(go(false), go(true));
+}
+
+#[test]
+fn an_unbound_second_channel_is_reported_before_the_run() {
+    let (mut lp, _, _) = sto_rig().start();
+    lp.modules[0].binding.sto[1] = None;
+    let found = lp.check_bindings(&FakeCircuit::new());
+    assert!(
+        found
+            .iter()
+            .any(|f| f.message.contains("only one safe torque off"))
+    );
 }

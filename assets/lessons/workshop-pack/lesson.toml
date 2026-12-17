@@ -5,6 +5,7 @@ status = "early"
 title = "The workshop pack"
 summary = "See why the print for the workshop is not a plot of the drawing, how the 1:1 drilling template is printed and checked, and write the whole pack in one command."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 80 }, { id = "tin-203", order = 10 }]
 order = 85
 level = "intermediate"
 minutes = 9

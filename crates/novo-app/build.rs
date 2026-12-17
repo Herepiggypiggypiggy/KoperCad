@@ -117,8 +117,38 @@ fn build_time() {
     println!("cargo:rustc-env=KOPERCAD_BUILD_TIME={time}");
 }
 
+/// Writes `lesson_test_mods.rs`: a `mod` line for every `*_tests.rs` file in
+/// `src/app/lesson`, so a lesson's claims test is added by adding its file and `lesson/mod.rs`
+/// (a file every lesson PR used to edit) never changes.
+fn lesson_test_mods() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app/lesson");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut names: Vec<String> = std::fs::read_dir(&dir)
+        .map(|d| {
+            d.flatten()
+                .filter_map(|e| e.file_name().to_str().map(str::to_owned))
+                .filter_map(|n| n.strip_suffix(".rs").map(str::to_owned))
+                .filter(|n| n.ends_with("_tests"))
+                .collect()
+        })
+        .unwrap_or_default();
+    names.sort();
+    let mut out = String::new();
+    for name in names {
+        let path = dir.join(format!("{name}.rs"));
+        let _ = writeln!(
+            out,
+            "#[cfg(test)]\n#[path = {:?}]\npub(in crate::app) mod {name};",
+            path.to_string_lossy().replace('\\', "/")
+        );
+    }
+    let dest = Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("lesson_test_mods.rs");
+    std::fs::write(dest, out).expect("could not write the lesson test modules");
+}
+
 fn main() {
     build_commit();
+    lesson_test_mods();
     build_time();
     embed_lessons();
     println!("cargo:rerun-if-changed=../../assets/branding/icon.ico");

@@ -18,6 +18,7 @@ summary = "The pump stops while the stop button is held and starts again when it
 summary_nl = "De pomp stopt zolang de stopknop ingedrukt is en start weer als je loslaat. Een houdcontact is vastgelast. Zoek het, herstel het en bewijs dat stop wint."
 
 track = "fault-finding"
+paths = [{ id = "control-craft", order = 10 }]
 order = 100
 level = "advanced"
 minutes = 9
