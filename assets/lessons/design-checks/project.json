@@ -168,7 +168,8 @@
         "landscape": true,
         "columns": 10
       },
-      "properties": {}
+      "properties": {},
+      "structure": "=A1+CAB"
     }
   ],
   "devices": [
@@ -1479,7 +1480,12 @@
         "symbol": 32,
         "pin": 3
       },
-      "route": [],
+      "route": [
+        {
+          "x": 64.0,
+          "y": 144.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,
@@ -1552,7 +1558,12 @@
         "symbol": 55,
         "pin": 0
       },
-      "route": [],
+      "route": [
+        {
+          "x": 56.0,
+          "y": 96.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,
@@ -1588,7 +1599,12 @@
         "type": "junction",
         "junction": 65
       },
-      "route": [],
+      "route": [
+        {
+          "x": 40.0,
+          "y": 120.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,
