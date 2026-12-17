@@ -362,12 +362,13 @@ pub fn basis(code: &str) -> &'static str {
             "IEC 60204-1 (held): stop categories, emergency stop, restart"
         }
         "SAF-03" => "ISO 13850 (held): emergency stop function; ISO 12100 (held)",
-        "SAF-07" | "SAF-13" | "SAF-08" => {
-            "ISO 13849-1/-2 (held): PL targets, architecture, monitoring; a target is recorded, not computed"
+        "SAF-08" => "ISO 13849-1/-2 (held): a PL target is recorded, not computed",
+        "SAF-07" | "SAF-13" => {
+            "Design practice, norm not held: a prompt to check the PL calculation, not a norm limit"
         }
         "SAF-14" => "Capacity of the entered controller; no norm limit",
         "SAF-06" => {
-            "ISO 13849-1 (held) for the target; muting limits: norm not held, limit not checked"
+            "Design practice, norm not held: muting rules are prompts to check, not norm limits"
         }
         "SAF-10" => {
             "ISO 14119 not held, limit not checked: compares the entered unlock delay with the entered stop time only"
@@ -492,8 +493,8 @@ pub fn check(site: &Site) -> Vec<Finding> {
         match (&func.muting, func.kind) {
             (Some(_), k) if k != FunctionKind::LightCurtain => out.push(f(
                 "SAF-06",
-                Severity::Error,
-                format!("{n}: muting is only defined for light curtains"),
+                Severity::Warning,
+                format!("{n}: muting is normally used on light curtains; check why it is set here"),
             )),
             (Some(m), _) => {
                 if m.sensors < 2 {
@@ -518,7 +519,7 @@ pub fn check(site: &Site) -> Vec<Finding> {
             out.push(f(
                 "SAF-07",
                 Severity::Warning,
-                format!("{n}: target PL c or higher but the actuator feedback is not monitored"),
+                format!("{n}: with a target of PL c or higher, consider monitoring the actuator feedback (design practice)"),
             ));
         }
         // SAF-08: a target exists.
