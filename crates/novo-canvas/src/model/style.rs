@@ -239,7 +239,7 @@ impl Default for ModelStyle {
             wire: Stroke::world(0.35, Color::rgb(30, 70, 200)),
             junction_radius: 0.7,
             joint_color: Color::rgb(176, 104, 56),
-            cable_color: Color::rgb(120, 126, 138),
+            cable_color: Color::rgb(168, 174, 186),
             pin_joint_color: Color::rgb(30, 70, 200),
             pin_joint_radius: 0.6,
             wire_end_color: Color::rgb(176, 104, 56),
