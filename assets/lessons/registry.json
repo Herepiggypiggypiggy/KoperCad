@@ -1067,6 +1067,7 @@
     "terminals_bridged",
     "waiver_restored",
     "wheel_opened",
-    "wire_cut_exported"
+    "wire_cut_exported",
+    "wire_number_refused"
   ]
 }

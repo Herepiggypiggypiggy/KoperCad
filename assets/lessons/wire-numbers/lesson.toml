@@ -198,8 +198,7 @@ demo = [
 # "Wire number 100 is fixed: numbering runs leave it alone".
 point = { at = { wire = ["-X1:4", "-B1:+"] } }
 expect = { command = "wires.set_number" }
-# GAP solve: a click on a wire; the replay selects the transmitter terminal instead (select supports devices only)
-solve = [ { select = "-B1" }, { command = "wires.set_number", arg = "100" } ]
+manual = "The number goes on a selected wire; the replay can select devices only, and without a wire the command says so and does not tick."
 
 [[step]]
 id = "renumber"

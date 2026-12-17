@@ -71,6 +71,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "outline_rename_started",
     "outline_renamed",
     "macro_saved",
+    "wire_number_refused",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
