@@ -74,27 +74,27 @@ id = "keymap"
 title = "Your own keys in a text file"
 title_nl = "Je eigen toetsen in een tekstbestand"
 text = """
-The keys you press every day can be yours. A plain text file in your KoperCAD folder under **%APPDATA%** changes any key; a line KoperCAD cannot read is skipped and reported once at start.
+The keys you press every day can be yours. A plain text file in your KoperCAD folder changes any key; a line KoperCAD cannot read is skipped and reported once at start. KoperCAD reads the file when it starts, so a change you make now shows from the next start on: finish this lesson first and restart afterwards.
 """
 text_nl = """
-De toetsen die je elke dag gebruikt kunnen de jouwe zijn. Een tekstbestand in je map KoperCAD onder **%APPDATA%** wijzigt elke toets; een regel die KoperCAD niet kan lezen wordt overgeslagen en één keer bij het starten gemeld.
+De toetsen die je elke dag gebruikt kunnen de jouwe zijn. Een tekstbestand in je map KoperCAD wijzigt elke toets; een regel die KoperCAD niet kan lezen wordt overgeslagen en één keer bij het starten gemeld. KoperCAD leest het bestand bij het starten, dus een wijziging van nu zie je vanaf de volgende start: rond eerst deze les af en start daarna opnieuw.
 """
 how = [
-  "Open the shortcut sheet with {key:view.shortcuts} to see every key you have now.",
+  "Open the shortcut sheet with {key:view.shortcuts} to see every key you have now. Note a command whose key you would like to change.",
   "Close the sheet again with {key:edit.escape}: while it is open it sits over this card and the first click only closes it.",
-  "Create the file **keymap.txt** in **%APPDATA%\\KoperCAD** with Notepad.",
-  "Write one line per key, command first: for example **tool.cable = F6**.",
-  "Restart KoperCAD. The shortcut sheet now shows your key.",
+  "Press {key:view.command_palette}, type **keymap** and press Enter. KoperCAD creates the file **keymap.txt** if it is missing, with an explanation at the top, and opens it.",
+  "Write one line per key, command first, with a key the sheet does not list yet. For example, to give the cable tool the key F9, write **tool.cable = F9** on a line of its own.",
+  "Save the file. Do not restart now: the new key shows the next time you start KoperCAD.",
 ]
 how_nl = [
-  "Open het toetsenoverzicht met {key:view.shortcuts} om elke toets te zien die je nu hebt.",
+  "Open het toetsenoverzicht met {key:view.shortcuts} om elke toets te zien die je nu hebt. Noteer een opdracht waarvan je de toets wilt wijzigen.",
   "Sluit het overzicht weer met {key:edit.escape}: zolang het open is, ligt het over deze kaart en sluit de eerste klik alleen het overzicht.",
-  "Maak het bestand **keymap.txt** in **%APPDATA%\\KoperCAD** met Kladblok.",
-  "Schrijf één regel per toets, eerst de opdracht: bijvoorbeeld **tool.cable = F6**.",
-  "Start KoperCAD opnieuw. Het toetsenoverzicht toont nu jouw toets.",
+  "Druk op {key:view.command_palette}, typ **keymap** en druk op Enter. KoperCAD maakt het bestand **keymap.txt** aan als het ontbreekt, met bovenaan een uitleg, en opent het.",
+  "Schrijf één regel per toets, eerst de opdracht, met een toets die het overzicht nog niet toont. Wil je de kabeltool bijvoorbeeld de toets F9 geven, schrijf dan **tool.cable = F9** op een eigen regel.",
+  "Bewaar het bestand. Start nu niet opnieuw: de nieuwe toets zie je de volgende keer dat je KoperCAD start.",
 ]
-expect = { command = "view.shortcuts" }
-solve = [ { command = "view.shortcuts" } ]
+expect = { command = "help.keymap_file" }
+solve = [ { command = "help.keymap_file" } ]
 
 [[step]]
 id = "open-standard"
@@ -118,15 +118,17 @@ solve = [ { command = "project.standard" } ]
 id = "pick-standard"
 title = "Pick a standard"
 title_nl = "Kies een norm"
-text = "IEC 60617 is the default. NFPA gives new symbols the American look. Symbols already placed stay as drawn, so changing it never breaks a finished page."
-text_nl = "IEC 60617 is de standaard. NFPA geeft nieuwe symbolen het Amerikaanse uiterlijk. Symbolen die al staan blijven zoals getekend, dus wijzigen breekt nooit een afgeronde pagina."
+text = "IEC 60617 is the default. The other entry gives new symbols another look; those symbols are not checked against the standard they are named after. Symbols already placed stay as drawn, so changing it never breaks a finished page."
+text_nl = "IEC 60617 is de standaard. De andere keuze geeft nieuwe symbolen een ander uiterlijk; die symbolen zijn niet gecontroleerd tegen de norm waarnaar ze vernoemd zijn. Symbolen die al staan blijven zoals getekend, dus wijzigen breekt nooit een afgeronde pagina."
 how = [
-  "Under **Drawing standard**, choose **IEC 60617 (default)** or **NFPA 79 / ANSI Y32.2**.",
+  "Under **Drawing standard**, keep **IEC 60617 (default)** or try the other entry.",
+  "If the window offers to switch the symbols already placed, that is optional: this lesson does not need it.",
   "Close the window with **Close (Esc)**.",
   "The lesson **IEC or NFPA** shows the effect in detail.",
 ]
 how_nl = [
-  "Kies onder **Drawing standard** voor **IEC 60617 (default)** of **NFPA 79 / ANSI Y32.2**.",
+  "Houd onder **Drawing standard** **IEC 60617 (default)** of probeer de andere keuze.",
+  "Biedt het venster aan om de al geplaatste symbolen om te zetten, dan is dat niet verplicht: deze les heeft dat niet nodig.",
   "Sluit het venster met **Close (Esc)**.",
   "De les **IEC of NFPA** toont het effect in detail.",
 ]
@@ -135,5 +137,5 @@ how_nl = [
 id = "done"
 title = "Set once, saved for good"
 title_nl = "Eén keer ingesteld, voorgoed bewaard"
-text = "Auto connections and the keymap follow you to every project; the standard travels with the project it belongs to."
-text_nl = "Automatische verbindingen en de toetsenkaart volgen je naar elk project; de norm reist mee met het project waar hij bij hoort."
+text = "Auto connections and the keymap follow you to every project; the standard travels with the project it belongs to. Press Next to finish the lesson, then restart KoperCAD once to use the key you wrote."
+text_nl = "Automatische verbindingen en de toetsenkaart volgen je naar elk project; de norm reist mee met het project waar hij bij hoort. Druk op Next om de les af te ronden en start KoperCAD daarna één keer opnieuw om de toets te gebruiken die je schreef."
