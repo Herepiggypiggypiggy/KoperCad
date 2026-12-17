@@ -515,17 +515,27 @@ impl NovoApp {
             }
             if let Some(predict) = &card.predict {
                 ui.add_space(4.0);
+                let mut options_rect = egui::Rect::NOTHING;
                 for (i, option) in predict.options.iter().enumerate() {
                     let label = if predict.chosen == Some(i) {
                         format!("● {option}")
                     } else {
                         option.clone()
                     };
-                    if ui
-                        .add_enabled(predict.chosen.is_none(), egui::Button::new(label))
-                        .clicked()
-                    {
+                    let r = ui.add_enabled(predict.chosen.is_none(), egui::Button::new(label));
+                    options_rect = options_rect.union(r.rect);
+                    if r.clicked() {
                         action = Some(CardAction::Predict(i));
+                    }
+                }
+                // A squeezed card (Live beside it) used to leave the answers below its fold with
+                // no sign they were there: the first time a question shows, the card scrolls the
+                // options into view (the person can scroll back up to the text).
+                if predict.chosen.is_none() {
+                    let key = egui::Id::new(("learn_predict_seen", &card.step_title));
+                    if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
+                        ui.data_mut(|d| d.insert_temp(key, true));
+                        ui.scroll_to_rect(options_rect, Some(egui::Align::BOTTOM));
                     }
                 }
                 if let Some(chosen) = predict.chosen {
