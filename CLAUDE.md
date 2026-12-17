@@ -29,6 +29,15 @@ shared `CARGO_TARGET_DIR` per session and test only the crates you changed while
 CI runs fmt, clippy (warnings are errors) and tests on Linux for every pull
 request, and on Windows for main and nightly.
 
+## What a pull request shows as QA evidence
+
+CI green on the exact head, plus the pull request's own new and changed scenarios (`qa/scenarios`) at 1366x768 and
+1920x1080, plus golden outputs only when the pull request changes outputs. No clean-main run and no comparison.
+Build the folder with one command, on the pushed head: `scripts/qa-evidence-build.sh <PR number>` (it writes
+`/mnt/project-files/qa/pr<N>-<sha8>/` and checks it with `scripts/qa-evidence-check.sh`). The full QA gate runs every
+night on main (and by hand: Actions > Restructure gate > Run workflow); a red night opens an issue with the failing
+scenarios and the pull requests merged since the last green night. Details: `docs/testing/selective-gate.md`.
+
 ## How parallel work is organised
 
 Work is split into workstreams (WS-xx), each run by its own Claude thread.
