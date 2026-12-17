@@ -23,14 +23,14 @@ id = "plan"
 title = "The plan"
 title_nl = "Het plan"
 text = """
-A direct-on-line starter has two circuits. Page 1, **Main circuit**, carries the power: a motor protection breaker, the main contacts of a contactor and the motor, already on the page under three line feeds and an earth feed.
-Page 2, **Control circuit**, switches the contactor: a stop button, a start button and the contactor coil, with a contact that holds the coil on after you let go of the start button.
-You will build both pages part by part.
+A direct-on-line starter switches a motor on and off with a contactor, a switch that is pulled in by a coil.
+It takes two pages. The **Main circuit** page carries the motor current. The **Control circuit** page decides when the coil is on.
+You build both, part by part.
 """
 text_nl = """
-Een directe motorstarter heeft twee circuits. Pagina 1, **Main circuit**, voert de stroom: een motorbeveiligingsschakelaar, de hoofdcontacten van een contactor en de motor, al op de pagina onder drie lijnfeeds en een aardfeed.
-Pagina 2, **Control circuit**, schakelt de contactor: een stopknop, een startknop en de contactorspoel, met een contact dat de spoel aanhoudt nadat je de startknop loslaat.
-Je bouwt beide pagina's onderdeel voor onderdeel.
+Een directe motorstarter schakelt een motor in en uit met een contactor, een schakelaar die door een spoel wordt aangetrokken.
+Daarvoor heb je twee pagina's nodig. De pagina **Main circuit** voert de motorstroom. De pagina **Control circuit** bepaalt wanneer de spoel aan is.
+Je bouwt ze allebei, onderdeel voor onderdeel.
 """
 point = { at = { device = "-M1" } }
 pause = true

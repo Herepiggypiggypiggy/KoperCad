@@ -34,19 +34,19 @@ id = "tree"
 title = "Pages sit in groups and cabinets"
 title_nl = "Pagina's staan in groepen en kasten"
 text = """
-The pages list is a tree: a **group** (=A1, a function), a **cabinet** (+CAB, a place) and the pages inside. A switch above it flips the nesting between groups-first and cabinets-first.
+The pages list is a tree: a **group** (=A1, a function), a **cabinet** (+CAB, a place) and the pages inside. The **...** menu above the list has one entry, **Page groups first** or **Locations first**, that flips the nesting between groups-first and cabinets-first.
 A group or cabinet with no page yet still shows as a row, so a new one is never invisible.
 """
 text_nl = """
-De paginalijst is een boom: een **groep** (=A1, een functie), een **kast** (+CAB, een plaats) en de pagina's erin. Een schakelaar erboven wisselt de nesting tussen groepen-eerst en kasten-eerst.
+De paginalijst is een boom: een **groep** (=A1, een functie), een **kast** (+CAB, een plaats) en de pagina's erin. Het menu **...** boven de lijst heeft één onderdeel, **Page groups first** of **Locations first**, dat de nesting wisselt tussen groepen-eerst en kasten-eerst.
 Een groep of kast zonder pagina toont toch als rij, zodat een nieuwe nooit onzichtbaar is.
 """
 how = [
-  "Look at the {ui:outline.pages}. If it is closed, open it with {ui:outline.toggle}.",
+  "Look at the {ui:outline.pages}. If it is closed, open it with the {ui:outline.toggle}.",
   "Find the group =A1 and the cabinet +CAB, and the report pages under Contents and reports.",
 ]
 how_nl = [
-  "Bekijk de {ui:outline.pages}. Is hij dicht, open hem dan met {ui:outline.toggle}.",
+  "Bekijk de {ui:outline.pages}. Is hij dicht, open hem dan met de {ui:outline.toggle}.",
   "Zoek de groep =A1 en de kast +CAB, en de rapportpagina's onder Contents and reports.",
 ]
 point = { ui = "outline.pages" }
@@ -62,8 +62,8 @@ text_nl = "Een apparaat dat op een geordende pagina wordt geplaatst neemt de gro
 id = "duplicate"
 title = "Duplicate a page and watch the tags"
 title_nl = "Dupliceer een pagina en kijk naar de tags"
-text = "Duplicating a page copies its devices, and the copies get **new tags** so no two devices share one. That is the whole point of a tag: a copy is never confused with the original."
-text_nl = "Een pagina dupliceren kopieert de apparaten en de kopieën krijgen **nieuwe tags**, zodat geen twee apparaten er een delen. Dat is het doel van een tag: een kopie wordt nooit met het origineel verward."
+text = "Duplicating a page copies its devices, and the copies get **new tags** so no two devices share one. That is the whole point of a tag: a copy is never confused with the original. The copied devices are not on the mounting plate yet, so the layout lists them under **Not on the plate**: that is expected."
+text_nl = "Een pagina dupliceren kopieert de apparaten en de kopieën krijgen **nieuwe tags**, zodat geen twee apparaten er een delen. Dat is het doel van een tag: een kopie wordt nooit met het origineel verward. De gekopieerde apparaten staan nog niet op de montageplaat, dus de indeling toont ze onder **Not on the plate**: dat is normaal."
 how = [
   "Right-click the page in the {ui:outline.pages} and choose {ui:cmd.page.duplicate}.",
   "Open the copy and read the tags of its devices.",
@@ -96,20 +96,22 @@ id = "renumber"
 title = "Renumber without breaking anything"
 title_nl = "Hernummer zonder iets te breken"
 text = """
-After a lot of editing the numbers have gaps: K1, K3, K7. **Renumber devices** shows every old and new tag in a preview, for the project, this page or the selection, and applies it as one undo step.
-Cross references, lists and labels follow because they refer to the device, not to the text of the tag.
+After a lot of editing the numbers have gaps: K1, K3, K7. **Renumber devices** previews every old and new tag and applies it as one undo step.
+Numbering starts at 1, so a **-S0** would become **-S1**: check the preview for changes like that.
+Cross references, lists and labels follow, because they refer to the device, not to the tag text.
 """
 text_nl = """
-Na veel bewerken hebben de nummers gaten: K1, K3, K7. **Renumber devices** toont elke oude en nieuwe tag in een voorbeeld, voor het project, deze pagina of de selectie, en past het toe als een undo-stap.
-Kruisverwijzingen, lijsten en labels volgen omdat ze naar het apparaat verwijzen, niet naar de tekst van de tag.
+Na veel bewerken hebben de nummers gaten: K1, K3, K7. **Renumber devices** toont elke oude en nieuwe tag vooraf en past het toe als een undo-stap.
+De nummering begint bij 1, dus een **-S0** wordt **-S1**: let in het voorbeeld op zulke wijzigingen.
+Kruisverwijzingen, lijsten en labels volgen, omdat ze naar het apparaat verwijzen, niet naar de tekst van de tag.
 """
 how = [
-  "Open {ui:menu.Edit}, then Renumber, and choose {ui:cmd.edit.renumber}.",
-  "Read the preview, then close the window without applying it.",
+  "Open {ui:menu.Edit}, then **Numbering**. A panel docks next to the drawing. Find {ui:cmd.edit.renumber} in it and press its **Open** button.",
+  "Read the preview. Closing the panel without pressing **Renumber** changes nothing.",
 ]
 how_nl = [
-  "Open {ui:menu.Edit}, dan Renumber, en kies {ui:cmd.edit.renumber}.",
-  "Lees het voorbeeld en sluit het venster zonder het toe te passen.",
+  "Open {ui:menu.Edit}, dan **Numbering**. Er dockt een paneel naast de tekening. Zoek daarin {ui:cmd.edit.renumber} en druk op de knop **Open** ervan.",
+  "Lees het voorbeeld. Het paneel sluiten zonder op **Renumber** te drukken verandert niets.",
 ]
 point = { ui = "cmd.edit.renumber" }
 expect = { command = "edit.renumber" }

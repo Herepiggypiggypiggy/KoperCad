@@ -52,12 +52,12 @@ id = "autosave"
 title = "Unsaved work survives a crash"
 title_nl = "Niet-opgeslagen werk overleeft een crash"
 text = """
-While you work, KoperCAD keeps a recovery copy of your unsaved changes in your own app-data folder. If the program stops without closing, the next start asks **Restore unsaved work?**
-“Restore” makes that work the open drawing. Your real file changes only when you press Save. **Discard** throws the recovery copy away.
+While you work, KoperCAD keeps a recovery copy of your unsaved changes. If the program stops without closing, the next start asks **Restore unsaved work?**
+**Restore** opens that work; **Discard** throws it away. Your real file changes only when you press Save.
 """
 text_nl = """
-Terwijl je werkt bewaart KoperCAD een herstelkopie van je niet-opgeslagen wijzigingen in je eigen app-data-map. Stopt het programma zonder netjes af te sluiten, dan vraagt de volgende start **Restore unsaved work?**
-“Restore” maakt dat werk de open tekening. Je echte bestand verandert pas als je op Save drukt. **Discard** gooit de herstelkopie weg.
+Terwijl je werkt bewaart KoperCAD een herstelkopie van je niet-opgeslagen wijzigingen. Stopt het programma zonder netjes af te sluiten, dan vraagt de volgende start **Restore unsaved work?**
+**Restore** opent dat werk; **Discard** gooit het weg. Je echte bestand verandert pas als je op Save drukt.
 """
 
 [[step]]
@@ -68,11 +68,11 @@ text = "To show a drawing to someone, or to check an old issue, open it **read-o
 text_nl = "Om een tekening te laten zien, of een oude uitgave na te kijken, open je hem **alleen-lezen**. Save staat uit, dus er kan niets veranderen. Een bestand dat op schijf als alleen-lezen is gemarkeerd, of in een map waarin je niet kunt schrijven, opent zo vanzelf met een waarschuwing."
 how = [
   "Open the {ui:menu.File} menu, then **Open**, and choose {ui:cmd.file.open_read_only}.",
-  "Pick any project file. The title says (read-only).",
+  "Pick the file you just saved. It opens a second time, read-only, and the title says (read-only).",
 ]
 how_nl = [
   "Open het menu {ui:menu.File}, dan **Open**, en kies {ui:cmd.file.open_read_only}.",
-  "Kies een projectbestand. De titel zegt (read-only).",
+  "Kies het bestand dat je net opsloeg. Het opent een tweede keer, alleen-lezen, en de titel zegt (read-only).",
 ]
 point = { ui = "cmd.file.open_read_only" }
 expect = { command = "file.open_read_only" }
