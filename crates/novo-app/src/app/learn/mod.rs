@@ -1654,6 +1654,7 @@ impl NovoApp {
                     "emc" => self.open_emc_example(),
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
+                    "motor-starter" => self.open_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {

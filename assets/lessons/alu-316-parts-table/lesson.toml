@@ -1,0 +1,206 @@
+format = 1
+id = "alu-316-parts-table"
+version = 1
+status = "early"
+title = "Parts from a price list: the table import"
+title_nl = "Onderdelen uit een prijslijst: de tabelimport"
+summary = "Write a small price list, import it with the column mapping and the honest source label, check every row before anything is added, and find the parts in the catalog."
+summary_nl = "Schrijf een kleine prijslijst, importeer hem met de kolomtoewijzing en het eerlijke bronlabel, controleer elke rij voordat iets wordt toegevoegd en vind de onderdelen in de catalogus."
+track = "data"
+order = 40
+level = "advanced"
+minutes = 16
+topics = ["parts", "import", "table", "CSV", "Excel", "source", "ALU-316"]
+needs = ["parts-library"]
+next = ["alu-316-step"]
+project = "@example:motor-starter"
+
+[[step]]
+id = "intro"
+title = "A wholesaler's list is a parts catalog waiting to happen"
+title_nl = "De lijst van een groothandel is een onderdelencatalogus in wording"
+text = """
+A price list, a colleague's spreadsheet or datasheet values in Excel are not a maker catalog, yet they hold order numbers, ratings and prices. The table import lets you say what each column is and check every row before it adds a single part.
+"""
+text_nl = """
+Een prijslijst, de spreadsheet van een collega of waarden van een databladen in Excel zijn geen fabrikantencatalogus, maar bevatten bestelnummers, waarden en prijzen. De tabelimport laat je zeggen wat elke kolom is en elke rij controleren voordat er één onderdeel wordt toegevoegd.
+"""
+
+[[step]]
+id = "write-table"
+title = "Write a three-line price list"
+title_nl = "Schrijf een prijslijst van drie regels"
+text = """
+Do this outside KoperCAD, then come back. A text file is enough, and Excel opens it too. A decimal comma and a price with a currency are fine: the import reads them.
+"""
+text_nl = """
+Doe dit buiten KoperCAD en kom daarna terug. Een tekstbestand is genoeg en Excel opent het ook. Een decimale komma en een prijs met valuta zijn prima: de import leest ze.
+"""
+how = [
+  "In Notepad type this header line: **Maker;Order number;Description;Rated current [A];Power loss [W];Price**",
+  "Then: **Demo Maker;DM-9;Contactor 9 A;9;1,2;12,50 EUR**",
+  "Then: **Demo Maker;DM-12;Contactor 12 A;12;1,5;14,80 EUR**",
+  "Save it as **prices.csv** in your Documents folder, with the type **All files**.",
+]
+how_nl = [
+  "Typ in Kladblok deze kopregel: **Maker;Order number;Description;Rated current [A];Power loss [W];Price**",
+  "Daarna: **Demo Maker;DM-9;Contactor 9 A;9;1,2;12,50 EUR**",
+  "Daarna: **Demo Maker;DM-12;Contactor 12 A;12;1,5;14,80 EUR**",
+  "Bewaar het als **prices.csv** in je map Documenten, met het type **Alle bestanden**.",
+]
+manual = "The table is made in a text editor outside the program."
+
+[[step]]
+id = "predict-source"
+title = "Predict: where does the loss figure come from?"
+title_nl = "Voorspel: waar komt de verliesgegeven vandaan?"
+text = """
+You import the list and leave the setting This file is untouched. Later a heat calculation uses the 1.2 W of the first contactor. What does it say about where the number came from?
+"""
+text_nl = """
+Je importeert de lijst en laat de instelling This file is ongemoeid. Later gebruikt een warmteberekening de 1,2 W van de eerste contactor. Wat zegt hij over waar het getal vandaan komt?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Maker data: a price list always comes from the maker", "Source not stated: only you can say what the list is, so the default never claims the maker"]
+options_nl = ["Maker data: een prijslijst komt altijd van de fabrikant", "Bron niet vermeld: alleen jij kunt zeggen wat de lijst is, dus de standaard beweert nooit de fabrikant"]
+answer = 1
+why = "This file is defaults to Not stated. A calculation then shows source not stated for that value. Pick Maker data only when the list really is the maker's datasheet; Typed by a person and Estimates are there for the rest."
+why_nl = "This file is staat standaard op Not stated. Een berekening toont dan bron niet vermeld bij die waarde. Kies Maker data alleen als de lijst echt het blad van de fabrikant is; Typed by a person en Estimates zijn er voor de rest."
+
+[[step]]
+id = "open-import"
+title = "Open the parts table import"
+title_nl = "Open de onderdelentabelimport"
+text = """
+The import asks for the file, then shows two tabs, Columns and Rows. Nothing is added before the last click.
+"""
+text_nl = """
+De import vraagt om het bestand en toont dan twee tabs, Columns en Rows. Er wordt niets toegevoegd vóór de laatste klik.
+"""
+how = [
+  "Press {key:view.command_palette} and type **import parts from a table**.",
+  "Pick {ui:cmd.parts.import_table} and press Enter, then choose **prices.csv**.",
+  "The window may cover this card. Press the button with the arrow at the top right of the window to dock it at the side.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **import parts from a table**.",
+  "Kies {ui:cmd.parts.import_table} en druk op Enter en kies dan **prices.csv**.",
+  "Het venster kan deze kaart bedekken. Druk op de knop met de pijl rechtsboven in het venster om het opzij te zetten.",
+]
+point = { ui = "palette.button" }
+expect = { command = "parts.import_table" }
+solve = [ { command = "parts.import_table" } ]
+
+[[step]]
+id = "columns"
+title = "Read how each column is understood"
+title_nl = "Lees hoe elke kolom wordt begrepen"
+text = """
+Each column gets a suggestion with its reason: a unit in the header such as [A] or [W] is read, and an unknown header would be kept as Other data. You can change any of them in the list.
+"""
+text_nl = """
+Elke kolom krijgt een suggestie met zijn reden: een eenheid in de kop zoals [A] of [W] wordt gelezen en een onbekende kop zou als Other data bewaard worden. Je kunt elke in de lijst wijzigen.
+"""
+how = [
+  "Look at the column **Becomes** and **Why** on the tab **Columns**.",
+  "Press {ui:build_order.next} when you have read them.",
+]
+how_nl = [
+  "Kijk naar de kolommen **Becomes** en **Why** op de tab **Columns**.",
+  "Druk op {ui:build_order.next} als je ze gelezen hebt.",
+]
+manual = "A looking step in a window that has no anchors yet (GAP: lesson anchors for the parts table import)."
+
+[[step]]
+id = "this-file-is"
+title = "Say what the file is"
+title_nl = "Zeg wat het bestand is"
+text = """
+Here the file is a price list a person typed, so the honest label is Typed by a person. It is recorded on every value, so calculations can say where a number came from.
+"""
+text_nl = """
+Hier is het bestand een prijslijst die een mens typte, dus het eerlijke label is Typed by a person. Het wordt op elke waarde vastgelegd, zodat berekeningen kunnen zeggen waar een getal vandaan komt.
+"""
+how = [
+  "Next to **This file is** choose **Typed by a person**.",
+]
+how_nl = [
+  "Kies naast **This file is** de optie **Typed by a person**.",
+]
+manual = "A dropdown in a window that has no anchors yet (GAP)."
+
+[[step]]
+id = "rows"
+title = "Check every row on the Rows tab"
+title_nl = "Controleer elke rij op de tab Rows"
+text = """
+Each row shows its result: new, replaces an entry, already there or not imported, with findings next to the column they are about. A value that is not a number, has a wrong unit or is impossible is left out, never guessed.
+"""
+text_nl = """
+Elke rij toont zijn resultaat: nieuw, vervangt een invoer, al aanwezig of niet geïmporteerd, met bevindingen naast de kolom waar ze over gaan. Een waarde die geen getal is, een verkeerde eenheid heeft of onmogelijk is wordt weggelaten, nooit geraden.
+"""
+how = [
+  "Open the tab **Rows**. Both rows should read **New**.",
+  "Press {ui:build_order.next} when you have read the findings.",
+]
+how_nl = [
+  "Open de tab **Rows**. Beide rijen horen **New** te zijn.",
+  "Druk op {ui:build_order.next} als je de bevindingen gelezen hebt.",
+]
+manual = "A looking step in a window that has no anchors yet (GAP)."
+
+[[step]]
+id = "add"
+title = "Add the parts to the catalog"
+title_nl = "Voeg de onderdelen toe aan de catalogus"
+text = """
+The same maker and order number replaces an entry, so importing the same file again changes nothing. The mapping is remembered for files with the same headers.
+"""
+text_nl = """
+Dezelfde fabrikant en hetzelfde bestelnummer vervangen een invoer, dus hetzelfde bestand opnieuw importeren verandert niets. De toewijzing wordt onthouden voor bestanden met dezelfde koppen.
+"""
+how = [
+  "Scroll the window down and press the button at the bottom that says **Add 2 parts to the catalog**.",
+]
+how_nl = [
+  "Scroll het venster omlaag en druk op de knop onderaan met **Add 2 parts to the catalog**.",
+]
+manual = "The Add button of the import window has no anchor yet (GAP)."
+
+[[step]]
+id = "find-parts"
+title = "Open them in the Parts window"
+title_nl = "Open ze in het onderdelenvenster"
+text = """
+Each imported part is marked as imported from a table, with the file and the date, and as not for redistribution.
+"""
+text_nl = """
+Elk geïmporteerd onderdeel is gemarkeerd als geïmporteerd uit een tabel, met het bestand en de datum, en als niet voor verspreiding.
+"""
+how = [
+  "Press {key:view.command_palette} and type **parts**.",
+  "Pick {ui:cmd.parts.browser} and press Enter. On the tab **Parts** search for **DM-9** and click the row.",
+  "Under **Source** the part says where it came from: the file prices.csv. Under **Power loss** it says **typed**.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **parts**.",
+  "Kies {ui:cmd.parts.browser} en druk op Enter. Zoek op het tabblad **Parts** naar **DM-9** en klik op de rij.",
+  "Onder **Source** staat waar het onderdeel vandaan komt: het bestand prices.csv. Onder **Power loss** staat **typed**.",
+]
+point = { ui = "palette.button" }
+expect = { command = "parts.browser" }
+solve = [ { command = "parts.browser" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can bring parts in from any table, say honestly where the numbers come from, check each row before it counts and see that the same import never doubles a part. A maker's own catalog file goes the same way through the import centre.
+"""
+text_nl = """
+Je kunt onderdelen uit elke tabel binnenhalen, eerlijk zeggen waar de getallen vandaan komen, elke rij controleren voordat hij meetelt en zien dat dezelfde import nooit een onderdeel verdubbelt. Een eigen catalogusbestand van een fabrikant gaat op dezelfde manier via het importcentrum.
+"""

@@ -2,7 +2,7 @@
 
 File `addons/mcc-kit/pack/data/parts/mcc-siemens.parts.toml` (follow-up of the MCC kit parts file, PR 2986). It is merged into `mcc-sources.md` when both are on main.
 
-**Owner decision (Tadjiro, 2026-12-16, decision card 14:29Z):** kit parts files may include values read from maker data sheets, as facts with a source link. A value we could not read ourselves is `estimated`.
+**Owner decision (2026-12-16, decision card 14:29Z):** kit parts files may include values read from maker data sheets, as facts with a source link. A value we could not read ourselves is `estimated`.
 
 | Article | Values | Source and status |
 | --- | --- | --- |
