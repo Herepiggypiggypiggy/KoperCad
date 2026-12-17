@@ -87,19 +87,30 @@ try click_text "Do it for me"
 wait 25
 shot 10-accept-after
 check_layout
-note step 11 table
+note step 11 inspect
+expect "Ask a device why it sits there"
+shot 11-inspect-card
+note NOT BY REAL INPUT: the step waits for a click on a device; Next goes on without it
+try click_text "Next"
+wait 12
+note step 12 table
 expect "The same data as a table"
-shot 11-table-card
+shot 12-table-card
 key ctrl+t
 wait 6
 wait 12
-shot 11-table-after
+shot 12-table-after
 check_layout
-note step 12 done
-expect "That is the layout"
-shot 12-done-card
+key ctrl+t
+wait 6
 wait 12
-shot 12-done-after
+shot 12-table-back
+check_layout
+note step 13 done
+expect "That is the layout"
+shot 13-done-card
+wait 12
+shot 13-done-after
 check_layout
 try click_text "Next"
 wait 12

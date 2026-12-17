@@ -130,6 +130,8 @@ pub(super) struct CabinetState {
     pub(super) last_picked: Vec<u64>,
     /// How many devices stood on the plate last frame (for `cabinet_unplaced`).
     pub(super) last_placed: Option<usize>,
+    /// How many `DevicesTooClose` problems stood last frame (for `cabinet_spacing_warned`).
+    pub(super) last_close: usize,
     /// A device went back to the Unplaced list; the signal goes out next frame.
     pub(super) went_back: bool,
     /// Mounting plate parts of the user's catalog, for the plate card.
@@ -221,6 +223,7 @@ impl CabinetState {
             plate_card: false,
             last_picked: Vec::new(),
             last_placed: None,
+            last_close: 0,
             went_back: false,
             maker_plates: Default::default(),
             surface: None,
@@ -632,7 +635,16 @@ impl NovoApp {
         self.load_commissioning();
         // The triangles on the plate come from the one flag store: bring it up
         // to the current checks first.
-        let _ = self.shown_problems();
+        let close = self
+            .shown_problems()
+            .iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::DevicesTooClose)
+            .count();
+        // A spacing warning that was not there a frame ago (lesson signal).
+        if close > self.cabinet.last_close {
+            self.learn_signal("cabinet_spacing_warned");
+        }
+        self.cabinet.last_close = close;
         self.sync_flags();
         // A device newly picked on the plate (not one that was already selected).
         let picked = self.cabinet_selected();

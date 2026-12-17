@@ -252,3 +252,55 @@ fn undoing_the_drop_raises_unplaced_but_an_undo_that_keeps_the_device_does_not()
     d.frame();
     assert!(seen(&d), "the device went back to the Unplaced list");
 }
+
+#[test]
+fn only_a_drop_inside_the_free_space_raises_the_spacing_signal() {
+    // F30-2: the step ticked on any drop, even at a gap that gives no warning.
+    use novo_learn::Event;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "overlap");
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    let devices = novo_layout::model::candidates(project(&d), cab);
+    let find = |d: &Drive, tag: &str| {
+        project(d)
+            .devices()
+            .find(|x| x.tag.to_string().ends_with(tag))
+            .unwrap()
+            .id
+            .raw()
+    };
+    let _ = devices;
+    let (f1, k1) = (find(&d, "-F1"), find(&d, "-K1"));
+    let seen = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&Event::Signal("cabinet_spacing_warned".to_owned()))
+    };
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(f1, 20.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    // The lesson turns -F1 before this step: it is then 90 mm wide, so x = 113 is a 3 mm gap.
+    let l = layout_of(&d, cab);
+    d.app.cabinet_ask(Ask::Rotate(vec![f1]), Some(cab), l, &[]);
+    d.frame();
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(k1, 200.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    d.frame();
+    assert!(!seen(&d), "a far drop gives no spacing warning");
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(k1, 113.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    d.frame();
+    assert!(seen(&d), "a drop inside the free space raises it");
+}
