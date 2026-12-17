@@ -57,6 +57,11 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_rotated",
     "cabinet_removed",
     "cabinet_plan_accepted",
+    "cabinet_device_picked",
+    "cabinet_table_closed",
+    "cabinet_unplaced",
+    "cabinet_spacing_warned",
+    "renumber_project_shown",
     "wire_cut_exported",
     "standards_chosen",
     "bench_ferrules",
@@ -70,6 +75,9 @@ pub(crate) const SIGNALS: &[&str] = &[
     "terminals_bridged",
     "outline_rename_started",
     "outline_renamed",
+    "macro_saved",
+    "wire_number_refused",
+    "plc_program_run",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -78,6 +86,10 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "plc.example",
+    "plc.mixing",
+    "plc.run",
+    "plc.text",
     "macro.save_confirm",
     "menu.project",
     "palette.button",
@@ -105,12 +117,19 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.devices",
     "drawer.devices.tab",
     "live.card",
+    "live.protection",
+    "live.protection.speed",
+    "live.protection.reset",
+    "live.protection.test",
+    "live.protection.cool",
     "live.controller",
     "live.controller.gamepad",
     "live.pole",
     "live.coil",
     "live.output",
     "live.current_paths",
+    "variants.name",
+    "variants.save",
     "cabinet.place_all",
     "cabinet.accept",
     "cabinet.rules",
@@ -140,6 +159,17 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
+    "safety.result.pass",
+    "safety.result.fail",
+    "safety.result.na",
+    "safety.record_by",
+    "safety.record_measured",
+    "safety.record_note",
+    "safety.test.trigger",
+    "safety.test.reset",
+    "safety.test.response",
+    "safety.test.fault",
+    "safety.test.drive",
     "safety.export_validation",
     "safety.doc_pack",
     "numbering.window",
@@ -275,6 +305,34 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.restart_on_reset",
     "safety.tab.functions",
     "safety.tab.distance",
+    "safety.sensor.category.b",
+    "safety.sensor.category.1",
+    "safety.sensor.category.2",
+    "safety.sensor.category.3",
+    "safety.sensor.category.4",
+    "safety.sensor.dc",
+    "safety.sensor.ccf",
+    "safety.sensor.value",
+    "safety.logic.category.b",
+    "safety.logic.category.1",
+    "safety.logic.category.2",
+    "safety.logic.category.3",
+    "safety.logic.category.4",
+    "safety.logic.dc",
+    "safety.logic.ccf",
+    "safety.logic.value",
+    "safety.actuator.category.b",
+    "safety.actuator.category.1",
+    "safety.actuator.category.2",
+    "safety.actuator.category.3",
+    "safety.actuator.category.4",
+    "safety.actuator.dc",
+    "safety.actuator.ccf",
+    "safety.actuator.value",
+    "safety.duty.cycle",
+    "safety.achieved",
+    "safety.limited_by",
+    "safety.copy",
     "issues.waive_reason",
     "issues.waive",
     "review.open",
@@ -316,6 +374,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.mechanical",
     "calc.tab.busbar_heat",
     "calc.tab.assembly_heat",
+    "calc.tab.energy",
     "autopilot.window",
     "autopilot.accept_all",
 ];
@@ -916,6 +975,14 @@ impl NovoApp {
         self.learn_event(Event::Command(id.to_owned()));
     }
 
+    /// A command that was reported by `learn_command` could not do its job (it said so in the
+    /// status bar). A step that waits for the command must not tick on it.
+    pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
+        if let Some(run) = self.learn.run.as_mut() {
+            run.retract(&Event::Command(id.to_owned()));
+        }
+    }
+
     /// Raises a signal for something that does not pass through a command.
     pub(in crate::app) fn learn_signal(&mut self, name: &str) {
         debug_assert!(SIGNALS.contains(&name), "unknown signal `{name}`");
@@ -1108,6 +1175,7 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
+        facts.tripped = self.wb.live.protect.bench.tripped_tags();
         facts.gates = self.learn.gates_for(project);
         if let Some(counts) = self.learn.emc_for(project) {
             facts.emc = counts;
@@ -1115,6 +1183,7 @@ impl NovoApp {
         }
         facts.openings = self.learn_openings(project);
         facts.reviews = self.wb.engineering.review_scores.clone();
+        facts.safety_ratings = safety_rating_facts(project);
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
@@ -1325,6 +1394,15 @@ impl NovoApp {
             .into_iter()
             .find(|id| ids.contains(id))
         });
+        // The Safety window scrolls: a validation control the step points at comes into view.
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+                let ids = ui.ids();
+                crate::app::safety::REVEALED
+                    .into_iter()
+                    .find(|id| ids.contains(id))
+            });
+        }
         if self.learn_point_hidden() {
             return;
         }
@@ -2154,6 +2232,31 @@ mod nav_tests;
 mod project_field_tests;
 #[cfg(test)]
 mod replay;
+#[cfg(test)]
+mod step_check_tests;
+
+/// The computed rating of every stored safety function, for `safety` checks
+/// (`achieved_pl`, `required_pl`, `achieved_sil`, `required_sil`, `met`).
+fn safety_rating_facts(project: &Project) -> Vec<novo_learn::SafetyRatingFact> {
+    novo_checks::safety::functions(project)
+        .iter()
+        .map(|f| {
+            let r = novo_checks::safety::rate(project, f);
+            let letter = |pl: novo_safety::PerformanceLevel| match pl {
+                novo_safety::PerformanceLevel::None => "none",
+                pl => pl.label(),
+            };
+            novo_learn::SafetyRatingFact {
+                name: f.name.clone(),
+                achieved_pl: r.total.as_ref().map_or("none", |t| letter(t.pl)).to_owned(),
+                required_pl: letter(r.required).to_owned(),
+                achieved_sil: r.sil_total.as_ref().map_or(0, |t| t.sil.number()),
+                required_sil: r.required_sil.number(),
+                met: r.met(),
+            }
+        })
+        .collect()
+}
 
 #[cfg(test)]
 mod tests {

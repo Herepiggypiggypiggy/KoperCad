@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/plc/remote_io"
 name = "Remote I/O node"
-description = "Fieldbus head of a remote I/O station: 24 V supply L+, M and PE and two Ethernet ports P1 and P2 for the line topology. Manufacturer-neutral block symbol: the box and pin layout are not defined by NFPA 79 or ANSI Y32.2."
+description = "Fieldbus head of a remote I/O station: 24 V supply L+, M and PE and two Ethernet ports P1 and P2 for the line topology. Manufacturer-neutral block symbol: the box and pin layout are not defined by NFPA 79 or ANSI Y32.2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "plc"
 function = "plc.remote_io"

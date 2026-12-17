@@ -409,6 +409,9 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
 }
 
 #[cfg(test)]
+mod alu303_claims_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

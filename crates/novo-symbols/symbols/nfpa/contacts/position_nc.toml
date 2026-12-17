@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/contacts/position_nc"
 name = "Position switch, break contact"
-description = "Limit switch with a normally closed contact, operated mechanically by the machine."
+description = "Limit switch with a normally closed contact, operated mechanically by the machine. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "contacts"
 function = "contact.nc.position"

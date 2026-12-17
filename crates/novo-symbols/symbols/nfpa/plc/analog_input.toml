@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/plc/analog_input"
 name = "PLC analog input"
-description = "One analog input channel of a PLC card (for example 4-20 mA)."
+description = "One analog input channel of a PLC card (for example 4-20 mA). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "plc"
 function = "plc.input.analog"

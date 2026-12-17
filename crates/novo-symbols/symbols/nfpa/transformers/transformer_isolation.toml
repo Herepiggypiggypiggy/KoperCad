@@ -1,0 +1,40 @@
+format = 1
+id = "nfpa/transformers/transformer_isolation"
+name = "Isolation transformer"
+description = "Single-phase isolation transformer (separating transformer, for example medical IT or a workshop socket): primary 1U1, 1U2, secondary L+, L-, with a screen connection PE. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "transformers"
+function = "transformer.1ph.isolation"
+keywords = ["isolation transformer", "separating transformer", "medical it", "it system", "galvanic isolation", "safety transformer", "nfpa", "ansi"]
+aliases = ["isotr"]
+
+connections = [
+  { id = "1U1", at = [0, 0], dir = "up" },
+  { id = "1U2", at = [8, 0], dir = "up" },
+  { id = "L+", at = [0, 32], dir = "down" },
+  { id = "L-", at = [8, 32], dir = "down" },
+  { id = "PE", at = [16, 32], dir = "down", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-3, 16], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 10] },
+  { kind = "line", from = [8, 0], to = [8, 10] },
+  { kind = "arc", center = [2, 10], r = 2, start = 180, end = 360 },
+  { kind = "arc", center = [6, 10], r = 2, start = 180, end = 360 },
+  { kind = "line", from = [0, 15.5], to = [8, 15.5] },
+  { kind = "line", from = [0, 16.5], to = [8, 16.5] },
+  { kind = "line", from = [0, 22], to = [0, 32] },
+  { kind = "line", from = [8, 22], to = [8, 32] },
+  { kind = "arc", center = [2, 22], r = 2, start = 0, end = 180 },
+  { kind = "arc", center = [6, 22], r = 2, start = 0, end = 180 },
+  { kind = "line", from = [-3, 19], to = [11, 19], stroke = "dashed" },
+  { kind = "polyline", points = [[11, 19], [16, 19], [16, 32]] },
+]
+
+[behavior]
+kind = "transformer"
+ports = [["1U1", "1U2"], ["L+", "L-"]]

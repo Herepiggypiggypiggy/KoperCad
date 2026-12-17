@@ -1,0 +1,71 @@
+schema = 1
+
+[module]
+id = "plc.control-room"
+name = "Site PLC cabinet"
+kit = "plc"
+kit_version = "0.2.0"
+domain = "plc"
+
+[physical]
+footprint_mm = [1600.0, 600.0]
+height_mm = 2000.0
+
+[[port]]
+id = "supply"
+name = "Control supply"
+kind = "power"
+direction = "in"
+voltage_v = 230.0
+phases = 1
+rated_current_a = 10.0
+behaviour = "supplies the cabinet"
+source = "typical"
+
+[[port]]
+id = "net"
+name = "Site bus master"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "master"
+update_ms = 8.0
+max_nodes = 32
+behaviour = "cyclic exchange with all nodes"
+source = "typical CPU"
+
+[[port]]
+id = "do_run"
+name = "Run command output"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "set by the sequencer"
+
+[[port]]
+id = "di_fault"
+name = "Fault input"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "pnp"
+behaviour = "summary of machine faults"
+
+[[port]]
+id = "estop_out"
+name = "E-stop chain out"
+kind = "safety"
+direction = "out"
+function = "e-stop"
+category = 4
+channels = 2
+zone = "process-hall"
+reset = "manual"
+safe_state = "sto"
+behaviour = "dual-channel chain from the safety relay"
+basis = "exact"

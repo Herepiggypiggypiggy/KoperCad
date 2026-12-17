@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/terminal_2level"
 name = "Double-level terminal"
-description = "Two-level terminal: two independent terminals stacked in one block."
+description = "Two-level terminal: two independent terminals stacked in one block. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.multilevel"

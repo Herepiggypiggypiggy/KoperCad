@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/signalling/buzzer"
 name = "Buzzer"
-description = "Buzzer for audible signals."
+description = "Buzzer for audible signals. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "signalling"
 function = "signal.buzzer"

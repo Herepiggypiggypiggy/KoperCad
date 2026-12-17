@@ -1,0 +1,14 @@
+@title Device symbols print their pin numbers; Preferences can hide them
+@area Canvas
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+shot pins-shown
+check_layout
+click_text File #1
+wait 5
+click_text Preferences
+wait 20
+expect "Pin numbers on symbols"
+shot preferences-pins
+check_layout
