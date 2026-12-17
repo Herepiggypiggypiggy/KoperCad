@@ -9,9 +9,9 @@ use novo_core::{
 };
 use novo_layout::enclosure::{Door, Enclosure, Hinge};
 use novo_layout::model::set_enclosure;
+use novo_routing::Rules;
 use novo_routing::lineup::set_place;
 use novo_routing::model::{Connection, route_connections};
-use novo_routing::Rules;
 
 fn pin(tx: &mut novo_core::Tx<'_>, page: novo_core::PageId, device: novo_core::DeviceId) -> PinRef {
     let symbol = tx
