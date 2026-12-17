@@ -1,0 +1,113 @@
+# LEA-107 lesson: from a hazard to the first protective measure. Reading and predicting on the
+# motor starter; the only action opens the Safety functions window. Source: ISO 12100:2010
+# (handoff/norms/iso-12100-2010-reading.md: the three-step method 6.1, e-stop as a
+# complementary measure 6.3.5.2). Rules: docs/learning/PIPELINE.md W1 to W37.
+format = 1
+id = "lea107-first-measure"
+version = 1
+status = "early"
+title = "From a hazard to a protective measure"
+title_nl = "Van gevaar naar beschermende maatregel"
+summary = "Name what can hurt someone, see why removing the hazard comes before any stop button, and find where a stop is recorded as a safety function."
+summary_nl = "Benoem wat iemand kan verwonden, zie waarom het gevaar wegnemen voor elke stopknop komt en vind waar een stop als veiligheidsfunctie wordt vastgelegd."
+track = "machines"
+paths = [{ id = "safety-fundamentals", order = 5 }]
+order = 20
+level = "beginner"
+minutes = 6
+topics = ["safety", "hazard", "protective measure", "emergency stop", "lead"]
+needs = []
+next = ["lea107-two-channels"]
+project = "@example"
+
+[[step]]
+id = "hazard"
+title = "What can hurt someone"
+title_nl = "Wat iemand kan verwonden"
+text = """
+A **hazard** is something that can hurt a person: a moving belt, a live part, a hot surface. The motor in this starter turns a shaft, so a hand near it is in danger. Reading step: press Next when you are ready.
+"""
+text_nl = """
+Een **gevaar** is iets dat een persoon kan verwonden: een lopende band, een spanningvoerend deel, een heet oppervlak. De motor in deze starter draait een as, dus een hand in de buurt is in gevaar. Leesstap: druk op Volgende als je klaar bent.
+"""
+
+[[step]]
+id = "first-choice"
+title = "Predict: which measure comes first?"
+title_nl = "Voorspel: welke maatregel komt eerst?"
+text = """
+A designer can remove the hazard, put a guard in front of it, or tell people to be careful. Which comes first?
+"""
+text_nl = """
+Een ontwerper kan het gevaar wegnemen, er een afscherming voor zetten of mensen vertellen voorzichtig te zijn. Wat komt eerst?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Remove the hazard by the design of the machine", "Put a guard in front of it", "Tell people to be careful"]
+options_nl = ["Het gevaar wegnemen met het ontwerp van de machine", "Er een afscherming voor zetten", "Mensen vertellen voorzichtig te zijn"]
+answer = 0
+why = "ISO 12100 puts the three steps in this order: design the hazard away, then guard it, then inform people about what is left. Only the first step can take the hazard away; the others only reduce the risk."
+why_nl = "ISO 12100 zet de drie stappen in deze volgorde: eerst het gevaar wegontwerpen, dan afschermen, dan mensen informeren over wat overblijft. Alleen de eerste stap kan het gevaar wegnemen; de andere verkleinen alleen het risico."
+
+[[step]]
+id = "estop-rank"
+title = "Predict: where does the e-stop come in?"
+title_nl = "Voorspel: waar komt de noodstop in?"
+text = """
+Many machines have a red emergency stop button. Is it the main way to keep people safe?
+"""
+text_nl = """
+Veel machines hebben een rode noodstopknop. Is dat de belangrijkste manier om mensen veilig te houden?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes, it is the main protective measure", "No, it is an extra measure that comes on top of the others", "It is only there for show"]
+options_nl = ["Ja, het is de belangrijkste beschermende maatregel", "Nee, het is een extra maatregel bovenop de andere", "Het zit er alleen voor de show"]
+answer = 1
+why = "An emergency stop is a complementary measure. It does not replace design or guards, and a machine that needs it every day has a design problem."
+why_nl = "Een noodstop is een aanvullende maatregel. Hij vervangt ontwerp of afschermingen niet, en een machine die hem elke dag nodig heeft, heeft een ontwerpprobleem."
+
+[[step]]
+id = "open"
+title = "Open the window that records a stop"
+title_nl = "Open het venster dat een stop vastlegt"
+text = """
+A stop that protects people is a **safety function**: a sensor, a piece of logic and an actuator that must work together. KoperCAD records each one in a window. Open it.
+"""
+text_nl = """
+Een stop die mensen beschermt is een **veiligheidsfunctie**: een sensor, wat logica en een actuator die samen moeten werken. KoperCAD legt ze elk vast in een venster. Open het.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = "You can name a hazard, say that design comes before guards and an emergency stop only comes on top, and have opened the window that records a stop as a safety function. Next: why such a stop uses two channels."
+text_nl = "Je kunt een gevaar benoemen, zeggen dat ontwerp voor afschermingen komt en een noodstop er alleen bovenop komt, en hebt het venster geopend dat een stop als veiligheidsfunctie vastlegt. Hierna: waarom zo'n stop twee kanalen heeft."

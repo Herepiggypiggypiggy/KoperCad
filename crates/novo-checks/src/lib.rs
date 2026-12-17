@@ -133,6 +133,7 @@ mod contacts;
 mod converter_voltage;
 mod door;
 mod emc;
+pub mod energy;
 mod house_rules;
 mod more_rules;
 pub mod motor_start;
