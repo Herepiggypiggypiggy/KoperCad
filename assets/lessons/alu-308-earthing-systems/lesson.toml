@@ -110,20 +110,20 @@ id = "state-system"
 title = "State the earthing system"
 title_nl = "Geef het aardingsstelsel op"
 text = """
-In the Plant section, the drop-down **Earthing system** starts on not stated. A blank box is unknown and is never guessed. For this station choose TN-S: neutral and protective conductor stay apart all the way.
+In the Plant section, the drop-down {ui:electrical.earthing} starts on not stated. A blank box is unknown and is never guessed. For this station choose TN-S: neutral and protective conductor stay apart all the way.
 """
 text_nl = """
-In het onderdeel Plant staat de keuzelijst **Earthing system** op not stated. Een leeg vak is onbekend en wordt nooit geraden. Kies voor dit station TN-S: nulleider en beschermingsleider blijven helemaal gescheiden.
+In het onderdeel Plant staat de keuzelijst {ui:electrical.earthing} op not stated. Een leeg vak is onbekend en wordt nooit geraden. Kies voor dit station TN-S: nulleider en beschermingsleider blijven helemaal gescheiden.
 """
 how = [
-  "In the Plant section open the drop-down Earthing system and choose TN-S.",
-  "Close the window when it shows TN-S.",
+  "In the Plant section open the drop-down {ui:electrical.earthing} and choose TN-S.",
 ]
 how_nl = [
-  "Open in het onderdeel Plant de keuzelijst Earthing system en kies TN-S.",
-  "Sluit het venster als TN-S er staat.",
+  "Open in het onderdeel Plant de keuzelijst {ui:electrical.earthing} en kies TN-S.",
 ]
-manual = "a drop-down inside a dialog: no script picks it, and no check reads a project property yet (GAP, lane D)"
+point = { ui = ["electrical.earthing"] }
+expect = { project_field = { name = "plant.earthing", equals = "TN-S" } }
+solve = [ { set_project_field = { name = "plant.earthing", value = "TN-S" } } ]
 
 [[step]]
 id = "control-method"

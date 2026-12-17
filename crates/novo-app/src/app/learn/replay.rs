@@ -100,6 +100,7 @@ impl Drive {
             | SolveOp::Rename(_)
             | SolveOp::SetProperty(_)
             | SolveOp::SetWire(_)
+            | SolveOp::SetProjectField(_)
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
             | SolveOp::SetPotential(_) => {

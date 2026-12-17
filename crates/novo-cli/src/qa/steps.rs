@@ -442,7 +442,7 @@ impl Ctx<'_> {
         let name = words
             .get(1)
             .ok_or_else(|| format!("{} needs a pin or device name", words[0]))?;
-        let [x, y] = self.find_on_sheet(name)?;
+        let [mut x, mut y] = self.find_on_sheet(name)?;
         // `click_device -M1 dy=8`: the click lands that many millimetres lower (dx= likewise), for a
         // device whose body is not where its pins are (a motor circle under its wires).
         let shift = |key: &str| -> f64 {
@@ -451,7 +451,7 @@ impl Ctx<'_> {
                 .find_map(|w| w.strip_prefix(key).and_then(|v| v.parse::<f64>().ok()))
                 .unwrap_or(0.0)
         };
-        let (x, y) = (x + shift("dx="), y + shift("dy="));
+        let (dx, dy) = (shift("dx="), shift("dy="));
         let words: Vec<String> = words
             .iter()
             .filter(|w| !w.starts_with("dx=") && !w.starts_with("dy="))
@@ -459,7 +459,17 @@ impl Ctx<'_> {
             .collect();
         let words = &words[..];
         // `hold_device -S1`: press at the middle of the device (a button's live badge), keep it
-        // down for a moment and let go, as a person holds a push button.
+        // down for a moment and let go, as a person holds a push button. `hold_device -S0 11 12`
+        // presses at the middle of two named pins instead: the badge of one pole of a device
+        // with several (the live badge of a pole sits between its pins).
+        if matches!(words[0].as_str(), "hold_device" | "click_device")
+            && let [_, _, a, b, ..] = words
+        {
+            let [ax, ay] = self.find_on_sheet(&format!("{name}:{a}"))?;
+            let [bx, by] = self.find_on_sheet(&format!("{name}:{b}"))?;
+            (x, y) = ((ax + bx) / 2.0, (ay + by) / 2.0);
+        }
+        (x, y) = (x + dx, y + dy);
         if words[0] == "hold_device" {
             let at = [format!("{x:.2}"), format!("{y:.2}")];
             let step = |name: &str| vec![name.to_owned(), at[0].clone(), at[1].clone()];
@@ -484,7 +494,14 @@ impl Ctx<'_> {
             }
         } else {
             out[0] = "click_sheet".into();
-            out.extend(words.iter().skip(2).cloned());
+            // `click_device NAME PIN PIN` has already used its two pins above.
+            let skip = if words[0] == "click_device" && words.len() >= 4 && !is_modifier(&words[2])
+            {
+                4
+            } else {
+                2
+            };
+            out.extend(words.iter().skip(skip).cloned());
         }
         self.step(&out)
     }
@@ -1629,4 +1646,9 @@ pub(crate) fn pointer_words(words: &[String], args: &mut Value) -> Result<(), St
         args["modifiers"] = json!(held);
     }
     Ok(())
+}
+
+/// The words that follow a click verb as modifiers (`right`, `double`, `ctrl`, `shift`).
+fn is_modifier(word: &str) -> bool {
+    matches!(word, "right" | "double" | "ctrl" | "shift")
 }

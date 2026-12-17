@@ -349,6 +349,46 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             },
         ],
     },
+    GeneratorSpec {
+        id: "generate.mcc_lineup",
+        makes: "A new motor control centre project drawn from a feeder list: protection, contactors, drives, cables, pages and a sized cabinet",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+            ParamSpec {
+                name: "feeders",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("count", ColumnKind::Number),
+                        ("power_kw", ColumnKind::Number),
+                        ("starter", ColumnKind::Text),
+                        ("control", ColumnKind::Text),
+                        ("length_m", ColumnKind::Number),
+                        ("heater", ColumnKind::Bool),
+                        ("spare", ColumnKind::Bool),
+                        ("section", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+        ],
+    },
 ];
 
 pub fn generator(id: &str) -> Option<&'static GeneratorSpec> {

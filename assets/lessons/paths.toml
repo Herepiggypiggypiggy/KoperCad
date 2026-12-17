@@ -362,7 +362,7 @@ title = "Machine safety I"
 title_nl = "Machineveiligheid I"
 summary = "From risk to a required level, and the reset rules of an emergency stop written down in the Safety functions window."
 summary_nl = "Van risico naar een vereist niveau, en de resetregels van een noodstop vastgelegd in het venster Veiligheidsfuncties."
-lessons = ["safety-risk-to-required-level", "safety-reset-in-the-window"]
+lessons = ["safety-risk-to-required-level", "safety-reset-in-the-window", "safety-two-channel-estop"]
 
 [[path]]
 id = "tin-214"

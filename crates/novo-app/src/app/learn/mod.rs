@@ -116,6 +116,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.rules",
     "cabinet.plate",
     "cable.list",
+    "electrical.earthing",
+    "electrical.zone",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
@@ -1362,6 +1364,12 @@ impl NovoApp {
             {
                 w.show_design_tab();
             }
+            // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
+            if let Some(win) = self.wb.engineering.electrical.as_mut() {
+                win.reveal = ["electrical.earthing", "electrical.zone"]
+                    .into_iter()
+                    .find(|id| ids.contains(id));
+            }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
             } else if ids.contains(&"cabinet.door") {
@@ -1631,6 +1639,7 @@ impl NovoApp {
                     "hoist-basic" => self.open_hoist_basic_example(),
                     "motor-starter-live" => self.open_live_demo_example(),
                     "pump-station" => self.open_pump_example(),
+                    "estop-machine" => self.open_estop_machine_example(),
                     "conveyor-line" => self.open_conveyor_example(),
                     "bottle-filling-line" => self.open_filling_example(),
                     "ventilation-unit" => self.open_ventilation_example(),
@@ -2170,6 +2179,8 @@ mod fault_tests;
 mod framework_tests;
 #[cfg(test)]
 mod nav_tests;
+#[cfg(test)]
+mod project_field_tests;
 #[cfg(test)]
 mod replay;
 
