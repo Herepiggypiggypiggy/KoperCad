@@ -1,0 +1,161 @@
+# KOP-405 lesson 2 of 4. Base: the same hot cabinet fixture as lesson 1. The learner raises the hottest day (Ambient max) in
+# the Size enclosure panel and reads, for each day, which box on the starter list is the smallest that still cools without
+# help and how large a fan the small box would need: a day hotter costs a wider box and a much bigger fan, and the box that
+# was just enough on the first day is over its limit on the next. That is margin against availability, in the engine's own
+# numbers. The panel prints an inside temperature only for the smallest box; the 39.7 C of the steel box is read from the
+# model by the claims test and said to be so. GAP: no side-by-side compare of variants in the program (the learner types each
+# day in turn). No statement here comes from a standard text (rule W37). Claims: crates/novo-app/src/app/lesson/claims_kop405_tests.rs.
+format = 1
+id = "kop405-margin-vs-availability"
+version = 1
+status = "early"
+title = "Margin against availability: the hottest day"
+title_nl = "Marge tegen beschikbaarheid: de warmste dag"
+summary = "Raise the hottest day one degree at a time and read what each degree of margin costs in box and fan, then decide the day you design for by what a stop costs."
+summary_nl = "Verhoog de warmste dag graad voor graad en lees wat elke graad marge kost aan kast en ventilator, en bepaal dan de dag waarvoor je ontwerpt naar wat een stilstand kost."
+track = "koper"
+paths = [{ id = "kop-405", order = 20 }]
+order = 20
+level = "advanced"
+minutes = 14
+topics = ["margin", "availability", "heat", "ambient", "sizing", "trade-off"]
+needs = ["kop405-cost-vs-heat"]
+next = ["kop405-pareto-with-engine-numbers"]
+project = "../cooling-what-if/project.json"
+
+[[step]]
+id = "why"
+title = "A margin is room before the cabinet stops"
+title_nl = "Een marge is ruimte voordat de kast stopt"
+text = """
+A margin is the room between the day you design for and the day it goes wrong. Availability is how many days the cabinet keeps running. A margin costs box or air; no margin costs stops.
+This lesson prices one degree of margin in the program's own numbers.
+"""
+text_nl = """
+Een marge is de ruimte tussen de dag waarvoor je ontwerpt en de dag waarop het misgaat. Beschikbaarheid is op hoeveel dagen de kast blijft draaien. Een marge kost kast of lucht; geen marge kost stilstand.
+Deze les prijst één graad marge in de eigen getallen van het programma.
+"""
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "It is the same sealed cabinet as in the last lesson, 180 W in all. Open its Cabinet view."
+text_nl = "Het is dezelfde dichte kast als in de vorige les, 180 W in totaal. Open de Cabinet-weergave."
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "size"
+title = "Open Size enclosure"
+title_nl = "Open Size enclosure"
+text = "Click {ui:cabinet.sizing}. Its inputs include Ambient max, the hottest day outside, at first 35 C, and Inside max, the limit inside, at first 40 C."
+text_nl = "Klik op {ui:cabinet.sizing}. De invoeren bevatten Ambient max, de warmste dag buiten, eerst 35 C, en Inside max, de grens binnen, eerst 40 C."
+how = ["Click Size enclosure in the Arrange group of the Cabinet bar (under More in a narrow window)."]
+how_nl = ["Klik op Size enclosure in de groep Arrange van de Cabinet-balk (onder More in een smal venster)."]
+point = { ui = "cabinet.sizing" }
+expect = { command = "cabinet.size-enclosure" }
+solve = [ { command = "cabinet.size-enclosure" } ]
+
+[[step]]
+id = "list"
+title = "Open your enclosure list"
+title_nl = "Open je kastenlijst"
+text = "Click {ui:sizing.enclosures}. The starter sizes from the last lesson should be there."
+text_nl = "Klik op {ui:sizing.enclosures}. De startmaten uit de vorige les horen er te staan."
+how = ["Click Enclosures... under the inputs of the panel."]
+how_nl = ["Klik op Enclosures... onder de invoeren van het paneel."]
+point = { ui = "sizing.enclosures" }
+expect = { clicked = "sizing.enclosures" }
+solve = [ { ui_click = "sizing.enclosures" } ]
+
+[[step]]
+id = "starter"
+title = "Make sure the starter sizes are in"
+title_nl = "Zorg dat de startmaten erin staan"
+text = """
+If the list is empty, click Add starter sizes; with sizes in it the button is not there. Close the window with {key:edit.escape}, then press Next.
+"""
+text_nl = """
+Is de lijst leeg, klik dan op Add starter sizes; staan er maten in, dan is de knop er niet. Sluit het venster met {key:edit.escape} en druk op Next.
+"""
+
+[[step]]
+id = "day35"
+title = "The design day: 35 C"
+title_nl = "De ontwerpdag: 35 C"
+text = """
+At 35 C the note names Steel 1200 x 2000 x 500 as the smallest box that cools without help. The panel prints no temperature for it; the model puts it at about 39.7 C inside, 0.3 K under the 40 C limit. It passes, barely.
+"""
+text_nl = """
+Bij 35 C noemt de opmerking Steel 1200 x 2000 x 500 als kleinste kast die zonder hulp koelt. Het paneel toont er geen temperatuur voor; het model zet hem op ongeveer 39,7 C binnen, 0,3 K onder de grens van 40 C. Hij haalt het, maar nauwelijks.
+"""
+
+[[step]]
+id = "guess"
+title = "One degree hotter"
+title_nl = "Eén graad warmer"
+text = """
+The day turns out to be 36 C, one degree hotter than you designed for. Which box on the list is then the smallest that cools without help?
+"""
+text_nl = """
+De dag blijkt 36 C te zijn, één graad warmer dan waarvoor je ontwierp. Welke kast op de lijst is dan de kleinste die zonder hulp koelt?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The same steel box", "The next size up, a 1600 mm wide line-up", "None: no box on the list copes"]
+options_nl = ["Dezelfde stalen kast", "De volgende maat, een rij van 1600 mm breed", "Geen: geen enkele kast op de lijst redt het"]
+answer = 1
+why = "The 1200 mm box was 0.3 K from its limit, so a degree breaks it, and the list has a wider steel line-up (1600 x 2000 x 500) that just passes. One degree of margin cost a 33 percent wider box."
+why_nl = "De kast van 1200 mm zat 0,3 K onder zijn grens, dus een graad breekt hem, en de lijst heeft een bredere stalen rij (1600 x 2000 x 500) die er net doorheen komt. Eén graad marge kostte een 33 procent bredere kast."
+
+[[step]]
+id = "type36"
+title = "Try 36 C"
+title_nl = "Probeer 36 C"
+text = """
+Click {ui:sizing.ambient_max}, type 36 and press Enter. The note now names Steel line-up 2 x 800 x 2000 x 500, and the fan line for the small box has grown from about 101 to about 129 m3/h. Press Next.
+"""
+text_nl = """
+Klik op {ui:sizing.ambient_max}, typ 36 en druk op Enter. De opmerking noemt nu Steel line-up 2 x 800 x 2000 x 500 en de ventilatorregel voor de kleine kast is gegroeid van ongeveer 101 naar ongeveer 129 m3/h. Druk op Next.
+"""
+point = { ui = "sizing.ambient_max" }
+
+[[step]]
+id = "type39"
+title = "Try 39 C"
+title_nl = "Probeer 39 C"
+text = """
+Type 39 and press Enter. Now no box on the list cools without help, and the fan line asks for about 549 m3/h. At 37 and 38 C the boxes were 2400 and 4800 mm wide and the fans about 176 and 269 m3/h. Press Next.
+"""
+text_nl = """
+Typ 39 en druk op Enter. Nu koelt geen enkele kast op de lijst zonder hulp en de ventilatorregel vraagt ongeveer 549 m3/h. Bij 37 en 38 C waren de kasten 2400 en 4800 mm breed en de ventilatoren ongeveer 176 en 269 m3/h. Druk op Next.
+"""
+point = { ui = "sizing.ambient_max" }
+
+[[step]]
+id = "price"
+title = "What each degree costs"
+title_nl = "Wat elke graad kost"
+text = """
+Each degree of margin costs more than the one before: the box widens by 33, then 50, then 100 percent, and the fan grows by 28, 36, 53 and then 104 percent. A cabinet designed for 35 C is over its limit on a 36 C day, at about 40.7 C inside.
+"""
+text_nl = """
+Elke graad marge kost meer dan de vorige: de kast wordt 33, dan 50, dan 100 procent breder, en de ventilator groeit met 28, 36, 53 en daarna 104 procent. Een kast ontworpen voor 35 C zit op een dag van 36 C boven zijn grens, op ongeveer 40,7 C binnen.
+"""
+
+[[step]]
+id = "done"
+title = "Choose the day by what a stop costs"
+title_nl = "Kies de dag naar wat een stilstand kost"
+text = """
+Set Ambient max back to 35 and write down the day you design for and the limit it meets. A line that stops production costs more than the extra box; a cabinet that can wait a day does not need the margin. Next: weighing options against each other.
+"""
+text_nl = """
+Zet Ambient max terug op 35 en schrijf de dag op waarvoor je ontwerpt en de grens die hij haalt. Een lijn die de productie stopt kost meer dan de extra kast; een kast die een dag kan wachten heeft de marge niet nodig. Hierna: opties tegen elkaar wegen.
+"""
