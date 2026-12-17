@@ -1,0 +1,183 @@
+# KOP-406 Honest numbers (docs/learning/CURRICULUM.md), lesson 1 of 4.
+# Rules: PIPELINE.md section 10 (W-rules). No norm content (W37): every statement below comes from the
+# program's own list of labelled numbers (Help > About the numbers, app/model_labels.rs), checked by
+# crates/novo-app/src/app/lesson/claims_kop406_tests.rs.
+format = 1
+id = "kop406-exact-or-estimate"
+version = 1
+status = "ready"
+title = "Exact, estimate or model?"
+title_nl = "Exact, schatting of model?"
+summary = "Sort the numbers in a project into exact ones, estimates and models, and read the program's own list of which number carries which label."
+summary_nl = "Sorteer de getallen in een project in exacte getallen, schattingen en modellen en lees de eigen lijst van het programma met welk getal welk label draagt."
+track = "koper"
+paths = [{ id = "kop-406", order = 10 }]
+order = 60
+level = "advanced"
+minutes = 12
+topics = ["honest numbers", "estimates", "models", "koper"]
+needs = ["heat-and-sizing"]
+next = ["kop406-validate-against-a-known-case"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Every number has a pedigree"
+title_nl = "Elk getal heeft een afkomst"
+text = """
+A number is exact when you could recount it. It is an estimate when a formula with assumptions made it. It is a model result when a program simulated something it cannot measure. Hand over all three as what they are.
+"""
+text_nl = """
+Een getal is exact als je het kunt natellen. Het is een schatting als een formule met aannames het maakte. Het is een modeluitkomst als een programma iets simuleerde dat het niet kan meten. Geef alle drie door voor wat ze zijn.
+"""
+
+[[step]]
+id = "count"
+title = "Which of these is exact?"
+title_nl = "Welke hiervan is exact?"
+text = """
+A customer asks which of three numbers in your documents you would sign for without a footnote. Which one?
+"""
+text_nl = """
+Een klant vraagt welk van drie getallen in je documenten je zonder voetnoot zou tekenen. Welk?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The number of devices in the parts list",
+  "The hottest device temperature in the cabinet",
+  "The performance level of a safety function",
+]
+options_nl = [
+  "Het aantal apparaten in de onderdelenlijst",
+  "De hoogste apparaattemperatuur in de kast",
+  "Het performance level van een veiligheidsfunctie",
+]
+answer = 0
+why = "A count of what you drew can be recounted. The cabinet temperature comes from a simulation, and the program labels it model, not validated. The performance level comes from a closed-form calculation, and the program labels it model, not exact."
+why_nl = "Een telling van wat je tekende kun je natellen. De kasttemperatuur komt uit een simulatie en het programma labelt hem model, niet gevalideerd. Het performance level komt uit een formule in gesloten vorm en het programma labelt het model, niet exact."
+
+[[step]]
+id = "length"
+title = "What does the tilde say?"
+title_nl = "Wat zegt de tilde?"
+text = """
+In the wire list a length starts with ~ before the devices are placed in the cabinet. What does that mark promise?
+"""
+text_nl = """
+In de draadlijst begint een lengte met ~ zolang de apparaten nog niet in de kast staan. Wat belooft dat teken?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The length was measured on the plate",
+  "An estimate: the distance on the schematic plus the service loops",
+  "The wire is too long",
+]
+options_nl = [
+  "De lengte is op de plaat gemeten",
+  "Een schatting: de afstand op het schema plus de reserve voor de lussen",
+  "De draad is te lang",
+]
+answer = 1
+why = "Until the devices are placed and the wires routed, the program can only add the distance on the schematic and the service loops. Measure on the plate before you cut."
+why_nl = "Zolang de apparaten niet geplaatst en de draden niet gerouteerd zijn, kan het programma alleen de afstand op het schema en de reserve voor de lussen optellen. Meet op de plaat voordat je knipt."
+
+[[step]]
+id = "heat"
+title = "What label does a heat result carry?"
+title_nl = "Welk label draagt een warmteresultaat?"
+text = """
+The heat view shows a temperature for every device. Which label does the program put on that number?
+"""
+text_nl = """
+De warmteweergave toont een temperatuur voor elk apparaat. Welk label zet het programma op dat getal?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "exact",
+  "model, not validated",
+  "planning value",
+]
+options_nl = [
+  "exact",
+  "model, niet gevalideerd",
+  "planningswaarde",
+]
+answer = 1
+why = "Heat, airflow and device temperatures are a physical model with a stated accuracy, and the enclosure result is not yet validated against a measurement. Planning value is the label of cable ampacity tables, a different kind of doubt."
+why_nl = "Warmte, luchtstroom en apparaattemperaturen zijn een fysisch model met een genoemde nauwkeurigheid, en het resultaat voor de kast is nog niet gevalideerd tegen een meting. Planningswaarde is het label van de stroomtabellen voor kabels, een andere soort twijfel."
+
+[[step]]
+id = "standards"
+title = "What does a green standards check prove?"
+title_nl = "Wat bewijst een groene normcontrole?"
+text = """
+Every rule of the standards check passes. A customer reads that as a certificate. What is it?
+"""
+text_nl = """
+Elke regel van de normcontrole slaagt. Een klant leest dat als een certificaat. Wat is het?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "A certification of the machine",
+  "An exact count of the clauses",
+  "A subset of the standard checked on the model, not a certification",
+]
+options_nl = [
+  "Een certificering van de machine",
+  "Een exacte telling van de clausules",
+  "Een deel van de norm, getoetst op het model, geen certificering",
+]
+answer = 2
+why = "The checks cover a subset of the standard, and a pass is not a certification: the engineer certifies. That is why the program labels the verdicts subset, not a certification."
+why_nl = "De controles dekken een deel van de norm en een geslaagde controle is geen certificering: de engineer certificeert. Daarom labelt het programma de oordelen deel van de norm, geen certificering."
+
+[[step]]
+id = "page"
+title = "Open the program's own list"
+title_nl = "Open de eigen lijst van het programma"
+text = "The program keeps one list of every number it labels, with the short label and the whole sentence on what is modelled and what is not."
+text_nl = "Het programma houdt één lijst bij van elk getal dat het labelt, met het korte label en de hele zin over wat wel en niet gemodelleerd is."
+how = [
+  "Open {ui:menu.Help} and choose {ui:cmd.help.numbers}.",
+]
+how_nl = [
+  "Open {ui:menu.Help} en kies {ui:cmd.help.numbers}.",
+]
+point = { ui = "cmd.help.numbers" }
+expect = { command = "help.numbers" }
+solve = [ { command = "help.numbers" } ]
+
+[[step]]
+id = "rows"
+title = "Check your answers against the list"
+title_nl = "Controleer je antwoorden aan de lijst"
+text = "Scroll the list to the heat row and the wire length row and compare them with your answers. Close the window with Done when you have read them, then press Next."
+text_nl = "Scrol de lijst naar de rij voor warmte en de rij voor draadlengte en vergelijk ze met je antwoorden. Sluit het venster met Done als je ze gelezen hebt en druk dan op Next."
+
+[[step]]
+id = "done"
+title = "A label travels with its number"
+title_nl = "Een label reist mee met zijn getal"
+text = "You can now tell an exact number from an estimate and a model, and you know where the program lists them. Next: how to check a model against a case whose answer you already know."
+text_nl = "Je kunt nu een exact getal onderscheiden van een schatting en een model, en je weet waar het programma ze opsomt. Hierna: hoe je een model toetst aan een geval waarvan je het antwoord al kent."

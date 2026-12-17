@@ -1,0 +1,172 @@
+# LEA-107 Safety fundamentals, lesson 2. Sources held: IEC 60204-1:2018 9.2.2 (stop categories),
+# 9.2.3.3 (stop beats start), 9.2.3.4 (emergency stop), ISO 13850:2006 4.1.4 (category 0 or 1
+# only). The window's own findings are those rules (novo_safety::stop_findings).
+format = 1
+id = "safety-estop-stop-categories"
+version = 1
+status = "early"
+title = "The emergency stop and its stop category"
+title_nl = "De noodstop en zijn stopcategorie"
+summary = "An emergency stop works as stop category 0 or 1, never 2. You wrote one down in the Safety functions window and saw the window refuse category 2."
+summary_nl = "Een noodstop werkt als stopcategorie 0 of 1, nooit 2. Je schreef er een op in het venster Veiligheidsfuncties en zag het venster categorie 2 afwijzen."
+track = "machines"
+paths = [{ id = "safety-fundamentals", order = 20 }]
+order = 6
+level = "beginner"
+minutes = 10
+topics = ["safety", "emergency stop", "stop category", "iec 60204-1", "iso 13850"]
+needs = ["safety-first-function"]
+next = ["safety-reset-never-restarts"]
+project = "@example"
+
+[[step]]
+id = "categories"
+title = "Three ways to stop"
+title_nl = "Drie manieren om te stoppen"
+text = """
+A stop can work in three ways. **Category 0**: the power to the machine's drives goes off at once. **Category 1**: the machine is brought to a stand by its drives, then the power goes off. **Category 2**: it is brought to a stand and the power stays on.
+"""
+text_nl = """
+Een stop kan op drie manieren werken. **Categorie 0**: de stroom naar de aandrijvingen gaat meteen uit. **Categorie 1**: de machine wordt door zijn aandrijvingen tot stilstand gebracht en dan gaat de stroom uit. **Categorie 2**: hij komt tot stilstand en de stroom blijft aan.
+"""
+
+[[step]]
+id = "estop-rule"
+title = "What an emergency stop may be"
+title_nl = "Wat een noodstop mag zijn"
+text = """
+An emergency stop is an extra protective measure, not the way you normally stop. It must work as category 0 or 1. Category 2 keeps power on, so it cannot be an emergency stop. The choice between 0 and 1 follows from the risk of the machine.
+"""
+text_nl = """
+Een noodstop is een extra beschermende maatregel, niet de manier waarop je normaal stopt. Hij moet werken als categorie 0 of 1. Categorie 2 laat de stroom aan, dus dat kan geen noodstop zijn. De keuze tussen 0 en 1 volgt uit het risico van de machine.
+"""
+
+[[step]]
+id = "window"
+title = "Open the Safety functions window"
+title_nl = "Open het venster Veiligheidsfuncties"
+text = """
+You will write down an emergency stop as a safety function. Open the window.
+"""
+text_nl = """
+Je schrijft een noodstop op als veiligheidsfunctie. Open het venster.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "new"
+title = "Add a function"
+title_nl = "Voeg een functie toe"
+text = """
+**Goal:** add a new safety function. It appears next to the one the example carries and is selected.
+"""
+text_nl = """
+**Doel:** voeg een nieuwe veiligheidsfunctie toe. Hij verschijnt naast die van het voorbeeld en is geselecteerd.
+"""
+how = ["Press {ui:safety.new_function}."]
+how_nl = ["Druk op {ui:safety.new_function}."]
+hints = ["The button is above the function's name field, in the Functions and calculator tab."]
+hints_nl = ["De knop staat boven het naamveld van de functie, op het tabblad Functions and calculator."]
+point = { ui = "safety.new_function" }
+expect = { safety = { function = "Safety function", at_least = 1 } }
+solve = [ { ui_click = "safety.new_function" } ]
+
+[[step]]
+id = "estop"
+title = "A new function starts as an emergency stop"
+title_nl = "Een nieuwe functie begint als noodstop"
+text = """
+Look at the Stop function row of the new function: it starts as an Emergency stop. The other choices are Protective stop and Other. This lesson keeps the emergency stop.
+"""
+text_nl = """
+Kijk naar de rij Stop function van de nieuwe functie: hij begint als Emergency stop. De andere keuzes zijn Protective stop en Other. Deze les houdt de noodstop.
+"""
+point = { ui = "safety.stop.estop" }
+manual = "a reading step: the new function is stored as an emergency stop already"
+
+[[step]]
+id = "predict"
+title = "Predict the stop category"
+title_nl = "Voorspel de stopcategorie"
+text = """
+Which stop categories may this emergency stop use?
+"""
+text_nl = """
+Welke stopcategorieën mag deze noodstop gebruiken?
+"""
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Category 0 or 1", "Category 0, 1 or 2", "Only category 2"]
+options_nl = ["Categorie 0 of 1", "Categorie 0, 1 of 2", "Alleen categorie 2"]
+answer = 0
+why = "Category 2 keeps the power on at standstill, so it cannot be the emergency stop. Only category 0 (power off at once) and category 1 (controlled stop, then power off) remove the energy."
+why_nl = "Categorie 2 laat de stroom aan bij stilstand, dus dat kan niet de noodstop zijn. Alleen categorie 0 (stroom meteen uit) en categorie 1 (gecontroleerde stop, dan stroom uit) nemen de energie weg."
+
+[[step]]
+id = "try-two"
+title = "Try category 2"
+title_nl = "Probeer categorie 2"
+text = """
+**Goal:** open the Stop category list and choose Stop category 2. An orange line appears under the blocks and says what is wrong.
+"""
+text_nl = """
+**Doel:** open de lijst Stop category en kies Stop category 2. Onder de blokken verschijnt een oranje regel die zegt wat er mis is.
+"""
+how = ["Open {ui:safety.stop.category}.", "Choose {ui:safety.stop.category.c2}."]
+how_nl = ["Open {ui:safety.stop.category}.", "Kies {ui:safety.stop.category.c2}."]
+hints = ["The list is right of the three stop function choices."]
+hints_nl = ["De lijst staat rechts van de drie stopfunctiekeuzes."]
+point = { ui = "safety.stop.category" }
+expect = { safety = { function = "Safety function", field = "stop_category", equals = 2 } }
+solve = [ { ui_click = "safety.stop.category" }, { ui_click = "safety.stop.category.c2" } ]
+
+[[step]]
+id = "category-one"
+title = "Category 1 needs a time"
+title_nl = "Categorie 1 heeft een tijd nodig"
+text = """
+**Goal:** choose Stop category 1. It brings the machine to a stand first, so the orange line now asks for the stop delay or the standstill monitoring time.
+"""
+text_nl = """
+**Doel:** kies Stop category 1. Die brengt de machine eerst tot stilstand, dus de oranje regel vraagt nu om de stopvertraging of de bewakingstijd voor stilstand.
+"""
+how = ["Open {ui:safety.stop.category}.", "Choose {ui:safety.stop.category.c1}."]
+how_nl = ["Open {ui:safety.stop.category}.", "Kies {ui:safety.stop.category.c1}."]
+point = { ui = "safety.stop.category" }
+expect = { safety = { function = "Safety function", field = "stop_category", equals = 1 } }
+solve = [ { ui_click = "safety.stop.category" }, { ui_click = "safety.stop.category.c1" } ]
+
+[[step]]
+id = "fix"
+title = "Choose category 0"
+title_nl = "Kies categorie 0"
+text = """
+**Goal:** now choose Stop category 0, power off at once. The orange line goes away.
+"""
+text_nl = """
+**Doel:** kies nu Stop category 0, stroom meteen uit. De oranje regel verdwijnt.
+"""
+how = ["Open {ui:safety.stop.category}.", "Choose {ui:safety.stop.category.c0}."]
+how_nl = ["Open {ui:safety.stop.category}.", "Kies {ui:safety.stop.category.c0}."]
+point = { ui = "safety.stop.category" }
+expect = { safety = { function = "Safety function", field = "stop_category", equals = 0 } }
+solve = [ { ui_click = "safety.stop.category" }, { ui_click = "safety.stop.category.c0" } ]
+
+[[step]]
+id = "done"
+title = "An emergency stop is category 0 or 1"
+title_nl = "Een noodstop is categorie 0 of 1"
+text = """
+You can now say what the three stop categories are, why an emergency stop is never category 2, and where the window states it. A stop always beats a start, and the next lesson shows the part that follows: the reset.
+"""
+text_nl = """
+Je kunt nu zeggen wat de drie stopcategorieën zijn, waarom een noodstop nooit categorie 2 is en waar het venster dat vastlegt. Een stop gaat altijd voor een start, en de volgende les toont het vervolg: de reset.
+"""

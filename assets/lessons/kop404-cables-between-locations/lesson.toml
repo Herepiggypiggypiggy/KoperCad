@@ -10,6 +10,7 @@ title_nl = "Kabels tussen locaties"
 summary = "Find the wires that leave one cabinet for another, accept the cables KoperCAD proposes for them and read the cable schedule."
 summary_nl = "Zoek de draden die van de ene kast naar de andere gaan, accepteer de kabels die KoperCAD ervoor voorstelt en lees het kabelschema."
 track = "koper"
+paths = [{ id = "kop-404", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 10

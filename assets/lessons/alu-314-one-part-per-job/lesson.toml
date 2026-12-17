@@ -12,6 +12,7 @@ title_nl = "Eén onderdeel per taak: standaardiseren"
 summary = "Use the Parts window to see which parts have no price and which look like the same article twice, and decide when to merge them."
 summary_nl = "Gebruik het Parts-venster om te zien welke onderdelen geen prijs hebben en welke lijken op hetzelfde artikel twee keer, en bepaal wanneer je ze samenvoegt."
 track = "data"
+paths = [{ id = "alu-314", order = 30 }]
 order = 320
 level = "advanced"
 minutes = 8

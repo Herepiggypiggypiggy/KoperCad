@@ -12,6 +12,7 @@ title_nl = "Lees de inkooplijst als een inkoper"
 summary = "Read the bill of materials and the cut list for what a buyer sees first: the articles you need most of, the cable you buy by the metre and the rows with no maker."
 summary_nl = "Lees de stuklijst en de zaaglijst zoals een inkoper: de artikelen waar je er het meest van nodig hebt, de kabel die je per meter koopt en de regels zonder fabrikant."
 track = "outputs"
+paths = [{ id = "alu-314", order = 10 }]
 order = 300
 level = "advanced"
 minutes = 8

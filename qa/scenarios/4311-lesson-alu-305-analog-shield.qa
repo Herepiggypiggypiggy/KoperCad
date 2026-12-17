@@ -56,9 +56,11 @@ check_layout
 note step 6 add-shield
 expect "Add the shield core"
 shot 06-add-shield-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_row cable.list "=PLC-W4"
+wait 10
+click_anchor cable.add_shield
+wait 10
+wait 12
 shot 06-add-shield-after
 check_layout
 note step 7 connect

@@ -19,6 +19,10 @@ pub(super) struct Coef {
 /// Below this many points a loop runs on the calling thread.
 const MIN_POINTS: usize = 4096;
 
+/// Below this many points a Gauss-Seidel sweep stays on the calling thread: a sweep
+/// is short and two thread hand-overs per sweep cost more than they save.
+const SWEEP_MIN_POINTS: usize = 16384;
+
 /// Calls `f(k, plane)` for every k-plane of `out`.
 pub(super) fn par_planes<T, F>(out: &mut [T], plane_len: usize, f: F)
 where
@@ -44,48 +48,81 @@ pub(super) fn strides(d: [usize; 3]) -> [usize; 3] {
     [1, d[0], d[0] * d[1]]
 }
 
-/// One Gauss-Seidel sweep over `x`, lexicographic when `forward`, reversed
-/// otherwise. Returns the largest change.
+/// One Gauss-Seidel sweep over `x`. The k-planes are visited in two colours
+/// (even planes, then odd planes; odd then even when not `forward`): a point
+/// only touches the planes next to its own, so every plane of a colour runs on
+/// its own thread, and inside a plane the points are updated in index order
+/// with fresh values (reversed when not `forward`, which keeps a forward and a
+/// backward sweep each other's transpose). The result does not depend on the
+/// number of threads. Returns the largest change.
 pub(super) fn sweep(coef: &[Coef], x: &mut [f64], d: [usize; 3], forward: bool) -> f64 {
-    let st = strides(d);
+    let (nx, ny, nz) = (d[0], d[1], d[2]);
+    let plane_len = nx * ny;
+    if plane_len == 0 {
+        return 0.0;
+    }
+    let parallel = x.len() >= SWEEP_MIN_POINTS;
     let mut change: f64 = 0.0;
-    let mut visit = |i: usize, j: usize, k: usize| {
-        let id = k * st[2] + j * st[1] + i;
-        let c = &coef[id];
-        if c.diag <= 0.0 {
-            return;
-        }
-        let ix = [i, j, k];
-        let mut s = c.rhs;
-        for b in 0..3 {
-            if c.lo[b] != 0.0 {
-                s += c.lo[b] * x[id - st[b]];
-            }
-            if c.hi[b] != 0.0 {
-                debug_assert!(ix[b] + 1 < d[b]);
-                s += c.hi[b] * x[id + st[b]];
+    let colours = if forward { [0, 1] } else { [1, 0] };
+    for colour in colours {
+        let mut mine: Vec<(usize, &mut [f64])> = Vec::with_capacity(nz / 2 + 1);
+        let mut other: Vec<&[f64]> = vec![&[]; nz];
+        for (k, p) in x.chunks_mut(plane_len).enumerate() {
+            if k % 2 == colour {
+                mine.push((k, p));
+            } else {
+                let shared: &[f64] = p;
+                other[k] = shared;
             }
         }
-        let new = s / c.diag;
-        change = change.max((new - x[id]).abs());
-        x[id] = new;
-    };
-    if forward {
-        for k in 0..d[2] {
-            for j in 0..d[1] {
-                for i in 0..d[0] {
-                    visit(i, j, k);
+        let other = &other;
+        let work = |(k, plane): &mut (usize, &mut [f64])| -> f64 {
+            let k = *k;
+            let base = k * plane_len;
+            let below: &[f64] = if k > 0 { other[k - 1] } else { &[] };
+            let above: &[f64] = if k + 1 < nz { other[k + 1] } else { &[] };
+            let mut ch: f64 = 0.0;
+            for jj in 0..ny {
+                let j = if forward { jj } else { ny - 1 - jj };
+                for ii in 0..nx {
+                    let i = if forward { ii } else { nx - 1 - ii };
+                    let l = j * nx + i;
+                    let c = &coef[base + l];
+                    if c.diag <= 0.0 {
+                        continue;
+                    }
+                    let mut s = c.rhs;
+                    if c.lo[0] != 0.0 {
+                        s += c.lo[0] * plane[l - 1];
+                    }
+                    if c.hi[0] != 0.0 {
+                        s += c.hi[0] * plane[l + 1];
+                    }
+                    if c.lo[1] != 0.0 {
+                        s += c.lo[1] * plane[l - nx];
+                    }
+                    if c.hi[1] != 0.0 {
+                        s += c.hi[1] * plane[l + nx];
+                    }
+                    if c.lo[2] != 0.0 {
+                        s += c.lo[2] * below[l];
+                    }
+                    if c.hi[2] != 0.0 {
+                        s += c.hi[2] * above[l];
+                    }
+                    let new = s / c.diag;
+                    ch = ch.max((new - plane[l]).abs());
+                    plane[l] = new;
                 }
             }
-        }
-    } else {
-        for k in (0..d[2]).rev() {
-            for j in (0..d[1]).rev() {
-                for i in (0..d[0]).rev() {
-                    visit(i, j, k);
-                }
-            }
-        }
+            ch
+        };
+        let ch = if parallel {
+            mine.par_iter_mut().map(work).reduce(|| 0.0, f64::max)
+        } else {
+            mine.iter_mut().map(work).fold(0.0, f64::max)
+        };
+        change = change.max(ch);
     }
     change
 }

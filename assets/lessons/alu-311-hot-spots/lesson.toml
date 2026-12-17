@@ -1,0 +1,128 @@
+# ALU-311 EMC deep dive, lesson 3. Base: the spec-built EMC example. Reads the hot spots, one card, the
+# four levels of a result and the field estimate. The numbers (122 uT, 12.6 uT) are read back in
+# claims_alu_tests.rs. Model, not a measurement: the text says so.
+format = 1
+id = "alu-311-hot-spots"
+version = 1
+status = "ready"
+title = "Hot spots and the field estimate"
+title_nl = "Hotspots en de veldschatting"
+summary = "Read the numbered hot spots on the plate, open the worst one, tell a rule from an index, an estimate and a field model, and see what the planning value of the field means."
+summary_nl = "Lees de genummerde hotspots op de plaat, open de ergste, onderscheid een regel van een index, een schatting en een veldmodel, en zie wat de planningswaarde van het veld betekent."
+track = "cabinet"
+paths = [{ id = "alu-311", order = 30 }]
+order = 3112
+level = "advanced"
+minutes = 9
+topics = ["emc", "hot spots", "field", "estimate", "aluminium"]
+needs = ["alu-311-class-gaps"]
+next = ["alu-311-fix-it"]
+project = "@example:emc"
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = """
+Hot spots are drawn on the plate, where the parts and wires really are. This is the first-draft drive example again, with its wires too near each other.
+"""
+text_nl = """
+Hotspots worden op de plaat getekend, waar de onderdelen en draden echt zijn. Dit is weer het voorbeeld met de aandrijving als eerste opzet, met draden te dicht bij elkaar.
+"""
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "emc-on"
+title = "Switch the EMC view on"
+title_nl = "Zet de EMC-weergave aan"
+text = """
+The panel lists the hot spots, worst first, with a risk number between 0 and 1. The wires take the colour of their class.
+"""
+text_nl = """
+Het paneel toont de hotspots, de ergste eerst, met een risicogetal tussen 0 en 1. De draden krijgen de kleur van hun klasse.
+"""
+how = ["Click {ui:cabinet.emc} in the bar of the Cabinet."]
+how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast."]
+point = { ui = "cabinet.emc" }
+expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+solve = [ { command = "cabinet.emc" } ]
+
+[[step]]
+id = "hot-spots-on"
+title = "Put the hot spots on the plate"
+title_nl = "Zet de hotspots op de plaat"
+text = """
+Each hot spot is a numbered badge where a rule fired or an index is high. Badges that would cover each other are moved apart, and at most the 60 worst in view are drawn.
+"""
+text_nl = """
+Elke hotspot is een genummerde badge waar een regel aansloeg of een index hoog is. Badges die elkaar zouden bedekken worden uit elkaar geschoven, en er worden hooguit de 60 ergste in beeld getekend.
+"""
+how = ["Click {ui:emc.plate.hotspots} in the panel."]
+how_nl = ["Klik op {ui:emc.plate.hotspots} in het paneel."]
+point = { ui = "emc.plate.hotspots" }
+expect = { clicked = "emc.plate.hotspots" }
+solve = [ { ui_click = "emc.plate.hotspots" } ]
+
+[[step]]
+id = "open-worst"
+title = "Open the worst one"
+title_nl = "Open de ergste"
+text = """
+The top row of the list is the worst hot spot. Opening it shows its card in the panel and marks it on the plate.
+"""
+text_nl = """
+De bovenste rij van de lijst is de ergste hotspot. Openen toont zijn kaart in het paneel en markeert hem op de plaat.
+"""
+how = ["Click {ui:emc.hotspot.worst}, the first row of the list."]
+how_nl = ["Klik op {ui:emc.hotspot.worst}, de eerste rij van de lijst."]
+point = { ui = "emc.hotspot.worst" }
+expect = { clicked = "emc.hotspot.worst" }
+solve = [ { ui_click = "emc.hotspot.worst" } ]
+
+[[step]]
+id = "read-card"
+title = "Read the card"
+title_nl = "Lees de kaart"
+text = """
+The card names the rule, the wires or devices involved and the level of the result with the numbers behind it. The worst hot spots here are wires of two classes that share a duct.
+"""
+text_nl = """
+De kaart noemt de regel, de betrokken draden of apparaten en het niveau van het resultaat met de cijfers erachter. De ergste hotspots zijn hier draden van twee klassen die een kanaal delen.
+"""
+
+[[step]]
+id = "levels"
+title = "Four levels, four kinds of trust"
+title_nl = "Vier niveaus, vier soorten vertrouwen"
+text = """
+Rule: something drawn that a rule forbids. Index: a number from the geometry, such as a parallel length. Estimate: a closed-form calculation with stated assumptions. Field model: the low-frequency magnetic field of the stated currents. Each result carries its level, so you can see how much to lean on it.
+"""
+text_nl = """
+Regel: iets getekends dat een regel verbiedt. Index: een getal uit de geometrie, zoals een parallelle lengte. Schatting: een formuleberekening met vermelde aannames. Veldmodel: het laagfrequente magnetische veld van de opgegeven stromen. Elk resultaat draagt zijn niveau, zodat je ziet hoeveel je erop kunt steunen.
+"""
+
+[[step]]
+id = "field"
+title = "The field and its planning value"
+title_nl = "Het veld en zijn planningswaarde"
+text = """
+The exposure map draws the magnetic field of the currents in the drawn wires. The PLC CPU sits in a field of about 122 µT, the planning value of KoperCAD is 12.6 µT, so rule EMC-19 reports it. The planning value is a house value, not one from a standard.
+"""
+text_nl = """
+De blootstellingskaart tekent het magnetische veld van de stromen in de getekende draden. De PLC-CPU zit in een veld van ongeveer 122 µT, de planningswaarde van KoperCAD is 12,6 µT, dus regel EMC-19 meldt het. De planningswaarde is een eigen waarde, geen waarde uit een norm.
+"""
+
+[[step]]
+id = "model-limit"
+title = "A model, not a measurement"
+title_nl = "Een model, geen meting"
+text = """
+The field is worked out from the currents you state on the wires and the way they are routed, near the plate. It says where to look and how to compare two layouts. Only a measurement on the built panel says what the field is.
+"""
+text_nl = """
+Het veld wordt berekend uit de stromen die je op de draden opgeeft en de manier waarop ze zijn gelegd, vlak bij de plaat. Het zegt waar je moet kijken en hoe je twee indelingen vergelijkt. Alleen een meting aan het gebouwde paneel zegt wat het veld is.
+"""

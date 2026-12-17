@@ -12,6 +12,7 @@ title_nl = "Maat de plaat, niet de kast"
 summary = "See how the free space and the duct share you plan decide how big the plate must be, and so which enclosure you buy."
 summary_nl = "Zie hoe de vrije ruimte en het kanaalaandeel die je plant bepalen hoe groot de plaat moet zijn en dus welke kast je koopt."
 track = "cabinet"
+paths = [{ id = "alu-314", order = 20 }]
 order = 310
 level = "advanced"
 minutes = 8
