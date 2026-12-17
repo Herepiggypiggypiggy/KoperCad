@@ -56,7 +56,7 @@ circuit-protects-cable early done done done done done missing done partial done
 coil-wont-pull-in early missing partial missing done done n/a done partial n/a
 commissioning retired n/a n/a n/a n/a n/a n/a n/a n/a n/a
 connection-screens early missing done missing done done done done partial n/a
-conveyor-line early missing partial missing done done done done partial missing
+conveyor-line early missing done missing partial done done done partial missing
 cooler-layout early missing partial partial done done missing done partial done
 cooling-advice early missing done done done done missing done partial missing
 cooling-what-if early missing partial done done done missing done partial done

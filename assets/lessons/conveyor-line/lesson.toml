@@ -235,28 +235,19 @@ title = "Before you hand it over"
 title_nl = "Voor je het overdraagt"
 text = """
 The handover gate lists what is still open and lets you hand over anyway, with the open items written on the cover sheet. A machine is finished when the list is empty or every open item has a reason.
+
+You have started the line, read its standards and looked at the handover. You can now take any line project, check its start order and hand it on with its documents.
 """
 text_nl = """
 De overdrachtscontrole toont wat nog openstaat en laat je toch overdragen, met de open punten op het voorblad. Een machine is af als de lijst leeg is of elk open punt een reden heeft.
+
+Je hebt de band gestart, de normen gelezen en de overdracht bekeken. Je kunt nu elk bandproject nemen, de startvolgorde controleren en het met zijn documenten doorgeven.
 """
 how = [
-  "Press {key:view.command_palette}, type **handover** and press Enter",
+  "To see the gate yourself, press {key:view.command_palette}, type **handover** and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **handover** en druk op Enter",
+  "Om de controle zelf te zien, druk op {key:view.command_palette}, typ **handover** en druk op Enter.",
 ]
-expect = { command = "export.handover" }
-solve = [ { command = "export.handover" } ]
-
-[[step]]
-id = "handover-reading"
-title = "Handover done"
-title_nl = "Overdracht klaar"
-text = """
-You have started the line, read its standards and exported the handover. You can now take any line project, check its start order and hand it on with its documents.
-"""
-text_nl = """
-Je hebt de band gestart, de normen gelezen en de overdracht geëxporteerd. Je kunt nu elk bandproject nemen, de startvolgorde controleren en het met zijn documenten doorgeven.
-"""
 pause = true
-manual = "A reading step: the learner reads what they can do now."
+manual = "A reading step: the learner reads about the handover gate and what they can do now, then presses Next."
