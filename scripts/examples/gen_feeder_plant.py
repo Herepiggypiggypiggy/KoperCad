@@ -197,10 +197,10 @@ def main_sections(preset, out):
             F.safety_articles(s)
             for area in (1, 2, 3, 4):
                 F.safety_area(s, area, AREA_TITLE[area])
-            # The cog (relay model and its program text) is kept beside this script; the crane example
+            # The cog (relay model and its program text) is kept in crates/novo-examples/src/lineup (the Rust generator embeds it); the crane example
             # that it was first copied from moved into the crane kit.
-            s.properties["cog:safety-relay-2ch.cog.toml"] = open(os.path.join(HERE, "safety-relay-2ch.cog.toml"), encoding="utf-8").read()
-            s.properties["cog:safety-relay-2ch.cog.toml:st"] = open(os.path.join(HERE, "safety-relay-2ch.cog.st"), encoding="utf-8").read()
+            s.properties["cog:safety-relay-2ch.cog.toml"] = open(os.path.join(HERE, "..", "..", "crates", "novo-examples", "src", "lineup", "safety-relay-2ch.cog.toml"), encoding="utf-8").read()
+            s.properties["cog:safety-relay-2ch.cog.toml:st"] = open(os.path.join(HERE, "..", "..", "crates", "novo-examples", "src", "lineup", "safety-relay-2ch.cog.st"), encoding="utf-8").read()
             continue
         if groups == "plc":
             F.plc_articles(s)
