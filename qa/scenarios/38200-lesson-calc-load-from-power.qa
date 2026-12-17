@@ -1,0 +1,99 @@
+@title Lesson walk by real input: From motor power to breaker (calc-load-from-power)
+@area Learn
+# Hand-edited from the generated walk: -M1 is clicked inside its circle (click_device lands on a pin and starts a wire).
+key ctrl+k
+wait 4
+text "From motor power to breaker"
+wait 6
+key Enter
+wait 40
+note step 1 power
+expect "Read the motor's power"
+shot 01-power-card
+click_sheet 48 232
+wait 6
+wait 12
+shot 01-power-after
+check_layout
+note step 2 predict
+expect "How many amperes is that?"
+shot 02-predict-card
+click_text "About 4.7 A: the same, also divided by the motor's efficiency and power factor"
+wait 8
+wait 12
+shot 02-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 rated
+expect "Give the breaker its rated current"
+shot 03-rated-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 03-rated-after
+check_layout
+note step 4 wire
+expect "State the circuit behind it"
+shot 04-wire-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 04-wire-after
+check_layout
+note step 5 open
+expect "Open the Calculations"
+shot 05-open-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-open-after
+check_layout
+note step 6 read
+expect "Read the verdict"
+shot 06-read-card
+wait 12
+shot 06-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 bigger
+expect "A bigger motor"
+shot 07-bigger-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 07-bigger-after
+check_layout
+note step 8 choose
+expect "Choose the breaker"
+shot 08-choose-card
+click_text "16 A: above the load and under the cable"
+wait 8
+wait 12
+shot 08-choose-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 fit
+expect "Fit it and prove it"
+shot 09-fit-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 09-fit-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
