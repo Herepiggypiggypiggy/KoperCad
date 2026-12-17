@@ -11,6 +11,7 @@ title_nl = "Kies hoe draadnummers eruitzien"
 summary = "Meet the six numbering schemes, preview one on the motor starter, apply it as one step and take it back."
 summary_nl = "Maak kennis met de zes nummeringsschema's, bekijk er een vooraf op de motorstarter, pas het in één stap toe en maak het ongedaan."
 track = "terminals"
+paths = [{ id = "tin-213", order = 10 }]
 order = 52
 level = "intermediate"
 minutes = 9

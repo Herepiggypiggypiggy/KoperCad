@@ -18,6 +18,7 @@ title_nl = "Scherm en scheiding van een analoge kabel"
 summary = "Run the EMC check on the transmitter cable, give the cable a shield in the Cables drawer, run the check again and see which findings a shield clears and which need distance."
 summary_nl = "Draai de EMC-controle op de zenderkabel, geef de kabel een scherm in de lade Cables, draai de controle opnieuw en zie welke bevindingen een scherm oplost en welke afstand vragen."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 20 }]
 order = 71
 level = "advanced"
 minutes = 20

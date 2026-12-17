@@ -7,6 +7,7 @@ title_nl = "Namen die blijven: tags, omschrijvingen en hernummeren"
 summary = "Read a full device name, rename one device on purpose, and renumber a project in one undoable step so lists and references follow."
 summary_nl = "Lees een volledige apparaatnaam, hernoem één apparaat bewust en hernummer een project in één ongedaan te maken stap zodat lijsten en verwijzingen meegaan."
 track = "circuits"
+paths = [{ id = "tin-201", order = 30 }]
 order = 630
 level = "intermediate"
 minutes = 7

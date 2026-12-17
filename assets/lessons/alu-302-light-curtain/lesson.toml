@@ -10,6 +10,7 @@ title_nl = "Een lichtscherm en hoe ver het moet staan"
 summary = "Place a light curtain pair, then work out how far it must stand from a hazard from its detection size and the stop time."
 summary_nl = "Plaats een lichtschermpaar en bereken hoe ver het van een gevaar moet staan uit zijn detectiegrootte en de stoptijd."
 track = "machines"
+paths = [{ id = "alu-302", order = 20 }]
 order = 120
 level = "advanced"
 minutes = 10

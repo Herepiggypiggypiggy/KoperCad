@@ -7,6 +7,7 @@ title_nl = "Paginastructuur: één taak per pagina, in leesvolgorde"
 summary = "Read how the starter splits power and control over two pages, add and name a page, put it in order and let the contents page follow."
 summary_nl = "Lees hoe de starter vermogen en sturing over twee pagina's verdeelt, voeg een pagina toe en geef hem een naam, zet hem op volgorde en laat de inhoudspagina meegaan."
 track = "circuits"
+paths = [{ id = "tin-201", order = 20 }]
 order = 620
 level = "intermediate"
 minutes = 7

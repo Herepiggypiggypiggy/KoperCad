@@ -8,6 +8,7 @@ title_nl = "Review: namen, indeling en warmte"
 summary = "On the conveyor line, find the lamp with a button's letter, the relay that is not on the plate and the supply that is given far too much loss."
 summary_nl = "Zoek op de transportband de lamp met de letter van een knop, het relais dat niet op de plaat staat en de voeding met veel te veel verlies."
 track = "koper"
+paths = [{ id = "kop-401", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 20
