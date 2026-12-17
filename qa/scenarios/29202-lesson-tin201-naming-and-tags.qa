@@ -51,6 +51,8 @@ wait 6
 wait 12
 shot 05-renumber-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "Choose once, change on purpose"
 shot 06-done-card
