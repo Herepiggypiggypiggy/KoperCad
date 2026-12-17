@@ -58,6 +58,8 @@ pub(crate) struct MeasureLive {
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
     key: Option<Key>,
+    /// The card was just switched on: open it and fold the rest of its stack once it is docked.
+    pub(super) open_pending: bool,
 }
 
 /// What a solved Live view gives the meter.
@@ -91,6 +93,7 @@ impl MeasureLive {
         self.reading = None;
         self.taken.clear();
         self.key = None;
+        self.open_pending = false;
     }
 
     /// No reading while the leads are not both on the circuit.

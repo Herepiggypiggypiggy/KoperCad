@@ -2255,6 +2255,7 @@ impl NovoApp {
         }
         if toggle_measure {
             self.wb.live.measure.on ^= true;
+            self.wb.live.measure.open_pending = self.wb.live.measure.on;
             self.learn_event(novo_learn::Event::Clicked("live.measure".to_owned()));
         }
         if toggle_why {

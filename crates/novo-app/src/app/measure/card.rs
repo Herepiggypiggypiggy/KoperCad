@@ -113,6 +113,12 @@ impl NovoApp {
             });
         if let Some(r) = shown {
             self.anchor("live.measure.card", r.response.rect, "Measure card");
+            if std::mem::take(&mut self.wb.live.measure.open_pending) {
+                // The card is what the learner asked for: open it and fold the other panes of its
+                // stack, as the fold arrow does, so the reading is not rolled up under the Live card.
+                super::super::panel_dock::open_exclusive(ctx, "measure_card");
+                super::super::panel_dock::grow_to(ctx, "measure_card", 260.0);
+            }
         }
         for (id, response, label) in anchors {
             self.anchor_response(id, &response, label);
