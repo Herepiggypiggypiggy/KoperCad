@@ -10,7 +10,7 @@ Done
 Next
 - Convert to lesson `fast-keys` with the Learning modules engine, then delete the card (signals proposal_next, proposal_accept, wheel_opened).
 - Quiet the issue pill on the practice project; keycap widget and icons on the card.
-- Hands-on check by Tadjiro on Windows (card position at small windows, wheel tick).
+- Hands-on check by the owner on Windows (card position at small windows, wheel tick).
 - Dutch step text with the language work.
 - Move the fixture into a small example crate when cheap (design decision 1).
 

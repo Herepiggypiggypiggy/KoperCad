@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, live_demo, mcc, plc,
-    process_site, pump, site, ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, door, estop_machine, filling, hall, hoist_basic,
+    live_demo, mcc, plc, process_site, pump, site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -113,6 +113,14 @@ impl NovoApp {
         self.open_built_example(
             self::live_demo::LIVE_DEMO_EXAMPLE_NAME,
             self::live_demo::build_live_demo_example,
+        );
+    }
+
+    /// The safety machine example: a two-channel emergency stop on a safety relay.
+    pub(super) fn open_estop_machine_example(&mut self) {
+        self.open_built_example(
+            self::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME,
+            self::estop_machine::build_estop_machine_example,
         );
     }
 

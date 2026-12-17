@@ -2,13 +2,13 @@
 
 ## Role
 Project-chat Claude that starts and steers threads (session_018btnHEHYdedX4jueCivWjT). The integration lead in the "roadmap" thread (session_011PfTJ1QaP1JQJPwXcFnxBE) merges; the coordinator does not.
-Duties: start threads on request (from Tadjiro or the integration lead, which has no start_thread_session); relay Tadjiro's messages by id to the relevant threads; retire finished threads; keep project instructions current; routinely review how the project runs and adjust it; stay quiet in the project chat unless something needs Tadjiro.
+Duties: start threads on request (from the owner or the integration lead, which has no start_thread_session); relay the owner's messages by id to the relevant threads; retire finished threads; keep project instructions current; routinely review how the project runs and adjust it; stay quiet in the project chat unless something needs the owner.
 
 ## Project
 NovoElectric, github.com/Herepiggypiggypiggy/NovoElectric. Native Rust (egui/wgpu, SQLite) electrical CAD, fully local, Windows first.
 Roadmap artifact: https://claude.ai/code/artifact/8ff48512-c76a-4566-8937-166b4b128d2e
 
-## Tadjiro's standing rules
+## The owner's standing rules
 - No admin rights for anything (installs, builds, launchers).
 - Don't wait on him. Never ask him to merge.
 - It must be its own unique, elegant program, not an EPLAN copy. His EPLAN complaints are problems to avoid.
@@ -34,7 +34,7 @@ Roadmap artifact: https://claude.ai/code/artifact/8ff48512-c76a-4566-8937-166b4b
 
 ## Pending
 - Retire the symbols thread (WS-05) after #37 merges.
-- 60 fps GPU check on Tadjiro's PC via canvas-demo.exe in the experimental build.
+- 60 fps GPU check on the owner's PC via canvas-demo.exe in the experimental build.
 - Logo pick: not blocking.
 - Next milestone: end-to-end flow (open project, place a motor starter, wire, see terminals, save).
 

@@ -588,6 +588,7 @@ fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
 }
 
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
+    use novo_addons::kit_content::wizard::ColumnType;
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
     let mut remove = None;
@@ -605,7 +606,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             for c in &f.columns {
                 let cell = row.get_mut(&c.id);
                 match (c.kind, cell) {
-                    (novo_addons::kit_content::wizard::ColumnType::Number, Some(v)) => {
+                    (ColumnType::Number, Some(v)) => {
                         let mut x = v.as_f64().unwrap_or(0.0);
                         let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
                         if ui
@@ -615,7 +616,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                             *v = json!(x);
                         }
                     }
-                    (novo_addons::kit_content::wizard::ColumnType::Text, Some(v)) => {
+                    (ColumnType::Text, Some(v)) => {
                         let mut s = v.as_str().unwrap_or("").to_owned();
                         if ui
                             .add(egui::TextEdit::singleline(&mut s).desired_width(120.0))
@@ -623,6 +624,29 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         {
                             s.truncate(60);
                             *v = json!(s);
+                        }
+                    }
+                    (ColumnType::Choice, Some(v)) => {
+                        let labels: Vec<&str> =
+                            c.options.iter().map(|o| o.label.as_str()).collect();
+                        let mut at = c
+                            .options
+                            .iter()
+                            .position(|o| Some(o.value.as_str()) == v.as_str())
+                            .unwrap_or(0);
+                        if novo_theme::kit::dropdown(
+                            ui,
+                            ("wizard_cell", &f.id, &c.id, n),
+                            &mut at,
+                            &labels,
+                        ) {
+                            *v = json!(c.options[at].value);
+                        }
+                    }
+                    (ColumnType::Toggle, Some(v)) => {
+                        let mut on = v.as_bool().unwrap_or(false);
+                        if ui.checkbox(&mut on, "").changed() {
+                            *v = json!(on);
                         }
                     }
                     _ => {
@@ -639,21 +663,50 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     if let Some(n) = remove {
         rows.remove(n);
     }
-    if rows.len() < max && widgets::ghost_button(ui, "Add row").clicked() {
-        let mut row = serde_json::Map::new();
-        for c in &f.columns {
-            row.insert(
-                c.id.clone(),
-                match c.kind {
-                    novo_addons::kit_content::wizard::ColumnType::Number => {
-                        json!(c.min.unwrap_or(0.0))
-                    }
-                    novo_addons::kit_content::wizard::ColumnType::Text => json!(""),
-                },
-            );
+    ui.horizontal(|ui| {
+        if rows.len() < max && widgets::ghost_button(ui, "Add row").clicked() {
+            rows.push(novo_addons::kit_content::wizard::new_row(&f.columns));
         }
-        rows.push(Value::Object(row));
-    }
+    });
+    // Paste rows: a spreadsheet copy or CSV text, one line per row, checked like typed rows.
+    let id = egui::Id::new(("wizard_paste", &f.id));
+    egui::CollapsingHeader::new("Paste rows")
+        .id_salt(id)
+        .show(ui, |ui| {
+            let mut text: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
+            let mut problem: String =
+                ui.data_mut(|d| d.get_temp(id.with("why")).unwrap_or_default());
+            if ui
+                .add(
+                    egui::TextEdit::multiline(&mut text)
+                        .desired_rows(3)
+                        .desired_width(f32::INFINITY),
+                )
+                .changed()
+            {
+                problem.clear();
+            }
+            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+                match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
+                    Ok(new) if rows.len() + new.len() > max => {
+                        problem = format!("at most {max} rows");
+                    }
+                    Ok(new) => {
+                        rows.extend(new);
+                        text.clear();
+                        problem.clear();
+                    }
+                    Err(why) => problem = why,
+                }
+            }
+            if !problem.is_empty() {
+                ui.label(egui::RichText::new(&problem).small());
+            }
+            ui.data_mut(|d| {
+                d.insert_temp(id, text);
+                d.insert_temp(id.with("why"), problem);
+            });
+        });
     *value = Value::Array(rows);
 }
 

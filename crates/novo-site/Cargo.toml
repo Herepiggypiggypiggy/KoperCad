@@ -1,0 +1,9 @@
+[package]
+name = "novo-site"
+description = "Factory builder core: machine module interfaces, the port matcher and (later) the site world (pure, headless)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true

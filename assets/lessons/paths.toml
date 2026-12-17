@@ -12,6 +12,14 @@ summary_nl = "Voor wie nieuw is: onderdelen plaatsen, bedraden, voeden, een moto
 lessons = ["placing-parts", "wiring-modes", "potentials", "motor-starter", "cross-references", "live-view", "predict-the-starter", "coil-wont-pull-in", "motor-wont-hold", "motor-wont-stop", "time-savers", "your-project-file", "tags-and-pages"]
 
 [[path]]
+id = "lea-106-live"
+title = "Lead 106: Try it live (more)"
+title_nl = "Lead 106: Live proberen (meer)"
+summary = "Ask the plant why a coil is dead or a lamp is lit, tell a pulled-in contactor from a running motor, and watch timers start belts one after another."
+summary_nl = "Vraag de installatie waarom een spoel dood is of een lamp brandt, onderscheid een aangetrokken contactor van een draaiende motor en zie hoe timers banden na elkaar starten."
+lessons = ["first-poke", "first-motor-run", "first-timers"]
+
+[[path]]
 id = "draftsperson"
 title = "Draftsperson"
 title_nl = "Tekenaar"
@@ -50,6 +58,31 @@ title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
 lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+
+# ALU-302 Machine safety III. Lessons that need norms we do not hold are on handoff/lesson-lanes-pending.md.
+[[path]]
+id = "alu-302"
+title = "Machine safety III: devices and circuits"
+title_nl = "Machineveiligheid III: componenten en schakelingen"
+summary = "Guard doors, light curtains and the choice between a safety relay and a safety controller."
+summary_nl = "Hekdeuren, lichtschermen en de keuze tussen een veiligheidsrelais en een veiligheidsbesturing."
+lessons = ["alu-302-guard-door", "alu-302-light-curtain", "alu-302-relay-or-plc"]
+
+[[path]]
+id = "alu-311"
+title = "Aluminium 311: EMC deep dive"
+title_nl = "Aluminium 311: EMC verdieping"
+summary = "Read how far apart wire classes must run, follow a drive's motor cable from finding to repair, read hot spots and the field estimate, and clear findings on a first draft."
+summary_nl = "Lees hoe ver draadklassen uit elkaar moeten lopen, volg de motorkabel van een aandrijving van bevinding tot reparatie, lees hotspots en de veldschatting en los bevindingen op in een eerste opzet."
+lessons = ["alu-311-class-gaps", "alu-311-motor-cable", "alu-311-hot-spots", "alu-311-fix-it"]
+
+[[path]]
+id = "alu-310"
+title = "Aluminium 310: Heat II"
+title_nl = "Aluminium 310: Warmte II"
+summary = "Read how vents, fans, a door seal and a filter mat shape the air in a cabinet, and keep the 61439 temperature-rise calculation of a cabinet in its assembly record."
+summary_nl = "Lees hoe roosters, ventilatoren, een deurafdichting en een filtermat de lucht in een kast bepalen, en bewaar de 61439-temperatuurberekening van een kast in het kastdossier."
+lessons = ["alu-310-openings", "alu-310-assembly-heat"]
 
 [[path]]
 id = "plc-analog-fieldbus"
@@ -106,6 +139,14 @@ title_nl = "De werkplaats"
 summary = "The workshop pack, the bench output, the hand drilling plan, work cards, kitting and the wiring pass at the bench."
 summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkkaarten, kitting en de bedradingsronde aan de werkbank."
 lessons = ["workshop-pack", "bench-output", "drill-plan", "work-cards", "kitting", "wire-it"]
+
+[[path]]
+id = "kop-406"
+title = "KOP-406 Honest numbers"
+title_nl = "KOP-406 Eerlijke getallen"
+summary = "Tell exact numbers from estimates and models, test a model against a case you know, read the limits of the heat and flow results and write the limits into the documents."
+summary_nl = "Onderscheid exacte getallen van schattingen en modellen, toets een model aan een geval dat je kent, lees de grenzen van de warmte- en stromingsresultaten en schrijf de grenzen in de documenten."
+lessons = ["kop406-exact-or-estimate", "kop406-validate-against-a-known-case", "kop406-heat-and-cfd-limits", "kop406-write-the-limits-down"]
 
 [[path]]
 id = "kop-407"
@@ -178,3 +219,27 @@ title_nl = "Normen en nummering"
 summary = "Wire numbering schemes, locked numbers and renumbering one page, the tags or the terminals without breaking the rest."
 summary_nl = "Draadnummerschema's, vergrendelde nummers en één pagina, de tags of de klemmen hernummeren zonder de rest te breken."
 lessons = ["tin213-numbering-schemes", "tin213-wire-number-locks", "tin213-renumber-safely"]
+
+[[path]]
+id = "safety-fundamentals"
+title = "Safety fundamentals"
+title_nl = "Veiligheid: de basis"
+summary = "After the first hour: what a safety function is, the emergency stop and its stop category, and why a reset never restarts the machine."
+summary_nl = "Na het eerste uur: wat een veiligheidsfunctie is, de noodstop en zijn stopcategorie en waarom een reset de machine nooit herstart."
+lessons = ["safety-first-function", "safety-estop-stop-categories", "safety-reset-never-restarts"]
+
+[[path]]
+id = "machine-safety-1"
+title = "Machine safety I"
+title_nl = "Machineveiligheid I"
+summary = "From risk to a required level, and the reset rules of an emergency stop written down in the Safety functions window."
+summary_nl = "Van risico naar een vereist niveau, en de resetregels van een noodstop vastgelegd in het venster Veiligheidsfuncties."
+lessons = ["safety-risk-to-required-level", "safety-reset-in-the-window"]
+
+[[path]]
+id = "tin-207-circuits"
+title = "Machine safety I: circuits and records"
+title_nl = "Machineveiligheid I: schakelingen en vastlegging"
+summary = "The risk estimate, the emergency stop circuit and what the drawing can prove about it, and a closing self-check."
+summary_nl = "De risicoschatting, het noodstopcircuit en wat de tekening erover kan bewijzen, en een afsluitende zelftest."
+lessons = ["tin207-risk-estimate", "tin207-estop-circuit", "tin207-check-yourself"]

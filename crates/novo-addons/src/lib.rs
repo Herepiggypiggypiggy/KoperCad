@@ -11,7 +11,9 @@
 //! The base program knows nothing about any particular add-on. An add-on adds rows to tables the
 //! base owns: commands, panels, data files for kinds the base reads, icons.
 
+pub mod capabilities;
 pub mod catalogue;
+pub mod deps;
 pub mod error;
 pub mod extensions;
 pub mod host;
@@ -35,6 +37,8 @@ pub use error::{AddonError, Result};
 pub fn default_root(local_data: &std::path::Path) -> std::path::PathBuf {
     local_data.join("KoperCAD").join("addons")
 }
+pub use capabilities::{Capabilities, Capability, CapabilityKind};
+pub use deps::{DepReport, DepRow, DepState};
 pub use extensions::{ExtCommand, ExtPanel, Extensions, Home};
 pub use host::{CallError, EngineHost, HostLimits, budget_note};
 pub use kit_content::files::{ContentFile, ContentItem, RawContent};

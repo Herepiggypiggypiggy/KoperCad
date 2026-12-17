@@ -10,6 +10,6 @@ Done
 - Synthetic pack `crates/novo-interop/tests/data/step-pack/` (5 hand-made files).
 
 Next
-- Run Tadjiro's real Rittal files (wall box 1500.510, a mounting plate, a TS 8 rail) and fix the entities the report lists.
+- Run the owner's real Rittal files (wall box 1500.510, a mounting plate, a TS 8 rail) and fix the entities the report lists.
 - Use the colour and name to colour the 3D mesh and pick door/plate sub-parts (needs the Rittal build thread's PR #1862 merged first).
 - ZIP files are not opened by the report yet.

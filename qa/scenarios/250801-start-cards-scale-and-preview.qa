@@ -1,6 +1,6 @@
 @title Templates and examples: cards scale with the window and a click previews the first page
 @area Start
-# Tadjiro 2026-12-08: the cards were small chips in the top-left of a large empty screen and the
+# The owner 2026-12-08: the cards were small chips in the top-left of a large empty screen and the
 # right bar stayed empty. Cards now fill the list at every size and a picked card shows its
 # first page and the key facts in the right bar.
 fresh

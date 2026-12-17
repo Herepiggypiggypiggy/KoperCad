@@ -327,8 +327,27 @@ article = "VFD-3KW-400V"
 tag = "=CRN+FLD1-M21"
 description = "Bridge travel motor 3 kW"
 article = "MOTOR-3KW-4P-IE3"
+
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 45.0
+trav_limit_fwd_m = 15.0
+trav_limit_rev_m = -2.0
+trav_mass_kg = 12000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=CRN+CAB1-K23"
+trav_in_rev = "=CRN+CAB1-K24"
+trav_in_high = "=CRN+CAB1-K25"
+trav_limit_fwd = "=CRN+FLD1-S21"
+trav_limit_rev = "=CRN+FLD1-S22"
+trav_mains = "=CRN+CAB1-K21"
 
 [[device]]
 tag = "=CRN+CAB1-Q22"
@@ -349,8 +368,27 @@ article = "VFD-3KW-400V"
 tag = "=CRN+FLD1-M22"
 description = "Crab travel motor 3 kW"
 article = "MOTOR-3KW-4P-IE3"
+
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 60.0
+trav_limit_fwd_m = 4.0
+trav_limit_rev_m = -4.0
+trav_mass_kg = 3000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=CRN+CAB1-K26"
+trav_in_rev = "=CRN+CAB1-K27"
+trav_in_high = "=CRN+CAB1-K28"
+trav_limit_fwd = "=CRN+FLD1-S23"
+trav_limit_rev = "=CRN+FLD1-S24"
+trav_mains = "=CRN+CAB1-K22"
 
 [[device]]
 tag = "=CRN+CAB1-A1"
@@ -595,8 +633,27 @@ article = "VFD-3KW-400V"
 tag = "=CRN+FLD2-M21"
 description = "Bridge travel motor 3 kW"
 article = "MOTOR-3KW-4P-IE3"
+
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 45.0
+trav_limit_fwd_m = 15.0
+trav_limit_rev_m = -2.0
+trav_mass_kg = 12000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=CRN+CAB2-K23"
+trav_in_rev = "=CRN+CAB2-K24"
+trav_in_high = "=CRN+CAB2-K25"
+trav_limit_fwd = "=CRN+FLD2-S21"
+trav_limit_rev = "=CRN+FLD2-S22"
+trav_mains = "=CRN+CAB2-K21"
 
 [[device]]
 tag = "=CRN+CAB2-Q22"
@@ -617,8 +674,27 @@ article = "VFD-3KW-400V"
 tag = "=CRN+FLD2-M22"
 description = "Crab travel motor 3 kW"
 article = "MOTOR-3KW-4P-IE3"
+
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 60.0
+trav_limit_fwd_m = 4.0
+trav_limit_rev_m = -4.0
+trav_mass_kg = 3000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=CRN+CAB2-K26"
+trav_in_rev = "=CRN+CAB2-K27"
+trav_in_high = "=CRN+CAB2-K28"
+trav_limit_fwd = "=CRN+FLD2-S23"
+trav_limit_rev = "=CRN+FLD2-S24"
+trav_mains = "=CRN+CAB2-K22"
 
 [[device]]
 tag = "=CRN+CAB2-A1"
