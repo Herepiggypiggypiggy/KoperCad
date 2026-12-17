@@ -217,6 +217,19 @@ fn op_lines(
         SolveOp::UiClick(u) => {
             let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
         }
+        // The window's own drop-down: open it by its anchor, then click the entry by its text.
+        SolveOp::SetProjectField(f)
+            if !f.set_project_field.value.trim().is_empty()
+                && f.set_project_field.name != "plant.ip_min" =>
+        {
+            let a = &f.set_project_field;
+            let anchor = a.name.replacen("plant.", "electrical.", 1);
+            let _ = writeln!(
+                out,
+                "click_anchor {anchor}\nwait 8\nclick_text {}\nwait 10",
+                quote(a.value.trim())
+            );
+        }
         SolveOp::FeedRow(f) => {
             let a = &f.feed_row;
             if !st.armed {
@@ -254,6 +267,7 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::Rename(_) => "a rename",
         SolveOp::SetProperty(_) => "typing a device property in the Inspector",
         SolveOp::SetWire(_) => "typing a wire value in the Wire panel",
+        SolveOp::SetProjectField(_) => "typing or clearing a project field",
         SolveOp::ListRow(_) => "a click on a list row",
         SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::CabinetPlace(_) | SolveOp::CabinetRotate(_) | SolveOp::CabinetRemove(_) => {
