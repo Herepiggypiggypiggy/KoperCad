@@ -1943,9 +1943,9 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 204.0
+          "y": 220.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -3816,24 +3816,7 @@
         "symbol": 78,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 40.0,
-          "y": 200.0
-        },
-        {
-          "x": 48.0,
-          "y": 200.0
-        },
-        {
-          "x": 48.0,
-          "y": 216.0
-        },
-        {
-          "x": 40.0,
-          "y": 216.0
-        }
-      ],
+      "route": [],
       "number": "19",
       "color": null,
       "cross_section_mm2": null,

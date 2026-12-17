@@ -82,6 +82,9 @@ pub struct Settings {
     /// default (a per-user choice; empty settings write it). Each device can
     /// still turn its part number on or off in the Inspector.
     pub part_numbers_off: bool,
+    /// Whether device symbols leave out their pin numbers (13/14, A1/A2)
+    /// on screen; they are drawn by default.
+    pub hide_pin_numbers: bool,
     /// Whether cross references (contact tables, contact locations) are
     /// drawn `"full"` (empty), `"faded"` or `"hidden"` on screen: a
     /// per-user choice that never changes the printed drawing.

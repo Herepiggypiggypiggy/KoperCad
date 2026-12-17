@@ -904,6 +904,70 @@ impl PageScene {
         touched
     }
 
+    /// Puts each pin name of a symbol where it touches no wire, symbol or other text: beside its
+    /// lead, else on the other side of the lead, else not at all (a crowded pin shows no name
+    /// rather than a name over something). Run after tags and notes, so those keep their places.
+    /// `changed` limits the work to symbols near those boxes.
+    pub(super) fn place_pin_names(&mut self, changed: Option<&[crate::Aabb]>) {
+        let mut ids: Vec<SymbolId> = self.pin_labels.keys().copied().collect();
+        ids.sort();
+        let mut touched = Vec::new();
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            if let Some(boxes) = &changed
+                && !item_bounds_near(self, key, boxes)
+            {
+                continue;
+            }
+            let had = item.labels.iter().filter(|l| l.alt.is_some()).count();
+            let mut own = item.clone();
+            own.labels.retain(|l| l.alt.is_none());
+            let mut placed = 0;
+            for want in self.pin_labels[&id].clone() {
+                let alt = want.alt.as_deref().cloned();
+                let mut first = want;
+                first.alt = None;
+                for cand in std::iter::once(first).chain(alt) {
+                    let obstacles = crate::note_place::Obstacles {
+                        scene: &self.scene,
+                        own: &own,
+                        own_id: key,
+                        keep: (own.primitives.len(), own.labels.len()),
+                        later: &|_| None,
+                        no_tag: &|_| false,
+                    };
+                    let on_frame = self.scene.sheet().is_some_and(|sheet| {
+                        let b = cand.bounds();
+                        !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
+                    });
+                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&cand)) {
+                        own.labels.push(cand);
+                        placed += 1;
+                        break;
+                    }
+                }
+            }
+            let mut marked = own;
+            // The pin names are the item's last labels; `alt` is kept as the mark that they are
+            // pin names, so the next pass can take them off again.
+            let from = marked.labels.len() - placed;
+            for l in &mut marked.labels[from..] {
+                l.alt = Some(Box::new(l.clone()));
+            }
+            if placed == 0 && had == 0 {
+                continue;
+            }
+            let before = self.scene.item_bounds(key);
+            self.scene.insert(key, marked);
+            touched.extend(before);
+            touched.extend(self.scene.item_bounds(key));
+        }
+        let _ = touched;
+    }
+
     /// Places every note again against the drawing as it is now: a wire
     /// drawn through a note, or a symbol moved onto it, moves the note to a
     /// free place, and a note moves back when the way is clear. Returns
@@ -1027,4 +1091,13 @@ impl PageScene {
         };
         (ink, label)
     }
+}
+
+/// Whether the item `key` lies within reach of any of `boxes` (a pin name may sit a little off its
+/// symbol).
+fn item_bounds_near(scene: &PageScene, key: ItemId, boxes: &[crate::Aabb]) -> bool {
+    scene
+        .scene
+        .item_bounds(key)
+        .is_some_and(|b| boxes.iter().any(|c| c.intersects(&b.expand(10.0))))
 }

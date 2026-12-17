@@ -1,0 +1,52 @@
+# Tin self-check, power and protection: the motor control centre has the cabinet, heat and checks right but none of the
+# inputs the calculations need. No hints; the engine scores the gates met (calculations and design checks). Skip never
+# completes it. No norm text is quoted. Rules: docs/learning/PIPELINE.md.
+format = 1
+id = "tin-selfcheck-protection"
+version = 1
+status = "ready"
+kind = "selfcheck"
+grade = ["calcs", "checks"]
+title = "Tin self-check: protection of a motor control centre"
+title_nl = "Zelftoets Tin: beveiliging van een motorgroepenkast"
+summary = "No hints: give every circuit of the motor control centre its inputs, until the calculations pass and the design checks stay clean."
+summary_nl = "Zonder hints: geef elke groep van de motorgroepenkast haar invoer, tot de berekeningen slagen en de ontwerpcontroles schoon blijven."
+track = "machines"
+paths = [{ id = "tin-capstone", order = 20 }]
+programme = "tin"
+order = 982
+level = "intermediate"
+minutes = 20
+topics = ["self-check", "calculations", "protection"]
+project = "@example:motor-control-centre"
+
+[[step]]
+id = "open-calcs"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = "The calculations list, per circuit, what is still missing before it can be judged."
+text_nl = "De berekeningen tonen per groep wat nog ontbreekt voordat ze beoordeeld kan worden."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.calculations}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.calculations}."]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "calcs"
+title = "Every circuit gets its inputs"
+title_nl = "Elke groep krijgt haar invoer"
+text = "The gate is met when no circuit lacks an input and none fails. A circuit that fails needs another cable, device or length, never a number you do not believe."
+text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Een groep die faalt vraagt een andere kabel, ander apparaat of andere lengte, nooit een getal dat je niet gelooft."
+expect = { gate = "calcs" }
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "checks"
+title = "Design checks clean"
+title_nl = "Ontwerpcontroles schoon"
+text = "What you entered must not bring a new problem. The repaired project reports no error and no warning. This is the second gate the self-check scores."
+text_nl = "Wat je invoerde mag geen nieuw probleem geven. Het herstelde project meldt geen fout en geen waarschuwing. Dit is de tweede poort die de zelftoets telt."
+expect = { gate = "checks" }
+pause = true
+manual = "graded by the engine on the learner's own project"

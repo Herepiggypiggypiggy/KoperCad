@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_generator_lesson_spec_builds_and_the_gate_speaks"]

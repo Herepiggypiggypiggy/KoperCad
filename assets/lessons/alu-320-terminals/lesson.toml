@@ -5,6 +5,7 @@
 format = 1
 id = "alu-320-terminals"
 version = 1
+show_problems = true
 status = "ready"
 title = "What a terminal accepts: sizes and torque"
 title_nl = "Wat een klem accepteert: doorsneden en aanhaalmoment"

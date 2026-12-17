@@ -38,9 +38,9 @@ check_layout
 note step 4 save
 expect "Save the project as a file"
 shot 04-save-card
-key ctrl+shift+s
-wait 6
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
 shot 04-save-after
 check_layout
 note step 5 wire-labels

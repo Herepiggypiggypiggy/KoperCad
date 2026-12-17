@@ -1,0 +1,4 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::the_wires_the_lessons_number_are_the_u_phase_wires_of_the_starter",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_pole_that_never_closes_leaves_the_coil_in_and_one_motor_terminal_dead",
+]

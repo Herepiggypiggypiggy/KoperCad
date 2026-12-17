@@ -1771,7 +1771,7 @@ impl NovoApp {
     }
 
     /// Does what a menu entry, a key or a drop asked.
-    pub(super) fn perform(&mut self, act: Act) {
+    pub(in crate::app) fn perform(&mut self, act: Act) {
         match act {
             Act::NewPage { structure, after } => {
                 let page = self.edit("New page", |tx| tree::add_page(tx, &structure, "", after));
@@ -1836,6 +1836,8 @@ impl NovoApp {
             Act::DuplicatePage(page) => {
                 let copy = self.edit("Duplicate page", |tx| tree::duplicate_page(tx, page));
                 if let Some(copy) = copy {
+                    // The context menu is a way to run the command: a lesson step waits for it.
+                    self.learn_command("page.duplicate");
                     self.show_page(copy);
                     self.ol.reveal = Some(Reveal::Page {
                         page: copy,
@@ -1854,6 +1856,7 @@ impl NovoApp {
                 if let Some(copies) = copies
                     && let Some(&first) = copies.first()
                 {
+                    self.learn_command("page.duplicate");
                     self.show_page(first);
                     self.ol.picked = copies.iter().copied().collect();
                     self.ol.reveal = Some(Reveal::Page {

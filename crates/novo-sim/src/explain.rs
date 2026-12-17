@@ -762,15 +762,27 @@ pub fn story(
 ) -> Option<String> {
     use crate::{Direction, MotorRun};
     let mut parts: Vec<String> = Vec::new();
-    for &coil in &settled.energized {
-        if project.symbol(coil).is_some_and(is_coil) {
+    // Up to STORY_NAMES devices are named; more of a kind become a count, so the line on a
+    // plant with a dozen contactors stays two lines, not ten (walk F10-3).
+    const STORY_NAMES: usize = 2;
+    let coils: Vec<SymbolId> = settled
+        .energized
+        .iter()
+        .copied()
+        .filter(|&coil| project.symbol(coil).is_some_and(is_coil))
+        .collect();
+    if coils.len() <= STORY_NAMES {
+        for coil in coils {
             parts.push(format!("{} pulled in", name(coil)));
         }
+    } else {
+        parts.push(format!("{} coils pulled in", coils.len()));
     }
+    let mut runs: Vec<String> = Vec::new();
     for (&motor, run) in &states.motors {
         match run {
             MotorRun::Stopped => {}
-            MotorRun::Running { direction, .. } => parts.push(format!(
+            MotorRun::Running { direction, .. } => runs.push(format!(
                 "{} runs{}",
                 name(motor),
                 if *direction == Direction::Reverse {
@@ -782,6 +794,11 @@ pub fn story(
             MotorRun::PhaseLoss => parts.push(format!("{} hums (a phase is missing)", name(motor))),
             MotorRun::Fault => parts.push(format!("{} has a fault", name(motor))),
         }
+    }
+    if runs.len() <= STORY_NAMES {
+        parts.extend(runs);
+    } else {
+        parts.push(format!("{} motors run", runs.len()));
     }
     let lit = states.lamps.values().filter(|&&on| on).count();
     if lit > 0 {

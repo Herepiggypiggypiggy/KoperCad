@@ -72,6 +72,15 @@ pub fn set_part_numbers_default(on: bool) -> bool {
     PART_NUMBERS_DEFAULT.swap(on, std::sync::atomic::Ordering::Relaxed) != on
 }
 
+/// Whether device symbols print their pin numbers (Preferences > Drawing).
+static PIN_NUMBERS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Shows or hides pin numbers on the drawing; true when it changed, so the
+/// canvas must be restyled.
+pub fn set_pin_numbers(on: bool) -> bool {
+    PIN_NUMBERS.swap(on, std::sync::atomic::Ordering::Relaxed) != on
+}
+
 pub fn model_style() -> ModelStyle {
     model_style_from(palette())
 }
@@ -151,6 +160,7 @@ fn model_style_from(p: &CanvasPalette) -> ModelStyle {
         // the sheet, so it reads as present but unused.
         note_dim_color: color(mix(p.cross_reference, p.sheet, 0.45)),
         note_fade_alpha: XREF_FADE_ALPHA.load(std::sync::atomic::Ordering::Relaxed),
+        pin_numbers: PIN_NUMBERS.load(std::sync::atomic::Ordering::Relaxed),
         ..defaults
     }
 }
