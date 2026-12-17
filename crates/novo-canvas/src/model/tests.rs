@@ -2740,3 +2740,50 @@ fn a_contact_table_blocked_below_stays_against_its_device() {
         "table at {moved_box:?} is not against the symbol"
     );
 }
+
+#[test]
+fn pin_numbers_are_drawn_when_the_style_asks_for_them() {
+    let mut doc = Document::default();
+    let (page, s1) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-S1")?, "Start")?;
+            let s = tx.place_symbol(
+                page,
+                "iec/no",
+                MPlacement::at(Point::new(100.0, 60.0)),
+                vec![
+                    Pin::new("13", 0.0, -5.0).with_direction(novo_core::Direction::Up),
+                    Pin::new("14", 0.0, 5.0).with_direction(novo_core::Direction::Down),
+                ],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            Ok((page, s))
+        })
+        .unwrap()
+        .0;
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let texts = |ps: &PageScene| -> Vec<String> {
+        ps.scene()
+            .get(item_id(s1))
+            .unwrap()
+            .labels
+            .iter()
+            .map(|l| l.text.clone())
+            .collect()
+    };
+    assert!(!texts(&ps).contains(&"13".to_string()));
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
+    };
+    ps.set_style(style, doc.project(), &PlaceholderArt);
+    let t = texts(&ps);
+    assert!(
+        t.contains(&"13".to_string()) && t.contains(&"14".to_string()),
+        "{t:?}"
+    );
+}
