@@ -14,7 +14,8 @@ name: CI
 #   are never cancelled (a merge burst would cancel every Windows test run
 #   before it finished); GitHub keeps only the newest waiting run per group, so
 #   a burst of merges skips the middle commits and the head is still tested.
-# - The nightly run is skipped when main has not moved since the last green CI run.
+# - The nightly run is skipped when main has not moved since the last green NIGHTLY run (a green push to main
+#   only ran Linux, so it does not count).
 on:
   push:
     branches: [main]
@@ -347,7 +348,7 @@ jobs:
           run=true
           if [ "${{ github.event_name }}" = push ]; then run=false; fi
           if [ "${{ github.event_name }}" = schedule ]; then
-            last=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" \
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&event=schedule&status=success&per_page=1" \
               --jq '.workflow_runs[0].head_sha // ""')
             if [ "$last" = "${{ github.sha }}" ]; then
               run=false
