@@ -30,7 +30,7 @@ wait 5
 shot wire-started-rail-stays
 expect_scene wire_in_progress
 check_layout
-click 23 66
+click 26 725
 wait 5
 shot select-from-rail
 expect_scene_not wire_in_progress

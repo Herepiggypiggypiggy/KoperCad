@@ -1,0 +1,36 @@
+@title Fault lesson: the card stays pinned and fully visible with Live, Defects and Inspector open (1366)
+@area Learn
+@sizes 1366x768
+# Laptop walk L7/L8: Live, Defects and the Inspector stacked above the Learn card clipped the last line of the lesson text and its Hint button. The card keeps its pinned minimum (the dump says `pinned ok`), and no control is cut off (check_layout).
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+shot 01-lesson
+expect_scene "pinned ok"
+key shift+l
+wait 40
+shot 02-live
+check_layout
+expect_scene_not "pinned SHORT"
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 30
+shot 03-defects
+check_layout
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+expect "Back"
+expect "Hint (1 / 3)"
+expect "Restart lesson"
+key Escape
+wait 6
+shot 04-inspector
+check_layout
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"

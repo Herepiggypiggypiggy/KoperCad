@@ -52,9 +52,9 @@ impl Category {
             Self::B => PerformanceLevel::B,
             Self::C1 => PerformanceLevel::C,
             Self::C2 => PerformanceLevel::D,
-            // Category 3 reaches PL e only with high MTTFd and high DCavg
-            // (IFA Report 2/2017 example 21); see [`Subsystem::calculate`].
-            Self::C3 | Self::C4 => PerformanceLevel::E,
+            // Table 6 of ISO 13849-1:2016 has no PL e for category 3, only for 4.
+            Self::C3 => PerformanceLevel::D,
+            Self::C4 => PerformanceLevel::E,
         }
     }
 }
@@ -104,6 +104,62 @@ impl Dc {
     }
 }
 
+/// Table 6 of ISO 13849-1:2016: the PL a category reaches for a DCavg band and an MTTFd band.
+///
+/// `None` is an empty cell of the table (no PL can be claimed there). The table has no column
+/// for MTTFd high in category B, none for DCavg high in categories 2 and 3, and none for DCavg none in categories 2 to 4 (those
+/// need at least low); a higher DCavg than the last column uses that last column, never a better
+/// row than the table gives. Category 4 only exists with DCavg high.
+pub fn table6_pl(category: Category, dc: Dc, mttfd: Mttfd) -> Option<PerformanceLevel> {
+    use PerformanceLevel::{A, B, C, D, E};
+    let col = match mttfd {
+        Mttfd::Low => 0,
+        Mttfd::Medium => 1,
+        Mttfd::High => 2,
+    };
+    let row: [Option<PerformanceLevel>; 3] = match (category, dc) {
+        // Category B is for low to medium MTTFd: a better part uses the last column.
+        (Category::B, Dc::None) => [Some(A), Some(B), Some(B)],
+        (Category::C1, Dc::None) => [None, None, Some(C)],
+        (Category::C2, Dc::Low) => [Some(A), Some(B), Some(C)],
+        (Category::C2, Dc::Medium | Dc::High) => [Some(B), Some(C), Some(D)],
+        (Category::C3, Dc::Low) => [Some(B), Some(C), Some(D)],
+        (Category::C3, Dc::Medium | Dc::High) => [Some(C), Some(D), Some(D)],
+        (Category::C4, Dc::High) => [None, None, Some(E)],
+        _ => [None, None, None],
+    };
+    row[col]
+}
+
+/// Table K.1 of ISO 13849-1:2016 (Annex K): PFHd in 1/h for the values this build holds, which
+/// are the 47 and 100 year rows of the table. DCavg low is 60 %, medium 90 %, high 99 %.
+/// (category, DCavg percent, MTTFd years, PFHd).
+const TABLE_K1: &[(Category, f64, f64, f64)] = &[
+    (Category::C1, 0.0, 47.0, 2.43e-6),
+    (Category::C2, 60.0, 47.0, 1.24e-6),
+    (Category::C2, 90.0, 47.0, 6.49e-7),
+    (Category::C3, 60.0, 47.0, 3.35e-7),
+    (Category::C3, 90.0, 47.0, 1.34e-7),
+    (Category::C4, 99.0, 47.0, 5.76e-8),
+    (Category::C1, 0.0, 100.0, 1.14e-6),
+    (Category::C2, 60.0, 100.0, 5.28e-7),
+    (Category::C2, 90.0, 100.0, 2.29e-7),
+    (Category::C3, 60.0, 100.0, 1.01e-7),
+    (Category::C3, 90.0, 100.0, 4.29e-8),
+    (Category::C4, 99.0, 100.0, 2.47e-8),
+];
+
+/// PFHd from Table K.1 when the inputs are exactly a cell this build holds (the norm's own
+/// DCavg of 60, 90 or 99 percent and 47 or 100 years of MTTFd); otherwise `None`.
+pub fn table_k1_pfhd(category: Category, dc_percent: f64, mttfd_years: f64) -> Option<f64> {
+    TABLE_K1
+        .iter()
+        .find(|(c, dc, years, _)| {
+            *c == category && (dc - dc_percent).abs() < 0.05 && (years - mttfd_years).abs() < 0.05
+        })
+        .map(|(_, _, _, pfhd)| *pfhd)
+}
+
 /// A finding about a subsystem (shown as a Problem by the UI).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
@@ -141,6 +197,9 @@ pub struct SubsystemResult {
     pub mttfd_level: Option<Mttfd>,
     pub dc: Dc,
     pub pfhd: f64,
+    /// True when `pfhd` is the value of Table K.1 of ISO 13849-1, false when it is the closed-form
+    /// estimate (the table is only held for the 47 and 100 year rows).
+    pub pfhd_from_table: bool,
     /// PL from PFHd alone.
     pub pl_from_pfhd: PerformanceLevel,
     /// PL after applying the category limit and requirement checks.
@@ -216,20 +275,37 @@ impl Subsystem {
 
         // At most one dangerous failure per hour: an MTTFd of 0 would
         // otherwise print a rate of 1e7 per hour (hardware test LSC-11).
-        let pfhd = pfhd_model(
-            self.category,
-            m,
-            (self.dc_avg_percent / 100.0).clamp(0.0, 0.999),
-            ccf_ok,
-        )
-        .min(1.0);
+        let table_pfhd = if ccf_ok || !needs_ccf {
+            table_k1_pfhd(self.category, self.dc_avg_percent, m)
+        } else {
+            None
+        };
+        let pfhd = table_pfhd
+            .unwrap_or_else(|| {
+                pfhd_model(
+                    self.category,
+                    m,
+                    (self.dc_avg_percent / 100.0).clamp(0.0, 0.999),
+                    ccf_ok,
+                )
+            })
+            .min(1.0);
         let pl_from_pfhd = PerformanceLevel::from_pfhd(pfhd);
         let mut pl = pl_from_pfhd.min(self.category.max_pl());
-        if self.category == Category::C3
-            && pl == PerformanceLevel::E
-            && !(level == Some(Mttfd::High) && dc == Dc::High)
-        {
-            pl = PerformanceLevel::D;
+        // Table 6 governs: the PL never exceeds the cell for the category, DCavg and MTTFd bands.
+        if let Some(level) = level {
+            match table6_pl(self.category, dc, level) {
+                Some(cell) => pl = pl.min(cell),
+                None if problems.is_empty() => problems.push(Problem {
+                    message: format!(
+                        "ISO 13849-1 Table 6 has no PL for category {} with DCavg {} and {} MTTFd",
+                        self.category.label(),
+                        dc_label(dc),
+                        mttfd_label(level)
+                    ),
+                }),
+                None => {}
+            }
         }
         if !problems.is_empty() {
             pl = PerformanceLevel::None;
@@ -239,10 +315,28 @@ impl Subsystem {
             mttfd_level: level,
             dc,
             pfhd,
+            pfhd_from_table: table_pfhd.is_some(),
             pl_from_pfhd,
             pl,
             problems,
         }
+    }
+}
+
+fn dc_label(dc: Dc) -> &'static str {
+    match dc {
+        Dc::None => "none",
+        Dc::Low => "low",
+        Dc::Medium => "medium",
+        Dc::High => "high",
+    }
+}
+
+fn mttfd_label(m: Mttfd) -> &'static str {
+    match m {
+        Mttfd::Low => "low",
+        Mttfd::Medium => "medium",
+        Mttfd::High => "high",
     }
 }
 

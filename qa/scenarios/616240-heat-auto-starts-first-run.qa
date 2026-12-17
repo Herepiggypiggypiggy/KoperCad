@@ -1,0 +1,21 @@
+@title Heat with Auto ticked starts the first run by itself (Cancel shows without pressing Simulate)
+@area Heat
+@sizes 1366x768 1920x1080
+# Before the fix Auto only re-solved a stale result: with no result nothing ran until Simulate was pressed, so Cancel never appeared.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 6
+text show or hide heat
+wait 8
+key Enter
+wait 20
+wait_s 5
+expect "Cancel"
+expect "Auto"
+shot auto-running
+check_layout
+click_text Cancel
+wait 20

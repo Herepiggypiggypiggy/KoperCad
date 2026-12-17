@@ -377,7 +377,7 @@ pub(super) fn paint_badges(
             let text = reading(module);
             let galley =
                 painter.layout_no_wrap(text, egui::FontId::proportional(12.0), palette.text_strong);
-            let pos = centre + egui::vec2(-galley.size().x / 2.0, r * 3.0 + 6.0);
+            let pos = super::drive_run::badge_pos(canvas, centre, r, galley.size());
             let rect = egui::Rect::from_min_size(pos, galley.size()).expand2(egui::vec2(6.0, 3.0));
             painter.rect_filled(rect, 4.0, palette.raised);
             painter.rect_stroke(

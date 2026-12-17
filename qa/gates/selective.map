@@ -33,6 +33,7 @@ assets/branding/*              @chrome Start Display
 # ---- nothing to run ----
 docs/*                         none
 handoff/*                      none
+addons/*                       none
 plans/*                        none
 *.md                           none
 LICENSE*                       none
@@ -45,6 +46,7 @@ crates/*/src/*/tests/*         none
 crates/novo-app/src/app/gate1_tests/*  none
 crates/novo-py/*               none
 crates/novo-tests/*            none
+crates/novo-site/*             none
 
 # ---- everything can notice these ----
 Cargo.toml                     full
@@ -240,6 +242,7 @@ crates/novo-app/src/app/machine/*         @sim
 crates/novo-app/src/app/faults/*          @sim Check
 crates/novo-app/src/app/winch_scenarios.rs  @sim
 crates/novo-app/src/app/controller/*      @sim
+crates/novo-app/src/app/protect_live/*    @sim
 crates/novo-app/src/app/cogs/*            @sim Schematic
 crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
 crates/novo-app/src/app/terminal_configurator/*  Terminals Schematic Palette

@@ -1,0 +1,27 @@
+@title Crane kit safety lesson: the second lesson of the Cranes track opens the monorail hoist and its first step
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K15b: a second lesson pack lesson, from the kit's monorail example (project = "@example:monorail-hoist").
+# Fails on main: the kit fixture there has no such lesson.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Learn
+wait 6
+key Enter
+wait 15
+click_text "All lessons"
+wait 15
+text crane
+wait 8
+expect "Check a crane's emergency stop and the open safety functions"
+shot lessons-listed
+check_layout
+click_text "Start" Button #3
+wait 50
+shot lesson-open
+expect "A crane has more than one safety function"
+check_layout

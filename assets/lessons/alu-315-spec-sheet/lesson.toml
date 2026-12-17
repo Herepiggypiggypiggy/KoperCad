@@ -1,0 +1,214 @@
+format = 1
+id = "alu-315-spec-sheet"
+version = 1
+status = "early"
+title = "Generate the starters from a spec sheet"
+title_nl = "Genereer de starters uit een specificatieblad"
+summary = "Write a two-row spec sheet, generate two motor starters with their rated current from it, export the sheet back, change a power in it and regenerate."
+summary_nl = "Schrijf een specificatieblad van twee rijen, genereer er twee motorstarters met hun nominale stroom uit, exporteer het blad terug, wijzig een vermogen en genereer opnieuw."
+track = "data"
+paths = [{ id = "alu-315", order = 30 }]
+order = 30
+level = "advanced"
+minutes = 16
+topics = ["spec sheet", "generate", "macros", "Excel", "ALU-315"]
+needs = ["alu-315-options"]
+next = ["alu-315-parametric-macro"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Motors in a list become pages"
+title_nl = "Motoren in een lijst worden pagina's"
+text = """
+A machine builder often has the motors as a list: power, voltage, what it drives. A spec sheet turns each row into a motor starter from the macro library. The result is an ordinary project you keep editing.
+"""
+text_nl = """
+Een machinebouwer heeft de motoren vaak als lijst: vermogen, spanning, wat hij aandrijft. Een specificatieblad maakt van elke rij een motorstarter uit de macrobibliotheek. Het resultaat is een gewoon project dat je blijft bewerken.
+"""
+
+[[step]]
+id = "write-sheet"
+title = "Write the sheet in a text editor"
+title_nl = "Schrijf het blad in een teksteditor"
+text = """
+Do this outside KoperCAD, then come back. A plain text file is enough: Excel opens it too. The first line names the columns, the next lines are the two motors.
+"""
+text_nl = """
+Doe dit buiten KoperCAD en kom daarna terug. Een gewoon tekstbestand is genoeg: Excel opent het ook. De eerste regel noemt de kolommen, de volgende regels zijn de twee motoren.
+"""
+how = [
+  "Open Notepad (or any text editor) and type this first line: **Macro,Page,Structure,power,voltage**",
+  "On the next line type: **Motor starter DOL,Pumps,=A1,7.5,400**",
+  "On the third line type: **Motor starter DOL,Pumps,=A1,15,480**",
+  "Save the file as **machine.csv** in your Documents folder. In Notepad choose **All files** as the type, so it is not named machine.csv.txt.",
+]
+how_nl = [
+  "Open Kladblok (of een andere teksteditor) en typ als eerste regel: **Macro,Page,Structure,power,voltage**",
+  "Typ op de volgende regel: **Motor starter DOL,Pumps,=A1,7.5,400**",
+  "Typ op de derde regel: **Motor starter DOL,Pumps,=A1,15,480**",
+  "Bewaar het bestand als **machine.csv** in je map Documenten. Kies in Kladblok **Alle bestanden** als type, zodat het geen machine.csv.txt wordt.",
+]
+manual = "The sheet is made in a text editor outside the program; a lesson cannot check a file it does not write."
+
+[[step]]
+id = "predict-current"
+title = "Predict: the rated current of the first motor"
+title_nl = "Voorspel: de nominale stroom van de eerste motor"
+text = """
+The macro calculates the rated current from power and voltage with an efficiency times power factor of 0.8. What will it print for 7.5 kW at 400 V?
+"""
+text_nl = """
+De macro rekent de nominale stroom uit vermogen en spanning met een rendement maal arbeidsfactor van 0,8. Wat drukt hij af voor 7,5 kW bij 400 V?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["About 13.5 A", "7.5 A, the power in amps", "About 22.6 A"]
+options_nl = ["Ongeveer 13,5 A", "7,5 A, het vermogen als ampère", "Ongeveer 22,6 A"]
+answer = 0
+why = "7.5 kW divided by the square root of 3, 400 V and 0.8 gives about 13.5 A. It is a planning value, not a nameplate value: always replace it with the maker's figure."
+why_nl = "7,5 kW gedeeld door wortel 3, 400 V en 0,8 geeft ongeveer 13,5 A. Het is een planningswaarde, geen typeplaatwaarde: vervang hem altijd door de waarde van de fabrikant."
+
+[[step]]
+id = "open-generate"
+title = "Open Generate pages from a spec sheet"
+title_nl = "Open Genereer pagina's uit een specificatieblad"
+text = """
+The window previews the sheet before it changes anything.
+"""
+text_nl = """
+Het venster toont het blad vooraf voordat het iets wijzigt.
+"""
+how = [
+  "Press {key:view.command_palette} and type **generate**.",
+  "Pick {ui:cmd.project.generate} and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **generate**.",
+  "Kies {ui:cmd.project.generate} en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.generate" }
+solve = [ { command = "project.generate" } ]
+
+[[step]]
+id = "choose-sheet"
+title = "Choose the sheet and read the preview"
+title_nl = "Kies het blad en lees het voorbeeld"
+text = """
+Nothing is made yet. The preview lists what each row would place and names any problem with its line: a macro that does not exist, a value out of range.
+"""
+text_nl = """
+Er is nog niets gemaakt. Het voorbeeld toont wat elke rij zou plaatsen en noemt elk probleem met zijn regel: een macro die niet bestaat, een waarde buiten bereik.
+"""
+how = [
+  "Press **Choose spec sheet (.xlsx or .csv)** and pick **machine.csv** in the file window.",
+  "Read the preview: two placements on the page **Pumps**. If a line is marked as a problem, fix the sheet and choose it again.",
+]
+how_nl = [
+  "Druk op **Choose spec sheet (.xlsx or .csv)** en kies **machine.csv** in het bestandsvenster.",
+  "Lees het voorbeeld: twee plaatsingen op de pagina **Pumps**. Is een regel als probleem gemarkeerd, herstel dan het blad en kies het opnieuw.",
+]
+manual = "A native file dialog picks the sheet; no script can answer it."
+
+[[step]]
+id = "generate"
+title = "Generate the pages"
+title_nl = "Genereer de pagina's"
+text = """
+All rows are checked first. If one fails, nothing is made. The whole run is one undo step.
+"""
+text_nl = """
+Alle rijen worden eerst gecontroleerd. Mislukt er één, dan wordt er niets gemaakt. De hele run is één stap die je kunt terugdraaien.
+"""
+how = [
+  "Leave the mode on **Add new pages** and press **Generate**.",
+  "A new page **Pumps** appears with two motor starters.",
+]
+how_nl = [
+  "Laat de modus op **Add new pages** staan en druk op **Generate**.",
+  "Er verschijnt een nieuwe pagina **Pumps** met twee motorstarters.",
+]
+expect = { count = { kind = "page", at_least = 2 } }
+manual = "The Generate button of this window has no anchor yet and needs the sheet chosen in the file window first."
+
+[[step]]
+id = "export-spec"
+title = "Write the spec sheet back out"
+title_nl = "Schrijf het specificatieblad terug"
+text = """
+The sheet is written from the placed macros, so Excel can change it and the pages can be generated again. Calculated values such as the rated current are left out.
+"""
+text_nl = """
+Het blad wordt geschreven vanuit de geplaatste macro's, zodat Excel het kan wijzigen en de pagina's opnieuw gegenereerd kunnen worden. Berekende waarden zoals de nominale stroom blijven weg.
+"""
+how = [
+  "Press {key:view.command_palette}, type **export spec** and press Enter.",
+  "The message at the bottom gives the path of the Excel file, next to your projects.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **export spec** en druk op Enter.",
+  "De melding onderaan geeft het pad van het Excel-bestand, naast je projecten.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.spec" }
+solve = [ { command = "export.spec" } ]
+
+[[step]]
+id = "edit-sheet"
+title = "Change the second motor in Excel"
+title_nl = "Wijzig de tweede motor in Excel"
+text = """
+Do this outside KoperCAD, then come back. Change the power of the second row from 15 to 11 and the voltage from 480 to 400. Save the workbook.
+"""
+text_nl = """
+Doe dit buiten KoperCAD en kom daarna terug. Wijzig het vermogen van de tweede rij van 15 naar 11 en de spanning van 480 naar 400. Bewaar de werkmap.
+"""
+how = [
+  "Open the exported file in Excel.",
+  "In the second data row set the column **power** to **11** and the column **voltage** to **400**.",
+  "Save and close Excel.",
+]
+how_nl = [
+  "Open het geëxporteerde bestand in Excel.",
+  "Zet in de tweede gegevensrij de kolom **power** op **11** en de kolom **voltage** op **400**.",
+  "Bewaar en sluit Excel.",
+]
+manual = "Excel is outside the program."
+
+[[step]]
+id = "regenerate"
+title = "Generate again, replacing the first run"
+title_nl = "Genereer opnieuw en vervang de eerste run"
+text = """
+Replace removes the pages an earlier run made, then makes them from the edited sheet. Pages you drew yourself stay.
+"""
+text_nl = """
+Vervangen verwijdert de pagina's die een eerdere run maakte en maakt ze daarna uit het bewerkte blad. Pagina's die je zelf tekende blijven.
+"""
+how = [
+  "Open {ui:cmd.project.generate} again and choose the edited workbook.",
+  "Select **Replace pages an earlier run made** and press **Generate**.",
+  "The second motor now reads 11 kW with a rated current of about 19.8 A.",
+]
+how_nl = [
+  "Open {ui:cmd.project.generate} opnieuw en kies de bewerkte werkmap.",
+  "Kies **Replace pages an earlier run made** en druk op **Generate**.",
+  "De tweede motor staat nu op 11 kW met een nominale stroom van ongeveer 19,8 A.",
+]
+point = { ui = "palette.button" }
+expect = { field = { device = "-M2", name = "description", equals = "Motor 11 kW, 19.8 A" } }
+manual = "The sheet is chosen in a native file dialog."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can generate pages from a list, read what each row will make before it does, send the sheet to Excel and back, and replace a run after an edit. Next: write a macro that adapts to its own parameters.
+"""
+text_nl = """
+Je kunt pagina's genereren uit een lijst, lezen wat elke rij gaat maken voordat het gebeurt, het blad naar Excel en terug sturen en een run vervangen na een wijziging. Hierna: schrijf een macro die zich aanpast aan zijn eigen parameters.
+"""

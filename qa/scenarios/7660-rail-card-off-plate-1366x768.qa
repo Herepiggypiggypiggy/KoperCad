@@ -7,10 +7,10 @@ click_text 3D #1
 wait 40
 click 975 124
 wait 40
-click 528 148
+click 590 175
 wait 30
 expect "DIN rail"
-click 153 134
+click 1132 252
 key ctrl+a
 text 99999
 key Enter

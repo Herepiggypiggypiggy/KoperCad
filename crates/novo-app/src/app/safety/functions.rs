@@ -30,6 +30,9 @@ pub(in crate::app) struct BoundFunctions {
     pub notes: Vec<String>,
     /// Function sets of the running add-ons, offered under "From add-on set".
     pub sets: Vec<novo_checks::safety_set::SafetySet>,
+    /// Controls drawn this frame for the lesson pointer: anchor id, where, name. The window
+    /// registers them once the dialog is drawn (this section has no app to call).
+    pub anchors: Vec<(&'static str, egui::Rect, &'static str)>,
 }
 
 impl BoundFunctions {
@@ -83,12 +86,13 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
                 Some(r) => {
                     let _ = writeln!(
                         out,
-                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %, HFT {})",
+                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %{}, HFT {})",
                         b.role.label(),
                         b.name,
                         r.pfh,
                         r.sil,
                         r.sff_percent,
+                        if r.sff_assumed { " assumed" } else { "" },
                         r.hft
                     );
                 }
@@ -199,6 +203,21 @@ fn add_from_sets(ui: &mut egui::Ui, state: &mut BoundFunctions) {
     }
 }
 
+/// "Set coverage": for each add-on set with at least one function added, what is still open.
+fn set_coverage(ui: &mut egui::Ui, project: &Project, state: &BoundFunctions) {
+    for set in &state.sets {
+        let Some(rows) = novo_checks::safety_set::coverage(project, set, &state.list) else {
+            continue;
+        };
+        let done = rows.iter().filter(|r| r.done()).count();
+        let title = format!("Set coverage: {} ({done} of {})", set.title, rows.len());
+        crate::app::dialog_ui::hint(ui, &title);
+        for r in rows.iter().filter(|r| !r.done()) {
+            crate::app::dialog_ui::hint(ui, &format!("{}: {}", r.name, r.text()));
+        }
+    }
+}
+
 /// Draws the section. `copy` receives the text for the clipboard.
 pub(in crate::app) fn section(
     ui: &mut egui::Ui,
@@ -227,7 +246,11 @@ pub(in crate::app) fn section(
                 state.selected = i;
             }
         }
-        if ui.button("New safety function").clicked() {
+        let new_function = ui.button("New safety function");
+        state
+            .anchors
+            .push(("safety.new_function", new_function.rect, "New safety function"));
+        if new_function.clicked() {
             let n = state.list.len() + 1;
             state
                 .list
@@ -235,13 +258,13 @@ pub(in crate::app) fn section(
             state.selected = state.list.len() - 1;
             state.dirty = true;
         }
-        if ui
-            .button("From drawing")
-            .on_hover_text(
-                "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
-            )
-            .clicked()
-        {
+        let from_drawing = ui.button("From drawing").on_hover_text(
+            "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
+        );
+        state
+            .anchors
+            .push(("safety.from_drawing", from_drawing.rect, "From drawing"));
+        if from_drawing.clicked() {
             let found = novo_checks::safety_link::missing(project, &state.list);
             if !found.is_empty() {
                 state.selected = state.list.len();
@@ -255,6 +278,7 @@ pub(in crate::app) fn section(
     });
     if !state.sets.is_empty() {
         add_from_sets(ui, state);
+        set_coverage(ui, project, state);
     }
     for n in &state.notes {
         crate::app::dialog_ui::hint(ui, n);
@@ -281,15 +305,97 @@ pub(in crate::app) fn section(
             remove = true;
         }
     });
+    // The result sits under the name: at 1366 it was below the fold of the window.
+    let warn = crate::theme::ui_palette().warning;
+    let (required, rated) = if rating.sil_route {
+        (
+            if rating.required_sil == novo_safety::Sil::None {
+                "none".to_owned()
+            } else {
+                rating.required_sil.to_string()
+            },
+            rating.sil_total.as_ref().map(|t| {
+                let level = if t.sil == novo_safety::Sil::None {
+                    "no SIL claimed".to_owned()
+                } else {
+                    t.sil.to_string()
+                };
+                format!("{level} (PFH {:.2e} /h)", t.pfh)
+            }),
+        )
+    } else {
+        (
+            rating.required.to_string(),
+            rating
+                .total
+                .as_ref()
+                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
+        )
+    };
+    match rated {
+        Some(text) => {
+            let ok = rating.met() == Some(true);
+            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+            ui.colored_label(
+                if ok {
+                    crate::theme::ui_palette().success
+                } else {
+                    crate::theme::ui_palette().error
+                },
+                format!(
+                    "Achieved {text} against required {required}: {}",
+                    if ok { "met" } else { "NOT met" }
+                ),
+            );
+        }
+        None => {
+            ui.colored_label(
+                warn,
+                format!("Required {required}. Not rated until every part has a device and data."),
+            );
+        }
+    }
     ui.horizontal(|ui| {
-        changed |= choice(ui, "Severity", &mut f.severity, &["S1", "S2"]);
-        changed |= choice(ui, "Exposure", &mut f.frequency, &["F1", "F2"]);
-        changed |= choice(ui, "Avoidance", &mut f.avoidance, &["P1", "P2"]);
+        changed |= choice_anchored(
+            ui,
+            "Severity",
+            &mut f.severity,
+            &["S1", "S2"],
+            [("safety.severity.s1", "S1"), ("safety.severity.s2", "S2")],
+            &mut state.anchors,
+        );
+        changed |= choice_anchored(
+            ui,
+            "Exposure",
+            &mut f.frequency,
+            &["F1", "F2"],
+            [("safety.exposure.f1", "F1"), ("safety.exposure.f2", "F2")],
+            &mut state.anchors,
+        );
+        changed |= choice_anchored(
+            ui,
+            "Avoidance",
+            &mut f.avoidance,
+            &["P1", "P2"],
+            [("safety.avoidance.p1", "P1"), ("safety.avoidance.p2", "P2")],
+            &mut state.anchors,
+        );
     });
     ui.horizontal(|ui| {
         let mut route = usize::from(f.sil_route());
         ui.label("Route");
-        if widgets::segmented(ui, &mut route, &["ISO 13849-1", "IEC 62061"]) {
+        let (route_changed, route_rects) =
+            widgets::segmented_with_rects(ui, &mut route, &["ISO 13849-1", "IEC 62061"]);
+        for ((id, name), (rect, _)) in [
+            ("safety.route.pl", "ISO 13849-1"),
+            ("safety.route.sil", "IEC 62061"),
+        ]
+        .into_iter()
+        .zip(route_rects)
+        {
+            state.anchors.push((id, rect, name));
+        }
+        if route_changed {
             f.route = if route == 1 { "sil" } else { "pl" }.to_owned();
             changed = true;
         }
@@ -323,16 +429,27 @@ pub(in crate::app) fn section(
             "protective" => 1,
             _ => 2,
         };
-        if widgets::segmented(
+        let (kind_changed, kind_rects) = widgets::segmented_with_rects(
             ui,
             &mut kind,
             &["Emergency stop", "Protective stop", "Other"],
-        ) {
+        );
+        for ((id, name), (rect, _)) in [
+            ("safety.stop.estop", "Emergency stop"),
+            ("safety.stop.protective", "Protective stop"),
+            ("safety.stop.other", "Other"),
+        ]
+        .into_iter()
+        .zip(kind_rects)
+        {
+            state.anchors.push((id, rect, name));
+        }
+        if kind_changed {
             f.kind = ["estop", "protective", "other"][kind].to_owned();
             changed = true;
         }
         let mut at = f.stop_category.map_or(0, |n| usize::from(n) + 1);
-        if novo_theme::kit::dropdown_sized(
+        let (category_box, category_changed) = novo_theme::kit::dropdown_sized(
             ui,
             ("safety_stop_cat", 0, 0, "cat"),
             &mut at,
@@ -343,9 +460,23 @@ pub(in crate::app) fn section(
                 "Stop category 2",
             ],
             170.0,
-        )
-        .1
+        );
+        state
+            .anchors
+            .push(("safety.stop.category", category_box.rect, "Stop category"));
+        // The entries are drawn only while the list is open.
+        for (index, rect) in
+            novo_theme::kit::dropdown_entry_rects(ui, ("safety_stop_cat", 0, 0, "cat"))
         {
+            let (id, name) = [
+                ("safety.stop.category.none", "Stop category not stated"),
+                ("safety.stop.category.c0", "Stop category 0"),
+                ("safety.stop.category.c1", "Stop category 1"),
+                ("safety.stop.category.c2", "Stop category 2"),
+            ][index];
+            state.anchors.push((id, rect, name));
+        }
+        if category_changed {
             f.stop_category = at.checked_sub(1).map(|n| n as u8);
             changed = true;
         }
@@ -367,12 +498,34 @@ pub(in crate::app) fn section(
                     changed = true;
                 }
             }
-            changed |= choice(ui, "Reset", &mut f.reset, &["manual", "auto"]);
-            changed |= ui.checkbox(&mut f.latching, "Latching").changed();
-            changed |= ui
-                .checkbox(&mut f.restart_on_reset, "Restarts on reset")
-                .changed();
+            changed |= choice_anchored(
+                ui,
+                "Reset",
+                &mut f.reset,
+                &["manual", "auto"],
+                [
+                    ("safety.reset.manual", "manual"),
+                    ("safety.reset.auto", "auto"),
+                ],
+                &mut state.anchors,
+            );
+            let latching = ui.checkbox(&mut f.latching, "Latching");
+            state
+                .anchors
+                .push(("safety.latching", latching.rect, "Latching"));
+            changed |= latching.changed();
+            let restarts = ui.checkbox(&mut f.restart_on_reset, "Restarts on reset");
+            state.anchors.push((
+                "safety.restart_on_reset",
+                restarts.rect,
+                "Restarts on reset",
+            ));
+            changed |= restarts.changed();
         });
+    }
+    // What the stop side says is wrong sits under the stop controls it is about.
+    for why in &rating.stop {
+        ui.colored_label(warn, why);
     }
     changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
@@ -474,6 +627,7 @@ pub(in crate::app) fn section(
             });
         changed = true;
     }
+    let mut remove_block = None;
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -497,6 +651,11 @@ pub(in crate::app) fn section(
             .default_open(true)
             .show(ui, |ui| {
                 changed |= block_ui(ui, i, block, &devices);
+                // A circuit without a logic unit (a stop that breaks the contactors directly)
+                // has no logic block to rate, so a block can be taken away again.
+                if ui.button("Remove block").clicked() {
+                    remove_block = Some(i);
+                }
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
@@ -504,8 +663,20 @@ pub(in crate::app) fn section(
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
                     }
+                    if let Some(r) = rating.sil_blocks.get(i).and_then(|r| r.as_ref())
+                        && r.sff_assumed
+                    {
+                        ui.weak(format!(
+                            "SFF {:.0} % is an assumption (50 % + 50 % of the diagnostic coverage), not an analysis: IEC 62061 asks for one (6.7.7).",
+                            r.sff_percent
+                        ));
+                    }
                 }
             });
+    }
+    if let Some(i) = remove_block {
+        f.blocks.remove(i);
+        changed = true;
     }
     ui.horizontal(|ui| {
         for role in [Role::Sensor, Role::Logic, Role::Actuator] {
@@ -518,57 +689,8 @@ pub(in crate::app) fn section(
             }
         }
     });
-    let warn = crate::theme::ui_palette().warning;
     for why in &rating.stop {
         ui.colored_label(warn, why);
-    }
-    let (required, rated) = if rating.sil_route {
-        (
-            if rating.required_sil == novo_safety::Sil::None {
-                "none".to_owned()
-            } else {
-                rating.required_sil.to_string()
-            },
-            rating.sil_total.as_ref().map(|t| {
-                let level = if t.sil == novo_safety::Sil::None {
-                    "no SIL claimed".to_owned()
-                } else {
-                    t.sil.to_string()
-                };
-                format!("{level} (PFH {:.2e} /h)", t.pfh)
-            }),
-        )
-    } else {
-        (
-            rating.required.to_string(),
-            rating
-                .total
-                .as_ref()
-                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
-        )
-    };
-    match rated {
-        Some(text) => {
-            let ok = rating.met() == Some(true);
-            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            ui.colored_label(
-                if ok {
-                    crate::theme::ui_palette().success
-                } else {
-                    crate::theme::ui_palette().error
-                },
-                format!(
-                    "Achieved {text} against required {required}: {}",
-                    if ok { "met" } else { "NOT met" }
-                ),
-            );
-        }
-        None => {
-            ui.colored_label(
-                warn,
-                format!("Required {required}. Not rated until every part has a device and data."),
-            );
-        }
     }
     for why in &rating.limited_by {
         ui.colored_label(warn, format!("Limited by: {why}"));
@@ -617,6 +739,29 @@ pub(in crate::app) fn section(
 }
 
 /// A choice among a few short values, as a segmented control.
+/// [`choice`] whose two segments are registered for the lesson pointer, in the order of `options`.
+pub(super) fn choice_anchored(
+    ui: &mut egui::Ui,
+    label: &str,
+    value: &mut String,
+    options: &[&str],
+    ids: [(&'static str, &'static str); 2],
+    anchors: &mut Vec<(&'static str, egui::Rect, &'static str)>,
+) -> bool {
+    if !label.is_empty() {
+        ui.label(label);
+    }
+    let mut index = options.iter().position(|o| value == o).unwrap_or(0);
+    let (changed, rects) = widgets::segmented_with_rects(ui, &mut index, options);
+    for ((id, name), (rect, _)) in ids.into_iter().zip(rects) {
+        anchors.push((id, rect, name));
+    }
+    if changed {
+        *value = options[index].to_owned();
+    }
+    changed
+}
+
 pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
     if !label.is_empty() {
         ui.label(label);

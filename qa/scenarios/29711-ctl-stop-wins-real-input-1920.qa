@@ -1,0 +1,89 @@
+@title Lesson ctl-stop-wins by real input at 1920: start, stop, planted weld, repair, stop wins
+@area Learn
+@sizes 1920x1080
+# Hand-written real-input walk. The live badges are clicked in the Live card ("Hold to press" #1 is -S0 stop, #2 is -S1 start); the repair is the Repair button of the Defects card.
+key ctrl+k
+wait 4
+text "A stop that does not stay stopped"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+key shift+l
+wait 40
+note step 2 start
+expect "Start the pump"
+shot 02-start-card
+click_text "Hold to press" #2
+wait 30
+shot 02-start-after
+note step 3 stop
+expect "Stop the pump"
+click_text "Hold to press" #1
+wait 30
+shot 03-stop-after
+note step 4 report: the planted weld pulls the coil in again
+expect "The report"
+wait 20
+shot 04-report
+check_layout
+click_text "Next"
+wait 12
+note step 5 try: hold stop, then let go
+expect "Try the stop button"
+hold_text "Hold to press" #1
+wait 30
+shot 05-stop-held
+release
+wait 30
+shot 05-stop-released
+check_layout
+click_text "Next"
+wait 12
+note step 6 kind
+expect "What kind of fault is it?"
+click_text "A contact that keeps the coil fed has welded closed"
+wait 8
+click_text "Next"
+wait 12
+note step 7 find
+expect "Find the device with the fault"
+click_pin -K1:14
+wait 40
+shot 07-after-click-k1
+note step 8 repair
+expect "Repair it"
+shot 08-repair-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 30
+click_text "Inspector"
+wait 20
+shot 08-defects-card
+click_text "choose..." #2
+wait 10
+text "K1"
+wait 6
+key Enter
+wait 10
+shot 08-chosen
+click_text "Repair this device"
+wait 40
+click_text "Live potentials"
+wait 20
+shot 08-repair-after
+note step 9 verify-stop
+expect "Prove that stop wins"
+shot 09-card
+hold_text "Hold to press" #1
+wait 30
+release
+wait 30
+shot 09-after
+note step 10 done
+expect "What this teaches"
+check_layout

@@ -169,8 +169,25 @@ pub struct Lesson {
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]
     pub grade: Vec<String>,
+    /// The learning paths this lesson is in, each with its place in that path. Membership lives
+    /// here, in the lesson's own folder, so adding a lesson never edits a shared list
+    /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
+    #[serde(default)]
+    pub paths: Vec<PathSlot>,
+    /// For a capstone or a self-check: the programme it closes (`tin`). The programme's capstone
+    /// and self-check lists are built from these, not written in a shared file.
+    #[serde(default)]
+    pub programme: Option<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
+}
+
+/// One lesson's place in one learning path: lessons of a path run in `order`, then by id.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PathSlot {
+    pub id: String,
+    pub order: i32,
 }
 
 fn default_order() -> i32 {
@@ -375,6 +392,9 @@ pub enum SolveOp {
     LiveCoil(LiveCoilOp),
     SetPotential(SetPotentialOp),
     Rename(RenameOp),
+    SetProperty(SetPropertyOp),
+    SetWire(SetWireOp),
+    SetProjectField(SetProjectFieldOp),
     UiClick(UiClickOp),
     ListRow(ListRowOp),
     TypeText(TypeTextOp),
@@ -418,6 +438,12 @@ pub struct FaultSpec {
     /// A welded make contact keeps the device's break contacts open (mirror contacts).
     #[serde(default)]
     pub mirror: bool,
+    /// For `earth_leak`: the resistance of the leak to earth, ohm.
+    #[serde(default)]
+    pub ohms: Option<u32>,
+    /// For `overload`: the current the motor draws, percent of its rated current.
+    #[serde(default)]
+    pub percent: Option<u32>,
 }
 
 /// The fault kinds a lesson can plant, with the keys each one needs.
@@ -431,6 +457,8 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("wire_broken", &["number"]),
     ("phase_lost", &["potential"]),
     ("earth_fault", &["at"]),
+    ("earth_leak", &["at", "ohms"]),
+    ("overload", &["device", "percent"]),
     ("short_to", &["at", "potential"]),
     ("safety_test", &["function", "test"]),
     ("plc_output_dead", &["at"]),
@@ -457,6 +485,18 @@ impl FaultSpec {
                 "number" => &self.number,
                 "function" => &self.function,
                 "test" => &self.test,
+                "ohms" => {
+                    if self.ohms.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
+                "percent" => {
+                    if self.percent.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
                 _ => &self.potential,
             };
             if have.as_deref().is_none_or(|v| v.trim().is_empty()) {
@@ -601,6 +641,131 @@ pub struct RenameOp {
 pub struct RenameArgs {
     pub target: String,
     pub to: String,
+}
+
+/// Sets a property of a device as typing it in the Inspector does (`rated_current_a`,
+/// `trip_curve`, `breaking_capacity_ka`, ...): the same parsing, one undo step. A value the
+/// Inspector refuses is refused here, and the step reports it.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetPropertyOp {
+    pub set_property: SetPropertyArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetPropertyArgs {
+    /// The device tag as the drawing prints it (`-F1`).
+    pub device: String,
+    pub name: String,
+    #[serde(deserialize_with = "text_or_number")]
+    pub value: String,
+}
+
+/// Sets what the Wire panel sets on the wires that end at one pin (`-F1:2`): run length in
+/// metres, cross-section in mm², design current in amperes, installation method, insulation
+/// and the number of grouped circuits. Give at least one; the values are parsed as the panel
+/// parses them.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetWireOp {
+    pub set_wire: SetWireArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetWireArgs {
+    pub at: String,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub length: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub section: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub load: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub method: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub insulation: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub grouped: Option<String>,
+}
+
+impl SetWireArgs {
+    /// The (field, value) pairs given, in panel order.
+    pub fn fields(&self) -> Vec<(&'static str, &str)> {
+        [
+            ("length", &self.length),
+            ("section", &self.section),
+            ("load", &self.load),
+            ("method", &self.method),
+            ("insulation", &self.insulation),
+            ("grouped", &self.grouped),
+        ]
+        .into_iter()
+        .filter_map(|(k, v)| v.as_deref().map(|v| (k, v)))
+        .collect()
+    }
+}
+
+/// Sets one project property the Electrical inputs window (Check menu) holds, as its drop-down
+/// does: `plant.earthing` (TN-S, TN-C-S, TN-C, TT, IT), `plant.zone` (0, 1, 2, 20, 21, 22) or
+/// `plant.ip_min` (IP54). An empty `value` clears it back to "not stated".
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldOp {
+    pub set_project_field: SetProjectFieldArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldArgs {
+    pub name: String,
+    #[serde(deserialize_with = "text_or_number")]
+    pub value: String,
+}
+
+/// The project properties a `set_project_field` op and a `project_field` check may name.
+pub const PROJECT_FIELDS: [&str; 3] = ["plant.earthing", "plant.zone", "plant.ip_min"];
+
+/// The wire panel fields a `set_wire` op and a `wire_field` check may name.
+pub const WIRE_FIELDS: [&str; 6] = [
+    "length",
+    "section",
+    "load",
+    "method",
+    "insulation",
+    "grouped",
+];
+
+/// A TOML string or number, read as the text a field shows (`value = 16` is `"16"`).
+fn text_or_number<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Scalar {
+        Text(String),
+        Int(i64),
+        Float(f64),
+    }
+    Ok(match Scalar::deserialize(d)? {
+        Scalar::Text(t) => t,
+        Scalar::Int(i) => i.to_string(),
+        Scalar::Float(f) => f.to_string(),
+    })
+}
+
+fn opt_text_or_number<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Scalar {
+        Text(String),
+        Int(i64),
+        Float(f64),
+    }
+    Ok(Option::<Scalar>::deserialize(d)?.map(|v| match v {
+        Scalar::Text(t) => t,
+        Scalar::Int(i) => i.to_string(),
+        Scalar::Float(f) => f.to_string(),
+    }))
 }
 
 /// A click on a pole badge of the live view (Shift+click: this pole only).
@@ -808,6 +973,13 @@ pub struct PageOp {
 }
 
 impl Lesson {
+    /// Whether a step checks EMC findings, so the application measures them while it is open.
+    pub fn needs_emc(&self) -> bool {
+        self.steps
+            .iter()
+            .any(|s| s.expect.as_ref().is_some_and(Check::uses_emc))
+    }
+
     /// Parses and shape-checks a `lesson.toml`.
     pub fn parse(text: &str) -> Result<Lesson, LessonError> {
         #[derive(Deserialize)]
@@ -1116,6 +1288,46 @@ mod tests {
         assert!(matches!(&solve[4], SolveOp::Cabinet(c) if c.cabinet == CabinetStep::Accept));
         let bad = text.replace("place_all", "everything");
         assert!(Lesson::parse(&bad).is_err());
+    }
+
+    #[test]
+    fn set_property_and_set_wire_parse_numbers_and_text() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             expect = {{ wire_field = {{ at = \"-F1:2\", name = \"length\", equals = 30 }} }}\n\
+             solve = [ {{ set_property = {{ device = \"-F1\", name = \"rated_current_a\", value = 16 }} }}, \
+             {{ set_wire = {{ at = \"-F1:2\", length = 30, section = \"2.5\", load = 13.5 }} }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert!(matches!(&step.solve[0], SolveOp::SetProperty(p) if p.set_property.value == "16"));
+        let SolveOp::SetWire(w) = &step.solve[1] else {
+            panic!("not a set_wire")
+        };
+        assert_eq!(
+            w.set_wire.fields(),
+            [("length", "30"), ("section", "2.5"), ("load", "13.5")]
+        );
+        let bad = text.replace("length = 30", "lenght = 30");
+        assert!(Lesson::parse(&bad).is_err(), "an unknown key is refused");
+    }
+
+    #[test]
+    fn project_field_check_and_op_parse_and_refuse_an_unknown_field() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             expect = {{ project_field = {{ name = \"plant.earthing\", equals = \"TN-S\" }} }}\n\
+             solve = [ {{ set_project_field = {{ name = \"plant.earthing\", value = \"TN-S\" }} }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert!(matches!(
+            &step.solve[0],
+            SolveOp::SetProjectField(f) if f.set_project_field.value == "TN-S"
+        ));
+        let bad = text.replace("plant.earthing", "plant.colour");
+        let err = Lesson::parse(&bad).unwrap_err().to_string();
+        assert!(err.contains("plant.colour"), "{err}");
     }
 
     #[test]

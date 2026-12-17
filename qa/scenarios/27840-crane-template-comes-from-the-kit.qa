@@ -1,0 +1,34 @@
+@title Crane template: the program alone has no crane template, the crane kit brings the configurator
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K10c (docs/design/crane-kit.md): the crane template and its options window left the program. Without the
+# kit Ctrl+K has no "New from template: overhead crane" row; with the kit installed the configurator row
+# is there. Fails on main, where the program carries the crane template (label "... structure tree, cover pages").
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text New from template: crane
+wait 8
+shot without-kit
+expect_not "structure tree, cover pages"
+expect_not "(configurator)"
+check_layout
+key Escape
+wait 4
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text New from template: crane
+wait 8
+shot with-kit
+# The typed text has no "(configurator)": only the kit row title matches.
+expect "Overhead crane (configurator)"
+expect_not "structure tree, cover pages"
+check_layout
+key Enter
+wait 12
+expect "Hoist units"
+shot form
+check_layout

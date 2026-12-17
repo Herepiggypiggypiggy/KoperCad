@@ -28,6 +28,10 @@ wait 60
 shot fault-set
 expect "Faults to try (set)"
 expect "Supply voltage is low"
+# The Clear faults button is below the fold of the Hoist run card at this size: scroll it into view.
+move 1100 300
+scroll 1100 300 -300
+wait 10
 click_text "Clear faults"
 wait 60
 shot faults-cleared

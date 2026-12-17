@@ -1,0 +1,16 @@
+@title Live view: a click on a device or its pole badge selects it
+@area Schematic
+@sizes 1366x768
+# AC-17 (Tadjiro 12-16: selecting devices in live mode is fine): a click on a pole badge
+# switched the device and left it unselected, so "select the device" steps never ticked.
+open_starter_example
+wait 20
+key shift+l
+wait 20
+click 197 521
+wait 10
+expect "Pump motor 2.2 kW"
+click 181 226
+wait 10
+shot f1-badge-clicked
+expect "Main circuit fuses"

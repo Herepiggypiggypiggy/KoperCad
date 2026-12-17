@@ -48,7 +48,7 @@ From about 17:30 to 20:30 UTC a cloud coordinator ran the project while the proj
 - **WS-12 cables, WS-13 reports, WS-28 CLI/Python, WS-14 checks:** these were done by cloud workers or helpers. Their state is in `handoff/ws12`, `ws13`, `ws28` and `ws14`. #68 (WS-13) and #65 (WS-28) are merged. If no project thread owns them, the lead assigns them or keeps them parked.
 - **Tester:** #53 has landed, so drive the Gate 1 scenario through `NovoApp::execute`, flip the ignored tests, and add a check that the BOM's terminal count equals the strip's terminal count, if #72 doesn't already.
 - **Release/builds:**
-  - Actions jobs don't start; ask Tadjiro to check billing / the spending limit (or making the repo public).
+  - Actions jobs don't start; ask the owner to check billing / the spending limit (or making the repo public).
   - When CI runs again, run Windows CI on main first.
   - `experimental.yml` (#41) commits a re-resolved Cargo.lock after each check.
 - **Layout / Workflow:** no changes needed from today. The Workbench window (#46) follows DESIGN.md.

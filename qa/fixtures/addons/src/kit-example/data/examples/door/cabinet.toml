@@ -1,0 +1,3 @@
+# The enclosure is derived from the placed parts: the smallest standard size with 20 % free plate.
+free_space = 0.2
+duct_allowance = 0.2

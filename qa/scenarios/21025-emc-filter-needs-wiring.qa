@@ -1,7 +1,7 @@
 @title EMC filter fix: the added filter is a to-do until it is drawn and wired; the finding stays
 @area Cabinet
 @sizes 1366x768 1920x1080
-# Check > EMC check, "Preview: Add a mains filter ...". The filter is added to the device list only: it is not drawn on a page, so it filters nothing. The preview says so and EMC-07 does not clear. (Tadjiro laptop test, finding 8.)
+# Check > EMC check, "Preview: Add a mains filter ...". The filter is added to the device list only: it is not drawn on a page, so it filters nothing. The preview says so and EMC-07 does not clear. (the owner laptop test, finding 8.)
 open qa/fixtures/emc-cabinet-bonding.novo
 wait 20
 key ctrl+k
@@ -11,9 +11,11 @@ wait 8
 key Enter
 wait 30
 expect "EMC check"
-scroll 360 400 -300
+scroll 360 400 -500
 wait 10
 expect "Preview: Add a mains filter"
+scroll 360 400 -300
+wait 6
 click_text "Preview: Add a mains filter" #1
 wait 10
 expect "Preview on a copy of the project"

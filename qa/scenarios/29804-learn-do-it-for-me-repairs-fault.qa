@@ -1,0 +1,47 @@
+@title Fault lesson, real UI path: planted fault stays hidden, Do it for me repairs it (the lesson ends Done, no defect left)
+@sizes 1366x768 1920x1080
+@area Learn
+# Tracker AC-03 and AC-01. Where the user finds it: Learn, "Fault: start does nothing". Only the card buttons are used.
+key ctrl+k
+wait 4
+text start does nothing
+wait 6
+click_text "Fault: start does nothing"
+wait 40
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+try click_text "Do it for me"
+wait 15
+try click_text "Next"
+wait 10
+shot 01-after-do-it-for-me
+expect_not "DEFECT INJECTED"
+expect "No defects: the plant is as drawn."
+expect "Shown, not solved"
+check_layout

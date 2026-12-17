@@ -34,18 +34,9 @@ use novo_core::{
     SymbolInstance, SymbolRole, WireId,
 };
 
-use crate::{Context, Problem, ProblemKind};
+use novo_wiring::poles::{clash, closes_together, permanent_conductors};
 
-/// Symbol library folders whose poles all close together: protective
-/// devices, main switches and contactor main contacts. Changeover switches
-/// and auxiliary contacts are left out on purpose.
-fn closes_together(symbol: &SymbolInstance) -> bool {
-    let key = symbol.symbol.0.as_str();
-    let folder = ["/protection/", "/contactors/", "/switches/"]
-        .iter()
-        .any(|f| key.contains(f));
-    folder && !key.contains("changeover")
-}
+use crate::{Context, Problem, ProblemKind};
 
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     named_conductors(cx, netlist, out);
@@ -209,86 +200,6 @@ fn named_conductors(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>)
             ));
         }
     }
-}
-
-/// Whether two conductors must never meet.
-fn clash(a: &Potential, b: &Potential) -> bool {
-    use PotentialKind::{DcNegative, DcPositive, Line, Neutral, Pen, ProtectiveEarth};
-    if a.id == b.id {
-        return false;
-    }
-    let pair = |x: PotentialKind, y: PotentialKind| {
-        (a.kind == x && b.kind == y) || (a.kind == y && b.kind == x)
-    };
-    (a.kind == Line && b.kind == Line)
-        || pair(Line, Neutral)
-        || pair(Line, ProtectiveEarth)
-        || pair(Line, Pen)
-        || pair(Line, DcPositive)
-        || pair(Line, DcNegative)
-        || (a.kind == DcPositive && b.kind == DcPositive)
-        || pair(DcPositive, DcNegative)
-        || pair(DcPositive, ProtectiveEarth)
-        || pair(DcPositive, Neutral)
-        || pair(DcPositive, Pen)
-}
-
-/// Whether a symbol's poles are normally closed, so a conductor passes
-/// through them for good: fuses, breakers and switches. Contactors and
-/// contacts are left out on purpose, and so are changeover switches.
-fn normally_closed(symbol: &SymbolInstance) -> bool {
-    let key = symbol.symbol.0.as_str();
-    (key.contains("/protection/") || key.contains("/switches/")) && !key.contains("changeover")
-}
-
-/// The one conductor each net is permanently on: the potential it defines,
-/// or the one that reaches it through normally closed poles only. A net two
-/// different conductors reach has none.
-fn permanent_conductors(project: &Project, netlist: &Netlist) -> BTreeMap<NetId, PotentialId> {
-    let mut edges: BTreeMap<NetId, Vec<NetId>> = BTreeMap::new();
-    for symbol in project.symbols().filter(|s| normally_closed(s)) {
-        for group in &symbol.pass_through {
-            let nets: Vec<NetId> = group
-                .iter()
-                .filter_map(|&pin| netlist.net_of(Endpoint::pin(symbol.id, pin)))
-                .collect();
-            for &a in &nets {
-                for &b in &nets {
-                    if a != b {
-                        edges.entry(a).or_default().push(b);
-                    }
-                }
-            }
-        }
-    }
-    let mut reached: BTreeMap<NetId, BTreeSet<PotentialId>> = BTreeMap::new();
-    for net in netlist.nets() {
-        let [potential] = net.defined.as_slice() else {
-            continue;
-        };
-        // Walk outward; a net that defines its own potential stops the walk.
-        let mut queue = vec![net.id];
-        let mut seen: BTreeSet<NetId> = BTreeSet::from([net.id]);
-        reached.entry(net.id).or_default().insert(*potential);
-        while let Some(at) = queue.pop() {
-            for &next in edges.get(&at).into_iter().flatten() {
-                if !netlist.net(next).defined.is_empty() || !seen.insert(next) {
-                    continue;
-                }
-                reached.entry(next).or_default().insert(*potential);
-                queue.push(next);
-            }
-        }
-    }
-    reached
-        .into_iter()
-        .filter_map(
-            |(net, set)| match set.iter().collect::<Vec<_>>().as_slice() {
-                [single] => Some((net, **single)),
-                _ => None,
-            },
-        )
-        .collect()
 }
 
 fn bridged_poles(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {

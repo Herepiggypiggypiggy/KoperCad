@@ -1,0 +1,174 @@
+# ALU-320 Panel building II, lesson 1: the order of assembly. Build mode (crates/novo-app/src/app/build_mode,
+# plan in novo-commissioning/src/build.rs). Phase order and "power, then control, then earth" are the app's own
+# model of usual practice and the lesson says so; nothing is quoted from a standard. No numbers with units, no
+# quoted app strings (the scorecard `claims` column stays n/a).
+format = 1
+id = "alu-320-sequence"
+version = 1
+status = "ready"
+title = "Build in the right order"
+title_nl = "Bouw in de juiste volgorde"
+summary = "Walk Build mode in the order the workshop works, see what a step waits for, tick a step, raise a problem instead of working around it, and know why a ticked step can come back."
+summary_nl = "Loop Build mode af in de volgorde van de werkplaats, zie waarop een stap wacht, vink een stap af, meld een probleem in plaats van eromheen te werken en weet waarom een afgevinkte stap terug kan komen."
+track = "cabinet"
+paths = [{ id = "alu-320", order = 10 }]
+order = 320
+level = "advanced"
+minutes = 30
+topics = ["build mode", "assembly", "panel building", "alu-320"]
+needs = []
+next = ["alu-320-terminals"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "Order is half the job"
+title_nl = "Volgorde is het halve werk"
+text = """
+A holed plate cannot be drilled again, a wire run before its device is mounted gets cut twice. Build mode turns the cabinet into steps in the order the workshop works: prepare, drill, rails, ducts, devices, wires, labels, check.
+"""
+text_nl = """
+Een gaatjesplaat kun je niet opnieuw boren, een draad voor een nog niet gemonteerd component wordt twee keer geknipt. Build mode maakt van de kast stappen in de volgorde van de werkplaats: voorbereiden, boren, rails, kanalen, componenten, draden, labels, controle.
+"""
+point = { ui = "cmd.view.build" }
+
+[[step]]
+id = "open"
+title = "Open Build mode"
+title_nl = "Open Build mode"
+text = """
+It needs a cabinet with a mounting plate, which the example has. The screen shows one step at a time in large type.
+"""
+text_nl = """
+Het heeft een kast met een montageplaat nodig, wat het voorbeeld heeft. Het scherm toont één stap tegelijk in grote letters.
+"""
+how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.build}."]
+how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.view.build}."]
+point = { ui = "cmd.view.build" }
+expect = { command = "view.build" }
+solve = [ { command = "view.build" } ]
+
+[[step]]
+id = "phases"
+title = "The phases in order"
+title_nl = "De fasen op volgorde"
+text = """
+All steps, folded at the bottom, groups the steps by phase with a count per phase and a light per step. The phases run Prepare, Drill, Rails, Ducts, Devices, Wires, Labels, Check, because each one needs what the one before it made.
+"""
+text_nl = """
+All steps, ingeklapt onderaan, groepeert de stappen per fase met een telling per fase en een lichtje per stap. De fasen lopen Prepare, Drill, Rails, Ducts, Devices, Wires, Labels, Check, omdat elke fase nodig heeft wat de vorige maakte.
+"""
+point = { ui = "build.screen" }
+
+[[step]]
+id = "wire-order"
+title = "Which wires first"
+title_nl = "Welke draden eerst"
+text = """
+In the Wires phase the steps are grouped as well. Think about what you would do at the plate.
+"""
+text_nl = """
+In de fase Wires zijn de stappen ook gegroepeerd. Denk na over wat je aan de plaat zou doen.
+"""
+how = ["Pick the order Build mode uses."]
+how_nl = ["Kies de volgorde die Build mode gebruikt."]
+point = { ui = "build.screen" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Power wires, then control wires, then earth", "Earth first, then control, then power", "Shortest wire first, whatever it carries"]
+options_nl = ["Eerst vermogensdraden, dan stuurdraden, dan aarde", "Eerst aarde, dan stuurdraden, dan vermogen", "De kortste draad eerst, wat hij ook voert"]
+answer = 0
+why = "Power first, then control, then earth. This grouping follows common practice and the size and colour of a wire, it is not a reading of your schematic, and the step says so."
+why_nl = "Eerst vermogen, dan sturing, dan aarde. Deze indeling volgt de gangbare praktijk en de doorsnede en kleur van een draad, het is geen lezing van je schema, en de stap zegt dat."
+
+[[step]]
+id = "waits"
+title = "A step that waits"
+title_nl = "Een stap die wacht"
+text = """
+A step that needs another says so in a banner: Waits for steps still open, with Go there to jump to the first of them. The wires wait for every device, a device waits for its rail, a rail for the holes.
+"""
+text_nl = """
+Een stap die een andere nodig heeft zegt dat in een balk: Waits for steps still open, met Go there om naar de eerste te springen. De draden wachten op elk component, een component wacht op zijn rail, een rail op de gaten.
+"""
+point = { ui = "build.screen" }
+
+[[step]]
+id = "parallel"
+title = "Two people, one cabinet"
+title_nl = "Twee mensen, één kast"
+text = """
+Also ready now lists the steps that can be done at the same time. I take this step shows the others that you are on it, so two people do not reach for the same device. A claim is a signal, not a lock: Take it over moves it to you.
+"""
+text_nl = """
+Also ready now toont de stappen die tegelijk kunnen. I take this step laat de anderen zien dat jij eraan werkt, zodat twee mensen niet naar hetzelfde component grijpen. Een claim is een signaal, geen slot: Take it over zet hem over naar jou.
+"""
+point = { ui = "build.screen" }
+
+[[step]]
+id = "done-step"
+title = "Tick a step"
+title_nl = "Vink een stap af"
+text = """
+One big button, made for gloves and a tablet. Space or Enter ticks it too. The tick is stored with your name and the time, next to the commissioning results.
+"""
+text_nl = """
+Eén grote knop, gemaakt voor handschoenen en een tablet. Spatie of Enter vinkt ook af. Het vinkje wordt bewaard met je naam en de tijd, naast de inbedrijfstellingsresultaten.
+"""
+how = ["Click {ui:build.done}, or press Space."]
+how_nl = ["Klik op {ui:build.done}, of druk op Spatie."]
+point = { ui = "build.done" }
+expect = { signal = "build_step_done" }
+solve = [ { ui_click = "build.done" } ]
+
+[[step]]
+id = "problem"
+title = "Raise a problem instead of working round it"
+title_nl = "Meld een probleem in plaats van eromheen te werken"
+text = """
+A hole does not line up, a wire is too short. Press Problem and say what is wrong. Raise problem puts it on the punch list in Commissioning, linked to the device or wire, and the step keeps its red light until someone resolves it.
+"""
+text_nl = """
+Een gat valt niet op zijn plek, een draad is te kort. Druk op Problem en zeg wat er mis is. Raise problem zet het op de puntenlijst in Commissioning, gekoppeld aan het component of de draad, en de stap houdt zijn rode lichtje tot iemand het oplost.
+"""
+how = ["Click {ui:build.problem}.", "Type what is wrong and click {ui:build.raise}."]
+how_nl = ["Klik op {ui:build.problem}.", "Typ wat er mis is en klik op {ui:build.raise}."]
+point = { ui = "build.problem" }
+expect = { signal = "build_problem_raised" }
+solve = [ { ui_click = "build.problem" }, { type_text = "A hole does not line up" }, { ui_click = "build.raise" } ]
+
+[[step]]
+id = "changed"
+title = "A ticked step can come back"
+title_nl = "Een afgevinkte stap kan terugkomen"
+text = """
+You ticked the step for a device. Then engineering moves that device in the drawing and the step now reads differently.
+"""
+text_nl = """
+Je vinkte de stap voor een component af. Daarna verplaatst engineering dat component in de tekening en de stap leest nu anders.
+"""
+how = ["Pick what the step shows."]
+how_nl = ["Kies wat de stap toont."]
+point = { ui = "build.screen" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Still ticked, a tick is a tick", "Changed since it was ticked, and counted as open again", "Deleted, so you start the step over"]
+options_nl = ["Nog afgevinkt, een vinkje is een vinkje", "Changed since it was ticked, en weer als open geteld", "Verwijderd, dus je begint de stap opnieuw"]
+answer = 1
+why = "Each tick remembers a fingerprint of the step text. A step that reads differently shows as Changed and counts as open until you look and confirm. Ticks are never deleted by redrawing."
+why_nl = "Elk vinkje onthoudt een vingerafdruk van de steptekst. Een stap die anders leest toont Changed en telt als open tot je kijkt en bevestigt. Vinkjes worden nooit door hertekenen gewist."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open Build mode, read the phases and what a step waits for, work two to a cabinet, tick a step with your name on it, raise a problem that lands on the punch list, and tell why a ticked step comes back after a design change.
+"""
+text_nl = """
+Je kunt Build mode openen, de fasen en waarop een stap wacht lezen, met twee mensen aan één kast werken, een stap met je naam erop afvinken, een probleem melden dat op de puntenlijst belandt, en uitleggen waarom een afgevinkte stap na een ontwerpwijziging terugkomt.
+"""

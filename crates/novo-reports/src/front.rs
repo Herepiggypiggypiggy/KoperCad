@@ -31,6 +31,14 @@ pub mod keys {
     pub const CRANE_DUTY: &str = "crane.duty_class";
     /// Control voltage, e.g. `48 V AC`.
     pub const CONTROL: &str = "crane.control";
+    /// IEC 60204-1 clause 16.4 marking: the supplier's name or trade mark.
+    pub const SUPPLIER: &str = "machine.supplier";
+    /// Marking: type or model of the equipment.
+    pub const EQUIPMENT_TYPE: &str = "machine.type";
+    /// Marking: serial number of the equipment.
+    pub const SERIAL: &str = "machine.serial_number";
+    /// Marking: number of the main document (the contents page).
+    pub const MAIN_DOCUMENT: &str = "machine.main_document";
 
     /// What kind of plant the project is: `crane`, `pump` or `mcc`. Empty
     /// means a project that did not start from a template; it keeps every
@@ -63,6 +71,10 @@ pub mod keys {
         (CRANE_LIFT_M, "Lifting height (m)"),
         (CRANE_DUTY, "Duty classification"),
         (CONTROL, "Control voltage"),
+        (SUPPLIER, "Supplier (marking)"),
+        (EQUIPMENT_TYPE, "Equipment type (marking)"),
+        (SERIAL, "Serial number (marking)"),
+        (MAIN_DOCUMENT, "Main document number (marking)"),
     ];
 }
 
@@ -298,6 +310,13 @@ fn general_sheet(project: &Project) -> Section {
                 number(novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA, "kA"),
             ),
             ("Control voltage", prop(p, keys::CONTROL)),
+            ("Supplier (marking)", prop(p, keys::SUPPLIER)),
+            ("Equipment type (marking)", prop(p, keys::EQUIPMENT_TYPE)),
+            ("Serial number (marking)", prop(p, keys::SERIAL)),
+            (
+                "Main document number (marking)",
+                prop(p, keys::MAIN_DOCUMENT),
+            ),
             ("Drawn pages", drawn.to_string()),
             ("Devices", project.devices().count().to_string()),
             ("Wires", project.wires().count().to_string()),

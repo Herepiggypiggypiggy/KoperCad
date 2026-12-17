@@ -187,6 +187,8 @@ impl NovoApp {
                     self.cabinet.heat.settings.requested = preset;
                 }
             }
+            // The wheel and the place menu are never open together.
+            "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
                 None => self.wb.field.open(Mode::Place, pointer),
@@ -471,7 +473,7 @@ impl NovoApp {
                 self.export_all_reports();
             }
             "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects"
-            | "sim.cogs" => {
+            | "sim.protection" | "sim.cogs" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
                 if self.workspace() != Workspace::Schematic && self.is_open() {
@@ -487,6 +489,16 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
+                    if self.wb.live.defects.open {
+                        // Below the Learn card the stack has no room for both: the Live card
+                        // folds so the Defects card (its Repair buttons) is reachable at 1366.
+                        crate::app::panel_dock::set_folded(ctx, "live_card", true);
+                    }
+                } else if id == "sim.protection" {
+                    self.toggle_protection_panel();
+                    if self.wb.live.protect.open {
+                        crate::app::panel_dock::set_folded(ctx, "live_card", true);
+                    }
                 } else if id == "sim.why" {
                     self.ask_why();
                 } else if id == "sim.cogs" {
@@ -667,6 +679,9 @@ impl NovoApp {
             "export.lineup_dxf" => {
                 self.export_lineup_dxf();
             }
+            "export.lineup_pdf" => {
+                self.export_lineup_pdf();
+            }
             "export.wirecut_page" => self.add_wire_production_page(),
             "view.bench" => self.open_bench(),
             "view.build" => self.open_build_mode(),
@@ -727,7 +742,7 @@ impl NovoApp {
             "file.choose_dwg_converter" => self.choose_dwg_converter(),
             "file.eplan_export_script" => self.eplan_export_script(),
             "plc.add_card" => self.plc_add_card(argument),
-            "plc.to_plc" => self.plc_to_plc(),
+            "plc.to_plc" => self.plc_to_plc(argument),
             "plc.renumber_io" => self.plc_renumber_io(),
             "plc.import_tags" => self.plc_import_tags(),
             "plc.import_list" => self.plc_import_list(),

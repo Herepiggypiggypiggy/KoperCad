@@ -216,6 +216,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WrongTerminalBlock,
             ProblemKind::UnnamedTerminal,
             ProblemKind::DuplicatePin,
+            ProblemKind::EntryPointName,
             ProblemKind::UnwiredTerminal,
             ProblemKind::PlugPinOneSided,
             ProblemKind::PlugPins,
@@ -664,7 +665,7 @@ pub fn rows(project: &Project, input: &DesignInput) -> Vec<Row> {
             .chain(waived.iter().map(|w| Finding {
                 text: w.problem.message.clone(),
                 page: page_name(project, w.problem.page),
-                reason: Some(w.reason.clone()),
+                reason: Some(w.record.full()),
             }))
             .collect();
         let total = findings.len();

@@ -47,16 +47,6 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["motorgroepenkast voorbeeld", "kast voorbeeld"],
     ),
     nl(
-        "file.example_crane",
-        &[],
-        &["kraan voorbeeld", "kraankast voorbeeld"],
-    ),
-    nl(
-        "file.example_crane_sim",
-        &[],
-        &["kraan simulatie voorbeeld", "kraan simulatie"],
-    ),
-    nl(
         "file.example_plc",
         &[],
         &["plc kast voorbeeld", "plc voorbeeld"],
@@ -70,6 +60,12 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "file.example_door",
         &[],
         &["deur voorbeeld", "rolpoort voorbeeld"],
+    ),
+    nl("file.example_live_demo", &[], &["demo voorbeeld"]),
+    nl(
+        "file.example_estop_machine",
+        &[],
+        &["veiligheid voorbeeld", "noodstop voorbeeld"],
     ),
     nl(
         "file.example_hoist_basic",
@@ -110,11 +106,6 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "file.example_hall",
         &[],
         &["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"],
-    ),
-    nl(
-        "file.new_crane",
-        &[],
-        &["nieuw kraan", "kraan sjabloon", "kraanproject"],
     ),
     nl(
         "file.new_pump",

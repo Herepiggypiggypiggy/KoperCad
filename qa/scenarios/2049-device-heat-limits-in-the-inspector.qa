@@ -14,11 +14,11 @@ expect "Load factor"
 expect "Max ambient"
 expect "Max surface"
 check_layout
-click 1155 543
+click 1160 392
 text 0.6
 key Enter
 wait 6
-click 1164 597
+click 1160 446
 text 70
 key Enter
 wait 6
@@ -33,7 +33,7 @@ shot estimate-set
 # More than 1 is refused with a message and nothing changes.
 scroll 1190 600 300
 wait 4
-click 1155 543
+click 1160 392
 key ctrl+a
 text 1.5
 key Enter
@@ -42,7 +42,7 @@ expect "share from 0 to 1"
 shot load-factor-too-high
 # The refusal is a message at the bottom left that fades; the layout check ran before it.
 # A temperature limit outside -60 to 300 C is refused and says why.
-click 1164 570
+click 1170 419
 key ctrl+a
 text 99999
 key Enter

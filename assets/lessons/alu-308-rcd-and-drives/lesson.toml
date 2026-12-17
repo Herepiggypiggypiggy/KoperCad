@@ -1,0 +1,220 @@
+# ALU-308 Power quality and supply: RCD type and drive leakage.
+# Base: the pump station (two 2.2 kW drives on 400 V). Source: handoff/research/advanced-power-circuits-knowledge.md section 8
+# (RCDs with drives, DOE), own words, no norm text. STANDARDS RULE (owner, 2026-12-15): the RCD type table and the 0.3 x IDn
+# rule come from standards KoperCAD does not hold, so the lesson quotes no type letters, no fraction and no mA budget.
+# GAP (lane D, earthing/RCD/IMD): KoperCAD has no RCD-type rule and no leakage figure per drive. The teaching is carried by
+# predict steps on the real drives -U1 and -U2. Needed to flip to "ready": a rule that says "three-phase six-pulse drive behind
+# an RCD that is not type B" and "summed standing leakage above 0.3 x IDn", a part key for the drive's leakage (mA) and for the
+# RCD type (AC, A, F, B, B+) with the rcd_2p/rcd_4p symbols and a finding that can be read by an `expect` (Check or Count check).
+
+format = 1
+id = "alu-308-rcd-and-drives"
+version = 1
+status = "draft"
+title = "RCDs and drives: detection and leakage"
+title_nl = "Aardlekschakelaars en aandrijvingen: detectie en lekstroom"
+summary = "Ask which RCD can see a three-phase drive's fault, see how the standing leakage of several drives adds up and eats the margin, and know why raising the setting is the wrong fix for nuisance trips."
+summary_nl = "Vraag welke aardlekschakelaar de fout van een driefasen-aandrijving ziet, zie hoe de blijvende lekstroom van meer aandrijvingen optelt en de marge opeet, en weet waarom een hogere instelling de verkeerde oplossing is bij hinderlijk uitschakelen."
+track = "machines"
+paths = [{ id = "power-quality", order = 40 }]
+order = 430
+level = "advanced"
+minutes = 22
+topics = ["rcd", "drives", "earthing", "leakage"]
+needs = ["alu-308-earthing-systems"]
+next = ["alu-308-redundant-24v-ups"]
+project = "@example:pump-station"
+page = "Pump drives"
+
+[[step]]
+id = "why"
+title = "A drive leaks on purpose"
+title_nl = "Een aandrijving lekt met opzet"
+text = """
+A frequency drive rectifies the supply and has filter capacitors to earth. So it always leaks a little current to earth, and a fault inside can put smooth direct current on the earth conductor. An RCD must be made to see both.
+"""
+text_nl = """
+Een frequentieregelaar gelijkricht de voeding en heeft filtercondensatoren naar aarde. Hij lekt dus altijd een beetje stroom naar aarde, en een fout erin kan gladde gelijkstroom op de aardleider zetten. Een aardlekschakelaar moet allebei kunnen zien.
+"""
+point = { area = { page = "2", x = 30, y = 100, w = 110, h = 60 } }
+
+[[step]]
+id = "select-u1"
+title = "Select the first drive"
+title_nl = "Selecteer de eerste aandrijving"
+text = """
+The station has two drives, **-U1** for pump 1 and **-U2** for pump 2. Start with the first one: each drive adds its own standing leakage to the RCD above it.
+"""
+text_nl = """
+Het station heeft twee aandrijvingen, **-U1** voor pomp 1 en **-U2** voor pomp 2. Begin met de eerste: elke aandrijving voegt zijn eigen lekstroom toe aan de aardlekschakelaar erboven.
+"""
+how = [
+  "Click the drive **-U1**.",
+]
+how_nl = [
+  "Klik op de aandrijving **-U1**.",
+]
+hints = [
+  "It is the drive box on the Pump drives page, the left one.",
+]
+hints_nl = [
+  "Het is het aandrijfblok op de pagina Pump drives, het linker.",
+]
+point = { at = { device = "-U1" } }
+expect = { selected = "-U1" }
+solve = [ { select = "-U1" } ]
+
+[[step]]
+id = "type"
+title = "Which RCD can see the drive's fault?"
+title_nl = "Welke aardlekschakelaar ziet de fout van de aandrijving?"
+text = """
+Drive **-U1** takes three phases through a six-pulse rectifier. A fault inside it can put smooth direct current on the earth conductor. Which RCD can still trip on it?
+"""
+text_nl = """
+Aandrijving **-U1** neemt drie fasen af via een zespulsige gelijkrichter. Een fout erin kan gladde gelijkstroom op de aardleider zetten. Welke aardlekschakelaar schakelt daar nog op uit?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Any RCD: direct current is current", "Only one whose marking and data sheet say it detects smooth direct current", "None: an RCD only sees alternating current"]
+options_nl = ["Elke aardlekschakelaar: gelijkstroom is stroom", "Alleen een met markering en gegevensblad die zeggen dat hij gladde gelijkstroom ziet", "Geen: een aardlekschakelaar ziet alleen wisselstroom"]
+answer = 1
+why = "Many RCDs are built to see alternating and pulsing residual current and are blind to smooth DC, which a three-phase rectifier can produce. The type that detects it, and what the drive maker requires, is in the RCD standard and the drive manual; KoperCAD holds no copy of that standard, so read the device marking and the manual. Single-phase drives differ again."
+why_nl = "Veel aardlekschakelaars zijn gemaakt voor wisselstroom en pulserende reststroom en zijn blind voor gladde gelijkstroom, die een driefasengelijkrichter kan maken. Het type dat die ziet, en wat de aandrijvingsfabrikant eist, staat in de aardlekschakelaarnorm en de handleiding van de aandrijving; KoperCAD heeft geen exemplaar van die norm, dus lees de markering van het apparaat en de handleiding. Eenfasige aandrijvingen verschillen weer."
+
+[[step]]
+id = "budget"
+title = "Standing leakage and the trip margin"
+title_nl = "Blijvende lekstroom en de uitschakelmarge"
+text = """
+Put a 30 mA RCD in front of the drives. Leakage that is always there is part of what the RCD measures. What does that do?
+"""
+text_nl = """
+Zet een aardlekschakelaar van 30 mA voor de aandrijvingen. Lekstroom die er altijd is, hoort bij wat de aardlekschakelaar meet. Wat doet dat?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing: the RCD only reacts to faults", "It uses up part of the margin, so the standing leakage must stay well below the rated residual current", "It makes the RCD less sensitive, which is welcome"]
+options_nl = ["Niets: de aardlekschakelaar reageert alleen op fouten", "Het gebruikt een deel van de marge op, dus de blijvende lekstroom moet ruim onder de nominale reststroom blijven", "Het maakt de aardlekschakelaar minder gevoelig, en dat is welkom"]
+answer = 1
+why = "The RCD adds up every leakage that flows through it. Drive filter capacitors leak all the time, so little room is left for a real fault and the RCD trips at the slightest extra. How far below the rating the standing leakage must stay is set by the installation rules and the maker's data; KoperCAD holds no copy of those rules, so no fraction is quoted. Low-leakage filters help."
+why_nl = "De aardlekschakelaar telt elke lekstroom op die erdoor loopt. Filtercondensatoren van aandrijvingen lekken de hele tijd, dus er blijft weinig ruimte voor een echte fout en de aardlekschakelaar schakelt uit bij het minste extra. Hoe ver onder de nominale waarde de blijvende lekstroom moet blijven bepalen de installatieregels en de gegevens van de fabrikant; KoperCAD heeft geen exemplaar van die regels, dus er staat geen fractie. Filters met weinig lekstroom helpen."
+
+[[step]]
+id = "select-u2"
+title = "Select the second drive"
+title_nl = "Selecteer de tweede aandrijving"
+text = """
+Now the other drive, **-U2**. Both drives sit behind the same supply, so their leakages add.
+"""
+text_nl = """
+Nu de andere aandrijving, **-U2**. Beide aandrijvingen hangen achter dezelfde voeding, dus hun lekstromen tellen op.
+"""
+how = [
+  "Click the drive **-U2**.",
+]
+how_nl = [
+  "Klik op de aandrijving **-U2**.",
+]
+point = { at = { device = "-U2" } }
+expect = { selected = "-U2" }
+solve = [ { select = "-U2" } ]
+
+[[step]]
+id = "two-drives"
+title = "Two drives, one RCD"
+title_nl = "Twee aandrijvingen, één aardlekschakelaar"
+text = """
+As an example, each drive leaks 5 mA. They start together behind one 30 mA RCD. What does the RCD see?
+"""
+text_nl = """
+Als voorbeeld lekt elke aandrijving 5 mA. Ze starten tegelijk achter één aardlekschakelaar van 30 mA. Wat ziet de aardlekschakelaar?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["5 mA, each drive is checked alone", "10 mA, the leakages add", "0 mA, the leakages cancel"]
+options_nl = ["5 mA, elke aandrijving wordt apart gecontroleerd", "10 mA, de lekstromen tellen op", "0 mA, de lekstromen heffen elkaar op"]
+answer = 1
+why = "5 mA + 5 mA = 10 mA. Leakages of drives that run at the same time add, so the RCD sees the sum, and the margin shrinks with every drive. Judge the sum against the RCD's rating with the installation rules: split the drives over two RCDs, use low-leakage filters, or choose a bigger rated residual current where people are not at risk. The 5 mA is an example, not a value from this example project."
+why_nl = "5 mA + 5 mA = 10 mA. Lekstromen van aandrijvingen die tegelijk draaien tellen op, dus de aardlekschakelaar ziet de som en de marge krimpt met elke aandrijving. Beoordeel de som tegen de nominale waarde met de installatieregels: verdeel de aandrijvingen over twee aardlekschakelaars, gebruik filters met weinig lekstroom, of kies een grotere nominale reststroom waar geen personen gevaar lopen. De 5 mA is een voorbeeld, geen waarde uit dit voorbeeldproject."
+
+[[step]]
+id = "order"
+title = "Which RCD sits upstream?"
+title_nl = "Welke aardlekschakelaar zit stroomopwaarts?"
+text = """
+The station also needs an ordinary RCD for sockets, one that only handles alternating and pulsing current. Which order of the two is sensible?
+"""
+text_nl = """
+Het station heeft ook een gewone aardlekschakelaar voor stopcontacten nodig, een die alleen wissel- en pulserende stroom aankan. Welke volgorde is verstandig?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The ordinary one upstream of the drive's RCD", "The drive circuit on its own protection, not behind the ordinary RCD", "Either order is fine"]
+options_nl = ["De gewone stroomopwaarts van de aardlekschakelaar van de aandrijving", "De aandrijvingsgroep op eigen beveiliging, niet achter de gewone aardlekschakelaar", "Elke volgorde is goed"]
+answer = 1
+why = "Smooth DC from the drive can saturate the core of an ordinary RCD above it, so it no longer trips on AC faults. Keep drive circuits on their own protection of the kind the drive maker names, and not behind a device that cannot see DC. The exact installation rule is in the standards, which KoperCAD does not hold: check it there."
+why_nl = "Gladde gelijkstroom van de aandrijving kan de kern van een gewone aardlekschakelaar erboven verzadigen, zodat die niet meer uitschakelt op wisselstroomfouten. Houd aandrijvingsgroepen op eigen beveiliging van het soort dat de aandrijvingsfabrikant noemt, en niet achter een apparaat dat gelijkstroom niet ziet. De precieze installatieregel staat in de normen, die KoperCAD niet heeft: controleer hem daar."
+
+[[step]]
+id = "nuisance"
+title = "The RCD trips at every start"
+title_nl = "De aardlekschakelaar slaat bij elke start af"
+text = """
+A drive circuit trips its RCD at each start, and nobody was hurt. What is the right first fix?
+"""
+text_nl = """
+Een aandrijfcircuit laat zijn aardlekschakelaar bij elke start afslaan, en niemand liep letsel op. Wat is de juiste eerste oplossing?
+"""
+how = [
+  "Pick the fix that removes the cause.",
+]
+how_nl = [
+  "Kies de oplossing die de oorzaak wegneemt.",
+]
+predict = { options = ["Raise the RCD setting until it stops", "Cut the leakage at the source: low-leakage filter, shorter motor cable, switching frequency, staggered start", "Swap the RCD for a plain breaker"], options_nl = ["De instelling van de aardlekschakelaar verhogen tot het ophoudt", "De lekstroom bij de bron verminderen: filter met weinig lekstroom, kortere motorkabel, schakelfrequentie, verspreid starten", "De aardlekschakelaar door een gewone automaat vervangen"], answer = 1, why = "Raising the setting to stop trips is a listed mistake: the RCD then protects nobody. Trips at start come from filter resonance, long shielded motor cables, several drives energised together, and contacts that close a few milliseconds apart. Fix the cause. Test with a device made for high frequencies; an ordinary mains tester misleads.", why_nl = "De instelling verhogen om het afslaan te stoppen staat op de lijst van fouten: de aardlekschakelaar beschermt dan niemand. Afslaan bij de start komt door filterresonantie, lange afgeschermde motorkabels, meerdere tegelijk ingeschakelde aandrijvingen en contacten die enkele milliseconden na elkaar sluiten. Pak de oorzaak aan. Test met een apparaat voor hoge frequenties; een gewone netspanningstester misleidt." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "where-we-stand"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can ask which RCD can see a drive's fault, see how standing leakage eats the margin, and refuse the wrong fixes. KoperCAD does not yet check RCD types or leakage on the drawing; you judge them with the maker data and the standards, and the maker's data decides.
+"""
+text_nl = """
+Je kunt vragen welke aardlekschakelaar de fout van een aandrijving ziet, zien hoe blijvende lekstroom de marge opeet en de verkeerde oplossingen afwijzen. KoperCAD controleert nog geen types aardlekschakelaar of lekstroom op de tekening; jij beoordeelt ze met de gegevens van de fabrikant en de normen, en de gegevens van de fabrikant beslissen.
+"""

@@ -7,6 +7,7 @@ title_nl = "Werkkaarten: boren, afkorten en afvinken aan de werkbank"
 summary = "Print the build order as half-page cards for a workshop that cuts wires and drills holes by hand: one card per step, a 1:1 drilling template, wire cut cards, and what is exact and what is a guess."
 summary_nl = "Print de bouwvolgorde als halve-paginakaarten voor een werkplaats die met de hand draden afkort en gaten boort: één kaart per stap, een 1:1 boorsjabloon, afkortkaarten voor draden, en wat exact is en wat een schatting."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 210 }, { id = "tin-203", order = 40 }]
 order = 95
 level = "intermediate"
 minutes = 8
@@ -16,24 +17,17 @@ next = ["build-mode"]
 project = "@example"
 
 [[step]]
-id = "why"
-title = "One card per step, ticked with a pencil"
-title_nl = "Eén kaart per stap, afgevinkt met een potlood"
+id = "open-3d"
+title = "Cards from the build order"
+title_nl = "Kaarten uit de bouwvolgorde"
 text = """
-The workshop cuts wires and drills holes **by hand**. The work cards turn the build order into paper for that: one half page per step, on an ordinary office printer.
-Every card says what to do, with which tools, and has tick boxes such as Cut, Holes drilled, Fitted and Checked by (they differ per card) and a 100 mm ruler.
+The workshop cuts wires and drills holes **by hand**. The work cards turn the build order into paper: one half page per step, with tick boxes and a 100 mm ruler.
+The cards follow the build order, which is drawn on the 3D cabinet.
 """
 text_nl = """
-De werkplaats kort draden af en boort gaten **met de hand**. De werkkaarten maken van de bouwvolgorde papier daarvoor: een halve pagina per stap, op een gewone kantoorprinter.
-Elke kaart zegt wat te doen, met welk gereedschap, en heeft vakjes om af te vinken zoals Cut, Holes drilled, Fitted en Checked by (ze verschillen per kaart) en een liniaal van 100 mm.
+De werkplaats kort draden af en boort gaten **met de hand**. De werkkaarten maken van de bouwvolgorde papier: een halve pagina per stap, met vakjes en een liniaal van 100 mm.
+De kaarten volgen de bouwvolgorde, die op de 3D-kast wordt getekend.
 """
-
-[[step]]
-id = "open-3d"
-title = "Open the 3D view"
-title_nl = "Open de 3D-weergave"
-text = "The cards follow the build order, which is drawn on the 3D cabinet."
-text_nl = "De kaarten volgen de bouwvolgorde, die op de 3D-kast wordt getekend."
 how = [
   "Press {key:view.3d}, or choose the {ui:switcher.view3d}.",
 ]
@@ -200,3 +194,16 @@ how_nl = [
 point = { ui = "build_order.show_all" }
 expect = { clicked = "build_order.show_all" }
 solve = [ { ui_click = "build_order.show_all" } ]
+
+[[step]]
+id = "done"
+title = "Cards for the bench"
+title_nl = "Kaarten voor de werkbank"
+text = """
+You printed one card alone and the whole pack, read the rail, device and wire cards, and know which numbers are measured on the plate and which come from the layout.
+Next you can build the cabinet in Build mode with the same steps, or print the drill plan for the plate.
+"""
+text_nl = """
+Je printte één kaart en het hele pakket, las de rail-, component- en draadkaarten en weet welke getallen aan de plaat gemeten zijn en welke uit de indeling komen.
+Hierna bouw je de kast in Build mode met dezelfde stappen, of print je het boorplan voor de plaat.
+"""

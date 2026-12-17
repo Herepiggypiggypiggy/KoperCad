@@ -4,7 +4,7 @@ Status: design (draft). Owner: crane-kit thread. Related: [addons.md](addons.md)
 
 ## Decision
 
-Tadjiro (2026-12-10): the hoist and crane simulation becomes an optional add-on, a complete **crane kit** with its own examples and configurators. Add-ons are never bundled with the installer; they install on demand from the catalogue.
+The owner (2026-12-10): the hoist and crane simulation becomes an optional add-on, a complete **crane kit** with its own examples and configurators. Add-ons are never bundled with the installer; they install on demand from the catalogue.
 
 ## The split
 
@@ -66,7 +66,7 @@ A kit that is not installed leaves no trace in the UI. A project made with the k
 
 ---
 
-# Plan (2026-12-10, per Tadjiro: one kit needs many threads)
+# Plan (2026-12-10, per the owner: one kit needs many threads)
 
 Plan only for the kit content; the host-kinds work in core continues (every kit needs it). Same shape as the other kit plans in `handoff/kits/`.
 
@@ -97,8 +97,8 @@ Engines, checks, simulation, safety and standards stay in core. Crane examples, 
 - **Reports**: crane data sheet, duty class and sizing report, test and inspection checklist (ISO 9927 style), mechanism class table. Dutch/English via core language packs.
 
 ## 5. Configurators (declarative wizards calling core generators)
-A. **Crane configurator** (Simulate > Crane kit > Configure): type, capacity, class, hoisting (height, speed, falls, rope), trolley and bridge (span, runway, speeds, drives), control (radio/pendant), supply, options (anti-collision, load display, second hoist). Sizes motors, brakes, drives, protection, cables and cabinet with core engines, then generates schematic, cabinet, 3D scene, wired live simulation, report and the matching safety function set.
-B. **Duty class and motor check**: load spectrum, starts per hour, FEM / ISO 4301 group and mechanism class; motor and brake thermal check against `novo-drive`.
+A. **Crane configurator** (first slice built: kit card "Overhead crane (configurator)" under File > Templates and examples and Ctrl+K, generator `generate.crane_configured`, engine `novo_drive::sizing::crane_config`; the rest below follows) (Simulate > Crane kit > Configure): type, capacity, class, hoisting (height, speed, falls, rope), trolley and bridge (span, runway, speeds, drives), control (radio/pendant), supply, options (anti-collision, load display, second hoist). Sizes motors, brakes, drives, protection, cables and cabinet with core engines, then generates schematic, cabinet, 3D scene, wired live simulation, report and the matching safety function set.
+B. **Duty class and motor check** (built: kit template "Crane check: Duty class and motor check", generator `generate.crane_duty_check`, engine `novo_drive::sizing::duty_check`; reads the answers the configurator keeps as `crane.config.*`): load spectrum, starts per hour, FEM / ISO 4301 group and mechanism class; motor and brake thermal check against `novo-drive`.
 C. **Retrofit helper**: read an existing crane's data (motor plates, drives) and propose the controls upgrade.
 D. **Runway and 3D scene editor**: bridge, runway, hook and approach distances (for clearance and end-limit tuning).
 Needs host wizard fields: number with unit and range, choice, table (repeating rows), and conditional visibility. The wizard asks only generators the program exposes (`generate.crane_project`, `size.hoist`, `size.travel`).
@@ -115,5 +115,5 @@ Order: K1..K5 any order, then K6, K7, K8, then K9, K10 after the others in wave 
 
 ## 8. Decisions and open questions
 - Decided (coordinator, 2026-12-10): the 3D hoist view becomes a general machine view in core (new thread in wave 0, K20); the kit supplies scenes through the `simulation` kind.
-- Class tables (FEM / ISO 4301, mechanism class) are editable tables tagged `unverified` until Tadjiro supplies licensed copies of EN 13001, EN 15011 and ISO 4301. Only formulas in our own words go into the repo, never norm text.
+- Class tables (FEM / ISO 4301, mechanism class) are editable tables tagged `unverified` until the owner supplies licensed copies of EN 13001, EN 15011 and ISO 4301. Only formulas in our own words go into the repo, never norm text.
 - Which crane makers and part families first (Siemens/Pilz rows exist; drives and radios still generic).

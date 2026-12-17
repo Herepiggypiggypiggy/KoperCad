@@ -112,15 +112,17 @@ pub(super) enum Leaving {
     /// Recover a damaged file, already chosen.
     RecoverPath(PathBuf),
     OpenPath(PathBuf),
+    /// The example model of the running lesson (the card's Open finished version).
+    Finished,
     Example,
     EmcExample,
     MccExample,
-    CraneExample,
-    CraneSimExample,
     PlcExample,
     PumpExample,
     DoorExample,
     HoistBasicExample,
+    LiveDemoExample,
+    EstopMachineExample,
     ConveyorExample,
     FillingExample,
     SiteExample,
@@ -130,7 +132,6 @@ pub(super) enum Leaving {
     HallExample,
     /// An example an add-on carries: add-on id, example id.
     AddonExample(String, String),
-    CraneTemplate,
     PumpTemplate,
     MccTemplate,
     /// A template an add-on brings, by its full id (`addon.<id>.template.<id>`).

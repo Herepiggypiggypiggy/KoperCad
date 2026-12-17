@@ -254,16 +254,6 @@ pub const TABLE: &[Presentation] = &[
         "Open motor centre example",
     ),
     row(
-        "file.example_crane",
-        d(&drawn::BRIDGE),
-        "Open crane cabinet example",
-    ),
-    row(
-        "file.example_crane_sim",
-        d(&drawn::BRIDGE),
-        "Open crane sim example",
-    ),
-    row(
         "file.example_plc",
         d(&drawn::PLC),
         "Open PLC cabinet example",
@@ -273,6 +263,16 @@ pub const TABLE: &[Presentation] = &[
         "file.example_door",
         d(&drawn::MOTOR),
         "Open roller door example",
+    ),
+    row(
+        "file.example_live_demo",
+        d(&drawn::MOTOR),
+        "Open demo starter example",
+    ),
+    row(
+        "file.example_estop_machine",
+        d(&drawn::MOTOR),
+        "Open safety machine example",
     ),
     row(
         "file.example_hoist_basic",
@@ -314,7 +314,6 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::MOTOR),
         "Open hall MCC example",
     ),
-    row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(
         "file.new_mcc",
@@ -1190,6 +1189,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::COLUMNS),
         "Lineup front as DXF",
     ),
+    row(
+        "export.lineup_pdf",
+        p(icons::COLUMNS),
+        "Lineup front as PDF",
+    ),
     row("view.bench", d(&drawn::BENCH), "Bench output"),
     row("view.build", p(icons::HAMMER), "Build mode"),
     row("report.designer", p(icons::PEN_NIB), "Report designer"),
@@ -1325,6 +1329,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::GAME_CONTROLLER),
         "Controller panel",
     ),
+    row("sim.protection", d(&drawn::BREAKER), "Protective devices"),
     row(
         "sim.defects",
         p(icons::WARNING),

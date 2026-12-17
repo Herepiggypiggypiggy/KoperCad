@@ -10,8 +10,8 @@ use novo_storage::ProjectFile;
 use crate::cli::{Example, ExampleOptions};
 use crate::{Failure, exit};
 
-fn find(id: &str) -> Result<ExampleSpec, Failure> {
-    let all = novo_examples::registry();
+fn find(id: &str, repo: &std::path::Path) -> Result<ExampleSpec, Failure> {
+    let all = novo_examples::all_examples(repo);
     all.iter().find(|s| s.id == id).cloned().ok_or_else(|| {
         let ids: Vec<_> = all.iter().map(|s| s.id).collect();
         Failure::new(
@@ -35,7 +35,7 @@ fn write_error(e: std::io::Error) -> Failure {
 pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure> {
     match command {
         Example::List => {
-            for s in novo_examples::registry() {
+            for s in novo_examples::all_examples(std::path::Path::new(".")) {
                 let kind = match s.kind {
                     gates::Kind::Example => "example ",
                     gates::Kind::Template => "template",
@@ -51,7 +51,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             build_spec_folder(std::path::Path::new(&id), &output, out)
         }
         Example::Build { id, output } => {
-            let spec = find(&id)?;
+            let spec = find(&id, std::path::Path::new("."))?;
             let mut doc = Document::new(Project::new(""));
             (spec.build)(&mut doc)
                 .map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
@@ -67,7 +67,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             Ok(exit::OK)
         }
         Example::Verify { id, opts } => {
-            let report = gates::run(&find(&id)?, &roots(&opts));
+            let report = gates::run(&find(&id, &opts.repo)?, &roots(&opts));
             let text = if opts.json {
                 scorecard_json(std::slice::from_ref(&report))
             } else {
@@ -81,7 +81,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             })
         }
         Example::Inventory { id, opts } => {
-            let report = gates::run(&find(&id)?, &roots(&opts));
+            let report = gates::run(&find(&id, &opts.repo)?, &roots(&opts));
             if opts.json {
                 writeln!(out, "{}", scorecard_json(std::slice::from_ref(&report)))
                     .map_err(write_error)?;
@@ -101,7 +101,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             Ok(exit::OK)
         }
         Example::UpdateGolden { id, opts } => {
-            let spec = find(&id)?;
+            let spec = find(&id, &opts.repo)?;
             let mut doc = Document::new(Project::new(""));
             (spec.build)(&mut doc)
                 .map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
@@ -124,7 +124,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             reveal,
         } => defects(&id, output, grade, reveal, out),
         Example::Scenario { id, number } => {
-            let spec = find(&id)?;
+            let spec = find(&id, std::path::Path::new("."))?;
             let label = spec.palette.ok_or_else(|| {
                 Failure::new(
                     exit::USAGE,
@@ -139,7 +139,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             Ok(exit::OK)
         }
         Example::Baseline { opts, update } => {
-            let reports: Vec<ExampleReport> = novo_examples::registry()
+            let reports: Vec<ExampleReport> = novo_examples::all_examples(&opts.repo)
                 .iter()
                 .map(|s| gates::run(s, &roots(&opts)))
                 .collect();
@@ -167,7 +167,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             }
         }
         Example::Scorecard { opts, output } => {
-            let reports: Vec<ExampleReport> = novo_examples::registry()
+            let reports: Vec<ExampleReport> = novo_examples::all_examples(&opts.repo)
                 .iter()
                 .map(|s| gates::run(s, &roots(&opts)))
                 .collect();
@@ -225,7 +225,7 @@ fn new_spec(id: &str, dir: &std::path::Path, out: &mut dyn Write) -> Result<i32,
 
 /// `example export <id>`: writes the built example as spec files (never over an existing folder).
 fn export_spec(id: &str, dir: &std::path::Path, out: &mut dyn Write) -> Result<i32, Failure> {
-    let spec = find(id)?;
+    let spec = find(id, std::path::Path::new("."))?;
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
     let target = dir.join(id);
@@ -399,7 +399,7 @@ fn defects(
             format!("{} already exists; it was not replaced", output.display()),
         ));
     }
-    let spec = find(id)?;
+    let spec = find(id, std::path::Path::new("."))?;
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
     d::plant(&mut doc, &list).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;

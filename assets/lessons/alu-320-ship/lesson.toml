@@ -1,0 +1,125 @@
+# ALU-320 lesson 5: what ships. Check list, the routine record per unit (lesson alu-312-records), the handover
+# package and its contents page. The handover command asks before it writes when problems are open.
+format = 1
+id = "alu-320-ship"
+version = 1
+status = "ready"
+title = "Ship with the right papers"
+title_nl = "Verzend met de juiste papieren"
+summary = "Check what is still open before the panel leaves, write the handover package, and read its contents page to see what was left out and why."
+summary_nl = "Controleer wat er nog openstaat voordat de kast vertrekt, schrijf het opleverpakket en lees de inhoudspagina om te zien wat is weggelaten en waarom."
+track = "cabinet"
+paths = [{ id = "alu-320", order = 50 }]
+order = 324
+level = "advanced"
+minutes = 21
+topics = ["handover", "shipping", "records", "alu-320"]
+needs = ["alu-320-labels"]
+next = []
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "What leaves with the panel"
+title_nl = "Wat met de kast meegaat"
+text = """
+The panel leaves with its drawings as built, its test and routine records, the labels on the wires and a folder for the customer. A package that looks finished when it is not is worse than a short one.
+"""
+text_nl = """
+De kast vertrekt met zijn tekeningen as built, zijn test- en routinerecords, de labels op de draden en een map voor de klant. Een pakket dat af lijkt terwijl het dat niet is, is erger dan een kort pakket.
+"""
+point = { ui = "cmd.export.handover" }
+
+[[step]]
+id = "problems"
+title = "Open the problem list"
+title_nl = "Open de probleemlijst"
+text = """
+Look at what is still open before you ship: errors and warnings of the design checks, each with a Show link that jumps to it.
+"""
+text_nl = """
+Kijk wat er nog openstaat voordat je verzendt: fouten en waarschuwingen van de ontwerpcontroles, elk met een link Show die erheen springt.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.problems}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.problems}."]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "ask"
+title = "What the handover does with open problems"
+title_nl = "Wat de oplevering met open problemen doet"
+text = """
+You start the handover while errors are open.
+"""
+text_nl = """
+Je start de oplevering terwijl er fouten open staan.
+"""
+how = ["Pick what the command does."]
+how_nl = ["Kies wat het commando doet."]
+point = { ui = "cmd.export.handover" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Writes the folder and says nothing", "Asks first, and if you go on lists the open problems on the contents page and in the drawing set", "Refuses until every problem is closed"]
+options_nl = ["Schrijft de map en zegt niets", "Vraagt eerst, en als je doorgaat zet het de open problemen op de inhoudspagina en in de tekeningenset", "Weigert tot elk probleem gesloten is"]
+answer = 1
+why = "It asks, because a folder the customer reads as finished must not hide open problems. Fix closes the question and opens the list; Write anyway writes the package and shows the problems to the customer. An honest package beats a clean-looking one."
+why_nl = "Het vraagt, omdat een map die de klant als af leest geen open problemen mag verbergen. Fix sluit de vraag en opent de lijst; Write anyway schrijft het pakket en toont de problemen aan de klant. Een eerlijk pakket gaat boven een schoon ogend pakket."
+
+[[step]]
+id = "routine"
+title = "The record per unit"
+title_nl = "Het record per eenheid"
+text = """
+The routine verification record of each unit belongs in the package: Check, Assembly (IEC 61439), the Routine tab, the unit's serial. It only lands in the folder as a file when assembly data has been entered.
+"""
+text_nl = """
+Het routineverificatierecord van elke eenheid hoort in het pakket: Check, Assembly (IEC 61439), tabblad Routine, het serienummer van de eenheid. Het komt alleen als bestand in de map als assemblagegegevens zijn ingevuld.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.assembly}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.assembly}."]
+point = { ui = "cmd.check.assembly" }
+expect = { command = "check.assembly" }
+solve = [ { command = "check.assembly" } ]
+
+[[step]]
+id = "start"
+title = "Start the handover"
+title_nl = "Start de oplevering"
+text = """
+The command writes a folder next to the project, named after it with the date. Every file reuses an export you already know, and a file with nothing to say is left out.
+"""
+text_nl = """
+Het commando schrijft een map naast het project, genoemd naar het project met de datum. Elk bestand hergebruikt een export die je al kent, en een bestand zonder inhoud wordt weggelaten.
+"""
+how = ["Open {ui:menu.Reports} and choose {ui:cmd.export.handover}."]
+how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.export.handover}."]
+point = { ui = "cmd.export.handover" }
+expect = { command = "export.handover" }
+manual = "writes a folder next to the project, or asks first; the replay would write into the user's folder"
+
+[[step]]
+id = "contents"
+title = "Read the contents page first"
+title_nl = "Lees eerst de inhoudspagina"
+text = """
+The contents page is written last, so it describes what really happened: each file and what it is, what is exact and what is estimated, and every file left out with its reason, for example commissioning has not started or no assembly data entered.
+"""
+text_nl = """
+De inhoudspagina wordt als laatste geschreven en beschrijft dus wat echt gebeurde: elk bestand en wat het is, wat exact is en wat geschat, en elk weggelaten bestand met zijn reden, bijvoorbeeld inbedrijfstelling niet gestart of geen assemblagegegevens ingevuld.
+"""
+point = { ui = "cmd.export.handover" }
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can check what is open before shipping, say what the handover does when problems remain, keep the routine record per unit, write the package and read its contents page for everything that was left out and why.
+"""
+text_nl = """
+Je kunt controleren wat er openstaat vóór verzending, zeggen wat de oplevering doet als er problemen blijven, het routinerecord per eenheid bewaren, het pakket schrijven en de inhoudspagina lezen voor alles wat is weggelaten en waarom.
+"""

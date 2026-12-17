@@ -17,6 +17,7 @@ title_nl = "De montageplaat indelen"
 summary = "Drag devices onto the plate, turn one, read a too-close warning, undo it and let Place all fill the plate by the rules."
 summary_nl = "Sleep componenten op de plaat, draai er een, lees een waarschuwing te dicht bij elkaar, maak die ongedaan en laat Place all de plaat volgens de regels vullen."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 10 }, { id = "tin-202", order = 10 }]
 order = 10
 level = "beginner"
 minutes = 8
@@ -28,8 +29,8 @@ finished = "finished.json"
 
 [[step]]
 id = "open-cabinet"
-how = ["Press {key:view.cabinet}.", "Check that the window now shows the plate of +CAB."]
-how_nl = ["Druk op {key:view.cabinet}.", "Controleer dat het venster nu de plaat van +CAB toont."]
+how = ["Press {key:view.cabinet}.", "The window shows the plate of +CAB."]
+how_nl = ["Druk op {key:view.cabinet}.", "Het venster toont nu de plaat van +CAB."]
 title = "Open the cabinet"
 title_nl = "Open de kast"
 text = """

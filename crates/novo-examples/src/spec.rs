@@ -794,6 +794,30 @@ pub mod embedded {
         .expect("the embedded roller door spec parses (checked by a test)")
     }
 
+    /// The live demo example: a clean one-sheet motor starter for the live view.
+    pub fn motor_starter_live() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/motor-starter-live/example.toml"),
+            devices: include_str!("../../../examples/motor-starter-live/devices.toml"),
+            drawing: include_str!("../../../examples/motor-starter-live/drawing.toml"),
+            wiring: include_str!("../../../examples/motor-starter-live/wiring.toml"),
+            cabinet: include_str!("../../../examples/motor-starter-live/cabinet.toml"),
+        })
+        .expect("the embedded live demo spec parses (checked by a test)")
+    }
+
+    /// The safety machine example: a two-channel emergency stop on a safety relay.
+    pub fn estop_machine() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/estop-machine/example.toml"),
+            devices: include_str!("../../../examples/estop-machine/devices.toml"),
+            drawing: include_str!("../../../examples/estop-machine/drawing.toml"),
+            wiring: include_str!("../../../examples/estop-machine/wiring.toml"),
+            cabinet: include_str!("../../../examples/estop-machine/cabinet.toml"),
+        })
+        .expect("the embedded safety machine spec parses (checked by a test)")
+    }
+
     /// The basic hoist example.
     pub fn hoist_basic() -> Spec {
         Spec::parse(&SpecSources {
@@ -840,30 +864,6 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/process-site/cabinet.toml"),
         })
         .expect("the embedded process site spec parses (checked by a test)")
-    }
-
-    /// The overhead crane cabinet example.
-    pub fn crane_cabinet() -> Spec {
-        Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/crane-cabinet/example.toml"),
-            devices: include_str!("../../../examples/crane-cabinet/devices.toml"),
-            drawing: include_str!("../../../examples/crane-cabinet/drawing.toml"),
-            wiring: include_str!("../../../examples/crane-cabinet/wiring.toml"),
-            cabinet: include_str!("../../../examples/crane-cabinet/cabinet.toml"),
-        })
-        .expect("the embedded overhead crane cabinet spec parses (checked by a test)")
-    }
-
-    /// The crane simulation example.
-    pub fn crane_simulation() -> Spec {
-        Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/crane-simulation/example.toml"),
-            devices: include_str!("../../../examples/crane-simulation/devices.toml"),
-            drawing: include_str!("../../../examples/crane-simulation/drawing.toml"),
-            wiring: include_str!("../../../examples/crane-simulation/wiring.toml"),
-            cabinet: include_str!("../../../examples/crane-simulation/cabinet.toml"),
-        })
-        .expect("the embedded crane simulation spec parses (checked by a test)")
     }
 
     /// The conveyor line example.

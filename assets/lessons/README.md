@@ -8,8 +8,13 @@ This page is the short version for someone adding a lesson.
 assets/lessons/
   tracks.toml        the tracks, in Learn-window order (framework owns)
   glossary.toml      words for {tip:term}; add a [term.<id>] table, never edit another thread's
+  paths/<id>.toml    a learning path: title and summary (its lessons name it, see below)
+  programmes/<id>.toml, programmes/<id>/<code>.toml   a programme and its courses
   <lesson-id>/
-    lesson.toml      the steps
+    lesson.toml      the steps, and `paths = [{ id, order }]`, `programme = ".."` (capstone, self-check)
+    claims.toml      tests that back the numbers and app strings the lesson quotes
+    baseline.txt     the scorecard ratchet row (written by `lesson baseline --update`)
+    quality-allow.txt  findings an older lesson may keep (never for a new lesson)
     project.json     the sample project the lesson opens (or project = "@example" / "@blank")
     finished.json    optional: the same drawing at the end ("Open finished version")
 ```
@@ -66,15 +71,16 @@ this folder, so a lesson you are editing replaces the built-in one of the same i
 
 A lesson that quotes a number with a unit ("600 mm", "34.5 W") or a "quoted app string" (a toast,
 a legend, a message) says something about the engines, and the engines can change. The scorecard
-column `claims` is `missing` until `claims.toml` lists a test that checks the quote:
+column `claims` is `missing` until the lesson's own `claims.toml` lists a test that checks the quote:
 
 ```toml
-[claims]
-my-lesson = ["crates/novo-app/src/app/lesson/claims_tests.rs::my_lesson_quotes_the_losses"]
+# assets/lessons/my-lesson/claims.toml
+tests = ["crates/novo-app/src/app/lesson/claims_my_lesson_tests.rs::my_lesson_quotes_the_losses"]
 ```
 
-Write the test next to the others in `crates/novo-app/src/app/lesson/claims*_tests.rs` (or any test that
-really asserts the quoted value), name it in `claims.toml` as `<path from the repo root>::<test>`, then
+Write the test in a new file `crates/novo-app/src/app/lesson/claims_<name>_tests.rs` (build.rs makes every
+`*_tests.rs` there a module; or use any test that really asserts the quoted value), name it in the lesson's
+`claims.toml` as `<path from the repo root>::<test>`, then
 run `kopercad-cli lesson baseline --update`. `cargo test -p novo-learn` fails when an entry names a
 lesson or test that does not exist. Bold names of buttons are not claims; the lint checks those anchors.
 
@@ -95,6 +101,33 @@ exits with 1 when something is gone. The same sentence is appended to a failing 
 Names after the first step that may create devices or pages (a `place`, `feed_row`, `tee`, `cable`, or a
 command outside `view.`/`tool.`/`nav.`/`select.`) are not checked, because the lesson may be drawing them.
 A test in `novo-cli` fails when a shipped lesson drifts. Fix the lesson, never the check.
+
+## Entering calculation inputs
+
+A circuit is only judged by Check > Calculations when its inputs are stated: rated current on the
+device, run length and cross-section on the wire behind it, and a design current. A lesson sets them
+like this, so "Do it for me", the replay and the walk all do what the Inspector and the Wire panel do:
+
+```toml
+solve = [
+  { set_property = { device = "-F1", name = "rated_current_a", value = 16 } },
+  { set_wire = { at = "-F1:2", length = 30, section = 2.5, load = 13.5 } },
+]
+expect = { all = [
+  { field = { device = "-F1", name = "rated_current_a", equals = 16 } },
+  { wire_field = { at = "-F1:2", name = "length", equals = 30 } },
+] }
+```
+
+- `set_property` takes the calculation inputs the Inspector accepts (a number, or `B`, `C`, `D` for
+  `trip_curve`); a value the Inspector refuses fails the step with its reason.
+- `set_wire` changes every wire that ends at the pin: `length` (m), `section` (mm²), `load` (A),
+  `method`, `insulation`, `grouped`; give at least one.
+- `wire_field` holds when at least one wire ends at the pin and all of them have the value
+  (`equals`, compared as numbers when both are numbers) or, with `is_set`, are set or not.
+  Fields: `length`, `section`, `load`, `method`, `insulation`, `grouped`. `field` reads a device property.
+- Real input has no anchor for these fields, so a walk lists the step as done by "Do it for me"
+  and says so; the step text still tells the learner which field to use.
 
 ## Fault-finding lessons
 

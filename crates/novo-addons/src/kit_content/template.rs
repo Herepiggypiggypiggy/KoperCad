@@ -42,6 +42,10 @@ pub struct Template {
     pub description: String,
     #[serde(default)]
     pub keywords: Vec<String>,
+    /// What the Ctrl K row says before the name, at most 24 characters; empty means
+    /// "New from template". A template that makes no project (a check) says what it does.
+    #[serde(default)]
+    pub verb: String,
     /// The id of a wizard of the same add-on to open.
     pub wizard: Option<String>,
     /// Or a generator to run with `params`.
@@ -88,6 +92,9 @@ impl Template {
         }
         if !short(&self.name, 40) {
             return Err("the name is empty or longer than 40 characters".into());
+        }
+        if self.verb.len() > 24 || self.verb.chars().any(char::is_control) {
+            return Err("the verb is at most 24 characters".to_owned());
         }
         if !short(&self.description, 160) {
             return Err("the description is empty or longer than 160 characters".into());
@@ -145,6 +152,21 @@ mod tests {
     const WIZ: &str =
         "format = 1\n[template]\nid = \"a\"\nname = \"A\"\ndescription = \"d\"\nwizard = \"w\"\n";
     const DIRECT: &str = "format = 1\n[template]\nid = \"a\"\nname = \"A\"\ndescription = \"d\"\ngenerator = \"generate.crane_project\"\nparams = { hoist_units = 3 }\n";
+
+    #[test]
+    fn a_verb_is_optional_and_short() {
+        assert_eq!(Template::parse(WIZ, GENERATORS).unwrap().verb, "");
+        let with = WIZ.replace("wizard = ", "verb = \"Crane check\"\nwizard = ");
+        assert_eq!(
+            Template::parse(&with, GENERATORS).unwrap().verb,
+            "Crane check"
+        );
+        let long = WIZ.replace(
+            "wizard = ",
+            "verb = \"a verb that is much too long to fit\"\nwizard = ",
+        );
+        assert!(Template::parse(&long, GENERATORS).is_err());
+    }
 
     #[test]
     fn both_shapes_read() {

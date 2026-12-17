@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "kop-407"
+order = 190
+title = "KOP-407 Standards judgement"
+title_nl = "KOP-407 Normen beoordelen"
+summary = "Read a requirement for its purpose, decide when a deviation is justified, put a compensating measure against it and write the rationale down."
+summary_nl = "Lees een eis op zijn doel, bepaal wanneer een afwijking terecht is, zet er een compenserende maatregel tegenover en leg de onderbouwing vast."

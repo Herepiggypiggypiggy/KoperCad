@@ -267,7 +267,7 @@ fn csv_quotes_and_localises() {
     assert!(csv.starts_with("Wire no.;From;To;"));
     assert!(csv.contains(";1,5;=A1-W1 BK;"));
     let toc = to_csv(&report(&doc, "toc"), &semicolon);
-    assert!(toc.contains("1;\"Main; power\";;;Schematic;;\r\n"));
+    assert!(toc.contains("1;\"Main; power\";;;Schematic;Circuit diagram;;\r\n"));
 }
 
 #[test]

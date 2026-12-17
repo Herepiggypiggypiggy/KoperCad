@@ -38,10 +38,10 @@ wait 6
 key Escape
 wait 6
 shot 01-before
-expect_scene "junction at 68.0, 88.0 mm"
+expect_scene "junction at 68.0, 96.0 mm"
 drag 401 275 401 291
 wait 10
 shot 02-after
-expect_scene "junction at 68.0, 96.0 mm"
-expect_scene_not "junction at 68.0, 88.0 mm"
+expect_scene "junction at 68.0, 104.0 mm"
+expect_scene_not "junction at 68.0, 96.0 mm"
 check_layout

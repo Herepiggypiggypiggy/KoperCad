@@ -155,6 +155,54 @@ impl NovoApp {
         )
     }
 
+    /// Writes the front elevation of a multi-section cabinet as one A3 PDF sheet next to the
+    /// project, at a standard scale.
+    pub(in crate::app) fn export_lineup_pdf(&mut self) -> Option<PathBuf> {
+        let (dir, stem) = self.export_base()?;
+        let project = self.backend.document()?.project();
+        let Some(sections) = novo_interop::elevation::sections(project) else {
+            self.message(
+                Level::Info,
+                "A lineup needs two or more cabinet sections with a mounting plate",
+            );
+            return None;
+        };
+        let sections: Vec<_> = sections
+            .into_iter()
+            .map(|s| novo_pdf::lineup::LineupSection {
+                tag: s.tag,
+                width: s.width,
+                height: s.height,
+                from_plate: s.from_plate,
+                has_door: s.has_door,
+                door_devices: s
+                    .door_devices
+                    .into_iter()
+                    .map(|d| novo_pdf::lineup::LineupDoorDevice {
+                        label: d.label,
+                        x: d.x,
+                        y: d.y,
+                        w: d.w,
+                        h: d.h,
+                    })
+                    .collect(),
+            })
+            .collect();
+        let bytes = novo_pdf::lineup::export_lineup_pdf(&sections, &stem);
+        let path = ours_or_free(
+            &dir,
+            &format!("{stem} lineup front"),
+            "pdf",
+            &self.wb.exports.sheets,
+        );
+        self.write_production(
+            &path,
+            &bytes,
+            "lineup front view",
+            (job::LINEUP_PDF, JobRetry::LineupPdf),
+        )
+    }
+
     /// The wiring plan of the panel the Cabinet shows (Ctrl+K).
     pub(in crate::app) fn export_wiring_dxf_of_panel(&mut self) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {

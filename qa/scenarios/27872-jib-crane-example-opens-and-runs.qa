@@ -1,0 +1,31 @@
+@title Jib crane example: the crane kit brings it, Ctrl+K opens it
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K14b (docs/design/crane-kit.md): the jib crane (hoist and slewing) is an example of the crane kit.
+# Without the kit Ctrl+K has no row for it; with the kit (qa/fixtures/addons/crane-kit-0.1.0.kcaddon)
+# the row opens the project. Fails on main: the kit fixture there has no jib crane.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: jib crane
+wait 8
+shot without-kit
+expect_not "jib crane, hoist"
+check_layout
+key Escape
+wait 4
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: jib crane
+wait 8
+shot with-kit
+expect "Jib crane, hoist and slewing (example)"
+check_layout
+key Enter
+wait 60
+expect "Supply, main contactor and 48 V"
+shot opened
+check_layout

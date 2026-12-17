@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "crane-configurator"
+name = "Overhead crane (configurator)"
+description = "Answer a few questions; the crane project is drawn and its rope, motors, brake and wheel loads are sized (estimate)."
+wizard = "configure-crane"
+keywords = ["crane", "hoist", "bridge", "trolley", "sizing", "configurator"]

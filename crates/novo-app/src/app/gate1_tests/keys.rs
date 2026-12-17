@@ -250,6 +250,63 @@ fn a_held_place_key_opens_the_wheel_and_keys_pick_from_it() {
 }
 
 #[test]
+fn the_wheel_and_the_place_menu_are_never_open_together() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let place = egui::Key::I;
+    frame_at(
+        &mut d,
+        10.0,
+        vec![egui::Event::PointerMoved(egui::pos2(800.0, 450.0))],
+    );
+    // Hold the place key until the wheel is up.
+    frame_at(&mut d, 10.1, vec![key_event(place, true)]);
+    frame_at(&mut d, 10.4, vec![]);
+    assert!(d.app.wb.pointer.wheel.is_some(), "the wheel is up");
+    // Windows delivers a held key's repeats as fresh presses, and the key may
+    // drop out for a frame: none of that opens the place menu.
+    frame_at(&mut d, 10.5, vec![key_event(place, false)]);
+    frame_at(&mut d, 10.6, vec![key_event(place, true)]);
+    frame_at(&mut d, 10.7, vec![key_event(place, false)]);
+    frame_at(&mut d, 10.8, vec![key_event(place, true)]);
+    frame_at(&mut d, 11.2, vec![key_event(place, false)]);
+    assert!(
+        !d.app.wb.field.is_place_open() || d.app.wb.pointer.wheel.is_none(),
+        "never both"
+    );
+    // Reopen the wheel, then ask for the menu every other way.
+    d.app.wb.pointer.wheel = None;
+    d.app.run_command(&ctx, "tool.place_wheel", None);
+    frame_at(&mut d, 20.0, vec![]);
+    assert!(d.app.wb.pointer.wheel.is_some());
+    d.app.run_command(&ctx, "tool.place", None);
+    d.app.rail_click(&ctx, "tool.place");
+    assert!(
+        !d.app.wb.field.is_place_open(),
+        "commands wait for the wheel"
+    );
+    d.app
+        .wb
+        .field
+        .open(novo_workflow::palette::Mode::Place, None);
+    frame_at(&mut d, 20.1, vec![]);
+    assert!(
+        d.app.wb.pointer.wheel.is_some() && !d.app.wb.field.is_place_open(),
+        "an open menu is closed while the wheel is up"
+    );
+    // Opening the wheel from a tap-opened menu closes the menu.
+    d.app.wb.pointer.wheel = None;
+    d.app.run_command(&ctx, "tool.place", None);
+    assert!(d.app.wb.field.is_place_open());
+    d.app.run_command(&ctx, "tool.place_wheel", None);
+    frame_at(&mut d, 21.0, vec![]);
+    assert!(d.app.wb.pointer.wheel.is_some() && !d.app.wb.field.is_place_open());
+}
+
+#[test]
 fn a_refusal_in_the_dock_and_the_place_key_come_from_the_keymap() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -381,7 +438,7 @@ fn q_tap_opens_only_the_search_and_q_hold_only_the_wheel_under_odd_repeats() {
 }
 
 #[test]
-fn a_q_tap_while_the_wheel_is_still_up_replaces_it_with_the_search() {
+fn a_q_tap_while_the_wheel_is_still_up_does_not_open_the_search() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -404,8 +461,11 @@ fn a_q_tap_while_the_wheel_is_still_up_replaces_it_with_the_search() {
     frame_at(&mut d, 12.0, vec![key_event(q, true)]);
     frame_at(&mut d, 12.05, vec![key_event(q, false)]);
     frame_at(&mut d, 12.1, vec![]);
-    assert!(d.app.wb.field.is_open(), "a tap opens the search");
-    assert!(d.app.wb.pointer.wheel.is_none(), "and the wheel is gone");
+    assert!(!d.app.wb.field.is_open(), "a tap opens no search");
+    assert!(
+        d.app.wb.pointer.wheel.is_some(),
+        "the wheel stays until Esc"
+    );
 }
 
 #[test]

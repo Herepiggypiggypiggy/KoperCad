@@ -147,20 +147,20 @@ pub const START_SECTIONS: &[Section] = &[
     Section {
         name: "Templates",
         about: "A new project with the pages, tags and structure of a kind of machine.",
-        ids: &["file.new_crane", "file.new_mcc", "file.new_pump"],
+        ids: &["file.new_mcc", "file.new_pump"],
     },
     Section {
         name: "Examples",
         about: "Finished projects to open, look through and learn from.",
         ids: &[
             "file.example_starter",
-            "file.example_crane",
-            "file.example_crane_sim",
             "file.example_mcc",
             "file.example_plc",
             "file.example_pump",
             "file.example_door",
             "file.example_hoist_basic",
+            "file.example_live_demo",
+            "file.example_estop_machine",
             "file.example_conveyor",
             "file.example_filling",
             "file.example_site",
@@ -312,6 +312,7 @@ pub const EXPORT_SECTIONS: &[Section] = &[
             "export.plate_dxf",
             "export.wiring_dxf",
             "export.lineup_dxf",
+            "export.lineup_pdf",
             "export.drill_plan",
             "export.step",
             "export.glb",
@@ -403,6 +404,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.plate_dxf" => "The mounting plate drawing as DXF.",
         "export.wiring_dxf" => "The wiring plan as DXF.",
         "export.lineup_dxf" => "The front view of all cabinet sections as DXF.",
+        "export.lineup_pdf" => "The front view of all cabinet sections as a PDF sheet.",
         "export.drill_plan" => "The plan for drilling the plate by hand.",
         "export.step" => "The cabinet as a STEP 3D model.",
         "export.glb" => "Cabinet geometry as a GLB web model, in metres; no electrical data.",
@@ -458,17 +460,18 @@ pub fn describe(id: &str) -> &'static str {
         "import.spreadsheet" => "Changes made in Excel or CSV, checked before they apply.",
         "plc.import_list" => "A machine's signal list as PLC cards and pages, reviewed first.",
         "plc.import_tags" => "The tags a PLC programmer wrote, matched to the I/O list.",
-        "file.new_crane" => "An overhead crane project with its structure tree and covers.",
         "file.new_mcc" => "A motor control centre with feeders, control supply and cabinet.",
         "file.new_pump" => "A pump station with its motor starters and control.",
         "file.example" => "Opens the Templates and examples window.",
         "file.example_starter" => "A small motor starter, to try the program on.",
-        "file.example_crane" => "An overhead crane cabinet: 2-speed hoist, drives, 48 V control.",
-        "file.example_crane_sim" => "A crane you can run: the radio drives hoist, bridge and crab.",
         "file.example_mcc" => "A motor control centre: 4 feeders, 24 V control, full cabinet.",
         "file.example_plc" => "A PLC cabinet: CPU, I/O cards and a 24 V supply.",
         "file.example_pump" => "A pump system with its starter and control.",
         "file.example_door" => "Small: roller door, reversing. Illustration, not a safety design.",
+        "file.example_estop_machine" => "Small: two-channel emergency stop. Not a safety design.",
+        "file.example_live_demo" => {
+            "Small: motor starter drawn for the live view. Illustration only."
+        }
         "file.example_hoist_basic" => {
             "Small: one hoist, brake and limits. Illustration, not safety."
         }
@@ -583,9 +586,9 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 19);
+        assert_eq!(seen.len(), 18);
         // Only the small example keeps its row (the Open submenu); the rest live here.
-        assert!(replaces_menu_row("file.new_crane") && replaces_menu_row("file.example_emc"));
+        assert!(replaces_menu_row("file.new_mcc") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));
         assert_eq!(Centre::Start.button("file.new_pump"), "Create");
         assert_eq!(Centre::Start.button("file.example_pump"), "Open");

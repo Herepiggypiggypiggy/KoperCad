@@ -1,0 +1,166 @@
+# ALU-312 lesson 5: field results between cabinet and desk. Export and import open file dialogs, so those steps
+# are `manual` (the replay lists them). Merge rules are the ones in novo-commissioning field.rs merge_into: per
+# check the later decision stays, per punch item the further state, decisions about an object whose label differs
+# are skipped and counted. No figures, no quoted strings.
+format = 1
+id = "alu-312-field"
+version = 1
+status = "ready"
+title = "Carry the results between cabinet and desk"
+title_nl = "Draag de resultaten tussen kast en bureau"
+summary = "Export your ticks, punch items, redlines and photos as a field results file, import them on another machine, and know which decision wins when both sides decided."
+summary_nl = "Exporteer je vinkjes, punten, redlines en foto's als veldresultatenbestand, importeer ze op een andere machine en weet welke beslissing wint als beide kanten beslisten."
+track = "cabinet"
+paths = [{ id = "alu-312", order = 50 }]
+order = 304
+level = "advanced"
+minutes = 21
+topics = ["commissioning", "field results", "tablet", "alu-312"]
+needs = ["alu-312-walk", "alu-312-punch"]
+next = ["alu-312-records"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "The cabinet has no network"
+title_nl = "De kast heeft geen netwerk"
+text = """
+The test often happens on a tablet beside the cabinet while the project lives on a desk. KoperCAD has no cloud for it: you export a file at one end, carry it, and import it at the other. Both machines run the same project and the same KoperCAD version.
+"""
+text_nl = """
+De test gebeurt vaak op een tablet naast de kast terwijl het project op een bureau staat. KoperCAD heeft er geen cloud voor: je exporteert een bestand aan de ene kant, draagt het over en importeert het aan de andere kant. Beide machines draaien hetzelfde project en dezelfde KoperCAD-versie.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "open"
+title = "Open Commissioning"
+title_nl = "Open Inbedrijfstelling"
+text = """
+The field results live in the By menu of the tick list.
+"""
+text_nl = """
+De veldresultaten staan in het menu By van de afvinklijst.
+"""
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}."]
+point = { ui = "switcher.commissioning" }
+expect = { command = "view.commissioning" }
+solve = [ { command = "view.commissioning" } ]
+
+[[step]]
+id = "menu"
+title = "Open the By menu"
+title_nl = "Open het menu By"
+text = """
+Below your name and the report items, the menu has a block Field results with two items: Export field results and Import field results.
+"""
+text_nl = """
+Onder je naam en de rapportitems heeft het menu een blok Field results met twee items: Export field results en Import field results.
+"""
+how = ["Click the name button at the top right of the tick list."]
+how_nl = ["Klik op de naamknop rechtsboven in de afvinklijst."]
+point = { ui = "commissioning.who" }
+expect = { clicked = "commissioning.who" }
+solve = [ { ui_click = "commissioning.who" } ]
+
+[[step]]
+id = "export"
+title = "Export the field results"
+title_nl = "Exporteer de veldresultaten"
+text = """
+Choose Export field results and pick where to save the file. It is named after the project and ends in kcfield. It holds your ticks, punch items and redlines and the photos attached to the punch items, as one file you can put on a stick.
+"""
+text_nl = """
+Kies Export field results en kies waar het bestand komt. Het is naar het project genoemd en eindigt op kcfield. Het bevat je vinkjes, punten en redlines en de foto's die aan de punten hangen, als één bestand dat op een stick past.
+"""
+how = ["Click {ui:commissioning.field_export}.", "Choose a folder and save."]
+how_nl = ["Klik op {ui:commissioning.field_export}.", "Kies een map en sla op."]
+point = { ui = ["commissioning.who", "commissioning.field_export"] }
+expect = { clicked = "commissioning.field_export" }
+manual = "opens a save dialog; the QA walk lists the step and the replay cannot answer the dialog"
+
+[[step]]
+id = "what-travels"
+title = "What is in the file"
+title_nl = "Wat er in het bestand zit"
+text = """
+Decide what the file carries before you rely on it.
+"""
+text_nl = """
+Bepaal wat het bestand meeneemt voordat je erop vertrouwt.
+"""
+how = ["Pick the right answer."]
+how_nl = ["Kies het juiste antwoord."]
+point = { ui = "commissioning.who" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The whole drawing, so the desk needs no project", "The ticks, punch items, redlines and photos, so both sides must hold the same drawing", "Only the open punch items"]
+options_nl = ["De hele tekening, zodat het bureau geen project nodig heeft", "De vinkjes, punten, redlines en foto's, dus beide kanten moeten dezelfde tekening hebben", "Alleen de open punten"]
+answer = 1
+why = "The file carries results, not the drawing. Each result is tied to a wire, terminal or device by its number or tag, so it can only land on the same drawing."
+why_nl = "Het bestand draagt resultaten, niet de tekening. Elk resultaat hangt aan een draad, klem of component via nummer of tag, dus het kan alleen op dezelfde tekening landen."
+
+[[step]]
+id = "tablet"
+title = "The tablet layout"
+title_nl = "De tabletindeling"
+text = """
+In a narrow window the tick list pins itself wider on the left, large buttons switch on and the schematic stays beside it. The same Large buttons box in the By menu gives big targets on a wide laptop screen, for gloves.
+"""
+text_nl = """
+In een smal venster zet de afvinklijst zich breder vast aan de linkerkant, schakelen grote knoppen in en blijft het schema ernaast staan. Hetzelfde vakje Large buttons in het menu By geeft grote doelen op een breed laptopscherm, voor handschoenen.
+"""
+point = { ui = "commissioning.who" }
+
+[[step]]
+id = "import"
+title = "Import at the other end"
+title_nl = "Importeer aan de andere kant"
+text = """
+On the other machine open the same project and choose Import field results. The file is merged into what is there: nothing is lost, and a file from another KoperCAD version or another project is refused or skipped with a message.
+"""
+text_nl = """
+Open op de andere machine hetzelfde project en kies Import field results. Het bestand wordt samengevoegd met wat er staat: er gaat niets verloren, en een bestand van een andere KoperCAD-versie of een ander project wordt geweigerd of met een melding overgeslagen.
+"""
+how = ["Click {ui:commissioning.field_import}.", "Pick the file."]
+how_nl = ["Klik op {ui:commissioning.field_import}.", "Kies het bestand."]
+point = { ui = ["commissioning.who", "commissioning.field_import"] }
+expect = { clicked = "commissioning.field_import" }
+manual = "opens an open dialog and needs a file from the export step; the QA walk lists the step"
+
+[[step]]
+id = "who-wins"
+title = "Which decision wins"
+title_nl = "Welke beslissing wint"
+text = """
+The tablet says a wire passed continuity in the morning. At the desk someone failed the same check that afternoon. You import the tablet file at the desk.
+"""
+text_nl = """
+De tablet zegt dat een draad 's ochtends de doorgang haalde. Aan het bureau keurde iemand dezelfde controle 's middags af. Je importeert het tabletbestand aan het bureau.
+"""
+how = ["Pick what the desk shows after the import."]
+how_nl = ["Kies wat het bureau na de import toont."]
+point = { ui = "commissioning.field_import" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Passed, because the tablet was at the machine", "Failed, because the later decision stays", "Both, as two records of the same check"]
+options_nl = ["Goedgekeurd, omdat de tablet bij de machine was", "Afgekeurd, omdat de latere beslissing blijft", "Beide, als twee records van dezelfde controle"]
+answer = 1
+why = "Per check the decision with the later time stays. A punch item takes the further state of the two, so a closed item does not reopen by an old file."
+why_nl = "Per controle blijft de beslissing met de latere tijd staan. Een punt neemt de verste status van de twee, dus een gesloten punt gaat niet open door een oud bestand."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can take the tick list to a cabinet without a network, export the results as one file, import them at the desk and predict which decision stays when both sides decided. Next: the papers a customer asks for at hand-over.
+"""
+text_nl = """
+Je kunt de afvinklijst naar een kast zonder netwerk meenemen, de resultaten als één bestand exporteren, aan het bureau importeren en voorspellen welke beslissing blijft als beide kanten beslisten. Hierna: de papieren die een klant bij oplevering vraagt.
+"""

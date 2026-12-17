@@ -45,7 +45,7 @@ mod empty_export;
 mod enclosure_pick;
 mod eplan;
 mod error_words;
-mod example;
+pub(crate) mod example;
 mod faults;
 mod flags;
 mod handover;
@@ -99,6 +99,7 @@ mod probe;
 mod project_rules;
 mod project_settings;
 mod project_tree;
+mod protect_live;
 mod protection;
 mod rail;
 mod reports;
@@ -206,6 +207,8 @@ mod scale_tests;
 #[cfg(test)]
 mod small_window_tests;
 mod state;
+#[cfg(test)]
+mod toast_open_folder_tests;
 #[cfg(test)]
 mod ui_gaps_tests;
 #[cfg(test)]

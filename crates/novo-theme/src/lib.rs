@@ -17,6 +17,7 @@ pub mod fonts;
 pub mod heat;
 pub mod icons;
 pub mod kit;
+pub mod metals;
 mod metrics;
 mod palette;
 pub mod paper;

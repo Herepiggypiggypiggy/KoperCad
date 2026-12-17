@@ -47,11 +47,21 @@ fn every_example_has_pages_cross_references_and_terminals() {
             .pages()
             .filter(|p| !matches!(p.kind, PageKind::Generated { .. }))
             .count();
-        assert!(drawn >= 4, "{}: {drawn} pages", entry.name);
-        // The small roller door is the smallest complete example.
-        assert!(p.devices().count() >= 15, "{}", entry.name);
-        assert!(p.terminals().count() >= 12, "{}", entry.name);
-        assert!(p.cables().count() >= 3, "{}", entry.name);
+        // The one-sheet live demo is small on purpose: one sheet, its own floors. Every other
+        // example keeps the full ones (the small roller door is the smallest complete example).
+        let live = entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME;
+        let estop = entry.name == crate::app::example::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME;
+        let (pages, devices, terminals, cables) = if live {
+            (1, 8, 3, 0)
+        } else if estop {
+            (1, 7, 3, 0)
+        } else {
+            (4, 15, 12, 3)
+        };
+        assert!(drawn >= pages, "{}: {drawn} pages", entry.name);
+        assert!(p.devices().count() >= devices, "{}", entry.name);
+        assert!(p.terminals().count() >= terminals, "{}", entry.name);
+        assert!(p.cables().count() >= cables, "{}", entry.name);
     }
 }
 
@@ -129,7 +139,15 @@ fn every_example_has_a_parts_list_without_gaps() {
             .iter()
             .find(|(id, _)| id == "parts")
             .map_or(0, |s| s.1);
-        assert!(parts >= 10, "{}: {sections:?}", entry.name);
+        // The one-sheet live demo is small on purpose; it still must have no gaps.
+        let floor = if entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME
+            || entry.name == crate::app::example::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME
+        {
+            6
+        } else {
+            10
+        };
+        assert!(parts >= floor, "{}: {sections:?}", entry.name);
         assert!(
             sections.iter().all(|(id, _)| id != "without_parts"),
             "{}: {sections:?}",

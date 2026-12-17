@@ -289,6 +289,26 @@ fn profile_emc_parts() {
     }
 }
 
+/// Seconds the reference loop takes on a quiet development machine (debug build).
+const REFERENCE_LOOP_SECS: f64 = 0.25;
+
+/// The most the bound is relaxed on a slow machine.
+const MAX_SLOWNESS: f64 = 4.0;
+
+/// A fixed single-thread workload, timed: how fast this machine runs right now.
+fn reference_loop_secs() -> f64 {
+    let start = Instant::now();
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+    for _ in 0..40_000_000u64 {
+        x = std::hint::black_box(
+            x.wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407),
+        );
+    }
+    std::hint::black_box(x);
+    start.elapsed().as_secs_f64()
+}
+
 /// The production hall MCC has thousands of findings and hundreds of wires.
 /// With every layer on, a frame once took ten seconds (a badge per finding,
 /// laid out and compared with every other, each frame) and the first picture
@@ -305,9 +325,22 @@ fn the_hall_stays_usable_with_every_emc_layer_on() {
     d.frame();
     d.app.cabinet.emc.layers = all_on();
     d.app.cabinet.emc.on = true;
+    // The first picture is one measurement that cannot be repeated, and a shared CI runner
+    // slows it several times over when other tests run at the same moment (8.7 to 10.3 s seen
+    // against 1.7 s on a quiet machine). A fixed reference loop timed just before and just
+    // after says how slow the machine is right now; the bound applies to the time divided by
+    // that, so the same code is held to the same bound on a quiet and on a busy machine.
+    let before = reference_loop_secs();
     let first = Instant::now();
     d.frame();
     let first = first.elapsed().as_secs_f64();
+    // Capped, so a slow runner cannot hide a real regression behind an unlimited allowance.
+    let slowness =
+        (before.max(reference_loop_secs()) / REFERENCE_LOOP_SECS).clamp(1.0, MAX_SLOWNESS);
+    let first_normalised = first / slowness;
+    eprintln!(
+        "PERF first picture {first:.2} s, reference loop {before:.3} s, machine {slowness:.1}x slower than the reference"
+    );
     let pic = d.app.cabinet.emc.picture().expect("a picture").clone();
     assert!(
         pic.hotspots.len() > 1000,
@@ -316,7 +349,11 @@ fn the_hall_stays_usable_with_every_emc_layer_on() {
     );
     d.frame();
     let steady = median_ms(&mut d, 5);
-    assert!(first < 8.0, "first picture took {first:.1} s");
+    assert!(
+        first_normalised < 8.0,
+        "first picture took {first:.1} s on a machine {slowness:.1}x slower than the reference \
+         ({first_normalised:.1} s normalised)"
+    );
     assert!(
         steady < 1000.0,
         "a frame took {steady:.0} ms with every layer on"

@@ -22,7 +22,7 @@ key ctrl+a
 text {nope}
 wait 8
 expect "Segment"
-click 711 560
+click 711 523
 wait 8
 expect "unknown field {nope}"
 shot bad-recipe-warning

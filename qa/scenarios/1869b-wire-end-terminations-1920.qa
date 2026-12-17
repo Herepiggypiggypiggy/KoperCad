@@ -5,12 +5,12 @@
 # Select a wire, Inspector > Wire ends: End A ring M5 and a sleeve text; Reports > Bench output > Ferrules lists "Lugs to crimp".
 open_starter_example
 wait 30
-click 24 82
-wait 10
+key Escape
+wait 5
 # The Pages panel is closed so the sheet keeps its place and the Inspector has room.
-click 270 73
+click 141 73
 wait 20
-click 464 390
+click_sheet 40 94 double
 wait 15
 expect "Wire ends"
 expect "Sleeve text"
@@ -21,11 +21,11 @@ click_text Proposed #1
 wait 5
 click_text "Ring lug"
 wait 8
-click 1747 368
+click 1535 299
 text M5
 key Tab
 wait 5
-click 1700 422
+click 1471 353
 text L1.1-U
 key Tab
 wait 8

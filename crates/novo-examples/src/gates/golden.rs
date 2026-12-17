@@ -64,7 +64,7 @@ pub fn files(p: &Project) -> BTreeMap<String, String> {
 }
 
 pub(super) fn dir(spec: &ExampleSpec, roots: &Roots) -> std::path::PathBuf {
-    roots.repo.join("examples").join(spec.id).join("golden")
+    spec.folder(roots).join("golden")
 }
 
 /// Writes the goldens, replacing the directory's files; returns the file names written.

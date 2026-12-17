@@ -60,6 +60,11 @@ pub struct SectionExtent {
     /// Back wall to front of the door (the depth of the section).
     pub back_z: f32,
     pub front_z: f32,
+    /// How far this section's door opens, in degrees; `None` without a door or when unknown.
+    pub door_max_deg: Option<f64>,
+    /// Where the section's own scene (plate frame, plate surface at z = 0) moved to: add it to a
+    /// plate point in world millimetres to get the lineup position.
+    pub origin: Vec3,
 }
 
 /// The lineup scene and the extent of each section.
@@ -191,6 +196,8 @@ pub fn assemble(sections: Vec<SectionScene>) -> Lineup {
             height: body.max.y - body.min.y,
             back_z: body.min.z + d.z,
             front_z: front + d.z,
+            door_max_deg: None,
+            origin: d,
         });
         cursor = x1 + JOIN_GAP_MM;
         tallest = tallest.max(body.max.y - body.min.y);

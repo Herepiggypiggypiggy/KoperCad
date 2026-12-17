@@ -14,12 +14,12 @@ pub enum Action {
     OpenStarterExample,
     OpenEmcExample,
     OpenMccExample,
-    OpenCraneExample,
-    OpenCraneSimExample,
     OpenPlcExample,
     OpenPumpExample,
     OpenDoorExample,
     OpenHoistBasicExample,
+    OpenLiveDemoExample,
+    OpenEstopMachineExample,
     OpenConveyorExample,
     OpenFillingExample,
     OpenSiteExample,
@@ -27,7 +27,6 @@ pub enum Action {
     OpenVentilationExample,
     OpenWaterExample,
     OpenHallExample,
-    NewCraneProject,
     NewPumpProject,
     NewMccProject,
     TryFastKeys,
@@ -65,12 +64,12 @@ impl Action {
         Action::OpenStarterExample,
         Action::OpenEmcExample,
         Action::OpenMccExample,
-        Action::OpenCraneExample,
-        Action::OpenCraneSimExample,
         Action::OpenPlcExample,
         Action::OpenPumpExample,
         Action::OpenDoorExample,
         Action::OpenHoistBasicExample,
+        Action::OpenLiveDemoExample,
+        Action::OpenEstopMachineExample,
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
         Action::OpenSiteExample,
@@ -78,7 +77,6 @@ impl Action {
         Action::OpenVentilationExample,
         Action::OpenWaterExample,
         Action::OpenHallExample,
-        Action::NewCraneProject,
         Action::NewPumpProject,
         Action::NewMccProject,
         Action::TryFastKeys,
@@ -118,12 +116,12 @@ impl Action {
             Action::OpenStarterExample => "file.example_starter",
             Action::OpenEmcExample => "file.example_emc",
             Action::OpenMccExample => "file.example_mcc",
-            Action::OpenCraneExample => "file.example_crane",
-            Action::OpenCraneSimExample => "file.example_crane_sim",
             Action::OpenPlcExample => "file.example_plc",
             Action::OpenPumpExample => "file.example_pump",
             Action::OpenDoorExample => "file.example_door",
             Action::OpenHoistBasicExample => "file.example_hoist_basic",
+            Action::OpenLiveDemoExample => "file.example_live_demo",
+            Action::OpenEstopMachineExample => "file.example_estop_machine",
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenSiteExample => "file.example_site",
@@ -131,7 +129,6 @@ impl Action {
             Action::OpenVentilationExample => "file.example_ventilation",
             Action::OpenWaterExample => "file.example_water",
             Action::OpenHallExample => "file.example_hall",
-            Action::NewCraneProject => "file.new_crane",
             Action::NewPumpProject => "file.new_pump",
             Action::NewMccProject => "file.new_mcc",
             Action::TryFastKeys => "file.practice",
@@ -174,16 +171,16 @@ impl Action {
             Action::OpenStarterExample => "Open example: motor starter",
             Action::OpenEmcExample => "Open EMC example",
             Action::OpenMccExample => "Open example: motor control centre",
-            Action::OpenCraneExample => "Open example: overhead crane cabinet",
-            Action::OpenCraneSimExample => {
-                "Open example: crane simulation (hoist, bridge and crab run from the circuit)"
-            }
             Action::OpenPlcExample => "Open example: PLC cabinet",
             Action::OpenPumpExample => "Open example: pump station",
             Action::OpenDoorExample => "Open example: roller door (small)",
             Action::OpenHoistBasicExample => {
                 "Open example: hoist (small, one hoist with brake and limits)"
             }
+            Action::OpenLiveDemoExample => {
+                "Open example: demo starter (motor starter, one clean sheet)"
+            }
+            Action::OpenEstopMachineExample => "Open example: safety machine (emergency stop)",
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
@@ -193,7 +190,6 @@ impl Action {
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",
             Action::OpenHallExample => "Open example: production hall MCC (large)",
-            Action::NewCraneProject => "New from template: overhead crane",
             Action::NewPumpProject => "New from template: pump station",
             Action::NewMccProject => "New from template: motor control centre",
             Action::TryFastKeys => "Try the fast keys",
@@ -234,12 +230,12 @@ impl Action {
             | Action::OpenStarterExample
             | Action::OpenEmcExample
             | Action::OpenMccExample
-            | Action::OpenCraneExample
-            | Action::OpenCraneSimExample
             | Action::OpenPlcExample
             | Action::OpenPumpExample
             | Action::OpenDoorExample
             | Action::OpenHoistBasicExample
+            | Action::OpenLiveDemoExample
+            | Action::OpenEstopMachineExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
@@ -247,7 +243,6 @@ impl Action {
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample
-            | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
             | Action::TryFastKeys
@@ -301,12 +296,12 @@ impl Action {
             | Action::OpenStarterExample
             | Action::OpenEmcExample
             | Action::OpenMccExample
-            | Action::OpenCraneExample
-            | Action::OpenCraneSimExample
             | Action::OpenPlcExample
             | Action::OpenPumpExample
             | Action::OpenDoorExample
             | Action::OpenHoistBasicExample
+            | Action::OpenLiveDemoExample
+            | Action::OpenEstopMachineExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
@@ -314,7 +309,6 @@ impl Action {
             | Action::OpenVentilationExample
             | Action::OpenWaterExample
             | Action::OpenHallExample
-            | Action::NewCraneProject
             | Action::NewPumpProject
             | Action::NewMccProject
             | Action::TryFastKeys

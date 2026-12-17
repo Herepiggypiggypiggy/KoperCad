@@ -5,14 +5,14 @@
 
 pub mod blocks;
 pub mod conveyor;
-pub mod crane;
-pub mod crane_sim;
 pub mod door;
 pub mod emc_demo;
+pub mod estop_machine;
 pub mod filling;
 pub mod hall;
 pub mod hoist_basic;
 pub mod kit;
+pub mod live_demo;
 pub mod mcc;
 pub mod plc;
 pub mod process_site;
@@ -443,15 +443,131 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
             other => other,
         };
     }
-    let result = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
-        Cooled::Not
-    } else {
-        sweep_for(&bare)
+    let result = match disk_cache::read(key) {
+        Some(stored) => stored.into_cooled(&bare),
+        None => {
+            let fresh = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+                Cooled::Not
+            } else {
+                sweep_for(&bare)
+            };
+            disk_cache::write(key, &fresh);
+            fresh
+        }
     };
     if let Ok(mut m) = MEMO.lock() {
         m.insert(key, result.clone());
     }
     result
+}
+
+/// The cooling answers on disk, shared by the processes of one test run. Nextest runs every test in
+/// its own process, and every test that builds the examples asked the same few seconds-long
+/// questions again (the answer is a pure function of the scenario, see `cooling_for`). Off unless
+/// `KOPERCAD_EXAMPLE_CACHE` names a folder (CI sets it); an entry is only read by the same
+/// executable (size and modified time in the file name), so a change of the solver can never
+/// serve an old answer. Any trouble with the folder means no cache, never a failure.
+mod disk_cache {
+    use super::Cooled;
+    use novo_core::Opening;
+    use novo_thermal::model::{Fan, Scenario, Vent};
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Serialize, Deserialize)]
+    pub enum Stored {
+        Not,
+        Pair(Vec<Opening>, Vec<Vent>, Vec<Fan>),
+        Impossible,
+    }
+
+    impl Stored {
+        pub fn into_cooled(self, bare: &Scenario) -> Cooled {
+            match self {
+                Stored::Not => Cooled::Not,
+                Stored::Impossible => Cooled::Impossible,
+                Stored::Pair(openings, vents, fans) => {
+                    let mut own = bare.clone();
+                    own.vents = vents;
+                    own.fans = fans;
+                    Cooled::Pair(openings, Box::new(own))
+                }
+            }
+        }
+    }
+
+    fn file(key: u64) -> Option<std::path::PathBuf> {
+        let dir = std::path::PathBuf::from(std::env::var_os("KOPERCAD_EXAMPLE_CACHE")?);
+        let meta = std::fs::metadata(std::env::current_exe().ok()?).ok()?;
+        let stamp = meta
+            .modified()
+            .ok()?
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_nanos();
+        std::fs::create_dir_all(&dir).ok()?;
+        Some(dir.join(format!("cooling-{}-{stamp}-{key:016x}.json", meta.len())))
+    }
+
+    pub fn read(key: u64) -> Option<Stored> {
+        serde_json::from_slice(&std::fs::read(file(key)?).ok()?).ok()
+    }
+
+    pub fn write(key: u64, cooled: &Cooled) {
+        let stored = match cooled {
+            Cooled::Not => Stored::Not,
+            Cooled::Impossible => Stored::Impossible,
+            Cooled::Pair(openings, found) => {
+                Stored::Pair(openings.clone(), found.vents.clone(), found.fans.clone())
+            }
+        };
+        let Some(path) = file(key) else { return };
+        let Ok(bytes) = serde_json::to_vec(&stored) else {
+            return;
+        };
+        // Write beside it and rename, so a process that reads at the same time never sees half a file.
+        let tmp = path.with_extension(format!("tmp{}", std::process::id()));
+        if std::fs::write(&tmp, bytes).is_ok() && std::fs::rename(&tmp, &path).is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use novo_thermal::model::{FanMode, Opening as Hole, Placement};
+
+        /// What is stored comes back bit for bit, so a cached answer is the answer that was computed.
+        #[test]
+        fn a_stored_pair_comes_back_exactly() {
+            let hole = Hole {
+                placement: Placement::Front {
+                    x_mm: 123.456_789_012_345,
+                    y_mm: 0.1 + 0.2,
+                },
+                width_mm: 120.0,
+                height_mm: 1.0 / 3.0,
+            };
+            let stored = Stored::Pair(
+                vec![Opening::default()],
+                vec![Vent {
+                    opening: hole,
+                    free_area_fraction: 0.55,
+                }],
+                vec![Fan {
+                    opening: hole,
+                    mode: FanMode::Exhaust,
+                    free_flow_m3h: 205.5,
+                    max_pressure_pa: 62.0,
+                }],
+            );
+            let text = serde_json::to_string(&stored).unwrap();
+            let back: Stored = serde_json::from_str(&text).unwrap();
+            let (Stored::Pair(_, v, f), Stored::Pair(_, v2, f2)) = (stored, back) else {
+                panic!("a pair")
+            };
+            assert_eq!((v, f), (v2, f2));
+        }
+    }
 }
 
 /// The fan pair that gives every device of `bare` its margin, found by the quick sweep.
@@ -555,19 +671,40 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
     routes_clean_where(project, |id| id == cab)
 }
 
+/// How far past its limit a duct may be while an example is sized. The sections of an example are
+/// planned one after the other, and while the later ones are not placed their wires to this one
+/// are routed to its cabinet entry, which crowds the ducts more than the finished line-up does (a
+/// duct at 104 percent while sized came out at 65 percent). The checks still judge the finished
+/// example against the exact limit.
+const DUCT_FILL_SLACK: f64 = 1.05;
+
 fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
     use novo_routing::Problem as P;
     let routed = novo_routing::model::route_project(project);
+    // The slack is only for a line-up that is still being planned: with every part placed the
+    // exact limit holds (the entries added afterwards fill the ducts further).
+    let unfinished = routed.plans.iter().any(|(id, _)| {
+        !only(*id) && {
+            let Some(layout) = load(project, *id) else {
+                return true;
+            };
+            let placed: std::collections::BTreeSet<u64> =
+                layout.placements.iter().map(|q| q.id).collect();
+            let off = novo_layout::model::off_plate_devices(project, *id);
+            novo_layout::model::belonging(project, *id)
+                .into_iter()
+                .any(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
+        }
+    });
+    let slack = if unfinished { DUCT_FILL_SLACK } else { 1.0 };
     routed
         .plans
         .iter()
         .filter(|(id, _)| only(*id))
         .all(|(_, plan)| {
             plan.problems.iter().all(|p| {
-                !matches!(
-                    p,
-                    P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
-                )
+                !matches!(p, P::FreeAir { .. } | P::StubThroughDevice { .. })
+                    && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > slack)
             })
         })
 }

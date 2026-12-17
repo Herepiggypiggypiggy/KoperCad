@@ -1,0 +1,48 @@
+@title Crane kit drive hoist example: Ctrl+K opens it and its hoist page shows the drive, the brake and the relays
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K14a (docs/design/crane-kit.md): a crane cabinet whose hoist runs on a frequency drive. The example is in the crane
+# kit fixture only; main has no such row.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane with drive
+wait 8
+expect "Overhead crane with drive hoist (example)"
+shot ctrl-k-row
+check_layout
+key Enter
+wait 60
+expect "Supply, main contactor and 48 V"
+shot opened
+check_layout
+key ctrl+k
+wait 6
+text Hoist: drive, motor and brake
+wait 8
+key Enter
+wait 15
+expect "Hoist: drive, motor and brake"
+shot hoist-page
+check_layout
+key ctrl+k
+wait 6
+text Control 48 V: hoist relays and brake
+wait 8
+key Enter
+wait 15
+expect "Control 48 V: hoist relays and brake"
+shot hoist-control
+check_layout
+key ctrl+k
+wait 6
+text Drive commands: hoist and travel
+wait 8
+key Enter
+wait 15
+expect "Drive commands: hoist and travel"
+shot drive-commands
+check_layout

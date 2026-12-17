@@ -1,6 +1,6 @@
 # The KoperCAD curriculum: four programmes, named after metals: Lead, Tin, Aluminium, Koper
 
-Status: proposal for Tadjiro, 2026-12-09. It groups the 16 tracks of `PIPELINE.md` (and the research plans in
+Status: proposal for the owner, 2026-12-09. It groups the 16 tracks of `PIPELINE.md` (and the research plans in
 `ADVANCED-PLANS.md`) into programmes with levels, prerequisites, entry and exit criteria and a capstone
 each, and adds the courses the first plan lacked. Nothing here is built yet except the lessons that
 exist today.
@@ -20,7 +20,7 @@ courses, not a claim that a lesson prepares a person for the exam.
 | **Aluminium** | 3xx Professional and specialist | Owns a machine's design end to end | Tin exit | Capstone plus self-check 3xx, one chosen specialism |
 | **Koper** | 4xx Mastery | Senior engineers, reviewers, trainers | Aluminium exit | Thesis project judged by the engine and a design review |
 
-Names: lead, tin and aluminium are conductive metals, as Tadjiro asked, and Koper is copper in Dutch, the last
+Names: lead, tin and aluminium are conductive metals, as the owner asked, and Koper is copper in Dutch, the last
 rung. There is no Gold rung.
 
 Course codes: `LEA-101`, `TIN-210`, `ALU-330`, `KOP-410`. A course is a learning path of 4 to 8 lessons
@@ -28,11 +28,11 @@ Course codes: `LEA-101`, `TIN-210`, `ALU-330`, `KOP-410`. A course is a learning
 
 ## 2. What the engine gives us and what it needs
 
-Exists: lessons, learning paths (`paths.toml`), `needs`, challenge lessons with hints and an explanation
+Exists: lessons, learning paths (`paths/<id>.toml`), `needs`, challenge lessons with hints and an explanation
 (`kind = "challenge"`), progress per user, replay and claims gates, the scorecard (this PR).
 Needed, in one small lane first (the "programme layer"):
 
-- `programmes.toml`: programme, level, courses (ordered path ids), entry and exit criteria text.
+- `programmes/<id>.toml` and `programmes/<id>/<code>.toml`: programme, level, courses (ordered path ids), entry and exit criteria text.
 - A **capstone** is a lesson with `kind = "capstone"`: the learner builds or repairs a whole project and
   the engine grades it with the same checks the examples use (Check, safety functions, calculations,
   cabinet fit, heat). A capstone is passed when the listed gates are green.
@@ -104,7 +104,7 @@ Core (all learners take these), then one specialism of their choice before the c
 | ALU-314 | Cost-smart design | Part choice vs cost, copper and cabinet size, standardisation, variants to save engineering hours | new | builds: cost estimate lane |
 | ALU-315 | Variants and automation | Options, spec-sheet generation, parametric macros, report designer, CLI and Python | L15 | today |
 | ALU-316 | Interchange | EPLAN, DXF/DWG, AutomationML, STEP, parts import, add-ons, Ask Claude | L16 | today |
-| ALU-317 | (IEC vs NFPA/UL for export: dropped for now, Tadjiro 2026-12-09) | | | |
+| ALU-317 | (IEC vs NFPA/UL for export: dropped for now, the owner 2026-12-09) | | | |
 | ALU-318 | Hazardous areas | Zones, protection concepts, marking, what changes in wiring and parts (ATEX/IECEx), by method only | new | builds: zone fields in the model |
 | ALU-319 | Documentation and standards II | Technical file, instructions for use, drawing standards, naming at project scale | new | today |
 | ALU-320 | Panel building II | Assembly sequence, torque and ferrules, tests, labels, shipping | L5 | rewrite+new |
@@ -139,7 +139,7 @@ in, motor won't hold, motor won't stop), `emc-fix-it`, and the simulation featur
 (`sim.faults`, `sim.add_fault`, "Why is this lit or dead?") with no lesson. TIN-211 and ALU-323 and the
 Fault finding basics in LEA-108 make it a track of its own, about 12 lessons.
 
-Tadjiro's additions, and what else is worth considering (energy efficiency, panel building, documentation craft and hazardous areas confirmed 2026-12-09; IEC vs NFPA/UL dropped for now):
+The owner's additions, and what else is worth considering (energy efficiency, panel building, documentation craft and hazardous areas confirmed 2026-12-09; IEC vs NFPA/UL dropped for now):
 
 | Idea | Where it sits |
 | --- | --- |

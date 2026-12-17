@@ -703,6 +703,8 @@ impl NovoApp {
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
         if state.device != Some(device) {
+            // Clicking a part opens the Inspector in full, even if it was folded to its header.
+            super::panel_dock::set_folded(ctx, "inspector", false);
             *state = InspectorState {
                 device: Some(device),
                 pinned: state.pinned,
@@ -915,6 +917,7 @@ to see where it is drawn, its part and its properties.",
         let is_text = novo_machine::spec::KEYS
             .iter()
             .chain(novo_machine::travel_spec::KEYS)
+            .chain(novo_machine::travel_spec::SLEW_KEYS)
             .chain(novo_machine::drive_hoist_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::PAIR_KEYS)
@@ -1163,6 +1166,7 @@ fn inspector_body(
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
+    slew_section(ui, info, actions);
     drive_hoist_section(ui, info, actions);
     closed_winch_section(ui, info, actions);
     closed_pair_section(ui, info, actions);
@@ -1364,7 +1368,7 @@ fn properties_section(
         "inspector_properties",
         "All properties",
         &info.properties.len().to_string(),
-        !many,
+        true,
         |ui| {
             if many {
                 ui.add(
@@ -1632,6 +1636,29 @@ fn travel_drive_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<
     );
 }
 
+/// The "Slew drive" section of a motor: the rotational numbers of a jib or column crane (inertia
+/// about the slew axis, ring radius, bearing friction, wind torque, end limits as angles). The
+/// drive, motor, brake and input rows are the Travel drive rows above; they turn the load into the
+/// equivalent travel axis at the slew ring, see `novo_machine::travel_spec::slew_overlay`.
+fn slew_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    spec_section(
+        ui,
+        info,
+        actions,
+        SpecSection {
+            id: "inspector_slew_drive",
+            title: "Slew drive",
+            keys: novo_machine::travel_spec::SLEW_KEYS,
+            marker: novo_machine::travel_spec::SLEW_KEY,
+            summary: "slew",
+            comma_note: "A comma is a decimal comma: 1,5 means 1.5. A comma before three digits (5,000) is refused: type 5000.",
+            help: "Slewing inertia turns the motor into a slewing axis: the Travel drive rows give \
+                   the drive, motor and brake (gearbox ratio motor to pinion, wheel radius is the \
+                   pinion pitch radius). Run it: Simulate > Drive run.",
+        },
+    );
+}
+
 /// The "Drive hoist" section of a motor: an open-loop hoist behind a frequency drive with brake
 /// logic (hook load, motor plate, speed steps, brake sequence and brake, load sensing, the drawing
 /// devices it is wired to) for Simulate > Drive run.
@@ -1882,7 +1909,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         "inspector_calc_inputs",
         "Calculation inputs",
         &summary,
-        set > 0,
+        true,
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));

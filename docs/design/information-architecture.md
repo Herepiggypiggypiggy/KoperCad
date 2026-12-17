@@ -6,7 +6,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 177 |
 | rail | 90 |
-| centre | 106 |
+| centre | 105 |
 | drawer toolbar | 19 |
 | panel | 23 |
 | palette only | 16 |
@@ -128,6 +128,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.kitting` | Export kitting list (PDF) | File › Export |  |
 | `export.labels` | Export label sheets (PDF) | File › Export |  |
 | `export.lineup_dxf` | Export cabinet lineup front view as DXF | File › Export |  |
+| `export.lineup_pdf` | Export cabinet lineup front view as PDF | File › Export |  |
 | `export.pdf` | Export PDF | File › Export |  |
 | `export.pdf_options` | Export PDF with options... | File › Export |  |
 | `export.pdf_page` | Export this page as PDF | File › Export |  |
@@ -182,8 +183,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.eplan_export_script` | Get the EPLAN export script | File › Import |  |
 | `file.example` | Open example | File › Open |  |
 | `file.example_conveyor` | Open example: conveyor line (medium, complete with cabinet) | File › Templates and examples |  |
-| `file.example_crane` | Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control) | File › Templates and examples |  |
-| `file.example_crane_sim` | Open example: crane simulation (hoist, bridge and crab run from the circuit) | File › Templates and examples |  |
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
@@ -205,7 +204,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.import_dxf_background` | Import DXF as background | File › Import |  |
 | `file.import_eplan` | Import EPLAN project (PXF) | File › Import |  |
 | `file.new` | New project | File | Ctrl+N |
-| `file.new_crane` | New from template: overhead crane (structure tree, cover pages) | File › Templates and examples |  |
 | `file.new_mcc` | New motor control centre template | File › Templates and examples |  |
 | `file.new_pump` | New pump station template | File › Templates and examples |  |
 | `file.open` | Open project | File › Open | Ctrl+O |
