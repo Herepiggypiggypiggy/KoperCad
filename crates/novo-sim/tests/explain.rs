@@ -573,3 +573,26 @@ fn the_story_names_one_or_two_coils_and_counts_more() {
     );
     assert_eq!(story_of(&fed_coils(0)), None);
 }
+
+#[test]
+fn a_hidden_fault_gives_no_cause_in_the_story_and_an_open_one_does() {
+    // Walk AC-25 and R-04: normally the line names the humming motor and its missing phase; a
+    // lesson that hides the fault asks for a line without the cause.
+    let doc = fed_coils(1);
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+    let mut states = novo_sim::device_states(project, &netlist, &settled);
+    let motor = SymbolId(7_000);
+    states.motors.insert(motor, novo_sim::MotorRun::PhaseLoss);
+    let name = |s: SymbolId| format!("M{}", s.0);
+    let open = novo_sim::explain::story_hiding(project, &settled, &states, &name, false).unwrap();
+    assert!(open.contains("M7000 hums (a phase is missing)"), "{open}");
+    let hidden = novo_sim::explain::story_hiding(project, &settled, &states, &name, true).unwrap();
+    assert!(hidden.contains("M7000 does not run normally"), "{hidden}");
+    assert!(
+        !hidden.contains("phase") && !hidden.contains("hums"),
+        "{hidden}"
+    );
+}

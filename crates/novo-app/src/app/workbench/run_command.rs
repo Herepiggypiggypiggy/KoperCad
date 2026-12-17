@@ -492,7 +492,9 @@ impl NovoApp {
                     if self.wb.live.defects.open {
                         // Below the Learn card the stack has no room for both: the Live card
                         // folds so the Defects card (its Repair buttons) is reachable at 1366.
+                        let was = crate::app::panel_dock::is_folded(ctx, "live_card");
                         crate::app::panel_dock::set_folded(ctx, "live_card", true);
+                        self.wb.live.defects.folded_live = !was;
                     }
                 } else if id == "sim.why" {
                     self.ask_why();
