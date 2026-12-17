@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Retrofit: release the change and hand it back (alu-313-cut-over)
 @area Learn
-# Hand-finished from `kopercad-cli lesson qa alu-313-cut-over` (click_device -M1 dx=-5.5 dy=14.5: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Hand-finished from `kopercad-cli lesson qa alu-313-cut-over` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Retrofit: release the change and hand it back"
@@ -38,7 +38,7 @@ check_layout
 note step 4 select-motor
 expect "Select the motor"
 shot 04-select-motor-card
-click_device -M1 dx=-5.5 dy=14.5
+click_device -M1
 wait 6
 wait 12
 shot 04-select-motor-after

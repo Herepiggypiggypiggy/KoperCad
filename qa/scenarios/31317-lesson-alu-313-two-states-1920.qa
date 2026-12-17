@@ -42,7 +42,7 @@ check_layout
 note step 4 select-motor
 expect "Select the new motor"
 shot 04-select-motor-card
-click_device -M1 dx=-5.5 dy=14.5
+click_device -M1
 wait 6
 wait 12
 shot 04-select-motor-after

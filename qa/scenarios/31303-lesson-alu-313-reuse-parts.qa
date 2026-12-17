@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Retrofit: give surveyed devices their parts (alu-313-reuse-parts)
 @area Learn
-# Hand-finished from `kopercad-cli lesson qa alu-313-reuse-parts` (click_device -M1 dx=-5.5 dy=14.5: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Hand-finished from `kopercad-cli lesson qa alu-313-reuse-parts` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Retrofit: give surveyed devices their parts"
@@ -18,7 +18,7 @@ wait 12
 note step 2 select-contactor
 expect "Select a motor without a part"
 shot 02-select-contactor-card
-click_device -M1 dx=-5.5 dy=14.5
+click_device -M1
 wait 6
 wait 12
 shot 02-select-contactor-after

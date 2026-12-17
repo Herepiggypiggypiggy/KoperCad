@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Retrofit: freeze the machine as found (alu-313-as-found)
 @area Learn
-# Hand-finished from `kopercad-cli lesson qa alu-313-as-found` (click_device -M1 dx=-5.5 dy=14.5: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Hand-finished from `kopercad-cli lesson qa alu-313-as-found` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Retrofit: freeze the machine as found"
@@ -18,7 +18,7 @@ wait 12
 note step 2 select-motor
 expect "Select the motor"
 shot 02-select-motor-card
-click_device -M1 dx=-5.5 dy=14.5
+click_device -M1
 wait 6
 wait 12
 shot 02-select-motor-after
