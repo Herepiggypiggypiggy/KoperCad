@@ -280,6 +280,34 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.restart_on_reset",
     "safety.tab.functions",
     "safety.tab.distance",
+    "safety.sensor.category.b",
+    "safety.sensor.category.1",
+    "safety.sensor.category.2",
+    "safety.sensor.category.3",
+    "safety.sensor.category.4",
+    "safety.sensor.dc",
+    "safety.sensor.ccf",
+    "safety.sensor.value",
+    "safety.logic.category.b",
+    "safety.logic.category.1",
+    "safety.logic.category.2",
+    "safety.logic.category.3",
+    "safety.logic.category.4",
+    "safety.logic.dc",
+    "safety.logic.ccf",
+    "safety.logic.value",
+    "safety.actuator.category.b",
+    "safety.actuator.category.1",
+    "safety.actuator.category.2",
+    "safety.actuator.category.3",
+    "safety.actuator.category.4",
+    "safety.actuator.dc",
+    "safety.actuator.ccf",
+    "safety.actuator.value",
+    "safety.duty.cycle",
+    "safety.achieved",
+    "safety.limited_by",
+    "safety.copy",
     "issues.waive_reason",
     "issues.waive",
     "review.open",
@@ -1121,6 +1149,7 @@ impl NovoApp {
         }
         facts.openings = self.learn_openings(project);
         facts.reviews = self.wb.engineering.review_scores.clone();
+        facts.safety_ratings = safety_rating_facts(project);
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
@@ -2160,6 +2189,29 @@ mod nav_tests;
 mod project_field_tests;
 #[cfg(test)]
 mod replay;
+
+/// The computed rating of every stored safety function, for `safety` checks
+/// (`achieved_pl`, `required_pl`, `achieved_sil`, `required_sil`, `met`).
+fn safety_rating_facts(project: &Project) -> Vec<novo_learn::SafetyRatingFact> {
+    novo_checks::safety::functions(project)
+        .iter()
+        .map(|f| {
+            let r = novo_checks::safety::rate(project, f);
+            let letter = |pl: novo_safety::PerformanceLevel| match pl {
+                novo_safety::PerformanceLevel::None => "none",
+                pl => pl.label(),
+            };
+            novo_learn::SafetyRatingFact {
+                name: f.name.clone(),
+                achieved_pl: r.total.as_ref().map_or("none", |t| letter(t.pl)).to_owned(),
+                required_pl: letter(r.required).to_owned(),
+                achieved_sil: r.sil_total.as_ref().map_or(0, |t| t.sil.number()),
+                required_sil: r.required_sil.number(),
+                met: r.met(),
+            }
+        })
+        .collect()
+}
 
 #[cfg(test)]
 mod tests {
