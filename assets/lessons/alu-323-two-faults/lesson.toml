@@ -17,6 +17,7 @@ summary = "The pump will not start. You repair what you find, and the circuit st
 summary_nl = "De pomp start niet. Je herstelt wat je vindt en het schema doet nog steeds raar. Leer waarom een tweede fout achter de eerste kan zitten en hoe je na een reparatie test."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 10 }]
 order = 100
 level = "advanced"
 minutes = 14

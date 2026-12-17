@@ -10,6 +10,7 @@ title_nl = "Van risico naar een vereist niveau"
 summary = "Three answers about a hazard (how bad, how often, can it be avoided) give a required level from a to e. You changed each answer and watched the level move."
 summary_nl = "Drie antwoorden over een gevaar (hoe erg, hoe vaak, te vermijden) geven een vereist niveau van a tot e. Je veranderde elk antwoord en zag het niveau bewegen."
 track = "machines"
+paths = [{ id = "machine-safety-1", order = 10 }]
 order = 9
 level = "intermediate"
 minutes = 11

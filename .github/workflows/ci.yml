@@ -181,7 +181,7 @@ jobs:
       - if: steps.scope.outputs.lesson_only != 'true'
         run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
       - if: steps.scope.outputs.lesson_only == 'true' && matrix.shard == 1
-        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson/)) | binary(/lesson|golden/)'
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
       - if: matrix.shard == 1 && steps.scope.outputs.lesson_only != 'true'
         run: cargo test --workspace --exclude novo-cfd --doc
 

@@ -18,6 +18,7 @@ summary = "The overload relay trips every few days, the motor current is normal 
 summary_nl = "Het overstroomrelais schakelt om de paar dagen uit, de motorstroom is normaal en er valt niets te repareren. Zoek uit waarom met de Starting-tabel en de last die je opgeeft."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 40 }]
 order = 130
 level = "advanced"
 minutes = 15

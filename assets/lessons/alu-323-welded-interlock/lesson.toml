@@ -17,6 +17,7 @@ summary = "After stop the door keeps moving up. Find the welded contactor, see w
 summary_nl = "Na stop beweegt de poort nog omhoog. Zoek de vastgelaste contactor, zie waarom de vergrendeling het volgende commando niet stopte en leer wat een spiegelcontact toevoegt."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 20 }]
 order = 110
 level = "advanced"
 minutes = 14

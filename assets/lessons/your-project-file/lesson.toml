@@ -5,6 +5,7 @@ status = "early"
 title = "Your project file, and what keeps it safe"
 summary = "Save, find your unsaved work after a crash, open a file read-only, and know what happens with older, newer and damaged files."
 track = "start"
+paths = [{ id = "first-hour", order = 120 }]
 order = 45
 level = "beginner"
 minutes = 6

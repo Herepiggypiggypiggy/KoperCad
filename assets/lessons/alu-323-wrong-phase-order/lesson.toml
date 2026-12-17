@@ -14,6 +14,7 @@ summary = "Read the direction of a motor in the live view, see which two phases 
 summary_nl = "Lees de draairichting van een motor in de live-weergave, zie welke twee fasen de omkeercontactor verwisselt en leer wat een verkeerde fasevolgorde doet met een poort en wat het programma erover controleert."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 50 }]
 order = 140
 level = "advanced"
 minutes = 14

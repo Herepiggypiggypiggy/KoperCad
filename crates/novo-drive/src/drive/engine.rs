@@ -163,6 +163,14 @@ pub struct DriveInputs {
     pub motor_power_w: f64,
     /// Short circuit flag from the load side.
     pub output_short: bool,
+    /// Safe torque off: `true` = both STO channels energised, torque allowed (default). `false`
+    /// removes torque at once, without a ramp: the output goes to zero and the drive is not
+    /// tripped. After the channels are energised again the run command must be released once
+    /// before the drive starts. A model of the behaviour, not a safety function.
+    pub sto_ok: bool,
+    /// External fault input (a maker's "external trip"): `true` trips the drive with
+    /// [`Fault::External`], latched until reset. Or-ed with the macro's external fault terminal.
+    pub external_fault: bool,
 }
 
 impl Default for DriveInputs {
@@ -175,6 +183,8 @@ impl Default for DriveInputs {
             motor_current_a: 0.0,
             motor_power_w: 0.0,
             output_short: false,
+            sto_ok: true,
+            external_fault: false,
         }
     }
 }
@@ -183,6 +193,8 @@ impl Default for DriveInputs {
 #[derive(Debug, Clone, PartialEq)]
 pub struct DriveOutputs {
     pub state: DriveState,
+    /// Safe torque off is requested: the output is off, whatever the run command says.
+    pub sto_active: bool,
     /// Signed output frequency in Hz (negative = reverse).
     pub frequency_hz: f64,
     /// Line-to-line output voltage (rms).
@@ -220,6 +232,7 @@ pub struct Drive {
     pub bus: DcBus,
     raw_bus_cfg: BusConfig,
     run_inhibit: bool,
+    sto_active: bool,
     motor_i2t: I2tOverload,
     drive_i2t: I2tOverload,
     state: DriveState,
@@ -263,6 +276,7 @@ impl Drive {
             bus,
             raw_bus_cfg,
             run_inhibit: false,
+            sto_active: false,
             motor_i2t,
             drive_i2t,
             state: DriveState::Stopped,
@@ -402,7 +416,8 @@ impl Drive {
         } else {
             0.0
         };
-        let cmd = Commands::decode(&self.cfg.macro_, &inp.di);
+        let mut cmd = Commands::decode(&self.cfg.macro_, &inp.di);
+        cmd.external_fault |= inp.external_fault;
         let reset_edge = (cmd.fault_reset) && !self.last_reset;
         self.last_reset = cmd.fault_reset;
 
@@ -470,6 +485,16 @@ impl Drive {
         };
         if dir_cmd.is_none() {
             self.run_inhibit = false;
+        }
+        // Safe torque off: torque goes at once (no ramp, no trip); the run command must be
+        // released once before the drive starts again.
+        self.sto_active = !inp.sto_ok;
+        if self.sto_active {
+            if matches!(self.state, DriveState::Running | DriveState::Stopping) {
+                self.set_frequency(0.0);
+                self.state = DriveState::Stopped;
+            }
+            self.run_inhibit = true;
         }
         let run_cmd = dir_cmd.is_some() && cmd.enable && !cmd.fast_stop && !self.run_inhibit;
 
@@ -620,6 +645,7 @@ impl Drive {
             drive_overload_used: self.drive_i2t.used(),
             fault: self.fault,
             fault_relay_ok: self.fault.is_none(),
+            sto_active: self.sto_active,
             running: on,
             at_reference: on && (f - target).abs() < 1e-9,
             brake_release: on && self.fault.is_none() && f.abs() >= self.cfg.brake_release_hz,

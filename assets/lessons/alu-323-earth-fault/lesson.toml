@@ -17,6 +17,7 @@ summary = "Start does nothing and a conductor of the control circuit touches ear
 summary_nl = "Start doet niets en een geleider van het stuurstroomcircuit raakt aarde. Zoek hem, herstel hem en leer wat de norm vraagt van een stuurstroomcircuit met een isolatiefout."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 30 }]
 order = 120
 level = "advanced"
 minutes = 15

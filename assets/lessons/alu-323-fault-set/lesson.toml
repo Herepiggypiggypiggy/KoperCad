@@ -16,6 +16,7 @@ summary = "Keep three walk-throughs for the motor starter: a welded power contac
 summary_nl = "Bewaar drie doorlopen voor de motorstarter: een vastgelaste vermogenspool, een verloren voedingsfase en een aardfout. Speel ze na elke wijziging af en lees wat verschilt, zodat een reparatie nooit stilletjes een ander geval breekt."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 70 }]
 order = 170
 level = "advanced"
 minutes = 25

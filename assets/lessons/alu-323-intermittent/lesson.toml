@@ -16,6 +16,7 @@ summary = "The pump drops out now and then, never while you watch. Record the se
 summary_nl = "De pomp valt af en toe uit, nooit als jij kijkt. Neem de reeks op met een fout erin, bewaar hem als doorloop en speel hem af, zodat een fout die je stilstaand niet ziet in de tijd zichtbaar wordt."
 
 track = "fault-finding"
+paths = [{ id = "alu-323", order = 60 }]
 order = 160
 level = "advanced"
 minutes = 16
