@@ -1,0 +1,34 @@
+format = 1
+id = "nfpa/modules/drive_vfd_encoder"
+name = "Frequency drive encoder input"
+description = "Generic module box with its connection pins, for generated crane schematics. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "drive vfd encoder", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "ENC_V", at = [0, 0], dir = "up" },
+  { id = "ENC_0", at = [8, 0], dir = "up" },
+  { id = "ENC_A", at = [16, 0], dir = "up" },
+  { id = "ENC_B", at = [24, 0], dir = "up" },
+  { id = "ENC_Z", at = [32, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "rect", at = [-4, 4], size = [40, 8] },
+  { kind = "text", at = [16, 8.5], text = "ENCODER IN", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

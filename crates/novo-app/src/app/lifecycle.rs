@@ -85,6 +85,7 @@ impl NovoApp {
             Leaving::Practice => self.start_practice(),
             Leaving::Lesson(id) => self.start_lesson_now(&id),
             Leaving::AddonExample(addon, id) => self.open_addon_example(&addon, &id),
+            Leaving::NextCraneProject => self.open_next_crane_project(),
             Leaving::Close => self.close_project(),
             Leaving::Quit => {
                 self.quitting = true;

@@ -72,6 +72,10 @@ pub struct ExampleFile {
     /// them. The supply values and the safety functions have their own fields.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub properties: std::collections::BTreeMap<String, novo_core::Value>,
+    /// Add the generated report pages the project should have (contents, parts list, terminal and
+    /// cable diagrams, ...) after the drawn pages.
+    #[serde(default)]
+    pub reports: bool,
     /// Add-on data kept in the project (the controllers and their bindings), as the add-on wrote it.
     #[serde(default, rename = "addon_block")]
     pub addon_blocks: Vec<AddonBlockSpec>,
@@ -247,6 +251,9 @@ pub struct DeviceSpec {
     /// Makes the device a PLC card (its channel symbols get addresses).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plc: Option<PlcCardSpec>,
+    /// A plug or socket: listed on the plug overview.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub connector: bool,
 }
 
 /// `drawing.toml`.
@@ -284,6 +291,10 @@ pub enum Element {
         /// For a PLC channel symbol: the signal text.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         signal: String,
+        /// Pins of the placed symbol that may stay unconnected (spare contacts); the design
+        /// checks do not report them as open.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        optional_pins: Vec<String>,
     },
     /// A potential feed. `down` draws it upside down (pin at the top); `pe` uses the earth feed.
     Feed {
@@ -326,6 +337,17 @@ pub enum Element {
         #[serde(default)]
         leaves_down: bool,
     },
+    /// A text on the page at `at`, with project properties on the text (the crane checks read
+    /// `crane.guide`, `crane.column_titles` and `crane.explanation` from them).
+    Text {
+        page: String,
+        #[serde(default)]
+        id: String,
+        text: String,
+        at: [f64; 2],
+        #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+        properties: std::collections::BTreeMap<String, novo_core::Value>,
+    },
     /// A channel symbol of the PLC card `card` (`DI 3`): the pin 0 is at `at`, turned by
     /// `rotation` degrees. The wire to the signal is an ordinary wire of `wiring.toml`.
     Channel {
@@ -353,6 +375,7 @@ impl Element {
             | Element::Terminal { page, .. }
             | Element::Junction { page, .. }
             | Element::Interruption { page, .. }
+            | Element::Text { page, .. }
             | Element::Channel { page, .. } => page,
         }
     }
@@ -364,6 +387,7 @@ impl Element {
             | Element::Terminal { id, .. }
             | Element::Junction { id, .. }
             | Element::Interruption { id, .. }
+            | Element::Text { id, .. }
             | Element::Channel { id, .. } => id,
         }
     }

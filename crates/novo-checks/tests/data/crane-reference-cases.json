@@ -1,0 +1,235 @@
+{
+  "_about": "Synthetic reference cases for crane-drive.rules.toml. Motors, drives and currents are invented round numbers. Outputs follow the generic ladders by simple arithmetic; use as unit-test fixtures.",
+  "rules": "crane-drive.rules.toml v1",
+  "cases": [
+    {
+      "id": "T1",
+      "title": "Bridge travel, 2 speeds, separate windings, 2 motors",
+      "input": {
+        "role": "bridge",
+        "motor_count": 2,
+        "fast_a": 2.1,
+        "slow_a": 2.6
+      },
+      "calc": {
+        "setting_a": 5.2,
+        "contactor_need_a": 10.5
+      },
+      "output": {
+        "breaker": {
+          "rated_a": 6.3,
+          "range_a": [
+            3.97,
+            6.3
+          ]
+        },
+        "setting_a": 5.2,
+        "contactor_ac3_a": 12,
+        "contactor_set": "2 direction + slow + fast, no star-point contactor",
+        "brake_modules": 2,
+        "ptc": "1 relay, 2 PTC in series"
+      }
+    },
+    {
+      "id": "H1",
+      "title": "Hoist, 2 speeds pole-changing, 1 motor",
+      "input": {
+        "role": "hoist",
+        "motor_count": 1,
+        "fast_a": 14.0,
+        "slow_a": 4.2
+      },
+      "calc": {
+        "setting_a": 14.0,
+        "large_need_a": 21.0,
+        "small_need_a": 4.2
+      },
+      "output": {
+        "breaker": {
+          "rated_a": 16,
+          "range_a": [
+            10.08,
+            16
+          ]
+        },
+        "setting_a": 14.0,
+        "large_contactors": "3 x 25 A",
+        "small_contactor": "1 x 12 A",
+        "ptc": "1 relay"
+      }
+    },
+    {
+      "id": "D1",
+      "title": "Bridge travel, drive, 2 motors, 8.7 A each; invented drive with 40 A output and 34 A input",
+      "input": {
+        "role": "bridge",
+        "motor_count": 2,
+        "rated_a": 8.7,
+        "drive_output_a": 40,
+        "drive_input_a": 34
+      },
+      "calc": {
+        "sum_a": 17.4,
+        "drive_output_need_a": 34.8
+      },
+      "output": {
+        "drive_check": "40 A >= 34.8 A ok",
+        "feed_breaker": {
+          "rated_a": 40,
+          "range_a": [
+            25.2,
+            40
+          ]
+        },
+        "feed_setting_a": 34,
+        "line_contactor_ac3_a": 40,
+        "brake": "brake contactor from the drive relay",
+        "ptc": "1 relay, 2 PTC in series"
+      }
+    },
+    {
+      "id": "D2",
+      "title": "Four 90 A motors, largest available drive 616 A (invented limit)",
+      "input": {
+        "motor_count": 4,
+        "rated_a": 90,
+        "largest_drive_output_a": 616
+      },
+      "calc": {
+        "sum_a": 360,
+        "need_a": 720
+      },
+      "output": {
+        "split": "2 drives, 2 motors each",
+        "per_drive_need_a": 360,
+        "basis": "to_check"
+      }
+    },
+    {
+      "id": "S1",
+      "title": "Crab, drive, 1 motor 3.0 A; invented drive 7 A output, 11 A input",
+      "input": {
+        "motor_count": 1,
+        "rated_a": 3.0,
+        "drive_output_a": 7,
+        "drive_input_a": 11
+      },
+      "calc": {
+        "need_a": 6.0
+      },
+      "output": {
+        "feed_breaker": {
+          "rated_a": 16,
+          "range_a": [
+            10.08,
+            16
+          ]
+        },
+        "feed_setting_a": 11,
+        "line_contactor_ac3_a": 12
+      }
+    },
+    {
+      "id": "E1",
+      "title": "External device loads",
+      "cases": [
+        {
+          "kw": 0.75,
+          "current_a": 1.97,
+          "breaker": {
+            "rated_a": 2.5,
+            "range_a": [
+              1.57,
+              2.5
+            ]
+          }
+        },
+        {
+          "kw": 1,
+          "current_a": 2.62,
+          "breaker": {
+            "rated_a": 4,
+            "range_a": [
+              2.52,
+              4
+            ]
+          }
+        },
+        {
+          "kw": 1.5,
+          "current_a": 3.94,
+          "breaker": {
+            "rated_a": 4,
+            "range_a": [
+              2.52,
+              4
+            ]
+          }
+        },
+        {
+          "kw": 3,
+          "current_a": 7.87,
+          "breaker": {
+            "rated_a": 10,
+            "range_a": [
+              6.3,
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "230 V socket via own transformer, 2 kW",
+      "calc": {
+        "secondary_a": 15.81,
+        "transformer_min_va": 3636.36,
+        "primary_a": 9.09,
+        "primary_setting_a": 10.91
+      },
+      "output": {
+        "secondary_breaker_a": 16,
+        "primary_breaker": {
+          "rated_a": 16,
+          "range_a": [
+            10.08,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "title": "Tandem, both cranes in one project (default)",
+      "input": {
+        "tandem_project_split": "both_cranes_one_project"
+      },
+      "output": {
+        "projects": 1,
+        "crane2": "mirrored by facing rule",
+        "open_cross_crane_points": 0
+      }
+    },
+    {
+      "id": "P2",
+      "title": "Tandem, one project per crane",
+      "input": {
+        "tandem_project_split": "one_project_per_crane"
+      },
+      "output": {
+        "projects": 2,
+        "partner_signals": "named interruption points, listed in design report",
+        "drive_decisions": "identical to P1"
+      }
+    },
+    {
+      "id": "P3",
+      "title": "Switch between P1 and P2",
+      "output": {
+        "drive_decisions_changed": false,
+        "packaging_changed": true
+      }
+    }
+  ]
+}
