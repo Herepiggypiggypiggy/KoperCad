@@ -418,6 +418,10 @@ impl PageScene {
             .filter_map(|i| sym.pin_position(i))
             .map(|p| SnapPoint::connection(vec(p)))
             .collect();
+        if self.style.pin_numbers {
+            item.labels
+                .extend(pin_number_labels(sym, &item.labels, &self.style));
+        }
         // A device tag text record draws the tag itself; never draw it twice.
         let tag_text = project.texts_of(id).into_iter().any(|t| {
             project
@@ -562,4 +566,69 @@ impl PageScene {
         }
         self.put(id.into(), item);
     }
+}
+
+/// The pin numbers of a device symbol (13, 14, A1, A2...), a small secondary
+/// label beside each pin on the side its wire does not take, so panel builders
+/// can wire from the drawing (F15-2). Pins whose number the symbol's own art
+/// already prints, unnamed pins and the symbols that are not devices get none.
+fn pin_number_labels(
+    sym: &SymbolInstance,
+    drawn: &[Label],
+    style: &super::ModelStyle,
+) -> Vec<Label> {
+    use novo_core::Direction;
+    if !matches!(sym.role, SymbolRole::Device { .. }) {
+        return Vec::new();
+    }
+    let path = novo_symbols::Pack::path_of(&sym.symbol.0);
+    if path.starts_with("connectivity/") || path.starts_with("terminals") || path == "import/box" {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for (i, pin) in sym.pins.iter().enumerate() {
+        let name = pin.name.trim();
+        if name.is_empty()
+            || drawn.iter().any(|l| {
+                l.text
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == name)
+            })
+        {
+            continue;
+        }
+        let Some(at_pt) = sym.pin_position(i as u16) else {
+            continue;
+        };
+        // A pin without a stored exit direction leaves away from the symbol's origin.
+        let direction = sym.pin_direction(i as u16).unwrap_or_else(|| {
+            let (dx, dy) = (
+                at_pt.x - sym.placement.origin.x,
+                at_pt.y - sym.placement.origin.y,
+            );
+            match (dx.abs() > dy.abs(), dx < 0.0, dy < 0.0) {
+                (true, true, _) => Direction::Left,
+                (true, false, _) => Direction::Right,
+                (false, _, true) => Direction::Up,
+                _ => Direction::Down,
+            }
+        });
+        let at = at_pt;
+        let at = Vec2::new(at.x as f32, at.y as f32);
+        let h = style.pin_number_height;
+        let (pos, anchor) = match direction {
+            Direction::Up => (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
+            Direction::Down => (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
+            Direction::Left => (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
+            Direction::Right => (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+        };
+        out.push(
+            Label::new(pos, name, h)
+                .anchored(anchor)
+                .colored(style.note_color)
+                .secondary()
+                .inside(),
+        );
+    }
+    out
 }

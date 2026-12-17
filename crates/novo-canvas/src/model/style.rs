@@ -211,6 +211,10 @@ pub struct ModelStyle {
     pub pin_joint_min_px: f32,
     pub tag_height: f32,
     pub tag_color: Color,
+    /// Print the pin numbers (13, 14, A1, A2...) of device symbols beside their pins.
+    pub pin_numbers: bool,
+    /// Height of a pin number, mm.
+    pub pin_number_height: f32,
     pub wire_number_height: f32,
     /// Fill of the sheet inside its outline (`None` leaves the canvas
     /// background showing, as on paper).
@@ -251,6 +255,8 @@ impl Default for ModelStyle {
             pin_joint_min_px: 1.8,
             tag_height: 2.5,
             tag_color: Color::rgb(20, 24, 32),
+            pin_numbers: false,
+            pin_number_height: 1.8,
             wire_number_height: 2.0,
             sheet_fill: None,
             frame_color: Color::rgb(90, 90, 90),
