@@ -7,6 +7,7 @@ title_nl = "Bereken het prestatieniveau van een stopfunctie"
 summary = "Follow a stop function from a part's B10d to its performance level, and raise the category, diagnostics and common-cause score of the sensor block until that block reaches the level the risk needs."
 summary_nl = "Volg een stopfunctie van de B10d van een onderdeel tot het prestatieniveau en verhoog categorie, diagnose en common-cause-score van het sensorblok tot dat blok het niveau haalt dat het risico vraagt."
 track = "outputs"
+paths = [{ id = "alu-301", order = 10 }]
 order = 301
 level = "advanced"
 minutes = 20

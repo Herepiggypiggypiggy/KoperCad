@@ -7,6 +7,7 @@ title_nl = "Wat het veiligheidsgetal is, en wat niet"
 summary = "Read the notes the Safety functions window puts under its result on both routes, copy the function as text for the file, and see why the level is an estimate to confirm and not a certificate."
 summary_nl = "Lees de opmerkingen die het venster Veiligheidsfuncties onder zijn resultaat zet voor beide routes, kopieer de functie als tekst voor het dossier en zie waarom het niveau een te bevestigen schatting is en geen certificaat."
 track = "outputs"
+paths = [{ id = "alu-301", order = 50 }]
 order = 305
 level = "advanced"
 minutes = 10

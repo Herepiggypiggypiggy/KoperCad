@@ -11,6 +11,7 @@ title_nl = "Bouw in de juiste volgorde"
 summary = "Walk Build mode in the order the workshop works, see what a step waits for, tick a step, raise a problem instead of working around it, and know why a ticked step can come back."
 summary_nl = "Loop Build mode af in de volgorde van de werkplaats, zie waarop een stap wacht, vink een stap af, meld een probleem in plaats van eromheen te werken en weet waarom een afgevinkte stap terug kan komen."
 track = "cabinet"
+paths = [{ id = "alu-320", order = 10 }]
 order = 320
 level = "advanced"
 minutes = 30

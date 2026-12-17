@@ -65,7 +65,7 @@ pub const COLUMNS: [&str; 9] = [
     "finished", // a finished version to compare against, where the lesson builds something
     "dutch", // every title, text and how line has a Dutch twin
     "current", // status is ready (not early, draft, retired)
-    "claims", // every quoted number with a unit or app string is backed by a claims test (claims.toml)
+    "claims", // every quoted number with a unit or app string is backed by a claims test (<id>/claims.toml)
 ];
 
 /// One lesson's measured row.
@@ -99,7 +99,7 @@ impl Row {
     }
 }
 
-/// `assets/lessons/claims.toml`: which tests back the numbers and app strings a lesson quotes.
+/// each lesson's `claims.toml`: which tests back the numbers and app strings a lesson quotes.
 ///
 /// ```toml
 /// [claims]
@@ -124,13 +124,24 @@ impl Claims {
         Ok(Claims { tests: file.claims })
     }
 
-    /// Reads `claims.toml` in the lessons folder; a missing file is an empty registry.
+    /// Reads the claims of every lesson folder (`<id>/claims.toml`, `tests = ["file::test"]`).
+    /// A root `claims.toml` (the old shared list) is still read when a folder has one.
     pub fn from_dir(dir: &std::path::Path) -> Result<Claims, String> {
-        match std::fs::read_to_string(dir.join("claims.toml")) {
-            Ok(text) => Claims::parse(&text),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Claims::default()),
-            Err(e) => Err(e.to_string()),
+        let mut claims = match std::fs::read_to_string(dir.join("claims.toml")) {
+            Ok(text) => Claims::parse(&text)?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Claims::default(),
+            Err(e) => return Err(e.to_string()),
+        };
+        for (id, text) in per_lesson_files(dir, "claims.toml")? {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Own {
+                tests: Vec<String>,
+            }
+            let own: Own = toml::from_str(&text).map_err(|e| format!("{id}/claims.toml: {e}"))?;
+            claims.tests.entry(id).or_default().extend(own.tests);
         }
+        Ok(claims)
     }
 
     pub fn backs(&self, lesson: &str) -> bool {
@@ -378,6 +389,58 @@ pub fn markdown(rows: &[Row]) -> String {
         let _ = writeln!(out, " {} |", r.grade());
     }
     out
+}
+
+/// `(lesson id, text)` of the file `name` in each lesson folder of `dir` that has one, by id.
+pub fn per_lesson_files(
+    dir: &std::path::Path,
+    name: &str,
+) -> Result<Vec<(String, String)>, String> {
+    let mut out = Vec::new();
+    let entries = match std::fs::read_dir(dir) {
+        Ok(e) => e,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(out),
+        Err(e) => return Err(e.to_string()),
+    };
+    for entry in entries.flatten() {
+        let path = entry.path().join(name);
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            out.push((entry.file_name().to_string_lossy().into_owned(), text));
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// The baseline of every lesson: each lesson folder's own `baseline.txt` (one row), joined, plus
+/// a root `baseline.txt` when there still is one.
+pub fn read_baseline(dir: &std::path::Path) -> String {
+    let mut text = std::fs::read_to_string(dir.join("baseline.txt")).unwrap_or_default();
+    for (_, own) in per_lesson_files(dir, "baseline.txt").unwrap_or_default() {
+        text.push_str(&own);
+        if !own.ends_with('\n') {
+            text.push('\n');
+        }
+    }
+    text
+}
+
+/// Writes each lesson's row to its own folder (`<id>/baseline.txt`).
+pub fn write_baseline(dir: &std::path::Path, rows: &[Row]) -> std::io::Result<usize> {
+    let mut written = 0;
+    for r in rows {
+        let folder = dir.join(&r.id);
+        if !folder.is_dir() {
+            continue;
+        }
+        let text = baseline_text(std::slice::from_ref(r));
+        let path = folder.join("baseline.txt");
+        if std::fs::read_to_string(&path).ok().as_deref() != Some(text.as_str()) {
+            std::fs::write(path, text)?;
+            written += 1;
+        }
+    }
+    Ok(written)
 }
 
 /// The baseline file: one line per lesson, `id status cell cell ...`.

@@ -7,6 +7,7 @@ title_nl = "Dezelfde functie volgens de route van IEC 62061"
 summary = "Switch a stop function to the IEC 62061 route and follow the Sensor block to a safety integrity level: the architecture limit, the diagnostic coverage and the common-cause fraction decide it."
 summary_nl = "Zet een stopfunctie op de route van IEC 62061 en volg het blok Sensor tot een veiligheidsintegriteitsniveau: de architectuurgrens, de diagnosedekking en de common-cause-fractie beslissen."
 track = "outputs"
+paths = [{ id = "alu-301", order = 30 }]
 order = 303
 level = "advanced"
 minutes = 20

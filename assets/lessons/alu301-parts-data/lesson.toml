@@ -7,6 +7,7 @@ title_nl = "Wat het gebruik met een onderdeel doet: slijtage en testfrequentie"
 summary = "See how the number of operations a year decides a part's wear-out time and the test rate of a category 2 block, and change the duty to watch both move."
 summary_nl = "Zie hoe het aantal bedieningen per jaar de slijtagetijd van een onderdeel en de testfrequentie van een blok categorie 2 bepaalt, en wijzig het gebruik om beide te zien meebewegen."
 track = "outputs"
+paths = [{ id = "alu-301", order = 20 }]
 order = 302
 level = "advanced"
 minutes = 15

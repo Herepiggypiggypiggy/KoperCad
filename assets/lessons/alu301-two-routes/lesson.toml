@@ -7,6 +7,7 @@ title_nl = "Eén functie, twee antwoorden: PL en SIL"
 summary = "Bring both blocks of a stop function to two channels with diagnostics, then read the same data once as a performance level and once as a SIL, and see why the two answers are not a conversion of each other."
 summary_nl = "Breng beide blokken van een stopfunctie op twee kanalen met diagnose, lees dan dezelfde gegevens eenmaal als prestatieniveau en eenmaal als SIL, en zie waarom de twee antwoorden geen omrekening van elkaar zijn."
 track = "outputs"
+paths = [{ id = "alu-301", order = 40 }]
 order = 304
 level = "advanced"
 minutes = 20
