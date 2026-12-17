@@ -3476,6 +3476,7 @@ dependencies = [
  "novo-routing",
  "novo-scene3d",
  "novo-sim",
+ "novo-site",
  "novo-storage",
  "novo-symbols",
  "novo-terminals",
