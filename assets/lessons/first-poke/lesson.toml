@@ -7,6 +7,7 @@ title_nl = "Vraag het aan de installatie: waarom brandt het of is het dood?"
 summary = "Use Why? on the live card to ask a lamp why it is dark and why it is lit, then put the plant back with Reset."
 summary_nl = "Gebruik Why? op de livekaart om een lamp te vragen waarom hij donker is en waarom hij brandt, en zet de installatie terug met Reset."
 track = "start"
+paths = [{ id = "lea-106-live", order = 10 }]
 order = 18
 level = "beginner"
 minutes = 6

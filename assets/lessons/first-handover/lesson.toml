@@ -9,6 +9,7 @@ title_nl = "Draag het project over"
 summary = "Start the handover, read the question the program asks about open problems, hand over knowingly and read the contents page first."
 summary_nl = "Start de overdracht, lees de vraag die het programma stelt over openstaande problemen, draag bewust over en lees eerst de inhoudspagina."
 track = "outputs"
+paths = [{ id = "lea-105", order = 51 }]
 order = 1055
 level = "beginner"
 minutes = 10

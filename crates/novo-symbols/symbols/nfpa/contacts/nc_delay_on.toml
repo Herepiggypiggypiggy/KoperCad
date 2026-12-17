@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/contacts/nc_delay_on"
 name = "Break contact, delayed on opening"
-description = "Timer contact that opens after the on-delay of its timer relay."
+description = "Timer contact that opens after the on-delay of its timer relay. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "contacts"
 function = "contact.nc.delay_on"

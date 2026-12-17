@@ -9,6 +9,7 @@ title_nl = "Schrijf de tekeningen naar een pdf-bestand"
 summary = "Preview the paper, export the drawing set as one PDF and read what the message says."
 summary_nl = "Bekijk het papier vooraf, exporteer de tekeningenset als één pdf en lees wat de melding zegt."
 track = "outputs"
+paths = [{ id = "lea-105", order = 41 }]
 order = 1054
 level = "beginner"
 minutes = 12

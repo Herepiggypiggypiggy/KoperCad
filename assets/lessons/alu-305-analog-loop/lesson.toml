@@ -17,6 +17,7 @@ title_nl = "De 4-20 mA-lus: levend nulpunt, budget en een draadbreuk"
 summary = "Follow a two-wire transmitter loop from the terminal to its analog input, cut it in the live view, and work out what the card reads, how much resistance the loop allows and what the fault bands are for."
 summary_nl = "Volg een tweedraads zenderlus van de klem naar zijn analoge ingang, onderbreek hem in de live-weergave en reken uit wat de kaart leest, hoeveel weerstand de lus toelaat en waar de foutbanden voor dienen."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 10 }]
 order = 70
 level = "advanced"
 minutes = 25

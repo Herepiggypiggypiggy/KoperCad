@@ -386,6 +386,24 @@ article = "MOTOR-3KW-4P-IE3"
 
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 45.0
+trav_limit_fwd_m = 15.0
+trav_limit_rev_m = -2.0
+trav_mass_kg = 12000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=GNT+CAB-K23"
+trav_in_rev = "=GNT+CAB-K24"
+trav_in_high = "=GNT+CAB-K25"
+trav_limit_fwd = "=GNT+FLD-S21"
+trav_limit_rev = "=GNT+FLD-S22"
+trav_mains = "=GNT+CAB-K21"
 
 
 [[device]]
@@ -413,6 +431,24 @@ article = "MOTOR-3KW-4P-IE3"
 
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 60.0
+trav_limit_fwd_m = 4.0
+trav_limit_rev_m = -4.0
+trav_mass_kg = 3000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=GNT+CAB-K26"
+trav_in_rev = "=GNT+CAB-K27"
+trav_in_high = "=GNT+CAB-K28"
+trav_limit_fwd = "=GNT+FLD-S23"
+trav_limit_rev = "=GNT+FLD-S24"
+trav_mains = "=GNT+CAB-K22"
 
 
 [[device]]
@@ -604,6 +640,24 @@ article = "MOTOR-3KW-4P-IE3"
 
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 45.0
+trav_limit_fwd_m = 15.0
+trav_limit_rev_m = -2.0
+trav_mass_kg = 12000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=GNT+CAB-K23"
+trav_in_rev = "=GNT+CAB-K24"
+trav_in_high = "=GNT+CAB-K25"
+trav_limit_fwd = "=GNT+FLD-S21"
+trav_limit_rev = "=GNT+FLD-S22"
+trav_mains = "=GNT+CAB-K29"
 
 
 [[device]]

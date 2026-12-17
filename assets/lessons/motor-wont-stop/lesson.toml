@@ -13,6 +13,7 @@ explain_nl = "Een draadbrug liep over de stopknop **-S1**, van pen 11 naar pen 1
 summary = "The pump keeps running when you press stop. Find out why and repair the drawing."
 summary_nl = "De pomp blijft draaien als je op stop drukt. Zoek uit waarom en herstel de tekening."
 track = "circuits"
+paths = [{ id = "first-hour", order = 100 }]
 order = 45
 level = "intermediate"
 minutes = 5

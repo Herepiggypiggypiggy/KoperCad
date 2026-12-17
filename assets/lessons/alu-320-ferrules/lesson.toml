@@ -10,6 +10,7 @@ title_nl = "Adereindhulzen: wat te krimpen en met welk gereedschap"
 summary = "Read what the Ferrules sheet counts, see why a wire with no size gets none, adjust the ferrule standard to your stock, and keep it in the project."
 summary_nl = "Lees wat het blad Ferrules telt, zie waarom een draad zonder doorsnede er geen krijgt, pas de standaard aan je voorraad aan en bewaar hem in het project."
 track = "cabinet"
+paths = [{ id = "alu-320", order = 30 }]
 order = 322
 level = "advanced"
 minutes = 24

@@ -16,7 +16,7 @@ wait 30
 shot emc-overview
 check_layout
 # The list shows the worst first and lays out only the rows in view: scroll to the finding.
-scroll 860 480 -2100
+scroll 1200 480 -1160
 wait 40
 click_text "Drive without filter" #1
 wait 15

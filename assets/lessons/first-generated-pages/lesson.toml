@@ -9,6 +9,7 @@ title_nl = "Vind de geschreven pagina's en de inhoudsopgave"
 summary = "Open the table of contents, device list and wire list, add a page, and watch the contents follow the drawing."
 summary_nl = "Open de inhoudsopgave, de apparatenlijst en de draadlijst, voeg een pagina toe en zie de inhoudsopgave de tekening volgen."
 track = "outputs"
+paths = [{ id = "lea-105", order = 21 }]
 order = 1052
 level = "beginner"
 minutes = 12

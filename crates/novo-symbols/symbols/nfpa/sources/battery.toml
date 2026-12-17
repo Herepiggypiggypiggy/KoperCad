@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/battery"
 name = "Battery or DC cell"
-description = "Battery or DC cell; the longer plate is positive."
+description = "Battery or DC cell; the longer plate is positive. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.dc"

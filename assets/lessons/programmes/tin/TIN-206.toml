@@ -1,0 +1,5 @@
+# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
+code = "TIN-206"
+title = "PLC programming with the simulator"
+title_nl = "PLC programmeren met de simulator"
+lane = 2

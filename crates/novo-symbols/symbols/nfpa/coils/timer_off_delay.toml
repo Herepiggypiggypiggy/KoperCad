@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/coils/timer_off_delay"
 name = "Timer coil, off-delay"
-description = "Coil of an off-delay timer relay: its delayed contacts return after the set time once de-energised."
+description = "Coil of an off-delay timer relay: its delayed contacts return after the set time once de-energised. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "coils"
 function = "coil.timer.off_delay"

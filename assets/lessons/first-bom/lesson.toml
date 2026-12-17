@@ -9,6 +9,7 @@ title_nl = "Lees de stuklijst"
 summary = "Open the bill of materials, read a row, find what has no part yet and export the list for the buyer."
 summary_nl = "Open de stuklijst, lees een regel, vind wat nog geen onderdeel heeft en exporteer de lijst voor de inkoper."
 track = "outputs"
+paths = [{ id = "lea-105", order = 31 }]
 order = 1053
 level = "beginner"
 minutes = 10

@@ -10,6 +10,7 @@ title_nl = "Lees de controles en beantwoord een notitie"
 summary = "Read the problem count, open the list, walk from problem to problem, and waive a note on purpose with a reason."
 summary_nl = "Lees het aantal problemen, open de lijst, loop van probleem naar probleem en negeer bewust een notitie met een reden."
 track = "outputs"
+paths = [{ id = "lea-105", order = 11 }]
 order = 1051
 level = "beginner"
 minutes = 12

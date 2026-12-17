@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sensors/encoder"
 name = "Encoder"
-description = "Incremental encoder with supply (+, 0V) and channels A, B and zero pulse Z."
+description = "Incremental encoder with supply (+, 0V) and channels A, B and zero pulse Z. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sensors"
 function = "sensor.encoder"
