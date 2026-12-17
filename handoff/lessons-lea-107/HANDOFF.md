@@ -14,3 +14,6 @@ Traps found
 Norm-derived statements (W37) and sources
 - Order of measures: design, then guards, then information; the emergency stop as a complementary measure: ISO 12100:2010 6.1 and 6.3.5.2, `handoff/norms/iso-12100-2010-reading.md`.
 - Two-channel behaviour (relay stays off with one channel open; a stuck single-channel contact loses the stop silently) is the safety relay's own behaviour, taught as a prediction; no clause number is quoted.
+
+## Update 2026-12-17
+The simulator now models the safety relay (PR 2990), so lea107-two-channels runs live. See PROGRESS.md for the walks (28272 generated, 28273 hand-edited) and traps. Head 9be2ddc0 plus this handoff; evidence /mnt/project-files/qa/pr2951-9be2ddc0/.
