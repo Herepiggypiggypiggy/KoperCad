@@ -23,10 +23,10 @@ id = "rule"
 title = "Reset permits, start starts"
 title_nl = "Reset staat toe, start start"
 text = """
-After a stop, the stop stays in effect until it is reset by hand. Resetting only makes a restart possible. A machine that restarts by itself the moment a button is released, or power returns, is dangerous for whoever is still inside it.
+After a stop, the stop stays in effect until it is reset by hand. Resetting only makes a restart possible. On this starter the stop button is the device that is reset: letting go of it is the reset, and the start button is the restart command. A machine that restarts by itself the moment a button is released, or power returns, is dangerous for whoever is still inside it.
 """
 text_nl = """
-Na een stop blijft de stop van kracht tot hij met de hand is gereset. Resetten maakt alleen een herstart mogelijk. Een machine die vanzelf herstart zodra een knop loslaat, of de stroom terugkomt, is gevaarlijk voor wie er nog in staat.
+Na een stop blijft de stop van kracht tot hij met de hand is gereset. Resetten maakt alleen een herstart mogelijk. Op deze starter is de stopknop het apparaat dat wordt gereset: loslaten is de reset en de startknop is het herstartcommando. Een machine die vanzelf herstart zodra een knop loslaat, of de stroom terugkomt, is gevaarlijk voor wie er nog in staat.
 """
 
 [[step]]
@@ -63,33 +63,17 @@ expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
-id = "stop"
-title = "Stop it"
-title_nl = "Stop hem"
-text = """
-**Goal:** press and hold the badge on the stop button **-S0** until **-K1** drops out. Then let go.
-"""
-text_nl = """
-**Doel:** houd het label op de stopknop **-S0** ingedrukt tot **-K1** afvalt. Laat dan los.
-"""
-how = ["Press and hold the badge on -S0, then let go."]
-how_nl = ["Houd het label op -S0 ingedrukt en laat dan los."]
-point = { at = { device = "-S0" } }
-expect = { all = [ { live = true }, { not = { coil_on = "-K1" } } ] }
-solve = [ { live_pole = { device = "-S0" } } ]
-
-[[step]]
 id = "predict"
-title = "Predict what happens now"
-title_nl = "Voorspel wat er nu gebeurt"
+title = "Predict what happens when you let go"
+title_nl = "Voorspel wat er gebeurt als je loslaat"
 text = """
-You let go of **-S0**. What does the motor do?
+Next you press the stop button **-S0** until **-K1** drops out, and then let go of it. What does the motor do after you let go?
 """
 text_nl = """
-Je liet **-S0** los. Wat doet de motor?
+Straks houd je de stopknop **-S0** ingedrukt tot **-K1** afvalt en laat je hem dan los. Wat doet de motor nadat je loslaat?
 """
-how = ["Pick the answer you expect, then look at -K1 in the drawing."]
-how_nl = ["Kies het antwoord dat je verwacht en kijk dan naar -K1 in de tekening."]
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
@@ -99,6 +83,22 @@ options_nl = ["Hij blijft uit tot ik op start druk", "Hij start vanzelf weer", "
 answer = 0
 why = "The holding contact of -K1 opened when the coil dropped out. Letting go of stop closes the stop contact again, but nothing feeds the coil until start is pressed: the release only permits a restart."
 why_nl = "Het houdcontact van -K1 opende toen de spoel afviel. Loslaten van stop sluit het stopcontact weer, maar niets voedt de spoel tot start wordt ingedrukt: het loslaten staat een herstart alleen toe."
+
+[[step]]
+id = "stop"
+title = "Stop it"
+title_nl = "Stop hem"
+text = """
+**Goal:** now check your answer. Press and hold the badge on the stop button **-S0** until **-K1** drops out, then let go and look at **-K1**: it stays off. This starter has no separate reset button; letting go of the stop button is its reset.
+"""
+text_nl = """
+**Doel:** controleer nu je antwoord. Houd het label op de stopknop **-S0** ingedrukt tot **-K1** afvalt, laat dan los en kijk naar **-K1**: hij blijft uit. Deze starter heeft geen aparte resetknop; het loslaten van de stopknop is zijn reset.
+"""
+how = ["Press and hold the badge on -S0, then let go."]
+how_nl = ["Houd het label op -S0 ingedrukt en laat dan los."]
+point = { at = { device = "-S0" } }
+expect = { all = [ { live = true }, { not = { coil_on = "-K1" } } ] }
+solve = [ { live_pole = { device = "-S0" } } ]
 
 [[step]]
 id = "restart"
