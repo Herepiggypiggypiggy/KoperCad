@@ -11,6 +11,18 @@ text Show or hide heat
 wait 6
 key Enter
 wait 20
+# Opening Heat starts an automatic run, and while a run goes the Result buttons are hidden: stop it, switch Auto off, run Quick.
+click_text Cancel
+click_text Auto #1
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+click_text Quick
+click_text Simulate
+wait_s 60
+# The Result buttons sit below the fold of the Heat panel: fold Setup to bring them up.
+click_text Setup
+wait 10
 expect "Cooling advice"
 shot heat-strip-button
 click 960 520 right
@@ -35,6 +47,9 @@ expect "Tightest margin"
 expect "Best of"
 shot advice
 check_layout
+# The advice card shares the right-hand pane with the Heat pane: fold Heat so the card has the room for its Add button.
+click_text Heat
+wait 20
 click_text "Add these two to Vents and fans"
 wait 10
 expect "Added"

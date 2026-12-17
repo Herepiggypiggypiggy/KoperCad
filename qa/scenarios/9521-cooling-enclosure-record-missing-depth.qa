@@ -9,7 +9,7 @@ click_text 3D #1
 wait 30
 click_text Heat #1
 wait 20
-click_text Cancel
+try click_text Cancel
 wait 10
 click_text Auto #1
 wait 10
@@ -26,7 +26,8 @@ click_text Simulate #2
 wait_s 200
 move 700 650
 wait 10
-click_text "Cooling selection"
+# The Cooling selection fold is gone when the enclosure has no depth: the panel states the reason itself.
+try click_text "Cooling selection"
 wait 10
 shot missing-depth
 expect "The enclosure has no outside depth."

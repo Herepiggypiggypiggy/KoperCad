@@ -17,8 +17,9 @@ wait_s 120
 expect "Apply the moves"
 expect "Model estimate"
 shot found
-scroll 500 400 -800
-wait 4
+# The Cooler layout card is docked above the Heat pane: fold the Heat pane so the card shows its Apply button.
+click_text Heat
+wait 20
 shot found-scrolled
 check_layout
 click_text "Apply the moves"

@@ -25,12 +25,12 @@ shot layers-menu-build-order-on
 key Escape
 wait 20
 shot step-0-start
-expect "Start (0 of 17)"
+expect "Start (0 of 18)"
 check_layout
 click_text "Next"
 wait 12
 shot step-1-first-rail
-expect "Step 1 of 17"
+expect "Step 1 of 18"
 click_text "Next"
 wait 12
 click_text "Next"
@@ -68,10 +68,13 @@ check_layout
 click_text "Next"
 wait 12
 wait 20
+# The starter example has one more part now (18 steps): one more Next reaches the last step.
+click_text "Next"
+wait 10
 shot step-17-wires
-expect "Step 17 of 17"
+expect "Step 18 of 18"
 check_layout
 click_text "Show all"
 wait 30
 shot shown-all
-expect_not "Step 17 of 17"
+expect_not "Step 18 of 18"
