@@ -26,11 +26,9 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by
-"=""+CAB""",1,,"Cable gland M40, clamps 16 to 28 mm, pitch 1.5 mm",typical,e1
-"=""+CAB""",1,,"Lock nut M40, 46 mm across flats",typical,e1
+"=""+CAB""",1,,"Cable gland M50, clamps 21 to 35 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M50, 57 mm across flats",typical,e1
 "=""+CAB""",11,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12"
 "=""+CAB""",11,,"Lock nut M16, 20 mm across flats",typical,"e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12"
-"=""+CAB""",6,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e13, e14, e15, e16, e17, e18"
-"=""+CAB""",6,,"Lock nut M20, 24 mm across flats",typical,"e13, e14, e15, e16, e17, e18"
-"=""+CAB""",4,,"Cable gland EMC M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,"e19, e20, e21, e22"
-"=""+CAB""",4,,"Lock nut M25, 30 mm across flats",typical,"e19, e20, e21, e22"
+"=""+CAB""",10,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e13, e14, e15, e16, e17, e18, e19, e20, e21, e22"
+"=""+CAB""",10,,"Lock nut M20, 24 mm across flats",typical,"e13, e14, e15, e16, e17, e18, e19, e20, e21, e22"
