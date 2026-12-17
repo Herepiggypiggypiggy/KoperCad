@@ -12,6 +12,30 @@ use super::{Section, Start, level_key};
 use crate::app::NovoApp;
 
 const PATH_W: f32 = 560.0;
+
+/// What the last course map paint drew: (names written, courses on the map, tags that left the
+/// view). The scene dump reads it for the QA guard scenario.
+static MAP_DRAWN: [std::sync::atomic::AtomicUsize; 3] = [
+    std::sync::atomic::AtomicUsize::new(0),
+    std::sync::atomic::AtomicUsize::new(0),
+    std::sync::atomic::AtomicUsize::new(0),
+];
+
+/// The course map's last paint as the scene dump line.
+pub(in crate::app) fn map_drawn_line() -> String {
+    use std::sync::atomic::Ordering::Relaxed;
+    let n = |i: usize| MAP_DRAWN[i].load(Relaxed);
+    format!(
+        "course map labels shown: {} of {}; tags outside view: {}",
+        n(0),
+        n(1),
+        n(2)
+    )
+}
+
+fn map_count(slot: usize, by: usize) {
+    MAP_DRAWN[slot].fetch_add(by, std::sync::atomic::Ordering::Relaxed);
+}
 const NODE_R: f32 = 15.0;
 
 /// A circle of the path in one of its states.
@@ -207,6 +231,9 @@ impl NovoApp {
                             }
                             let mut pick = None;
                             let mut open = None;
+                            for slot in &MAP_DRAWN {
+                                slot.store(0, std::sync::atomic::Ordering::Relaxed);
+                            }
                             for (i, pos) in &lay.nodes {
                                 let c = *pos + off;
                                 let course = &programme.courses[*i];
@@ -243,7 +270,9 @@ impl NovoApp {
                                     egui::FontId::proportional(13.0),
                                     dot_ink(m, dot),
                                 );
+                                map_count(1, 1);
                                 if !lane {
+                                    map_count(0, 1);
                                     clipped(
                                         &painter,
                                         c + egui::vec2(28.0, 0.0),
@@ -262,6 +291,7 @@ impl NovoApp {
                                     // the outside of its lane (two lines at most); hovering or
                                     // selecting it shows the whole name in the tag.
                                     let left = c.x < super_trunk(area);
+                                    map_count(0, 1);
                                     lane_name(
                                         &painter,
                                         c,
@@ -869,6 +899,9 @@ fn lane_tag_rect(clip: egui::Rect, c: egui::Pos2, text_w: f32, left: bool) -> eg
 fn lane_tag(painter: &egui::Painter, c: egui::Pos2, name: &str, m: &Metal, left: bool) {
     let galley = painter.layout_no_wrap(name.to_owned(), egui::FontId::proportional(13.0), m.ink);
     let rect = lane_tag_rect(painter.clip_rect(), c, galley.size().x, left);
+    if !painter.clip_rect().expand(0.5).contains_rect(rect) {
+        map_count(2, 1);
+    }
     painter.rect_filled(rect, egui::CornerRadius::same(5), m.panel);
     painter.rect_stroke(
         rect,

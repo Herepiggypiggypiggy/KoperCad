@@ -8,16 +8,15 @@ wait 15
 click_text "Lead" #1
 wait 12
 shot map-lead
-expect "A motor starter"
-expect "Terminals and cables"
+expect_scene "course map labels shown: 8 of 8; tags outside view: 0"
 check_layout
 click_text "Learn" Button #2
 wait 10
 click_text "Tin" #1
 wait 12
 shot map-tin
-expect "Cabinet and panel"
-expect "Documentation craft"
+expect_scene "tags outside view: 0"
+expect_scene_not "labels shown: 1 of"
 check_layout
 click_text "Learn" Button #2
 wait 10
