@@ -221,7 +221,86 @@ pub fn rest_state(project: &Project) -> PoleState {
             _ => {}
         }
     }
+    let followers = handle_followers(project);
+    follow_handles(project, &followers, &mut poles);
     poles
+}
+
+/// Whether a symbol is a device with a handle that moves its auxiliary contacts: a breaker,
+/// RCD, RCBO, motor protection breaker or a switch. Overload relays, monitoring relays and fuses
+/// are not: their auxiliary contacts are signalling contacts of their own.
+fn has_handle(symbol: &SymbolInstance) -> bool {
+    if !conducts_when_on(symbol) {
+        return false;
+    }
+    let path = &symbol.symbol.0;
+    if path.contains("/switches/") {
+        return true;
+    }
+    let name = path.rsplit('/').next().unwrap_or_default();
+    ["mcb", "rcbo", "rcd", "motor_", "mv_breaker"]
+        .iter()
+        .any(|p| name.starts_with(p))
+}
+
+/// Auxiliary contacts of a breaker or switch: a contact symbol of a device that has no coil but
+/// has main poles (a protection or switch symbol) is moved by the handle, not by hand. Pairs of
+/// (contact symbol, the main symbols of its device).
+fn handle_followers(project: &Project) -> Vec<(SymbolId, Vec<SymbolId>)> {
+    let coil_devices: BTreeSet<DeviceId> = project
+        .symbols()
+        .filter(|s| is_coil(s))
+        .filter_map(|c| c.device())
+        .collect();
+    let mut out = Vec::new();
+    for s in project.symbols() {
+        let Some(device) = s.device() else { continue };
+        if conducts_when_on(s) || contact_of(s).is_none() || coil_devices.contains(&device) {
+            continue;
+        }
+        let mains: Vec<SymbolId> = project
+            .symbols()
+            .filter(|m| m.device() == Some(device) && m.id != s.id && has_handle(m))
+            .map(|m| m.id)
+            .collect();
+        if !mains.is_empty() {
+            out.push((s.id, mains));
+        }
+    }
+    out
+}
+
+/// Sets the auxiliary contacts of breakers and switches from the state of their main poles. A
+/// contact is drawn in its state with the handle on (the plant at rest): while the handle is on
+/// it is there, and when the handle is off or the device has tripped it is the other way round (a
+/// normally closed contact opens, a normally open one closes), like the signalling contact of a
+/// motor protection breaker.
+fn follow_handles(
+    project: &Project,
+    followers: &[(SymbolId, Vec<SymbolId>)],
+    poles: &mut PoleState,
+) {
+    for (aux, mains) in followers {
+        let (Some(symbol), on) = (
+            project.symbol(*aux),
+            mains.iter().any(|m| {
+                project
+                    .symbol(*m)
+                    .is_some_and(|m| (0..m.pass_through.len()).any(|g| poles.is_closed(m.id, g)))
+            }),
+        ) else {
+            continue;
+        };
+        match contact_of(symbol) {
+            Some((Rest::Open, _)) => poles.set_all(project, *aux, !on),
+            Some((Rest::Closed, _)) => poles.set_all(project, *aux, on),
+            Some((Rest::Changeover, _)) => {
+                poles.set(*aux, 0, on);
+                poles.set(*aux, 1, !on);
+            }
+            None => {}
+        }
+    }
 }
 
 /// The result of [`settle`].
@@ -308,6 +387,12 @@ pub struct Faults {
     /// Potentials put on pins from outside the drawing (a device model's driven terminal),
     /// as `(pin, potential)` sources like an output switched on.
     pub drives: Vec<(Endpoint, PotentialId)>,
+    /// Pins that reach protective earth through a resistance in ohm (0 for a bolted earth
+    /// fault). Unlike [`Defects::leaks`] this does not change the potentials of the nets: it
+    /// is what a residual current device and the overcurrent devices measure.
+    pub earth_paths: Vec<(Endpoint, f64)>,
+    /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
+    pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
 }
 
 impl Faults {
@@ -356,6 +441,11 @@ pub fn settle_faulted(
         .map(|s| s.id)
         .collect();
 
+    let followers = handle_followers(project);
+    let driven: BTreeSet<SymbolId> = driven
+        .into_iter()
+        .chain(followers.iter().map(|(a, _)| *a))
+        .collect();
     let mut energized: BTreeSet<SymbolId> = held
         .iter()
         .chain(forced)
@@ -375,6 +465,7 @@ pub fn settle_faulted(
         for &(symbol, group) in &faults.welded {
             poles.set(symbol, group, true);
         }
+        follow_handles(project, &followers, &mut poles);
         let solution = solve_with(project, netlist, &poles, &drives, &faults.defects);
         let next: BTreeSet<SymbolId> = coils
             .iter()
