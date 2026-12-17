@@ -1519,13 +1519,17 @@ impl NovoApp {
                 ))
                 .with_clip_rect(canvas);
             let ink = crate::theme::ui_palette().text_strong;
-            let stroke = egui::Stroke::new(1.6, ink.gamma_multiply(flow::dash_alpha(time)));
+            let alpha = flow::dash_alpha(time);
+            // A dark halo under a bright, thick dash: visible on every wire colour (walk W-CUR).
+            let halo = egui::Stroke::new(5.0, egui::Color32::BLACK.gamma_multiply(0.55 * alpha));
+            let stroke = egui::Stroke::new(3.0, ink.gamma_multiply(alpha));
             for wire in wires
                 .iter()
                 .filter(|w| w.net.is_some_and(|n| flow.contains(&n)))
             {
                 let screen: Vec<egui::Pos2> = wire.points.iter().map(|p| to_screen(*p)).collect();
                 for [a, b] in flow::dashes(&screen) {
+                    painter.line_segment([a, b], halo);
                     painter.line_segment([a, b], stroke);
                 }
             }
@@ -2177,6 +2181,16 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
+            if !flow.is_empty() || hide_flow {
+                let mut shown = !hide_flow;
+                let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
+                    "Bold dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
+                );
+                flow_rect = Some(check.rect);
+                if check.changed() {
+                    toggle_flow = true;
+                }
+            }
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2194,16 +2208,6 @@ impl NovoApp {
                         ui.label(name);
                         ui.weak(format!("{nets} net{}", if *nets == 1 { "" } else { "s" }));
                     });
-                }
-                if !flow.is_empty() || hide_flow {
-                    let mut shown = !hide_flow;
-                    let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
-                        "Thin dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
-                    );
-                    flow_rect = Some(check.rect);
-                    if check.changed() {
-                        toggle_flow = true;
-                    }
                 }
                 ui.add_space(2.0);
                 open_motor =
