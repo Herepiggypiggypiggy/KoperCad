@@ -531,7 +531,7 @@ fn mcc_kit_fixture() -> std::path::PathBuf {
 fn feeder(name: &str, count: u32, kw: f64, starter: &str) -> serde_json::Value {
     json!({
         "name": name, "count": count, "power_kw": kw, "starter": starter,
-        "control": "local", "length_m": 30.0, "heater": false, "spare": false
+        "control": "local", "length_m": 30.0, "heater": false, "spare": false, "section": ""
     })
 }
 
@@ -592,6 +592,32 @@ fn a_feeder_table_draws_the_lineup_and_says_what_it_estimated() {
             .any(|m| m.text.contains("estimate from the feeder list")),
         "the incomer size is said to be an estimate"
     );
+}
+
+#[test]
+fn feeder_rows_with_section_names_draw_one_enclosure_each() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut fans = feeder("Fan", 2, 4.0, "dol");
+    fans["section"] = json!("Fans");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps, fans]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    for cab in ["+CAB2", "+CAB3"] {
+        assert!(
+            tags.iter().any(|t| t.contains(cab)),
+            "nothing in {cab}: {tags:?}"
+        );
+    }
 }
 
 #[test]

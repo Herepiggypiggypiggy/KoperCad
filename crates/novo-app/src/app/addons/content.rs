@@ -266,6 +266,7 @@ impl NovoApp {
                         length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
                         heater: r.get("heater").and_then(Value::as_bool).unwrap_or(false),
                         spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                        section: text(r, "section"),
                     })
                     .collect()
             })

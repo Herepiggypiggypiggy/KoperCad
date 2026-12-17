@@ -74,9 +74,9 @@ fn a_whole_number_column_refuses_a_fraction_when_pasted() {
         include_str!("../../../addons/mcc-kit/pack/data/wizards/configure-mcc-lineup.wizard.toml");
     let wiz = Wizard::parse(text, novo_addons::kit_content::generators::GENERATORS).unwrap();
     let f = wiz.fields.iter().find(|f| f.id == "feeders").unwrap();
-    let ok = parse_rows(&f.columns, "Pump;2;2.2;dol;local;15;no;no").unwrap();
+    let ok = parse_rows(&f.columns, "Pump;2;2.2;dol;local;15;no;no;").unwrap();
     assert_eq!(ok.len(), 1);
-    let err = parse_rows(&f.columns, "Pump;2.5;2.2;dol;local;15;no;no").unwrap_err();
+    let err = parse_rows(&f.columns, "Pump;2.5;2.2;dol;local;15;no;no;").unwrap_err();
     assert!(
         err.contains("Count") && err.contains("whole number"),
         "{err}"
