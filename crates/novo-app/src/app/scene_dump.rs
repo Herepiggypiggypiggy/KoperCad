@@ -72,6 +72,8 @@ impl NovoApp {
             "area": [al, ar],
             "centred": centred,
             "summary": if centred { "learn page is centred" } else { "learn page is off centre" },
+            // The course map: names written for the courses on it, and hover tags that left the view.
+            "course_map": crate::app::learn::suite::space_pages::map_drawn_line(),
         }))
     }
 
