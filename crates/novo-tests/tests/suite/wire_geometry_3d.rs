@@ -148,6 +148,21 @@ fn channel_rects(scene: &Scene, rows: &[novo_routing::RailRow], rails: &[u64]) -
     out
 }
 
+/// The rails that the route of a connection runs along, on any plate it touches.
+fn used_rails(routed: &novo_routing::model::Routed, id: u64) -> Vec<u64> {
+    let mut rails: Vec<u64> = routed
+        .routes
+        .get(&id)
+        .map(|r| r.rails.clone())
+        .unwrap_or_default();
+    for ((job, _), r) in &routed.cross_routes {
+        if *job == id {
+            rails.extend(&r.rails);
+        }
+    }
+    rails
+}
+
 #[test]
 fn no_wire_runs_past_its_terminals_and_ducts_and_none_hangs_in_free_air() {
     let mut over = Vec::new();
@@ -174,9 +189,10 @@ fn no_wire_runs_past_its_terminals_and_ducts_and_none_hangs_in_free_air() {
                     rects.push((bb.min.x, bb.min.y, bb.max.x, bb.max.y));
                 }
             }
-            if let Some(route) = routed.routes.get(&w.id.raw) {
-                rects.extend(channel_rects(&scene, &rows, &route.rails));
-            }
+            // The rails of its route; a wire between two sections of a line-up has one leg per plate,
+            // and a leg's rail that is not on this plate has no channel here.
+            let rails = used_rails(&routed, w.id.raw);
+            rects.extend(channel_rects(&scene, &rows, &rails));
             let slack = if input.ducts.is_empty() {
                 SLACK
             } else {
