@@ -1605,6 +1605,7 @@ impl NovoApp {
                     // machine courses start from the larger machines.
                     "motor-starter-live" => self.open_live_demo_example(),
                     "hoist-basic" => self.open_hoist_basic_example(),
+                    "estop-machine" => self.open_estop_machine_example(),
                     "conveyor-line" => self.open_conveyor_example(),
                     "bottle-filling-line" => self.open_filling_example(),
                     "ventilation-unit" => self.open_ventilation_example(),
