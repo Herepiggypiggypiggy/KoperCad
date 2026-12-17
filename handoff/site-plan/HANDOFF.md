@@ -1,3 +1,6 @@
 # Handoff: site plan and site checks (S5)
-Branch claude/project-thread-rd4p9z. State: design doc only. Waiting on novo-site crate (S1 thread cmsg_...94GvVU7FXCsr6jQrmLv4Ey) and S3 data model (cmsg_...4cgYsN8Vszd3T68FQg9nL6).
-Resume: read docs/design/site-plan.md section 7, base code on the S1 crate branch, rebase when it merges.
+Branch claude/project-thread-rd4p9z, PR 2977 (draft). novo-site crate (2975) and site model (2978) are on main; matcher PR 2980 was still open on 2026-12-17.
+Built: `crates/novo-site/src/plan/` (PlanData trays/trenches/pipe corridors in block `plan`, settings, route_all with Dijkstra over tray graph, checks SPLAN-04,05,06,07,08,11,21, store load/edit with undo); 11 tests incl. hand-length cases. Design: docs/design/site-plan.md.
+Next, in order: (1) SPLAN-32/34/36/38/43/44 (need zones, kit data; norm-not-held ones are structural only, see design section 8); (2) hook into novo-checks (ProblemKind::Site, plain Finding conversion, no dependency cycle); (3) app: site plan page (Overview + property site.plan=1), drawing/drag/snap, Check > Site checks list; (4) captures at 1366x768 and 1920x1080 and PR body "where to find it".
+Agreements: S3 keeps SAF-01..16 and stop_matrix; this lane uses SPLAN codes and only the geometry/kit rows. Norms ISO 13855, 14119, IEC 61800-5-2, 62046, ISO 12480-1 are not held (confirmed locked in NEN Connect).
+Traps: attach point is footprint centre (snapshot has no attach points); trays join only at vertices or vertex-on-body; fmt with `cargo fmt -p novo-site`.

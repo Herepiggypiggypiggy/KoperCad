@@ -6,3 +6,4 @@
 //! meet through this data schema, never through each other.
 
 pub mod model;
+pub mod plan;
