@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/switches/disconnector_1p"
 name = "Disconnector, 1-pole"
-description = "1-pole disconnector (isolator) for isolating a circuit without load."
+description = "1-pole disconnector (isolator) for isolating a circuit without load. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "switches"
 function = "switch.disconnector"

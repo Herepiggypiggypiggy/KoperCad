@@ -7,6 +7,7 @@ title_nl = "Eerste onderdelen: een automaat, een knop en een spoel"
 summary = "Start from an empty page and draw a control circuit by asking for each part by name."
 summary_nl = "Begin op een lege pagina en teken een stuurcircuit door elk onderdeel bij naam te vragen."
 track = "start"
+paths = [{ id = "lea-101", order = 10 }, { id = "first-hour", order = 3 }]
 order = 11
 level = "beginner"
 minutes = 6

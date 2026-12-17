@@ -1,0 +1,100 @@
+# Generic planning articles: the example has no maker data.
+
+[[article]]
+id = "MPCB-1.6-2.5A"
+description = "Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.0
+props = { "rated_current_a" = 2.5, "poles" = 3.0 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "CONTACTOR-9A-24VDC-MIRROR"
+description = "Contactor 9 A, 24 V DC coil, with a mirror-contact auxiliary break contact"
+size = [45.0, 77.0, 86.0]
+loss_w = 3.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "SAFETY-RELAY-2CH-24V"
+description = "Safety relay, two channels, 24 V DC, three safety make contacts, one monitoring contact"
+size = [22.5, 100.0, 120.0]
+loss_w = 2.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop, 22 mm mushroom head, two break contacts, latching"
+size = [40.0, 40.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "PUSHBUTTON-22MM-1NO"
+description = "Push button 22 mm, black, 1 make contact"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "MOTOR-0.75KW-4P-IE3"
+description = "Three phase induction motor 0.75 kW, 4 pole, IE3"
+size = [150.0, 130.0, 260.0]
+loss_w = 0.0
+props = { "rated_current_a" = 1.9, "rated_power_kw" = 0.75 }
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
+id = "LAMP-22MM-RD-24V"
+description = "Pilot light 22 mm, red, LED, 24 V DC"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[device]]
+tag = "=ESM+CAB-Q1"
+article = "MPCB-1.6-2.5A"
+description = "Motor protection"
+
+[[device]]
+tag = "=ESM+CAB-K1"
+article = "SAFETY-RELAY-2CH-24V"
+description = "Safety relay"
+
+[[device]]
+tag = "=ESM+CAB-K2"
+article = "CONTACTOR-9A-24VDC-MIRROR"
+description = "Contactor 1 (with mirror contact)"
+
+[[device]]
+tag = "=ESM+CAB-K3"
+article = "CONTACTOR-9A-24VDC-MIRROR"
+description = "Contactor 2 (with mirror contact)"
+
+[[device]]
+tag = "=ESM+CAB-S0"
+article = "ESTOP-22MM-2NC"
+description = "Emergency stop, two channels"
+
+[[device]]
+tag = "=ESM+CAB-S1"
+article = "PUSHBUTTON-22MM-1NO"
+description = "Reset"
+
+[[device]]
+tag = "=ESM+FLD-M1"
+article = "MOTOR-0.75KW-4P-IE3"
+description = "Motor 0.75 kW"
+props = { "power_kw" = 0.75 }
+
+[[device]]
+tag = "=ESM+CAB-H1"
+article = "LAMP-22MM-RD-24V"
+description = "Stopped (safety relay released)"

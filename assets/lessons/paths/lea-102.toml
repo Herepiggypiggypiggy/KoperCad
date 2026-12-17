@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "lea-102"
+order = 12
+title = "Lead 102: Reading a drawing"
+title_nl = "Lead 102: Een tekening lezen"
+summary = "Open a finished starter, tell power from control, follow a device to its other parts and read the problem pill."
+summary_nl = "Open een afgemaakte starter, onderscheid vermogen van sturing, volg een apparaat naar zijn andere delen en lees de probleemknop."

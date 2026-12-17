@@ -22,6 +22,7 @@ title_nl = "Uitgeven en exporteren als PDF"
 summary = "Issue a revision, export the whole set as a vector PDF and check bookmarks, links and the title block."
 summary_nl = "Geef een revisie uit, exporteer de hele set als vector-PDF en controleer bladwijzers, koppelingen en titelblok."
 track = "outputs"
+paths = [{ id = "project-lead", order = 40 }]
 order = 50
 level = "beginner"
 minutes = 8

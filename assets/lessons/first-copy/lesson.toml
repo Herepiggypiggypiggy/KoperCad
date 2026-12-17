@@ -7,6 +7,7 @@ title_nl = "Kopieer een spoel: de tweede starter"
 summary = "Place a coil and its contact, copy the coil with one key and see the copy get its own tag, then give the copy its own contact."
 summary_nl = "Plaats een spoel en zijn contact, kopieer de spoel met één toets en zie dat de kopie een eigen tag krijgt, en geef de kopie een eigen contact."
 track = "start"
+paths = [{ id = "lea-103", order = 30 }]
 order = 20
 level = "beginner"
 minutes = 8

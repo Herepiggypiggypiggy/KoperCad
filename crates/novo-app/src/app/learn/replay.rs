@@ -94,8 +94,10 @@ impl Drive {
             | SolveOp::Rename(_)
             | SolveOp::SetProperty(_)
             | SolveOp::SetWire(_)
+            | SolveOp::SetProjectField(_)
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
+            | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
                 // its calls, as the window gives it to a person.
@@ -142,8 +144,20 @@ impl Drive {
                 Ok(())
             }
             SolveOp::Key(k) => {
+                // `ctrl+a`: a key with the control key held (select all in a field).
+                let (name, modifiers) = match k.key.strip_prefix("ctrl+") {
+                    Some(rest) => (
+                        rest,
+                        egui::Modifiers {
+                            ctrl: true,
+                            command: true,
+                            ..Default::default()
+                        },
+                    ),
+                    None => (k.key.as_str(), egui::Modifiers::NONE),
+                };
                 let key =
-                    egui::Key::from_name(&k.key).ok_or_else(|| format!("no key `{}`", k.key))?;
+                    egui::Key::from_name(name).ok_or_else(|| format!("no key `{}`", k.key))?;
                 if let Some(seconds) = k.hold {
                     let event = |pressed| egui::Event::Key {
                         key,
@@ -167,7 +181,7 @@ impl Drive {
                     physical_key: None,
                     pressed: true,
                     repeat: false,
-                    modifiers: egui::Modifiers::NONE,
+                    modifiers,
                 }]);
                 self.frame();
                 Ok(())
@@ -874,8 +888,7 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
 /// A lesson is played on a fresh app, as a learner opens it: the gate above
 /// plays all lessons in one app, so a window or a setting an earlier lesson
 /// left behind could be what lets a later one tick.
-#[test]
-fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
+fn replay_alone_shard(shard: usize, shards: usize) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
@@ -886,6 +899,9 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
+        .enumerate()
+        .filter(|(i, _)| i % shards == shard)
+        .map(|(_, id)| id)
         .collect();
     // Steps that name something this build lacks fail in any case.
     let ahead: std::collections::BTreeSet<(String, String)> = d
@@ -920,6 +936,32 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         "alone on a fresh app:\n{}",
         failed.join("\n")
     );
+}
+
+/// The lessons are cut into eight shards (lesson number modulo eight), one test each, so the test
+/// runner plays them side by side: all in one test took 20 minutes on Windows. A new lesson falls
+/// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
+/// still selects all of them.
+macro_rules! replay_alone_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                replay_alone_shard($n, 8);
+            }
+        )+
+    };
+}
+
+replay_alone_shards! {
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_0 = 0,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_1 = 1,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_2 = 2,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_3 = 3,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_4 = 4,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_5 = 5,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_6 = 6,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_7 = 7,
 }
 
 #[test]

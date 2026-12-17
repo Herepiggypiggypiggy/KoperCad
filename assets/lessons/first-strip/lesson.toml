@@ -7,6 +7,7 @@ title_nl = "De klemmenstrook: waar de motorkabel aansluit"
 summary = "Find the terminal strip of the starter, open the Terminals table and read what lands on each terminal."
 summary_nl = "Zoek de klemmenstrook van de starter, open de tabel Terminals en lees wat op elke klem aansluit."
 track = "start"
+paths = [{ id = "lea-104", order = 10 }]
 order = 21
 level = "beginner"
 minutes = 6

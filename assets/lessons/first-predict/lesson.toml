@@ -7,6 +7,7 @@ title_nl = "Voorspel en test: wat gebeurt er als de voeding wegvalt"
 summary = "Run the starter, guess what each change does, then test your guess in the live view."
 summary_nl = "Laat de starter draaien, raad wat elke wijziging doet en test je gok dan in de live-weergave."
 track = "start"
+paths = [{ id = "lea-106-live", order = 6 }]
 order = 16
 level = "beginner"
 minutes = 6

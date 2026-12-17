@@ -16,4 +16,4 @@ Next, in order:
 5. Network from the drawing: build `Network` from the netlist (transformer, boards, cables) so Ik reduces along cables in the Issues list.
 6. Generator/motor sources, meshes, IEC 60287 thermal check of the ampacity tables.
 
-Open questions: which licensed documents Tadjiro has (IEC 60364-5-52, IEC 60909-0/-4, UL 508A); which maker tables to import first.
+Open questions: which licensed documents the owner has (IEC 60364-5-52, IEC 60909-0/-4, UL 508A); which maker tables to import first.

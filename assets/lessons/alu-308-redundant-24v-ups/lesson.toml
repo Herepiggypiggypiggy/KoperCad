@@ -1,0 +1,217 @@
+# ALU-308 Power quality and supply: redundant 24 V and the UPS.
+# Base: the pump station, page 1 (24 V from one supply -G1). Source: advanced-power-circuits-knowledge.md sections 4 and 9
+# (own words). Estimate, not a certification.
+# Works today: the symbols iec/supplies/power_supply_dc ("psu") and iec/supplies/redundancy_module ("red24") and the UPS symbols
+# (iec/sources/ups_1ph, ups_3ph, ups_dc, alias "ups") can be placed. GAP (control lane, 24 V budget and redundancy): no check
+# counts the units against the load (N+1), no check demands an OK signal per supply or an output breaker at 120 % of the unit
+# rating, and the live view does not model a supply that fails. Needed to flip to "ready": those checks (Check findings with a
+# location) plus a fault kind for a failed supply in FAULT_KINDS so a step can kill one in the live view; wiring of the module
+# is a drag and has no solve (manual).
+
+format = 1
+id = "alu-308-redundant-24v-ups"
+version = 1
+status = "draft"
+title = "Redundant 24 V and the UPS"
+title_nl = "Redundante 24 V en de UPS"
+summary = "Turn one 24 V supply into a redundant one with a decoupling module, size N+1 from the load, and see a UPS as a load upstream and a source downstream."
+summary_nl = "Maak van één 24 V-voeding een redundante met een ontkoppelmodule, bepaal N+1 uit de belasting, en zie een UPS als belasting stroomopwaarts en bron stroomafwaarts."
+track = "machines"
+paths = [{ id = "power-quality", order = 50 }]
+order = 440
+level = "advanced"
+minutes = 25
+topics = ["24 V", "redundancy", "ups", "power supply"]
+needs = []
+next = ["alu-308-generator-supply"]
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+
+[[step]]
+id = "single"
+title = "One supply feeds every relay"
+title_nl = "Eén voeding voedt elk relais"
+text = """
+The 24 V control of the pump station comes from one supply, **-G1**. If it fails, both pumps stop and the control goes dark. Select it to see what hangs on it.
+"""
+text_nl = """
+De 24 V-besturing van het pompstation komt van één voeding, **-G1**. Valt die uit, dan stoppen beide pompen en gaat de besturing uit. Selecteer hem om te zien wat eraan hangt.
+"""
+how = [
+  "Click the 24 V supply **-G1**.",
+]
+how_nl = [
+  "Klik op de 24 V-voeding **-G1**.",
+]
+hints = [
+  "It is the box under the control breaker on the right of page 1.",
+]
+hints_nl = [
+  "Het is het blok onder de stuurautomaat rechts op pagina 1.",
+]
+point = { at = { device = "-G1" } }
+expect = { selected = "-G1" }
+solve = [ { select = "-G1" } ]
+
+[[step]]
+id = "parallel"
+title = "Is a plain parallel redundant?"
+title_nl = "Is een gewone parallelschakeling redundant?"
+text = """
+Two supplies are joined straight at their outputs. One of them then fails with a short circuit on its output. What happens to the 24 V rail?
+"""
+text_nl = """
+Twee voedingen zijn rechtstreeks op hun uitgangen verbonden. Eén ervan valt uit met een kortsluiting op zijn uitgang. Wat gebeurt er met de 24 V-rail?
+"""
+how = [
+  "Pick what the healthy supply sees.",
+]
+how_nl = [
+  "Kies wat de gezonde voeding ziet.",
+]
+predict = { options = ["The healthy supply carries on alone", "The short drags the whole rail down", "Nothing, the supplies are identical"], options_nl = ["De gezonde voeding draait alleen door", "De kortsluiting trekt de hele rail omlaag", "Niets, de voedingen zijn identiek"], answer = 1, why = "A shorted output is a short on the shared rail. Joining outputs is not redundancy by itself. A decoupling module puts a diode or MOSFET in each path, so a failing supply is cut off and the other keeps the rail up.", why_nl = "Een kortgesloten uitgang is een kortsluiting op de gedeelde rail. Uitgangen koppelen is op zichzelf geen redundantie. Een ontkoppelmodule zet een diode of MOSFET in elk pad, zodat een falende voeding wordt losgekoppeld en de andere de rail houdt." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "place-psu"
+title = "Place a second supply"
+title_nl = "Plaats een tweede voeding"
+text = """
+Add the second unit next to the first. Free space is on the right of the page, at the ring.
+"""
+text_nl = """
+Voeg de tweede eenheid naast de eerste toe. Vrije ruimte is rechts op de pagina, bij de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **psu**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **psu**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 168, y = 116 } }
+note = [ { at = { page = "1", x = 168, y = 116 }, text = "Second supply", text_nl = "Tweede voeding" } ]
+expect = { device = { symbol = "iec/supplies/power_supply_dc", at_least = 2 } }
+solve = [ { place = { symbol = "iec/supplies/power_supply_dc", page = "1", x = 168, y = 116 } } ]
+
+[[step]]
+id = "place-module"
+title = "Place the decoupling module"
+title_nl = "Plaats de ontkoppelmodule"
+text = """
+The redundancy module joins two 24 V inputs into one output and keeps one failing supply away from the other. Put it below the second supply, at the ring.
+"""
+text_nl = """
+De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falerende voeding weg van de andere. Zet hem onder de tweede voeding, bij de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **red24**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **red24**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 160, y = 156 } }
+note = [ { at = { page = "1", x = 160, y = 156 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
+expect = { device = { symbol = "iec/supplies/redundancy_module" } }
+solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 160, y = 156 } } ]
+
+[[step]]
+id = "wire-module"
+title = "Wire both supplies into the module"
+title_nl = "Bedraad beide voedingen in de module"
+text = """
+Each supply goes to its own pair of inputs, +IN1 and -IN1 for the first, +IN2 and -IN2 for the second. The output pair then feeds the 24 V rail. Never join the two supply outputs outside the module.
+"""
+text_nl = """
+Elke voeding gaat naar zijn eigen paar ingangen, +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. Het uitgangspaar voedt dan de 24 V-rail. Verbind de twee voedingsuitgangen nooit buiten de module.
+"""
+how = [
+  "Drag a wire from each supply output pin to its input pin of the module.",
+]
+how_nl = [
+  "Sleep een draad van elke uitgangspen van een voeding naar de ingangspen van de module.",
+]
+manual = "four wire drags whose tags are assigned when the parts are placed; no script wires them yet"
+
+[[step]]
+id = "sizing"
+title = "How many supplies?"
+title_nl = "Hoeveel voedingen?"
+text = """
+A load of 60 A is fed by 20 A supplies, with one spare unit for failures (N+1). How many supplies?
+"""
+text_nl = """
+Een belasting van 60 A wordt gevoed door voedingen van 20 A, met één reserve-eenheid voor uitval (N+1). Hoeveel voedingen?
+"""
+how = [
+  "Pick the count: enough for the load, plus one.",
+]
+how_nl = [
+  "Kies het aantal: genoeg voor de belasting, plus één.",
+]
+predict = { options = ["3 supplies", "4 supplies", "6 supplies"], options_nl = ["3 voedingen", "4 voedingen", "6 voedingen"], answer = 1, why = "60 A needs three 20 A units. N+1 adds one, so four: any three of them still carry the load. Three is the load with no spare; six would be 1+1 duplication of everything.", why_nl = "60 A vraagt drie eenheden van 20 A. N+1 voegt er één toe, dus vier: elke drie ervan dragen de belasting nog. Drie is de belasting zonder reserve; zes zou alles dubbel uitvoeren (1+1)." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "output-fuse"
+title = "Protect each supply output"
+title_nl = "Beveilig elke voedingsuitgang"
+text = """
+With three or more supplies in parallel each output gets its own breaker, so healthy units cannot feed a faulty one until it burns. Which rating, for a 20 A supply?
+"""
+text_nl = """
+Bij drie of meer parallelle voedingen krijgt elke uitgang een eigen automaat, zodat gezonde eenheden een defecte niet voeden tot hij doorbrandt. Welke waarde bij een voeding van 20 A?
+"""
+how = [
+  "Pick the rating that is about 120 percent of the unit.",
+]
+how_nl = [
+  "Kies de waarde die ongeveer 120 procent van de eenheid is.",
+]
+predict = { options = ["16 A, below the unit rating", "24 A, about 120 percent", "63 A, so it never trips"], options_nl = ["16 A, onder de nominale waarde", "24 A, ongeveer 120 procent", "63 A, zodat hij nooit afschakelt"], answer = 1, why = "About 120 percent of 20 A is 24 A: the unit can deliver its rating, and a fault drawn from the others still trips. Below the rating the breaker trips in normal use; far above it never protects.", why_nl = "Ongeveer 120 procent van 20 A is 24 A: de eenheid kan zijn nominale stroom leveren en een fout die uit de andere wordt gevoed schakelt toch af. Eronder schakelt de automaat in normaal gebruik uit; ver erboven beschermt hij nooit." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "ok-signals"
+title = "Watch every supply"
+title_nl = "Bewaak elke voeding"
+text = """
+Redundancy hides a dead supply: the plant runs on, and nobody knows. Bring the OK contact of every supply, and of the module if it has one, to a PLC input or an indicator.
+"""
+text_nl = """
+Redundantie verbergt een dode voeding: de installatie draait door en niemand weet het. Breng het OK-contact van elke voeding, en van de module als die er een heeft, naar een PLC-ingang of een lamp.
+"""
+manual = "reading step"
+
+[[step]]
+id = "ups"
+title = "A UPS is two things"
+title_nl = "Een UPS is twee dingen"
+text = """
+A UPS draws from the supply, and then feeds the load behind it. Which breakers must you check?
+"""
+text_nl = """
+Een UPS neemt af van de voeding en voedt daarna de belasting erachter. Welke automaten moet je controleren?
+"""
+how = [
+  "Pick the answer that covers both roles.",
+]
+how_nl = [
+  "Kies het antwoord dat beide rollen dekt.",
+]
+predict = { options = ["Only the breaker before it", "Only the breakers behind it", "Both: it is a load upstream and a source downstream"], options_nl = ["Alleen de automaat ervoor", "Alleen de automaten erachter", "Allebei: hij is belasting stroomopwaarts en bron stroomafwaarts"], answer = 2, why = "Upstream the UPS is a load with charger and inrush; downstream it is a source with a limited fault current, which may not trip a breaker sized for the mains. One wrongly chosen breaker can ruin the concept. Batteries outside the cabinet can also put DC on the output, which disturbs RCDs for personal protection.", why_nl = "Stroomopwaarts is de UPS een belasting met lader en inschakelstroom; stroomafwaarts is hij een bron met een beperkte foutstroom, die een automaat voor het net misschien niet laat afschakelen. Eén verkeerd gekozen automaat kan het concept ruïneren. Accu's buiten de kast kunnen ook gelijkstroom op de uitgang zetten, wat aardlekschakelaars voor personenbeveiliging verstoort." }
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can design a redundant 24 V supply with a decoupling module, count N+1 from the load, protect each output and name the UPS's two roles. KoperCAD does not yet count the units or fail a supply in the live view; you check that by hand.
+"""
+text_nl = """
+Je kunt een redundante 24 V-voeding ontwerpen met een ontkoppelmodule, N+1 tellen uit de belasting, elke uitgang beveiligen en de twee rollen van een UPS benoemen. KoperCAD telt de eenheden nog niet en laat in de live-weergave nog geen voeding uitvallen; dat controleer je zelf.
+"""

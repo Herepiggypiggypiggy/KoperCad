@@ -7,6 +7,7 @@ title_nl = "Je eerste storing: de motor start niet"
 summary = "Press start on a starter that does nothing, follow the voltage to where it stops, and repair the fault."
 summary_nl = "Druk op start bij een starter die niets doet, volg de spanning tot waar hij stopt en herstel de storing."
 track = "start"
+paths = [{ id = "fault-finding", order = 3 }]
 order = 17
 level = "beginner"
 minutes = 8

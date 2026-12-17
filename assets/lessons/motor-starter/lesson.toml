@@ -7,6 +7,7 @@ title_nl = "Een motorstarter"
 summary = "Draw the power circuit and the control circuit of a direct-on-line motor starter."
 summary_nl = "Teken het hoofdcircuit en het stuurcircuit van een directe motorstarter."
 track = "circuits"
+paths = [{ id = "first-hour", order = 40 }]
 order = 10
 level = "intermediate"
 minutes = 12

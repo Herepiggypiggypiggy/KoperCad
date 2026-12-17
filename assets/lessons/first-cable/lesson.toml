@@ -7,6 +7,7 @@ title_nl = "De motorkabel: aders en kleuren"
 summary = "Find the motor cable on the drawing, open the Cables table and read the colour of each core."
 summary_nl = "Zoek de motorkabel op de tekening, open de tabel Cables en lees de kleur van elke ader."
 track = "start"
+paths = [{ id = "lea-104", order = 20 }]
 order = 22
 level = "beginner"
 minutes = 5

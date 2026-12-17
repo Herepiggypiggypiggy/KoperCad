@@ -1,0 +1,5 @@
+# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
+code = "KOP-409"
+title = "Build your own tools"
+title_nl = "Bouw je eigen gereedschap"
+path = "kop-409"

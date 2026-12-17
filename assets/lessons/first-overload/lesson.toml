@@ -7,6 +7,7 @@ title_nl = "Het thermisch relais: waarom de motor vanzelf stopt"
 summary = "Run the starter, let the overload relay trip, see the coil drop, find the relay's contact in the control circuit and reset it."
 summary_nl = "Laat de starter draaien, laat het thermisch relais uitvallen, zie de spoel loslaten, vind het contact van het relais in het stuurcircuit en reset het."
 track = "start"
+paths = [{ id = "lea-103", order = 20 }]
 order = 19
 level = "beginner"
 minutes = 8

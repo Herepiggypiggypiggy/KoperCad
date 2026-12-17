@@ -136,6 +136,7 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                         add("set_potential", Kind::Page, page);
                     }
                 }
+                SolveOp::SetSafety(_) => {}
                 SolveOp::Rename(r) => {
                     add("rename", Kind::Device, &r.rename.target);
                     new_names.push(r.rename.to.clone());
@@ -143,6 +144,7 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                 SolveOp::SetProperty(p) => {
                     add("set_property", Kind::Device, &p.set_property.device);
                 }
+                SolveOp::SetProjectField(_) => {}
                 SolveOp::SetWire(w) => add("set_wire", Kind::Pin, &w.set_wire.at),
                 SolveOp::AssignPart(a) => add("assign_part", Kind::Device, &a.assign_part.device),
                 SolveOp::LivePole(l) => add("live_pole", Kind::Device, &l.live_pole.device),

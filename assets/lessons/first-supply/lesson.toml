@@ -7,6 +7,7 @@ title_nl = "Eerste voeding: feeds en aarde"
 summary = "Draw a motor feeder from a breaker to a motor, then give it L1, L2, L3 and PE so every wire knows what it carries."
 summary_nl = "Teken een motorgroep van automaat tot motor en geef hem L1, L2, L3 en PE, zodat elke draad weet wat hij voert."
 track = "start"
+paths = [{ id = "lea-101", order = 30 }, { id = "first-hour", order = 5 }, { id = "lea-103", order = 5 }]
 order = 13
 level = "beginner"
 minutes = 7

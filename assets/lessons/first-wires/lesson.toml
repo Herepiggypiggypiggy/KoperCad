@@ -7,6 +7,7 @@ title_nl = "Eerste draden: slepen, hoeken en lijnen"
 summary = "Lay out four parts, join their pins three ways, and choose the wiring mode that suits your hand."
 summary_nl = "Zet vier onderdelen neer, verbind hun pennen op drie manieren en kies de bedradingsmodus die bij je hand past."
 track = "start"
+paths = [{ id = "lea-101", order = 20 }, { id = "first-hour", order = 4 }]
 order = 12
 level = "beginner"
 minutes = 7

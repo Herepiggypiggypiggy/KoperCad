@@ -12,7 +12,7 @@ Done (2nd PR)
 - Contact blade animation, timer ring (`novo_sim::timer_progress`, `Clock::coil_age`), reduce-motion setting.
 
 Next
-1. Hands-on test by Tadjiro; tune sizes and speeds.
+1. Hands-on test by the owner; tune sizes and speeds.
 2. Contact blade drawn moving between open and closed (needs symbol artwork per contact).
 3. Per-timer progress ring once `Settled` has per-device remaining time (ask Potentials).
 4. Reduced-motion setting (needs a Preferences entry from the App shell thread).

@@ -9,6 +9,7 @@ title_nl = "Snel onderdelen plaatsen"
 summary = "Put a breaker, a button and a relay on the page with the wheel and the fast keys."
 summary_nl = "Plaats een automaat, een drukknop en een relais met het wiel en de snelle toetsen."
 track = "start"
+paths = [{ id = "first-hour", order = 10 }]
 order = 10
 level = "beginner"
 minutes = 6

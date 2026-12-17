@@ -7,11 +7,12 @@ title_nl = "Teken het zelf: het stop- en startcircuit"
 summary = "Draw the control circuit of the starter from nothing: stop, start, coil and the self-hold contact, then prove it holds."
 summary_nl = "Teken het stuurcircuit van de starter vanaf niets: stop, start, spoel en het houdcontact, en bewijs dat het vasthoudt."
 track = "start"
+paths = [{ id = "lea-103", order = 10 }]
 order = 18
 level = "beginner"
 minutes = 12
 topics = ["control circuit", "self-hold", "wiring", "lead"]
-needs = ["first-fault"]
+needs = ["first-supply"]
 next = ["first-overload"]
 project = "@blank"
 finished = "finished.json"
