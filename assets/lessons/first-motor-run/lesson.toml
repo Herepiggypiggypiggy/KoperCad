@@ -9,6 +9,7 @@ summary_nl = "Start de demo-starter, zet de motorautomaat uit en weer aan, en zi
 explain = "The status line names three separate facts: which coil has pulled in, which lamp is lit and which motor runs. Switching the motor breaker off opened its auxiliary contact in the control circuit as well, so the coil let go and the holding contact opened with it. That is why switching the breaker on again does not restart the motor: a new start press is needed."
 explain_nl = "De regel op de kaart noemt drie aparte feiten: welke spoel is aangetrokken, welke lamp brandt en welke motor draait. Het uitzetten van de motorautomaat opende ook zijn hulpcontact in het stuurcircuit, dus de spoel liet los en het houdcontact ging open. Daarom start de motor niet opnieuw als je de automaat weer aanzet: er is een nieuwe startdruk nodig."
 track = "start"
+paths = [{ id = "lea-106-live", order = 20 }]
 order = 17
 level = "beginner"
 minutes = 6

@@ -1,0 +1,5 @@
+# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
+code = "KOP-405"
+title = "Optimisation and trade-offs"
+title_nl = "Optimalisatie en afwegingen"
+lane = 1

@@ -10,6 +10,7 @@ title_nl = "De noodstop en zijn stopcategorie"
 summary = "An emergency stop works as stop category 0 or 1, never 2. You wrote one down in the Safety functions window and saw the window refuse category 2."
 summary_nl = "Een noodstop werkt als stopcategorie 0 of 1, nooit 2. Je schreef er een op in het venster Veiligheidsfuncties en zag het venster categorie 2 afwijzen."
 track = "machines"
+paths = [{ id = "safety-fundamentals", order = 20 }]
 order = 6
 level = "beginner"
 minutes = 10
@@ -114,10 +115,10 @@ id = "try-two"
 title = "Try category 2"
 title_nl = "Probeer categorie 2"
 text = """
-**Goal:** open the Stop category list and choose Stop category 2. An orange line appears under the blocks and says what is wrong.
+**Goal:** open the Stop category list and choose Stop category 2. An orange line appears under the stop controls, above the blocks, and says what is wrong.
 """
 text_nl = """
-**Doel:** open de lijst Stop category en kies Stop category 2. Onder de blokken verschijnt een oranje regel die zegt wat er mis is.
+**Doel:** open de lijst Stop category en kies Stop category 2. Onder de stopbediening, boven de blokken, verschijnt een oranje regel die zegt wat er mis is.
 """
 how = ["Open {ui:safety.stop.category}.", "Choose {ui:safety.stop.category.c2}."]
 how_nl = ["Open {ui:safety.stop.category}.", "Kies {ui:safety.stop.category.c2}."]

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/dc_source"
 name = "DC voltage source"
-description = "DC voltage source, such as a 24 V DC supply rail."
+description = "DC voltage source, such as a 24 V DC supply rail. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.dc"

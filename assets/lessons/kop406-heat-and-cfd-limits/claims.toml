@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop406_tests.rs::the_heat_panel_words_lessons_two_and_three_quote_are_on_the_panel",
+  "crates/novo-app/src/app/lesson/claims_kop406_tests.rs::a_cabinet_result_is_labelled_not_validated_with_the_limits_lessons_two_and_three_quote",
+]

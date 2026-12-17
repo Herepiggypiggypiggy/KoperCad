@@ -7,6 +7,7 @@ title_nl = "Een macro die zich aanpast: getypte waarden en herhalingen"
 summary = "Place three motor starters in one step by typing dol 4kW x3, see the rated current the macro calculates, undo all three at once, then read the macro's parameters in the macro editor."
 summary_nl = "Plaats drie motorstarters in één stap door dol 4kW x3 te typen, zie de nominale stroom die de macro berekent, draai alle drie in één keer terug en lees daarna de parameters in de macro-editor."
 track = "data"
+paths = [{ id = "alu-315", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 14

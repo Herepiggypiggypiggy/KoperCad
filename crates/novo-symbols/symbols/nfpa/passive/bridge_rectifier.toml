@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/bridge_rectifier"
 name = "Bridge rectifier"
-description = "Single-phase bridge rectifier: AC in on the two ~ terminals, DC out on + and -."
+description = "Single-phase bridge rectifier: AC in on the two ~ terminals, DC out on + and -. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "passive.rectifier"

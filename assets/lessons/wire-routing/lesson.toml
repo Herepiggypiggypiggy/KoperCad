@@ -16,6 +16,7 @@ title_nl = "Draden routeren en de kanalen in de gaten houden"
 summary = "Switch on Route all, read the length of every wire and the fill of every duct, and see a move change the numbers."
 summary_nl = "Zet Route all aan, lees de lengte van elke draad en de vulling van elk kanaal en zie hoe een verplaatsing de getallen verandert."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 30 }, { id = "tin-202", order = 30 }]
 order = 30
 level = "intermediate"
 minutes = 8

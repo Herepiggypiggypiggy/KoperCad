@@ -7,6 +7,7 @@ title_nl = "Signalen over pagina's"
 summary = "Continue a signal from one page to the next with an interruption point, jump between the two ends, number them, and read the contact references under a coil."
 summary_nl = "Laat een signaal van de ene pagina op de andere doorlopen met een onderbrekingspunt, spring tussen de twee uiteinden, nummer ze en lees de contactverwijzingen onder een spoel."
 track = "terminals"
+paths = [{ id = "draftsperson", order = 50 }]
 order = 30
 level = "intermediate"
 minutes = 9

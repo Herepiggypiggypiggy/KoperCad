@@ -7,6 +7,7 @@ title_nl = "Tijdrelais: banden die na elkaar starten"
 summary = "Press line start on the conveyor and watch a timer hold back belt 2 for 3 seconds and belt 1 for 4 more, then stop the line."
 summary_nl = "Druk op lijnstart op de transportlijn en zie hoe een tijdrelais band 2 drie seconden tegenhoudt en band 1 nog vier seconden, en stop dan de lijn."
 track = "start"
+paths = [{ id = "lea-106-live", order = 30 }]
 order = 19
 level = "beginner"
 minutes = 8
