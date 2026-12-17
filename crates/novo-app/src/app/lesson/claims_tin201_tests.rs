@@ -79,7 +79,8 @@ fn page_structure_names_the_two_pages_the_group_and_the_new_page() {
             .unwrap_or_else(|| panic!("{t:?}"))
     };
     assert!(at("Main circuit") < at("Control circuit"));
-    assert!(t.contains(&"Signal lamps".to_owned()), "{t:?}");
+    // The practice page is made, named, moved up and down and deleted again: no blank page stays.
+    assert!(!t.contains(&"Signal lamps".to_owned()), "{t:?}");
     // "=A1 and +CAB": the pages of the example sit under group =A1+CAB.
     let main = p
         .pages_in_order()

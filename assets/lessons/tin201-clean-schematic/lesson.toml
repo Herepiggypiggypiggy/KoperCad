@@ -26,7 +26,6 @@ A reader follows a wire with the eye. Straight runs, parts in a column and no wi
 text_nl = """
 Een lezer volgt een draad met het oog. Rechte lijnen, onderdelen in een kolom en geen draad door een onderdeel laten het oog doorlopen zonder te stoppen. Deze pagina is al schoon, dus je gebruikt de twee gereedschappen die dat zo houden.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "select-page"
