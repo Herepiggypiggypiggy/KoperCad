@@ -5,8 +5,8 @@
 
 use novo_core::{Properties, Value};
 use novo_view3d::crane::CraneLayout;
-use novo_view3d::crane_runway::ZoneLayout;
 use novo_view3d::crane_model::{Orientation, PartRole, UpAxis};
+use novo_view3d::crane_runway::ZoneLayout;
 
 /// The crane model of the user's own that the picture shows instead of the generic crane: the path
 /// of the STEP file (the project keeps no copy), how it lies, and the roles the user changed.
@@ -294,7 +294,10 @@ impl CraneSetup {
         if let Some(b) = &self.second {
             props.insert(key("second"), Value::Bool(true));
             props.insert(key("second.bridge_m"), Value::Float(f64::from(b.bridge_m)));
-            props.insert(key("second.trolley_m"), Value::Float(f64::from(b.trolley_m)));
+            props.insert(
+                key("second.trolley_m"),
+                Value::Float(f64::from(b.trolley_m)),
+            );
             props.insert(key("second.follow"), Value::Int(b.follow as i64));
             for (name, axis) in [
                 ("second.bridge_axis", &b.bridge_axis),
@@ -304,8 +307,14 @@ impl CraneSetup {
                     props.insert(key(name), Value::Text(a.clone()));
                 }
             }
-            props.insert(key("zone_slow_m"), Value::Float(f64::from(self.zones.slow_m)));
-            props.insert(key("zone_stop_m"), Value::Float(f64::from(self.zones.stop_m)));
+            props.insert(
+                key("zone_slow_m"),
+                Value::Float(f64::from(self.zones.slow_m)),
+            );
+            props.insert(
+                key("zone_stop_m"),
+                Value::Float(f64::from(self.zones.stop_m)),
+            );
         }
         if let Some(m) = &self.model {
             props.insert(key("model"), Value::Text(m.path.clone()));

@@ -751,9 +751,10 @@ impl NovoApp {
                         b.trolley_axis.as_deref().and_then(|id| drive.travel_of(id)),
                     ]
                 };
-                let rope2 =
-                    f64::from(rope_length_mm(&self.wb.sim_windows.hoist.three_d.layout, hook))
-                        / 1000.0;
+                let rope2 = f64::from(rope_length_mm(
+                    &self.wb.sim_windows.hoist.three_d.layout,
+                    hook,
+                )) / 1000.0;
                 let t = self
                     .wb
                     .sim_windows
@@ -833,7 +834,7 @@ impl NovoApp {
         let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
         // The window opens at the right edge: the Live card at the left keeps its buttons.
-        super::panel::dialog(ctx, "Hoist in 3D", [760.0, 540.0])
+        super::panel::dialog(ctx, "Hoist in 3D", [760.0, 650.0])
             .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -989,6 +990,8 @@ impl NovoApp {
                     }
                 });
                 if g.jib.is_none() {
+                    // One row: the box and the zone the gap lies in. The setup folds away so the
+                    // picture keeps its height at 1366x768.
                     ui.horizontal_wrapped(|ui| {
                         let mut two = g.second.is_some();
                         if ui
@@ -999,72 +1002,93 @@ impl NovoApp {
                             g.second = two.then(|| SecondBridge::new(&g.layout));
                             g.needs_fit = true;
                         }
-                        let (runway, span) = (g.layout.runway_m, g.layout.span_m);
-                        let mut zones = g.zones;
-                        if let Some(b) = g.second.as_mut() {
-                            ui.label("Start");
-                            ui.add(
-                                egui::DragValue::new(&mut b.bridge_m)
-                                    .range(0.0..=runway)
-                                    .speed(0.05)
-                                    .suffix(" m"),
-                            );
-                            ui.label("Trolley");
-                            ui.add(
-                                egui::DragValue::new(&mut b.trolley_m)
-                                    .range(0.0..=span)
-                                    .speed(0.05)
-                                    .suffix(" m"),
-                            );
-                            if names.len() > 1 {
-                                egui::ComboBox::from_id_salt("hoist3d_follow2")
-                                    .selected_text(
-                                        names.get(b.follow).cloned().unwrap_or_default(),
-                                    )
-                                    .show_ui(ui, |ui| {
-                                        for (i, n) in names.iter().enumerate() {
-                                            ui.selectable_value(&mut b.follow, i, n);
-                                        }
-                                    });
+                        if let Some((t2, _)) = &second {
+                            let gap = (t2.bridge_m - travel.bridge_m).abs()
+                                - novo_view3d::crane_runway::truck_len_m();
+                            let (word, kind) =
+                                match novo_view3d::crane_runway::zone_of(gap, &g.zones) {
+                                    Zone::Clear => ("Clear", 0),
+                                    Zone::Slow => ("Slow-down zone", 1),
+                                    Zone::Stop => ("Stop zone", 2),
+                                };
+                            let text = format!("Gap between the bridges {gap:.1} m: {word}");
+                            if kind == 0 {
+                                ui.weak(text);
+                            } else {
+                                ui.colored_label(crate::theme::ui_palette().warning, text);
                             }
-                            ui.label("Bridge driven by");
-                            axis_picker(ui, "hoist3d_bridge_axis2", &axes, &mut b.bridge_axis);
-                            ui.label("Trolley driven by");
-                            axis_picker(ui, "hoist3d_trolley_axis2", &axes, &mut b.trolley_axis);
-                            ui.label("Slow-down within");
-                            ui.add(
-                                egui::DragValue::new(&mut zones.slow_m)
-                                    .range(0.1..=40.0)
-                                    .speed(0.05)
-                                    .suffix(" m (estimate)"),
-                            );
-                            ui.label("Stop within");
-                            ui.add(
-                                egui::DragValue::new(&mut zones.stop_m)
-                                    .range(0.1..=40.0)
-                                    .speed(0.05)
-                                    .suffix(" m (estimate)"),
-                            );
-                            zones.stop_m = zones.stop_m.min(zones.slow_m);
                         }
-                        g.zones = zones;
                     });
-                    if let Some((t2, _)) = &second {
-                        let gap = (t2.bridge_m - travel.bridge_m).abs()
-                            - novo_view3d::crane_runway::truck_len_m();
-                        let (word, kind) = match novo_view3d::crane_runway::zone_of(gap, &g.zones)
-                        {
-                            Zone::Clear => ("Clear", 0),
-                            Zone::Slow => ("Slow-down zone", 1),
-                            Zone::Stop => ("Stop zone", 2),
-                        };
-                        let text = format!("Gap between the bridges {gap:.1} m: {word}");
-                        if kind == 0 {
-                            ui.weak(text);
-                        } else {
-                            ui.colored_label(crate::theme::ui_palette().warning, text);
-                        }
+                    let (runway, span) = (g.layout.runway_m, g.layout.span_m);
+                    let mut zones = g.zones;
+                    if let Some(b) = g.second.as_mut() {
+                        egui::CollapsingHeader::new("Second bridge setup")
+                            .id_salt("hoist3d_second_setup")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Start");
+                                    ui.add(
+                                        egui::DragValue::new(&mut b.bridge_m)
+                                            .range(0.0..=runway)
+                                            .speed(0.05)
+                                            .suffix(" m"),
+                                    );
+                                    ui.label("Trolley");
+                                    ui.add(
+                                        egui::DragValue::new(&mut b.trolley_m)
+                                            .range(0.0..=span)
+                                            .speed(0.05)
+                                            .suffix(" m"),
+                                    );
+                                    if names.len() > 1 {
+                                        egui::ComboBox::from_id_salt("hoist3d_follow2")
+                                            .selected_text(
+                                                names.get(b.follow).cloned().unwrap_or_default(),
+                                            )
+                                            .show_ui(ui, |ui| {
+                                                for (i, n) in names.iter().enumerate() {
+                                                    ui.selectable_value(&mut b.follow, i, n);
+                                                }
+                                            });
+                                    }
+                                });
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Bridge driven by");
+                                    axis_picker(
+                                        ui,
+                                        "hoist3d_bridge_axis2",
+                                        &axes,
+                                        &mut b.bridge_axis,
+                                    );
+                                    ui.label("Trolley driven by");
+                                    axis_picker(
+                                        ui,
+                                        "hoist3d_trolley_axis2",
+                                        &axes,
+                                        &mut b.trolley_axis,
+                                    );
+                                });
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Slow-down within");
+                                    ui.add(
+                                        egui::DragValue::new(&mut zones.slow_m)
+                                            .range(0.1..=40.0)
+                                            .speed(0.05)
+                                            .suffix(" m (estimate)"),
+                                    );
+                                    ui.label("Stop within");
+                                    ui.add(
+                                        egui::DragValue::new(&mut zones.stop_m)
+                                            .range(0.1..=40.0)
+                                            .speed(0.05)
+                                            .suffix(" m (estimate)"),
+                                    );
+                                });
+                            });
+                        zones.stop_m = zones.stop_m.min(zones.slow_m);
                     }
+                    g.zones = zones;
                 }
                 if axes.is_empty() {
                     ui.weak("No travel axis");
@@ -1544,10 +1568,7 @@ mod tests {
         let (s1, _) = g.runway_picture(&[a.clone(), b.clone()]);
         let (s2, _) = g.runway_picture(&[a.clone(), b.clone()]);
         assert!(Arc::ptr_eq(&s1, &s2));
-        let c = CraneState {
-            bridge_m: 8.0,
-            ..b
-        };
+        let c = CraneState { bridge_m: 8.0, ..b };
         let (s3, _) = g.runway_picture(&[a, c]);
         assert!(!Arc::ptr_eq(&s1, &s3));
         assert!(s3.revision > s1.revision);

@@ -2,7 +2,7 @@
 @area Simulate
 @sizes 1366x768
 # K14e lane 2: the window can put a second bridge on the same runway. Its start, trolley, hoist and travel axes are set
-# beside the first crane, and the slow-down and stop distances (estimate) are drawn between the two bridges; the line
+# in a folding Second bridge setup row (the picture keeps its height at 1366x768), and the slow-down and stop distances (estimate) are drawn between the two bridges; the line
 # under the controls says which zone the gap lies in. Fails on main (no Second bridge box).
 open qa/fixtures/hoist-two-speed.novo
 wait 20
@@ -18,7 +18,12 @@ click_text "Second bridge"
 wait 10
 shot two-bridges
 expect "Gap between the bridges"
+expect "Second bridge setup"
+expect "Clear"
+check_layout
+click_text "Second bridge setup"
+wait 6
+shot setup-open
 expect "Slow-down within"
 expect "Stop within"
-expect "Clear"
 check_layout
