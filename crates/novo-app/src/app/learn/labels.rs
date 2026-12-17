@@ -43,6 +43,10 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("live.coil", "Coil badge"),
     ("live.output", "Output badge"),
     ("live.current_paths", "Current paths"),
+    ("plc.example", "Example"),
+    ("plc.mixing", "Mixing line"),
+    ("plc.run", "Run program"),
+    ("plc.text", "Program text box"),
     ("cabinet.place_all", "Place all"),
     ("cabinet.accept", "Accept"),
     ("cabinet.rules", "Rules"),
@@ -277,6 +281,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("calc.tab.mechanical", "Mechanical tab"),
     ("calc.tab.busbar_heat", "Busbar heat tab"),
     ("calc.tab.assembly_heat", "Assembly heat tab"),
+    ("calc.tab.energy", "Energy tab"),
     ("autopilot.window", "Autopilot"),
     ("autopilot.accept_all", "Accept all button"),
 ];

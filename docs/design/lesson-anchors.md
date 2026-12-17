@@ -11,6 +11,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `plc.example`: {ui:plc.example} shows **Example**
+- `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
+- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
@@ -282,6 +286,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
 - `calc.tab.busbar_heat`: {ui:calc.tab.busbar_heat} shows **Busbar heat tab**
 - `calc.tab.assembly_heat`: {ui:calc.tab.assembly_heat} shows **Assembly heat tab**
+- `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 
@@ -323,3 +328,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `terminals_bridged`
 - `outline_rename_started`
 - `outline_renamed`
+- `plc_program_run`
