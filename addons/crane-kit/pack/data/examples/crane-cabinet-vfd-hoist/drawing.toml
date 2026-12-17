@@ -779,15 +779,7 @@ page = "4"
 id = "s397"
 symbol = "iec/contacts/no"
 at = [ 370.0, 48.0,]
-tag = "=CRN+CAB-K11"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s398"
-symbol = "iec/contacts/no"
-at = [ 386.0, 48.0,]
-tag = "=CRN+CAB-K12"
+tag = "=CRN+CAB-U11"
 
 [[element]]
 kind = "symbol"
@@ -815,12 +807,6 @@ kind = "junction"
 page = "4"
 id = "j395"
 at = [ 370.0, 40.0,]
-
-[[element]]
-kind = "junction"
-page = "4"
-id = "j401"
-at = [ 370.0, 72.0,]
 
 [[element]]
 kind = "symbol"
@@ -1739,3 +1725,51 @@ potential = "U11:FAST"
 at = [ 360.0, 88.0,]
 down = true
 
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto1f"
+potential = "48V"
+at = [ 262.0, 110.0,]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "sto1"
+symbol = "iec/coils/contactor"
+at = [ 400.0, 78.0,]
+tag = "=CRN+CAB-K17"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto1g"
+potential = "0V48"
+at = [ 400.0, 102.0,]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto2f"
+potential = "48V"
+at = [ 278.0, 110.0,]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "sto2"
+symbol = "iec/coils/contactor"
+at = [ 440.0, 78.0,]
+tag = "=CRN+CAB-K18"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto2g"
+potential = "0V48"
+at = [ 440.0, 102.0,]
+down = true

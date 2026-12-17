@@ -50,6 +50,18 @@ pub(crate) const GALLERY: &[Entry] = &[
         build: super::hoist_basic::build_hoist_basic_example,
     },
     Entry {
+        action: Action::OpenLiveDemoExample,
+        name: super::live_demo::LIVE_DEMO_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::live_demo::build_live_demo_example,
+    },
+    Entry {
+        action: Action::OpenEstopMachineExample,
+        name: super::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::estop_machine::build_estop_machine_example,
+    },
+    Entry {
         action: Action::OpenConveyorExample,
         name: super::conveyor::CONVEYOR_EXAMPLE_NAME,
         cabinet: "+CAB",

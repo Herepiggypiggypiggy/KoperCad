@@ -1,0 +1,88 @@
+format = 1
+id = "tin201-clean-schematic"
+version = 1
+status = "ready"
+title = "A clean schematic: straight, aligned, on the grid"
+title_nl = "Een schoon schema: recht, uitgelijnd, op het raster"
+summary = "Select a whole page, tidy its wires into straight runs and snap its parts to the grid, then read what a clean drawing looks like."
+summary_nl = "Selecteer een hele pagina, ruim de draden op tot rechte lijnen en schuif de onderdelen naar het raster, en lees hoe een schone tekening eruitziet."
+track = "circuits"
+paths = [{ id = "tin-201", order = 10 }]
+order = 610
+level = "intermediate"
+minutes = 6
+topics = ["tin", "elegant-design", "tidy", "grid"]
+needs = []
+next = ["tin201-page-structure"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Why a clean page reads faster"
+title_nl = "Waarom een schone pagina sneller leest"
+text = """
+A reader follows a wire with the eye. Straight runs, parts in a column and no wire crossing a part let the eye move without stopping. This page is already clean, so you will use the two tools that keep it that way.
+"""
+text_nl = """
+Een lezer volgt een draad met het oog. Rechte lijnen, onderdelen in een kolom en geen draad door een onderdeel laten het oog doorlopen zonder te stoppen. Deze pagina is al schoon, dus je gebruikt de twee gereedschappen die dat zo houden.
+"""
+point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+
+[[step]]
+id = "select-page"
+title = "Select everything on the page"
+title_nl = "Selecteer alles op de pagina"
+text = "Both tools work on what is selected. With nothing selected the snap tool takes the whole page; tidy needs wires selected."
+text_nl = "Beide gereedschappen werken op wat geselecteerd is. Zonder selectie neemt het raster-gereedschap de hele pagina; opruimen heeft geselecteerde draden nodig."
+how = [
+  "Press {key:edit.select_all}.",
+]
+how_nl = [
+  "Druk op {key:edit.select_all}.",
+]
+expect = { command = "edit.select_all" }
+solve = [ { command = "edit.select_all" } ]
+
+[[step]]
+id = "tidy"
+title = "Tidy the wires"
+title_nl = "Ruim de draden op"
+text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step."
+text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap."
+how = [
+  "Open the command field, type tidy and choose {ui:cmd.draw.tidy}.",
+  "The drawing barely changes, because the wires were already straight.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ tidy en kies {ui:cmd.draw.tidy}.",
+  "De tekening verandert nauwelijks, want de draden waren al recht.",
+]
+point = { ui = "cmd.draw.tidy" }
+expect = { command = "draw.tidy" }
+solve = [ { command = "draw.tidy" } ]
+
+[[step]]
+id = "snap"
+title = "Snap the parts to the grid"
+title_nl = "Schuif de onderdelen naar het raster"
+text = "Parts that sit a fraction off the grid never line up with their neighbours. Snap to grid moves every selected symbol, and the wire bends with it, onto the nearest grid point."
+text_nl = "Onderdelen die een fractie naast het raster staan, komen nooit in lijn met hun buren. Naar raster schuiven zet elk geselecteerd symbool, en de draad buigt mee, op het dichtstbijzijnde rasterpunt."
+how = [
+  "Open the command field, type snap and choose {ui:cmd.edit.snap_to_grid}.",
+  "A message says everything is on the grid, because the example was drawn on it.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ snap en kies {ui:cmd.edit.snap_to_grid}.",
+  "Een melding zegt dat alles op het raster staat, omdat het voorbeeld erop is getekend.",
+]
+point = { ui = "cmd.edit.snap_to_grid" }
+expect = { command = "edit.snap_to_grid" }
+solve = [ { command = "edit.snap_to_grid" } ]
+
+[[step]]
+id = "habit"
+title = "Make it a habit"
+title_nl = "Maak er een gewoonte van"
+text = "Select all, tidy, snap: three moves at the end of every page. A page that survives them unchanged is clean. A page that changes a lot was untidy, and now it is not. Press {key:edit.undo} if a change is not what you wanted."
+text_nl = "Alles selecteren, opruimen, schuiven: drie handelingen aan het eind van elke pagina. Een pagina die ze ongewijzigd doorstaat is schoon. Een pagina die veel verandert was rommelig, en nu niet meer. Druk op {key:edit.undo} als een wijziging niet is wat je wilde."

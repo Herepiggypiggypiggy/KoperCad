@@ -1,0 +1,174 @@
+# Aluminium capstone (ALU, docs/learning/CURRICULUM.md): the learner takes the conveyor line,
+# which is drawn, laid out and clean but has no safety function and no calculation inputs, to
+# a design the engine grades on five gates. Graded steps use `manual`: a whole project cannot be
+# replayed, and "Do it for me" (Skip) never completes a graded lesson. No norm text is quoted;
+# the safety words are the program's own Safety functions window. Rules: docs/learning/PIPELINE.md.
+format = 1
+id = "alu-capstone"
+version = 1
+status = "ready"
+kind = "capstone"
+grade = ["safety", "calcs", "cabinet", "heat", "checks"]
+title = "Aluminium capstone: take a machine line to handover"
+title_nl = "Eindopdracht Aluminium: een machinelijn tot overdracht brengen"
+summary = "Give the conveyor line a safety function, the calculations their inputs and keep cabinet, heat and checks green, until the engine meets all five gates."
+summary_nl = "Geef de transportlijn een veiligheidsfunctie, de berekeningen hun invoer en houd kast, warmte en controles groen, tot de engine alle vijf poorten haalt."
+track = "machines"
+paths = [{ id = "alu-capstone", order = 30 }]
+programme = "aluminium"
+order = 990
+level = "advanced"
+minutes = 60
+topics = ["capstone", "safety", "calculations", "cabinet", "heat", "handover"]
+needs = ["safety-functions", "protection-and-single-line", "standards-check", "heat-and-sizing", "cabinet-layout"]
+project = "@example:conveyor-line"
+
+[[step]]
+id = "brief"
+title = "The brief"
+title_nl = "De opdracht"
+text = """
+The conveyor line is drawn, laid out in its cabinet and passes its design checks. It has an emergency stop button, but no safety function, and its circuits lack the values the calculations need.
+Make it a design you can hand over. The engine grades five gates and lists the open ones. There are no hints, and Skip cannot finish this lesson.
+"""
+text_nl = """
+De transportlijn is getekend, ingedeeld in zijn kast en haalt de ontwerpcontroles. Hij heeft een noodstopknop, maar geen veiligheidsfunctie, en de groepen missen de waarden die de berekeningen nodig hebben.
+Maak er een ontwerp van dat je kunt overdragen. De engine beoordeelt vijf poorten en noemt de open poorten. Er zijn geen hints en Overslaan kan deze les niet afronden.
+"""
+
+[[step]]
+id = "open-safety"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "Start from New safety function. It adds a sensor, a logic and an actuator block. Bind the stop button and the three belt contactors by tag and enter their B10d from the data sheet. This circuit has no logic unit and one channel: remove the logic block, set the other two to category 1 and put their DCavg and CCF score at 0 and state stop category 0."
+text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe. Koppel de stopknop en de drie bandcontactoren op tag en voer hun B10d uit het gegevensblad in. Deze schakeling heeft geen logica-eenheid en een kanaal: verwijder het logicablok, zet de andere twee op categorie 1 en zet hun DCavg en CCF-score op 0 en geef stopcategorie 0 aan."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "safety"
+title = "Reach the level you require"
+title_nl = "Haal het niveau dat je eist"
+text = """
+You judge the risk of this machine and enter the reliability data of the parts you chose. The gate is met when every function reaches its required level.
+A gate only reads the numbers. Answers picked to make it green pass the gate and fail a review, so keep the reasoning for your technical file.
+"""
+text_nl = """
+Jij beoordeelt het risico van deze machine en voert de betrouwbaarheidsgegevens van de gekozen onderdelen in. De poort is gehaald als elke functie haar vereiste niveau bereikt.
+Een poort leest alleen de getallen. Antwoorden die je kiest om hem groen te krijgen halen de poort en zakken voor een review, dus bewaar je redenering voor het technisch dossier.
+"""
+expect = { gate = "safety" }
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "open-calcs"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = "The calculations list, per circuit, what is still missing before it can be judged."
+text_nl = "De berekeningen tonen per groep wat nog ontbreekt voordat ze beoordeeld kan worden."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "calcs"
+title = "Every circuit gets its inputs"
+title_nl = "Elke groep krijgt haar invoer"
+text = """
+The gate is met when the supply and the circuits exist, no circuit lacks an input and none fails. If a circuit fails, change the cable, the device or the length until it passes.
+Never type a value you do not believe: the sheet is only as good as what you give it.
+"""
+text_nl = """
+De poort is gehaald als de voeding en de groepen bestaan, geen groep invoer mist en geen groep faalt. Faalt een groep, pas dan de kabel, het apparaat of de lengte aan tot ze slaagt.
+Typ nooit een waarde die je niet gelooft: het blad is zo goed als wat je erin zet.
+"""
+expect = { gate = "calcs" }
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "cabinet"
+title = "The cabinet still fits"
+title_nl = "De kast past nog"
+text = """
+This gate held when you started. Whatever you added has to hold it too: a device on the plate needs room, a rail and a duct.
+Place what you added and look at what the cabinet reports.
+"""
+text_nl = """
+Deze poort was gehaald toen je begon. Wat je toevoegde moet hem ook halen: een apparaat op de plaat heeft ruimte, een rail en een kanaal nodig.
+Plaats wat je toevoegde en kijk wat de kast meldt.
+"""
+how = [
+  "Press {key:view.command_palette}, type place all and choose {ui:cmd.cabinet.place-all} if a new device is not on the plate yet.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ place all en kies {ui:cmd.cabinet.place-all} als een nieuw apparaat nog niet op de plaat staat.",
+]
+expect = { gate = "cabinet" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "heat"
+title = "The heat stays inside its limits"
+title_nl = "De warmte blijft binnen de grenzen"
+text = """
+Every device with a temperature limit has to stay inside it in the steady estimate. More devices mean more losses.
+Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof.
+"""
+text_nl = """
+Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
+Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
+"""
+how = [
+  "Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ heat en kies {ui:cmd.heat.simulate}.",
+]
+expect = { gate = "heat" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "checks"
+title = "The design checks are clean"
+title_nl = "De ontwerpcontroles zijn schoon"
+text = """
+Last, the checks look at the whole project again: no error and no warning.
+Fix what they report, then confirm all five gates together.
+"""
+text_nl = """
+Als laatste kijken de controles opnieuw naar het hele project: geen fout en geen waarschuwing.
+Herstel wat ze melden en bevestig dan alle vijf de poorten samen.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
+expect = { gate = "checks" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "handover"
+title = "All five gates"
+title_nl = "Alle vijf de poorten"
+text = "The lesson is complete when the safety, calculation, cabinet, heat and check gates are all met at once. The list on the Programme page shows the ones still open."
+text_nl = "De les is klaar als de poorten voor veiligheid, berekeningen, kast, warmte en controles tegelijk gehaald zijn. De lijst op de Programmapagina toont de nog open poorten."
+expect = { all = [ { gate = "safety" }, { gate = "calcs" }, { gate = "cabinet" }, { gate = "heat" }, { gate = "checks" } ] }
+manual = "graded by the engine on the learner's own project"

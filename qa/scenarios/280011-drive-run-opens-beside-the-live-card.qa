@@ -1,0 +1,19 @@
+@title Drive run opens beside the docked Live card, not over it
+@area Simulate
+# Follow-up to the compact Live card (PR 2850): the Drive run window opened over the card at the
+# right edge and hid its buttons. Here the Live card is on, then Drive run opens: the scene dump
+# must say they sit side by side.
+open qa/fixtures/travel-brake-wind.novo
+wait 20
+key shift+l
+wait 30
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 30
+shot drive-run-beside-live
+expect_scene "drive run beside the live card"
+expect_scene_not "drive run covers the live card"
+check_layout

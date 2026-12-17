@@ -1,0 +1,292 @@
+# ALU-305 PLC analog and fieldbus, lesson 1: the 4-20 mA loop.
+# Base: the PLC cabinet example, page "Analog inputs": the tank pressure transmitter -B6 on the 24 V loop
+# (=PLC+CAB-X3:B6+ to the transmitter, back on -X3:B6- to channel AI 0 of the analog card -A4).
+# Sources (own words, no norm text): handoff/research/advanced-control-circuits.md section 5 and
+# advanced-control-circuits-pass2.md section 6 (Snyder loop limit, NE43 bands as a maker page quotes the table).
+# What the engine shows today: the +24 V reaching the transmitter in the live view, a conductor break at its +
+# pin, the channel address. What it does not do yet: a loop check (burden budget, NE43
+# bands per channel, wire-break threshold). That is the GAP: lane B1-B3 (control builds), see A-NOTES.md. The
+# budget and the fault bands are worked here by prediction steps, and the last step says so.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305a_tests.rs
+format = 1
+id = "alu-305-analog-loop"
+version = 1
+status = "ready"
+title = "The 4-20 mA loop: live zero, budget and a broken wire"
+title_nl = "De 4-20 mA-lus: levend nulpunt, budget en een draadbreuk"
+summary = "Follow a two-wire transmitter loop from the terminal to its analog input, cut it in the live view, and work out what the card reads, how much resistance the loop allows and what the fault bands are for."
+summary_nl = "Volg een tweedraads zenderlus van de klem naar zijn analoge ingang, onderbreek hem in de live-weergave en reken uit wat de kaart leest, hoeveel weerstand de lus toelaat en waar de foutbanden voor dienen."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 10 }]
+order = 70
+level = "advanced"
+minutes = 25
+topics = ["plc", "analog", "4-20 mA", "loop", "wire break", "alu-305"]
+needs = ["plc-io", "cables-and-shields"]
+next = ["alu-305-analog-shield"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+
+[[step]]
+id = "intro"
+title = "One measurement on two wires"
+title_nl = "Eén meting op twee draden"
+text = """
+The tank pressure transmitter **-B6** sends its measurement as a current of 4 to 20 mA over the same two wires that power it. This lesson follows that loop to the analog card, cuts it in the live view, and works out the numbers behind it. The program estimates here; your transmitter and card data sheets decide.
+"""
+text_nl = """
+De drukzender van de tank **-B6** stuurt zijn meting als stroom van 4 tot 20 mA over dezelfde twee draden die hem voeden. Deze les volgt die lus naar de analoge kaart, onderbreekt hem in de live-weergave en rekent de getallen erachter uit. Het programma schat hier; de gegevensbladen van zender en kaart beslissen.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "loop-path"
+title = "Follow the loop"
+title_nl = "Volg de lus"
+text = """
+The 24 V goes from terminal **-X3:B6+** into the **+** pin, through the transmitter, out of the **-** pin to **-X3:B6-** and into channel **AI 0** of the card **-A4**, address **%IW2** in the PLC program. There is no second supply: the two wires carry the power and the signal. The transmitter lets exactly the current through that shows the measurement.
+"""
+text_nl = """
+De 24 V gaat van klem **-X3:B6+** de pen **+** in, door de zender, uit pen **-** naar **-X3:B6-** en het kanaal **AI 0** van kaart **-A4** in, adres **%IW2** in het PLC-programma. Er is geen tweede voeding: de twee draden voeren het vermogen en het signaal. De zender laat precies de stroom door die de meting aangeeft.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+In the live view the supply reaches every pin it can. Switch it on and the transmitter pin **+** of **-B6** lights up: the loop has its 24 V.
+"""
+text_nl = """
+In de live-weergave bereikt de voeding elke pen die hij kan bereiken. Zet hem aan en de zenderpen **+** van **-B6** licht op: de lus heeft zijn 24 V.
+"""
+how = [
+  "Press {key:sim.live}.",
+  "The **+** pin of **-B6** shows voltage.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+  "De pen **+** van **-B6** toont spanning.",
+]
+point = { ui = "cmd.sim.live" }
+expect = { all = [ { live = true }, { lit = "-B6:+" } ] }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "predict-zero"
+title = "What does the card read now?"
+title_nl = "Wat leest de kaart nu?"
+text = """
+Picture the wire at the **+** pin of **-B6** coming loose. No current can flow in the cut loop. Decide what reaches channel AI 0 before you cut it.
+"""
+text_nl = """
+Stel je voor dat de draad op pen **+** van **-B6** losraakt. In de onderbroken lus kan geen stroom lopen. Bepaal wat kanaal AI 0 bereikt voordat je hem onderbreekt.
+"""
+how = [
+  "Pick the option you expect.",
+]
+how_nl = [
+  "Kies de optie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "4 mA, the lowest valid reading",
+  "0 mA",
+  "12 mA, the middle of the range",
+  "20 mA, the top of the range",
+]
+options_nl = [
+  "4 mA, de laagste geldige meting",
+  "0 mA",
+  "12 mA, het midden van het bereik",
+  "20 mA, de top van het bereik",
+]
+answer = 1
+why = "Without a closed loop there is no current at all: 0 mA. A working transmitter never goes below 4 mA, so 0 mA cannot be a measurement. That is the live zero: the bottom of the range is 4 mA, not 0, and so a break shows up as a fault instead of as an empty tank."
+why_nl = "Zonder gesloten lus is er helemaal geen stroom: 0 mA. Een werkende zender komt nooit onder 4 mA, dus 0 mA kan geen meting zijn. Dat is het levende nulpunt: de onderkant van het bereik is 4 mA, niet 0, en daardoor komt een breuk als storing naar voren in plaats van als een lege tank."
+
+[[step]]
+id = "break"
+title = "Cut the loop at the transmitter"
+title_nl = "Onderbreek de lus bij de zender"
+text = """
+Now cut it. A broken wire or a loose terminal cuts exactly this path. Inject that fault on the **+** pin of **-B6**: the live view then solves the circuit with the wire open.
+"""
+text_nl = """
+Onderbreek hem nu. Een gebroken draad of een losse klem onderbreekt precies dit pad. Zet die fout op pen **+** van **-B6**: de live-weergave rekent het schema dan door met een open draad.
+"""
+how = [
+  "Open {ui:menu.Simulate} and choose {ui:cmd.sim.defects}.",
+  "Choose the kind **Conductor broken at a pin**, device **-B6**, pin **+**.",
+  "Press the Inject defect button. The **+** pin of **-B6** goes dark.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate} en kies {ui:cmd.sim.defects}.",
+  "Kies de soort **Conductor broken at a pin**, onderdeel **-B6**, pen **+**.",
+  "Druk op de knop Inject defect. De pen **+** van **-B6** wordt donker.",
+]
+hints = [
+  "The card lists the defect under In the plant now when it is in.",
+]
+hints_nl = [
+  "De kaart toont de fout onder In the plant now als hij erin zit.",
+]
+point = { ui = "cmd.sim.defects" }
+expect = { all = [ { fault = "-B6:+" }, { not = { lit = "-B6:+" } } ] }
+solve = [ { command = "sim.defects" }, { fault = { defect = "conductor_open", at = "-B6:+" } } ]
+
+[[step]]
+id = "repair"
+title = "Repair the loop"
+title_nl = "Herstel de lus"
+text = """
+Put the wire back so the loop is whole again. The Defects card has a Repair button next to the defect.
+"""
+text_nl = """
+Leg de draad terug zodat de lus weer heel is. De kaart Defects heeft een knop Repair naast de fout.
+"""
+how = [
+  "Press the Repair button next to the defect on the Defects card.",
+  "The **+** pin of **-B6** lights up again.",
+]
+how_nl = [
+  "Druk op de knop Repair naast de fout op de kaart Defects.",
+  "De pen **+** van **-B6** licht weer op.",
+]
+hints = [
+  "If the card is closed, open it again from the Simulate menu.",
+]
+hints_nl = [
+  "Is de kaart dicht, open hem dan opnieuw via het menu Simulate.",
+]
+expect = { all = [ { not = { fault = "*" } }, { lit = "-B6:+" } ] }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "live-off"
+title = "Switch the live view off"
+title_nl = "Zet de live-weergave uit"
+text = """
+The loop is whole again. Switch the live view off to clear its panel before the last questions.
+"""
+text_nl = """
+De lus is weer heel. Zet de live-weergave uit om zijn paneel op te ruimen voor de laatste vragen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+point = { ui = "cmd.sim.live" }
+expect = { live = false }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "ne43"
+title = "What a card does with the number"
+title_nl = "Wat een kaart met het getal doet"
+text = """
+Many cards and transmitters follow a NAMUR recommendation that splits the current into a fault low, a valid measurement band and a fault high. Its limits are not given here: KoperCAD holds no copy of that text. Take them from the card manual and the transmitter manual, and write them next to the channel.
+"""
+text_nl = """
+Veel kaarten en zenders volgen een NAMUR-aanbeveling die de stroom verdeelt in lage storing, geldige meting en hoge storing. De grenzen staan hier niet: KoperCAD heeft geen exemplaar van die tekst. Neem ze uit de handleiding van de kaart en van de zender en schrijf ze bij het kanaal.
+"""
+
+[[step]]
+id = "predict-scale"
+title = "Turn milliamps into bar"
+title_nl = "Reken milliampère om naar bar"
+text = """
+**-B6** measures 0 to 10 bar over 4 to 20 mA. The card shows 7.2 mA. Work it out by the span: 7.2 minus 4 is 3.2 of 16 mA.
+"""
+text_nl = """
+**-B6** meet 0 tot 10 bar over 4 tot 20 mA. De kaart toont 7,2 mA. Reken het uit met het bereik: 7,2 min 4 is 3,2 van 16 mA.
+"""
+how = [
+  "Pick the pressure that fits.",
+]
+how_nl = [
+  "Kies de druk die past.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "0.72 bar",
+  "2.0 bar",
+  "3.2 bar",
+  "7.2 bar",
+]
+options_nl = [
+  "0,72 bar",
+  "2,0 bar",
+  "3,2 bar",
+  "7,2 bar",
+]
+answer = 1
+why = "3.2 of 16 mA is one fifth of the span, so one fifth of 10 bar: 2.0 bar. The offset of 4 mA is why 7.2 mA is not 72 percent."
+why_nl = "3,2 van 16 mA is een vijfde van het bereik, dus een vijfde van 10 bar: 2,0 bar. Door de 4 mA offset is 7,2 mA niet 72 procent."
+
+[[step]]
+id = "budget"
+title = "The loop has a resistance budget"
+title_nl = "De lus heeft een weerstandsbudget"
+text = """
+The transmitter needs at least 12 V at its pins (data sheet). At full scale, 20 mA, the rest of the supply can drop over the loop: (24 − 12) / 0.020 = 600 Ω in series at 24 V.
+"""
+text_nl = """
+De zender heeft minstens 12 V op zijn pennen nodig (gegevensblad). Bij vol bereik, 20 mA, mag de rest van de voeding over de lus vallen: (24 − 12) / 0,020 = 600 Ω in serie bij 24 V.
+"""
+
+[[step]]
+id = "predict-budget"
+title = "How much resistance fits in the loop"
+title_nl = "Hoeveel weerstand past in de lus"
+text = """
+The loop holds the card input (250 Ω), 18 m of cable (0.85 Ω, both wires) and a 300 Ω display: 551 Ω in series. Does that fit at 24 V, and at 20 V?
+"""
+text_nl = """
+De lus bevat de kaartingang (250 Ω), 18 m kabel (0,85 Ω, beide draden) en een display van 300 Ω: 551 Ω in serie. Past dat bij 24 V, en bij 20 V?
+"""
+how = [
+  "Pick the answer.",
+]
+how_nl = [
+  "Kies het antwoord.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "Fits at neither supply",
+  "Fits at both supplies",
+  "Fits at 24 V only",
+  "Fits at 20 V only",
+]
+options_nl = [
+  "Past bij geen van beide voedingen",
+  "Past bij beide voedingen",
+  "Past alleen bij 24 V",
+  "Past alleen bij 20 V",
+]
+answer = 2
+why = "551 Ω is below 600 Ω at 24 V, so it fits. At 20 V the limit is (20 − 12) / 0.020 = 400 Ω, and 551 Ω is over it: the transmitter would no longer reach 20 mA at the top of its range. Every series part counts: input, cable, display, isolator, barrier."
+why_nl = "551 Ω is onder 600 Ω bij 24 V, dus het past. Bij 20 V is de grens (20 − 12) / 0,020 = 400 Ω en 551 Ω zit erboven: de zender haalt dan de 20 mA bovenin zijn bereik niet meer. Elk onderdeel in serie telt: ingang, kabel, display, scheider, barrière."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can follow a two-wire loop to its channel and address, cut it in the live view and say what the card reads, convert a reading with the 4 mA offset and add up the resistance in a loop. The program does not check the loop budget or the fault bands for you yet: that stays on your own sum. Next: shield and segregation of the analog cable.
+"""
+text_nl = """
+Je kunt een tweedraadslus volgen naar zijn kanaal en adres, hem in de live-weergave onderbreken en zeggen wat de kaart leest, een meting omrekenen met de 4 mA offset en de weerstand in een lus optellen. Het programma controleert het lusbudget en de foutbanden nog niet voor je: dat blijft je eigen som. Hierna: scherm en scheiding van de analoge kabel.
+"""

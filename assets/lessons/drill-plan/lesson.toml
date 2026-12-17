@@ -1,0 +1,142 @@
+# TIN-203, lesson: the hand drilling plan (docs/PLATE-DRAWING.md, "Hand drilling plan"). Starts from the
+# built-in example (@example): its plate is 350 x 450 mm and its plan has 19 rows, all "planning rule".
+# Numbers are backed by claims_bench_tests.rs::the_drill_plan_lesson_quotes_the_example_plan.
+# Norm statements: none. M5 clearance and the 200 mm rail pitch are KoperCAD defaults, said so on the sheet.
+format = 1
+id = "drill-plan"
+version = 1
+status = "early"
+title = "The hand drilling plan"
+title_nl = "Het handboorplan"
+summary = "Write the hand drilling plan for the plate, read its datum, tools and check-off table, and see which numbers are KoperCAD defaults and which come from a part."
+summary_nl = "Schrijf het handboorplan voor de plaat, lees het nulpunt, het gereedschap en de afvinktabel, en zie welke getallen standaardwaarden van KoperCAD zijn en welke uit een artikel komen."
+track = "cabinet"
+paths = [{ id = "panel-builder", order = 100 }, { id = "tin-203", order = 30 }]
+order = 88
+level = "intermediate"
+minutes = 7
+topics = ["workshop", "drill", "plate", "template"]
+needs = ["panel-plate-drawing", "workshop-pack"]
+next = ["work-cards"]
+project = "@example"
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "The plan is written for the enclosure you are looking at, so start in the Cabinet."
+text_nl = "Het plan wordt geschreven voor de kast waar je naar kijkt, dus begin in de Cabinet-weergave."
+how = [
+  "Press {key:view.cabinet}.",
+]
+how_nl = [
+  "Druk op {key:view.cabinet}.",
+]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "three-papers"
+title = "Three papers for one plate"
+title_nl = "Drie papieren voor één plaat"
+text = """
+The plate drawing is a picture, and the 1:1 template is paper you tape on the plate.
+The **hand drilling plan** is a checklist for a workshop that marks and drills by hand: where every hole goes, which drill, and a box to tick.
+"""
+text_nl = """
+De plaattekening is een plaatje, en het 1:1 sjabloon is papier dat je op de plaat plakt.
+Het **handboorplan** is een afvinklijst voor een werkplaats die met de hand aftekent en boort: waar elk gat komt, welke boor en een vakje om af te vinken.
+"""
+
+[[step]]
+id = "write"
+title = "Write the plan"
+title_nl = "Schrijf het plan"
+text = "KoperCAD writes an A4 PDF next to the project, one sheet for the plate and one for every other surface that has work."
+text_nl = "KoperCAD schrijft een A4-pdf naast het project, een blad voor de plaat en een voor elk ander vlak waar werk op zit."
+how = [
+  "Press {key:view.command_palette}, type drilling plan and choose {ui:cmd.export.drill_plan}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ drilling plan en kies {ui:cmd.export.drill_plan}.",
+]
+point = { ui = "cmd.export.drill_plan" }
+expect = { command = "export.drill_plan" }
+solve = [ { command = "export.drill_plan" } ]
+
+[[step]]
+id = "datum"
+title = "The datum and the sheet size"
+title_nl = "Het nulpunt en de plaatmaat"
+text = """
+Open the PDF. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 350 x 450 mm here, and says to measure the real sheet first.
+"""
+text_nl = """
+Open de pdf. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 350 x 450 mm, en zegt dat je eerst de echte plaat meet.
+"""
+
+[[step]]
+id = "tools"
+title = "One drill per diameter"
+title_nl = "Eén boor per diameter"
+text = """
+The Tools table counts what the bench needs: here 8 holes of 5.5 mm for the DIN rail screws and 11 of 4.5 mm for duct fixings.
+Work one group at a time, smallest drill first, so you change tools as few times as you can.
+"""
+text_nl = """
+De tabel Tools telt wat de werkbank nodig heeft: hier 8 gaten van 5,5 mm voor de DIN-railschroeven en 11 van 4,5 mm voor kanaalbevestigingen.
+Werk een groep tegelijk, kleinste boor eerst, zodat je zo min mogelijk van gereedschap wisselt.
+"""
+
+[[step]]
+id = "check-off"
+title = "The check-off table"
+title_nl = "De afvinktabel"
+text = """
+Every row has a box, a number, X and Y from the datum and the distance from the nearest edges in words, so you can check from the far side.
+The numbers match the plate drawing, and ducts are numbered D1, D2 and on.
+"""
+text_nl = """
+Elke rij heeft een vakje, een nummer, X en Y vanaf het nulpunt en de afstand tot de dichtstbijzijnde randen in woorden, zodat je van de andere kant kunt controleren.
+De nummers komen overeen met de plaattekening, en kanalen zijn genummerd D1, D2 enzovoort.
+"""
+
+[[step]]
+id = "basis"
+title = "Where each number comes from"
+title_nl = "Waar elk getal vandaan komt"
+text = """
+The Basis column says where a number comes from. Here every row says **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data.
+A maker's or typed hole pattern says so instead, and the maker's instructions win.
+"""
+text_nl = """
+De kolom Basis zegt waar een getal vandaan komt. Hier zegt elke rij **planning rule**: rail- en kanaalgaten zijn standaardwaarden van KoperCAD, geen gegevens van een fabrikant.
+Een gatenpatroon van een fabrikant of zelf getypt zegt dat, en de voorschriften van de fabrikant gaan voor.
+"""
+
+[[step]]
+id = "model"
+title = "A model, not a measurement"
+title_nl = "Een model, geen meting"
+text = """
+Where a rail or device sits comes from the layout, not from a measured plate, and the sheet says so.
+Before you mark, check the rails and devices on the real plate against the layout, and check three holes before you drill the rest.
+"""
+text_nl = """
+Waar een rail of component zit komt uit de indeling en niet uit een gemeten plaat, en het blad zegt dat.
+Controleer voordat je aftekent de rails en componenten op de echte plaat tegen de indeling, en controleer drie gaten voordat je de rest boort.
+"""
+
+[[step]]
+id = "done"
+title = "A plan for the hands"
+title_nl = "Een plan voor de handen"
+text = """
+You wrote the plan, read its datum, tools and check-off table, and know that Basis says how far to trust a row.
+The workshop pack holds the same plan, and `kopercad-cli export drill-plan` writes it from a script.
+"""
+text_nl = """
+Je schreef het plan, las het nulpunt, het gereedschap en de afvinktabel, en weet dat Basis zegt hoeveel je een rij mag vertrouwen.
+Het werkplaatspakket bevat hetzelfde plan, en `kopercad-cli export drill-plan` schrijft het vanuit een script.
+"""

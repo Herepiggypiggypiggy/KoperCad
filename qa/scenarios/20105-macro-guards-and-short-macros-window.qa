@@ -36,6 +36,7 @@ key shift+Tab
 key shift+Tab
 key shift+Tab
 key shift+Tab
+key shift+Tab
 wait 4
 key ctrl+a
 text param1

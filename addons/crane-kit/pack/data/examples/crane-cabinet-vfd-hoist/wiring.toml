@@ -677,32 +677,12 @@ mm2 = 0.75
 [[wire]]
 page = "4"
 from = "j395"
-to = "s397:33"
+to = "s397:13"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "j395"
-to = "s398:33"
-mm2 = 0.75
-via = [ [ 386.0, 40.0,],]
-
-[[wire]]
-page = "4"
-from = "s397:34"
-to = "j401"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s398:34"
-to = "j401"
-mm2 = 0.75
-via = [ [ 386.0, 72.0,],]
-
-[[wire]]
-page = "4"
-from = "j401"
+from = "s397:14"
 to = "s404:A1"
 mm2 = 0.75
 
@@ -1326,12 +1306,12 @@ mm2 = 0.75
 [[wire]]
 page = "6"
 from = "s900:1"
-to = "s901:43"
+to = "s901:33"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s901:44"
+from = "s901:34"
 to = "s902:1"
 mm2 = 0.75
 
@@ -1344,12 +1324,12 @@ mm2 = 0.75
 [[wire]]
 page = "6"
 from = "s910:1"
-to = "s911:43"
+to = "s911:33"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s911:44"
+from = "s911:34"
 to = "s912:1"
 mm2 = 0.75
 
@@ -1415,3 +1395,39 @@ length_m = 15.0
 description = "Crab motor cable, screened"
 shields = [ "SH",]
 
+
+[[wire]]
+page = "1"
+from = "sto1f:1"
+to = "sr:23"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:24"
+to = "sto1:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sto1:A2"
+to = "sto1g:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sto2f:1"
+to = "sr:33"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:34"
+to = "sto2:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sto2:A2"
+to = "sto2g:1"
+mm2 = 0.75

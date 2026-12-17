@@ -1,0 +1,20 @@
+@title Learn space: All lessons by topic with level dots, chips and search
+@area Learn
+@env KOPERCAD_MENU_NAMES=1
+# Guard: on a build without the restyled page there are no level chips, so
+# the click on the Lead chip fails.
+click_text Learn
+wait 20
+click_text "All lessons"
+wait 20
+shot all-lessons
+check_layout
+expect "All levels"
+click_text Lead #1
+wait 20
+shot all-lessons-lead
+check_layout
+click_text "All levels"
+wait 10
+shot all-lessons-everything
+check_layout

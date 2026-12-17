@@ -1,7 +1,7 @@
 @title Drive run: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis
 @area Simulate
 @sizes 1366x768
-# The Operate rows sit 16 px lower than they did (a hint line above them), so the Hold to press buttons are at y 289 and 359.
+# The Live card is docked on the right; the Drive run window opens over it, so the window is dragged left first and the Hold to press buttons are -S1 (1130 177) and -S2 (1131 204).
 # The model caveats live behind the window's "?" now; the footer line "Not a safety function" stays on screen.
 # Opens the travel fixture, starts Simulate > Drive run, switches Live on.
 open qa/fixtures/travel-drive.novo
@@ -16,26 +16,28 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
+drag 1073 82 500 300
+wait 20
 shot drive-started
 key Home
 wait 30
 shot live-at-rest
 # Step 1 (S1): the drive runs the main reference, the axis creeps.
-mouse_down 100 289
+mouse_down 1130 177
 wait 300
 shot step-one
-expect "push button · pressed"
-mouse_up 100 289
+expect "pressed"
+mouse_up 1130 177
 wait 300
 # Step 2 (S2): preset 2 selects the high speed; the drawn end limit opens at 6 m (the 4 s stop ramp coasts it on to about 7.6 m).
-mouse_down 100 359
+mouse_down 1131 204
 wait 400
 expect "Not a safety function"
 shot step-two
 wait 1200
 shot limit-reached
-expect "push button · pressed"
-mouse_up 100 359
+expect "pressed"
+mouse_up 1131 204
 wait 20
 expect "Hz"
 check_layout

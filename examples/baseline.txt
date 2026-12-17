@@ -28,7 +28,7 @@ roller-door	G-build	done
 roller-door	G-checks	done
 roller-door	G-wiring	done
 roller-door	G-parts	done
-roller-door	G-cabinet	partial
+roller-door	G-cabinet	done
 roller-door	G-heat	done
 roller-door	G-sim	done
 roller-door	G-plc	n/a
@@ -43,7 +43,7 @@ roller-door	4 Wiring	done
 roller-door	5 Terminals and cables	done
 roller-door	6 PLC and I/O	n/a
 roller-door	7 Parts	done
-roller-door	8 Cabinet	partial
+roller-door	8 Cabinet	done
 roller-door	9 Heat and airflow	done
 roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
@@ -52,7 +52,7 @@ hoist-basic	G-build	done
 hoist-basic	G-checks	done
 hoist-basic	G-wiring	done
 hoist-basic	G-parts	done
-hoist-basic	G-cabinet	partial
+hoist-basic	G-cabinet	done
 hoist-basic	G-heat	done
 hoist-basic	G-sim	done
 hoist-basic	G-plc	n/a
@@ -67,11 +67,59 @@ hoist-basic	4 Wiring	done
 hoist-basic	5 Terminals and cables	done
 hoist-basic	6 PLC and I/O	n/a
 hoist-basic	7 Parts	done
-hoist-basic	8 Cabinet	partial
+hoist-basic	8 Cabinet	done
 hoist-basic	9 Heat and airflow	done
 hoist-basic	10 Simulation	done
 hoist-basic	11 Norms and checks	done
 hoist-basic	12 Outputs and teaching	done
+motor-starter-live	G-build	done
+motor-starter-live	G-checks	done
+motor-starter-live	G-wiring	done
+motor-starter-live	G-parts	done
+motor-starter-live	G-cabinet	partial
+motor-starter-live	G-heat	done
+motor-starter-live	G-sim	done
+motor-starter-live	G-plc	n/a
+motor-starter-live	G-golden	done
+motor-starter-live	G-outputs	done
+motor-starter-live	G-visual	partial
+motor-starter-live	G-docs	done
+motor-starter-live	1 Structure	done
+motor-starter-live	2 Pages	partial
+motor-starter-live	3 Symbols and devices	done
+motor-starter-live	4 Wiring	done
+motor-starter-live	5 Terminals and cables	partial
+motor-starter-live	6 PLC and I/O	n/a
+motor-starter-live	7 Parts	done
+motor-starter-live	8 Cabinet	partial
+motor-starter-live	9 Heat and airflow	done
+motor-starter-live	10 Simulation	done
+motor-starter-live	11 Norms and checks	done
+motor-starter-live	12 Outputs and teaching	done
+estop-machine	G-build	done
+estop-machine	G-checks	done
+estop-machine	G-wiring	done
+estop-machine	G-parts	done
+estop-machine	G-cabinet	partial
+estop-machine	G-heat	done
+estop-machine	G-sim	partial
+estop-machine	G-plc	n/a
+estop-machine	G-golden	done
+estop-machine	G-outputs	done
+estop-machine	G-visual	missing
+estop-machine	G-docs	partial
+estop-machine	1 Structure	done
+estop-machine	2 Pages	partial
+estop-machine	3 Symbols and devices	done
+estop-machine	4 Wiring	done
+estop-machine	5 Terminals and cables	partial
+estop-machine	6 PLC and I/O	n/a
+estop-machine	7 Parts	done
+estop-machine	8 Cabinet	partial
+estop-machine	9 Heat and airflow	done
+estop-machine	10 Simulation	partial
+estop-machine	11 Norms and checks	done
+estop-machine	12 Outputs and teaching	partial
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done
@@ -480,30 +528,6 @@ gantry-crane	9 Heat and airflow	done
 gantry-crane	10 Simulation	done
 gantry-crane	11 Norms and checks	done
 gantry-crane	12 Outputs and teaching	done
-two-crane-runway	G-build	done
-two-crane-runway	G-checks	done
-two-crane-runway	G-wiring	done
-two-crane-runway	G-parts	done
-two-crane-runway	G-cabinet	done
-two-crane-runway	G-heat	done
-two-crane-runway	G-sim	done
-two-crane-runway	G-plc	n/a
-two-crane-runway	G-golden	done
-two-crane-runway	G-outputs	done
-two-crane-runway	G-visual	partial
-two-crane-runway	G-docs	done
-two-crane-runway	1 Structure	done
-two-crane-runway	2 Pages	partial
-two-crane-runway	3 Symbols and devices	done
-two-crane-runway	4 Wiring	done
-two-crane-runway	5 Terminals and cables	done
-two-crane-runway	6 PLC and I/O	n/a
-two-crane-runway	7 Parts	done
-two-crane-runway	8 Cabinet	done
-two-crane-runway	9 Heat and airflow	done
-two-crane-runway	10 Simulation	done
-two-crane-runway	11 Norms and checks	done
-two-crane-runway	12 Outputs and teaching	done
 jib-crane	G-build	done
 jib-crane	G-checks	done
 jib-crane	G-wiring	done
@@ -552,3 +576,27 @@ monorail-hoist	9 Heat and airflow	done
 monorail-hoist	10 Simulation	done
 monorail-hoist	11 Norms and checks	done
 monorail-hoist	12 Outputs and teaching	done
+two-crane-runway	G-build	done
+two-crane-runway	G-checks	done
+two-crane-runway	G-wiring	done
+two-crane-runway	G-parts	done
+two-crane-runway	G-cabinet	done
+two-crane-runway	G-heat	done
+two-crane-runway	G-sim	done
+two-crane-runway	G-plc	n/a
+two-crane-runway	G-golden	missing
+two-crane-runway	G-outputs	done
+two-crane-runway	G-visual	partial
+two-crane-runway	G-docs	done
+two-crane-runway	1 Structure	done
+two-crane-runway	2 Pages	partial
+two-crane-runway	3 Symbols and devices	done
+two-crane-runway	4 Wiring	done
+two-crane-runway	5 Terminals and cables	done
+two-crane-runway	6 PLC and I/O	n/a
+two-crane-runway	7 Parts	done
+two-crane-runway	8 Cabinet	done
+two-crane-runway	9 Heat and airflow	done
+two-crane-runway	10 Simulation	done
+two-crane-runway	11 Norms and checks	done
+two-crane-runway	12 Outputs and teaching	done

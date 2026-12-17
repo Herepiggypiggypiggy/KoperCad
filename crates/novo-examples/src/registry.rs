@@ -43,6 +43,12 @@ fn process_site(doc: &mut Document) -> Result<(), String> {
 fn door(doc: &mut Document) -> Result<(), String> {
     plain(example::door::build_door_example(doc))
 }
+fn live_demo(doc: &mut Document) -> Result<(), String> {
+    plain(example::live_demo::build_live_demo_example(doc))
+}
+fn estop_machine(doc: &mut Document) -> Result<(), String> {
+    plain(example::estop_machine::build_estop_machine_example(doc))
+}
 fn hoist_basic(doc: &mut Document) -> Result<(), String> {
     plain(example::hoist_basic::build_hoist_basic_example(doc))
 }
@@ -85,6 +91,8 @@ fn palette(command: &str) -> Option<&'static str> {
         "file.example_pump" => "Open example: pump station",
         "file.example_door" => "Open example: roller door",
         "file.example_hoist_basic" => "Open example: hoist",
+        "file.example_live_demo" => "Open example: demo starter",
+        "file.example_estop_machine" => "Open example: safety machine",
         "file.example_conveyor" => "Open example: conveyor line",
         "file.example_filling" => "Open example: bottle filling line",
         "file.example_site" => "Open example: site cabinet",
@@ -146,6 +154,22 @@ pub fn registry() -> Vec<ExampleSpec> {
             Some("file.example_hoist_basic"),
             "hoist",
             hoist_basic,
+        ),
+        ex(
+            "motor-starter-live",
+            example::live_demo::LIVE_DEMO_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_live_demo"),
+            "live demo",
+            live_demo,
+        ),
+        ex(
+            "estop-machine",
+            example::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME,
+            Some("+CAB"),
+            Some("file.example_estop_machine"),
+            "safety machine",
+            estop_machine,
         ),
         ex(
             "pump-station",

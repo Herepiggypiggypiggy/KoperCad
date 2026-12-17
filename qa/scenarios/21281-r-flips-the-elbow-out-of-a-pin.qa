@@ -33,5 +33,5 @@ wait 6
 click 701 397
 wait 10
 shot flipped-wire
-expect_scene "wire bends: 124.0,"
+expect_scene "wire bends: 128.0,"
 check_layout

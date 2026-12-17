@@ -9,8 +9,8 @@ pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::worst_margin;
 pub(in crate::app) use novo_examples::gallery::{
-    EXAMPLE_NAME, build_example, conveyor, door, filling, hall, hoist_basic, mcc, plc,
-    process_site, pump, site, ventilation, water,
+    EXAMPLE_NAME, build_example, conveyor, door, estop_machine, filling, hall, hoist_basic,
+    live_demo, mcc, plc, process_site, pump, site, ventilation, water,
 };
 
 /// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
@@ -44,9 +44,19 @@ use eframe::egui;
 /// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
 /// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
 fn background_wanted() -> bool {
+    #[cfg(test)]
+    if FORCE_BACKGROUND.with(std::cell::Cell::get) {
+        return true;
+    }
     !cfg!(test)
         && (std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_none()
             || std::env::var_os("KOPERCAD_EXAMPLE_BACKGROUND").is_some())
+}
+
+#[cfg(test)]
+thread_local! {
+    /// A test that wants the real app's path (the worker) sets this on its own thread.
+    pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// An example being built on a worker thread.
@@ -55,6 +65,9 @@ pub(in crate::app) struct ExampleJob {
     name: String,
     welcome: &'static str,
     started: std::time::Instant,
+    /// The lesson whose project this is, and the notice about the project it replaced: the
+    /// lesson starts when the build lands (not before, or the landing would end it).
+    pub(in crate::app) lesson: Option<(String, Option<String>)>,
 }
 
 impl NovoApp {
@@ -105,6 +118,22 @@ impl NovoApp {
         self.open_built_example(
             self::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
             self::hoist_basic::build_hoist_basic_example,
+        );
+    }
+
+    /// The live demo example: a clean one-sheet motor starter for the live view.
+    pub(super) fn open_live_demo_example(&mut self) {
+        self.open_built_example(
+            self::live_demo::LIVE_DEMO_EXAMPLE_NAME,
+            self::live_demo::build_live_demo_example,
+        );
+    }
+
+    /// The safety machine example: a two-channel emergency stop on a safety relay.
+    pub(super) fn open_estop_machine_example(&mut self) {
+        self.open_built_example(
+            self::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME,
+            self::estop_machine::build_estop_machine_example,
         );
     }
 
@@ -225,6 +254,66 @@ impl NovoApp {
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// A project drawn from a feeder table by the MCC kit's configurator.
+    pub(in crate::app) fn new_mcc_lineup(
+        &mut self,
+        rows: &[novo_examples::lineup::FeederRow],
+        supply: &novo_examples::lineup::SupplyInput,
+    ) {
+        let got = match novo_examples::lineup::lineup_from_rows(rows, supply) {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(Level::Error, format!("The lineup could not be made: {e}"));
+                return;
+            }
+        };
+        let spec = match got.lineup.build_spec() {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The lineup could not be made: {e}"));
+                return;
+            }
+        };
+        let name = supply.name.clone();
+        let kept = got.config.to_pairs();
+        self.open_built(
+            &name,
+            |doc| {
+                let mut changes = novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Motor control centre".into(),
+                        reason: e.to_string(),
+                    })?;
+                // The answers the lineup check reads later (Lineup check, MCC kit).
+                let ((), more) = doc.transact("MCC lineup answers", |tx| {
+                    for (key, value) in kept {
+                        novo_checks::standards::set_info_property(
+                            tx,
+                            &format!("mcc.config.{key}"),
+                            Some(value.into()),
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New motor control centre from your feeder list. Sizes and ratings are planning values, not a verified design.",
+            false,
+        );
+        self.message(
+            Level::Info,
+            format!(
+                "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
+                got.demand_a_estimate
+            ),
+        );
+        for note in got.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
@@ -295,6 +384,7 @@ impl NovoApp {
             name: name.to_owned(),
             welcome,
             started: std::time::Instant::now(),
+            lesson: None,
         });
     }
 
@@ -322,13 +412,19 @@ impl NovoApp {
                 }
                 self.project_path = None;
                 self.current_page = None;
+                // A lesson's own example replaces the project without ending the lesson.
+                self.learn_keep_through_open(job.lesson.is_some());
                 self.document_replaced();
+                self.learn_keep_through_open(false);
                 self.fix_current_page();
                 if let Some(doc) = self.backend.document_mut() {
                     doc.mark_saved();
                     doc.clear_history();
                 }
                 self.message(Level::Info, job.welcome);
+                if let Some((id, left)) = job.lesson {
+                    self.finish_lesson_start(&id, left);
+                }
             }
             Err(e) => self.message(Level::Error, format!("Could not draw the example: {e}")),
         }

@@ -1,0 +1,169 @@
+# KOP-407 Standards judgement (docs/learning/CURRICULUM.md), lesson 1 of 4.
+# Rules: PIPELINE.md section 10 (W-rules). Norm content (W37) comes only from the norms we hold:
+# IEC 60204-1:2018 clauses 9.1.1 and 9.4.3.1 (summary handoff/norms/iec-60204-1-2018-control-circuits.md)
+# and the app's own basis note for the colour rule (read in the 2018 Dutch edition, provenance.rs).
+format = 1
+id = "kop407-read-for-intent"
+version = 1
+status = "ready"
+title = "Read a requirement for its purpose"
+title_nl = "Lees een eis op zijn doel"
+summary = "Tick IEC 60204-1, then judge a finding by what the rule is for, how firm its wording is and what the clause itself allows, before you fix it or argue with it."
+summary_nl = "Vink IEC 60204-1 aan en beoordeel dan een bevinding op waar de regel voor dient, hoe stellig de formulering is en wat de clausule zelf toestaat, voordat je hem herstelt of er tegenin gaat."
+track = "koper"
+paths = [{ id = "kop-407", order = 10 }]
+order = 10
+level = "advanced"
+minutes = 12
+topics = ["standards", "judgement", "koper", "iec 60204-1"]
+needs = ["standards-check"]
+next = ["kop407-justified-deviation"]
+project = "@example"
+show_problems = true
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "A finding is a question about purpose"
+title_nl = "Een bevinding is een vraag over het doel"
+text = """
+A rule is a means. Its purpose is the harm it keeps away. Before you obey a finding or argue with it, ask three things: what harm is this rule for, how firm is its wording, and does my case change the harm.
+"""
+text_nl = """
+Een regel is een middel. Het doel is de schade die hij voorkomt. Stel voordat je een bevinding opvolgt of bestrijdt drie vragen: voor welke schade dient deze regel, hoe stellig is de formulering en verandert mijn geval de schade.
+"""
+point = { ui = "menu.Check" }
+
+[[step]]
+id = "colour"
+title = "How firm is the colour rule?"
+title_nl = "Hoe stellig is de kleurregel?"
+text = """
+The colour rule asks for black power wires. A bought motor cable has brown, black and grey cores that nobody on your side can recolour. How firm is the rule for those cores?
+"""
+text_nl = """
+De kleurregel vraagt zwarte vermogensdraden. Een gekochte motorkabel heeft bruine, zwarte en grijze aders die niemand aan jouw kant kan omkleuren. Hoe stellig is de regel voor die aders?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Firm: the cable must be replaced",
+  "A recommendation: cable cores may deviate",
+  "Firm, but only outdoors",
+]
+options_nl = [
+  "Stellig: de kabel moet vervangen worden",
+  "Een aanbeveling: kabeladers mogen afwijken",
+  "Stellig, maar alleen buiten",
+]
+answer = 1
+why = "The program's own basis note for this rule says the colours are recommendations and cables may deviate. The word in the clause decides how hard the red line is. It does not make the finding disappear: you still decide, and you write the reason down."
+why_nl = "De eigen basisnotitie van het programma bij deze regel zegt dat de kleuren aanbevelingen zijn en dat kabels mogen afwijken. Het woord in de clausule bepaalt hoe hard de rode regel is. Het laat de bevinding niet verdwijnen: jij beslist en je schrijft de reden op."
+
+[[step]]
+id = "method"
+title = "Several ways to the same purpose"
+title_nl = "Meerdere wegen naar hetzelfde doel"
+text = """
+A rule wants an insulation fault in the control circuit to stay harmless, and the clause offers four methods to get there. What does the clause ask for?
+"""
+text_nl = """
+Een regel wil dat een isolatiefout in het stuurstroomcircuit onschadelijk blijft, en de clausule biedt vier methoden om dat te bereiken. Wat vraagt de clausule?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Always the earthed secondary, method a",
+  "Any of four methods that keeps one insulation fault from starting or blocking the machine",
+  "An insulation monitor on every machine",
+]
+options_nl = [
+  "Altijd de geaarde secundaire, methode a",
+  "Een van vier methoden die voorkomt dat één isolatiefout de machine start of geblokkeerd houdt",
+  "Een isolatiebewaking op elke machine",
+]
+answer = 1
+why = "The clause names four ways: an earthed secondary, an unearthed circuit with insulation monitoring, a transformer with an earthed centre tap, or a circuit that is not fed from a transformer. What counts is the result: one insulation fault must not start the machine, make a movement dangerous or make it impossible to stop. You choose one and the program checks its marks."
+why_nl = "De clausule noemt vier wegen: een geaarde secundaire, een ongeaard circuit met isolatiebewaking, een transformator met geaarde middenaftakking, of een circuit dat niet uit een transformator wordt gevoed. Het gaat om het resultaat: één isolatiefout mag de machine niet starten, een beweging niet gevaarlijk maken en het stoppen niet onmogelijk maken. Jij kiest er één en het programma controleert de kenmerken ervan."
+
+[[step]]
+id = "exception"
+title = "Look inside the clause for its own exception"
+title_nl = "Zoek in de clausule zelf naar de uitzondering"
+text = """
+The control supply rule asks for a transformer with separate windings. The clause itself exempts a machine with one motor starter and at most two control devices. Read a clause to its end before you call anything a deviation.
+"""
+text_nl = """
+De regel voor de stuurspanning vraagt een transformator met gescheiden wikkelingen. De clausule zelf stelt een machine met één motorstarter en hooguit twee bedieningsapparaten vrij. Lees een clausule tot het einde voordat je iets een afwijking noemt.
+"""
+
+[[step]]
+id = "open"
+title = "Open the standards check"
+title_nl = "Open de normcontrole"
+text = "The standards check holds the rules of IEC 60204-1 in KoperCAD's own words, each with a clause pointer. You judge the findings, so start there."
+text_nl = "De normcontrole bevat de regels van IEC 60204-1 in de eigen woorden van KoperCAD, elk met een verwijzing naar de clausule. Jij beoordeelt de bevindingen, dus begin daar."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.standards}.",
+  "Or press {key:view.command_palette}, type standards and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.standards}.",
+  "Of druk op {key:view.command_palette}, typ standards en druk op Enter.",
+]
+point = { ui = "cmd.check.standards" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "tick"
+title = "Tick IEC 60204-1"
+title_nl = "Vink IEC 60204-1 aan"
+text = "Ticking the standard adds its findings to the Issues list and to the count in the top bar. The example is a plain motor starter, so some findings are real and some are open questions. The colour rule and the insulation rule above are among them."
+text_nl = "Het aanvinken van de norm voegt de bevindingen toe aan de lijst met problemen en aan het getal in de bovenbalk. Het voorbeeld is een gewone motorstarter, dus sommige bevindingen zijn echt en andere zijn open vragen. De kleurregel en de isolatieregel hierboven horen erbij."
+how = [
+  "Tick {ui:standards.iec60204} under **Check against**.",
+  "Close the Standards check window with its x once it is ticked. The tick stays.",
+]
+how_nl = [
+  "Vink {ui:standards.iec60204} aan onder **Check against**.",
+  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { ui_click = "standards.iec60204" } ]
+
+[[step]]
+id = "issues"
+title = "Open the Issues list"
+title_nl = "Open de lijst met problemen"
+text = """
+The ticked rules report there. One finding says no emergency stop is drawn and names its own way out: state that none is required, after the risk assessment.
+"""
+text_nl = """
+De aangevinkte regels melden zich daar. Eén bevinding zegt dat er geen noodstop is getekend en noemt zelf de uitweg: leg vast dat er geen nodig is, na de risicobeoordeling.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "done"
+title = "Three questions before any decision"
+title_nl = "Drie vragen voor elk besluit"
+text = "You can now put three questions to any finding: what harm is the rule for, how firm is the wording, and what does the clause itself allow. Next: when a deviation is justified."
+text_nl = "Je kunt nu drie vragen aan elke bevinding stellen: voor welke schade dient de regel, hoe stellig is de formulering en wat staat de clausule zelf toe. Hierna: wanneer een afwijking terecht is."

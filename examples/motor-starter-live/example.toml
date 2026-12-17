@@ -1,0 +1,38 @@
+schema = 1
+id = "motor-starter-live"
+name = "Motor starter, live demo (example)"
+description = """Motor starter for the live view: a 0.75 kW motor on a direct-on-line starter with a motor protection breaker, a contactor, start and stop buttons with a self-holding contact, a run lamp and a motor cable, on one sheet. Drawn on a clean grid with straight wires only. Press Start in the live view and the contactor holds itself in; press Stop or trip the breaker and it drops out. Illustration only: ratings are planning values, not a verified design."""
+plant = "=MSL"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 1.5
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[page]]
+name = "1"
+title = "Motor starter"
+structure = "=MSL+CAB"
+
+[[strip]]
+tag = "=MSL+CAB-X1"
+blocks = 3

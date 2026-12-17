@@ -1,0 +1,39 @@
+@title A node pressed and held for a moment, then dragged, moves to the free spot with its wires re-routed
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 30
+key Escape
+wait 5
+key w
+wait 3
+click_sheet 160 60 double
+wait 25
+click_sheet 200 60
+wait 15
+click_sheet 200 100 double
+wait 15
+click_sheet 160 30 double
+wait 25
+click_sheet 200 30
+wait 15
+click_sheet 201 61
+wait 15
+expect_scene "junction at 200.0, 60.0 mm"
+key Escape
+key Escape
+wait 15
+mouse_down 662 202
+wait_s 1
+move 682 202
+move 682 202
+move 702 202
+wait 10
+expect_scene_not wire_in_progress
+shot node-moving-after-hold
+mouse_up 702 202
+wait 20
+expect_scene "junction at 220.0, 60.0 mm"
+expect_scene_not "junction at 200.0, 60.0 mm"
+shot node-moved
+check_layout

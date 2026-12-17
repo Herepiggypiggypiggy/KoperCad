@@ -1,0 +1,146 @@
+# ALU-321 Energy efficiency II, lesson 1. Physics and the program's own numbers only, no norm tables.
+# Numbers quoted here are backed by claims tests (crates/novo-app/src/app/lesson/claims_alu_tests.rs).
+format = 1
+id = "alu-321-plate-to-kwh"
+version = 1
+status = "early"
+title = "From the motor plate to kWh"
+title_nl = "Van motorplaatje naar kWh"
+summary = "Follow pump motor -M1 from its 2.2 kW plate to kWh per year: input power, hours, and the part that turns into heat."
+summary_nl = "Volg pompmotor -M1 van zijn plaatje van 2,2 kW naar kWh per jaar: opgenomen vermogen, uren en het deel dat warmte wordt."
+track = "outputs"
+paths = [{ id = "alu-321", order = 10 }]
+order = 3210
+level = "advanced"
+minutes = 8
+topics = ["energy", "motor", "efficiency", "single-line"]
+needs = ["protection-and-single-line"]
+next = ["alu-321-load-profile"]
+project = "@example:pump-station"
+page = "Pump drives"
+
+[[step]]
+id = "why"
+title = "The plate is not the bill"
+title_nl = "Het plaatje is niet de rekening"
+text = """
+The plate of pump motor -M1 says 2.2 kW. That is the power at the shaft, what the pump receives. The supply gives more, because the motor loses some on the way, and the meter counts the supply side.
+Here you go from the plate to kWh per year, by hand, with the program's own figure beside it.
+"""
+text_nl = """
+Het plaatje van pompmotor -M1 zegt 2,2 kW. Dat is het vermogen op de as, wat de pomp krijgt. De voeding levert meer, want de motor verliest onderweg iets, en de meter telt de kant van de voeding.
+Hier ga je van het plaatje naar kWh per jaar, met de hand, met het eigen getal van het programma ernaast.
+"""
+
+[[step]]
+id = "open-single-line"
+title = "Open the single-line diagram"
+title_nl = "Open het enkelpolig schema"
+text = "The program draws every load on the supply with its power and its current."
+text_nl = "Het programma tekent elke belasting aan de voeding met zijn vermogen en zijn stroom."
+how = [
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
+]
+how_nl = [
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
+]
+point = { ui = "cmd.report.singleline" }
+expect = { command = "report.singleline" }
+solve = [ { command = "report.singleline" } ]
+
+[[step]]
+id = "read-m1"
+title = "Find the box of -M1"
+title_nl = "Zoek het blok van -M1"
+text = """
+Scroll the diagram to the box -M1, Motor, Pump 1, 2.2 kW. Its current has a tilde: the program calculated it from the power, with typical values, because no plate current is stated.
+Read the current, then press Next.
+"""
+text_nl = """
+Scroll in het schema naar het blok -M1, Motor, Pump 1, 2.2 kW. Zijn stroom heeft een tilde: het programma rekende hem uit het vermogen, met typische waarden, omdat er geen plaatstroom is opgegeven.
+Lees de stroom en druk dan op Volgende.
+"""
+manual = "A looking step: the figure is read off the diagram, no state to check"
+
+[[step]]
+id = "input-power"
+title = "Predict the energy at full load"
+title_nl = "Voorspel de energie op vollast"
+text = """
+For a motor of this size the program assumes an efficiency of 86.5 %. Input power is shaft power divided by efficiency.
+The pump runs 4000 hours a year at full load. How much energy does the supply deliver?
+"""
+text_nl = """
+Voor een motor van deze maat neemt het programma een rendement van 86,5 % aan. Opgenomen vermogen is asvermogen gedeeld door rendement.
+De pomp draait 4000 uur per jaar op vollast. Hoeveel energie levert de voeding?
+"""
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "About 8 800 kWh",
+  "About 10 200 kWh",
+  "About 12 000 kWh",
+  "About 2 540 kWh",
+]
+options_nl = [
+  "Ongeveer 8 800 kWh",
+  "Ongeveer 10 200 kWh",
+  "Ongeveer 12 000 kWh",
+  "Ongeveer 2 540 kWh",
+]
+answer = 1
+why = "2.2 kW divided by 0.865 is 2.54 kW at the supply. Times 4000 hours is about 10 200 kWh. Using the plate figure alone, 2.2 kW times 4000 hours, would give 8 800 kWh and understate the bill by about 14 %."
+why_nl = "2,2 kW gedeeld door 0,865 is 2,54 kW aan de voeding. Maal 4000 uur is ongeveer 10 200 kWh. Met alleen het plaatje, 2,2 kW maal 4000 uur, kom je op 8 800 kWh en onderschat je de rekening met ongeveer 14 %."
+
+[[step]]
+id = "loss"
+title = "Predict the part that becomes heat"
+title_nl = "Voorspel het deel dat warmte wordt"
+text = "The motor delivers 2.2 kW to the pump and takes 2.54 kW. The difference is lost in the motor as heat. Over the same 4000 hours, how much is that?"
+text_nl = "De motor levert 2,2 kW aan de pomp en neemt 2,54 kW op. Het verschil gaat in de motor verloren als warmte. Hoeveel is dat over dezelfde 4000 uur?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "About 1 400 kWh",
+  "About 340 kWh",
+  "About 5 000 kWh",
+  "None, the motor does not heat up",
+]
+options_nl = [
+  "Ongeveer 1 400 kWh",
+  "Ongeveer 340 kWh",
+  "Ongeveer 5 000 kWh",
+  "Niets, de motor wordt niet warm",
+]
+answer = 0
+why = "2.54 kW minus 2.2 kW is 0.34 kW of loss. Over 4000 hours that is about 1 400 kWh, paid for and turned into heat. A more efficient motor cuts this part, and the heat it puts into its surroundings."
+why_nl = "2,54 kW min 2,2 kW is 0,34 kW verlies. Over 4000 uur is dat ongeveer 1 400 kWh, betaald en omgezet in warmte. Een zuiniger motor verkleint dit deel, en de warmte die hij aan zijn omgeving geeft."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can turn a plate power into energy: input power is shaft power divided by efficiency, and energy is input power times hours.
+The program holds no hours and no efficiency of your own motor yet, so the sum stays on paper. Next: hours at full load are rare, so look at the profile.
+"""
+text_nl = """
+Je kunt een plaatvermogen omzetten in energie: opgenomen vermogen is asvermogen gedeeld door rendement en energie is opgenomen vermogen maal uren.
+Het programma kent nog geen uren en geen rendement van je eigen motor, dus de som blijft op papier. Hierna: uren op vollast zijn zeldzaam, dus kijk naar het profiel.
+"""

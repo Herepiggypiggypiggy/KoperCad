@@ -88,7 +88,7 @@ via = [[100.0, 104.0], [40.0, 104.0]]
 [[wire]]
 page = "2"
 from = "j0"
-to = "t0:1"
+to = "jb0"
 mm2 = 1.5
 
 [[wire]]
@@ -100,12 +100,12 @@ to = "j1"
 page = "2"
 from = "k2:4"
 to = "j1"
-via = [[108.0, 107.0], [48.0, 107.0]]
+via = [[108.0, 108.0], [48.0, 108.0]]
 
 [[wire]]
 page = "2"
 from = "j1"
-to = "t1:1"
+to = "jb1"
 mm2 = 1.5
 
 [[wire]]
@@ -117,7 +117,7 @@ to = "j2"
 page = "2"
 from = "k2:6"
 to = "j2"
-via = [[116.0, 110.0], [56.0, 110.0]]
+via = [[116.0, 112.0], [56.0, 112.0]]
 
 [[wire]]
 page = "2"
@@ -236,26 +236,26 @@ description = "Bottom limit switch cable 2x0.75"
 
 [[wire]]
 page = "2"
-from = "j0"
-to = "g2:~1"
-mm2 = 1.5
-via = [[40.0, 132.0], [150.0, 132.0]]
-
-[[wire]]
-page = "2"
-from = "j1"
-to = "g2:~2"
-mm2 = 1.5
-via = [[48.0, 136.0], [158.0, 136.0]]
-
-[[wire]]
-page = "2"
-from = "g2:+"
+from = "jb0"
 to = "y1:A1"
 mm2 = 1.5
+via = [[150.0, 116.0]]
 
 [[wire]]
 page = "2"
-from = "g2:-"
+from = "jb1"
 to = "y1:A2"
+mm2 = 1.5
+via = [[172.0, 120.0], [172.0, 206.0], [150.0, 206.0]]
+
+[[wire]]
+page = "2"
+from = "jb0"
+to = "t0:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "jb1"
+to = "t1:1"
 mm2 = 1.5

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/pushbutton_changeover"
 name = "Push button, changeover contact"
-description = "Push button with a changeover contact: common 11, break 12, make 14."
+description = "Push button with a changeover contact: common 11, break 12, make 14. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.co.push"

@@ -22,8 +22,8 @@ mod tests;
 /// What the window remembers between frames.
 #[derive(Debug, Default)]
 pub(in crate::app) struct ReviewWindow {
-    /// Which defect project the picker shows (an index into [`Entry`] list: the program's own, then
-    /// the installed add-ons').
+    /// Which defect project the picker shows (an index into the [`Entry`] list: the program's own,
+    /// then the installed add-ons').
     pick: usize,
     /// The defect project that was opened last: findings are graded against it.
     reviewing: Option<String>,
@@ -114,8 +114,8 @@ fn example_label(id: &str) -> String {
         .map_or_else(|| id.to_owned(), |s| s.name.to_owned())
 }
 
-/// The program's own defect projects, then those of examples running add-ons carry (a
-/// `defects.toml` beside their `example.toml`).
+/// The program's own defect projects, then those of examples that add-ons carry (a `defects.toml`
+/// beside their `example.toml`).
 fn entries(app: &NovoApp) -> Vec<Entry> {
     let mut out: Vec<Entry> = defects::IDS
         .iter()
@@ -157,21 +157,26 @@ fn draw(
     ui: &mut egui::Ui,
     w: &mut ReviewWindow,
     todo: &mut Vec<Do>,
+    anchors: &mut Vec<(&'static str, egui::Response)>,
     entries: &[Entry],
     lookup: &dyn Fn(&str) -> Option<defects::Defects>,
 ) {
     w.pick = w.pick.min(entries.len().saturating_sub(1));
-    egui::ComboBox::from_id_salt("design_review_pick")
-        .width(ui.available_width().min(240.0))
-        .selected_text(entries.get(w.pick).map_or("", |e| e.label.as_str()))
-        .show_ui(ui, |ui| {
-            for (i, e) in entries.iter().enumerate() {
-                ui.selectable_value(&mut w.pick, i, e.label.as_str());
-            }
-        });
-    if ui.button("Open flawed project").clicked() {
-        todo.push(Do::Open);
-    }
+    ui.horizontal_wrapped(|ui| {
+        egui::ComboBox::from_id_salt("design_review_pick")
+            .width(170.0)
+            .selected_text(entries.get(w.pick).map_or("", |e| e.label.as_str()))
+            .show_ui(ui, |ui| {
+                for (i, e) in entries.iter().enumerate() {
+                    ui.selectable_value(&mut w.pick, i, e.label.as_str());
+                }
+            });
+        let open = ui.button("Open flawed project");
+        if open.clicked() {
+            todo.push(Do::Open);
+        }
+        anchors.push(("review.open", open));
+    });
     if let Some(id) = w.reviewing.as_deref()
         && let Some(list) = lookup(id)
     {
@@ -186,6 +191,53 @@ fn draw(
             kinds.join(", ")
         ));
     }
+    draw_score(ui, w);
+    ui.add_space(4.0);
+    let subject = ui.add(
+        egui::TextEdit::singleline(&mut w.subject)
+            .hint_text("Device or cable, -K1")
+            .desired_width(f32::INFINITY),
+    );
+    anchors.push(("review.subject", subject));
+    ui.horizontal_wrapped(|ui| {
+        let use_selection = ui.button("Use selection");
+        if use_selection.clicked() {
+            todo.push(Do::UseSelection);
+        }
+        anchors.push(("review.use_selection", use_selection));
+        egui::ComboBox::from_id_salt("design_review_kind")
+            .selected_text(kind_label(w.kind))
+            .show_ui(ui, |ui| {
+                for k in 0..=DefectKind::ALL.len() {
+                    ui.selectable_value(&mut w.kind, k, kind_label(k));
+                }
+            });
+    });
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut w.text)
+            .hint_text("What is wrong")
+            .desired_width(f32::INFINITY),
+    );
+    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+    let ready = !w.subject.trim().is_empty();
+    ui.horizontal_wrapped(|ui| {
+        let add = ui.add_enabled(ready, egui::Button::new("Add finding"));
+        if add.clicked() || (enter && ready) {
+            todo.push(Do::Add);
+        }
+        anchors.push(("review.add", add));
+        let grade = ui.add_enabled(w.reviewing.is_some(), egui::Button::new("Grade"));
+        if grade.clicked() {
+            todo.push(Do::Grade);
+        }
+        anchors.push(("review.grade", grade));
+        let copy = ui.add_enabled(!w.rows.is_empty(), egui::Button::new("Copy findings"));
+        if copy.clicked() {
+            todo.push(Do::Copy);
+        }
+        anchors.push(("review.copy", copy));
+        ui.checkbox(&mut w.reveal, "Show what I missed");
+    });
     ui.separator();
     ui.label(egui::RichText::new("Findings").strong());
     if w.rows.is_empty() {
@@ -205,78 +257,54 @@ fn draw(
             ui.add(egui::Label::new(said).wrap());
         });
     }
-    ui.add_space(4.0);
+    draw_result(ui, w, lookup);
+}
+
+/// The score line of the last grading, drawn above the form so it is on screen when the pane is short.
+fn draw_score(ui: &mut egui::Ui, w: &ReviewWindow) {
+    let Some(g) = &w.grade else {
+        return;
+    };
     ui.add(
-        egui::TextEdit::singleline(&mut w.subject)
-            .hint_text("Device or cable, -K1")
-            .desired_width(f32::INFINITY),
+        egui::Label::new(
+            egui::RichText::new(format!(
+                "Found {} of {}  ·  missed {}  ·  false {}  ·  score {}",
+                g.found.len(),
+                g.found.len() + g.missed.len(),
+                g.missed.len(),
+                g.false_findings.len(),
+                g.score()
+            ))
+            .strong(),
+        )
+        .wrap(),
     );
-    ui.horizontal_wrapped(|ui| {
-        if ui.button("Use selection").clicked() {
-            todo.push(Do::UseSelection);
-        }
-        egui::ComboBox::from_id_salt("design_review_kind")
-            .selected_text(kind_label(w.kind))
-            .show_ui(ui, |ui| {
-                for k in 0..=DefectKind::ALL.len() {
-                    ui.selectable_value(&mut w.kind, k, kind_label(k));
-                }
-            });
-    });
-    let r = ui.add(
-        egui::TextEdit::singleline(&mut w.text)
-            .hint_text("What is wrong")
-            .desired_width(f32::INFINITY),
-    );
-    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-    let ready = !w.subject.trim().is_empty();
-    if ui.add_enabled(ready, egui::Button::new("Add")).clicked() || (enter && ready) {
-        todo.push(Do::Add);
-    }
-    ui.separator();
-    ui.horizontal_wrapped(|ui| {
-        if ui
-            .add_enabled(w.reviewing.is_some(), egui::Button::new("Grade"))
-            .clicked()
-        {
-            todo.push(Do::Grade);
-        }
-        if ui
-            .add_enabled(!w.rows.is_empty(), egui::Button::new("Copy findings"))
-            .clicked()
-        {
-            todo.push(Do::Copy);
-        }
-        ui.checkbox(&mut w.reveal, "Show what I missed");
-    });
+}
+
+/// What the last grading says about each finding and each missed defect.
+fn draw_result(
+    ui: &mut egui::Ui,
+    w: &ReviewWindow,
+    lookup: &dyn Fn(&str) -> Option<defects::Defects>,
+) {
     let (Some(g), Some(id)) = (&w.grade, w.reviewing.as_deref()) else {
         return;
     };
-    ui.add_space(4.0);
-    ui.label(
-        egui::RichText::new(format!(
-            "Found {} of {}   ·   missed {}   ·   false {}   ·   score {}",
-            g.found.len(),
-            g.found.len() + g.missed.len(),
-            g.missed.len(),
-            g.false_findings.len(),
-            g.score()
-        ))
-        .strong(),
-    );
     for i in &g.false_findings {
         ui.label(format!(
             "Finding {i} names nothing that was planted, or repeats one"
         ));
     }
-    let list = lookup(id);
-    for (mid, kind) in &g.missed {
-        let said = list
-            .as_ref()
-            .and_then(|l| l.defects.iter().find(|d| &d.id == mid))
-            .filter(|_| w.reveal)
-            .map_or(String::new(), |d| format!(": {}", d.finding));
-        ui.add(egui::Label::new(format!("Missed {mid} ({}){said}", kind.word())).wrap());
+    // Which defects were missed spoils the exercise (their numbers and kinds), so it waits for the tick.
+    if w.reveal {
+        let list = lookup(id);
+        for (mid, kind) in &g.missed {
+            let said = list
+                .as_ref()
+                .and_then(|l| l.defects.iter().find(|d| &d.id == mid))
+                .map_or(String::new(), |d| format!(": {}", d.finding));
+            ui.add(egui::Label::new(format!("Missed {mid} ({}){said}", kind.word())).wrap());
+        }
     }
     if g.clean_sweep() {
         ui.label("Every planted defect found and nothing false");
@@ -298,6 +326,7 @@ impl NovoApp {
         };
         let mut open = true;
         let mut todo = Vec::new();
+        let mut anchors = Vec::new();
         let entries = entries(self);
         let known: std::collections::BTreeMap<String, defects::Defects> = entries
             .iter()
@@ -310,8 +339,18 @@ impl NovoApp {
                     ctx,
                     "Open a flawed project, find what is wrong, file each finding with the device or cable and, if you like, its kind, then Grade. The score is the share found less 10 per false finding. Nothing here changes the project.",
                 );
-                draw(ui, &mut win, &mut todo, &entries, &|id| known.get(id).cloned());
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        draw(ui, &mut win, &mut todo, &mut anchors, &entries, &|id| {
+                            known.get(id).cloned()
+                        })
+                    });
             });
+        for (id, response) in &anchors {
+            let label = crate::app::learn::labels::anchor_label(id).unwrap_or(id);
+            self.anchor_response(id, response, label);
+        }
         for action in todo {
             match action {
                 Do::Open => self.open_flawed_project(&mut win),
@@ -336,8 +375,7 @@ impl NovoApp {
                     }
                 }
                 Do::Grade => {
-                    if let Some(list) = win.reviewing.as_deref().and_then(|id| defects_of(self, id))
-                    {
+                    if let Some(list) = win.reviewing.as_deref().and_then(|id| defects_of(self, id)) {
                         let grade = defects::grade(&list, &win.findings());
                         if let Some(id) = &win.reviewing {
                             self.wb
@@ -406,6 +444,8 @@ impl NovoApp {
         };
         let failed = std::cell::RefCell::new(None::<String>);
         let name = format!("{spec_name} (design review)");
+        // A lesson that asked for the review goes on over the flawed project.
+        self.learn_keep_through_open(true);
         self.open_built(
             &name,
             |doc: &mut Document| -> ModelResult<novo_core::ChangeSet> {
@@ -416,6 +456,7 @@ impl NovoApp {
             "Design review: find what is wrong, then file your findings in the Design review window.",
             true,
         );
+        self.learn_keep_through_open(false);
         if let Some(e) = failed.into_inner() {
             self.message(
                 Level::Error,

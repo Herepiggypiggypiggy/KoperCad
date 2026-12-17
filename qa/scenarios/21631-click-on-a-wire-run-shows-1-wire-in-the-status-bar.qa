@@ -34,7 +34,7 @@ key Escape
 wait 6
 key Escape
 wait 6
-click 814 469
+click 760 476
 wait 10
 shot wire-clicked
 expect "1 wire"

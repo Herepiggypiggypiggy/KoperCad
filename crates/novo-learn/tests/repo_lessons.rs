@@ -34,7 +34,9 @@ fn tracks_and_glossary_parse() {
             "cabinet",
             "data",
             "machines",
-            "fault-finding"
+            "fault-finding",
+            "koper",
+            "installation"
         ]
     );
     assert!(catalog.glossary.contains_key("pin"));
@@ -129,16 +131,15 @@ fn every_ui_key_the_program_asks_for_has_words() {
     assert_eq!(ui.get("learn_menu", Lang::En), "Learn…");
 }
 
-/// The scorecard ratchet (docs/learning/PIPELINE.md): no lesson may get worse than
-/// `assets/lessons/baseline.txt`, and a new lesson must be recorded in it. Improve a
+/// The scorecard ratchet (docs/learning/PIPELINE.md): no lesson may get worse than its own
+/// `assets/lessons/<id>/baseline.txt`, and a new lesson must have one. Improve a
 /// lesson, then run `kopercad-cli lesson baseline --update` to keep the better state.
 #[test]
 fn the_lesson_scorecard_is_not_worse_than_the_baseline() {
     let (catalog, _) = catalog();
     let claims = novo_learn::scorecard::Claims::from_dir(&lessons_dir()).expect("claims.toml");
     let rows = novo_learn::scorecard::scorecard(&catalog, &claims);
-    let baseline = std::fs::read_to_string(lessons_dir().join("baseline.txt"))
-        .expect("assets/lessons/baseline.txt: run `kopercad-cli lesson baseline --update`");
+    let baseline = novo_learn::scorecard::read_baseline(&lessons_dir());
     let worse = novo_learn::scorecard::regressions(&baseline, &rows);
     assert!(worse.is_empty(), "{worse:#?}");
 }
@@ -157,7 +158,7 @@ fn a_retired_lesson_names_its_replacement_and_is_never_listed() {
     }
 }
 
-/// `assets/lessons/claims.toml` names only lessons that exist and tests that exist
+/// Each `assets/lessons/<id>/claims.toml` names only lessons that exist and tests that exist
 /// (`<path from the repository root>::<test function>`).
 #[test]
 fn every_claims_entry_names_a_real_lesson_and_a_real_test() {
@@ -188,4 +189,68 @@ fn every_claims_entry_names_a_real_lesson_and_a_real_test() {
         }
     }
     assert!(problems.is_empty(), "{problems:#?}");
+}
+
+/// Everything about one lesson lives in its own folder (docs/learning/PIPELINE.md, "Files a
+/// lesson owns"). A shared list that every lesson PR appends to makes every open lesson PR
+/// conflict with every merge, so the old lists must not come back.
+#[test]
+fn no_shared_list_names_lessons_one_by_one() {
+    for gone in [
+        "claims.toml",
+        "baseline.txt",
+        "quality-baseline.txt",
+        "paths.toml",
+        "programmes.toml",
+    ] {
+        assert!(
+            !lessons_dir().join(gone).exists(),
+            "assets/lessons/{gone} is a shared per-lesson list: put the entry in the lesson's own folder (see docs/learning/PIPELINE.md)"
+        );
+    }
+}
+
+/// Every lesson has its own baseline row, so a new lesson cannot skip the ratchet, and a
+/// lesson's own files name that lesson.
+#[test]
+fn every_lesson_has_its_own_baseline_and_only_its_own_rows() {
+    let (catalog, _) = catalog();
+    for e in &catalog.entries {
+        let own = lessons_dir().join(&e.lesson.id).join("baseline.txt");
+        let text = std::fs::read_to_string(&own).unwrap_or_else(|_| {
+            panic!(
+                "{}: no baseline.txt: run `kopercad-cli lesson baseline --update`",
+                e.lesson.id
+            )
+        });
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
+            assert_eq!(
+                line.split_whitespace().next(),
+                Some(e.lesson.id.as_str()),
+                "{}: a row of another lesson",
+                e.lesson.id
+            );
+        }
+        let allow = lessons_dir().join(&e.lesson.id).join("quality-allow.txt");
+        if let Ok(text) = std::fs::read_to_string(allow) {
+            for key in novo_learn::quality::parse_baseline(&text) {
+                assert_eq!(
+                    novo_learn::quality::key_lesson(&key),
+                    e.lesson.id,
+                    "{}: quality-allow.txt allows `{key}` of another lesson",
+                    e.lesson.id
+                );
+            }
+        }
+    }
+}
+
+/// The catalog notes (unknown path or programme, a capstone named twice...) are empty.
+#[test]
+fn the_shipped_catalog_has_no_notes() {
+    let (catalog, _) = catalog();
+    assert!(catalog.notes.is_empty(), "{:#?}", catalog.notes);
 }

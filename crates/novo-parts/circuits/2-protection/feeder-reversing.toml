@@ -5,7 +5,7 @@ chapter = "protection"
 description = "Reversing motor feeder with a motor protection breaker, forward and reverse contactors and an electrical interlock in each coil path"
 tags = ["motor", "feeder", "reversing", "forward", "reverse", "interlock", "contactor"]
 notes = """K1 runs the motor forward, K2 swaps two phases for reverse. Each coil sits behind a break contact of the other contactor, so both cannot pull in. \
-You connect: L1 L2 L3 above Q1, PE above the PE terminal, the control above the two interlock contacts and 0 V below the two coils."""
+You connect: L1 L2 L3 above Q1, PE, the control above the interlock contacts and 0 V below the coils."""
 
 parameter = [
   { name = "power", default = 2.2, description = "Motor power in kW" },

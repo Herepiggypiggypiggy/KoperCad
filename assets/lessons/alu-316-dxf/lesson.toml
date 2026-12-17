@@ -1,0 +1,174 @@
+format = 1
+id = "alu-316-dxf"
+version = 1
+status = "early"
+title = "DXF and DWG with the mechanical side"
+title_nl = "DXF en DWG met de mechanische kant"
+summary = "Send the mounting plate to a CNC as DXF, put a DXF behind a page as reference that adds no devices, remove it, and see where the DWG converter fits."
+summary_nl = "Stuur de montageplaat als DXF naar een CNC, zet een DXF als referentie achter een pagina zonder dat het apparaten toevoegt, haal hem weg en zie waar de DWG-converter past."
+track = "data"
+paths = [{ id = "alu-316", order = 20 }]
+order = 20
+level = "advanced"
+minutes = 14
+topics = ["DXF", "DWG", "plate", "background", "CNC", "ALU-316"]
+needs = ["alu-316-eplan"]
+next = ["alu-316-aml"]
+project = "@example:motor-control-centre"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "Two directions, one rule"
+title_nl = "Twee richtingen, één regel"
+text = """
+The mechanical colleague sends a cabinet or floor drawing and you trace over it. The workshop wants the plate as a drawing for the machine. In both directions the drawing is geometry: KoperCAD never turns a DXF into devices or wires.
+"""
+text_nl = """
+De mechanische collega stuurt een kast- of plattegrond en jij trekt hem over. De werkplaats wil de plaat als tekening voor de machine. In beide richtingen is de tekening geometrie: KoperCAD maakt van een DXF nooit apparaten of draden.
+"""
+
+[[step]]
+id = "export-plate"
+title = "Export the mounting plate as DXF"
+title_nl = "Exporteer de montageplaat als DXF"
+text = """
+One file per sheet: the plate, and a second file for the door sheet when devices need cut-outs there. The drill table is part of the PDF only.
+"""
+text_nl = """
+Eén bestand per blad: de plaat, en een tweede bestand voor het deurblad als apparaten daar uitsparingen nodig hebben. De boortabel zit alleen in de pdf.
+"""
+how = [
+  "Press {key:view.command_palette} and type **plate dxf**.",
+  "Pick {ui:cmd.export.plate_dxf} and press Enter.",
+  "The message at the bottom gives the path of the .dxf file.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **plate dxf**.",
+  "Kies {ui:cmd.export.plate_dxf} en druk op Enter.",
+  "De melding onderaan geeft het pad van het .dxf-bestand.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.plate_dxf" }
+solve = [ { command = "export.plate_dxf" } ]
+
+[[step]]
+id = "predict-underlay"
+title = "Predict: put that DXF behind a page"
+title_nl = "Voorspel: zet die DXF achter een pagina"
+text = """
+You use the plate drawing as a background of page 1. Which devices and wires does the page gain?
+"""
+text_nl = """
+Je gebruikt de plaattekening als achtergrond van pagina 1. Welke apparaten en draden krijgt de pagina erbij?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["One device for every symbol in the DXF", "None: it is reference geometry, no devices, wires or checks come from it"]
+options_nl = ["Eén apparaat voor elk symbool in de DXF", "Geen: het is referentiegeometrie, er komen geen apparaten, draden of controles uit"]
+answer = 1
+why = "A background is stored on the page as drawing text in millimetres. It is drawn in grey under everything, is never snapped to unless you turn that on, and is skipped by checks and reports."
+why_nl = "Een achtergrond wordt op de pagina bewaard als tekeningtekst in millimeters. Hij wordt grijs onder alles getekend, krijgt nooit snap tenzij je dat aanzet en wordt door controles en rapporten overgeslagen."
+
+[[step]]
+id = "import-background"
+title = "Put the DXF behind the page"
+title_nl = "Zet de DXF achter de pagina"
+text = """
+The drawing is read once and stored in the project file, so it travels with the project and does not break when the file moves. Hidden layers are dropped, the unit is set to millimetres and the drawing lands in the corner of the sheet.
+"""
+text_nl = """
+De tekening wordt één keer gelezen en in het projectbestand bewaard, zodat hij met het project meereist en niet breekt als het bestand verhuist. Verborgen lagen vallen weg, de eenheid wordt millimeter en de tekening komt in de hoek van het blad.
+"""
+how = [
+  "Press {key:view.command_palette} and type **import dxf**.",
+  "Pick {ui:cmd.file.import_dxf_background} and press Enter.",
+  "In the file window choose the .dxf file you just exported.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **import dxf**.",
+  "Kies {ui:cmd.file.import_dxf_background} en druk op Enter.",
+  "Kies in het bestandsvenster het .dxf-bestand dat je net exporteerde.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.import_dxf_background" }
+solve = [ { command = "file.import_dxf_background" } ]
+
+[[step]]
+id = "look"
+title = "Look at the page with the plate behind it"
+title_nl = "Kijk naar de pagina met de plaat erachter"
+text = """
+The plate is grey and sits under the schematic. Devices and wires are the ones that were there before: none were added.
+"""
+text_nl = """
+De plaat is grijs en ligt onder het schema. Apparaten en draden zijn die van daarvoor: er is niets bijgekomen.
+"""
+how = [
+  "Look at page 1: the grey drawing sits under the schematic.",
+  "Press {ui:build_order.next} when you have seen it.",
+]
+how_nl = [
+  "Kijk naar pagina 1: de grijze tekening ligt onder het schema.",
+  "Druk op {ui:build_order.next} als je het gezien hebt.",
+]
+manual = "A looking step: the learner sees a grey drawing under the page."
+
+[[step]]
+id = "remove-background"
+title = "Take the background away again"
+title_nl = "Haal de achtergrond weer weg"
+text = """
+Removing it is one undo step, and so was putting it there. Nothing electrical changed in between.
+"""
+text_nl = """
+Weghalen is één stap terugdraaien, en neerzetten was dat ook. Er veranderde niets elektrisch ertussen.
+"""
+how = [
+  "Press {key:view.command_palette} and type **remove background**.",
+  "Pick {ui:cmd.file.remove_background} and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **remove background**.",
+  "Kies {ui:cmd.file.remove_background} en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.remove_background" }
+solve = [ { command = "file.remove_background" } ]
+
+[[step]]
+id = "dwg-converter"
+title = "Choose the converter for DWG files"
+title_nl = "Kies de converter voor DWG-bestanden"
+text = """
+DWG is a closed format. KoperCAD does not bundle a converter and does not read DWG itself: it calls one that is already on your computer, LibreDWG's dwg2dxf or the ODA File Converter, and then imports the DXF it gets.
+"""
+text_nl = """
+DWG is een gesloten formaat. KoperCAD bundelt geen converter en leest DWG niet zelf: het roept er een aan die al op je computer staat, dwg2dxf van LibreDWG of de ODA File Converter, en importeert daarna de DXF die het krijgt.
+"""
+how = [
+  "Press {key:view.command_palette} and type **dwg converter**.",
+  "Pick {ui:cmd.file.choose_dwg_converter} and press Enter.",
+  "In the file window choose dwg2dxf or the ODA File Converter, or cancel if you have neither.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **dwg converter**.",
+  "Kies {ui:cmd.file.choose_dwg_converter} en druk op Enter.",
+  "Kies in het bestandsvenster dwg2dxf of de ODA File Converter, of annuleer als je geen van beide hebt.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.choose_dwg_converter" }
+solve = [ { command = "file.choose_dwg_converter" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can give the CNC the plate as DXF, trace over a mechanical drawing as a background that changes nothing electrical, and import a DWG once you have a converter. From a terminal, kopercad-cli convert-dwg does the conversion alone.
+"""
+text_nl = """
+Je kunt de CNC de plaat als DXF geven, een mechanische tekening als achtergrond overtrekken die niets elektrisch verandert en een DWG importeren zodra je een converter hebt. Vanaf een terminal doet kopercad-cli convert-dwg de conversie alleen.
+"""

@@ -16,9 +16,11 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
+drag 1073 82 500 300
+wait 20
 key Home
 wait 30
-mouse_down 123 359
+hold_text "Hold to press" #2
 wait 150
 shot lifting
 wait 1800
@@ -27,6 +29,6 @@ expect "final limit"
 expect "What the run found"
 check_layout
 shot slowed-before-the-final-limit
-mouse_up 123 359
+release
 wait 300
 shot stopped

@@ -1,0 +1,262 @@
+# ALU-305 PLC analog and fieldbus, lesson 2: shield and segregation of the analog cable.
+# Base: the PLC cabinet example: the transmitter cable =PLC-W4 (4x0.75, 18 m, no shield core) runs from the
+# cabinet to -B6 and -B7 and shares ducts with power wires, so Check > EMC check lists EMC-14 (analog wire leaves
+# the cabinet without a shield), EMC-02 and EMC-01 (parallel run and shared duct). This lesson adds the shield
+# in the Cables drawer and runs the check again: EMC-14 goes, the distance findings stay (claims test).
+# Shield ends, in the words of the research (advanced-control-circuits-pass2.md sections 6 and 7): low-frequency
+# analog signals are by instrument practice shielded at the cabinet end only, data with high-frequency content is
+# bonded at every connection; an expert text disputes single-ended shields. Practice, never a hard rule here.
+# GAPs (A-NOTES.md): the cable controls "Add shield" and the shield-end combo have no lesson anchor and no solve
+# op, and no check reads the shield connection, so those two steps are manual / unticked.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305a_tests.rs
+format = 1
+id = "alu-305-analog-shield"
+version = 1
+status = "ready"
+title = "Shield and segregation of an analog cable"
+title_nl = "Scherm en scheiding van een analoge kabel"
+summary = "Run the EMC check on the transmitter cable, give the cable a shield in the Cables drawer, run the check again and see which findings a shield clears and which need distance."
+summary_nl = "Draai de EMC-controle op de zenderkabel, geef de kabel een scherm in de lade Cables, draai de controle opnieuw en zie welke bevindingen een scherm oplost en welke afstand vragen."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 20 }]
+order = 71
+level = "advanced"
+minutes = 20
+topics = ["plc", "analog", "shield", "emc", "segregation", "alu-305"]
+needs = ["alu-305-analog-loop", "emc-fix-it"]
+next = ["alu-305-ground-loop"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+
+[[step]]
+id = "intro"
+title = "A weak signal beside strong ones"
+title_nl = "Een zwak signaal naast sterke"
+text = """
+A 4-20 mA signal is small, and its cable **=PLC-W4** has no shield and runs 18 m beside power wires. Here you let the EMC check say what is wrong with it, give the cable a {tip:shield}, and see what the shield fixes and what it does not. The check is a model of the drawing, not a measurement.
+"""
+text_nl = """
+Een 4-20 mA-signaal is klein en zijn kabel **=PLC-W4** heeft geen scherm en loopt 18 m naast vermogensdraden. Hier laat je de EMC-controle zeggen wat er mis is, geef je de kabel een {tip:shield} en zie je wat het scherm oplost en wat niet. De controle is een model van de tekening, geen meting.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "open-check"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = """
+The window lists the findings of the EMC rules for this cabinet, each with its rule and the numbers behind it. The wires of the transmitters belong to the class **Analog and sensor**.
+"""
+text_nl = """
+Het venster toont de bevindingen van de EMC-regels voor deze kast, elk met zijn regel en de getallen erachter. De draden van de zenders horen bij de klasse **Analog and sensor**.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.emc}.",
+  "Or press {key:view.command_palette}, type emc check and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.emc}.",
+  "Of druk op {key:view.command_palette}, typ emc check en druk op Enter.",
+]
+point = { ui = "cmd.check.emc" }
+expect = { command = "check.emc" }
+solve = [ { command = "check.emc" } ]
+
+[[step]]
+id = "findings"
+title = "Three kinds of finding on one cable"
+title_nl = "Drie soorten bevindingen op één kabel"
+text = """
+**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. Close the window with Esc when you have seen them.
+"""
+text_nl = """
+**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. Sluit het venster met Esc als je ze gezien hebt.
+"""
+point = { ui = "cmd.check.emc" }
+
+[[step]]
+id = "predict-fix"
+title = "Which repair clears EMC-14?"
+title_nl = "Welke reparatie lost EMC-14 op?"
+text = """
+Decide before you try: which of these makes the finding about the unshielded analog cable go away?
+"""
+text_nl = """
+Bepaal vóór je het probeert: welke hiervan laat de bevinding over de ongeschermde analoge kabel verdwijnen?
+"""
+how = [
+  "Pick the option you expect.",
+]
+how_nl = [
+  "Kies de optie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "Move the cable 200 mm away from the power wires",
+  "Fit a ferrite on the cable",
+  "Give the cable a shield core",
+  "Use thicker conductors",
+]
+options_nl = [
+  "De kabel 200 mm van de vermogensdraden af leggen",
+  "Een ferriet op de kabel zetten",
+  "De kabel een schermader geven",
+  "Dikkere aders gebruiken",
+]
+answer = 2
+why = "EMC-14 asks one thing: does the cable that leaves the cabinet have a shield? Distance and ferrites are other repairs for other findings, and conductor size does not change what a wire picks up. The shield is not a replacement for distance: the findings about where the cable runs stay."
+why_nl = "EMC-14 vraagt één ding: heeft de kabel die de kast verlaat een scherm? Afstand en ferrieten zijn andere reparaties voor andere bevindingen en de aderdikte verandert niet wat een draad opvangt. Het scherm vervangt afstand niet: de bevindingen over waar de kabel loopt blijven."
+
+[[step]]
+id = "open-drawer"
+title = "Open the Cables drawer"
+title_nl = "Open de lade Cables"
+text = """
+Cables are edited in the drawer under the drawing: pick a cable in the list and its part, length and shield rows appear above its cores.
+"""
+text_nl = """
+Kabels bewerk je in de lade onder de tekening: kies een kabel in de lijst en zijn rijen voor artikel, lengte en scherm verschijnen boven zijn aders.
+"""
+how = [
+  "If the EMC check window is still open, close it with Esc.",
+  "Press {key:view.cables_drawer}.",
+]
+how_nl = [
+  "Staat het venster EMC check nog open, sluit het dan met Esc.",
+  "Druk op {key:view.cables_drawer}.",
+]
+point = { ui = "cmd.view.cables_drawer" }
+expect = { command = "view.cables_drawer" }
+solve = [ { command = "view.cables_drawer" } ]
+
+[[step]]
+id = "add-shield"
+title = "Add the shield core"
+title_nl = "Voeg de schermader toe"
+text = """
+In the Shield row of **=PLC-W4** press {ui:cable.add_shield}. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
+"""
+text_nl = """
+Druk in de rij Shield van **=PLC-W4** op {ui:cable.add_shield}. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
+"""
+how = [
+  "Click **=PLC-W4** in the {ui:cable.list}.",
+  "In the cable controls above the cores, press {ui:cable.add_shield} in the Shield row.",
+  "The core list now ends with **SH**.",
+]
+how_nl = [
+  "Klik op **=PLC-W4** in de {ui:cable.list}.",
+  "Druk in de kabelbediening boven de aders op {ui:cable.add_shield} in de rij Shield.",
+  "De aderlijst eindigt nu met **SH**.",
+]
+hints = [
+  "Pick the cable in the list first: the Shield row shows only for a picked cable.",
+]
+hints_nl = [
+  "Kies eerst de kabel in de lijst: de rij Shield verschijnt alleen voor een gekozen kabel.",
+]
+point = { ui = "cable.add_shield" }
+expect = { cable = { name = "=PLC-W4", cores_at_least = 5 } }
+solve = [ { list_row = { list = "cable.list", row = "=PLC-W4" } }, { ui_click = "cable.add_shield" } ]
+
+[[step]]
+id = "connect"
+title = "Connect it at the cabinet end"
+title_nl = "Sluit hem aan op het kastuiteinde"
+text = """
+Under the Shield row, the line **SH at the cabinet end** has a list. Choose **PE**: the screen then ends on the protective earth of the cabinet. The program records the cabinet end only; the field end stays your decision on site.
+"""
+text_nl = """
+Onder de rij Shield heeft de regel **SH at the cabinet end** een lijst. Kies **PE**: het scherm eindigt dan op de aarde van de kast. Het programma legt alleen het kastuiteinde vast; het veldeinde blijft jouw besluit op locatie.
+"""
+how = [
+  "Open the list on the line **SH at the cabinet end**.",
+  "Choose **PE**.",
+]
+how_nl = [
+  "Open de lijst op de regel **SH at the cabinet end**.",
+  "Kies **PE**.",
+]
+point = { ui = "drawer.cables" }
+manual = "GAP: no check reads the shield connection of a cable and the combo has no anchor; the learner presses Next after choosing PE."
+
+[[step]]
+id = "predict-ends"
+title = "One end or both ends?"
+title_nl = "Eén uiteinde of beide?"
+text = """
+Instrument practice for a 4-20 mA cable ties the screen at the cabinet end only. A PROFINET guide wants it bonded at every connection. Why do two good sources disagree?
+"""
+text_nl = """
+De instrumentatiepraktijk voor een 4-20 mA-kabel legt het scherm alleen aan het kastuiteinde. Een PROFINET-richtlijn wil het op elke aansluiting verbonden. Waarom zijn twee goede bronnen het oneens?
+"""
+how = [
+  "Pick the option you expect.",
+]
+how_nl = [
+  "Kies de optie die je verwacht.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "One of them is simply wrong",
+  "They protect different kinds of signal",
+  "The voltage is different",
+  "Only the cable length differs",
+]
+options_nl = [
+  "Een van de twee heeft gewoon ongelijk",
+  "Ze beschermen verschillende soorten signaal",
+  "De spanning is anders",
+  "Alleen de kabellengte verschilt",
+]
+answer = 1
+why = "Different earth potentials at the two ends drive a current through a screen that is tied at both ends, and a slow signal picks it up. A signal with high-frequency content loses the screen above some frequency if one end is loose. Some experts dispute single-ended screens even for analog: take the instrument maker's and your site rule, which the program cannot decide for you."
+why_nl = "Verschillende aardpotentialen aan de twee uiteinden drijven een stroom door een scherm dat aan beide kanten vastzit, en een traag signaal vangt die op. Een signaal met hoogfrequente inhoud verliest het scherm boven een bepaalde frequentie als één uiteinde los is. Sommige deskundigen betwisten schermen met één uiteinde zelfs voor analoog: neem de regel van de instrumentmaker en van je locatie, die het programma niet voor je kan beslissen."
+
+[[step]]
+id = "check-again"
+title = "Run the check again"
+title_nl = "Draai de controle opnieuw"
+text = """
+Open the EMC check once more. The finding **EMC-14** for the analog wire is gone: the cable has a shield now. The findings **EMC-02** and **EMC-01** are still there.
+"""
+text_nl = """
+Open de EMC-controle nog eens. De bevinding **EMC-14** voor de analoge draad is weg: de kabel heeft nu een scherm. De bevindingen **EMC-02** en **EMC-01** staan er nog.
+"""
+how = [
+  "Press {key:view.command_palette}, type emc check and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ emc check en druk op Enter.",
+]
+point = { ui = "cmd.check.emc" }
+expect = { command = "check.emc" }
+solve = [ { command = "check.emc" } ]
+
+[[step]]
+id = "limits"
+title = "What a shield does not do"
+title_nl = "Wat een scherm niet doet"
+text = """
+The shield clears the finding that asked for one, not the distance to the power wires: that is the router's job (route them apart) and EMC-01 and EMC-02 say where. The program's own repair, **Use a shielded cable**, adds the core and also states unstated screen ends as all round (360 degrees) at the gland: a requirement for the build, not something it can see on the plate.
+"""
+text_nl = """
+Het scherm lost de bevinding op die erom vroeg, niet de afstand tot de vermogensdraden: dat is werk voor de router (leg ze uit elkaar) en EMC-01 en EMC-02 zeggen waar. De eigen reparatie van het programma, **Use a shielded cable**, voegt de ader toe en zet ook niet-vastgelegde schermuiteinden op rondom (360 graden) bij de wartel: een eis voor de bouw, niet iets wat hij op de plaat kan zien.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can name the three findings an unshielded analog cable gets, give the cable a shield and connect it at the cabinet end, and say why one-end and both-end screens both exist. A pigtail or a painted plate can still spoil it: the plate lessons cover that. Next: the ground loop.
+"""
+text_nl = """
+Je kunt de drie bevindingen noemen die een ongeschermde analoge kabel krijgt, de kabel een scherm geven en aan het kastuiteinde aansluiten, en zeggen waarom schermen met één en met twee uiteinden beide bestaan. Een staartje of een geverfde plaat kan het nog bederven: de plaatlessen behandelen dat. Hierna: de aardlus.
+"""

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/earth/chassis"
 name = "Chassis (frame) connection"
-description = "Connection to the frame or chassis."
+description = "Connection to the frame or chassis. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "earth"
 function = "earth.chassis"

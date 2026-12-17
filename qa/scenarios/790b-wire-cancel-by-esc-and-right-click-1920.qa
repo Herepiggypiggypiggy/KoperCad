@@ -20,7 +20,7 @@ click_text Place Button
 wait 20
 key w
 wait 3
-click 403 248
+click_pin -F1:1
 wait 5
 shot wire-started
 expect_scene wire_in_progress
@@ -30,7 +30,7 @@ shot wire-cancelled
 expect_scene_not wire_in_progress
 key w
 wait 3
-click 403 248
+click_pin -F1:1
 wait 5
 shot wire-started-again
 expect_scene wire_in_progress

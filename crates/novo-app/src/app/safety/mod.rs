@@ -298,18 +298,36 @@ in the documentation.",
                     .iter()
                     .enumerate()
                     {
-                        if ui.button(*label).on_hover_text(*hint).clicked() {
+                        let button = ui.button(*label).on_hover_text(*hint);
+                        if i == 0 {
+                            crate::app::cabinet::bar::note_ctx(
+                                ui.ctx(),
+                                "safety.doc_pack",
+                                "Export documentation pack",
+                                &button,
+                            );
+                        }
+                        if button.clicked() {
                             doc_action = Some(i);
                         }
                     }
                 });
                 ui.separator();
                 ui.add_space(12.0);
-                widgets::segmented(
+                let (_, tab_rects) = widgets::segmented_with_rects(
                     ui,
                     &mut win.view,
                     &["Functions and calculator", "Safe distance and stop"],
                 );
+                for ((id, name), (rect, _)) in [
+                    ("safety.tab.functions", "Functions and calculator"),
+                    ("safety.tab.distance", "Safe distance and stop"),
+                ]
+                .into_iter()
+                .zip(tab_rects)
+                {
+                    win.bound.anchors.push((id, rect, name));
+                }
                 ui.separator();
                 if win.view == 1 {
                     stopping::section(ui, &mut win.stopping, &mut copy);
@@ -320,6 +338,9 @@ in the documentation.",
                     body(ui, &mut win, &mut copy);
                 }
             });
+        for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
+            self.anchor(id, rect, name);
+        }
         if let Some(i) = doc_action {
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {
                 win.bound.dirty = false;

@@ -51,11 +51,10 @@ text Learn
 wait 6
 key Enter
 wait 15
-expect "Kit demo track"
-scroll 300 500 -600
-wait 4
-click_text "Kit demo track"
-wait 10
+click_text "All lessons"
+wait 15
+text Kit demo
+wait 8
 expect "Kit demo: a lesson from an add-on"
 shot learn-pack-lesson
 check_layout

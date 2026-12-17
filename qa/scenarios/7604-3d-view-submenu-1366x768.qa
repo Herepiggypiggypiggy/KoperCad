@@ -20,12 +20,12 @@ click_text "3D selection ⏵"
 wait 8
 shot view-3d-selection-submenu
 check_layout
-expect "Select all devices in 3D"
+expect "Duplicate the selected devices in 3D"
 click_text "3D display ⏵"
 wait 8
 shot view-3d-display-submenu
 check_layout
-expect "Show or hide ambient occlusion in 3D"
+expect "Restore 3D quality"
 click_text "3D build and wire-it ⏵"
 wait 8
 shot view-3d-build-submenu

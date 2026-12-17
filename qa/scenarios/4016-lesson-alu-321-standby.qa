@@ -1,0 +1,69 @@
+@title Lesson walk by real input: Power drawn while nothing runs (alu-321-standby)
+@area Learn
+# Started from the walk `kopercad-cli lesson qa alu-321-standby` writes, then edited by hand: the reading steps press Next instead of Skip, and the search text is the part of the title before the colon (the palette finds no lesson by a title with a colon). Not regenerated, so the generated-walks test skips it.
+key ctrl+k
+wait 4
+text "Power drawn while nothing runs"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Idle is not free"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 idle-sum
+expect "Predict a year of idle power"
+shot 02-idle-sum-card
+click_text "About 525 kWh"
+wait 8
+wait 12
+shot 02-idle-sum-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 open-heat
+expect "Open the Heat panel in the cabinet"
+shot 03-open-heat-card
+key shift+h
+wait 6
+wait 12
+shot 03-open-heat-after
+check_layout
+note step 4 read-heat
+expect "Find where each device's heat goes"
+shot 04-read-heat-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Next"
+wait 25
+shot 04-read-heat-after
+check_layout
+note step 5 what-to-do
+expect "What can be switched off"
+shot 05-what-to-do-card
+wait 12
+shot 05-what-to-do-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 norm-note
+expect "What the standard neglects"
+shot 06-norm-note-card
+wait 12
+shot 06-norm-note-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,0 +1,188 @@
+# One sheet: the power circuit on the left, the control circuit in the middle, the run lamp on the right.
+# Straight wires and right-angle corners only; 4 mm grid.
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ft0"
+potential = "L1"
+at = [72.0, 44.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ft1"
+potential = "L2"
+at = [80.0, 44.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ft2"
+potential = "L3"
+at = [88.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "q1"
+symbol = "iec/protection/motor_protection_breaker"
+at = [72.0, 72.0]
+tag = "=MSL+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k1"
+symbol = "iec/contactors/main_3p"
+at = [72.0, 112.0]
+tag = "=MSL+CAB-K1"
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "t0"
+strip = "=MSL+CAB-X1"
+name = "U"
+symbol = "terminal"
+at = [72.0, 156.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "t1"
+strip = "=MSL+CAB-X1"
+name = "V"
+symbol = "terminal"
+at = [80.0, 156.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "t2"
+strip = "=MSL+CAB-X1"
+name = "W"
+symbol = "terminal"
+at = [88.0, 156.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fpe"
+potential = "PE"
+pe = true
+at = [96.0, 128.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "m1"
+symbol = "iec/motors/motor_3ph"
+at = [72.0, 212.0]
+tag = "=MSL+FLD-M1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fc"
+potential = "L1"
+at = [200.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "f3"
+symbol = "iec/protection/mcb_1p"
+at = [200.0, 60.0]
+tag = "=MSL+CAB-F3"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s0"
+symbol = "iec/operators/pushbutton_nc"
+at = [200.0, 88.0]
+tag = "=MSL+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "q1c"
+symbol = "iec/contacts/nc"
+at = [200.0, 116.0]
+tag = "=MSL+CAB-Q1"
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt"
+at = [200.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s1"
+symbol = "iec/operators/pushbutton_no"
+at = [200.0, 152.0]
+tag = "=MSL+CAB-S1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k1h"
+symbol = "iec/contacts/no"
+at = [224.0, 152.0]
+tag = "=MSL+CAB-K1"
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jb"
+at = [200.0, 176.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k1c"
+symbol = "iec/coils/contactor"
+at = [200.0, 204.0]
+tag = "=MSL+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fn"
+potential = "N"
+down = true
+at = [200.0, 232.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fl"
+potential = "L1"
+at = [340.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k1l"
+symbol = "iec/contacts/no"
+at = [340.0, 60.0]
+tag = "=MSL+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "h1"
+symbol = "iec/signalling/lamp_green"
+at = [340.0, 96.0]
+tag = "=MSL+CAB-H1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fn2"
+potential = "N"
+down = true
+at = [340.0, 128.0]

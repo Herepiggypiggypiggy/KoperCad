@@ -271,7 +271,11 @@ fn every_fault_kind_a_lesson_can_name_is_a_defect_the_simulator_knows() {
         let mut object = serde_json::Map::new();
         object.insert("defect".into(), (*kind).into());
         for key in *needs {
-            object.insert((*key).into(), "x:1".into());
+            if matches!(*key, "ohms" | "percent") {
+                object.insert((*key).into(), 5.into());
+            } else {
+                object.insert((*key).into(), "x:1".into());
+            }
         }
         let spec: FaultSpec = serde_json::from_value(object.into()).unwrap();
         let mut live = super::DefectsLive::default();
@@ -292,6 +296,8 @@ fn lesson_fault() -> novo_learn::lesson::FaultSpec {
         function: None,
         test: None,
         mirror: false,
+        ohms: None,
+        percent: None,
     }
 }
 
@@ -415,4 +421,28 @@ fn a_lesson_can_plant_the_fault_a_safety_validation_test_injects() {
     other.function = Some("Missing".into());
     let err = live.defects.plant(doc.project(), &other).unwrap_err();
     assert!(err.contains("no safety function"), "{err}");
+}
+
+#[test]
+fn a_hidden_fault_is_repaired_by_naming_its_device_not_by_a_blanket_repair() {
+    let spec = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "conveyor-line")
+        .expect("the example is registered");
+    let mut doc = Document::new(novo_core::Project::new(""));
+    (spec.build)(&mut doc).expect("the example builds");
+    let project = doc.project().clone();
+    let mut d = super::DefectsLive::default();
+    let mut spec = lesson_fault();
+    spec.defect = "coil_open".into();
+    spec.device = Some("-K2".into());
+    spec.at = None;
+    d.plant(&project, &spec).unwrap();
+    assert!(d.any_masked());
+    assert!(d.hidden_on(&project, "-K1").is_none(), "a healthy device");
+    assert!(d.hidden_on(&project, "nonsense").is_none());
+    let hit = d.hidden_on(&project, "=CNV+CAB-K2").cloned();
+    assert!(hit.is_some(), "the faulty device, by its full tag");
+    d.repair(&hit.unwrap());
+    assert!(d.summary().is_none());
 }

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/switches/changeover_switch_3p"
 name = "Changeover switch, 3-pole (I-0-II)"
-description = "3-pole changeover switch, for example a manual mains/generator transfer switch."
+description = "3-pole changeover switch, for example a manual mains/generator transfer switch. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "switches"
 function = "switch.changeover"
