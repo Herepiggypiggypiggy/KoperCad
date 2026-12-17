@@ -5,43 +5,34 @@ built as a safety net for the restructure. Run twice per change (the head and cl
 irrelevant: a tool bar fix does not need the heat or parts runs. The selective gate runs the scenarios of the
 areas a change touches, plus a small core, and keeps the full gate as a safety net on main.
 
-## The rule for a pull request
+## The rule for a pull request (owner decision 2026-12-17, replaces the clean-main comparison)
 
-Run in a scratch folder (outside the repository and off the mount), compare there, and copy only the reports to
-the mount. `qa-compare.sh` needs `results.json`; the evidence on the mount must not contain `results.json`, logs or
-`app.log` (the evidence rule).
+A pull request shows:
 
-1. Select and run on the head:
+1. **CI** green on the exact head (hosted, or `handoff/local-ci` when hosted CI is stuck for more than 2 hours).
+2. **Its own scenarios**: the scenarios the pull request adds or changes under `qa/scenarios`, run at 1366x768 and
+   1920x1080 on the exact head, plus any extra scenario you name with `--also` (a guard that fails without a bug fix).
+3. **Golden outputs only when the pull request changes outputs** (`--golden`, and the `golden-outputs-change` label).
 
-   ```
-   scripts/qa-gate.sh --select --out /tmp/qa-pr<N>/head
-   ```
+One command builds the folder and checks it:
 
-   `--select` takes the files changed since the merge base with `origin/main` (add `--base REF` to choose another
-   base), asks `scripts/qa-select.sh` what must run, runs it, and writes `selected.list` (the scenarios) and
-   `selection.txt` (each file, the rule that took it and the areas) next to `report.md`, `results.json` and
-   `gate.md`. The first line of `gate.md` says `Selective QA gate (selective)` or, when a shared file forced the
-   whole list, `Restructure gate`.
+```
+scripts/qa-evidence-build.sh <PR number> [--also qa/scenarios/<guard>.qa] [--golden]
+```
 
-2. Run the same scenarios on clean main (a clean checkout of main) and compare:
+It writes `/mnt/project-files/qa/pr<N>-<sha8>/` (`HEAD.txt` with the full sha, `BASE.txt`, `README.md`, `gate.md`,
+`report.md`, `summary.md`, `selected.list`, `timings.tsv`, at most 20 loose key pictures and the rest in
+`shots.tar.gz`; never `results.json`, logs or `app.log`) and runs `scripts/qa-evidence-check.sh` on it. A pull request
+that adds or changes no scenario gets a README that says so and needs no run (a behaviour change should still bring a
+scenario). `--repack FOLDER` fixes a folder with too many loose pictures. Name the folder and the head sha in the
+pull request.
 
-   ```
-   scripts/qa-gate.sh --list-file /tmp/qa-pr<N>/head/selected.list --out /tmp/qa-pr<N>/main
-   scripts/qa-compare.sh /tmp/qa-pr<N>/head /tmp/qa-pr<N>/main | tee /tmp/qa-pr<N>/compare.txt
-   ```
-
-   `qa-compare.sh` lists findings and failed runs sorted, and says NEW, FIXED or SAME against main for the
-   scenarios both ran. It exits 1 when the head has a failed run or an S1 to S3 finding that main does not have
-   (S4 "may overlap" notes are listed, never blocking). Name the main sha in the report.
-
-3. Copy to `/mnt/project-files/qa/pr<N>-<sha8>/` only: `head/` and `main/` with `report.md`, `gate.md`,
-   `selected.list`, `selection.txt`, `timings.tsv` and the screenshots under `shots/` (not `results.json`, `logs/`,
-   `app.log`), plus `compare.txt`, `HEAD.txt` and a `README.md` naming the head and main shas. Put the `gate.md`
-   first line, the `qa-compare.sh` result and the sha of the head in the pull request. The rest of the evidence rule
-   is unchanged (1366x768 and 1920x1080, `check_layout`, a guard scenario that fails on main for a bug fix).
-
-A change that no scenario can notice (docs, handoff, tests, scripts that are not QA) selects nothing:
-`--select` says so and passes, so say that in the pull request instead of showing a run.
+What is **not** asked of a pull request any more: a run of the selected areas, a second run on clean main, and
+`qa-compare.sh`. Those cost about 40 minutes per side and mostly found what the nightly gate finds anyway. The full
+gate on main is the safety net (next section); a red night opens an issue that names the scenario and the pull requests
+merged since the last green night, and the owner of the suspect change fixes it. `scripts/qa-gate.sh --select` and
+`scripts/qa-compare.sh` stay available for a lead who wants the old comparison for a risky change; `qa-compare.sh`
+still needs `results.json`, so run it in a scratch folder, not on the mount.
 
 ## What gets selected
 
@@ -92,7 +83,7 @@ scripts/qa-select.sh --files FILE --explain    # a list of file names, e.g. a PR
 
 ## The safety net: the full gate on main
 
-The full gate no longer runs on every change. It runs:
+The full gate does not run on pull requests. It runs:
 
 - every night at 03:00 UTC on main, in `.github/workflows/restructure-gate.yml` (job `G4 QA gate`; the artifact
   `restructure-gate-qa` has `gate.md` with the sha, `timings.tsv` and the report, kept 14 days). GitHub's Linux runner
@@ -100,6 +91,9 @@ The full gate no longer runs on every change. It runs:
 - by hand: `scripts/gates/g4-qa-gate.sh --out DIR` (no `--select`), or Actions > Restructure gate > Run workflow;
 - on a pull request that carries the label `restructure-gate`, as before (restructure pull requests keep using it).
 
+A red night (or a red manual run on main) opens a GitHub issue "Nightly gate red <date>" through
+`scripts/gates/nightly-report.sh`: the failing scenarios, the pull requests merged since the last green run, and a link to
+the run. A second red run the same night comments on that issue. Close it when a nightly run is green again.
 A red night means a change got through the selection. The first thing to do is look at which pull requests merged
 since the last green night, find the scenario's area, and fix the rule in `selective.map` together with the bug.
 Leads run the full gate by hand before a release, and after a merge of a change that the map sent to `full`.
@@ -115,4 +109,4 @@ same time on two checkouts, which halves the wall time again.
 
 ## Check the evidence folder before review
 
-Run `scripts/qa-evidence-check.sh /mnt/project-files/qa/pr<N>-<sha8>` (add `--fix` to delete app.log, other logs and results.json). It checks full shas in HEAD.txt and MAIN.txt, that compare.txt is real qa-compare output ending in RESULT: PASS, that golden.txt says all outputs match, that both window sizes are present, and that no banned files are left. These were the usual reasons for NOT READY.
+`scripts/qa-evidence-build.sh` runs `scripts/qa-evidence-check.sh` at the end. Run the checker by hand on a folder made another way (add `--fix` to delete app.log, other logs and results.json). It checks the full sha in HEAD.txt, README.md, that the pull request's scenarios ran at both window sizes with exit code 0 (or that the README says none were added or changed), that golden.txt, when there is one, says all outputs match, that there are at most 24 loose pictures, and that no banned files are left. Older folders with MAIN.txt and compare.txt still pass. These were the usual reasons for NOT READY.

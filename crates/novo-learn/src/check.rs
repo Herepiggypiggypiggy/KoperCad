@@ -74,6 +74,9 @@ pub struct Facts {
     /// by defect project id (`motor-starter`). A project not graded yet is
     /// absent and counts as 0.
     pub reviews: std::collections::BTreeMap<String, u32>,
+    /// The computed rating of each stored safety function (Check > Safety functions); the
+    /// application fills it while the project holds functions. Empty means nothing rated.
+    pub safety_ratings: Vec<SafetyRatingFact>,
     /// How many findings each EMC rule (`EMC-01`) reports on the open project. The application
     /// fills it only while the open lesson has an `emc` check; a project not measured has no
     /// entries and every `emc` check on it is false.
@@ -83,6 +86,20 @@ pub struct Facts {
     /// How many vents and fans the cabinet shown has in its Vents and fans list (the stored heat
     /// setup), if the project has a cabinet.
     pub openings: Option<usize>,
+}
+
+/// The computed rating of one stored safety function, as `safety` checks read it
+/// (`achieved_pl`, `required_pl`, `achieved_sil`, `required_sil`, `met`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SafetyRatingFact {
+    pub name: String,
+    /// Letter `a` to `e`, or `none` below PL a or while not rated.
+    pub achieved_pl: String,
+    pub required_pl: String,
+    pub achieved_sil: u8,
+    pub required_sil: u8,
+    /// `None` while the function cannot be rated yet.
+    pub met: Option<bool>,
 }
 
 /// A check, as written in a lesson file (`expect = { ... }`).
@@ -421,7 +438,7 @@ impl Check {
             Check::Field(f) => field_holds(cx.project, f),
             Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::ProjectField(f) => project_field_holds(cx.project, f),
-            Check::Safety(c) => safety_holds(cx.project, c),
+            Check::Safety(c) => safety_holds(cx.project, cx.facts, c),
             Check::Validation(c) => validation_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
@@ -494,6 +511,9 @@ impl Check {
             }
             Check::Safety(c) if c.field.is_none() && c.equals.is_some() => {
                 Err("a safety check with `equals` needs a `field`".to_owned())
+            }
+            Check::Safety(c) if c.block.is_some() && c.field.is_none() => {
+                Err("a safety check with `block` needs a `field`".to_owned())
             }
             Check::Safety(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
             Check::Validation(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
@@ -802,6 +822,10 @@ fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {
 pub struct SafetyCheck {
     #[serde(default)]
     pub function: Option<String>,
+    /// Reads `field` of the block with this role (`sensor`, `logic`, `actuator`) instead of
+    /// the function itself.
+    #[serde(default)]
+    pub block: Option<String>,
     #[serde(default)]
     pub field: Option<String>,
     #[serde(default, deserialize_with = "scalar_text")]
@@ -870,7 +894,7 @@ fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
 /// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).
 const SAFETY_FUNCTIONS_KEY: &str = "safety.functions";
 
-fn safety_holds(project: &Project, check: &SafetyCheck) -> bool {
+fn safety_holds(project: &Project, facts: &Facts, check: &SafetyCheck) -> bool {
     let Some(Value::Text(text)) = project.info().properties.get(SAFETY_FUNCTIONS_KEY) else {
         return false;
     };
@@ -891,9 +915,48 @@ fn safety_holds(project: &Project, check: &SafetyCheck) -> bool {
     let Some(field) = &check.field else {
         return picked.len() >= check.at_least.unwrap_or(1);
     };
+    let computed = matches!(
+        field.as_str(),
+        "achieved_pl" | "required_pl" | "achieved_sil" | "required_sil" | "met"
+    );
     picked.iter().any(|f| {
-        let Some(value) = f.get(field) else {
-            return false;
+        let owned;
+        let value = if computed {
+            let name = f.get("name").and_then(|n| n.as_str()).unwrap_or_default();
+            let Some(r) = facts.safety_ratings.iter().find(|r| r.name == name) else {
+                return false;
+            };
+            owned = match field.as_str() {
+                "achieved_pl" => serde_json::Value::String(r.achieved_pl.clone()),
+                "required_pl" => serde_json::Value::String(r.required_pl.clone()),
+                "achieved_sil" => serde_json::Value::from(r.achieved_sil),
+                "required_sil" => serde_json::Value::from(r.required_sil),
+                _ => match r.met {
+                    Some(m) => serde_json::Value::Bool(m),
+                    None => return false,
+                },
+            };
+            &owned
+        } else if let Some(role) = &check.block {
+            let role = role.to_lowercase();
+            let Some(block) = f.get("blocks").and_then(|b| b.as_array()).and_then(|bs| {
+                bs.iter().find(|b| {
+                    b.get("role")
+                        .and_then(|r| r.as_str())
+                        .is_some_and(|r| r.to_lowercase() == role)
+                })
+            }) else {
+                return false;
+            };
+            let Some(v) = block.get(field) else {
+                return false;
+            };
+            v
+        } else {
+            let Some(v) = f.get(field) else {
+                return false;
+            };
+            v
         };
         let shown = match value {
             serde_json::Value::String(t) => Some(t.clone()),
@@ -1428,6 +1491,56 @@ mod tests {
         assert!(!tag_matches(&full, "=A2-K1"));
         assert!(!tag_matches(&full, "-K2"));
         assert!(!tag_matches(&full, "not a tag"));
+    }
+
+    #[test]
+    fn a_safety_check_reads_one_block_and_the_computed_rating() {
+        let mut doc = starter();
+        let stored = r#"[{"name":"Guard door","blocks":[{"role":"sensor","category":"1","dc_percent":0.0,"ccf":50},{"role":"logic","category":"3","dc_percent":90.0,"ccf":65}]}]"#;
+        doc.transact("Store", |tx| {
+            tx.set_info(|i| {
+                i.properties
+                    .insert("safety.functions".to_owned(), Value::Text(stored.into()));
+            })
+        })
+        .unwrap();
+        let mut facts = Facts::default();
+        let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
+        let c1 = r#"{ safety = { block = "sensor", field = "category", equals = 1 } }"#;
+        assert!(yes(c1, &facts));
+        assert!(!yes(
+            r#"{ safety = { block = "logic", field = "category", equals = 1 } }"#,
+            &facts
+        ));
+        assert!(yes(
+            r#"{ safety = { block = "logic", field = "dc_percent", at_least = 90 } }"#,
+            &facts
+        ));
+        let met = r#"{ safety = { function = "guard", field = "met", equals = true } }"#;
+        assert!(!yes(met, &facts), "nothing rated yet");
+        facts.safety_ratings.push(SafetyRatingFact {
+            name: "Guard door".into(),
+            achieved_pl: "c".into(),
+            required_pl: "d".into(),
+            achieved_sil: 1,
+            required_sil: 2,
+            met: Some(false),
+        });
+        assert!(!yes(met, &facts));
+        assert!(yes(
+            r#"{ safety = { function = "guard", field = "achieved_pl", equals = "c" } }"#,
+            &facts
+        ));
+        assert!(yes(
+            r#"{ safety = { field = "required_sil", at_least = 2 } }"#,
+            &facts
+        ));
+        assert!(yes(
+            r#"{ safety = { field = "met", equals = false } }"#,
+            &facts
+        ));
+        facts.safety_ratings[0].met = Some(true);
+        assert!(yes(met, &facts));
     }
 
     #[test]

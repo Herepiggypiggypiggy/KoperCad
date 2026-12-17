@@ -1,0 +1,183 @@
+# KOP-409 Build your own tools, lesson 2 of 5. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): none. The figures a learner types are the learner's own; the program checks none of them.
+# GAP (verified 2026-12-16): the Custom device window has no lesson anchors, so filling it in cannot be replayed;
+# the form step is `manual` and ticks on the device it places.
+format = 1
+id = "kop409-custom-parts"
+version = 1
+status = "ready"
+title = "Make a device the library lacks"
+title_nl = "Maak een apparaat dat de bibliotheek mist"
+summary = "Describe a dosing pump in the custom device window, place it with its figures, and see what an empty figure means and where the device is saved."
+summary_nl = "Beschrijf een doseerpomp in het venster Custom device, plaats hem met zijn gegevens en zie wat een leeg gegeven betekent en waar het apparaat wordt bewaard."
+track = "koper"
+paths = [{ id = "kop-409", order = 20 }]
+order = 20
+level = "advanced"
+minutes = 15
+topics = ["custom-device", "parts", "library", "koper"]
+needs = []
+next = ["kop409-macros-as-products"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "When the library has no symbol"
+title_nl = "Als de bibliotheek geen symbool heeft"
+text = """
+A device the library lacks is a gap in the heat estimate, the cabinet layout and the calculations. The custom device window makes a symbol with the pin names written in it, and carries the figures you type to every placed copy.
+"""
+text_nl = """
+Een apparaat dat de bibliotheek mist is een gat in de warmteschatting, de kastindeling en de berekeningen. Het venster Custom device maakt een symbool met de pinnamen erin en geeft de gegevens die je typt mee aan elke geplaatste kopie.
+"""
+
+[[step]]
+id = "open"
+title = "Open the custom device window"
+title_nl = "Open het venster Custom device"
+text = """
+The window has a form on the left and a preview on the right.
+"""
+text_nl = """
+Het venster heeft links een formulier en rechts een voorbeeld.
+"""
+how = [
+  "Press {key:view.command_palette}, type custom device and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ custom device en druk op Enter.",
+]
+expect = { command = "device.create" }
+solve = [ { command = "device.create" } ]
+
+[[step]]
+id = "describe"
+title = "Describe the pump and place it"
+title_nl = "Beschrijf de pomp en plaats hem"
+text = """
+Describe a dosing pump as a Load with the three starting pins L1, N and PE and typed figures, keep it in this project and place it on the page.
+"""
+text_nl = """
+Beschrijf een doseerpomp als Load met de drie beginpinnen L1, N en PE en getypte gegevens, bewaar hem in dit project en plaats hem op de pagina.
+"""
+how = [
+  "Type Dosing pump under Name and pick Load (consumes energy) under Kind. Keep the pins L1, N and PE.",
+  "Under Data type 12 in Power loss (W), 230 in Voltage (V) and 0.8 in Current (A).",
+  "Tick This project, untick My library and press Save and place, then click on the page to drop the device.",
+]
+how_nl = [
+  "Typ Dosing pump bij Name en kies Load (consumes energy) bij Kind. Laat de pinnen L1, N en PE staan.",
+  "Typ onder Data 12 bij Power loss (W), 230 bij Voltage (V) en 0.8 bij Current (A).",
+  "Vink This project aan, haal My library uit en druk op Save and place en klik daarna op de pagina om het apparaat neer te zetten.",
+]
+hints = [
+  "The red line under the preview says what is still missing, for example a name.",
+]
+hints_nl = [
+  "De rode regel onder het voorbeeld zegt wat nog mist, bijvoorbeeld een naam.",
+]
+expect = { device = { symbol = "custom/dosing-pump" } }
+manual = "filling in the Custom device form, which is not a lesson anchor"
+
+[[step]]
+id = "read"
+title = "Read the figures on the placed device"
+title_nl = "Lees de gegevens op het geplaatste apparaat"
+text = """
+Select the pump. The Inspector shows the 12 W, the 230 V and the 0.8 A you typed, and its tag starts with E, the letter of a load. The heat estimate, the layout and the calculations read these same figures.
+"""
+text_nl = """
+Selecteer de pomp. De Inspector toont de 12 W, de 230 V en de 0,8 A die je typte, en zijn tag begint met E, de letter van een last. De warmteschatting, de indeling en de berekeningen lezen diezelfde gegevens.
+"""
+how = [
+  "Press **Esc** to stop placing, then click the pump on the page and look at the Inspector.",
+]
+how_nl = [
+  "Druk op **Esc** om te stoppen met plaatsen en klik dan op de pomp op de pagina en kijk naar de Inspector.",
+]
+hints = [
+  "The figures are in the Inspector under the tag.",
+]
+hints_nl = [
+  "De gegevens staan in de Inspector onder de tag.",
+]
+manual = "reading the Inspector; nothing the replay can tick"
+
+[[step]]
+id = "empty"
+title = "What an empty figure means"
+title_nl = "Wat een leeg gegeven betekent"
+text = """
+Suppose you had left Power loss empty. What would the heat estimate do with the pump?
+"""
+text_nl = """
+Stel dat je Power loss leeg had gelaten. Wat doet de warmteschatting met de pomp?
+"""
+how = [
+  "Pick the answer that fits, then read why.",
+]
+how_nl = [
+  "Kies het antwoord dat past en lees waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Count it as 0 W of heat",
+  "List it as a device with no loss data and show it dashed",
+  "Fill in a typical figure for a pump",
+]
+options_nl = [
+  "Rekenen met 0 W warmte",
+  "Het vermelden als apparaat zonder verliesgegevens en gestippeld tonen",
+  "Een gebruikelijk getal voor een pomp invullen",
+]
+answer = 1
+why = "A figure left empty stays unknown. The heat result says how many devices have no loss data and draws them dashed, so a gap is never mistaken for a cool device."
+why_nl = "Een leeg gegeven blijft onbekend. Het warmteresultaat zegt hoeveel apparaten geen verliesgegevens hebben en tekent ze gestippeld, zodat een gat nooit voor een koel apparaat wordt aangezien."
+
+[[step]]
+id = "where"
+title = "Where it is saved"
+title_nl = "Waar het wordt bewaard"
+text = """
+You saved the pump in This project. You send the project file to a colleague who has never seen your library. Does the pump still open?
+"""
+text_nl = """
+Je bewaarde de pomp in This project. Je stuurt het projectbestand naar een collega die je bibliotheek nooit zag. Opent de pomp nog?
+"""
+how = [
+  "Pick the answer that fits, then read why.",
+]
+how_nl = [
+  "Kies het antwoord dat past en lees waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Yes: the device is a property of the project file",
+  "No: it stays in your own library folder",
+  "Only after the colleague presses Add examples",
+]
+options_nl = [
+  "Ja: het apparaat is een eigenschap van het projectbestand",
+  "Nee: het blijft in je eigen bibliotheekmap",
+  "Pas nadat de collega op Add examples drukt",
+]
+answer = 0
+why = "Saved in This project it travels with the file. Saved in My library it sits in your own symbol folder and is usable in every project on your computer, but a colleague does not have it."
+why_nl = "Bewaard in This project reist hij met het bestand mee. Bewaard in My library staat hij in je eigen symbolenmap en is hij bruikbaar in elk project op je computer, maar een collega heeft hem niet."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Make a device the library lacks: pins with names, a kind that sets the tag letter, typed figures that heat, layout and calculations read, an empty figure that stays unknown, and a choice between This project and My library.
+"""
+text_nl = """
+Maak een apparaat dat de bibliotheek mist: pinnen met namen, een soort die de tagletter bepaalt, getypte gegevens die warmte, indeling en berekeningen lezen, een leeg gegeven dat onbekend blijft, en de keuze tussen This project en My library.
+"""

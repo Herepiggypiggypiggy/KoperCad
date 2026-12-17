@@ -3,6 +3,14 @@
 For a fresh cloud session that takes over as **integration lead**: the role that coordinates the threads and merges PRs.
 Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the integration lead (session_011PfTJ1QaP1JQJPwXcFnxBE).
 
+## 0. QA evidence rule (owner decision 2026-12-17, newest first)
+
+- A pull request shows CI plus its own new and changed scenarios at 1366x768 and 1920x1080, plus golden outputs only
+  when outputs change. No clean-main run, no `qa-compare.sh`. One command builds and checks the folder:
+  `scripts/qa-evidence-build.sh <PR>`. The full gate runs nightly on main and opens an issue "Nightly gate red <date>"
+  when red (failing scenarios and the pull requests merged since the last green night); the owner of the suspect change
+  fixes it. Rule text: `docs/testing/selective-gate.md`.
+
 ## 0f. State at 2026-10-15 19:20 UTC (integration lead A)
 
 - Two merge leads now. Lead A (this thread) merges even PR numbers, lead B (cse_011NKUp2tgBn8uVWK6WHsc7k) odd ones and retargets stacked PRs. Reviewers: main A/B/C by number mod 3, design reviewers 0114/01WP/C by number mod 3 (routing in coordination/threads.md).
