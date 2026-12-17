@@ -1,4 +1,4 @@
-# Held and unblocked lessons (standards rule, Tadjiro 2026-12-15)
+# Held and unblocked lessons (standards rule, the owner 2026-12-15)
 
 Rule (13:51 and 13:52Z): norm content only from a norm we hold and have read; never guessed or taken from other sources.
 Read 2026-12-15 from the company norms folder: IEC 60204-1:2018 cl. 7.5, 9 (summary `handoff/norms/iec-60204-1-2018-control-circuits.md`),
@@ -16,7 +16,7 @@ ISO 13849-1/-2, ISO 13850 (own summary exists), IEC 61310.
 ## Still held (no norm we hold covers it, or a build lane is missing)
 | Lesson | Waits on |
 | --- | --- |
-| ctl-sequencing (start order, proving feedback) | norm text on sequences is thin (60204-1 9.2.3.2 only says interlocks give the right sequence); needs an example with sequenced starts and a decision from Tadjiro |
+| ctl-sequencing (start order, proving feedback) | norm text on sequences is thin (60204-1 9.2.3.2 only says interlocks give the right sequence); needs an example with sequenced starts and a decision from the owner |
 | ctl-io-list (spares, PNP/NPN, naming) | IEC 81346, IEC 61131-2: not in the norms folder |
 | ctl-24v-budget | IEC 61131-2 not held; vendor notes are not allowed; build lanes B1-B3 |
 | ctl-analog-loop, ctl-ground-loop | NAMUR NE43 not held; build lanes B1-B3 |
