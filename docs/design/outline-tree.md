@@ -1,6 +1,6 @@
 # The outline tree (Pages section)
 
-Tadjiro, testing build 5: the project structure in the left nav was nearly unusable. No right click on empty space, an almost empty row menu, grouping that did not seem to work, and cabinets needed a naming convention typed in first. This is the redesign.
+The owner, testing build 5: the project structure in the left nav was nearly unusable. No right click on empty space, an almost empty row menu, grouping that did not seem to work, and cabinets needed a naming convention typed in first. This is the redesign.
 
 ## What the person sees
 

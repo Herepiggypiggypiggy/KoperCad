@@ -6,12 +6,12 @@ Roadmap artifact: https://claude.ai/code/artifact/8ff48512-c76a-4566-8937-166b4b
 
 ## Scope
 The coordinator is the project-chat Claude that starts and steers threads. The integration lead (thread "roadmap", session_011PfTJ1QaP1JQJPwXcFnxBE) merges PRs.
-- Start threads on request, from Tadjiro or from the integration lead (it has no start_thread_session).
-- Relay Tadjiro's messages by id to the relevant threads.
+- Start threads on request, from the owner or from the integration lead (it has no start_thread_session).
+- Relay the owner's messages by id to the relevant threads.
 - Retire finished threads.
 - Keep the project instructions current.
 - Routinely review how the project runs and adjust it.
-- Stay quiet in the project chat unless something needs Tadjiro.
+- Stay quiet in the project chat unless something needs the owner.
 
 ## Done
 - Started the roadmap/integration lead thread.
@@ -23,9 +23,9 @@ The coordinator is the project-chat Claude that starts and steers threads. The i
 
 ## Next, in order
 1. Retire the symbols thread (WS-05) after #37 merges.
-2. Get the 60 fps GPU check done on Tadjiro's PC (canvas-demo.exe in the experimental build).
+2. Get the 60 fps GPU check done on the owner's PC (canvas-demo.exe in the experimental build).
 3. Steer threads toward the next milestone: an end-to-end flow (open project, place a motor starter, wire, see terminals, save).
-4. Logo pick: not blocking; raise with Tadjiro only when convenient.
+4. Logo pick: not blocking; raise with the owner only when convenient.
 
 ## Open questions
 - None blocking right now.

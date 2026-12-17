@@ -742,7 +742,7 @@ impl NovoApp {
             "file.choose_dwg_converter" => self.choose_dwg_converter(),
             "file.eplan_export_script" => self.eplan_export_script(),
             "plc.add_card" => self.plc_add_card(argument),
-            "plc.to_plc" => self.plc_to_plc(),
+            "plc.to_plc" => self.plc_to_plc(argument),
             "plc.renumber_io" => self.plc_renumber_io(),
             "plc.import_tags" => self.plc_import_tags(),
             "plc.import_list" => self.plc_import_list(),

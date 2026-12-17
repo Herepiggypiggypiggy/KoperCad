@@ -1,6 +1,6 @@
 # Fault injection and walk-throughs (lane F1)
 
-Goal (Tadjiro, 2026-10-29): use the program to simulate the niche situations, not only the common ones, and
+Goal (the owner, 2026-10-29): use the program to simulate the niche situations, not only the common ones, and
 to rehearse complex ones: a welded contactor, an open brake coil, a broken E-stop chain, a lost phase, an
 earth fault, then see what the drawn circuit does and why. Useful for safety walk-throughs and commissioning
 rehearsal.

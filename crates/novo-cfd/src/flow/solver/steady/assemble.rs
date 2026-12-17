@@ -38,6 +38,21 @@ impl Dir {
     }
 }
 
+/// Dimensions of the advecting-velocity field of component `c` along `b`: one more than the
+/// cells along both axes.
+fn adv_dims(n: [usize; 3], c: usize, b: usize) -> [usize; 3] {
+    let mut d = n;
+    d[c] += 1;
+    d[b] += 1;
+    d
+}
+
+/// Index into [`FlowSolver::advecting_field`] of the edge `ix[b]` of the face `ix[c]`.
+fn adv_index(n: [usize; 3], c: usize, b: usize, ix: [usize; 3]) -> usize {
+    let d = adv_dims(n, c, b);
+    (ix[2] * d[1] + ix[1]) * d[0] + ix[0]
+}
+
 impl FlowSolver {
     /// Advecting velocity of the edge `e` along `b` for velocity component
     /// `c` at `ix` (the average of the two `b` velocities beside it).
@@ -54,10 +69,77 @@ impl FlowSolver {
             + (1.0 - w_lo) * self.vel[b][vb] * self.open.afrac[b][vb]
     }
 
+    /// The advecting velocity of component `c`'s control volumes through every edge along
+    /// `b`, worked out once per iteration (each value is used by the two cells beside the
+    /// edge and by the neighbouring cells of the same row), indexed by [`adv_index`].
+    pub(super) fn advecting_field(&self, c: usize, b: usize) -> Vec<f64> {
+        let n = self.mesh.n;
+        let d = adv_dims(n, c, b);
+        let mut out = vec![0.0; d[0] * d[1] * d[2]];
+        par_planes(&mut out, d[0] * d[1], |k, plane| {
+            for j in 0..d[1] {
+                for i in 0..d[0] {
+                    let ix = [i, j, k];
+                    // `ix[c]` is the face of component `c`, `ix[b]` the edge along `b`
+                    if ix[c] == 0 || ix[c] == n[c] {
+                        continue;
+                    }
+                    plane[j * d[0] + i] = self.advecting(c, b, ix[b], ix);
+                }
+            }
+        });
+        out
+    }
+
+    /// The scheme's value of component `c`'s velocity on every interior edge along `b` (the
+    /// face value of the transverse convection), from the advecting velocities `adv`. Same
+    /// indexing as [`FlowSolver::advecting_field`]; computed once per edge instead of once by
+    /// each of the two cells that share it.
+    pub(super) fn edge_value_field(
+        &self,
+        c: usize,
+        b: usize,
+        sch: Scheme,
+        adv: &[f64],
+    ) -> Vec<f64> {
+        let m = &self.mesh;
+        let n = m.n;
+        let d = adv_dims(n, c, b);
+        let u = &self.vel;
+        let mut out = vec![0.0; d[0] * d[1] * d[2]];
+        par_planes(&mut out, d[0] * d[1], |k, plane| {
+            for j in 0..d[1] {
+                for i in 0..d[0] {
+                    let ix = [i, j, k];
+                    let e = ix[b];
+                    if ix[c] == 0 || ix[c] == n[c] || e == 0 || e == n[b] {
+                        continue;
+                    }
+                    let ub = adv[(k * d[1] + j) * d[0] + i];
+                    let at =
+                        |q: usize| -> Sample { (m.centre[b][q], u[c][m.idx(c, with(ix, b, q))]) };
+                    let ll = (e >= 2).then(|| at(e - 2));
+                    let uu = (e + 1 < n[b]).then(|| at(e + 1));
+                    plane[j * d[0] + i] =
+                        face_value(sch, m.edges[b][e], ll, at(e - 1), at(e), uu, ub > 0.0);
+                }
+            }
+        });
+        out
+    }
+
     /// Momentum equations of component `c` with pseudo step `dt` into
     /// `coef` (sized like the component). The pressure gradient of the
     /// current `p` is on the right side.
-    pub(super) fn assemble_momentum(&self, c: usize, dt: f64, sch: Scheme, coef: &mut [Coef]) {
+    pub(super) fn assemble_momentum(
+        &self,
+        c: usize,
+        dt: f64,
+        sch: Scheme,
+        adv: &[Vec<f64>; 3],
+        edge_val: &[Vec<f64>; 3],
+        coef: &mut [Coef],
+    ) {
         let m = &self.mesh;
         let d = m.dims(c);
         let u = &self.vel;
@@ -127,7 +209,7 @@ impl FlowSolver {
                                 if e == 0 || e == m.n[b] {
                                     // momentum through an open face: out with
                                     // the cell's own value, in with none
-                                    let ub = self.advecting(c, b, e, ix);
+                                    let ub = adv[b][adv_index(m.n, c, b, with(ix, b, e))];
                                     let inflow = if e == 0 { ub > 0.0 } else { ub < 0.0 };
                                     if !inflow {
                                         let out = if e == 0 { -ub } else { ub };
@@ -135,18 +217,9 @@ impl FlowSolver {
                                     }
                                     return (0.0, 0.0, 0.0);
                                 }
-                                let ub = self.advecting(c, b, e, ix);
-                                let ll = (e >= 2).then(|| at(e - 2));
-                                let uu = (e + 1 < m.n[b]).then(|| at(e + 1));
-                                let phi = face_value(
-                                    sch,
-                                    m.edges[b][e],
-                                    ll,
-                                    at(e - 1),
-                                    at(e),
-                                    uu,
-                                    ub > 0.0,
-                                );
+                                let at_edge = adv_index(m.n, c, b, with(ix, b, e));
+                                let ub = adv[b][at_edge];
+                                let phi = edge_val[b][at_edge];
                                 let up = if ub > 0.0 { at(e - 1).1 } else { at(e).1 };
                                 (ub, phi, up)
                             };
