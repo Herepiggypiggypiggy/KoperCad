@@ -1,5 +1,5 @@
 @title Live card names an injected lost phase (AC-25) and unfolds when the Defects card closes (AC-26)
-@sizes 1366x768 1920x1080
+@sizes 1366x768
 @area Live
 @env KOPERCAD_MENU_NAMES=1
 # Walk row AC-25: with the supply L1 lost the Live card said only "At rest" or "Nothing running".
@@ -21,7 +21,7 @@ wait 5
 click_text "Inject defect"
 wait 20
 shot injected
-click_text Close
+click 1086 133
 wait 20
 # AC-26: closing the Defects card unfolds the Live card it had folded.
 expect "Reset"

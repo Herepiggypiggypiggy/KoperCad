@@ -1021,7 +1021,6 @@ struct Snap {
     states: novo_sim::DeviceStates,
     poles: PoleState,
     story: Option<String>,
-    defect_note: Option<String>,
     supply: bool,
     live_flags: Vec<novo_flags::Flag>,
     answer: Option<novo_sim::explain::Answer>,
@@ -1271,6 +1270,14 @@ impl NovoApp {
         };
         let supply = novo_sim::explain::has_supply(&solved.netlist);
         let mut live_drafts = Vec::new();
+        if let Some(note) = &defect_note {
+            live_drafts.push(super::sim::flags::live_draft(
+                "defect",
+                false,
+                note,
+                vec!["Injected from Simulate > Defects and walk-throughs; Repair there puts the plant back.".to_owned()],
+            ));
+        }
         if !supply {
             live_drafts.push(super::sim::flags::live_draft(
                 "no_supply",
@@ -1375,7 +1382,6 @@ impl NovoApp {
             states,
             poles,
             story,
-            defect_note,
             supply,
             live_flags,
             answer,
@@ -1990,14 +1996,6 @@ impl NovoApp {
                     if supply {
                         ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
                             .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
-                    }
-                    if let Some(note) = &snap.defect_note {
-                        ui.add(
-                            egui::Label::new(
-                                egui::RichText::new(note).color(crate::theme::ui_palette().warning),
-                            )
-                            .wrap(),
-                        );
                     }
                     if story.is_none() && supply && !has_buttons {
                         // The buttons are on another page: say where.
