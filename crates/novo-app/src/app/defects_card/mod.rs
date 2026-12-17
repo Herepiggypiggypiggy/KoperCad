@@ -243,7 +243,12 @@ impl DefectsLive {
         self.bump();
     }
 
-    fn repair(&mut self, defect: &Defect) {
+    /// Whether this exact defect is in the plant.
+    pub(super) fn has(&self, defect: &Defect) -> bool {
+        self.set.defects().contains(defect)
+    }
+
+    pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
             if self.masked.contains(defect) {
@@ -454,6 +459,11 @@ fn defect_for(project: &Project, spec: &novo_learn::lesson::FaultSpec) -> Result
         }
     }
     object.insert("mirror".into(), spec.mirror.into());
+    for (key, value) in [("ohms", spec.ohms), ("percent", spec.percent)] {
+        if let Some(v) = value {
+            object.insert(key.into(), v.into());
+        }
+    }
     serde_json::from_value(object.into()).map_err(|e| format!("fault `{}`: {e}", spec.defect))
 }
 
@@ -803,10 +813,26 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
             let list = potential_names(project);
             pick(ui, "defect_potential", "Touches", &list, &mut d.second);
         }
+        Target::PinAndOhms => {
+            pin_pick(ui, project, d);
+            ui.horizontal(|ui| {
+                ui.label("Leak resistance (ohm)");
+                ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(80.0));
+            });
+        }
+        Target::LoadAndPercent => {
+            let list = devices_for(project, Target::LoadAndPercent);
+            pick(ui, "defect_load", "Motor or load", &list, &mut d.target);
+            ui.horizontal(|ui| {
+                ui.label("Percent of rated current");
+                ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(60.0));
+            });
+        }
     }
     let ready = match kind.target() {
         Target::Potential => !d.second.is_empty(),
         Target::PinAndPotential => d.target.contains(':') && !d.second.is_empty(),
+        Target::PinAndOhms => d.target.contains(':'),
         Target::Pin => d.target.contains(':'),
         _ => !d.target.is_empty(),
     };

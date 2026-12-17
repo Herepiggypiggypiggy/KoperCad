@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/port_ethernet"
 name = "Ethernet port"
-description = "One Ethernet port (RJ45 or M12) of a device, drawn as one network connection P1. Gives a device such as a drive, HMI or sensor its place on the network; use the tag of the device it belongs to."
+description = "One Ethernet port (RJ45 or M12) of a device, drawn as one network connection P1. Gives a device such as a drive, HMI or sensor its place on the network; use the tag of the device it belongs to. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.port.ethernet"

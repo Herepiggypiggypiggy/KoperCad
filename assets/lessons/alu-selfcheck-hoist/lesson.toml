@@ -12,6 +12,8 @@ title_nl = "Zelftoets Aluminium: de lier"
 summary = "No hints: give the hoist a safety function and the calculations their inputs, and keep cabinet, heat and checks green. The score is the list of gates met."
 summary_nl = "Zonder hints: geef de lier een veiligheidsfunctie en de berekeningen hun invoer, en houd kast, warmte en controles groen. De score is de lijst van gehaalde poorten."
 track = "machines"
+paths = [{ id = "alu-capstone", order = 10 }]
+programme = "aluminium"
 order = 991
 level = "advanced"
 minutes = 25

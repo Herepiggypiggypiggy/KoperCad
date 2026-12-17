@@ -11,6 +11,7 @@ title_nl = "Lees een eis op zijn doel"
 summary = "Tick IEC 60204-1, then judge a finding by what the rule is for, how firm its wording is and what the clause itself allows, before you fix it or argue with it."
 summary_nl = "Vink IEC 60204-1 aan en beoordeel dan een bevinding op waar de regel voor dient, hoe stellig de formulering is en wat de clausule zelf toestaat, voordat je hem herstelt of er tegenin gaat."
 track = "koper"
+paths = [{ id = "kop-407", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 12

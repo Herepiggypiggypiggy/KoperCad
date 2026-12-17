@@ -1,0 +1,252 @@
+format = 1
+id = "alu-315-options"
+version = 1
+status = "early"
+title = "One drawing, two machines: machine options"
+title_nl = "Eén tekening, twee machines: machine-opties"
+summary = "Add a yes/no option to the motor control centre, tie the screw compressor pages to it and switch it off and on to see what the documents lose and get back."
+summary_nl = "Voeg een ja/nee-optie toe aan de motorgroepenkast, koppel de pagina's van de schroefcompressor eraan en zet hem uit en aan om te zien wat de documenten kwijtraken en terugkrijgen."
+track = "data"
+paths = [{ id = "alu-315", order = 10 }]
+order = 10
+level = "advanced"
+minutes = 14
+topics = ["options", "variants", "machine options", "conditions", "ALU-315"]
+needs = ["read-an-example"]
+next = ["alu-315-variants"]
+project = "@example:motor-control-centre"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "Sell the machine with or without the screw compressor"
+title_nl = "Verkoop de machine met of zonder schroefcompressor"
+text = """
+This motor control centre has a star-delta feeder for a screw compressor on pages 3 and 5. Some customers buy it, some do not. One option can switch that feeder in and out of every document, and you keep a single drawing.
+"""
+text_nl = """
+Deze motorgroepenkast heeft een ster-driehoekgroep voor een schroefcompressor op pagina 3 en 5. Sommige klanten nemen hem af, andere niet. Eén optie schakelt die groep in en uit alle documenten, en je houdt één tekening.
+"""
+
+[[step]]
+id = "open-options"
+title = "Open Project options and variants"
+title_nl = "Open Projectopties en varianten"
+text = """
+Options live in one window. Nothing in it changes the drawing until you tie a page or a device to an option.
+"""
+text_nl = """
+Opties staan in één venster. Niets daarin verandert de tekening totdat je een pagina of een apparaat aan een optie koppelt.
+"""
+how = [
+  "Press {key:view.command_palette} and type **options**.",
+  "Pick {ui:cmd.project.options} and press Enter. The window **Project options and variants** opens.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **options**.",
+  "Kies {ui:cmd.project.options} en druk op Enter. Het venster **Project options and variants** opent.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.options" }
+solve = [ { command = "project.options" } ]
+
+[[step]]
+id = "add-option"
+title = "Add the option Screw compressor"
+title_nl = "Voeg de optie Screw compressor toe"
+text = """
+A yes/no option is the simplest kind. It starts off. Its short name, shown next to it, is what conditions use later.
+"""
+text_nl = """
+Een ja/nee-optie is de eenvoudigste soort. Hij begint uit. Zijn korte naam, ernaast getoond, gebruiken condities later.
+"""
+how = [
+  "In the window open **Add an option**.",
+  "Type **Screw compressor** in the **Name** box and leave **Kind** on **Yes or no**.",
+  "Press **Add option**. The option appears in the list with a switch that is off.",
+]
+how_nl = [
+  "Open in het venster **Add an option**.",
+  "Typ **Screw compressor** in het vak **Name** en laat **Kind** op **Yes or no** staan.",
+  "Druk op **Add option**. De optie verschijnt in de lijst met een schakelaar die uit staat.",
+]
+manual = "The Project options window has no anchors yet (GAP: lesson anchors for the options form), so the form is filled by hand; the next step proves it worked, because the option does nothing until it exists."
+
+[[step]]
+id = "predict-nothing"
+title = "Predict: what has the new option changed?"
+title_nl = "Voorspel: wat heeft de nieuwe optie veranderd?"
+text = """
+The option exists and is off. Pages 3 and 5 are still in the drawing. What happens to them now?
+"""
+text_nl = """
+De optie bestaat en staat uit. Pagina 3 en 5 staan nog in de tekening. Wat gebeurt er nu met hen?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["They disappear, the option is off", "Nothing, no page is tied to the option yet"]
+options_nl = ["Ze verdwijnen, de optie staat uit", "Niets, er is nog geen pagina aan de optie gekoppeld"]
+answer = 1
+why = "An option only means something to the pages and devices that name it. Until you tie them, every page is always in."
+why_nl = "Een optie betekent alleen iets voor de pagina's en apparaten die hem noemen. Zolang je ze niet koppelt, staat elke pagina er altijd in."
+
+[[step]]
+id = "page-3"
+title = "Go to page 3, the star-delta feeder"
+title_nl = "Ga naar pagina 3, de ster-driehoekgroep"
+text = """
+A tie acts on what is selected, or on the page on screen when nothing is selected. So put the page on screen first.
+"""
+text_nl = """
+Een koppeling werkt op wat geselecteerd is, of op de pagina op het scherm als niets geselecteerd is. Zet dus eerst de pagina op het scherm.
+"""
+how = [
+  "Press {key:nav.next_page} until the page title reads **Star-delta feeder**.",
+  "Press {key:edit.escape} so that nothing is selected.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} tot de paginatitel **Star-delta feeder** is.",
+  "Druk op {key:edit.escape} zodat niets geselecteerd is.",
+]
+expect = { page = "3" }
+solve = [ { page = "3" } ]
+
+[[step]]
+id = "tie-page-3"
+title = "Tie page 3 to the option"
+title_nl = "Koppel pagina 3 aan de optie"
+text = """
+From now on page 3 appears in the documents only while Screw compressor is on.
+"""
+text_nl = """
+Vanaf nu staat pagina 3 alleen in de documenten zolang Screw compressor aan staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type **tie screw compressor** and press Enter.",
+  "The message at the bottom says that page 3 now appears only with the option.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **tie screw compressor** en druk op Enter.",
+  "De melding onderaan zegt dat pagina 3 nu alleen met de optie verschijnt.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.tie" }
+solve = [ { command = "project.tie", arg = "screw compressor" } ]
+
+[[step]]
+id = "page-5"
+title = "Go to page 5, its control circuit"
+title_nl = "Ga naar pagina 5, de stuurstroom"
+text = """
+The feeder has a power page and a control page. Both belong to the option, or the control page would be left over.
+"""
+text_nl = """
+De groep heeft een vermogenspagina en een stuurpagina. Beide horen bij de optie, anders blijft de stuurpagina over.
+"""
+how = [
+  "Press {key:nav.next_page} until the page title reads **Control: star-delta feeder**.",
+  "Press {key:edit.escape} so that nothing is selected.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} tot de paginatitel **Control: star-delta feeder** is.",
+  "Druk op {key:edit.escape} zodat niets geselecteerd is.",
+]
+expect = { page = "5" }
+solve = [ { page = "5" } ]
+
+[[step]]
+id = "tie-page-5"
+title = "Tie page 5 to the same option"
+title_nl = "Koppel pagina 5 aan dezelfde optie"
+text = """
+Same command, other page.
+"""
+text_nl = """
+Hetzelfde commando, andere pagina.
+"""
+how = [
+  "Press {key:view.command_palette}, type **tie screw compressor** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **tie screw compressor** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.tie" }
+solve = [ { command = "project.tie", arg = "screw compressor" } ]
+
+[[step]]
+id = "switch-on"
+title = "Switch the option on"
+title_nl = "Zet de optie aan"
+text = """
+The command line switches an option by its name. The message tells what the change adds to the documents.
+"""
+text_nl = """
+De opdrachtregel schakelt een optie op naam. De melding vertelt wat de wijziging aan de documenten toevoegt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **option screw compressor on** and press Enter.",
+  "The message at the bottom names the pages and devices that come back.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **option screw compressor on** en druk op Enter.",
+  "De melding onderaan noemt de pagina's en apparaten die terugkomen.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.option" }
+solve = [ { command = "project.option", arg = "screw compressor on" } ]
+
+[[step]]
+id = "switch-off"
+title = "Switch it off again"
+title_nl = "Zet hem weer uit"
+text = """
+This is the machine without the screw compressor. The working drawing still holds everything, so switching back loses nothing.
+"""
+text_nl = """
+Dit is de machine zonder schroefcompressor. De werktekening bevat nog alles, dus terugschakelen verliest niets.
+"""
+how = [
+  "Press {key:view.command_palette}, type **option screw compressor off** and press Enter.",
+  "The message now says what the option takes away.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **option screw compressor off** en druk op Enter.",
+  "De melding zegt nu wat de optie wegneemt.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.option" }
+solve = [ { command = "project.option", arg = "screw compressor off" } ]
+
+[[step]]
+id = "predict-ghost"
+title = "Predict: what shows on pages 3 and 5 now?"
+title_nl = "Voorspel: wat zie je nu op pagina 3 en 5?"
+text = """
+The option is off. Look at the working drawing before you decide what the schematic shows for the left-out pages.
+"""
+text_nl = """
+De optie staat uit. Kijk naar de werktekening voordat je beslist wat het schema voor de weggelaten pagina's toont.
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The pages are deleted from the project", "The pages stay, veiled with a dashed outline; only the documents leave them out"]
+options_nl = ["De pagina's worden uit het project verwijderd", "De pagina's blijven, afgedekt met een streepjesrand; alleen de documenten laten ze weg"]
+answer = 1
+why = "The working project always keeps every page, so you can edit and switch back. The documents (reports, PDF, 3D) read the project with the choice applied."
+why_nl = "Het werkproject bewaart altijd elke pagina, zodat je kunt bewerken en terugschakelen. De documenten (rapporten, PDF, 3D) lezen het project met de keuze toegepast."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can add a machine option, tie whole pages to it, switch it by name and know that the working drawing always keeps everything. Next: save a choice as a named variant and hand over its PDF.
+"""
+text_nl = """
+Je kunt een machine-optie toevoegen, hele pagina's eraan koppelen, hem op naam schakelen en weten dat de werktekening altijd alles bewaart. Hierna: bewaar een keuze als benoemde variant en lever de pdf ervan.
+"""

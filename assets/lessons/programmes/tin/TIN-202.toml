@@ -1,0 +1,6 @@
+# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
+code = "TIN-202"
+title = "Cabinet and panel building"
+title_nl = "Kast en paneel bouwen"
+path = "tin-202"
+lane = 1

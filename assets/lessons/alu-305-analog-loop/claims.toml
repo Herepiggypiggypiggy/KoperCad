@@ -1,0 +1,9 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_the_channel_of_the_tank_pressure_transmitter",
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_the_overview_line_of_the_channel",
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_works_the_numbers_of_the_cable_the_scale_and_the_budget",
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_loop_lesson_quotes_no_ne43_limits_because_the_norm_is_not_held",
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::a_cut_loop_goes_dark_at_the_transmitter_in_the_live_view",
+]

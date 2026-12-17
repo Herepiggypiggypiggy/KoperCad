@@ -1,0 +1,3 @@
+# Lesson scorecard baseline (kopercad-cli lesson baseline --update).
+# Columns: base shape teaching checks scripted finished dutch current claims
+build-order-3d early done partial done done done missing done partial n/a

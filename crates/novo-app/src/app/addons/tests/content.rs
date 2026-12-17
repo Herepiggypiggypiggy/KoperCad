@@ -531,7 +531,7 @@ fn mcc_kit_fixture() -> std::path::PathBuf {
 fn feeder(name: &str, count: u32, kw: f64, starter: &str) -> serde_json::Value {
     json!({
         "name": name, "count": count, "power_kw": kw, "starter": starter,
-        "control": "local", "length_m": 30.0, "heater": false, "spare": false
+        "control": "local", "length_m": 30.0, "heater": false, "spare": false, "section": ""
     })
 }
 
@@ -591,6 +591,72 @@ fn a_feeder_table_draws_the_lineup_and_says_what_it_estimated() {
             .iter()
             .any(|m| m.text.contains("estimate from the feeder list")),
         "the incomer size is said to be an estimate"
+    );
+}
+
+#[test]
+fn feeder_rows_with_section_names_draw_one_enclosure_each() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut fans = feeder("Fan", 2, 4.0, "dol");
+    fans["section"] = json!("Fans");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps, fans]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    for cab in ["+CAB2", "+CAB3"] {
+        assert!(
+            tags.iter().any(|t| t.contains(cab)),
+            "nothing in {cab}: {tags:?}"
+        );
+    }
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.contains("Section Pumps (+CAB2): 3 feeders")
+                && m.text.contains("(estimate)")),
+        "each section says its estimated load"
+    );
+}
+
+#[test]
+fn the_lineup_check_reads_what_the_configurator_kept() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    // Without a configured lineup there is nothing to read: said in words, no report.
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Lineup check (estimate"), "{report}");
+    assert!(report.contains("Section Pumps: 3 feeders"), "{report}");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .info()
+            .properties
+            .contains_key("mcc.check.report"),
+        "the report is kept in the project"
     );
 }
 

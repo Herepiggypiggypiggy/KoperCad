@@ -1,0 +1,5 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_sil_route_lesson_quotes_the_claim_limits_and_levels",
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_sil_route_lesson_start_claims_no_sil",
+]

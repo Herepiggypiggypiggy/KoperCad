@@ -14,6 +14,7 @@ title_nl = "Draadnummers en de draadlijst"
 summary = "Number every wire of a drawing in one command, keep a number you typed yourself, and read the numbers in the wire list and on the cable cores."
 summary_nl = "Geef elke draad van een tekening met een opdracht een nummer, houd een nummer dat je zelf typte vast en lees de nummers in de draadlijst en op de kabeladers."
 track = "terminals"
+paths = [{ id = "draftsperson", order = 70 }]
 order = 50
 level = "intermediate"
 minutes = 8

@@ -10,6 +10,7 @@ title_nl = "Bekijk een EMC-herstel"
 summary = "Open the EMC check, preview a repair on a copy, see it before and after on the plate, apply it as one undo step, and know which repairs are left to you by hand."
 summary_nl = "Open de EMC-controle, bekijk een reparatie op een kopie, zie hem voor en na op de plaat, pas hem toe als één undo-stap en weet welke reparaties aan jou zijn."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 250 }]
 order = 96
 level = "intermediate"
 minutes = 8

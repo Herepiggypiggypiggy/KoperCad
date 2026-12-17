@@ -87,15 +87,22 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
         }
         Lesson::Baseline { dir, update } => {
             let rows = scorecard::scorecard(&load(&dir)?, &claims(&dir)?);
-            let path = dir.join("baseline.txt");
             if update {
-                std::fs::write(&path, scorecard::baseline_text(&rows)).map_err(|e| {
-                    Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+                let n = scorecard::write_baseline(&dir, &rows).map_err(|e| {
+                    Failure::new(
+                        exit::WRITE,
+                        format!("cannot write the baselines in {}: {e}", dir.display()),
+                    )
                 })?;
-                writeln!(out, "wrote {}", path.display()).map_err(write_error)?;
+                writeln!(
+                    out,
+                    "wrote {n} lesson baseline.txt files in {}",
+                    dir.display()
+                )
+                .map_err(write_error)?;
                 return Ok(exit::OK);
             }
-            let old = std::fs::read_to_string(&path).unwrap_or_default();
+            let old = scorecard::read_baseline(&dir);
             let worse = scorecard::regressions(&old, &rows);
             for line in &worse {
                 writeln!(out, "worse: {line}").map_err(write_error)?;
@@ -406,25 +413,28 @@ fn quality(
     if let Some(id) = only {
         found.retain(|f| f.lesson == id);
     }
-    let path = dir.join("quality-baseline.txt");
     if update {
         let mut keys: Vec<String> = found.iter().map(novo_learn::quality::key).collect();
         keys.sort();
         keys.dedup();
-        let text = format!(
-            "# Findings of `kopercad-cli lesson quality` that older lessons may keep. Remove a line when the lesson is fixed; never add one for a new lesson.\n{}\n",
-            keys.join("\n")
-        );
-        std::fs::write(&path, text).map_err(|e| {
-            Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+        novo_learn::quality::write_baseline_dir(dir, &keys, only).map_err(|e| {
+            Failure::new(
+                exit::WRITE,
+                format!("cannot write in {}: {e}", dir.display()),
+            )
         })?;
-        writeln!(out, "wrote {}", path.display()).map_err(write_error)?;
+        writeln!(
+            out,
+            "wrote the quality-allow.txt files in {}",
+            dir.display()
+        )
+        .map_err(write_error)?;
         return Ok(exit::OK);
     }
     let allowed = if strict {
         Default::default()
     } else {
-        novo_learn::quality::parse_baseline(&std::fs::read_to_string(&path).unwrap_or_default())
+        novo_learn::quality::parse_baseline(&novo_learn::quality::read_baseline_dir(dir))
     };
     let mut bad = 0;
     for f in &found {

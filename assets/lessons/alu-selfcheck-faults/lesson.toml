@@ -12,6 +12,8 @@ title_nl = "Zelftoets Aluminium: twee storingen op de transportlijn"
 summary = "No hints: two faults are hidden in the live conveyor line. Find both, repair both and leave the design checks clean."
 summary_nl = "Zonder hints: twee storingen zitten verborgen in de live transportlijn. Vind ze allebei, herstel ze allebei en laat de ontwerpcontroles schoon."
 track = "machines"
+paths = [{ id = "alu-capstone", order = 20 }]
+programme = "aluminium"
 order = 992
 level = "advanced"
 minutes = 20
