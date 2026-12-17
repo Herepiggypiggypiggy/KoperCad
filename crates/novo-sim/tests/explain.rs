@@ -505,3 +505,71 @@ fn a_coil_with_both_pins_unwired_keeps_the_generic_line() {
     assert!(!lines.iter().any(|l| l.contains("other side of the supply")));
     assert!(lines.iter().any(|l| l.contains("It is dead")), "{lines:?}");
 }
+
+/// L1 -> coil -> N for `count` coils, nothing in between: every coil is pulled in.
+fn fed_coils(count: usize) -> Document {
+    let mut doc = Document::default();
+    doc.transact("Draw", |tx| {
+        let page = tx.add_page("1")?;
+        let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+        let n = tx.add_potential("N", PotentialKind::Neutral)?;
+        for i in 0..count {
+            let y = 20.0 * i as f64;
+            let device = tx.add_device(DeviceTag::product(&format!("K{}", i + 1)), "")?;
+            let feed_l = put(
+                tx,
+                page,
+                "t/feed",
+                y,
+                SymbolRole::PotentialFeed { potential: l1 },
+            );
+            let feed_n = put(
+                tx,
+                page,
+                "t/feed",
+                y + 10.0,
+                SymbolRole::PotentialFeed { potential: n },
+            );
+            let coil = put(
+                tx,
+                page,
+                "t/coil",
+                y + 5.0,
+                SymbolRole::Device { device, main: true },
+            );
+            tx.connect(Endpoint::pin(feed_l, 1), Endpoint::pin(coil, 0))?;
+            tx.connect(Endpoint::pin(coil, 1), Endpoint::pin(feed_n, 1))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    doc
+}
+
+fn story_of(doc: &Document) -> Option<String> {
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+    let states = novo_sim::device_states(project, &netlist, &settled);
+    novo_sim::explain::story(project, &settled, &states, &|s| format!("sym{}", s.0))
+}
+
+#[test]
+fn the_story_names_one_or_two_coils_and_counts_more() {
+    // Walk F10-3: seven "pulled in" names filled the Live card with ten lines.
+    let one = story_of(&fed_coils(1)).expect("a story");
+    assert!(one.ends_with("pulled in"), "{one}");
+    assert!(!one.contains("coils"), "{one}");
+    let two = story_of(&fed_coils(2)).expect("a story");
+    assert_eq!(two.matches("pulled in").count(), 2, "{two}");
+    assert_eq!(
+        story_of(&fed_coils(3)).as_deref(),
+        Some("3 coils pulled in")
+    );
+    assert_eq!(
+        story_of(&fed_coils(7)).as_deref(),
+        Some("7 coils pulled in")
+    );
+    assert_eq!(story_of(&fed_coils(0)), None);
+}
