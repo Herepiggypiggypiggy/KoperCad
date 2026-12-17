@@ -531,6 +531,12 @@ fn value_text(value: &Value) -> String {
 impl NovoApp {
     /// The inspector over the canvas, while the selection draws one device.
     pub(super) fn inspector(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        self.inspector_inner(ctx, canvas);
+        // The field rows noted where they drew (W-ANCH).
+        self.flush_field_anchors(ctx);
+    }
+
+    fn inspector_inner(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         // The rectangle panels keep clear of is only published below for a selected device: a
         // deselect (or a closed project) must not leave the old one behind, or an unmoved panel
         // such as the Live card keeps stepping aside from a symbol that is no longer selected.
@@ -1230,6 +1236,7 @@ fn inspector_header(
             .hint_text("Description")
             .desired_width(f32::INFINITY),
     );
+    super::field_anchors::note(ui.ctx(), "inspector.description", description.rect);
     if committed(ui, &description) && state.description != info.description {
         actions.push(InspectorAction::Describe(state.description.clone()));
     }
@@ -1921,13 +1928,16 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     shown.clone()
                 };
                 let r = labelled_edit(ui, label, unit, |ui| {
-                    ui.add(
+                    let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
                             .id(id)
                             .hint_text(input_hint(key, hint))
                             .desired_width(f32::INFINITY),
-                    )
-                    .on_hover_text(if *from_part {
+                    );
+                    if *key == "rated_current_a" {
+                        super::field_anchors::note(ui.ctx(), "inspector.rated_current", field.rect);
+                    }
+                    field.on_hover_text(if *from_part {
                         format!("{key}: from the part. Type to override on this device.")
                     } else {
                         (*key).to_owned()

@@ -93,6 +93,11 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dock.proposals",
     "palette.field",
     "issue.pill",
+    "inspector.description",
+    "inspector.rated_current",
+    "wire.length",
+    "wire.section",
+    "wire.load",
     "job.pill",
     "whats_new.pill",
     "help.button",
@@ -1560,6 +1565,15 @@ impl NovoApp {
             })
         {
             self.show_page(page);
+        }
+        // A lesson starts with the page list, not the Problems list left over from
+        // the Review layout or an earlier session (SO-44, SO-46, SO-51): a lesson
+        // that needs the Problems list opens it itself.
+        if self.slot == super::layout_presets::Slot::Review {
+            self.open_slot(super::layout_presets::Slot::Draw);
+        }
+        if self.outline_mode == super::OutlineMode::Issues {
+            self.outline_mode = super::OutlineMode::Pages;
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
         // The drawing kept for "Back to my work" belonged to the lesson before.

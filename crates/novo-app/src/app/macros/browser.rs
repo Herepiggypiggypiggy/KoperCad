@@ -463,6 +463,37 @@ impl NovoApp {
                     ui.text_edit_singleline(&mut b.query);
                 });
                 ui.weak(format!("Library: {}", lib.root().display()));
+                // Import, Export pack and what they just did sit above the list: with
+                // Learn and the Inspector stacked they were below the fold (F14-8).
+                ui.horizontal(|ui| {
+                    if ui.button("Import...").clicked() {
+                        import = true;
+                    }
+                    if ui
+                        .button("Export pack...")
+                        .on_hover_text(
+                            "All macros shown (narrow with Search) in one .kcmacropack file",
+                        )
+                        .clicked()
+                    {
+                        export_pack = true;
+                    }
+                    let trashed = lib.trashed();
+                    if !trashed.is_empty() {
+                        ui.menu_button(format!("Trash ({})", trashed.len()), |ui| {
+                            for t in trashed {
+                                let name = t.trim_start_matches(".trash/").to_string();
+                                if ui.button(format!("Restore {name}")).clicked() {
+                                    b.restore(&t);
+                                    ui.close();
+                                }
+                            }
+                        });
+                    }
+                });
+                if !b.status.is_empty() {
+                    ui.weak(&b.status);
+                }
                 ui.separator();
                 let entries = b.entries();
                 let problems = b.problem_rows();
@@ -631,33 +662,6 @@ impl NovoApp {
                         "Files that cannot be read show in red above the list.",
                     );
                 }
-                ui.separator();
-                ui.horizontal(|ui| {
-                    if ui.button("Import...").clicked() {
-                        import = true;
-                    }
-                    if ui
-                        .button("Export pack...")
-                        .on_hover_text(
-                            "All macros shown (narrow with Search) in one .kcmacropack file",
-                        )
-                        .clicked()
-                    {
-                        export_pack = true;
-                    }
-                    let trashed = lib.trashed();
-                    if !trashed.is_empty() {
-                        ui.menu_button(format!("Trash ({})", trashed.len()), |ui| {
-                            for t in trashed {
-                                let name = t.trim_start_matches(".trash/").to_string();
-                                if ui.button(format!("Restore {name}")).clicked() {
-                                    b.restore(&t);
-                                    ui.close();
-                                }
-                            }
-                        });
-                    }
-                });
                 if !missing.is_empty() {
                     ui.separator();
                     novo_theme::widgets::section_label(ui, "Not in your library");
@@ -686,9 +690,6 @@ impl NovoApp {
                             }
                         });
                     }
-                }
-                if !b.status.is_empty() {
-                    ui.weak(&b.status);
                 }
             });
         if let Some(window) = window {
