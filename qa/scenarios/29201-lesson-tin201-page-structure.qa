@@ -18,6 +18,12 @@ wait 12
 note step 2 outline
 expect "Find the Control circuit page in the list"
 shot 02-outline-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 wait 12
 shot 02-outline-after
 check_layout
