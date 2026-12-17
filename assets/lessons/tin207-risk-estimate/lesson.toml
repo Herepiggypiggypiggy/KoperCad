@@ -1,0 +1,116 @@
+# TIN-207 Machine safety I, lesson: the risk estimate. Base: the hoist-basic example (no hazards stored). The risk
+# window is Check > Risk assessment (command check.risk); it has no anchors, so the steps name its boxes in text.
+# Norm content (order of actions: limits, hazards, estimate, evaluate, reduce; three-step method: safe design, safeguard,
+# information; ISO 12100 gives no scale of its own) comes from the held reading handoff/norms/iso-12100-2010-reading.md.
+# The estimate table is KoperCAD's own and marked estimate in the program; the lesson says so and names no standard
+# for it. Numbers quoted are checked in claims_tin207_tests.rs.
+format = 1
+id = "tin207-risk-estimate"
+version = 1
+status = "early"
+title = "Estimate a hazard before and after the measures"
+title_nl = "Schat een gevaar voor en na de maatregelen"
+summary = "Open the risk assessment, describe the machine's limits, enter a hazard, read the estimate it gives, add a safe-design measure and see the risk fall to a level that needs no safety function."
+summary_nl = "Open de risicobeoordeling, beschrijf de grenzen van de machine, voer een gevaar in, lees de schatting die het geeft, voeg een maatregel van veilig ontwerp toe en zie het risico dalen tot een niveau dat geen veiligheidsfunctie vraagt."
+track = "machines"
+order = 410
+level = "intermediate"
+minutes = 12
+topics = ["safety", "risk assessment", "iso 12100", "hazard", "safe design"]
+needs = []
+next = []
+project = "@example:hoist-basic"
+
+[[step]]
+id = "why"
+title = "The order of the work"
+title_nl = "De volgorde van het werk"
+text = """
+Risk assessment has an order: state the limits of the machine, find the hazards, estimate the risk, decide whether it is acceptable, and only then choose measures. Then go round again, because a measure can bring a new hazard. A safety function is one possible measure, never the first thought.
+"""
+text_nl = """
+Risicobeoordeling heeft een volgorde: leg de grenzen van de machine vast, vind de gevaren, schat het risico, besluit of het aanvaardbaar is en kies dan pas maatregelen. Ga daarna opnieuw rond, want een maatregel kan een nieuw gevaar brengen. Een veiligheidsfunctie is een mogelijke maatregel, nooit de eerste gedachte.
+"""
+manual = "reading step: the order of the assessment; nothing to do yet"
+
+[[step]]
+id = "open"
+title = "Open the risk assessment"
+title_nl = "Open de risicobeoordeling"
+text = "The register lives in the project, so it travels with the drawing and prints as a PDF. Open it from the Check menu."
+text_nl = "Het register zit in het project, dus het reist mee met de tekening en wordt als PDF afgedrukt. Open het in het menu Check."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.risk}.",
+  "Or press {key:view.command_palette}, type risk assessment and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.risk}.",
+  "Of druk op {key:view.command_palette}, typ risk assessment en druk op Enter.",
+]
+point = { ui = "cmd.check.risk" }
+expect = { command = "check.risk" }
+solve = [ { command = "check.risk" } ]
+
+[[step]]
+id = "limits"
+title = "State the limits first"
+title_nl = "Leg eerst de grenzen vast"
+text = "Under Machine limits, three boxes ask for the use (intended use and foreseeable misuse), the space (where people stand and reach) and the time (service life, maintenance intervals). Write one line in each for the hoist, in your own words; a hazard can only be judged against limits that are stated."
+text_nl = "Onder Machine limits vragen drie vakken om het gebruik (beoogd gebruik en te voorzien verkeerd gebruik), de ruimte (waar mensen staan en reiken) en de tijd (levensduur, onderhoudsintervallen). Schrijf voor de lier in elk vak een regel in eigen woorden; een gevaar is alleen te beoordelen tegen vastgelegde grenzen."
+how = ["Click each of the three boxes under Machine limits and type a line."]
+how_nl = ["Klik op elk van de drie vakken onder Machine limits en typ een regel."]
+manual = "reading step: the text is the learner's own and no check can judge it"
+
+[[step]]
+id = "hazard"
+title = "Add a hazard"
+title_nl = "Voeg een gevaar toe"
+text = "Press Add hazard. Name it in the Hazard box, for example a person under a raised load. Choose the life phase and the kind of hazard, and say in the Task, Source and Harm boxes who does what, what makes the danger and what can happen to them."
+text_nl = "Druk op Add hazard. Geef het een naam in het vak Hazard, bijvoorbeeld een persoon onder een opgetilde last. Kies de levensfase en het soort gevaar en zeg in de vakken Task, Source en Harm wie wat doet, wat het gevaar veroorzaakt en wat hem kan overkomen."
+how = ["Click Add hazard, then fill the boxes from the top."]
+how_nl = ["Klik op Add hazard en vul de vakken van boven naar beneden in."]
+manual = "reading step: the hazard is the learner's own text; the register has no check a lesson can read"
+
+[[step]]
+id = "estimate"
+title = "Read the estimate before the measures"
+title_nl = "Lees de schatting voor de maatregelen"
+text = """
+Under Risk before the measures four answers describe the hazard: severity, exposure, occurrence and avoidance. A new hazard starts on the middle answers, and the window reads them as a class of 9 that asks for SIL 2 and PL c, with the risk shown as High. These numbers are an estimate by KoperCAD, not a result from ISO 12100.
+"""
+text_nl = """
+Onder Risk before the measures beschrijven vier antwoorden het gevaar: ernst, blootstelling, optreden en vermijdbaarheid. Een nieuw gevaar begint op de middelste antwoorden en het venster leest dat als klasse 9 die SIL 2 en PL c vraagt, met het risico als High. Deze getallen zijn een schatting van KoperCAD, geen resultaat uit ISO 12100.
+"""
+manual = "reading step: the default answers are read, nothing is changed"
+
+[[step]]
+id = "measure"
+title = "Add a measure, safe design first"
+title_nl = "Voeg een maatregel toe, eerst veilig ontwerp"
+text = "Press Add measure. The first measure is of the kind Safe design: it takes the hazard away, for example a fixed guard that keeps people out of the lifting zone. Safeguards and information come after it, because only design can remove a hazard."
+text_nl = "Druk op Add measure. De eerste maatregel is van het soort Safe design: hij neemt het gevaar weg, bijvoorbeeld een vast hek dat mensen uit de hefzone houdt. Beveiligingen en informatie komen daarna, want alleen ontwerp kan een gevaar wegnemen."
+how = ["Click Add measure and describe the measure in its box."]
+how_nl = ["Klik op Add measure en beschrijf de maatregel in het vak."]
+manual = "reading step: the measure text is the learner's own"
+
+[[step]]
+id = "after"
+title = "Estimate again with the measure in place"
+title_nl = "Schat opnieuw met de maatregel erbij"
+text = "Under Risk with the measures in place set Exposure to Less than yearly, Occurrence to Rare and Avoidance to Likely. The class falls to 4 and the risk reads Low: no safety function is asked for. An honest second estimate is what a reviewer will look at."
+text_nl = "Zet onder Risk with the measures in place Exposure op Less than yearly, Occurrence op Rare en Avoidance op Likely. De klasse daalt naar 4 en het risico leest Low: er wordt geen veiligheidsfunctie gevraagd. Een eerlijke tweede schatting is waar een beoordelaar naar kijkt."
+how = ["Open each of the three lists and pick the named answer."]
+how_nl = ["Open elk van de drie lijsten en kies het genoemde antwoord."]
+manual = "reading step: the answers are chosen in drop-down lists the lesson cannot read"
+
+[[step]]
+id = "done"
+title = "A register you can defend"
+title_nl = "Een register dat je kunt verdedigen"
+text = """
+You can now state a machine's limits, enter a hazard, estimate it before and after, and see when a safety function is no longer asked for. Export PDF prints the register for the technical file. When the risk stays High, the next step is a safety function: that is the next lesson in this course.
+"""
+text_nl = """
+Je kunt nu de grenzen van een machine vastleggen, een gevaar invoeren, het voor en na schatten en zien wanneer een veiligheidsfunctie niet meer gevraagd wordt. Export PDF drukt het register af voor het technisch dossier. Blijft het risico High, dan is de volgende stap een veiligheidsfunctie: dat is de volgende les in deze cursus.
+"""
+manual = "reading step: what the learner can do now"
