@@ -90,8 +90,10 @@ check_layout
 note step 11 inspect
 expect "Ask a device why it sits there"
 shot 11-inspect-card
-note NOT BY REAL INPUT: the step waits for a click on a device; Next goes on without it
-try click_text "Next"
+try click_text "K1"
+wait 8
+shot 11-inspect-picked
+try click_text "Skip step"
 wait 12
 note step 12 table
 expect "The same data as a table"
