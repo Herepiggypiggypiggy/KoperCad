@@ -1032,6 +1032,8 @@
     "switcher.view3d",
     "terminal.renumber_apply",
     "terminal.renumber_window",
+    "variants.name",
+    "variants.save",
     "view3d.heat",
     "whats_new.pill",
     "wire_it.next",

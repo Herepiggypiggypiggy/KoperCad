@@ -169,13 +169,13 @@ Cooling fan begint uit, dus de huidige keuze is de machine zonder ventilator. Ee
 """
 how = [
   "Click an empty spot on the sheet so that nothing is selected. The Inspector closes and the window has room again.",
-  "In the window, type **Without fan** in the box **Name of this choice**.",
-  "Press **Save current choice as a variant**. **Without fan** appears under **Variants** marked current.",
+  "In the window, type **Without fan** in {ui:variants.name}.",
+  "Press {ui:variants.save}. **Without fan** appears under **Variants** marked current.",
 ]
 how_nl = [
   "Klik op een lege plek op het blad zodat niets geselecteerd is. De Inspector sluit en het venster heeft weer ruimte.",
-  "Typ in het venster **Without fan** in het vak **Name of this choice**.",
-  "Druk op **Save current choice as a variant**. **Without fan** staat onder **Variants** als huidig.",
+  "Typ in het venster **Without fan** in {ui:variants.name}.",
+  "Druk op {ui:variants.save}. **Without fan** staat onder **Variants** als huidig.",
 ]
 manual = "A text box and a button inside the options window, which has no anchors yet (GAP)."
 
@@ -191,15 +191,15 @@ Zet de optie op naam aan en bewaar deze tweede keuze onder een eigen naam.
 """
 how = [
   "Press {key:view.command_palette}, type **option cooling fan on** and press Enter.",
-  "In the window type **With fan** in **Name of this choice** and press **Save current choice as a variant**.",
+  "In the window type **With fan** in {ui:variants.name} and press {ui:variants.save}.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **option cooling fan on** en druk op Enter.",
-  "Typ in het venster **With fan** in **Name of this choice** en druk op **Save current choice as a variant**.",
+  "Typ in het venster **With fan** in {ui:variants.name} en druk op {ui:variants.save}.",
 ]
-point = { ui = "palette.button" }
-expect = { command = "project.option" }
-solve = [ { command = "project.option", arg = "cooling fan on" } ]
+point = { ui = "variants.save" }
+expect = { all = [ { command = "project.option" }, { variant = "With fan" } ] }
+manual = "The Save button sits below the fold of the options window; the replay cannot scroll to it. The check reads the saved variant, so a learner who only runs the command does not tick the step."
 
 [[step]]
 id = "switch-variant"

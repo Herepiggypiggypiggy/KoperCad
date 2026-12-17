@@ -117,6 +117,7 @@ demo = [
   { say = "Click a line in the list to jump there.", say_nl = "Klik op een regel in de lijst om erheen te springen." },
 ]
 expect = { command = "nav.all_references" }
+pause = true
 solve = [ { select = "-K1" }, { command = "nav.all_references" } ]
 
 [[step]]
