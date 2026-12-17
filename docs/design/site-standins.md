@@ -41,5 +41,3 @@ E-stop stops pump and belt within a scan; same run, same hash.
 
 ## Not yet
 Done: `SiteSpec::to_site()` turns the mini-site into an S3 `Site` of stub snapshots (kit `core`). Not yet: 3D scene ids, the UI entry (Simulate > Factory builder, lane S7), backflow demand through fluid links (lane M3).
-(Simulate > Factory builder, lane S7), backflow demand through fluid links (lane M3), matcher checks of
-the core descriptors (lane S1, test added when the matcher lands).
