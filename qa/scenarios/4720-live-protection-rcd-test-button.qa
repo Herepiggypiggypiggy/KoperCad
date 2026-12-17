@@ -2,17 +2,18 @@
 @sizes 1366x768 1920x1080
 @area Live
 @env KOPERCAD_MENU_NAMES=1
-# Simulate > Protective devices in the live view opens the card over the live view. The card lists
+# The Protection… button on the Live potentials card (or Ctrl+K, Protective devices) opens the card over the live view. The card lists
 # the breaker, the overload relay and the 30 mA RCD of the plant. Holding "Test (hold)" on the RCD
 # leaks its rated residual current; it trips within its break time and the card says Tripped.
 open qa/fixtures/protection-plant.novo
 wait 20
 key shift+l
 wait 20
-click_text Simulate
-wait 5
-click_text "Protective devices in the live view"
+click_text "Protection…"
 wait 20
+# fold the Live potentials card so the whole device list fits at 1366x768
+click_text "Live potentials"
+wait 10
 expect "Rehearsal of how the drawn devices act"
 expect "-Q2"
 expect "-F2"

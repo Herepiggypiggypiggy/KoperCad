@@ -1054,6 +1054,7 @@ struct CardOut {
     open_all: bool,
     open_plc: bool,
     open_controller: bool,
+    open_protection: bool,
     open_motor: Option<SymbolId>,
     toggle_why: bool,
     toggle_flow: bool,
@@ -1872,6 +1873,7 @@ impl NovoApp {
         let mut leave = false;
         let mut open_plc = false;
         let mut open_controller = false;
+        let mut open_protection = false;
         let plc_running = self.wb.live.plc.is_running();
         let mut open_motor: Option<SymbolId> = None;
         let mut toggle_why = false;
@@ -2077,6 +2079,15 @@ impl NovoApp {
                 {
                     open_controller = true;
                 }
+                if ui
+                    .small_button("Protection…")
+                    .on_hover_text(
+                        "Overload relays, RCDs and breakers act in time on the drawn currents (also in the command field: protective devices)",
+                    )
+                    .clicked()
+                {
+                    open_protection = true;
+                }
                 if plc_running {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
@@ -2158,6 +2169,7 @@ impl NovoApp {
             open_all,
             open_plc,
             open_controller,
+            open_protection,
             open_motor,
             toggle_why,
             toggle_flow,
@@ -2192,6 +2204,7 @@ impl NovoApp {
             open_all,
             open_plc,
             open_controller,
+            open_protection,
             open_motor,
             toggle_why,
             toggle_flow,
@@ -2238,6 +2251,9 @@ impl NovoApp {
         }
         if open_controller {
             self.wb.live.ctl.open ^= true;
+        }
+        if open_protection {
+            self.wb.live.protect.open ^= true;
         }
         let cogs_running = self.wb.live.cogs.running();
         if leave

@@ -734,7 +734,6 @@
     "cmd.sim.live",
     "cmd.sim.motor_curves",
     "cmd.sim.plc_program",
-    "cmd.sim.protection",
     "cmd.sim.why",
     "cmd.sim.winches",
     "cmd.simulate.motor-start",

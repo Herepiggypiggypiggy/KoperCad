@@ -179,7 +179,6 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.live", at("Simulate")),
     ("sim.controller", at("Simulate")),
     ("sim.defects", at("Simulate")),
-    ("sim.protection", at("Simulate")),
     ("sim.why", at("Simulate")),
     ("sim.plc_program", at("Simulate")),
     ("sim.cogs", at("Simulate")),
@@ -228,6 +227,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
+    (
+        "sim.protection",
+        "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
     (
         "report.distribution",
         "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
@@ -565,7 +568,6 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             "sim.live",
             "sim.controller",
             "sim.defects",
-            "sim.protection",
             "sim.why",
             "simulate.motor-start",
             "sim.plc_program",
