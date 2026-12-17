@@ -1522,6 +1522,8 @@ impl NovoApp {
         // Opening a lesson replaces the open project (after the question
         // about unsaved changes); the notice below says where to find it.
         let left = self.left_behind();
+        // An example still building for something else is dropped: this lesson's project replaces it.
+        self.example_job = None;
         self.learn.opening = true;
         let opened = self.open_lesson_project(&entry);
         self.learn.opening = false;
@@ -1536,6 +1538,19 @@ impl NovoApp {
             return;
         }
         self.job_ok("learn.open");
+        // An example builds on a worker in the real app: the lesson starts when it lands.
+        if let Some(job) = self.example_job.as_mut() {
+            job.lesson = Some((id.to_owned(), left));
+            return;
+        }
+        self.finish_lesson_start(id, left);
+    }
+
+    /// The second half of starting a lesson, once its project is open.
+    pub(in crate::app) fn finish_lesson_start(&mut self, id: &str, left: Option<String>) {
+        let Some(entry) = self.learn.catalog.get(id).cloned() else {
+            return;
+        };
         if let Some(name) = &entry.lesson.page
             && let Some(page) = self.backend.document().and_then(|d| {
                 d.project()
@@ -1625,6 +1640,7 @@ impl NovoApp {
                     "emc" => self.open_emc_example(),
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
+                    "motor-starter" => self.open_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {

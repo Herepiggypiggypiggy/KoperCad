@@ -1,0 +1,255 @@
+format = 1
+id = "alu-315-variants"
+version = 1
+status = "early"
+title = "Name the choices: variants and the PDF of one machine"
+title_nl = "Geef de keuzes een naam: varianten en de pdf van één machine"
+summary = "Tie the cooling fan feeder to an option by selecting its devices, save Without fan and With fan as variants, switch between them and export the PDF of one variant."
+summary_nl = "Koppel de koelventilatorgroep aan een optie door zijn apparaten te selecteren, bewaar Without fan en With fan als varianten, schakel tussen beide en exporteer de pdf van één variant."
+track = "data"
+order = 20
+level = "advanced"
+minutes = 15
+topics = ["options", "variants", "tie devices", "PDF", "ALU-315"]
+needs = ["alu-315-options"]
+next = ["alu-315-spec-sheet"]
+project = "@example:motor-control-centre"
+page = "2"
+
+[[step]]
+id = "intro"
+title = "Sell the motor control centre with or without the fan"
+title_nl = "Verkoop de motorgroepenkast met of zonder ventilator"
+text = """
+The last lesson tied whole pages. A single feeder is spread over pages: the fan has its power part on page 2 and its buttons and lamp on page 4. Here you tie devices, and then give each choice a name.
+"""
+text_nl = """
+De vorige les koppelde hele pagina's. Eén groep is over pagina's verdeeld: de ventilator heeft zijn vermogensdeel op pagina 2 en zijn knoppen en lamp op pagina 4. Hier koppel je apparaten en geef je elke keuze daarna een naam.
+"""
+
+[[step]]
+id = "open-options"
+title = "Open Project options and variants"
+title_nl = "Open Projectopties en varianten"
+text = """
+The same window as before. It stays open beside the drawing while you work.
+"""
+text_nl = """
+Hetzelfde venster als eerder. Het blijft naast de tekening open terwijl je werkt.
+"""
+how = [
+  "Press {key:view.command_palette} and type **options**.",
+  "Pick {ui:cmd.project.options} and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **options**.",
+  "Kies {ui:cmd.project.options} en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.options" }
+solve = [ { command = "project.options" } ]
+
+[[step]]
+id = "add-option"
+title = "Add the option Cooling fan"
+title_nl = "Voeg de optie Cooling fan toe"
+text = """
+Yes or no again. Call it Cooling fan, so that the command line finds it by that name.
+"""
+text_nl = """
+Weer ja of nee. Noem hem Cooling fan, zodat de opdrachtregel hem onder die naam vindt.
+"""
+how = [
+  "Open **Add an option** in the window.",
+  "Type **Cooling fan** in the **Name** box, leave **Kind** on **Yes or no** and press **Add option**.",
+]
+how_nl = [
+  "Open **Add an option** in het venster.",
+  "Typ **Cooling fan** in het vak **Name**, laat **Kind** op **Yes or no** staan en druk op **Add option**.",
+]
+manual = "The Project options window has no anchors yet (GAP: lesson anchors for the options form); a later step fails honestly when the option is missing, because the tie is refused."
+
+[[step]]
+id = "select-power-part"
+title = "Select the fan's power part on page 2"
+title_nl = "Selecteer het vermogensdeel van de ventilator op pagina 2"
+text = """
+Select the motor protection **-Q2**, the contactor **-K2** and the fan motor **-M2**. A tie goes through every symbol of a device, on every page.
+"""
+text_nl = """
+Selecteer de motorbeveiliging **-Q2**, de contactor **-K2** en de ventilatormotor **-M2**. Een koppeling loopt via elk symbool van een apparaat, op elke pagina.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the contactor **-K2** on page 2, between its poles.",
+  "Hold **Shift** and click the fan motor **-M2** on its circle, then **-Q2**. Click the symbol, not the wire next to it, or Shift starts a wire. Three devices are selected.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de contactor **-K2** op pagina 2, tussen zijn polen.",
+  "Houd **Shift** ingedrukt en klik op de ventilatormotor **-M2** op zijn cirkel, daarna op **-Q2**. Klik op het symbool, niet op de draad ernaast, anders begint Shift een draad. Drie apparaten zijn geselecteerd.",
+]
+point = { at = { device = "-K2" } }
+expect = { selected_count = 3 }
+solve = [ { page = "2" }, { select = "-K2" }, { select = "-M2", add = true }, { select = "-Q2", add = true } ]
+
+[[step]]
+id = "tie-power"
+title = "Tie them to Cooling fan"
+title_nl = "Koppel ze aan Cooling fan"
+text = """
+The three devices now appear only while Cooling fan is on.
+"""
+text_nl = """
+De drie apparaten verschijnen nu alleen zolang Cooling fan aan staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type **tie cooling fan** and press Enter.",
+  "The message names the three devices.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **tie cooling fan** en druk op Enter.",
+  "De melding noemt de drie apparaten.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.tie" }
+solve = [ { command = "project.tie", arg = "cooling fan" } ]
+
+[[step]]
+id = "select-control-part"
+title = "Select the fan's buttons and lamp on page 4"
+title_nl = "Selecteer de knoppen en lamp van de ventilator op pagina 4"
+text = """
+The stop button **-S21**, the start button **-S22** and the lamp **-H2** belong to the fan too.
+"""
+text_nl = """
+De stopknop **-S21**, de startknop **-S22** en de lamp **-H2** horen ook bij de ventilator.
+"""
+how = [
+  "The sheet jumps to **Control: direct-on-line feeders**. If it has not, press {key:nav.next_page} until the page title reads that. Then press {key:view.fit}.",
+  "Click the button **-S21** on its handle, then hold **Shift** and click **-S22** on its handle and the lamp **-H2** on its circle. Click the symbol, not the wire through it, or Shift starts a wire.",
+]
+how_nl = [
+  "Het blad springt naar **Control: direct-on-line feeders**. Gebeurt dat niet, druk dan op {key:nav.next_page} tot de paginatitel dat zegt. Druk daarna op {key:view.fit}.",
+  "Klik op de knop **-S21** op zijn handgreep, houd dan **Shift** ingedrukt en klik op **-S22** op zijn handgreep en op de lamp **-H2** op zijn cirkel. Klik op het symbool, niet op de draad erdoorheen, anders begint Shift een draad.",
+]
+point = { at = { device = "-S21" } }
+expect = { selected_count = 3 }
+solve = [ { page = "4" }, { select = "-S21" }, { select = "-S22", add = true }, { select = "-H2", add = true } ]
+
+[[step]]
+id = "tie-control"
+title = "Tie these to Cooling fan too"
+title_nl = "Koppel ook deze aan Cooling fan"
+text = """
+Now the whole fan feeder follows the option, on both pages.
+"""
+text_nl = """
+Nu volgt de hele ventilatorgroep de optie, op beide pagina's.
+"""
+how = [
+  "Press {key:view.command_palette}, type **tie cooling fan** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **tie cooling fan** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.tie" }
+solve = [ { command = "project.tie", arg = "cooling fan" } ]
+
+[[step]]
+id = "save-without"
+title = "Save the choice Without fan"
+title_nl = "Bewaar de keuze Without fan"
+text = """
+Cooling fan starts off, so the current choice is the machine without the fan. A variant is a name for the whole set of choices.
+"""
+text_nl = """
+Cooling fan begint uit, dus de huidige keuze is de machine zonder ventilator. Een variant is een naam voor de hele set keuzes.
+"""
+how = [
+  "Click an empty spot on the sheet so that nothing is selected. The Inspector closes and the window has room again.",
+  "In the window, type **Without fan** in the box **Name of this choice**.",
+  "Press **Save current choice as a variant**. **Without fan** appears under **Variants** marked current.",
+]
+how_nl = [
+  "Klik op een lege plek op het blad zodat niets geselecteerd is. De Inspector sluit en het venster heeft weer ruimte.",
+  "Typ in het venster **Without fan** in het vak **Name of this choice**.",
+  "Druk op **Save current choice as a variant**. **Without fan** staat onder **Variants** als huidig.",
+]
+manual = "A text box and a button inside the options window, which has no anchors yet (GAP)."
+
+[[step]]
+id = "fan-on"
+title = "Switch the fan on and save With fan"
+title_nl = "Zet de ventilator aan en bewaar With fan"
+text = """
+Switch the option on by name, then save this second choice under its own name.
+"""
+text_nl = """
+Zet de optie op naam aan en bewaar deze tweede keuze onder een eigen naam.
+"""
+how = [
+  "Press {key:view.command_palette}, type **option cooling fan on** and press Enter.",
+  "In the window type **With fan** in **Name of this choice** and press **Save current choice as a variant**.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **option cooling fan on** en druk op Enter.",
+  "Typ in het venster **With fan** in **Name of this choice** en druk op **Save current choice as a variant**.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.option" }
+solve = [ { command = "project.option", arg = "cooling fan on" } ]
+
+[[step]]
+id = "switch-variant"
+title = "Switch to Without fan by its name"
+title_nl = "Schakel op naam naar Without fan"
+text = """
+A variant is applied in one command and one undo step. The message says what the switch takes away.
+"""
+text_nl = """
+Een variant pas je toe met één opdracht en één stap die je kunt terugdraaien. De melding zegt wat de overgang wegneemt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **variant without fan** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **variant without fan** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "project.variant" }
+solve = [ { command = "project.variant", arg = "without fan" } ]
+
+[[step]]
+id = "export-variant"
+title = "Export the PDF of With fan"
+title_nl = "Exporteer de pdf van With fan"
+text = """
+A variant PDF is made from the project with that choice applied. The working project is not changed, and the file name names the variant.
+"""
+text_nl = """
+Een variant-pdf wordt gemaakt van het project met die keuze toegepast. Het werkproject verandert niet en de bestandsnaam noemt de variant.
+"""
+how = [
+  "Press {key:view.command_palette}, type **export variant with fan** and press Enter.",
+  "The message gives the page count and the path of the PDF next to your projects.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **export variant with fan** en druk op Enter.",
+  "De melding geeft het aantal pagina's en het pad van de pdf naast je projecten.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.variant_pdf" }
+solve = [ { command = "export.variant_pdf", arg = "with fan" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can tie a feeder to an option by selecting its devices, name a set of choices as a variant, switch it in one step and hand over the PDF of one machine. Next: generate whole feeders from a spec sheet.
+"""
+text_nl = """
+Je kunt een groep aan een optie koppelen door zijn apparaten te selecteren, een set keuzes als variant benoemen, in één stap omschakelen en de pdf van één machine aanleveren. Hierna: genereer hele groepen uit een specificatieblad.
+"""

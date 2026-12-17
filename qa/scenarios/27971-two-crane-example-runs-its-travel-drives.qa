@@ -39,12 +39,14 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1190 620 -300
+click_text "Keyboard here"
 wait 10
-hold_text "Bridge Back" @0.42
-wait 100
+key_down left
+wait 40
+shot crane1-back-early
+wait 160
 expect "10.0 Hz"
 shot crane1-back-slow
 check_layout
-release
+key_up left
 wait 100

@@ -13,6 +13,8 @@ mod claims_alu308d_tests;
 #[cfg(test)]
 mod claims_alu_302_tests;
 mod claims_alu_310_311_tests;
+#[cfg(test)]
+mod claims_alu_315_tests;
 mod claims_alu_tests;
 mod claims_bench_tests;
 mod claims_kop406_tests;
@@ -24,6 +26,7 @@ mod claims_tests;
 mod claims_tin201_tests;
 mod claims_tin207_tests;
 mod claims_tin213_tests;
+mod example_lesson_tests;
 #[cfg(test)]
 mod placing_parts_walk_tests;
 pub(in crate::app) mod verify_cables_tests;

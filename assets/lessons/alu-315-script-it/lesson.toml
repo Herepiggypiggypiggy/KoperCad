@@ -1,0 +1,185 @@
+format = 1
+id = "alu-315-script-it"
+version = 1
+status = "early"
+title = "Script it: kopercad-cli and Python"
+title_nl = "Script het: kopercad-cli en Python"
+summary = "Save the project, then check it, query it and export its parts list from a terminal with kopercad-cli, and read what the Python module adds."
+summary_nl = "Bewaar het project en controleer het, bevraag het en exporteer de onderdelenlijst vanuit een terminal met kopercad-cli, en lees wat de Python-module toevoegt."
+track = "data"
+order = 60
+level = "advanced"
+minutes = 14
+topics = ["kopercad-cli", "Python", "script", "batch", "ALU-315"]
+needs = ["alu-315-report-designer"]
+next = ["alu-316-eplan"]
+project = "@example:motor-control-centre"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "What a script does that a window cannot"
+title_nl = "Wat een script doet dat een venster niet kan"
+text = """
+A script runs the same job on forty projects overnight and stops the build when a check fails. The command-line tool reads a project and never changes it. Python can also edit, through the same commands as the app, so undo works there too.
+"""
+text_nl = """
+Een script voert dezelfde taak uit op veertig projecten 's nachts en stopt de bouw als een controle faalt. De opdrachtregeltool leest een project en verandert het nooit. Python kan ook bewerken, via dezelfde opdrachten als de app, zodat ook daar terugdraaien werkt.
+"""
+
+[[step]]
+id = "save-as"
+title = "Save the project as a file"
+title_nl = "Bewaar het project als bestand"
+text = """
+A script needs a file on disk. The example lives in memory until you save it. Put it in your Documents folder under the name mcc.
+"""
+text_nl = """
+Een script heeft een bestand op schijf nodig. Het voorbeeld leeft in het geheugen tot je het bewaart. Zet het in je map Documenten onder de naam mcc.
+"""
+how = [
+  "Press {key:view.command_palette}, type **save as** and press Enter.",
+  "Type **mcc** as the file name, choose your Documents folder and press Save.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **save as** en druk op Enter.",
+  "Typ **mcc** als bestandsnaam, kies je map Documenten en druk op Opslaan.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.save_as" }
+manual = "Save as opens a native file dialog that no script can answer."
+
+[[step]]
+id = "open-terminal"
+title = "Open a terminal in the folder of the program"
+title_nl = "Open een terminal in de map van het programma"
+text = """
+The installer puts kopercad-cli.exe next to KoperCAD, in your own profile: no administrator is needed to run it. Ask it for its help first.
+"""
+text_nl = """
+Het installatieprogramma zet kopercad-cli.exe naast KoperCAD, in je eigen profiel: je hebt geen beheerder nodig om hem te draaien. Vraag eerst om zijn hulp.
+"""
+how = [
+  "Open PowerShell or Windows Terminal from the Start menu.",
+  "Go to the folder where KoperCAD is installed and run: **.\\kopercad-cli --help**",
+  "The list of verbs appears: check, query, export, import, compare, audit and more.",
+]
+how_nl = [
+  "Open PowerShell of Windows Terminal via het Startmenu.",
+  "Ga naar de map waar KoperCAD staat en draai: **.\\kopercad-cli --help**",
+  "De lijst met opdrachten verschijnt: check, query, export, import, compare, audit en meer.",
+]
+manual = "A terminal is outside the program; a lesson cannot check it."
+
+[[step]]
+id = "predict-exit"
+title = "Predict: the exit code of the design check"
+title_nl = "Voorspel: de afsluitcode van de ontwerpcontrole"
+text = """
+A script reads the exit code, not the text. You run the design checks on the saved example. What does the code say?
+"""
+text_nl = """
+Een script leest de afsluitcode, niet de tekst. Je draait de ontwerpcontroles op het bewaarde voorbeeld. Wat zegt de code?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["0: the example has no errors or warnings", "1: some problem is always found", "2: the command line was not understood"]
+options_nl = ["0: het voorbeeld heeft geen fouten of waarschuwingen", "1: er wordt altijd wel een probleem gevonden", "2: de opdrachtregel werd niet begrepen"]
+answer = 0
+why = "The check exits with 0 when there is nothing to report and with 1 when there are errors or warnings (infos such as a missing part do not count), so a build script can stop on 1. A bad command line gives 2."
+why_nl = "De controle sluit af met 0 als er niets te melden is en met 1 bij fouten of waarschuwingen (infos zoals een ontbrekend onderdeel tellen niet), zodat een bouwscript op 1 kan stoppen. Een foute opdrachtregel geeft 2."
+
+[[step]]
+id = "run-check"
+title = "Run the design checks from the terminal"
+title_nl = "Draai de ontwerpcontroles vanuit de terminal"
+text = """
+The same checks as the Check menu, without opening the program.
+"""
+text_nl = """
+Dezelfde controles als het menu Check, zonder het programma te openen.
+"""
+how = [
+  "Run: **.\\kopercad-cli check $HOME\\Documents\\mcc.kopercad**",
+  "Read the answer, then run **echo $LASTEXITCODE** to see the code.",
+]
+how_nl = [
+  "Draai: **.\\kopercad-cli check $HOME\\Documents\\mcc.kopercad**",
+  "Lees het antwoord en draai daarna **echo $LASTEXITCODE** om de code te zien.",
+]
+manual = "A terminal is outside the program."
+
+[[step]]
+id = "run-query"
+title = "Ask the project a question"
+title_nl = "Stel het project een vraag"
+text = """
+The question language of My reports works from the command line too. Add -o with a file name ending in .csv or .xlsx to get the answer as a file.
+"""
+text_nl = """
+De vraagtaal van Mijn rapporten werkt ook vanaf de opdrachtregel. Voeg -o toe met een bestandsnaam op .csv of .xlsx om het antwoord als bestand te krijgen.
+"""
+how = [
+  "Run: **.\\kopercad-cli query $HOME\\Documents\\mcc.kopercad \"SELECT location, count(*) AS devices FROM devices GROUP BY location\"**",
+  "The table shows one row per location.",
+]
+how_nl = [
+  "Draai: **.\\kopercad-cli query $HOME\\Documents\\mcc.kopercad \"SELECT location, count(*) AS devices FROM devices GROUP BY location\"**",
+  "De tabel toont een rij per locatie.",
+]
+manual = "A terminal is outside the program."
+
+[[step]]
+id = "export-bom"
+title = "Write the parts list as a file"
+title_nl = "Schrijf de onderdelenlijst als bestand"
+text = """
+Every output of the app has a verb: export bom, wires, cutlist, terminals, labels, pdf, plate, step and more. A script can write them all after each change.
+"""
+text_nl = """
+Elke uitvoer van de app heeft een opdracht: export bom, wires, cutlist, terminals, labels, pdf, plate, step en meer. Een script kan ze allemaal schrijven na elke wijziging.
+"""
+how = [
+  "Run: **.\\kopercad-cli export bom $HOME\\Documents\\mcc.kopercad -o $HOME\\Documents\\mcc-bom.xlsx**",
+  "Open mcc-bom.xlsx in Excel: every part with its quantity, and the devices that have no part.",
+]
+how_nl = [
+  "Draai: **.\\kopercad-cli export bom $HOME\\Documents\\mcc.kopercad -o $HOME\\Documents\\mcc-bom.xlsx**",
+  "Open mcc-bom.xlsx in Excel: elk onderdeel met zijn aantal, en de apparaten zonder onderdeel.",
+]
+manual = "A terminal is outside the program."
+
+[[step]]
+id = "python"
+title = "Read what the Python module adds"
+title_nl = "Lees wat de Python-module toevoegt"
+text = """
+The Python module is called kopercad. It opens a project file, edits it as one command and one undo step each, and saves. Today it is built from the source with maturin in a virtual environment, which needs no administrator rights. It is not part of the installer.
+"""
+text_nl = """
+De Python-module heet kopercad. Hij opent een projectbestand, bewerkt het met per bewerking één opdracht en één stap terugdraaien, en slaat op. Vandaag wordt hij uit de broncode gebouwd met maturin in een virtuele omgeving, wat geen beheerdersrechten vraagt. Hij zit niet in het installatieprogramma.
+"""
+how = [
+  "Read the example in the file **crates/novo-py/README.md** of the source: create a project, add a page, place a symbol, connect, save.",
+  "Note the rule that a file stays locked against the app while a script holds it open.",
+  "Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Lees het voorbeeld in het bestand **crates/novo-py/README.md** van de broncode: maak een project, voeg een pagina toe, plaats een symbool, verbind, bewaar.",
+  "Let op de regel dat een bestand voor de app vergrendeld blijft zolang een script het open houdt.",
+  "Druk dan op {ui:build_order.next}.",
+]
+manual = "A reading step: the Python module is built from source and is outside the program."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can check, query and export a project from a terminal without opening it, use the exit code in a script, and you know where Python goes further. Next course lesson group: exchange formats, starting with what comes in and out of KoperCAD as files.
+"""
+text_nl = """
+Je kunt een project controleren, bevragen en exporteren vanuit een terminal zonder het te openen, de afsluitcode in een script gebruiken en je weet waar Python verder gaat. De volgende lessengroep: uitwisselformaten, te beginnen met wat als bestand in en uit KoperCAD gaat.
+"""

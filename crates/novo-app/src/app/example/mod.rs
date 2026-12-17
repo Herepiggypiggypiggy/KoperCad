@@ -44,9 +44,19 @@ use eframe::egui;
 /// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
 /// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
 fn background_wanted() -> bool {
+    #[cfg(test)]
+    if FORCE_BACKGROUND.with(std::cell::Cell::get) {
+        return true;
+    }
     !cfg!(test)
         && (std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_none()
             || std::env::var_os("KOPERCAD_EXAMPLE_BACKGROUND").is_some())
+}
+
+#[cfg(test)]
+thread_local! {
+    /// A test that wants the real app's path (the worker) sets this on its own thread.
+    pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// An example being built on a worker thread.
@@ -55,6 +65,9 @@ pub(in crate::app) struct ExampleJob {
     name: String,
     welcome: &'static str,
     started: std::time::Instant,
+    /// The lesson whose project this is, and the notice about the project it replaced: the
+    /// lesson starts when the build lands (not before, or the landing would end it).
+    pub(in crate::app) lesson: Option<(String, Option<String>)>,
 }
 
 impl NovoApp {
@@ -371,6 +384,7 @@ impl NovoApp {
             name: name.to_owned(),
             welcome,
             started: std::time::Instant::now(),
+            lesson: None,
         });
     }
 
@@ -398,13 +412,19 @@ impl NovoApp {
                 }
                 self.project_path = None;
                 self.current_page = None;
+                // A lesson's own example replaces the project without ending the lesson.
+                self.learn_keep_through_open(job.lesson.is_some());
                 self.document_replaced();
+                self.learn_keep_through_open(false);
                 self.fix_current_page();
                 if let Some(doc) = self.backend.document_mut() {
                     doc.mark_saved();
                     doc.clear_history();
                 }
                 self.message(Level::Info, job.welcome);
+                if let Some((id, left)) = job.lesson {
+                    self.finish_lesson_start(&id, left);
+                }
             }
             Err(e) => self.message(Level::Error, format!("Could not draw the example: {e}")),
         }
