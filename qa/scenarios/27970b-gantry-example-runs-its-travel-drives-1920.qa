@@ -36,12 +36,12 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1750 900 -300
+click_text "Keyboard here"
 wait 10
-hold_text "Bridge Forward" @0.81
+key_down shift+right
 wait 300
 expect "50.0 Hz"
 shot long-travel-fast
 check_layout
-release
+key_up shift+right
 wait 100

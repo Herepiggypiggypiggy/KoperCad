@@ -1,0 +1,167 @@
+format = 1
+id = "alu-315-parametric-macro"
+version = 1
+status = "early"
+title = "A macro that adapts: typed values and repeats"
+title_nl = "Een macro die zich aanpast: getypte waarden en herhalingen"
+summary = "Place three motor starters in one step by typing dol 4kW x3, see the rated current the macro calculates, undo all three at once, then read the macro's parameters in the macro editor."
+summary_nl = "Plaats drie motorstarters in één stap door dol 4kW x3 te typen, zie de nominale stroom die de macro berekent, draai alle drie in één keer terug en lees daarna de parameters in de macro-editor."
+track = "data"
+order = 40
+level = "advanced"
+minutes = 14
+topics = ["parametric macro", "parameters", "repeat", "macro editor", "ALU-315"]
+needs = ["blocks-and-macros"]
+next = ["alu-315-report-designer"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A macro with parameters is a small program"
+title_nl = "Een macro met parameters is een klein programma"
+text = """
+A plain macro is a saved copy. The motor starter macro also has parameters: motor power, supply voltage and a rated current it calculates. You give the values in the Command field and ask for several copies at once.
+"""
+text_nl = """
+Een gewone macro is een bewaard exemplaar. De motorstartermacro heeft ook parameters: motorvermogen, voedingsspanning en een nominale stroom die hij uitrekent. Je geeft de waarden in de opdrachtregel en vraagt meerdere exemplaren tegelijk.
+"""
+
+[[step]]
+id = "predict-current"
+title = "Predict: the rated current of a 4 kW motor at 400 V"
+title_nl = "Voorspel: de nominale stroom van een motor van 4 kW bij 400 V"
+text = """
+The macro divides the power by the square root of 3, the voltage and 0.8, and prints the result on the motor and the overload relay. What does it print for 4 kW at 400 V?
+"""
+text_nl = """
+De macro deelt het vermogen door wortel 3, de spanning en 0,8 en drukt het resultaat af op de motor en de motorbeveiliging. Wat drukt hij af voor 4 kW bij 400 V?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["4.0 A, the power in amps", "About 7.2 A", "About 12.5 A"]
+options_nl = ["4,0 A, het vermogen als ampère", "Ongeveer 7,2 A", "Ongeveer 12,5 A"]
+answer = 1
+why = "4 kW divided by the square root of 3, 400 V and 0.8 is about 7.2 A. The 0.8 stands for motor efficiency times power factor, so the figure is a planning value: replace it with the nameplate value."
+why_nl = "4 kW gedeeld door wortel 3, 400 V en 0,8 is ongeveer 7,2 A. De 0,8 staat voor rendement maal arbeidsfactor, dus de waarde is een planningswaarde: vervang hem door de typeplaatwaarde."
+
+[[step]]
+id = "ask-three"
+title = "Ask for three starters of 4 kW"
+title_nl = "Vraag om drie starters van 4 kW"
+text = """
+The words find the macro, 4kW goes to the power, and x3 is the number of copies. The circuit hangs on the pointer as a ghost until you click.
+"""
+text_nl = """
+De woorden vinden de macro, 4kW gaat naar het vermogen en x3 is het aantal exemplaren. Het circuit hangt als schaduw aan de aanwijzer tot je klikt.
+"""
+how = [
+  "Press {key:view.command_palette} and type **dol 4kW x3**.",
+  "Pick the row **Motor starter DOL ×3, 4kw** and press Enter.",
+  "Click on the page where the first starter should land.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **dol 4kW x3**.",
+  "Kies de rij **Motor starter DOL ×3, 4kw** en druk op Enter.",
+  "Klik op de pagina waar de eerste starter moet komen.",
+]
+point = { ui = "palette.button" }
+expect = { count = { kind = "device", at_least = 20 } }
+manual = "A typed macro run is picked from the command list and placed by a click on the sheet; the replay has no solve op for a macro run."
+
+[[step]]
+id = "read-current"
+title = "Read the rated current on a motor"
+title_nl = "Lees de nominale stroom op een motor"
+text = """
+Select a motor. Its description reads Motor 4 kW with the rated current the macro calculated, and the overload relay is set to the same value.
+"""
+text_nl = """
+Selecteer een motor. Zijn omschrijving luidt Motor 4 kW met de nominale stroom die de macro uitrekende, en de motorbeveiliging staat op dezelfde waarde.
+"""
+how = [
+  "Click a motor symbol on the page.",
+  "Read its description in the Inspector, then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Klik op een motorsymbool op de pagina.",
+  "Lees zijn omschrijving in de Inspector en druk dan op {ui:build_order.next}.",
+]
+manual = "A looking step: the learner reads a value in the Inspector."
+
+[[step]]
+id = "undo-all"
+title = "Undo all three starters at once"
+title_nl = "Draai alle drie de starters in één keer terug"
+text = """
+A repeat is one undo step, so a wrong count costs one key press. Undo once and the page is empty again.
+"""
+text_nl = """
+Een herhaling is één stap terugdraaien, dus een verkeerd aantal kost één toetsdruk. Draai één keer terug en de pagina is weer leeg.
+"""
+how = [
+  "Click on empty paper so nothing is selected, then press {key:edit.undo} once.",
+]
+how_nl = [
+  "Klik op leeg papier zodat niets geselecteerd is en druk dan één keer op {key:edit.undo}.",
+]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "ask-480"
+title = "Place one 15 kW starter on 480 V"
+title_nl = "Plaats één starter van 15 kW op 480 V"
+text = """
+A typed value goes to the parameter with that unit: kW to the power, V to the voltage. A voltage that is not in the macro's list is refused with a message.
+"""
+text_nl = """
+Een getypte waarde gaat naar de parameter met die eenheid: kW naar het vermogen, V naar de spanning. Een spanning die niet in de lijst van de macro staat, wordt met een melding geweigerd.
+"""
+how = [
+  "Press {key:view.command_palette} and type **dol 15kW 480V**.",
+  "Pick the row **Motor starter DOL, 15kw, 480v**, press Enter and click on the page.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **dol 15kW 480V**.",
+  "Kies de rij **Motor starter DOL, 15kw, 480v**, druk op Enter en klik op de pagina.",
+]
+point = { ui = "palette.button" }
+expect = { field = { device = "-M1", name = "description", equals = "Motor 15 kW, 22.6 A" } }
+manual = "A typed macro run is picked from the command list and placed by a click on the sheet; the replay has no solve op for a macro run."
+
+[[step]]
+id = "open-editor"
+title = "Open the macro editor"
+title_nl = "Open de macro-editor"
+text = """
+The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro name them inside curly brackets, like power and voltage.
+"""
+text_nl = """
+De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro noemen ze tussen accolades, zoals power en voltage.
+"""
+how = [
+  "Press {key:view.command_palette} and type **edit macro**.",
+  "Pick {ui:cmd.macro.edit} and press Enter. The window **Edit macro parameters** opens.",
+  "Open the list **Macro** and pick **Motor starter DOL**.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **edit macro**.",
+  "Kies {ui:cmd.macro.edit} en druk op Enter. Het venster **Edit macro parameters** opent.",
+  "Open de lijst **Macro** en kies **Motor starter DOL**.",
+]
+point = { ui = "palette.button" }
+expect = { command = "macro.edit" }
+solve = [ { command = "macro.edit" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can place several parametric starters by typing values and a count, trust one undo to remove them all, and find the parameters in the macro editor. The Excel route does the same for sixty rows: that was the last lesson.
+"""
+text_nl = """
+Je kunt meerdere parametrische starters plaatsen door waarden en een aantal te typen, op één stap terugdraaien vertrouwen om ze allemaal weg te halen en de parameters in de macro-editor vinden. De Excel-route doet hetzelfde voor zestig rijen: dat was de vorige les.
+"""

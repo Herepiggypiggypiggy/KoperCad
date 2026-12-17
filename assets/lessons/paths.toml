@@ -213,6 +213,22 @@ summary_nl = "Van gevaar naar beschermende maatregel, en waarom een noodstop twe
 lessons = ["lea107-first-measure", "lea107-two-channels"]
 
 [[path]]
+id = "alu-315"
+title = "Variants and automation"
+title_nl = "Varianten en automatisering"
+summary = "One project, several machines: options and variants, a project built from a spec sheet, parametric macros, your own reports, and scripting from the command line."
+summary_nl = "Eén project, meerdere machines: opties en varianten, een project uit een specificatieblad, parametrische macro's, je eigen rapporten en scripten vanaf de opdrachtregel."
+lessons = ["alu-315-options", "alu-315-variants", "alu-315-spec-sheet", "alu-315-parametric-macro", "alu-315-report-designer", "alu-315-script-it"]
+
+[[path]]
+id = "alu-316"
+title = "Interchange"
+title_nl = "Uitwisseling"
+summary = "Moving a project between tools: EPLAN, DXF, AutomationML, price lists, STEP and GLB, add-ons and the assistant, each with a preview before anything changes."
+summary_nl = "Een project verplaatsen tussen programma's: EPLAN, DXF, AutomationML, prijslijsten, STEP en GLB, add-ons en de assistent, elk met een voorbeeld voordat er iets verandert."
+lessons = ["alu-316-eplan", "alu-316-dxf", "alu-316-aml", "alu-316-parts-table", "alu-316-step", "alu-316-addons", "alu-316-ask-claude"]
+
+[[path]]
 id = "tin-201"
 title = "Elegant design I"
 title_nl = "Elegant ontwerpen I"
