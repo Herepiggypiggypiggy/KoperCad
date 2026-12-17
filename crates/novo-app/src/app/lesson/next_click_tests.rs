@@ -65,3 +65,42 @@ fn an_ordinary_click_on_next_moves_exactly_one_step() {
     lv.click_screen(skip);
     assert_ne!(lv.step(), "breaker", "a fresh click must still work");
 }
+
+/// The same press, but the step moves on by itself while the button is held: the step ticks
+/// (its work is done) and, once the tick has shown, the card advances on its own, so the spot
+/// the pointer is on changes under it (lesson walk F28-3).
+#[test]
+fn a_press_on_next_while_the_card_advances_by_itself_stays_on_the_step_it_advanced_to() {
+    let mut lv = Lv::start("motor-starter");
+    lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+    lv.d.app.learn_move(crate::app::learn::Move::Next); // to the breaker step
+    lv.frames(2);
+    assert_eq!(lv.step(), "breaker");
+    let ops =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .map(|s| s.solve.clone())
+            .expect("a step");
+    lv.solve(&ops);
+    lv.frames(3);
+    assert_eq!(lv.step(), "breaker", "the tick waits to be shown");
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("breaker"));
+    let pos = spot(&mut lv);
+    lv.d.frame_with(vec![Event::PointerMoved(pos)]);
+    lv.d.frame_with(vec![button(pos, true)]);
+    // The tick has shown long enough: the card moves on by itself under the held button.
+    lv.d.app.learn.advance_after = std::time::Duration::ZERO;
+    lv.frames(3);
+    let landed = lv.step();
+    assert_ne!(landed, "breaker", "the card should have advanced by itself");
+    lv.d.frame_with(vec![button(pos, false)]);
+    lv.frames(3);
+    assert_eq!(
+        lv.step(),
+        landed,
+        "the release pressed the button of the step it advanced to"
+    );
+}
