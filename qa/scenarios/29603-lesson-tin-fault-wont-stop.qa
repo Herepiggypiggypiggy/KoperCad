@@ -62,15 +62,7 @@ check_layout
 note step 7 verify-stop
 expect "Prove it stops"
 shot 07-verify-stop-card
-try click_text "Go to page" has="Control circuit"
-wait 8
-try click_text "Close" row="Defects and walk-throughs"
-wait 6
-ensure_visible "Hold to press" "Live potentials"
-wait 6
-hold_text "Hold to press" row=-S0
-wait 10
-release
+hold_device -S0
 wait 12
 wait 12
 shot 07-verify-stop-after
@@ -78,15 +70,7 @@ check_layout
 note step 8 verify
 expect "Prove start works"
 shot 08-verify-card
-try click_text "Go to page" has="Control circuit"
-wait 8
-try click_text "Close" row="Defects and walk-throughs"
-wait 6
-ensure_visible "Hold to press" "Live potentials"
-wait 6
-hold_text "Hold to press" row=-S1
-wait 10
-release
+hold_device -S1
 wait 12
 wait 12
 shot 08-verify-after

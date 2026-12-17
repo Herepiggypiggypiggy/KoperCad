@@ -149,7 +149,7 @@ tin-doc-review-notes early done done done done done missing done partial n/a
 tin-doc-revisions early done done done done done done done partial n/a
 tin-fault-inject early done done partial done done missing done partial n/a
 tin-fault-lost-phase early done done done done done n/a done partial n/a
-tin-fault-potentials early done done done done done n/a done partial n/a
+tin-fault-potentials early done done partial done done n/a done partial n/a
 tin-fault-welded-pole early done done done done done n/a done partial n/a
 tin-fault-wont-start early done done done done done n/a done partial n/a
 tin-fault-wont-stop early done done done done done n/a done partial n/a

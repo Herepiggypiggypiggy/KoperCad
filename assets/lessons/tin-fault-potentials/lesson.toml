@@ -93,6 +93,15 @@ Click the coil **-K1** and read the answer: it names the wire or the device wher
 text_nl = """
 Klik op de spoel **-K1** en lees het antwoord: het noemt de draad of het apparaat waar de spanning stopt. Klik daarna op de apparaten ervoor. Druk op Next als je weet waar hij stopt.
 """
+how = [
+  "Click the coil -K1 and read the answer.",
+]
+how_nl = [
+  "Klik op de spoel -K1 en lees het antwoord.",
+]
+expect = { selected = "-K1" }
+pause = true
+solve = [ { select = "-K1" } ]
 
 [[step]]
 id = "where"
