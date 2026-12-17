@@ -26,8 +26,11 @@ Cloud sessions have a fixed disk allowance. Before the full workspace test run, 
 write fails with "no space left", run `scripts/free-disk.sh` (`--deep` removes `target/`). Use one
 shared `CARGO_TARGET_DIR` per session and test only the crates you changed while iterating.
 
-CI runs fmt, clippy (warnings are errors) and tests on Linux for every pull
-request, and on Windows for main and nightly.
+CI is tiered (`docs/testing/ci-tiers.md`): a pull request runs fmt, clippy (warnings are errors) and the tests
+of the crates it changes plus the crates that build on them (a lesson-only pull request runs the lesson tests);
+a push to main runs the whole workspace on Linux; the nightly run on main runs Windows, `novo-cfd`, the add-on
+jobs and performance, and a red night opens an issue. Add the label `full-ci` to a pull request to run all of it
+on that branch (use it for a change that reaches wide). `scripts/ci/scope.sh --files LIST` shows what a change runs.
 
 ## How parallel work is organised
 
@@ -119,7 +122,7 @@ Every two hours (schedule) and when started by hand (Actions > Experimental buil
 pull requests merged in PR order (conflicting or non-compiling PRs are skipped).
 A scheduled run builds only when main or an open PR head changed since the
 published build. It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
-Linux on every PR and main push; Windows only on main pushes and nightly. The
+Linux on every PR and main push; Windows only nightly and on `full-ci` (see the tiers above). The
 owner's desktop shortcut runs `scripts/run-latest.ps1`, which always starts
 the newest of these builds. Keep main and open PRs buildable on Windows.
 
