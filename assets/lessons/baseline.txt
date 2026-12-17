@@ -157,10 +157,10 @@ terminal-strips early missing done partial done done done done partial missing
 terminals-in-depth early missing partial done done done missing done partial n/a
 time-savers early missing done missing partial partial done done partial n/a
 tin201-clean-schematic ready done done partial done done missing done done n/a
-tin201-naming-and-tags ready done done partial partial done missing done done n/a
+tin201-naming-and-tags ready done partial partial partial done missing done done n/a
 tin201-page-structure ready done done done done done done done done n/a
 tin201-reuse-macros ready done done partial partial done done done done n/a
-tin201-review-your-own ready done done partial partial done missing done done n/a
+tin201-review-your-own ready done done missing partial done missing done done n/a
 tin207-check-yourself early done done done done done missing done partial n/a
 tin207-estop-circuit early done done partial done done missing done partial n/a
 tin207-risk-estimate early done done missing missing done missing done partial n/a
