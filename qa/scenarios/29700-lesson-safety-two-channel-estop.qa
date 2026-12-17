@@ -1,0 +1,77 @@
+@title Lesson walk by real input: A two-channel emergency stop with a safety relay (safety-two-channel-estop)
+@area Learn
+# Written from `kopercad-cli lesson qa safety-two-channel-estop` and edited by hand: the badge of -S0 sits between its pins 11 and 12, so `click_device -S0 11 12` clicks it. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "A two-channel emergency stop with a safety relay"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Why the stop has two channels"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 live
+expect "Switch the live view on"
+shot 02-live-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-after
+check_layout
+note step 3 reset
+expect "Reset the relay"
+shot 03-reset-card
+hold_device -S1
+wait 12
+wait 12
+shot 03-reset-after
+check_layout
+note step 4 stop
+expect "Press the emergency stop"
+shot 04-stop-card
+click_device -S0 11 12
+wait 12
+wait 12
+shot 04-stop-after
+check_layout
+note step 5 release
+expect "Release the emergency stop"
+shot 05-release-card
+click_device -S0 11 12
+wait 12
+wait 12
+shot 05-release-after
+check_layout
+note step 6 predict
+expect "Predict what happens now"
+shot 06-predict-card
+click_text "They stay off until I reset"
+wait 8
+wait 12
+shot 06-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 restart
+expect "Reset by hand"
+shot 07-restart-card
+hold_device -S1
+wait 12
+wait 12
+shot 07-restart-after
+check_layout
+note step 8 done
+expect "Two channels, one reset"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

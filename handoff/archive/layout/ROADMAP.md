@@ -6,7 +6,7 @@ and menu structure (co-designed with the workflow thread). The theme lives in
 crate `novo-theme`; App shell (WS-01) wires it into `novo-app`, and Canvas
 (WS-03) uses `CANVAS_DARK`.
 
-Requested by Tadjiro. His direction: elegant rather than playful; no
+Requested by the owner. His direction: elegant rather than playful; no
 N-shaped logo; not a copy of EPLAN; be critical; don't wait on him.
 
 ## Done

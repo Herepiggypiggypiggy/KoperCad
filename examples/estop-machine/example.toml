@@ -1,0 +1,107 @@
+schema = 1
+id = "estop-machine"
+name = "Machine with emergency stop (example)"
+description = """A small machine with a two-channel emergency stop: a 0.75 kW motor behind a motor protection breaker and two contactors in series, switched by a safety relay on 24 V DC. The emergency stop has two break contacts, one per relay channel; a reset button must be pressed after it is released; the break contacts of both contactors are in the feedback loop, so the relay will not start if either contactor sticks. One stored safety function describes the stop; its blocks are category 3 and it meets the PL d the risk graph asks for, so a lesson can take it apart. Drawn on a clean grid with straight wires only. Illustration only: values are planning values, not a verified safety design, and nothing here is validated for a safety function."""
+plant = "=ESM"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 1.5
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Machine with emergency stop"
+structure = "=ESM+CAB"
+
+[[strip]]
+tag = "=ESM+CAB-X1"
+blocks = 3
+
+# The stored safety function: S2, F1, P2 asks for PL d. Every block is category 3 with DCavg 90 %; the
+# B10d values are those of Annex C of ISO 13849-1 (emergency stop device 100 000, contactor at nominal
+# load 1 300 000), so the sensor has an MTTFd of 47 years and its PFHd is the Table K.1 value
+# 1.34e-7. The safety relay's value is a planning value. Illustrative, not a verified design.
+[[safety_function]]
+name = "Emergency stop (illustrative values)"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+days = 220.0
+hours = 16.0
+cycle_s = 600.0
+route = "pl"
+kind = "estop"
+stop_category = 0
+reset = "manual"
+restart_on_reset = false
+latching = true
+
+[[safety_function.blocks]]
+role = "sensor"
+name = "Emergency stop"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+[[safety_function.blocks.channel1]]
+name = "Emergency stop channel 1"
+device = "=ESM+CAB-S0"
+basis = "b10d"
+value = 100000.0
+[[safety_function.blocks.channel2]]
+name = "Emergency stop channel 2"
+device = "=ESM+CAB-S0"
+basis = "b10d"
+value = 100000.0
+
+[[safety_function.blocks]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+[[safety_function.blocks.channel1]]
+name = "Safety relay"
+device = "=ESM+CAB-K1"
+basis = "mttfd"
+value = 100.0
+
+[[safety_function.blocks]]
+role = "actuator"
+name = "Contactors"
+category = "3"
+dc_percent = 90.0
+ccf = 65
+[[safety_function.blocks.channel1]]
+name = "Contactor 1"
+device = "=ESM+CAB-K2"
+basis = "b10d"
+value = 1300000.0
+[[safety_function.blocks.channel2]]
+name = "Contactor 2"
+device = "=ESM+CAB-K3"
+basis = "b10d"
+value = 1300000.0

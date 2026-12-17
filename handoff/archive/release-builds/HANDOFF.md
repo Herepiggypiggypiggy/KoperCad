@@ -6,7 +6,7 @@ scripts/setup-new-pc.ps1, scripts/build-local.ps1, scripts/cross-build-windows.s
 
 ## v0.1.0-rc1 (2026-10-19 12:10 UTC)
 - Tag v0.1.0-rc1 is on main 0ada7e7e (full CI Linux + Windows green). Draft pre-release "KoperCAD 0.1.0-rc1"
-  holds installer, portable zip, SHA256SUMS, BUILD_INFO. Stays a DRAFT until Tadjiro says publish in his own words.
+  holds installer, portable zip, SHA256SUMS, BUILD_INFO. Stays a DRAFT until the owner says publish in his own words.
 - Cloud sessions get HTTP 403 on tag pushes. Use the manually started workflow "Tag a release"
   (`tag-release.yml`, inputs tag + sha, #1033): it tags a sha that is on main, then starts
   `package-windows.yml` on the tag (tags made with the workflow token do not trigger workflows).
@@ -21,8 +21,8 @@ scripts/setup-new-pc.ps1, scripts/build-local.ps1, scripts/cross-build-windows.s
 ## Earlier state (2026-10-15 19:50 UTC)
 - Repo is public and renamed `Herepiggypiggypiggy/kopercad` (old slug redirects). Product KoperCAD,
   maker KoperVonk. Free Actions minutes.
-- Standing order from the lead: do NOT dispatch an experimental build unless Tadjiro asks. Last
-  build: 5 (run 600, main df249b4, 2026-10-15 19:27Z), asked for by Tadjiro, delivered on the
+- Standing order from the lead: do NOT dispatch an experimental build unless the owner asks. Last
+  build: 5 (run 600, main df249b4, 2026-10-15 19:27Z), asked for by the owner, delivered on the
   `latest-build` branch (below). Release hold from the lead: no build with the STEP import button
   (#508) until #506 is merged; #511 makes the experimental build skip drafts and PRs labelled
   `no-experimental` (check whether it merged).
@@ -33,11 +33,11 @@ scripts/setup-new-pc.ps1, scripts/build-local.ps1, scripts/cross-build-windows.s
   autosaves too), the release asset `novoelectric-experimental-windows.zip`, the `novo-*` crates, the
   `novoelectric` Python module (WS-28's call).
 - Compatibility copy: the experimental zip and build-local also carry `novoelectric.exe`, because
-  Tadjiro's installed run-latest.ps1 starts that name. Remove it once he has re-run
+  the owner's installed run-latest.ps1 starts that name. Remove it once he has re-run
   install-desktop-shortcut.ps1 (new run-latest accepts either name).
 - Stray remote branch `claude/local-builds` stays (delete was denied; content is on main).
 
-## Tadjiro's PC
+## The owner's PC
 - Shortcuts "KoperCAD (latest)" and "KoperCAD (build here)" on the Desktop -> copies of
   run-latest.ps1 / build-local.ps1 in %LOCALAPPDATA%\NovoElectric\experimental. Those copies are only
   refreshed by running scripts\install-desktop-shortcut.ps1.
@@ -54,14 +54,14 @@ scripts/setup-new-pc.ps1, scripts/build-local.ps1, scripts/cross-build-windows.s
 - One designated branch per thread: wait for a PR to merge before reusing the branch.
 
 ## Next
-1. Wait for Tadjiro to ask for a build (via coordinator or lead); then dispatch experimental.yml once.
+1. Wait for the owner to ask for a build (via coordinator or lead); then dispatch experimental.yml once.
    A run dispatched seconds before a workflow PR merges uses the old workflow (happened with run 599).
 2. Hands-on checks on his PC (shortcut, build-local, installer upgrade).
 3. Drop the novoelectric.exe copy later; consider pinning a WinLibs release and hash.
 
-## latest-build branch (2026-10-15, Tadjiro's request)
+## latest-build branch (2026-10-15, the owner's request)
 
-Tadjiro runs builds from a laptop and wants a file that updates or vanishes with git. The
+The owner runs builds from a laptop and wants a file that updates or vanishes with git. The
 `publish` job in `experimental.yml` now also force-pushes an orphan branch `latest-build` (one
 commit: `kopercad.exe`, `BUILD_INFO.txt`, `run.cmd`, `README.md`; sources in `scripts/latest-build/`).
 Skipped with a log line if the exe is over 95 MB. Clone once, then run `run.cmd` (fetch, reset, start):

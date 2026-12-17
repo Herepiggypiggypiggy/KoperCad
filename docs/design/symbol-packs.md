@@ -134,7 +134,7 @@ once a symbol is final.
   unaffected because `builtin()` stays IEC. Anything that switches to
   `builtin_pack` must be reviewed by its owner.
 - **Looks wrong**: bar-contact art is easy to get subtly wrong. Each PR
-  includes a rendered gallery image and Tadjiro's hands-on check is still the
+  includes a rendered gallery image and the owner's hands-on check is still the
   last word on appearance.
 - **Alias overlap** across packs is deliberate; a combined library would
   report `DuplicateAlias`, so none is offered.

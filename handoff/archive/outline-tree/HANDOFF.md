@@ -1,6 +1,6 @@
 # Handoff: outline tree
 
-Branch claude/project-thread-siv4ut (repo kopercad). Ask from Tadjiro: left nav unusable (no right click on empty space, empty menus, grouping unclear, cabinets need a naming convention). Fix and redesign.
+Branch claude/project-thread-siv4ut (repo kopercad). Ask from the owner: left nav unusable (no right click on empty space, empty menus, grouping unclear, cabinets need a naming convention). Fix and redesign.
 
 State: see docs/design/outline-tree.md. Code: crates/novo-app/src/app/outline_tree.rs (pure), outline.rs (egui), outline_tests.rs. Old structure_headers/page_row removed from app.rs; PageForm kept only for "Several pages...".
 

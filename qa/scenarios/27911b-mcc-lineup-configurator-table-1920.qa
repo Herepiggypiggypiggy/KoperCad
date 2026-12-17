@@ -1,0 +1,33 @@
+@title (1920x1080) MCC kit configurator: the template opens a form with a feeder table, add row and paste rows
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# MCC kit T1/T4 (handoff/kits/mcc-kit-plan.md): the kit's wizard feeds generate.mcc_lineup with a table of feeders.
+# Fails on main, which has no MCC lineup configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text MCC lineup configurator
+wait 8
+expect "New from template: MCC lineup configurator"
+shot ctrl-k-row
+key Enter
+wait 10
+expect "Feeders"
+expect "From MCC and switchgear kit"
+expect "Add row"
+expect "Paste rows"
+shot form
+check_layout
+click_text "Add row"
+wait 4
+expect "Remove"
+shot row-added
+check_layout
+click_text "Paste rows"
+wait 4
+expect "Add pasted rows"
+shot paste-box
+check_layout

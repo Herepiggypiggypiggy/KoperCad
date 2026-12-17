@@ -135,6 +135,9 @@ fn main() {
             if std::env::var("REDBLACK").is_ok() {
                 s.set_pressure_smoother(novo_cfd::flow::Smoother::RedBlack);
             }
+            if std::env::var("PLANES").is_ok() {
+                s.set_pressure_smoother(novo_cfd::flow::Smoother::PlaneColour);
+            }
             let t0 = std::time::Instant::now();
             if mode == "march" {
                 let r = setup.run_steady(
@@ -207,8 +210,9 @@ fn main() {
                 if std::env::var("QUIET").is_err() {
                     let tmax = s.t.iter().cloned().fold(f64::MIN, f64::max);
                     println!(
-                        "it {} stage {} imbalance {:+.2}% drift {:.3} K flow {:.3} wobble {:.2}% Tmax {tmax:.2} {:.1}s",
+                        "it {} pit {} stage {} imbalance {:+.2}% drift {:.3} K flow {:.3} wobble {:.2}% Tmax {tmax:.2} {:.1}s",
                         r.iterations,
+                        run.last.map_or(0, |i| i.pressure_iterations),
                         r.stage,
                         100.0 * r.imbalance,
                         r.drift_k,
