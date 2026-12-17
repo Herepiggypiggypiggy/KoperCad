@@ -8,8 +8,13 @@ This page is the short version for someone adding a lesson.
 assets/lessons/
   tracks.toml        the tracks, in Learn-window order (framework owns)
   glossary.toml      words for {tip:term}; add a [term.<id>] table, never edit another thread's
+  paths/<id>.toml    a learning path: title and summary (its lessons name it, see below)
+  programmes/<id>.toml, programmes/<id>/<code>.toml   a programme and its courses
   <lesson-id>/
-    lesson.toml      the steps
+    lesson.toml      the steps, and `paths = [{ id, order }]`, `programme = ".."` (capstone, self-check)
+    claims.toml      tests that back the numbers and app strings the lesson quotes
+    baseline.txt     the scorecard ratchet row (written by `lesson baseline --update`)
+    quality-allow.txt  findings an older lesson may keep (never for a new lesson)
     project.json     the sample project the lesson opens (or project = "@example" / "@blank")
     finished.json    optional: the same drawing at the end ("Open finished version")
 ```
@@ -66,15 +71,16 @@ this folder, so a lesson you are editing replaces the built-in one of the same i
 
 A lesson that quotes a number with a unit ("600 mm", "34.5 W") or a "quoted app string" (a toast,
 a legend, a message) says something about the engines, and the engines can change. The scorecard
-column `claims` is `missing` until `claims.toml` lists a test that checks the quote:
+column `claims` is `missing` until the lesson's own `claims.toml` lists a test that checks the quote:
 
 ```toml
-[claims]
-my-lesson = ["crates/novo-app/src/app/lesson/claims_tests.rs::my_lesson_quotes_the_losses"]
+# assets/lessons/my-lesson/claims.toml
+tests = ["crates/novo-app/src/app/lesson/claims_my_lesson_tests.rs::my_lesson_quotes_the_losses"]
 ```
 
-Write the test next to the others in `crates/novo-app/src/app/lesson/claims*_tests.rs` (or any test that
-really asserts the quoted value), name it in `claims.toml` as `<path from the repo root>::<test>`, then
+Write the test in a new file `crates/novo-app/src/app/lesson/claims_<name>_tests.rs` (build.rs makes every
+`*_tests.rs` there a module; or use any test that really asserts the quoted value), name it in the lesson's
+`claims.toml` as `<path from the repo root>::<test>`, then
 run `kopercad-cli lesson baseline --update`. `cargo test -p novo-learn` fails when an entry names a
 lesson or test that does not exist. Bold names of buttons are not claims; the lint checks those anchors.
 

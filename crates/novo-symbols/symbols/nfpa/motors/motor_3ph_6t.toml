@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/motors/motor_3ph_6t"
 name = "Three-phase motor, 6 terminals"
-description = "Three-phase motor with both winding ends brought out (U1-W2), for star-delta starting."
+description = "Three-phase motor with both winding ends brought out (U1-W2), for star-delta starting. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "motors"
 function = "motor.ac3"

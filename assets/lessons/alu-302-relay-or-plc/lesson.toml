@@ -1,0 +1,129 @@
+# ALU-302 lesson 4: safety relay or safety PLC. A decision lesson: no drawing is
+# changed. Opens the Cogs window (sim.cogs) to read the built-in safety relay model.
+# GAP: no safety PLC part in the library, so the PLC side is explained, not drawn
+# (see alu-306-safety-plc). Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-302-relay-or-plc"
+version = 1
+status = "ready"
+title = "Safety relay or safety PLC"
+title_nl = "Veiligheidsrelais of veiligheids-PLC"
+summary = "Decide whether a machine's safety logic belongs in a fixed relay or a programmable safety controller, and read the built-in relay model in the Cogs window."
+summary_nl = "Bepaal of de veiligheidslogica van een machine in een vast relais of in een programmeerbare veiligheidsbesturing hoort en lees het ingebouwde relaismodel in het Cogs-venster."
+track = "machines"
+paths = [{ id = "alu-302", order = 30 }]
+order = 130
+level = "advanced"
+minutes = 10
+topics = ["safety", "safety relay", "safety plc", "cogs", "aluminium"]
+needs = ["alu-302-guard-door"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Two ways to hold the logic"
+title_nl = "Twee manieren om de logica vast te houden"
+text = """
+The part between the sensors and the contactors can be a safety relay or a safety controller. Both are made for safety functions. The difference is what you can change after the machine is built, and how many functions share one box.
+"""
+text_nl = """
+Het deel tussen de sensoren en de contactoren kan een veiligheidsrelais of een veiligheidsbesturing zijn. Beide zijn gemaakt voor veiligheidsfuncties. Het verschil is wat je kunt wijzigen nadat de machine gebouwd is en hoeveel functies één kast delen.
+"""
+
+[[step]]
+id = "predict-small"
+title = "Predict: one door, one e-stop"
+title_nl = "Voorspel: een deur, een noodstop"
+text = """
+A small machine has one e-stop and one guard door that both stop the same motor. Which is the sensible choice?
+"""
+text_nl = """
+Een kleine machine heeft een noodstop en een hekdeur die beide dezelfde motor stoppen. Wat is de verstandige keuze?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "A safety relay: the logic is fixed, cheap, and nobody can change it by accident.",
+  "A safety controller, because it is newer.",
+  "No safety device, a plain control relay is enough.",
+], options_nl = [
+  "Een veiligheidsrelais: de logica ligt vast, is goedkoop en niemand kan haar per ongeluk wijzigen.",
+  "Een veiligheidsbesturing, want die is nieuwer.",
+  "Geen veiligheidsapparaat, een gewoon hulprelais is genoeg.",
+], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+
+[[step]]
+id = "predict-large"
+title = "Predict: ten doors in four zones"
+title_nl = "Voorspel: tien deuren in vier zones"
+text = """
+A line has ten doors, three e-stops and four zones that may be switched off one by one while the rest runs. Which is the sensible choice now?
+"""
+text_nl = """
+Een lijn heeft tien deuren, drie noodstops en vier zones die een voor een uit mogen terwijl de rest draait. Wat is nu de verstandige keuze?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "Ten safety relays wired together.",
+  "A safety controller: one box, each zone a program block, a diagnosis per input.",
+  "One safety relay with all doors in series.",
+], options_nl = [
+  "Tien veiligheidsrelais aan elkaar gekoppeld.",
+  "Een veiligheidsbesturing: een kast, elke zone een programmablok, een diagnose per ingang.",
+  "Een veiligheidsrelais met alle deuren in serie.",
+], answer = 1, why = "Doors in series hide each other's faults. Ten relays work, but the wiring between them is large and a change means rewiring. A controller keeps each input on its own channel and a change is a program change, which must be validated again.", why_nl = "Deuren in serie verbergen elkaars storingen. Tien relais werken, maar de bedrading ertussen is groot en een wijziging betekent herbedraden. Een besturing houdt elke ingang op zijn eigen kanaal en een wijziging is een programmawijziging, die opnieuw gevalideerd moet worden." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "open-cogs"
+title = "Open the Cogs window"
+title_nl = "Open het Cogs-venster"
+text = """
+The built-in safety relay in KoperCAD is described as a short program: two input channels, a monitored start, and outputs that only close when all agree. Open the Cogs window, where such programs are kept.
+"""
+text_nl = """
+Het ingebouwde veiligheidsrelais in KoperCAD is beschreven als een kort programma: twee ingangskanalen, een bewaakte start en uitgangen die alleen sluiten als alles klopt. Open het Cogs-venster, waar zulke programma's staan.
+"""
+how = [
+  "Press {key:view.command_palette}, type cogs and choose {ui:cmd.sim.cogs}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ cogs en kies {ui:cmd.sim.cogs}.",
+]
+point = { ui = "cmd.sim.cogs" }
+expect = { command = "sim.cogs" }
+solve = [ { command = "sim.cogs" } ]
+
+[[step]]
+id = "difference"
+title = "Where the difference lies"
+title_nl = "Waar het verschil zit"
+text = """
+A safety relay's program is fixed in the factory and cannot be edited. A safety controller's program is yours, and so is the responsibility: every change needs a new check, a new test and a new record of who approved it.
+"""
+text_nl = """
+Het programma van een veiligheidsrelais ligt in de fabriek vast en kan niet bewerkt worden. Het programma van een veiligheidsbesturing is van jou, en de verantwoordelijkheid ook: elke wijziging vraagt een nieuwe controle, een nieuwe test en een nieuw bewijs wie haar goedkeurde.
+"""
+
+[[step]]
+id = "done"
+title = "A choice you can explain"
+title_nl = "Een keuze die je kunt uitleggen"
+text = """
+You can choose between a safety relay and a safety controller by counting inputs, zones and how often the logic will change, and say what the controller costs in validation. The next lessons cover the controller side: how its inputs are named, how its program is structured, and why it needs its own approved software tools.
+"""
+text_nl = """
+Je kunt kiezen tussen een veiligheidsrelais en een veiligheidsbesturing door ingangen, zones en de verwachte wijzigingsfrequentie te tellen en zeggen wat de besturing aan validatie kost. De volgende lessen behandelen de kant van de besturing: hoe de ingangen heten, hoe het programma is opgebouwd en waarom er eigen goedgekeurde software voor nodig is.
+"""

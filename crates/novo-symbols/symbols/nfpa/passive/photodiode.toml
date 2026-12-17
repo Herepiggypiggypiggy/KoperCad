@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/photodiode"
 name = "Photodiode"
-description = "Photodiode, conducting in reverse when lit."
+description = "Photodiode, conducting in reverse when lit. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "passive.diode.photo"

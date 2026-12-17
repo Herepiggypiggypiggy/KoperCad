@@ -23,6 +23,7 @@ title_nl = "Waar het warm wordt en hoe groot de kast moet zijn"
 summary = "Turn on the heat view, find the hot spot, move the transformer, and see what the heat means for the enclosure."
 summary_nl = "Zet de warmteweergave aan, vind de hotspot, verplaats de transformator en zie wat de warmte betekent voor de kast."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 130 }]
 order = 60
 level = "intermediate"
 minutes = 8

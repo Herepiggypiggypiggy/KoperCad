@@ -5,6 +5,7 @@ status = "early"
 title = "Edit two hundred devices in Excel"
 summary = "Export the project to a spreadsheet, change it there, preview the import and apply it as one undo step."
 track = "data"
+paths = [{ id = "project-lead", order = 60 }]
 order = 20
 level = "intermediate"
 minutes = 9

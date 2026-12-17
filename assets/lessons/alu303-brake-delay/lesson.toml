@@ -14,6 +14,7 @@ minutes = 8
 topics = ["brake", "stop", "delay", "drive", "safety"]
 needs = ["alu303-two-stops"]
 next = ["alu303-hanging-load"]
+paths = [{ id = "alu-303", order = 30 }]
 project = "@blank"
 
 [[step]]

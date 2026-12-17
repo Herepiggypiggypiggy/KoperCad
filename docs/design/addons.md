@@ -114,7 +114,7 @@ Every control sends an ordinary button id, the same op as a `button` (`{"panel",
 
 Limits, all checked at install with a plain message: 200 widgets in a panel (nested ones count), nesting of 2 (a row in a row, or a row in a tab, but not deeper), 200 characters of text, ids of 1 to 32 characters (`a-z`, `0-9`, hyphen), each id once, 128 KiB per file, unknown fields (a colour, a URL) refused.
 
-**Versions.** The kinds marked API 2 need `api_version = 2` in the manifest; a layout that uses one under `api_version = 1` is refused ("a rocker needs add-on API 2, but this add-on declares API 1"). This program speaks API 1 to 3. API 3 adds the content kinds `example`, `template`, `lesson-pack`, `cogs-library`, `parts`, `wizard`, `safety-function-set` and `simulation` (a scene and its simulation model, run by the program's engines) for `[[contribute]]` (each file has a required name suffix, see `manifest::CONTENT_KINDS`; the folder of the listed file comes along; design in [crane-kit.md](crane-kit.md)). A program that does not read a kind yet ignores it; the manifest check already refuses a kind under API below 3. A program that only speaks API 1 refuses an API 2 add-on whole ("built for add-on API 2; this KoperCAD speaks API ..., update KoperCAD"), and an unknown kind is refused at install, so an older program never shows half a panel.
+**Versions.** The kinds marked API 2 need `api_version = 2` in the manifest; a layout that uses one under `api_version = 1` is refused ("a rocker needs add-on API 2, but this add-on declares API 1"). This program speaks API 1 to 3. API 3 adds the content kinds `example`, `template`, `lesson-pack`, `cogs-library`, `parts`, `wizard`, `safety-function-set`, `simulation`, `machine-module`, `plc-library` and `site-template` (a scene and its simulation model, run by the program's engines) for `[[contribute]]` (each file has a required name suffix, see `manifest::CONTENT_KINDS`; the folder of the listed file comes along; design in [crane-kit.md](crane-kit.md)). A program that does not read a kind yet ignores it; the manifest check already refuses a kind under API below 3. A program that only speaks API 1 refuses an API 2 add-on whole ("built for add-on API 2; this KoperCAD speaks API ..., update KoperCAD"), and an unknown kind is refused at install, so an older program never shows half a panel.
 
 ### Lesson packs and safety function sets (API 3, read by the program)
 
@@ -188,7 +188,7 @@ Three of the content kinds of API 3 are read by `novo_addons::kit_content` and `
 | Kind | File | What the program does with it |
 | --- | --- | --- |
 | `template` | `*.template.toml` | A card under the add-on's name in File > Templates and examples (after the program's own), and a Ctrl K row "New from template: ...". It opens one of the add-on's wizards (`wizard = "<id>"`) or runs a generator at once (`generator` and `[template.params]`). |
-| `wizard` | `*.wizard.toml` | A form drawn with the program's UI kit. Field kinds: `number` (unit, min, max, step; a short whole range is drawn as segments), `choice`, `toggle`, `table` (repeating rows with typed columns). A field can be shown only when an earlier answer says so (`visible_if`). The button hands the answers to **one generator the program exposes**; the wizard has no code. |
+| `wizard` | `*.wizard.toml` | A form drawn with the program's UI kit. Field kinds: `number` (unit, min, max, step; a short whole range is drawn as segments), `choice`, `toggle`, `table` (repeating rows; column kinds `number`, `text`, `choice` with options, `toggle`; a column can have a default for new rows; the form has Add row, Remove and Paste rows, which reads spreadsheet or CSV text and checks every row like a typed one). A field can be shown only when an earlier answer says so (`visible_if`). The button hands the answers to **one generator the program exposes**; the wizard has no code. |
 | `parts` | `*.parts.toml` | Rows in the parts catalogue, between the starter parts and the user's own file (the user's edits win). **Every `data` value needs a source** (`maker_datasheet`, `typed` or `estimated`) and every row a `provenance`, so no number arrives without its origin. A removed or turned-off add-on leaves no row behind. |
 
 Generators of this program version (`novo_addons::kit_content::generators::GENERATORS`): `generate.crane_project` (`hoist_units` 1 to 4, `hoist_drive`, `travel_drive`: `two_speed` or `frequency`) and `generate.plant_project` (`plant`, `count` 1 to 8, `frequency`, `extra`). A wizard is checked when the add-on is read: every field fills a parameter of its generator, ranges lie inside what the generator accepts, every choice is one the generator knows, `visible_if` names an earlier field. Adding a parameter later is additive (it has a default); a generator the program lacks makes the wizard unavailable instead of half-working. The optional `engine` field of a wizard is reserved for a later sandboxed step; this program refuses a wizard that sets it.
@@ -239,3 +239,26 @@ An add-on keeps its data in the project with `Tx::set_addon_block(addon_id, bloc
 | ~~Project data blocks tagged with the add-on id, kept untouched when the add-on is missing~~ done: `ProjectInfo::addon_data`, see below | WS-02/WS-04 |
 | Rail slot and flyout, app-menu footer with count badge, add-on chip and "Turn on" row in Ctrl K, drawn icons | V3a, V2b, V5, V0 |
 | ~~Release signing key and signing in CI~~ tools, workflow, rotation and revocation done ([addons-signing.md](addons-signing.md)); **the real KoperVonk key still has to be generated by the owner**, then one line goes in `addons/keys/kopervonk.pub` | owner |
+
+## Companions, machine modules and the capability registry (API 3)
+
+Added for the Factory builder (plan `handoff/kits/factory-builder-plan.md`, section 6). Everything here is pure data and host code; no add-on calls another.
+
+**Dependencies.** An API 3 manifest may have `[dependencies]` with two lists of `{ id, version }` (version is a range as in `requires_app`, default any):
+
+```toml
+[dependencies]
+requires   = [{ id = "plc-kit", version = ">=0.2" }]
+recommends = [{ id = "crane-kit" }, { id = "conveyor-kit" }]
+```
+
+- `requires` is a hard rule. At every scan (`Store::scan`, then `deps::enforce`) an add-on whose required add-ons are not all installed, running and in range is left off with status *Incompatible* and a sentence such as "needs plc-kit >=0.2, which is not installed" or "needs Crane kit, which is switched off". A chain settles in a few rounds; a cycle of installed add-ons stays on. Nothing is installed or switched on automatically.
+- `recommends` never switches anything off. The add-on must work without them (the Factory builder runs with stand-in machines). They show in the details and in the catalogue.
+- Rules checked at install: API 3 or newer, valid ids, no self reference, no id twice, readable ranges, at most 16 per list.
+- `deps::check(manifest, entries)` gives the per-companion state (met, missing, not running, wrong version) for the details page.
+
+**Catalogue.** A row of `index.json` may carry `requires` and `recommends` (same shape; the older `requires_addons` ids still work and mean "any version"). `Catalogue::install_plan(selected, app, running)` returns the ordered list behind "Install selected": requirements first, each once, what already runs in range skipped, too-old ones as updates. A requirement the catalogue cannot meet for this program blocks the add-on that needs it, with the reason. `Catalogue::recommended_for(id, ...)` lists the companions to tick. The plan is a list of separate installs, each with its own prompt, hash and signature check; add-ons are never bundled.
+
+**New content kinds** (file name suffix required, API 3): `machine-module` (`*.module.toml`), `plc-library` (`*.plc-library.toml`) and `site-template` (`*.site-template.toml`). The host reads the raw files with `AddonSet::content(kind)`; what a machine descriptor means is decided by the crate that reads it (the site crate, schema `module_interface`).
+
+**Capability registry.** `Capabilities::load(&set)` lists what the running add-ons offer by name, from the identity header of each of the three kinds: `[module]`, `[library]` or `[template]` with `id` (lower-case letters, digits, `-`, `_`, `.`), optional `version` (default 1.0.0), `name` and `domain` (`crane`, `pump-station`, `conveyor`, `packaging`, `mcc`, `plc`, `building`, `generic`). Callers ask `has(kind, "crane.overhead")` or `has_version(kind, id, ">=0.2")` and never name an add-on. A switched-off, failed or removed add-on offers nothing, so "kit not installed" is simply "no answer". A bad header or a repeated id leaves that one file out and is named in `problems`; the add-on's other files stay.

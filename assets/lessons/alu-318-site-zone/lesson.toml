@@ -10,6 +10,7 @@ title_nl = "Explosiegevaarlijke gebieden: de zone van de installatie"
 summary = "Record the hazardous zone of the pump station in Electrical inputs and read what the program asks for next. The owner decides the zone; the drawing records it."
 summary_nl = "Leg de explosiezone van het pompstation vast in Electrical inputs en lees wat het programma daarna vraagt. De eigenaar bepaalt de zone; de tekening legt hem vast."
 track = "outputs"
+paths = [{ id = "alu-318", order = 10 }]
 order = 3180
 level = "advanced"
 minutes = 6
@@ -56,14 +57,22 @@ id = "set-zone"
 title = "Give the site its zone"
 title_nl = "Geef de installatie zijn zone"
 text = """
-Find the Plant part of the window. Set the drop-down "Hazardous zone on site" to 1, then press Next.
+Find the Plant part of the window. Set the drop-down "Hazardous zone on site" to 1.
 The list holds 0, 1 and 2 for gas and 20, 21 and 22 for dust. Give the highest zone found anywhere on the site.
 """
 text_nl = """
-Zoek het deel Plant van het venster. Zet de keuzelijst "Hazardous zone on site" op 1 en druk dan op Volgende.
+Zoek het deel Plant van het venster. Zet de keuzelijst "Hazardous zone on site" op 1.
 De lijst heeft 0, 1 en 2 voor gas en 20, 21 en 22 voor stof. Geef de hoogste zone die ergens op de installatie voorkomt.
 """
-manual = "A drop-down of the Electrical inputs window: it has no anchor and no check reads a project property yet (GAP A4, handoff/lessons-alu-318-321/SPEC.md)"
+how = [
+  "In the Plant section open the drop-down {ui:electrical.zone} and choose 1.",
+]
+how_nl = [
+  "Open in het onderdeel Plant de keuzelijst {ui:electrical.zone} en kies 1.",
+]
+point = { ui = ["electrical.zone"] }
+expect = { project_field = { name = "plant.zone", equals = "1" } }
+solve = [ { set_project_field = { name = "plant.zone", value = "1" } } ]
 
 [[step]]
 id = "read-note"

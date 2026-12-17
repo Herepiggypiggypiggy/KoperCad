@@ -13,6 +13,7 @@ level = "advanced"
 minutes = 8
 topics = ["stop", "drive", "sto", "ss1", "safety"]
 next = ["alu303-heavy-axis"]
+paths = [{ id = "alu-303", order = 10 }]
 project = "@blank"
 
 [[step]]

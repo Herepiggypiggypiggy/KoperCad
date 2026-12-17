@@ -14,6 +14,7 @@ minutes = 9
 topics = ["brake", "hoist", "load", "stop", "safety"]
 needs = ["alu303-brake-delay"]
 next = ["alu303-drive-stop-wiring"]
+paths = [{ id = "alu-303", order = 40 }]
 project = "@blank"
 
 [[step]]

@@ -12,6 +12,7 @@ title_nl = "De papieren achter een fabrieks- en een locatietest"
 summary = "Know which paper KoperCAD writes for the workshop test and which for the site test, open the assembly records, and see where each lands in the handover package."
 summary_nl = "Weet welk papier KoperCAD schrijft voor de werkplaatstest en welk voor de locatietest, open de assemblagerecords en zie waar elk in het opleverpakket landt."
 track = "cabinet"
+paths = [{ id = "alu-312", order = 60 }]
 order = 305
 level = "advanced"
 minutes = 24
