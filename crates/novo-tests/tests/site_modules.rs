@@ -55,7 +55,8 @@ fn every_kit_module_loads_validates_and_passes_the_self_test() {
     assert!(files.len() >= 4, "{files:?}");
     for f in files {
         let text = std::fs::read_to_string(&f).unwrap();
-        let d = ModuleDescriptor::from_toml(&text).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
+        let d =
+            ModuleDescriptor::from_toml(&text).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
         for i in d.validate() {
             // Only the missing stand-in is allowed: stand-ins arrive with the simulation lane.
             if i.path == "sim" {
