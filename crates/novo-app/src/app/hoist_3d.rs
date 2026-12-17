@@ -838,6 +838,14 @@ impl NovoApp {
             .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                // The controls scroll in what the picture leaves: the picture takes the free
+                // height, at least PICTURE_MIN_PX, so it stays usable at 1366x768.
+                let controls_h = (ui.available_height() - PICTURE_MIN_PX - 36.0).max(90.0);
+                egui::ScrollArea::vertical()
+                    .id_salt("hoist3d_controls")
+                    .max_height(controls_h)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     if names.len() > 1 {
                         egui::ComboBox::from_id_salt("hoist3d_follow")
@@ -969,8 +977,6 @@ impl NovoApp {
                 let (bridge_end, trolley_end) = g.travel_ends();
                 g.bridge_m = g.bridge_m.clamp(0.0, bridge_end);
                 g.trolley_m = g.trolley_m.clamp(0.0, trolley_end);
-                let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
-                let model_on = g.model.shown() && !unit;
                 ui.horizontal_wrapped(|ui| {
                     if let Some(j) = g.jib.as_mut() {
                         ui.label("Slew driven by");
@@ -1149,20 +1155,14 @@ impl NovoApp {
                     &axis_states,
                     swing,
                 );
-                let slots = STATUS_SLOTS;
-                let row_h = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
-                ui.allocate_ui(egui::vec2(ui.available_width(), row_h * slots as f32), |ui| {
-                    ui.set_min_height(row_h * slots as f32);
-                    ui.set_max_height(row_h * slots as f32);
-                    for (text, warn) in rows {
-                        let rich = if warn {
-                            egui::RichText::new(text).color(crate::theme::ui_palette().warning)
-                        } else {
-                            egui::RichText::new(text)
-                        };
-                        ui.add(egui::Label::new(rich).truncate());
-                    }
-                });
+                for (text, warn) in rows {
+                    let rich = if warn {
+                        egui::RichText::new(text).color(crate::theme::ui_palette().warning)
+                    } else {
+                        egui::RichText::new(text)
+                    };
+                    ui.add(egui::Label::new(rich).truncate());
+                }
                 if line.is_none() && !running {
                     ui.horizontal(|ui| {
                         ui.weak("No run");
@@ -1175,6 +1175,9 @@ impl NovoApp {
                         "No run: the hook stands at its start. Press Start in Hoist run.",
                     );
                 }
+                    });
+                let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
+                let model_on = g.model.shown() && !unit;
                 let state = CraneState {
                     user: g.model.motion().and_then(|m| m.unit.cloned()),
                     swing_rad: travel.swing_rad,
@@ -1245,7 +1248,7 @@ impl NovoApp {
                         });
                     g.view.frame_bounds(&b, now, reduced);
                 }
-                let height = (ui.available_height() - 36.0).max(200.0);
+                let height = (ui.available_height() - 36.0).max(PICTURE_MIN_PX);
                 ui.allocate_ui(egui::vec2(ui.available_width(), height), |ui| {
                     g.view.show(
                         ui,
@@ -1310,6 +1313,9 @@ impl NovoApp {
 /// Rows of the status block in Hoist in 3D: the most that can show at once (hook line, end note,
 /// limits not drawn, two axis states, swing; a jib has the slew state and no swing).
 const STATUS_SLOTS: usize = 6;
+
+/// The least height of the picture in Hoist in 3D, px: the controls above it scroll instead.
+const PICTURE_MIN_PX: f32 = 350.0;
 
 /// The lines that come and go with the run, in the order of what matters: the hook line, the end
 /// note, the limits not drawn, the axis states, the swing. Never more than `STATUS_SLOTS`.
