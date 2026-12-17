@@ -56,16 +56,6 @@ fn shipped_projects_have_no_eplan_style_problems() {
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
     ];
-    // A lesson's finished drawing starts from a shipped example; a problem that example's own golden
-    // checks file already records (the pump station's LVL float-switch branch, an info) is the
-    // example's, not the lesson's.
-    let recorded: Vec<String> = std::fs::read_dir(root.join("examples"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| std::fs::read_to_string(e.path().join("golden/checks.txt")).ok())
-        .flat_map(|t| t.lines().map(str::to_owned).collect::<Vec<_>>())
-        .collect();
     let mut loaded = 0;
     let mut bad = Vec::new();
     for file in files {
@@ -77,11 +67,7 @@ fn shipped_projects_have_no_eplan_style_problems() {
         };
         loaded += 1;
         for problem in check(&project) {
-            if watched.contains(&problem.kind)
-                && !recorded
-                    .iter()
-                    .any(|l| l.contains(problem.message.as_str()))
-            {
+            if watched.contains(&problem.kind) {
                 bad.push(format!("{}: {}", file.display(), problem.message));
             }
         }
