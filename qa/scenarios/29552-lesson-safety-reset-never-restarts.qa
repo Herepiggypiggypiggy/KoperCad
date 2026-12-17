@@ -26,6 +26,12 @@ check_layout
 note step 3 start
 expect "Start the motor"
 shot 03-start-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 hold_device -S1
 wait 12
 wait 12

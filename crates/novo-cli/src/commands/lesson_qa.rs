@@ -76,7 +76,18 @@ fn op_lines(
                 "view.schematic" | "view.3d" => st.cabinet = false,
                 _ => {}
             }
-            if let Some(key) = key_of(&c.command) {
+            let verb = novo_workflow::commands::get(&c.command)
+                .and_then(|i| i.verbs.first().copied())
+                .filter(|_| c.arg.is_some());
+            if let (Some(verb), Some(arg)) = (verb, &c.arg) {
+                // A command line verb takes its argument in the same line: `add card DI8 @RIO1`.
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 6",
+                    quote(&format!("{verb} {arg}"))
+                );
+                return Ok(());
+            } else if let Some(key) = key_of(&c.command) {
                 let _ = writeln!(out, "key {key}");
             } else {
                 // No key: through the command field, by the command's label.
@@ -183,8 +194,14 @@ fn op_lines(
             );
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
-        // The lesson's own `page` opens the page; the jump only matters to the replay.
-        SolveOp::Page(_) => {}
+        // A jump to a page by name: the command palette finds the page by its name.
+        SolveOp::Page(p) => {
+            let _ = writeln!(
+                out,
+                "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 10",
+                quote(&p.page)
+            );
+        }
         // A held press on the badge of a button (`hold_device` presses at the badge, waits, lets go).
         SolveOp::LivePole(l) if !l.live_pole.shift => {
             let _ = writeln!(out, "hold_device {}\nwait 12", l.live_pole.device);

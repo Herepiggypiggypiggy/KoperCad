@@ -28,6 +28,12 @@ wait 12
 note step 3 page
 expect "Open one cabinet's pages"
 shot 03-page-card
+key ctrl+k
+wait 4
+text "Conveyors 1"
+wait 6
+key Enter
+wait 10
 wait 12
 shot 03-page-after
 check_layout
