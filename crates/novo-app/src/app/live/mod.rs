@@ -1021,6 +1021,7 @@ struct Snap {
     states: novo_sim::DeviceStates,
     poles: PoleState,
     story: Option<String>,
+    defect_note: Option<String>,
     supply: bool,
     live_flags: Vec<novo_flags::Flag>,
     answer: Option<novo_sim::explain::Answer>,
@@ -1248,9 +1249,26 @@ impl NovoApp {
             .collect();
         let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
         let poles = solved.settled.poles.clone();
-        let story = novo_sim::explain::story(project, &solved.settled, &states, &|s| {
-            symbol_name(project, s)
-        });
+        // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
+        let story = novo_sim::explain::story_hiding(
+            project,
+            &solved.settled,
+            &states,
+            &|s| symbol_name(project, s),
+            live.defects.any_masked(),
+        );
+        // Normal use names the injected defect on the card; a hidden-fault lesson does not.
+        let defect_note = if live.defects.any_masked() {
+            None
+        } else {
+            live.defects.summary().map(|(n, label)| {
+                if n > 1 {
+                    format!("Defect: {label} (+{} more)", n - 1)
+                } else {
+                    format!("Defect: {label}")
+                }
+            })
+        };
         let supply = novo_sim::explain::has_supply(&solved.netlist);
         let mut live_drafts = Vec::new();
         if !supply {
@@ -1357,6 +1375,7 @@ impl NovoApp {
             states,
             poles,
             story,
+            defect_note,
             supply,
             live_flags,
             answer,
@@ -1979,6 +1998,14 @@ impl NovoApp {
                     if supply {
                         ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
                             .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
+                    }
+                    if let Some(note) = &snap.defect_note {
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(note).color(crate::theme::ui_palette().warning),
+                            )
+                            .wrap(),
+                        );
                     }
                     if story.is_none() && supply && !has_buttons {
                         // The buttons are on another page: say where.
