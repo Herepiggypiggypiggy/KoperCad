@@ -1,0 +1,103 @@
+@title Lesson walk by real input incl. the e-stop clicks: Why an emergency stop has two channels (lea107-two-channels)
+@area Learn
+# Hand-edited copy of the generated walk 28272: the two emergency-stop steps click the green circle of -S1 (a plain click toggles both channels) once at its place at 1366x768 and once at 1920x1080; the click at the other size lands on empty canvas. Regenerate 28272 with `lesson qa`, never this file.
+key ctrl+k
+wait 4
+text "Why an emergency stop has two channels"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "One button, two switches"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-estop
+expect "Select the emergency stop"
+shot 02-select-estop-card
+click_device -S1
+wait 6
+wait 12
+shot 02-select-estop-after
+check_layout
+note step 3 select-relay
+expect "Select the safety relay"
+shot 03-select-relay-card
+click_device -K1
+wait 6
+wait 12
+shot 03-select-relay-after
+check_layout
+note step 4 predict-cut
+expect "Predict: one channel is cut"
+shot 04-predict-cut-card
+click_text "No, it stays off"
+wait 8
+wait 12
+shot 04-predict-cut-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 predict-weld
+expect "Predict: one channel only"
+shot 05-predict-weld-card
+click_text "Nothing stops, and nobody knew the contact had stuck"
+wait 8
+wait 12
+shot 05-predict-weld-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 live
+expect "Switch the live view on"
+shot 06-live-card
+key shift+l
+wait 6
+wait 12
+shot 06-live-after
+check_layout
+note step 7 reset
+expect "Reset starts the relay"
+shot 07-reset-card
+hold_device -S2
+wait 12
+wait 12
+shot 07-reset-after
+check_layout
+note step 8 stop
+expect "Press the emergency stop"
+shot 08-stop-card
+click 494 234
+click 881 314
+wait 12
+shot 08-stop-after
+check_layout
+note step 9 no-restart
+expect "Release it: nothing restarts"
+shot 09-no-restart-card
+click 494 234
+click 881 314
+wait 12
+shot 09-no-restart-after
+check_layout
+note step 10 never-bridge
+expect "Never bridge a channel"
+shot 10-never-bridge-card
+wait 12
+shot 10-never-bridge-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 done
+expect "What you can say now"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
