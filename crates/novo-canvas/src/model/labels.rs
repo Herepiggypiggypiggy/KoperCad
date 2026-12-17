@@ -97,7 +97,7 @@ pub fn symbol_text(project: &Project, sym: &SymbolInstance) -> Option<String> {
 /// a power contactor, 8 mm apart): a pole this close to an earlier pole of
 /// the same device and kind shares that pole's tag. Millimetres, between
 /// symbol origins.
-const POLE_TAG_DX: f64 = 24.0;
+const POLE_TAG_DX: f64 = 16.0;
 
 const POLE_TAG_DY: f64 = 10.0;
 
