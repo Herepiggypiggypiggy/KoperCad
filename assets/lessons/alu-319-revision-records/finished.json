@@ -17,10 +17,10 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 350,
+  "next_id": 354,
   "parts": [
     {
-      "id": 288,
+      "id": 292,
       "manufacturer": "Generic",
       "order_number": "GEN-MS-3P-25A",
       "type_number": "Main switch 25 A",
@@ -40,7 +40,7 @@
       }
     },
     {
-      "id": 289,
+      "id": 293,
       "manufacturer": "Generic",
       "order_number": "MCB-2P-C6",
       "type_number": "MCB-2P-C6",
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": 290,
+      "id": 294,
       "manufacturer": "Phoenix Contact",
       "order_number": "2904601",
       "type_number": "QUINT4-PS/1AC/24DC/5",
@@ -77,7 +77,7 @@
       }
     },
     {
-      "id": 291,
+      "id": 295,
       "manufacturer": "Siemens",
       "order_number": "3RV2011-1JA10",
       "type_number": "3RV2011",
@@ -99,7 +99,7 @@
       }
     },
     {
-      "id": 292,
+      "id": 296,
       "manufacturer": "Siemens",
       "order_number": "3RT2016-1BB41",
       "type_number": "3RT2016",
@@ -123,7 +123,7 @@
       }
     },
     {
-      "id": 293,
+      "id": 297,
       "manufacturer": "Generic",
       "order_number": "GEN-VFD-2K2",
       "type_number": "VFD 2.2 kW",
@@ -147,7 +147,7 @@
       }
     },
     {
-      "id": 294,
+      "id": 298,
       "manufacturer": "Siemens",
       "order_number": "1LE1003-0EB42-2AA4",
       "type_number": "1LE1003",
@@ -160,7 +160,7 @@
       }
     },
     {
-      "id": 295,
+      "id": 299,
       "manufacturer": "Generic",
       "order_number": "PT-0-10BAR-420MA",
       "type_number": "PT-0-10BAR-420MA",
@@ -175,7 +175,7 @@
       }
     },
     {
-      "id": 296,
+      "id": 300,
       "manufacturer": "Generic",
       "order_number": "FLOAT-NC-10M",
       "type_number": "FLOAT-NC-10M",
@@ -190,7 +190,7 @@
       }
     },
     {
-      "id": 297,
+      "id": 301,
       "manufacturer": "Generic",
       "order_number": "SELECTOR-22MM-2POS",
       "type_number": "SELECTOR-22MM-2POS",
@@ -205,7 +205,7 @@
       }
     },
     {
-      "id": 298,
+      "id": 302,
       "manufacturer": "Siemens",
       "order_number": "3RH2122-1BB40",
       "type_number": "3RH2122",
@@ -224,7 +224,7 @@
       }
     },
     {
-      "id": 299,
+      "id": 303,
       "manufacturer": "Generic",
       "order_number": "GEN-LAMP-22-G",
       "type_number": "Pilot lamp 22 green",
@@ -245,7 +245,7 @@
       }
     },
     {
-      "id": 300,
+      "id": 304,
       "manufacturer": "Generic",
       "order_number": "ESTOP-22MM-2NC",
       "type_number": "ESTOP-22MM-2NC",
@@ -260,7 +260,7 @@
       }
     },
     {
-      "id": 301,
+      "id": 305,
       "manufacturer": "Generic",
       "order_number": "GEN-LAMP-22-R",
       "type_number": "Pilot lamp 22 red",
@@ -281,7 +281,7 @@
       }
     },
     {
-      "id": 302,
+      "id": 306,
       "manufacturer": "Phoenix Contact",
       "order_number": "3044076",
       "type_number": "UT 2,5",
@@ -301,7 +301,7 @@
       }
     },
     {
-      "id": 303,
+      "id": 307,
       "manufacturer": "Phoenix Contact",
       "order_number": "3044089",
       "type_number": "UT 2,5-PE",
@@ -321,7 +321,7 @@
       }
     },
     {
-      "id": 304,
+      "id": 308,
       "manufacturer": "Generic",
       "order_number": "CABLE-5G10",
       "type_number": "CABLE-5G10",
@@ -329,7 +329,7 @@
       "properties": {}
     },
     {
-      "id": 305,
+      "id": 309,
       "manufacturer": "Generic",
       "order_number": "CABLE-4G1.5-SCREENED",
       "type_number": "CABLE-4G1.5-SCREENED",
@@ -337,7 +337,7 @@
       "properties": {}
     },
     {
-      "id": 306,
+      "id": 310,
       "manufacturer": "Generic",
       "order_number": "CABLE-2X0.75",
       "type_number": "CABLE-2X0.75",
@@ -784,6 +784,10 @@
           [
             179,
             4
+          ],
+          [
+            181,
+            5
           ]
         ]
       },
@@ -809,14 +813,6 @@
         "structure": "=PMP+CAB",
         "columns": [
           [
-            188,
-            1
-          ],
-          [
-            190,
-            1
-          ],
-          [
             192,
             1
           ],
@@ -830,62 +826,62 @@
           ],
           [
             198,
-            2
+            1
           ],
           [
             200,
-            2
+            1
           ],
           [
             202,
             2
           ],
           [
-            205,
+            204,
             2
           ],
           [
-            207,
+            206,
             2
           ],
           [
             209,
-            3
+            2
           ],
           [
-            210,
-            3
+            211,
+            2
           ],
           [
-            212,
+            213,
             3
           ],
           [
             214,
-            4
+            3
           ],
           [
-            215,
-            4
+            216,
+            3
           ],
           [
             218,
             4
           ],
           [
-            220,
+            219,
             4
           ],
           [
             222,
-            6
+            4
           ],
           [
-            223,
-            6
+            224,
+            4
           ],
           [
-            225,
+            226,
             6
           ],
           [
@@ -898,50 +894,58 @@
           ],
           [
             231,
-            7
+            6
           ],
           [
             233,
-            7
+            6
           ],
           [
             235,
             7
           ],
           [
-            238,
+            237,
             7
           ],
           [
-            240,
+            239,
             7
           ],
           [
             242,
-            8
+            7
           ],
           [
-            243,
-            8
+            244,
+            7
           ],
           [
-            245,
+            246,
             8
           ],
           [
             247,
-            9
+            8
           ],
           [
-            248,
-            9
+            249,
+            8
           ],
           [
             251,
             9
           ],
           [
-            253,
+            252,
+            9
+          ],
+          [
+            255,
+            9
+          ],
+          [
+            257,
             9
           ]
         ]
@@ -968,40 +972,32 @@
         "structure": "=PMP+CAB",
         "columns": [
           [
-            255,
-            1
-          ],
-          [
-            257,
-            1
-          ],
-          [
             259,
             1
           ],
           [
             261,
-            3
+            1
           ],
           [
-            262,
-            3
+            263,
+            1
           ],
           [
             265,
             3
           ],
           [
-            267,
+            266,
             3
           ],
           [
             269,
-            4
+            3
           ],
           [
             271,
-            4
+            3
           ],
           [
             273,
@@ -1009,18 +1005,26 @@
           ],
           [
             275,
-            6
+            4
           ],
           [
-            276,
-            6
+            277,
+            4
           ],
           [
             279,
             6
           ],
           [
-            281,
+            280,
+            6
+          ],
+          [
+            283,
+            6
+          ],
+          [
+            285,
             6
           ]
         ]
@@ -1029,7 +1033,7 @@
       "properties": {}
     },
     {
-      "id": 342,
+      "id": 346,
       "name": "0",
       "title": "Table of contents",
       "kind": {
@@ -1045,7 +1049,7 @@
       "properties": {}
     },
     {
-      "id": 343,
+      "id": 347,
       "name": "10",
       "title": "Bill of materials",
       "kind": {
@@ -1061,7 +1065,7 @@
       "properties": {}
     },
     {
-      "id": 344,
+      "id": 348,
       "name": "20",
       "title": "Device list",
       "kind": {
@@ -1077,7 +1081,7 @@
       "properties": {}
     },
     {
-      "id": 345,
+      "id": 349,
       "name": "30",
       "title": "Wire list",
       "kind": {
@@ -1093,7 +1097,7 @@
       "properties": {}
     },
     {
-      "id": 346,
+      "id": 350,
       "name": "40",
       "title": "Terminal diagram",
       "kind": {
@@ -1109,7 +1113,7 @@
       "properties": {}
     },
     {
-      "id": 347,
+      "id": 351,
       "name": "50",
       "title": "Cable diagram",
       "kind": {
@@ -1138,9 +1142,9 @@
         "max_ambient_c": 110.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.5,
-        "terminal_part.feedthrough": 302,
-        "terminal_part.neutral": 302,
-        "terminal_part.protective_earth": 303,
+        "terminal_part.feedthrough": 306,
+        "terminal_part.neutral": 306,
+        "terminal_part.protective_earth": 307,
         "width_mm": 30.4
       }
     },
@@ -1156,9 +1160,9 @@
         "max_ambient_c": 110.0,
         "power_loss_source": "estimated",
         "power_loss_w": 3.0,
-        "terminal_part.feedthrough": 302,
-        "terminal_part.neutral": 302,
-        "terminal_part.protective_earth": 303,
+        "terminal_part.feedthrough": 306,
+        "terminal_part.neutral": 306,
+        "terminal_part.protective_earth": 307,
         "width_mm": 56.4
       }
     },
@@ -1174,9 +1178,9 @@
         "max_ambient_c": 110.0,
         "power_loss_source": "estimated",
         "power_loss_w": 1.2,
-        "terminal_part.feedthrough": 302,
-        "terminal_part.neutral": 302,
-        "terminal_part.protective_earth": 303,
+        "terminal_part.feedthrough": 306,
+        "terminal_part.neutral": 306,
+        "terminal_part.protective_earth": 307,
         "width_mm": 25.200000000000003
       }
     },
@@ -1186,7 +1190,7 @@
       "description": "Main switch",
       "kind": "general",
       "parts": [
-        288
+        292
       ],
       "properties": {}
     },
@@ -1196,7 +1200,7 @@
       "description": "Control supply breaker",
       "kind": "general",
       "parts": [
-        289
+        293
       ],
       "properties": {}
     },
@@ -1206,7 +1210,7 @@
       "description": "24 V DC power supply",
       "kind": "general",
       "parts": [
-        290
+        294
       ],
       "properties": {
         "output_voltage_v": 24.0
@@ -1218,7 +1222,7 @@
       "description": "Pump 1 drive protection",
       "kind": "general",
       "parts": [
-        291
+        295
       ],
       "properties": {}
     },
@@ -1228,7 +1232,7 @@
       "description": "Pump 1 line contactor",
       "kind": "general",
       "parts": [
-        292
+        296
       ],
       "properties": {}
     },
@@ -1238,7 +1242,7 @@
       "description": "Pump 1 frequency drive 2.2 kW",
       "kind": "general",
       "parts": [
-        293
+        297
       ],
       "properties": {}
     },
@@ -1248,7 +1252,7 @@
       "description": "Pump 1 2.2 kW",
       "kind": "general",
       "parts": [
-        294
+        298
       ],
       "properties": {
         "power_kw": 2.2
@@ -1260,7 +1264,7 @@
       "description": "Pump 2 drive protection",
       "kind": "general",
       "parts": [
-        291
+        295
       ],
       "properties": {}
     },
@@ -1270,7 +1274,7 @@
       "description": "Pump 2 line contactor",
       "kind": "general",
       "parts": [
-        292
+        296
       ],
       "properties": {}
     },
@@ -1280,7 +1284,7 @@
       "description": "Pump 2 frequency drive 2.2 kW",
       "kind": "general",
       "parts": [
-        293
+        297
       ],
       "properties": {}
     },
@@ -1290,7 +1294,7 @@
       "description": "Pump 2 2.2 kW",
       "kind": "general",
       "parts": [
-        294
+        298
       ],
       "properties": {
         "power_kw": 2.2
@@ -1302,7 +1306,7 @@
       "description": "Discharge pressure transmitter",
       "kind": "general",
       "parts": [
-        295
+        299
       ],
       "properties": {}
     },
@@ -1312,123 +1316,123 @@
       "description": "Dry-run protection float switch",
       "kind": "general",
       "parts": [
-        296
+        300
       ],
       "properties": {}
     },
     {
-      "id": 189,
+      "id": 193,
       "tag": "=PMP+CAB-S0",
       "description": "Emergency stop",
       "kind": "general",
       "parts": [
-        300
+        304
       ],
       "properties": {
         "mounting_site": "plate"
       }
     },
     {
-      "id": 199,
+      "id": 203,
       "tag": "=PMP+CAB-S11",
       "description": "Pump 1 on",
       "kind": "general",
       "parts": [
-        297
+        301
       ],
       "properties": {
         "mounting_site": "plate"
       }
     },
     {
-      "id": 204,
+      "id": 208,
       "tag": "=PMP+CAB-K11",
       "description": "Pump 1 run relay",
       "kind": "general",
       "parts": [
-        298
+        302
       ],
       "properties": {}
     },
     {
-      "id": 217,
+      "id": 221,
       "tag": "=PMP+CAB-H1",
       "description": "Pump 1 running",
       "kind": "general",
       "parts": [
-        299
+        303
       ],
       "properties": {}
     },
     {
-      "id": 232,
+      "id": 236,
       "tag": "=PMP+CAB-S21",
       "description": "Pump 2 on",
       "kind": "general",
       "parts": [
-        297
+        301
       ],
       "properties": {
         "mounting_site": "plate"
       }
     },
     {
-      "id": 237,
+      "id": 241,
       "tag": "=PMP+CAB-K21",
       "description": "Pump 2 run relay",
       "kind": "general",
       "parts": [
-        298
+        302
       ],
       "properties": {}
     },
     {
-      "id": 250,
+      "id": 254,
       "tag": "=PMP+CAB-H2",
       "description": "Pump 2 running",
       "kind": "general",
       "parts": [
-        299
+        303
       ],
       "properties": {}
     },
     {
-      "id": 256,
+      "id": 260,
       "tag": "=PMP+CAB-K12",
       "description": "Drive 1 fault relay",
       "kind": "general",
       "parts": [
-        298
+        302
       ],
       "properties": {}
     },
     {
-      "id": 264,
+      "id": 268,
       "tag": "=PMP+CAB-H11",
       "description": "Pump 1 drive fault",
       "kind": "general",
       "parts": [
-        301
+        305
       ],
       "properties": {}
     },
     {
-      "id": 270,
+      "id": 274,
       "tag": "=PMP+CAB-K22",
       "description": "Drive 2 fault relay",
       "kind": "general",
       "parts": [
-        298
+        302
       ],
       "properties": {}
     },
     {
-      "id": 278,
+      "id": 282,
       "tag": "=PMP+CAB-H21",
       "description": "Pump 2 drive fault",
       "kind": "general",
       "parts": [
-        301
+        305
       ],
       "properties": {}
     }
@@ -4252,7 +4256,36 @@
       "properties": {}
     },
     {
-      "id": 188,
+      "id": 181,
+      "page": 16,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 180.0,
+          "y": 166.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "LVL2"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 192,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4281,7 +4314,7 @@
       "properties": {}
     },
     {
-      "id": 190,
+      "id": 194,
       "page": 17,
       "symbol": "iec/operators/emergency_stop",
       "placement": {
@@ -4294,7 +4327,7 @@
       },
       "role": {
         "type": "device",
-        "device": 189,
+        "device": 193,
         "main": true
       },
       "pins": [
@@ -4325,7 +4358,7 @@
       "properties": {}
     },
     {
-      "id": 192,
+      "id": 196,
       "page": 17,
       "symbol": "iec/contacts/nc",
       "placement": {
@@ -4369,7 +4402,7 @@
       "properties": {}
     },
     {
-      "id": 194,
+      "id": 198,
       "page": 17,
       "symbol": "iec/coils/contactor",
       "placement": {
@@ -4407,7 +4440,7 @@
       "properties": {}
     },
     {
-      "id": 196,
+      "id": 200,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4436,7 +4469,7 @@
       "properties": {}
     },
     {
-      "id": 198,
+      "id": 202,
       "page": 17,
       "symbol": "iec/connectivity/interruption_point",
       "placement": {
@@ -4465,7 +4498,7 @@
       "properties": {}
     },
     {
-      "id": 200,
+      "id": 204,
       "page": 17,
       "symbol": "iec/operators/selector_no",
       "placement": {
@@ -4478,7 +4511,7 @@
       },
       "role": {
         "type": "device",
-        "device": 199,
+        "device": 203,
         "main": true
       },
       "pins": [
@@ -4509,7 +4542,7 @@
       "properties": {}
     },
     {
-      "id": 202,
+      "id": 206,
       "page": 17,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -4553,7 +4586,7 @@
       "properties": {}
     },
     {
-      "id": 205,
+      "id": 209,
       "page": 17,
       "symbol": "iec/coils/contactor",
       "placement": {
@@ -4566,7 +4599,7 @@
       },
       "role": {
         "type": "device",
-        "device": 204,
+        "device": 208,
         "main": true
       },
       "pins": [
@@ -4591,7 +4624,7 @@
       "properties": {}
     },
     {
-      "id": 207,
+      "id": 211,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4620,7 +4653,7 @@
       "properties": {}
     },
     {
-      "id": 209,
+      "id": 213,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4649,7 +4682,7 @@
       "properties": {}
     },
     {
-      "id": 210,
+      "id": 214,
       "page": 17,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -4662,7 +4695,7 @@
       },
       "role": {
         "type": "device",
-        "device": 204,
+        "device": 208,
         "main": false
       },
       "pins": [
@@ -4693,7 +4726,7 @@
       "properties": {}
     },
     {
-      "id": 212,
+      "id": 216,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4722,7 +4755,7 @@
       "properties": {}
     },
     {
-      "id": 214,
+      "id": 218,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4751,7 +4784,7 @@
       "properties": {}
     },
     {
-      "id": 215,
+      "id": 219,
       "page": 17,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -4764,7 +4797,7 @@
       },
       "role": {
         "type": "device",
-        "device": 204,
+        "device": 208,
         "main": false
       },
       "pins": [
@@ -4795,7 +4828,7 @@
       "properties": {}
     },
     {
-      "id": 218,
+      "id": 222,
       "page": 17,
       "symbol": "iec/signalling/lamp_green",
       "placement": {
@@ -4808,7 +4841,7 @@
       },
       "role": {
         "type": "device",
-        "device": 217,
+        "device": 221,
         "main": true
       },
       "pins": [
@@ -4833,7 +4866,7 @@
       "properties": {}
     },
     {
-      "id": 220,
+      "id": 224,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4862,7 +4895,7 @@
       "properties": {}
     },
     {
-      "id": 222,
+      "id": 226,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -4891,7 +4924,7 @@
       "properties": {}
     },
     {
-      "id": 223,
+      "id": 227,
       "page": 17,
       "symbol": "iec/contacts/nc",
       "placement": {
@@ -4904,7 +4937,7 @@
       },
       "role": {
         "type": "device",
-        "device": 189,
+        "device": 193,
         "main": false
       },
       "pins": [
@@ -4935,7 +4968,7 @@
       "properties": {}
     },
     {
-      "id": 225,
+      "id": 229,
       "page": 17,
       "symbol": "iec/contacts/nc",
       "placement": {
@@ -4979,7 +5012,7 @@
       "properties": {}
     },
     {
-      "id": 227,
+      "id": 231,
       "page": 17,
       "symbol": "iec/coils/contactor",
       "placement": {
@@ -5017,7 +5050,7 @@
       "properties": {}
     },
     {
-      "id": 229,
+      "id": 233,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5046,7 +5079,7 @@
       "properties": {}
     },
     {
-      "id": 231,
+      "id": 235,
       "page": 17,
       "symbol": "iec/connectivity/interruption_point",
       "placement": {
@@ -5059,7 +5092,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "LVL"
+        "name": "LVL2"
       },
       "pins": [
         {
@@ -5075,7 +5108,7 @@
       "properties": {}
     },
     {
-      "id": 233,
+      "id": 237,
       "page": 17,
       "symbol": "iec/operators/selector_no",
       "placement": {
@@ -5088,7 +5121,7 @@
       },
       "role": {
         "type": "device",
-        "device": 232,
+        "device": 236,
         "main": true
       },
       "pins": [
@@ -5119,7 +5152,7 @@
       "properties": {}
     },
     {
-      "id": 235,
+      "id": 239,
       "page": 17,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -5163,7 +5196,7 @@
       "properties": {}
     },
     {
-      "id": 238,
+      "id": 242,
       "page": 17,
       "symbol": "iec/coils/contactor",
       "placement": {
@@ -5176,7 +5209,7 @@
       },
       "role": {
         "type": "device",
-        "device": 237,
+        "device": 241,
         "main": true
       },
       "pins": [
@@ -5201,7 +5234,7 @@
       "properties": {}
     },
     {
-      "id": 240,
+      "id": 244,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5230,7 +5263,7 @@
       "properties": {}
     },
     {
-      "id": 242,
+      "id": 246,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5259,7 +5292,7 @@
       "properties": {}
     },
     {
-      "id": 243,
+      "id": 247,
       "page": 17,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -5272,7 +5305,7 @@
       },
       "role": {
         "type": "device",
-        "device": 237,
+        "device": 241,
         "main": false
       },
       "pins": [
@@ -5303,7 +5336,7 @@
       "properties": {}
     },
     {
-      "id": 245,
+      "id": 249,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5332,7 +5365,7 @@
       "properties": {}
     },
     {
-      "id": 247,
+      "id": 251,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5361,7 +5394,7 @@
       "properties": {}
     },
     {
-      "id": 248,
+      "id": 252,
       "page": 17,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -5374,7 +5407,7 @@
       },
       "role": {
         "type": "device",
-        "device": 237,
+        "device": 241,
         "main": false
       },
       "pins": [
@@ -5405,7 +5438,7 @@
       "properties": {}
     },
     {
-      "id": 251,
+      "id": 255,
       "page": 17,
       "symbol": "iec/signalling/lamp_green",
       "placement": {
@@ -5418,7 +5451,7 @@
       },
       "role": {
         "type": "device",
-        "device": 250,
+        "device": 254,
         "main": true
       },
       "pins": [
@@ -5443,7 +5476,7 @@
       "properties": {}
     },
     {
-      "id": 253,
+      "id": 257,
       "page": 17,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5472,7 +5505,7 @@
       "properties": {}
     },
     {
-      "id": 255,
+      "id": 259,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5501,7 +5534,7 @@
       "properties": {}
     },
     {
-      "id": 257,
+      "id": 261,
       "page": 18,
       "symbol": "iec/coils/contactor",
       "placement": {
@@ -5514,7 +5547,7 @@
       },
       "role": {
         "type": "device",
-        "device": 256,
+        "device": 260,
         "main": true
       },
       "pins": [
@@ -5539,7 +5572,7 @@
       "properties": {}
     },
     {
-      "id": 259,
+      "id": 263,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5568,7 +5601,7 @@
       "properties": {}
     },
     {
-      "id": 261,
+      "id": 265,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5597,7 +5630,7 @@
       "properties": {}
     },
     {
-      "id": 262,
+      "id": 266,
       "page": 18,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -5610,7 +5643,7 @@
       },
       "role": {
         "type": "device",
-        "device": 256,
+        "device": 260,
         "main": false
       },
       "pins": [
@@ -5641,7 +5674,7 @@
       "properties": {}
     },
     {
-      "id": 265,
+      "id": 269,
       "page": 18,
       "symbol": "iec/signalling/lamp_red",
       "placement": {
@@ -5654,7 +5687,7 @@
       },
       "role": {
         "type": "device",
-        "device": 264,
+        "device": 268,
         "main": true
       },
       "pins": [
@@ -5679,7 +5712,7 @@
       "properties": {}
     },
     {
-      "id": 267,
+      "id": 271,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5708,7 +5741,7 @@
       "properties": {}
     },
     {
-      "id": 269,
+      "id": 273,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5737,7 +5770,7 @@
       "properties": {}
     },
     {
-      "id": 271,
+      "id": 275,
       "page": 18,
       "symbol": "iec/coils/contactor",
       "placement": {
@@ -5750,7 +5783,7 @@
       },
       "role": {
         "type": "device",
-        "device": 270,
+        "device": 274,
         "main": true
       },
       "pins": [
@@ -5775,7 +5808,7 @@
       "properties": {}
     },
     {
-      "id": 273,
+      "id": 277,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5804,7 +5837,7 @@
       "properties": {}
     },
     {
-      "id": 275,
+      "id": 279,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5833,7 +5866,7 @@
       "properties": {}
     },
     {
-      "id": 276,
+      "id": 280,
       "page": 18,
       "symbol": "iec/contacts/no",
       "placement": {
@@ -5846,7 +5879,7 @@
       },
       "role": {
         "type": "device",
-        "device": 270,
+        "device": 274,
         "main": false
       },
       "pins": [
@@ -5877,7 +5910,7 @@
       "properties": {}
     },
     {
-      "id": 279,
+      "id": 283,
       "page": 18,
       "symbol": "iec/signalling/lamp_red",
       "placement": {
@@ -5890,7 +5923,7 @@
       },
       "role": {
         "type": "device",
-        "device": 278,
+        "device": 282,
         "main": true
       },
       "pins": [
@@ -5915,7 +5948,7 @@
       "properties": {}
     },
     {
-      "id": 281,
+      "id": 285,
       "page": 18,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -5944,7 +5977,16 @@
       "properties": {}
     }
   ],
-  "junctions": [],
+  "junctions": [
+    {
+      "id": 180,
+      "page": 16,
+      "position": {
+        "x": 140.0,
+        "y": 148.0
+      }
+    }
+  ],
   "wires": [
     {
       "id": 55,
@@ -7215,7 +7257,7 @@
       "properties": {}
     },
     {
-      "id": 180,
+      "id": 182,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7234,7 +7276,7 @@
       "properties": {}
     },
     {
-      "id": 181,
+      "id": 183,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7253,7 +7295,7 @@
       "properties": {}
     },
     {
-      "id": 182,
+      "id": 184,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7272,7 +7314,7 @@
       "properties": {}
     },
     {
-      "id": 183,
+      "id": 185,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7300,7 +7342,7 @@
       "properties": {}
     },
     {
-      "id": 184,
+      "id": 186,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7319,7 +7361,7 @@
       "properties": {}
     },
     {
-      "id": 185,
+      "id": 187,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7338,7 +7380,7 @@
       "properties": {}
     },
     {
-      "id": 186,
+      "id": 188,
       "page": 16,
       "from": {
         "type": "pin",
@@ -7357,12 +7399,29 @@
       "properties": {}
     },
     {
-      "id": 187,
+      "id": 189,
       "page": 16,
       "from": {
         "type": "pin",
         "symbol": 178,
         "pin": 1
+      },
+      "to": {
+        "type": "junction",
+        "junction": 180
+      },
+      "route": [],
+      "number": "47",
+      "color": null,
+      "cross_section_mm2": 0.75,
+      "properties": {}
+    },
+    {
+      "id": 190,
+      "page": 16,
+      "from": {
+        "type": "junction",
+        "junction": 180
       },
       "to": {
         "type": "pin",
@@ -7377,38 +7436,23 @@
     },
     {
       "id": 191,
-      "page": 17,
+      "page": 16,
       "from": {
-        "type": "pin",
-        "symbol": 188,
-        "pin": 0
+        "type": "junction",
+        "junction": 180
       },
       "to": {
         "type": "pin",
-        "symbol": 190,
+        "symbol": 181,
         "pin": 0
       },
-      "route": [],
-      "number": "48",
-      "color": null,
-      "cross_section_mm2": 0.75,
-      "properties": {}
-    },
-    {
-      "id": 193,
-      "page": 17,
-      "from": {
-        "type": "pin",
-        "symbol": 190,
-        "pin": 1
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 192,
-        "pin": 0
-      },
-      "route": [],
-      "number": "49",
+      "route": [
+        {
+          "x": 180.0,
+          "y": 148.0
+        }
+      ],
+      "number": "47",
       "color": null,
       "cross_section_mm2": 0.75,
       "properties": {}
@@ -7419,7 +7463,7 @@
       "from": {
         "type": "pin",
         "symbol": 192,
-        "pin": 1
+        "pin": 0
       },
       "to": {
         "type": "pin",
@@ -7427,7 +7471,7 @@
         "pin": 0
       },
       "route": [],
-      "number": "50",
+      "number": "48",
       "color": null,
       "cross_section_mm2": 0.75,
       "properties": {}
@@ -7443,6 +7487,44 @@
       "to": {
         "type": "pin",
         "symbol": 196,
+        "pin": 0
+      },
+      "route": [],
+      "number": "49",
+      "color": null,
+      "cross_section_mm2": 0.75,
+      "properties": {}
+    },
+    {
+      "id": 199,
+      "page": 17,
+      "from": {
+        "type": "pin",
+        "symbol": 196,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 198,
+        "pin": 0
+      },
+      "route": [],
+      "number": "50",
+      "color": null,
+      "cross_section_mm2": 0.75,
+      "properties": {}
+    },
+    {
+      "id": 201,
+      "page": 17,
+      "from": {
+        "type": "pin",
+        "symbol": 198,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 200,
         "pin": 0
       },
       "route": [
@@ -7469,16 +7551,16 @@
       "properties": {}
     },
     {
-      "id": 201,
+      "id": 205,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 198,
+        "symbol": 202,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 200,
+        "symbol": 204,
         "pin": 0
       },
       "route": [],
@@ -7488,16 +7570,16 @@
       "properties": {}
     },
     {
-      "id": 203,
+      "id": 207,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 200,
+        "symbol": 204,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 202,
+        "symbol": 206,
         "pin": 0
       },
       "route": [],
@@ -7507,16 +7589,16 @@
       "properties": {}
     },
     {
-      "id": 206,
+      "id": 210,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 202,
+        "symbol": 206,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 205,
+        "symbol": 209,
         "pin": 0
       },
       "route": [],
@@ -7526,16 +7608,16 @@
       "properties": {}
     },
     {
-      "id": 208,
+      "id": 212,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 205,
+        "symbol": 209,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 207,
+        "symbol": 211,
         "pin": 0
       },
       "route": [
@@ -7562,16 +7644,16 @@
       "properties": {}
     },
     {
-      "id": 211,
+      "id": 215,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 209,
+        "symbol": 213,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 210,
+        "symbol": 214,
         "pin": 0
       },
       "route": [],
@@ -7581,16 +7663,16 @@
       "properties": {}
     },
     {
-      "id": 213,
+      "id": 217,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 210,
+        "symbol": 214,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 212,
+        "symbol": 216,
         "pin": 0
       },
       "route": [
@@ -7617,16 +7699,16 @@
       "properties": {}
     },
     {
-      "id": 216,
+      "id": 220,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 214,
+        "symbol": 218,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 215,
+        "symbol": 219,
         "pin": 0
       },
       "route": [],
@@ -7636,16 +7718,16 @@
       "properties": {}
     },
     {
-      "id": 219,
+      "id": 223,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 215,
+        "symbol": 219,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 218,
+        "symbol": 222,
         "pin": 0
       },
       "route": [],
@@ -7655,16 +7737,16 @@
       "properties": {}
     },
     {
-      "id": 221,
+      "id": 225,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 218,
+        "symbol": 222,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 220,
+        "symbol": 224,
         "pin": 0
       },
       "route": [
@@ -7691,50 +7773,12 @@
       "properties": {}
     },
     {
-      "id": 224,
-      "page": 17,
-      "from": {
-        "type": "pin",
-        "symbol": 222,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 223,
-        "pin": 0
-      },
-      "route": [],
-      "number": "60",
-      "color": null,
-      "cross_section_mm2": 0.75,
-      "properties": {}
-    },
-    {
-      "id": 226,
-      "page": 17,
-      "from": {
-        "type": "pin",
-        "symbol": 223,
-        "pin": 1
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 225,
-        "pin": 0
-      },
-      "route": [],
-      "number": "61",
-      "color": null,
-      "cross_section_mm2": 0.75,
-      "properties": {}
-    },
-    {
       "id": 228,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 225,
-        "pin": 1
+        "symbol": 226,
+        "pin": 0
       },
       "to": {
         "type": "pin",
@@ -7742,7 +7786,7 @@
         "pin": 0
       },
       "route": [],
-      "number": "62",
+      "number": "60",
       "color": null,
       "cross_section_mm2": 0.75,
       "properties": {}
@@ -7758,6 +7802,44 @@
       "to": {
         "type": "pin",
         "symbol": 229,
+        "pin": 0
+      },
+      "route": [],
+      "number": "61",
+      "color": null,
+      "cross_section_mm2": 0.75,
+      "properties": {}
+    },
+    {
+      "id": 232,
+      "page": 17,
+      "from": {
+        "type": "pin",
+        "symbol": 229,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 231,
+        "pin": 0
+      },
+      "route": [],
+      "number": "62",
+      "color": null,
+      "cross_section_mm2": 0.75,
+      "properties": {}
+    },
+    {
+      "id": 234,
+      "page": 17,
+      "from": {
+        "type": "pin",
+        "symbol": 231,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 233,
         "pin": 0
       },
       "route": [
@@ -7784,16 +7866,16 @@
       "properties": {}
     },
     {
-      "id": 234,
+      "id": 238,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 231,
+        "symbol": 235,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 233,
+        "symbol": 237,
         "pin": 0
       },
       "route": [],
@@ -7803,16 +7885,16 @@
       "properties": {}
     },
     {
-      "id": 236,
+      "id": 240,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 233,
+        "symbol": 237,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 235,
+        "symbol": 239,
         "pin": 0
       },
       "route": [],
@@ -7822,16 +7904,16 @@
       "properties": {}
     },
     {
-      "id": 239,
+      "id": 243,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 235,
+        "symbol": 239,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 238,
+        "symbol": 242,
         "pin": 0
       },
       "route": [],
@@ -7841,16 +7923,16 @@
       "properties": {}
     },
     {
-      "id": 241,
+      "id": 245,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 238,
+        "symbol": 242,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 240,
+        "symbol": 244,
         "pin": 0
       },
       "route": [
@@ -7877,16 +7959,16 @@
       "properties": {}
     },
     {
-      "id": 244,
+      "id": 248,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 242,
+        "symbol": 246,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 243,
+        "symbol": 247,
         "pin": 0
       },
       "route": [],
@@ -7896,16 +7978,16 @@
       "properties": {}
     },
     {
-      "id": 246,
+      "id": 250,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 243,
+        "symbol": 247,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 245,
+        "symbol": 249,
         "pin": 0
       },
       "route": [
@@ -7932,16 +8014,16 @@
       "properties": {}
     },
     {
-      "id": 249,
+      "id": 253,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 247,
+        "symbol": 251,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 248,
+        "symbol": 252,
         "pin": 0
       },
       "route": [],
@@ -7951,16 +8033,16 @@
       "properties": {}
     },
     {
-      "id": 252,
+      "id": 256,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 248,
+        "symbol": 252,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 251,
+        "symbol": 255,
         "pin": 0
       },
       "route": [],
@@ -7970,16 +8052,16 @@
       "properties": {}
     },
     {
-      "id": 254,
+      "id": 258,
       "page": 17,
       "from": {
         "type": "pin",
-        "symbol": 251,
+        "symbol": 255,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 253,
+        "symbol": 257,
         "pin": 0
       },
       "route": [
@@ -8006,16 +8088,16 @@
       "properties": {}
     },
     {
-      "id": 258,
+      "id": 262,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 255,
+        "symbol": 259,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 257,
+        "symbol": 261,
         "pin": 0
       },
       "route": [],
@@ -8025,16 +8107,16 @@
       "properties": {}
     },
     {
-      "id": 260,
+      "id": 264,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 257,
+        "symbol": 261,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 259,
+        "symbol": 263,
         "pin": 0
       },
       "route": [
@@ -8061,16 +8143,16 @@
       "properties": {}
     },
     {
-      "id": 263,
+      "id": 267,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 261,
+        "symbol": 265,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 262,
+        "symbol": 266,
         "pin": 0
       },
       "route": [],
@@ -8080,16 +8162,16 @@
       "properties": {}
     },
     {
-      "id": 266,
+      "id": 270,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 262,
+        "symbol": 266,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 265,
+        "symbol": 269,
         "pin": 0
       },
       "route": [],
@@ -8099,16 +8181,16 @@
       "properties": {}
     },
     {
-      "id": 268,
+      "id": 272,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 265,
+        "symbol": 269,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 267,
+        "symbol": 271,
         "pin": 0
       },
       "route": [
@@ -8135,16 +8217,16 @@
       "properties": {}
     },
     {
-      "id": 272,
+      "id": 276,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 269,
+        "symbol": 273,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 271,
+        "symbol": 275,
         "pin": 0
       },
       "route": [],
@@ -8154,16 +8236,16 @@
       "properties": {}
     },
     {
-      "id": 274,
+      "id": 278,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 271,
+        "symbol": 275,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 273,
+        "symbol": 277,
         "pin": 0
       },
       "route": [
@@ -8190,16 +8272,16 @@
       "properties": {}
     },
     {
-      "id": 277,
+      "id": 281,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 275,
+        "symbol": 279,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 276,
+        "symbol": 280,
         "pin": 0
       },
       "route": [],
@@ -8209,16 +8291,16 @@
       "properties": {}
     },
     {
-      "id": 280,
+      "id": 284,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 276,
+        "symbol": 280,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 279,
+        "symbol": 283,
         "pin": 0
       },
       "route": [],
@@ -8228,16 +8310,16 @@
       "properties": {}
     },
     {
-      "id": 282,
+      "id": 286,
       "page": 18,
       "from": {
         "type": "pin",
-        "symbol": 279,
+        "symbol": 283,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 281,
+        "symbol": 285,
         "pin": 0
       },
       "route": [
@@ -8266,10 +8348,10 @@
   ],
   "cables": [
     {
-      "id": 283,
+      "id": 287,
       "tag": "=PMP-W0",
       "description": "Incoming supply cable 5G10",
-      "part": 304,
+      "part": 308,
       "cores": [
         {
           "name": "L1",
@@ -8306,10 +8388,10 @@
       "properties": {}
     },
     {
-      "id": 284,
+      "id": 288,
       "tag": "=PMP-W1",
       "description": "Pump 1 motor cable, screened",
-      "part": 305,
+      "part": 309,
       "cores": [
         {
           "name": "U",
@@ -8346,10 +8428,10 @@
       "properties": {}
     },
     {
-      "id": 285,
+      "id": 289,
       "tag": "=PMP-W2",
       "description": "Pump 2 motor cable, screened",
-      "part": 305,
+      "part": 309,
       "cores": [
         {
           "name": "U",
@@ -8386,44 +8468,44 @@
       "properties": {}
     },
     {
-      "id": 286,
+      "id": 290,
       "tag": "=PMP-W3",
       "description": "Pressure transmitter cable 2x0.75",
-      "part": 306,
+      "part": 310,
       "cores": [
         {
           "name": "BN",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 182
+          "wire": 184
         },
         {
           "name": "BU",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 183
+          "wire": 185
         }
       ],
       "length_m": 15.0,
       "properties": {}
     },
     {
-      "id": 287,
+      "id": 291,
       "tag": "=PMP-W4",
       "description": "Float switch cable 2x0.75",
-      "part": 306,
+      "part": 310,
       "cores": [
         {
           "name": "BN",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 185
+          "wire": 187
         },
         {
           "name": "BU",
           "cross_section_mm2": 0.75,
           "shield": false,
-          "wire": 186
+          "wire": 188
         }
       ],
       "length_m": 10.0,
@@ -8432,7 +8514,7 @@
   ],
   "structures": [
     {
-      "id": 307,
+      "id": 311,
       "tag": "+CAB",
       "description": "Control cabinet",
       "enclosure": true,
@@ -8492,17 +8574,17 @@
   ],
   "revisions": [
     {
-      "id": 348,
+      "id": 352,
       "index": "A",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "author": "",
       "description": "First release",
       "properties": {}
     },
     {
-      "id": 349,
+      "id": 353,
       "index": "B",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "author": "",
       "description": "Breaker renamed",
       "properties": {}
@@ -8510,8 +8592,8 @@
   ],
   "rails": [
     {
-      "id": 308,
-      "structure": 307,
+      "id": 312,
+      "structure": 311,
       "x": 55.0,
       "y": 75.0,
       "length": 395.0,
@@ -8519,8 +8601,8 @@
       "properties": {}
     },
     {
-      "id": 309,
-      "structure": 307,
+      "id": 313,
+      "structure": 311,
       "x": 55.0,
       "y": 278.75,
       "length": 340.0,
@@ -8528,8 +8610,8 @@
       "properties": {}
     },
     {
-      "id": 310,
-      "structure": 307,
+      "id": 314,
+      "structure": 311,
       "x": 55.0,
       "y": 479.0,
       "length": 485.0,
@@ -8537,8 +8619,8 @@
       "properties": {}
     },
     {
-      "id": 311,
-      "structure": 307,
+      "id": 315,
+      "structure": 311,
       "x": 55.0,
       "y": 680.5,
       "length": 160.0,
@@ -8546,8 +8628,8 @@
       "properties": {}
     },
     {
-      "id": 312,
-      "structure": 307,
+      "id": 316,
+      "structure": 311,
       "x": 55.0,
       "y": 866.25,
       "length": 155.0,
@@ -8555,8 +8637,8 @@
       "properties": {}
     },
     {
-      "id": 313,
-      "structure": 307,
+      "id": 317,
+      "structure": 311,
       "x": 45.0,
       "y": 162.5,
       "length": 405.0,
@@ -8568,8 +8650,8 @@
       }
     },
     {
-      "id": 314,
-      "structure": 307,
+      "id": 318,
+      "structure": 311,
       "x": 45.0,
       "y": 227.5,
       "length": 405.0,
@@ -8581,8 +8663,8 @@
       }
     },
     {
-      "id": 315,
-      "structure": 307,
+      "id": 319,
+      "structure": 311,
       "x": 45.0,
       "y": 357.5,
       "length": 495.0,
@@ -8594,8 +8676,8 @@
       }
     },
     {
-      "id": 316,
-      "structure": 307,
+      "id": 320,
+      "structure": 311,
       "x": 45.0,
       "y": 600.5,
       "length": 495.0,
@@ -8607,8 +8689,8 @@
       }
     },
     {
-      "id": 317,
-      "structure": 307,
+      "id": 321,
+      "structure": 311,
       "x": 45.0,
       "y": 776.5,
       "length": 170.0,
@@ -8620,8 +8702,8 @@
       }
     },
     {
-      "id": 318,
-      "structure": 307,
+      "id": 322,
+      "structure": 311,
       "x": 32.5,
       "y": 10.0,
       "length": 880.0,
@@ -8636,199 +8718,199 @@
   ],
   "cabinet_placements": [
     {
-      "id": 319,
+      "id": 323,
       "device": 39,
-      "structure": 307,
+      "structure": 311,
       "x": 55.0,
       "y": 37.5,
-      "rail": 308,
+      "rail": 312,
       "rail_offset": 0.0,
-      "properties": {}
-    },
-    {
-      "id": 320,
-      "device": 78,
-      "structure": 307,
-      "x": 119.0,
-      "y": 26.5,
-      "rail": 308,
-      "rail_offset": 64.0,
-      "properties": {}
-    },
-    {
-      "id": 321,
-      "device": 104,
-      "structure": 307,
-      "x": 294.0,
-      "y": 26.5,
-      "rail": 308,
-      "rail_offset": 239.0,
-      "properties": {}
-    },
-    {
-      "id": 322,
-      "device": 46,
-      "structure": 307,
-      "x": 349.0,
-      "y": 30.0,
-      "rail": 308,
-      "rail_offset": 294.0,
-      "properties": {}
-    },
-    {
-      "id": 323,
-      "device": 48,
-      "structure": 307,
-      "x": 395.0,
-      "y": 10.0,
-      "rail": 308,
-      "rail_offset": 340.0,
       "properties": {}
     },
     {
       "id": 324,
-      "device": 80,
-      "structure": 307,
-      "x": 55.0,
-      "y": 250.0,
-      "rail": 309,
-      "rail_offset": 0.0,
+      "device": 78,
+      "structure": 311,
+      "x": 119.0,
+      "y": 26.5,
+      "rail": 312,
+      "rail_offset": 64.0,
       "properties": {}
     },
     {
       "id": 325,
-      "device": 106,
-      "structure": 307,
-      "x": 110.0,
-      "y": 250.0,
-      "rail": 309,
-      "rail_offset": 55.0,
+      "device": 104,
+      "structure": 311,
+      "x": 294.0,
+      "y": 26.5,
+      "rail": 312,
+      "rail_offset": 239.0,
       "properties": {}
     },
     {
       "id": 326,
-      "device": 204,
-      "structure": 307,
-      "x": 165.0,
-      "y": 250.0,
-      "rail": 309,
-      "rail_offset": 110.0,
+      "device": 46,
+      "structure": 311,
+      "x": 349.0,
+      "y": 30.0,
+      "rail": 312,
+      "rail_offset": 294.0,
       "properties": {}
     },
     {
       "id": 327,
-      "device": 256,
-      "structure": 307,
-      "x": 220.0,
-      "y": 250.0,
-      "rail": 309,
-      "rail_offset": 165.0,
+      "device": 48,
+      "structure": 311,
+      "x": 395.0,
+      "y": 10.0,
+      "rail": 312,
+      "rail_offset": 340.0,
       "properties": {}
     },
     {
       "id": 328,
-      "device": 237,
-      "structure": 307,
-      "x": 275.0,
+      "device": 80,
+      "structure": 311,
+      "x": 55.0,
       "y": 250.0,
-      "rail": 309,
-      "rail_offset": 220.0,
+      "rail": 313,
+      "rail_offset": 0.0,
       "properties": {}
     },
     {
       "id": 329,
-      "device": 270,
-      "structure": 307,
-      "x": 330.0,
+      "device": 106,
+      "structure": 311,
+      "x": 110.0,
       "y": 250.0,
-      "rail": 309,
-      "rail_offset": 275.0,
+      "rail": 313,
+      "rail_offset": 55.0,
       "properties": {}
     },
     {
       "id": 330,
-      "device": 82,
-      "structure": 307,
-      "x": 55.0,
-      "y": 407.5,
-      "rail": 310,
-      "rail_offset": 0.0,
+      "device": 208,
+      "structure": 311,
+      "x": 165.0,
+      "y": 250.0,
+      "rail": 313,
+      "rail_offset": 110.0,
       "properties": {}
     },
     {
       "id": 331,
-      "device": 108,
-      "structure": 307,
-      "x": 420.0,
-      "y": 407.5,
-      "rail": 310,
-      "rail_offset": 365.0,
+      "device": 260,
+      "structure": 311,
+      "x": 220.0,
+      "y": 250.0,
+      "rail": 313,
+      "rail_offset": 165.0,
       "properties": {}
     },
     {
       "id": 332,
-      "device": 189,
-      "structure": 307,
-      "x": 55.0,
-      "y": 650.5,
-      "rail": 311,
-      "rail_offset": 0.0,
+      "device": 241,
+      "structure": 311,
+      "x": 275.0,
+      "y": 250.0,
+      "rail": 313,
+      "rail_offset": 220.0,
       "properties": {}
     },
     {
       "id": 333,
-      "device": 199,
-      "structure": 307,
-      "x": 105.0,
-      "y": 650.5,
-      "rail": 311,
-      "rail_offset": 50.0,
+      "device": 274,
+      "structure": 311,
+      "x": 330.0,
+      "y": 250.0,
+      "rail": 313,
+      "rail_offset": 275.0,
       "properties": {}
     },
     {
       "id": 334,
-      "device": 232,
-      "structure": 307,
-      "x": 155.0,
-      "y": 650.5,
-      "rail": 311,
-      "rail_offset": 100.0,
-      "properties": {}
-    },
-    {
-      "id": 335,
-      "device": 19,
-      "structure": 307,
+      "device": 82,
+      "structure": 311,
       "x": 55.0,
-      "y": 842.5,
-      "rail": 312,
+      "y": 407.5,
+      "rail": 314,
       "rail_offset": 0.0,
       "properties": {}
     },
     {
+      "id": 335,
+      "device": 108,
+      "structure": 311,
+      "x": 420.0,
+      "y": 407.5,
+      "rail": 314,
+      "rail_offset": 365.0,
+      "properties": {}
+    },
+    {
       "id": 336,
-      "device": 20,
-      "structure": 307,
-      "x": 95.4,
-      "y": 842.5,
-      "rail": 312,
-      "rail_offset": 40.400000000000006,
+      "device": 193,
+      "structure": 311,
+      "x": 55.0,
+      "y": 650.5,
+      "rail": 315,
+      "rail_offset": 0.0,
       "properties": {}
     },
     {
       "id": 337,
-      "device": 21,
-      "structure": 307,
-      "x": 161.8,
-      "y": 842.5,
-      "rail": 312,
-      "rail_offset": 106.80000000000001,
+      "device": 203,
+      "structure": 311,
+      "x": 105.0,
+      "y": 650.5,
+      "rail": 315,
+      "rail_offset": 50.0,
       "properties": {}
     },
     {
       "id": 338,
-      "device": 217,
-      "structure": 307,
+      "device": 236,
+      "structure": 311,
+      "x": 155.0,
+      "y": 650.5,
+      "rail": 315,
+      "rail_offset": 100.0,
+      "properties": {}
+    },
+    {
+      "id": 339,
+      "device": 19,
+      "structure": 311,
+      "x": 55.0,
+      "y": 842.5,
+      "rail": 316,
+      "rail_offset": 0.0,
+      "properties": {}
+    },
+    {
+      "id": 340,
+      "device": 20,
+      "structure": 311,
+      "x": 95.4,
+      "y": 842.5,
+      "rail": 316,
+      "rail_offset": 40.400000000000006,
+      "properties": {}
+    },
+    {
+      "id": 341,
+      "device": 21,
+      "structure": 311,
+      "x": 161.8,
+      "y": 842.5,
+      "rail": 316,
+      "rail_offset": 106.80000000000001,
+      "properties": {}
+    },
+    {
+      "id": 342,
+      "device": 221,
+      "structure": 311,
       "x": 10.0,
       "y": 10.0,
       "properties": {
@@ -8836,9 +8918,9 @@
       }
     },
     {
-      "id": 339,
-      "device": 250,
-      "structure": 307,
+      "id": 343,
+      "device": 254,
+      "structure": 311,
       "x": 50.0,
       "y": 10.0,
       "properties": {
@@ -8846,9 +8928,9 @@
       }
     },
     {
-      "id": 340,
-      "device": 264,
-      "structure": 307,
+      "id": 344,
+      "device": 268,
+      "structure": 311,
       "x": 90.0,
       "y": 10.0,
       "properties": {
@@ -8856,9 +8938,9 @@
       }
     },
     {
-      "id": 341,
-      "device": 278,
-      "structure": 307,
+      "id": 345,
+      "device": 282,
+      "structure": 311,
       "x": 130.0,
       "y": 10.0,
       "properties": {
