@@ -46,9 +46,13 @@ check_layout
 note step 5 unlock
 expect "Unlock page 1 to change it"
 shot 05-unlock-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 6
+wait 12
 shot 05-unlock-after
 check_layout
 note step 6 change
