@@ -1,7 +1,7 @@
 //! What the LEA-106 lessons (first-poke, first-motor-run, first-timers) say about the demo starter
-//! and the conveyor line, checked against the live view: the motor protection breaker leaves the
-//! coil in, the timers hold belt 2 for 3 s and belt 1 for 4 s more, and Reset closes what was
-//! switched off.
+//! and the conveyor line, checked against the live view: the motor breaker drops the coil and the
+//! motor needs a new start, the timers hold belt 2 for 3 s and belt 1 for 4 s more, and Reset
+//! closes what was switched off.
 
 use novo_learn::lesson::SolveOp;
 
@@ -48,7 +48,7 @@ fn lit(d: &mut Drive, pin: &str) -> bool {
 /// first-motor-run: with the motor protection off its contact opens the control circuit: the coil
 /// drops out, the lamp goes out and the motor has no power; switching it on again needs a start.
 #[test]
-fn the_motor_protection_stops_the_motor_and_leaves_the_coil_in() {
+fn the_motor_breaker_drops_the_coil_and_the_motor_needs_a_new_start() {
     let (_dir, mut d) = drive();
     d.app.start_lesson("first-motor-run");
     d.frame();

@@ -2,10 +2,12 @@ format = 1
 id = "first-motor-run"
 version = 1
 status = "ready"
-title = "A pulled-in contactor is not a running motor"
-title_nl = "Een aangetrokken contactor is nog geen draaiende motor"
-summary = "Start the demo starter, switch its motor protection off and see that the coil and the lamp stay on while the motor stops."
-summary_nl = "Start de demo-starter, zet de motorbeveiliging uit en zie dat de spoel en de lamp aan blijven terwijl de motor stopt."
+title = "Coil, lamp and motor are three facts"
+title_nl = "Spoel, lamp en motor zijn drie feiten"
+summary = "Start the demo starter, switch its motor breaker off and on again, and see what drops out and what has to be started again."
+summary_nl = "Start de demo-starter, zet de motorautomaat uit en weer aan, en zie wat uitvalt en wat opnieuw gestart moet worden."
+explain = "The status line names three separate facts: which coil has pulled in, which lamp is lit and which motor runs. Switching the motor breaker off opened its auxiliary contact in the control circuit as well, so the coil let go and the holding contact opened with it. That is why switching the breaker on again does not restart the motor: a new start press is needed."
+explain_nl = "De regel op de kaart noemt drie aparte feiten: welke spoel is aangetrokken, welke lamp brandt en welke motor draait. Het uitzetten van de motorautomaat opende ook zijn hulpcontact in het stuurcircuit, dus de spoel liet los en het houdcontact ging open. Daarom start de motor niet opnieuw als je de automaat weer aanzet: er is een nieuwe startdruk nodig."
 track = "start"
 order = 17
 level = "beginner"
@@ -93,23 +95,23 @@ manual = "A reading step: the learner reads the status line; nothing persists to
 
 [[step]]
 id = "guess"
-title = "Predict: the motor protection goes off"
-title_nl = "Voorspel: de motorbeveiliging gaat uit"
+title = "Predict: the motor breaker goes off"
+title_nl = "Voorspel: de motorautomaat gaat uit"
 text = """
-The breaker **-Q1** sits in the power circuit, above the contactor. You switch it off while the motor runs. What happens?
+The breaker **-Q1** sits in the power circuit, above the contactor. It also has an auxiliary contact in the control circuit. You switch it off while the motor runs. What happens?
 """
 text_nl = """
-De automaat **-Q1** zit in het vermogenscircuit, boven de contactor. Jij zet hem uit terwijl de motor draait. Wat gebeurt er?
+De automaat **-Q1** zit in het vermogenscircuit, boven de contactor. Hij heeft ook een hulpcontact in het stuurcircuit. Jij zet hem uit terwijl de motor draait. Wat gebeurt er?
 """
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Everything stops: coil, lamp and motor", "The motor stops; the coil and the lamp stay on", "Only the lamp goes out"]
-options_nl = ["Alles stopt: spoel, lamp en motor", "De motor stopt; de spoel en de lamp blijven aan", "Alleen de lamp gaat uit"]
+options = ["Only the motor stops; the coil and the lamp stay on", "Coil, lamp and motor all stop", "Only the lamp goes out"]
+options_nl = ["Alleen de motor stopt; de spoel en de lamp blijven aan", "Spoel, lamp en motor stoppen alle drie", "Alleen de lamp gaat uit"]
 answer = 1
-why = "**-Q1** cuts the power to the motor, and only that. The coil and the lamp are fed by the control circuit and its own contact, which **-Q1** does not open when you switch it off."
-why_nl = "**-Q1** onderbreekt de stroom naar de motor, en alleen dat. De spoel en de lamp krijgen hun voeding uit het stuurcircuit en het eigen contact, en dat opent **-Q1** niet als je hem uitzet."
+why = "Switching **-Q1** off cuts the power to the motor and also opens its auxiliary contact in the control circuit. The coil loses its feed, lets go, and the lamp goes out with it."
+why_nl = "Het uitzetten van **-Q1** onderbreekt de stroom naar de motor en opent ook zijn hulpcontact in het stuurcircuit. De spoel verliest haar voeding, laat los, en de lamp gaat mee uit."
 
 [[step]]
 id = "q1-off"
@@ -123,34 +125,35 @@ Zet de automaat uit en kijk naar de drie dingen.
 """
 how = [
   "On the card, click the button beside **-Q1**. It says Switch off.",
-  "The motor stops. Look at the coil **-K1** and the lamp **-H1**.",
+  "Look at the motor, the coil **-K1** and the lamp **-H1**.",
 ]
 how_nl = [
   "Klik op de kaart op de knop naast **-Q1**. Hij zegt Switch off.",
-  "De motor stopt. Kijk naar de spoel **-K1** en de lamp **-H1**.",
+  "Kijk naar de motor, de spoel **-K1** en de lamp **-H1**.",
 ]
-expect = { all = [ { not = { lit = "-M1:U1" } }, { coil_on = "-K1" } ] }
+expect = { all = [ { not = { lit = "-M1:U1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { live_pole = { device = "-Q1" } } ]
 hints = ["The button beside -Q1 on the card; click it once, do not hold."]
 hints_nl = ["De knop naast -Q1 op de kaart; klik één keer, houd niet vast."]
 
 [[step]]
 id = "read-after"
-title = "Coil in, lamp on, motor still"
-title_nl = "Spoel aan, lamp aan, motor stil"
+title = "All three are off"
+title_nl = "Alle drie zijn uit"
 text = """
-The coil is still pulled in and the lamp still shines, yet the motor does not run. A lamp wired to the contactor tells you about the contactor, not about the motor. That is why a fault finder looks at the motor itself.
+The coil let go, the lamp is out and the motor is still. They stopped together here, but only because the breaker feeds both the motor and the control circuit. In another drawing they can differ, and then a lamp wired to the contactor tells you about the contactor, not about the motor.
 """
 text_nl = """
-De spoel is nog aangetrokken en de lamp brandt nog, maar de motor draait niet. Een lamp die op de contactor is aangesloten, vertelt iets over de contactor en niet over de motor. Daarom kijkt een storingzoeker naar de motor zelf.
+De spoel liet los, de lamp is uit en de motor staat stil. Ze stopten hier samen, maar alleen omdat de automaat zowel de motor als het stuurcircuit voedt. In een andere tekening kunnen ze verschillen, en dan vertelt een lamp op de contactor iets over de contactor en niet over de motor.
 """
 how = [
-  "Read the line on the card again: it names the coil and the lamp, and no longer says the motor runs.",
+  "Read the line on the card again: it no longer names a coil, a lamp or a running motor.",
 ]
 how_nl = [
-  "Lees de regel op de kaart nog eens: hij noemt de spoel en de lamp, en zegt niet meer dat de motor draait.",
+  "Lees de regel op de kaart nog eens: hij noemt geen spoel, lamp of draaiende motor meer.",
 ]
 point = { at = { device = "-M1" } }
+pause = true
 manual = "A reading step: the learner compares the status line before and after; nothing persists to check."
 
 [[step]]
@@ -158,31 +161,52 @@ id = "q1-on"
 title = "Switch -Q1 on again"
 title_nl = "Zet -Q1 weer aan"
 text = """
-Close the breaker again. You touch nothing else.
+Close the breaker again. You touch nothing else, and the motor does not run: the holding contact opened when the coil let go.
 """
 text_nl = """
-Sluit de automaat weer. Je raakt niets anders aan.
+Sluit de automaat weer. Je raakt niets anders aan, en de motor draait niet: het houdcontact ging open toen de spoel losliet.
 """
 how = [
   "On the card, click the button beside **-Q1**. It says Switch on.",
-  "The motor runs again at once, because the coil never let go.",
+  "The coil stays off and the motor stays still.",
 ]
 how_nl = [
   "Klik op de kaart op de knop naast **-Q1**. Hij zegt Switch on.",
-  "De motor draait meteen weer, want de spoel liet nooit los.",
+  "De spoel blijft uit en de motor blijft stil.",
 ]
-expect = { all = [ { lit = "-M1:U1" }, { coil_on = "-K1" } ] }
+expect = { all = [ { pole_closed = "-Q1" }, { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } } ] }
 solve = [ { live_pole = { device = "-Q1" } } ]
 hints = ["The same button on the card, once more."]
 hints_nl = ["Dezelfde knop op de kaart, nog een keer."]
+
+[[step]]
+id = "restart"
+title = "Start the motor again"
+title_nl = "Start de motor opnieuw"
+text = """
+The breaker is closed, but the coil has to be started again like the first time.
+"""
+text_nl = """
+De automaat is dicht, maar de spoel moet opnieuw gestart worden, net als de eerste keer.
+"""
+how = [
+  "On the card, press and hold the mouse button on the button beside **-S1**; let go once the coil **-K1** has pulled in.",
+]
+how_nl = [
+  "Houd op de kaart de muisknop ingedrukt op de knop naast **-S1**; laat los zodra de spoel **-K1** is aangetrokken.",
+]
+expect = { all = [ { coil_on = "-K1" }, { lit = "-M1:U1" } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
 
 [[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can tell a coil, a lamp and a motor apart in the live view, read the card's line for each, and explain why a lit lamp does not prove a motor runs. Press {key:sim.live} to switch the live view off; the drawing is as it was.
+You can tell a coil, a lamp and a motor apart in the live view, read the card's line for each, and explain why switching a motor breaker off drops the coil and why the motor needs a new start afterwards. Press {key:sim.live} to switch the live view off; the drawing is as it was.
 """
 text_nl = """
-Je kunt in de live-weergave een spoel, een lamp en een motor uit elkaar houden, de regel op de kaart voor elk lezen en uitleggen waarom een brandende lamp niet bewijst dat een motor draait. Druk op {key:sim.live} om de live-weergave uit te zetten; de tekening is zoals hij was.
+Je kunt in de live-weergave een spoel, een lamp en een motor uit elkaar houden, de regel op de kaart voor elk lezen en uitleggen waarom het uitzetten van een motorautomaat de spoel laat loslaten en waarom de motor daarna een nieuwe start nodig heeft. Druk op {key:sim.live} om de live-weergave uit te zetten; de tekening is zoals hij was.
 """
