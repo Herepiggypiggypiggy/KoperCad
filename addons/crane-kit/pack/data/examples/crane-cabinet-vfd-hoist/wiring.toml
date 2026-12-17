@@ -1395,3 +1395,39 @@ length_m = 15.0
 description = "Crab motor cable, screened"
 shields = [ "SH",]
 
+
+[[wire]]
+page = "1"
+from = "sto1f:1"
+to = "sr:23"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:24"
+to = "sto1:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sto1:A2"
+to = "sto1g:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sto2f:1"
+to = "sr:33"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:34"
+to = "sto2:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sto2:A2"
+to = "sto2g:1"
+mm2 = 0.75

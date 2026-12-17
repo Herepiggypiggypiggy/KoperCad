@@ -12,6 +12,7 @@ level = "beginner"
 minutes = 6
 topics = ["cross references", "contacts", "reading", "lead"]
 needs = []
+paths = [{ id = "lea-102", order = 30 }]
 next = ["first-command"]
 project = "@example"
 page = "Main circuit"

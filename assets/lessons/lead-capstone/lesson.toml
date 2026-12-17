@@ -13,6 +13,7 @@ title_nl = "Eindopdracht Lead: tekenen, controleren en uitgeven"
 summary = "Draw a starter project from a blank page and bring the design checks to clean."
 summary_nl = "Teken een startproject vanaf een blank blad en breng de ontwerpcontroles op schoon."
 track = "start"
+programme = "lead"
 order = 900
 level = "beginner"
 minutes = 30

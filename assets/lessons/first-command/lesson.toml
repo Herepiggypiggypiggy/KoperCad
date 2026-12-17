@@ -12,6 +12,7 @@ level = "beginner"
 minutes = 5
 topics = ["command field", "search", "keys", "lead"]
 needs = []
+paths = [{ id = "lea-102", order = 40 }]
 next = ["first-standard"]
 project = "@example"
 page = "Main circuit"

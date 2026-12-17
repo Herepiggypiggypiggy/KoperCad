@@ -12,6 +12,7 @@ level = "beginner"
 minutes = 7
 topics = ["pages", "page list", "navigation", "lead"]
 needs = []
+paths = [{ id = "lea-102", order = 20 }]
 next = ["first-xref"]
 project = "@example"
 page = "Main circuit"
