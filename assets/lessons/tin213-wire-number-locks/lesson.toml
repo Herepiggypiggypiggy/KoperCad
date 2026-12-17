@@ -10,6 +10,7 @@ title_nl = "Zet een draadnummer vast zodat geen ronde het wijzigt"
 summary = "Type a number on a net, see numbering leave it alone, meet the refusal for a number in use, and watch a new net take the next free number."
 summary_nl = "Typ een nummer op een net, zie dat nummeren het met rust laat, ontmoet de weigering voor een nummer dat al gebruikt is en zie hoe een nieuw net het volgende vrije nummer krijgt."
 track = "terminals"
+paths = [{ id = "tin-213", order = 20 }]
 order = 54
 level = "intermediate"
 minutes = 11

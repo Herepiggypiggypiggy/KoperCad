@@ -11,6 +11,7 @@ title_nl = "Van gevaar naar beschermende maatregel"
 summary = "Name what can hurt someone, see why removing the hazard comes before any stop button, and find where a stop is recorded as a safety function."
 summary_nl = "Benoem wat iemand kan verwonden, zie waarom het gevaar wegnemen voor elke stopknop komt en vind waar een stop als veiligheidsfunctie wordt vastgelegd."
 track = "machines"
+paths = [{ id = "safety-fundamentals", order = 5 }]
 order = 20
 level = "beginner"
 minutes = 6

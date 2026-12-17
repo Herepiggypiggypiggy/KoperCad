@@ -13,6 +13,7 @@ title_nl = "Waarom een noodstop twee kanalen heeft"
 summary = "Trace the two channels of an emergency stop on a safety relay, predict what a cut wire does, and see why one broken wire must never go unnoticed."
 summary_nl = "Volg de twee kanalen van een noodstop op een veiligheidsrelais, voorspel wat een onderbroken draad doet en zie waarom een gebroken draad nooit onopgemerkt mag blijven."
 track = "machines"
+paths = [{ id = "safety-fundamentals", order = 15 }]
 order = 25
 level = "beginner"
 minutes = 7

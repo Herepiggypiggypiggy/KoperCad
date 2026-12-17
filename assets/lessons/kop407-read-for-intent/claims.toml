@@ -1,0 +1,7 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_colour_findings_the_lessons_waive_are_in_the_issues_list",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_insulation_method_rule_stays_open_until_a_method_is_stated",
+  "crates/novo-app/src/app/lesson/claims_kop407_tests.rs::the_emergency_stop_and_nameplate_findings_read_as_the_lessons_say",
+]
