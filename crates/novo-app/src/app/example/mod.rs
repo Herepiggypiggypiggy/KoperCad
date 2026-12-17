@@ -242,6 +242,52 @@ impl NovoApp {
     }
 
     /// File > Templates and examples > Pump station / Motor control centre.
+    /// A project drawn from a feeder table by the MCC kit's configurator.
+    pub(in crate::app) fn new_mcc_lineup(
+        &mut self,
+        rows: &[novo_examples::lineup::FeederRow],
+        supply: &novo_examples::lineup::SupplyInput,
+    ) {
+        let got = match novo_examples::lineup::lineup_from_rows(rows, supply) {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(Level::Error, format!("The lineup could not be made: {e}"));
+                return;
+            }
+        };
+        let spec = match got.lineup.build_spec() {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The lineup could not be made: {e}"));
+                return;
+            }
+        };
+        let name = supply.name.clone();
+        self.open_built(
+            &name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Motor control centre".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New motor control centre from your feeder list. Sizes and ratings are planning values, not a verified design.",
+            false,
+        );
+        self.message(
+            Level::Info,
+            format!(
+                "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
+                got.demand_a_estimate
+            ),
+        );
+        for note in got.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
         self.open_built(

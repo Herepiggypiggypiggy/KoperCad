@@ -221,6 +221,7 @@ impl NovoApp {
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
+            "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -235,6 +236,48 @@ impl NovoApp {
             }
             _ => self.message(Level::Info, format!("{name}: no builder for {id}")),
         }
+    }
+
+    /// The MCC kit's lineup configurator: the feeder table and the supply answers become a project
+    /// through `novo_examples::lineup`. A table the planning catalogue cannot draw is refused with
+    /// the reason in plain words, and nothing is created.
+    fn run_mcc_lineup(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{FeederRow, SupplyInput};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let rows: Vec<FeederRow> = get("feeders")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| FeederRow {
+                        name: text(r, "name"),
+                        count: r
+                            .get("count")
+                            .and_then(Value::as_f64)
+                            .unwrap_or(1.0)
+                            .max(0.0) as usize,
+                        power_kw: r.get("power_kw").and_then(Value::as_f64).unwrap_or(0.0),
+                        starter: text(r, "starter"),
+                        control: text(r, "control"),
+                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                        heater: r.get("heater").and_then(Value::as_bool).unwrap_or(false),
+                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let supply = SupplyInput {
+            id: "mcc-lineup".into(),
+            name: "Motor control centre (configured)".into(),
+            plant: "=MCC".into(),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(25.0),
+            diversity: get("diversity").as_f64().unwrap_or(0.7),
+        };
+        self.new_mcc_lineup(&rows, &supply);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
