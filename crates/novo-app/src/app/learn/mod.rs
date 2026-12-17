@@ -206,6 +206,10 @@ pub(crate) const ANCHORS: &[&str] = &[
     "switcher.learn",
     "outline.pages",
     "outline.toggle",
+    "outline.rows",
+    "outline.new",
+    "pages.form",
+    "outline.filter",
     "page.switcher",
     "commissioning.who",
     "commissioning.who_name",
@@ -1641,6 +1645,26 @@ impl NovoApp {
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
                     "motor-starter" => self.open_example(),
+                    "template-pump-station" => {
+                        self.new_plant_project(crate::app::template::plants::PlantOptions::new(
+                            crate::app::template::plants::Plant::PumpStation,
+                        ));
+                        // A lesson's sample is not the learner's work: no unsaved question
+                        // when the next lesson opens.
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
+                    "template-motor-control-centre" => {
+                        self.new_plant_project(crate::app::template::plants::PlantOptions::new(
+                            crate::app::template::plants::Plant::ControlCentre,
+                        ));
+                        // A lesson's sample is not the learner's work: no unsaved question
+                        // when the next lesson opens.
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
