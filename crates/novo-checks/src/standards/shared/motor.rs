@@ -103,6 +103,27 @@ pub(in crate::standards) fn overload_setting(e: &Env<'_>, s: &mut Sink, id: &'st
                 service_factor.is_some_and(|f| f >= 1.15) || rise.is_some_and(|r| r <= 40.0);
             let known = service_factor.is_some() || rise.is_some();
             for relay in overloads {
+                // The relay's range must reach the motor's current (walk AC-16): a 6-10 A relay
+                // on a 12.5 A motor cannot be set right, whatever number is typed.
+                let range = device_number(e, relay, "setting_min_a")
+                    .zip(device_number(e, relay, "setting_max_a"))
+                    .filter(|(lo, hi)| *lo > 0.0 && *hi >= *lo);
+                if let Some((lo, hi)) = range
+                    && (flc > hi + 1e-9 || flc < lo - 1e-9)
+                {
+                    s.fail(
+                        id,
+                        at_symbols(e, relay),
+                        format!(
+                            "{} can be set from {} to {} A, which does not reach {tag}'s {} A",
+                            e.tag(relay),
+                            number(lo),
+                            number(hi),
+                            number(flc)
+                        ),
+                    );
+                    continue;
+                }
                 let Some(setting) = device_number(e, relay, "setting_a").filter(|a| *a > 0.0)
                 else {
                     s.unknown(
