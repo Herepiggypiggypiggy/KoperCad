@@ -120,10 +120,10 @@ id = "read-finding"
 title = "Read the first finding"
 title_nl = "Lees de eerste bevinding"
 text = """
-Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire for 726 mm, and that these classes need 300 mm. The card gives the parallel length and the planning gap as an index, and an induced voltage as an estimate.
+Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire for 736 mm, and that these classes need 300 mm. The card gives the parallel length and the planning gap as an index, and an induced voltage as an estimate.
 """
 text_nl = """
-Regel EMC-01 zegt dat een analoge en sensordraad in hetzelfde kanaal loopt als een motoruitgangsdraad over 726 mm, en dat deze klassen 300 mm nodig hebben. De kaart geeft de parallelle lengte en de planningsafstand als index, en een geïnduceerde spanning als schatting.
+Regel EMC-01 zegt dat een analoge en sensordraad in hetzelfde kanaal loopt als een motoruitgangsdraad over 736 mm, en dat deze klassen 300 mm nodig hebben. De kaart geeft de parallelle lengte en de planningsafstand als index, en een geïnduceerde spanning als schatting.
 """
 
 [[step]]
