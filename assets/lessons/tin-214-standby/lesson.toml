@@ -8,6 +8,7 @@ title_nl = "Vermogen terwijl er niets draait"
 summary = "Give the 24 V supply and the two drives a standby power, and read how many kWh they take over the hours the machine stands still."
 summary_nl = "Geef de 24 V voeding en de twee regelaars een stilstandvermogen en lees hoeveel kWh ze nemen over de uren dat de machine stilstaat."
 track = "outputs"
+paths = [{ id = "tin-214", order = 30 }]
 order = 2142
 level = "intermediate"
 minutes = 8

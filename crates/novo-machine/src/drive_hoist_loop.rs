@@ -28,6 +28,7 @@ use std::f64::consts::TAU;
 use novo_drive::InputError;
 use novo_drive::brake::{BrakeState, SpringBrake};
 use novo_drive::brake_heat::{BrakeHeat, BrakeHeatParams};
+use novo_drive::closed_loop::StoMonitor;
 use novo_drive::drive::{Drive, DriveInputs, DriveOutputs, Fault};
 use novo_drive::hoist_logic::{
     HoistLogic, LogicEvent, LogicFault, LogicInput, LogicOutput, LogicPhase,
@@ -41,6 +42,9 @@ use novo_drive::rope::{RopeConfig, RopeEvent, RopeLoad};
 use crate::cosim::StepConfig;
 use crate::hoist_loop::{BindingFinding, LimitSwitch};
 use crate::port::CircuitPort;
+
+/// Discrepancy time of the two STO channels, s. An estimate: no norm value is used.
+pub const DEFAULT_STO_DISCREPANCY_S: f64 = 0.5;
 
 /// Hook movement below this (m) is not reported as a rollback or a slip.
 const REPORT_BELOW_M: f64 = 0.005;
@@ -69,6 +73,11 @@ pub struct DriveHoistBinding {
     pub brake_feedback: Option<String>,
     /// Device tag whose energised state resets a tripped drive (rising edge).
     pub reset: Option<String>,
+    /// Device tags of the two safe-torque-off channels: energised = torque allowed. A channel
+    /// without a device counts as energised; with neither bound the drive has no STO input.
+    pub sto: [Option<String>; 2],
+    /// Device tag whose energised state is an external fault (trips the drive, reset by edge).
+    pub ext_fault: Option<String>,
     /// Upper limit protects the top, lower limit the bottom, by hook height.
     pub limits: Vec<LimitSwitch>,
 }
@@ -128,6 +137,13 @@ pub enum FindingKind {
     BrakeHot { rise_k: f64, limit_k: f64 },
     /// The brake lining used this share of its life (reported at 50 % and 100 %).
     BrakeWear { share: f64 },
+    /// Both safe-torque-off channels went low: the drive made no torque from here.
+    StoRequested,
+    /// Both channels were energised again (torque is allowed; a run command is needed).
+    StoReleased,
+    /// The two channels disagreed for longer than the discrepancy time (an estimated value, not
+    /// from a norm): torque stays off until both channels have been low and then high again.
+    StoDiscrepancy { limit_s: f64 },
     /// The drive tripped.
     DriveTrip(Fault),
     /// The brake logic found something.
@@ -222,6 +238,21 @@ impl FindingKind {
             Self::BrakeSlip { metres } => format!(
                 "The brake does not hold the load: the hook moved {:.0} mm with the drive off.",
                 metres * 1000.0
+            ),
+            Self::StoRequested => {
+                "Safe torque off: both channels are low, the drive makes no torque and the brake \
+                 closes at once. The hook is only held by the brake."
+                    .to_owned()
+            }
+            Self::StoReleased => {
+                "Safe torque off released: both channels are energised again. The drive runs \
+                 again after a new run command."
+                    .to_owned()
+            }
+            Self::StoDiscrepancy { limit_s } => format!(
+                "Safe torque off: the two channels disagreed for more than {limit_s} s \
+                 (discrepancy time {limit_s} s, estimated). Torque stays off until both channels \
+                 have been low and then high again."
             ),
             Self::DriveTrip(f) => format!("The drive tripped: {f:?}."),
             Self::Logic(LogicEvent::LoadSensed {
@@ -343,6 +374,9 @@ pub struct DriveHoistModule {
     feedback: (f64, f64),
     relay: bool,
     last_reset: bool,
+    sto: StoMonitor,
+    sto_requested: bool,
+    sto_discrepancy: bool,
     last_fault: Option<Fault>,
     snapshot: Option<DriveHoistSnapshot>,
     findings: Vec<HoistFinding>,
@@ -446,6 +480,9 @@ impl DriveHoistModule {
             feedback: (0.0, 0.0),
             relay: false,
             last_reset: false,
+            sto: StoMonitor::new(DEFAULT_STO_DISCREPANCY_S),
+            sto_requested: false,
+            sto_discrepancy: false,
             last_fault: None,
             snapshot: None,
             findings: Vec::new(),
@@ -484,6 +521,23 @@ impl DriveHoistModule {
     }
 
     /// Clearance from each final limit to the stop or buffer behind it, m (`None`: not checked).
+    /// Sets the time the two safe-torque-off channels may disagree before the monitor latches.
+    pub fn with_sto_discrepancy(mut self, seconds: f64) -> Result<Self, InputError> {
+        if !seconds.is_finite() {
+            return Err(InputError::NotFinite {
+                field: "sto_discrepancy_s",
+            });
+        }
+        if seconds <= 0.0 {
+            return Err(InputError::NotPositive {
+                field: "sto_discrepancy_s",
+                value: seconds,
+            });
+        }
+        self.sto = StoMonitor::new(seconds);
+        Ok(self)
+    }
+
     pub fn with_clearance(mut self, upper_m: Option<f64>, lower_m: Option<f64>) -> Self {
         self.clearance_m = (upper_m, lower_m);
         self
@@ -591,6 +645,9 @@ impl DriveHoistLoop {
                 ("brake feed", &b.brake_feed),
                 ("brake feedback", &b.brake_feedback),
                 ("reset input", &b.reset),
+                ("safe torque off channel 1", &b.sto[0]),
+                ("safe torque off channel 2", &b.sto[1]),
+                ("external fault input", &b.ext_fault),
             ] {
                 if let Some(tag) = tag
                     && !circuit.knows_device(tag)
@@ -639,6 +696,14 @@ impl DriveHoistLoop {
                     &m.id,
                     "no brake feed device is bound: the brake follows the drive's relay \
                      directly (ideal wiring, the brake contactor and rectifier are not checked)"
+                        .into(),
+                ));
+            }
+            if b.sto[0].is_some() != b.sto[1].is_some() {
+                out.push(finding(
+                    &m.id,
+                    "only one safe torque off channel is bound: the other counts as energised, \
+                     so a request on the bound channel is reported as a discrepancy"
                         .into(),
                 ));
             }
@@ -710,6 +775,22 @@ fn step_module(
     let reset = energised(circuit, &m.binding.reset);
     let reset_edge = reset && !m.last_reset;
     m.last_reset = reset;
+    // Safe torque off: an unbound channel counts as energised.
+    let ch = |tag: &Option<String>| tag.as_deref().is_none_or(|t| circuit.is_energised(t));
+    let sto = m.sto.step(ch(&m.binding.sto[0]), ch(&m.binding.sto[1]), dt);
+    if sto.requested && !m.sto_requested {
+        m.note(time_s, FindingKind::StoRequested);
+    }
+    if !sto.requested && m.sto_requested {
+        m.note(time_s, FindingKind::StoReleased);
+    }
+    m.sto_requested = sto.requested;
+    if sto.discrepancy && !m.sto_discrepancy {
+        let limit_s = m.sto.discrepancy_limit_s;
+        m.note(time_s, FindingKind::StoDiscrepancy { limit_s });
+    }
+    m.sto_discrepancy = sto.discrepancy;
+    let external_fault = energised(circuit, &m.binding.ext_fault);
     let brake_feedback = m
         .binding
         .brake_feedback
@@ -728,7 +809,7 @@ fn step_module(
         up,
         down,
         step,
-        drive_ok: prev_ok && mains_ok,
+        drive_ok: prev_ok && mains_ok && sto.torque_allowed,
         mains_ok,
         frequency_hz: prev_freq,
         motor_current_a: m.feedback.0,
@@ -784,6 +865,8 @@ fn step_module(
         di,
         word_hz: logic.reference_hz,
         mains_ok,
+        sto_ok: sto.torque_allowed,
+        external_fault,
         motor_current_a: m.feedback.0,
         motor_power_w: m.feedback.1,
         ..DriveInputs::default()

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/transformer_3ph_coil"
 name = "Three-phase transformer"
-description = "Three-phase transformer drawn as coil windings, one per phase. Rename the pins to the terminal marks of the part."
+description = "Three-phase transformer drawn as coil windings, one per phase. Rename the pins to the terminal marks of the part. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.3ph"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/socket_contact"
 name = "Socket contact, wire side"
-description = "One female contact of a plug connector seen from its wire side only. The mating side is the matching plug contact on the other half; the terminal logic joins the same pin number of both halves."
+description = "One female contact of a plug connector seen from its wire side only. The mating side is the matching plug contact on the other half; the terminal logic joins the same pin number of both halves. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "connector.female"

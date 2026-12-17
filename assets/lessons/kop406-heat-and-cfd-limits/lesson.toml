@@ -11,6 +11,7 @@ title_nl = "Grenzen van het warmte- en stromingsresultaat"
 summary = "Compare the quick preview with the 3D result, and learn from the solver's own accuracy note which differences from the 2D engine to expect and which input errors no solver can fix."
 summary_nl = "Vergelijk het snelle voorbeeld met het 3D-resultaat en leer uit de eigen nauwkeurigheidsnotitie van de solver welke verschillen met de 2D-engine je mag verwachten en welke invoerfouten geen solver herstelt."
 track = "koper"
+paths = [{ id = "kop-406", order = 30 }]
 order = 62
 level = "advanced"
 minutes = 14

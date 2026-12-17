@@ -8,6 +8,7 @@ title_nl = "Waar de kWh heen gaan"
 summary = "Give pump motor -M1 its hours, read the kWh per year the Energy tab works out, and learn what the tilde on a figure means."
 summary_nl = "Geef pompmotor -M1 zijn uren, lees de kWh per jaar die het tabblad Energy uitrekent en leer wat de tilde bij een getal betekent."
 track = "outputs"
+paths = [{ id = "tin-214", order = 10 }]
 order = 2140
 level = "intermediate"
 minutes = 8

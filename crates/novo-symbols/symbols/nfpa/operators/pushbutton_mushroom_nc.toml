@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/pushbutton_mushroom_nc"
 name = "Mushroom push button, break contact"
-description = "Push button with a mushroom head (palm button), not latching, not an emergency stop."
+description = "Push button with a mushroom head (palm button), not latching, not an emergency stop. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.nc.push"

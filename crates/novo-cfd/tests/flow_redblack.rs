@@ -40,7 +40,11 @@ fn poisson_same_solution_and_no_more_iterations() {
         let mean = b.iter().sum::<f64>() / b.len() as f64;
         b.iter_mut().for_each(|v| *v -= mean);
         let mut out = Vec::new();
-        for sm in [Smoother::Lexicographic, Smoother::RedBlack] {
+        for sm in [
+            Smoother::Lexicographic,
+            Smoother::RedBlack,
+            Smoother::PlaneColour,
+        ] {
             let mut solver = PressureSolver::new(&mesh);
             solver.set_smoother(sm);
             let mut p = vec![0.0; mesh.cells()];
@@ -62,6 +66,18 @@ fn poisson_same_solution_and_no_more_iterations() {
             diff / scale
         );
         assert!(diff / scale < 1e-9, "solutions differ");
+        let diff_planes = out[0]
+            .1
+            .iter()
+            .zip(&out[2].1)
+            .fold(0.0_f64, |a, (x, y)| a.max((x - y).abs()));
+        assert!(diff_planes / scale < 1e-9, "plane-colour solution differs");
+        assert!(
+            out[2].0 as f64 <= 1.3 * out[0].0 as f64 + 3.0,
+            "plane-colour needs {} iterations against {}",
+            out[2].0,
+            out[0].0
+        );
         assert!(
             out[1].0 as f64 <= 1.3 * out[0].0 as f64 + 3.0,
             "red-black needs {} iterations against {}",
@@ -122,6 +138,14 @@ fn cavity(ra: f64, n: usize, sm: Smoother) -> Run {
         pressure_iterations: pit,
         secs: t0.elapsed().as_secs_f64(),
     }
+}
+
+#[test]
+fn heated_cavity_plane_colour_is_independent_of_the_thread_count() {
+    let one = install(Threads::Fixed(1), || cavity(1e4, 32, Smoother::PlaneColour));
+    let three = install(Threads::Fixed(3), || cavity(1e4, 32, Smoother::PlaneColour));
+    assert_eq!(one.nu.to_bits(), three.nu.to_bits());
+    assert_eq!(one.pressure_iterations, three.pressure_iterations);
 }
 
 #[test]

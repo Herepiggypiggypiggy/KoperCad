@@ -8,6 +8,7 @@ title_nl = "Een betere motor en een lichte belasting"
 summary = "Put a plate efficiency on -M2, see what the better motor saves a year, and see what a year with half its hours at half load takes."
 summary_nl = "Zet een plaatrendement op -M2, zie wat de betere motor per jaar bespaart en zie wat een jaar met de helft van de uren op halve belasting kost."
 track = "outputs"
+paths = [{ id = "tin-214", order = 20 }]
 order = 2141
 level = "intermediate"
 minutes = 9

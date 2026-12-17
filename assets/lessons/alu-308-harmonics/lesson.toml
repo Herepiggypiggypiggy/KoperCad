@@ -14,6 +14,7 @@ title_nl = "Harmonischen en de netsmoorspoel"
 summary = "Draw a drive with a line reactor in front of it, then judge distortion the way an engineer does: THDi against TDD, where the limit applies and which fix is worth its cost."
 summary_nl = "Teken een aandrijving met een netsmoorspoel ervoor en beoordeel vervorming zoals een ingenieur: THDi tegenover TDD, waar de grens geldt en welke oplossing zijn geld waard is."
 track = "machines"
+paths = [{ id = "power-quality", order = 10 }]
 order = 400
 level = "advanced"
 minutes = 25

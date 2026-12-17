@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/measuring/current_transformer"
 name = "Current transformer"
-description = "Current transformer around a primary conductor, with secondary terminals S1 and S2."
+description = "Current transformer around a primary conductor, with secondary terminals S1 and S2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "measuring"
 function = "transformer.current"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/thermistor_ptc"
 name = "PTC thermistor"
-description = "Thermistor with positive temperature coefficient, as used for motor winding protection."
+description = "Thermistor with positive temperature coefficient, as used for motor winding protection. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "passive.resistor.ptc"

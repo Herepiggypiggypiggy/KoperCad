@@ -8,6 +8,7 @@ title_nl = "Werkzaam vermogen, blindvermogen en de condensatorbank"
 summary = "Read the kVA and kvar of the two pumps at their plate load, state a better power factor for -M1, and see what a capacitor bank must give to reach a target."
 summary_nl = "Lees de kVA en kvar van de twee pompen op hun plaatbelasting, geef -M1 een betere arbeidsfactor en zie wat een condensatorbank moet leveren om een doel te halen."
 track = "outputs"
+paths = [{ id = "tin-214", order = 40 }]
 order = 2143
 level = "intermediate"
 minutes = 9

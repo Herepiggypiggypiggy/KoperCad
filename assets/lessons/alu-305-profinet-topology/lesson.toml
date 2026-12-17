@@ -16,6 +16,7 @@ title_nl = "PROFINET: lijn, ring, diepte, namen en kabellengte"
 summary = "Read the ring between a CPU and a remote I/O node, predict what one cable break does, and test the rules for line depth, device names, copper length and shield bonding."
 summary_nl = "Lees de ring tussen een CPU en een decentraal I/O-station, voorspel wat één kabelbreuk doet en toets de regels voor lijndiepte, apparaatnamen, koperlengte en schermaarding."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 50 }]
 order = 340
 level = "advanced"
 minutes = 28

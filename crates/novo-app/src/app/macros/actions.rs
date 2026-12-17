@@ -994,7 +994,13 @@ impl NovoApp {
         let loaded = win
             .library
             .as_ref()
-            .and_then(|l| l.definition_for_project(&entry.path).ok());
+            .and_then(|l| l.definition_for_project(&entry.path).ok())
+            .map(|mut d| {
+                // The installed copy of a shipped starter has the same typed and calculated
+                // parameters as the shipped one.
+                novo_workflow::parametric::enrich_starter(&mut d);
+                d
+            });
         let Some(definition) = loaded else {
             self.open_macro_place(Some(name));
             return;
@@ -1023,6 +1029,17 @@ impl NovoApp {
             };
             options.values.retain(|(n, _)| *n != param.name);
             options.values.push((param.name, value));
+        }
+        // Calculated parameters (the rated current) follow from the typed values.
+        let asked: Vec<_> = novo_workflow::parametric::asked_values(&definition, &options.values)
+            .into_iter()
+            .collect();
+        if let Ok(all) = novo_workflow::parametric::resolve(
+            &definition,
+            &asked,
+            &novo_workflow::expr::Vars::default(),
+        ) {
+            options.values = all;
         }
         if !self.start_macro_ghost(
             page,

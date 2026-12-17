@@ -1,0 +1,183 @@
+# LEA-107 Safety fundamentals, lesson 1. Base: the motor starter example (-S0 stop, -S1 start,
+# -K1 contactor). Concept only: no performance level, category or other value from ISO 13849-1
+# is taught here (that norm is not part of this lesson's sources). Sources: IEC 60204-1:2018
+# 9.2.3.3 (stop beats start) and the Safety functions window of this program.
+format = 1
+id = "safety-first-function"
+version = 1
+status = "early"
+title = "What a safety function is"
+title_nl = "Wat een veiligheidsfunctie is"
+summary = "A safety function is a sensor, some logic and an actuator that together stop something dangerous. You found all three on the motor starter and met the Safety functions window."
+summary_nl = "Een veiligheidsfunctie is een sensor, logica en een actuator die samen iets gevaarlijks stoppen. Je vond alle drie op de motorstarter en maakte kennis met het venster Veiligheidsfuncties."
+track = "machines"
+paths = [{ id = "safety-fundamentals", order = 10 }]
+order = 5
+level = "beginner"
+minutes = 9
+topics = ["safety", "safety function", "sensor", "actuator", "stop"]
+needs = ["live-view"]
+next = ["safety-estop-stop-categories"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "idea"
+title = "Something that can hurt, something that stops it"
+title_nl = "Iets dat pijn kan doen, iets dat het stopt"
+text = """
+A motor can hurt someone. A **safety function** is the chain that stops it when it must: a **sensor** that notices the command, **logic** that decides, and an **actuator** that takes the power away. This lesson finds that chain on the starter.
+"""
+text_nl = """
+Een motor kan iemand pijn doen. Een **veiligheidsfunctie** is de keten die hem stopt als het moet: een **sensor** die het commando opmerkt, **logica** die beslist en een **actuator** die de stroom wegneemt. Deze les zoekt die keten op de starter.
+"""
+
+[[step]]
+id = "sensor"
+title = "Find the sensor"
+title_nl = "Zoek de sensor"
+text = """
+**Goal:** select the stop button **-S0**. It is the sensor: a person presses it, and the circuit learns that the motor must stop.
+"""
+text_nl = """
+**Doel:** selecteer de stopknop **-S0**. Dat is de sensor: een persoon drukt erop en het schema weet dat de motor moet stoppen.
+"""
+how = ["Click the stop button in the drawing to select it."]
+how_nl = ["Klik de stopknop in de tekening aan om hem te selecteren."]
+hints = ["The stop button is the one named -S0 on the Control circuit page."]
+hints_nl = ["De stopknop heet -S0 op de pagina Control circuit."]
+point = { at = { device = "-S0" } }
+expect = { selected = "-S0" }
+solve = [ { select = "-S0" } ]
+
+[[step]]
+id = "actuator"
+title = "Find the actuator"
+title_nl = "Zoek de actuator"
+text = """
+**Goal:** select the contactor **-K1**. It is the actuator: its contacts carry the motor current, so when its coil drops out the motor loses power. The wires between -S0 and the coil are the logic.
+"""
+text_nl = """
+**Doel:** selecteer de contactor **-K1**. Dat is de actuator: zijn contacten voeren de motorstroom, dus als de spoel afvalt verliest de motor stroom. De draden tussen -S0 en de spoel vormen de logica.
+"""
+how = ["Click the contactor in the drawing to select it."]
+how_nl = ["Klik de contactor in de tekening aan om hem te selecteren."]
+hints = ["The contactor is -K1. Its coil sits in the control circuit."]
+hints_nl = ["De contactor is -K1. Zijn spoel zit in het stuurstroomschema."]
+point = { at = { device = "-K1" } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+To see the chain work, try it live. The live view lets you press the buttons without changing the drawing.
+"""
+text_nl = """
+Probeer het live om de keten te zien werken. Met de live-weergave druk je op knoppen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is also in the Simulate menu."]
+hints_nl = ["De live-weergave staat ook in het menu Simulate."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "start"
+title = "Start the motor"
+title_nl = "Start de motor"
+text = """
+**Goal:** start the motor. Press and hold the badge on the start button **-S1**, then let go. The contactor **-K1** pulls in and stays in.
+"""
+text_nl = """
+**Doel:** start de motor. Houd het label op de startknop **-S1** ingedrukt en laat dan los. De contactor **-K1** trekt aan en blijft aan.
+"""
+how = ["Press and hold the badge on -S1, then let go."]
+how_nl = ["Houd het label op -S1 ingedrukt en laat dan los."]
+hints = ["A quick click only selects the button. Hold the press for a moment."]
+hints_nl = ["Een snelle klik selecteert de knop alleen. Houd de druk even vast."]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Stop it with the sensor"
+title_nl = "Stop hem met de sensor"
+text = """
+**Goal:** press and hold **-S0**. The sensor reports, the logic opens the coil circuit and the actuator drops out: the motor loses its power. A stop beats a start: while -S0 is pressed, start cannot win.
+"""
+text_nl = """
+**Doel:** houd **-S0** ingedrukt. De sensor meldt, de logica opent de spoelkring en de actuator valt af: de motor verliest zijn stroom. Een stop gaat voor een start: zolang -S0 is ingedrukt, wint start niet.
+"""
+how = ["Press and hold the badge on -S0 and watch -K1 drop out."]
+how_nl = ["Houd het label op -S0 ingedrukt en kijk hoe -K1 afvalt."]
+hints = ["Hold the badge on -S0 for a moment, then let go."]
+hints_nl = ["Houd het label op -S0 even ingedrukt en laat dan los."]
+point = { at = { device = "-S0" } }
+expect = { all = [ { live = true }, { not = { coil_on = "-K1" } } ] }
+solve = [ { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "window"
+title = "Open the Safety functions window"
+title_nl = "Open het venster Veiligheidsfuncties"
+text = """
+KoperCAD can write such a chain down as a function that points at real devices. Open the window that holds them.
+"""
+text_nl = """
+KoperCAD kan zo'n keten opschrijven als een functie die naar echte apparaten wijst. Open het venster waarin ze staan.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "read"
+title = "Read the function"
+title_nl = "Lees de functie"
+text = """
+The example carries one function. Its first block is the sensor, bound to the stop button by its tag, and its last block is the actuator, bound to the contactor. Its name says the numbers are illustrative.
+"""
+text_nl = """
+Het voorbeeld heeft een functie. Het eerste blok is de sensor, gekoppeld aan de stopknop via zijn tag, het laatste blok is de actuator, gekoppeld aan de contactor. De naam zegt dat de getallen ter illustratie zijn.
+"""
+manual = "a reading step: the learner reads the window; there is no state to check"
+note = [
+  { at = { device = "-S0" }, text = "Sensor: the stop button", text_nl = "Sensor: de stopknop" },
+  { at = { device = "-K1" }, text = "Actuator: the contactor", text_nl = "Actuator: de contactor" },
+]
+
+[[step]]
+id = "ordinary"
+title = "An ordinary stop is not an emergency stop"
+title_nl = "Een gewone stop is geen noodstop"
+text = """
+This function is an ordinary stop. A stop button can be used as a safety function only after you have judged the hazard. The window is a calculation aid, not a certification, and the judgement stays with you.
+"""
+text_nl = """
+Deze functie is een gewone stop. Een stopknop kan pas als veiligheidsfunctie dienen als je het gevaar hebt beoordeeld. Het venster is een rekenhulp, geen certificering, en het oordeel blijft bij jou.
+"""
+manual = "a reading step"
+
+[[step]]
+id = "done"
+title = "You can name the three parts"
+title_nl = "Je kunt de drie delen benoemen"
+text = """
+You can now point at the sensor, the logic and the actuator of a stop on a drawing, try the chain live, and find the Safety functions window. Next: the emergency stop, and what stop categories mean.
+"""
+text_nl = """
+Je kunt nu op een tekening de sensor, de logica en de actuator van een stop aanwijzen, de keten live proberen en het venster Veiligheidsfuncties vinden. Straks: de noodstop en wat stopcategorieën betekenen.
+"""

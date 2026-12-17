@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "plc-analog-fieldbus"
+order = 110
+title = "PLC analog and fieldbus"
+title_nl = "PLC analoog en veldbus"
+summary = "Aluminium course ALU-305: the 4-20 mA loop, shield and segregation, ground loops, the I/O list with spares, and the planning rules for PROFINET, IO-Link and remote I/O."
+summary_nl = "Aluminium-cursus ALU-305: de 4-20 mA-lus, scherm en scheiding, aardlussen, de I/O-lijst met reserves en de planregels voor PROFINET, IO-Link en decentrale I/O."

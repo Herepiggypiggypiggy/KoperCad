@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_supply_of_the_loops_floats_in_the_plc_cabinet",
+  "crates/novo-app/src/app/lesson/claims_alu305a_tests.rs::the_ground_loop_lesson_works_its_error_sum",
+]

@@ -8,6 +8,7 @@ title_nl = "Een regelaar of een smoorklep bij deelstroom"
 summary = "Give -M1 a flow profile, compare a pump on a throttle valve with the same pump on a drive, and see how a high static head eats the saving."
 summary_nl = "Geef -M1 een debietprofiel, vergelijk een pomp met smoorklep met dezelfde pomp op een regelaar en zie hoe een hoge statische opvoerhoogte de besparing opeet."
 track = "outputs"
+paths = [{ id = "tin-214", order = 50 }]
 order = 2144
 level = "intermediate"
 minutes = 9
