@@ -134,6 +134,7 @@ safety-functions early done partial partial partial partial missing done partial
 safety-reset-in-the-window early done done done done done missing done partial n/a
 safety-reset-never-restarts early done done partial done done missing done partial n/a
 safety-risk-to-required-level early done done done done done missing done partial n/a
+safety-two-channel-estop early done done partial done done missing done partial n/a
 simulate-3d early missing partial done done done missing done partial done
 spreadsheets early missing done missing partial partial done done partial n/a
 standards-check early done partial partial partial partial missing done partial missing

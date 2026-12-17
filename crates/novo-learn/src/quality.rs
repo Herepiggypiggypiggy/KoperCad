@@ -32,7 +32,8 @@ const RING_REACH: f64 = 4.0;
 
 /// Every quality finding of every visible lesson.
 ///
-/// `files` and `example` give the sample projects, so a tag's kind is read from the drawing.
+/// `files` and `example` give the sample projects (`files` also holds shipped examples under
+/// `@example:<id>`), so a tag's kind is read from the drawing.
 pub fn quality(catalog: &Catalog, files: &Files, example: Option<&Project>) -> Vec<Finding> {
     let mut found = Vec::new();
     for entry in &catalog.entries {
@@ -44,6 +45,11 @@ pub fn quality(catalog: &Catalog, files: &Files, example: Option<&Project>) -> V
             Some(ProjectRef::Example) => example.cloned(),
             Some(ProjectRef::File(path)) => files
                 .get(path)
+                .and_then(|text| Project::from_json(text).ok()),
+            // A shipped example the caller built from its spec and put in `files` under
+            // `@example:<id>` (the lesson tool does), so a tag's kind is read from its drawing.
+            Some(ProjectRef::Gallery(id)) => files
+                .get(&format!("@example:{id}"))
                 .and_then(|text| Project::from_json(text).ok()),
             _ => None,
         };

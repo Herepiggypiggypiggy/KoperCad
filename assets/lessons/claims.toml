@@ -7,6 +7,11 @@
 [claims]
 safety-estop-stop-categories = ["crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_stop_lessons_start_from_a_new_function_and_see_each_rule_object"]
 safety-reset-in-the-window = ["crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_stop_lessons_start_from_a_new_function_and_see_each_rule_object"]
+safety-two-channel-estop = [
+  "crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_two_channel_lesson_matches_the_wiring_of_the_safety_machine",
+  "crates/novo-sim/tests/safety_relay.rs::an_open_feedback_loop_prevents_the_start",
+  "crates/novo-sim/tests/safety_relay.rs::a_stop_never_restarts_by_itself",
+]
 safety-risk-to-required-level = ["crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_risk_lesson_names_the_levels_of_the_risk_graph"]
 heat-and-sizing = [
   "crates/novo-app/src/app/lesson/claims_tests.rs::heat_and_sizing_quotes_the_losses_and_the_hottest_place_the_preview_shows",
