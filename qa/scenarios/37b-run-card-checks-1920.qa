@@ -1,6 +1,6 @@
 @title Run card checks on a sized wire: tight corner, hot neighbour (1920x1080)
 @area 3D
-# A fixture with 35 mm2 wires round the corner of two 25 mm ducts and devices with a power loss.
+# Picks run 3 in the list (a click in the picture missed once the wires were redrawn straight); its card shows both model checks.
 open qa/fixtures/cable-checks.novo
 wait 20
 resize 1920 1080
@@ -13,7 +13,7 @@ text wire runs
 wait 4
 key Enter
 wait 40
-click 1350 330
+click_text "3   593 mm"
 wait 60
 shot card-top
 click 1528 123

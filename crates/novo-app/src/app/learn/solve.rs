@@ -62,6 +62,7 @@ impl NovoApp {
             SolveOp::SetPotential(p) => self.solve_set_potential(&p.set_potential),
             SolveOp::SetProperty(p) => self.solve_set_property(&p.set_property),
             SolveOp::SetWire(w) => self.solve_set_wire(&w.set_wire),
+            SolveOp::SetProjectField(f) => self.solve_set_project_field(&f.set_project_field),
             SolveOp::CabinetPlace(c) => {
                 let a = &c.cabinet_place;
                 self.solve_cabinet(&a.device, |id| Ask::Drop(id, a.x, a.y))
@@ -100,6 +101,45 @@ impl NovoApp {
         // The Inspector refuses a bad entry with a toast; the step must say so as well.
         crate::app::inspector::parse_device_input(&a.name, &a.value)?;
         self.set_device_input(id, &a.name, &a.value);
+        Ok(())
+    }
+
+    /// One plant property of Check > Electrical inputs, as its drop-down writes it. A value the
+    /// drop-down does not offer is refused, as the window could not enter it either.
+    fn solve_set_project_field(
+        &mut self,
+        a: &novo_learn::lesson::SetProjectFieldArgs,
+    ) -> Result<(), String> {
+        use novo_checks::plant;
+        let value = a.value.trim();
+        let offered: Option<&[&str]> = match a.name.as_str() {
+            plant::EARTHING => Some(&plant::EARTHING_SYSTEMS),
+            plant::ZONE => Some(&plant::ZONES),
+            _ => None,
+        };
+        if let Some(list) = offered
+            && !value.is_empty()
+            && !list.contains(&value)
+        {
+            return Err(format!(
+                "`{value}` is not a choice of {}; the choices are {}",
+                a.name,
+                list.join(", ")
+            ));
+        }
+        let key = [plant::EARTHING, plant::ZONE, plant::IP_MIN]
+            .into_iter()
+            .find(|k| *k == a.name)
+            .ok_or_else(|| format!("`{}` is not a project field", a.name))?;
+        let new = (!value.is_empty()).then(|| novo_core::Value::Text(value.to_owned()));
+        let doc = self.backend.document_mut().ok_or("no project")?;
+        let ((), changes) = doc
+            .transact("Set project field", |tx| {
+                novo_checks::standards::set_info_property(tx, key, new)
+            })
+            .map_err(|e| e.to_string())?;
+        self.changed_outside_canvas(&changes);
+        self.settle();
         Ok(())
     }
 

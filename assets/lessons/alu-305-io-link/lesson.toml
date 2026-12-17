@@ -1,0 +1,259 @@
+# ALU-305 PLC analog and fieldbus: IO-Link, replace three plain sensors by one hub on one master port.
+# Base: the PLC cabinet example (examples/plc-cabinet), page "Digital inputs: machine": -B1, -B2 (conveyor positions), -B3 (water
+# flow), each on its own DI channel and its own terminal pair.
+# Source (own words): research advanced-control-circuits-pass2.md section 2 (IO-Link spec 1.1.4: 20 m, loop resistance 6.0 ohm at
+# 200 mA and 1.2 ohm at 1000 mA, class A and B ports, data storage). Copper resistivity 0.0178 ohm mm2/m (the lesson's own worked
+# check, an estimate at 20 degrees C, not a data sheet value).
+# GAP (draft): no IO-Link master or hub symbol, no I/O list rows for IO-Link ports and no 20 m / loop resistance check exist yet
+# (build lane B1 to B3). The two rules are taught as predictions with the numbers worked; the last working step says what the app will do.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305b_tests.rs.
+format = 1
+id = "alu-305-io-link"
+version = 1
+status = "draft"
+title = "IO-Link: one port for three sensors"
+title_nl = "IO-Link: één poort voor drie sensoren"
+summary = "Count what three plain sensors cost in channels and terminals, then test the two IO-Link cable rules, the port classes, the parameter server and why safety stays off IO-Link."
+summary_nl = "Tel wat drie gewone sensoren aan kanalen en klemmen kosten en toets dan de twee IO-Link-kabelregels, de poortklassen, de parameterserver en waarom veiligheid niet via IO-Link loopt."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 60 }]
+order = 350
+level = "advanced"
+minutes = 24
+topics = ["io-link", "fieldbus", "sensors", "cable length"]
+needs = ["alu-305-profinet-topology"]
+next = ["alu-305-remote-io"]
+project = "@example:plc-cabinet"
+page = "PLC and cards"
+explain = "IO-Link is a point-to-point link from a master port to one device, on plain cable. It trades one channel per sensor for one port per hub, and its limits are the cable length and what the cable costs in volts: take the figures from the data sheets."
+explain_nl = "IO-Link is een punt-tot-puntverbinding van een masterpoort naar één apparaat, op gewone kabel. Het ruilt één kanaal per sensor voor één poort per hub, en zijn grenzen zijn de kabellengte en wat de kabel in volt kost: neem de cijfers uit de gegevensbladen."
+
+[[step]]
+id = "goal"
+title = "What this lesson replaces"
+title_nl = "Wat deze les vervangt"
+text = """
+The machine page has three plain sensors, each with its own input channel and terminal pair. You count what that costs, then test what an IO-Link master and a hub would change, and where the rules end.
+"""
+text_nl = """
+De machinepagina heeft drie gewone sensoren, elk met een eigen ingangskanaal en klemmenpaar. Je telt wat dat kost en toetst dan wat een IO-Link-master en een hub zouden veranderen, en waar de regels ophouden.
+"""
+
+[[step]]
+id = "open-page"
+title = "Open the machine inputs"
+title_nl = "Open de machine-ingangen"
+text = """
+The sensors for the conveyor and the water flow are drawn on page 4.
+"""
+text_nl = """
+De sensoren voor de transportband en de waterstroming staan op pagina 4.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 4** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 4** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { page = "Digital inputs: machine" }
+solve = [ { page = "Digital inputs: machine" } ]
+
+[[step]]
+id = "select-b1"
+title = "Select the first sensor"
+title_nl = "Selecteer de eerste sensor"
+text = """
+**-B1** is the conveyor start position. Look at what hangs on it: a terminal at each side and one input channel box under the column.
+"""
+text_nl = """
+**-B1** is de beginpositie van de transportband. Kijk wat eraan hangt: een klem aan elke kant en één ingangskanaalbox onder de kolom.
+"""
+how = [
+  "Click the sensor symbol **-B1**.",
+]
+how_nl = [
+  "Klik op het sensorsymbool **-B1**.",
+]
+point = { at = { device = "-B1" } }
+expect = { selected = "-B1" }
+solve = [ { select = "-B1" } ]
+
+[[step]]
+id = "ports"
+title = "Three sensors, how many master ports?"
+title_nl = "Drie sensoren, hoeveel masterpoorten?"
+text = """
+-B1, -B2 and -B3 each use one input channel today. A small IO-Link hub gives plain switching sensors eight inputs behind a single cable to the master. How many master ports do the three sensors take with the hub?
+"""
+text_nl = """
+-B1, -B2 en -B3 gebruiken nu elk één ingangskanaal. Een kleine IO-Link-hub geeft gewone schakelende sensoren acht ingangen achter één kabel naar de master. Hoeveel masterpoorten nemen de drie sensoren met de hub in beslag?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["One: the hub is one device on one port", "Three: every sensor needs its own port", "None: the hub talks to the CPU directly"]
+options_nl = ["Eén: de hub is één apparaat op één poort", "Drie: elke sensor heeft een eigen poort nodig", "Geen: de hub praat rechtstreeks met de CPU"]
+answer = 0
+why = "A hub is one IO-Link device. The master port count follows the number of hubs and smart devices, not the number of plain switches behind a hub. The master itself sits on the fieldbus, so the CPU sees one device. Three channels of a card are freed for other signals."
+why_nl = "Een hub is één IO-Link-apparaat. Het aantal masterpoorten volgt het aantal hubs en slimme apparaten, niet het aantal gewone schakelaars achter een hub. De master zelf hangt aan de veldbus, dus de CPU ziet één apparaat. Drie kanalen van een kaart komen vrij voor andere signalen."
+
+[[step]]
+id = "length"
+title = "Which distance is limited?"
+title_nl = "Welke afstand is begrensd?"
+text = """
+The water flow sensor is planned far from the nearest master port, on ordinary unshielded cable. The IO-Link specification sets a maximum length for one thing only. Which distance does that maximum apply to?
+"""
+text_nl = """
+De waterstromingssensor staat gepland ver van de dichtstbijzijnde masterpoort, op gewone ongeschermde kabel. De IO-Link-specificatie stelt voor één ding een maximale lengte. Op welke afstand slaat die maximumlengte?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The Ethernet cable from master to controller", "The link from the master port to the device", "The cable from the supply to the master"]
+options_nl = ["De Ethernet-kabel van master naar controller", "De verbinding van masterpoort naar apparaat", "De kabel van de voeding naar de master"]
+answer = 1
+why = "IO-Link is a point-to-point link from a master port to one device, and the specification limits that link, on ordinary unshielded cable. The Ethernet between master and controller follows the fieldbus rules instead. The limit itself is not quoted here: KoperCAD holds no copy of the specification, so take it from the master and device data sheets. A sensor beyond it needs a second master closer to it."
+why_nl = "IO-Link is een punt-tot-puntverbinding van een masterpoort naar één apparaat, en de specificatie begrenst die verbinding, op gewone ongeschermde kabel. De Ethernet tussen master en controller volgt de veldbusregels. De grens zelf staat hier niet: KoperCAD heeft geen exemplaar van de specificatie, dus neem hem uit de gegevensbladen van master en apparaat. Een sensor daarbuiten krijgt een tweede master dichterbij."
+
+[[step]]
+id = "loop"
+title = "What the cable costs in volts"
+title_nl = "Wat de kabel in volt kost"
+text = """
+A valve block that takes 1 A sits 20 m from the master on 0.34 mm2 copper. The supply runs out and back, so the loop is 2 x 20 m, and copper gives about 0.105 ohm per metre of cable, both ways. How many volts does the cable take from the supply?
+"""
+text_nl = """
+Een ventielblok dat 1 A opneemt staat 20 m van de master op 0,34 mm2 koper. De voeding loopt heen en terug, dus de lus is 2 x 20 m, en koper geeft ongeveer 0,105 ohm per meter kabel, heen en terug. Hoeveel volt neemt de kabel van de voeding af?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["About 0.2 V, nothing to worry about", "About 1 V, the loop is 1 ohm", "About 2.1 V, the loop is about 2.1 ohm"]
+options_nl = ["Ongeveer 0,2 V, geen zorg", "Ongeveer 1 V, de lus is 1 ohm", "Ongeveer 2,1 V, de lus is ongeveer 2,1 ohm"]
+answer = 2
+why = "The loop is 2 x 20 m x 0.105 ohm per metre, about 2.1 ohm, and at 1 A that is about 2.1 V gone from a 24 V supply. Compare what is left with the minimum supply voltage in the device data sheet; the specification also limits the loop resistance, but its figures are not quoted here because KoperCAD holds no copy. A thicker cable or a shorter run cuts the drop. This is an estimate at 20 degrees C."
+why_nl = "De lus is 2 x 20 m x 0,105 ohm per meter, ongeveer 2,1 ohm, en bij 1 A gaat dat ongeveer 2,1 V van een voeding van 24 V af. Vergelijk wat overblijft met de minimale voedingsspanning in het gegevensblad van het apparaat; de specificatie begrenst ook de lusweerstand, maar die cijfers staan hier niet omdat KoperCAD geen exemplaar heeft. Een dikkere kabel of een kortere weg verkleint het verlies. Dit is een schatting bij 20 graden C."
+
+[[step]]
+id = "class"
+title = "Which port feeds the actuators?"
+title_nl = "Welke poort voedt de actuatoren?"
+text = """
+A valve block needs its own 24 V that can be switched off apart from the logic supply of the sensors. Which master port class gives that?
+"""
+text_nl = """
+Een ventielblok heeft een eigen 24 V nodig die los van de logicavoeding van de sensoren kan worden uitgeschakeld. Welke masterpoortklasse geeft dat?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Class A: one supply for the sensors", "Class B: a second isolated 24 V, with a wire for it", "Either: the class does not matter"]
+options_nl = ["Klasse A: één voeding voor de sensoren", "Klasse B: een tweede gescheiden 24 V, met een extra ader", "Beide: de klasse maakt niet uit"]
+answer = 1
+why = "Class A has one supply, meant for sensors. Class B adds an isolated second supply for actuators and needs a cable with more wires. A class A device that uses a wire for something else may not fit a class B port, so check the pin use in the data sheet, not only the plug. Currents and pin numbers are not quoted here: KoperCAD holds no copy of the specification."
+why_nl = "Klasse A heeft één voeding, bedoeld voor sensoren. Klasse B voegt een gescheiden tweede voeding voor actuatoren toe en vraagt een kabel met meer aders. Een klasse-A-apparaat dat een ader voor iets anders gebruikt past misschien niet op een klasse-B-poort, dus controleer het penbezit in het gegevensblad en niet alleen de stekker. Stromen en pennummers staan hier niet: KoperCAD heeft geen exemplaar van de specificatie."
+
+[[step]]
+id = "server"
+title = "A sensor is replaced"
+title_nl = "Een sensor wordt vervangen"
+text = """
+At 2 am the flow sensor fails and a technician fits a new one of the same type. With the master's data storage switched on, what happens to the settings?
+"""
+text_nl = """
+Om 2 uur 's nachts valt de stromingssensor uit en een monteur plaatst een nieuwe van hetzelfde type. Wat gebeurt er met de instellingen als de dataopslag van de master aanstaat?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The master loads the stored settings into the new sensor", "The technician must type every setting again", "The sensor keeps the factory defaults forever"]
+options_nl = ["De master laadt de opgeslagen instellingen in de nieuwe sensor", "De monteur moet elke instelling opnieuw typen", "De sensor houdt voor altijd de fabrieksinstellingen"]
+answer = 0
+why = "That is the point of the parameter server (data storage): the master keeps a copy of each device's settings and downloads it to a replacement of the same type. The details depend on the master and on how it is configured; the lesson states the principle, not a procedure for one maker."
+why_nl = "Dat is het doel van de parameterserver (dataopslag): de master bewaart een kopie van de instellingen van elk apparaat en laadt die in een vervanger van hetzelfde type. De details hangen af van de master en de configuratie; de les noemt het principe, geen procedure voor één fabrikant."
+
+[[step]]
+id = "safety"
+title = "Can the emergency stop use IO-Link?"
+title_nl = "Mag de noodstop IO-Link gebruiken?"
+text = """
+The emergency stop button of this cabinet is read on a normal input today. Could it be moved to an IO-Link hub to save a channel?
+"""
+text_nl = """
+De noodstopknop van deze kast wordt nu op een gewone ingang gelezen. Kan hij naar een IO-Link-hub om een kanaal te besparen?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes: it is only a contact", "No: IO-Link is not a safety bus, keep safety signals on safety channels", "Yes, if the cable is shielded"]
+options_nl = ["Ja: het is maar een contact", "Nee: IO-Link is geen veiligheidsbus, houd veiligheidssignalen op veiligheidskanalen", "Ja, als de kabel afgeschermd is"]
+answer = 1
+why = "IO-Link as such carries no safety rating. Emergency stop, guard doors and other safety signals stay on their own safe channels (the safety courses show how). Use IO-Link for plain sensors, smart sensors and valve blocks that are not part of a safety function."
+why_nl = "IO-Link als zodanig heeft geen veiligheidswaardering. Noodstop, afschermingen en andere veiligheidssignalen blijven op hun eigen veilige kanalen (de veiligheidscursussen laten zien hoe). Gebruik IO-Link voor gewone sensoren, slimme sensoren en ventielblokken die geen deel van een veiligheidsfunctie zijn."
+
+[[step]]
+id = "gap-hub"
+title = "The master and hub that the app will draw"
+title_nl = "De master en hub die het programma gaat tekenen"
+text = """
+Planned, not built yet: an IO-Link master and hub symbol, I/O list rows per port and a check of cable length and supply drop against the limits the user enters from the data sheets.
+"""
+text_nl = """
+Gepland, nog niet gebouwd: een IO-Link-master- en hubsymbool, I/O-lijstrijen per poort en een controle van kabellengte en spanningsverlies tegen de grenzen die de gebruiker uit de gegevensbladen invult.
+"""
+manual = "GAP: waits on the control build lane B1 to B3 (IO-Link). Needs an IO-Link master and hub symbol, port rows in the I/O list, and the length and supply drop check against user-entered limits; this step becomes the drawing step (move -B1 to -B3 behind a hub) when that merges."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say what a hub saves, work out what a cable costs in volts, choose a port class, explain data storage and keep safety off IO-Link. Next: a remote I/O station that moves a whole section's wiring.
+"""
+text_nl = """
+Je kunt zeggen wat een hub bespaart, uitrekenen wat een kabel in volt kost, een poortklasse kiezen, dataopslag uitleggen en veiligheid van IO-Link afhouden. Hierna: een decentraal I/O-station dat de bedrading van een heel deel verplaatst.
+"""

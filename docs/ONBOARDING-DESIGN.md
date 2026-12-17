@@ -5,7 +5,7 @@ Status: proposal for review. Nothing here is built yet. Thin UI over existing co
 
 ## Why
 
-A new user (or Tadjiro on a new PC) opens KoperCAD and sees an empty canvas with New and Open. The
+A new user (or the owner on a new PC) opens KoperCAD and sees an empty canvas with New and Open. The
 fast keys are the product's point and nothing shows them. `docs/DESIGN.md` §3 already promises
 "Open example" on the start panel and "first-run hints"; neither is in the code
 (`start_panel` in `crates/novo-app/src/app.rs` offers New, Open, Unsaved and Recent only).

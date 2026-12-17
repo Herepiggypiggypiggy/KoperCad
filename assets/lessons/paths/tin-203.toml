@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "tin-203"
+order = 170
+title = "The workshop"
+title_nl = "De werkplaats"
+summary = "The workshop pack, the bench output, the hand drilling plan, work cards, kitting and the wiring pass at the bench."
+summary_nl = "Het werkplaatspakket, de werkbankuitvoer, het handboorplan, werkkaarten, kitting en de bedradingsronde aan de werkbank."

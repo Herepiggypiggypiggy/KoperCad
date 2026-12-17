@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/port_rs485"
 name = "Fieldbus port RS-485"
-description = "RS-485 fieldbus port with data lines A and B and cable shield SH (PROFIBUS DP, Modbus RTU)."
+description = "RS-485 fieldbus port with data lines A and B and cable shield SH (PROFIBUS DP, Modbus RTU). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.port.fieldbus"

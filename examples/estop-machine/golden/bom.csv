@@ -1,0 +1,9 @@
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,2,Generic,CONTACTOR-9A-24VDC-MIRROR,CONTACTOR-9A-24VDC-MIRROR,"Contactor 9 A, 24 V DC coil, with a mirror-contact auxiliary break contact",,"=""=ESM+CAB-K2, =ESM+CAB-K3"""
+2,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop, 22 mm mushroom head, two break contacts, latching",,"=""=ESM+CAB-S0"""
+3,1,Generic,LAMP-22MM-RD-24V,LAMP-22MM-RD-24V,"Pilot light 22 mm, red, LED, 24 V DC",,"=""=ESM+CAB-H1"""
+4,1,Generic,MOTOR-0.75KW-4P-IE3,MOTOR-0.75KW-4P-IE3,"Three phase induction motor 0.75 kW, 4 pole, IE3",,"=""=ESM+FLD-M1"""
+5,1,Generic,MPCB-1.6-2.5A,MPCB-1.6-2.5A,"Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact",,"=""=ESM+CAB-Q1"""
+6,1,Generic,PUSHBUTTON-22MM-1NO,PUSHBUTTON-22MM-1NO,"Push button 22 mm, black, 1 make contact",,"=""=ESM+CAB-S1"""
+7,1,Generic,SAFETY-RELAY-2CH-24V,SAFETY-RELAY-2CH-24V,"Safety relay, two channels, 24 V DC, three safety make contacts, one monitoring contact",,"=""=ESM+CAB-K1"""
+8,3,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=ESM+CAB-X1:U, =ESM+CAB-X1:V, =ESM+CAB-X1:W"""

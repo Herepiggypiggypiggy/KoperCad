@@ -9,6 +9,7 @@ title_nl = "Failsafe-ingangen: hoe leest een gebroken draad"
 summary = "Choose normally closed or normally open for each input by asking which way a broken wire reads and which way is dangerous."
 summary_nl = "Kies per ingang normaal gesloten of normaal open door te vragen hoe een gebroken draad leest en welke kant gevaarlijk is."
 track = "terminals"
+paths = [{ id = "alu-306", order = 30 }]
 order = 320
 level = "advanced"
 minutes = 8

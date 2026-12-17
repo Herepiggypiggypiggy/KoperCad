@@ -1,0 +1,17 @@
+@title Heat: the status-bar chip says "running" instead of "0%" while the panel counts iterations
+@area Heat
+@sizes 1366x768 1920x1080
+# The run share is residual-based and stays at zero while the residual is above 1, so the chip read "Heat 0%" next to a panel at "Coarse 3D · it 70". It now reads "Heat running" until the share moves.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 3
+text Simulate heat of the cabinet
+wait 4
+key Enter
+wait_text "· it " 120
+expect_not "Heat 0%"
+shot chip-while-running
+check_layout

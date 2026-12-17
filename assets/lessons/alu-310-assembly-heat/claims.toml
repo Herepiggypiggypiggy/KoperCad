@@ -1,0 +1,5 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_310_311_tests.rs::alu_310_assembly_heat_pump_station_fails_the_61439_calculation",
+]

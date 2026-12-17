@@ -1,6 +1,6 @@
 # Floating chips, pills, strips and badges: inventory and where each goes
 
-Written 2026-11-02 for Tadjiro's request "no undockable chips; they clutter the screen".
+Written 2026-11-02 for the owner's request "no undockable chips; they clutter the screen".
 Source: sweep of `crates/novo-app/src/app` on main f90872a (before #1807 docking and #1808 3D rail merge) for `egui::Area`, `Float::new`, `Panel::...bare()` and `Panel` without a title bar.
 
 Answer to the question: no. Today several chips float over the canvas and cannot be docked or folded. #1807 docks windows and cards that have a title bar, and says so in its own list: "No title bar, so nothing to dock (small tool strips and chips)". This change covers that gap.

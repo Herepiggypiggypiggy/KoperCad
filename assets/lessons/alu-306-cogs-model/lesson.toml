@@ -10,6 +10,7 @@ title_nl = "Cogs: geef een apparaat een gedrag"
 summary = "Place a safety relay, give it the built-in cog and read how pins become inputs and outputs of a short program."
 summary_nl = "Plaats een veiligheidsrelais, geef het de ingebouwde cog en lees hoe pennen ingangen en uitgangen van een kort programma worden."
 track = "terminals"
+paths = [{ id = "alu-306", order = 40 }]
 order = 330
 level = "advanced"
 minutes = 10

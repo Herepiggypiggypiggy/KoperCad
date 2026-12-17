@@ -9,6 +9,7 @@ title_nl = "Opbouw van een PLC-programma"
 summary = "Read a small program in the order inputs, faults, run, outputs, and see why each output is written in one place only."
 summary_nl = "Lees een klein programma in de volgorde ingangen, storingen, bedrijf, uitgangen en zie waarom elke uitgang op een plek wordt geschreven."
 track = "terminals"
+paths = [{ id = "alu-306", order = 20 }]
 order = 310
 level = "advanced"
 minutes = 10

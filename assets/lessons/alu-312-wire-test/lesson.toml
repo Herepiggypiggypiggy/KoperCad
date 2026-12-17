@@ -11,6 +11,7 @@ title_nl = "Test elke draad: doorgangs- en isolatiemetingen"
 summary = "Work the wire test sheet in wiring order: record continuity and insulation readings, let a miss raise its own punch item, and print the sheet for the bench."
 summary_nl = "Werk het draadtestblad af in bedradingsvolgorde: leg doorgangs- en isolatiemetingen vast, laat een afwijking zelf een punt aanmaken en print het blad voor de werkbank."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 290 }, { id = "alu-312", order = 20 }]
 order = 301
 level = "advanced"
 minutes = 24

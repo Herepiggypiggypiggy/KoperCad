@@ -1,6 +1,6 @@
 # Visual test user: roadmap
 
-Scope: let Claude test KoperCAD as a person with a screen (Tadjiro, 2026-10-17).
+Scope: let Claude test KoperCAD as a person with a screen (the owner, 2026-10-17).
 
 Done: control mode (`kopercad --control`), MCP server (`kopercad-cli test-user`),
 `.mcp.json`, docs/testing/visual-test-user.md, docs/testing/tester-playbook.md,

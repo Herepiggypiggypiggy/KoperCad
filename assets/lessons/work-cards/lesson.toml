@@ -7,6 +7,7 @@ title_nl = "Werkkaarten: boren, afkorten en afvinken aan de werkbank"
 summary = "Print the build order as half-page cards for a workshop that cuts wires and drills holes by hand: one card per step, a 1:1 drilling template, wire cut cards, and what is exact and what is a guess."
 summary_nl = "Print de bouwvolgorde als halve-paginakaarten voor een werkplaats die met de hand draden afkort en gaten boort: één kaart per stap, een 1:1 boorsjabloon, afkortkaarten voor draden, en wat exact is en wat een schatting."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 210 }, { id = "tin-203", order = 40 }]
 order = 95
 level = "intermediate"
 minutes = 8

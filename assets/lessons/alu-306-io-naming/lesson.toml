@@ -9,6 +9,7 @@ title_nl = "I/O benoemen en adresseren op grote schaal"
 summary = "Read an address plan the way a commissioning engineer does, and keep spares, order and names so that a change next year does not renumber the whole plant."
 summary_nl = "Lees een adresplan zoals een inbedrijfsteller dat doet en houd reserves, volgorde en namen zo dat een wijziging volgend jaar niet de hele installatie hernummert."
 track = "terminals"
+paths = [{ id = "alu-306", order = 10 }]
 order = 300
 level = "advanced"
 minutes = 10

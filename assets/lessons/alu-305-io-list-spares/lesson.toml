@@ -1,0 +1,266 @@
+# ALU-305 PLC analog and fieldbus: the I/O list as a design tool (spares, fail-safe wiring, polarity, naming).
+# Base: the spec-built PLC cabinet example (examples/plc-cabinet): three cards -A2 (DI16, 4 spare), -A3 (DQ8, 2 spare),
+# -A4 (AI4, 2 spare). Everything here runs on today's engine (report.io, plc.to_plc). The 20 % spare figure is
+# practitioner advice, not a standard (research advanced-control-circuits.md section 8, source S56); the lesson says so.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305b_tests.rs.
+format = 1
+id = "alu-305-io-list-spares"
+version = 1
+status = "ready"
+title = "The I/O list as a design tool: spares and fail-safe inputs"
+title_nl = "De I/O-lijst als ontwerphulp: reserves en veilige ingangen"
+summary = "Read the spare share of each card in the I/O list, judge a stop button wired as a break contact, use one spare channel and watch the share fall."
+summary_nl = "Lees het reserveaandeel van elke kaart in de I/O-lijst, beoordeel een stopknop die als verbreekcontact is aangesloten, gebruik één reservekanaal en zie het aandeel dalen."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 40 }]
+order = 330
+level = "advanced"
+minutes = 22
+topics = ["plc", "io", "spares", "fail-safe", "naming"]
+needs = ["plc-io"]
+next = ["alu-305-profinet-topology"]
+project = "@example:plc-cabinet"
+page = "PLC and cards"
+explain = "A signal list is a design decision, not a paperwork result: the spare share, the contact type of a stop signal and the polarity of a sensor are all fixed on the drawing."
+explain_nl = "Een signaallijst is een ontwerpbeslissing en geen papierwerk: het reserveaandeel, het contacttype van een stopsignaal en de polariteit van een sensor liggen op de tekening vast."
+
+[[step]]
+id = "goal"
+title = "What this lesson checks"
+title_nl = "Wat deze les controleert"
+text = """
+A PLC cabinet is built once and extended for years. The I/O list tells you how much room is left, which inputs fail safe and what a new signal costs. You read it, test two rules of thumb and use one spare channel.
+"""
+text_nl = """
+Een PLC-kast wordt één keer gebouwd en jarenlang uitgebreid. De I/O-lijst vertelt je hoeveel ruimte er nog is, welke ingangen veilig uitvallen en wat een nieuw signaal kost. Je leest hem, toetst twee vuistregels en gebruikt één reservekanaal.
+"""
+
+[[step]]
+id = "open-list"
+title = "Open the I/O list"
+title_nl = "Open de I/O-lijst"
+text = """
+The list is written from the drawing: one row per channel, spares included. Nobody types an address twice.
+"""
+text_nl = """
+De lijst wordt uit de tekening geschreven: één rij per kanaal, reserves inbegrepen. Niemand typt een adres twee keer.
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "The I/O list opens. Spare channels have a row that says Spare.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "De I/O-lijst opent. Reservekanalen hebben een rij met de tekst Spare.",
+]
+hints = ["The Command field takes the words **io list**; the list opens in the Reports workspace."]
+hints_nl = ["Het opdrachtveld kent de woorden **io list**; de lijst opent in de werkruimte Reports."]
+point = { ui = "palette.button" }
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "spare-share"
+title = "How much of the input card is spare?"
+title_nl = "Hoeveel van de ingangskaart is reserve?"
+text = """
+Card **-A2** has 16 digital inputs. Count the rows that say Spare. A common practitioner rule is to leave about a fifth of the channels spare. That is advice, not a standard.
+"""
+text_nl = """
+Kaart **-A2** heeft 16 digitale ingangen. Tel de rijen met de tekst Spare. Een gangbare vuistregel uit de praktijk is ongeveer een vijfde van de kanalen reserve te laten. Dat is advies, geen norm.
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["4 of 16 channels: a quarter", "1 of 16 channels: a sixteenth", "8 of 16 channels: half"]
+options_nl = ["4 van 16 kanalen: een kwart", "1 van 16 kanalen: een zestiende", "8 van 16 kanalen: de helft"]
+answer = 0
+why = "Twelve inputs carry a signal (start, stop, reset, auto, maintenance, emergency stop ok, two position switches, flow, level, air pressure, thermistor) and four are spare, 25 %. That is just above the one fifth many engineers keep, so the card has room for three or four signals."
+why_nl = "Twaalf ingangen voeren een signaal (start, stop, reset, auto, onderhoud, noodstop ok, twee eindschakelaars, stroming, niveau, luchtdruk, thermistor) en vier zijn reserve, 25 %. Dat is net boven het vijfde dat veel ontwerpers aanhouden, dus de kaart heeft plek voor drie of vier signalen."
+
+[[step]]
+id = "stop-wire"
+title = "A cut wire to the stop button"
+title_nl = "Een doorgesneden draad naar de stopknop"
+text = """
+In the list the **Stop** signal ends on pin 12 of **-S2**, the break contact (11-12). Start ends on pin 14, a make contact. Now a mouse chews through the cable to the stop button. What does the PLC input read?
+"""
+text_nl = """
+In de lijst eindigt het signaal **Stop** op pin 12 van **-S2**, het verbreekcontact (11-12). Start eindigt op pin 14, een maakcontact. Nu knaagt een muis de kabel naar de stopknop door. Wat leest de PLC-ingang?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Still on: the machine keeps running and nobody knows", "Off: the program sees Stop pressed and stops the machine", "Nothing: the PLC reports no input at all"]
+options_nl = ["Nog steeds aan: de machine draait door en niemand weet het", "Uit: het programma ziet Stop ingedrukt en stopt de machine", "Niets: de PLC meldt helemaal geen ingang"]
+answer = 1
+why = "A break contact carries 24 V while the button rests, so a cut wire looks exactly like a pressed stop. With a make contact the same cut would leave the input off all the time and the stop button would never work, unnoticed. Stop, emergency stop feedback and thermistor are wired as break contacts for this reason."
+why_nl = "Een verbreekcontact voert 24 V zolang de knop in rust is, dus een doorgesneden draad lijkt precies op een ingedrukte stop. Met een maakcontact zou dezelfde breuk de ingang altijd uit laten staan en de stopknop onopgemerkt nooit werken. Stop, noodstopterugmelding en thermistor zijn daarom met verbreekcontacten aangesloten."
+
+[[step]]
+id = "open-page"
+title = "Go to the operator inputs"
+title_nl = "Ga naar de bedieningsingangen"
+text = """
+A new signal is drawn where its sensor sits. The operator buttons are on the page **Digital inputs: operator panel**, one column per button.
+"""
+text_nl = """
+Een nieuw signaal teken je bij zijn sensor. De bedieningsknoppen staan op de pagina **Digital inputs: operator panel**, één kolom per knop.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 3** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 3** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { page = "Digital inputs: operator panel" }
+solve = [ { page = "Digital inputs: operator panel" } ]
+
+[[step]]
+id = "place-button"
+title = "Place a new push button in the next column"
+title_nl = "Plaats een nieuwe drukknop in de volgende kolom"
+text = """
+A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring.
+"""
+text_nl = """
+Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **pb** and press Enter.",
+  "Click at the ring.",
+  "Press {key:edit.escape} to put the button down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **pb** en druk op Enter.",
+  "Klik bij de ring.",
+  "Druk op {key:edit.escape} om de knop los te laten.",
+]
+point = { at = { page = "Digital inputs: operator panel", x = 256, y = 72 } }
+note = [
+  { at = { page = "Digital inputs: operator panel", x = 256, y = 72 }, text = "Push button", text_nl = "Drukknop" },
+]
+expect = { count = { kind = "symbol", page = "Digital inputs: operator panel", symbol = "iec/operators/pushbutton_no", at_least = 3 } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "Digital inputs: operator panel", x = 256, y = 72 } } ]
+
+[[step]]
+id = "to-plc"
+title = "Send the button to the PLC"
+title_nl = "Stuur de knop naar de PLC"
+text = """
+With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it. That channel was a spare.
+"""
+text_nl = """
+Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het. Dat kanaal was een reserve.
+"""
+how = [
+  "The new button is still selected. If not, click it.",
+  "Press {key:view.command_palette}, type **to plc** and press Enter.",
+  "A DI box appears to the right of the button.",
+]
+how_nl = [
+  "De nieuwe knop is nog geselecteerd. Zo niet, klik erop.",
+  "Druk op {key:view.command_palette}, typ **to plc** en druk op Enter.",
+  "Rechts van de knop verschijnt een DI-box.",
+]
+point = { ui = "palette.button" }
+expect = { count = { kind = "symbol", page = "Digital inputs: operator panel", symbol = "iec/plc/digital_input", at_least = 7 } }
+solve = [ { command = "plc.to_plc" } ]
+
+[[step]]
+id = "list-open"
+title = "Open the I/O list again"
+title_nl = "Open de I/O-lijst opnieuw"
+text = """
+The list follows the drawing. Open it once more so it shows the signal you just added.
+"""
+text_nl = """
+De lijst volgt de tekening. Open hem nog eens, zodat het signaal dat je net toevoegde erin staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "list-again"
+title = "Count the spares again"
+title_nl = "Tel de reserves opnieuw"
+text = """
+The new signal took one spare row of **-A2**. How many spare rows does that card have now? Three of sixteen is under the rule of thumb: time to plan the next card before the next signal arrives.
+"""
+text_nl = """
+Het nieuwe signaal nam een reserverij van **-A2** in. Hoeveel reserverijen heeft die kaart nu? Drie van zestien is onder de vuistregel: tijd om de volgende kaart te plannen voordat het volgende signaal komt.
+"""
+how = [
+  "Pick the answer you think is right.",
+]
+how_nl = [
+  "Kies het antwoord dat je denkt dat goed is.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["4 spare rows: nothing changed", "3 spare rows: 18.75 % of 16", "0 spare rows: the card is full"]
+options_nl = ["4 reserverijen: er is niets veranderd", "3 reserverijen: 18,75 % van 16", "0 reserverijen: de kaart is vol"]
+answer = 1
+why = "The new button took the next free input channel, one of the four spares of the card. Three of sixteen is 18.75 %, just under the one fifth that many engineers keep free."
+why_nl = "De nieuwe knop nam het volgende vrije ingangskanaal, een van de vier reserves van de kaart. Drie van zestien is 18,75 %, net onder het vijfde dat veel ontwerpers vrij houden."
+
+[[step]]
+id = "polarity"
+title = "Polarity: the sensor that lights but never switches"
+title_nl = "Polariteit: de sensor die oplicht maar nooit schakelt"
+text = """
+A new three-wire sensor is bought with an output that switches the supply to the signal wire (PNP). The input card was ordered with inputs that expect the signal wire to be pulled to 0 V (sinking, NPN). What happens?
+"""
+text_nl = """
+Er wordt een nieuwe driedraadssensor gekocht met een uitgang die de voeding naar de signaaldraad schakelt (PNP). De ingangskaart is besteld met ingangen die verwachten dat de signaaldraad naar 0 V wordt getrokken (NPN). Wat gebeurt er?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["It works, only the LED is dimmer", "The sensor is damaged at once", "The sensor LED lights but the input never turns on"]
+options_nl = ["Het werkt, alleen de led is zwakker", "De sensor gaat direct kapot", "De led van de sensor brandt maar de ingang gaat nooit aan"]
+answer = 2
+why = "The sensor does switch, so its LED lights, but it switches the wrong way for that input, so the PLC never sees it. Nothing is damaged; it is an expensive hour on the commissioning day. Keep one polarity per card and write it on the card page."
+why_nl = "De sensor schakelt wel, dus zijn led brandt, maar hij schakelt de verkeerde kant op voor die ingang, dus de PLC ziet het nooit. Er gaat niets kapot; het is alleen een dure uur op de dag van inbedrijfstelling. Houd één polariteit per kaart aan en schrijf die op de kaartpagina."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: move a section to a remote station.
+"""
+text_nl = """
+Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: verplaats een deel naar een decentraal station.
+"""

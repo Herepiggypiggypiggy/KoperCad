@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "machine-builder"
+order = 60
+title = "From loops to a machine"
+title_nl = "Van lus tot machine"
+summary = "After the first hour: real machine circuits, one step harder each time, each one a circuit you trace, break and repair."
+summary_nl = "Na het eerste uur: echte machineschema's, steeds een stap moeilijker, elk een schema dat je volgt, stuk maakt en repareert."
