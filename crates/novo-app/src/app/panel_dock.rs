@@ -831,6 +831,36 @@ fn is_pinned(name: &str) -> bool {
     PINNED.contains(&name)
 }
 
+/// Without a pinned pane: the open panes that state a need (the Live card with its Reset
+/// button and operate rows) keep what they need, and the others share what is left, so
+/// a tall Controller card and a docked panel beside it cannot squeeze Live to a sliver.
+fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32, bool)> {
+    let mut out: Vec<(f32, bool)> = items.iter().map(|(h, f, _)| (*h, *f)).collect();
+    let header = HEADER + 1.0;
+    let need_of = |i: usize| needs.get(i).copied().unwrap_or(0.0);
+    let open: Vec<usize> = (0..items.len()).filter(|i| !items[*i].1).collect();
+    let stated: Vec<usize> = open.iter().copied().filter(|i| need_of(*i) > 0.0).collect();
+    let plain: Vec<usize> = open
+        .iter()
+        .copied()
+        .filter(|i| need_of(*i) <= 0.0)
+        .collect();
+    if stated.is_empty() || plain.is_empty() {
+        return out;
+    }
+    let folded = items.iter().filter(|(_, f, _)| *f).count() as f32;
+    let kept: f32 = stated
+        .iter()
+        .map(|i| need_of(*i).min(items[*i].0).max(PANE_MIN_HEIGHT))
+        .sum();
+    let left = total - folded * header - kept;
+    let each = (left / plain.len() as f32).max(PANE_MIN_HEIGHT);
+    for i in plain {
+        out[i].0 = out[i].0.min(each);
+    }
+    out
+}
+
 /// Applies the pinned-pane rule to the (asked height, folded, pinned) of a
 /// side stack: the pinned open pane is guaranteed [`PINNED_MIN`]; the other
 /// open panes are capped to what is left and, when even [`PANE_MIN_HEIGHT`]
@@ -846,7 +876,7 @@ fn pin_rule(
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
     let Some(pin) = items.iter().position(|(_, f, p)| *p && !*f) else {
-        return (plain(), none);
+        return (need_rule(total, items, needs), none);
     };
     let header = HEADER + 1.0;
     // The pinned pane keeps its minimum, and what its content needs (up to three quarters
@@ -2297,6 +2327,25 @@ mod tests {
         let (items, _) = pin_rule(640.0, &[pin, live], 480.0, &[0.0, 100.0]);
         let (rects, _) = stack_layout(640.0, &items);
         assert!(rects[0].1 >= 480.0 - 1.0, "card got {:?}", rects[0]);
+    }
+
+    #[test]
+    fn a_pane_that_states_a_need_keeps_it_beside_tall_panes() {
+        // 1366x768: Live needs 330; the Controller card and a popped panel ask for the whole slot.
+        let big = (PANE_MAX_HEIGHT, false, false);
+        let live = (330.0, false, false);
+        let (items, auto) = pin_rule(640.0, &[live, big, big], 0.0, &[330.0, 0.0, 0.0]);
+        assert!(auto.iter().all(|a| !a));
+        let (rects, over) = stack_layout(640.0, &items);
+        assert_eq!(over, 0.0, "{rects:?}");
+        assert!(rects[0].1 >= 330.0 - 1.0, "live got {:?}", rects[0]);
+        assert!(rects[1].1 >= PANE_MIN_HEIGHT - 1.0 && rects[2].1 >= PANE_MIN_HEIGHT - 1.0);
+        // No stated need anywhere: nothing changes.
+        let (items, _) = pin_rule(640.0, &[big, big], 0.0, &[0.0, 0.0]);
+        assert_eq!(
+            items,
+            vec![(PANE_MAX_HEIGHT, false), (PANE_MAX_HEIGHT, false)]
+        );
     }
 
     #[test]
