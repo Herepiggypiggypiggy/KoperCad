@@ -28,6 +28,10 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_INCREMENTAL: 0
+  # Same as ci.yml: the cooling answers every example build asks for are shared between the test
+  # processes (nextest runs one process per test). Measured on the PC: the example tests take
+  # 400 to 800 s each without it.
+  KOPERCAD_EXAMPLE_CACHE: ${{ github.workspace }}/example-cache
 
 concurrency:
   group: express-${{ github.event.pull_request.number || inputs.pr }}
