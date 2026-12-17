@@ -107,7 +107,7 @@ jobs:
             cfd=false
             addon=false
             if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
-              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit|mcc-kit)-addon\.sh|scripts/gates/(crane|mcc)-kit\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
+              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit|mcc-kit|building-kit)-addon\.sh|scripts/gates/(crane|mcc|building)-kit\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
               addon=true
             fi
             if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
@@ -306,6 +306,28 @@ jobs:
         with:
           name: mcc-kit-addon
           path: target/addons/mcc-kit-*.kcaddon
+          retention-days: 14
+
+  # The building kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
+  building-kit-addon:
+    name: Building kit add-on
+    needs: changes
+    if: needs.changes.outputs.addon == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-crane-kit-addon
+      - run: cargo build --locked -p novo-cli
+      - run: scripts/gates/building-kit.sh
+      - run: scripts/build-building-kit-addon.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: building-kit-addon
+          path: target/addons/building-kit-*.kcaddon
           retention-days: 14
 
   # Decides whether the Windows job runs. Pull requests never get one.

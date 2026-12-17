@@ -13,6 +13,6 @@ Open (not done here):
 - No site UI exists yet on main (S5 site plan page, PR 2977), so there is no screen and no QA scenario for these modules.
 - Stand-in: descriptors have no `stand_in`; a pass-through feeder stand-in (power out follows power in, trip contact) is a core
   request for the S4 stand-in lane (PR 2979). Descriptors then add `stand_in = "core.feeder"`.
-- CI: no `building-kit` job and no `scripts/gates/building-kit.sh` yet (ci.yml is shared; mcc-kit pattern to copy).
+- CI job `Building kit add-on` and `scripts/gates/building-kit.sh` added (no QA fixture package yet; add the comparison with the first scenario).
 - Catalogue index row in kopercad-addons and the QA fixture package are not added.
 - Later modules: EV/PV connection (needs RCD type model C1), heat pump feeder.
