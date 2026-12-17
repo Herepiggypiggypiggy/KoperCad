@@ -420,7 +420,14 @@ impl PageScene {
         let (pins, plain): (Vec<Label>, Vec<Label>) = local
             .labels
             .iter()
-            .map(|l| l.transformed(&place).colored(style.color).inside())
+            .map(|l| {
+                let mut l = l.transformed(&place).colored(style.color).inside();
+                // The other side of the lead has to read the same as the first choice.
+                if let Some(alt) = l.alt.take() {
+                    l.alt = Some(Box::new(alt.colored(style.color).inside()));
+                }
+                l
+            })
             .partition(|l| l.alt.is_some());
         item.labels = plain;
         if pins.is_empty() {
