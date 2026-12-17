@@ -12,6 +12,8 @@ use super::{
 
 /// Most feeders one section's enclosure takes (more overfills its duct, see the site example).
 const SECTION_MAX_FEEDERS: usize = 8;
+/// The planning busbar rating of a feeder section in A (the lineup's `busbar_a`).
+const SECTION_BUSBAR_A: f64 = 250.0;
 
 /// One row of the feeder table.
 #[derive(Debug, Clone, PartialEq)]
@@ -76,6 +78,7 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
     let sectioned = rows.iter().any(|r| !r.section.trim().is_empty());
     let mut notes = Vec::new();
     let mut groups: Vec<(String, FeederGroup)> = Vec::new();
+    let mut section_kw: Vec<(String, f64)> = Vec::new();
     let mut kw_total = 0.0;
     let mut spares = 0;
     for (i, r) in rows.iter().enumerate() {
@@ -154,6 +157,7 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
         } else {
             r.section.trim().to_owned()
         };
+        section_kw.push((title.clone(), r.power_kw * r.count as f64));
         groups.push((
             title,
             FeederGroup {
@@ -197,6 +201,18 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
 give some of its rows another section"
                 )));
             }
+            let kw: f64 = section_kw
+                .iter()
+                .filter(|(t, _)| t == title)
+                .map(|(_, k)| k)
+                .sum();
+            let amps = kw * 1.8 * supply.diversity;
+            notes.push(format!(
+                "Section {title} (+CAB{}): {feeders} {}, {kw:.1} kW connected, about {amps:.0} A of the {:.0} A section busbar at the diversity given (estimate)",
+                n + 2,
+                if feeders == 1 { "feeder" } else { "feeders" },
+                SECTION_BUSBAR_A
+            ));
             sections.push(SectionDef {
                 location: format!("+CAB{}", n + 2),
                 title: title.clone(),
@@ -244,7 +260,7 @@ only, not a verified design.",
                 },
                 groups: Vec::new(),
                 sections,
-                busbar_a: 250.0,
+                busbar_a: SECTION_BUSBAR_A,
                 power_per_page: 3,
             },
             demand_a_estimate: demand,
