@@ -16,9 +16,12 @@ fn the_live_view_starts_with_the_breaker_and_the_stop_button_closed() {
     d.frame();
     let ctx = d.ctx.clone();
     let op = |t: &str| -> novo_learn::lesson::SolveOp { serde_json::from_str(t).unwrap() };
-    d.app
-        .solve_op(&ctx, &op(r#"{"command": "sim.live"}"#))
-        .unwrap();
+    assert!(
+        d.app
+            .solve_op(&ctx, &op(r#"{"command": "sim.live"}"#))
+            .unwrap()
+            .is_ok()
+    );
     d.frame();
     d.frame();
     let facts = d.app.learn_facts();
