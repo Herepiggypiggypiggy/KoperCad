@@ -284,3 +284,18 @@ fn a_part_number_follows_the_default_unless_the_device_chooses() {
     .unwrap();
     assert!(lines(doc.project(), false)[0].is_some());
 }
+
+#[test]
+fn a_long_part_number_wraps_on_dashes_into_two_or_three_lines() {
+    use super::notes::wrap_lines;
+    let text = "CONTACTOR-9A-24VDC-MIRROR";
+    assert_eq!(
+        wrap_lines(text, 2).as_deref(),
+        Some("CONTACTOR-9A-\n24VDC-MIRROR")
+    );
+    assert_eq!(
+        wrap_lines(text, 3).as_deref(),
+        Some("CONTACTOR-\n9A-24VDC-\nMIRROR")
+    );
+    assert_eq!(wrap_lines("3NW7033", 2), None);
+}

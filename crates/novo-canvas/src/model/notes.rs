@@ -78,19 +78,37 @@ fn note_offset(sym: &SymbolInstance) -> Option<Vec2> {
     (dx.is_some() || dy.is_some()).then(|| Vec2::new(dx.unwrap_or(0.0), dy.unwrap_or(0.0)))
 }
 
-/// `text` on two lines, cut at a `-` or a space near the middle (the dash
-/// stays on the first line); `None` for text with no place to cut.
-fn wrap_two_lines(text: &str) -> Option<String> {
+/// `text` on `lines` lines, cut at the `-` or space nearest to each equal
+/// share of its length (the dash stays on its line); `None` when there are
+/// not enough places to cut.
+pub(super) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
     let chars: Vec<char> = text.chars().collect();
-    let mid = chars.len() / 2;
-    let cut = (1..chars.len().saturating_sub(1))
+    let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
         .filter(|&i| chars[i] == '-' || chars[i] == ' ')
-        .min_by_key(|&i| i.abs_diff(mid))?;
-    let (first, second) = chars.split_at(cut + 1);
-    let first: String = first.iter().collect();
-    let second: String = second.iter().collect();
-    let (first, second) = (first.trim_end().to_owned(), second.trim_start().to_owned());
-    (!first.is_empty() && !second.is_empty()).then(|| format!("{first}\n{second}"))
+        .collect();
+    let mut cuts: Vec<usize> = Vec::new();
+    for k in 1..lines {
+        let want = chars.len() * k / lines;
+        let cut = spots
+            .iter()
+            .copied()
+            .filter(|c| !cuts.contains(c))
+            .min_by_key(|&i| i.abs_diff(want))?;
+        cuts.push(cut);
+    }
+    cuts.sort_unstable();
+    let mut out = Vec::new();
+    let mut from = 0;
+    for cut in cuts.iter().copied().chain([chars.len() - 1]) {
+        let part: String = chars[from..=cut].iter().collect();
+        let part = part.trim().to_owned();
+        if part.is_empty() {
+            return None;
+        }
+        out.push(part);
+        from = cut + 1;
+    }
+    (out.len() == lines).then(|| out.join("\n"))
 }
 
 /// A device's tag in its symbol's item (the first label): where the symbol's
@@ -413,6 +431,12 @@ impl PageScene {
         for &id in &touched {
             self.sync_symbol(project, id, art);
         }
+        if !touched.is_empty() {
+            // Drawing a symbol again puts its part text back at the
+            // preferred place: place the part texts against the drawing as
+            // it is now (the tables just drawn are in the way too).
+            self.place_part_labels(None);
+        }
         !touched.is_empty()
     }
 
@@ -613,7 +637,16 @@ impl PageScene {
                 // A note the user put somewhere is fixed: it is there
                 // whatever its id, so everything keeps clear of it.
                 .filter(|slot| !slot.moved)
-                .map(|slot| (slot.primitives, slot.labels)),
+                .map(|slot| (slot.primitives, slot.labels))
+                // A part text still to be placed is not in the way of the
+                // ones before it either: each one keeps clear of those
+                // placed before it, so a row of long part numbers settles
+                // one after the other instead of all giving up.
+                .or_else(|| {
+                    self.part_slots
+                        .get(s)
+                        .map(|slot| (slot.primitives, slot.labels))
+                }),
             _ => None,
         };
         let obstacles = crate::note_place::Obstacles {
@@ -786,27 +819,57 @@ impl PageScene {
                     continue;
                 }
             }
-            let (mut at, mut crossed) = self.chosen_place(slot, item, id);
+            // Everything else the item draws is in the way of its part text,
+            // the contact table of a coil too (it is drawn after the text).
+            let mut others = item.clone();
+            if slot.labels < others.labels.len() {
+                others.labels.remove(slot.labels);
+            }
+            let probe = |s: &NoteSlot| NoteSlot {
+                primitives: usize::MAX,
+                labels: usize::MAX,
+                ..s.clone()
+            };
+            let (mut at, mut crossed) = self.chosen_place(&probe(slot), &others, id);
             // No free place for one line: the same text on two lines is
-            // about half as wide, and fits between the columns of a row of
-            // breakers.
+            // about half as wide, and on three lines a third, which fits
+            // between the columns of a row of breakers or coils. Where even
+            // that has no free place the text is left off rather than drawn
+            // across a wire or another text (the part stays in the reports).
             let mut alt = slot.clone();
             let mut wrapped = false;
-            if crossed
-                && let NoteWhat::Text(base) = &slot.what
-                && let Some(text) = wrap_two_lines(&base.text)
-            {
-                let mut label = base.clone();
-                label.text = text;
-                alt.what = NoteWhat::Text(label);
-                let (a, c) = self.chosen_place(&alt, item, id);
-                if !c {
-                    (at, crossed, wrapped) = (a, c, true);
+            if crossed && let NoteWhat::Text(base) = &slot.what {
+                for lines in [2, 3] {
+                    let Some(text) = wrap_lines(&base.text, lines) else {
+                        break;
+                    };
+                    let mut label = base.clone();
+                    label.text = text;
+                    alt.what = NoteWhat::Text(label);
+                    let (a, c) = self.chosen_place(&probe(&alt), &others, id);
+                    if !c {
+                        (at, crossed, wrapped) = (a, c, true);
+                        break;
+                    }
+                }
+                if crossed {
+                    let mut label = base.clone();
+                    label.text = String::new();
+                    alt.what = NoteWhat::Text(label);
+                    (crossed, wrapped) = (false, true);
                 }
             }
+            // The item may have been drawn again since (its own label is then
+            // the unwrapped one): that counts as a change.
+            let drawn = item.labels.get(slot.labels).map(|l| l.text.as_str());
+            let wanted = match if wrapped { &alt.what } else { &slot.what } {
+                NoteWhat::Text(l) => Some(l.text.as_str()),
+                _ => None,
+            };
             if at == slot.at
                 && crossed == slot.crossed
                 && wrapped == self.part_wrapped.contains(&id)
+                && (wanted.is_none() || drawn == wanted)
             {
                 continue;
             }
@@ -818,10 +881,12 @@ impl PageScene {
             }
             let before = self.scene.item_bounds(key);
             let mut item = item.clone();
-            if let (Some(new), Some(old)) =
-                (labels.into_iter().next(), item.labels.get_mut(slot.labels))
-            {
-                *old = new;
+            if let Some(old) = item.labels.get_mut(slot.labels) {
+                match labels.into_iter().next() {
+                    Some(new) => *old = new,
+                    // Left off: nothing of it is drawn.
+                    None => old.text.clear(),
+                }
             }
             self.scene.insert(key, item);
             if let Some(slot) = self.part_slots.get_mut(&id) {
