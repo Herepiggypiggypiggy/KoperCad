@@ -86,7 +86,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # What the pull request changes decides what runs (same lesson-only rule as ci.yml and
       # scripts local-ci.sh; fmt and clippy always run on everything).
-      #   lesson-only: lesson quality plus the lesson and golden tests (about 232 tests).
+      #   lesson-only: the lesson and golden tests, including the quality-baseline ratchet (about 232 tests).
       #   crates only: the changed crates and every crate that depends on them (nextest rdeps).
       #   anything else (Cargo files, workflows, assets outside lessons, scripts): everything.
       - name: scope
@@ -113,7 +113,7 @@ jobs:
                 $filter = ($crates | ForEach-Object { "rdeps($_)" }) -join ' | '
                 # Lesson files in the same pull request still need the lesson tests.
                 if (@($files | Where-Object { $_ -match $lessonRe -and $_ -match '^(assets/lessons/|crates/novo-tests/tests/(lessons|golden)/)' }).Count -gt 0) {
-                  $filter += " | (package(novo-app) and test(/lesson/)) | binary(/lesson|golden/)"
+                  $filter += " | (package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)"
                 }
               }
             }
@@ -121,12 +121,6 @@ jobs:
           "scope=$scope" | Out-File -FilePath $env:GITHUB_ENV -Append
           "filter=$filter" | Out-File -FilePath $env:GITHUB_ENV -Append
           "Express scope: $scope; filter: $filter; files: $($files.Count)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-      - name: lesson quality (lesson-only)
-        if: env.scope == 'lesson'
-        shell: pwsh
-        run: |
-          cargo run -q -p novo-cli -- lesson quality --strict
-          exit $LASTEXITCODE
       - name: tests
         shell: pwsh
         run: |
@@ -134,7 +128,7 @@ jobs:
           # that started before .config/nextest.toml was on main does not have that file.
           $cfg = Join-Path $env:RUNNER_TEMP 'express-nextest.toml'
           Set-Content -Path $cfg -Value "[profile.express]`nslow-timeout = { period = `"120s`", terminate-after = 10 }"
-          $lessons = '(package(novo-app) and test(/lesson/)) | binary(/lesson|golden/)'
+          $lessons = '(package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
           $expr = switch ($env:scope) { 'lesson' { $lessons } 'crates' { $env:filter } default { '' } }
           $cargoArgs = @('nextest', 'run', '--config-file', $cfg, '--profile', 'express', '--no-tests=pass', '--workspace', '--exclude', 'novo-cfd', '--no-fail-fast')
           if ($expr -ne '') { $cargoArgs += @('-E', $expr) }
