@@ -1,12 +1,12 @@
 # WS-25 symbols (packs and library growth): handoff
 
-Updated 2026-10-15 19:00 UTC.
+Updated 2026-12-16 UTC (AC-27 gap closed).
 
 ## State
 
 - **Repo and branch:** `Herepiggypiggypiggy/kopercad`, branch `claude/project-thread-ds56oi` (reset to main for each PR once the previous one merged).
 - **PRs:** all merged: #335 design, #351 packs, growth, audit #380 #390 #407 #418 #424 #427, #447 switch caller, #458 26 more NFPA symbols. Nothing open.
-- **Library:** IEC pack 174 symbols; NFPA pack 174 (every IEC symbol has a twin; reactor, inductor and changeover switch share artwork).
+- **Library (2026-12-16):** both packs 279 symbols; the 54 IEC symbols added after October got NFPA twins by `generator/gen_nfpa_gap_2026_12.py` (copies plus own artwork for vibration_co, transformer_isolation, autotransformer_3ph, battery_bank); `tests/packs.rs` now fails if either pack lacks a twin. Older note: IEC pack 174 symbols; NFPA pack 174 (every IEC symbol has a twin; reactor, inductor and changeover switch share artwork).
 - **Half-done:** the "Switch placed symbols" button (WS-01 owns it, built on `novo_workflow::switch::plan`); menu entry is `project.standard`.
 - **Stray remote branch `x`:** created by mistake, cannot be deleted through the proxy; someone with branch rights should delete it.
 

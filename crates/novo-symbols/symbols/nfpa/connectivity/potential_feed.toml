@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/connectivity/potential_feed"
 name = "Potential feed"
-description = "Potential definition point: names the potential (L1, N, 24V, ...) of the net it touches."
+description = "Potential definition point: names the potential (L1, N, 24V, ...) of the net it touches. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "connectivity"
 function = "connectivity.potential"

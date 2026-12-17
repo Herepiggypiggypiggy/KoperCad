@@ -1,0 +1,117 @@
+# LEA-105 lesson 3: the bill of materials. Base: the shipped motor starter (@example): 10 rows, 7 terminal blocks
+# 3044076, and one article without a part, the cable =A1-W0. Numbers checked by claims_lea105_tests.rs.
+format = 1
+id = "first-bom"
+version = 1
+status = "ready"
+title = "Read the bill of materials"
+title_nl = "Lees de stuklijst"
+summary = "Open the bill of materials, read a row, find what has no part yet and export the list for the buyer."
+summary_nl = "Open de stuklijst, lees een regel, vind wat nog geen onderdeel heeft en exporteer de lijst voor de inkoper."
+track = "outputs"
+paths = [{ id = "lea-105", order = 31 }]
+order = 1053
+level = "beginner"
+minutes = 10
+topics = ["reports", "bom", "parts", "export", "lea-105"]
+needs = []
+next = ["first-pdf"]
+project = "@example"
+show_problems = true
+
+[[step]]
+id = "why"
+title = "What the buyer needs"
+title_nl = "Wat de inkoper nodig heeft"
+text = """
+The bill of materials counts the parts of the drawing for you. Whoever orders them reads one list and never has to count devices in a drawing.
+"""
+text_nl = """
+De stuklijst telt de onderdelen van de tekening voor je. Wie ze bestelt, leest één lijst en hoeft nooit apparaten in een tekening te tellen.
+"""
+point = { ui = "switcher.reports" }
+
+[[step]]
+id = "open-bom"
+title = "Open the bill of materials"
+title_nl = "Open de stuklijst"
+text = """
+It is one of the reports in the Reports workspace.
+"""
+text_nl = """
+Het is een van de rapporten in de Reports-werkruimte.
+"""
+how = [
+  "Click {ui:switcher.reports} at the top.",
+  "Click {ui:cmd.report.bom} in the list on the left.",
+]
+how_nl = [
+  "Klik bovenaan op {ui:switcher.reports}.",
+  "Klik op {ui:cmd.report.bom} in de lijst links.",
+]
+point = { ui = "switcher.reports" }
+expect = { command = "report.bom" }
+solve = [ { command = "view.reports" }, { command = "report.bom" } ]
+
+[[step]]
+id = "read-row"
+title = "Read one row"
+title_nl = "Lees één regel"
+text = """
+One row for each article: the quantity, the maker, the order number, what it is and which devices use it. Row 2 is the terminal block 3044076 with a quantity of 7, used by the terminals of the strips.
+"""
+text_nl = """
+Eén regel voor elk artikel: het aantal, de fabrikant, het bestelnummer, wat het is en welke apparaten het gebruiken. Regel 2 is het klemmenblok 3044076 met aantal 7, gebruikt door de klemmen van de strips.
+"""
+point = { ui = "cmd.report.bom" }
+
+[[step]]
+id = "no-part"
+title = "What has no part yet"
+title_nl = "Wat nog geen onderdeel heeft"
+text = """
+Under the table, Devices without parts lists what the buyer cannot order yet. Here that is =A1-W0, the supply cable. A device with no part is not in the rows above.
+"""
+text_nl = """
+Onder de tabel noemt Devices without parts wat de inkoper nog niet kan bestellen. Hier is dat =A1-W0, de voedingskabel. Een apparaat zonder onderdeel staat niet in de regels erboven.
+"""
+point = { ui = "cmd.report.bom" }
+
+[[step]]
+id = "same-note"
+title = "The same fact, in the checks"
+title_nl = "Hetzelfde feit, in de controles"
+text = """
+The list of problems says the same thing as an info: =A1-W0 has no part. A check and a report read one drawing, so they cannot disagree. Which part the cable gets is chosen with the cable, outside this course.
+"""
+text_nl = """
+De lijst met problemen zegt hetzelfde als info: =A1-W0 has no part. Een controle en een rapport lezen dezelfde tekening, dus ze kunnen elkaar niet tegenspreken. Welk onderdeel de kabel krijgt, kies je bij de kabel, buiten deze cursus.
+"""
+point = { ui = "issue.pill" }
+
+[[step]]
+id = "export"
+title = "Export the list"
+title_nl = "Exporteer de lijst"
+text = """
+The buyer wants a file. The Export button above the table writes the list as a spreadsheet.
+"""
+text_nl = """
+De inkoper wil een bestand. De knop Export boven de tabel schrijft de lijst als werkblad.
+"""
+how = ["Press {key:view.command_palette}, type export bom and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ export bom en druk op Enter."]
+point = { ui = "cmd.export.bom" }
+expect = { command = "export.bom" }
+solve = [ { command = "export.bom" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the bill of materials, read a row, see which devices still have no part and export the list for the buyer. Next: the drawing as a PDF.
+"""
+text_nl = """
+Je kunt de stuklijst openen, een regel lezen, zien welke apparaten nog geen onderdeel hebben en de lijst exporteren voor de inkoper. Hierna: de tekening als pdf.
+"""

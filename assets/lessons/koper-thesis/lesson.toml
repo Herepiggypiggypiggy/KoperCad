@@ -1,0 +1,154 @@
+# Koper thesis (docs/learning/CURRICULUM.md, KOP thesis): a whole design on the motor control centre, graded on the five
+# engine gates plus a design review passed, with the rationale written by the learner. The gates are graded; the written
+# rationale is a reading step the engine cannot judge, so the lesson says what a reader will look for. No norm text is
+# quoted. Skip never completes it. Rules: docs/learning/PIPELINE.md.
+format = 1
+id = "koper-thesis"
+version = 1
+status = "ready"
+kind = "capstone"
+grade = ["safety", "calcs", "cabinet", "heat", "checks"]
+title = "Koper thesis: a design you can defend"
+title_nl = "Koper-afstudeerproject: een ontwerp dat je kunt verdedigen"
+summary = "Take the motor control centre to five green gates, pass a design review of someone else's project and write the rationale a reader can check."
+summary_nl = "Breng de motorgroepenkast tot vijf groene poorten, haal een ontwerpreview van andermans project en schrijf de verantwoording die een lezer kan nalopen."
+track = "koper"
+paths = [{ id = "koper-thesis", order = 20 }]
+programme = "koper"
+order = 990
+level = "advanced"
+minutes = 90
+topics = ["thesis", "capstone", "design-review", "safety", "calculations", "cabinet", "heat"]
+needs = ["kop401-review-capstone", "alu-capstone"]
+project = "@example:motor-control-centre"
+
+[[step]]
+id = "brief"
+title = "The brief"
+title_nl = "De opdracht"
+text = """
+The motor control centre feeds a pump, a fan and two compressors from one cabinet. It is drawn, laid out and clean, but it has no safety function and its circuits lack the inputs the calculations need.
+Take it to handover, review a project you did not draw, and write down why your design is the one you chose. There are no hints.
+"""
+text_nl = """
+De motorgroepenkast voedt een pomp, een ventilator en twee compressoren vanuit een kast. Hij is getekend, ingedeeld en schoon, maar heeft geen veiligheidsfunctie en zijn groepen missen de invoer die de berekeningen nodig hebben.
+Breng hem tot overdracht, review een project dat je niet tekende en schrijf op waarom jouw ontwerp het ontwerp is dat je koos. Er zijn geen hints.
+"""
+
+[[step]]
+id = "open-safety"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "Describe the emergency stop as a safety function: the emergency stop button as sensor, the contactors it drops as actuator, with the data you can defend."
+text_nl = "Beschrijf de noodstop als veiligheidsfunctie: de noodstopknop als sensor, de contactoren die hij laat afvallen als actuator, met gegevens die je kunt verdedigen."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "safety"
+title = "Required against achieved"
+title_nl = "Vereist tegen bereikt"
+text = """
+The gate is met when every function reaches its required level. Record both levels in your rationale, with the architecture that earns the achieved one.
+A gate reads numbers. A reviewer reads reasons: say why the severity, exposure and avoidance you chose describe this plant.
+"""
+text_nl = """
+De poort is gehaald als elke functie haar vereiste niveau bereikt. Leg beide niveaus vast in je verantwoording, met de architectuur die het bereikte niveau verdient.
+Een poort leest getallen. Een reviewer leest redenen: zeg waarom de ernst, blootstelling en vermijding die je koos deze installatie beschrijven.
+"""
+expect = { gate = "safety" }
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "open-calcs"
+title = "Open the calculations"
+title_nl = "Open de berekeningen"
+text = "Four motor circuits and the incoming supply need their inputs before they can be judged."
+text_nl = "Vier motorgroepen en de binnenkomende voeding hebben hun invoer nodig voordat ze beoordeeld kunnen worden."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.calculations}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.calculations}."]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "calcs"
+title = "Every circuit judged"
+title_nl = "Elke groep beoordeeld"
+text = "The gate is met when no circuit lacks an input and none fails. Where a circuit fails, change the design, not the number, and note in your rationale what you changed and what it cost."
+text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Faalt een groep, verander dan het ontwerp, niet het getal, en noteer in je verantwoording wat je veranderde en wat het kostte."
+expect = { gate = "calcs" }
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "cabinet"
+title = "The cabinet still fits"
+title_nl = "De kast past nog"
+text = "This gate held when you started. Anything you add needs its room on the plate: place it and read what the cabinet reports."
+text_nl = "Deze poort was gehaald toen je begon. Alles wat je toevoegt heeft zijn plek op de plaat nodig: plaats het en lees wat de kast meldt."
+how = ["Press {key:view.command_palette}, type place all and choose {ui:cmd.cabinet.place-all} if a new device is not on the plate yet."]
+how_nl = ["Druk op {key:view.command_palette}, typ place all en kies {ui:cmd.cabinet.place-all} als een nieuw apparaat nog niet op de plaat staat."]
+expect = { gate = "cabinet" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "heat"
+title = "The heat stays inside its limits"
+title_nl = "De warmte blijft binnen de grenzen"
+text = "Every device with a temperature limit stays inside it in the steady estimate. The estimate is not exact: say in your rationale how much margin you want before you trust it."
+text_nl = "Elk apparaat met een temperatuurgrens blijft er in de stationaire schatting binnen. De schatting is niet exact: zeg in je verantwoording hoeveel marge je wilt voordat je haar vertrouwt."
+how = ["Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}."]
+how_nl = ["Druk op {key:view.command_palette}, typ heat en kies {ui:cmd.heat.simulate}."]
+expect = { gate = "heat" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "checks"
+title = "The design checks are clean"
+title_nl = "De ontwerpcontroles zijn schoon"
+text = "Last, the checks look at the whole project again: no error and no warning. A waived finding needs its reason in the rationale."
+text_nl = "Als laatste kijken de controles opnieuw naar het hele project: geen fout en geen waarschuwing. Een afgevinkte bevinding heeft zijn reden in de verantwoording nodig."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.problems}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.problems}."]
+expect = { gate = "checks" }
+pause = true
+manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "review"
+title = "Review someone else's project"
+title_nl = "Review andermans project"
+text = "A designer who cannot find faults in other people's work does not see them in their own. Open the Design review window, pick the ventilation unit, find at least five of its six planted defects without a false finding and grade."
+text_nl = "Een ontwerper die geen fouten vindt in het werk van anderen ziet ze ook niet in het eigen werk. Open het venster Ontwerpreview, kies de ventilatie-unit, vind minstens vijf van de zes verborgen fouten zonder valse bevinding en beoordeel."
+how = ["Type design review in the command field.", "Pick the ventilation unit, open the flawed project, file your findings and press {ui:review.grade}."]
+how_nl = ["Typ design review in het opdrachtveld.", "Kies de ventilatie-unit, open het gebrekkige project, dien je bevindingen in en druk op {ui:review.grade}."]
+expect = { review = { example = "ventilation-unit", score = 83 } }
+manual = "findings are not a command; the engine reads the score from the review window"
+
+[[step]]
+id = "rationale"
+title = "Write the rationale"
+title_nl = "Schrijf de verantwoording"
+text = """
+Two pages at most, for a reader who was not there. Say what the plant does, which risks you assessed and how, what the required and achieved levels are, which numbers are estimates and how far to trust them, and which compromises you made and why.
+A reader will look for what you did not say as much as for what you did. The program cannot grade this page; keep it with the project.
+"""
+text_nl = """
+Hooguit twee pagina's, voor een lezer die er niet bij was. Zeg wat de installatie doet, welke risico's je beoordeelde en hoe, wat het vereiste en bereikte niveau zijn, welke getallen schattingen zijn en hoever je ze vertrouwt, en welke compromissen je sloot en waarom.
+Een lezer zoekt evengoed naar wat je niet zei als naar wat je zei. Het programma kan deze pagina niet beoordelen; bewaar haar bij het project.
+"""
+manual = "reading step: a written rationale is judged by a person, not by the engine"
+
+[[step]]
+id = "handover"
+title = "Everything at once"
+title_nl = "Alles tegelijk"
+text = "The thesis is complete when the five gates were met on your own project in the steps above and the design review is passed. Reviewing opens a different project, so the review comes last. The Programme page shows the gates still open."
+text_nl = "Het afstudeerproject is klaar als de vijf poorten op je eigen project gehaald zijn in de stappen hierboven en de ontwerpreview is gehaald. Reviewen opent een ander project, daarom komt de review als laatste. De Programmapagina toont de nog open poorten."
+expect = { review = { example = "ventilation-unit", score = 83 } }
+manual = "the gates were graded in the steps above; reviewing opens another project"

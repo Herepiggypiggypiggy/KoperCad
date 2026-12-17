@@ -107,6 +107,8 @@ pub(super) struct LocalArt {
 pub struct ArtKey {
     pub symbol: SymbolKey,
     pins: Vec<(u64, u64)>,
+    /// Pin names: art that prints them differs between instances of one symbol.
+    names: Vec<String>,
 }
 
 impl ArtKey {
@@ -118,6 +120,7 @@ impl ArtKey {
                 .iter()
                 .map(|p| (p.offset.x.to_bits(), p.offset.y.to_bits()))
                 .collect(),
+            names: symbol.pins.iter().map(|p| p.name.clone()).collect(),
         }
     }
 }

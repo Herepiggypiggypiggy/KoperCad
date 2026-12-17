@@ -1,0 +1,5 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::the_wires_the_lessons_number_are_the_u_phase_wires_of_the_starter",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::each_hypothesis_of_the_test_lesson_matches_or_misses_the_report",
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_defect_that_is_the_only_one_is_counted_as_one",
+]

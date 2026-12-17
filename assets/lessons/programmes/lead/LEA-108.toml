@@ -1,4 +1,0 @@
-# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
-code = "LEA-108"
-title = "Fault finding basics"
-title_nl = "Storingzoeken: de basis"

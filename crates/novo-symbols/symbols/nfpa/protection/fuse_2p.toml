@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/fuse_2p"
 name = "Fuse, 2-pole"
-description = "Two fuses of one fuse base or fuse holder sharing a device tag."
+description = "Two fuses of one fuse base or fuse holder sharing a device tag. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.fuse"
