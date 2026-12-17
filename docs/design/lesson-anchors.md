@@ -30,6 +30,11 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.proposals`: {ui:dock.proposals} shows **Proposals**
 - `palette.field`: {ui:palette.field} shows **Command field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
+- `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `wire.length`: {ui:wire.length} shows **Wire length field**
+- `wire.section`: {ui:wire.section} shows **Wire cross-section field**
+- `wire.load`: {ui:wire.load} shows **Wire load current field**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `whats_new.pill`: {ui:whats_new.pill} shows **What's new**
 - `help.button`: {ui:help.button} shows **Help button**

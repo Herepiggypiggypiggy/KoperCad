@@ -484,6 +484,16 @@ pub(super) fn natural_key(tag: &str) -> String {
 /// Said when the table is asked for and the cabinet has no mounting plate.
 const TABLE_NEEDS_PLATE: &str = "The table lists the devices of the mounting plate. Set the plate first (Cabinet, Plate setup).";
 
+/// The table's Rail cell: the mark the plate drawing uses (R1, R2...), never the
+/// internal id (F30-6).
+pub(super) fn rail_cell(
+    marks: &std::collections::BTreeMap<u64, String>,
+    rail: Option<u64>,
+) -> String {
+    rail.map(|r| marks.get(&r).cloned().unwrap_or_else(|| format!("#{r}")))
+        .unwrap_or_default()
+}
+
 pub(super) fn cabinet_table(
     ui: &mut egui::Ui,
     layout: &CabinetLayout,
@@ -502,6 +512,9 @@ pub(super) fn cabinet_table(
             ui.label(text);
         });
     };
+    // The rail column names a rail as the plate drawing does (R1, R2...), not
+    // by its internal id.
+    let rail_marks = novo_layout::marks::rail_marks(&layout.rails);
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         egui::Grid::new("cabinet_table")
             .striped(true)
@@ -547,7 +560,7 @@ pub(super) fn cabinet_table(
                             num(ui, format!("{}", p.x));
                             num(ui, format!("{}", p.y));
                             ui.label(if p.rotated { "yes" } else { "" });
-                            ui.label(p.rail.map(|r| format!("#{r}")).unwrap_or_default());
+                            ui.label(rail_cell(&rail_marks, p.rail));
                             // A triangle in the row; the numbers are in its popover.
                             let here = flags(c.id);
                             if here.is_empty() {
@@ -2564,6 +2577,10 @@ impl NovoApp {
                         _ => Vec::new(),
                     };
                     out.response.clone().on_hover_ui_at_pointer(|ui| {
+                        // A floor on the width: next to the screen edge the
+                        // tooltip used to shrink to one word per line (F30-1).
+                        ui.set_min_width(260.0);
+                        ui.set_max_width(420.0);
                         ui.strong(tag_of(id));
                         if let Some(note) = &left_out_note {
                             ui.label(note);
@@ -3540,7 +3557,10 @@ impl NovoApp {
             }
             Ask::ToggleTable => self.cabinet.table ^= true,
             Ask::TogglePlateCard => {
-                self.cabinet.plate_card ^= true;
+                // Plate setup opens the card and never closes it (F31-2): a lesson
+                // that says "click Plate setup" while the card is open must not
+                // close it. The card's own close button and Escape close it.
+                self.cabinet.plate_card = true;
                 self.cabinet.maker_plates.reset();
             }
             Ask::CloseInspector => {
