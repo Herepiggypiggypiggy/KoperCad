@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "kop-405"
+order = 260
+title = "KOP-405 Optimisation and trade-offs"
+title_nl = "KOP-405 Optimalisatie en afwegingen"
+summary = "Weigh cost against heat with the program's own numbers, price the margin against the stop it prevents, drop the options another option beats and keep the margins that are the requirement."
+summary_nl = "Weeg kosten tegen warmte met de eigen getallen van het programma, prijs de marge tegen de stilstand die ze voorkomt, laat de opties vallen die een andere verslaat en houd de marges die de eis zijn."

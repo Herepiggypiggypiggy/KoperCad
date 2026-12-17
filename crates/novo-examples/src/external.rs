@@ -20,6 +20,8 @@ pub struct ExternalExample {
     pub name: String,
     pub description: String,
     pub spec: Spec,
+    /// The planted defects of its design review project, when the folder has a `defects.toml`.
+    pub defects: Option<crate::defects::Defects>,
 }
 
 /// Why an add-on example could not be read.
@@ -99,12 +101,20 @@ pub fn load_one(
         cabinet: &cabinet,
     })
     .map_err(|e: SpecError| err(e.to_string()))?;
+    // Optional: a folder without a defects.toml has no design review project.
+    let defects = match read(addon, &format!("{folder}defects.toml")) {
+        Ok(text) => Some(
+            crate::defects::Defects::parse(&text).map_err(|e| err(format!("defects.toml: {e}")))?,
+        ),
+        Err(_) => None,
+    };
     Ok(ExternalExample {
         addon: addon.to_owned(),
         id: spec.example.id.clone(),
         name: spec.example.name.clone(),
         description: spec.example.description.clone(),
         spec,
+        defects,
     })
 }
 

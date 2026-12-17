@@ -77,6 +77,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "outline_renamed",
     "macro_saved",
     "wire_number_refused",
+    "plc_program_run",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -85,6 +86,10 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "plc.example",
+    "plc.mixing",
+    "plc.run",
+    "plc.text",
     "macro.save_confirm",
     "menu.project",
     "palette.button",

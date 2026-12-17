@@ -52,6 +52,9 @@ impl NovoApp {
         if theme::set_xref_fade_alpha(self.settings.xref_fade_alpha()) {
             self.canvas.restyle();
         }
+        if theme::set_pin_numbers(!self.settings.hide_pin_numbers) {
+            self.canvas.restyle();
+        }
         let view = self.settings.xref_view();
         if view == XrefView::Hidden || self.xref_hidden_on(page) {
             return Vec::new();

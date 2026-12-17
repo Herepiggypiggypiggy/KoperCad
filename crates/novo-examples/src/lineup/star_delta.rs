@@ -187,18 +187,13 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str) 
     super::control_column(s, page, x0, n, true, zone, ("11", "12"));
 
     let coil_return = |s: &mut Draft, x: f64, ycoil: f64, coil: &str| {
-        let f0 = s.feed(page, "0V", (x, ycoil + 24.0), false);
+        let f0 = s.feed_dir(page, "0V", (x, ycoil + 20.0), false, true);
         s.wire(
             page,
             &format!("{coil}:A2"),
             &format!("{f0}:1"),
             0.75,
-            &[
-                (x, ycoil + 20.0),
-                (x + 8.0, ycoil + 20.0),
-                (x + 8.0, ycoil + 36.0),
-                (x, ycoil + 36.0),
-            ],
+            &[],
             None,
         );
     };
