@@ -100,8 +100,9 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap. A modifier chord (`key_down shift+up`) holds the modifiers too until the `key_up`; when holding several keys at once, restate the modifier on each `key_down` (and each `key_up` lets the modifiers go). |
 | `click_sheet X Y [right\|middle\|double] [ctrl] [shift]`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2 [STEPS] ...` | the same steps with sheet millimetres (0,0 is the top left corner of the sheet) for the points, turned into window points from where the open sheet is at that moment (the step waits until the view stops gliding). Scenarios that aim at the drawing use these so a moved pane, toolbar or window does not break them; millimetres past the sheet edge reach the status bar. Fails when no sheet is on screen. Give `drag_sheet` a `STEPS` of 8 or more when it starts on a pin |
 | `where TAG` | an author's aid: prints where the symbols whose tag contains `TAG` are, in sheet millimetres (origin and pins) and in window points, with the sheet view in use (`scene` has `sheet_view` and `pins_mm` for the same) |
-| `click_pin -F1:2 [right\|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`, `click_device -S1` | the sheet steps aimed at a pin (by designation, `-K1:A1`) or a device (by tag, the middle of its pins) of the open page, found in the scene dump at that moment, so a scenario does not hard-code where an example puts things. `drag_pin` uses 10 moves unless given a number. Fails when nothing of that name is on the open page |
+| `click_pin -F1:2 [right\|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`, `click_device -S1`, `hold_device -S1` | the sheet steps aimed at a pin (by designation, `-K1:A1`) or a device (by tag, the middle of its pins) of the open page, found in the scene dump at that moment, so a scenario does not hard-code where an example puts things. `drag_pin` uses 10 moves unless given a number. Fails when nothing of that name is on the open page. `hold_device -S1` presses at the middle of the device (a push button's live badge), keeps the button down for a few frames and lets go; `hold_device -S0 11 12` presses at the middle of two named pins (the badge of one pole of a device that has several) |
 | `click_anchor build_order.next` | a click on the middle of the control a lesson names by its anchor id (`ui_click` in a lesson), read from `learn_anchors` in the scene dump (controls drawn in this or the last frame; a folded-away control is listed under the control that opens it). Fails when the control is not on screen |
+| `click_row cable.list "=PLC-W4"` | a click on the middle of the row of a list a lesson names by its anchor id (`list_row` in a lesson, left click), whose text holds the words given, read from `learn_rows` in the scene dump. Fails when no such row is on screen |
 | `hold_text "Label" [Role] [#n] [@0.8]`, `release` | press at the enabled widget with that label (the same lookup as `click_text`) and keep the button down; `release` lets go at the same point. For the Live card's "Hold to press" buttons, which move when the card docks, floats or steps aside: aim by label, not by window point. `@0.8` presses at that fraction of the widget's height instead of its centre (a Controller rocker stack, labelled "Hoist Up": 0.42 is its first zone, 0.81 its second). The button must be on screen and not under another window |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
@@ -110,6 +111,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `answer_dialog FILE` | the next native file dialog gets this path (queue it first) |
 | `import_table FILE` | File > Import parts > Import parts from a table, with the file dialog answered with FILE; leaves the mapping (or the refusal) on screen |
 | `wait N`, `resize W H` | run N frames (at most 600); resize the window |
+| `wait_text TEXT [SECONDS]` | poll the widget tree until a control or text containing TEXT shows (default 60 s, at most 300); not found in time is the `expect` finding. For a state that lasts only a moment, such as the heat label between two levels |
 | `wait_s N` | sleep N real seconds (at most 300), then run a few frames: for work on the wall clock such as the heat solver; `wait` counts frames, which pass faster in a small window |
 | `frame_stats [pan\|zoom\|none] [frames]` | run frames (default 120) while the page pans, zooms or stands still, and report UI pass and whole-frame times (mean, median, p95, worst, in ms); they appear under "Measurements" in `report.md`. On a box without a GPU the whole-frame time includes software rasterising: read the UI pass as the program's own cost |
 | `expect_popups_stable [frames]` | with a menu or popup open, run frames (default 60) and fail if it was not open, or if any popup layer closed, reopened, moved, resized or changed place in the stack: the flashing and twitching of a menu that is rebuilt every frame. Use it with a simulation running (Live, heat, drive run) |
@@ -186,8 +188,9 @@ the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` wo
 
 ## Where evidence lives
 
-Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Run with
-`--out /mnt/project-files/qa/pr<N>-<sha8>/` and name that folder in the PR. `qa/` holds only
+Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Build the folder with
+`scripts/qa-evidence-build.sh <PR>` (the pull request's own scenarios at both sizes; no clean-main run, see
+`docs/testing/selective-gate.md`) and name that folder in the PR. `qa/` holds only
 `scenarios/`, `fixtures/`, `replay/`, `gates/` and `README.md` (`qa/.gitignore` enforces it, and the
 `QA evidence guard` workflow fails a PR created on or after 2026-12-03 that adds anything else;
 older PRs only get a warning). The 232 evidence folders that used to be committed were copied
@@ -196,8 +199,8 @@ git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or no
 
 ## The restructure QA gate (lane 7)
 
-Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head, next to
-a run on clean main (name its sha). Evidence goes to the project mount, never into `qa/`.
+Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head (label
+`restructure-gate`; the gate also runs every night on main). Evidence goes to the project mount, never into `qa/`.
 
 | Gate | Command | What it proves |
 | --- | --- | --- |

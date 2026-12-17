@@ -192,6 +192,8 @@ pub fn run(
         brake_feed: Some(BRAKE_FEED.into()),
         brake_feedback: None,
         reset: None,
+        sto: [None, None],
+        ext_fault: None,
         limits: Vec::new(),
     };
     let mut lp = DriveHoistLoop::new(StepConfig { dt_s: cycle.dt_s })?;

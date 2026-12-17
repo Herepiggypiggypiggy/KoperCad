@@ -18,6 +18,7 @@ title_nl = "Waar afkortlengtes vandaan komen"
 summary = "Read the cut length of every wire in the wire list, see where it comes from, watch it change when a device moves, and export the wire cut file."
 summary_nl = "Lees de afkortlengte van elke draad in de draadlijst, zie waar die vandaan komt, zie hem veranderen als een component verschuift en exporteer het draadzaagbestand."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 40 }, { id = "tin-202", order = 40 }]
 order = 40
 level = "intermediate"
 minutes = 8

@@ -16,7 +16,7 @@ section 1, how to read the output in `docs/testing/restructure-gates.md`). One s
 | G1 | `gates/g1-build-lint.sh` | fmt, clippy `-D warnings`, third-party notices, headless `novo-editor` checks: the CI `lint` job |
 | G2 | `gates/g2-tests.sh` | tests of the changed crates and their dependants, with a pass, fail and ignored count to compare before and after |
 | G3 | `gates/g3-public-items.sh` | the list of `pub` items is unchanged (runs `public-items.sh`, lane 7) |
-| G4 | `gates/g4-qa-gate.sh` | the QA restructure subset (per change: `--select` runs only the touched areas plus the core, `docs/testing/selective-gate.md`; `qa-select.sh` picks, `qa-compare.sh` compares head and main) at 1366x768 and 1920x1080 (runs `qa-gate.sh` and `qa/gates/restructure.list`, lane 7; about 40 minutes) |
+| G4 | `gates/g4-qa-gate.sh` | the QA restructure subset (per change: `--select` runs only the touched areas plus the core, `docs/testing/selective-gate.md`; `qa-select.sh` picks, `qa-compare.sh` compares head and main; a pull request now shows only its own scenarios, `qa-evidence-build.sh`) at 1366x768 and 1920x1080 (runs `qa-gate.sh` and `qa/gates/restructure.list`, lane 7; about 40 minutes) |
 | G5 | `gates/g5-golden-outputs.sh` | deterministic exports hash the same (runs `golden-outputs.sh`, lane 7) |
 
 `gates/test-select.sh` tests the selector and the path map (CI runs it). `gates/test-gates.sh` proves the gates fail when they must (a failing `cargo metadata`, a changed golden hash, a missing baseline).

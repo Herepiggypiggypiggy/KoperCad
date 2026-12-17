@@ -12,6 +12,7 @@ title_nl = "Toets een tak in de simulator"
 summary = "Turn a guess into a test: inject each hypothesis on the Defects card, operate the plant and keep the ones that match the site report on every measurement."
 summary_nl = "Maak van een vermoeden een proef: breng elke hypothese aan op de Defects-kaart, bedien de installatie en houd wat bij het rapport past op elke meting."
 track = "koper"
+paths = [{ id = "kop-402", order = 21 }]
 order = 20
 level = "advanced"
 minutes = 18

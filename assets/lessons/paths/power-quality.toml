@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "power-quality"
+order = 120
+title = "Power quality and supply"
+title_nl = "Netkwaliteit en voeding"
+summary = "Aluminium course ALU-308: harmonics, power factor and detuning, earthing systems, RCDs with drives, redundant 24 V and UPS, generator supply, and metering with current transformers."
+summary_nl = "Aluminium-cursus ALU-308: harmonischen, arbeidsfactor en verstemming, aardingsstelsels, aardlekschakelaars bij aandrijvingen, redundante 24 V en UPS, generatorvoeding en meten met stroomtransformatoren."

@@ -11,6 +11,7 @@ title_nl = "Een fout die komt en gaat"
 summary = "Test a fault that appears only sometimes by forcing it on and off, and tell a welded holding contact from a stuck stop button by what the coil does before anyone presses anything."
 summary_nl = "Toets een fout die maar soms optreedt door hem aan en uit te zetten, en onderscheid een vastgelast houdcontact van een vastzittende stopknop aan wat de spoel doet voordat iemand iets indrukt."
 track = "koper"
+paths = [{ id = "kop-402", order = 31 }]
 order = 30
 level = "advanced"
 minutes = 18

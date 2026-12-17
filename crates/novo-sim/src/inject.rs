@@ -67,6 +67,14 @@ pub enum Defect {
     /// The pin touches protective earth. A conductor that carries a potential is then shorted to
     /// earth; a coil with one side earthed in a control circuit may pull in on its own.
     EarthFault { at: String },
+    /// The pin leaks to protective earth through a resistance (damaged insulation, a wet
+    /// appliance): the net keeps its potential, but a residual current flows that a residual
+    /// current device sees (and an overcurrent device only when the loop is stiff).
+    EarthLeak { at: String, ohms: u32 },
+    /// A motor draws more than its rated current (jammed mechanics, a seizing bearing, a locked
+    /// rotor): `percent` of the rated current, 100 is healthy. An overload relay or breaker
+    /// behind it follows its time-current curve.
+    Overload { device: String, percent: u32 },
     /// The pin touches this potential (insulation breakdown between two conductors).
     ShortTo { at: String, potential: String },
     /// A PLC output channel that never drives its pin, whatever the program or the hand says
@@ -102,6 +110,10 @@ impl Defect {
             Defect::PlcInputStuckOn { at } => format!("PLC input stuck on {at}"),
             Defect::PhaseLost { potential } => format!("Supply {potential} lost"),
             Defect::EarthFault { at } => format!("Earth fault at {at}"),
+            Defect::EarthLeak { at, ohms } => format!("Earth leak at {at} ({ohms} ohm)"),
+            Defect::Overload { device, percent } => {
+                format!("Overload {device} ({percent} % of rated current)")
+            }
             Defect::ShortTo { at, potential } => format!("{at} shorted to {potential}"),
         }
     }
@@ -134,6 +146,12 @@ impl Defect {
                 format!("{potential} is gone: nothing is fed from it.")
             }
             Defect::EarthFault { at } => format!("{at} touches protective earth."),
+            Defect::EarthLeak { at, ohms } => format!(
+                "{at} leaks to protective earth through {ohms} ohm: the residual current is the voltage over that resistance plus the earth loop."
+            ),
+            Defect::Overload { device, percent } => format!(
+                "{device} draws {percent} % of its rated current, whatever the circuit asks."
+            ),
             Defect::ShortTo { at, potential } => format!("{at} touches {potential}."),
             Defect::PlcOutputDead { at } => {
                 format!("{at} never switches its pin on, whatever the program says.")
@@ -157,7 +175,8 @@ impl Defect {
             | Defect::ContactStuckOpen { device, .. }
             | Defect::Tripped { device }
             | Defect::CoilOpen { device }
-            | Defect::CoilStuckOn { device } => Some(device),
+            | Defect::CoilStuckOn { device }
+            | Defect::Overload { device, .. } => Some(device),
             _ => None,
         }
     }
@@ -422,6 +441,27 @@ fn resolve(
                 .ok_or("the project has no protective earth potential")?;
             for end in pin_endpoints(project, at)? {
                 faults.defects.leaks.push((end, earth));
+                faults.earth_paths.push((end, 0.0));
+            }
+        }
+        Defect::EarthLeak { at, ohms } => {
+            // The net keeps its potential: only the flow measure sees the path.
+            for end in pin_endpoints(project, at)? {
+                faults.earth_paths.push((end, f64::from(*ohms)));
+            }
+        }
+        Defect::Overload { device, percent } => {
+            let id = device_by_text(project, device).map_err(problem)?;
+            let factor = f64::from(*percent) / 100.0;
+            let mut any = false;
+            for s in project.symbols_of_device(id) {
+                if crate::is_load(s) {
+                    faults.load_factor.insert(s.id, factor);
+                    any = true;
+                }
+            }
+            if !any {
+                return Err(format!("{} is not a motor or other load", device.trim()));
             }
         }
         Defect::ShortTo { at, potential } => {
@@ -548,6 +588,8 @@ pub enum DefectKind {
     WireBroken,
     PhaseLost,
     EarthFault,
+    EarthLeak,
+    Overload,
     ShortTo,
     PlcOutputDead,
     PlcOutputStuckOn,
@@ -570,10 +612,14 @@ pub enum Target {
     Potential,
     /// A pin and a potential.
     PinAndPotential,
+    /// A pin and a resistance in ohm.
+    PinAndOhms,
+    /// A load (motor, lamp) and a percentage of its rated current.
+    LoadAndPercent,
 }
 
 impl DefectKind {
-    pub const ALL: [DefectKind; 14] = [
+    pub const ALL: [DefectKind; 16] = [
         DefectKind::ContactWelded,
         DefectKind::ContactStuckOpen,
         DefectKind::Tripped,
@@ -583,6 +629,8 @@ impl DefectKind {
         DefectKind::WireBroken,
         DefectKind::PhaseLost,
         DefectKind::EarthFault,
+        DefectKind::EarthLeak,
+        DefectKind::Overload,
         DefectKind::ShortTo,
         DefectKind::PlcOutputDead,
         DefectKind::PlcOutputStuckOn,
@@ -601,6 +649,8 @@ impl DefectKind {
             DefectKind::WireBroken => "Wire broken (by number)",
             DefectKind::PhaseLost => "Supply lost (phase, fuse)",
             DefectKind::EarthFault => "Earth fault at a pin",
+            DefectKind::EarthLeak => "Earth leakage at a pin (through a resistance)",
+            DefectKind::Overload => "Motor overloaded (percent of rated current)",
             DefectKind::ShortTo => "Pin shorted to a potential",
             DefectKind::PlcOutputDead => "PLC output dead (never drives)",
             DefectKind::PlcOutputStuckOn => "PLC output stuck on",
@@ -619,6 +669,8 @@ impl DefectKind {
             DefectKind::WireBroken => Target::Wire,
             DefectKind::PhaseLost => Target::Potential,
             DefectKind::ShortTo => Target::PinAndPotential,
+            DefectKind::EarthLeak => Target::PinAndOhms,
+            DefectKind::Overload => Target::LoadAndPercent,
             DefectKind::PlcOutputDead
             | DefectKind::PlcOutputStuckOn
             | DefectKind::PlcInputDead
@@ -647,6 +699,14 @@ impl DefectKind {
             DefectKind::WireBroken => Defect::WireBroken { number: t },
             DefectKind::PhaseLost => Defect::PhaseLost { potential: p },
             DefectKind::EarthFault => Defect::EarthFault { at: t },
+            DefectKind::EarthLeak => Defect::EarthLeak {
+                at: t,
+                ohms: whole(&p).unwrap_or(1000),
+            },
+            DefectKind::Overload => Defect::Overload {
+                device: t,
+                percent: whole(&p).unwrap_or(150),
+            },
             DefectKind::ShortTo => Defect::ShortTo {
                 at: t,
                 potential: p,
@@ -659,6 +719,12 @@ impl DefectKind {
     }
 }
 
+/// A whole number typed as a second target (`1000`, `1 000`, `150 %`), at least 1.
+fn whole(text: &str) -> Option<u32> {
+    let digits: String = text.chars().filter(|c| c.is_ascii_digit()).collect();
+    digits.parse::<u32>().ok().filter(|n| *n > 0)
+}
+
 /// The tags of the devices a kind can be pointed at, sorted: those with a coil or with switched
 /// contacts. For pin targets use [`devices_with_pins`] and [`pins_of`].
 pub fn devices_for(project: &Project, target: Target) -> Vec<String> {
@@ -669,6 +735,7 @@ pub fn devices_for(project: &Project, target: Target) -> Vec<String> {
             match target {
                 Target::Coil => symbols.iter().any(|s| is_coil(s)),
                 Target::Contacts => symbols.iter().any(|s| !s.pass_through.is_empty()),
+                Target::LoadAndPercent => symbols.iter().any(|s| crate::is_load(s)),
                 _ => !symbols.is_empty(),
             }
         })

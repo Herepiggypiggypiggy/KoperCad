@@ -21,6 +21,7 @@ title_nl = "Draadlijst en stuklijst"
 summary = "Find a wire and a cable in the lists, give a lamp a part through the spreadsheet, watch the bill of materials follow and export it."
 summary_nl = "Zoek een draad en een kabel in de lijsten, geef een lamp via het spreadsheet een onderdeel, zie de stuklijst meebewegen en exporteer hem."
 track = "outputs"
+paths = [{ id = "project-lead", order = 20 }]
 order = 30
 level = "beginner"
 minutes = 9

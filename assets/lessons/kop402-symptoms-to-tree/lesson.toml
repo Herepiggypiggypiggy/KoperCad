@@ -11,6 +11,7 @@ title_nl = "Van verschijnselen naar een foutenboom"
 summary = "Write down what you saw, strike whole branches of the circuit off with single observations, and name the device before you touch a part."
 summary_nl = "Noteer wat je zag, schrap hele takken van het schema met enkele waarnemingen en noem het apparaat voordat je een onderdeel aanraakt."
 track = "koper"
+paths = [{ id = "kop-402", order = 11 }]
 order = 10
 level = "advanced"
 minutes = 14

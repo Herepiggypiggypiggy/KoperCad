@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/emergency_stop"
 name = "Emergency stop, break contact"
-description = "Mushroom-head emergency stop button with a latching normally closed contact."
+description = "Mushroom-head emergency stop button with a latching normally closed contact. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.nc.estop"

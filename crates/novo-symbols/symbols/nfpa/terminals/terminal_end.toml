@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/terminal_end"
 name = "Terminal"
-description = "One-ended terminal of a terminal strip: a wire ends in it. The same terminal drawn elsewhere is the other side."
+description = "One-ended terminal of a terminal strip: a wire ends in it. The same terminal drawn elsewhere is the other side. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal"

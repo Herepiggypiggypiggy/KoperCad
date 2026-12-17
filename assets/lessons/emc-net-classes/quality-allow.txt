@@ -1,0 +1,4 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+emc-net-classes/close [done]
+emc-net-classes/keep-one [ticks]
+emc-net-classes/pick-motor-wire [ticks]

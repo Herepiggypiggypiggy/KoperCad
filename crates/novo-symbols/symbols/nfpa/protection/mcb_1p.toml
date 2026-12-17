@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/mcb_1p"
 name = "Miniature circuit breaker, 1-pole"
-description = "1-pole miniature circuit breaker (MCB) with thermal and magnetic trip."
+description = "1-pole miniature circuit breaker (MCB) with thermal and magnetic trip. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.mcb"

@@ -1,0 +1,204 @@
+# KOP-406 Honest numbers (docs/learning/CURRICULUM.md), lesson 2 of 4.
+# Rules: PIPELINE.md section 10 (W-rules). No norm content (W37): the statements come from the heat solver's
+# own accuracy statement (crates/novo-cfd/src/cabinet/statement.rs, accuracy.rs), its reference register
+# (crates/novo-cfd/validation/references.txt) and docs/thermal-validation.md, checked by
+# crates/novo-app/src/app/lesson/claims_kop406_tests.rs.
+format = 1
+id = "kop406-validate-against-a-known-case"
+version = 1
+status = "ready"
+title = "Test a model against a case you know"
+title_nl = "Toets een model aan een geval dat je kent"
+summary = "See what agreeing with a benchmark proves and what it does not, why two models agreeing is no validation, and what the cabinet's Heat panel labels and checks."
+summary_nl = "Zie wat overeenkomen met een benchmark bewijst en wat niet, waarom twee modellen die overeenkomen geen validatie zijn en wat het Heat-paneel van de kast labelt en controleert."
+track = "koper"
+paths = [{ id = "kop-406", order = 20 }]
+order = 61
+level = "advanced"
+minutes = 14
+topics = ["honest numbers", "validation", "heat", "koper"]
+needs = ["kop406-exact-or-estimate"]
+next = ["kop406-heat-and-cfd-limits"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Trust a model on cases you know the answer to"
+title_nl = "Vertrouw een model op gevallen waarvan je het antwoord kent"
+text = """
+A model earns trust on a case whose answer you know from somewhere else: a formula, a textbook benchmark, a measurement. How much trust depends on how close that case is to your real one.
+"""
+text_nl = """
+Een model verdient vertrouwen op een geval waarvan je het antwoord ergens anders vandaan kent: een formule, een leerboekbenchmark, een meting. Hoeveel vertrouwen hangt af van hoe dicht dat geval bij je echte geval ligt.
+"""
+
+[[step]]
+id = "bench"
+title = "What does a benchmark cover?"
+title_nl = "Wat dekt een benchmark?"
+text = """
+The solver matches a published heated-cavity benchmark within 1 percent in heat transfer. What does that tell you about your cabinet?
+"""
+text_nl = """
+De solver komt binnen 1 procent overeen met een gepubliceerde benchmark van een verwarmde holte. Wat zegt dat over jouw kast?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Your cabinet is right within 1 percent",
+  "The flow core is right on a textbook box; a cabinet adds films, ducts and vents on top",
+  "Nothing at all",
+]
+options_nl = [
+  "Je kast klopt binnen 1 procent",
+  "De stromingskern klopt op een leerboekbox; een kast voegt wandfilms, kanalen en openingen toe",
+  "Helemaal niets",
+]
+answer = 1
+why = "The benchmark checks the flow core on a simple box. A cabinet result adds the wall films, the solids, the ducts and the openings, and those are not covered by that case. A benchmark proves a part, not your cabinet."
+why_nl = "De benchmark toetst de stromingskern op een eenvoudige box. Een kastresultaat voegt de wandfilms, de vaste delen, de kanalen en de openingen toe, en die vallen niet onder dat geval. Een benchmark bewijst een deel, niet jouw kast."
+
+[[step]]
+id = "proof"
+title = "What can prove the cabinet model right?"
+title_nl = "Wat kan het kastmodel bewijzen?"
+text = """
+The program's 2D engine and its 3D solver give nearly the same housing temperature. Does that settle it? What would?
+"""
+text_nl = """
+De 2D-engine van het programma en zijn 3D-solver geven bijna dezelfde behuizingstemperatuur. Is dat beslissend? Wat wel?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "Yes: two engines that agree are twice as sure",
+  "A hand calculation of the same box",
+  "A real cabinet with logged temperatures",
+]
+options_nl = [
+  "Ja: twee engines die overeenkomen zijn twee keer zo zeker",
+  "Een handberekening van dezelfde box",
+  "Een echte kast met gelogde temperaturen",
+]
+answer = 2
+why = "Two models can share one mistake, and a hand calculation is a third model. The program counts only a measured cabinet or licensed data as validation, and its register lists the measured cabinet as planned, not done. That is why the heat result stays not validated."
+why_nl = "Twee modellen kunnen één fout delen en een handberekening is een derde model. Het programma telt alleen een gemeten kast of gelicentieerde data als validatie, en zijn register noemt de gemeten kast gepland, niet gedaan. Daarom blijft het warmteresultaat niet gevalideerd."
+
+[[step]]
+id = "cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "The sample project has a cabinet with devices on a plate. Open it, so the heat view has something to work on."
+text_nl = "Het voorbeeldproject heeft een kast met apparaten op een plaat. Open hem, zodat de warmteweergave iets heeft om op te werken."
+how = [
+  "Click {ui:switcher.cabinet} in the top bar.",
+]
+how_nl = [
+  "Klik op {ui:switcher.cabinet} in de bovenbalk.",
+]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "heat"
+title = "Switch the heat view on"
+title_nl = "Zet de warmteweergave aan"
+text = "A Heat panel opens beside the plate and starts a run by itself. While it runs, its verdict line starts with Preliminary, and under it the panel says Model estimate."
+text_nl = "Naast de plaat opent een Heat-paneel dat zelf een run start. Zolang hij loopt begint de oordeelregel met Preliminary en eronder staat Model estimate."
+how = [
+  "Press {key:heat.toggle}.",
+]
+how_nl = [
+  "Druk op {key:heat.toggle}.",
+]
+point = { ui = "cabinet.heat" }
+expect = { command = "heat.toggle" }
+solve = [ { command = "heat.toggle" } ]
+
+[[step]]
+id = "tag"
+title = "What does Model estimate tell you?"
+title_nl = "Wat zegt Model estimate?"
+text = """
+The small tag Model estimate sits under the verdict about the hottest device. What does it tell the reader?
+"""
+text_nl = """
+Het kleine label Model estimate staat onder de oordeelregel over het heetste apparaat. Wat zegt het de lezer?
+"""
+how = ["Pick the answer, then read why."]
+how_nl = ["Kies het antwoord en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "You typed the temperatures in",
+  "A model estimate, not a measurement",
+  "Exact, but rounded",
+]
+options_nl = [
+  "Jij voerde de temperaturen in",
+  "Een modelschatting, geen meting",
+  "Exact, maar afgerond",
+]
+answer = 1
+why = "The verdict is the solver's margin per device against limits taken from the parts data. The tag keeps the reader from taking it for a measurement. A running result is also marked Preliminary: it can still change until the run ends."
+why_nl = "De oordeelregel is de marge per apparaat uit de solver tegen grenzen uit de onderdelengegevens. Het label voorkomt dat de lezer het voor een meting houdt. Een lopend resultaat heet ook Preliminary: het kan nog veranderen tot de run klaar is."
+
+[[step]]
+id = "balance"
+title = "What does the heat balance prove?"
+title_nl = "Wat bewijst de warmtebalans?"
+text = """
+When a run has finished, the panel adds a line Heat balance with a percentage off. What did the solver check there?
+"""
+text_nl = """
+Als een run klaar is, voegt het paneel een regel Heat balance toe met een percentage ernaast. Wat controleerde de solver daar?
+"""
+how = ["Pick the answer, then read why."]
+how_nl = ["Kies het antwoord en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Heat out equals the heat the devices give off",
+  "The temperatures are right",
+  "The parts data is right",
+]
+options_nl = [
+  "Warmte eruit is gelijk aan wat de apparaten afgeven",
+  "De temperaturen kloppen",
+  "De onderdelengegevens kloppen",
+]
+answer = 0
+why = "How far heat in and heat out are apart at the end of the run is a conservation check. A solver that loses heat is wrong, but one that balances can still be wrong about every temperature. Passing the check is necessary, not enough."
+why_nl = "Hoe ver warmte-in en warmte-uit uit elkaar liggen aan het einde van de run is een behoudscontrole. Een solver die warmte verliest is fout, maar een solver die sluit kan nog steeds elke temperatuur verkeerd hebben. Slagen is nodig, niet genoeg."
+
+[[step]]
+id = "own"
+title = "Your own known case"
+title_nl = "Je eigen bekende geval"
+text = """
+For a number that matters, find a case where you know the answer and run the model on it first: one device, a plain box, a hand value. Note how far the model is off, and keep that note with the result.
+"""
+text_nl = """
+Zoek voor een getal dat ertoe doet een geval waarvan je het antwoord kent en draai het model eerst daarop: één apparaat, een gewone box, een handwaarde. Noteer hoe ver het model ernaast zit en bewaar die notitie bij het resultaat.
+"""
+
+[[step]]
+id = "done"
+title = "Agreement is not validation"
+title_nl = "Overeenkomst is geen validatie"
+text = "You can now say what a benchmark covers, why two models agreeing proves little and what the program waits for before it drops not validated. Next: the limits of the heat and flow results themselves."
+text_nl = "Je kunt nu zeggen wat een benchmark dekt, waarom twee modellen die overeenkomen weinig bewijzen en waarop het programma wacht voordat het niet gevalideerd laat vallen. Hierna: de grenzen van de warmte- en stromingsresultaten zelf."

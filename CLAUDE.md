@@ -29,6 +29,15 @@ shared `CARGO_TARGET_DIR` per session and test only the crates you changed while
 CI runs fmt, clippy (warnings are errors) and tests on Linux for every pull
 request, and on Windows for main and nightly.
 
+## What a pull request shows as QA evidence
+
+CI green on the exact head, plus the pull request's own new and changed scenarios (`qa/scenarios`) at 1366x768 and
+1920x1080, plus golden outputs only when the pull request changes outputs. No clean-main run and no comparison.
+Build the folder with one command, on the pushed head: `scripts/qa-evidence-build.sh <PR number>` (it writes
+`/mnt/project-files/qa/pr<N>-<sha8>/` and checks it with `scripts/qa-evidence-check.sh`). The full QA gate runs every
+night on main (and by hand: Actions > Restructure gate > Run workflow); a red night opens an issue with the failing
+scenarios and the pull requests merged since the last green night. Details: `docs/testing/selective-gate.md`.
+
 ## How parallel work is organised
 
 Work is split into workstreams (WS-xx), each run by its own Claude thread.
@@ -81,6 +90,7 @@ coordinator in its own small PR first.
 | `novo-util` | Shared helpers | Small helpers that several crates used to copy: slugs, CSV fields, trimmed number formatting and three-vector math (pure, no dependencies; restructure lane 3) |
 | `novo-wiring` | Restructure lane 2 follow-up | Wiring editor core: routes, overlap, naming, catalog, potentials and the edits, headless (pure move out of `novo-editor`, which re-exports it) |
 | `novo-tree` | Project tree | The unified project tree: locations, function groups, pages and cabinet items, filters, breadcrumb and landing (pure, depends on novo-core and novo-layout; handoff `project-tree`) |
+| `novo-site` | Factory builder | Site core: machine module interface schema, port matcher, site world (pure, headless, no internal dependencies at first; plan `handoff/kits/factory-builder-plan.md`) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
 | `novo-examples` | Restructure lane 2, example pipeline P2 | Shipped example projects and templates (headless builders in `gallery`), page filing, and the example gate runner and scorecard (`gates`); engine crates only, never the app or a UI crate (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |

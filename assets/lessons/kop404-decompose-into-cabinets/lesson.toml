@@ -9,6 +9,7 @@ title_nl = "Verdeel de fabriek in kasten"
 summary = "Find the rule that split 36 motors into six feeder cabinets and one incoming cabinet, and see what each cabinet carries."
 summary_nl = "Zoek de regel waarmee 36 motoren in zes groepenkasten en één voedingskast zijn verdeeld, en zie wat elke kast draagt."
 track = "koper"
+paths = [{ id = "kop-404", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 10

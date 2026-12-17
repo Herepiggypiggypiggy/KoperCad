@@ -18,6 +18,7 @@ title_nl = "Scherm en scheiding van een analoge kabel"
 summary = "Run the EMC check on the transmitter cable, give the cable a shield in the Cables drawer, run the check again and see which findings a shield clears and which need distance."
 summary_nl = "Draai de EMC-controle op de zenderkabel, geef de kabel een scherm in de lade Cables, draai de controle opnieuw en zie welke bevindingen een scherm oplost en welke afstand vragen."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 20 }]
 order = 71
 level = "advanced"
 minutes = 20
@@ -136,19 +137,19 @@ id = "add-shield"
 title = "Add the shield core"
 title_nl = "Voeg de schermader toe"
 text = """
-In the Shield row of **=PLC-W4** press the Add shield button. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
+In the Shield row of **=PLC-W4** press {ui:cable.add_shield}. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
 """
 text_nl = """
-Druk in de rij Shield van **=PLC-W4** op de knop Add shield. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
+Druk in de rij Shield van **=PLC-W4** op {ui:cable.add_shield}. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
 """
 how = [
-  "Click **=PLC-W4** in the list on the left.",
-  "In the cable controls above the cores, press the Add shield button in the Shield row.",
+  "Click **=PLC-W4** in the {ui:cable.list}.",
+  "In the cable controls above the cores, press {ui:cable.add_shield} in the Shield row.",
   "The core list now ends with **SH**.",
 ]
 how_nl = [
-  "Klik op **=PLC-W4** in de lijst links.",
-  "Druk in de kabelbediening boven de aders op de knop Add shield in de rij Shield.",
+  "Klik op **=PLC-W4** in de {ui:cable.list}.",
+  "Druk in de kabelbediening boven de aders op {ui:cable.add_shield} in de rij Shield.",
   "De aderlijst eindigt nu met **SH**.",
 ]
 hints = [
@@ -157,9 +158,9 @@ hints = [
 hints_nl = [
   "Kies eerst de kabel in de lijst: de rij Shield verschijnt alleen voor een gekozen kabel.",
 ]
-point = { ui = "drawer.cables" }
+point = { ui = "cable.add_shield" }
 expect = { cable = { name = "=PLC-W4", cores_at_least = 5 } }
-manual = "GAP: Add shield is a small button of the cable controls with no lesson anchor and no solve op; the step ticks on the fifth core."
+solve = [ { list_row = { list = "cable.list", row = "=PLC-W4" } }, { ui_click = "cable.add_shield" } ]
 
 [[step]]
 id = "connect"

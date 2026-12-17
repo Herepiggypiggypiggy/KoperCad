@@ -11,6 +11,7 @@ title_nl = "Wat de conclusie zou veranderen"
 summary = "Say what the picture proves and what it leaves open, name the observation that would separate the remaining causes, and write a conclusion that claims no more than that."
 summary_nl = "Zeg wat het beeld bewijst en wat het openlaat, noem de waarneming die de overgebleven oorzaken zou scheiden en schrijf een conclusie die niet meer beweert dan dat."
 track = "koper"
+paths = [{ id = "kop-402", order = 41 }]
 order = 50
 level = "advanced"
 minutes = 18

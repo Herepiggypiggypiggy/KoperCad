@@ -1,0 +1,226 @@
+# One sheet: the power circuit on the left (breaker, two contactors in series, motor), the 24 V safety circuit on the right
+# (two-channel emergency stop, reset, safety relay, feedback loop through the mirror contacts, two coils).
+# Straight wires and right-angle corners only; 4 mm grid. The safety circuit is the library macro
+# 'Emergency stop with safety relay and feedback' (crates/novo-parts/circuits/5-safety) with its open ends fed.
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ft0"
+potential = "L1"
+at = [40.0, 44.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ft1"
+potential = "L2"
+at = [48.0, 44.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ft2"
+potential = "L3"
+at = [56.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "q1"
+symbol = "iec/protection/motor_protection_breaker"
+at = [40.0, 64.0]
+tag = "=ESM+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k2"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 104.0]
+tag = "=ESM+CAB-K2"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k3"
+symbol = "iec/contactors/main_3p"
+at = [40.0, 144.0]
+tag = "=ESM+CAB-K3"
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "t0"
+strip = "=ESM+CAB-X1"
+name = "U"
+symbol = "terminal"
+at = [40.0, 184.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "t1"
+strip = "=ESM+CAB-X1"
+name = "V"
+symbol = "terminal"
+at = [48.0, 184.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "t2"
+strip = "=ESM+CAB-X1"
+name = "W"
+symbol = "terminal"
+at = [56.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fpe"
+potential = "PE"
+pe = true
+at = [64.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "m1"
+symbol = "iec/motors/motor_3ph"
+at = [40.0, 236.0]
+tag = "=ESM+FLD-M1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fa"
+potential = "+24V"
+at = [164.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k2f"
+symbol = "iec/contacts/nc"
+at = [164.0, 60.0]
+tag = "=ESM+CAB-K2"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k3f"
+symbol = "iec/contacts/nc"
+at = [164.0, 92.0]
+tag = "=ESM+CAB-K3"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s1s"
+symbol = "iec/operators/pushbutton_no"
+at = [228.0, 84.0]
+tag = "=ESM+CAB-S1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s0s"
+symbol = "iec/safety/emergency_stop_2ch"
+at = [308.0, 84.0]
+tag = "=ESM+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "k1r"
+symbol = "iec/safety/relay"
+at = [212.0, 124.0]
+tag = "=ESM+CAB-K1"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c1"
+symbol = "iec/coils/contactor"
+at = [236.0, 180.0]
+tag = "=ESM+CAB-K2"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "c2"
+symbol = "iec/coils/contactor"
+at = [268.0, 180.0]
+tag = "=ESM+CAB-K3"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fb"
+potential = "+24V"
+at = [212.0, 104.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fc"
+potential = "+24V"
+down = true
+at = [228.0, 172.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fd"
+potential = "+24V"
+down = true
+at = [244.0, 172.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fe"
+potential = "0V"
+down = true
+at = [212.0, 172.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "ff"
+potential = "0V"
+down = true
+at = [236.0, 212.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fg"
+potential = "0V"
+down = true
+at = [268.0, 212.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fh"
+potential = "+24V"
+down = true
+at = [276.0, 172.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "h1"
+symbol = "iec/signalling/lamp_red"
+at = [300.0, 180.0]
+tag = "=ESM+CAB-H1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "fi"
+potential = "0V"
+down = true
+at = [300.0, 212.0]
