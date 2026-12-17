@@ -63,29 +63,12 @@ fn power(va: f64) -> String {
 /// out when the device and its part give nothing for it, so a transformer
 /// with no data shows no text at all.
 pub fn part_text_lines(project: &Project, device: DeviceId) -> Vec<String> {
-    let Some(d) = project.device(device) else {
+    if project.device(device).is_none() {
         return Vec::new();
-    };
+    }
     let mut lines = Vec::new();
-    if let Some(part) = d.parts.iter().filter_map(|p| project.part(*p)).next() {
-        let name = if part.type_number.trim().is_empty() {
-            part.order_number.trim()
-        } else {
-            part.type_number.trim()
-        };
-        if !name.is_empty() {
-            let maker = part.manufacturer.trim();
-            // The maker is part of the name unless the type already says it.
-            let full = if maker.is_empty()
-                || maker.eq_ignore_ascii_case("generic")
-                || name.to_lowercase().starts_with(&maker.to_lowercase())
-            {
-                name.to_string()
-            } else {
-                format!("{maker} {name}")
-            };
-            lines.push(full);
-        }
+    if let Some(full) = project.part_number_text(device) {
+        lines.push(full);
     }
     let volts: Vec<String> = [PRIMARY_VOLTAGE_V, SECONDARY_VOLTAGE_V]
         .iter()

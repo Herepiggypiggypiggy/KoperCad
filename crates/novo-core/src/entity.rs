@@ -800,6 +800,10 @@ pub enum TextContent {
     /// The device tag of the attached symbol's device (`-K1`), or the
     /// designation of its terminal (`-X1:3`).
     DeviceTag,
+    /// The part of the attached symbol's device, written for the panel
+    /// builder: maker and type or order number (`Siemens 3RT2015-1BB41`).
+    /// Empty (nothing shown) while the device has no part.
+    PartNumber,
     /// The attached wire's number.
     WireNumber,
     /// The name of the potential the attached wire defines.

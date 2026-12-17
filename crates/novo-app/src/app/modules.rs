@@ -82,6 +82,7 @@ mod panel;
 mod panel_dock;
 #[cfg(test)]
 mod panel_windows_tests;
+mod part_number;
 mod part_picker;
 mod parts;
 mod pdf;

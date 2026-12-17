@@ -1,6 +1,7 @@
 //! Label hits, text records and the drawn text of symbols.
 
 use super::*;
+use novo_core::{DeviceId, TextPlacement};
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,6 +125,55 @@ pub(super) fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
     pole_row(project, sym).is_some_and(|row| row.iter().any(|o| precedes(o, sym)))
 }
 
+/// The symbol that carries a device's part number text: its main symbol,
+/// or the first symbol when it has none; a pole that only repeats the tag of
+/// a row gives way to the pole that shows it.
+pub fn part_number_symbol(project: &Project, device: DeviceId) -> Option<SymbolId> {
+    let mut shown: Vec<&SymbolInstance> = project
+        .symbols_of_device(device)
+        .into_iter()
+        .filter(|s| matches!(s.role, SymbolRole::Device { .. }) && !repeats_pin_tag(project, s))
+        .collect();
+    shown.sort_by_key(|s| {
+        let main = matches!(s.role, SymbolRole::Device { main: true, .. });
+        (!main, s.id)
+    });
+    shown.first().map(|s| s.id)
+}
+
+/// Where a new part number text sits relative to its symbol's origin: above
+/// the device tag, which sits right of the pins (the cross reference goes
+/// under the tag).
+pub fn part_number_placement(project: &Project, symbol: SymbolId) -> TextPlacement {
+    let sym = project.symbol(symbol);
+    let pins: Vec<Point> = sym
+        .map(|s| {
+            (0..s.pins.len() as u16)
+                .filter_map(|i| s.pin_position(i))
+                .collect()
+        })
+        .unwrap_or_default();
+    let origin = sym.map_or(Point::new(0.0, 0.0), |s| s.placement.origin);
+    let (x, y) = if pins.is_empty() {
+        (origin.x + 5.0, origin.y)
+    } else {
+        let max_x = pins
+            .iter()
+            .map(|p| p.x)
+            .fold(f64::MIN, f64::max)
+            .max(origin.x + 2.5);
+        let (lo, hi) = pins
+            .iter()
+            .fold((f64::MAX, f64::MIN), |(l, h), p| (l.min(p.y), h.max(p.y)));
+        (max_x + 5.0, (lo + hi) / 2.0)
+    };
+    TextPlacement {
+        offset: Point::new(x - origin.x, y - origin.y - 3.6),
+        rotation: Rotation::R0,
+        anchor: TextAnchor::MiddleLeft,
+    }
+}
+
 /// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
 /// main contact (`*_1p`), the parts a multi-pole device is drawn from.
 fn is_pole(sym: &SymbolInstance) -> bool {
@@ -193,7 +243,7 @@ impl PageScene {
                     TextContent::WireNumber => LabelKind::WireNumber,
                     TextContent::Potential => LabelKind::Potential,
                     TextContent::Literal { .. } => LabelKind::Literal,
-                    TextContent::Property { .. } => LabelKind::Property,
+                    TextContent::Property { .. } | TextContent::PartNumber => LabelKind::Property,
                 };
                 Some(LabelHit {
                     owner: text.attached_to.unwrap_or(id),
@@ -262,7 +312,9 @@ impl PageScene {
         let color = match text.content {
             TextContent::DeviceTag => self.style.tag_color,
             TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
-            TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
+            TextContent::Literal { .. }
+            | TextContent::Property { .. }
+            | TextContent::PartNumber => self.style.symbol.color,
         };
         let mut item = Item::new(self.layers.texts);
         item.labels.push(

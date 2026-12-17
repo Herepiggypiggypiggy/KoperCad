@@ -22,6 +22,7 @@ impl NovoApp {
         let mut reload_symbols = false;
         let mut density = self.settings.xref_density();
         let mut show_spare = !self.settings.xref_hide_spare;
+        let mut part_numbers = !self.settings.part_numbers_off;
         let mut xref_view = self.settings.xref_view();
         let mut xref_fade = XrefFade::from_id(&self.settings.xref_fade);
         let mut theme = self.settings.theme_choice();
@@ -185,6 +186,13 @@ impl NovoApp {
                     );
                     choice(
                         ui,
+                        "Part numbers on the drawing",
+                        "Whether a part you assign to a device is written next to its tag (maker and type) so the panel builder sees it at once. It applies to parts assigned from now on; each device can turn it on or off in the Inspector, and Delete removes a selected part number.",
+                        &mut part_numbers,
+                        &[(true, "Write"), (false, "Leave off")],
+                    );
+                    choice(
+                        ui,
                         "Spare contacts in the table",
                         "Contacts the device has (its contacts.* properties) that no symbol draws, dim at the end of the table. Their numbers continue the EN 50005 sequence of the drawn ones; they are not read from the part.",
                         &mut show_spare,
@@ -343,6 +351,7 @@ impl NovoApp {
         self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.xref_hide_spare = !show_spare;
+        self.settings.part_numbers_off = !part_numbers;
         self.settings.xref_view = xref_view.id().into();
         self.settings.xref_fade = xref_fade.id().into();
         if density != self.settings.xref_density() {

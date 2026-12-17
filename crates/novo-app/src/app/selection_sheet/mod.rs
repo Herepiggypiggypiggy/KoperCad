@@ -449,6 +449,7 @@ impl NovoApp {
         match self.execute(command) {
             Some(Ok(_)) => {
                 self.message(Level::Info, format!("Part set on {count}: {title}"));
+                self.write_new_part_numbers(&devices);
                 if let [device] = devices.as_slice() {
                     self.offer_part_terminals(*device);
                 }
