@@ -130,9 +130,9 @@ jobs:
           Set-Content -Path $cfg -Value "[profile.express]`nslow-timeout = { period = `"120s`", terminate-after = 10 }"
           $lessons = '(package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
           $expr = switch ($env:scope) { 'lesson' { $lessons } 'crates' { $env:filter } default { '' } }
-          $cargoArgs = @('nextest', 'run', '--config-file', $cfg, '--profile', 'express', '--no-tests=pass', '--workspace', '--exclude', 'novo-cfd', '--no-fail-fast')
+          $cargoArgs = @('nextest', 'run', '--config-file', $cfg, '--profile', 'express', '--no-tests=fail', '--workspace', '--exclude', 'novo-cfd', '--no-fail-fast')
           if ($expr -ne '') { $cargoArgs += @('-E', $expr) }
-          cargo @args
+          cargo @cargoArgs
           exit $LASTEXITCODE
       - name: lesson lint
         if: env.scope != 'crates'
