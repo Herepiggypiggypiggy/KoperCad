@@ -17,7 +17,10 @@ mod plc;
 mod rows;
 mod star_delta;
 
-pub use rows::{FeederRow, FromRows, LineupConfig, SupplyInput, lineup_from_rows};
+pub use rows::{
+    BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
+    SupplyInput, lineup_from_rows,
+};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
