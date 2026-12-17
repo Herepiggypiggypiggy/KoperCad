@@ -97,7 +97,11 @@ pub fn symbol_text(project: &Project, sym: &SymbolInstance) -> Option<String> {
 /// a power contactor, 8 mm apart): a pole this close to an earlier pole of
 /// the same device and kind shares that pole's tag. Millimetres, between
 /// symbol origins.
-const POLE_TAG_DX: f64 = 16.0;
+const POLE_TAG_DX: f64 = 24.0;
+/// How close two poles are to share one tag (F15-1): a contact on another
+/// branch 24 mm away keeps its own tag. Notes still sit alike up to
+/// [`POLE_TAG_DX`].
+const POLE_SHARE_DX: f64 = 16.0;
 
 const POLE_TAG_DY: f64 = 10.0;
 
@@ -121,7 +125,12 @@ pub(super) fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
     // The first pole of a row is the leftmost (then the topmost, then the
     // oldest): it does not depend on the order the poles were placed in, and
     // nothing stands left of it for the tag.
-    pole_row(project, sym).is_some_and(|row| row.iter().any(|o| precedes(o, sym)))
+    pole_row(project, sym).is_some_and(|row| {
+        row.iter().any(|o| {
+            precedes(o, sym)
+                && (o.placement.origin.x - sym.placement.origin.x).abs() <= POLE_SHARE_DX
+        })
+    })
 }
 
 /// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
