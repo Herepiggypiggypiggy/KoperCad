@@ -7,6 +7,7 @@ title_nl = "Kruisverwijzingen"
 summary = "Jump between the coil and its contacts, and add a contact on another page."
 summary_nl = "Spring tussen de spoel en zijn contacten en voeg een contact toe op een andere pagina."
 track = "circuits"
+paths = [{ id = "first-hour", order = 50 }]
 order = 20
 level = "intermediate"
 minutes = 8

@@ -8,6 +8,7 @@ title_nl = "Review: getallen, beschermingsaarde en aarding"
 summary = "On the pump station, find the cable that is too thin, the motor without protective earth and the drive that is not bonded to the plate."
 summary_nl = "Zoek op het pompstation de te dunne kabel, de motor zonder beschermingsaarde en de regelaar die niet op de plaat is geaard."
 track = "koper"
+paths = [{ id = "kop-401", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 20

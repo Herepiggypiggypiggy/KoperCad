@@ -7,6 +7,7 @@ title_nl = "Het technisch dossier: wat het programma schrijft en wat jij schrijf
 summary = "Write the handover package, open its contents first, choose the language the documents print in and see which documents stay yours to write."
 summary_nl = "Schrijf het overdrachtspakket, open eerst de inhoud, kies de taal waarin de documenten printen en zie welke documenten van jou blijven."
 track = "aluminium"
+paths = [{ id = "alu-319", order = 60 }]
 order = 3196
 level = "advanced"
 minutes = 9

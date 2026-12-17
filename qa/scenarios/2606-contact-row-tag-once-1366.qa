@@ -1,7 +1,7 @@
 @title Three contacts of one device in a row show -K1 once
 @area Schematic
 @sizes 1366x768
-# Tadjiro: three contacts of one device had the tag left, below and right.
+# The owner: three contacts of one device had the tag left, below and right.
 # Renaming the second and third to -K1 joins them; the row shows -K1 once.
 click_text "New project"
 wait 20

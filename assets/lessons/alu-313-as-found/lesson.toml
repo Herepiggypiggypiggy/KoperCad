@@ -7,6 +7,7 @@ title_nl = "Retrofit: leg de machine vast zoals je hem aantreft"
 summary = "Before you change an old machine, issue its drawing as revision A with the pages locked, so every later change can be compared with what was there."
 summary_nl = "Geef de tekening van een oude machine uit als revisie A met vergrendelde pagina's voor je iets wijzigt, zodat elke latere wijziging te vergelijken is met wat er was."
 track = "aluminium"
+paths = [{ id = "alu-313", order = 10 }]
 order = 3131
 level = "advanced"
 minutes = 6

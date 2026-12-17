@@ -7,6 +7,7 @@ title_nl = "Retrofit: geef de wijziging uit en lever hem terug"
 summary = "Issue the as-found revision, make the change, issue revision B, compare A with B as the cut-over sheet, write the change report and see what is still open before handover."
 summary_nl = "Geef de revisie zoals aangetroffen uit, voer de wijziging door, schrijf het wijzigingsrapport, geef revisie B uit, vergelijk A met B en zie wat nog openstaat voor de overdracht."
 track = "aluminium"
+paths = [{ id = "alu-313", order = 50 }]
 order = 3135
 level = "advanced"
 minutes = 9

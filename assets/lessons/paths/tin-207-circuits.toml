@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "tin-207-circuits"
+order = 320
+title = "Machine safety I: circuits and records"
+title_nl = "Machineveiligheid I: schakelingen en vastlegging"
+summary = "The risk estimate, the emergency stop circuit and what the drawing can prove about it, and a closing self-check."
+summary_nl = "De risicoschatting, het noodstopcircuit en wat de tekening erover kan bewijzen, en een afsluitende zelftest."

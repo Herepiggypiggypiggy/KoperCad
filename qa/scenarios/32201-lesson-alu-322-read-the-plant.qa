@@ -36,12 +36,8 @@ expect "Open the page that ties them together"
 shot 04-open-link-card
 try click_anchor outline.toggle
 wait 10
-try click_text "24 V control link"
-wait 8
-try click_anchor outline.toggle
-wait 8
-try click_text "24 V control link"
-wait 8
+click_row outline.rows "24 V control link"
+wait 10
 wait 12
 shot 04-open-link-after
 check_layout
@@ -54,12 +50,8 @@ click_anchor outline.filter
 wait 10
 text "water"
 wait 6
-try click_text "Raw water pumps 1"
-wait 8
-try click_anchor outline.toggle
-wait 8
-try click_text "Raw water pumps 1"
-wait 8
+click_row outline.rows "Raw water pumps 1"
+wait 10
 wait 12
 shot 05-open-pumps-after
 check_layout

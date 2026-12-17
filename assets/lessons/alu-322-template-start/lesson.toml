@@ -7,6 +7,7 @@ title_nl = "Begin een installatie vanuit een sjabloon"
 summary = "Read what a plant template gives you before you draw anything: a section per feeder, a circuit on each page, generated cover pages and the ratings left open for you."
 summary_nl = "Lees wat een installatiesjabloon je geeft voordat je iets tekent: een sectie per groep, een schema op elke pagina, gegenereerde voorpagina's en de waarden die voor jou openblijven."
 track = "aluminium"
+paths = [{ id = "alu-322", order = 20 }]
 order = 3222
 level = "advanced"
 minutes = 8

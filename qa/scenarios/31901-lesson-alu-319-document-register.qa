@@ -52,11 +52,9 @@ expect "Add it to the drawing set as a page"
 shot 05-add-page-card
 key ctrl+k
 wait 4
-text "Add report as drawing page"
+text "add report page distribution"
 wait 6
 key Enter
-wait 4
-text "distribution"
 wait 6
 wait 12
 shot 05-add-page-after

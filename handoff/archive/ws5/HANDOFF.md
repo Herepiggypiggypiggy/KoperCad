@@ -48,7 +48,7 @@ To screenshot the gallery:
 /opt/pw-browsers/chromium --headless --no-sandbox --screenshot=g.png --window-size=1400,9500 file://$PWD/gallery.html
 ```
 
-Copies for Tadjiro live in `/mnt/project-files/symbols/symbol-gallery.{html,png}`.
+Copies for the owner live in `/mnt/project-files/symbols/symbol-gallery.{html,png}`.
 
 ## Who to talk to
 
@@ -75,4 +75,4 @@ Session ids are in `coordination/threads.md`.
 - Arc angles are y-down, so they run clockwise.
 - Delay arcs: operation moves the blade toward +x; on-delay uses arc 90..270 centred at blade x - 4, off-delay arc -90..90 centred at blade x - 5.5.
 - Before pushing, check the PR is still open. Pushes made after a merge are lost, which is how #37 came about.
-- Don't ask Tadjiro to review or merge. Work from events; don't run polling loops.
+- Don't ask the owner to review or merge. Work from events; don't run polling loops.

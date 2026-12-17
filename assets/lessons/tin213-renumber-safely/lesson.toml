@@ -13,6 +13,7 @@ title_nl = "Nummers met opzet wijzigen: één bereik tegelijk"
 summary = "Renumber only the control page, preview what tags and terminals would do, and see that each kind of number has its own renumber that you can undo."
 summary_nl = "Hernummer alleen de stuurpagina, bekijk vooraf wat tags en klemmen zouden doen en zie dat elk soort nummer zijn eigen hernummering heeft die je ongedaan kunt maken."
 track = "terminals"
+paths = [{ id = "tin-213", order = 30 }]
 order = 56
 level = "intermediate"
 minutes = 10

@@ -18,4 +18,4 @@ Next, in order:
 
 Open questions:
 - Real enclosure wall thickness and depth belong in the catalogue data (part lane).
-- The user's standard folder (`C:\Users\tvelzel\Documents\Standaard eplan Coen - kopie voor v2022`) is a device folder the thread may read through Remote Control; fixtures from it stay off the repo.
+- The user's standard folder (`C:\Users\<user>\Documents\Standaard eplan Coen - kopie voor v2022`) is a device folder the thread may read through Remote Control; fixtures from it stay off the repo.

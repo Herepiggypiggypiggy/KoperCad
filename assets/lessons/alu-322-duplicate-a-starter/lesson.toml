@@ -7,6 +7,7 @@ title_nl = "Kopieer een starter binnen zijn sectie"
 summary = "Duplicate a whole feeder page, let the new devices take the next free tags, check them and take the copy back with one undo."
 summary_nl = "Dupliceer een hele groepspagina, laat de nieuwe apparaten de volgende vrije tags nemen, controleer ze en neem de kopie terug met een keer ongedaan maken."
 track = "aluminium"
+paths = [{ id = "alu-322", order = 30 }]
 order = 3223
 level = "advanced"
 minutes = 7

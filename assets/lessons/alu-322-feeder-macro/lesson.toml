@@ -7,6 +7,7 @@ title_nl = "Hergebruik een groep via je macrobibliotheek"
 summary = "Save a finished feeder as a macro, place it into another section and see the tags it takes, so one good circuit serves the whole plant and later projects."
 summary_nl = "Bewaar een afgemaakte groep als macro, plaats hem in een andere sectie en zie welke tags hij neemt, zodat een goed schema de hele installatie en latere projecten dient."
 track = "aluminium"
+paths = [{ id = "alu-322", order = 50 }]
 order = 3225
 level = "advanced"
 minutes = 9

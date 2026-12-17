@@ -86,7 +86,11 @@ click_text "Waive with a reason…"
 wait 8
 click_anchor issues.waive_reason
 wait 10
-text "Cable core colour fixed; wires identified by wire number"
+text "Cable core colour fixed"
+wait 6
+click_anchor issues.waive_measure
+wait 10
+text "Every wire carries its wire number"
 wait 6
 click_anchor issues.waive
 wait 10

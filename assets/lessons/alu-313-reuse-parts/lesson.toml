@@ -7,6 +7,7 @@ title_nl = "Retrofit: geef opgenomen apparaten hun onderdelen"
 summary = "A surveyed machine is drawn from nameplates, without catalog parts. Let KoperCAD propose the parts it is sure of, assign them, and see which devices still need a decision."
 summary_nl = "Een opgenomen machine is getekend naar typeplaatjes, zonder catalogusonderdelen. Laat KoperCAD de onderdelen voorstellen waar het zeker van is, wijs ze toe en zie welke apparaten nog een besluit nodig hebben."
 track = "aluminium"
+paths = [{ id = "alu-313", order = 30 }]
 order = 3134
 level = "advanced"
 minutes = 7

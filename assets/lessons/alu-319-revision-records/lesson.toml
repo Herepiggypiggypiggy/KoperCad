@@ -7,6 +7,7 @@ title_nl = "Revisies als administratie die je kunt vertrouwen"
 summary = "Issue a revision that locks the pages, change one device on purpose, compare it with the issue, write the change report and issue the next revision."
 summary_nl = "Geef een revisie uit die de pagina's vergrendelt, wijzig bewust één apparaat, vergelijk met de uitgifte, schrijf het wijzigingsrapport en geef de volgende revisie uit."
 track = "aluminium"
+paths = [{ id = "alu-319", order = 40 }]
 order = 3194
 level = "advanced"
 minutes = 10

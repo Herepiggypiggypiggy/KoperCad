@@ -7,6 +7,7 @@ title_nl = "De inhoudspagina als documentregister"
 summary = "Read the Table of contents as a register of documents, add a list to the drawing set as a page and see how it is registered."
 summary_nl = "Lees de inhoudsopgave als register van documenten, voeg een lijst als pagina toe aan de tekeningenset en zie hoe hij wordt geregistreerd."
 track = "aluminium"
+paths = [{ id = "alu-319", order = 10 }]
 order = 3191
 level = "advanced"
 minutes = 8

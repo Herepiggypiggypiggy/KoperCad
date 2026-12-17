@@ -7,6 +7,7 @@ title_nl = "Retrofit: kies de weg naar binnen voor oude documentatie"
 summary = "An old machine comes with paper, lists, another tool's project and part data. Pick the right import for each in the Import centre and know what each one carries."
 summary_nl = "Een oude machine komt met papier, lijsten, het project van een ander programma en onderdeelgegevens. Kies in het importcentrum de juiste import en weet wat elk meeneemt."
 track = "aluminium"
+paths = [{ id = "alu-313", order = 20 }]
 order = 3132
 level = "advanced"
 minutes = 6

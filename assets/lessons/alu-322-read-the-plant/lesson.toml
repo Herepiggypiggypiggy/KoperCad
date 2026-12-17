@@ -7,6 +7,7 @@ title_nl = "Lees een installatie van zeven secties"
 summary = "Use the Navigator to find your way through a plant of seven sections: open a page by name, step to its neighbour, see its section on the plate and reach the page that ties the sections together."
 summary_nl = "Gebruik de Navigator om je weg te vinden in een installatie van zeven secties: open een pagina op naam, ga naar de buurpagina, zie de sectie op de plaat en bereik de pagina die de secties verbindt."
 track = "aluminium"
+paths = [{ id = "alu-322", order = 10 }]
 order = 3221
 level = "advanced"
 minutes = 8

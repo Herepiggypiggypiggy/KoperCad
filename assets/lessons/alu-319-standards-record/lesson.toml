@@ -7,6 +7,7 @@ title_nl = "De normcontrole als administratie"
 summary = "Run the IEC 60204-1 check, read its notice, counts and verdict words, see the basis of each rule and keep the report with the issue."
 summary_nl = "Draai de IEC 60204-1-controle, lees de mededeling, de aantallen en de oordelen, zie de grondslag van elke regel en bewaar het rapport bij de uitgave."
 track = "aluminium"
+paths = [{ id = "alu-319", order = 50 }]
 order = 3195
 level = "advanced"
 minutes = 9

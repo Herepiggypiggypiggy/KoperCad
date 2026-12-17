@@ -7,6 +7,7 @@ title_nl = "Leg een nieuwe installatie vast in een formulier"
 summary = "Start a plant by its structure: one page group and three cabinets with two pages each, made in one form, before any circuit is drawn."
 summary_nl = "Begin een installatie met zijn structuur: een paginagroep en drie kasten met elk twee pagina's, gemaakt in een formulier, voordat een schema is getekend."
 track = "aluminium"
+paths = [{ id = "alu-322", order = 40 }]
 order = 3224
 level = "advanced"
 minutes = 8

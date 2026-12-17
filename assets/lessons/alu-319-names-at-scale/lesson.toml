@@ -7,6 +7,7 @@ title_nl = "Namen die standhouden in een groot project"
 summary = "Read a full tag as plant, location and device, rename one device and set the tag letters and the wire numbering scheme for the whole project."
 summary_nl = "Lees een volledige tag als installatie, plaats en apparaat, hernoem één apparaat en stel de tagletters en het draadnummerschema voor het hele project in."
 track = "aluminium"
+paths = [{ id = "alu-319", order = 30 }]
 order = 3193
 level = "advanced"
 minutes = 9

@@ -7,6 +7,7 @@ title_nl = "Retrofit: bewaar de oude en de nieuwe toestand in één project"
 summary = "Make the retrofit an option, tie the new motor to it, save the as-found and as-built choices as variants and compare them."
 summary_nl = "Maak de retrofit een optie, koppel de nieuwe motor eraan, bewaar de keuzes zoals aangetroffen en zoals gebouwd als varianten en vergelijk ze."
 track = "aluminium"
+paths = [{ id = "alu-313", order = 60 }]
 order = 3136
 level = "advanced"
 minutes = 9

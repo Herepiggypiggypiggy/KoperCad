@@ -7,6 +7,7 @@ title_nl = "Retrofit: verwijder een apparaat, vergelijk en herstel"
 summary = "Issue the as-found revision, remove the old main fuses, see the change marked and listed against revision A, then restore the page to what was issued."
 summary_nl = "Geef de revisie zoals aangetroffen uit, haal de oude hoofdzekeringen weg, zie de wijziging gemarkeerd en gelijst ten opzichte van revisie A en herstel de pagina naar de uitgifte."
 track = "aluminium"
+paths = [{ id = "alu-313", order = 40 }]
 order = 3133
 level = "advanced"
 minutes = 8

@@ -66,7 +66,15 @@ click_text "Waive with a reason…"
 wait 8
 click_anchor issues.waive_reason
 wait 10
-text "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15"
+text "13.2.4: core of a cable, colour set by the maker; the purpose holds"
+wait 6
+click_anchor issues.waive_author
+wait 10
+text "AB"
+wait 6
+click_anchor issues.waive_measure
+wait 10
+text "Every wire carries its wire number"
 wait 6
 click_anchor issues.waive
 wait 10
