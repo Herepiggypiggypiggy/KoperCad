@@ -414,6 +414,11 @@ impl Ctx<'_> {
                     }
                 }
             } else if sym["tag"].as_str().is_some_and(|t| ends(t, name)) {
+                // A block with a box (a PLC card, a drive) is clicked on its body, as a person does.
+                if let (Some(x), Some(y)) = (sym["body_mm"][0].as_f64(), sym["body_mm"][1].as_f64())
+                {
+                    return Ok([x, y]);
+                }
                 let pts: Vec<[f64; 2]> = at
                     .iter()
                     .filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?]))
