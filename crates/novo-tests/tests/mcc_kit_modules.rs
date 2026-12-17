@@ -16,7 +16,9 @@ fn load(rel: &str) -> ModuleDescriptor {
 }
 
 fn module(name: &str) -> ModuleDescriptor {
-    load(&format!("addons/mcc-kit/pack/data/modules/{name}.module.toml"))
+    load(&format!(
+        "addons/mcc-kit/pack/data/modules/{name}.module.toml"
+    ))
 }
 
 #[test]
@@ -53,12 +55,7 @@ fn direct(a: &ModuleDescriptor, ap: &str, b: &ModuleDescriptor, bp: &str) {
     let pa = a.port(ap).unwrap_or_else(|| panic!("no port {ap}"));
     let pb = b.port(bp).unwrap_or_else(|| panic!("no port {bp}"));
     let r = connect(pa, pb);
-    assert_eq!(
-        r.verdict,
-        Verdict::Direct,
-        "{ap} -> {bp}: {:?}",
-        r.findings
-    );
+    assert_eq!(r.verdict, Verdict::Direct, "{ap} -> {bp}: {:?}", r.findings);
 }
 
 #[test]
@@ -71,7 +68,12 @@ fn each_lineup_feeder_port_feeds_its_feeder_module_directly() {
         &module("mcc-feeder-star-delta"),
         "supply",
     );
-    direct(&lineup, "feeder_drive", &module("mcc-feeder-drive"), "supply");
+    direct(
+        &lineup,
+        "feeder_drive",
+        &module("mcc-feeder-drive"),
+        "supply",
+    );
 }
 
 #[test]
