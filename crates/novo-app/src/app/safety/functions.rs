@@ -350,7 +350,7 @@ pub(in crate::app) fn section(
         Some(text) => {
             let ok = rating.met() == Some(true);
             crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            ui.colored_label(
+            let line = ui.colored_label(
                 if ok {
                     crate::theme::ui_palette().success
                 } else {
@@ -361,6 +361,9 @@ pub(in crate::app) fn section(
                     if ok { "met" } else { "NOT met" }
                 ),
             );
+            state
+                .anchors
+                .push(("safety.achieved", line.rect, "Achieved against required"));
         }
         None => {
             ui.colored_label(

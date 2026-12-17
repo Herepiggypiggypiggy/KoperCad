@@ -300,7 +300,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.actuator.ccf",
     "safety.actuator.value",
     "safety.duty.cycle",
-    "safety.result",
+    "safety.achieved",
     "safety.limited_by",
     "safety.copy",
     "issues.waive_reason",

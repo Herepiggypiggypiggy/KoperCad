@@ -981,6 +981,7 @@
     "review.open",
     "review.subject",
     "review.use_selection",
+    "safety.achieved",
     "safety.actuator.category.1",
     "safety.actuator.category.2",
     "safety.actuator.category.3",

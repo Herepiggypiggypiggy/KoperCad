@@ -166,7 +166,7 @@ how = [
 how_nl = [
   "Lees de koppen van de twee blokken en de resultaatregel.",
 ]
-point = { ui = "safety.result" }
+point = { ui = "safety.achieved" }
 pause = true
 
 [[step]]

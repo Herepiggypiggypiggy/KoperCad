@@ -233,7 +233,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.actuator.ccf`: {ui:safety.actuator.ccf} shows **CCF score**
 - `safety.actuator.value`: {ui:safety.actuator.value} shows **Reliability value**
 - `safety.duty.cycle`: {ui:safety.duty.cycle} shows **Cycle s**
-- `safety.result`: {ui:safety.result} shows **Result on the machine**
+- `safety.achieved`: {ui:safety.achieved} shows **Achieved against required**
 - `safety.limited_by`: {ui:safety.limited_by} shows **Limited by**
 - `safety.copy`: {ui:safety.copy} shows **Copy function as text**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**

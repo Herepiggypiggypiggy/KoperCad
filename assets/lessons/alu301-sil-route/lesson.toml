@@ -96,7 +96,7 @@ how = [
 how_nl = [
   "Lees de resultaatregel en de kop van het blok Sensor.",
 ]
-point = { ui = "safety.result" }
+point = { ui = "safety.achieved" }
 pause = true
 
 [[step]]

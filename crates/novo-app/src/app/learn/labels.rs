@@ -227,7 +227,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("safety.actuator.ccf", "CCF score"),
     ("safety.actuator.value", "Reliability value"),
     ("safety.duty.cycle", "Cycle s"),
-    ("safety.result", "Achieved against required"),
+    ("safety.achieved", "Achieved against required"),
     ("safety.limited_by", "Limited by"),
     ("safety.copy", "Copy function as text"),
     ("issues.waive_reason", "Reason"),
