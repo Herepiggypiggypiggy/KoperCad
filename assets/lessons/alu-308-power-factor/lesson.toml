@@ -14,6 +14,7 @@ title_nl = "Blindstroomcompensatie en verstemming"
 summary = "Size a capacitor bank's current and breaker, find where it resonates with the supply, choose the detuning reactor and know which motors never get a capacitor."
 summary_nl = "Bepaal stroom en automaat van een condensatorbank, vind waar hij met de voeding resoneert, kies de verstemmingsspoel en weet welke motoren nooit een condensator krijgen."
 track = "machines"
+paths = [{ id = "power-quality", order = 20 }]
 order = 410
 level = "advanced"
 minutes = 27
@@ -40,20 +41,20 @@ id = "find-motor"
 title = "Select the feed pump motor"
 title_nl = "Selecteer de voedpompmotor"
 text = """
-This 4 kW motor is the load. When its plate gives no power factor, KoperCAD plans with a typical one for its size, 0.80 for 4 kW: an estimate, so read your plate.
+This 4 kW motor, printed as =MCC+FLD-M1 (motor 1 in the field, +FLD, of the motor control centre) near the bottom of the page, is the load. When its plate gives no power factor, KoperCAD plans with a typical one for its size, 0.80 for 4 kW: an estimate, so read your plate.
 """
 text_nl = """
-Deze motor van 4 kW is de belasting. Geeft het typeplaatje geen arbeidsfactor, dan rekent KoperCAD met een typische voor de grootte, 0,80 bij 4 kW: een schatting, dus lees je typeplaatje.
+Deze motor van 4 kW, afgedrukt als =MCC+FLD-M1 (motor 1 in het veld, +FLD, van de motorbesturingskast) onderaan de pagina, is de belasting. Geeft het typeplaatje geen arbeidsfactor, dan rekent KoperCAD met een typische voor de grootte, 0,80 bij 4 kW: een schatting, dus lees je typeplaatje.
 """
 how = [
-  "Click the motor symbol **-M1** at the bottom of the page; it shows as selected.",
+  "Click the motor symbol **=MCC+FLD-M1** at the bottom of the page; it shows as selected.",
 ]
 how_nl = [
-  "Klik op het motorsymbool **-M1** onderaan de pagina; het wordt geselecteerd.",
+  "Klik op het motorsymbool **=MCC+FLD-M1** onderaan de pagina; het wordt geselecteerd.",
 ]
-point = { at = { device = "-M1" } }
-expect = { selected = "-M1" }
-solve = [ { select = "-M1" } ]
+point = { at = { device = "=MCC+FLD-M1" } }
+expect = { selected = "=MCC+FLD-M1" }
+solve = [ { select = "=MCC+FLD-M1" } ]
 
 [[step]]
 id = "guess-current"

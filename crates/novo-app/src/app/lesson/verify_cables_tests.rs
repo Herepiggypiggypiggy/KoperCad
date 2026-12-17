@@ -367,7 +367,10 @@ fn replay_solves(id: &str) {
     for step in &lesson.steps {
         lv.frames(2);
         assert_eq!(lv.step(), step.id);
-        if step.expect.is_some() {
+        if step.expect.is_some() && step.manual.is_some() {
+            // A step only the learner can do (the replay has no way to): skipped, not ticked.
+            lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        } else if step.expect.is_some() {
             assert!(
                 !step.solve.is_empty(),
                 "step `{}` has an expect and no solve",
@@ -376,7 +379,7 @@ fn replay_solves(id: &str) {
             lv.not_yet(&step.id);
             lv.solve(&step.solve);
             lv.ticked(&step.id);
-            if step.pause {
+            if !step.auto_advances() {
                 lv.d.app.learn_move(crate::app::learn::Move::Next);
             }
         } else {
@@ -621,7 +624,8 @@ fn wire_numbers_each_instruction_works_in_the_app() {
         lv.d.app.workspace(),
         crate::app::workspace::Workspace::Reports
     );
-    lv.ticked("open-wire-list");
+    // Three instructions and a command check: the card waits for Next.
+    lv.ticked_then_next("open-wire-list");
 
     // read-list: the Wire no. column holds 1, 2 and eight empty cells
     let list = report(&mut lv, "wires");
@@ -814,7 +818,7 @@ fn plc_io_solve_scripts_tick_every_step() {
         lv.not_yet(&step.id);
         lv.solve(&step.solve);
         lv.ticked(&step.id);
-        if step.pause {
+        if !step.auto_advances() {
             lv.d.app.learn_move(crate::app::learn::Move::Next);
         }
     }

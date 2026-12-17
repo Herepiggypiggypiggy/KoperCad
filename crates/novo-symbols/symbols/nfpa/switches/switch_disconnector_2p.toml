@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/switches/switch_disconnector_2p"
 name = "Switch-disconnector, 2-pole"
-description = "2-pole load-break switch-disconnector."
+description = "2-pole load-break switch-disconnector. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "switches"
 function = "switch.switch_disconnector"

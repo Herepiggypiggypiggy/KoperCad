@@ -17,7 +17,7 @@ mod plc;
 mod rows;
 mod star_delta;
 
-pub use rows::{FeederRow, FromRows, SupplyInput, lineup_from_rows};
+pub use rows::{FeederRow, FromRows, LineupConfig, SupplyInput, lineup_from_rows};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -923,7 +923,7 @@ fn control_column(
         (x0, 152.0),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed(page, "0V", (x0, 176.0), false);
+    let f0 = s.feed_dir(page, "0V", (x0, 172.0), false, true);
     let j1 = s.junction(page, (x0, 88.0));
     let j2 = s.junction(page, (x0, 120.0));
     let l24 = s.feed(page, "+24V", (x0 + 48.0, 24.0), false);
@@ -939,7 +939,7 @@ fn control_column(
         (x0 + 48.0, 64.0),
         s.tag(&format!("H{n}")),
     );
-    let l0 = s.feed(page, "0V", (x0 + 48.0, 88.0), false);
+    let l0 = s.feed_dir(page, "0V", (x0 + 48.0, 84.0), false, true);
 
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
@@ -953,26 +953,10 @@ fn control_column(
     w(s, format!("{hold}:14"), j2.clone(), &[(x0 + 16.0, 120.0)]);
     w(s, j2, format!("{qa}:11"), &[]);
     w(s, format!("{qa}:12"), format!("{coil}:A1"), &[]);
-    w(
-        s,
-        format!("{coil}:A2"),
-        format!("{f0}:1"),
-        &[
-            (x0, 172.0),
-            (x0 + 8.0, 172.0),
-            (x0 + 8.0, 188.0),
-            (x0, 188.0),
-        ],
-    );
-    let xl = x0 + 48.0;
+    w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
     w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
-    w(
-        s,
-        format!("{lamp}:X2"),
-        format!("{l0}:1"),
-        &[(xl, 84.0), (xl + 8.0, 84.0), (xl + 8.0, 100.0), (xl, 100.0)],
-    );
+    w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
 }
 
 fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {

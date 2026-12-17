@@ -125,6 +125,15 @@ pub(super) struct CabinetState {
     pub(super) unplaced_folded: bool,
     /// The plate card of the inspector is shown with nothing selected.
     pub(super) plate_card: bool,
+    /// The plate selection of the last frame, to tell a new pick (lesson signal
+    /// `cabinet_device_picked`) from a selection that was already there.
+    pub(super) last_picked: Vec<u64>,
+    /// How many devices stood on the plate last frame (for `cabinet_unplaced`).
+    pub(super) last_placed: Option<usize>,
+    /// How many `DevicesTooClose` problems stood last frame (for `cabinet_spacing_warned`).
+    pub(super) last_close: usize,
+    /// A device went back to the Unplaced list; the signal goes out next frame.
+    pub(super) went_back: bool,
     /// Mounting plate parts of the user's catalog, for the plate card.
     pub(super) maker_plates: self::maker_plate::MakerPlates,
     /// The surface picked in the header (`None` is the mounting plate) and
@@ -212,6 +221,10 @@ impl CabinetState {
             table: false,
             unplaced_folded: false,
             plate_card: false,
+            last_picked: Vec::new(),
+            last_placed: None,
+            last_close: 0,
+            went_back: false,
             maker_plates: Default::default(),
             surface: None,
             surface_open: false,
@@ -622,8 +635,26 @@ impl NovoApp {
         self.load_commissioning();
         // The triangles on the plate come from the one flag store: bring it up
         // to the current checks first.
-        let _ = self.shown_problems();
+        let close = self
+            .shown_problems()
+            .iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::DevicesTooClose)
+            .count();
+        // A spacing warning that was not there a frame ago (lesson signal).
+        if close > self.cabinet.last_close {
+            self.learn_signal("cabinet_spacing_warned");
+        }
+        self.cabinet.last_close = close;
         self.sync_flags();
+        // A device newly picked on the plate (not one that was already selected).
+        let picked = self.cabinet_selected();
+        if picked.iter().any(|i| !self.cabinet.last_picked.contains(i)) {
+            self.learn_signal("cabinet_device_picked");
+        }
+        self.cabinet.last_picked = picked;
+        if std::mem::take(&mut self.cabinet.went_back) {
+            self.learn_signal("cabinet_unplaced");
+        }
         // The plate is the full working project, so the spot of equipment an
         // option leaves out stays reserved (veiled below). Heat, the part
         // that counts what is in the machine, follows the choice.
@@ -827,6 +858,16 @@ impl NovoApp {
             (Some(l), Some(_)) => (l.placements.len(), l.unplaced(&cands).len()),
             _ => (0, cands.len()),
         };
+        // A device went back to the Unplaced list (an undo, a removal): lesson signal.
+        if self
+            .cabinet
+            .last_placed
+            .is_some_and(|before| placed < before)
+        {
+            // Raised at the start of the next frame (the document is borrowed here).
+            self.cabinet.went_back = true;
+        }
+        self.cabinet.last_placed = Some(placed);
         let mut open_issues = false;
         let has_plan = self.cabinet.preview.is_some();
         let current_plate = layout.as_ref().map(|l| MountingPlate {

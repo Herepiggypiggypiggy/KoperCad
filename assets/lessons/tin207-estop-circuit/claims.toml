@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin207_tests.rs::the_estop_circuit_lesson_quotes_the_rows_the_report_shows",
+  "crates/novo-app/src/app/lesson/claims_tin207_tests.rs::stating_stations_and_label_moves_the_station_row_from_partly_judged_to_passing",
+]

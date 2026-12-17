@@ -50,7 +50,7 @@ wait 6
 shot 04-fit-view
 click_device -K2
 wait 6
-click 726 611 shift
+click 869 806 shift
 wait 6
 click_device -Q2 shift
 wait 6

@@ -1,0 +1,123 @@
+@title Lesson walk by real input: How far the hook climbs after torque off (alu303-hoist-stop-sim)
+@area Learn
+@sizes 1366x768
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "How far the hook climbs after torque off"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "A real hoist is not the small axis"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 12
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Go to the stop tab"
+shot 03-tab-card
+click_text "Safe distance and stop"
+wait 8
+click_text "STO"
+wait 8
+wait 12
+shot 03-tab-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: torque off while lifting"
+shot 04-guess-card
+click_text "Keeps rising a few centimetres, then stops"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 sto
+expect "Run the hoist, torque off"
+shot 05-sto-card
+click_text "Run" #2
+wait 60
+scroll 420 450 -700
+wait 8
+wait 12
+shot 05-sto-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 6 ss1
+expect "Run it again, controlled stop"
+shot 06-ss1-card
+click_text "Setup"
+wait 6
+click_text "SS1"
+wait 8
+click_text "Run" #2
+wait 60
+scroll 420 450 -700
+wait 8
+wait 12
+shot 06-ss1-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 7 winch
+expect "The same stop in the winch window"
+shot 07-winch-card
+key ctrl+k
+wait 4
+text "Winch scenarios"
+wait 6
+key Enter
+wait 20
+wait 12
+shot 07-winch-after
+check_layout
+note step 8 rise
+expect "Read the extra rise"
+shot 08-rise-card
+click_text "One winch: lift and lower cycle"
+wait 8
+click_text "One winch: safe torque off while lifting"
+wait 30
+shot 08-rise-read
+click 1332 50
+click 1886 50
+wait 6
+wait 12
+shot 08-rise-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "A model, not a measurement"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12

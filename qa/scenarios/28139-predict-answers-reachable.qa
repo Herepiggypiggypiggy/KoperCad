@@ -1,0 +1,21 @@
+@title A squeezed Learn card brings a prediction's answers into view
+@area Learn
+@sizes 1280x600
+@env KOPERCAD_MENU_NAMES=1
+# Walk 4361 (ALU-306): beside Live potentials the card is about 300 px high and the answers of a predict step sat below its fold.
+key ctrl+k
+wait 4
+text relay or a safety controller
+wait 6
+key Enter
+wait_s 20
+key shift+l
+wait 3
+click_text "Next" Button
+wait 3
+shot predict-step
+click_text "A safety relay"
+wait 3
+shot predict-answered
+expect "Right."
+check_layout

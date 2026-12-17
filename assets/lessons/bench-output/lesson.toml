@@ -10,6 +10,7 @@ title_nl = "Werkbankuitvoer: knippelijst, adereindhulzen en labels"
 summary = "Open the bench window, read what is still missing before you print, then the cut list, the ferrule count and the label sheets, and write the bench packet."
 summary_nl = "Open het werkbankvenster, lees wat er nog ontbreekt voordat je print, dan de knippelijst, de telling van adereindhulzen en de labelvellen, en schrijf het werkbankpakket."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 90 }, { id = "tin-203", order = 20 }]
 order = 86
 level = "intermediate"
 minutes = 8

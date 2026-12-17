@@ -1,0 +1,403 @@
+@title Lesson walk by real input: Koper thesis (koper-thesis), every graded step by clicks and typing, 1366x768
+@area Learn
+@sizes 1366x768
+# Hand-written (Walk written from the capstone and self-check walks): the gates are measured on the learner's own project and Skip never
+# completes them, so this walk does the work: the stop function (stop button S0, contactors K1 to K4), the circuit inputs, and lets the
+# cabinet, heat and checks gates confirm. Then the design review of the ventilation unit (five of six planted defects), the reading step and the end.
+key ctrl+k
+wait 4
+text "Koper thesis: a design you can defend"
+wait 6
+key Enter
+wait_s 40
+note step 1 brief
+expect "The brief"
+shot 01-brief
+check_layout
+click_text "Next"
+wait 12
+note step 2 open the safety functions
+expect "Open the safety functions"
+shot 02-open-safety-card
+key ctrl+k
+wait 4
+text "safety functions"
+wait 6
+key Enter
+wait_s 5
+note step 3 safety, a gate
+expect "Required against achieved"
+click_text "New safety function"
+wait 10
+shot 03-new-safety-function
+check_layout
+click_text "Stop category not stated" ComboBox
+wait 6
+click_text "Stop category 0"
+wait 6
+scroll 400 400 -400 line
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "S0"
+wait 4
+key Enter
+wait 6
+click_text "1" Button #1
+wait 4
+click_text "90.0" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "65" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "own value" CheckBox #1
+wait 6
+click_text "enter a value"
+wait 6
+text "150000"
+key Enter
+wait 6
+shot 04-sensor-bound
+check_layout
+scroll 400 400 -250 line
+wait 6
+click_text "Remove block" Button #2
+wait 6
+shot 05-logic-removed
+scroll 400 400 -300 line
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "K1"
+wait 4
+key Enter
+wait 6
+click_text "1" Button #2
+wait 4
+click_text "90.0" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "65" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "own value" CheckBox #2
+wait 6
+click_text "enter a value"
+wait 6
+text "1300000"
+key Enter
+wait 6
+click_text "Add part" Button #3
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "K2"
+wait 4
+key Enter
+wait 6
+click_text "own value" CheckBox #3
+wait 6
+click_text "enter a value"
+wait 6
+text "1300000"
+key Enter
+wait 6
+click_text "Add part" Button #3
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "K3"
+wait 4
+key Enter
+wait 6
+click_text "own value" CheckBox #4
+wait 6
+click_text "enter a value"
+wait 6
+text "1300000"
+key Enter
+wait 6
+click_text "Add part" Button #3
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "K4"
+wait 4
+key Enter
+wait 6
+click_text "own value" CheckBox #5
+wait 6
+click_text "enter a value"
+wait 6
+text "1300000"
+key Enter
+wait 6
+shot 06-contactors-bound
+scroll 400 400 -600 line
+wait 6
+shot 07-function-rated
+check_layout
+note step 4 open the calculations, the safety gate has advanced the card
+expect "Open the calculations"
+shot 08-calcs-card
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+note step 5 calculations, a gate
+expect "Every circuit judged"
+shot 09-calcs-window
+check_layout
+click_text "=MCC+CAB-Q1 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q1-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q1-entered
+check_layout
+click_text "=MCC+CAB-Q1 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q1-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q1-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=MCC+CAB-Q2 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q2-inspector
+click_text "" TextInput #1
+text 6
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q2-entered
+check_layout
+click_text "=MCC+CAB-Q2 ·" Button
+wait 4
+click_text "=MCC+CAB-Q3 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q3-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q3-entered
+check_layout
+click_text "=MCC+CAB-Q3 ·" Button
+wait 4
+click_text "=MCC+CAB-Q4 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q4-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q4-entered
+check_layout
+click_text "=MCC+CAB-Q4 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q4-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q4-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=MCC+CAB-Q10 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q10-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q10-entered
+check_layout
+click_text "=MCC+CAB-Q10 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q10-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q10-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+shot 14-after-inputs
+check_layout
+expect "5 circuits, 0 failing"
+key Escape
+wait 4
+note step 6 cabinet
+expect "The cabinet still fits"
+shot 15-cabinet-card
+click_text "Next"
+wait 8
+note step 7 heat
+expect "The heat stays inside its limits"
+shot 16-heat-card
+click_text "Next"
+wait 8
+note step 8 checks
+expect "The design checks are clean"
+shot 17-checks-card
+click_text "Next"
+wait 12
+note step 9 review someone else's project
+expect "Review someone else's project"
+shot 18-review-card
+key ctrl+k
+wait 4
+text "Design review"
+wait 6
+key Enter
+wait 6
+click_text "Motor starter (example)" ComboBox
+wait 4
+click_text "Ventilation unit (example)" Button
+wait 4
+click_anchor review.open
+wait 10
+shot 19-opened
+check_layout
+click_anchor review.subject
+text "=VNT-W12"
+wait 2
+click_anchor review.add
+wait 6
+click_anchor review.subject
+text "=VNT+FLD-M12"
+wait 2
+click_anchor review.add
+wait 6
+click_anchor review.subject
+text "=VNT-W11"
+wait 2
+click_anchor review.add
+wait 6
+click_anchor review.subject
+text "=VNT+CAB-P12"
+wait 2
+click_anchor review.add
+wait 6
+click_anchor review.subject
+text "=VNT+CAB-U11"
+wait 2
+click_anchor review.add
+wait 6
+click_anchor review.grade
+wait 8
+shot 19-graded
+check_layout
+note step 10 write the rationale, a reading step
+expect "Write the rationale"
+shot 20-rationale-card
+click_text "Next"
+wait 12
+note step 11 everything at once
+expect "Everything at once"
+shot 21-handover-card
+wait 12
+expect "Done"
+shot 22-complete
+check_layout

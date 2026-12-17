@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin201_tests.rs::naming_names_the_full_tag_and_description_of_k1",
+  "crates/novo-app/src/app/lesson/claims_tin201_tests.rs::naming_quotes_the_two_renumber_changes_of_the_starter",
+]

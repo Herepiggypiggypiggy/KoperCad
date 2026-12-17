@@ -1,0 +1,86 @@
+@title Lesson walk by real input: The I/O list: one row per channel, from drawing to programmer (tin205-io-list)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin205-io-list`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "The I/O list: one row per channel, from drawing to programmer"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "One list, three readers"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-list
+expect "Open the I/O list"
+shot 02-open-list-card
+key ctrl+k
+wait 4
+text "I/O list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-list-after
+check_layout
+note step 3 predict-row
+expect "One row, four questions"
+shot 03-predict-row-card
+click_text "The panel builder wires to the terminal; the field engineer connects pin 14 of the switch"
+wait 8
+wait 12
+shot 03-predict-row-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 predict-page
+expect "Which page is it drawn on?"
+shot 04-predict-page-card
+click_text "Page 4, Digital inputs: machine"
+wait 8
+wait 12
+shot 04-predict-page-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 go-page
+expect "Go to that page"
+shot 05-go-page-card
+key ctrl+k
+wait 4
+text "page 4"
+wait 6
+key Enter
+wait 30
+shot 05-go-page-after
+check_layout
+note step 6 select-b3
+expect "Select the water flow switch"
+shot 06-select-b3-card
+click_device -B3
+wait 6
+wait 12
+shot 06-select-b3-after
+check_layout
+note step 7 tags
+expect "The name the programmer gets"
+shot 07-tags-card
+wait 12
+shot 07-tags-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

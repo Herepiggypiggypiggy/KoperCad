@@ -169,8 +169,25 @@ pub struct Lesson {
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]
     pub grade: Vec<String>,
+    /// The learning paths this lesson is in, each with its place in that path. Membership lives
+    /// here, in the lesson's own folder, so adding a lesson never edits a shared list
+    /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
+    #[serde(default)]
+    pub paths: Vec<PathSlot>,
+    /// For a capstone or a self-check: the programme it closes (`tin`). The programme's capstone
+    /// and self-check lists are built from these, not written in a shared file.
+    #[serde(default)]
+    pub programme: Option<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
+}
+
+/// One lesson's place in one learning path: lessons of a path run in `order`, then by id.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PathSlot {
+    pub id: String,
+    pub order: i32,
 }
 
 fn default_order() -> i32 {
@@ -374,6 +391,7 @@ pub enum SolveOp {
     LivePole(LivePoleOp),
     LiveCoil(LiveCoilOp),
     SetPotential(SetPotentialOp),
+    SetSafety(SetSafetyOp),
     Rename(RenameOp),
     SetProperty(SetPropertyOp),
     SetWire(SetWireOp),
@@ -421,6 +439,12 @@ pub struct FaultSpec {
     /// A welded make contact keeps the device's break contacts open (mirror contacts).
     #[serde(default)]
     pub mirror: bool,
+    /// For `earth_leak`: the resistance of the leak to earth, ohm.
+    #[serde(default)]
+    pub ohms: Option<u32>,
+    /// For `overload`: the current the motor draws, percent of its rated current.
+    #[serde(default)]
+    pub percent: Option<u32>,
 }
 
 /// The fault kinds a lesson can plant, with the keys each one needs.
@@ -434,6 +458,8 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("wire_broken", &["number"]),
     ("phase_lost", &["potential"]),
     ("earth_fault", &["at"]),
+    ("earth_leak", &["at", "ohms"]),
+    ("overload", &["device", "percent"]),
     ("short_to", &["at", "potential"]),
     ("safety_test", &["function", "test"]),
     ("plc_output_dead", &["at"]),
@@ -460,6 +486,18 @@ impl FaultSpec {
                 "number" => &self.number,
                 "function" => &self.function,
                 "test" => &self.test,
+                "ohms" => {
+                    if self.ohms.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
+                "percent" => {
+                    if self.percent.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
                 _ => &self.potential,
             };
             if have.as_deref().is_none_or(|v| v.trim().is_empty()) {
@@ -778,6 +816,25 @@ pub struct SetPotentialArgs {
     #[serde(default)]
     pub page: Option<String>,
     pub chip: String,
+}
+
+/// A value typed or chosen in the Safety functions window, without the window: sets `field`
+/// of the stored function (picked by a part of its name), or of its block with the given role
+/// (`sensor`, `logic`, `actuator`). The value takes the field's type (`"S2"`, `90`, `true`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetSafetyOp {
+    pub set_safety: SetSafetyArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetSafetyArgs {
+    pub function: String,
+    #[serde(default)]
+    pub block: Option<String>,
+    pub field: String,
+    pub value: serde_json::Value,
 }
 
 /// A key pressed on the keyboard, by name (`Enter`, `Escape`, `Tab`, `Y`):
@@ -1158,9 +1215,16 @@ impl Step {
         }
     }
 
-    /// Whether the card moves on by itself once the check holds.
+    /// Whether the card moves on by itself once the check holds. A step the person does by an
+    /// event (a command ran, a control was clicked) and that gives three or more instructions
+    /// waits for Next: the event usually comes first and the card would move on over the rest
+    /// (walk 2: R1-3, R3-3, R6-3).
     pub fn auto_advances(&self) -> bool {
-        self.expect.is_some() && !self.pause
+        let several_instructions = self.how.len() >= 3;
+        self.expect
+            .as_ref()
+            .is_some_and(|check| !(several_instructions && check.reads_events()))
+            && !self.pause
     }
 }
 
@@ -1463,6 +1527,46 @@ id = "done"
 title = "Done"
 text = "That is all of it."
 "#;
+
+    #[test]
+    fn an_event_step_with_several_instructions_waits_for_next() {
+        let text = r#"
+format = 1
+id = "w"
+version = 1
+title = "W"
+summary = "S"
+track = "x"
+[[step]]
+id = "event"
+title = "T"
+text = "T"
+how = ["a", "b", "c"]
+expect = { command = "view.shortcuts" }
+[[step]]
+id = "event-short"
+title = "T"
+text = "T"
+how = ["a"]
+expect = { command = "view.shortcuts" }
+[[step]]
+id = "state"
+title = "T"
+text = "T"
+how = ["a", "b", "c"]
+expect = { tool = "wire" }
+"#;
+        let lesson = Lesson::parse(text).unwrap();
+        assert!(
+            !lesson.steps[0].auto_advances(),
+            "event and three instructions"
+        );
+        assert!(lesson.steps[1].auto_advances());
+        assert!(
+            lesson.steps[2].auto_advances(),
+            "a state check is the last thing done"
+        );
+    }
 
     #[test]
     fn a_good_lesson_parses() {

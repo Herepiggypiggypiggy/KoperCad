@@ -15,11 +15,11 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 18,"=""=ESM+CAB-S1:13""","=""=ESM+CAB-K3:12""","=""+24V""",,1.5,,"=""=ESM+CAB/1.6""",246,routed,,,
 19,"=""=ESM+CAB-S1:14""","=""=ESM+CAB-K1:S34""","=""+24V""",,1.5,,"=""=ESM+CAB/1.6""",570,routed,,,
 21,"=""=ESM+CAB-K1:14""","=""=ESM+CAB-K2:A1""",,,1.5,,"=""=ESM+CAB/1.6""",466,routed,,,
-24,"=""=ESM+CAB-K1:24""","=""=ESM+CAB-K3:A1""",,,1.5,,"=""=ESM+CAB/1.7""",516,routed,,,
-27,"=""=ESM+CAB-K1:42""","=""=ESM+CAB-H1:X1""",,,1.5,,"=""=ESM+CAB/1.7""",252,routed,,,
-29,"=""=ESM+CAB-S0:11""","=""=ESM+CAB-K1:S11""",,,1.5,,"=""=ESM+CAB/1.8""",473,routed,,,
-30,"=""=ESM+CAB-S0:12""","=""=ESM+CAB-K1:S12""",,,1.5,,"=""=ESM+CAB/1.8""",529,routed,,,
-31,"=""=ESM+CAB-S0:21""","=""=ESM+CAB-K1:S21""",,,1.5,,"=""=ESM+CAB/1.8""",501,routed,,,
-32,"=""=ESM+CAB-S0:22""","=""=ESM+CAB-K1:S22""",,,1.5,,"=""=ESM+CAB/1.8""",556,routed,,,
+24,"=""=ESM+CAB-S0:11""","=""=ESM+CAB-K1:S11""",,,1.5,,"=""=ESM+CAB/1.7""",473,routed,,,
+25,"=""=ESM+CAB-S0:12""","=""=ESM+CAB-K1:S12""",,,1.5,,"=""=ESM+CAB/1.7""",529,routed,,,
+26,"=""=ESM+CAB-K1:24""","=""=ESM+CAB-K3:A1""",,,1.5,,"=""=ESM+CAB/1.7""",516,routed,,,
+27,"=""=ESM+CAB-S0:21""","=""=ESM+CAB-K1:S21""",,,1.5,,"=""=ESM+CAB/1.7""",501,routed,,,
+28,"=""=ESM+CAB-S0:22""","=""=ESM+CAB-K1:S22""",,,1.5,,"=""=ESM+CAB/1.7""",556,routed,,,
+31,"=""=ESM+CAB-K1:42""","=""=ESM+CAB-H1:X1""",,,1.5,,"=""=ESM+CAB/1.7""",252,routed,,,
 
 22 connections between device pins (supply and PE leads: see Wire production)

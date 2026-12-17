@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_addons_lesson_manifest_packs_and_installs"]

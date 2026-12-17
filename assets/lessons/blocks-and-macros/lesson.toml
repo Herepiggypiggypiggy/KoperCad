@@ -5,6 +5,7 @@ status = "early"
 title = "Save a circuit once, place it anywhere"
 summary = "Turn a motor starter into a macro, place it on another page and share it as a file."
 track = "circuits"
+paths = [{ id = "draftsperson", order = 120 }]
 order = 40
 level = "intermediate"
 minutes = 8
@@ -26,12 +27,12 @@ text_nl = "Een macro is een bewaard exemplaar van een schakeling, dus geef eerst
 how = [
   "Put the pointer on empty paper just above and left of the top device.",
   "Hold the left button and drag a box down and right until it covers all three devices, then let go.",
-  "The three devices turn blue. If one is missing, drag the box again.",
+  "The three devices turn blue and the status bar says **3 selected**. If it says another number, or if the Inspector lists wires, drag the box again so that it covers the three devices.",
 ]
 how_nl = [
   "Zet de aanwijzer op leeg papier net boven en links van het bovenste apparaat.",
   "Houd de linkermuisknop ingedrukt en sleep een kader naar rechtsonder tot alle drie de apparaten erin zitten, en laat los.",
-  "De drie apparaten worden blauw. Mist er een, sleep het kader dan opnieuw.",
+  "De drie apparaten worden blauw en de statusbalk zegt **3 selected**. Staat er een ander getal, of toont de Inspector draden, sleep het kader dan opnieuw zodat het de drie apparaten omvat.",
 ]
 point = { area = { page = "Motor 1", x = 30, y = 30, w = 40, h = 100 } }
 expect = { selected_count = 3 }
@@ -54,8 +55,8 @@ how_nl = [
   "Typ **dol-starter** in het vak **Name**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter).",
 ]
-expect = { command = "macro.save" }
-solve = [ { command = "macro.save", arg = "dol-starter" } ]
+expect = { signal = "macro_saved" }
+manual = "The step ticks when the macro is written to the library; the replay has no macro folder on the machine, so it cannot save one."
 demo = [ { type = "dol-starter" }, { key = "Enter" } ]
 
 [[step]]
@@ -125,7 +126,8 @@ how_nl = [
   "Klik op de nieuwe contactor op pagina **Motor 2**.",
   "De inspector toont de tag, **-K2**. Druk op {key:edit.undo} om de plaatsing terug te nemen als je het opnieuw wilt proberen.",
 ]
-expect = { count = { kind = "device", at_least = 6 } }
+expect = { all = [ { selected = "-K2" }, { selected_count = 1 } ] }
+solve = [ { select = "-K2" } ]
 
 [[step]]
 id = "export"

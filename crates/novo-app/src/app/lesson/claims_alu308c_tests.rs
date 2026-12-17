@@ -1,6 +1,6 @@
 //! What the ALU-308 lessons of group C (harmonics, power factor, metering and CT burden) quote: the
 //! numbers are worked from their formulas here, and each test also checks that the lesson text still
-//! says the worked value, so an edit of either side fails. Registered in `assets/lessons/claims.toml`.
+//! says the worked value, so an edit of either side fails. Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 //! Not engine claims: the engines for these lessons are not built yet (the lessons are drafts).
 
 use novo_checks::calc::starter::typical_cos_phi;

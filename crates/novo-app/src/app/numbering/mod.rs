@@ -112,7 +112,7 @@ impl NovoApp {
 
     /// The wires in the canvas selection.
     pub(super) fn selected_wires(&self) -> Vec<WireId> {
-        self.selection()
+        self.selection_or_picked_wire()
             .into_iter()
             .filter_map(|id| match id {
                 AnyId::Wire(w) => Some(w),
@@ -155,10 +155,13 @@ impl NovoApp {
     pub(super) fn set_wire_number(&mut self, argument: Option<&str>) {
         let Some(&wire) = self.selected_wires().first() else {
             self.message(Level::Info, "Select a wire first");
+            self.learn_command_failed("wires.set_number");
             return;
         };
         let Some(argument) = argument else {
-            // From the menu there is no number yet: ask for it.
+            // From the menu there is no number yet: ask for it. The step ticks when the number is
+            // set, not when the prompt opens (walk 2, F28-2).
+            self.learn_command_failed("wires.set_number");
             self.wb.engineering.number_prompt = Some(String::new());
             return;
         };
@@ -168,6 +171,9 @@ impl NovoApp {
     /// Types `number` on the net of `wire` and locks it: one undo step.
     pub(super) fn set_wire_number_of(&mut self, wire: WireId, number: &str) {
         let number = number.trim().to_owned();
+        // The command ran from the command field with its number, or the prompt confirmed: take
+        // the event back below when the number is refused.
+        self.learn_command("wires.set_number");
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -186,8 +192,13 @@ impl NovoApp {
             // A refusal already starts with "Wire number: ".
             Err(e @ novo_core::ModelError::Refused { .. }) => {
                 self.message(Level::Warning, e.to_string());
+                self.learn_command_failed("wires.set_number");
+                self.learn_signal("wire_number_refused");
             }
-            Err(e) => self.message(Level::Warning, format!("Wire number: {e}")),
+            Err(e) => {
+                self.message(Level::Warning, format!("Wire number: {e}"));
+                self.learn_command_failed("wires.set_number");
+            }
         }
     }
 

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/controllers/output_dry"
 name = "Controller output, one dry contact"
-description = "One isolated dry contact of a radio receiver or pendant, such as the main contact or the emergency-stop chain. The virtual controller panel of the live view closes it; give it the tag of the receiver to make them one device."
+description = "One isolated dry contact of a radio receiver or pendant, such as the main contact or the emergency-stop chain. The virtual controller panel of the live view closes it; give it the tag of the receiver to make them one device. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "controllers"
 function = "controller.output"

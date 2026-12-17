@@ -1,0 +1,146 @@
+# KOP-405 lesson 4 of 4. Base: the EMC example, which carries one stored safety function, "Motor stop, ordinary stop not e-stop
+# (illustrative values)": severity S2, exposure F1, avoidance P1, required PL c, achieved PL c (PFHd 2.75e-6 /h), met. The learner
+# sees that this margin is zero and is not slack, sets the exposure to F2, sees the required level pass the achieved one
+# (NOT met), and puts F1 back with the lesson's point: the exposure is a fact about the machine, not a setting to buy off.
+# Norm content: only what the held ISO 13849-1:2016 reading notes (handoff/norms/iso-13849-1-2016-reading.md, Annex A and
+# 6.2) say, in own words: F1 is seldom to less often or short exposure, F2 frequent to continuous or long; the graph is a
+# generic estimate that a type-C standard can change. The levels and PFHd shown are the app's calculation aid, which the
+# window itself labels a model. W37 list in handoff/lessons-kop405/HANDOFF.md. Claims: claims_kop405_tests.rs.
+format = 1
+id = "kop405-when-a-margin-is-the-product"
+version = 1
+status = "early"
+title = "When a margin is the product"
+title_nl = "Wanneer een marge het product is"
+summary = "Tell the margins you may trade for cost from the ones you may not: see a safety level with no room to spare, watch it fail when the exposure is stated honestly, and know why putting it back is no saving."
+summary_nl = "Onderscheid de marges die je tegen kosten mag ruilen van die je niet mag: zie een veiligheidsniveau zonder ruimte over, zie het falen als de blootstelling eerlijk wordt opgegeven, en weet waarom terugzetten geen besparing is."
+track = "koper"
+paths = [{ id = "kop-405", order = 40 }]
+order = 40
+level = "advanced"
+minutes = 14
+topics = ["margin", "safety", "performance level", "requirement", "trade-off", "iso 13849-1"]
+needs = ["kop405-pareto-with-engine-numbers"]
+next = []
+project = "@example:emc"
+
+[[step]]
+id = "why"
+title = "Slack and requirement look alike"
+title_nl = "Speling en eis lijken op elkaar"
+text = """
+Some margins are slack: free plate space, the hottest day you chose. You may trade them for cost. Others are the requirement itself: a safety level the hazard sets. Trading those is not optimising.
+"""
+text_nl = """
+Sommige marges zijn speling: vrije plaatruimte, de warmste dag die je koos. Die mag je tegen kosten ruilen. Andere zijn de eis zelf: een veiligheidsniveau dat het gevaar bepaalt. Daarin ruilen is geen optimaliseren.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "This project holds one stored function, a motor stop. Open the window that rates it."
+text_nl = "Dit project bevat één opgeslagen functie, een motorstop. Open het venster dat hem beoordeelt."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "zero"
+title = "A level with nothing to spare"
+title_nl = "Een niveau zonder speling"
+text = """
+Under the name the line reads "Achieved PL c (PFHd 2.75e-6 /h) against required PL c: met", with the badge "model, not exact". Met, and exactly met: not one level to spare. The window calls this a calculation aid, not a certification.
+"""
+text_nl = """
+Onder de naam staat de regel "Achieved PL c (PFHd 2.75e-6 /h) against required PL c: met", met het etiket "model, not exact". Gehaald, en precies gehaald: geen niveau over. Het venster noemt dit een rekenhulp, geen certificering.
+"""
+
+[[step]]
+id = "guess"
+title = "State the exposure honestly"
+title_nl = "Geef de blootstelling eerlijk op"
+text = """
+Exposure F1 means seldom to less often, or a short time. F2 means frequent to continuous, or a long time. Suppose the person is in fact at the machine most of the day. What happens to the line when you choose F2?
+"""
+text_nl = """
+Blootstelling F1 betekent zelden tot minder vaak, of kort. F2 betekent vaak tot voortdurend, of lang. Stel dat de persoon in feite het grootste deel van de dag bij de machine is. Wat gebeurt er met de regel als je F2 kiest?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Still met: the parts did not change", "NOT met: the required level rises above the achieved one", "Met with more to spare"]
+options_nl = ["Nog steeds gehaald: de onderdelen veranderden niet", "NIET gehaald: het vereiste niveau stijgt boven het bereikte", "Gehaald met meer speling"]
+answer = 1
+why = "The parts and so the achieved level stay the same, but the required level comes from severity, exposure and avoidance. More exposure asks for one level more."
+why_nl = "De onderdelen en dus het bereikte niveau blijven gelijk, maar het vereiste niveau komt uit ernst, blootstelling en vermijdbaarheid. Meer blootstelling vraagt een niveau meer."
+
+[[step]]
+id = "f2"
+title = "Choose F2"
+title_nl = "Kies F2"
+text = "Click {ui:safety.exposure.f2} next to Exposure."
+text_nl = "Klik op {ui:safety.exposure.f2} naast Exposure."
+how = ["Click F2 next to Exposure."]
+how_nl = ["Klik op F2 naast Exposure."]
+point = { ui = "safety.exposure.f2" }
+expect = { safety = { function = "Motor stop", field = "frequency", equals = "F2" } }
+solve = [ { ui_click = "safety.exposure.f2" } ]
+
+[[step]]
+id = "failed"
+title = "The line turns red"
+title_nl = "De regel wordt rood"
+text = """
+The line now reads "Achieved PL c ... against required PL d: NOT met". The parts did not get worse; the requirement went up one level. To close the gap you pay for better parts, not for a different answer.
+"""
+text_nl = """
+De regel luidt nu "Achieved PL c ... against required PL d: NOT met". De onderdelen werden niet slechter; de eis ging een niveau omhoog. Om het gat te dichten betaal je voor betere onderdelen, niet voor een ander antwoord.
+"""
+
+[[step]]
+id = "back"
+title = "Why putting F1 back is no saving"
+title_nl = "Waarom F1 terugzetten geen besparing is"
+text = """
+Click {ui:safety.exposure.f1} to restore F1 and the line turns green again. That is only honest if the exposure really is seldom, and then you write down why. Otherwise it is a cheaper drawing of the same hazard.
+"""
+text_nl = """
+Klik op {ui:safety.exposure.f1} om F1 te herstellen en de regel wordt weer groen. Dat is alleen eerlijk als de blootstelling echt zelden is, en dan schrijf je op waarom. Anders is het een goedkopere tekening van hetzelfde gevaar.
+"""
+how = ["Click F1 next to Exposure."]
+how_nl = ["Klik op F1 naast Exposure."]
+point = { ui = "safety.exposure.f1" }
+expect = { safety = { function = "Motor stop", field = "frequency", equals = "F1" } }
+solve = [ { ui_click = "safety.exposure.f1" } ]
+
+[[step]]
+id = "rule"
+title = "Who owns the number"
+title_nl = "Wie bezit het getal"
+text = """
+Ask who owns a number. If you chose it, like free space or the hottest day, it is slack: trade it. If the hazard, the supply or a rating sets it, it is the product: meet it, then spend your money above it only where availability earns it.
+"""
+text_nl = """
+Vraag wie een getal bezit. Heb jij het gekozen, zoals vrije ruimte of de warmste dag, dan is het speling: ruil het. Bepalen het gevaar, de voeding of een nominale waarde het, dan is het het product: haal het, en geef daarboven alleen geld uit waar beschikbaarheid het oplevert.
+"""
+
+[[step]]
+id = "done"
+title = "A margin you keep"
+title_nl = "Een marge die je houdt"
+text = """
+You can now tell slack from requirement in a design, trade the first against cost and leave the second alone. That is the whole of optimising: price every margin, and never put a price on the ones you are not free to change.
+"""
+text_nl = """
+Je kunt nu in een ontwerp speling van eis onderscheiden, de eerste tegen kosten ruilen en de tweede laten staan. Dat is het hele optimaliseren: prijs elke marge en zet geen prijs op de marges die je niet vrij mag wijzigen.
+"""

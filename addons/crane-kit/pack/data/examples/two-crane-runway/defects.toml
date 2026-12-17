@@ -1,0 +1,96 @@
+# Planted defects for the design review course (KOP-401) on the two-crane runway example.
+# `kopercad-cli example defects two-crane-runway` counts them, `-o flawed.kopercad` builds the flawed
+# project; the clean example, its golden files and its gates do not change.
+schema = 1
+example = "two-crane-runway"
+
+[[defect]]
+id = "D1"
+kind = "calculation"
+subject = "=CRN-W200"
+finding = "The supply cable W200 of crane 2 has 1.5 mm2 cores behind a 32 A main switch; it needs 6 mm2"
+[[defect.edit]]
+op = "core_mm2"
+cable = "=CRN-W200"
+mm2 = 1.5
+
+[[defect]]
+id = "D2"
+kind = "calculation"
+subject = "=CRN-W221"
+finding = "The bridge motor cable W221 of crane 2 has 0.75 mm2 cores for a 3 kW motor on a drive; it needs 1.5 mm2"
+[[defect.edit]]
+op = "core_mm2"
+cable = "=CRN-W221"
+mm2 = 0.75
+
+[[defect]]
+id = "D3"
+kind = "safety"
+subject = "=CRN+CAB1-K92"
+finding = "Someone bridged the stop zone contact of relay K92 in crane 1: the stop zone has one channel left (K93), the two-channel anti-collision no longer reaches its level"
+[[defect.edit]]
+op = "add_wire"
+from = "=CRN+CAB1-K92:13"
+to = "=CRN+CAB1-K92:14"
+
+[[defect]]
+id = "D4"
+kind = "safety"
+subject = "=CRN+FLD2-M21"
+finding = "The bridge motor of crane 2 has no protective earth: the PE wire from drive U21 to the motor terminal is missing"
+[[defect.edit]]
+op = "remove_wire"
+from = "=CRN+CAB2-U21:PE2"
+to = "=CRN+CAB2-X2:21PE"
+
+[[defect]]
+id = "D5"
+kind = "naming"
+subject = "=CRN+CAB1-K95"
+finding = "The anti-collision lamp of crane 1 is tagged K95; a lamp is an H device, K is a relay or contactor"
+[[defect.edit]]
+op = "set_tag"
+device = "=CRN+CAB1-H3"
+tag = "=CRN+CAB1-K95"
+
+[[defect]]
+id = "D6"
+kind = "layout"
+subject = "=CRN+CAB2-K93"
+finding = "Stop zone relay K93 of crane 2 is not mounted on the plate"
+[[defect.edit]]
+op = "unplace"
+device = "=CRN+CAB2-K93"
+
+[[defect]]
+id = "D7"
+kind = "heat"
+subject = "=CRN+CAB1-U21"
+finding = "Drive U21 of crane 1 is rated for 30 degrees ambient, the cabinet design ambient is 35 degrees"
+[[defect.edit]]
+op = "set_property"
+target = "=CRN+CAB1-U21"
+key = "max_ambient_c"
+value = 30.0
+
+[[defect]]
+id = "D8"
+kind = "emc"
+subject = "=CRN+CAB2-U22"
+finding = "Drive U22 of crane 2 is not bonded to the mounting plate, so its filter and motor cable screen have no low impedance return"
+[[defect.edit]]
+op = "set_property"
+target = "=CRN+CAB2-U22"
+key = "emc.bonded"
+value = false
+
+[[defect]]
+id = "D9"
+kind = "documentation"
+subject = "=CRN+FLD2-B2"
+finding = "The anti-collision unit of crane 2 is described as relay outputs open = clear; the outputs are closed while the way is clear (fail-safe)"
+[[defect.edit]]
+op = "set_description"
+device = "=CRN+FLD2-B2"
+text = "Crane 2 anti-collision unit: distance to the other crane, three relay outputs (open = clear)"

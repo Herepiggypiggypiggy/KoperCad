@@ -7,6 +7,7 @@ title_nl = "Add-ons: breid KoperCAD veilig uit"
 summary = "Open the add-on manager, read what an add-on may do before it is installed, see why an unsigned file needs your explicit trust, and find where an add-on keeps its data in a project."
 summary_nl = "Open de add-onbeheerder, lees wat een add-on mag doen voordat hij wordt geïnstalleerd, zie waarom een niet-ondertekend bestand je uitdrukkelijke vertrouwen nodig heeft en vind waar een add-on zijn gegevens in een project bewaart."
 track = "data"
+paths = [{ id = "alu-316", order = 60 }]
 order = 60
 level = "advanced"
 minutes = 12
