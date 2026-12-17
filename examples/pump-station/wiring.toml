@@ -437,8 +437,21 @@ cable = "=PMP-W4"
 [[wire]]
 page = "3"
 from = "td:2"
+to = "jlv"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "jlv"
 to = "flv:#0"
 mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "jlv"
+to = "flv2:#0"
+mm2 = 0.75
+via = [[180.0, 148.0]]
 
 [[cable]]
 tag = "=PMP-W0"

@@ -1,0 +1,216 @@
+format = 1
+id = "alu301-pl-calc"
+version = 1
+status = "early"
+title = "Calculate the performance level of a stop function"
+title_nl = "Bereken het prestatieniveau van een stopfunctie"
+summary = "Follow a stop function from a part's B10d to its performance level, and raise the category, diagnostics and common-cause score of the sensor block until that block reaches the level the risk needs."
+summary_nl = "Volg een stopfunctie van de B10d van een onderdeel tot het prestatieniveau en verhoog categorie, diagnose en common-cause-score van het sensorblok tot dat blok het niveau haalt dat het risico vraagt."
+track = "outputs"
+paths = [{ id = "alu-301", order = 10 }]
+order = 301
+level = "advanced"
+minutes = 20
+topics = ["safety", "iso 13849-1", "performance level", "b10d", "mttfd", "diagnostic coverage", "aluminium"]
+needs = ["safety-functions"]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "A function that falls short"
+title_nl = "Een functie die tekortschiet"
+text = """
+This project holds a stop function that meets the level its risk needs. You will make the risk worse and then follow the numbers, from one part's life to the level of a block, to see what limits it. The method is ISO 13849-1.
+"""
+text_nl = """
+Dit project bevat een stopfunctie die het niveau haalt dat haar risico vraagt. Je maakt het risico erger en volgt dan de getallen, van de levensduur van één onderdeel tot het niveau van een blok, om te zien wat beperkt. De methode is ISO 13849-1.
+"""
+pause = true
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The function is stored in the project. Open the window that shows it."
+text_nl = "De functie staat in het project. Open het venster dat haar toont."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = ["The Check menu is under the KoperCAD button, top left."]
+hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
+
+[[step]]
+id = "risk"
+title = "Make the escape impossible"
+title_nl = "Maak ontsnappen onmogelijk"
+text = "The risk graph asks three things. Say that a person can hardly avoid the harm in time: choose P2 under Avoidance."
+text_nl = "De risicograaf vraagt drie dingen. Zeg dat iemand het letsel nauwelijks op tijd kan vermijden: kies P2 bij Avoidance."
+how = [
+  "Choose {ui:safety.avoidance.p2}.",
+]
+how_nl = [
+  "Kies {ui:safety.avoidance.p2}.",
+]
+point = { ui = "safety.avoidance.p2" }
+expect = { safety = { function = "Motor stop", field = "avoidance", equals = "P2" } }
+solve = [ { ui_click = "safety.avoidance.p2" } ]
+hints = ["P1 and P2 sit next to each other in the Avoidance row."]
+hints_nl = ["P1 en P2 staan naast elkaar in de rij Avoidance."]
+
+[[step]]
+id = "gap"
+title = "Read the gap"
+title_nl = "Lees het verschil"
+text = """
+The result line now says the achieved level against the required PL d, and NOT met. S2 serious injury, F1 rare exposure and P2 give required d. Look at the two block headers: the one that is lowest limits the function.
+"""
+text_nl = """
+De resultaatregel zegt nu het bereikte niveau tegen het vereiste PL d, en NOT met. S2 ernstig letsel, F1 zeldzame blootstelling en P2 geven vereist d. Kijk naar de twee blokkoppen: de laagste beperkt de functie.
+"""
+how = [
+  "Read the result line, then the headers of the Sensor and the Actuator block.",
+]
+how_nl = [
+  "Lees de resultaatregel, daarna de koppen van het blok Sensor en het blok Actuator.",
+]
+point = { ui = "safety.achieved" }
+pause = true
+
+[[step]]
+id = "predict-mttfd"
+title = "Predict the stop button's lifetime"
+title_nl = "Voorspel de levensduur van de stopknop"
+text = """
+The stop button has a B10d of 150 000 cycles (a typed-in illustrative value, not a data sheet). The function runs 21 120 operations a year. MTTFd is B10d divided by 0.1 times the operations per year. What do you expect?
+"""
+text_nl = """
+De stopknop heeft een B10d van 150 000 cycli (een ingetypte illustratieve waarde, geen gegevensblad). De functie draait 21 120 bedieningen per jaar. MTTFd is B10d gedeeld door 0,1 keer de bedieningen per jaar. Wat verwacht je?
+"""
+predict = { options = ["7.1 years", "71 years", "710 years"], options_nl = ["7,1 jaar", "71 jaar", "710 jaar"], answer = 1, why = "150 000 / (0.1 x 21 120) = 71 years. The 0.1 is there because B10d counts the cycles until 10 percent of the parts fail dangerously.", why_nl = "150 000 / (0,1 x 21 120) = 71 jaar. De 0,1 zit erin omdat B10d de cycli telt tot 10 procent van de onderdelen gevaarlijk uitvalt." }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "cap"
+title = "Why 71 years does not help"
+title_nl = "Waarom 71 jaar niet helpt"
+text = """
+ISO 13849-1 calls 30 years or more **high**, and counts at most 100 years for one channel. The button is as good as one channel gets. What limits the block is its category: category 1 has one channel and no diagnostics, so it stops at PL c.
+"""
+text_nl = """
+ISO 13849-1 noemt 30 jaar of meer **hoog** en telt voor één kanaal hoogstens 100 jaar. De knop is zo goed als één kanaal kan zijn. Wat het blok beperkt is zijn categorie: categorie 1 heeft één kanaal en geen diagnose, dus stopt bij PL c.
+"""
+how = [
+  "Read the Sensor block: Category 1, DCavg 0.",
+]
+how_nl = [
+  "Lees het blok Sensor: Categorie 1, DCavg 0.",
+]
+point = { ui = "safety.sensor.category.1" }
+pause = true
+
+[[step]]
+id = "category-3"
+title = "Raise the Sensor to category 3"
+title_nl = "Verhoog de Sensor naar categorie 3"
+text = "Category 3 means a single fault does not lose the function: two channels that each can stop the machine. Set the Sensor category to 3."
+text_nl = "Categorie 3 betekent dat één fout de functie niet laat vervallen: twee kanalen die elk de machine kunnen stoppen. Zet de categorie van Sensor op 3."
+how = [
+  "In the Sensor block, choose {ui:safety.sensor.category.3}.",
+]
+how_nl = [
+  "Kies in het blok Sensor {ui:safety.sensor.category.3}.",
+]
+point = { ui = "safety.sensor.category.3" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "3" } }
+solve = [ { ui_click = "safety.sensor.category.3" } ]
+hints = ["The categories are B, 1, 2, 3 and 4; the 3 is the fourth segment."]
+hints_nl = ["De categorieën zijn B, 1, 2, 3 en 4; de 3 is het vierde segment."]
+
+[[step]]
+id = "predict-dc"
+title = "Predict the block with no diagnostics"
+title_nl = "Voorspel het blok zonder diagnose"
+text = """
+The Sensor is category 3 now, but its DCavg is still 0. Two channels that nobody checks can both be broken without anyone knowing. What does the Sensor block's header show?
+"""
+text_nl = """
+De Sensor is nu categorie 3, maar zijn DCavg is nog 0. Twee kanalen die niemand controleert kunnen allebei stuk zijn zonder dat iemand het weet. Wat toont de kop van het blok Sensor?
+"""
+predict = { options = ["PL d anyway", "PL below a", "PL e"], options_nl = ["Toch PL d", "PL below a", "PL e"], answer = 1, why = "Category 3 asks for a diagnostic coverage of at least low (60 percent). With none, the program rates the block below PL a.", why_nl = "Categorie 3 vraagt een diagnosedekking van minstens laag (60 procent). Zonder die rekent het programma het blok onder PL a." }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "dc"
+title = "Add diagnostics: DCavg 90"
+title_nl = "Voeg diagnose toe: DCavg 90"
+text = """
+Diagnostic coverage is the share of dangerous failures that are detected in time. The bands are none below 60 percent, low from 60, medium from 90 and high from 99. Set 90, the medium band. The Sensor header still says PL below a: the common-cause score is next.
+"""
+text_nl = """
+Diagnosedekking is het aandeel gevaarlijke uitval dat op tijd wordt ontdekt. De banden zijn geen onder 60 procent, laag vanaf 60, middel vanaf 90 en hoog vanaf 99. Zet 90, de middelste band. De kop van Sensor zegt nog PL below a: de common-cause-score komt hierna.
+"""
+how = [
+  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press Enter.",
+]
+how_nl = [
+  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op Enter.",
+]
+point = { ui = "safety.sensor.dc" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
+solve = [
+  { ui_click = "safety.sensor.dc" },
+  { key = "ctrl+a" },
+  { type_text = "90" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "ccf"
+title = "Earn the common-cause score"
+title_nl = "Verdien de common-cause-score"
+text = """
+Two channels fail together if one cause hits both. The CCF score adds up measures, all or nothing each, and 65 of 100 is the least allowed. Separation (15), overvoltage protection (15), contamination and EMC (25), well-tried parts (5) and a failure analysis (5) make 65. Type 65.
+"""
+text_nl = """
+Twee kanalen vallen samen uit als één oorzaak beide raakt. De CCF-score telt maatregelen op, elk helemaal of niet, en 65 van 100 is het minimum. Scheiding (15), overspanningsbeveiliging (15), vuil en EMC (25), beproefde onderdelen (5) en een storingsanalyse (5) maken 65. Typ 65.
+"""
+how = [
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press Enter.",
+  "The Sensor header should now read PL d.",
+]
+how_nl = [
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op Enter.",
+  "De kop van Sensor hoort nu PL d te lezen.",
+]
+point = { ui = "safety.sensor.ccf" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
+solve = [
+  { ui_click = "safety.sensor.ccf" },
+  { key = "ctrl+a" },
+  { type_text = "65" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "done"
+title = "The weakest block still limits"
+title_nl = "Het zwakste blok beperkt nog steeds"
+text = """
+The Sensor reaches PL d, but the result line still says NOT met: the Actuator is category 1 and stays at PL c, and the function takes the lowest. The program gives an estimate, not a certificate. Next: where the B10d of a part comes from.
+"""
+text_nl = """
+De Sensor haalt PL d, maar de resultaatregel zegt nog steeds NOT met: de Actuator is categorie 1 en blijft op PL c, en de functie neemt het laagste. Het programma geeft een schatting, geen certificaat. Hierna: waar de B10d van een onderdeel vandaan komt.
+"""
+pause = true
