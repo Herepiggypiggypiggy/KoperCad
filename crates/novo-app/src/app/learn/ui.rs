@@ -634,18 +634,26 @@ impl NovoApp {
                         }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
-                            ui.label(
-                                egui::RichText::new(format!(" {key} "))
-                                    .monospace()
-                                    .color(crate::theme::ui_palette().accent_hover)
-                                    .background_color(crate::theme::ui_palette().accent_wash),
+                            // One piece: a key never breaks across two lines (walk F9-5), and
+                            // the non-breaking spaces keep its box in front of the text.
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
+                                        .monospace()
+                                        .color(crate::theme::ui_palette().accent_hover)
+                                        .background_color(crate::theme::ui_palette().accent_wash),
+                                )
+                                .wrap_mode(egui::TextWrapMode::Extend),
                             );
                         }
                         Span::Ui(id) => {
                             let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
-                            ui.label(egui::RichText::new(name).strong());
+                            ui.add(
+                                egui::Label::new(egui::RichText::new(name).strong())
+                                    .wrap_mode(egui::TextWrapMode::Extend),
+                            );
                         }
                         Span::Tip(term) => {
                             let tip = self
