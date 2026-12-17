@@ -23,10 +23,12 @@ title_nl = "Lees een tag in drie delen"
 text = """
 Every device has a tag built the IEC 81346 way: **=A1** is the function or plant it belongs to, **+CAB** is where it sits, and **-K1** is the device itself. So =A1+CAB-K1 is "contactor K1, in cabinet CAB, in function A1".
 Reports, cross references, terminal plans and labels all find a device by this tag, so tags must be unique.
+The drawing prints only the short form, such as **-K1**. Select a device and the Inspector shows its full tag.
 """
 text_nl = """
 Elk apparaat heeft een tag volgens IEC 81346: **=A1** is de functie of installatie waartoe het hoort, **+CAB** is waar het zit en **-K1** is het apparaat zelf. =A1+CAB-K1 is dus "contactor K1, in kast CAB, in functie A1".
 Rapporten, kruisverwijzingen, klemmenplannen en labels vinden een apparaat via deze tag, dus tags moeten uniek zijn.
+De tekening toont alleen de korte vorm, zoals **-K1**. Selecteer een apparaat en de Inspector toont zijn volledige tag.
 """
 
 [[step]]
