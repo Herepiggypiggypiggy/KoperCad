@@ -106,11 +106,11 @@ De nummering begint bij 1, dus een **-S0** wordt **-S1**: let in het voorbeeld o
 Kruisverwijzingen, lijsten en labels volgen, omdat ze naar het apparaat verwijzen, niet naar de tekst van de tag.
 """
 how = [
-  "Open {ui:menu.Edit}, then **Numbering**. A panel docks next to the drawing. Find {ui:cmd.edit.renumber} in it and press its **Open** button.",
+  "Open {ui:menu.Edit}, then **Numbering**. A panel docks next to the drawing. Find {ui:cmd.edit.renumber} in it and press the button on its row.",
   "Read the preview. Closing the panel without pressing **Renumber** changes nothing.",
 ]
 how_nl = [
-  "Open {ui:menu.Edit}, dan **Numbering**. Er dockt een paneel naast de tekening. Zoek daarin {ui:cmd.edit.renumber} en druk op de knop **Open** ervan.",
+  "Open {ui:menu.Edit}, dan **Numbering**. Er dockt een paneel naast de tekening. Zoek daarin {ui:cmd.edit.renumber} en druk op de knop op zijn rij.",
   "Lees het voorbeeld. Het paneel sluiten zonder op **Renumber** te drukken verandert niets.",
 ]
 point = { ui = "cmd.edit.renumber" }

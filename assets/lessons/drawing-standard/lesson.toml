@@ -220,11 +220,11 @@ title_nl = "Terug"
 # where the radio button writes "" for IEC; both read as IEC, the file differs
 # by that one line.
 text = """
-To go back, choose **IEC 60617** and press the switch button again.
+To go back, choose IEC 60617 and press the switch button again.
 Or press {key:edit.undo} twice: once for the symbols, once for the rule.
 """
 text_nl = """
-Om terug te gaan kies je **IEC 60617** en druk je opnieuw op de omschakelknop.
+Om terug te gaan kies je IEC 60617 en druk je opnieuw op de omschakelknop.
 Of druk twee keer op {key:edit.undo}: één keer voor de symbolen, één keer voor de regel.
 """
 pause = true

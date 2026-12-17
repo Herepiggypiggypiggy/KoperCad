@@ -53,11 +53,11 @@ title = "Unsaved work survives a crash"
 title_nl = "Niet-opgeslagen werk overleeft een crash"
 text = """
 While you work, KoperCAD keeps a recovery copy of your unsaved changes. If the program stops without closing, the next start asks **Restore unsaved work?**
-**Restore** opens that work; **Discard** throws it away. Your real file changes only when you press Save.
+{ui:issues.restore} opens that work; **Discard** throws it away. Your real file changes only when you press Save.
 """
 text_nl = """
 Terwijl je werkt bewaart KoperCAD een herstelkopie van je niet-opgeslagen wijzigingen. Stopt het programma zonder netjes af te sluiten, dan vraagt de volgende start **Restore unsaved work?**
-**Restore** opent dat werk; **Discard** gooit het weg. Je echte bestand verandert pas als je op Save drukt.
+{ui:issues.restore} opent dat werk; **Discard** gooit het weg. Je echte bestand verandert pas als je op Save drukt.
 """
 
 [[step]]
