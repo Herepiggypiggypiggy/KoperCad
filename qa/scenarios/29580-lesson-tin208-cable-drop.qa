@@ -51,7 +51,7 @@ click_text "Next"
 wait 4
 note step 6 load 5
 shot 06-load-card
-click 1187 632
+click 1187 648
 text "5"
 key Enter
 wait 4
@@ -96,7 +96,7 @@ note step 10 section 4
 scroll 1180 600 1000 line
 wait 6
 shot 10-inspector-top
-click 1175 609
+click 1175 591
 key ctrl+a
 text "4"
 key Enter
@@ -104,7 +104,7 @@ wait 5
 shot 10-section-typed
 click 50 49
 wait 5
-expect "4.47"
+expect "4.47 / 5 %"
 shot 10-calc-after-section
 click_text "Next"
 wait 4
