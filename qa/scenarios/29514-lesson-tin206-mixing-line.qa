@@ -1,0 +1,122 @@
+@title Lesson walk by real input: The mixing line: a fault that latches until you reset it (tin206-mixing-line)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin206-mixing-line`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "The mixing line: a fault that latches until you reset it"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "A program that watches its machine"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-program
+expect "Open the PLC program window"
+shot 02-open-program-card
+click_text "Float this panel"
+wait 20
+key ctrl+k
+wait 4
+text "Simulate PLC program"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-program-after
+check_layout
+note step 3 load
+expect "Load the mixing line"
+shot 03-load-card
+click_anchor plc.mixing
+wait 10
+wait 12
+shot 03-load-after
+check_layout
+note step 4 run
+expect "Run it"
+shot 04-run-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 04-run-after
+check_layout
+note step 5 start
+expect "Start the line"
+shot 05-start-card
+hold_text "Hold to press" Button #1
+wait 20
+shot start-held
+release
+wait 30
+shot 05-start-after
+check_layout
+note step 6 machine-page
+expect "Go to the machine sensors"
+shot 06-machine-page-card
+key ctrl+k
+wait 4
+text "page 4"
+wait 6
+key Enter
+wait 30
+shot 06-machine-page-after
+check_layout
+note step 7 predict
+expect "What will the line do?"
+shot 07-predict-card
+click_text "The line stops and the fault lamp lights"
+wait 8
+wait 12
+shot 07-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 open-switch
+expect "Cut the air"
+shot 08-open-switch-card
+click_device -B5
+wait 30
+shot 08-open-switch-after
+check_layout
+note step 9 air-back
+expect "Bring the air back"
+shot 09-air-back-card
+click_device -B5
+wait 30
+shot 09-air-back-after
+check_layout
+note step 10 still-on
+expect "Is the fault still there?"
+shot 10-still-on-card
+click_text "The lamp stays on and Start does nothing until a reset"
+wait 8
+wait 12
+shot 10-still-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 reset
+expect "Reset the fault"
+shot 11-reset-card
+hold_text "Hold to press" Button #3
+wait 20
+shot reset-held
+release
+wait 30
+shot 11-reset-after
+check_layout
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

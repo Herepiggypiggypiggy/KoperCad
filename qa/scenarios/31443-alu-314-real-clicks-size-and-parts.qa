@@ -1,0 +1,48 @@
+@title ALU-314 proof by real input: free space changes the plate needed, the Parts window tabs show the Price gap and the duplicate groups
+@area Learn
+# Backs the two reading steps of alu-314-plate-and-enclosure and alu-314-one-part-per-job that have no anchor:
+# the walks generated for them only read; this one types and clicks for real.
+fresh
+wait 10
+key ctrl+k
+wait 6
+text Open example: roller door
+wait 8
+key Enter
+wait 40
+click_text "Cabinet"
+wait 30
+key ctrl+k
+wait 6
+text size enclosure
+wait 8
+key Enter
+wait 20
+expect "Plate needed"
+shot 01-size-before
+click_text "20.0"
+wait 4
+key ctrl+a
+text 10
+key Enter
+wait 12
+shot 02-size-free-space-10
+check_layout
+key ctrl+k
+wait 6
+text parts library
+wait 8
+key Enter
+wait 30
+click_text "Quality"
+wait 20
+expect "Gaps:"
+click_text "Price" Button
+wait 12
+shot 03-parts-price-gap
+check_layout
+click_text "Duplicates"
+wait 20
+expect "Same type number, different order numbers"
+shot 04-parts-duplicates
+check_layout

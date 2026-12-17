@@ -2,3 +2,4 @@
 code = "TIN-218"
 title = "Fault finding basics"
 title_nl = "Storingzoeken: de basis"
+path = "fault-finding"

@@ -1,0 +1,93 @@
+@title Lesson walk by real input: Spare policy: when does the cabinet need another card? (tin205-spare-policy)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin205-spare-policy`. Hand-edited: option clicks name the Button role (the same words are in the I/O list) and the card is added with the command-field words; "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "Spare policy: when does the cabinet need another card?"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "Room to grow"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-list
+expect "Open the I/O list"
+shot 02-open-list-card
+key ctrl+k
+wait 4
+text "I/O list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-list-after
+check_layout
+note step 3 count
+expect "Which spares can take a digital input?"
+shot 03-count-card
+click_text "Four: only the spares of the input card -A2"
+wait 8
+wait 12
+shot 03-count-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 predict-need
+expect "Seven new inputs"
+shot 04-predict-need-card
+click_text "Three: a new 16 input card is due"
+wait 8
+wait 12
+shot 04-predict-need-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 add-card
+expect "Add an input card"
+shot 05-add-card-card
+key ctrl+k
+wait 4
+text "add card DI16"
+wait 6
+key Enter
+wait 20
+wait 12
+shot 05-add-card-after
+check_layout
+note step 6 predict-address
+expect "Where does the new card start?"
+shot 06-predict-address-card
+click_text "%IX10.0, after the analog card" Button
+wait 8
+wait 12
+shot 06-predict-address-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 see-list
+expect "Open the I/O list again"
+shot 07-see-list-card
+key ctrl+k
+wait 4
+text "I/O list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 07-see-list-after
+check_layout
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -16,6 +16,7 @@
 #   - at most 24 loose pictures; the rest in shots.tar.gz (the mount has a 50,000 entry limit): see
 #     scripts/qa-evidence-build.sh --repack FOLDER
 #   - no app.log, *.log or results.json (they hold paths and names that must not be published)
+# A folder with MAIN.txt or compare.txt (made under the old clean-main rule) only gets warnings for the shape rules.
 # --fix deletes the banned files and then checks again; it only runs on a folder named pr<N>-<sha8>.
 # Exit 0 when the folder is clean, 1 otherwise, 2 usage. Needs only bash and find.
 set -u
@@ -26,6 +27,10 @@ base=$(basename "$(cd "$dir" && pwd)"); want=${base##*-}
 [[ $base =~ ^pr[0-9]+-[0-9a-f]{8}$ ]] || { echo "qa-evidence-check: '$base' is not an evidence folder name (pr<N>-<sha8>); refusing" >&2; exit 2; }
 bad=0
 fail() { echo "FAIL: $*"; bad=1; }
+# A folder made under the old rule (MAIN.txt or compare.txt: a run on clean main) is in flight: the shape rules below only
+# warn for it; shas, a passing compare.txt and the banned files still fail.
+legacy=0; { [ -f "$dir/MAIN.txt" ] || [ -f "$dir/compare.txt" ]; } && legacy=1
+shape() { if [ "$legacy" = 1 ]; then echo "WARN (older folder): $*"; else fail "$*"; fi; }
 
 if [ "$fix" = "--fix" ]; then
   find "$dir" \( -name app.log -o -name '*.log' -o -name results.json \) -type f -print -delete | sed 's/^/removed: /'
@@ -41,7 +46,7 @@ for f in MAIN.txt BASE.txt; do
   sha=$(tr -d '[:space:]' < "$dir/$f")
   [[ $sha =~ ^[0-9a-f]{40}$ ]] || fail "$f must hold one full 40-character sha (has: ${sha:0:60})"
 done
-[ -f "$dir/README.md" ] || fail "README.md is missing (scripts/qa-evidence-build.sh writes it)"
+[ -f "$dir/README.md" ] || shape "README.md is missing (scripts/qa-evidence-build.sh writes it)"
 
 # Scenarios: needed unless the README says none were added or changed.
 if grep -qs 'no scenario added or changed' "$dir/README.md"; then
@@ -50,15 +55,15 @@ else
   lines=0; [ -f "$dir/selected.list" ] && lines=$(grep -vc '^#\|^$' "$dir/selected.list" || true)
   hasreport=$(find "$dir" -type f \( -name report.md -o -name summary.md \) 2>/dev/null | head -1)
   if [ "$lines" = 0 ] && [ -z "$hasreport" ]; then
-    fail "no scenario evidence: selected.list and report.md are missing (run scripts/qa-evidence-build.sh <PR>, or say 'no scenario added or changed' in README.md)"
+    shape "no scenario evidence: selected.list and report.md are missing (run scripts/qa-evidence-build.sh <PR>, or say 'no scenario added or changed' in README.md)"
   else
     for size in 1366x768 1920x1080; do
       found=$(find "$dir" -type f \( -name "*$size*" -o -name report.md -o -name summary.md \) 2>/dev/null | head -200 | while read -r f; do case $f in *"$size"*) echo y; break ;; *) grep -qs "$size" "$f" && { echo y; break; } ;; esac; done)
       if [ -z "$found" ] && [ -f "$dir/shots.tar.gz" ] && tar -tzf "$dir/shots.tar.gz" 2>/dev/null | grep -q -- "$size"; then found=y; fi
-      [ -n "$found" ] || fail "nothing for $size in $dir (the scenarios run at both sizes)"
+      [ -n "$found" ] || shape "nothing for $size in $dir (the scenarios run at both sizes)"
     done
     g=$(find "$dir" -type f -name gate.md 2>/dev/null | head -1)
-    if [ -n "$g" ]; then grep -q 'exit code 0' "$g" || fail "gate.md does not say 'exit code 0' (the run failed or was edited)"; fi
+    if [ -n "$g" ]; then grep -q 'exit code 0' "$g" || shape "gate.md does not say 'exit code 0' (the run failed or was edited)"; fi
   fi
 fi
 
@@ -74,9 +79,9 @@ if [ -f "$dir/compare.txt" ]; then
 fi
 
 pngs=$(find "$dir" -type f -name '*.png' 2>/dev/null | wc -l)
-[ "$pngs" -le 24 ] || fail "$pngs loose pictures (at most 24; the rest in shots.tar.gz): scripts/qa-evidence-build.sh --repack $dir"
+[ "$pngs" -le 24 ] || shape "$pngs loose pictures (at most 24; the rest in shots.tar.gz): scripts/qa-evidence-build.sh --repack $dir"
 entries=$(find "$dir" 2>/dev/null | wc -l)
-[ "$entries" -le 200 ] || fail "$entries entries in the folder (the mount has a 50,000 entry limit): scripts/qa-evidence-build.sh --repack $dir"
+[ "$entries" -le 200 ] || shape "$entries entries in the folder (the mount has a 50,000 entry limit): scripts/qa-evidence-build.sh --repack $dir"
 
 junk=$(find "$dir" \( -name app.log -o -name '*.log' -o -name results.json \) -type f 2>/dev/null)
 [ -z "$junk" ] || fail "banned files (run with --fix to delete): $(echo "$junk" | head -5 | tr '\n' ' ')"

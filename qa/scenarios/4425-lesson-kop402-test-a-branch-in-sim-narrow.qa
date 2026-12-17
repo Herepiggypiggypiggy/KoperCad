@@ -1,0 +1,181 @@
+@title KOP-402 lesson 2 by real input: inject three guesses on the Defects card and compare each with the site report (kop402-test-a-branch-in-sim, narrow window)
+@area Learn
+@sizes 1366x768
+# Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
+key ctrl+k
+wait 4
+text "Test a branch in the simulator"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+key shift+l
+wait 20
+check_layout
+note step 2 report
+expect "The site report"
+shot 02-report-card
+try click_text "Next"
+wait 15
+note step 3 hypothesis one
+expect "Hypothesis one: the supply"
+key ctrl+k
+wait 4
+text defects
+wait 6
+key Enter
+wait 20
+click 1061 72
+wait 8
+click 1351 130
+wait 10
+click 1061 72
+wait 8
+click_text "Live potentials"
+wait 8
+click_text "Contact welded closed"
+wait 6
+text supply
+wait 6
+click_text "Supply lost (phase, fuse)"
+wait 8
+click_text "choose..."
+wait 6
+click_text "L1" #1
+wait 6
+click_text "Inject defect"
+wait 20
+shot 03-injected
+click_text "Pages"
+wait 10
+click_text "Control circuit" #1
+wait 15
+click 1061 72
+wait 8
+hold_text "Hold to press" #2
+wait 30
+shot 03-held
+release
+wait 20
+click 1061 72
+wait 8
+check_layout
+note step 4 compare wire 2
+expect "Compare with the report: wire 2"
+click_text "Pages"
+wait 10
+click_text "Main circuit" #1
+wait 15
+shot 04-main
+click_text "No: wire 2 is dead, so the report excludes it"
+wait 12
+shot 04-answered
+try click_text "Next"
+wait 12
+note step 5 hypothesis two
+expect "Hypothesis two: the motor end"
+click_text "Repair" Button
+wait 20
+click_text "Supply lost (phase, fuse)"
+wait 6
+text broken at a pin
+wait 6
+click_text "Conductor broken at a pin"
+wait 8
+click_text "choose..." #1
+wait 6
+text M1
+wait 6
+click_text "=A1+FLD-M1"
+wait 6
+click_text "choose..."
+wait 6
+click_text "U1"
+wait 6
+click_text "Inject defect"
+wait 20
+shot 05-injected
+click_text "Pages"
+wait 10
+click_text "Control circuit" #1
+wait 15
+click 1061 72
+wait 8
+hold_text "Hold to press" #2
+wait 30
+shot 05-held
+release
+wait 20
+click 1061 72
+wait 8
+check_layout
+note step 6 compare wire 3
+expect "Compare with the report: wire 3"
+click_text "Pages"
+wait 10
+click_text "Main circuit" #1
+wait 15
+click_text "No: wire 3 is still live, so the report excludes it"
+wait 12
+shot 06-answered
+try click_text "Next"
+wait 12
+note step 7 hypothesis three
+expect "Hypothesis three: wire 3"
+click_text "Repair" Button
+wait 20
+click_text "Conductor broken at a pin"
+wait 6
+text wire broken
+wait 6
+click_text "Wire broken (by number)"
+wait 8
+click_text "choose..."
+wait 6
+text 3
+wait 6
+shot 07-wire-search
+click_text "3" #2
+wait 6
+click_text "Inject defect"
+wait 20
+shot 07-injected
+click_text "Pages"
+wait 10
+click_text "Control circuit" #1
+wait 15
+click 1061 72
+wait 8
+hold_text "Hold to press" #2
+wait 30
+shot 07-held
+release
+wait 20
+click 1061 72
+wait 8
+check_layout
+note step 8 compare every line
+expect "Compare with every line"
+click_text "Pages"
+wait 10
+click_text "Main circuit" #1
+wait 15
+click_text "All of them"
+wait 12
+shot 08-answered
+try click_text "Next"
+wait 12
+note step 9 clean up
+expect "Leave the plant as you found it"
+click_text "Repair" Button
+wait 20
+shot 09-clean
+check_layout
+note step 10 report-back
+expect "What the test proved"
+shot 10-report-back
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
