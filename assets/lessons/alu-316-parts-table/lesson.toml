@@ -7,6 +7,7 @@ title_nl = "Onderdelen uit een prijslijst: de tabelimport"
 summary = "Write a small price list, import it with the column mapping and the honest source label, check every row before anything is added, and find the parts in the catalog."
 summary_nl = "Schrijf een kleine prijslijst, importeer hem met de kolomtoewijzing en het eerlijke bronlabel, controleer elke rij voordat iets wordt toegevoegd en vind de onderdelen in de catalogus."
 track = "data"
+paths = [{ id = "alu-316", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 16

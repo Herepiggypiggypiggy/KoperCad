@@ -1,0 +1,7 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_safety_tests.rs::the_two_channel_lesson_matches_the_wiring_of_the_safety_machine",
+  "crates/novo-sim/tests/safety_relay.rs::an_open_feedback_loop_prevents_the_start",
+  "crates/novo-sim/tests/safety_relay.rs::a_stop_never_restarts_by_itself",
+]

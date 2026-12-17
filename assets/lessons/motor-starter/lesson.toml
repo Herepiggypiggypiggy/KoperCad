@@ -9,6 +9,7 @@ summary_nl = "Teken het hoofdcircuit en het stuurcircuit van een directe motorst
 explain = "You drew the power circuit on page 1 and the control circuit on page 2. In the control circuit the stop button, the start button and the coil of -K1 sit in series between L1 and N, and the holding contact of -K1 sits in parallel with the start button. That holding contact is why the coil stays on after you let go of start."
 explain_nl = "Je tekende het hoofdcircuit op pagina 1 en het stuurcircuit op pagina 2. In het stuurcircuit staan de stopknop, de startknop en de spoel van -K1 in serie tussen L1 en N, en het houdcontact van -K1 staat parallel aan de startknop. Dat houdcontact is waarom de spoel aan blijft nadat je start loslaat."
 track = "circuits"
+paths = [{ id = "first-hour", order = 40 }]
 order = 10
 level = "intermediate"
 minutes = 12

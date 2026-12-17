@@ -7,6 +7,7 @@ title_nl = "De live-weergave"
 summary = "Switch on the live view, press the start button and read what lights up."
 summary_nl = "Zet de live-weergave aan, druk op de startknop en lees wat oplicht."
 track = "circuits"
+paths = [{ id = "first-hour", order = 60 }]
 order = 30
 level = "intermediate"
 minutes = 7

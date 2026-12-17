@@ -11,6 +11,7 @@ title_nl = "Schrijf de grenzen in de documenten"
 summary = "Find where the safety and EMC windows state their limits, answer a customer honestly and issue a revision that carries the limits of your numbers."
 summary_nl = "Zoek waar de veiligheids- en EMC-vensters hun grenzen noemen, beantwoord een klant eerlijk en geef een revisie uit die de grenzen van je getallen meedraagt."
 track = "koper"
+paths = [{ id = "kop-406", order = 40 }]
 order = 63
 level = "advanced"
 minutes = 14

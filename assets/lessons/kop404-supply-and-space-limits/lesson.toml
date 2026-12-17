@@ -12,6 +12,7 @@ title_nl = "Toets de verdeling aan voeding, ruimte en kosten"
 summary = "State how many motors run together as a diversity factor, see its effect on the supply figure, and read the cable metres the split costs."
 summary_nl = "Leg vast hoeveel motoren samen draaien als gelijktijdigheidsfactor, zie het effect op het voedingsgetal en lees de kabelmeters die de verdeling kost."
 track = "koper"
+paths = [{ id = "kop-404", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 12
