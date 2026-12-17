@@ -42,7 +42,7 @@ shot 04-motor-selected
 check_layout
 scroll 1650 850 -500
 wait 30
-click 1712 690
+click 1712 619
 wait 4
 key ctrl+a
 text star-delta
