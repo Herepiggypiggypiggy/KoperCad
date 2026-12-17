@@ -384,7 +384,21 @@ impl NovoApp {
     /// Draws the wire panel for the selected wires; false when no wire is
     /// selected.
     pub(in crate::app) fn wire_panel(&mut self, ctx: &egui::Context, canvas: egui::Rect) -> bool {
-        let wires = self.selected_wires();
+        let mut wires = self.selected_wires();
+        // A click on a wire's line picks one run of it (never the whole wire), and the panel
+        // still shows that wire: otherwise the wire Inspector would open only from the number
+        // or a double click (lesson walk AC-18, pump station wire 16).
+        // Not while the net class overlay is on: its own panel works on the picked run.
+        if wires.is_empty()
+            && !self.wb.emc_sch.on
+            && self.selection().is_empty()
+            && let Some(w) = self
+                .canvas
+                .schematic_ref()
+                .and_then(|view| view.picked_wire_part())
+        {
+            wires.push(w);
+        }
         let Some(&first) = wires.first() else {
             self.wire_fields_clear();
             return false;
