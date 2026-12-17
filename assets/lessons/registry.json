@@ -1091,6 +1091,7 @@
     "commissioning_failed",
     "outline_rename_started",
     "outline_renamed",
+    "place_opened",
     "problem_waived",
     "proposal_accept",
     "proposal_next",

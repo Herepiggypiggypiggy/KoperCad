@@ -191,7 +191,10 @@ impl NovoApp {
             "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
-                None => self.wb.field.open(Mode::Place, pointer),
+                None => {
+                    self.wb.field.open(Mode::Place, pointer);
+                    self.learn_signal("place_opened");
+                }
             },
             "view.command_field_here" => self.wb.field.open(Mode::All, pointer),
             "tool.connect" => {

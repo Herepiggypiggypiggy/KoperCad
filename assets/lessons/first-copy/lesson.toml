@@ -1,0 +1,156 @@
+format = 1
+id = "first-copy"
+version = 1
+status = "ready"
+title = "Copy a coil: the second starter"
+title_nl = "Kopieer een spoel: de tweede starter"
+summary = "Place a coil and its contact, copy the coil with one key and see the copy get its own tag, then give the copy its own contact."
+summary_nl = "Plaats een spoel en zijn contact, kopieer de spoel met één toets en zie dat de kopie een eigen tag krijgt, en geef de kopie een eigen contact."
+track = "start"
+paths = [{ id = "lea-103", order = 30 }]
+order = 20
+level = "beginner"
+minutes = 8
+topics = ["copy", "duplicate", "tags", "lead"]
+needs = ["first-overload"]
+next = ["first-strip"]
+project = "@blank"
+page = "1"
+
+[[step]]
+id = "place-coil"
+title = "Place a coil"
+title_nl = "Plaats een spoel"
+text = """
+A plant often has the same starter twice. You draw one and copy it. Start with the coil of the first contactor: it becomes -K1.
+"""
+text_nl = """
+Een installatie heeft vaak twee dezelfde starters. Je tekent er één en kopieert hem. Begin met de spoel van de eerste contactor: hij wordt -K1.
+"""
+how = [
+  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 136 } }
+note = [ { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" } ]
+expect = { device = { tag = "-K1", symbol = "iec/coils/relay" } }
+solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 80, y = 136 } } ]
+
+[[step]]
+id = "place-contact"
+title = "Place its contact"
+title_nl = "Plaats zijn contact"
+text = """
+A contact of the same contactor is asked for by the name of its coil.
+"""
+text_nl = """
+Een contact van dezelfde contactor vraag je met de naam van zijn spoel.
+"""
+how = [
+  "Tap {key:tool.place}, type **no K1** and press Enter.",
+  "Click on the ring to the right of the coil, then press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
+  "Klik op de ring rechts van de spoel en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 112, y = 136 } }
+note = [ { at = { page = "1", x = 112, y = 136 }, text = "Contact of -K1", text_nl = "Contact van -K1" } ]
+expect = { count = { kind = "symbol", page = "1", at_least = 2 } }
+solve = [ { place = { symbol = "iec/contacts/no", parent = "-K1", page = "1", x = 112, y = 136 } } ]
+
+[[step]]
+id = "place-button"
+title = "Place the start button"
+title_nl = "Plaats de startknop"
+text = """
+Every starter has a start button above it. It becomes -S1.
+"""
+text_nl = """
+Elke starter heeft een startknop erboven. Hij wordt -S1.
+"""
+how = [
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 72 } }
+note = [ { at = { page = "1", x = 80, y = 72 }, text = "Start", text_nl = "Start" } ]
+expect = { device = { symbol = "iec/operators/pushbutton_no" } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 80, y = 72 } } ]
+
+[[step]]
+id = "select-coil"
+title = "Select the coil"
+title_nl = "Selecteer de spoel"
+text = """
+Copying works on what is selected, and the button is selected now. Select the coil instead.
+"""
+text_nl = """
+Kopiëren werkt op wat geselecteerd is en nu is de knop geselecteerd. Selecteer in plaats daarvan de spoel.
+"""
+how = [
+  "Click the tag **-K1** just left of the coil.",
+]
+how_nl = [
+  "Klik op de tag **-K1** net links van de spoel.",
+]
+point = { at = { page = "1", x = 80, y = 144 } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1:A1" } ]
+
+[[step]]
+id = "copy"
+title = "Copy it with one key"
+title_nl = "Kopieer met één toets"
+text = """
+The copy is a new device, so it gets the next free tag by itself. You never rename it.
+"""
+text_nl = """
+De kopie is een nieuw apparaat en krijgt dus zelf de eerstvolgende vrije tag. Je hernoemt hem nooit.
+"""
+how = [
+  "Press {key:edit.duplicate}. A copy of the coil appears with the tag **-K2**.",
+]
+how_nl = [
+  "Druk op {key:edit.duplicate}. Er verschijnt een kopie van de spoel met de tag **-K2**.",
+]
+expect = { device = { tag = "-K2", symbol = "iec/coils/relay" } }
+solve = [ { command = "edit.duplicate" } ]
+
+[[step]]
+id = "second-contact"
+title = "Give the copy its own contact"
+title_nl = "Geef de kopie een eigen contact"
+text = """
+The contact you placed belongs to -K1, and a coil copy does not take it along. Ask for a contact of -K2.
+"""
+text_nl = """
+Het contact dat je plaatste hoort bij -K1 en een kopie van de spoel neemt het niet mee. Vraag een contact van -K2.
+"""
+how = [
+  "Tap {key:tool.place}, type **no K2** and press Enter.",
+  "Click on the empty page to the right of the copy, then press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **no K2** en druk op Enter.",
+  "Klik op de lege pagina rechts van de kopie en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 160, y = 136 } }
+expect = { count = { kind = "symbol", page = "1", at_least = 5 } }
+solve = [ { place = { symbol = "iec/contacts/no", parent = "-K2", page = "1", x = 160, y = 136 } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can copy a part with one key and it gets its own tag. A contact belongs to the coil whose name you ask for.
+"""
+text_nl = """
+Je kunt een onderdeel met één toets kopiëren en het krijgt een eigen tag. Een contact hoort bij de spoel waarvan je de naam vraagt.
+"""
+pause = true
