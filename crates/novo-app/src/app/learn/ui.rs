@@ -139,6 +139,26 @@ impl NovoApp {
                     .is_some_and(|c| click_target_greyed(ctx, c))
         });
         let confirm = self.learn.confirm_restart;
+        // A press that began before the step changed belongs to the old step's button: Next,
+        // "Do it for me" and Skip share one spot, so its release must not press the new one.
+        let frame = ctx.cumulative_frame_nr();
+        let now_step = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| Some((r.lesson().id.clone(), r.step()?.id.clone())));
+        if self.learn.card_step != now_step {
+            self.learn.card_step = now_step;
+            self.learn.card_step_frame = frame;
+        }
+        if ctx.input(|i| i.pointer.primary_pressed()) {
+            self.learn.card_press = Some(frame);
+        }
+        let stale_press = ctx.input(|i| i.pointer.primary_down() || i.pointer.any_released())
+            && self
+                .learn
+                .card_press
+                .is_some_and(|p| p <= self.learn.card_step_frame);
         let mut action = None;
         // In the Cabinet the inspector, which a lesson step opens and reads
         // from, takes the whole right edge: the card parks bottom left, beside
@@ -167,6 +187,9 @@ impl NovoApp {
             action = self.draw_card(ui, &card, confirm);
         })
         .map_or(egui::Rect::NOTHING, |r| r.response.rect);
+        if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
+            action = None;
+        }
         self.learn.card_pos = Some(card_rect.center());
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
