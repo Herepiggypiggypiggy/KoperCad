@@ -1,0 +1,103 @@
+@title Lesson walk by real input: Read the checks and answer a note (first-checks)
+@area Learn
+@sizes 1920x1080
+# Written from `kopercad-cli lesson qa first-checks`, then edited by hand: the waive and restore steps are done by real clicks and typing (no "Do it for me").
+key ctrl+k
+wait 4
+text "Read the checks and answer a note"
+wait 6
+key Enter
+wait 40
+note step 1 see-pill
+expect "A count that updates while you draw"
+shot 01-see-pill-card
+wait 12
+shot 01-see-pill-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-list
+expect "Open the list"
+shot 02-open-list-card
+click_anchor issue.pill
+wait 6
+wait 12
+shot 02-open-list-after
+check_layout
+note step 3 read-list
+expect "Three kinds of problem"
+shot 03-read-list-card
+wait 12
+shot 03-read-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 jump
+expect "Jump to a problem"
+shot 04-jump-card
+key f8
+wait 6
+wait 12
+shot 04-jump-after
+check_layout
+note step 5 warning
+expect "What the warning is about"
+shot 05-warning-card
+wait 12
+shot 05-warning-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 waive
+expect "Answer a note on purpose"
+shot 06-waive-card
+shot 06-list-open
+click 120 240 right
+wait 8
+shot 06-waive-menu
+click_text "Waive with a reason…"
+wait 8
+shot 06-waive-dialog
+click 120 208
+wait 3
+text "Sizes follow later"
+wait 4
+shot 06-waive-typed
+click_text "Waive"
+wait 10
+wait 25
+shot 06-waive-after
+check_layout
+note step 7 kept
+expect "The note is kept, with your reason"
+shot 07-kept-card
+wait 12
+shot 07-kept-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 restore
+expect "Bring it back"
+shot 08-restore-card
+shot 08-restore-before
+click_text "Waived (1)"
+wait 8
+shot 08-waived-open
+try scroll 120 700 6 line
+wait 4
+shot 08-waived-scrolled
+click_anchor issues.restore
+wait 8
+wait 25
+shot 08-restore-after
+check_layout
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

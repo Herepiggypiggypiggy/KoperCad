@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_lea105_tests.rs::the_handover_folder_holds_what_first_handover_names",
+]
