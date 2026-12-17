@@ -13,6 +13,12 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod plc;
+mod rows;
+mod star_delta;
+
+pub use rows::{FeederRow, FromRows, SupplyInput, lineup_from_rows};
+
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Starter {
@@ -20,6 +26,9 @@ pub enum Starter {
     Dol,
     /// Frequency drive behind the line contactor, screened motor cable.
     Drive,
+    /// Star-delta starter: mains, star and delta contactors with a changeover timer, six motor
+    /// terminals. It takes a power page and a control page of its own.
+    StarDelta,
 }
 
 /// A catalogue entry: maker and order number.
@@ -95,9 +104,33 @@ pub struct Lineup {
     /// The 24 V supply catalogue entry; `None` takes the starter catalogue's Phoenix Contact one.
     pub psu: Option<Catalog>,
     pub cabinet: CabinetIntent,
+    /// The feeders of a one-enclosure lineup (empty when `sections` is used).
     pub groups: Vec<FeederGroup>,
-    /// Feeders per power page.
+    /// A lineup of several enclosures: `+CAB1` holds the incomer, every section here is one more
+    /// enclosure. When this is not empty it replaces `groups`.
+    pub sections: Vec<SectionDef>,
+    /// Busbar rating of each feeder section in A (sections only).
+    pub busbar_a: f64,
+    /// Feeders per power page (one-enclosure lineups).
     pub power_per_page: usize,
+}
+
+/// One enclosure of a lineup.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SectionDef {
+    /// The location tag (`+CAB2`).
+    pub location: String,
+    pub title: String,
+    pub content: SectionContent,
+}
+
+/// What a section holds.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SectionContent {
+    Feeders(Vec<FeederGroup>),
+    /// CPU, input and output cards with the field devices of a small process plant. Its running
+    /// feedback inputs read the first 16 drive feeders of the sections before it.
+    Plc,
 }
 
 /// A problem with the input, named for the person who typed it.
@@ -199,6 +232,19 @@ pub fn drive_75() -> FeederKind {
     }
 }
 
+/// An 11 kW star-delta feeder (25 A planning breaker and contactors, 6-terminal motor).
+pub fn star_delta_11() -> FeederKind {
+    FeederKind {
+        starter: Starter::StarDelta,
+        mpcb: "mpcb25",
+        contactor: "k25",
+        motor: "m_11",
+        cable: "cable_7g6",
+        drive: None,
+        motor_mm2: 6.0,
+    }
+}
+
 fn group(count: usize, name: &str, kind: FeederKind, cable_length_m: f64) -> FeederGroup {
     FeederGroup {
         count,
@@ -239,6 +285,66 @@ lengths are planning values to replace with your own. Illustration only, not a v
             group(6, "Process pump", drive_22(), 35.0),
             group(4, "Blower", drive_75(), 45.0),
         ],
+        sections: Vec::new(),
+        busbar_a: 250.0,
+        power_per_page: 3,
+    }
+}
+
+fn feeders_section(location: &str, title: &str, groups: Vec<FeederGroup>) -> SectionDef {
+    SectionDef {
+        location: location.to_owned(),
+        title: title.to_owned(),
+        content: SectionContent::Feeders(groups),
+    }
+}
+
+/// The process site: ten enclosures, 51 motors (24 on drives), PLC section, 400 A incomer, 50 kA.
+pub fn process_site() -> Lineup {
+    Lineup {
+        id: "process-site".into(),
+        name: "Process site (example)".into(),
+        description: r#"A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB10), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."#
+            .into(),
+        plant: "=PRS".into(),
+        short_circuit_ka: 50.0,
+        incomer: Incomer {
+            article: "SD-3P-400A",
+            rated_a: 400,
+            supply_mm2: 120.0,
+            cable: "CABLE-5G120",
+        },
+        psu: Some(("Generic", "GEN-PSU-24V20A")),
+        cabinet: CabinetIntent {
+            duct_allowance: 0.3,
+            front_clearance_mm: 1800.0,
+            ..CabinetIntent::default()
+        },
+        groups: Vec::new(),
+        sections: vec![
+            feeders_section("+CAB2", "Raw water pumps", vec![group(8, "Raw water pump", drive_22(), 48.0)]),
+            feeders_section("+CAB3", "Process pumps", vec![group(8, "Process pump", drive_22(), 36.0)]),
+            feeders_section("+CAB4", "Blowers hall A", vec![group(4, "Blower", drive_75(), 28.0)]),
+            feeders_section("+CAB5", "Blowers hall B", vec![group(4, "Blower", drive_75(), 28.0)]),
+            feeders_section("+CAB6", "Mixers and scrapers", vec![group(8, "Mixer", dol_4(), 40.0)]),
+            feeders_section("+CAB7", "Conveyors", vec![group(8, "Conveyor", dol_22(), 52.0)]),
+            feeders_section(
+                "+CAB8",
+                "Fans and utilities",
+                vec![group(4, "Extraction fan", dol_4(), 32.0), group(4, "Utility drive", dol_22(), 24.0)],
+            ),
+            feeders_section(
+                "+CAB9",
+                "Large motors, star-delta",
+                vec![group(3, "Compressor", star_delta_11(), 26.0)],
+            ),
+            SectionDef {
+                location: "+CAB10".into(),
+                title: "PLC and I/O".into(),
+                content: SectionContent::Plc,
+            },
+        ],
+        busbar_a: 250.0,
         power_per_page: 3,
     }
 }
@@ -266,6 +372,8 @@ struct Elem {
     strip: Option<String>,
     name: Option<String>,
     tag: Option<String>,
+    card: Option<String>,
+    channel: Option<String>,
     at: (f64, f64),
     down: bool,
     pe: bool,
@@ -308,6 +416,16 @@ struct CableRow {
     shields: Vec<&'static str>,
 }
 
+struct Card {
+    tag: String,
+    description: String,
+    channels: &'static str,
+    order: &'static str,
+    part_description: &'static str,
+    loss_w: f64,
+    slot: usize,
+}
+
 struct Block {
     page: String,
     strip: String,
@@ -317,9 +435,13 @@ struct Block {
 /// The drawing state: what the Python `Spec` helper holds.
 struct Draft {
     plant: String,
-    cab: String,
+    /// The enclosure whose tags, pages and strips are being drawn.
+    cur: String,
     n: usize,
-    pages: Vec<(String, String)>,
+    potentials: Vec<(String, String)>,
+    /// Page name, title, the enclosure it is filed under.
+    pages: Vec<(String, String, String)>,
+    cards: Vec<Card>,
     strips: Vec<(String, u32)>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
@@ -337,17 +459,24 @@ impl Draft {
     }
 
     fn tag(&self, s: &str) -> String {
-        format!("{}-{s}", self.cab)
+        format!("{}-{s}", self.cur)
     }
 
     fn page(&mut self, title: &str) -> String {
         let name = (self.pages.len() + 1).to_string();
-        self.pages.push((name.clone(), title.to_owned()));
+        self.pages
+            .push((name.clone(), title.to_owned(), self.cur.clone()));
         name
     }
 
+    fn potential(&mut self, name: &str, kind: &str) {
+        if self.potentials.iter().all(|(n, _)| n != name) {
+            self.potentials.push((name.to_owned(), kind.to_owned()));
+        }
+    }
+
     fn strip(&mut self, number: u32) -> String {
-        let tag = format!("{}-X{number}", self.cab);
+        let tag = format!("{}-X{number}", self.cur);
         if self.strips.iter().all(|(t, _)| *t != tag) {
             self.strips.push((tag.clone(), 0));
         }
@@ -364,6 +493,8 @@ impl Draft {
             strip: None,
             name: None,
             tag: None,
+            card: None,
+            channel: None,
             at,
             down: false,
             pe: false,
@@ -380,9 +511,14 @@ impl Draft {
     }
 
     fn feed(&mut self, page: &str, pot: &str, at: (f64, f64), pe: bool) -> String {
+        self.feed_dir(page, pot, at, pe, false)
+    }
+
+    fn feed_dir(&mut self, page: &str, pot: &str, at: (f64, f64), pe: bool, down: bool) -> String {
         let mut e = self.base("feed", 'f', page, at);
         e.potential = Some(pot.to_owned());
         e.pe = pe;
+        e.down = down;
         let id = e.id.clone();
         self.elements.push(e);
         id
@@ -398,6 +534,24 @@ impl Draft {
         if pe {
             e.symbol = Some("terminal_pe".to_owned());
         }
+        let id = e.id.clone();
+        self.elements.push(e);
+        id
+    }
+
+    /// A PLC channel symbol (`DI 3`) of a card declared with `plc_card`.
+    fn channel(
+        &mut self,
+        page: &str,
+        card: &str,
+        channel: &str,
+        symbol: &str,
+        at: (f64, f64),
+    ) -> String {
+        let mut e = self.base("channel", 's', page, at);
+        e.card = Some(card.to_owned());
+        e.channel = Some(channel.to_owned());
+        e.symbol = Some(symbol.to_owned());
         let id = e.id.clone();
         self.elements.push(e);
         id
@@ -868,6 +1022,69 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
     Ok(())
 }
 
+fn zone_tag(bay: usize) -> String {
+    if bay < 10 {
+        format!("S0{bay}")
+    } else {
+        format!("S{bay}")
+    }
+}
+
+/// One direct-on-line or drive feeder on a power page: drawing, motor cable and devices.
+fn power_feeder(
+    s: &mut Draft,
+    page: &str,
+    x0: f64,
+    n: usize,
+    strip: &str,
+    f: &Feeder,
+) -> Result<(), LineupError> {
+    let mm2_in = if f.kind.motor_mm2 < 4.0 { 2.5 } else { 6.0 };
+    let (cable, cores, shields) = power_column(
+        s,
+        page,
+        x0,
+        n,
+        strip,
+        f.kind.starter,
+        mm2_in,
+        f.kind.motor_mm2,
+    );
+    let part = match f.kind.cable {
+        "cable_4g15" => Part::Catalog(cat("cable_4g15")?),
+        "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
+        _ => Part::Article("CABLE-4G6-SCREENED".into()),
+    };
+    s.cables.push(CableRow {
+        tag: cable.clone(),
+        cores,
+        mm2: f.kind.motor_mm2,
+        length_m: f.length_m,
+        description: format!("{} motor cable", f.name),
+        shields,
+    });
+    s.cable_parts.push((cable, part));
+    feeder_devices(s, n, &f.kind, &f.name)
+}
+
+/// The control column of feeder `n`, the `j`-th on its control page.
+fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str) {
+    let pins = if j == 0 {
+        ("11".to_owned(), "12".to_owned())
+    } else {
+        (format!("{}1", j + 1), format!("{}2", j + 1))
+    };
+    control_column(
+        s,
+        page,
+        40.0 + 110.0 * j as f64,
+        n,
+        j == 0,
+        zone,
+        (&pins.0, &pins.1),
+    );
+}
+
 struct Feeder {
     name: String,
     kind: FeederKind,
@@ -875,34 +1092,65 @@ struct Feeder {
 }
 
 impl Lineup {
+    fn sectioned(&self) -> bool {
+        !self.sections.is_empty()
+    }
+
+    fn all_groups(&self) -> Vec<&FeederGroup> {
+        let mut out: Vec<&FeederGroup> = self.groups.iter().collect();
+        for sec in &self.sections {
+            if let SectionContent::Feeders(g) = &sec.content {
+                out.extend(g.iter());
+            }
+        }
+        out
+    }
+
     /// Checks the input and says what is wrong in plain words.
     pub fn check(&self) -> Result<(), LineupError> {
-        if self.groups.iter().all(|g| g.count == 0) {
+        let groups = self.all_groups();
+        if groups.iter().all(|g| g.count == 0) {
             return Err(LineupError("a lineup needs at least one feeder".into()));
+        }
+        if self.sectioned() && !self.groups.is_empty() {
+            return Err(LineupError(
+                "a lineup with sections keeps its feeders in the sections".into(),
+            ));
         }
         if self.power_per_page == 0 {
             return Err(LineupError("a power page holds at least one feeder".into()));
         }
-        if !matches!(
-            self.incomer.article,
-            "SD-3P-40A" | "SD-3P-63A" | "SD-3P-125A"
-        ) {
+        let (switches, cables): (&[&str], &[&str]) = if self.sectioned() {
+            (&["SD-3P-400A"], &["CABLE-5G120"])
+        } else {
+            (
+                &["SD-3P-40A", "SD-3P-63A", "SD-3P-125A"],
+                &["CABLE-5G35", "CABLE-5G10", "CABLE-5G16"],
+            )
+        };
+        if !switches.contains(&self.incomer.article) {
             return Err(LineupError(format!(
                 "no planning article for incomer {}",
                 self.incomer.article
             )));
         }
-        if !matches!(
-            self.incomer.cable,
-            "CABLE-5G35" | "CABLE-5G10" | "CABLE-5G16"
-        ) {
+        if !cables.contains(&self.incomer.cable) {
             return Err(LineupError(format!(
                 "no planning article for supply cable {}",
                 self.incomer.cable
             )));
         }
-        for g in &self.groups {
+        if self.sectioned() && self.psu.is_none() {
+            return Err(LineupError(
+                "a lineup with sections names its 24 V supply".into(),
+            ));
+        }
+        for g in groups {
+            let planning = g.kind.starter == Starter::StarDelta; // fixed planning articles
             for key in [g.kind.mpcb, g.kind.contactor, g.kind.motor] {
+                if planning {
+                    break;
+                }
                 if !matches!(key, "mpcb25" | "k25") && parts(key).is_none() {
                     return Err(LineupError(format!(
                         "unknown catalogue part {key} in {}",
@@ -921,7 +1169,16 @@ impl Lineup {
                     g.name
                 )));
             }
-            if !matches!(g.kind.cable, "cable_4g15" | "cable_4g15s" | "cable_5g4s") {
+            if g.kind.starter == Starter::StarDelta && !self.sectioned() {
+                return Err(LineupError(format!(
+                    "{} is star-delta: star-delta feeders go in a lineup with sections",
+                    g.name
+                )));
+            }
+            if !matches!(
+                g.kind.cable,
+                "cable_4g15" | "cable_4g15s" | "cable_5g4s" | "cable_7g6"
+            ) {
                 return Err(LineupError(format!(
                     "unknown motor cable {} in {}",
                     g.kind.cable, g.name
@@ -934,12 +1191,27 @@ impl Lineup {
     /// Writes the five spec files.
     pub fn generate(&self) -> Result<SpecTexts, LineupError> {
         self.check()?;
-        let cab = format!("{}+CAB", self.plant);
+        let sectioned = self.sectioned();
+        let cabinet_loc = if sectioned { "+CAB1" } else { "+CAB" };
+        let cab = format!("{}{cabinet_loc}", self.plant);
         let mut s = Draft {
             plant: self.plant.clone(),
-            cab,
+            cur: cab,
             n: 0,
+            potentials: [
+                ("L1", "line"),
+                ("L2", "line"),
+                ("L3", "line"),
+                ("N", "neutral"),
+                ("PE", "protective_earth"),
+                ("+24V", "dc_positive"),
+                ("0V", "dc_negative"),
+            ]
+            .iter()
+            .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
+            .collect(),
             pages: Vec::new(),
+            cards: Vec::new(),
             strips: Vec::new(),
             elements: Vec::new(),
             wires: Vec::new(),
@@ -949,65 +1221,94 @@ impl Lineup {
             cable_parts: Vec::new(),
             blocks: Vec::new(),
         };
-        let switch = |id: &str, desc: &str, size: (f64, f64, f64), loss: f64, amps: f64| {
-            (id.to_owned(), desc.to_owned(), size, loss, amps)
-        };
-        for (id, desc, size, loss, amps) in [
-            switch(
-                "SD-3P-40A",
-                "Switch-disconnector 3 pole, 40 A, lockable handle",
-                (54.0, 90.0, 70.0),
-                6.0,
-                40.0,
-            ),
-            switch(
-                "SD-3P-63A",
-                "Switch-disconnector 3 pole, 63 A, lockable handle",
-                (54.0, 90.0, 70.0),
-                9.0,
-                63.0,
-            ),
-        ] {
+        if sectioned {
             s.article(
-                &id,
-                &desc,
-                size,
-                loss,
+                "SD-3P-400A",
+                "Switch-disconnector 3 pole, 400 A, lockable handle",
+                (180.0, 260.0, 140.0),
+                60.0,
                 &[
                     ("max_ambient_c", 60.0),
                     ("poles", 3.0),
-                    ("rated_current_a", amps),
+                    ("rated_current_a", 400.0),
                 ],
             );
-        }
-        s.article(
-            "MCB-2P-C6",
-            "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
-            (36.0, 90.0, 70.0),
-            3.0,
-            &[
-                ("max_ambient_c", 60.0),
-                ("poles", 2.0),
-                ("rated_current_a", 6.0),
-            ],
-        );
-        s.article(
-            "SD-3P-125A",
-            "Switch-disconnector 3 pole, 125 A, lockable handle",
-            (90.0, 150.0, 100.0),
-            25.0,
-            &[
-                ("max_ambient_c", 60.0),
-                ("poles", 3.0),
-                ("rated_current_a", 125.0),
-            ],
-        );
-        for (id, desc) in [
-            ("CABLE-5G35", "Power cable 5G35 mm\u{b2}"),
-            ("CABLE-5G10", "Power cable 5G10 mm\u{b2}"),
-            ("CABLE-5G16", "Power cable 5G16 mm\u{b2}"),
-        ] {
-            s.article(id, desc, (0.0, 0.0, 0.0), 0.0, &[]);
+            s.article(
+                "MCB-2P-C6",
+                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                (36.0, 90.0, 70.0),
+                3.0,
+                &[
+                    ("max_ambient_c", 60.0),
+                    ("poles", 2.0),
+                    ("rated_current_a", 6.0),
+                ],
+            );
+            s.article(
+                "CABLE-5G120",
+                "Power cable 5G120 mm\u{b2}",
+                (0.0, 0.0, 0.0),
+                0.0,
+                &[],
+            );
+        } else {
+            for (id, desc, size, loss, amps) in [
+                (
+                    "SD-3P-40A",
+                    "Switch-disconnector 3 pole, 40 A, lockable handle",
+                    (54.0, 90.0, 70.0),
+                    6.0,
+                    40.0,
+                ),
+                (
+                    "SD-3P-63A",
+                    "Switch-disconnector 3 pole, 63 A, lockable handle",
+                    (54.0, 90.0, 70.0),
+                    9.0,
+                    63.0,
+                ),
+            ] {
+                s.article(
+                    id,
+                    desc,
+                    size,
+                    loss,
+                    &[
+                        ("max_ambient_c", 60.0),
+                        ("poles", 3.0),
+                        ("rated_current_a", amps),
+                    ],
+                );
+            }
+            s.article(
+                "MCB-2P-C6",
+                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                (36.0, 90.0, 70.0),
+                3.0,
+                &[
+                    ("max_ambient_c", 60.0),
+                    ("poles", 2.0),
+                    ("rated_current_a", 6.0),
+                ],
+            );
+            s.article(
+                "SD-3P-125A",
+                "Switch-disconnector 3 pole, 125 A, lockable handle",
+                (90.0, 150.0, 100.0),
+                25.0,
+                &[
+                    ("max_ambient_c", 60.0),
+                    ("poles", 3.0),
+                    ("rated_current_a", 125.0),
+                ],
+            );
+            for (id, desc) in [
+                ("CABLE-5G35", "Power cable 5G35 mm\u{b2}"),
+                ("CABLE-5G10", "Power cable 5G10 mm\u{b2}"),
+                ("CABLE-5G16", "Power cable 5G16 mm\u{b2}"),
+            ] {
+                s.article(id, desc, (0.0, 0.0, 0.0), 0.0, &[]);
+            }
         }
         planning_articles(&mut s);
 
@@ -1015,7 +1316,6 @@ impl Lineup {
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0s) {
             row.1 = 5;
         }
-        let x1 = s.strip(1);
         let page = s.page("Incoming supply and 24 V");
         s.blocks.push(Block {
             page,
@@ -1043,6 +1343,24 @@ impl Lineup {
             Part::Article(self.incomer.cable.into()),
         ));
 
+        if sectioned {
+            self.draw_sections(&mut s)?;
+        } else {
+            self.draw_single(&mut s)?;
+        }
+
+        Ok(SpecTexts {
+            example: self.example_text(&s, cabinet_loc),
+            devices: devices_text(&s),
+            drawing: drawing_text(&s),
+            wiring: wiring_text(&s),
+            cabinet: self.cabinet_text(),
+        })
+    }
+
+    /// Every feeder in one enclosure: pages of three, one emergency stop per bay.
+    fn draw_single(&self, s: &mut Draft) -> Result<(), LineupError> {
+        let x1 = s.strip(1);
         let mut feeders = Vec::new();
         for g in &self.groups {
             for i in 0..g.count {
@@ -1067,33 +1385,7 @@ impl Lineup {
                 first + chunk.len() + 10
             ));
             for (j, f) in chunk.iter().enumerate() {
-                let n = first + j + 11;
-                let mm2_in = if f.kind.motor_mm2 < 4.0 { 2.5 } else { 6.0 };
-                let (cable, cores, shields) = power_column(
-                    &mut s,
-                    &page,
-                    40.0 + 110.0 * j as f64,
-                    n,
-                    &x1,
-                    f.kind.starter,
-                    mm2_in,
-                    f.kind.motor_mm2,
-                );
-                let part = match f.kind.cable {
-                    "cable_4g15" => Part::Catalog(cat("cable_4g15")?),
-                    "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
-                    _ => Part::Article("CABLE-4G6-SCREENED".into()),
-                };
-                s.cables.push(CableRow {
-                    tag: cable.clone(),
-                    cores,
-                    mm2: f.kind.motor_mm2,
-                    length_m: f.length_m,
-                    description: format!("{} motor cable", f.name),
-                    shields,
-                });
-                s.cable_parts.push((cable, part));
-                feeder_devices(&mut s, n, &f.kind, &f.name)?;
+                power_feeder(s, &page, 40.0 + 110.0 * j as f64, first + j + 11, &x1, f)?;
             }
         }
 
@@ -1105,42 +1397,107 @@ impl Lineup {
                 first + chunk.len() + 10
             ));
             let bay = ci + 1;
-            let zone = if bay < 10 {
-                format!("S0{bay}")
-            } else {
-                format!("S{bay}")
-            };
+            let zone = zone_tag(bay);
             s.device(
                 s.tag(&zone),
                 format!("Emergency stop bay {bay}"),
                 Part::Article("ESTOP-22MM-2NC".into()),
             );
-            for (j, _) in chunk.iter().enumerate() {
-                let n = first + j + 11;
-                let pins = if j == 0 {
-                    ("11".to_owned(), "12".to_owned())
-                } else {
-                    (format!("{}1", j + 1), format!("{}2", j + 1))
-                };
-                control_column(
-                    &mut s,
-                    &page,
-                    40.0 + 110.0 * j as f64,
-                    n,
-                    j == 0,
-                    &zone,
-                    (&pins.0, &pins.1),
-                );
+            for j in 0..chunk.len() {
+                control_feeder(s, &page, j, first + j + 11, &zone);
             }
         }
+        Ok(())
+    }
 
-        Ok(SpecTexts {
-            example: self.example_text(&s),
-            devices: devices_text(&s),
-            drawing: drawing_text(&s),
-            wiring: wiring_text(&s),
-            cabinet: self.cabinet_text(),
-        })
+    /// A lineup: the incomer in `+CAB1`, one enclosure per section.
+    fn draw_sections(&self, s: &mut Draft) -> Result<(), LineupError> {
+        let mut n = 11;
+        let mut bay = 0;
+        let mut ktags: Vec<String> = Vec::new(); // line contactors of the drive feeders
+        for sec in &self.sections {
+            s.cur = format!("{}{}", self.plant, sec.location);
+            let groups = match &sec.content {
+                SectionContent::Plc => {
+                    plc::plc_articles(s);
+                    let fb: Vec<String> = ktags.iter().take(16).cloned().collect();
+                    plc::plc_section(s, &fb);
+                    continue;
+                }
+                SectionContent::Feeders(g) => g,
+            };
+            let x1 = s.strip(1);
+            let mut mine = Vec::new();
+            for g in groups {
+                for i in 0..g.count {
+                    mine.push(Feeder {
+                        name: format!("{} {}", g.name, i + 1),
+                        kind: g.kind.clone(),
+                        length_m: g.cable_length_m,
+                    });
+                }
+            }
+            // A star-delta starter takes a power page and a control page of its own.
+            let mut pages: Vec<Vec<usize>> = Vec::new();
+            for (k, f) in mine.iter().enumerate() {
+                let start_new = f.kind.starter == Starter::StarDelta
+                    || pages.last().is_none_or(|last| {
+                        mine[last[0]].kind.starter == Starter::StarDelta || last.len() == 3
+                    });
+                if start_new {
+                    pages.push(Vec::new());
+                }
+                if let Some(last) = pages.last_mut() {
+                    last.push(k);
+                }
+            }
+            for (pi, group) in pages.iter().enumerate() {
+                let page = s.page(&format!("{}: power {}", sec.title, pi + 1));
+                for (j, &k) in group.iter().enumerate() {
+                    let f = &mine[k];
+                    let m = n + k;
+                    if f.kind.starter == Starter::Drive {
+                        ktags.push(s.tag(&format!("K{m}")));
+                    }
+                    if f.kind.starter == Starter::StarDelta {
+                        let (cable, cores, shields) =
+                            star_delta::power(s, &page, 40.0, m, &x1, f.kind.motor_mm2);
+                        s.cables.push(CableRow {
+                            tag: cable.clone(),
+                            cores,
+                            mm2: f.kind.motor_mm2,
+                            length_m: f.length_m,
+                            description: format!("{} motor cable", f.name),
+                            shields,
+                        });
+                        s.cable_parts
+                            .push((cable, Part::Article("CABLE-7G6".into())));
+                        star_delta::devices(s, m, &f.name)?;
+                        continue;
+                    }
+                    power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
+                }
+            }
+            for (pi, group) in pages.iter().enumerate() {
+                let page = s.page(&format!("{}: control {}", sec.title, pi + 1));
+                bay += 1;
+                let zone = zone_tag(bay);
+                s.device(
+                    s.tag(&zone),
+                    format!("Emergency stop bay {bay}"),
+                    Part::Article("ESTOP-22MM-2NC".into()),
+                );
+                for (j, &k) in group.iter().enumerate() {
+                    if mine[k].kind.starter == Starter::StarDelta {
+                        star_delta::control(s, &page, 40.0, n + k, &zone);
+                    } else {
+                        control_feeder(s, &page, j, n + k, &zone);
+                    }
+                }
+            }
+            n += mine.len();
+        }
+        Ok(())
     }
 
     /// Generates and parses in one step.
@@ -1153,38 +1510,41 @@ impl Lineup {
 
     fn cabinet_text(&self) -> String {
         let c = &self.cabinet;
-        format!(
+        let mut text = format!(
             "free_space = {}\nduct_allowance = {}\nambient_max_c = {}\ninside_max_c = {}\nfront_clearance_mm = {}\nauto_entries = true\n",
             num(c.free_space),
             num(c.duct_allowance),
             num(c.ambient_max_c),
             num(c.inside_max_c),
             num(c.front_clearance_mm)
-        )
+        );
+        for sec in &self.sections {
+            text.push_str(&format!(
+                "\n[[section]]\nlocation = {}\ndescription = {}\nauto_entries = true\n",
+                q(&sec.location),
+                q(&sec.title)
+            ));
+            if sec.content != SectionContent::Plc {
+                text.push_str(&format!("busbar_a = {}\n", num(self.busbar_a)));
+            }
+        }
+        text
     }
 
-    fn example_text(&self, s: &Draft) -> String {
+    fn example_text(&self, s: &Draft, cabinet_loc: &str) -> String {
         let mut out: Vec<String> = vec![
             "schema = 1".into(),
             format!("id = {}", q(&self.id)),
             format!("name = {}", q(&self.name)),
             format!("description = {}", q(&self.description)),
             format!("plant = {}", q(&self.plant)),
-            format!("cabinet = {}", q("+CAB")),
+            format!("cabinet = {}", q(cabinet_loc)),
             format!("supply_v = {}", num(400.0)),
             format!("short_circuit_ka = {}", num(self.short_circuit_ka)),
             format!("default_mm2 = {}", num(0.75)),
             String::new(),
         ];
-        for (name, kind) in [
-            ("L1", "line"),
-            ("L2", "line"),
-            ("L3", "line"),
-            ("N", "neutral"),
-            ("PE", "protective_earth"),
-            ("+24V", "dc_positive"),
-            ("0V", "dc_negative"),
-        ] {
+        for (name, kind) in &s.potentials {
             out.extend([
                 "[[potential]]".into(),
                 format!("name = {}", q(name)),
@@ -1192,12 +1552,12 @@ impl Lineup {
                 String::new(),
             ]);
         }
-        for (name, title) in &s.pages {
+        for (name, title, structure) in &s.pages {
             out.extend([
                 "[[page]]".into(),
                 format!("name = {}", q(name)),
                 format!("title = {}", q(title)),
-                format!("structure = {}", q(&s.cab)),
+                format!("structure = {}", q(structure)),
                 String::new(),
             ]);
         }
@@ -1253,6 +1613,20 @@ fn devices_text(s: &Draft) -> String {
             String::new(),
         ]);
     }
+    for c in &s.cards {
+        out.extend([
+            "[[card]]".into(),
+            format!("tag = {}", q(&c.tag)),
+            format!("description = {}", q(&c.description)),
+            format!("channels = {}", q(c.channels)),
+            format!("order = {}", q(c.order)),
+            format!("part_description = {}", q(c.part_description)),
+            format!("loss_w = {}", num(c.loss_w)),
+            "station = \"\"".into(),
+            format!("slot = {}", c.slot),
+            String::new(),
+        ]);
+    }
     for (tag, part) in &s.cable_parts {
         out.extend([
             "[[cable_part]]".into(),
@@ -1281,6 +1655,12 @@ fn drawing_text(s: &Draft) -> String {
         out.push(format!("kind = {}", q(e.kind)));
         out.push(format!("page = {}", q(&e.page)));
         out.push(format!("id = {}", q(&e.id)));
+        if let Some(v) = &e.card {
+            out.push(format!("card = {}", q(v)));
+        }
+        if let Some(v) = &e.channel {
+            out.push(format!("channel = {}", q(v)));
+        }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));
         }
@@ -1297,6 +1677,9 @@ fn drawing_text(s: &Draft) -> String {
             out.push(format!("tag = {}", q(v)));
         }
         out.push(format!("at = [{}, {}]", num(e.at.0), num(e.at.1)));
+        if e.kind == "channel" {
+            out.push("rotation = 0".into());
+        }
         if e.down {
             out.push("down = true".into());
         }

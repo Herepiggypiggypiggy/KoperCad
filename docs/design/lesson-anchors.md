@@ -66,6 +66,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
 - `cable.list`: {ui:cable.list} shows **Cable list**
+- `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
+- `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
 - `cable.shields`: {ui:cable.shields} shows **Shield list**
 - `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
 - `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**

@@ -42,6 +42,12 @@ check_layout
 note step 5 start
 expect "Start the motor"
 shot 05-start-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 hold_badge -S1
 wait_s 1
 release

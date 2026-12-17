@@ -455,6 +455,7 @@ pub enum SolveOp {
     Rename(RenameOp),
     SetProperty(SetPropertyOp),
     SetWire(SetWireOp),
+    SetProjectField(SetProjectFieldOp),
     UiClick(UiClickOp),
     ListRow(ListRowOp),
     TypeText(TypeTextOp),
@@ -815,6 +816,26 @@ impl SetWireArgs {
         .collect()
     }
 }
+
+/// Sets one project property the Electrical inputs window (Check menu) holds, as its drop-down
+/// does: `plant.earthing` (TN-S, TN-C-S, TN-C, TT, IT), `plant.zone` (0, 1, 2, 20, 21, 22) or
+/// `plant.ip_min` (IP54). An empty `value` clears it back to "not stated".
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldOp {
+    pub set_project_field: SetProjectFieldArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldArgs {
+    pub name: String,
+    #[serde(deserialize_with = "text_or_number")]
+    pub value: String,
+}
+
+/// The project properties a `set_project_field` op and a `project_field` check may name.
+pub const PROJECT_FIELDS: [&str; 3] = ["plant.earthing", "plant.zone", "plant.ip_min"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
 pub const WIRE_FIELDS: [&str; 6] = [
@@ -1399,6 +1420,24 @@ mod tests {
         );
         let bad = text.replace("length = 30", "lenght = 30");
         assert!(Lesson::parse(&bad).is_err(), "an unknown key is refused");
+    }
+
+    #[test]
+    fn project_field_check_and_op_parse_and_refuse_an_unknown_field() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             expect = {{ project_field = {{ name = \"plant.earthing\", equals = \"TN-S\" }} }}\n\
+             solve = [ {{ set_project_field = {{ name = \"plant.earthing\", value = \"TN-S\" }} }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert!(matches!(
+            &step.solve[0],
+            SolveOp::SetProjectField(f) if f.set_project_field.value == "TN-S"
+        ));
+        let bad = text.replace("plant.earthing", "plant.colour");
+        let err = Lesson::parse(&bad).unwrap_err().to_string();
+        assert!(err.contains("plant.colour"), "{err}");
     }
 
     #[test]

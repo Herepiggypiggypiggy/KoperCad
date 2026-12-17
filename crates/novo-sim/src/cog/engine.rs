@@ -446,7 +446,11 @@ impl CogBench {
         self.problems.clear();
         let mut names: Vec<(DeviceId, String)> = project
             .devices()
-            .filter_map(|d| model_name(project, d.id).map(|n| (d.id, n)))
+            .filter_map(|d| {
+                model_name(project, d.id)
+                    .or_else(|| super::builtin_name(project, d.id))
+                    .map(|n| (d.id, n))
+            })
             .collect();
         names.sort();
         let mut cache: BTreeMap<String, Result<Cog, String>> = BTreeMap::new();
@@ -471,7 +475,9 @@ impl CogBench {
                 continue;
             }
             if !cache.contains_key(&name) {
-                let found = if !super::valid_file_name(&name) {
+                let found = if super::is_builtin(&name) {
+                    super::builtin(&name).ok_or_else(|| "unknown built-in model".to_owned())
+                } else if !super::valid_file_name(&name) {
                     Err("not a cog file name".to_owned())
                 } else if cache.len() >= MAX_LOOKUPS {
                     Err(format!(
