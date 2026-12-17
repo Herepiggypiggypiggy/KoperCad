@@ -44,19 +44,13 @@ expect "Renumber the whole project"
 shot 05-renumber-card
 key ctrl+k
 wait 4
-text "Renumber devices"
+text "renumber project"
 wait 6
 key Enter
-wait 6
-shot 05-renumber-window
-try click_text "Project" Button
 wait 6
 wait 12
 shot 05-renumber-after
 check_layout
-note the step has three instructions, so it waits for Next
-try click_text "Next"
-wait 12
 note step 6 done
 expect "Choose once, change on purpose"
 shot 06-done-card

@@ -230,6 +230,7 @@ Click one device on the plate. The inspector says which rule put it there.
 text_nl = """
 Klik op een component op de plaat. De inspector zegt welke regel het daar heeft gezet.
 """
+point = { ui = "cabinet.canvas" }
 expect = { signal = "cabinet_device_picked" }
 manual = "The replay has no solve op that picks a device on the plate; the learner clicks one."
 

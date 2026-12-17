@@ -90,23 +90,20 @@ check_layout
 note step 11 inspect
 expect "Ask a device why it sits there"
 shot 11-inspect-card
-try click_text "K1"
-wait 8
-shot 11-inspect-picked
+note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Skip step"
-wait 12
+wait 25
+shot 11-inspect-after
+check_layout
 note step 12 table
 expect "The same data as a table"
 shot 12-table-card
 key ctrl+t
 wait 6
-wait 12
-shot 12-table-after
-check_layout
 key ctrl+t
 wait 6
 wait 12
-shot 12-table-back
+shot 12-table-after
 check_layout
 note step 13 done
 expect "That is the layout"

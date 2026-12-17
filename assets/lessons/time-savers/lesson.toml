@@ -74,10 +74,10 @@ how_nl = [
 
 [[step]]
 id = "keymap-sheet"
-title = "See your keys"
-title_nl = "Bekijk je toetsen"
-text = "Every key KoperCAD knows is on one sheet. Open it to see the keys you have now."
-text_nl = "Elke toets die KoperCAD kent staat op één overzicht. Open het om te zien welke toetsen je nu hebt."
+title = "Open the key sheet"
+title_nl = "Open het toetsenoverzicht"
+text = "Every key KoperCAD knows is on one sheet, and it lists the keys you have now."
+text_nl = "Elke toets die KoperCAD kent staat op één overzicht, met de toetsen die je nu hebt."
 how = [
   "Open the shortcut sheet with {key:view.shortcuts} (or Help > Keyboard shortcuts).",
 ]
