@@ -1,0 +1,24 @@
+@title Live card: every control stays on screen beside the Learn card and the Inspector (1366)
+@area Learn
+@sizes 1366x768
+# Findings LEA-106, KOP-402: with the Learn card open and a device picked (the Inspector opens), the Live card was squeezed to a fixed share, so its Why? answer and the last controls (Hold buttons, Controller, Details) sat below the pane. The Learn card yields height above its minimum to the content of the panes beside it; the dump says `content fits` or `content CUT` for a pane that clips (Live).
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+click_text "Why?"
+wait 10
+click 340 306
+wait 20
+shot 01-device-picked
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+expect_scene "content fits"
+expect_scene_not "content CUT"
+expect "Hold to press" #2
+expect "Controller…"
+expect "Details"
