@@ -68,6 +68,38 @@ kind = "signal"
 name = "ETH2"
 kind = "signal"
 
+[[potential]]
+name = "STOP1.A"
+kind = "signal"
+
+[[potential]]
+name = "STOP1.B"
+kind = "signal"
+
+[[potential]]
+name = "STOP2.A"
+kind = "signal"
+
+[[potential]]
+name = "STOP2.B"
+kind = "signal"
+
+[[potential]]
+name = "STOP3.A"
+kind = "signal"
+
+[[potential]]
+name = "STOP3.B"
+kind = "signal"
+
+[[potential]]
+name = "STOP4.A"
+kind = "signal"
+
+[[potential]]
+name = "STOP4.B"
+kind = "signal"
+
 [[page]]
 name = "1"
 title = "Incoming supply and 24 V"
@@ -391,6 +423,10 @@ blocks = 3
 [[strip]]
 tag = "=PRS+CAB10-X1"
 blocks = 24
+
+[[strip]]
+tag = "=PRS+CAB11-X1"
+blocks = 8
 
 [properties]
 "cog:safety-relay-2ch.cog.toml" = '''# For the built-in "Safety relay, 2-channel" symbol: two input channels, a monitored start on S34.

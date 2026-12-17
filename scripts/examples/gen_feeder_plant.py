@@ -194,7 +194,6 @@ def main_sections(preset, out):
         s.cur = s.plant + loc
         sections.append((loc, title))
         if groups == "safety":
-            F.safety_articles(s)
             for area in (1, 2, 3, 4):
                 F.safety_area(s, area, AREA_TITLE[area])
             # The cog (relay model and its program text) is kept in crates/novo-examples/src/lineup (the Rust generator embeds it); the crane example

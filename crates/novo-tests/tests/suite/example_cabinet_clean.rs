@@ -66,9 +66,8 @@ fn the_motor_control_centre_has_no_unconnected_device() {
 
 /// What is still open in the other examples; the numbers may only go down. The motor starter is
 /// the shared teaching starter, kept imperfect on purpose (19 tests and the lessons depend on its
-/// flaws, the owner decides). The process site has 13: 7 are lamp wires from a door of one section to a coil
-/// in the next (a wire from a door across a wall of a line-up has no route yet), 2 more are the door lamps
-/// of the PLC section and of the safety relay section to the lamp of the section before, and the rest are supply
+/// flaws, the owner decides). The process site has 7 of its 12: lamp wires from a door of one section to a coil
+/// in the next (a wire from a door across a wall of a line-up has no route yet). The rest are supply
 /// wires from a device pin that no terminal strip carries: the cabinet has a gland, but a wire without a
 /// cable only goes to it from a terminal.
 const OPEN: &[(&str, usize)] = &[
@@ -83,7 +82,7 @@ const OPEN: &[(&str, usize)] = &[
     ("production-hall-mcc", 0),
     ("plc-cabinet", 4),
     ("site-plant", 0),
-    ("process-site", 13),
+    ("process-site", 12),
     ("emc", 1),
 ];
 

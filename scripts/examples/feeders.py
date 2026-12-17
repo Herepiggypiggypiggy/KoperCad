@@ -100,7 +100,7 @@ def control_column(s, page, x0, n, first_on_page, zone_tag, desc, pot="+24V"):
     f0 = s.feed(page, "0V", (x0, 176.0))
     j1 = s.junction(page, (x0, 88.0))
     j2 = s.junction(page, (x0, 120.0))
-    l24 = s.supply(page, pot, (x0 + 48, 24.0))
+    l24 = s.feed(page, "+24V", (x0 + 48, 24.0))
     lk = s.sym(page, "iec/contacts/no", (x0 + 48, 40.0), s.tag(f"K{n}"))
     lamp = s.sym(page, "iec/signalling/lamp_green", (x0 + 48, 64.0), s.tag(f"H{n}"))
     l0 = s.feed(page, "0V", (x0 + 48, 88.0))
@@ -382,7 +382,7 @@ def safety_area(s, area, title):
     page = s.page(f"Safety relay: {title}")
     t = s.tag
     k, kc1, kc2 = f"K{a}", f"K{90 + 2 * a - 1}", f"K{90 + 2 * a}"
-    e1, e2, rs, hl = f"S{40 + 2 * a - 1}", f"S{40 + 2 * a}", f"S{50 + a}", f"H{a}"
+    e1, e2, rs = f"S{40 + 2 * a - 1}", f"S{40 + 2 * a}", f"S{50 + a}"
     w = lambda p1, p2, via=None: s.wire(page, p1, p2, 0.75, via)
     f24 = s.feed(page, "+24V", (40.0, 70.0))
     f0 = s.feed(page, "0V", (40.0, 140.0), down=True)
@@ -407,19 +407,25 @@ def safety_area(s, area, title):
     w(f"{rb}:14", f"{kr}:S34")
     a13 = s.feed(page, "+24V", (56.0, 140.0), down=True)
     a23 = s.feed(page, "+24V", (72.0, 140.0), down=True)
-    a41 = s.feed(page, "+24V", (104.0, 140.0), down=True)
     w(f"{a13}:1", f"{kr}:13")
     w(f"{a23}:1", f"{kr}:23")
-    w(f"{a41}:1", f"{kr}:41")
+    # The relay's signalling contact 41-42 (closed while the area is stopped) goes to two customer
+    # terminals; their field side carries a signal potential of its own, like the bus terminals of the PLC.
+    strip = s.strip(1)
+    for i, (pin, side) in enumerate((("41", "A"), ("42", "B"))):
+        sp = f"STOP{a}.{side}"
+        s.potential(sp, "signal")
+        tt = s.term(page, strip, f"{a}{side}", (104.0 + 8 * i, 148.0))
+        fd = s.feed(page, sp, (104.0 + 8 * i, 176.0), down=True)
+        w(f"{kr}:{pin}", f"{tt}:1")
+        w(f"{tt}:2", f"{fd}:1")
     c1 = s.sym(page, "iec/coils/contactor", (120.0, 180.0), t(kc1))
     c2 = s.sym(page, "iec/coils/contactor", (150.0, 180.0), t(kc2))
-    lamp = s.sym(page, "iec/signalling/lamp_red", (180.0, 180.0), t(hl))
     w(f"{kr}:14", f"{c1}:A1")
     w(f"{kr}:24", f"{c2}:A1")
-    w(f"{kr}:42", f"{lamp}:X1")
-    for x, sym in ((120.0, c1), (150.0, c2), (180.0, lamp)):
+    for x, sym in ((120.0, c1), (150.0, c2)):
         z = s.feed(page, "0V", (x, 204.0), down=True)
-        w(f"{sym}:{'X2' if sym == lamp else 'A2'}", f"{z}:1")
+        w(f"{sym}:A2", f"{z}:1")
     fs = s.feed(page, "+24V", (260.0, 150.0))
     p1 = s.sym(page, "iec/contacts/no", (260.0, 166.0), t(kc1))
     p2 = s.sym(page, "iec/contacts/no", (260.0, 190.0), t(kc2))
@@ -434,4 +440,3 @@ def safety_area(s, area, title):
     s.device(t(rs), f"Reset {title}", catalog=CAT["start"])
     for tg, d in ((kc1, "Safety contactor A"), (kc2, "Safety contactor B")):
         s.device(t(tg), f"{d} {title}", catalog=CAT["k_4kw"])
-    s.device(t(hl), f"Safety circuit open {title}", article="LAMP-22MM-RED-24V")

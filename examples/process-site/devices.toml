@@ -2180,11 +2180,6 @@ description = "Safety contactor B raw water pumps"
 catalog = ["Siemens", "3RT2016-1BB41"]
 
 [[device]]
-tag = "=PRS+CAB11-H1"
-description = "Safety circuit open raw water pumps"
-article = "LAMP-22MM-RED-24V"
-
-[[device]]
 tag = "=PRS+CAB11-K2"
 description = "Safety relay process pumps"
 catalog = ["Pilz", "777313"]
@@ -2215,11 +2210,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+CAB11-K94"
 description = "Safety contactor B process pumps"
 catalog = ["Siemens", "3RT2016-1BB41"]
-
-[[device]]
-tag = "=PRS+CAB11-H2"
-description = "Safety circuit open process pumps"
-article = "LAMP-22MM-RED-24V"
 
 [[device]]
 tag = "=PRS+CAB11-K3"
@@ -2254,11 +2244,6 @@ description = "Safety contactor B blower halls"
 catalog = ["Siemens", "3RT2016-1BB41"]
 
 [[device]]
-tag = "=PRS+CAB11-H3"
-description = "Safety circuit open blower halls"
-article = "LAMP-22MM-RED-24V"
-
-[[device]]
 tag = "=PRS+CAB11-K4"
 description = "Safety relay mixers, conveyors and utilities"
 catalog = ["Pilz", "777313"]
@@ -2289,11 +2274,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+CAB11-K98"
 description = "Safety contactor B mixers, conveyors and utilities"
 catalog = ["Siemens", "3RT2016-1BB41"]
-
-[[device]]
-tag = "=PRS+CAB11-H4"
-description = "Safety circuit open mixers, conveyors and utilities"
-article = "LAMP-22MM-RED-24V"
 
 [[card]]
 tag = "=PRS+CAB10-A2"

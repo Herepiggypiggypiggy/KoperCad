@@ -1009,7 +1009,7 @@ fn control_column(
     let f0 = s.feed(page, "0V", (x0, 176.0), false);
     let j1 = s.junction(page, (x0, 88.0));
     let j2 = s.junction(page, (x0, 120.0));
-    let l24 = s.supply(page, pot, (x0 + 48.0, 24.0), false);
+    let l24 = s.feed(page, "+24V", (x0 + 48.0, 24.0), false);
     let lk = s.sym(
         page,
         "iec/contacts/no",
@@ -1510,7 +1510,6 @@ impl Lineup {
                     continue;
                 }
                 SectionContent::Safety(areas) => {
-                    safety::safety_articles(s);
                     for a in areas {
                         safety::safety_area(s, a.area, &a.title);
                     }

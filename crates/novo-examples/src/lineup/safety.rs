@@ -6,19 +6,6 @@
 
 use super::{Draft, Part, cat};
 
-pub(super) fn safety_articles(s: &mut Draft) {
-    // The PLC section declares the same lamp article; one entry is enough.
-    if s.articles.iter().all(|a| a.id != "LAMP-22MM-RED-24V") {
-        s.article(
-            "LAMP-22MM-RED-24V",
-            "Signal lamp 22 mm, red, 24 V DC",
-            (30.0, 30.0, 60.0),
-            0.5,
-            &[("max_ambient_c", 60.0)],
-        );
-    }
-}
-
 pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
     let a = usize::from(area);
     let pot = format!("AREA{a}.24V");
@@ -30,7 +17,6 @@ pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
     let e1 = format!("S{}", 40 + 2 * a - 1);
     let e2 = format!("S{}", 40 + 2 * a);
     let rs = format!("S{}", 50 + a);
-    let hl = format!("H{a}");
     let w = |s: &mut Draft, p1: String, p2: String| s.wire(page, &p1, &p2, 0.75, &[], None);
 
     let f24 = s.feed(page, "+24V", (40.0, 70.0), false);
@@ -72,19 +58,27 @@ pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
     w(s, format!("{rb}:14"), format!("{kr}:S34"));
     let a13 = s.feed_dir(page, "+24V", (56.0, 140.0), false, true);
     let a23 = s.feed_dir(page, "+24V", (72.0, 140.0), false, true);
-    let a41 = s.feed_dir(page, "+24V", (104.0, 140.0), false, true);
     w(s, format!("{a13}:1"), format!("{kr}:13"));
     w(s, format!("{a23}:1"), format!("{kr}:23"));
-    w(s, format!("{a41}:1"), format!("{kr}:41"));
+    // The relay's signalling contact 41-42 (closed while the area is stopped) goes to two customer
+    // terminals; their field side carries a signal potential of its own, like the PLC bus terminals.
+    let strip = s.strip(1);
+    for (i, (pin, side)) in [("41", "A"), ("42", "B")].iter().enumerate() {
+        let sp = format!("STOP{a}.{side}");
+        s.potential(&sp, "signal");
+        let x = 104.0 + 8.0 * i as f64;
+        let tt = s.term(page, &strip, &format!("{a}{side}"), (x, 148.0), false);
+        let fd = s.feed_dir(page, &sp, (x, 176.0), false, true);
+        w(s, format!("{kr}:{pin}"), format!("{tt}:1"));
+        w(s, format!("{tt}:2"), format!("{fd}:1"));
+    }
     let c1 = s.sym(page, "iec/coils/contactor", (120.0, 180.0), s.tag(&kc1));
     let c2 = s.sym(page, "iec/coils/contactor", (150.0, 180.0), s.tag(&kc2));
-    let lamp = s.sym(page, "iec/signalling/lamp_red", (180.0, 180.0), s.tag(&hl));
     w(s, format!("{kr}:14"), format!("{c1}:A1"));
     w(s, format!("{kr}:24"), format!("{c2}:A1"));
-    w(s, format!("{kr}:42"), format!("{lamp}:X1"));
-    for (x, sym, pin) in [(120.0, &c1, "A2"), (150.0, &c2, "A2"), (180.0, &lamp, "X2")] {
+    for (x, sym) in [(120.0, &c1), (150.0, &c2)] {
         let z = s.feed_dir(page, "0V", (x, 204.0), false, true);
-        w(s, format!("{sym}:{pin}"), format!("{z}:1"));
+        w(s, format!("{sym}:A2"), format!("{z}:1"));
     }
     let fs = s.feed(page, "+24V", (260.0, 150.0), false);
     let p1 = s.sym(page, "iec/contacts/no", (260.0, 166.0), s.tag(&kc1));
@@ -119,9 +113,4 @@ pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
             Part::Catalog(cat("k_4kw").expect("contactor part")),
         );
     }
-    s.device(
-        s.tag(&hl),
-        format!("Safety circuit open {title}"),
-        Part::Article("LAMP-22MM-RED-24V".into()),
-    );
 }

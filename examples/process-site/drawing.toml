@@ -968,12 +968,11 @@ id = "j122"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "5"
 id = "f123"
-name = "AREA1.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1074,12 +1073,11 @@ id = "j136"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "5"
 id = "f137"
-name = "AREA1.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1180,12 +1178,11 @@ id = "j150"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "5"
 id = "f151"
-name = "AREA1.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1286,12 +1283,11 @@ id = "j164"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "6"
 id = "f165"
-name = "AREA1.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1392,12 +1388,11 @@ id = "j178"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "6"
 id = "f179"
-name = "AREA1.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1498,12 +1493,11 @@ id = "j192"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "6"
 id = "f193"
-name = "AREA1.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1604,12 +1598,11 @@ id = "j206"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "7"
 id = "f207"
-name = "AREA1.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -1710,12 +1703,11 @@ id = "j220"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "7"
 id = "f221"
-name = "AREA1.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -2704,12 +2696,11 @@ id = "j346"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "11"
 id = "f347"
-name = "AREA2.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -2810,12 +2801,11 @@ id = "j360"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "11"
 id = "f361"
-name = "AREA2.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -2916,12 +2906,11 @@ id = "j374"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "11"
 id = "f375"
-name = "AREA2.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -3022,12 +3011,11 @@ id = "j388"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "12"
 id = "f389"
-name = "AREA2.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -3128,12 +3116,11 @@ id = "j402"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "12"
 id = "f403"
-name = "AREA2.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -3234,12 +3221,11 @@ id = "j416"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "12"
 id = "f417"
-name = "AREA2.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -3340,12 +3326,11 @@ id = "j430"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "13"
 id = "f431"
-name = "AREA2.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -3446,12 +3431,11 @@ id = "j444"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "13"
 id = "f445"
-name = "AREA2.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -3996,12 +3980,11 @@ id = "j514"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "16"
 id = "f515"
-name = "AREA3.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -4102,12 +4085,11 @@ id = "j528"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "16"
 id = "f529"
-name = "AREA3.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -4208,12 +4190,11 @@ id = "j542"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "16"
 id = "f543"
-name = "AREA3.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -4314,12 +4295,11 @@ id = "j556"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "17"
 id = "f557"
-name = "AREA3.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -4864,12 +4844,11 @@ id = "j626"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "20"
 id = "f627"
-name = "AREA3.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -4970,12 +4949,11 @@ id = "j640"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "20"
 id = "f641"
-name = "AREA3.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -5076,12 +5054,11 @@ id = "j654"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "20"
 id = "f655"
-name = "AREA3.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -5182,12 +5159,11 @@ id = "j668"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "21"
 id = "f669"
-name = "AREA3.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -5976,12 +5952,11 @@ id = "j770"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "25"
 id = "f771"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6082,12 +6057,11 @@ id = "j784"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "25"
 id = "f785"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6188,12 +6162,11 @@ id = "j798"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "25"
 id = "f799"
-name = "AREA4.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6294,12 +6267,11 @@ id = "j812"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "26"
 id = "f813"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6400,12 +6372,11 @@ id = "j826"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "26"
 id = "f827"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6506,12 +6477,11 @@ id = "j840"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "26"
 id = "f841"
-name = "AREA4.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6612,12 +6582,11 @@ id = "j854"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "27"
 id = "f855"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -6718,12 +6687,11 @@ id = "j868"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "27"
 id = "f869"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -7512,12 +7480,11 @@ id = "j970"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "31"
 id = "f971"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -7618,12 +7585,11 @@ id = "j984"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "31"
 id = "f985"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -7724,12 +7690,11 @@ id = "j998"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "31"
 id = "f999"
-name = "AREA4.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -7830,12 +7795,11 @@ id = "j1012"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "32"
 id = "f1013"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -7936,12 +7900,11 @@ id = "j1026"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "32"
 id = "f1027"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -8042,12 +8005,11 @@ id = "j1040"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "32"
 id = "f1041"
-name = "AREA4.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -8148,12 +8110,11 @@ id = "j1054"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "33"
 id = "f1055"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -8254,12 +8215,11 @@ id = "j1068"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "33"
 id = "f1069"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9048,12 +9008,11 @@ id = "j1170"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "37"
 id = "f1171"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9154,12 +9113,11 @@ id = "j1184"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "37"
 id = "f1185"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9260,12 +9218,11 @@ id = "j1198"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "37"
 id = "f1199"
-name = "AREA4.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9366,12 +9323,11 @@ id = "j1212"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "38"
 id = "f1213"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9472,12 +9428,11 @@ id = "j1226"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "38"
 id = "f1227"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9578,12 +9533,11 @@ id = "j1240"
 at = [260.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "38"
 id = "f1241"
-name = "AREA4.24V"
+potential = "+24V"
 at = [308.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9684,12 +9638,11 @@ id = "j1254"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "39"
 id = "f1255"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -9790,12 +9743,11 @@ id = "j1268"
 at = [150.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "39"
 id = "f1269"
-name = "AREA4.24V"
+potential = "+24V"
 at = [198.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -10436,12 +10388,11 @@ id = "j1357"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "43"
 id = "f1358"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -10667,12 +10618,11 @@ id = "j1387"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "44"
 id = "f1388"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -10898,12 +10848,11 @@ id = "j1417"
 at = [40.0, 120.0]
 
 [[element]]
-kind = "interruption"
+kind = "feed"
 page = "45"
 id = "f1418"
-name = "AREA4.24V"
+potential = "+24V"
 at = [88.0, 24.0]
-leaves_down = true
 
 [[element]]
 kind = "symbol"
@@ -12489,17 +12438,41 @@ at = [72.0, 140.0]
 down = true
 
 [[element]]
+kind = "terminal"
+page = "53"
+id = "t1614"
+strip = "=PRS+CAB11-X1"
+name = "1A"
+at = [104.0, 148.0]
+
+[[element]]
 kind = "feed"
 page = "53"
-id = "f1614"
-potential = "+24V"
-at = [104.0, 140.0]
+id = "f1615"
+potential = "STOP1.A"
+at = [104.0, 176.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "53"
+id = "t1616"
+strip = "=PRS+CAB11-X1"
+name = "1B"
+at = [112.0, 148.0]
+
+[[element]]
+kind = "feed"
+page = "53"
+id = "f1617"
+potential = "STOP1.B"
+at = [112.0, 176.0]
 down = true
 
 [[element]]
 kind = "symbol"
 page = "53"
-id = "s1615"
+id = "s1618"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K91"
 at = [120.0, 180.0]
@@ -12507,23 +12480,15 @@ at = [120.0, 180.0]
 [[element]]
 kind = "symbol"
 page = "53"
-id = "s1616"
+id = "s1619"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K92"
 at = [150.0, 180.0]
 
 [[element]]
-kind = "symbol"
-page = "53"
-id = "s1617"
-symbol = "iec/signalling/lamp_red"
-tag = "=PRS+CAB11-H1"
-at = [180.0, 180.0]
-
-[[element]]
 kind = "feed"
 page = "53"
-id = "f1618"
+id = "f1620"
 potential = "0V"
 at = [120.0, 204.0]
 down = true
@@ -12531,7 +12496,7 @@ down = true
 [[element]]
 kind = "feed"
 page = "53"
-id = "f1619"
+id = "f1621"
 potential = "0V"
 at = [150.0, 204.0]
 down = true
@@ -12539,22 +12504,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "53"
-id = "f1620"
-potential = "0V"
-at = [180.0, 204.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "53"
-id = "f1621"
+id = "f1622"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
 page = "53"
-id = "s1622"
+id = "s1623"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K91"
 at = [260.0, 166.0]
@@ -12562,7 +12519,7 @@ at = [260.0, 166.0]
 [[element]]
 kind = "symbol"
 page = "53"
-id = "s1623"
+id = "s1624"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K92"
 at = [260.0, 190.0]
@@ -12570,21 +12527,21 @@ at = [260.0, 190.0]
 [[element]]
 kind = "interruption"
 page = "53"
-id = "f1624"
+id = "f1625"
 name = "AREA1.24V"
 at = [260.0, 222.0]
 
 [[element]]
 kind = "feed"
 page = "54"
-id = "f1625"
+id = "f1626"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
 page = "54"
-id = "f1626"
+id = "f1627"
 potential = "0V"
 at = [40.0, 140.0]
 down = true
@@ -12592,7 +12549,7 @@ down = true
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1627"
+id = "s1628"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S43"
 at = [130.0, 30.0]
@@ -12600,7 +12557,7 @@ at = [130.0, 30.0]
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1628"
+id = "s1629"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S44"
 at = [190.0, 30.0]
@@ -12608,7 +12565,7 @@ at = [190.0, 30.0]
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1629"
+id = "s1630"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K2"
 at = [40.0, 100.0]
@@ -12616,14 +12573,14 @@ at = [40.0, 100.0]
 [[element]]
 kind = "feed"
 page = "54"
-id = "f1630"
+id = "f1631"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1631"
+id = "s1632"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K93"
 at = [260.0, 40.0]
@@ -12631,7 +12588,7 @@ at = [260.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1632"
+id = "s1633"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K94"
 at = [260.0, 64.0]
@@ -12639,7 +12596,7 @@ at = [260.0, 64.0]
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1633"
+id = "s1634"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S52"
 at = [260.0, 88.0]
@@ -12647,17 +12604,9 @@ at = [260.0, 88.0]
 [[element]]
 kind = "feed"
 page = "54"
-id = "f1634"
-potential = "+24V"
-at = [56.0, 140.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "54"
 id = "f1635"
 potential = "+24V"
-at = [72.0, 140.0]
+at = [56.0, 140.0]
 down = true
 
 [[element]]
@@ -12665,13 +12614,45 @@ kind = "feed"
 page = "54"
 id = "f1636"
 potential = "+24V"
-at = [104.0, 140.0]
+at = [72.0, 140.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "54"
+id = "t1637"
+strip = "=PRS+CAB11-X1"
+name = "2A"
+at = [104.0, 148.0]
+
+[[element]]
+kind = "feed"
+page = "54"
+id = "f1638"
+potential = "STOP2.A"
+at = [104.0, 176.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "54"
+id = "t1639"
+strip = "=PRS+CAB11-X1"
+name = "2B"
+at = [112.0, 148.0]
+
+[[element]]
+kind = "feed"
+page = "54"
+id = "f1640"
+potential = "STOP2.B"
+at = [112.0, 176.0]
 down = true
 
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1637"
+id = "s1641"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K93"
 at = [120.0, 180.0]
@@ -12679,23 +12660,15 @@ at = [120.0, 180.0]
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1638"
+id = "s1642"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K94"
 at = [150.0, 180.0]
 
 [[element]]
-kind = "symbol"
-page = "54"
-id = "s1639"
-symbol = "iec/signalling/lamp_red"
-tag = "=PRS+CAB11-H2"
-at = [180.0, 180.0]
-
-[[element]]
 kind = "feed"
 page = "54"
-id = "f1640"
+id = "f1643"
 potential = "0V"
 at = [120.0, 204.0]
 down = true
@@ -12703,7 +12676,7 @@ down = true
 [[element]]
 kind = "feed"
 page = "54"
-id = "f1641"
+id = "f1644"
 potential = "0V"
 at = [150.0, 204.0]
 down = true
@@ -12711,22 +12684,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "54"
-id = "f1642"
-potential = "0V"
-at = [180.0, 204.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "54"
-id = "f1643"
+id = "f1645"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1644"
+id = "s1646"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K93"
 at = [260.0, 166.0]
@@ -12734,7 +12699,7 @@ at = [260.0, 166.0]
 [[element]]
 kind = "symbol"
 page = "54"
-id = "s1645"
+id = "s1647"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K94"
 at = [260.0, 190.0]
@@ -12742,21 +12707,21 @@ at = [260.0, 190.0]
 [[element]]
 kind = "interruption"
 page = "54"
-id = "f1646"
+id = "f1648"
 name = "AREA2.24V"
 at = [260.0, 222.0]
 
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1647"
+id = "f1649"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1648"
+id = "f1650"
 potential = "0V"
 at = [40.0, 140.0]
 down = true
@@ -12764,7 +12729,7 @@ down = true
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1649"
+id = "s1651"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S45"
 at = [130.0, 30.0]
@@ -12772,7 +12737,7 @@ at = [130.0, 30.0]
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1650"
+id = "s1652"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S46"
 at = [190.0, 30.0]
@@ -12780,7 +12745,7 @@ at = [190.0, 30.0]
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1651"
+id = "s1653"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K3"
 at = [40.0, 100.0]
@@ -12788,14 +12753,14 @@ at = [40.0, 100.0]
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1652"
+id = "f1654"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1653"
+id = "s1655"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K95"
 at = [260.0, 40.0]
@@ -12803,7 +12768,7 @@ at = [260.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1654"
+id = "s1656"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K96"
 at = [260.0, 64.0]
@@ -12811,7 +12776,7 @@ at = [260.0, 64.0]
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1655"
+id = "s1657"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S53"
 at = [260.0, 88.0]
@@ -12819,7 +12784,7 @@ at = [260.0, 88.0]
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1656"
+id = "f1658"
 potential = "+24V"
 at = [56.0, 140.0]
 down = true
@@ -12827,23 +12792,47 @@ down = true
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1657"
+id = "f1659"
 potential = "+24V"
 at = [72.0, 140.0]
 down = true
 
 [[element]]
+kind = "terminal"
+page = "55"
+id = "t1660"
+strip = "=PRS+CAB11-X1"
+name = "3A"
+at = [104.0, 148.0]
+
+[[element]]
 kind = "feed"
 page = "55"
-id = "f1658"
-potential = "+24V"
-at = [104.0, 140.0]
+id = "f1661"
+potential = "STOP3.A"
+at = [104.0, 176.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "55"
+id = "t1662"
+strip = "=PRS+CAB11-X1"
+name = "3B"
+at = [112.0, 148.0]
+
+[[element]]
+kind = "feed"
+page = "55"
+id = "f1663"
+potential = "STOP3.B"
+at = [112.0, 176.0]
 down = true
 
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1659"
+id = "s1664"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K95"
 at = [120.0, 180.0]
@@ -12851,23 +12840,15 @@ at = [120.0, 180.0]
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1660"
+id = "s1665"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K96"
 at = [150.0, 180.0]
 
 [[element]]
-kind = "symbol"
-page = "55"
-id = "s1661"
-symbol = "iec/signalling/lamp_red"
-tag = "=PRS+CAB11-H3"
-at = [180.0, 180.0]
-
-[[element]]
 kind = "feed"
 page = "55"
-id = "f1662"
+id = "f1666"
 potential = "0V"
 at = [120.0, 204.0]
 down = true
@@ -12875,7 +12856,7 @@ down = true
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1663"
+id = "f1667"
 potential = "0V"
 at = [150.0, 204.0]
 down = true
@@ -12883,22 +12864,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "55"
-id = "f1664"
-potential = "0V"
-at = [180.0, 204.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "55"
-id = "f1665"
+id = "f1668"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1666"
+id = "s1669"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K95"
 at = [260.0, 166.0]
@@ -12906,7 +12879,7 @@ at = [260.0, 166.0]
 [[element]]
 kind = "symbol"
 page = "55"
-id = "s1667"
+id = "s1670"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K96"
 at = [260.0, 190.0]
@@ -12914,21 +12887,21 @@ at = [260.0, 190.0]
 [[element]]
 kind = "interruption"
 page = "55"
-id = "f1668"
+id = "f1671"
 name = "AREA3.24V"
 at = [260.0, 222.0]
 
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1669"
+id = "f1672"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1670"
+id = "f1673"
 potential = "0V"
 at = [40.0, 140.0]
 down = true
@@ -12936,7 +12909,7 @@ down = true
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1671"
+id = "s1674"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S47"
 at = [130.0, 30.0]
@@ -12944,7 +12917,7 @@ at = [130.0, 30.0]
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1672"
+id = "s1675"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S48"
 at = [190.0, 30.0]
@@ -12952,7 +12925,7 @@ at = [190.0, 30.0]
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1673"
+id = "s1676"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K4"
 at = [40.0, 100.0]
@@ -12960,14 +12933,14 @@ at = [40.0, 100.0]
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1674"
+id = "f1677"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1675"
+id = "s1678"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K97"
 at = [260.0, 40.0]
@@ -12975,7 +12948,7 @@ at = [260.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1676"
+id = "s1679"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K98"
 at = [260.0, 64.0]
@@ -12983,7 +12956,7 @@ at = [260.0, 64.0]
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1677"
+id = "s1680"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S54"
 at = [260.0, 88.0]
@@ -12991,7 +12964,7 @@ at = [260.0, 88.0]
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1678"
+id = "f1681"
 potential = "+24V"
 at = [56.0, 140.0]
 down = true
@@ -12999,23 +12972,47 @@ down = true
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1679"
+id = "f1682"
 potential = "+24V"
 at = [72.0, 140.0]
 down = true
 
 [[element]]
+kind = "terminal"
+page = "56"
+id = "t1683"
+strip = "=PRS+CAB11-X1"
+name = "4A"
+at = [104.0, 148.0]
+
+[[element]]
 kind = "feed"
 page = "56"
-id = "f1680"
-potential = "+24V"
-at = [104.0, 140.0]
+id = "f1684"
+potential = "STOP4.A"
+at = [104.0, 176.0]
+down = true
+
+[[element]]
+kind = "terminal"
+page = "56"
+id = "t1685"
+strip = "=PRS+CAB11-X1"
+name = "4B"
+at = [112.0, 148.0]
+
+[[element]]
+kind = "feed"
+page = "56"
+id = "f1686"
+potential = "STOP4.B"
+at = [112.0, 176.0]
 down = true
 
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1681"
+id = "s1687"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K97"
 at = [120.0, 180.0]
@@ -13023,23 +13020,15 @@ at = [120.0, 180.0]
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1682"
+id = "s1688"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K98"
 at = [150.0, 180.0]
 
 [[element]]
-kind = "symbol"
-page = "56"
-id = "s1683"
-symbol = "iec/signalling/lamp_red"
-tag = "=PRS+CAB11-H4"
-at = [180.0, 180.0]
-
-[[element]]
 kind = "feed"
 page = "56"
-id = "f1684"
+id = "f1689"
 potential = "0V"
 at = [120.0, 204.0]
 down = true
@@ -13047,7 +13036,7 @@ down = true
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1685"
+id = "f1690"
 potential = "0V"
 at = [150.0, 204.0]
 down = true
@@ -13055,22 +13044,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "56"
-id = "f1686"
-potential = "0V"
-at = [180.0, 204.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "56"
-id = "f1687"
+id = "f1691"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1688"
+id = "s1692"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K97"
 at = [260.0, 166.0]
@@ -13078,7 +13059,7 @@ at = [260.0, 166.0]
 [[element]]
 kind = "symbol"
 page = "56"
-id = "s1689"
+id = "s1693"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K98"
 at = [260.0, 190.0]
@@ -13086,6 +13067,6 @@ at = [260.0, 190.0]
 [[element]]
 kind = "interruption"
 page = "56"
-id = "f1690"
+id = "f1694"
 name = "AREA4.24V"
 at = [260.0, 222.0]
