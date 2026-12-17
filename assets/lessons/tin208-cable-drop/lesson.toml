@@ -12,6 +12,7 @@ title_nl = "Houdt de kabel achter de automaat het uit?"
 summary = "Give a breaker its rated current and a wire its length and load, see the Calculations judge the voltage drop, then lengthen the run until it fails and find the section that passes."
 summary_nl = "Geef een automaat zijn nominale stroom en een draad zijn lengte en belasting, zie hoe de berekeningen de spanningsval beoordelen, maak de leiding langer tot hij faalt en vind de doorsnede die slaagt."
 track = "outputs"
+paths = [{ id = "tin-208", order = 10 }]
 order = 310
 level = "intermediate"
 minutes = 12

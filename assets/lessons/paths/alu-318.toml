@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-318"
+order = 200
+title = "ALU-318 Hazardous areas"
+title_nl = "ALU-318 Explosiegevaarlijke gebieden"
+summary = "Record the hazardous zone of a site and of its devices, and read what the program checks. Norm content (zone meanings, markings, protection concepts) is not taught yet."
+summary_nl = "Leg de explosiezone van een installatie en van zijn apparaten vast en lees wat het programma controleert. Inhoud uit de normen (betekenis van zones, markeringen, beschermingswijzen) wordt nog niet behandeld."

@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "fault-finding"
+order = 70
+title = "Fault finding"
+title_nl = "Storingzoeken"
+summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
+summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."

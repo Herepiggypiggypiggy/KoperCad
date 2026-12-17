@@ -1,7 +1,7 @@
 //! What the ALU-305 lessons of group B (I/O list with spares, PROFINET topology, IO-Link, remote I/O) quote.
 //! Engine claims are read from the real PLC cabinet example (the I/O list rows, the cables, a new station's
 //! first address); physics (cable drop) is worked from its formula here and guideline tables are not quoted, and every test also checks the lesson text still says the quoted value, so an edit of
-//! either side fails. Registered in `assets/lessons/claims.toml`.
+//! either side fails. Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use novo_core::{Cable, Project};
 use novo_plc::commands::{NewCardLayout, add_card};

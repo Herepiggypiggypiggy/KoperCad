@@ -1027,3 +1027,65 @@ fn s_ramp_with_zero_edge_time_is_exactly_linear() {
     }
     close(s.frequency_hz, 25.0, 1e-9, "linear midpoint");
 }
+
+// ---- Safe torque off and the external fault input (a model, not a safety function) ----
+
+#[test]
+fn sto_removes_torque_at_once_without_a_trip_and_needs_the_run_command_again() {
+    let mut d = travel_drive();
+    let o = run_for(&mut d, &di(true, false, false), 2.0);
+    close(o.frequency_hz, 10.0, 1e-9, "running at step 1");
+    assert!(!o.sto_active);
+    // One STO step: no ramp down, the output is off at once and the drive is not tripped.
+    let sto = DriveInputs {
+        sto_ok: false,
+        ..di(true, false, false)
+    };
+    let o = d.step(&sto, 0.001);
+    assert_eq!(o.frequency_hz, 0.0, "torque off at once");
+    assert!(!o.running && o.sto_active);
+    assert_eq!(o.fault, None, "STO is not a trip");
+    assert_eq!(o.state, DriveState::Stopped);
+    // Released with the run command still given: the drive stays off until it is released once.
+    let o = run_for(&mut d, &di(true, false, false), 1.0);
+    assert_eq!(o.frequency_hz, 0.0, "no restart while the command is held");
+    assert!(!o.sto_active);
+    let o = run_for(&mut d, &di(false, false, false), 0.1);
+    assert_eq!(o.state, DriveState::Stopped);
+    let o = run_for(&mut d, &di(true, false, false), 1.0);
+    assert!(
+        o.running && o.frequency_hz > 0.0,
+        "restarts on a new command"
+    );
+}
+
+#[test]
+fn sto_and_external_fault_defaults_change_nothing() {
+    let mut a = travel_drive();
+    let mut b = travel_drive();
+    let plain = di(true, false, true);
+    let explicit = DriveInputs {
+        sto_ok: true,
+        external_fault: false,
+        ..di(true, false, true)
+    };
+    for _ in 0..3000 {
+        assert_eq!(a.step(&plain, 0.001), b.step(&explicit, 0.001));
+    }
+}
+
+#[test]
+fn the_external_fault_input_trips_latches_and_resets_by_edge() {
+    let mut d = travel_drive();
+    run_for(&mut d, &di(true, false, false), 1.0);
+    let ext = DriveInputs {
+        external_fault: true,
+        ..di(true, false, false)
+    };
+    let o = d.step(&ext, 0.001);
+    assert_eq!(o.fault, Some(Fault::External));
+    assert_eq!(o.state, DriveState::Faulted);
+    // Cause gone: still latched until the reset edge.
+    let o = run_for(&mut d, &di(false, false, false), 0.5);
+    assert_eq!(o.fault, Some(Fault::External), "latched");
+}

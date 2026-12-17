@@ -13,6 +13,7 @@ title_nl = "Het noodstopcircuit en wat de tekening kan bewijzen"
 summary = "Read how the hoist's emergency stop sits in its control circuit, predict what it does, then tick IEC 60204-1 and make the emergency stop rules pass by stating the stations and the label."
 summary_nl = "Lees hoe de noodstop van de lier in zijn stuurstroomcircuit zit, voorspel wat hij doet, vink dan IEC 60204-1 aan en laat de noodstopregels slagen door de bedieningsplaatsen en het label te noemen."
 track = "machines"
+paths = [{ id = "tin-207-circuits", order = 20 }]
 order = 400
 level = "intermediate"
 minutes = 12

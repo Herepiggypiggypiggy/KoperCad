@@ -12,6 +12,7 @@ title_nl = "Spreekt de automaat aan voordat de kabel lijdt?"
 summary = "Draw a motor breaker's trip curve next to the damage curve of the cable behind it, and turn its rated current down and up to see the verdict go from OK to Check to Fails."
 summary_nl = "Teken de uitschakelkromme van een motorautomaat naast de beschadigingskromme van de kabel erachter en draai zijn nominale stroom omlaag en omhoog om het oordeel van OK via Check naar Fails te zien gaan."
 track = "outputs"
+paths = [{ id = "tin-208", order = 30 }]
 order = 330
 level = "intermediate"
 minutes = 12

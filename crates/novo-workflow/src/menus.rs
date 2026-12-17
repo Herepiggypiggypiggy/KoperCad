@@ -228,6 +228,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "sim.protection",
+        "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
+    (
         "report.distribution",
         "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
     ),

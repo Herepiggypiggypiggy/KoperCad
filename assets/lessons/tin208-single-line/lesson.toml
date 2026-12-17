@@ -11,6 +11,7 @@ title_nl = "De hele voeding op één blad: het enkelpolige schema"
 summary = "Give one cable a length, open the single-line diagram KoperCAD derives from the drawing, read its marks and compare the branch with a length against the branch without."
 summary_nl = "Geef één kabel een lengte, open het enkelpolige schema dat KoperCAD uit de tekening afleidt, lees zijn tekens en vergelijk de tak met lengte met de tak zonder."
 track = "outputs"
+paths = [{ id = "tin-208", order = 40 }]
 order = 340
 level = "intermediate"
 minutes = 12

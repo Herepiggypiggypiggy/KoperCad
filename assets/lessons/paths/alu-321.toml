@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-321"
+order = 210
+title = "ALU-321 Energy efficiency II"
+title_nl = "ALU-321 Energie-efficiëntie II"
+summary = "From a motor plate to kWh, load profiles, what a drive saves on a pump, power factor, idle power and where to meter."
+summary_nl = "Van motorplaatje naar kWh, belastingprofielen, wat een frequentieregelaar op een pomp bespaart, arbeidsfactor, stilstandvermogen en waar je meet."

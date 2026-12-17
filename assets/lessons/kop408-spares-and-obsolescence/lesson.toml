@@ -11,6 +11,7 @@ title_nl = "Plan de reserve voordat een onderdeel verdwijnt"
 summary = "Build the spares list into the design: room on the terminal strip, spare cores in the cable, a parts list that shows what the shelf needs, and a hand review of lifecycle data."
 summary_nl = "Bouw de reserve in het ontwerp: ruimte op de klemmenstrook, reserveaders in de kabel, een stuklijst die toont wat de plank nodig heeft en een handmatige controle van levenscyclusgegevens."
 track = "koper"
+paths = [{ id = "kop-408", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 22

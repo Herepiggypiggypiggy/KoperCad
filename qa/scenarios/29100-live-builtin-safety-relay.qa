@@ -1,0 +1,46 @@
+@title Live: a drawn safety relay runs the built-in model, reset on release, no restart after a stop
+@area Live
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The fixture draws a two-channel e-stop, a start button and a safety relay -K1 that names no cog,
+# so the simulator's built-in safety relay model runs it. At rest the monitoring contact 41-42 is
+# closed (red lamp) and 13-14 is open.
+open qa/fixtures/builtin-safety-relay.novo
+wait 30
+key shift+l
+wait 30
+shot 0-rest
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 20
+shot 1-window-rest
+expect "builtin:safety-relay"
+expect "%QX0.0 0"
+expect "%QX0.2 1"
+# Press the reset: nothing happens while it is held, the relay picks up on release.
+hold_text "Hold to press" #1
+wait 20
+shot 2-held
+expect "%QX0.0 0"
+release
+wait 20
+shot 3-released
+expect "%QX0.0 1"
+expect "%QX0.2 0"
+# Open channel 1 of the emergency stop: the relay drops out.
+click 362 158
+wait 20
+shot 4-estop-open
+expect "%QX0.0 0"
+# Close it again: nothing restarts by itself, the reset must be pressed and released again.
+click 362 158
+wait 20
+shot 5-estop-closed-no-restart
+expect "%QX0.0 0"
+hold_text "Hold to press" #1
+wait 20
+release
+wait 20
+shot 6-reset-again
+expect "%QX0.0 1"

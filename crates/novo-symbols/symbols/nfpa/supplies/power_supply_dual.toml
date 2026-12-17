@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/supplies/power_supply_dual"
 name = "Power supply, dual rail"
-description = "AC/DC power supply with a centre-tapped output: positive L+, midpoint M and negative L-, such as a plus and minus 15 V supply for analogue electronics. PE is drawn by the user on the input side."
+description = "AC/DC power supply with a centre-tapped output: positive L+, midpoint M and negative L-, such as a plus and minus 15 V supply for analogue electronics. PE is drawn by the user on the input side. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "supplies"
 function = "converter.ac_dc.dual"

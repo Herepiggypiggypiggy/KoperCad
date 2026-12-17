@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/terminal_pe"
 name = "PE terminal"
-description = "Protective earth terminal of a terminal strip."
+description = "Protective earth terminal of a terminal strip. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.pe"

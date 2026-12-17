@@ -7,6 +7,7 @@ retired_reason = "Replaced by the four TIN-208 lessons (cable drop, short circui
 title = "Does the protection protect?"
 summary = "Read the cable and breaker calculations, compare trip curves, see selectivity and the panel's short-circuit rating, and draw the single-line diagram, with a clear idea of which numbers are planning values."
 track = "outputs"
+paths = [{ id = "project-lead", order = 80 }]
 order = 55
 level = "intermediate"
 minutes = 10

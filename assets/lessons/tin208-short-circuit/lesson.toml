@@ -12,6 +12,7 @@ title_nl = "Kan de automaat de fout onderbreken en schakelt hij uit aan het kabe
 summary = "Give a breaker its breaking capacity and curve, see it fail against the supply's 10 kA, fix it with a stronger breaker, then lengthen the cable and watch the smallest fault shrink and the trip time grow."
 summary_nl = "Geef een automaat zijn schakelvermogen en kromme, zie hem falen tegen de 10 kA van de voeding, herstel dat met een sterkere automaat en maak dan de kabel langer en zie de kleinste fout krimpen en de uitschakeltijd groeien."
 track = "outputs"
+paths = [{ id = "tin-208", order = 20 }]
 order = 320
 level = "intermediate"
 minutes = 12

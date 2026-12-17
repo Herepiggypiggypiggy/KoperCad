@@ -12,6 +12,7 @@ title_nl = "Toets een model aan een geval dat je kent"
 summary = "See what agreeing with a benchmark proves and what it does not, why two models agreeing is no validation, and what the cabinet's Heat panel labels and checks."
 summary_nl = "Zie wat overeenkomen met een benchmark bewijst en wat niet, waarom twee modellen die overeenkomen geen validatie zijn en wat het Heat-paneel van de kast labelt en controleert."
 track = "koper"
+paths = [{ id = "kop-406", order = 20 }]
 order = 61
 level = "advanced"
 minutes = 14

@@ -107,7 +107,7 @@ jobs:
             cfd=false
             addon=false
             if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
-              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit)-addon\.sh|scripts/gates/crane-kit\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
+              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit|mcc-kit)-addon\.sh|scripts/gates/(crane|mcc)-kit\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
               addon=true
             fi
             if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
@@ -181,7 +181,7 @@ jobs:
       - if: steps.scope.outputs.lesson_only != 'true'
         run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
       - if: steps.scope.outputs.lesson_only == 'true' && matrix.shard == 1
-        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson/)) | binary(/lesson|golden/)'
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
       - if: matrix.shard == 1 && steps.scope.outputs.lesson_only != 'true'
         run: cargo test --workspace --exclude novo-cfd --doc
 
@@ -284,6 +284,28 @@ jobs:
         with:
           name: crane-kit-addon
           path: target/addons/crane-kit-*.kcaddon
+          retention-days: 14
+
+  # The MCC kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
+  mcc-kit-addon:
+    name: MCC kit add-on
+    needs: changes
+    if: needs.changes.outputs.addon == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-crane-kit-addon
+      - run: cargo build --locked -p novo-cli
+      - run: scripts/gates/mcc-kit.sh
+      - run: scripts/build-mcc-kit-addon.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcc-kit-addon
+          path: target/addons/mcc-kit-*.kcaddon
           retention-days: 14
 
   # Decides whether the Windows job runs. Pull requests never get one.

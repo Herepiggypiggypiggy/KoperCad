@@ -3,7 +3,7 @@
 //! cable, the EMC findings before and after a shield, the live view with a cut loop, the nets of the supply);
 //! numbers from instrument practice (loop budget, scaling, earth-loop error) are worked from their
 //! formulas here, and every test also checks that the lesson text still says the quoted value, so an edit of
-//! either side fails. Registered in `assets/lessons/claims.toml`.
+//! either side fails. Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use novo_core::{Cable, Document, Project};
 use novo_learn::check::{Check, Context, Facts};
