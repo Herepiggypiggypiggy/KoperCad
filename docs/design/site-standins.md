@@ -40,6 +40,6 @@ belt throughput 1.25 items/s (0.5 m/s over 0.4 m); pump cycle 1371 s (1.6 m3 ban
 E-stop stops pump and belt within a scan; same run, same hash.
 
 ## Not yet
-Site data model conversion (`Site` with `stub = true` snapshots, lane S3), 3D scene ids, the UI entry
+Done: `SiteSpec::to_site()` turns the mini-site into an S3 `Site` of stub snapshots (kit `core`). Not yet: 3D scene ids, the UI entry (Simulate > Factory builder, lane S7), backflow demand through fluid links (lane M3).
 (Simulate > Factory builder, lane S7), backflow demand through fluid links (lane M3), matcher checks of
 the core descriptors (lane S1, test added when the matcher lands).

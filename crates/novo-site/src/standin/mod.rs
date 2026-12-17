@@ -15,6 +15,7 @@ pub mod mini;
 pub mod motor;
 pub mod plc;
 pub mod signals;
+pub mod site_model;
 pub mod source;
 pub mod spec;
 pub mod tank;
