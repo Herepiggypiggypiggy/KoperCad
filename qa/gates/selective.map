@@ -46,6 +46,7 @@ crates/*/src/*/tests/*         none
 crates/novo-app/src/app/gate1_tests/*  none
 crates/novo-py/*               none
 crates/novo-tests/*            none
+crates/novo-site/*             none
 
 # ---- everything can notice these ----
 Cargo.toml                     full
