@@ -1492,9 +1492,11 @@ fn list_ui(
                     actions.push(Act::Select(entry.id.clone()));
                 }
             }
+            // Inside the scroll area, so a long catalogue and its "Install selected" stay reachable.
+            ui.add_space(space::S);
+            available_ui(ui, m, set, actions);
         });
     ui.add_space(space::S);
-    available_ui(ui, m, set, actions);
     kept_ui(ui, m, kept, actions);
 }
 
@@ -1858,17 +1860,30 @@ fn companions_ui(ui: &mut egui::Ui, manifest: &novo_addons::Manifest, set: &Addo
                     p.success,
                     format!("running, version {version}"),
                 ),
-                _ => (
-                    icons::status::ERROR,
-                    if heading == "Needs" {
-                        p.error
+                other => {
+                    let why = match other {
+                        novo_addons::DepState::Missing => "not installed".to_owned(),
+                        novo_addons::DepState::NotRunning { why, .. } => why.clone(),
+                        novo_addons::DepState::WrongVersion { have, .. } => {
+                            format!("version {have} is installed")
+                        }
+                        novo_addons::DepState::Met { .. } => String::new(),
+                    };
+                    let range = if row.dep.version == "*" {
+                        String::new()
                     } else {
-                        p.text_secondary
-                    },
-                    row.problem()
-                        .map(|t| t.replacen("needs ", "", 1))
-                        .unwrap_or_default(),
-                ),
+                        format!("{}, ", row.dep.version)
+                    };
+                    (
+                        icons::status::ERROR,
+                        if heading == "Needs" {
+                            p.error
+                        } else {
+                            p.text_secondary
+                        },
+                        format!("{range}{why}"),
+                    )
+                }
             };
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new(mark).color(color));
