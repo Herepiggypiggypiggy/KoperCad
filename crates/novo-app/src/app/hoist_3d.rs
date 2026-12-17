@@ -1017,12 +1017,16 @@ impl NovoApp {
                                     Zone::Slow => ("Slow-down zone", 1),
                                     Zone::Stop => ("Stop zone", 2),
                                 };
-                            let text = format!("Gap between the bridges {gap:.1} m: {word}");
+                            let text = format!("Gap between the bridges {gap:.1} m (model, estimate): {word}");
                             if kind == 0 {
                                 ui.weak(text);
                             } else {
                                 ui.colored_label(crate::theme::ui_palette().warning, text);
                             }
+                            ui.weak("Not a safety function")
+                                .on_hover_text(
+                                    "The zones are a picture of the distances you set. The distance unit and the safety circuit in the schematic decide; nothing here stops a crane.",
+                                );
                         }
                     });
                     let (runway, span) = (g.layout.runway_m, g.layout.span_m);

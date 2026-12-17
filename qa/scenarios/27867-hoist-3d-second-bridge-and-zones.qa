@@ -19,11 +19,16 @@ wait 10
 shot two-bridges
 expect "Gap between the bridges"
 expect "Second bridge setup"
+expect "Not a safety function"
+expect "(model, estimate)"
 expect "Clear"
 check_layout
 click_text "Second bridge setup"
 wait 6
 shot setup-open
+scroll 900 300 -200
+wait 4
+shot setup-scrolled
 expect "Slow-down within"
 expect "Stop within"
 check_layout
