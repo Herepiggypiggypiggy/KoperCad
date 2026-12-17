@@ -66,3 +66,19 @@ fn the_wizard_refuses_a_table_with_no_rows_and_takes_one_with_a_row() {
     let params = w.params(&answers, GENERATORS).unwrap();
     assert_eq!(params["feeders"][0]["name"], json!("Conveyor"));
 }
+
+#[test]
+fn a_whole_number_column_refuses_a_fraction_when_pasted() {
+    use novo_addons::kit_content::wizard::{Wizard, parse_rows};
+    let text =
+        include_str!("../../../addons/mcc-kit/pack/data/wizards/configure-mcc-lineup.wizard.toml");
+    let wiz = Wizard::parse(text, novo_addons::kit_content::generators::GENERATORS).unwrap();
+    let f = wiz.fields.iter().find(|f| f.id == "feeders").unwrap();
+    let ok = parse_rows(&f.columns, "Pump;2;2.2;dol;local;15;no;no").unwrap();
+    assert_eq!(ok.len(), 1);
+    let err = parse_rows(&f.columns, "Pump;2.5;2.2;dol;local;15;no;no").unwrap_err();
+    assert!(
+        err.contains("Count") && err.contains("whole number"),
+        "{err}"
+    );
+}

@@ -651,11 +651,12 @@ fn table_cell(
         (ColumnType::Number, Some(v)) => {
             let mut x = v.as_f64().unwrap_or(0.0);
             let (lo, hi) = (c.min.unwrap_or(f64::MIN), c.max.unwrap_or(f64::MAX));
-            if ui
-                .add(novo_theme::kit::NumberField::new(&mut x).range(lo..=hi))
-                .changed()
-            {
-                *v = json!(x);
+            let mut field = novo_theme::kit::NumberField::new(&mut x).range(lo..=hi);
+            if c.integer {
+                field = field.decimals(0).step(1.0).width(64.0);
+            }
+            if ui.add(field).changed() {
+                *v = json!(if c.integer { x.round() } else { x });
             }
         }
         (ColumnType::Text, Some(v)) => {
@@ -696,6 +697,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let max = f.max_rows.unwrap_or(32);
     let mut remove = None;
     // A table that is wider than the panel stacks each row as a small card instead of scrolling sideways.
+    ui.set_min_width(440.0);
     let stacked = ui.available_width() < f.columns.len() as f32 * 105.0 + 90.0;
     if stacked {
         for (n, row) in rows.iter_mut().enumerate() {
@@ -706,15 +708,37 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         remove = Some(n);
                     }
                 });
-                ui.horizontal_wrapped(|ui| {
-                    for c in &f.columns {
-                        ui.vertical(|ui| {
-                            ui.set_width(104.0);
-                            ui.label(egui::RichText::new(column_label(c)).small());
-                            table_cell(ui, f, c, n, row, 96.0);
-                        });
+                // Cells go left to right and start a new line when the next one would pass the panel edge
+                // (a wrapped layout decides per widget, so it cut cells off).
+                let room = ui.available_width() - 8.0;
+                let width_of = |c: &novo_addons::kit_content::wizard::ColumnDecl| match c.kind {
+                    novo_addons::kit_content::wizard::ColumnType::Choice => 156.0,
+                    _ if c.integer => 70.0,
+                    _ => 104.0,
+                };
+                let mut lines: Vec<Vec<&novo_addons::kit_content::wizard::ColumnDecl>> =
+                    vec![Vec::new()];
+                let mut used = 0.0;
+                for c in &f.columns {
+                    let w = width_of(c) + 8.0;
+                    if used + w > room && !lines.last().is_some_and(|l| l.is_empty()) {
+                        lines.push(Vec::new());
+                        used = 0.0;
                     }
-                });
+                    used += w;
+                    lines.last_mut().expect("a line").push(c);
+                }
+                for line in lines {
+                    ui.horizontal(|ui| {
+                        for c in line {
+                            ui.vertical(|ui| {
+                                ui.set_width(width_of(c));
+                                ui.label(egui::RichText::new(column_label(c)).small());
+                                table_cell(ui, f, c, n, row, 96.0);
+                            });
+                        }
+                    });
+                }
             });
         }
     } else {

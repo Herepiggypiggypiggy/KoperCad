@@ -43,7 +43,7 @@ section = "Feeders"
 help = "One row per feeder or group of identical feeders. Paste rows from a spreadsheet: name, count, kW, starter, control, cable length, heater, spare. Planning sizes: 2.2 and 4 kW direct-on-line; 2.2 and 7.5 kW on a drive."
 columns = [
   { id = "name", label = "Name", kind = "text" },
-  { id = "count", label = "Count", kind = "number", min = 1, max = 20, default = 1 },
+  { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 20, default = 1 },
   { id = "power_kw", label = "Motor", kind = "number", unit = "kW", min = 0.1, max = 200, default = 2.2 },
   { id = "starter", label = "Starter", kind = "choice", default = "dol", options = [
     { value = "dol", label = "Direct-on-line" },
