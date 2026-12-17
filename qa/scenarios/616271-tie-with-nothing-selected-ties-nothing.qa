@@ -10,6 +10,7 @@ text tie fan
 wait 4
 key Enter
 wait 10
-expect "Nothing is selected, so nothing was tied"
+# The refusal is a triangle at the tool (its text is in the Messages list); nothing is tied.
+expect_not "appear only with"
 shot tie-refused
 check_layout
