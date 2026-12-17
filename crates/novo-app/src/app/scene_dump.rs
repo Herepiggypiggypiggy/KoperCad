@@ -110,6 +110,13 @@ impl NovoApp {
                     "rotation": format!("{:?}", s.placement.rotation),
                     "mirrored": s.placement.mirrored,
                     "pins": s.pins.len(),
+                    // The middle of the left edge of the symbol's box (its biggest rectangle) on the
+                    // sheet, when it has one: a block is picked on its ink or its label, not in the
+                    // empty middle, so this is where a person clicks a PLC card (`click_device`).
+                    "body_mm": body_centre(self, &s.symbol.0).map(|c| {
+                        let at = s.placement.apply(novo_core::Point::new(c[0], c[1]));
+                        [at.x, at.y]
+                    }),
                     // Where each pin is on the sheet, for `click_sheet` and `drag_sheet`.
                     "pins_mm": (0..s.pins.len())
                         .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
@@ -645,4 +652,22 @@ fn contact_tables(
     }
     out.push(format!("contacttablesfar:{far}"));
     out
+}
+
+/// The middle of the left edge, in the symbol's own coordinates, of the biggest rectangle of its artwork.
+fn body_centre(app: &NovoApp, key: &str) -> Option<[f64; 2]> {
+    let library = app.canvas.schematic_ref()?.editor.catalog.library();
+    let symbol = library.get(key)?;
+    symbol
+        .graphics
+        .iter()
+        .filter_map(|g| match g {
+            novo_symbols::Graphic::Rect { at, size, .. } => Some((
+                size[0].abs() * size[1].abs(),
+                [at[0], at[1] + size[1] / 2.0],
+            )),
+            _ => None,
+        })
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, c)| c)
 }

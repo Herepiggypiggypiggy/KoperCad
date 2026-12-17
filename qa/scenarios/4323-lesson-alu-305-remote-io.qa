@@ -45,6 +45,12 @@ wait 12
 note step 4 open-page
 expect "Go to the machine inputs"
 shot 04-open-page-card
+key ctrl+k
+wait 4
+text "Digital inputs: machine"
+wait 6
+key Enter
+wait 10
 wait 12
 shot 04-open-page-after
 check_layout
@@ -69,10 +75,10 @@ expect "Give the station its own card"
 shot 06-add-station-card
 key ctrl+k
 wait 4
-text "add card"
+text "add card DI8 @RIO1"
 wait 6
 key Enter
-wait 8
+wait 6
 wait 12
 shot 06-add-station-after
 check_layout
