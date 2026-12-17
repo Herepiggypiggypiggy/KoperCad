@@ -1,0 +1,188 @@
+format = 1
+id = "first-motor-run"
+version = 1
+status = "ready"
+title = "A pulled-in contactor is not a running motor"
+title_nl = "Een aangetrokken contactor is nog geen draaiende motor"
+summary = "Start the demo starter, switch its motor protection off and see that the coil and the lamp stay on while the motor stops."
+summary_nl = "Start de demo-starter, zet de motorbeveiliging uit en zie dat de spoel en de lamp aan blijven terwijl de motor stopt."
+track = "start"
+order = 17
+level = "beginner"
+minutes = 6
+topics = ["simulation", "live", "motor", "lamp", "lead"]
+needs = []
+project = "@example:motor-starter-live"
+page = "Motor starter"
+
+[[step]]
+id = "intro"
+title = "Three things that look the same"
+title_nl = "Drie dingen die op elkaar lijken"
+text = """
+A starter has a coil, a lamp and a motor. When a motor runs, all three are on, so it is easy to think they are one thing. In this lesson you pull them apart. The drawing is the demo starter: power on the left, control in the middle, the lamp on the right.
+"""
+text_nl = """
+Een starter heeft een spoel, een lamp en een motor. Draait de motor, dan zijn ze alle drie aan, dus het is makkelijk om te denken dat het één ding is. In deze les haal je ze uit elkaar. De tekening is de demo-starter: vermogen links, sturing in het midden, de lamp rechts.
+"""
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The live view lets you operate the drawing like a bench. It never changes the drawing.
+"""
+text_nl = """
+Met de live-weergave bedien je de tekening als een proefopstelling. De tekening zelf verandert nooit.
+"""
+how = [
+  "Press {key:sim.live} to switch it on. The card {ui:live.card} opens beside the drawing.",
+]
+how_nl = [
+  "Druk op {key:sim.live} om hem aan te zetten. De kaart {ui:live.card} opent naast de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
+
+[[step]]
+id = "start"
+title = "Start the motor"
+title_nl = "Start de motor"
+text = """
+Start the motor the way you did before: a push button reacts to a held press.
+"""
+text_nl = """
+Start de motor zoals je eerder deed: een drukknop reageert op een ingedrukt gehouden knop.
+"""
+how = [
+  "On the card, press and hold the mouse button on the button beside **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** pulls in and holds itself. Let go of the mouse button.",
+]
+how_nl = [
+  "Houd op de kaart de muisknop ingedrukt op de knop naast **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** trekt aan en houdt zichzelf vast. Laat de muisknop los.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "read-status"
+title = "Read the line on the card"
+title_nl = "Lees de regel op de kaart"
+text = """
+The card says in words what is going on: which coil pulled in, which motor runs and how many lamps are lit. Three separate facts, in one line.
+"""
+text_nl = """
+De kaart zegt in woorden wat er gebeurt: welke spoel aantrok, welke motor draait en hoeveel lampen branden. Drie aparte feiten in één regel.
+"""
+how = [
+  "Read the line under the Close button of {ui:live.card}.",
+  "Look at the motor symbol at the bottom left of the drawing: it turns into a spinning mark when the motor runs.",
+]
+how_nl = [
+  "Lees de regel onder de knop Close van {ui:live.card}.",
+  "Kijk naar het motorsymbool linksonder in de tekening: het verandert in een draaiend teken als de motor draait.",
+]
+point = { at = { device = "-M1" } }
+manual = "A reading step: the learner reads the status line; nothing persists to check."
+
+[[step]]
+id = "guess"
+title = "Predict: the motor protection goes off"
+title_nl = "Voorspel: de motorbeveiliging gaat uit"
+text = """
+The breaker **-Q1** sits in the power circuit, above the contactor. You switch it off while the motor runs. What happens?
+"""
+text_nl = """
+De automaat **-Q1** zit in het vermogenscircuit, boven de contactor. Jij zet hem uit terwijl de motor draait. Wat gebeurt er?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Everything stops: coil, lamp and motor", "The motor stops; the coil and the lamp stay on", "Only the lamp goes out"]
+options_nl = ["Alles stopt: spoel, lamp en motor", "De motor stopt; de spoel en de lamp blijven aan", "Alleen de lamp gaat uit"]
+answer = 1
+why = "**-Q1** cuts the power to the motor, and only that. The coil and the lamp are fed by the control circuit and its own contact, which **-Q1** does not open when you switch it off."
+why_nl = "**-Q1** onderbreekt de stroom naar de motor, en alleen dat. De spoel en de lamp krijgen hun voeding uit het stuurcircuit en het eigen contact, en dat opent **-Q1** niet als je hem uitzet."
+
+[[step]]
+id = "q1-off"
+title = "Test it: switch -Q1 off"
+title_nl = "Test het: zet -Q1 uit"
+text = """
+Switch the breaker off and watch the three things.
+"""
+text_nl = """
+Zet de automaat uit en kijk naar de drie dingen.
+"""
+how = [
+  "On the card, click the button beside **-Q1**. It says Switch off.",
+  "The motor stops. Look at the coil **-K1** and the lamp **-H1**.",
+]
+how_nl = [
+  "Klik op de kaart op de knop naast **-Q1**. Hij zegt Switch off.",
+  "De motor stopt. Kijk naar de spoel **-K1** en de lamp **-H1**.",
+]
+expect = { all = [ { not = { lit = "-M1:U1" } }, { coil_on = "-K1" } ] }
+solve = [ { live_pole = { device = "-Q1" } } ]
+hints = ["The button beside -Q1 on the card; click it once, do not hold."]
+hints_nl = ["De knop naast -Q1 op de kaart; klik één keer, houd niet vast."]
+
+[[step]]
+id = "read-after"
+title = "Coil in, lamp on, motor still"
+title_nl = "Spoel aan, lamp aan, motor stil"
+text = """
+The coil is still pulled in and the lamp still shines, yet the motor does not run. A lamp wired to the contactor tells you about the contactor, not about the motor. That is why a fault finder looks at the motor itself.
+"""
+text_nl = """
+De spoel is nog aangetrokken en de lamp brandt nog, maar de motor draait niet. Een lamp die op de contactor is aangesloten, vertelt iets over de contactor en niet over de motor. Daarom kijkt een storingzoeker naar de motor zelf.
+"""
+how = [
+  "Read the line on the card again: it names the coil and the lamp, and no longer says the motor runs.",
+]
+how_nl = [
+  "Lees de regel op de kaart nog eens: hij noemt de spoel en de lamp, en zegt niet meer dat de motor draait.",
+]
+point = { at = { device = "-M1" } }
+manual = "A reading step: the learner compares the status line before and after; nothing persists to check."
+
+[[step]]
+id = "q1-on"
+title = "Switch -Q1 on again"
+title_nl = "Zet -Q1 weer aan"
+text = """
+Close the breaker again. You touch nothing else.
+"""
+text_nl = """
+Sluit de automaat weer. Je raakt niets anders aan.
+"""
+how = [
+  "On the card, click the button beside **-Q1**. It says Switch on.",
+  "The motor runs again at once, because the coil never let go.",
+]
+how_nl = [
+  "Klik op de kaart op de knop naast **-Q1**. Hij zegt Switch on.",
+  "De motor draait meteen weer, want de spoel liet nooit los.",
+]
+expect = { all = [ { lit = "-M1:U1" }, { coil_on = "-K1" } ] }
+solve = [ { live_pole = { device = "-Q1" } } ]
+hints = ["The same button on the card, once more."]
+hints_nl = ["Dezelfde knop op de kaart, nog een keer."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can tell a coil, a lamp and a motor apart in the live view, read the card's line for each, and explain why a lit lamp does not prove a motor runs. Press {key:sim.live} to switch the live view off; the drawing is as it was.
+"""
+text_nl = """
+Je kunt in de live-weergave een spoel, een lamp en een motor uit elkaar houden, de regel op de kaart voor elk lezen en uitleggen waarom een brandende lamp niet bewijst dat een motor draait. Druk op {key:sim.live} om de live-weergave uit te zetten; de tekening is zoals hij was.
+"""

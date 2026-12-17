@@ -1,0 +1,117 @@
+# TIN-207 Machine safety I: self-check of the other lessons (estop-circuit, risk-estimate). Five predictions, no hints;
+# every right answer is a statement the engines or the held norm readings back (claims_tin207_tests.rs for the report
+# rows; handoff/norms/iso-13850.md and iso-12100-2010-reading.md for the rest). Project: the hoist example.
+format = 1
+id = "tin207-check-yourself"
+version = 1
+status = "early"
+title = "Machine safety I: check yourself"
+title_nl = "Machineveiligheid I: test jezelf"
+summary = "Five questions on the emergency stop and the risk estimate. Answer each before the reason is shown; the reasons are what you take away."
+summary_nl = "Vijf vragen over de noodstop en de risicoschatting. Beantwoord elke vraag voordat de reden verschijnt; de redenen neem je mee."
+track = "machines"
+order = 420
+level = "intermediate"
+minutes = 8
+topics = ["safety", "emergency stop", "risk assessment", "self check"]
+needs = []
+next = []
+project = "@example:hoist-basic"
+
+[[step]]
+id = "break"
+title = "A cut wire in the emergency stop loop"
+title_nl = "Een gebroken draad in de noodstoplus"
+text = "The emergency stop used a normally open contact that closes to stop the machine. A wire in its circuit is cut. What happens when someone presses the button?"
+text_nl = "De noodstop had een sluitcontact dat sluit om te stoppen. Een draad in zijn circuit is gebroken. Wat gebeurt er als iemand op de knop drukt?"
+how = ["Which wire of the loop breaks the stop?"]
+how_nl = ["Welke draad van de lus breekt de stop?"]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Nothing: the stop signal can no longer arrive", "The machine stops anyway", "The machine stops, and the fault shows"]
+options_nl = ["Niets: het stopsignaal kan niet meer aankomen", "De machine stopt toch", "De machine stopt en de storing wordt getoond"]
+answer = 0
+why = "A stop that works by closing a contact depends on every wire in its path being whole. A break contact works the other way round: a cut wire looks like a pressed button and stops the machine. That is why the emergency stop must be a break contact, and the report checks it."
+why_nl = "Een noodstop met een sluitcontact dat sluit om te stoppen hangt ervan af dat elke draad in het pad heel is. Een verbreekcontact werkt andersom: een gebroken draad lijkt op een ingedrukte knop en stopt de machine. Daarom moet de noodstop een verbreekcontact zijn, en het rapport controleert dat."
+
+[[step]]
+id = "first"
+title = "The measure to think of first"
+title_nl = "De maatregel om eerst aan te denken"
+text = "A hazard is estimated at class 9 and asks for a safety function. Before you design one, which measure comes first?"
+text_nl = "Een gevaar is geschat op klasse 9 en vraagt een veiligheidsfunctie. Welke maatregel komt eerst voordat je er een ontwerpt?"
+how = ["Pick the measure that removes the hazard."]
+how_nl = ["Kies de maatregel die het gevaar wegneemt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Remove the hazard by design", "Add a safeguard such as a guard", "Put a warning label on the machine"]
+options_nl = ["Het gevaar door ontwerp wegnemen", "Een beveiliging toevoegen, zoals een hek", "Een waarschuwingsbord op de machine plakken"]
+answer = 0
+why = "Safe design is the first step because it is the only one that can take the hazard away; guards and signs only reduce the chance or the effect. A safety function is one of the safeguards, so it comes after design, not before."
+why_nl = "Veilig ontwerp is de eerste stap, omdat alleen die het gevaar kan wegnemen; hekken en borden verkleinen alleen de kans of het gevolg. Een veiligheidsfunctie is een van de beveiligingen, dus hij komt na het ontwerp, niet ervoor."
+
+[[step]]
+id = "bypass"
+title = "A reset button across the stop"
+title_nl = "Een resetknop over de stop"
+text = "A start-and-reset button is wired in parallel with the emergency stop contact, so the machine can be restarted while the stop is pressed. What does the Standards check say about the row Emergency stop is not bypassed?"
+text_nl = "Een start-en-resetknop staat parallel aan het noodstopcontact, zodat de machine opnieuw kan starten terwijl de stop is ingedrukt. Wat zegt de Standards check over de rij Emergency stop is not bypassed?"
+how = ["Think about which element sits across the contact."]
+how_nl = ["Denk aan welk element over het contact staat."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It fails: a button across the contact overrides the stop", "It passes: the button is a normal operating device", "It does not judge such a button"]
+options_nl = ["Hij faalt: een knop over het contact overrult de stop", "Hij slaagt: de knop is een gewoon bedieningsapparaat", "Hij beoordeelt zo'n knop niet"]
+answer = 0
+why = "The rule looks for a two-terminal switching element wired across the emergency stop contact. A button there would let a start command override the stop, which the emergency stop must never allow."
+why_nl = "De regel zoekt een schakelend element met twee klemmen dat over het noodstopcontact staat. Een knop daar laat een startopdracht de stop overrulen, en dat mag een noodstop nooit toestaan."
+
+[[step]]
+id = "category"
+title = "Who chooses the stop category"
+title_nl = "Wie kiest de stopcategorie"
+text = "The emergency stop part does not state a stop category, and the row Emergency stop category is not judged. Where does the right category, 0 or 1, come from?"
+text_nl = "Het noodstoponderdeel noemt geen stopcategorie en de rij Emergency stop category wordt niet beoordeeld. Waar komt de juiste categorie, 0 of 1, vandaan?"
+how = ["Which document decides it?"]
+how_nl = ["Welk document beslist het?"]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["From the risk assessment of the machine", "From the default in the program", "From the colour of the button"]
+options_nl = ["Uit de risicobeoordeling van de machine", "Uit de standaardwaarde van het programma", "Uit de kleur van de knop"]
+answer = 0
+why = "Category 0 removes the power at once and category 1 stops under control first. Which one is safe depends on the machine, for instance whether removing the power at once drops a load. That is a result of the risk assessment, so the program asks and never fills it in."
+why_nl = "Categorie 0 haalt de energie direct weg en categorie 1 stopt eerst gecontroleerd. Welke veilig is hangt van de machine af, bijvoorbeeld of het direct wegnemen van de energie een last laat vallen. Dat volgt uit de risicobeoordeling, dus het programma vraagt het en vult het nooit zelf in."
+
+[[step]]
+id = "proof"
+title = "What a passing row proves"
+title_nl = "Wat een geslaagde rij bewijst"
+text = "Every emergency stop row of the Standards check passes. What does that prove?"
+text_nl = "Elke noodstoprij van de Standards check slaagt. Wat bewijst dat?"
+how = ["Say what the report can and cannot see."]
+how_nl = ["Zeg wat het rapport wel en niet kan zien."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["That the drawing meets the rules it can read, not that the stop works", "That the emergency stop works on the machine", "That the machine is safe"]
+options_nl = ["Dat de tekening de regels haalt die hij kan lezen, niet dat de stop werkt", "Dat de noodstop op de machine werkt", "Dat de machine veilig is"]
+answer = 0
+why = "The rules read the drawing: a break contact, nothing across it, a station, a label. They do not see the wiring on the machine, the stopping time, the logic of a safety relay or the risk. A passing report assists the engineer; it does not certify."
+why_nl = "De regels lezen de tekening: een verbreekcontact, niets erover, een bedieningsplaats, een label. Ze zien de bedrading op de machine niet, de stoptijd, de logica van een veiligheidsrelais of het risico. Een geslaagd rapport helpt de ingenieur; het certificeert niet."
+
+[[step]]
+id = "done"
+title = "What you take away"
+title_nl = "Wat je meeneemt"
+text = "You can say why an emergency stop is a break contact, why safe design comes first, what a bypass does, who chooses the stop category and what a passing row does not prove. Those are the five things a reviewer asks about a machine's stop."
+text_nl = "Je kunt zeggen waarom een noodstop een verbreekcontact is, waarom veilig ontwerp eerst komt, wat een overbrugging doet, wie de stopcategorie kiest en wat een geslaagde rij niet bewijst. Dat zijn de vijf dingen waar een beoordelaar naar vraagt bij de stop van een machine."
+manual = "reading step: what the learner can do now"

@@ -231,7 +231,22 @@ impl FlowSolver {
         // ---- momentum
         let old_vel = self.vel.clone();
         for c in 0..3 {
-            self.assemble_momentum(c, dt, sch, &mut st.coef_u[c]);
+            // the component's own entry (b == c) is never read
+            let adv: [Vec<f64>; 3] = std::array::from_fn(|b| {
+                if b == c {
+                    Vec::new()
+                } else {
+                    self.advecting_field(c, b)
+                }
+            });
+            let edge_val: [Vec<f64>; 3] = std::array::from_fn(|b| {
+                if b == c {
+                    Vec::new()
+                } else {
+                    self.edge_value_field(c, b, sch, &adv[b])
+                }
+            });
+            self.assemble_momentum(c, dt, sch, &adv, &edge_val, &mut st.coef_u[c]);
             apply_defer(&mut st.coef_u[c], &mut st.defer_u[c], cfg.defer_relax);
         }
         lap(&mut st.phase_s[2]);

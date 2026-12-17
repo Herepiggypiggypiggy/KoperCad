@@ -35,6 +35,14 @@ click_anchor issues.waive_reason
 wait 4
 text Core of a cable, colour set by the maker
 wait 6
+click_anchor issues.waive_author
+wait 4
+text AB
+wait 4
+click_anchor issues.waive_measure
+wait 4
+text Every wire carries its wire number
+wait 6
 shot 04-reason-typed
 click_text "Waive" Button
 wait 12
@@ -46,3 +54,5 @@ wait 8
 shot 06-waived-list-with-the-reason
 check_layout
 expect "Core of a cable, colour set by the maker"
+expect "By AB"
+expect "Measure: Every wire carries its wire number"
