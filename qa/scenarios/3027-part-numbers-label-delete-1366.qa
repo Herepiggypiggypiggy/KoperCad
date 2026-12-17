@@ -8,7 +8,7 @@ expect_scene "part Siemens 3NW7033 x1"
 expect_scene "part Siemens 1LE1003 x1"
 shot default-on
 check_layout
-click 292 240
+click 172 255
 wait 8
 shot label-picked
 key Delete

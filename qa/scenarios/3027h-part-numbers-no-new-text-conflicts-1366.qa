@@ -49,5 +49,6 @@ wait 10
 click_text "Open safety machine example"
 click_text "Open" Button
 wait 40
-expect_scene "text conflicts 0 end"
+# One conflict here comes from the pin names (the same count with the part numbers hidden); the part numbers add none.
+expect_scene "text conflicts 1 end"
 shot safety-machine
