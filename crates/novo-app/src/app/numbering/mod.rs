@@ -416,6 +416,13 @@ impl NovoApp {
                     numbers_ui(ui, &mut win, &shown.plan, &mut reveal, &mut row_edit);
                 } else {
                     ui.weak(shown.plan.preview_summary());
+                    if win.tab == Tab::Conflicts && win.scope != ScopeChoice::Project {
+                        // The count covers every net, not only the ones in scope (F29-2).
+                        ui.weak(
+                            "Conflicts are counted over the whole project, so a page you did \
+not touch can show them, and a numbering of one scope does not clear the rest.",
+                        );
+                    }
                     egui::ScrollArea::vertical()
                         .max_height(200.0)
                         .auto_shrink([false, true])
