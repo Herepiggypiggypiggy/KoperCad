@@ -103,9 +103,8 @@ text_nl = """
 Kijk naar de tekening: de lamp **-P1** gloeit zolang **-K1** aangetrokken is. Druk op volgende als je het gezien hebt.
 """
 point = { at = { device = "-P1" } }
-expect = { lit = "-P1" }
-solve = []
 pause = true
+manual = "A reading step: the lamp was already lit when the step opened, so nothing can tick; the learner presses Next once they have seen it."
 
 [[step]]
 id = "guess-stop"
