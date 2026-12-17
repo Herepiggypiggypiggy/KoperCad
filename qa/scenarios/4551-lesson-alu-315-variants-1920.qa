@@ -1,0 +1,156 @@
+@title Lesson walk by real input: Name the choices: variants and the PDF of one machine (alu-315-variants, 1920)
+@area Learn
+@sizes 1920x1080
+# Started from `kopercad-cli lesson qa alu-315-variants`, then edited by hand: Home before the selections, the motor circle clicked by point, expect "3 selected". "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Name the choices: variants and the PDF of one machine"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Sell the motor control centre with or without the fan"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-options
+expect "Open Project options and variants"
+shot 02-open-options-card
+key ctrl+k
+wait 4
+text "Project options and variants"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-options-after
+check_layout
+note step 3 add-option
+expect "Add the option Cooling fan"
+shot 03-add-option-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
+shot 03-add-option-after
+check_layout
+note step 4 select-power-part
+expect "Select the fan's power part on page 2"
+shot 04-select-power-part-card
+key ctrl+k
+wait 4
+text "2"
+wait 6
+key Enter
+wait 10
+key Home
+wait 6
+shot 04-fit-view
+click_device -K2
+wait 6
+click 726 611 shift
+wait 6
+click_device -Q2 shift
+wait 6
+wait 12
+expect "3 selected"
+shot 04-select-power-part-after
+check_layout
+note step 5 tie-power
+expect "Tie them to Cooling fan"
+shot 05-tie-power-card
+key ctrl+k
+wait 4
+text "tie cooling fan"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-tie-power-after
+check_layout
+note step 6 select-control-part
+expect "Select the fan's buttons and lamp on page 4"
+shot 06-select-control-part-card
+key ctrl+k
+wait 4
+text "4"
+wait 6
+key Enter
+wait 10
+key Home
+wait 6
+shot 06-fit-view
+click_device -S21
+wait 6
+click_device -S22 shift
+wait 6
+click_device -H2 shift
+wait 6
+wait 12
+expect "3 selected"
+shot 06-select-control-part-after
+check_layout
+note step 7 tie-control
+expect "Tie these to Cooling fan too"
+shot 07-tie-control-card
+key ctrl+k
+wait 4
+text "tie cooling fan"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 07-tie-control-after
+check_layout
+note step 8 save-without
+expect "Save the choice Without fan"
+shot 08-save-without-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
+shot 08-save-without-after
+check_layout
+note step 9 fan-on
+expect "Switch the fan on and save With fan"
+shot 09-fan-on-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
+shot 09-fan-on-after
+check_layout
+note step 10 switch-variant
+expect "Switch to Without fan by its name"
+shot 10-switch-variant-card
+key ctrl+k
+wait 4
+text "variant without fan"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 10-switch-variant-after
+check_layout
+note step 11 export-variant
+expect "Export the PDF of With fan"
+shot 11-export-variant-card
+key ctrl+k
+wait 4
+text "export variant with fan"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 11-export-variant-after
+check_layout
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

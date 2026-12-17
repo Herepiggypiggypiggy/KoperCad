@@ -122,6 +122,10 @@ pub enum Check {
     ProjectField(ProjectFieldCheck),
     /// A safety function stored in the project (Check > Safety functions) has this field.
     Safety(SafetyCheck),
+    /// A variant of this name is saved in the project (Project options and variants).
+    Variant(String),
+    /// An option of this id or label is defined in the project.
+    OptionDefined(String),
     Cable(CableCheck),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
@@ -404,6 +408,10 @@ impl Check {
             Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::ProjectField(f) => project_field_holds(cx.project, f),
             Check::Safety(c) => safety_holds(cx.project, c),
+            Check::Variant(name) => named_entry(cx.project, "kc.variants", &["name"], name),
+            Check::OptionDefined(name) => {
+                named_entry(cx.project, "kc.options", &["id", "label"], name)
+            }
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
@@ -777,6 +785,28 @@ pub struct SafetyCheck {
     pub equals: Option<String>,
     #[serde(default)]
     pub at_least: Option<usize>,
+}
+
+/// Whether the JSON list stored under `key` has an entry whose `name` field, or the `label` of its
+/// `spec`, equals `wanted` (case and spaces ignored). Used for options and variants.
+fn named_entry(project: &Project, key: &str, fields: &[&str], wanted: &str) -> bool {
+    let Some(Value::Text(text)) = project.info().properties.get(key) else {
+        return false;
+    };
+    let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(text) else {
+        return false;
+    };
+    let norm = |t: &str| t.split_whitespace().collect::<String>().to_lowercase();
+    let wanted = norm(wanted);
+    list.iter().any(|e| {
+        fields.iter().any(|f| {
+            let direct = e.get(*f).and_then(|v| v.as_str());
+            let label = (*f == "label")
+                .then(|| e.get("spec")?.get("label")?.as_str())
+                .flatten();
+            direct.or(label).is_some_and(|t| norm(t) == wanted)
+        })
+    })
 }
 
 /// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).

@@ -34,7 +34,7 @@ alu-315-parametric-macro early done done partial partial done missing done parti
 alu-315-report-designer early done done missing missing done missing done partial n/a
 alu-315-script-it early done done missing missing done missing done partial done
 alu-315-spec-sheet early done done missing partial done missing done partial done
-alu-315-variants early done done partial partial done missing done partial n/a
+alu-315-variants early done done partial done done missing done partial n/a
 alu-316-addons early done done missing missing done missing done partial n/a
 alu-316-aml early done done partial partial done missing done partial n/a
 alu-316-ask-claude early done done missing missing done missing done partial n/a
