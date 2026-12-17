@@ -10,6 +10,7 @@ title_nl = "Schrijf een programma: van tippen naar zelfhouding"
 summary = "Type a one-line program that switches the conveyor contactor with the start button, see it drop out when you let go, then load the seal-in program and see the difference."
 summary_nl = "Typ een programma van één regel dat de transportbandcontactor met de startknop schakelt, zie hem afvallen als je loslaat, laad dan het zelfhoudprogramma en zie het verschil."
 track = "terminals"
+paths = [{ id = "tin-206", order = 20 }]
 order = 710
 level = "intermediate"
 minutes = 14

@@ -10,6 +10,7 @@ title_nl = "Kanalen en adressen: waar een signaal terechtkomt"
 summary = "Read the cards of a PLC cabinet, work out the address of a channel before looking it up, and check your answer in the I/O list for inputs, analog inputs and outputs."
 summary_nl = "Lees de kaarten van een PLC-kast, bereken het adres van een kanaal voordat je het opzoekt en controleer je antwoord in de I/O-lijst voor ingangen, analoge ingangen en uitgangen."
 track = "terminals"
+paths = [{ id = "tin-205", order = 30 }]
 order = 690
 level = "intermediate"
 minutes = 12

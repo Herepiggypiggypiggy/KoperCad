@@ -10,6 +10,7 @@ title_nl = "Als programma en tekening het oneens zijn"
 summary = "Run a program that writes an output address nothing is wired to, read the window's note, see that the conveyor does not move, and bring the program back in line with the I/O list."
 summary_nl = "Laat een programma lopen dat een uitgangsadres schrijft waar niets op is aangesloten, lees de melding van het venster, zie dat de band niet beweegt en breng het programma terug in lijn met de I/O-lijst."
 track = "terminals"
+paths = [{ id = "tin-206", order = 40 }]
 order = 730
 level = "intermediate"
 minutes = 12

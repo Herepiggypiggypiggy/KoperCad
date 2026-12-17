@@ -10,6 +10,7 @@ title_nl = "De I/O-lijst: één rij per kanaal, van tekening tot programmeur"
 summary = "Read a row of the I/O list from address to field device, follow one signal back to its page on the drawing, and see what the programmer receives."
 summary_nl = "Lees een rij van de I/O-lijst van adres tot veldapparaat, volg één signaal terug naar zijn pagina op de tekening en zie wat de programmeur ontvangt."
 track = "terminals"
+paths = [{ id = "tin-205", order = 40 }]
 order = 695
 level = "intermediate"
 minutes = 12

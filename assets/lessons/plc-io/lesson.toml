@@ -14,6 +14,7 @@ title_nl = "PLC-kaarten en I/O"
 summary = "Add a PLC card, send a button and a lamp to it, read the addresses and try both in the live view."
 summary_nl = "Voeg een PLC-kaart toe, stuur een knop en een lamp ernaartoe, lees de adressen en probeer beide uit in de live-weergave."
 track = "terminals"
+paths = [{ id = "panel-builder", order = 270 }, { id = "tin-205", order = 20 }]
 order = 60
 level = "intermediate"
 minutes = 9

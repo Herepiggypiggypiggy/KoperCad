@@ -11,6 +11,7 @@ title_nl = "De menglijn: een storing die blijft staan tot je reset"
 summary = "Load the mixing line program, start the line, cut the air pressure for a moment, and see the fault latch, the line stop and Reset clear it."
 summary_nl = "Laad het programma van de menglijn, start de lijn, haal de luchtdruk even weg en zie de storing blijven staan, de lijn stoppen en Reset hem wissen."
 track = "terminals"
+paths = [{ id = "tin-206", order = 50 }]
 order = 740
 level = "intermediate"
 minutes = 16

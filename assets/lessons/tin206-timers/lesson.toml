@@ -11,6 +11,7 @@ title_nl = "Timers: eerst waarschuwen, de band drie seconden later starten"
 summary = "Write a program with an on-delay timer so the running lamp lights at once and the conveyor starts three seconds later, and see what the timer does when Stop comes."
 summary_nl = "Schrijf een programma met een inschakelvertraging zodat de looplamp meteen brandt en de band drie seconden later start, en zie wat de timer doet als Stop komt."
 track = "terminals"
+paths = [{ id = "tin-206", order = 30 }]
 order = 720
 level = "intermediate"
 minutes = 14

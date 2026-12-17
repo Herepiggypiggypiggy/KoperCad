@@ -11,6 +11,7 @@ title_nl = "Reservebeleid: wanneer heeft de kast nog een kaart nodig?"
 summary = "Count the spare channels of each card, decide when a new card is due, add one, and see where its first address lands."
 summary_nl = "Tel de reservekanalen van elke kaart, bepaal wanneer een nieuwe kaart aan de orde is, voeg er een toe en zie waar zijn eerste adres terechtkomt."
 track = "terminals"
+paths = [{ id = "tin-205", order = 50 }]
 order = 697
 level = "intermediate"
 minutes = 12

@@ -1,0 +1,20 @@
+format = 1
+
+[wizard]
+id = "check-mcc-lineup"
+title = "Lineup check"
+generator = "generate.mcc_lineup_check"
+submit = "Run the check"
+help = "Checks the open lineup: the estimated demand against the incoming switch and each section against its busbar. It reads the answers the MCC lineup configurator kept in the project. An estimate with planning values, not an approval."
+
+[[field]]
+id = "diversity"
+label = "Diversity"
+kind = "number"
+param = "diversity"
+min = 0
+max = 1
+step = 0.05
+default = 0
+section = "Check"
+help = "Share of the connected load that runs at once. 0 keeps the value the lineup was created with."

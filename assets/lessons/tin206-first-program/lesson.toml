@@ -11,6 +11,7 @@ title_nl = "Draai een eerste PLC-programma tegen de tekening"
 summary = "Open the PLC program window, run the example program, start the conveyor with the start button and stop it with the stop button, all through the I/O list addresses."
 summary_nl = "Open het PLC-programmavenster, draai het voorbeeldprogramma, start de transportband met de startknop en stop hem met de stopknop, alles via de adressen uit de I/O-lijst."
 track = "terminals"
+paths = [{ id = "tin-206", order = 10 }]
 order = 700
 level = "intermediate"
 minutes = 12

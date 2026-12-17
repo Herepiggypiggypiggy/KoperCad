@@ -2,7 +2,7 @@
 //! read against the engines. The lesson text is the claim; these tests are the reviewer who reads
 //! it against the code. Every figure a lesson quotes from the program is asserted here; every
 //! figure that is plain arithmetic is asserted too, so a changed example cannot make the text wrong
-//! silently. Registered in `assets/lessons/claims.toml`.
+//! silently. Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use std::collections::BTreeMap;
 

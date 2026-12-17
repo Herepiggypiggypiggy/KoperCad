@@ -243,6 +243,24 @@ pub const KEYS: &[SpecKey] = &[
     tag("dh_brake_feed", "Brake contactor / rectifier device"),
     tag("dh_brake_feedback", "Brake feedback device (blank: none)"),
     tag("dh_reset", "Fault reset input device"),
+    tag(
+        "dh_sto_1",
+        "Safe torque off channel 1 device (energised: torque allowed)",
+    ),
+    tag(
+        "dh_sto_2",
+        "Safe torque off channel 2 device (energised: torque allowed)",
+    ),
+    num(
+        "dh_sto_discrepancy_s",
+        "Safe torque off discrepancy time (estimated)",
+        "s",
+        "0.5",
+    ),
+    tag(
+        "dh_ext_fault",
+        "External fault input device (energised: fault)",
+    ),
     tag("dh_limit_up", "Upper limit switch device"),
     num(
         "dh_limit_up_m",
@@ -468,6 +486,8 @@ pub fn drive_hoist_from_properties(
         brake_feed: text("dh_brake_feed"),
         brake_feedback: text("dh_brake_feedback"),
         reset: text("dh_reset"),
+        sto: [text("dh_sto_1"), text("dh_sto_2")],
+        ext_fault: text("dh_ext_fault"),
         limits,
     };
     let mut notes: Vec<String> = report.notes.iter().map(|n| (*n).to_owned()).collect();
@@ -489,6 +509,14 @@ pub fn drive_hoist_from_properties(
              is expected to trip on over-voltage."
                 .to_owned(),
         );
+    }
+    if text("dh_sto_1").is_some() || text("dh_sto_2").is_some() {
+        notes.push(format!(
+            "Safe torque off: the two channels may disagree for {} s (discrepancy time, \
+             estimated), then torque stays off until both channels have been low and then \
+             high again.",
+            number("dh_sto_discrepancy_s")?
+        ));
     }
     let rotor_inertia = number("dh_rotor_inertia")?;
     let rope = match text("dh_floor_m") {
@@ -534,6 +562,7 @@ pub fn drive_hoist_from_properties(
             lining_life_j: number("dh_brake_life_mj")? * 1.0e6,
         },
     };
+    let sto_discrepancy_s = number("dh_sto_discrepancy_s")?;
     let mut module = DriveHoistModule::new(
         id,
         DriveHoistParts {
@@ -547,6 +576,7 @@ pub fn drive_hoist_from_properties(
         binding,
     )?
     .with_clearance(clear_up, clear_down)
+    .with_sto_discrepancy(sto_discrepancy_s)?
     .with_heat(heat)?;
     if let Some(rope) = rope {
         module = module.with_rope(rope)?;
@@ -587,6 +617,48 @@ mod tests {
         assert_eq!(m.binding.up.as_deref(), Some("=K1"));
         assert!((m.logic.config().brake.release_current_up_a - 0.9 * 11.2).abs() < 1e-9);
         assert!(m.logic.config().sense.is_none());
+    }
+
+    #[test]
+    fn sto_and_external_fault_are_bound_from_properties_with_an_estimated_time() {
+        let (m, _) = build(&props(&[
+            (DRIVE_HOIST_KEY, "2000"),
+            ("dh_sto_1", "=K-A"),
+            ("dh_sto_2", "=K-B"),
+            ("dh_ext_fault", "=K-F"),
+        ]))
+        .unwrap()
+        .unwrap();
+        assert_eq!(m.binding.sto[0].as_deref(), Some("=K-A"));
+        assert_eq!(m.binding.sto[1].as_deref(), Some("=K-B"));
+        assert_eq!(m.binding.ext_fault.as_deref(), Some("=K-F"));
+        // Not wired: nothing is bound.
+        let (m, _) = build(&props(&[(DRIVE_HOIST_KEY, "2000")]))
+            .unwrap()
+            .unwrap();
+        assert_eq!(m.binding.sto, [None, None]);
+        assert!(m.binding.ext_fault.is_none());
+    }
+
+    #[test]
+    fn the_sto_discrepancy_time_must_be_positive() {
+        for bad in ["0", "-1"] {
+            assert!(
+                build(&props(&[
+                    (DRIVE_HOIST_KEY, "2000"),
+                    ("dh_sto_discrepancy_s", bad)
+                ]))
+                .is_err(),
+                "{bad}"
+            );
+        }
+        assert!(
+            build(&props(&[
+                (DRIVE_HOIST_KEY, "2000"),
+                ("dh_sto_discrepancy_s", "0.3")
+            ]))
+            .is_ok()
+        );
     }
 
     #[test]
