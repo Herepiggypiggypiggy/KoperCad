@@ -757,6 +757,13 @@ impl SchematicView {
     /// Keeps the page scene in step with the document.
     fn sync(&mut self, document: &Document, page: PageId) {
         let project = document.project();
+        // A picked wire run belongs to its page (wire commands act on it): another page ends it.
+        if self
+            .wire_part
+            .is_some_and(|p| project.wire(p.wire).is_none_or(|w| w.page != page))
+        {
+            self.wire_part = None;
+        }
         let stale = match &self.scene {
             Some(s) => s.page() != page || self.revision != Some(project.revision()),
             None => true,
