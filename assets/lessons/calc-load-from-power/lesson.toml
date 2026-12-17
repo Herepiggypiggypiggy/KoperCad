@@ -1,0 +1,199 @@
+# Calculation path, lesson 1: from a motor's power to the load current and a breaker that fits.
+# Base: the pump station (400 V). The answer key is the program's own number: Check > Calculations.
+# Norm statements: only the rule Ib <= In <= Iz of NEN 1010 clause 433.1 (handoff/lessons-building/SOURCES.md),
+# everything else is what the app does. No table value of a standard is quoted.
+format = 1
+id = "calc-load-from-power"
+version = 1
+status = "early"
+
+title = "From motor power to breaker"
+title_nl = "Van motorvermogen naar automaat"
+summary = "You worked out a motor's load current from its power, stated it, read the verdict, and picked a bigger breaker when a larger motor made the first one too small."
+summary_nl = "Je rekende de belastingstroom van een motor uit zijn vermogen, gaf die op, las het oordeel en koos een grotere automaat toen een grotere motor de eerste te klein maakte."
+
+track = "circuits"
+order = 200
+level = "beginner"
+minutes = 14
+topics = ["calculations", "protection", "cable", "motor"]
+needs = ["design-checks"]
+project = "@example:pump-station"
+page = "Pump drives"
+
+[[step]]
+id = "power"
+title = "Read the motor's power"
+title_nl = "Lees het vermogen van de motor"
+text = "Every calculation starts from what the load takes. Select the pump motor **-M1** and find its power in the Inspector: it is stated in kW."
+text_nl = "Elke berekening begint bij wat de belasting neemt. Selecteer de pompmotor **-M1** en zoek zijn vermogen in de Inspector: het staat in kW."
+how = [
+  "Click the symbol of **-M1**.",
+  "Read the power in the Inspector.",
+]
+how_nl = [
+  "Klik op het symbool van **-M1**.",
+  "Lees het vermogen in de Inspector.",
+]
+hints = ["The motor is the circle with an M at the bottom of the left drive column. Click inside the circle, not on a pin, or you start a wire."]
+hints_nl = ["De motor is de cirkel met een M onderaan de linker aandrijfkolom. Klik in de cirkel, niet op een pen, anders begin je een draad."]
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "predict"
+title = "How many amperes is that?"
+title_nl = "Hoeveel ampère is dat?"
+text = "The motor is 2.2 kW on 400 V, three-phase. A motor wastes some power as heat and draws more current than its shaft power alone suggests. Which load current do you expect?"
+text_nl = "De motor is 2,2 kW op 400 V, driefasig. Een motor verliest vermogen als warmte en neemt meer stroom dan het asvermogen alleen doet vermoeden. Welke belastingstroom verwacht je?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "About 3.2 A: power divided by the square root of 3 and 400 V",
+  "About 4.7 A: the same, also divided by the motor's efficiency and power factor",
+  "About 9.5 A: power divided by 230 V",
+]
+options_nl = [
+  "Ongeveer 3,2 A: vermogen gedeeld door wortel 3 en 400 V",
+  "Ongeveer 4,7 A: hetzelfde, ook gedeeld door het rendement en de arbeidsfactor van de motor",
+  "Ongeveer 9,5 A: vermogen gedeeld door 230 V",
+]
+answer = 1
+why = "I = P / (√3 · U · η · cos φ) = 2200 W / (1.732 · 400 V · 0.85 · 0.80) ≈ 4.7 A. The first answer forgets the losses; the third treats a three-phase motor as a single-phase one. The program uses 0.85 and 0.80 as typical planning values for a motor of this size, so a plate current from the maker always wins."
+why_nl = "I = P / (√3 · U · η · cos φ) = 2200 W / (1,732 · 400 V · 0,85 · 0,80) ≈ 4,7 A. Het eerste antwoord vergeet de verliezen; het derde behandelt een driefasige motor als een eenfasige. Het programma gebruikt 0,85 en 0,80 als gangbare planningswaarden voor een motor van deze grootte, dus een plaatstroom van de fabrikant gaat altijd voor."
+
+[[step]]
+id = "rated"
+title = "Give the breaker its rated current"
+title_nl = "Geef de automaat zijn nominale stroom"
+text = "Select **-Q1**, the protection of pump 1. In the Inspector, section Calculation inputs, type 6.3 in Rated current and press Enter. That is In: the current the device is made to carry."
+text_nl = "Selecteer **-Q1**, de beveiliging van pomp 1. Typ in de Inspector, onderdeel Calculation inputs, 6.3 bij Rated current en druk op Enter. Dat is In: de stroom waarvoor het apparaat gemaakt is."
+how = [
+  "Click **-Q1**, then type 6.3 in Rated current and press Enter.",
+]
+how_nl = [
+  "Klik op **-Q1**, typ 6.3 bij Rated current en druk op Enter.",
+]
+hints = ["The field is in the section Calculation inputs, near the bottom of the Inspector."]
+hints_nl = ["Het veld staat in het onderdeel Calculation inputs, onderin de Inspector."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 6.3 } }
+solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 6.3 } } ]
+
+[[step]]
+id = "wire"
+title = "State the circuit behind it"
+title_nl = "Geef de groep erachter op"
+text = "Click the wire from pin 2 of **-Q1** down to **-K1**. In the wire panel enter Length m 25, Cross-section 1.5 and Load current A 4.7, each followed by Enter. The load is the number you just worked out."
+text_nl = "Klik op de draad van pen 2 van **-Q1** naar **-K1**. Vul in het draadpaneel Length m 25, Cross-section 1.5 en Load current A 4.7 in, elk gevolgd door Enter. De belasting is het getal dat je net uitrekende."
+how = [
+  "Click the wire, then fill Length m, Cross-section and Load current A.",
+]
+how_nl = [
+  "Klik op de draad en vul Length m, Cross-section en Load current A in.",
+]
+hints = ["Click on the line itself, not on a pin. The wire panel opens beside the drawing."]
+hints_nl = ["Klik op de lijn zelf, niet op een pen. Het draadpaneel opent naast de tekening."]
+expect = { all = [
+  { wire_field = { at = "-Q1:2", name = "length", equals = 25 } },
+  { wire_field = { at = "-Q1:2", name = "section", equals = 1.5 } },
+  { wire_field = { at = "-Q1:2", name = "load", equals = 4.7 } },
+] }
+solve = [ { set_wire = { at = "-Q1:2", length = 25, section = 1.5, load = 4.7 } } ]
+
+[[step]]
+id = "open"
+title = "Open the Calculations"
+title_nl = "Open de berekeningen"
+text = "Check > Calculations judges every circuit from the numbers you stated. Open it."
+text_nl = "Check > Calculations beoordeelt elke groep uit de getallen die jij opgaf. Open het."
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.calculations}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.calculations}."]
+point = { ui = "cmd.check.calculations" }
+hints = ["The menu is under the KoperCAD button at the top left; or press {key:check.calculations}."]
+hints_nl = ["Het menu zit onder de KoperCAD-knop linksboven; of druk op {key:check.calculations}."]
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "read"
+title = "Read the verdict"
+title_nl = "Lees het oordeel"
+text = """
+On the Circuits tab open -Q1. Overload passes: the load (Ib 4.7 A) is at most the breaker (In 6.3 A), which is at most what the cable may carry (Iz 17.5 A). Your hand calculation and the program agree.
+"""
+text_nl = """
+Open op het tabblad Circuits -Q1. Overload slaagt: de belasting (Ib 4,7 A) is hoogstens de automaat (In 6,3 A), en die is hoogstens wat de kabel mag voeren (Iz 17,5 A). Je handberekening en het programma komen overeen.
+"""
+manual = "a reading step: the learner reads the Overload row"
+
+[[step]]
+id = "bigger"
+title = "A bigger motor"
+title_nl = "Een grotere motor"
+text = "Now the pump is replaced by a 5.5 kW motor: the same formula gives about 11.7 A. Close Calculations with Esc, select the same wire, type 11.7 in Load current A and press Enter. Then read Overload again."
+text_nl = "Nu wordt de pomp vervangen door een motor van 5,5 kW: dezelfde formule geeft ongeveer 11,7 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 11.7 bij Load current A en druk op Enter. Lees dan Overload opnieuw."
+how = [
+  "Press Esc, click the wire, type 11.7 in Load current A and press Enter.",
+]
+how_nl = [
+  "Druk op Esc, klik op de draad, typ 11.7 bij Load current A en druk op Enter.",
+]
+hints = ["The Circuits tab updates by itself; the Overload verdict turns to Fail, because 11.7 A is more than the 6.3 A breaker."]
+hints_nl = ["Het tabblad Circuits werkt zichzelf bij; het oordeel Overload wordt Fail, want 11,7 A is meer dan de automaat van 6,3 A."]
+expect = { wire_field = { at = "-Q1:2", name = "load", equals = 11.7 } }
+solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 11.7 } } ]
+
+[[step]]
+id = "choose"
+title = "Choose the breaker"
+title_nl = "Kies de automaat"
+text = "Which rated current fits a load of 11.7 A on this 1.5 mm² cable? It must be at least the load, and at most the 17.5 A the cable carries."
+text_nl = "Welke nominale stroom past bij een belasting van 11,7 A op deze kabel van 1,5 mm²? Hij moet minstens de belasting zijn en hoogstens de 17,5 A die de kabel voert."
+how = ["Pick the answer you would defend."]
+how_nl = ["Kies het antwoord dat je kunt verdedigen."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "10 A: close to the load and under the cable",
+  "16 A: above the load and under the cable",
+  "20 A: plenty of room above the load",
+]
+options_nl = [
+  "10 A: dicht bij de belasting en onder de kabel",
+  "16 A: boven de belasting en onder de kabel",
+  "20 A: ruim boven de belasting",
+]
+answer = 1
+why = "Ib ≤ In ≤ Iz. 10 A is below the 11.7 A load, so the breaker would trip on normal running. 20 A is above what the cable carries (17.5 A), so the cable could overheat before the breaker acts. 16 A is the only one between the two."
+why_nl = "Ib ≤ In ≤ Iz. 10 A is lager dan de belasting van 11,7 A, dus de automaat schakelt uit bij normaal bedrijf. 20 A is hoger dan wat de kabel voert (17,5 A), dus de kabel kan oververhitten voordat de automaat ingrijpt. 16 A ligt als enige ertussen."
+
+[[step]]
+id = "fit"
+title = "Fit it and prove it"
+title_nl = "Plaats hem en bewijs het"
+text = "Select **-Q1**, set its Rated current to 16 and press Enter. Open Check > Calculations: Overload passes again, with Ib 11.7 A ≤ In 16 A ≤ Iz 17.5 A."
+text_nl = "Selecteer **-Q1**, zet Rated current op 16 en druk op Enter. Open Check > Calculations: Overload slaagt weer, met Ib 11,7 A ≤ In 16 A ≤ Iz 17,5 A."
+how = [
+  "Press Esc, select **-Q1**, type 16 in Rated current and press Enter.",
+]
+how_nl = [
+  "Druk op Esc, selecteer **-Q1**, typ 16 bij Rated current en druk op Enter.",
+]
+hints = ["Same field as before, in the section Calculation inputs of the Inspector."]
+hints_nl = ["Hetzelfde veld als eerder, in het onderdeel Calculation inputs van de Inspector."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }
+solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 16 } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can work out the load current of a three-phase motor from its power, state it, and choose a rated current that sits between the load and what the cable carries. The program's verdict is your answer key: if your hand number and its number differ, find out which assumption differs."
+text_nl = "Je kunt de belastingstroom van een driefasige motor uit zijn vermogen berekenen, opgeven, en een nominale stroom kiezen die tussen de belasting en wat de kabel voert ligt. Het oordeel van het programma is je antwoordsleutel: verschillen jouw getal en het zijne, zoek dan welke aanname anders is."
+manual = "a reading step: what the learner can do now"

@@ -57,7 +57,7 @@ title = "Fault finding"
 title_nl = "Storingzoeken"
 summary = "After the first hour: a fault is hidden in the live circuit. Try it, name the kind of fault, find the device, repair it and prove the repair."
 summary_nl = "Na het eerste uur: een fout zit verborgen in het live schema. Probeer het, benoem het soort fout, zoek het apparaat, herstel het en bewijs het herstel."
-lessons = ["fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
+lessons = ["fault-half-split", "fault-start-dead", "fault-wont-hold", "fault-wont-stop", "fault-welded-contactor", "fault-lost-phase"]
 
 # ALU-302 Machine safety III. Lessons that need norms we do not hold are on handoff/lesson-lanes-pending.md.
 [[path]]
@@ -259,3 +259,11 @@ title_nl = "Machineveiligheid I: schakelingen en vastlegging"
 summary = "The risk estimate, the emergency stop circuit and what the drawing can prove about it, and a closing self-check."
 summary_nl = "De risicoschatting, het noodstopcircuit en wat de tekening erover kan bewijzen, en een afsluitende zelftest."
 lessons = ["tin207-risk-estimate", "tin207-estop-circuit", "tin207-check-yourself"]
+
+[[path]]
+id = "calc-from-power-to-cable"
+title = "Calculations: from load to cable"
+title_nl = "Berekeningen: van belasting tot kabel"
+summary = "Work out a motor's load current, size the breaker and the cable for it, and read where a long run fails and why."
+summary_nl = "Reken de belastingstroom van een motor uit, kies de automaat en de kabel erbij en lees waar een lange leiding faalt en waarom."
+lessons = ["calc-load-from-power", "calc-long-run"]

@@ -143,6 +143,8 @@ alu-321-load-profile = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_e
 alu-321-drive-savings = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 alu-321-standby = ["crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print"]
 circuit-protects-cable = ["crates/novo-app/src/app/lesson/claims_tests.rs::circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker"]
+calc-load-from-power = ["crates/novo-app/src/app/lesson/claims_calc_tests.rs::calc_load_from_power_quotes_the_motor_current_and_the_overload_row"]
+calc-long-run = ["crates/novo-app/src/app/lesson/claims_calc_tests.rs::calc_long_run_quotes_the_voltage_drop_and_the_section_the_window_names"]
 
 kop404-site-brief = [
   "crates/novo-tests/tests/suite/lesson_kop404_claims.rs::the_site_supply_sums_550_amps_against_a_250_amp_main_switch",
