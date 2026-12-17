@@ -188,7 +188,9 @@ impl Editor {
         self.run(doc, "Hide part number", |tx| {
             tx.set_property(
                 device,
-                novo_canvas::model::SHOW_PART_KEY,
+                // The key novo-canvas reads (`novo_canvas::model::SHOW_PART_KEY`); the
+                // canvas crate is not a dependency of the editor without `art`.
+                "show_part",
                 Some(novo_core::Value::Bool(false)),
             )
         })
