@@ -82,8 +82,8 @@ options_nl = [
   "Ongeveer 5,6 %: acht keer de lengte",
 ]
 answer = 2
-why = "200 m is eight times 25 m, and at the same current and section the drop grows in step with the length: 8 × 0.7 % ≈ 5.6 %. That is over the 5 % limit."
-why_nl = "200 m is acht keer 25 m, en bij dezelfde stroom en doorsnede groeit het verlies mee met de lengte: 8 × 0,7 % ≈ 5,6 %. Dat is boven de grens van 5 %."
+why = "200 m is eight times 25 m, and at the same current and section the drop grows in step with the length: 8 × 0.7 % ≈ 5.6 %. That is over the 5 % the program assumes as its limit."
+why_nl = "200 m is acht keer 25 m, en bij dezelfde stroom en doorsnede groeit het verlies mee met de lengte: 8 × 0,7 % ≈ 5,6 %. Dat is boven de 5 % die het programma als grens aanneemt."
 
 [[step]]
 id = "open"
