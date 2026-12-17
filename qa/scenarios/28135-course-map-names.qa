@@ -8,12 +8,16 @@ wait 15
 click_text "Lead" #1
 wait 12
 shot map-lead
+expect "A motor starter"
+expect "Terminals and cables"
 check_layout
 click_text "Learn" Button #2
 wait 10
 click_text "Tin" #1
 wait 12
 shot map-tin
+expect "Cabinet and panel"
+expect "Documentation craft"
 check_layout
 click_text "Learn" Button #2
 wait 10
