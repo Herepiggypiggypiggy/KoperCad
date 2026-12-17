@@ -33,6 +33,10 @@ pub struct LibraryArt {
 /// The library categories whose pins are named on the drawing.
 const NAMED_PIN_CATEGORIES: [&str; 3] = ["motors", "contacts", "operators"];
 
+/// Block symbols whose terminal names are printed inside the box, under the edge the leads leave
+/// by (a safety relay: channels, reset, outputs).
+const BLOCK_PIN_SYMBOLS: [&str; 2] = ["iec/safety/relay", "iec/safety/relay_expander"];
+
 /// Height of a pin name, mm (a device tag is 2.5).
 const PIN_NAME_HEIGHT: f32 = 1.8;
 
@@ -71,7 +75,10 @@ impl LibraryArt {
             .collect();
         let named_pins = library
             .iter()
-            .filter(|s| NAMED_PIN_CATEGORIES.contains(&s.category.as_str()))
+            .filter(|s| {
+                NAMED_PIN_CATEGORIES.contains(&s.category.as_str())
+                    || BLOCK_PIN_SYMBOLS.contains(&s.id.as_str())
+            })
             .map(|s| s.id.clone())
             .collect();
         LibraryArt {
@@ -357,19 +364,44 @@ impl SymbolArt for LibraryArt {
 /// away from the wire, in symbol coordinates (the canvas turns it with the symbol).
 fn pin_name_labels(symbol: &SymbolInstance) -> Vec<Label> {
     use novo_core::Direction;
+    let block = BLOCK_PIN_SYMBOLS.contains(&symbol.symbol.0.as_str());
     symbol
         .pins
         .iter()
         .filter(|p| !p.name.is_empty() && p.name.len() <= 4)
         .map(|p| {
             let at = v([p.offset.x, p.offset.y]);
-            let (delta, anchor) = match p.direction {
-                Some(Direction::Up) | None => (Vec2::new(1.0, 2.0), Anchor::CenterLeft),
-                Some(Direction::Down) => (Vec2::new(1.0, -2.0), Anchor::CenterLeft),
-                Some(Direction::Left) => (Vec2::new(2.5, -2.0), Anchor::CenterLeft),
-                Some(Direction::Right) => (Vec2::new(-2.5, -2.0), Anchor::CenterRight),
+            let ((d1, a1), (d2, a2)) = match p.direction {
+                Some(Direction::Up) | None if block => (
+                    (Vec2::new(0.0, 6.0), Anchor::Center),
+                    (Vec2::new(0.0, 6.0), Anchor::Center),
+                ),
+                Some(Direction::Down) if block => (
+                    (Vec2::new(0.0, -6.0), Anchor::Center),
+                    (Vec2::new(0.0, -6.0), Anchor::Center),
+                ),
+                Some(Direction::Up) | None => (
+                    (Vec2::new(1.0, 2.0), Anchor::CenterLeft),
+                    (Vec2::new(-1.0, 2.0), Anchor::CenterRight),
+                ),
+                Some(Direction::Down) => (
+                    (Vec2::new(1.0, -2.0), Anchor::CenterLeft),
+                    (Vec2::new(-1.0, -2.0), Anchor::CenterRight),
+                ),
+                Some(Direction::Left) => (
+                    (Vec2::new(2.5, -2.0), Anchor::CenterLeft),
+                    (Vec2::new(2.5, 2.0), Anchor::CenterLeft),
+                ),
+                Some(Direction::Right) => (
+                    (Vec2::new(-2.5, -2.0), Anchor::CenterRight),
+                    (Vec2::new(-2.5, 2.0), Anchor::CenterRight),
+                ),
             };
-            Label::new(at + delta, p.name.clone(), PIN_NAME_HEIGHT).anchored(anchor)
+            let mut label = Label::new(at + d1, p.name.clone(), PIN_NAME_HEIGHT).anchored(a1);
+            label.alt = Some(Box::new(
+                Label::new(at + d2, p.name.clone(), PIN_NAME_HEIGHT).anchored(a2),
+            ));
+            label
         })
         .collect()
 }

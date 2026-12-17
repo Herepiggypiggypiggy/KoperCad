@@ -3,7 +3,7 @@
 //! the one tag size, and a device tag is found by its short form.
 
 use novo_canvas::model::{ModelStyle, PageScene, item_id};
-use novo_core::{AnyId, Document, Project, SymbolRole};
+use novo_core::{AnyId, Document, Pin, Project, SymbolId, SymbolRole};
 use novo_editor::art::LibraryArt;
 use novo_symbols::Library;
 
@@ -112,29 +112,33 @@ fn a_field_motor_is_found_by_its_short_tag() {
 /// device (walk M6), and a motor and a contact print theirs beside the lead (SO-13).
 #[test]
 fn terminal_names_are_on_the_drawing() {
-    use novo_symbols::Graphic;
     let library = Library::builtin().unwrap();
-    for key in ["iec/safety/relay", "iec/safety/relay_expander"] {
-        let symbol = library.get(key).unwrap();
-        let texts: Vec<&str> = symbol
-            .graphics
-            .iter()
-            .filter_map(|g| match g {
-                Graphic::Text { text, .. } => Some(text.as_str()),
-                _ => None,
-            })
-            .collect();
-        for c in &symbol.connections {
-            assert!(
-                texts.contains(&c.id.as_str()),
-                "{key}: no name for {}",
-                c.id
-            );
-        }
-    }
-    // A placed motor and a placed contact: the scene carries each pin's name.
     let style = ModelStyle::default();
     let art = LibraryArt::new(&library, style.symbol);
+    for key in ["iec/safety/relay", "iec/safety/relay_expander"] {
+        let symbol = library.get(key).unwrap();
+        let instance = novo_core::SymbolInstance {
+            id: SymbolId(1),
+            page: novo_core::PageId(1),
+            symbol: novo_core::SymbolKey(key.to_string()),
+            placement: novo_core::Placement::at(novo_core::Point::new(0.0, 0.0)),
+            role: SymbolRole::Unassigned,
+            pins: symbol
+                .connections
+                .iter()
+                .map(|c| Pin::new(c.id.clone(), c.at[0], c.at[1]))
+                .collect(),
+            bridges: Vec::new(),
+            pass_through: Vec::new(),
+            feeds: Default::default(),
+            properties: Default::default(),
+        };
+        let names = art_labels(&art, &instance);
+        for c in &symbol.connections {
+            assert!(names.contains(&c.id), "{key}: no name for {}", c.id);
+        }
+    }
+    // A placed motor and a placed contact: the art carries each pin's name.
     let project = build("motor-control-centre");
     let mut motor_names = Vec::new();
     let mut contact_names = 0;
