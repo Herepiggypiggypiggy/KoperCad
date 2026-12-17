@@ -8,6 +8,7 @@ title_nl = "De stroom die je twee keer betaalt"
 summary = "See what power factor does to the current in a cable, with -M1 at 0.80 and at 0.95, and check the program's own current against the arithmetic."
 summary_nl = "Zie wat de arbeidsfactor met de stroom in een kabel doet, met -M1 op 0,80 en op 0,95, en vergelijk de stroom van het programma met de rekensom."
 track = "outputs"
+paths = [{ id = "alu-321", order = 40 }]
 order = 3213
 level = "advanced"
 minutes = 8

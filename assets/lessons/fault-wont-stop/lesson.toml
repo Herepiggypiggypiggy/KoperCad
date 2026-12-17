@@ -16,6 +16,7 @@ summary = "The pump keeps running when stop is pressed. A stuck button is somewh
 summary_nl = "De pomp blijft draaien als je op stop drukt. Ergens zit een vastzittende knop. Zoek hem, benoem hem en herstel hem."
 
 track = "fault-finding"
+paths = [{ id = "fault-finding", order = 30 }]
 order = 30
 level = "intermediate"
 minutes = 8

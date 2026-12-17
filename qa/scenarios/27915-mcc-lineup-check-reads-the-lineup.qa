@@ -1,0 +1,47 @@
+@title MCC kit configurator: after Create lineup, the Lineup check reports demand against the incoming switch and each section against its busbar
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# MCC kit T1/T4 (handoff/kits/mcc-kit-plan.md): the lineup check reads the answers the configurator kept in the project.
+# Fails on main, which has no MCC lineup configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text MCC lineup configurator
+wait 8
+key Enter
+wait 10
+expect "Feeders"
+click_text "Paste rows"
+wait 4
+click 1000 385
+text Pump;3;2.2;drive;local;15;no;no;Pumps
+key Enter
+text Fan;2;4;dol;local;20;no;no;Fans
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Create lineup"
+wait 30
+expect_scene "+CAB3"
+key ctrl+k
+wait 6
+text MCC lineup check
+wait 8
+key Enter
+wait 10
+expect "Diversity"
+shot check-form
+check_layout
+click_text "Run the check"
+wait 8
+expect "Lineup check (estimate"
+expect "Incoming switch 400 A"
+expect "Section Pumps: 3 feeders"
+expect "Section Fans: 2 feeders"
+shot report
+check_layout

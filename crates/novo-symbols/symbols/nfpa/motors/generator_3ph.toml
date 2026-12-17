@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/motors/generator_3ph"
 name = "Three-phase generator"
-description = "Three-phase AC generator with terminals U1, V1, W1 and protective earth."
+description = "Three-phase AC generator with terminals U1, V1, W1 and protective earth. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "motors"
 function = "source.generator"

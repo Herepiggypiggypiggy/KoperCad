@@ -94,8 +94,9 @@ Find and import parts, edit hundreds of devices in Excel and hand over DXF.
 
 ### Learning paths (routes across the tracks)
 
-A path is a reading order for a role, shown in the Learn window above the tracks. Data: `paths.toml`
-(`id`, `title`, `title_nl`, `summary`, `lessons = [...]`); a path is only a list, progress comes from the lessons.
+A path is a reading order for a role, shown in the Learn window above the tracks. Data: `paths/<id>.toml`
+(`id`, `order`, `title`, `title_nl`, `summary`); each lesson names its places in `paths = [{ id, order }]` in its own `lesson.toml`
+(docs/learning/PIPELINE.md section 4a); a path is only a list, progress comes from the lessons.
 
 | Path | For | Lessons |
 | --- | --- | --- |

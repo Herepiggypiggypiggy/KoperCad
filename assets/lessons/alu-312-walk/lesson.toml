@@ -12,6 +12,7 @@ title_nl = "Loop een kast af met de afvinklijst"
 summary = "Open Commissioning, say who is testing, walk the wires in the order your hand moves, pass one with its measured value and fail one with its reason."
 summary_nl = "Open Inbedrijfstelling, zeg wie er test, loop de draden af in de volgorde van je hand, keur er een goed met zijn gemeten waarde en een af met de reden."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 280 }, { id = "alu-312", order = 10 }]
 order = 300
 level = "advanced"
 minutes = 18

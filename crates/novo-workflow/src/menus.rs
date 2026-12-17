@@ -244,6 +244,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
     ),
     (
+        "sim.protection",
+        "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
+    (
         "report.distribution",
         "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
     ),

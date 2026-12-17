@@ -7,6 +7,7 @@ title_nl = "Een schoon schema: recht, uitgelijnd, op het raster"
 summary = "Select a whole page, tidy its wires into straight runs and snap its parts to the grid, then read what a clean drawing looks like."
 summary_nl = "Selecteer een hele pagina, ruim de draden op tot rechte lijnen en schuif de onderdelen naar het raster, en lees hoe een schone tekening eruitziet."
 track = "circuits"
+paths = [{ id = "tin-201", order = 10 }]
 order = 610
 level = "intermediate"
 minutes = 6
@@ -26,7 +27,6 @@ A reader follows a wire with the eye. Straight runs, parts in a column and no wi
 text_nl = """
 Een lezer volgt een draad met het oog. Rechte lijnen, onderdelen in een kolom en geen draad door een onderdeel laten het oog doorlopen zonder te stoppen. Deze pagina is al schoon, dus je gebruikt de twee gereedschappen die dat zo houden.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "select-page"

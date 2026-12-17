@@ -17,6 +17,7 @@ title_nl = "Rails en bedradingskanalen"
 summary = "See how devices sit on DIN rails, why Place all lays ducts beside the rows, and how many bars of rail and duct to buy."
 summary_nl = "Zie hoe componenten op DIN-rails zitten, waarom Place all kanalen naast de rijen legt en hoeveel staven rail en kanaal je moet kopen."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 20 }, { id = "tin-202", order = 20 }]
 order = 20
 level = "beginner"
 minutes = 9
@@ -103,11 +104,11 @@ title = "How full is the plate?"
 title_nl = "Hoe vol is de plaat?"
 text = """
 Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and **Plate used** as a percentage.
-Rails and ducts take space that devices cannot use, which is why a plate with eight small devices is already well filled.
+Here it is a low figure, because eight small devices take little of this plate. Rails and ducts take space too, which matters more on a crowded plate.
 """
 text_nl = """
 Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en **Plate used** als percentage.
-Rails en kanalen nemen ruimte in die componenten niet kunnen gebruiken; daarom is een plaat met acht kleine componenten al flink gevuld.
+Hier is het een laag percentage, want acht kleine componenten nemen weinig van deze plaat in. Rails en kanalen nemen ook ruimte in, wat op een volle plaat meer uitmaakt.
 """
 point = { ui = "cabinet.plate" }
 expect = { clicked = "cabinet.plate" }

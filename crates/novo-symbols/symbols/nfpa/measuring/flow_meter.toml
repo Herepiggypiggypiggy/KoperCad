@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/measuring/flow_meter"
 name = "Flow meter"
-description = "Flow meter (measures flow)."
+description = "Flow meter (measures flow). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "measuring"
 function = "meter.flow"

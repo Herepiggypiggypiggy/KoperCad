@@ -16,6 +16,7 @@ summary = "A pump starter does nothing when start is pressed. Something in the l
 summary_nl = "Een pompstarter doet niets als je op start drukt. Er is iets stuk in het live schema en je hoort niet wat. Zoek het, benoem het en herstel het."
 
 track = "fault-finding"
+paths = [{ id = "fault-finding", order = 10 }]
 order = 10
 level = "intermediate"
 minutes = 8

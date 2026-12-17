@@ -47,12 +47,6 @@ fn adv_dims(n: [usize; 3], c: usize, b: usize) -> [usize; 3] {
     d
 }
 
-/// Index into [`FlowSolver::advecting_field`] of the edge `ix[b]` of the face `ix[c]`.
-fn adv_index(n: [usize; 3], c: usize, b: usize, ix: [usize; 3]) -> usize {
-    let d = adv_dims(n, c, b);
-    (ix[2] * d[1] + ix[1]) * d[0] + ix[0]
-}
-
 impl FlowSolver {
     /// Advecting velocity of the edge `e` along `b` for velocity component
     /// `c` at `ix` (the average of the two `b` velocities beside it).
@@ -71,7 +65,7 @@ impl FlowSolver {
 
     /// The advecting velocity of component `c`'s control volumes through every edge along
     /// `b`, worked out once per iteration (each value is used by the two cells beside the
-    /// edge and by the neighbouring cells of the same row), indexed by [`adv_index`].
+    /// edge and by the neighbouring cells of the same row), indexed like `adv_at` in `assemble_momentum`.
     pub(super) fn advecting_field(&self, c: usize, b: usize) -> Vec<f64> {
         let n = self.mesh.n;
         let d = adv_dims(n, c, b);
@@ -146,11 +140,17 @@ impl FlowSolver {
         let nu = self.cfg.nu;
         let (nu_t, wall_nu) = (self.nu_t.as_deref(), self.wall_nu.as_deref());
         let nu_cell = |cell: [usize; 3]| nu + nu_t.map_or(0.0, |v| v[m.cell(cell)]);
+        // Strides of component `c`'s arrays and the dimensions of the edge fields, fixed per call.
+        let st = [1, d[0], d[0] * d[1]];
+        let adv_d: [[usize; 3]; 3] = std::array::from_fn(|b| adv_dims(m.n, c, b));
+        let adv_at = |b: usize, ix: [usize; 3]| (ix[2] * adv_d[b][1] + ix[1]) * adv_d[b][0] + ix[0];
         par_planes(coef, d[0] * d[1], |k, plane| {
             for j in 0..d[1] {
                 for i in 0..d[0] {
                     let ix = [i, j, k];
-                    let id = m.idx(c, ix);
+                    let id = k * st[2] + j * st[1] + i;
+                    // linear index of the cell/face at position `q` along axis `a`, same row
+                    let lin = |a: usize, q: usize| id + q * st[a] - ix[a] * st[a];
                     let mut cf = Coef::default();
                     if ix[c] == 0 || ix[c] == m.n[c] || self.open.afrac[c][id] == 0.0 {
                         plane[j * d[0] + i] = cf;
@@ -165,9 +165,7 @@ impl FlowSolver {
                         // ---- convection
                         let dir = if b == c {
                             let w = 0.5 * (m.dx[c][s - 1] + m.dx[c][s]);
-                            let at = |q: usize| -> Sample {
-                                (m.edges[c][q], u[c][m.idx(c, with(ix, c, q))])
-                            };
+                            let at = |q: usize| -> Sample { (m.edges[c][q], u[c][lin(c, q)]) };
                             let nb = |q: isize| -> Option<Sample> {
                                 (q >= 0 && q <= m.n[c] as isize).then(|| at(q as usize))
                             };
@@ -202,14 +200,12 @@ impl FlowSolver {
                             }
                         } else {
                             let w = m.dx[b][s];
-                            let at = |q: usize| -> Sample {
-                                (m.centre[b][q], u[c][m.idx(c, with(ix, b, q))])
-                            };
+                            let at = |q: usize| -> Sample { (m.centre[b][q], u[c][lin(b, q)]) };
                             let mut face = |e: usize| -> (f64, f64, f64) {
                                 if e == 0 || e == m.n[b] {
                                     // momentum through an open face: out with
                                     // the cell's own value, in with none
-                                    let ub = adv[b][adv_index(m.n, c, b, with(ix, b, e))];
+                                    let ub = adv[b][adv_at(b, with(ix, b, e))];
                                     let inflow = if e == 0 { ub > 0.0 } else { ub < 0.0 };
                                     if !inflow {
                                         let out = if e == 0 { -ub } else { ub };
@@ -217,7 +213,7 @@ impl FlowSolver {
                                     }
                                     return (0.0, 0.0, 0.0);
                                 }
-                                let at_edge = adv_index(m.n, c, b, with(ix, b, e));
+                                let at_edge = adv_at(b, with(ix, b, e));
                                 let ub = adv[b][at_edge];
                                 let phi = edge_val[b][at_edge];
                                 let up = if ub > 0.0 { at(e - 1).1 } else { at(e).1 };
@@ -275,7 +271,7 @@ impl FlowSolver {
                                     }
                                 } else {
                                     let q = if upper { s + 1 } else { s - 1 };
-                                    let nbr = m.idx(c, with(ix, b, q));
+                                    let nbr = lin(b, q);
                                     if self.open.afrac[c][nbr] == 0.0 {
                                         let nu_w =
                                             wall_value(wall_nu, m, &side(s), face).unwrap_or(nu);

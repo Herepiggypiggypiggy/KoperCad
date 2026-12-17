@@ -7,6 +7,7 @@ title_nl = "STEP en GLB: de kast voor mechanische CAD, en onderdelen in 3D"
 summary = "Hand the cabinet to mechanical CAD as STEP, give web viewers a GLB with the wires, and give a part its real 3D shape from a maker's STEP file."
 summary_nl = "Lever de kast aan mechanische CAD als STEP, geef webviewers een GLB met de draden en geef een onderdeel zijn echte 3D-vorm uit het STEP-bestand van een fabrikant."
 track = "data"
+paths = [{ id = "alu-316", order = 50 }]
 order = 50
 level = "advanced"
 minutes = 14

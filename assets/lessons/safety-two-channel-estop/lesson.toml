@@ -11,6 +11,7 @@ title_nl = "Een noodstop met twee kanalen en een veiligheidsrelais"
 summary = "Two contacts in two channels, a safety relay that watches both, and contactors that report back before a restart. You stopped the machine and reset it by hand in the live view."
 summary_nl = "Twee contacten in twee kanalen, een veiligheidsrelais dat beide bewaakt en contactoren die terugmelden voor een herstart. Je stopte de machine en reset hem met de hand in de live-weergave."
 track = "machines"
+paths = [{ id = "machine-safety-1", order = 30 }]
 order = 9
 level = "intermediate"
 minutes = 9
