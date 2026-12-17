@@ -144,3 +144,65 @@ fn plc_tags_leave_as_files_and_the_programmers_edits_come_back() {
             .contains("ESTOP_OK;BOOL;Emergency stop healthy")
     );
 }
+
+#[test]
+fn to_plc_with_a_card_tag_or_a_station_name_picks_that_card() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let last = |d: &Drive| d.app.messages().last().map(|m| m.text.clone()).unwrap();
+    d.app.run_command(&ctx, "plc.add_card", Some("DI4"));
+    d.app.run_command(&ctx, "plc.add_card", Some("DI4"));
+    let cards = novo_plc::cards(d.doc().project());
+    assert_eq!(cards.len(), 2);
+    let second = d
+        .doc()
+        .project()
+        .device(cards[1].device)
+        .unwrap()
+        .tag
+        .to_string();
+
+    // Without an argument the first card with a free channel takes it.
+    let sensor = d.place("pbnc", 40.0, 40.0);
+    d.select(sensor);
+    d.app.run_command(&ctx, "plc.to_plc", None);
+    let first = d
+        .doc()
+        .project()
+        .device(cards[0].device)
+        .unwrap()
+        .tag
+        .to_string();
+    assert!(
+        last(&d).starts_with(&format!("Sent to {first}")),
+        "{}",
+        last(&d)
+    );
+
+    // A card tag as the argument picks that card, in one undo step.
+    let sensor = d.place("pbnc", 40.0, 80.0);
+    d.select(sensor);
+    let depth = d.doc().undo_depth();
+    d.app.run_command(&ctx, "plc.to_plc", Some(&second));
+    assert!(
+        last(&d).starts_with(&format!("Sent to {second}")),
+        "{}",
+        last(&d)
+    );
+    assert_eq!(d.doc().undo_depth(), depth + 1);
+
+    // A card or station that does not exist (or has no free channel) says so and changes nothing.
+    let sensor = d.place("pbnc", 40.0, 120.0);
+    d.select(sensor);
+    let depth = d.doc().undo_depth();
+    d.app.run_command(&ctx, "plc.to_plc", Some("-A99"));
+    assert!(
+        last(&d).contains("No card or station `-A99`"),
+        "{}",
+        last(&d)
+    );
+    assert_eq!(d.doc().undo_depth(), depth);
+}

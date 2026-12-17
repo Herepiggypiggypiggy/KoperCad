@@ -241,7 +241,6 @@ impl NovoApp {
         self.wb.addons.sizing_report = Some(report);
     }
 
-    /// File > Templates and examples > Pump station / Motor control centre.
     /// A project drawn from a feeder table by the MCC kit's configurator.
     pub(in crate::app) fn new_mcc_lineup(
         &mut self,
@@ -288,6 +287,7 @@ impl NovoApp {
         }
     }
 
+    /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
         self.open_built(
