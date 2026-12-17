@@ -13,6 +13,7 @@ summary = "You put a pump 200 m from its breaker, predicted the voltage drop, sa
 summary_nl = "Je zette een pomp 200 m van zijn automaat, voorspelde het spanningsverlies, zag dat een grotere automaat er niets aan doet en loste het op met de kabeldoorsnede die het programma noemde."
 
 track = "circuits"
+paths = [{ id = "calc-from-power-to-cable", order = 20 }]
 order = 210
 level = "intermediate"
 minutes = 16

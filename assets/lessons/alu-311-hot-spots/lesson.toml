@@ -10,6 +10,7 @@ title_nl = "Hotspots en de veldschatting"
 summary = "Read the numbered hot spots on the plate, open the worst one, tell a rule from an index, an estimate and a field model, and see what the planning value of the field means."
 summary_nl = "Lees de genummerde hotspots op de plaat, open de ergste, onderscheid een regel van een index, een schatting en een veldmodel, en zie wat de planningswaarde van het veld betekent."
 track = "cabinet"
+paths = [{ id = "alu-311", order = 30 }]
 order = 3112
 level = "advanced"
 minutes = 9

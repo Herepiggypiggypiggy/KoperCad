@@ -281,8 +281,7 @@ fn a_lesson_whose_project_is_missing_says_so_and_changes_nothing() {
     assert!(d.app.document().is_none());
 }
 
-#[test]
-fn the_shipped_lessons_all_open() {
+fn open_shard(shard: usize, shards: usize) {
     // Every lesson in assets/lessons starts: its project loads and the
     // first step is there. (The per-step replay is a separate test.)
     let dir = tempfile::tempdir().unwrap();
@@ -295,6 +294,9 @@ fn the_shipped_lessons_all_open() {
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
+        .enumerate()
+        .filter(|(i, _)| i % shards == shard)
+        .map(|(_, id)| id)
         .collect();
     for id in ids {
         // A lesson that fails to open leaves the run of the one before it, so clear it first.
@@ -303,6 +305,25 @@ fn the_shipped_lessons_all_open() {
         d.frame();
         assert!(d.app.learn.run.is_some(), "lesson {id} did not start");
     }
+}
+
+/// Four shards (lesson number modulo four) so the test runner opens them side by side.
+macro_rules! open_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                open_shard($n, 4);
+            }
+        )+
+    };
+}
+
+open_shards! {
+    the_shipped_lessons_all_open_shard_0 = 0,
+    the_shipped_lessons_all_open_shard_1 = 1,
+    the_shipped_lessons_all_open_shard_2 = 2,
+    the_shipped_lessons_all_open_shard_3 = 3,
 }
 
 const POINTING: &str = r#"

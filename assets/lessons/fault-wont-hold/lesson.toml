@@ -16,6 +16,7 @@ summary = "The pump starter runs only while start is held down. A contact is fau
 summary_nl = "De pompstarter draait alleen zolang start ingedrukt is. Ergens is een contact defect; zoek het, benoem het en herstel het."
 
 track = "fault-finding"
+paths = [{ id = "fault-finding", order = 20 }]
 order = 20
 level = "intermediate"
 minutes = 8

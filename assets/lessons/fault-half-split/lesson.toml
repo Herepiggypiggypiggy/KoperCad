@@ -15,6 +15,7 @@ explain = "The contact of the stop button **-S0** no longer conducted: burnt or 
 explain_nl = "Het contact van de stopknop **-S0** geleidde niet meer: verbrande of vuile contactvlakken. De spanning bereikte **-S0** pen 11 en hield daar op. Het pad halveren vindt hem in twee metingen: het middelste punt (-S0 pen 11) had spanning, dus de fout ligt stroomafwaarts; het volgende middelste punt (-S0 pen 12) had geen, dus de fout zit tussen pen 11 en pen 12, en daar zit alleen het contact van -S0."
 
 track = "fault-finding"
+paths = [{ id = "fault-finding", order = 5 }]
 order = 5
 level = "intermediate"
 minutes = 12

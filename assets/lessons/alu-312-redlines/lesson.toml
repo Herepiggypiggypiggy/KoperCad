@@ -10,6 +10,7 @@ title_nl = "Leg vast wat op de machine afwijkt"
 summary = "Note a wire number that differs on the machine as a redline, then apply it to the drawing in one undo step, with a revision if you want one."
 summary_nl = "Noteer een draadnummer dat op de machine afwijkt als redline en pas het daarna in één ongedaan-maakstap toe op de tekening, desgewenst met een revisie."
 track = "cabinet"
+paths = [{ id = "alu-312", order = 40 }]
 order = 303
 level = "advanced"
 minutes = 21

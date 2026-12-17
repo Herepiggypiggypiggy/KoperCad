@@ -10,6 +10,7 @@ title_nl = "Explosiegevaarlijke gebieden: de zone van de installatie"
 summary = "Record the hazardous zone of the pump station in Electrical inputs and read what the program asks for next. The owner decides the zone; the drawing records it."
 summary_nl = "Leg de explosiezone van het pompstation vast in Electrical inputs en lees wat het programma daarna vraagt. De eigenaar bepaalt de zone; de tekening legt hem vast."
 track = "outputs"
+paths = [{ id = "alu-318", order = 10 }]
 order = 3180
 level = "advanced"
 minutes = 6

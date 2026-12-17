@@ -13,6 +13,7 @@ summary = "You worked out a motor's load current from its power, stated it, read
 summary_nl = "Je rekende de belastingstroom van een motor uit zijn vermogen, gaf die op, las het oordeel en koos een grotere automaat toen een grotere motor de eerste te klein maakte."
 
 track = "circuits"
+paths = [{ id = "calc-from-power-to-cable", order = 10 }]
 order = 200
 level = "beginner"
 minutes = 14

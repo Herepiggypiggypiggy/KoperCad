@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop406_tests.rs::the_labels_lesson_one_quotes_are_the_labels_on_the_about_the_numbers_page",
+  "crates/novo-app/src/app/lesson/claims_kop406_tests.rs::the_about_the_numbers_command_exists",
+]

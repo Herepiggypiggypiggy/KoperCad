@@ -7,6 +7,7 @@ title_nl = "DXF en DWG met de mechanische kant"
 summary = "Send the mounting plate to a CNC as DXF, put a DXF behind a page as reference that adds no devices, remove it, and see where the DWG converter fits."
 summary_nl = "Stuur de montageplaat als DXF naar een CNC, zet een DXF als referentie achter een pagina zonder dat het apparaten toevoegt, haal hem weg en zie waar de DWG-converter past."
 track = "data"
+paths = [{ id = "alu-316", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 14

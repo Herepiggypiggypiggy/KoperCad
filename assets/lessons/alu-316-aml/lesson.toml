@@ -7,6 +7,7 @@ title_nl = "AutomationML: de installatie als open bestand"
 summary = "Export the plant as AutomationML, delete a cable, import the file and see the preview add back only what is missing, then undo the whole import in one step."
 summary_nl = "Exporteer de installatie als AutomationML, verwijder een kabel, importeer het bestand en zie het voorbeeld alleen toevoegen wat ontbreekt, en draai daarna de hele import in één stap terug."
 track = "data"
+paths = [{ id = "alu-316", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 14
