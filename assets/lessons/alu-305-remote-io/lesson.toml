@@ -151,18 +151,16 @@ text_nl = """
 De kanalen van een decentraal station vormen een station met een eigen adresbereik. Voeg een kaart van acht ingangen toe en noem het station **RIO1**.
 """
 how = [
-  "Press {key:view.command_palette}, type **add card** and press Enter.",
-  "In the dialog type DI8 as the layout and RIO1 as the station.",
-  "Press {ui:cmd.plc.add_card}.",
+  "Press {key:view.command_palette}, type **add card DI8 @RIO1** and press Enter.",
+  "The at sign names the station, so the card starts a new address range of its own.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **add card** en druk op Enter.",
-  "Typ in het dialoogvenster DI8 als indeling en RIO1 als station.",
-  "Druk op {ui:cmd.plc.add_card}.",
+  "Druk op {key:view.command_palette}, typ **add card DI8 @RIO1** en druk op Enter.",
+  "Het apenstaartje noemt het station, zodat de kaart een eigen adresbereik begint.",
 ]
 point = { ui = "palette.button" }
 expect = { count = { kind = "device", at_least = 36 } }
-manual = "The Add PLC card dialog has text fields for layout, station and slot; no scripted op fills them (the command with an argument cannot set a station)."
+solve = [ { command = "plc.add_card", arg = "DI8 @RIO1" } ]
 
 [[step]]
 id = "address"
