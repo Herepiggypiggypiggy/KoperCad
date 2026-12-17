@@ -1459,7 +1459,10 @@ impl NovoApp {
                 // The route of a "Why?" answer is drawn heavier, in amber when
                 // it ends in a break.
                 let on_path = wire.net.is_some_and(|n| path_nets.contains(&n));
+                // The dead part itself stays in the dead colour, only heavier: drawn in the amber
+                // of the live route it read as lit (walk F9-2).
                 let (color, width) = match (on_path, answer_dead) {
+                    (true, true) if matches!(wire.live, Live::Dead) => (color, width + 2.0),
                     (true, true) => (crate::theme::ui_palette().warning, LIT_WIDTH + 2.0),
                     (true, false) => (color, width + 2.5),
                     _ => (color, width),
@@ -1548,17 +1551,19 @@ impl NovoApp {
                             .join(" meets ")
                     ),
                 };
-                let text = match wire.net {
-                    Some(net) if flow.contains(&net) => {
-                        format!(
-                            "{text} · on a current path · {}",
-                            super::sim::reading_text(analysis.net(net))
-                        )
-                    }
-                    Some(net) if !matches!(wire.live, Live::Shorted(_)) => {
-                        format!("{text} · {}", super::sim::reading_text(analysis.net(net)))
-                    }
-                    _ => text,
+                // A lit wire never says "0 V": a net the analysis has no voltage for (a plain
+                // feed, no source model) is left without a reading instead of a wrong one.
+                let reading = wire
+                    .net
+                    .map(|net| super::sim::reading_text(analysis.net(net)))
+                    .filter(|r| !(matches!(wire.live, Live::Carries(_)) && r == "0 V"));
+                let on_path = wire.net.is_some_and(|net| flow.contains(&net));
+                let text = match (on_path, reading, &wire.live) {
+                    (true, Some(r), _) => format!("{text} · on a current path · {r}"),
+                    (true, None, _) => format!("{text} · on a current path"),
+                    (false, Some(_), Live::Shorted(_)) => text,
+                    (false, Some(r), _) => format!("{text} · {r}"),
+                    (false, None, _) => text,
                 };
                 egui::Area::new(egui::Id::new("live_wire_tip"))
                     .order(egui::Order::Tooltip)
@@ -1954,7 +1959,15 @@ impl NovoApp {
                 if badges.is_empty() {
                     ui.weak("No switched contacts on this page");
                 } else {
-                    let said = story.as_deref().unwrap_or("At rest");
+                    // "At rest" only for the plant at rest: after a switch or a fault is changed
+                    // and nothing runs, the card says so instead (walk F9-4, SO-38).
+                    let said = story.as_deref().unwrap_or_else(|| {
+                        if *poles == novo_sim::rest_state(project) {
+                            "At rest"
+                        } else {
+                            "Nothing running"
+                        }
+                    });
                     if supply {
                         ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
                             .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
@@ -2233,6 +2246,19 @@ impl NovoApp {
         self.wb.live.head_last = head_seen;
         if held_now {
             self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
+        }
+        // The card floats over the sheet: tell the canvas how much of its edge it takes, so a
+        // drawing fitted close sits beside it, not under it.
+        if let Some(rect) = card_rect
+            && let Some(view) = self.canvas.schematic()
+        {
+            let taken = (rect.right() - canvas.left() + 12.0).max(0.0);
+            if rect.center().x < canvas.center().x {
+                view.canvas.card_room[0] = view.canvas.card_room[0].max(taken);
+            } else {
+                view.canvas.card_room[1] =
+                    view.canvas.card_room[1].max((canvas.right() - rect.left() + 12.0).max(0.0));
+            }
         }
         for (id, rect, label) in [
             ("live.card", card_rect, "Live potentials"),
