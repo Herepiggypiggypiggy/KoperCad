@@ -66,10 +66,10 @@ id = "row"
 title = "Drag a row of three feeds"
 title_nl = "Sleep een rij van drie feeds"
 text = """
-A three-phase motor needs three supplies side by side, one per pole. Dragging places a whole row at once, at the spacing of the poles, and names them **L1**, **L2** and **L3** in order.
+A three-phase motor needs three supplies side by side, one per pole. Dragging places a whole row at once, at the spacing of the poles, and names them **L1**, **L2** and **L3** in order. While you drag, the feeds show no names yet: the names appear when you let go.
 """
 text_nl = """
-Een driefasenmotor heeft drie voedingen naast elkaar nodig, één per pool. Slepen plaatst een hele rij in één keer, op de poolafstand, en noemt ze in volgorde **L1**, **L2** en **L3**.
+Een driefasenmotor heeft drie voedingen naast elkaar nodig, één per pool. Slepen plaatst een hele rij in één keer, op de poolafstand, en noemt ze in volgorde **L1**, **L2** en **L3**. Tijdens het slepen hebben de feeds nog geen naam: de namen verschijnen als je loslaat.
 """
 how = [
   "With the feed on your pointer, press and hold the mouse button about 8 mm above the left top pin of **-Q1** (closer and the row stops before the breaker). The X and Y of the pointer are in the status bar.",
