@@ -54,8 +54,12 @@ impl NovoApp {
     }
 
     /// `to plc`: with a contact, sensor or coil selected, draws the next
-    /// free channel of the right type beside it and connects it.
-    pub(super) fn plc_to_plc(&mut self) {
+    /// free channel of the right type beside it and connects it. `to plc -A2`
+    /// (a card tag) or `to plc STATION` (a station name) picks the card, or the
+    /// first card of the station with a free channel of that type; without an
+    /// argument it is the first card with one.
+    pub(super) fn plc_to_plc(&mut self, argument: Option<&str>) {
+        let target = argument.map(str::trim).filter(|t| !t.is_empty());
         let Some(symbol) = self.selected_symbol() else {
             self.message(
                 Level::Info,
@@ -82,14 +86,31 @@ impl NovoApp {
             return;
         };
         let index = PlcIndex::build(project, library);
-        let Some(&card) = index.cards_with_free(kind).first() else {
-            self.message(
-                Level::Info,
-                format!(
+        let free = index.cards_with_free(kind);
+        let named = |card: &&novo_core::DeviceId| match target {
+            None => true,
+            Some(t) => {
+                let tag_matches = project
+                    .device(**card)
+                    .is_some_and(|d| d.tag.to_string().eq_ignore_ascii_case(t));
+                let station_matches = index
+                    .card(**card)
+                    .is_some_and(|c| c.station.eq_ignore_ascii_case(t));
+                tag_matches || station_matches
+            }
+        };
+        let Some(&card) = free.iter().find(named) else {
+            let text = match target {
+                Some(t) => format!(
+                    "No card or station `{t}` has a free {} channel. Add one with: add card",
+                    kind.code()
+                ),
+                None => format!(
                     "No PLC card has a free {} channel. Add one with: add card",
                     kind.code()
                 ),
-            );
+            };
+            self.message(Level::Info, text);
             return;
         };
         // The pin that nothing is wired to yet, from the far end.
