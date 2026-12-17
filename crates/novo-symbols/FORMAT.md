@@ -187,6 +187,10 @@ sensors, converters, terminals), are copies under the NFPA id; the winding
 style transformers, the battery bank and the vibration switch have their own
 NFPA artwork.
 `handoff/ws25/generator/gen_nfpa.py` writes the NFPA files from the IEC ones.
+Every NFPA symbol's description ends with "Unverified against NFPA 79 / ANSI Y32.2"
+(the standard texts are not held; `tests/packs.rs` checks it), and the symbol info shows it. 50 of
+the NFPA symbols are copies of the IEC artwork, shared or generic block symbols, not NFPA-specific
+drawings. The `standard` field still names the pack's standard, not a claim of verification.
 Design: `docs/design/symbol-packs.md`.
 
 ## Terminals

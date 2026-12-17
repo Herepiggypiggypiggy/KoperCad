@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/ec_fan"
 name = "EC fan, 0-10 V"
-description = "Electronically commutated (EC) fan: supply L, N, PE, speed control Y (0-10 V or PWM) and GND."
+description = "Electronically commutated (EC) fan: supply L, N, PE, speed control Y (0-10 V or PWM) and GND. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "load.fan.ec"

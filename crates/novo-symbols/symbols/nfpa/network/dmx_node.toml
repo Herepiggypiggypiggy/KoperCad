@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/dmx_node"
 name = "DMX / Art-Net node"
-description = "Show-control node: 24 V supply L+, M, Ethernet P1 (Art-Net/sACN) and DMX output D+, D-, SH."
+description = "Show-control node: 24 V supply L+, M, Ethernet P1 (Art-Net/sACN) and DMX output D+, D-, SH. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.node.dmx"

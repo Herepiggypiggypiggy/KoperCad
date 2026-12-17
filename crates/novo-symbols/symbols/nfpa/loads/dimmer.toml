@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/dimmer"
 name = "Dimmer, 0-10 V"
-description = "Lighting dimmer: mains L, N in, dimmed output LD, N' to the lamps, control input D+, D- (0-10 V or DALI)."
+description = "Lighting dimmer: mains L, N in, dimmed output LD, N' to the lamps, control input D+, D- (0-10 V or DALI). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "converter.dimmer"

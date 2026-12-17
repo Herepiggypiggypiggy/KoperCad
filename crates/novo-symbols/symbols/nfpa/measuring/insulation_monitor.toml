@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/measuring/insulation_monitor"
 name = "Insulation monitor (IMD)"
-description = "Insulation monitor for an IT system: supply A1, A2, connection to the monitored network L1, L2 and to earth KE, alarm relay 11, 12, 14."
+description = "Insulation monitor for an IT system: supply A1, A2, connection to the monitored network L1, L2 and to earth KE, alarm relay 11, 12, 14. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "measuring"
 function = "sensor.insulation"

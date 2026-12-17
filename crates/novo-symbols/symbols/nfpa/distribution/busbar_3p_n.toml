@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/distribution/busbar_3p_n"
 name = "Busbar section, 3P+N+PE"
-description = "Busbar or busway section with through connections L1, L2, L3, N, PE at both ends: the top pins and the bottom pins of one phase are one conductor."
+description = "Busbar or busway section with through connections L1, L2, L3, N, PE at both ends: the top pins and the bottom pins of one phase are one conductor. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "distribution"
 function = "busbar.3p"

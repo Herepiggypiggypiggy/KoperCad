@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/ups_1ph"
 name = "UPS, single-phase"
-description = "Uninterruptible power supply, 1 phase in and out: input L, N, PE, protected output L', N', PE'. The battery is inside; use a DC UPS or a battery bank for a separate one."
+description = "Uninterruptible power supply, 1 phase in and out: input L, N, PE, protected output L', N', PE'. The battery is inside; use a DC UPS or a battery bank for a separate one. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.ups"

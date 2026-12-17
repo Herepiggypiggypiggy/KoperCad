@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/ups_3ph"
 name = "UPS, three-phase"
-description = "Uninterruptible power supply, 3 phases plus neutral in and out: input L1, L2, L3, N, PE, protected output L1', L2', L3', N', PE'."
+description = "Uninterruptible power supply, 3 phases plus neutral in and out: input L1, L2, L3, N, PE, protected output L1', L2', L3', N', PE'. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.ups"

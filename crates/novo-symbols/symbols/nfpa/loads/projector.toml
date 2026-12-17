@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/projector"
 name = "Projector (AV load)"
-description = "Video projector or large display as a load: L, N, PE."
+description = "Video projector or large display as a load: L, N, PE. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "load.projector"

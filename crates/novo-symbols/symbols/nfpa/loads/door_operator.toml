@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/door_operator"
 name = "Door operator"
-description = "Automatic door operator or drive: supply L, N, PE, commands OPEN and CLOSE, feedback contacts COM, FCL (closed) and FOP (open)."
+description = "Automatic door operator or drive: supply L, N, PE, commands OPEN and CLOSE, feedback contacts COM, FCL (closed) and FOP (open). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "load.actuator.door"

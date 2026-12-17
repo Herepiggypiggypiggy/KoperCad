@@ -2,7 +2,7 @@
 format = 1
 id = "nfpa/terminals/block_comb_7"
 name = "Distribution comb, 7 outputs"
-description = "One feed and 7 outputs on a comb; every pin is the same conductor."
+description = "One feed and 7 outputs on a comb; every pin is the same conductor. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.block.comb"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/distribution/ats_3p"
 name = "ATS transfer switch, 3P"
-description = "Automatic mains/generator transfer switch, 3 poles: source 1 (mains) 1, 3, 5, source 2 (generator) 11, 13, 15, load 2, 4, 6, control supply A1, A2."
+description = "Automatic mains/generator transfer switch, 3 poles: source 1 (mains) 1, 3, 5, source 2 (generator) 11, 13, 15, load 2, 4, 6, control supply A1, A2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "distribution"
 function = "switch.ats"

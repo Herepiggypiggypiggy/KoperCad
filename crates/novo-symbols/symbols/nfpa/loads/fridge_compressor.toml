@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/fridge_compressor"
 name = "Fridge / compressor"
-description = "Refrigerator, freezer or compressor unit on a DC rail (12 V/24 V) or a single-phase supply: + and - (or L and N)."
+description = "Refrigerator, freezer or compressor unit on a DC rail (12 V/24 V) or a single-phase supply: + and - (or L and N). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "load.compressor"

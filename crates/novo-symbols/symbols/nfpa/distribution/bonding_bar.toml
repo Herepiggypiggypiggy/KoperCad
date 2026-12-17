@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/distribution/bonding_bar"
 name = "Bonding bar"
-description = "Earth or equipotential bonding bar with 4 + 4 connections, all one conductor. For medical IT rooms, cabinets and cleanrooms."
+description = "Earth or equipotential bonding bar with 4 + 4 connections, all one conductor. For medical IT rooms, cabinets and cleanrooms. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "distribution"
 function = "distribution.bonding_bar"

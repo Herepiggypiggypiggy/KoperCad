@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/ups_dc"
 name = "DC UPS, 24 V"
-description = "DC uninterruptible supply for a control cabinet: supply input +IN, -IN, battery +BAT, -BAT, buffered output +OUT, -OUT."
+description = "DC uninterruptible supply for a control cabinet: supply input +IN, -IN, battery +BAT, -BAT, buffered output +OUT, -OUT. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.ups.dc"

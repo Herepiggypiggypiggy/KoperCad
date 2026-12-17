@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/damper_actuator"
 name = "Damper actuator (24 V)"
-description = "Air damper or valve actuator, 24 V, with modulating 0-10 V or open/close control: 1 common (0 V), 2 supply (+24 V), 3 control signal Y."
+description = "Air damper or valve actuator, 24 V, with modulating 0-10 V or open/close control: 1 common (0 V), 2 supply (+24 V), 3 control signal Y. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "load.actuator.damper"

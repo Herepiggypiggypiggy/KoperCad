@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/autotransformer_3ph"
 name = "Three-phase autotransformer"
-description = "Three-phase autotransformer with a tap: line side on top, tap side below, star point inside."
+description = "Three-phase autotransformer with a tap: line side on top, tap side below, star point inside. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.3ph"

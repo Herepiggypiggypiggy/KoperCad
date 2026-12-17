@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/supplies/redundancy_module"
 name = "Redundancy module (24 V)"
-description = "Diode or MOSFET redundancy module that joins two 24 V supplies: inputs +IN1/-IN1 and +IN2/-IN2, common output +OUT/-OUT."
+description = "Diode or MOSFET redundancy module that joins two 24 V supplies: inputs +IN1/-IN1 and +IN2/-IN2, common output +OUT/-OUT. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "supplies"
 function = "converter.redundancy"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sources/pv_module"
 name = "Solar panel (PV module)"
-description = "Photovoltaic module or string. Pin + is the positive terminal, pin - the negative one."
+description = "Photovoltaic module or string. Pin + is the positive terminal, pin - the negative one. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sources"
 function = "source.pv"

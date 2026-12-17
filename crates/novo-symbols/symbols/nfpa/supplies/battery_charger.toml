@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/supplies/battery_charger"
 name = "Battery charger (AC/DC)"
-description = "Mains battery charger: input L, N, PE, charge output + and -. For shore power or generator charging of a battery bank."
+description = "Mains battery charger: input L, N, PE, charge output + and -. For shore power or generator charging of a battery bank. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "supplies"
 function = "converter.charger"

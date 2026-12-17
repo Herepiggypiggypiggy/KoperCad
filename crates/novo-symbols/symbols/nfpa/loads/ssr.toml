@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/ssr"
 name = "Solid-state relay (SSR)"
-description = "Solid-state relay: control input A1, A2 (4-32 V DC), switched output 1, 2. The simulation does not yet switch the output from the input."
+description = "Solid-state relay: control input A1, A2 (4-32 V DC), switched output 1, 2. The simulation does not yet switch the output from the input. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "switch.ssr"

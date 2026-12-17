@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/distribution/pdu_3ph"
 name = "Rack PDU, 3-phase"
-description = "Rack or room PDU with a three-phase input L1, L2, L3, N, PE and three outlet groups O1, O2, O3 (one phase each, shared N' and PE')."
+description = "Rack or room PDU with a three-phase input L1, L2, L3, N, PE and three outlet groups O1, O2, O3 (one phase each, shared N' and PE'). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "distribution"
 function = "distribution.pdu"

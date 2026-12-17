@@ -271,3 +271,16 @@ fn nfpa_draws_windings_cells_and_vibration_marks_not_iec_circles_or_boxes() {
     // Vibration switch: the NFPA contact bars plus the vibration mark.
     assert_eq!(count("nfpa/contacts/vibration_co", bar), 4);
 }
+
+#[test]
+fn every_nfpa_symbol_says_it_is_unverified_against_the_norm() {
+    // No NFPA 79 / ANSI Y32.2 / IEEE 315 text is held, so the pack must not
+    // pass as checked artwork; the symbol info shows the description.
+    for symbol in pack(Pack::Nfpa).iter() {
+        assert!(
+            symbol.description.contains("Unverified against NFPA 79"),
+            "{}",
+            symbol.id
+        );
+    }
+}

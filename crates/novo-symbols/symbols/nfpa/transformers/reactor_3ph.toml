@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/reactor_3ph"
 name = "Line reactor, 3-phase"
-description = "Three-phase line or motor reactor (choke)."
+description = "Three-phase line or motor reactor (choke). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "passive.inductor.reactor"

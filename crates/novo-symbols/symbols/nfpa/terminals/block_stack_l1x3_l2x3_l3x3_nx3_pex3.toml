@@ -2,7 +2,7 @@
 format = 1
 id = "nfpa/terminals/block_stack_l1x3_l2x3_l3x3_nx3_pex3"
 name = "Potential stack, L1 L2 L3 N PE"
-description = "5 levels in one block (L1, L2, L3, N, PE), each its own conductor with its own feed and outputs."
+description = "5 levels in one block (L1, L2, L3, N, PE), each its own conductor with its own feed and outputs. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.block.stack"

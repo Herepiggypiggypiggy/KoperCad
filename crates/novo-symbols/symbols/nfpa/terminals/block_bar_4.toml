@@ -2,7 +2,7 @@
 format = 1
 id = "nfpa/terminals/block_bar_4"
 name = "Terminal block, 4 pins on a bar"
-description = "One terminal with 4 pins on a bar; every pin is the same conductor as the feed."
+description = "One terminal with 4 pins on a bar; every pin is the same conductor as the feed. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.block.bar"

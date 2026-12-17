@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/distribution/busbar_dc"
 name = "Busbar section, DC"
-description = "DC busbar with through connections + and -: top and bottom pins of one polarity are one conductor."
+description = "DC busbar with through connections + and -: top and bottom pins of one polarity are one conductor. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "distribution"
 function = "busbar.dc"

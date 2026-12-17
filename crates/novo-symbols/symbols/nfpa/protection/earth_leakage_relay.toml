@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/earth_leakage_relay"
 name = "Earth-leakage relay (RCM)"
-description = "Residual current monitoring relay with external core-balance transformer: supply A1, A2, toroid T1, T2, alarm changeover 11, 12, 14."
+description = "Residual current monitoring relay with external core-balance transformer: supply A1, A2, toroid T1, T2, alarm changeover 11, 12, 14. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.rcm"

@@ -2,7 +2,7 @@
 format = 1
 id = "nfpa/terminals/block_chain_3"
 name = "Terminal block, chain of 3"
-description = "3 clamps joined by a bridge, drawn as one line; the bridge dots mark the jumper."
+description = "3 clamps joined by a bridge, drawn as one line; the bridge dots mark the jumper. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal.block.chain"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/supplies/inverter_dc_ac"
 name = "Inverter DC/AC, 1-phase"
-description = "Stand-alone inverter from a battery: DC input DC+, DC-, AC output L, N, PE."
+description = "Stand-alone inverter from a battery: DC input DC+, DC-, AC output L, N, PE. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "supplies"
 function = "converter.inverter"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/loads/load_dc"
 name = "Load, DC 12/24 V"
-description = "Generic DC load: + and -. For low-voltage consumers on a battery or 24 V rail."
+description = "Generic DC load: + and -. For low-voltage consumers on a battery or 24 V rail. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "loads"
 function = "load.generic.dc"

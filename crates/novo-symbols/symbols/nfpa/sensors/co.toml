@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sensors/co"
 name = "CO gas sensor"
-description = "Carbon monoxide (CO) gas transmitter with a 24 V supply: L+ (+24 V), M (0 V) and an analog output OUT (0-10 V or 4-20 mA)."
+description = "Carbon monoxide (CO) gas transmitter with a 24 V supply: L+ (+24 V), M (0 V) and an analog output OUT (0-10 V or 4-20 mA). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sensors"
 function = "sensor.gas.co"
