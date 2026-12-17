@@ -1,7 +1,7 @@
 # LEA-107 lesson: why an emergency stop uses two monitored channels. Base: the repaired
 # two-channel e-stop of the safety-circuit challenge (project.json is its finished.json; square
-# macro wires). The simulator does not model a safety relay, so this lesson reads the drawing and
-# predicts; it does not run it live. Sources: the drawing itself and the safety relay's own
+# macro wires). It runs live on the simulator's built-in safety relay model (monitored reset on
+# release, no restart after a stop), then predicts what a cut wire does. Sources: the drawing itself and the safety relay's own
 # behaviour; ISO 13850 4.4.4 (a fault must not cancel the stop) in handoff/norms/iso-13850.md.
 # Rules: docs/learning/PIPELINE.md W1 to W37.
 format = 1
@@ -122,6 +122,50 @@ options_nl = ["De machine stopt toch", "Er stopt niets, en niemand wist dat het 
 answer = 1
 why = "With one channel and a stuck contact the stop is gone, and nothing showed it. With two channels the second still opens and the relay sees they disagree."
 why_nl = "Met een kanaal en een vastzittend contact is de stop weg, en niets liet het zien. Met twee kanalen opent het tweede nog en ziet het relais dat ze het oneens zijn."
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "The live view runs this drawing: the safety relay behaves like the real one, and the contactors follow it."
+text_nl = "De live-weergave laat deze tekening draaien: het veiligheidsrelais gedraagt zich als het echte en de contactoren volgen."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "reset"
+title = "Reset starts the relay"
+title_nl = "Reset start het relais"
+text = "Both channels are closed, yet the contactors are off: the relay waits for a reset. It starts when you let go of the reset button, not when you press it."
+text_nl = "Beide kanalen zijn gesloten, maar de contactoren zijn uit: het relais wacht op een reset. Het start als je de resetknop loslaat, niet als je indrukt."
+how = ["Hold the round badge of the reset button **-S2**, then let go."]
+how_nl = ["Houd de ronde badge van de resetknop **-S2** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K2" }, { coil_on = "-K3" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "stop"
+title = "Press the emergency stop"
+title_nl = "Druk op de noodstop"
+text = "Both channels open together and the relay drops the contactors at once."
+text_nl = "Beide kanalen openen samen en het relais laat de contactoren meteen vallen."
+how = ["Click one of the green circles on the emergency stop **-S1**."]
+how_nl = ["Klik op een van de groene cirkels op de noodstop **-S1**."]
+expect = { all = [ { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K2" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "no-restart"
+title = "Release it: nothing restarts"
+title_nl = "Laat los: niets start opnieuw"
+text = "Closing the emergency stop again must not start the machine. The contactors stay off until someone resets."
+text_nl = "Als de noodstop weer sluit, mag de machine niet starten. De contactoren blijven uit tot iemand reset."
+how = ["Click the same green circle again to close the emergency stop."]
+how_nl = ["Klik nog een keer op dezelfde groene cirkel om de noodstop te sluiten."]
+expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K2" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "never-bridge"
