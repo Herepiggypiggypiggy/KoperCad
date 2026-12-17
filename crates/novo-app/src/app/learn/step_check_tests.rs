@@ -103,3 +103,30 @@ fn the_walk_2_steps_replay_to_a_tick() {
         }
     }
 }
+
+#[test]
+fn jumping_to_the_next_problem_with_none_does_not_report_the_command() {
+    // F23-2: the status said "No problems on the drawing" and the step ticked anyway. A lesson
+    // that is not about the checks keeps the list empty, so the jump finds nothing.
+    let mut lv = Lv::start("tags-and-pages");
+    assert!(lv.d.app.learn.quiet_checks());
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "check.next_problem", None);
+    lv.frames(3);
+    assert_eq!(lv.last(), "No problems on the drawing");
+    let seen =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&novo_learn::Event::Command("check.next_problem".to_owned()));
+    assert!(!seen, "a jump with nothing to jump to was reported");
+}
+
+#[test]
+fn a_lesson_about_reviewing_shows_the_problem_list() {
+    // F23-1: the lesson ran with the list silenced, so a loose breaker read "No issues".
+    let lv = Lv::start("tin201-review-your-own");
+    assert!(!lv.d.app.learn.quiet_checks());
+}

@@ -205,3 +205,50 @@ fn picking_a_device_and_leaving_the_table_raise_their_lesson_signals() {
         "the second press closes it"
     );
 }
+
+#[test]
+fn undoing_the_drop_raises_unplaced_but_an_undo_that_keeps_the_device_does_not() {
+    use novo_learn::Event;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "drag-first");
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    let devices = novo_layout::model::candidates(project(&d), cab);
+    let (a, b) = (devices[0].id, devices[1].id);
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(a, 20.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(b, 150.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    d.app.learn.run.as_mut().unwrap().skip();
+    let seen = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&Event::Signal("cabinet_unplaced".to_owned()))
+    };
+    // Moving a device and undoing the move leaves both on the plate.
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(b, 150.0, 80.0), Some(cab), l, &[]);
+    d.frame();
+    d.app.run_command(&ctx, "edit.undo", None);
+    d.frame();
+    assert!(
+        !seen(&d),
+        "an undo that keeps every device placed is not a take-back"
+    );
+    // Undoing the drop of the second device puts it back in the list.
+    d.app.run_command(&ctx, "edit.undo", None);
+    d.frame();
+    d.frame();
+    assert!(seen(&d), "the device went back to the Unplaced list");
+}

@@ -155,7 +155,7 @@ Druk op {key:edit.undo}. Het neerzetten van **-K1** wordt ongedaan gemaakt: het 
 Elke drop, verplaatsing, draaiing, verwijdering en Place all is één stap om ongedaan te maken.
 """
 point = { ui = "cabinet.canvas" }
-expect = { command = "edit.undo" }
+expect = { all = [ { command = "edit.undo" }, { signal = "cabinet_unplaced" } ] }
 solve = [ { command = "edit.undo" } ]
 
 [[step]]

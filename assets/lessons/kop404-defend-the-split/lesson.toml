@@ -4,6 +4,7 @@
 format = 1
 id = "kop404-defend-the-split"
 version = 1
+show_problems = true
 status = "early"
 title = "Defend the split"
 title_nl = "Verdedig de verdeling"

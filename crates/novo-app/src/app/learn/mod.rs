@@ -59,6 +59,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_plan_accepted",
     "cabinet_device_picked",
     "cabinet_table_closed",
+    "cabinet_unplaced",
+    "renumber_project_shown",
     "wire_cut_exported",
     "standards_chosen",
     "bench_ferrules",
