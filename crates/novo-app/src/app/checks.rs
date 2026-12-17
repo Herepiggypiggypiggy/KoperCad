@@ -921,6 +921,12 @@ impl NovoApp {
             .count();
         if n == 0 {
             self.message(Level::Info, "No problems on the drawing");
+            // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
+            self.learn_command_failed(if forward {
+                "check.next_problem"
+            } else {
+                "check.prev_problem"
+            });
             return;
         }
         let at = match (self.wb.issue_ui.at, forward) {

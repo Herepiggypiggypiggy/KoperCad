@@ -44,15 +44,17 @@ text = "After you place or move a symbol, KoperCAD can draw the wires between fa
 text_nl = "Nadat je een symbool plaatst of verplaatst, kan KoperCAD de draden tekenen tussen vrije pennen die tegenover elkaar staan. De juiste keuze scheelt bijna bij elk symbool een klik."
 how = [
   "Under **Connections**, find **Auto connections**.",
-  "**Draw them (default)** saves the most clicks.",
-  "**Ask me each time** is gentler: you confirm each set of wires.",
+  "**Draw them** saves the most clicks.",
+  "**Ask me** is gentler: you confirm each set of wires.",
   "**Never** leaves all wiring to you.",
+  "While a lesson runs the three buttons are greyed out and facing wires are drawn, so the lesson behaves the same for everyone. Choose your own mode after the lesson.",
 ]
 how_nl = [
   "Zoek onder **Connections** het onderdeel **Auto connections**.",
-  "**Draw them (default)** scheelt de meeste klikken.",
-  "**Ask me each time** is milder: je bevestigt elke set draden.",
+  "**Draw them** scheelt de meeste klikken.",
+  "**Ask me** is milder: je bevestigt elke set draden.",
   "**Never** laat alle bedrading aan jou over.",
+  "Zolang een les loopt zijn de drie knoppen grijs en worden draden tussen tegenover elkaar staande pennen getekend, zodat de les voor iedereen hetzelfde werkt. Kies na de les je eigen stand.",
 ]
 
 [[step]]
@@ -63,39 +65,38 @@ text = "Choose whether a moved symbol leaves its wires or takes them along. Hold
 text_nl = "Kies of een verplaatst symbool zijn draden achterlaat of meeneemt. Met Shift ingedrukt gebeurt altijd het andere, dus elke standaard is één toets verwijderd."
 how = [
   "Under **Moving a symbol**, pick **Leaves its wires** or **Takes its wires along (default)**.",
-  "Close the window with **Close (Esc)**. Settings are saved as you click; there is no Save button.",
+  "Close the window with **Done**. Settings are saved as you click; there is no Save button.",
 ]
 how_nl = [
   "Kies onder **Moving a symbol** voor **Leaves its wires** of **Takes its wires along (default)**.",
-  "Sluit het venster met **Close (Esc)**. Instellingen worden bewaard terwijl je klikt; er is geen knop Opslaan.",
+  "Sluit het venster met **Done**. Instellingen worden bewaard terwijl je klikt; er is geen knop Opslaan.",
 ]
+
+[[step]]
+id = "keymap-sheet"
+title = "See your keys"
+title_nl = "Bekijk je toetsen"
+text = "Every key KoperCAD knows is on one sheet. Open it to see the keys you have now."
+text_nl = "Elke toets die KoperCAD kent staat op één overzicht. Open het om te zien welke toetsen je nu hebt."
+how = [
+  "Open the shortcut sheet with {key:view.shortcuts} (or Help > Keyboard shortcuts).",
+]
+how_nl = [
+  "Open het toetsenoverzicht met {key:view.shortcuts} (of Help > Keyboard shortcuts).",
+]
+expect = { command = "view.shortcuts" }
+solve = [ { command = "view.shortcuts" } ]
 
 [[step]]
 id = "keymap"
 title = "Your own keys in a text file"
 title_nl = "Je eigen toetsen in een tekstbestand"
 text = """
-The keys you press every day can be yours. A plain text file in your KoperCAD folder under **%APPDATA%** changes any key; a line KoperCAD cannot read is skipped and reported once at start.
+The keys you press every day can be yours. Close the shortcut sheet with **Done** first. Later, make the file **keymap.txt** in **%APPDATA%\\KoperCAD** with one line per key, command first, such as **tool.cable = F6**. After a restart the sheet shows your key. Press Next when you have read this.
 """
 text_nl = """
-De toetsen die je elke dag gebruikt kunnen de jouwe zijn. Een tekstbestand in je map KoperCAD onder **%APPDATA%** wijzigt elke toets; een regel die KoperCAD niet kan lezen wordt overgeslagen en één keer bij het starten gemeld.
+De toetsen die je elke dag gebruikt kunnen de jouwe zijn. Sluit eerst het overzicht met **Done**. Maak later het bestand **keymap.txt** in **%APPDATA%\\KoperCAD** met één regel per toets, eerst de opdracht, zoals **tool.cable = F6**. Na een herstart toont het overzicht jouw toets. Druk op Volgende als je dit gelezen hebt.
 """
-how = [
-  "Open the shortcut sheet with {key:view.shortcuts} to see every key you have now.",
-  "Close the sheet again with {key:edit.escape}: while it is open it sits over this card and the first click only closes it.",
-  "Create the file **keymap.txt** in **%APPDATA%\\KoperCAD** with Notepad.",
-  "Write one line per key, command first: for example **tool.cable = F6**.",
-  "Restart KoperCAD. The shortcut sheet now shows your key.",
-]
-how_nl = [
-  "Open het toetsenoverzicht met {key:view.shortcuts} om elke toets te zien die je nu hebt.",
-  "Sluit het overzicht weer met {key:edit.escape}: zolang het open is, ligt het over deze kaart en sluit de eerste klik alleen het overzicht.",
-  "Maak het bestand **keymap.txt** in **%APPDATA%\\KoperCAD** met Kladblok.",
-  "Schrijf één regel per toets, eerst de opdracht: bijvoorbeeld **tool.cable = F6**.",
-  "Start KoperCAD opnieuw. Het toetsenoverzicht toont nu jouw toets.",
-]
-expect = { command = "view.shortcuts" }
-solve = [ { command = "view.shortcuts" } ]
 
 [[step]]
 id = "open-standard"
@@ -123,12 +124,12 @@ text = "IEC 60617 is the default. NFPA gives new symbols the American look. Symb
 text_nl = "IEC 60617 is de standaard. NFPA geeft nieuwe symbolen het Amerikaanse uiterlijk. Symbolen die al staan blijven zoals getekend, dus wijzigen breekt nooit een afgeronde pagina."
 how = [
   "Under **Drawing standard**, choose **IEC 60617 (default)** or **NFPA 79 / ANSI Y32.2**.",
-  "Close the window with **Close (Esc)**.",
+  "Close the window with **Done**.",
   "The lesson **IEC or NFPA** shows the effect in detail.",
 ]
 how_nl = [
   "Kies onder **Drawing standard** voor **IEC 60617 (default)** of **NFPA 79 / ANSI Y32.2**.",
-  "Sluit het venster met **Close (Esc)**.",
+  "Sluit het venster met **Done**.",
   "De les **IEC of NFPA** toont het effect in detail.",
 ]
 

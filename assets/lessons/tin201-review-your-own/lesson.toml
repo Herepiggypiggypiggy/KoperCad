@@ -2,6 +2,7 @@ format = 1
 id = "tin201-review-your-own"
 version = 1
 status = "ready"
+show_problems = true
 title = "Review your own drawing before anyone else does"
 title_nl = "Controleer je eigen tekening voordat een ander het doet"
 summary = "Open the problem list, read what each severity means, jump from a problem to the place on the drawing and decide what to fix or explain."

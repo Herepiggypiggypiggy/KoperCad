@@ -81,7 +81,7 @@ demo = [
   { say = "In the Connect flyout Corners is ticked. If Lines is ticked instead, click Corners.", say_nl = "In de uitklapper van Connect is Corners aangevinkt. Is Lines aangevinkt, klik dan op Corners." },
 ]
 point = { ui = "dock.corners" }
-expect = { tool = "wire" }
+expect = { all = [ { tool = "wire" }, { wiring_mode = "corners" } ] }
 solve = [ { command = "tool.connect" } ]
 
 [[step]]

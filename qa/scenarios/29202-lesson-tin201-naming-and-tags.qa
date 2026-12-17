@@ -48,6 +48,9 @@ text "Renumber devices"
 wait 6
 key Enter
 wait 6
+shot 05-renumber-window
+try click_text "Project" Button
+wait 6
 wait 12
 shot 05-renumber-after
 check_layout

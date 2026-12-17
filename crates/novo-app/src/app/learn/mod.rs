@@ -57,6 +57,11 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_rotated",
     "cabinet_removed",
     "cabinet_plan_accepted",
+    "cabinet_device_picked",
+    "cabinet_table_closed",
+    "cabinet_unplaced",
+    "cabinet_spacing_warned",
+    "renumber_project_shown",
     "wire_cut_exported",
     "standards_chosen",
     "bench_ferrules",
@@ -70,6 +75,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "terminals_bridged",
     "outline_rename_started",
     "outline_renamed",
+    "macro_saved",
+    "wire_number_refused",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -116,6 +123,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "live.coil",
     "live.output",
     "live.current_paths",
+    "variants.name",
+    "variants.save",
     "cabinet.place_all",
     "cabinet.accept",
     "cabinet.rules",
@@ -948,6 +957,14 @@ impl NovoApp {
     /// A command ran, from a key, the palette, the wheel or a menu.
     pub(in crate::app) fn learn_command(&mut self, id: &str) {
         self.learn_event(Event::Command(id.to_owned()));
+    }
+
+    /// A command that was reported by `learn_command` could not do its job (it said so in the
+    /// status bar). A step that waits for the command must not tick on it.
+    pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
+        if let Some(run) = self.learn.run.as_mut() {
+            run.retract(&Event::Command(id.to_owned()));
+        }
     }
 
     /// Raises a signal for something that does not pass through a command.
@@ -2190,6 +2207,8 @@ mod nav_tests;
 mod project_field_tests;
 #[cfg(test)]
 mod replay;
+#[cfg(test)]
+mod step_check_tests;
 
 /// The computed rating of every stored safety function, for `safety` checks
 /// (`achieved_pl`, `required_pl`, `achieved_sil`, `required_sil`, `met`).

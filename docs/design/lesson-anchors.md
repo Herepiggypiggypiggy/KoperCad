@@ -49,6 +49,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.output`: {ui:live.output} shows **Output badge**
 - `live.current_paths`: {ui:live.current_paths} shows **Current paths**
+- `variants.name`: {ui:variants.name} shows **Name of this choice**
+- `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
 - `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
@@ -311,6 +313,11 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cabinet_rotated`
 - `cabinet_removed`
 - `cabinet_plan_accepted`
+- `cabinet_device_picked`
+- `cabinet_table_closed`
+- `cabinet_unplaced`
+- `cabinet_spacing_warned`
+- `renumber_project_shown`
 - `wire_cut_exported`
 - `standards_chosen`
 - `bench_ferrules`
@@ -324,3 +331,5 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `terminals_bridged`
 - `outline_rename_started`
 - `outline_renamed`
+- `macro_saved`
+- `wire_number_refused`

@@ -350,6 +350,9 @@ impl MacroBrowser {
 impl NovoApp {
     /// `macro.import`: pick a file and import it, then show the browser.
     pub(in crate::app) fn macro_import(&mut self) {
+        // The browser's Import button reaches here without `run_command`: a lesson step that
+        // waits for the command hears it either way, and not when the dialog is cancelled.
+        self.learn_command("macro.import");
         self.wb.macro_windows.browser.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Import macros")
@@ -359,6 +362,8 @@ impl NovoApp {
             self.wb.macro_windows.browser.import(&path);
             let status = self.wb.macro_windows.browser.status.clone();
             self.message(Level::Info, status);
+        } else {
+            self.learn_command_failed("macro.import");
         }
     }
 

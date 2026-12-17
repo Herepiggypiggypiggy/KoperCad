@@ -10,6 +10,7 @@
 format = 1
 id = "conveyor-line"
 version = 1
+show_problems = true
 status = "early"
 kind = "challenge"
 title = "A whole machine: the conveyor line"

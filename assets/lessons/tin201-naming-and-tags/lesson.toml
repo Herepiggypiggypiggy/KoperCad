@@ -92,8 +92,8 @@ how_nl = [
   "Sluit het voorbeeldvenster zonder iets toe te passen.",
 ]
 point = { ui = "cmd.edit.renumber" }
-expect = { command = "edit.renumber" }
-solve = [ { command = "edit.renumber" } ]
+expect = { all = [ { command = "edit.renumber" }, { signal = "renumber_project_shown" } ] }
+solve = [ { command = "edit.renumber", arg = "project" } ]
 
 [[step]]
 id = "done"
