@@ -28,7 +28,6 @@ The starter keeps the power side on **Main circuit** and the decision side on **
 text_nl = """
 De starter houdt de vermogenskant op **Main circuit** en de beslissende kant op **Control circuit**. Een lezer die wil weten waarom de motor draait gaat naar één pagina, niet naar twee. Die splitsing is de kern van paginastructuur.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "outline"
