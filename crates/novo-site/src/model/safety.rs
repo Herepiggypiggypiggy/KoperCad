@@ -23,12 +23,18 @@ macro_rules! safety_id {
         pub struct $name(pub u32);
     };
 }
-safety_id!(/// A safety zone.
-    ZoneId);
-safety_id!(/// A site-level safety function.
-    FunctionId);
-safety_id!(/// A safety controller (safety PLC or relay).
-    ControllerId);
+safety_id!(
+    /// A safety zone.
+    ZoneId
+);
+safety_id!(
+    /// A site-level safety function.
+    FunctionId
+);
+safety_id!(
+    /// A safety controller (safety PLC or relay).
+    ControllerId
+);
 
 /// Stop category of IEC 60204-1: 0 uncontrolled removal of power, 1 controlled stop then
 /// power off, 2 controlled stop with power kept.

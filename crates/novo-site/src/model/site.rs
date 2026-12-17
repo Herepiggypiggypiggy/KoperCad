@@ -74,12 +74,18 @@ macro_rules! site_id {
     };
 }
 
-site_id!(/// An area of the site (a room, a hall, a yard).
-    AreaId);
-site_id!(/// A machine module placed on the site.
-    InstanceId);
-site_id!(/// A link between two ports of two instances.
-    LinkId);
+site_id!(
+    /// An area of the site (a room, a hall, a yard).
+    AreaId
+);
+site_id!(
+    /// A machine module placed on the site.
+    InstanceId
+);
+site_id!(
+    /// A link between two ports of two instances.
+    LinkId
+);
 
 /// Why the site model refused an edit.
 #[derive(Debug, Clone, PartialEq, Eq)]
