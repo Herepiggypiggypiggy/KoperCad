@@ -11,6 +11,7 @@ title_nl = "Veiligheidsrelais of veiligheids-PLC"
 summary = "Decide whether a machine's safety logic belongs in a fixed relay or a programmable safety controller, and read the built-in relay model in the Cogs window."
 summary_nl = "Bepaal of de veiligheidslogica van een machine in een vast relais of in een programmeerbare veiligheidsbesturing hoort en lees het ingebouwde relaismodel in het Cogs-venster."
 track = "machines"
+paths = [{ id = "alu-302", order = 30 }]
 order = 130
 level = "advanced"
 minutes = 10

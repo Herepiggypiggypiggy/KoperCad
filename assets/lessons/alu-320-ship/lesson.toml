@@ -9,6 +9,7 @@ title_nl = "Verzend met de juiste papieren"
 summary = "Check what is still open before the panel leaves, write the handover package, and read its contents page to see what was left out and why."
 summary_nl = "Controleer wat er nog openstaat voordat de kast vertrekt, schrijf het opleverpakket en lees de inhoudspagina om te zien wat is weggelaten en waarom."
 track = "cabinet"
+paths = [{ id = "alu-320", order = 50 }]
 order = 324
 level = "advanced"
 minutes = 21

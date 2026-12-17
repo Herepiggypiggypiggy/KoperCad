@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "control-craft"
+order = 330
+title = "Control circuit craft"
+title_nl = "Stuurstroomschakelingen vakkundig"
+summary = "How control circuits stay safe when something fails: a stop that wins. More lessons follow. Each lesson rests on IEC 60204-1."
+summary_nl = "Hoe stuurstroomschakelingen veilig blijven als iets uitvalt: een stop die wint. Er volgen meer lessen. Elke les rust op IEC 60204-1."

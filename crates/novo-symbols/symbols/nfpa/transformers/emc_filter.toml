@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/emc_filter"
 name = "EMC filter, 3-phase"
-description = "Three-phase mains (EMC) filter in front of a drive."
+description = "Three-phase mains (EMC) filter in front of a drive. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "passive.filter"

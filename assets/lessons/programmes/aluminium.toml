@@ -1,0 +1,13 @@
+# One rung of the ladder (docs/learning/CURRICULUM.md). Its courses are programmes/<id>/<code>.toml;
+# its capstone and self-checks name it with `programme = "<id>"` in their own lesson.toml.
+id = "aluminium"
+title = "Aluminium"
+title_nl = "Aluminium"
+band = "3xx"
+who = "Owns a machine's design end to end."
+who_nl = "Is eigenaar van het ontwerp van een machine van begin tot eind."
+entry = "Tin exit."
+entry_nl = "Tin afgerond."
+exit = "The capstone and the self-check, with one chosen specialism."
+exit_nl = "De eindopdracht en de zelftoets, met één gekozen specialisme."
+requires = "tin"

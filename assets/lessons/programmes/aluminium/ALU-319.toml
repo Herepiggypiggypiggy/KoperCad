@@ -1,0 +1,4 @@
+# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
+code = "ALU-319"
+title = "Documentation and standards II"
+title_nl = "Documentatie en normen II"

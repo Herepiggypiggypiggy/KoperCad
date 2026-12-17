@@ -14,6 +14,8 @@ title_nl = "Eindopdracht Aluminium: een machinelijn tot overdracht brengen"
 summary = "Give the conveyor line a safety function, the calculations their inputs and keep cabinet, heat and checks green, until the engine meets all five gates."
 summary_nl = "Geef de transportlijn een veiligheidsfunctie, de berekeningen hun invoer en houd kast, warmte en controles groen, tot de engine alle vijf poorten haalt."
 track = "machines"
+paths = [{ id = "alu-capstone", order = 30 }]
+programme = "aluminium"
 order = 990
 level = "advanced"
 minutes = 60

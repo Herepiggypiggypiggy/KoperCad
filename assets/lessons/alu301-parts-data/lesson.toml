@@ -1,0 +1,171 @@
+format = 1
+id = "alu301-parts-data"
+version = 1
+status = "early"
+title = "What the duty does to a part: wear-out and test rate"
+title_nl = "Wat het gebruik met een onderdeel doet: slijtage en testfrequentie"
+summary = "See how the number of operations a year decides a part's wear-out time and the test rate of a category 2 block, and change the duty to watch both move."
+summary_nl = "Zie hoe het aantal bedieningen per jaar de slijtagetijd van een onderdeel en de testfrequentie van een blok categorie 2 bepaalt, en wijzig het gebruik om beide te zien meebewegen."
+track = "outputs"
+paths = [{ id = "alu-301", order = 20 }]
+order = 302
+level = "advanced"
+minutes = 15
+topics = ["safety", "iso 13849-1", "b10d", "t10d", "wear-out", "category 2", "aluminium"]
+needs = ["alu301-pl-calc"]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "A part is used up, not just unreliable"
+title_nl = "Een onderdeel raakt op, het is niet alleen onbetrouwbaar"
+text = """
+A B10d is a count of operations: after that many, 10 percent of the parts have failed dangerously. So the more often the function operates, the sooner a part is used up. ISO 13849-1 Annex C gives the time as T10d, B10d divided by the operations per year.
+"""
+text_nl = """
+Een B10d is een aantal bedieningen: daarna is 10 procent van de onderdelen gevaarlijk uitgevallen. Hoe vaker de functie dus bedient, hoe sneller een onderdeel op is. ISO 13849-1 bijlage C geeft die tijd als T10d, B10d gedeeld door de bedieningen per jaar.
+"""
+pause = true
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The stop function is stored in the project. Open the window that shows it."
+text_nl = "De stopfunctie staat in het project. Open het venster dat haar toont."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = ["The Check menu is under the KoperCAD button, top left."]
+hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
+
+[[step]]
+id = "read-wear"
+title = "Read the wear-out line"
+title_nl = "Lees de slijtageregel"
+text = """
+At the bottom of the Sensor block the program says how long the stop button lasts at this duty: wear-out 7.1 years. The function operates once every 600 s, 16 hours a day, 220 days a year, which is 21 120 times. 150 000 divided by 21 120 is 7.1 years.
+"""
+text_nl = """
+Onderaan het blok Sensor zegt het programma hoe lang de stopknop meegaat bij dit gebruik: slijtage 7,1 jaar. De functie bedient één keer per 600 s, 16 uur per dag, 220 dagen per jaar, dat is 21 120 keer. 150 000 gedeeld door 21 120 is 7,1 jaar.
+"""
+how = [
+  "Read the grey line at the bottom of the Sensor block, below its channels.",
+]
+how_nl = [
+  "Lees de grijze regel onderaan het blok Sensor, onder zijn kanalen.",
+]
+point = { ui = "safety.duty.cycle" }
+pause = true
+
+[[step]]
+id = "predict-wear"
+title = "Predict the wear-out at half the duty"
+title_nl = "Voorspel de slijtage bij het halve gebruik"
+text = """
+Suppose the function operates half as often: one cycle every 1200 s instead of 600 s. What happens to the stop button's wear-out time?
+"""
+text_nl = """
+Stel dat de functie half zo vaak bedient: één cyclus per 1200 s in plaats van per 600 s. Wat gebeurt er met de slijtagetijd van de stopknop?
+"""
+predict = { options = ["3.6 years", "7.1 years", "14.2 years"], options_nl = ["3,6 jaar", "7,1 jaar", "14,2 jaar"], answer = 2, why = "Half the operations a year: 150 000 / 10 560 = 14.2 years. The time doubles, because it is B10d divided by the operations per year.", why_nl = "Half zoveel bedieningen per jaar: 150 000 / 10 560 = 14,2 jaar. De tijd verdubbelt, want het is B10d gedeeld door de bedieningen per jaar." }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+
+[[step]]
+id = "cycle"
+title = "Change the cycle to 1200 s"
+title_nl = "Verander de cyclus naar 1200 s"
+text = "Type the new cycle time and watch the wear-out line of the Sensor block."
+text_nl = "Typ de nieuwe cyclustijd en kijk naar de slijtageregel van het blok Sensor."
+how = [
+  "Type 1200 in {ui:safety.duty.cycle} and press Enter.",
+]
+how_nl = [
+  "Typ 1200 bij {ui:safety.duty.cycle} en druk op Enter.",
+]
+point = { ui = "safety.duty.cycle" }
+expect = { safety = { function = "Motor stop", field = "cycle_s", at_least = 1200 } }
+solve = [
+  { ui_click = "safety.duty.cycle" },
+  { key = "ctrl+a" },
+  { type_text = "1200" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "mission"
+title = "The contactor outlives the machine"
+title_nl = "De contactor overleeft de machine"
+text = """
+The contactor has a B10d of 1 300 000, so it wears out only after 123 years. The line says replace at 20 years: the simplified method of ISO 13849-1 assumes a mission time of 20 years and nothing longer. The button is the part you plan to replace.
+"""
+text_nl = """
+De contactor heeft een B10d van 1 300 000 en slijt dus pas na 123 jaar. De regel zegt vervangen na 20 jaar: de vereenvoudigde methode van ISO 13849-1 gaat uit van een gebruiksduur van 20 jaar en niet langer. De knop is het onderdeel dat je gaat vervangen.
+"""
+how = [
+  "Read the grey line at the bottom of the Actuator block.",
+]
+how_nl = [
+  "Lees de grijze regel onderaan het blok Actuator.",
+]
+point = { ui = "safety.actuator.category.1" }
+pause = true
+
+[[step]]
+id = "category-2"
+title = "Give the Actuator a test channel"
+title_nl = "Geef de Actuator een testkanaal"
+text = "Category 2 adds a test channel that checks the function from time to time. Set the Actuator category to 2."
+text_nl = "Categorie 2 voegt een testkanaal toe dat de functie van tijd tot tijd controleert. Zet de categorie van Actuator op 2."
+how = [
+  "In the Actuator block, choose {ui:safety.actuator.category.2}.",
+]
+how_nl = [
+  "Kies in het blok Actuator {ui:safety.actuator.category.2}.",
+]
+point = { ui = "safety.actuator.category.2" }
+expect = { safety = { function = "Motor stop", block = "actuator", field = "category", equals = "2" } }
+solve = [ { ui_click = "safety.actuator.category.2" } ]
+hints = ["The categories are B, 1, 2, 3 and 4; the 2 is the third segment."]
+hints_nl = ["De categorieën zijn B, 1, 2, 3 en 4; de 2 is het derde segment."]
+
+[[step]]
+id = "test-rate"
+title = "Read the test rate"
+title_nl = "Lees de testfrequentie"
+text = """
+A test channel must test much faster than the function is demanded: the norm wants the demand rate to be at most 1/100 of the test rate. One demand every 1200 s means a test at least every 12 s. The Actuator block now says so. Its header shows PL below a for now: category 2 needs diagnostics too, which this lesson leaves out.
+"""
+text_nl = """
+Een testkanaal moet veel sneller testen dan de functie wordt aangesproken: de norm wil dat de aanspreekfrequentie hoogstens 1/100 van de testfrequentie is. Eén aanspreking per 1200 s betekent een test minstens elke 12 s. Het blok Actuator zegt dat nu. Zijn kop toont voorlopig PL below a: categorie 2 vraagt ook diagnose, wat deze les weglaat.
+"""
+how = [
+  "Read the grey line at the bottom of the Actuator block: test at least every 12.0 s.",
+]
+how_nl = [
+  "Lees de grijze regel onderaan het blok Actuator: test at least every 12.0 s.",
+]
+point = { ui = "safety.actuator.category.2" }
+pause = true
+
+[[step]]
+id = "done"
+title = "Duty is part of the data"
+title_nl = "Het gebruik hoort bij de gegevens"
+text = """
+A B10d is only useful together with the duty: it decides MTTFd, the wear-out time and the test rate. When the machine's use changes, open the function again and change the cycle. The program gives an estimate, not a certificate.
+"""
+text_nl = """
+Een B10d is alleen bruikbaar samen met het gebruik: dat bepaalt MTTFd, de slijtagetijd en de testfrequentie. Verandert het gebruik van de machine, open de functie dan opnieuw en pas de cyclus aan. Het programma geeft een schatting, geen certificaat.
+"""
+pause = true

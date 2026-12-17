@@ -16,6 +16,7 @@ title_nl = "Decentrale I/O: een station bij de machine"
 summary = "Read what a multicore sensor cable carries, place a remote I/O node, give its card its own station and address range, and judge what it does when its cable is cut."
 summary_nl = "Lees wat een meeraderige sensorkabel voert, plaats een decentraal I/O-station, geef zijn kaart een eigen station en adresbereik en beoordeel wat het doet als zijn kabel doorgesneden wordt."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 70 }]
 order = 360
 level = "advanced"
 minutes = 26

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/safety/light_curtain_tx"
 name = "Safety light curtain, transmitter"
-description = "Transmitter of a light curtain (for example type 4): 24 V supply L+ and M. Drawing symbol only: no safety function, category or PL/SIL is evaluated."
+description = "Transmitter of a light curtain (for example type 4): 24 V supply L+ and M. Drawing symbol only: no safety function, category or PL/SIL is evaluated. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "safety"
 function = "safety.lightcurtain.tx"

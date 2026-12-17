@@ -1,0 +1,194 @@
+# Fault-finding method lesson: half-split. The fault is planted in the live circuit (the contact of the stop
+# button -S0 no longer conducts), the same healthy example serves every fault lesson.
+# No standard is quoted: this is method, not a clause. Base: the motor starter.
+format = 1
+id = "fault-half-split"
+version = 1
+status = "early"
+kind = "challenge"
+
+title = "Find a fault by halving the path"
+title_nl = "Vind een fout door het pad te halveren"
+summary = "A control circuit is dead and the fault sits somewhere between the supply and the start button. You found it in two readings instead of four by always reading the middle."
+summary_nl = "Een stuurstroomkring is dood en de fout zit ergens tussen de voeding en de startknop. Je vond hem in twee metingen in plaats van vier door steeds het midden te meten."
+explain = "The contact of the stop button **-S0** no longer conducted: burnt or dirty contact faces. Voltage reached **-S0** pin 11 and stopped there. Halving the path finds it in two readings: the middle point (-S0 pin 11) had voltage, so the fault is downstream; the next middle (-S0 pin 12) had none, so the fault is between pin 11 and pin 12, which is only the contact of -S0."
+explain_nl = "Het contact van de stopknop **-S0** geleidde niet meer: verbrande of vuile contactvlakken. De spanning bereikte **-S0** pen 11 en hield daar op. Het pad halveren vindt hem in twee metingen: het middelste punt (-S0 pen 11) had spanning, dus de fout ligt stroomafwaarts; het volgende middelste punt (-S0 pen 12) had geen, dus de fout zit tussen pen 11 en pen 12, en daar zit alleen het contact van -S0."
+
+track = "fault-finding"
+paths = [{ id = "fault-finding", order = 5 }]
+order = 5
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "method"]
+needs = ["live-view"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "A technician reads voltage at points of the circuit. The live view shows which pins carry voltage, without changing the drawing."
+text_nl = "Een monteur leest de spanning op punten van het schema. De live-weergave toont welke pennen spanning voeren, zonder de tekening te veranderen."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump cannot be started, and nothing in the control circuit reacts. The supply is fine at the cabinet. Somewhere between the supply and the start button the path is broken, and you will not be told where.
+"""
+text_nl = """
+De pomp is niet te starten en niets in de stuurstroomkring reageert. De voeding is in orde bij de kast. Ergens tussen de voeding en de startknop is het pad onderbroken en je hoort niet waar.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-S0", pin = "11" } ]
+
+[[step]]
+id = "list"
+title = "List the points you could read"
+title_nl = "Maak een lijst van de punten die je kunt meten"
+text = """
+From the supply to the start button, in order: -X0 pin L, -F3 pin 2, -S0 pin 11, -S0 pin 12, -S1 pin 13. Five points. Reading them one by one from the supply could cost four readings. Is there a faster way?
+"""
+text_nl = """
+Van de voeding naar de startknop, op volgorde: -X0 pen L, -F3 pen 2, -S0 pen 11, -S0 pen 12, -S1 pen 13. Vijf punten. Ze een voor een vanaf de voeding meten kan vier metingen kosten. Kan het sneller?
+"""
+manual = "a reading step: the learner reads the list of test points"
+
+[[step]]
+id = "middle"
+title = "Read the middle first"
+title_nl = "Meet eerst het midden"
+text = "Do not start at the supply. Read the point in the middle of the five: -S0 pin 11. In the live view, does that pin carry voltage? A lit wire and an orange pin dot mean yes."
+text_nl = "Begin niet bij de voeding. Meet het punt in het midden van de vijf: -S0 pen 11. Voert die pen in de live-weergave spanning? Een verlichte draad en een oranje pennenstip betekenen ja."
+how = ["Look at -S0 pin 11 in the drawing and pick the answer."]
+how_nl = ["Kijk naar -S0 pen 11 in de tekening en kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Yes, it carries voltage",
+  "No, it carries no voltage",
+]
+options_nl = [
+  "Ja, hij voert spanning",
+  "Nee, hij voert geen spanning",
+]
+answer = 0
+why = "Voltage in the middle. The supply, the fuse and the wire up to this point are all fine, so the upstream half cannot hold the fault. One reading threw away half of the path."
+why_nl = "Spanning in het midden. De voeding, de zekering en de draad tot dit punt zijn in orde, dus de stroomopwaartse helft kan de fout niet bevatten. Een meting wierp de helft van het pad weg."
+
+[[step]]
+id = "half"
+title = "Which half is left?"
+title_nl = "Welke helft blijft over?"
+text = "What is left is -S0 pin 11, -S0 pin 12 and -S1 pin 13. Which point do you read next?"
+text_nl = "Wat overblijft is -S0 pen 11, -S0 pen 12 en -S1 pen 13. Welk punt meet je nu?"
+how = ["Pick the point you would read next."]
+how_nl = ["Kies het punt dat je nu zou meten."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "-X0 pin L, back at the supply",
+  "-S0 pin 12, the middle of what is left",
+  "-S1 pin 13, the last point",
+]
+options_nl = [
+  "-X0 pen L, terug bij de voeding",
+  "-S0 pen 12, het midden van wat overblijft",
+  "-S1 pen 13, het laatste punt",
+]
+answer = 1
+why = "-X0 pin L is already known to be good. Of the three that are left, pin 12 is the middle: whatever it shows, it splits the rest."
+why_nl = "-X0 pen L is al bekend als goed. Van de drie die overblijven is pen 12 het midden: wat hij ook toont, hij splitst de rest."
+
+[[step]]
+id = "second"
+title = "Read -S0 pin 12"
+title_nl = "Meet -S0 pen 12"
+text = "Look at -S0 pin 12 in the live view. Does it carry voltage?"
+text_nl = "Kijk in de live-weergave naar -S0 pen 12. Voert die spanning?"
+how = ["Look at -S0 pin 12 in the drawing and pick the answer."]
+how_nl = ["Kijk naar -S0 pen 12 in de tekening en kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes, it carries voltage",
+  "No, it carries no voltage",
+]
+options_nl = [
+  "Ja, hij voert spanning",
+  "Nee, hij voert geen spanning",
+]
+answer = 1
+why = "Voltage on pin 11, none on pin 12. The break is between them, and between those two pins there is only one thing: the contact of -S0. Two readings, not four."
+why_nl = "Wel spanning op pen 11, geen op pen 12. De onderbreking zit ertussen, en tussen die twee pennen zit maar een ding: het contact van -S0. Twee metingen, geen vier."
+
+[[step]]
+id = "device"
+title = "Name the device"
+title_nl = "Noem het apparaat"
+text = "The break lies between two pins of one device. Which device is it?"
+text_nl = "De onderbreking ligt tussen twee pennen van een apparaat. Welk apparaat is het?"
+how = ["Pick the device."]
+how_nl = ["Kies het apparaat."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "-F3, the control fuse",
+  "-S0, the stop button",
+  "-S1, the start button",
+]
+options_nl = [
+  "-F3, de stuurzekering",
+  "-S0, de stopknop",
+  "-S1, de startknop",
+]
+answer = 1
+why = "Pins 11 and 12 are the two ends of the contact of the stop button -S0. It is a normally closed contact, so at rest it should conduct; this one does not."
+why_nl = "Pen 11 en 12 zijn de twee uiteinden van het contact van de stopknop -S0. Het is een verbreekcontact, dus in rust hoort het te geleiden; dit doet dat niet."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts it right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het weer goed.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = ["Each row has a Repair button. There is one fault."]
+hints_nl = ["Elke rij heeft een knop Repair. Er is een fout."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can find a break in a path by reading the middle point, throwing away the half that cannot hold the fault, and repeating. With five points that is two readings; with sixty it is six. Start from the supply only when you have no reason to suspect a place."
+text_nl = "Je kunt een onderbreking in een pad vinden door het middelste punt te meten, de helft weg te gooien waar de fout niet kan zitten, en te herhalen. Bij vijf punten zijn dat twee metingen; bij zestig zes. Begin alleen bij de voeding als je geen reden hebt een plek te verdenken."
+manual = "a reading step: what the learner can do now"
