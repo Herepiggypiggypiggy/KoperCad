@@ -23,6 +23,12 @@ wait 12
 note step 2 open-page
 expect "Open the drive and signals page"
 shot 02-open-page-card
+key ctrl+k
+wait 4
+text "Drive and signals"
+wait 6
+key Enter
+wait 10
 wait 12
 shot 02-open-page-after
 check_layout

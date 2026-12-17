@@ -19,7 +19,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding"]
 needs = ["live-view"]
 next = ["tin-fault-lost-phase"]
 project = "@example"
-page = "Main circuit"
+page = "Control circuit"
 
 [[step]]
 id = "live"

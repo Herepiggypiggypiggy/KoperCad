@@ -31,11 +31,6 @@ struct State {
     wiring: bool,
     /// The Cabinet is on screen (a device cannot be clicked there by its tag).
     cabinet: bool,
-    /// The step holds a live push button: a page jump before it is made by its list entry, so the
-    /// button's row is on screen.
-    live_step: bool,
-    /// The page the walk last knows to be open: the lesson's own, then each jump made before a held button.
-    page: Option<String>,
 }
 
 /// A step's text, safe inside the scenario's double quotes.
@@ -81,7 +76,18 @@ fn op_lines(
                 "view.schematic" | "view.3d" => st.cabinet = false,
                 _ => {}
             }
-            if let Some(key) = key_of(&c.command) {
+            let verb = novo_workflow::commands::get(&c.command)
+                .and_then(|i| i.verbs.first().copied())
+                .filter(|_| c.arg.is_some());
+            if let (Some(verb), Some(arg)) = (verb, &c.arg) {
+                // A command line verb takes its argument in the same line: `add card DI8 @RIO1`.
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 6",
+                    quote(&format!("{verb} {arg}"))
+                );
+                return Ok(());
+            } else if let Some(key) = key_of(&c.command) {
                 let _ = writeln!(out, "key {key}");
             } else {
                 // No key: through the command field, by the command's label.
@@ -188,21 +194,13 @@ fn op_lines(
             );
         }
         SolveOp::Choose(_) => {} // handled with the step's prediction
-        // The page entry of that name in the page list, as a person clicks it (only before a held live
-        // button; otherwise the lesson's own `page` opens the page and the jump only matters to the replay).
-        SolveOp::Page(p) if st.live_step && st.page.as_deref() != Some(p.page.as_str()) => {
-            st.page = Some(p.page.clone());
+        // A jump to a page by name: the command palette finds the page by its name.
+        SolveOp::Page(p) => {
             let _ = writeln!(
                 out,
-                "try ensure_visible \"Go to page\" \"Live potentials\"\nwait 6\ntry click_text \"Go to page\" has={}\nwait 8",
+                "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 10",
                 quote(&p.page)
             );
-        }
-        // Not walked: the app may now be on another page than the walk knows.
-        SolveOp::Page(p) => {
-            if st.page.as_deref() != Some(p.page.as_str()) {
-                st.page = None;
-            }
         }
         // A held press on the badge of a button (`hold_device` presses at the badge, waits, lets go).
         SolveOp::LivePole(l) if !l.live_pole.shift => {
@@ -291,10 +289,7 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             quote(&lesson.title)
         );
     }
-    let mut st = State {
-        page: lesson.page.clone(),
-        ..State::default()
-    };
+    let mut st = State::default();
     for (n, step) in lesson.steps.iter().enumerate() {
         let n = n + 1;
         let _ = writeln!(text, "note step {n} {}", step.id);
@@ -321,11 +316,9 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             walked = false;
             st = State {
                 cabinet: st.cabinet,
-                page: st.page.clone(),
                 ..State::default()
             };
         } else {
-            st.live_step = step.solve.iter().any(|o| matches!(o, SolveOp::LivePole(_)));
             for op in &step.solve {
                 if let Err(why) = op_lines(op, &mut st, library, &mut body) {
                     gaps.push(format!("step {n} {}: {why}", step.id));
@@ -333,7 +326,6 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                     // "Do it for me" leaves no tool in hand.
                     st = State {
                         cabinet: st.cabinet,
-                        page: st.page.clone(),
                         ..State::default()
                     };
                 }
@@ -528,22 +520,6 @@ mod tests {
             w.text
         );
         assert!(w.gaps.is_empty(), "{:?}", w.gaps);
-    }
-
-    #[test]
-    fn a_page_jump_before_a_held_live_button_goes_through_the_page_list() {
-        let l = lesson(
-            "[[step]]\nid = \"a\"\ntitle = \"Press\"\ntext = \"x\"\nhow = [\"Hold it.\"]\nexpect = { coil_on = \"-K1\" }\nsolve = [ { page = \"Control circuit\" }, { live_pole = { device = \"-S1\" } } ]\n",
-        );
-        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
-        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
-        for line in [
-            "click_text \"Go to page\" has=\"Control circuit\"",
-            "hold_device -S1",
-        ] {
-            assert!(w.text.contains(line), "{line}: {}", w.text);
-        }
-        assert!(!w.text.contains("click_text \"Do it for me\""));
     }
 
     #[test]

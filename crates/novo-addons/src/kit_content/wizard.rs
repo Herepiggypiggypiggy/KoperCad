@@ -33,7 +33,7 @@
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use super::generators::{ColumnKind, GeneratorSpec, ParamKind};
 
@@ -65,6 +65,10 @@ pub struct OptionDecl {
 pub enum ColumnType {
     Number,
     Text,
+    /// One of the column's `options` (the generator reads the option value as text).
+    Choice,
+    /// On or off (the generator reads true or false).
+    Toggle,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -77,6 +81,12 @@ pub struct ColumnDecl {
     pub unit: String,
     pub min: Option<f64>,
     pub max: Option<f64>,
+    /// The options of a `choice` column; the first is the value of a new row.
+    #[serde(default)]
+    pub options: Vec<OptionDecl>,
+    /// The value of a new row in this column; without it a number starts at its minimum (or 0),
+    /// a choice at its first option, a switch off and text empty.
+    pub default: Option<Value>,
 }
 
 /// Show a field only when an earlier field has this answer. At least one test is required; all
@@ -520,7 +530,8 @@ fn check_field_against(f: &FieldDecl, kind: &ParamKind) -> Result<(), String> {
                         c.id.as_str(),
                         match c.kind {
                             ColumnType::Number => ColumnKind::Number,
-                            ColumnType::Text => ColumnKind::Text,
+                            ColumnType::Text | ColumnType::Choice => ColumnKind::Text,
+                            ColumnType::Toggle => ColumnKind::Bool,
                         },
                     )
                 })
@@ -533,6 +544,34 @@ fn check_field_against(f: &FieldDecl, kind: &ParamKind) -> Result<(), String> {
                 .any(|c| !ident_ok(&c.id) || !text_ok(&c.label, 40))
             {
                 return Err("a column id or label is not valid".into());
+            }
+            for c in &f.columns {
+                let choice = c.kind == ColumnType::Choice;
+                if choice != !c.options.is_empty() {
+                    return Err(format!(
+                        "column {}: options belong to a choice column and it needs at least one",
+                        c.id
+                    ));
+                }
+                if let Some(d) = &c.default {
+                    let probe = Value::Array(vec![json!({ c.id.clone(): d })]);
+                    let one = FieldDecl {
+                        columns: vec![c.clone()],
+                        min_rows: None,
+                        max_rows: None,
+                        ..f.clone()
+                    };
+                    if answer_ok(&one, &probe).is_err() {
+                        return Err(format!("column {}: the default is not valid", c.id));
+                    }
+                }
+                if c.options.len() > MAX_OPTIONS
+                    || c.options
+                        .iter()
+                        .any(|o| !ident_ok(&o.value) || !text_ok(&o.label, MAX_TEXT))
+                {
+                    return Err(format!("column {}: an option is not valid", c.id));
+                }
             }
             let (lo, hi) = (f.min_rows.unwrap_or(0), f.max_rows.unwrap_or(*max_rows));
             if hi > *max_rows || lo > hi {
@@ -589,12 +628,115 @@ fn answer_ok(f: &FieldDecl, v: &Value) -> Result<(), String> {
                                 return Err(bad("enter short text"));
                             }
                         }
+                        ColumnType::Choice => {
+                            if !cell
+                                .as_str()
+                                .is_some_and(|s| c.options.iter().any(|o| o.value == s))
+                            {
+                                return Err(bad("choose one of the options"));
+                            }
+                        }
+                        ColumnType::Toggle => {
+                            if !cell.is_boolean() {
+                                return Err(bad("on or off"));
+                            }
+                        }
                     }
                 }
             }
             Ok(())
         }
     }
+}
+
+/// What a new row holds: the first option of a choice, off, the smallest number, empty text.
+pub fn new_row(columns: &[ColumnDecl]) -> Value {
+    let mut row = serde_json::Map::new();
+    for c in columns {
+        let v = match c.kind {
+            _ if c.default.is_some() => c.default.clone().unwrap_or(Value::Null),
+            ColumnType::Number => json!(c.min.unwrap_or(0.0)),
+            ColumnType::Text => json!(""),
+            ColumnType::Choice => json!(c.options.first().map_or("", |o| o.value.as_str())),
+            ColumnType::Toggle => json!(false),
+        };
+        row.insert(c.id.clone(), v);
+    }
+    Value::Object(row)
+}
+
+/// Rows from pasted text: one row per line, cells separated by tabs (a spreadsheet copy), or by
+/// semicolons or commas when the line has no tab. A first line that spells the column labels is
+/// skipped. A choice cell is matched by option value or label (case does not matter); a toggle
+/// takes yes/no, true/false, on/off, 1/0 or x. Every row is checked like a typed one, and the
+/// first bad cell is named with its line number.
+pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, String> {
+    let mut rows = Vec::new();
+    let mut first = true;
+    for (n, line) in text.lines().enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let sep = if line.contains('\t') {
+            '\t'
+        } else if line.contains(';') {
+            ';'
+        } else {
+            ','
+        };
+        let cells: Vec<&str> = line.split(sep).map(str::trim).collect();
+        if std::mem::take(&mut first)
+            && cells
+                .iter()
+                .zip(columns)
+                .all(|(c, d)| c.eq_ignore_ascii_case(&d.label) || c.eq_ignore_ascii_case(&d.id))
+            && cells.len() == columns.len()
+        {
+            continue;
+        }
+        if cells.len() != columns.len() {
+            return Err(format!(
+                "line {}: {} cells, the table has {} columns",
+                n + 1,
+                cells.len(),
+                columns.len()
+            ));
+        }
+        let mut row = serde_json::Map::new();
+        for (c, cell) in columns.iter().zip(cells) {
+            let bad = |why: &str| format!("line {}, {}: {why}", n + 1, c.label);
+            let v = match c.kind {
+                ColumnType::Number => {
+                    let x: f64 = cell
+                        .replace(',', ".")
+                        .parse()
+                        .ok()
+                        .filter(|x: &f64| x.is_finite())
+                        .ok_or_else(|| bad("not a number"))?;
+                    json!(x)
+                }
+                ColumnType::Text => json!(cell),
+                ColumnType::Choice => {
+                    let o = c
+                        .options
+                        .iter()
+                        .find(|o| {
+                            o.value.eq_ignore_ascii_case(cell) || o.label.eq_ignore_ascii_case(cell)
+                        })
+                        .ok_or_else(|| bad("not one of the options"))?;
+                    json!(o.value)
+                }
+                ColumnType::Toggle => match cell.to_lowercase().as_str() {
+                    "yes" | "y" | "true" | "on" | "1" | "x" | "ja" => json!(true),
+                    "no" | "n" | "false" | "off" | "0" | "" | "nee" => json!(false),
+                    _ => return Err(bad("yes or no")),
+                },
+            };
+            row.insert(c.id.clone(), v);
+        }
+        rows.push(Value::Object(row));
+    }
+    Ok(rows)
 }
 
 fn unit_after(unit: &str) -> String {
@@ -871,5 +1013,115 @@ columns = [
         assert!(
             Wizard::parse(&text.replace(r#"id = "note""#, r#"id = "memo""#), SPECTRUM).is_err()
         );
+    }
+
+    const FEEDERS: &[(&str, ColumnKind)] = &[
+        ("name", ColumnKind::Text),
+        ("count", ColumnKind::Number),
+        ("starter", ColumnKind::Text),
+        ("heater", ColumnKind::Bool),
+    ];
+    const LINEUP: &[GeneratorSpec] = &[GeneratorSpec {
+        opens_project: true,
+        id: "generate.lineup",
+        makes: "test",
+        params: &[ParamSpec {
+            name: "feeders",
+            kind: ParamKind::Rows {
+                columns: FEEDERS,
+                max_rows: 40,
+            },
+        }],
+    }];
+    const FEEDER_WIZARD: &str = r#"
+format = 1
+[wizard]
+id = "lineup"
+title = "Lineup"
+generator = "generate.lineup"
+[[field]]
+id = "feeders"
+label = "Feeders"
+kind = "table"
+param = "feeders"
+min_rows = 1
+max_rows = 40
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "count", label = "Count", kind = "number", min = 1, max = 20, default = 1 },
+  { id = "starter", label = "Starter", kind = "choice", default = "dol", options = [
+    { value = "dol", label = "DOL" }, { value = "star-delta", label = "Star-delta" },
+    { value = "drive", label = "Drive" } ] },
+  { id = "heater", label = "Heater", kind = "toggle" },
+]
+"#;
+
+    #[test]
+    fn choice_and_toggle_columns_are_checked_and_new_rows_use_the_defaults() {
+        let w = Wizard::parse(FEEDER_WIZARD, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        assert_eq!(
+            new_row(cols),
+            json!({ "name": "", "count": 1, "starter": "dol", "heater": false })
+        );
+        let mut a = w.defaults(LINEUP);
+        let row = json!({ "name": "P1", "count": 2, "starter": "drive", "heater": true });
+        a.insert("feeders".into(), Value::Array(vec![row]));
+        assert!(w.params(&a, LINEUP).is_ok());
+        let bad = json!({ "name": "P1", "count": 2, "starter": "wye", "heater": true });
+        a.insert("feeders".into(), Value::Array(vec![bad]));
+        assert!(w.params(&a, LINEUP).unwrap_err()[0].why.contains("options"));
+        let bad = json!({ "name": "P1", "count": 2, "starter": "dol", "heater": "yes" });
+        a.insert("feeders".into(), Value::Array(vec![bad]));
+        assert!(w.params(&a, LINEUP).is_err());
+        // a choice column needs options, other columns must not have them, defaults must fit
+        let no_opts = FEEDER_WIZARD.replace(
+            r#"default = "dol", options"#,
+            r#"default = "dol", x_options"#,
+        );
+        assert!(Wizard::parse(&no_opts, LINEUP).is_err());
+        let bad_default = FEEDER_WIZARD.replace(r#"default = "dol""#, r#"default = "wye""#);
+        assert!(Wizard::parse(&bad_default, LINEUP).is_err());
+        let bad_count = FEEDER_WIZARD.replace("max = 20, default = 1", "max = 20, default = 99");
+        assert!(Wizard::parse(&bad_count, LINEUP).is_err());
+        // the generator reads the toggle as a switch: a text column cannot stand in for it
+        let wrong = FEEDER_WIZARD.replace(r#"kind = "toggle""#, r#"kind = "text""#);
+        assert!(Wizard::parse(&wrong, LINEUP).is_err());
+    }
+
+    #[test]
+    fn pasted_rows_are_read_like_typed_ones() {
+        let w = Wizard::parse(FEEDER_WIZARD, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        let tsv = "Name\tCount\tStarter\tHeater\nPump 1\t2\tStar-delta\tyes\n\nFan\t1\tdrive\t\n";
+        let rows = parse_rows(cols, tsv).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            rows[0],
+            json!({ "name": "Pump 1", "count": 2.0, "starter": "star-delta", "heater": true })
+        );
+        assert_eq!(rows[1]["heater"], json!(false));
+        // semicolons and commas, no header; a decimal comma is not a separator there
+        let rows = parse_rows(cols, "Mixer;1;DOL;x").unwrap();
+        assert_eq!(rows[0]["starter"], json!("dol"));
+        let rows = parse_rows(cols, "Mixer,1,dol,0").unwrap();
+        assert_eq!(rows[0]["heater"], json!(false));
+        // the problem names the line and the column
+        let e = parse_rows(cols, "A\t1\tdol\tno\nB\t1\twye\tno").unwrap_err();
+        assert!(e.contains("line 2") && e.contains("Starter"), "{e}");
+        assert!(
+            parse_rows(cols, "A\t1\tdol")
+                .unwrap_err()
+                .contains("3 cells")
+        );
+        // pasted rows still pass the form's own check
+        let mut a = w.defaults(LINEUP);
+        a.insert(
+            "feeders".into(),
+            Value::Array(vec![
+                json!({ "name": "x", "count": 99, "starter": "dol", "heater": false }),
+            ]),
+        );
+        assert!(w.params(&a, LINEUP).is_err());
     }
 }

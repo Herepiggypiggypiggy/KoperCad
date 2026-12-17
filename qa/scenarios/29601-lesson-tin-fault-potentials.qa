@@ -66,6 +66,12 @@ check_layout
 note step 7 verify
 expect "Prove the repair"
 shot 07-verify-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 hold_device -S1
 wait 12
 wait 12

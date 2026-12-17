@@ -62,10 +62,12 @@ check_layout
 note step 7 verify
 expect "Prove start works"
 shot 07-verify-card
-try ensure_visible "Go to page" "Live potentials"
+key ctrl+k
+wait 4
+text "Control circuit"
 wait 6
-try click_text "Go to page" has="Control circuit"
-wait 8
+key Enter
+wait 10
 hold_device -S1
 wait 12
 wait 12
@@ -74,6 +76,12 @@ check_layout
 note step 8 verify-stop
 expect "Prove all three terminals are dead"
 shot 08-verify-stop-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 hold_device -S0
 wait 12
 wait 12

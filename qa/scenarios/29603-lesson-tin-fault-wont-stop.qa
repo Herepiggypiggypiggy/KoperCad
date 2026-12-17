@@ -62,6 +62,12 @@ check_layout
 note step 7 verify-stop
 expect "Prove it stops"
 shot 07-verify-stop-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 hold_device -S0
 wait 12
 wait 12
@@ -70,6 +76,12 @@ check_layout
 note step 8 verify
 expect "Prove start works"
 shot 08-verify-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
 hold_device -S1
 wait 12
 wait 12
