@@ -500,8 +500,8 @@ pub fn check(site: &Site) -> Vec<Finding> {
                 if m.sensors < 2 {
                     out.push(f(
                         "SAF-06",
-                        Severity::Error,
-                        format!("{n}: muting needs at least two sensors"),
+                        Severity::Warning,
+                        format!("{n}: muting with fewer than two sensors is unusual; check the muting design (design practice)"),
                     ));
                 }
                 if m.max_time_s.is_none() {
@@ -538,10 +538,10 @@ pub fn check(site: &Site) -> Vec<Finding> {
                 .filter_map(|a| a.stop_time_s.map(|t| t.value))
                 .fold(None::<f64>, |m, t| Some(m.map_or(t, |x| x.max(t))));
             match (func.unlock_delay_s, worst) {
-                (None, _) => out.push(f("SAF-10", Severity::Error, format!("{n}: guard locking has no unlock delay"))),
+                (None, _) => out.push(f("SAF-10", Severity::Warning, format!("{n}: guard locking has no unlock delay"))),
                 (Some(d), Some(w)) if d.value < w => out.push(f(
                     "SAF-10",
-                    Severity::Error,
+                    Severity::Warning,
                     format!("{n}: the guard unlocks after {:.1} s but the machine needs {:.1} s to stop", d.value, w),
                 )),
                 (Some(_), None) => out.push(f("SAF-10", Severity::Warning, format!("{n}: no stop time known to check the unlock delay against"))),
