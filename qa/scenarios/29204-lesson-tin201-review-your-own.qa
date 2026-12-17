@@ -15,9 +15,25 @@ shot 01-intro-after
 check_layout
 try click_text "Next"
 wait 12
-note step 2 open-problems
+note step 2 make-mistake
+expect "Leave a part unconnected on purpose"
+shot 02-make-mistake-card
+key q
+wait 4
+text "mcb1"
+wait 6
+key Enter
+wait 6
+click_sheet 160 130
+wait 8
+key Escape
+wait 6
+wait 12
+shot 02-make-mistake-after
+check_layout
+note step 3 open-problems
 expect "Open the problem list"
-shot 02-open-problems-card
+shot 03-open-problems-card
 key ctrl+k
 wait 4
 text "Problems"
@@ -25,37 +41,37 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 02-open-problems-after
+shot 03-open-problems-after
 check_layout
-note step 3 severity
+note step 4 severity
 expect "Read the severity first"
-shot 03-severity-card
+shot 04-severity-card
 wait 12
-shot 03-severity-after
+shot 04-severity-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 next
+note step 5 next
 expect "Jump to the next problem"
-shot 04-next-card
+shot 05-next-card
 key f8
 wait 6
 wait 12
-shot 04-next-after
+shot 05-next-after
 check_layout
-note step 5 decide
+note step 6 decide
 expect "Fix it, or explain it"
-shot 05-decide-card
+shot 06-decide-card
 wait 12
-shot 05-decide-after
+shot 06-decide-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 done
+note step 7 done
 expect "Review before you hand over"
-shot 06-done-card
+shot 07-done-card
 wait 12
-shot 06-done-after
+shot 07-done-after
 check_layout
 try click_text "Next"
 wait 12

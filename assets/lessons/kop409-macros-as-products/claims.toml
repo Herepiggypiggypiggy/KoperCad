@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_macros_lesson_quotes_revisions_and_packs", "crates/novo-app/src/app/lesson/claims_kop409_tests.rs::a_placed_macro_fills_the_parameter_into_the_description"]

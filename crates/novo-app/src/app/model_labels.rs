@@ -34,6 +34,8 @@ pub(crate) enum Model {
     Structural,
     /// Bar and cable impedance, skin and proximity effect, current sharing.
     Busbar,
+    /// Energy per year, standby, reactive power and drive savings.
+    Energy,
 }
 
 /// One row of the "About the numbers" page.
@@ -50,7 +52,7 @@ pub(crate) struct Row {
 }
 
 /// Every number the product labels, in the order of the page.
-pub(crate) const ROWS: [Row; 10] = [
+pub(crate) const ROWS: [Row; 11] = [
     Row {
         model: Model::Ampacity,
         number: "Cable and wire ampacity, voltage drop tables",
@@ -120,6 +122,13 @@ pub(crate) const ROWS: [Row; 10] = [
         label: "model, quasi-static",
         text: "Partial-element filament model of straight parallel conductors; exact against the textbook closed forms it is tested on (inductance of bars, DC resistance, skin effect of a round wire, two-branch sharing). Not modelled: steel plate or enclosure near the bars, bends, taps, bolted joints and contact resistance, stranding, capacitance. A planning number, never a measurement.",
         shown: "Check > Calculations > Busbar impedance",
+    },
+    Row {
+        model: Model::Energy,
+        number: "Energy per year, standby, reactive power, drive savings",
+        label: "model, typical values marked ~",
+        text: "Input power is shaft power over efficiency; energy is power times the hours you state. Part-load losses use one rule of thumb (30 % of the plate losses fixed, 70 % growing with the square of the load), a pump on a throttle follows a fixed pump curve and a pump on a drive follows the cube law with the static head you give, with constant pump efficiency. An efficiency or power factor the drawing does not state is a typical value for the size and is marked ~. A planning estimate, never a measurement or a guarantee of savings.",
+        shown: "Check > Calculations > Energy",
     },
 ];
 
@@ -243,6 +252,7 @@ mod tests {
             Model::Standards,
             Model::Structural,
             Model::Busbar,
+            Model::Energy,
         ] {
             assert_eq!(ROWS.iter().filter(|r| r.model == m).count(), 1, "{m:?}");
             assert!(!m.label().is_empty() && !m.text().is_empty());
