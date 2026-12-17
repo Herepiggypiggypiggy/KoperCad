@@ -181,7 +181,23 @@ const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "
 /// that holds a value is shown anyway, see [`visible_inputs`].
 pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     let contactor = letter.starts_with('K') && !protective;
+    // A signal lamp or horn (class H) breaks nothing: it has no trip curve, breaking
+    // capacity, SCCR, let-through energy or relay setting (lesson walk F9-6).
+    let signal = letter.starts_with('H') && !protective;
     match key {
+        "sccr_ka"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "let_through_i2t"
+        | "trip_curve"
+        | "breaking_capacity_ka"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+            if signal =>
+        {
+            false
+        }
         "breaking_capacity_ka"
         | "trip_curve"
         | "let_through_i2t"
@@ -2192,6 +2208,14 @@ mod tests {
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
         }
+        // A signal lamp has none of them either (F9-6), unless it is a protective device.
+        for key in protective.iter().chain(&["sccr_ka"]) {
+            assert!(!input_applies(key, "H", false), "{key} on a lamp");
+            assert!(!input_applies(key, "HL", false), "{key} on a signal lamp");
+            assert!(input_applies(key, "H", true), "{key} on a protective H");
+        }
+        assert!(input_applies("rated_current_a", "H", false));
+        assert!(input_applies("power_w", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));

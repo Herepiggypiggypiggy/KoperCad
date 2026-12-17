@@ -1,0 +1,149 @@
+# ALU-309 Drives and motors (docs/learning/CURRICULUM.md); rules W1-W37 of docs/learning/PIPELINE.md. Numbers come from the pump-station example and are
+# backed by crates/novo-app/src/app/lesson/claims_alu309_tests.rs. No norm content is quoted: the motor model is the window's own estimate.
+format = 1
+id = "alu309-current-limit"
+version = 1
+status = "ready"
+title = "How much overload the drive gives"
+title_nl = "Hoeveel overbelasting de regelaar geeft"
+summary = "Change the current limit from 100 to 150 and 200 percent and see where the motor can hold rated torque."
+summary_nl = "Verander de stroomgrens van 100 naar 150 en 200 procent en zie waar de motor nominaal koppel kan houden."
+track = "machines"
+paths = [{ id = "alu-309", order = 50 }]
+order = 444
+level = "advanced"
+minutes = 9
+topics = ["drive", "current limit", "sizing", "torque"]
+needs = ["alu309-slow-speed"]
+next = []
+project = "@example:pump-station"
+
+[[step]]
+id = "intro"
+title = "The limit is what the drive can carry"
+title_nl = "De grens is wat de regelaar kan dragen"
+text = """
+Torque costs current. A drive that may give only 100 % of the motor current gives no reserve at all; one that may give 150 % or 200 % for a short time gives room to accelerate or ride a peak. The window takes the limit as a percentage of the motor rated current.
+"""
+text_nl = """
+Koppel kost stroom. Een regelaar die maar 100 % van de motorstroom mag geven laat geen reserve over; een die kortstondig 150 % of 200 % mag geven laat ruimte om te versnellen of een piek te nemen. Het venster neemt de grens als percentage van de nominale motorstroom.
+"""
+
+[[step]]
+id = "open"
+title = "Open the motor window"
+title_nl = "Open het motorvenster"
+text = """
+The window starts with the limit at 150 %: the field marked % current limit under Setup.
+"""
+text_nl = """
+Het venster begint met de grens op 150 %: het veld met % current limit onder Setup.
+"""
+how = [
+  "Open the Simulate menu and choose {ui:cmd.sim.motor_curves}, or press {key:view.command_palette} and type Motor at variable frequency.",
+  "If the window is already open from an earlier lesson, close it with {key:edit.escape} first and open it again.",
+]
+how_nl = [
+  "Open het menu Simulate en kies {ui:cmd.sim.motor_curves}, of druk op {key:view.command_palette} en typ Motor at variable frequency.",
+  "Staat het venster nog open van een eerdere les, sluit het dan eerst met {key:edit.escape} en open het opnieuw.",
+]
+point = { ui = "cmd.sim.motor_curves" }
+expect = { command = "sim.motor_curves" }
+solve = [ { command = "sim.motor_curves" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate staat in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: a limit of 100 %"
+title_nl = "Voorspel: een grens van 100 %"
+text = """
+Set the limit to 100 %. In the table, in how many rows will the motor still hold its rated torque of 14.8 N·m?
+"""
+text_nl = """
+Zet de grens op 100 %. In hoeveel rijen van de tabel kan de motor dan nog zijn nominale koppel van 14,8 N·m houden?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "In every row up to 100 Hz",
+  "Only at 50 Hz, the rated point",
+  "In none",
+]
+options_nl = [
+  "In elke rij tot 100 Hz",
+  "Alleen bij 50 Hz, het nominale punt",
+  "In geen enkele",
+]
+answer = 1
+why = "With 100 % of rated current the motor has torque to spare only at its rated point: 50 Hz reads 1419 rpm and 4.6 A, every other row shows a triangle."
+why_nl = "Met 100 % van de nominale stroom is er alleen op het nominale punt koppel over: 50 Hz toont 1419 rpm en 4,6 A, elke andere rij toont een driehoek."
+
+[[step]]
+id = "hundred"
+title = "Set the limit to 100 %"
+title_nl = "Zet de grens op 100 %"
+text = """
+Type 100 in the field next to % current limit and press Enter. Only the 50 Hz row keeps a rated point; Within limit N·m reads 15 at 50 Hz, 10 at 87 Hz and 9 at 100 Hz.
+"""
+text_nl = """
+Typ 100 in het veld naast % current limit en druk op Enter. Alleen de rij van 50 Hz houdt een nominaal punt; Within limit N·m toont 15 bij 50 Hz, 10 bij 87 Hz en 9 bij 100 Hz.
+"""
+how = [
+  "Click the field next to % current limit under Setup, type 100 and press Enter.",
+  "Read the columns Rated torque at and Within limit N·m.",
+]
+how_nl = [
+  "Klik op het veld naast % current limit onder Setup, typ 100 en druk op Enter.",
+  "Lees de kolommen Rated torque at en Within limit N·m.",
+]
+manual = "The fields of this window have no lesson anchor and no check yet: the learner types the value and reads the table."
+hints = [
+  "The field is on the third line of Setup.",
+]
+hints_nl = [
+  "Het veld staat op de derde regel van Setup.",
+]
+
+[[step]]
+id = "two-hundred"
+title = "Set the limit to 200 %"
+title_nl = "Zet de grens op 200 %"
+text = """
+Now type 200. Rows from 20 Hz up to 100 Hz hold rated torque: 87 Hz at 2334 rpm and 7.0 A, 100 Hz at 2612 rpm and 8.2 A. The cost is current: 8.2 A is about 1.8 times the 4.6 A rating, and the drive and the motor must carry it.
+"""
+text_nl = """
+Typ nu 200. De rijen van 20 Hz tot 100 Hz houden nominaal koppel: 87 Hz bij 2334 rpm en 7,0 A, 100 Hz bij 2612 rpm en 8,2 A. De prijs is stroom: 8,2 A is ongeveer 1,8 keer de nominale 4,6 A, en de regelaar en de motor moeten dat dragen.
+"""
+how = [
+  "Type 200 in the same field and press Enter.",
+  "Read the rows 87 Hz and 100 Hz.",
+]
+how_nl = [
+  "Typ 200 in hetzelfde veld en druk op Enter.",
+  "Lees de rijen 87 Hz en 100 Hz.",
+]
+manual = "The fields of this window have no lesson anchor and no check yet: the learner types the value and reads the table."
+hints = [
+  "It is the same field as in the last step.",
+]
+hints_nl = [
+  "Het is hetzelfde veld als in de vorige stap.",
+]
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = """
+The limit decides where the motor can hold rated torque, and the table shows the current each point costs. Pick a drive by that current, not by the motor kilowatts alone, and read its overload figure on the datasheet: this window does not know it.
+"""
+text_nl = """
+De grens bepaalt waar de motor nominaal koppel kan houden, en de tabel toont de stroom die elk punt kost. Kies een regelaar op die stroom, niet alleen op de motorkilowatts, en lees zijn overbelastingswaarde op het gegevensblad: dit venster kent die niet.
+"""

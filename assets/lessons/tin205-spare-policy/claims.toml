@@ -1,0 +1,4 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin205_tests.rs::the_spare_policy_lesson_counts_spares_per_card_and_the_new_cards_first_address",
+]

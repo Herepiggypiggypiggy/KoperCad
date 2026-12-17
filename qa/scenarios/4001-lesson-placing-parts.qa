@@ -55,6 +55,8 @@ key Escape
 wait 8
 try click_text "Close pane"
 wait 8
+try click_text "Next"
+wait 12
 note step 5 wheel-pushbutton
 expect "Pick a push button from the wheel"
 shot 05-wheel-pushbutton-card
@@ -72,7 +74,7 @@ wait 12
 shot 05-wheel-pushbutton-after
 check_layout
 note step 6 type-coil
-expect "Place the relay coil by name"
+expect "Place the coil by name"
 shot 06-type-coil-card
 key q
 wait 4
@@ -123,6 +125,8 @@ wait 6
 wait 12
 shot 09-duplicate-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "What you have now"
 shot 10-done-card

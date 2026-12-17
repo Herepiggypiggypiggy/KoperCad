@@ -35,6 +35,9 @@ pub struct Run {
     done: Vec<String>,
     skipped: Vec<String>,
     events: BTreeSet<Event>,
+    /// A step whose check holds only by something being absent (`not coil_on`) ticks only after
+    /// the thing was seen present since the step opened: the person made the change.
+    armed: bool,
     netlist: Option<std::sync::Arc<Netlist>>,
 }
 
@@ -48,6 +51,7 @@ impl Run {
             done: Vec::new(),
             skipped: Vec::new(),
             events: BTreeSet::new(),
+            armed: false,
             netlist: None,
         }
     }
@@ -93,6 +97,7 @@ impl Run {
             done,
             skipped,
             events: BTreeSet::new(),
+            armed: false,
             netlist: None,
         }
     }
@@ -162,6 +167,17 @@ impl Run {
         }
     }
 
+    /// Whether this event has been raised since the open step opened.
+    pub fn has_seen(&self, event: &Event) -> bool {
+        self.events.contains(event)
+    }
+
+    /// Takes back an event: the command it reported did nothing (it failed with a message), so
+    /// a step that waits for it must not tick.
+    pub fn retract(&mut self, event: &Event) {
+        self.events.remove(event);
+    }
+
     /// Looks at the project and the facts. Returns the id of a step that
     /// ticked just now. A ticked step whose state check stops holding (the
     /// work was undone before the person moved on) opens again.
@@ -179,6 +195,12 @@ impl Run {
             events: &self.events,
         });
         let id = step.id.clone();
+        // A check made of a negation is true when nothing has happened yet; it needs to have
+        // been false once since the step opened before it counts (walk 2 SO-28).
+        if !holds {
+            self.armed = true;
+        }
+        let holds = holds && (self.armed || !check.has_negation());
         match (self.phase, holds) {
             (Phase::Active, true) => {
                 self.phase = Phase::Ticked;
@@ -250,6 +272,7 @@ impl Run {
             Phase::Active
         };
         self.events.clear();
+        self.armed = false;
     }
 }
 
@@ -322,6 +345,52 @@ text = "t"
         assert!(run.advance());
         assert_eq!(run.step().unwrap().id, "key");
         assert_eq!(run.done(), ["tool"]);
+    }
+
+    #[test]
+    fn a_negation_step_needs_to_see_the_change() {
+        let lesson = r#"
+format = 1
+id = "n"
+version = 1
+title = "N"
+summary = "S"
+track = "x"
+[[step]]
+id = "off"
+title = "Put the wire tool away"
+text = "T"
+expect = { not = { tool = "wire" } }
+"#;
+        let doc = starter();
+        let mut run = Run::new(Arc::new(Lesson::parse(lesson).unwrap()));
+        assert_eq!(
+            run.update(doc.project(), &facts("select")),
+            None,
+            "true on entry"
+        );
+        assert_eq!(run.update(doc.project(), &facts("wire")), None);
+        assert_eq!(
+            run.update(doc.project(), &facts("select")),
+            Some("off".into()),
+            "ticks once the tool was in hand and put away"
+        );
+    }
+
+    #[test]
+    fn a_retracted_command_does_not_tick_the_step() {
+        let doc = starter();
+        let mut run = run();
+        run.update(doc.project(), &facts("wire"));
+        run.advance();
+        run.event(Event::Command("edit.duplicate".into()));
+        run.retract(&Event::Command("edit.duplicate".into()));
+        assert_eq!(run.update(doc.project(), &facts("wire")), None);
+        run.event(Event::Command("edit.duplicate".into()));
+        assert_eq!(
+            run.update(doc.project(), &facts("wire")),
+            Some("key".into())
+        );
     }
 
     #[test]

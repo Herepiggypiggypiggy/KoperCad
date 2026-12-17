@@ -1,0 +1,188 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu303-hanging-load"
+version = 1
+status = "ready"
+title = "A load that pulls against the brake"
+title_nl = "Een last die tegen de rem trekt"
+summary = "Lower a load against the brake and see a thin margin cost distance, and a weak brake let the load run away."
+summary_nl = "Laat een last zakken tegen de rem en zie een kleine marge afstand kosten en een zwakke rem de last laten weglopen."
+track = "machines"
+order = 440
+level = "advanced"
+minutes = 9
+topics = ["brake", "hoist", "load", "stop", "safety"]
+needs = ["alu303-brake-delay"]
+next = ["alu303-drive-stop-wiring"]
+paths = [{ id = "alu-303", order = 40 }]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A load that pulls"
+title_nl = "Een last die trekt"
+text = """
+On a hoist the load keeps pulling when the torque is gone. Load assist Nm is that pull while lowering. The brake must beat it, and the question is by how much the stop suffers when it barely does.
+"""
+text_nl = """
+Bij een lier blijft de last trekken als het koppel weg is. Load assist Nm is die trek bij het zakken. De rem moet hem overwinnen, en de vraag is hoeveel de stop lijdt als hij dat maar net doet.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
+text = """
+The stop numbers live in the Safety functions window.
+"""
+text_nl = """
+De stoptijden staan in het venster Safety functions.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.safety}, or press {key:view.command_palette} and type Safety functions.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the stop tab"
+title_nl = "Ga naar het tabblad voor stoppen"
+text = """
+Lower a load that pulls with 8 Nm against the 10 Nm brake.
+"""
+text_nl = """
+Laat een last zakken die met 8 Nm trekt tegen de rem van 10 Nm.
+"""
+how = [
+  "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "Set Load assist Nm to 8 and press Enter. Press STO next to Drive stop.",
+]
+how_nl = [
+  "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Zet Load assist Nm op 8 en druk op Enter. Druk op STO naast Drive stop.",
+]
+manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+hints = [
+  "The tabs sit just under the orange note and the export buttons.",
+]
+hints_nl = [
+  "De tabbladen staan net onder de oranje opmerking en de exportknoppen.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: brake 10 Nm, load 8 Nm"
+title_nl = "Voorspel: rem 10 Nm, last 8 Nm"
+text = """
+The brake is stronger than the load, but only by 2 Nm. What does torque off do?
+"""
+text_nl = """
+De rem is sterker dan de last, maar slechts 2 Nm. Wat doet koppel uit?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Stops about as before", "Stops, but four times later and much further", "The load runs away"]
+options_nl = ["Stopt ongeveer als eerst", "Stopt, maar vier keer later en veel verder", "De last loopt weg"]
+answer = 1
+why = "Only the 2 Nm left over plus 0.5 Nm friction slow the axis, a quarter of the 10.5 Nm on the flat, so it takes about four times as long."
+why_nl = "Alleen de overgebleven 2 Nm plus 0,5 Nm wrijving remmen de as af, een kwart van de 10,5 Nm op de vlakke baan, dus het duurt ongeveer vier keer zo lang."
+
+[[step]]
+id = "sto"
+title = "A thin margin costs distance"
+title_nl = "Een kleine marge kost afstand"
+text = """
+Result reads Run-down: 3.32 s, travel 550 mm. Only the 2 Nm left over slows the axis, with 0.5 Nm friction. Compare 0.79 s and 130 mm on the flat.
+"""
+text_nl = """
+Result toont Run-down: 3.32 s, travel 550 mm. Alleen de overgebleven 2 Nm remt de as, met 0,5 Nm wrijving. Vergelijk 0,79 s en 130 mm op de vlakke baan.
+"""
+how = [
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "ss1"
+title = "The drive holds the load"
+title_nl = "De aandrijving houdt de last"
+text = """
+Press SS1. Result reads Run-down: 1.00 s, travel 150 mm: the drive brakes with its own 15 Nm and the load never gets the lead.
+"""
+text_nl = """
+Druk op SS1. Result toont Run-down: 1.00 s, travel 150 mm: de aandrijving remt met zijn eigen 15 Nm en de last komt nooit voor.
+"""
+how = [
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "weak"
+title = "A brake weaker than the load"
+title_nl = "Een rem die zwakker is dan de last"
+text = """
+Set Load assist Nm to 12 and press STO. The result says the load runs away and gives the reason: a holding brake is needed that applies when the torque goes off. With SS1 it still stops: Run-down: 2.14 s, travel 321 mm.
+"""
+text_nl = """
+Zet Load assist Nm op 12 en druk op STO. Het resultaat zegt dat de last wegloopt en geeft de reden: een houdrem is nodig die aanspreekt als het koppel wegvalt. Met SS1 stopt hij nog wel: Run-down: 2.14 s, travel 321 mm.
+"""
+how = [
+  "Set Load assist Nm to 12 and press Enter.",
+  "Press STO, read Result, then press SS1 and read it again.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Zet Load assist Nm op 12 en druk op Enter.",
+  "Druk op STO, lees Result, druk dan op SS1 en lees opnieuw.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "done"
+title = "Beat the load, with margin"
+title_nl = "Win van de last, met marge"
+text = """
+Torque off cannot stop a load that outpulls the brake, and a brake that only just beats it stops late. How much margin a lifting appliance needs comes from the lifting standards, for cranes EN 14492. KoperCAD holds no summary of it here, so read your own copy.
+"""
+text_nl = """
+Koppel uit kan een last die harder trekt dan de rem niet stoppen, en een rem die hem net wint stopt laat. Hoeveel marge een hijswerktuig nodig heeft staat in de hijsnormen, voor kranen EN 14492. KoperCAD heeft daar hier geen samenvatting van, dus lees je eigen exemplaar.
+"""

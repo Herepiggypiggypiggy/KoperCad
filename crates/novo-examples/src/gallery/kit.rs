@@ -665,7 +665,9 @@ impl<'a, 't> Kit<'a, 't> {
 
     /// Ends a rung on `potential` (a feed under the last element).
     pub fn close(&mut self, col: &Col<'_>, potential: PotentialId) {
-        let feed = self.feed(potential, (col.x, col.y));
+        // Hangs from its pin (arrow below) so the wire drops straight in; a feed drawn the other way
+        // up made the wire go round it (learner walk H2).
+        let feed = self.feed_down(potential, (col.x, col.y + 8.0));
         self.link(col.last, End::Pin((feed, "1")), &[]);
     }
 }
