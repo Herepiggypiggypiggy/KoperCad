@@ -63,8 +63,8 @@ solve = [ { set_wire = { at = "-Q1:2", length = 200, section = 1.5, load = 4.7 }
 id = "predict-drop"
 title = "Predict the voltage drop"
 title_nl = "Voorspel het spanningsverlies"
-text = "On 25 m of the same cable the drop is 0.7 %, and the limit is 5 %. A cable's resistance, and so its voltage drop, grows with its length. What will the drop be at 200 m?"
-text_nl = "Over 25 m van dezelfde kabel is het verlies 0,7 % en de grens is 5 %. De weerstand van een kabel, en dus zijn spanningsverlies, groeit met de lengte. Hoe groot is het verlies bij 200 m?"
+text = "On 25 m of the same cable the drop is 0.7 %, and the program's own default limit is 5 %. A cable's resistance, and so its voltage drop, grows with its length. What will the drop be at 200 m?"
+text_nl = "Over 25 m van dezelfde kabel is het verlies 0,7 % en de standaardgrens van het programma is 5 %. De weerstand van een kabel, en dus zijn spanningsverlies, groeit met de lengte. Hoe groot is het verlies bij 200 m?"
 how = ["Pick the answer you expect."]
 how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
@@ -104,10 +104,10 @@ id = "read"
 title = "Read the rows"
 title_nl = "Lees de rijen"
 text = """
-On the Circuits tab open -Q1. Overload still passes, because the cable carries 4.7 A easily. Voltage drop fails at 5.6 %, over the 5 % limit. Scroll down in the circuit: the window names the Smallest passing section, 2.50 mm².
+On the Circuits tab open -Q1. Overload still passes, because the cable carries 4.7 A easily. Voltage drop fails at 5.6 %, over the 5 % the program assumes as its limit (its own default, not a clause). Scroll down in the circuit: the window names the Smallest passing section, 2.50 mm².
 """
 text_nl = """
-Open op het tabblad Circuits -Q1. Overload slaagt nog steeds, want de kabel voert 4,7 A makkelijk. Voltage drop faalt met 5,6 %, boven de grens van 5 %. Scrol omlaag in de groep: het venster noemt de Smallest passing section, 2,50 mm².
+Open op het tabblad Circuits -Q1. Overload slaagt nog steeds, want de kabel voert 4,7 A makkelijk. Voltage drop faalt met 5,6 %, boven de 5 % die het programma als grens aanneemt (zijn eigen standaard, geen norm). Scrol omlaag in de groep: het venster noemt de Smallest passing section, 2,50 mm².
 """
 manual = "a reading step: the learner reads the failing row and the smallest passing section"
 
