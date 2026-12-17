@@ -12,6 +12,7 @@ summary = "You gave one circuit its rated current, run length and load, read the
 summary_nl = "Je gaf één groep zijn nominale stroom, lengte en belasting, las het oordeel over overbelasting en verving een automaat die te klein was voor de belasting."
 
 track = "installation"
+paths = [{ id = "tin-215", order = 10 }]
 order = 10
 level = "intermediate"
 minutes = 12

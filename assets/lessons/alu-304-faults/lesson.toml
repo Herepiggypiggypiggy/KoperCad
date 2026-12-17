@@ -9,6 +9,7 @@ summary = "Tell the two kinds of fault test apart, mark a test that cannot be ma
 summary_nl = "Onderscheid de twee soorten foutentests, markeer een test die niet veilig te maken is als not applicable met een reden, en zie dat een uitgelegde test als af telt."
 track = "outputs"
 order = 343
+paths = [{ id = "alu-304", order = 40 }]
 level = "advanced"
 minutes = 14
 topics = ["safety", "validation", "fault tests", "alu-304"]

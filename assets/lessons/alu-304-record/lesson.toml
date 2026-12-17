@@ -9,6 +9,7 @@ summary = "Record a test as passed or failed with the name of the tester, the me
 summary_nl = "Leg een test vast als gehaald of mislukt met de naam van de tester, de gemeten waarde en een notitie, zie de telling in de plantitel meelopen, en zie waarom een resultaat verouderd raakt als de functie wijzigt."
 track = "outputs"
 order = 342
+paths = [{ id = "alu-304", order = 30 }]
 level = "advanced"
 minutes = 18
 topics = ["safety", "validation", "records", "alu-304"]

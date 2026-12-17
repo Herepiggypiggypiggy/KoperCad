@@ -9,6 +9,7 @@ summary = "Export the validation record, the documentation pack and the function
 summary_nl = "Exporteer het validatierecord, het documentatiepakket en de functiebladen, weet wat elke pagina bevat en weet wat KoperCAD overlaat aan wie tekent."
 track = "outputs"
 order = 344
+paths = [{ id = "alu-304", order = 50 }]
 level = "advanced"
 minutes = 14
 topics = ["safety", "validation", "technical file", "documentation", "alu-304"]

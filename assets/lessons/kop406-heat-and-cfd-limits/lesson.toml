@@ -1,0 +1,192 @@
+# KOP-406 Honest numbers (docs/learning/CURRICULUM.md), lesson 3 of 4.
+# Rules: PIPELINE.md section 10 (W-rules). No norm content (W37): the statements come from the heat
+# solver's own accuracy statement (crates/novo-cfd/src/cabinet/statement.rs, accuracy.rs) and
+# docs/thermal-validation.md, checked by crates/novo-app/src/app/lesson/claims_kop406_tests.rs.
+format = 1
+id = "kop406-heat-and-cfd-limits"
+version = 1
+status = "ready"
+title = "Limits of the heat and flow result"
+title_nl = "Grenzen van het warmte- en stromingsresultaat"
+summary = "Compare the quick preview with the 3D result, and learn from the solver's own accuracy note which differences from the 2D engine to expect and which input errors no solver can fix."
+summary_nl = "Vergelijk het snelle voorbeeld met het 3D-resultaat en leer uit de eigen nauwkeurigheidsnotitie van de solver welke verschillen met de 2D-engine je mag verwachten en welke invoerfouten geen solver herstelt."
+track = "koper"
+paths = [{ id = "kop-406", order = 30 }]
+order = 62
+level = "advanced"
+minutes = 14
+topics = ["honest numbers", "heat", "cfd", "koper"]
+needs = ["kop406-validate-against-a-known-case"]
+next = ["kop406-write-the-limits-down"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Three answers to one question"
+title_nl = "Drie antwoorden op één vraag"
+text = """
+The program answers how hot a device gets in three ways: a quick preview from the part losses, a 3D simulation, and, not yet, a measurement. Each has its own error and you should know which one you are reading.
+"""
+text_nl = """
+Het programma beantwoordt hoe heet een apparaat wordt op drie manieren: een snel voorbeeld uit de verliezen van de onderdelen, een 3D-simulatie en, nog niet, een meting. Elk heeft zijn eigen fout en je moet weten welke je leest.
+"""
+
+[[step]]
+id = "mesh"
+title = "Finer grid, higher temperature?"
+title_nl = "Fijner raster, hogere temperatuur?"
+text = """
+In the sealed 50 W reference case the grid goes from 1500 to 20000 cells. What happens to the device housing temperature rise above the air around it?
+"""
+text_nl = """
+In de gesloten referentiekast van 50 W gaat het raster van 1500 naar 20000 cellen. Wat gebeurt er met de temperatuurstijging van de behuizing boven de omgeving?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "It keeps climbing with every refinement",
+  "It stays about the same, 4 to 5 percent above the 2D engine's rise",
+  "It falls to the 2D value",
+]
+options_nl = [
+  "Hij blijft stijgen bij elke verfijning",
+  "Hij blijft ongeveer gelijk, 4 tot 5 procent boven de stijging van de 2D-engine",
+  "Hij daalt naar de 2D-waarde",
+]
+answer = 1
+why = "The device film reads the air 30 mm from the surface, so the rise of the housing no longer grows with the grid. A result that does not move when you refine the grid is a good sign, but it says the answer is stable, not that it is right: both engines are unchecked against a measurement."
+why_nl = "De film van het apparaat leest de lucht 30 mm van het oppervlak, dus de stijging van de behuizing groeit niet meer met het raster. Een resultaat dat niet beweegt als je het raster verfijnt is een goed teken, maar zegt dat het antwoord stabiel is, niet dat het klopt: beide engines zijn niet aan een meting getoetst."
+
+[[step]]
+id = "air"
+title = "The mean air temperature"
+title_nl = "De gemiddelde luchttemperatuur"
+text = """
+Compared with the 2D engine, how does the 3D solver rate the mean air rise inside the sealed box?
+"""
+text_nl = """
+Hoe beoordeelt de 3D-solver de gemiddelde luchtstijging in de gesloten box ten opzichte van de 2D-engine?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "10 to 18 percent lower, because the air stratifies",
+  "The same",
+  "Far higher",
+]
+options_nl = [
+  "10 tot 18 procent lager, omdat de lucht gelaagd is",
+  "Gelijk",
+  "Veel hoger",
+]
+answer = 0
+why = "In the 3D result warm air collects at the top, so the volume mean is lower than the 2D engine's single air temperature. Neither is the truth. When two honest models differ, report the range, not the number you like."
+why_nl = "In het 3D-resultaat verzamelt warme lucht zich bovenin, dus het volumegemiddelde ligt lager dan de ene luchttemperatuur van de 2D-engine. Geen van beide is de waarheid. Als twee eerlijke modellen verschillen, meld dan het bereik, niet het getal dat je het liefst ziet."
+
+[[step]]
+id = "inputs"
+title = "What no solver can fix"
+title_nl = "Wat geen solver herstelt"
+text = """
+A result carries the uncertainty of the loss data and the boundary conditions. Which input error would most spoil a perfect solver?
+"""
+text_nl = """
+Een resultaat draagt de onzekerheid van de verliesgegevens en de randvoorwaarden mee. Welke invoerfout zou een perfecte solver het meest bederven?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "A coarse grid in a corner of the cabinet",
+  "A different colour map",
+  "A device that gives off 9 W entered as 6 W",
+]
+options_nl = [
+  "Een grof raster in een hoek van de kast",
+  "Een andere kleurenschaal",
+  "Een apparaat dat 9 W afgeeft, ingevoerd als 6 W",
+]
+answer = 2
+why = "The solver turns the losses you give it into temperatures. A wrong loss is a wrong temperature however fine the grid is. Check the loss of the hottest devices against the maker's data before you trust the picture."
+why_nl = "De solver zet de verliezen die je invoert om in temperaturen. Een verkeerd verlies is een verkeerde temperatuur, hoe fijn het raster ook is. Controleer het verlies van de heetste apparaten aan de gegevens van de fabrikant voordat je het beeld vertrouwt."
+
+[[step]]
+id = "cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "Open the sample cabinet. Its heat view shows a quick estimate from the part losses before any simulation has run."
+text_nl = "Open de voorbeeldkast. De warmteweergave toont een snelle schatting uit de verliezen van de onderdelen voordat een simulatie is gedraaid."
+how = [
+  "Click {ui:switcher.cabinet} in the top bar.",
+]
+how_nl = [
+  "Klik op {ui:switcher.cabinet} in de bovenbalk.",
+]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "heat"
+title = "Switch the heat view on"
+title_nl = "Zet de warmteweergave aan"
+text = "The Heat panel opens and starts a 3D run by itself, quick first and then finer. Its Setup section lists the enclosure's wall, paint and material."
+text_nl = "Het Heat-paneel opent en start zelf een 3D-run, eerst snel en daarna fijner. De sectie Setup toont de wand, de verf en het materiaal van de kast."
+how = [
+  "Press {key:heat.toggle}.",
+]
+how_nl = [
+  "Druk op {key:heat.toggle}.",
+]
+point = { ui = "cabinet.heat" }
+expect = { command = "heat.toggle" }
+solve = [ { command = "heat.toggle" } ]
+
+[[step]]
+id = "assumed"
+title = "What does assumed mean?"
+title_nl = "Wat betekent assumed?"
+text = """
+Open Setup in the Heat panel. Each shell value carries a word: assumed, catalogue, typed by you or measured. What does assumed mean?
+"""
+text_nl = """
+Open Setup in het Heat-paneel. Elke waarde van de kast draagt een woord: assumed, catalogue, typed by you of measured. Wat betekent assumed?
+"""
+how = ["Pick the answer, then read why."]
+how_nl = ["Kies het antwoord en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Measured on the real enclosure",
+  "Nothing set: today's default is used",
+  "From the maker's catalogue",
+]
+options_nl = [
+  "Gemeten aan de echte kast",
+  "Niets ingesteld: de standaardwaarde wordt gebruikt",
+  "Uit de catalogus van de fabrikant",
+]
+answer = 1
+why = "A value with no setting is today's default for the enclosure, marked assumed. Typing it changes the word to typed by you, and you can mark it measured when you measured it on the real enclosure. Each word tells a reader how far to trust the input behind the number."
+why_nl = "Een waarde zonder instelling is de standaardwaarde van nu voor de kast, gemarkeerd als assumed. Typen verandert het woord in typed by you en je kunt het measured noemen als je het aan de echte kast mat. Elk woord vertelt de lezer hoe ver hij de invoer achter het getal kan vertrouwen."
+
+[[step]]
+id = "done"
+title = "Read a heat result with its error bar in mind"
+title_nl = "Lees een warmteresultaat met zijn foutmarge in gedachten"
+text = "You can now say which differences between the engines are expected, why a stable result is not yet a correct one and which input errors no solver can repair. Next: write these limits into the documents you hand over."
+text_nl = "Je kunt nu zeggen welke verschillen tussen de engines je mag verwachten, waarom een stabiel resultaat nog geen juist resultaat is en welke invoerfouten geen solver herstelt. Hierna: schrijf deze grenzen in de documenten die je overdraagt."

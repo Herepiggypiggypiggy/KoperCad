@@ -9,6 +9,7 @@ summary = "Run the pre-tests to play each test on the drawing with its fault inj
 summary_nl = "Draai de voortests om elke test op de tekening af te spelen met de fout erin, onderscheid een fout die de functie overleeft van een die haar stopt, en weet waarom een goede oefening nog geen validatie is."
 track = "outputs"
 order = 341
+paths = [{ id = "alu-304", order = 20 }]
 level = "advanced"
 minutes = 15
 topics = ["safety", "validation", "fault injection", "pre-test", "alu-304"]

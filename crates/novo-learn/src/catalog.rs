@@ -127,7 +127,17 @@ pub struct LearningPath {
     pub summary: String,
     #[serde(default)]
     pub summary_nl: Option<String>,
+    /// Where the path sits among the paths (`paths/<id>.toml`); paths of `paths.toml` come last.
+    #[serde(default = "last_order")]
+    pub order: i32,
+    /// Lessons named by the path itself (`paths.toml`, add-on packs). The lessons of a path in
+    /// `paths/<id>.toml` come from each lesson's own `paths` key.
+    #[serde(default)]
     pub lessons: Vec<String>,
+}
+
+fn last_order() -> i32 {
+    i32::MAX
 }
 
 impl LearningPath {
@@ -248,11 +258,60 @@ impl Catalog {
                 Err(e) => catalog.notes.push(format!("paths.toml: {e}")),
             }
         }
+        // One file per path and per programme and course: adding one never edits a shared list.
+        for (key, text) in files {
+            let parts: Vec<&str> = key.split('/').collect();
+            let Some(stem) = key.strip_suffix(".toml") else {
+                continue;
+            };
+            match parts.as_slice() {
+                ["paths", _] => match toml::from_str::<LearningPath>(text) {
+                    Ok(p) if stem == format!("paths/{}", p.id) => catalog.paths.push(p),
+                    Ok(p) => catalog.notes.push(format!(
+                        "{key}: the path id `{}` must be the file name",
+                        p.id
+                    )),
+                    Err(e) => catalog.notes.push(format!("{key}: {e}")),
+                },
+                ["programmes", _] => match toml::from_str::<crate::programme::Programme>(text) {
+                    Ok(p) if stem == format!("programmes/{}", p.id) => catalog.programmes.push(p),
+                    Ok(p) => catalog.notes.push(format!(
+                        "{key}: the programme id `{}` must be the file name",
+                        p.id
+                    )),
+                    Err(e) => catalog.notes.push(format!("{key}: {e}")),
+                },
+                _ => {}
+            }
+        }
         if let Some(text) = files.get("programmes.toml") {
             match toml::from_str::<crate::programme::ProgrammesFile>(text) {
-                Ok(p) => catalog.programmes = p.programme,
+                Ok(p) => catalog.programmes.extend(p.programme),
                 Err(e) => catalog.notes.push(format!("programmes.toml: {e}")),
             }
+        }
+        for (key, text) in files {
+            let parts: Vec<&str> = key.split('/').collect();
+            if let ["programmes", programme, file] = parts.as_slice()
+                && file.ends_with(".toml")
+            {
+                match toml::from_str::<crate::programme::Course>(text) {
+                    Ok(c) => match catalog.programmes.iter_mut().find(|p| p.id == *programme) {
+                        Some(p) => p.courses.push(c),
+                        None => catalog.notes.push(format!(
+                            "{key}: no programme `{programme}` (programmes/{programme}.toml)"
+                        )),
+                    },
+                    Err(e) => catalog.notes.push(format!("{key}: {e}")),
+                }
+            }
+        }
+        catalog.paths.sort_by_key(|p| p.order);
+        catalog
+            .programmes
+            .sort_by(|a, b| (&a.band, &a.id).cmp(&(&b.band, &b.id)));
+        for p in &mut catalog.programmes {
+            p.courses.sort_by(|a, b| a.code.cmp(&b.code));
         }
         if let Some(text) = files.get("glossary.toml") {
             match toml::from_str::<GlossaryFile>(text) {
@@ -312,6 +371,55 @@ impl Catalog {
                 &b.lesson.id,
             ))
         });
+        // Lessons name their paths and their programme; the lists are built here.
+        let mut slots: Vec<(String, i32, String)> = Vec::new();
+        let mut closers: Vec<(String, String, crate::Kind, i32)> = Vec::new();
+        for e in &catalog.entries {
+            for slot in &e.lesson.paths {
+                slots.push((slot.id.clone(), slot.order, e.lesson.id.clone()));
+            }
+            if let Some(programme) = &e.lesson.programme {
+                closers.push((
+                    programme.clone(),
+                    e.lesson.id.clone(),
+                    e.lesson.kind,
+                    e.lesson.order,
+                ));
+            }
+        }
+        slots.sort_by(|a, b| (a.1, &a.2).cmp(&(b.1, &b.2)));
+        for (path, _, id) in slots {
+            match catalog.paths.iter_mut().find(|p| p.id == path) {
+                Some(p) if p.lessons.contains(&id) => {}
+                Some(p) => p.lessons.push(id),
+                None => catalog
+                    .notes
+                    .push(format!("lesson `{id}`: names unknown path `{path}`")),
+            }
+        }
+        closers.sort_by(|a, b| (a.3, &a.1).cmp(&(b.3, &b.1)));
+        for (programme, id, kind, _) in closers {
+            let Some(p) = catalog.programmes.iter_mut().find(|p| p.id == programme) else {
+                catalog.notes.push(format!(
+                    "lesson `{id}`: names unknown programme `{programme}`"
+                ));
+                continue;
+            };
+            match kind {
+                crate::Kind::Capstone if p.capstone.is_none() => p.capstone = Some(id),
+                crate::Kind::Capstone => catalog.notes.push(format!(
+                    "lesson `{id}`: programme `{programme}` already has a capstone"
+                )),
+                crate::Kind::Selfcheck => {
+                    if !p.selfcheck.contains(&id) {
+                        p.selfcheck.push(id)
+                    }
+                }
+                _ => catalog.notes.push(format!(
+                    "lesson `{id}`: only a capstone or a self-check names a programme"
+                )),
+            }
+        }
         let unknown: Vec<String> = catalog
             .paths
             .iter()

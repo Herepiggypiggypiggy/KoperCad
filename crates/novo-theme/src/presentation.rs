@@ -270,6 +270,11 @@ pub const TABLE: &[Presentation] = &[
         "Open demo starter example",
     ),
     row(
+        "file.example_estop_machine",
+        d(&drawn::MOTOR),
+        "Open safety machine example",
+    ),
+    row(
         "file.example_hoist_basic",
         d(&drawn::BRIDGE),
         "Open hoist example",
@@ -1324,6 +1329,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::GAME_CONTROLLER),
         "Controller panel",
     ),
+    row("sim.protection", d(&drawn::BREAKER), "Protective devices"),
     row(
         "sim.defects",
         p(icons::WARNING),

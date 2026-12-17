@@ -53,6 +53,25 @@
       }
     },
     {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K17",
+        "on": true
+      },
+      "note": "safe torque off channels of the hoist drive energised: torque allowed"
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K18",
+        "on": true
+      }
+    },
+    {
       "t": 2.0,
       "do": "operate",
       "device": "-A1",
@@ -319,6 +338,25 @@
       "t": 13.5,
       "do": "expect",
       "check": {
+        "what": "coil",
+        "device": "-K17",
+        "on": false
+      },
+      "note": "cabinet emergency stop: both channels open"
+    },
+    {
+      "t": 13.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K18",
+        "on": false
+      }
+    },
+    {
+      "t": 13.5,
+      "do": "expect",
+      "check": {
         "what": "lamp",
         "device": "-H2",
         "lit": true
@@ -343,6 +381,25 @@
       "note": "stays out until reset"
     },
     {
+      "t": 15.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K17",
+        "on": false
+      },
+      "note": "safe torque off stays requested until the monitored reset"
+    },
+    {
+      "t": 15.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K18",
+        "on": false
+      }
+    },
+    {
       "t": 15.5,
       "do": "operate",
       "device": "-S1",
@@ -363,6 +420,24 @@
         "on": true
       },
       "note": "back in after the reset"
+    },
+    {
+      "t": 17.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K17",
+        "on": true
+      }
+    },
+    {
+      "t": 17.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K18",
+        "on": true
+      }
     }
   ]
 }

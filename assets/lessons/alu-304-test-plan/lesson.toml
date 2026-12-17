@@ -12,6 +12,7 @@ summary = "Open the validation plan of a safety function, see which tests it hol
 summary_nl = "Open het validatieplan van een veiligheidsfunctie, zie welke tests erin staan en waar ze vandaan komen, en weet wat elke test van je vraagt op de machine."
 track = "outputs"
 order = 340
+paths = [{ id = "alu-304", order = 10 }]
 level = "advanced"
 minutes = 14
 topics = ["safety", "validation", "test plan", "alu-304"]

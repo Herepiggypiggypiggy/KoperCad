@@ -1,6 +1,6 @@
 # KOP-407 Standards judgement, lesson 4 of 4. Rules: PIPELINE.md section 10 (W-rules).
 # Norm content (W37): none beyond lessons 1 to 3; the waiver and the report line "WAIVED, reason" are app behaviour,
-# backed by a claims test. GAP: a waiver stores one line of text (no author, date or measure fields).
+# backed by a claims test. A waiver stores reason, author, date and compensating measure (PR 2923).
 format = 1
 id = "kop407-record-the-rationale"
 version = 1
@@ -10,6 +10,7 @@ title_nl = "Leg het besluit vast zodat het blijft"
 summary = "Write a waiver reason that a reviewer can use in a year: the clause, what differs, why the purpose still holds, what compensates and who decided, and see where it lands in the report."
 summary_nl = "Schrijf een waiver-reden waar een reviewer over een jaar iets aan heeft: de clausule, wat afwijkt, waarom het doel blijft gelden, wat compenseert en wie besloot, en zie waar hij in het rapport terechtkomt."
 track = "koper"
+paths = [{ id = "kop-407", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 12
@@ -25,10 +26,10 @@ id = "intro"
 title = "A decision nobody can read is a guess"
 title_nl = "Een besluit dat niemand kan lezen is een gok"
 text = """
-A good reason answers five things in a line or two: which clause, what differs, why the purpose still holds, what compensates and who decided when. A waiver keeps one line of text, so author and date go inside it.
+A good reason answers five things in a line or two: which clause, what differs, why the purpose still holds, what compensates and who decided when. The reason line carries the clause, what differs and why the purpose holds. The waiver form has its own fields for who decided, when, and the compensating measure.
 """
 text_nl = """
-Een goede reden beantwoordt vijf dingen in een regel of twee: welke clausule, wat afwijkt, waarom het doel blijft gelden, wat compenseert en wie wanneer besloot. Een waiver bewaart één regel tekst, dus auteur en datum horen erin.
+Een goede reden beantwoordt vijf dingen in een regel of twee: welke clausule, wat afwijkt, waarom het doel blijft gelden, wat compenseert en wie wanneer besloot. De redenregel draagt de clausule, wat afwijkt en waarom het doel blijft gelden. Het waiver-formulier heeft eigen velden voor wie besloot, wanneer en de compenserende maatregel.
 """
 
 [[step]]
@@ -116,18 +117,22 @@ id = "waive"
 title = "Waive the brown wire with the full reason"
 title_nl = "Negeer de bruine draad met de volledige reden"
 text = """
-Waive the finding for net L1 with that line. Put your own initials in place of **XX** and today's date in place of the date when you do this for real.
+Waive the finding for net L1. The reason names the clause, the difference and why the purpose holds. Then fill the other fields: who decided, and the measure. The date is already today's date.
 """
 text_nl = """
-Negeer de bevinding voor net L1 met die regel. Zet bij echt gebruik je eigen initialen op de plaats van **XX** en de datum van vandaag op de plaats van de datum.
+Negeer de bevinding voor net L1. De reden noemt de clausule, het verschil en waarom het doel blijft gelden. Vul daarna de andere velden: wie besloot en de maatregel. De datum staat al op vandaag.
 """
 how = [
   "Right-click the finding about power net L1 and choose the menu entry that waives it with a reason.",
-  "Type **13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15** and press {ui:issues.waive}.",
+  "Type **13.2.4: core of a cable, colour set by the maker; the purpose holds** in {ui:issues.waive_reason}.",
+  "Type your initials in {ui:issues.waive_author}, for example **AB**, and **Every wire carries its wire number** in {ui:issues.waive_measure}.",
+  "Press {ui:issues.waive}.",
 ]
 how_nl = [
   "Klik met de rechtermuisknop op de bevinding over vermogensnet L1 en kies de menuoptie die hem met een reden negeert.",
-  "Typ **13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15** en druk op {ui:issues.waive}.",
+  "Typ **13.2.4: core of a cable, colour set by the maker; the purpose holds** in {ui:issues.waive_reason}.",
+  "Typ je initialen in {ui:issues.waive_author}, bijvoorbeeld **AB**, en **Every wire carries its wire number** in {ui:issues.waive_measure}.",
+  "Druk op {ui:issues.waive}.",
 ]
 hints = [
   "The finding sits in the {ui:issues.list}. Use the right mouse button on its row, not the left.",
@@ -140,7 +145,11 @@ expect = { signal = "problem_waived" }
 solve = [
   { list_row = { list = "issues.list", row = "power net L1 is brown", right = true, choose = "Waive with a reason…" } },
   { ui_click = "issues.waive_reason" },
-  { type_text = "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15" },
+  { type_text = "13.2.4: core of a cable, colour set by the maker; the purpose holds" },
+  { ui_click = "issues.waive_author" },
+  { type_text = "AB" },
+  { ui_click = "issues.waive_measure" },
+  { type_text = "Every wire carries its wire number" },
   { ui_click = "issues.waive" },
 ]
 
@@ -149,10 +158,10 @@ id = "report"
 title = "Save the report with the reason in it"
 title_nl = "Bewaar het rapport met de reden erin"
 text = """
-The standards report lists each waived finding as waived, with your line as its reason, and counts the waived ones. That is the page a customer or auditor reads.
+The standards report lists each waived finding as waived, with your reason, who decided and when, and the measure, and counts the waived ones. That is the page a customer or auditor reads.
 """
 text_nl = """
-Het normrapport toont elke genegeerde bevinding als genegeerd, met jouw regel als reden, en telt de genegeerde mee. Dat is de pagina die een klant of auditor leest.
+Het normrapport toont elke genegeerde bevinding als genegeerd, met jouw reden, wie besloot en wanneer en de maatregel, en telt de genegeerde mee. Dat is de pagina die een klant of auditor leest.
 """
 how = [
   "If you closed the Standards check window, open {ui:menu.Check} and choose {ui:cmd.check.standards} again.",

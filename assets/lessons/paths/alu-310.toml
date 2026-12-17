@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-310"
+order = 100
+title = "Aluminium 310: Heat II"
+title_nl = "Aluminium 310: Warmte II"
+summary = "Read how vents, fans, a door seal and a filter mat shape the air in a cabinet, and keep the 61439 temperature-rise calculation of a cabinet in its assembly record."
+summary_nl = "Lees hoe roosters, ventilatoren, een deurafdichting en een filtermat de lucht in een kast bepalen, en bewaar de 61439-temperatuurberekening van een kast in het kastdossier."
