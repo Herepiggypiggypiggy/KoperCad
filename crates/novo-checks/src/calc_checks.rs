@@ -464,13 +464,7 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
         ) else {
             continue;
         };
-        let trip = device_text(project, device, TRIP_CURVE)
-            .and_then(|t| Trip::parse(&t))
-            .or_else(|| {
-                device_number(project, device, TRIP_FACTOR)
-                    .filter(|f| *f > 0.0)
-                    .map(Trip::Factor)
-            });
+        let (trip, _) = device_trip(project, device);
         let in_study = study.devices.iter().any(|d| {
             d.id == device && d.kind != crate::protection::model::DeviceType::OverloadRelay
         });
@@ -768,6 +762,37 @@ fn is_motor(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/motors/")
 }
 
+/// The magnetic (instantaneous) trip of a motor protection breaker (a 3RV-type motor starter
+/// protector), as a multiple of its setting: about 13 in the Siemens 3RV2 documentation. It is
+/// an ESTIMATE here: the value has not been read from a data sheet for this project, so the
+/// calculation marks it assumed. State `trip_factor` on the device (or its part) to replace it.
+pub const MOTOR_PROTECTOR_MAGNETIC_FACTOR: f64 = 13.0;
+
+/// How a device trips for the disconnection and short-circuit rows: its stated curve letter, its
+/// stated `trip_factor`, or, for a motor protection breaker, the fixed magnetic multiple (these
+/// are not B/C/D breakers). The flag is true when that last, estimated value was used.
+pub(crate) fn device_trip(project: &Project, device: DeviceId) -> (Option<Trip>, bool) {
+    let stated = device_text(project, device, TRIP_CURVE)
+        .and_then(|t| Trip::parse(&t))
+        .or_else(|| {
+            device_number(project, device, TRIP_FACTOR)
+                .filter(|f| *f > 0.0)
+                .map(Trip::Factor)
+        });
+    if stated.is_some() {
+        return (stated, false);
+    }
+    let protector = project.symbols().any(|s| {
+        matches!(s.role, SymbolRole::Device { device: d, .. } if d == device)
+            && is_motor_protection_breaker(s)
+    });
+    if protector {
+        (Some(Trip::Factor(MOTOR_PROTECTOR_MAGNETIC_FACTOR)), true)
+    } else {
+        (None, false)
+    }
+}
+
 fn is_motor_protection_breaker(symbol: &SymbolInstance) -> bool {
     symbol
         .symbol
@@ -1039,5 +1064,53 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
                 }
             ),
         ));
+    }
+}
+
+#[cfg(test)]
+mod motor_protector_tests {
+    use super::*;
+    use novo_core::{DeviceTag, Document, Pin, Placement, Point};
+
+    fn with_symbol(key: &str) -> (Document, DeviceId) {
+        let mut doc = Document::default();
+        let (device, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(DeviceTag::product("Q1"), "")?;
+                tx.place_symbol(
+                    page,
+                    key,
+                    Placement::at(Point::new(0.0, 0.0)),
+                    vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                    SymbolRole::Device { device, main: true },
+                )?;
+                Ok(device)
+            })
+            .unwrap();
+        (doc, device)
+    }
+
+    #[test]
+    fn a_motor_protector_trips_at_a_fixed_multiple_and_says_it_is_assumed() {
+        // Walk W-CALC: a 3RV was asked for a B/C/D curve it does not have.
+        let (doc, q1) = with_symbol("iec/protection/motor_protection_breaker");
+        let (trip, assumed) = device_trip(doc.project(), q1);
+        assert_eq!(trip, Some(Trip::Factor(MOTOR_PROTECTOR_MAGNETIC_FACTOR)));
+        assert!(assumed);
+        let mut doc = doc;
+        doc.transact("Data sheet", |tx| {
+            tx.set_property(q1, "trip_factor", Some(12.0.into()))
+        })
+        .unwrap();
+        let (trip, assumed) = device_trip(doc.project(), q1);
+        assert_eq!(trip, Some(Trip::Factor(12.0)));
+        assert!(!assumed, "a stated factor replaces the estimate");
+    }
+
+    #[test]
+    fn an_ordinary_breaker_still_needs_its_curve() {
+        let (doc, q1) = with_symbol("iec/protection/circuit_breaker");
+        assert_eq!(device_trip(doc.project(), q1), (None, false));
     }
 }

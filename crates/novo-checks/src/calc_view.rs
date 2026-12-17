@@ -318,12 +318,7 @@ fn circuit_entry(
         return entry;
     };
 
-    let trip_text = device_text(project, device, TRIP_CURVE);
-    let trip = trip_text.as_deref().and_then(Trip::parse).or_else(|| {
-        device_number(project, device, TRIP_FACTOR)
-            .filter(|f| *f > 0.0)
-            .map(Trip::Factor)
-    });
+    let (trip, trip_assumed) = crate::calc_checks::device_trip(project, device);
     let characteristic = if is_fuse(project, device, cx) {
         Some(Characteristic::FuseGg { in_a: rated })
     } else {
@@ -392,6 +387,12 @@ fn circuit_entry(
                 (Supply::ThreePhase, voltage)
             }
         };
+        if trip_assumed {
+            notes.push(format!(
+                "motor protection breaker: it trips magnetically at {} x its setting (an estimate, see MOTOR_PROTECTOR_MAGNETIC_FACTOR); state `trip_factor` from the data sheet to replace it",
+                crate::calc::num(crate::calc_checks::MOTOR_PROTECTOR_MAGNETIC_FACTOR)
+            ));
+        }
         let load = number(&wire.properties, LOAD_CURRENT_A).filter(|a| *a > 0.0);
         let load_a = load.unwrap_or_else(|| {
             load_missing = true;
