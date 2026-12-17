@@ -64,14 +64,17 @@ fn pin(tx: &Tx<'_>, symbol: SymbolId, name: &str) -> Endpoint {
     )
 }
 
-fn build(tx: &mut Tx<'_>) -> Result<()> {
+/// `builtin`: the relay names no cog, so the simulator's built-in safety relay model runs it.
+fn build_with(tx: &mut Tx<'_>, builtin: bool) -> Result<()> {
     let library = Library::builtin().expect("library");
     tx.set_info(|i| {
         i.name = "Safety relay cog".into();
-        i.properties
-            .insert(format!("cog:{FILE}"), Value::Text(TOML.into()));
-        i.properties
-            .insert(format!("cog:{FILE}:st"), Value::Text(ST.into()));
+        if !builtin {
+            i.properties
+                .insert(format!("cog:{FILE}"), Value::Text(TOML.into()));
+            i.properties
+                .insert(format!("cog:{FILE}:st"), Value::Text(ST.into()));
+        }
     })?;
     let page = tx.add_page("Safety relay")?;
     let v24 = tx.add_potential("24V", PotentialKind::DcPositive)?;
@@ -87,7 +90,9 @@ fn build(tx: &mut Tx<'_>) -> Result<()> {
     let SymbolRole::Device { device: k1, .. } = k1_role else {
         unreachable!()
     };
-    tx.set_property(k1, "sim.cog", Some(Value::Text(FILE.into())))?;
+    if !builtin {
+        tx.set_property(k1, "sim.cog", Some(Value::Text(FILE.into())))?;
+    }
     let k1s = place(
         tx,
         &library,
@@ -294,13 +299,16 @@ fn build_pnoz(tx: &mut Tx<'_>) -> Result<()> {
 fn main() {
     let out = std::env::args()
         .nth(1)
-        .expect("usage: cog_fixture FILE [pnoz]");
-    let pnoz = std::env::args().nth(2).as_deref() == Some("pnoz");
+        .expect("usage: cog_fixture FILE [pnoz|builtin]");
+    let mode = std::env::args().nth(2);
+    let pnoz = mode.as_deref() == Some("pnoz");
+    let builtin = mode.as_deref() == Some("builtin");
     let mut doc = Document::default();
     if pnoz {
         doc.transact("PNOZ X3P cog", build_pnoz).expect("build");
     } else {
-        doc.transact("Safety relay cog", build).expect("build");
+        doc.transact("Safety relay cog", |tx| build_with(tx, builtin))
+            .expect("build");
     }
     let _ = std::fs::remove_file(&out);
     novo_storage::ProjectFile::create(std::path::Path::new(&out), doc.project()).expect("save");

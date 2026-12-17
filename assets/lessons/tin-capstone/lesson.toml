@@ -14,6 +14,8 @@ title_nl = "Eindopdracht Tin: de rolpoort tot overdracht brengen"
 summary = "Give the roller door a stop function, its circuits their calculation inputs and keep cabinet, heat and checks green, until the engine meets all five gates."
 summary_nl = "Geef de rolpoort een stopfunctie, de groepen hun rekeninvoer en houd kast, warmte en controles groen, tot de engine alle vijf poorten haalt."
 track = "machines"
+paths = [{ id = "tin-capstone", order = 30 }]
+programme = "tin"
 order = 980
 level = "intermediate"
 minutes = 45

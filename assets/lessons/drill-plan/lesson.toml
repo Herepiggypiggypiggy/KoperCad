@@ -11,6 +11,7 @@ title_nl = "Het handboorplan"
 summary = "Write the hand drilling plan for the plate, read its datum, tools and check-off table, and see which numbers are KoperCAD defaults and which come from a part."
 summary_nl = "Schrijf het handboorplan voor de plaat, lees het nulpunt, het gereedschap en de afvinktabel, en zie welke getallen standaardwaarden van KoperCAD zijn en welke uit een artikel komen."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 100 }, { id = "tin-203", order = 30 }]
 order = 88
 level = "intermediate"
 minutes = 7

@@ -13,6 +13,8 @@ title_nl = "Koper-afstudeerproject: een ontwerp dat je kunt verdedigen"
 summary = "Take the motor control centre to five green gates, pass a design review of someone else's project and write the rationale a reader can check."
 summary_nl = "Breng de motorgroepenkast tot vijf groene poorten, haal een ontwerpreview van andermans project en schrijf de verantwoording die een lezer kan nalopen."
 track = "koper"
+paths = [{ id = "koper-thesis", order = 20 }]
+programme = "koper"
 order = 990
 level = "advanced"
 minutes = 90

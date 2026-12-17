@@ -169,8 +169,25 @@ pub struct Lesson {
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]
     pub grade: Vec<String>,
+    /// The learning paths this lesson is in, each with its place in that path. Membership lives
+    /// here, in the lesson's own folder, so adding a lesson never edits a shared list
+    /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
+    #[serde(default)]
+    pub paths: Vec<PathSlot>,
+    /// For a capstone or a self-check: the programme it closes (`tin`). The programme's capstone
+    /// and self-check lists are built from these, not written in a shared file.
+    #[serde(default)]
+    pub programme: Option<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
+}
+
+/// One lesson's place in one learning path: lessons of a path run in `order`, then by id.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PathSlot {
+    pub id: String,
+    pub order: i32,
 }
 
 fn default_order() -> i32 {
@@ -377,6 +394,7 @@ pub enum SolveOp {
     Rename(RenameOp),
     SetProperty(SetPropertyOp),
     SetWire(SetWireOp),
+    SetProjectField(SetProjectFieldOp),
     UiClick(UiClickOp),
     ListRow(ListRowOp),
     TypeText(TypeTextOp),
@@ -420,6 +438,12 @@ pub struct FaultSpec {
     /// A welded make contact keeps the device's break contacts open (mirror contacts).
     #[serde(default)]
     pub mirror: bool,
+    /// For `earth_leak`: the resistance of the leak to earth, ohm.
+    #[serde(default)]
+    pub ohms: Option<u32>,
+    /// For `overload`: the current the motor draws, percent of its rated current.
+    #[serde(default)]
+    pub percent: Option<u32>,
 }
 
 /// The fault kinds a lesson can plant, with the keys each one needs.
@@ -433,6 +457,8 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("wire_broken", &["number"]),
     ("phase_lost", &["potential"]),
     ("earth_fault", &["at"]),
+    ("earth_leak", &["at", "ohms"]),
+    ("overload", &["device", "percent"]),
     ("short_to", &["at", "potential"]),
     ("safety_test", &["function", "test"]),
     ("plc_output_dead", &["at"]),
@@ -459,6 +485,18 @@ impl FaultSpec {
                 "number" => &self.number,
                 "function" => &self.function,
                 "test" => &self.test,
+                "ohms" => {
+                    if self.ohms.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
+                "percent" => {
+                    if self.percent.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
                 _ => &self.potential,
             };
             if have.as_deref().is_none_or(|v| v.trim().is_empty()) {
@@ -668,6 +706,26 @@ impl SetWireArgs {
         .collect()
     }
 }
+
+/// Sets one project property the Electrical inputs window (Check menu) holds, as its drop-down
+/// does: `plant.earthing` (TN-S, TN-C-S, TN-C, TT, IT), `plant.zone` (0, 1, 2, 20, 21, 22) or
+/// `plant.ip_min` (IP54). An empty `value` clears it back to "not stated".
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldOp {
+    pub set_project_field: SetProjectFieldArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldArgs {
+    pub name: String,
+    #[serde(deserialize_with = "text_or_number")]
+    pub value: String,
+}
+
+/// The project properties a `set_project_field` op and a `project_field` check may name.
+pub const PROJECT_FIELDS: [&str; 3] = ["plant.earthing", "plant.zone", "plant.ip_min"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
 pub const WIRE_FIELDS: [&str; 6] = [
@@ -1252,6 +1310,24 @@ mod tests {
         );
         let bad = text.replace("length = 30", "lenght = 30");
         assert!(Lesson::parse(&bad).is_err(), "an unknown key is refused");
+    }
+
+    #[test]
+    fn project_field_check_and_op_parse_and_refuse_an_unknown_field() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             expect = {{ project_field = {{ name = \"plant.earthing\", equals = \"TN-S\" }} }}\n\
+             solve = [ {{ set_project_field = {{ name = \"plant.earthing\", value = \"TN-S\" }} }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert!(matches!(
+            &step.solve[0],
+            SolveOp::SetProjectField(f) if f.set_project_field.value == "TN-S"
+        ));
+        let bad = text.replace("plant.earthing", "plant.colour");
+        let err = Lesson::parse(&bad).unwrap_err().to_string();
+        assert!(err.contains("plant.colour"), "{err}");
     }
 
     #[test]

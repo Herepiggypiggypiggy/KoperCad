@@ -17,6 +17,7 @@ title_nl = "Sluit de deur nog?"
 summary = "Enter the inside size and door of the cabinet and let KoperCAD check device depth and the room the open door needs."
 summary_nl = "Voer de binnenmaten en de deur van de kast in en laat KoperCAD de diepte van de componenten en de ruimte voor de open deur controleren."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 50 }, { id = "tin-202", order = 70 }]
 order = 50
 level = "intermediate"
 minutes = 7

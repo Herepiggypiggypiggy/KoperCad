@@ -12,6 +12,8 @@ title_nl = "Zelftoets Tin: beveiliging van een motorgroepenkast"
 summary = "No hints: give every circuit of the motor control centre its inputs, until the calculations pass and the design checks stay clean."
 summary_nl = "Zonder hints: geef elke groep van de motorgroepenkast haar invoer, tot de berekeningen slagen en de ontwerpcontroles schoon blijven."
 track = "machines"
+paths = [{ id = "tin-capstone", order = 20 }]
+programme = "tin"
 order = 982
 level = "intermediate"
 minutes = 20

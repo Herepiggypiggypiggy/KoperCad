@@ -11,6 +11,7 @@ title_nl = "Een hekdeur op een veiligheidsrelais"
 summary = "Wire a guard door switch to a two-channel safety relay, channel by channel, and see why doors in series hide each other's faults."
 summary_nl = "Sluit een hekdeurschakelaar kanaal voor kanaal aan op een tweekanaals veiligheidsrelais en zie waarom deuren in serie elkaars storingen verbergen."
 track = "machines"
+paths = [{ id = "alu-302", order = 10 }]
 order = 100
 level = "advanced"
 minutes = 10

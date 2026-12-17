@@ -1,0 +1,146 @@
+# TIN-207 Safety lesson, two-channel emergency stop. Sources held: ISO 13850:2006 4.4.4 (a fault in the
+# device: the stop command wins, reset by hand), IEC 60204-1:2018 9.4.2.2 and 9.4.2.3 (monitoring with
+# mirror contacts, redundancy). The relay behaviour is the built-in model of the simulator (PR 2990,
+# crates/novo-sim/tests/safety_relay.rs); the lesson claims no category or level.
+format = 1
+id = "safety-two-channel-estop"
+version = 1
+status = "early"
+title = "A two-channel emergency stop with a safety relay"
+title_nl = "Een noodstop met twee kanalen en een veiligheidsrelais"
+summary = "Two contacts in two channels, a safety relay that watches both, and contactors that report back before a restart. You stopped the machine and reset it by hand in the live view."
+summary_nl = "Twee contacten in twee kanalen, een veiligheidsrelais dat beide bewaakt en contactoren die terugmelden voor een herstart. Je stopte de machine en reset hem met de hand in de live-weergave."
+track = "machines"
+paths = [{ id = "machine-safety-1", order = 30 }]
+order = 9
+level = "intermediate"
+minutes = 9
+topics = ["safety", "emergency stop", "two channel", "safety relay", "reset", "feedback"]
+needs = ["safety-reset-never-restarts", "safety-estop-stop-categories"]
+next = []
+project = "@example:estop-machine"
+
+[[step]]
+id = "why"
+title = "Why the stop has two channels"
+title_nl = "Waarom de stop twee kanalen heeft"
+text = """
+A single contact can fail, for example weld shut, and then the button does nothing. The emergency stop here has **two** contacts, one in each channel, and the safety relay **-K1** watches both. The stop command has to win even when the device itself has a fault, and a reset is done by hand where the button was pressed.
+"""
+text_nl = """
+Eén contact kan defect raken, bijvoorbeeld vastlassen, en dan doet de knop niets. De noodstop hier heeft **twee** contacten, één in elk kanaal, en het veiligheidsrelais **-K1** bewaakt ze allebei. Het stopcommando moet winnen, ook als het apparaat zelf een fout heeft, en een reset gebeurt met de hand op de plek waar de knop is ingedrukt.
+"""
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Try it on the machine. The live view lets you press buttons without changing the drawing, and it simulates the safety relay.
+"""
+text_nl = """
+Probeer het op de machine. Met de live-weergave druk je op knoppen zonder de tekening te veranderen, en ze simuleert het veiligheidsrelais.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "reset"
+title = "Reset the relay"
+title_nl = "Reset het relais"
+text = """
+The relay starts in the stopped state. **Goal:** press and hold the badge on the reset button **-S1**, then let go. Letting go is what enables the relay, so a button that is stuck closed cannot start it. The contactors **-K2** and **-K3** pull in.
+"""
+text_nl = """
+Het relais begint in de gestopte toestand. **Doel:** houd het label op de resetknop **-S1** ingedrukt en laat dan los. Het loslaten schakelt het relais in, dus een knop die vastzit kan hem niet starten. De contactoren **-K2** en **-K3** trekken aan.
+"""
+how = ["Press and hold the badge on -S1, then let go."]
+how_nl = ["Houd het label op -S1 ingedrukt en laat dan los."]
+hints = ["A quick click only selects the button. Hold the press for a moment."]
+hints_nl = ["Een snelle klik selecteert de knop alleen. Houd de druk even vast."]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K2" }, { coil_on = "-K3" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Press the emergency stop"
+title_nl = "Druk op de noodstop"
+text = """
+**Goal:** click the badge on **-S0** to press the emergency stop in. Both of its contacts open together, the relay drops its contacts and the motor loses power through two contactors in series. **-K2** and **-K3** drop out.
+"""
+text_nl = """
+**Doel:** klik op het label op **-S0** om de noodstop in te drukken. Beide contacten openen samen, het relais laat zijn contacten vallen en de motor verliest spanning via twee contactoren in serie. **-K2** en **-K3** vallen af.
+"""
+how = ["Click the badge on -S0."]
+how_nl = ["Klik op het label op -S0."]
+point = { at = { device = "-S0" } }
+expect = { all = [ { live = true }, { not = { coil_on = "-K2" } }, { not = { coil_on = "-K3" } } ] }
+solve = [ { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "release"
+title = "Release the emergency stop"
+title_nl = "Ontgrendel de noodstop"
+text = """
+An emergency stop stays pressed in until someone releases it by hand. **Goal:** click the badge on **-S0** again. Both channels are closed again.
+"""
+text_nl = """
+Een noodstop blijft ingedrukt tot iemand hem met de hand ontgrendelt. **Doel:** klik nogmaals op het label op **-S0**. Beide kanalen zijn weer gesloten.
+"""
+how = ["Click the badge on -S0 again."]
+how_nl = ["Klik nogmaals op het label op -S0."]
+point = { at = { device = "-S0" } }
+expect = { all = [ { live = true }, { pole_closed = "-S0" } ] }
+solve = [ { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "predict"
+title = "Predict what happens now"
+title_nl = "Voorspel wat er nu gebeurt"
+text = """
+You released **-S0**. Both channels are closed again. What do the contactors do?
+"""
+text_nl = """
+Je ontgrendelde **-S0**. Beide kanalen zijn weer gesloten. Wat doen de contactoren?
+"""
+how = ["Pick the answer you expect, then look at -K2 and -K3 in the drawing."]
+how_nl = ["Kies het antwoord dat je verwacht en kijk dan naar -K2 en -K3 in de tekening."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["They stay off until I reset", "They pull in again at once", "They pull in after a moment"]
+options_nl = ["Ze blijven uit tot ik reset", "Ze trekken meteen weer aan", "Ze trekken na even weer aan"]
+answer = 0
+why = "The relay only enables again after a manual reset: the reset loop must close and open again while both channels are closed. Releasing the emergency stop only permits that restart."
+why_nl = "Het relais schakelt pas weer in na een handmatige reset: de resetlus moet sluiten en weer openen terwijl beide kanalen gesloten zijn. Het loslaten van de noodstop staat die herstart alleen toe."
+
+[[step]]
+id = "restart"
+title = "Reset by hand"
+title_nl = "Reset met de hand"
+text = """
+**Goal:** reset again. Press and hold **-S1** and let go. The reset loop also runs through a normally closed contact of **-K2** and one of **-K3**. If one contactor had welded shut, that contact would stay open and the relay could not be reset.
+"""
+text_nl = """
+**Doel:** reset opnieuw. Houd **-S1** ingedrukt en laat los. De resetlus loopt ook via een verbreekcontact van **-K2** en een van **-K3**. Als één contactor was vastgelast, bleef dat contact open en kon het relais niet worden gereset.
+"""
+how = ["Press and hold the badge on -S1, then let go."]
+how_nl = ["Houd het label op -S1 ingedrukt en laat dan los."]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K2" }, { coil_on = "-K3" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "Two channels, one reset"
+title_nl = "Twee kanalen, één reset"
+text = """
+You can now say why the emergency stop has two channels, what the safety relay watches, and why the contactors report back before a restart. You saw the machine stop through two contactors, stayed stopped after the release and restarted only after a manual reset.
+"""
+text_nl = """
+Je kunt nu uitleggen waarom de noodstop twee kanalen heeft, wat het veiligheidsrelais bewaakt en waarom de contactoren terugmelden voor een herstart. Je zag de machine stoppen via twee contactoren, gestopt blijven na het ontgrendelen en pas herstarten na een handmatige reset.
+"""

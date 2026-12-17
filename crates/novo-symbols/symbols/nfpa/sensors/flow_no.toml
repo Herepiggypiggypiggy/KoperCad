@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sensors/flow_no"
 name = "Flow switch, make contact"
-description = "Contact operated by a flow of liquid or air."
+description = "Contact operated by a flow of liquid or air. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sensors"
 function = "contact.no.flow"

@@ -11,6 +11,8 @@ title_nl = "Zelftoets Koper: twee reviews zonder hints"
 summary = "No hints: review the ventilation unit and the conveyor line, find at least five of six planted defects in each without a false finding."
 summary_nl = "Zonder hints: review de ventilatie-unit en de transportlijn en vind in elk minstens vijf van de zes verborgen fouten zonder valse bevinding."
 track = "koper"
+paths = [{ id = "koper-thesis", order = 10 }]
+programme = "koper"
 order = 980
 level = "advanced"
 minutes = 40

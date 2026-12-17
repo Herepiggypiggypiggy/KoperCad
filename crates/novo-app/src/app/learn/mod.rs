@@ -105,6 +105,11 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.devices",
     "drawer.devices.tab",
     "live.card",
+    "live.protection",
+    "live.protection.speed",
+    "live.protection.reset",
+    "live.protection.test",
+    "live.protection.cool",
     "live.controller",
     "live.controller.gamepad",
     "live.pole",
@@ -116,6 +121,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.rules",
     "cabinet.plate",
     "cable.list",
+    "electrical.earthing",
+    "electrical.zone",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
@@ -1106,6 +1113,7 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
+        facts.tripped = self.wb.live.protect.bench.tripped_tags();
         facts.gates = self.learn.gates_for(project);
         if let Some(counts) = self.learn.emc_for(project) {
             facts.emc = counts;
@@ -1336,6 +1344,12 @@ impl NovoApp {
             {
                 w.show_design_tab();
             }
+            // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
+            if let Some(win) = self.wb.engineering.electrical.as_mut() {
+                win.reveal = ["electrical.earthing", "electrical.zone"]
+                    .into_iter()
+                    .find(|id| ids.contains(id));
+            }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
             } else if ids.contains(&"cabinet.door") {
@@ -1514,6 +1528,8 @@ impl NovoApp {
         // Opening a lesson replaces the open project (after the question
         // about unsaved changes); the notice below says where to find it.
         let left = self.left_behind();
+        // An example still building for something else is dropped: this lesson's project replaces it.
+        self.example_job = None;
         self.learn.opening = true;
         let opened = self.open_lesson_project(&entry);
         self.learn.opening = false;
@@ -1528,6 +1544,19 @@ impl NovoApp {
             return;
         }
         self.job_ok("learn.open");
+        // An example builds on a worker in the real app: the lesson starts when it lands.
+        if let Some(job) = self.example_job.as_mut() {
+            job.lesson = Some((id.to_owned(), left));
+            return;
+        }
+        self.finish_lesson_start(id, left);
+    }
+
+    /// The second half of starting a lesson, once its project is open.
+    pub(in crate::app) fn finish_lesson_start(&mut self, id: &str, left: Option<String>) {
+        let Some(entry) = self.learn.catalog.get(id).cloned() else {
+            return;
+        };
         if let Some(name) = &entry.lesson.page
             && let Some(page) = self.backend.document().and_then(|d| {
                 d.project()
@@ -1605,6 +1634,7 @@ impl NovoApp {
                     // machine courses start from the larger machines.
                     "motor-starter-live" => self.open_live_demo_example(),
                     "hoist-basic" => self.open_hoist_basic_example(),
+                    "estop-machine" => self.open_estop_machine_example(),
                     "conveyor-line" => self.open_conveyor_example(),
                     "bottle-filling-line" => self.open_filling_example(),
                     "ventilation-unit" => self.open_ventilation_example(),
@@ -1616,6 +1646,7 @@ impl NovoApp {
                     "emc" => self.open_emc_example(),
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
+                    "motor-starter" => self.open_example(),
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
@@ -2125,6 +2156,8 @@ mod fault_tests;
 mod framework_tests;
 #[cfg(test)]
 mod nav_tests;
+#[cfg(test)]
+mod project_field_tests;
 #[cfg(test)]
 mod replay;
 

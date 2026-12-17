@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/port_can"
 name = "Fieldbus port CAN"
-description = "CAN bus port with CH (CAN high), CL (CAN low) and CG (CAN ground or shield), for CANopen and J1939."
+description = "CAN bus port with CH (CAN high), CL (CAN low) and CG (CAN ground or shield), for CANopen and J1939. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.port.fieldbus"

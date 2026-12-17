@@ -12,6 +12,8 @@ title_nl = "Zelftoets Tin: twee storingen op de rolpoort"
 summary = "No hints: two faults are hidden in the live roller door. Find both, repair both and leave the design checks clean."
 summary_nl = "Zonder hints: twee storingen zitten verborgen in de live rolpoort. Vind ze allebei, herstel ze allebei en laat de ontwerpcontroles schoon."
 track = "machines"
+paths = [{ id = "tin-capstone", order = 10 }]
+programme = "tin"
 order = 981
 level = "intermediate"
 minutes = 15
