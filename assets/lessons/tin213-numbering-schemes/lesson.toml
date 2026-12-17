@@ -58,10 +58,10 @@ id = "read-count"
 title = "Nets, not wires"
 title_nl = "Netten, geen draden"
 text = """
-The Numbers tab counts nets: Numbers (19). The line above it says 19 numbers for 33 wires, because wires joined at a terminal, junction or shared pin share one number.
+The Numbers tab counts nets: Numbers (19), although the starter holds 33 wires, because wires joined at a terminal, junction or shared pin share one number. Each row starts with a place such as p1.1: page 1, column 1. Under the folded header Scheme and mode, one line names the setting: sequential, number new wires, whole project.
 """
 text_nl = """
-Het tabblad Numbers telt netten: Numbers (19). De regel erboven zegt 19 nummers voor 33 draden, omdat draden die bij een klem, verbinding of gedeelde pen samenkomen één nummer delen.
+Het tabblad Numbers telt netten: Numbers (19). Je ziet 19 nummers voor 33 draden, omdat draden die bij een klem, verbinding of gedeelde pen samenkomen één nummer delen. Elke rij begint met een plek zoals p1.1: pagina 1, kolom 1. Onder de ingeklapte kop Scheme and mode noemt één regel de instelling: sequential, number new wires, whole project.
 """
 manual = "A reading step: the window has no anchor to tick on."
 
