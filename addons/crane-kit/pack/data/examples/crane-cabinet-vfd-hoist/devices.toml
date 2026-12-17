@@ -271,6 +271,9 @@ dh_in_step2 = "=CRN+CAB-K14"
 dh_mains = "=CRN+CAB-K15"
 dh_brake_relay = "=CRN+CAB-U11"
 dh_brake_feed = "=CRN+CAB-K16"
+dh_sto_1 = "=CRN+CAB-K17"
+dh_sto_2 = "=CRN+CAB-K18"
+dh_ext_fault = "=CRN+CAB-H1"
 [[device]]
 tag = "=CRN+CAB-Q12"
 description = "Brake supply breaker"
@@ -476,6 +479,16 @@ catalog = [ "Pilz", "777313",]
 
 [device.text_props]
 "sim.cog" = "safety-relay-2ch.cog.toml"
+[[device]]
+tag = "=CRN+CAB-K17"
+description = "Hoist drive safe torque off channel 1 (safety relay contact 23/24)"
+article = "RELAY-2CO-48VAC"
+
+[[device]]
+tag = "=CRN+CAB-K18"
+description = "Hoist drive safe torque off channel 2 (safety relay contact 33/34)"
+article = "RELAY-2CO-48VAC"
+
 [[device]]
 tag = "=CRN+CAB-S1"
 description = "Reset button for the emergency stop"
