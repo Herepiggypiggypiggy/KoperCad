@@ -11,6 +11,7 @@ title_nl = "Wat een veiligheidsfunctie is"
 summary = "A safety function is a sensor, some logic and an actuator that together stop something dangerous. You found all three on the motor starter and met the Safety functions window."
 summary_nl = "Een veiligheidsfunctie is een sensor, logica en een actuator die samen iets gevaarlijks stoppen. Je vond alle drie op de motorstarter en maakte kennis met het venster Veiligheidsfuncties."
 track = "machines"
+paths = [{ id = "safety-fundamentals", order = 10 }]
 order = 5
 level = "beginner"
 minutes = 9

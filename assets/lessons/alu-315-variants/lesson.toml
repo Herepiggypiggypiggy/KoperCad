@@ -7,6 +7,7 @@ title_nl = "Geef de keuzes een naam: varianten en de pdf van één machine"
 summary = "Tie the cooling fan feeder to an option by selecting its devices, save Without fan and With fan as variants, switch between them and export the PDF of one variant."
 summary_nl = "Koppel de koelventilatorgroep aan een optie door zijn apparaten te selecteren, bewaar Without fan en With fan als varianten, schakel tussen beide en exporteer de pdf van één variant."
 track = "data"
+paths = [{ id = "alu-315", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 15

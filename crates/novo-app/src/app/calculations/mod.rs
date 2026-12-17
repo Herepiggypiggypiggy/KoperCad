@@ -25,6 +25,7 @@ use super::{Level, NovoApp};
 
 pub(in crate::app) mod assembly_heat;
 pub(in crate::app) mod busbar;
+pub(in crate::app) mod energy;
 pub(in crate::app) mod mechanical;
 
 #[cfg(test)]
@@ -46,6 +47,7 @@ pub(super) struct CalcWindow {
     busbar: busbar::BusbarForm,
     busbar_cache: Option<(busbar::BusbarForm, busbar::BusbarReport)>,
     assembly: assembly_heat::AssemblyForm,
+    energy: energy::EnergyForm,
     /// The licensed cable tables loaded into this window (none: built-in
     /// planning values), and why the last file was refused.
     tables: Option<TableSet>,
@@ -84,7 +86,7 @@ impl CalcWindow {
     }
 }
 
-const TABS: [&str; 7] = [
+const TABS: [&str; 8] = [
     "Circuits",
     "Motor starters",
     "Panel SCCR",
@@ -92,6 +94,7 @@ const TABS: [&str; 7] = [
     "Mechanical",
     "Busbar heat",
     "Assembly heat",
+    "Energy",
 ];
 
 /// The warning every calculation view carries.
@@ -300,6 +303,7 @@ impl NovoApp {
         let mut simulate: Option<novo_core::DeviceId> = None;
         let mut tables_action = TablesAction::None;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
+        let mut energy_edits: Vec<energy::Edit> = Vec::new();
         let tab_before = win.tab;
         if let Some((_, _, sheet)) = win.cache.clone() {
             super::panel::dialog(ctx, "Calculations", [760.0, 620.0])
@@ -326,6 +330,10 @@ impl NovoApp {
                             &mut copy,
                         ),
                         6 => assembly_heat::tab(ui, project, &mut win.assembly, &mut copy),
+                        7 => {
+                            energy_edits =
+                                energy::tab(ui, project, &mut win.energy, &mut copy);
+                        }
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,
@@ -345,6 +353,7 @@ impl NovoApp {
                 ("calc.tab.mechanical", "Mechanical tab"),
                 ("calc.tab.busbar_heat", "Busbar heat tab"),
                 ("calc.tab.assembly_heat", "Assembly heat tab"),
+                ("calc.tab.energy", "Energy tab"),
             ])
             .enumerate()
         {
@@ -372,6 +381,11 @@ impl NovoApp {
                     }
                 }
             }
+        }
+        for (key, value) in energy_edits {
+            self.edit_project("Set energy figure", |tx| {
+                novo_checks::standards::set_info_property(tx, key, value)
+            });
         }
         if let Some(text) = copy {
             ctx.copy_text(text);

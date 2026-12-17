@@ -16,6 +16,7 @@ summary = "The coil drops out but the motor keeps running. A power contact has w
 summary_nl = "De spoel valt af maar de motor blijft draaien. Een vermogenscontact is vastgelast. Zoek het, benoem het en herstel het."
 
 track = "fault-finding"
+paths = [{ id = "fault-finding", order = 40 }]
 order = 40
 level = "intermediate"
 minutes = 9

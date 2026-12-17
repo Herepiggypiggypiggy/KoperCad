@@ -11,6 +11,7 @@ title_nl = "Exact, schatting of model?"
 summary = "Sort the numbers in a project into exact ones, estimates and models, and read the program's own list of which number carries which label."
 summary_nl = "Sorteer de getallen in een project in exacte getallen, schattingen en modellen en lees de eigen lijst van het programma met welk getal welk label draagt."
 track = "koper"
+paths = [{ id = "kop-406", order = 10 }]
 order = 60
 level = "advanced"
 minutes = 12

@@ -5,6 +5,7 @@ status = "early"
 title = "Let Autopilot complete the wires"
 summary = "Review the sizes, colours and numbers the program proposes for every wire, with the reason for each, accept them in one undoable step, and know which ones are only planning values."
 track = "terminals"
+paths = [{ id = "draftsperson", order = 80 }]
 order = 55
 level = "intermediate"
 minutes = 7

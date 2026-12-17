@@ -5,6 +5,7 @@ status = "early"
 title = "Three settings that save time every day"
 summary = "Set the auto connections, give a key your own command and pick the drawing standard."
 track = "start"
+paths = [{ id = "first-hour", order = 110 }]
 order = 40
 level = "beginner"
 minutes = 7

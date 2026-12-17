@@ -17,6 +17,7 @@ title_nl = "Redundante 24 V en de UPS"
 summary = "Turn one 24 V supply into a redundant one with a decoupling module, size N+1 from the load, and see a UPS as a load upstream and a source downstream."
 summary_nl = "Maak van één 24 V-voeding een redundante met een ontkoppelmodule, bepaal N+1 uit de belasting, en zie een UPS als belasting stroomopwaarts en bron stroomafwaarts."
 track = "machines"
+paths = [{ id = "power-quality", order = 50 }]
 order = 440
 level = "advanced"
 minutes = 25

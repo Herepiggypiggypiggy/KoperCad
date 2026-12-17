@@ -11,6 +11,7 @@ title_nl = "Lees de fabriek en zijn grenzen"
 summary = "Read a whole site's supply, space and standards off the project before drawing anything, and decide what the supply figure means."
 summary_nl = "Lees de voeding, de ruimte en de normen van een hele fabriek af van het project voordat je iets tekent, en bepaal wat het voedingsgetal betekent."
 track = "koper"
+paths = [{ id = "kop-404", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 10

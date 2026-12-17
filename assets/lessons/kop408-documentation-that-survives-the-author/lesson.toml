@@ -9,6 +9,7 @@ title_nl = "Documentatie die zijn maker overleeft"
 summary = "Test a project the way a stranger meets it: the device list, a note that explains a choice, a revision that says what changed and a handover package that tells the truth."
 summary_nl = "Test een project zoals een vreemde het tegenkomt: de apparatenlijst, een notitie die een keuze uitlegt, een revisie die zegt wat er veranderde en een overdrachtspakket dat de waarheid vertelt."
 track = "koper"
+paths = [{ id = "kop-408", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 22

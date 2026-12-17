@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/transformer_1ph_coil"
 name = "Single-phase transformer"
-description = "Single-phase transformer drawn as two coil windings, the usual control transformer. Rename the pins to the terminal marks of the part (L1 L2, 230Vac 0V230)."
+description = "Single-phase transformer drawn as two coil windings, the usual control transformer. Rename the pins to the terminal marks of the part (L1 L2, 230Vac 0V230). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph"

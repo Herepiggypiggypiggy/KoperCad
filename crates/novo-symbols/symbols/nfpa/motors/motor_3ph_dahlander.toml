@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/motors/motor_3ph_dahlander"
 name = "Three-phase motor, two speeds (Dahlander)"
-description = "Pole-changing Dahlander motor: 1U 1V 1W for low speed, 2U 2V 2W for high speed."
+description = "Pole-changing Dahlander motor: 1U 1V 1W for low speed, 2U 2V 2W for high speed. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "motors"
 function = "motor.ac3"

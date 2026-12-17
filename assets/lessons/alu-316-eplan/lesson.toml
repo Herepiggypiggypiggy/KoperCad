@@ -7,6 +7,7 @@ title_nl = "EPLAN erin en eruit: bekijk voordat je importeert"
 summary = "Export the project as an EPLAN PXF file, preview importing it back to see what is carried and what is not, cancel, and find the helper script that exports from your own EPLAN."
 summary_nl = "Exporteer het project als EPLAN PXF-bestand, bekijk het terugimporteren om te zien wat meekomt en wat niet, annuleer en vind het hulpscript dat uit je eigen EPLAN exporteert."
 track = "data"
+paths = [{ id = "alu-316", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 14

@@ -7,6 +7,7 @@ title_nl = "Potentialen en voedingen"
 summary = "Give a motor feeder its supply with a row of feeds and an earth."
 summary_nl = "Geef een motorgroep zijn voeding met een rij voedingen en een aarde."
 track = "start"
+paths = [{ id = "first-hour", order = 30 }]
 order = 30
 level = "beginner"
 minutes = 6

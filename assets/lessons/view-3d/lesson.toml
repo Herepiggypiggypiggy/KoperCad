@@ -16,6 +16,7 @@ title_nl = "De kast in 3D"
 summary = "Open the cabinet in 3D, orbit, zoom and pan it, use the view cube and see how deep each device stands."
 summary_nl = "Open de kast in 3D, draai, zoom en verschuif hem, gebruik de kijkkubus en zie hoe diep elk component staat."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 150 }]
 order = 90
 level = "beginner"
 minutes = 5

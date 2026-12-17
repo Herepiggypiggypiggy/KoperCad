@@ -10,6 +10,7 @@ title_nl = "Storing op de plaat: aarding en schermeinden"
 summary = "See the EMC picture over the mounting plate, switch on the bonding of each drive to the plate and the way each cable shield ends, and read what each mark means."
 summary_nl = "Zie het EMC-beeld over de montageplaat, zet de aarding van elke aandrijving naar de plaat aan en hoe elk kabelscherm eindigt, en lees wat elk teken betekent."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 240 }]
 order = 94
 level = "intermediate"
 minutes = 7

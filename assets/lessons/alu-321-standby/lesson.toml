@@ -8,6 +8,7 @@ title_nl = "Vermogen terwijl er niets draait"
 summary = "Find where a machine at rest still turns power into heat, add up a year of it, and see where the Heat panel lists it per device."
 summary_nl = "Zoek waar een machine in rust toch vermogen in warmte omzet, tel er een jaar van op en zie waar het Heat-paneel het per apparaat toont."
 track = "outputs"
+paths = [{ id = "alu-321", order = 50 }]
 order = 3214
 level = "advanced"
 minutes = 7
