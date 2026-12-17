@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "mcc-lineup"
+name = "MCC lineup configurator"
+description = "Enter your feeder list; the motor control centre is drawn with protection, contactors, drives, cables and control pages, and its cabinet is sized (estimate)."
+wizard = "configure-mcc-lineup"
+keywords = ["mcc", "motor control centre", "lineup", "feeders", "switchgear", "configurator"]

@@ -17,6 +17,7 @@ title_nl = "De montageplaat indelen"
 summary = "Drag devices onto the plate, turn one, read a too-close warning, undo it and let Place all fill the plate by the rules."
 summary_nl = "Sleep componenten op de plaat, draai er een, lees een waarschuwing te dicht bij elkaar, maak die ongedaan en laat Place all de plaat volgens de regels vullen."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 10 }, { id = "tin-202", order = 10 }]
 order = 10
 level = "beginner"
 minutes = 8

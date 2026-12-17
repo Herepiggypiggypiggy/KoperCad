@@ -7,6 +7,7 @@ pub mod blocks;
 pub mod conveyor;
 pub mod door;
 pub mod emc_demo;
+pub mod estop_machine;
 pub mod filling;
 pub mod hall;
 pub mod hoist_basic;

@@ -12,6 +12,7 @@ title_nl = "Verpak je cog als add-on"
 summary = "Write a manifest for your slow-pickup cog, pack it with kopercad-cli, install it from the file, understand the trust tick and pull the cog out of the add-on."
 summary_nl = "Schrijf een manifest voor je cog slow-pickup, pak hem in met kopercad-cli, installeer hem uit het bestand, begrijp het vertrouwensvinkje en haal de cog uit de add-on."
 track = "koper"
+paths = [{ id = "kop-409", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 25

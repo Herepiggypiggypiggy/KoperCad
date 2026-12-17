@@ -11,6 +11,7 @@ title_nl = "Maak van een schakeling een macro die anderen kunnen plaatsen"
 summary = "Mark one text in a feeder as a parameter, save the feeder as a macro, give it a parameter with a default, place it with another value and hand it on as a pack file."
 summary_nl = "Markeer één tekst in een afgang als parameter, bewaar de afgang als macro, geef hem een parameter met een standaardwaarde, plaats hem met een andere waarde en geef hem door als packbestand."
 track = "koper"
+paths = [{ id = "kop-409", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 20

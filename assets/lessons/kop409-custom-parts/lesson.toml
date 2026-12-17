@@ -11,6 +11,7 @@ title_nl = "Maak een apparaat dat de bibliotheek mist"
 summary = "Describe a dosing pump in the custom device window, place it with its figures, and see what an empty figure means and where the device is saved."
 summary_nl = "Beschrijf een doseerpomp in het venster Custom device, plaats hem met zijn gegevens en zie wat een leeg gegeven betekent en waar het apparaat wordt bewaard."
 track = "koper"
+paths = [{ id = "kop-409", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 15

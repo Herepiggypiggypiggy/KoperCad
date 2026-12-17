@@ -5,6 +5,7 @@ status = "early"
 title = "Hand the project over to the customer"
 summary = "Preview what will print, save plot sets, and write one folder with drawings, lists, revisions, commissioning and safety, after the program has told you what is still open."
 track = "outputs"
+paths = [{ id = "project-lead", order = 110 }]
 order = 70
 level = "intermediate"
 minutes = 8

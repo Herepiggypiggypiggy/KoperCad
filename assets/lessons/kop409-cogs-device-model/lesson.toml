@@ -12,6 +12,7 @@ title_nl = "Geef een apparaat zijn eigen gedrag met een cog"
 summary = "Add the example cogs, read what a cog senses and does, change a copy of the on-delay cog to fit a relay of the conveyor line, assign it and run it live."
 summary_nl = "Voeg de voorbeeldcogs toe, lees wat een cog meet en doet, pas een kopie van de aanvertragings-cog aan op een relais van de transportband, wijs hem toe en laat hem live draaien."
 track = "koper"
+paths = [{ id = "kop-409", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 25

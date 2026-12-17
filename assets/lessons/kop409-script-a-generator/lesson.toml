@@ -12,6 +12,7 @@ title_nl = "Genereer een tekening uit gegevens en poort hem"
 summary = "Write a four-file spec for a one-lamp feeder, build it with kopercad-cli, gate it with the check command and see the gate fail when a wire is missing."
 summary_nl = "Schrijf een spec van vier bestanden voor een afgang met één lamp, bouw hem met kopercad-cli, poort hem met het commando check en zie de poort falen als een draad mist."
 track = "koper"
+paths = [{ id = "kop-409", order = 50 }]
 order = 50
 level = "advanced"
 minutes = 30

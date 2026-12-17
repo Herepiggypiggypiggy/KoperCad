@@ -11,6 +11,7 @@ summary_nl = "Review het pompstation nog eens zonder aanwijzingen per stap: vind
 explain = "The pump station hid six defects: a supply cable too thin for its main switch, a pump with no protective earth, a drive not bonded to the plate, a lamp tagged with a relay letter, a relay with no place on the plate and a motor with no description. Each has a different tool that shows it, which is why the review has a fixed order."
 explain_nl = "Het pompstation verborg zes fouten: een voedingskabel die te dun is voor zijn hoofdschakelaar, een pomp zonder beschermingsaarde, een regelaar die niet op de plaat is geaard, een lamp met de letter van een relais, een relais zonder plek op de plaat en een motor zonder omschrijving. Elk heeft een ander gereedschap dat het laat zien, daarom heeft de review een vaste volgorde."
 track = "koper"
+paths = [{ id = "kop-401", order = 50 }]
 order = 50
 level = "advanced"
 minutes = 25

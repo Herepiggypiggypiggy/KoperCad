@@ -5,6 +5,7 @@ status = "early"
 title = "Build the cabinet one step at a time"
 summary = "Walk the plate in the order the workshop works, tick each step with one big button, raise a problem to the punch list and carry the ticks between a tablet and the desk."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 120 }]
 order = 95
 level = "intermediate"
 minutes = 7
