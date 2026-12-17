@@ -62,7 +62,7 @@ wait 12
 shot 04-rename-after
 check_layout
 note step 5 order
-expect "Put the page in reading order"
+expect "Move the page up and read the order"
 shot 05-order-card
 key ctrl+k
 wait 4
@@ -73,9 +73,21 @@ wait 6
 wait 12
 shot 05-order-after
 check_layout
-note step 6 contents
+note step 6 order-back
+expect "Put it back at the end"
+shot 06-order-back-card
+key ctrl+k
+wait 4
+text "Move page down"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-order-back-after
+check_layout
+note step 7 contents
 expect "Let the contents page follow"
-shot 06-contents-card
+shot 07-contents-card
 key ctrl+k
 wait 4
 text "Table of contents"
@@ -83,13 +95,25 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 06-contents-after
+shot 07-contents-after
 check_layout
-note step 7 done
-expect "A set that reads like a book"
-shot 07-done-card
+note step 8 remove-practice
+expect "Remove the practice page"
+shot 08-remove-practice-card
+key ctrl+k
+wait 4
+text "Delete page"
+wait 6
+key Enter
+wait 6
 wait 12
-shot 07-done-after
+shot 08-remove-practice-after
+check_layout
+note step 9 done
+expect "A set that reads like a book"
+shot 09-done-card
+wait 12
+shot 09-done-after
 check_layout
 try click_text "Next"
 wait 12
