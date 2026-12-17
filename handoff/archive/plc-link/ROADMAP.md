@@ -7,7 +7,7 @@ Scope: brief 9 lane A (docs/AMBITION-REVIEW.md, PR #504): tag-file export and im
 - App: File > Export PLC (5 formats), File > Import PLC tags with preview; commands in Ctrl+K; `kopercad-cli export plc`.
 
 ## Next
-1. First real import into CODESYS, TIA Portal and Studio 5000 (needs Tadjiro's machine or a free tool); fix any layout differences.
+1. First real import into CODESYS, TIA Portal and Studio 5000 (needs the owner's machine or a free tool); fix any layout differences.
 2. Hardware config: GSD/EDS device description import, fieldbus topology and diagnostic addresses.
 3. Symbol tables for ladder tools beyond I/O (memory bits) if wanted.
 

@@ -72,3 +72,14 @@
 ## K15b (second crane lesson)
 - crane-safety-set-coverage: starts from the monorail example, opens Check > Safety functions, reads the rating and uses Set coverage as the to-do list (Dutch twins, needs crane-drive-hoist-tour). Scenario 27881/b, test the_crane_safety_lesson_starts_from_the_monorail_example.
 - Still to write: sizing with the configurator, duty class and motor check, jib and gantry reading lessons.
+
+## D1 (2026-12-16): the drive hoist example runs its drive
+- Finding: the live loop already has a drive model for hoists (Drive hoist: `dh_*` properties on the motor, `novo_machine::drive_hoist_loop`, Simulate > Drive run); the kit example crane-cabinet-vfd-hoist never set it up, so the earlier notes ("no drive model") were about the example, not the program.
+- Example changes: `-M11` carries `dh_mass_kg` 2000 and the device tags (`dh_in_up` K11, `dh_in_down` K12, `dh_in_step2` K14, `dh_mains` K15, `dh_brake_relay` -U11, `dh_brake_feed` K16); the brake contactor K16 coil is fed by a contact of -U11 (drive brake relay output, pins 13/14) instead of K11/K12 contacts (K11/K12 contacts on page 6 renumbered 33/34); the radio controller profile of crane-simulation is embedded. Walkthrough closes the drive relay contact by hand (operate -U11:13); scenario 27960/b checks the real run (10.0 Hz, 1.9 m/min, brake closes again).
+- Lesson crane-drive-hoist-tour: brake and commands steps rewritten (English and Dutch).
+- Not yet: drive models for the travel drives of the kit examples (the travel loop exists in novo-machine, `travel_*` properties), drive trips and STO in the examples, a drive-model check in the walkthrough format.
+
+## D2 (2026-12-16, local until 2933 merges): gantry example runs its travel drives
+- gantry-crane: travel properties copied from crane-simulation on -M21 (leg A), -M22 (trolley), -M23 (leg B, same inputs as leg A, mains K29), radio profile embedded (bindings =GNT+CAB-A1..A3), golden summary refreshed, scenario 27970/b (50.0 Hz long travel at both sizes).
+- two-crane-runway DONE (D3): same properties plus one radio per crane. The earlier 0.0 Hz was not a model bug: (1) with two controllers the Live card is only two rows tall and the reset button -S1 was out of reach (main contactor never pulled in; scenario collapses the Controller card first), (2) Bridge Forward of crane 1 is stopped by design, the anti-collision unit outputs start open = zone 2. Backward slow runs at 10.0 Hz, fast is cut by the runway end limit (-2 m) after ~2 m (crane stands near that end). Scenario 27971/b. Golden (wires.csv, summary.txt) refreshed.
+- Still open: drive trips, STO and a drive check step in the walkthrough format.

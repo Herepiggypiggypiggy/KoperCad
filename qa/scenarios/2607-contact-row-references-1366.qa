@@ -1,7 +1,7 @@
 @title Three contacts of -K1 in a row: one tag, the coil location at one place by each
 @area Schematic
 @sizes 1366x768
-# Tadjiro: placed side by side, the tags and the 1.5 references of three contacts were
+# The owner: placed side by side, the tags and the 1.5 references of three contacts were
 # scattered. The row shows -K1 once on the leftmost; each shows the coil's place the same way.
 open qa/fixtures/contact-row-xref.kopercad
 wait 30

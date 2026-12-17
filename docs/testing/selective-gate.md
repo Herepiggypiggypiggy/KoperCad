@@ -112,3 +112,7 @@ one (tests and docs only) selected nothing, one fell back to the full list (45 m
 window framework (`frame.rs`, `panel.rs`, `panel_dock.rs`) or the bottom tool bar still selects about 40 scenarios,
 because every workspace shows them. The estimate prints with `--explain`. The head and main sides can run at the
 same time on two checkouts, which halves the wall time again.
+
+## Check the evidence folder before review
+
+Run `scripts/qa-evidence-check.sh /mnt/project-files/qa/pr<N>-<sha8>` (add `--fix` to delete app.log, other logs and results.json). It checks full shas in HEAD.txt and MAIN.txt, that compare.txt is real qa-compare output ending in RESULT: PASS, that golden.txt says all outputs match, that both window sizes are present, and that no banned files are left. These were the usual reasons for NOT READY.

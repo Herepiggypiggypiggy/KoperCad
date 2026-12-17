@@ -1,0 +1,20 @@
+@title Save as macro with a lesson card open: the Save button is in view
+@sizes 1366x768 1920x1080
+@area Learn
+# Heard from the Tin lessons: at 1366 Save sat below the fold. Where: select a circuit, Ctrl+K, Save as macro, with a lesson open.
+key ctrl+k
+wait 4
+text start does nothing
+wait 6
+click_text "Fault: start does nothing"
+wait 40
+key ctrl+a
+wait 5
+key ctrl+k
+wait 4
+text save as macro
+wait 6
+key Return
+wait 15
+shot macro-dialog
+check_layout

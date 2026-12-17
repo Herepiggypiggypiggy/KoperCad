@@ -304,7 +304,13 @@ fn base_project(
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
         ProjectRef::Gallery(id) => from_spec(id),
-        ProjectRef::Blank => Ok(Project::new("")),
+        // The app opens a blank lesson on one empty page named "1".
+        ProjectRef::Blank => {
+            let mut doc = Document::new(Project::new(""));
+            doc.transact("blank page", |tx| tx.add_page("1"))
+                .map_err(|e| format!("{e:?}"))?;
+            Ok(doc.project().clone())
+        }
         ProjectRef::File(path) => {
             let text = files
                 .get(path)
@@ -380,7 +386,23 @@ fn quality(
     out: &mut dyn Write,
 ) -> Result<i32, Failure> {
     let cat = load(dir)?;
-    let mut found = novo_learn::quality::quality(&cat);
+    let (mut files, _) = catalog::read_dir(dir).map_err(|e| {
+        Failure::new(
+            exit::USAGE,
+            format!("cannot read lessons in {}: {e}", dir.display()),
+        )
+    })?;
+    // The shipped examples lessons start from, built from their specs, so the checks read what is
+    // drawn (a push button holds, an emergency stop is clicked).
+    for entry in &cat.entries {
+        if let Some(ProjectRef::Gallery(id)) = &entry.project
+            && let Ok(project) = base_project(&ProjectRef::Gallery(id.clone()), &files)
+        {
+            files.insert(format!("@example:{id}"), project.to_json());
+        }
+    }
+    let example = example_project();
+    let mut found = novo_learn::quality::quality(&cat, &files, example.as_ref());
     if let Some(id) = only {
         found.retain(|f| f.lesson == id);
     }

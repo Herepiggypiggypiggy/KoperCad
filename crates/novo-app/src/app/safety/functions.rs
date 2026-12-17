@@ -319,6 +319,56 @@ pub(in crate::app) fn section(
             remove = true;
         }
     });
+    // The result sits under the name: at 1366 it was below the fold of the window.
+    let warn = crate::theme::ui_palette().warning;
+    let (required, rated) = if rating.sil_route {
+        (
+            if rating.required_sil == novo_safety::Sil::None {
+                "none".to_owned()
+            } else {
+                rating.required_sil.to_string()
+            },
+            rating.sil_total.as_ref().map(|t| {
+                let level = if t.sil == novo_safety::Sil::None {
+                    "no SIL claimed".to_owned()
+                } else {
+                    t.sil.to_string()
+                };
+                format!("{level} (PFH {:.2e} /h)", t.pfh)
+            }),
+        )
+    } else {
+        (
+            rating.required.to_string(),
+            rating
+                .total
+                .as_ref()
+                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
+        )
+    };
+    match rated {
+        Some(text) => {
+            let ok = rating.met() == Some(true);
+            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+            ui.colored_label(
+                if ok {
+                    crate::theme::ui_palette().success
+                } else {
+                    crate::theme::ui_palette().error
+                },
+                format!(
+                    "Achieved {text} against required {required}: {}",
+                    if ok { "met" } else { "NOT met" }
+                ),
+            );
+        }
+        None => {
+            ui.colored_label(
+                warn,
+                format!("Required {required}. Not rated until every part has a device and data."),
+            );
+        }
+    }
     ui.horizontal(|ui| {
         changed |= choice_anchored(
             ui,
@@ -488,7 +538,6 @@ pub(in crate::app) fn section(
         });
     }
     // What the stop side says is wrong sits under the stop controls it is about.
-    let warn = crate::theme::ui_palette().warning;
     for why in &rating.stop {
         ui.colored_label(warn, why);
     }
@@ -594,6 +643,7 @@ pub(in crate::app) fn section(
             });
         changed = true;
     }
+    let mut remove_block = None;
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -617,6 +667,11 @@ pub(in crate::app) fn section(
             .default_open(true)
             .show(ui, |ui| {
                 changed |= block_ui(ui, i, block, &devices, &mut state.anchors);
+                // A circuit without a logic unit (a stop that breaks the contactors directly)
+                // has no logic block to rate, so a block can be taken away again.
+                if ui.button("Remove block").clicked() {
+                    remove_block = Some(i);
+                }
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
@@ -635,6 +690,10 @@ pub(in crate::app) fn section(
                 }
             });
     }
+    if let Some(i) = remove_block {
+        f.blocks.remove(i);
+        changed = true;
+    }
     ui.horizontal(|ui| {
         for role in [Role::Sensor, Role::Logic, Role::Actuator] {
             if ui
@@ -646,56 +705,8 @@ pub(in crate::app) fn section(
             }
         }
     });
-    let (required, rated) = if rating.sil_route {
-        (
-            if rating.required_sil == novo_safety::Sil::None {
-                "none".to_owned()
-            } else {
-                rating.required_sil.to_string()
-            },
-            rating.sil_total.as_ref().map(|t| {
-                let level = if t.sil == novo_safety::Sil::None {
-                    "no SIL claimed".to_owned()
-                } else {
-                    t.sil.to_string()
-                };
-                format!("{level} (PFH {:.2e} /h)", t.pfh)
-            }),
-        )
-    } else {
-        (
-            rating.required.to_string(),
-            rating
-                .total
-                .as_ref()
-                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
-        )
-    };
-    match rated {
-        Some(text) => {
-            let ok = rating.met() == Some(true);
-            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            let line = ui.colored_label(
-                if ok {
-                    crate::theme::ui_palette().success
-                } else {
-                    crate::theme::ui_palette().error
-                },
-                format!(
-                    "Achieved {text} against required {required}: {}",
-                    if ok { "met" } else { "NOT met" }
-                ),
-            );
-            state
-                .anchors
-                .push(("safety.result", line.rect, "Achieved against required"));
-        }
-        None => {
-            ui.colored_label(
-                warn,
-                format!("Required {required}. Not rated until every part has a device and data."),
-            );
-        }
+    for why in &rating.stop {
+        ui.colored_label(warn, why);
     }
     for (n, why) in rating.limited_by.iter().enumerate() {
         let line = ui.colored_label(warn, format!("Limited by: {why}"));

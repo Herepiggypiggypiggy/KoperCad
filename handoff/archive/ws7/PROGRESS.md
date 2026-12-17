@@ -4,7 +4,7 @@
 2026-10-14 16:26 UTC Asked workflow thread for change requests
 2026-10-14 16:40 UTC Pushed b7d1353: novo-parts crate (catalog, assignment, property sheet, bulk edit, CSV)
 2026-10-14 16:43 UTC Pushed 350de50: egui panel + bulk editor; opened PR #36
-2026-10-14 16:46 UTC Decision: removed the egui panel per Tadjiro's "own program" direction (relayed by integration lead)
+2026-10-14 16:46 UTC Decision: removed the egui panel per the owner's "own program" direction (relayed by integration lead)
 2026-10-14 16:46 UTC Pushed baabb8e: part overrides + reset_to_part, fill(), Catalog::preview_merge
 2026-10-14 16:50 UTC WS-02 added Terminal.part in #35; to adopt after it merges
 2026-10-14 16:58 UTC Sent head baabb8e to main reviewer; CI queued

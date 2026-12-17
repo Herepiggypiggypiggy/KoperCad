@@ -11,6 +11,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `dock.select`: {ui:dock.select} shows **Select**
@@ -47,6 +48,40 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
+- `cable.list`: {ui:cable.list} shows **Cable list**
+- `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
+- `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
+- `cable.shields`: {ui:cable.shields} shows **Shield list**
+- `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
+- `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
+- `issues.waive_date`: {ui:issues.waive_date} shows **Waiver date**
+- `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure**
+- `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
+- `cabinet.plate_height`: {ui:cabinet.plate_height} shows **Plate height**
+- `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
+- `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**
+- `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
+- `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**
+- `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
+- `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
+- `sizing.enclosures`: {ui:sizing.enclosures} shows **Enclosures button**
+- `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
+- `parts.tab_quality`: {ui:parts.tab_quality} shows **Quality tab**
+- `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
+- `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
+- `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
+- `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
+- `safety.result`: {ui:safety.result} shows **Result on the machine**
+- `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
+- `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
+- `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
+- `numbering.apply`: {ui:numbering.apply} shows **Number button**
+- `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
+- `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
+- `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
+- `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
+- `macro.place_button`: {ui:macro.place_button} shows **Place button**
 - `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
 - `cabinet.emc`: {ui:cabinet.emc} shows **EMC**
 - `build_order.previous`: {ui:build_order.previous} shows **Previous**
@@ -60,6 +95,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `wire_it.next_open`: {ui:wire_it.next_open} shows **Next not run**
 - `wire_it.print`: {ui:wire_it.print} shows **Print list (PDF)**
 - `wire_it.show_all`: {ui:wire_it.show_all} shows **Show all**
+- `emc.plate.classes`: {ui:emc.plate.classes} shows **Classes**
+- `emc.plate.keepclear`: {ui:emc.plate.keepclear} shows **Keep-clear**
+- `emc.plate.hotspots`: {ui:emc.plate.hotspots} shows **Hot spots chip**
+- `emc.plate.exposure`: {ui:emc.plate.exposure} shows **Exposure map**
+- `emc.hotspot.worst`: {ui:emc.hotspot.worst} shows **Worst hot spot**
+- `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
+- `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `emc.plate.bonding`: {ui:emc.plate.bonding} shows **Bonding**
 - `emc.plate.shields`: {ui:emc.plate.shields} shows **Shields**
 - `emc.nets.motor`: {ui:emc.nets.motor} shows **Motor and drive output**
@@ -99,6 +141,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `outline.toggle`: {ui:outline.toggle} shows **Pages button**
 - `page.switcher`: {ui:page.switcher} shows **Page switcher**
 - `commissioning.who`: {ui:commissioning.who} shows **By menu**
+- `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
 - `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
 - `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
 - `commissioning.punch`: {ui:commissioning.punch} shows **Punch tab**
@@ -120,6 +163,12 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.pass`: {ui:commissioning.pass} shows **Pass button**
 - `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
 - `commissioning.resolve`: {ui:commissioning.resolve} shows **Resolve button**
+- `commissioning.punch_title`: {ui:commissioning.punch_title} shows **New punch item box**
+- `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add punch item button**
+- `commissioning.sign_name`: {ui:commissioning.sign_name} shows **Name of the person verifying**
+- `commissioning.redline_change`: {ui:commissioning.redline_change} shows **New value chip**
+- `commissioning.redline_text`: {ui:commissioning.redline_text} shows **Redline box**
+- `commissioning.redline_add`: {ui:commissioning.redline_add} shows **Add redline button**
 - `cabinet.unplaced`: {ui:cabinet.unplaced} shows **Unplaced list**
 - `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
 - `cabinet.inspector`: {ui:cabinet.inspector} shows **Cabinet inspector**
@@ -189,6 +238,12 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.copy`: {ui:safety.copy} shows **Copy function as text**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
+- `review.open`: {ui:review.open} shows **Open flawed project**
+- `review.subject`: {ui:review.subject} shows **Device or cable field**
+- `review.use_selection`: {ui:review.use_selection} shows **Use selection**
+- `review.add`: {ui:review.add} shows **Add finding**
+- `review.grade`: {ui:review.grade} shows **Grade**
+- `review.copy`: {ui:review.copy} shows **Copy findings**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
@@ -207,6 +262,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `build.screen`: {ui:build.screen} shows **Build mode**
 - `build.done`: {ui:build.done} shows **Done button**
 - `build.problem`: {ui:build.problem} shows **Problem button**
+- `build.raise`: {ui:build.raise} shows **Raise problem button**
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
@@ -255,6 +311,10 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `bench_labels`
 - `bench_kitting`
 - `build_step_done`
+- `build_problem_raised`
+- `commissioning_failed`
 - `supply_current_set`
 - `autopilot_applied`
 - `terminals_bridged`
+- `outline_rename_started`
+- `outline_renamed`

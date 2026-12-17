@@ -4,7 +4,7 @@ Status: design (draft). Owner: PLC-kit thread. Related: [addons.md](addons.md), 
 
 ## Decision
 
-Tadjiro (2026-12-10): PLC and controllers become an optional **kit** add-on, grown from the existing `controllers` add-on. Add-ons are never bundled; they install on demand from the catalogue. Engines, checks and standards stay in core.
+The owner (2026-12-10): PLC and controllers become an optional **kit** add-on, grown from the existing `controllers` add-on. Add-ons are never bundled; they install on demand from the catalogue. Engines, checks and standards stay in core.
 
 ## Where things are today
 
@@ -52,7 +52,7 @@ The existing `controllers-addon` CI job pattern builds, tests and keeps the pack
 - Every module row carries `source` (datasheet title, edition, page), `confidence` (`datasheet`, `catalogue`, `estimate`) and a date. A row without a source is refused by the data test.
 - Numbers that are estimates (heat loss, inrush) are tagged and shown as estimates in the UI.
 - Only public datasheet facts. No vendor CAD files, logos or EPLAN part data (private). Never contact vendors.
-- First families, chosen for public documentation: Siemens S7-1200/1500 + ET 200SP, Beckhoff EL/EK terminals, WAGO 750, Phoenix Contact AXC/Axioline, Rockwell Micro800 and CompactLogix, Mitsubishi iQ-F, Omron NX. Order is a decision for Tadjiro; the default order is as listed.
+- First families, chosen for public documentation: Siemens S7-1200/1500 + ET 200SP, Beckhoff EL/EK terminals, WAGO 750, Phoenix Contact AXC/Axioline, Rockwell Micro800 and CompactLogix, Mitsubishi iQ-F, Omron NX. Order is a decision for the owner; the default order is as listed.
 
 ## What the user sees
 
@@ -80,10 +80,10 @@ Host dependency added: a `simulation` contribution kind (engine wasm, plant mode
 
 ## Work split (threads)
 
-Full list with order and dependencies: project mount `handoff/kits/plc-kit-plan.md` (27 threads, T1 to T27). Summary of order: T1 module-row schema and data test, T2 family profiles; T3 package and CI; T4 one thread per vendor family; T5 I/O wizard; T6 power budget; T17 runtime, T18 interpreters, T19 scan/force panels, T20 plant engine, T21 product flow, T22 3D scenes, T23 test bench; T7 bus topology, T8 analog, T9 cabinet data, T10 Cogs, T11 examples, T12 templates, T13 lessons (three threads), T14 export helpers, T15 safety PLC, T16 QA, T24 to T27 bus timing, HMI and alarms, GRAFCET, PLCopen. Nothing starts before Tadjiro answers the open questions.
+Full list with order and dependencies: project mount `handoff/kits/plc-kit-plan.md` (27 threads, T1 to T27). Summary of order: T1 module-row schema and data test, T2 family profiles; T3 package and CI; T4 one thread per vendor family; T5 I/O wizard; T6 power budget; T17 runtime, T18 interpreters, T19 scan/force panels, T20 plant engine, T21 product flow, T22 3D scenes, T23 test bench; T7 bus topology, T8 analog, T9 cabinet data, T10 Cogs, T11 examples, T12 templates, T13 lessons (three threads), T14 export helpers, T15 safety PLC, T16 QA, T24 to T27 bus timing, HMI and alarms, GRAFCET, PLCopen. Nothing starts before the owner answers the open questions.
 
 ## Open questions
 
-- Family order and licensed datasheet access: needs Tadjiro (public datasheets only until then).
+- Family order and licensed datasheet access: needs the owner (public datasheets only until then).
 - Language priority for the runtime (default Structured Text first) and whether PLCopen XML is enough or a vendor project import is needed (needs sample files).
 - Whether a family sits in its own package once the kit passes a size limit (decide at first measurement).

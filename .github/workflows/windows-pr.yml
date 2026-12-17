@@ -27,6 +27,8 @@ on:
       - ".cargo/**"
       - ".gitattributes"
       - "crates/**"
+      # Lesson claim tests are plain Rust test files that Linux CI already runs; they cannot fail only on Windows.
+      - "!crates/novo-app/src/app/lesson/claims_*"
 
 concurrency:
   group: windows-pr-${{ github.event.pull_request.number }}

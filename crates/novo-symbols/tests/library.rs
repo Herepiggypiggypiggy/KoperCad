@@ -772,3 +772,25 @@ fn terminal_block_presets_match_the_generator() {
         );
     }
 }
+
+#[test]
+fn the_three_phase_motor_has_no_slanted_leads() {
+    // The leads of the motor shown in every motor starter run straight into the circle. Slanted
+    // legs read as crooked wires in the lessons' first drawing.
+    use novo_symbols::Graphic;
+    let lib = builtin();
+    let motor = lib.get("iec/motors/motor_3ph").unwrap();
+    let straight =
+        |a: &[f64; 2], b: &[f64; 2]| (a[0] - b[0]).abs() < 1e-9 || (a[1] - b[1]).abs() < 1e-9;
+    for g in &motor.graphics {
+        match g {
+            Graphic::Line { from, to, .. } => assert!(straight(from, to), "{from:?} to {to:?}"),
+            Graphic::Polyline { points, .. } => {
+                for w in points.windows(2) {
+                    assert!(straight(&w[0], &w[1]), "{:?} to {:?}", w[0], w[1]);
+                }
+            }
+            _ => {}
+        }
+    }
+}

@@ -62,9 +62,26 @@ impl NovoApp {
         })
     }
 
+    /// Learn space: whether the page body is centred in its area (2 % of the width of slack),
+    /// so a QA scenario can tell a page that hugs the left edge from a centred one.
+    fn learn_space_json(&self) -> Option<Value> {
+        let [l, r, al, ar] = self.learn.space_block?;
+        let centred = ((l - al) - (ar - r)).abs() <= 0.02 * (ar - al);
+        Some(json!({
+            "block": [l, r],
+            "area": [al, ar],
+            "centred": centred,
+            "summary": if centred { "learn page is centred" } else { "learn page is off centre" },
+        }))
+    }
+
     pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
-            return json!({"project": null, "workspace": format!("{:?}", self.workspace)});
+            let mut d = json!({"project": null, "workspace": format!("{:?}", self.workspace)});
+            if let Some(v) = self.learn_space_json() {
+                d["learn_space"] = v;
+            }
+            return d;
         };
         let p = doc.project();
         let page = self.current_page();
@@ -93,6 +110,13 @@ impl NovoApp {
                     "rotation": format!("{:?}", s.placement.rotation),
                     "mirrored": s.placement.mirrored,
                     "pins": s.pins.len(),
+                    // The middle of the left edge of the symbol's box (its biggest rectangle) on the
+                    // sheet, when it has one: a block is picked on its ink or its label, not in the
+                    // empty middle, so this is where a person clicks a PLC card (`click_device`).
+                    "body_mm": body_centre(self, &s.symbol.0).map(|c| {
+                        let at = s.placement.apply(novo_core::Point::new(c[0], c[1]));
+                        [at.x, at.y]
+                    }),
                     // Where each pin is on the sheet, for `click_sheet` and `drag_sheet`.
                     "pins_mm": (0..s.pins.len())
                         .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
@@ -463,6 +487,13 @@ impl NovoApp {
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),
             "text_audit": text_audit,
+            // Where each coil's contact table sits against its device, as tokens for `expect_scene`.
+            "contact_tables": self
+                .canvas
+                .schematic_ref()
+                .and_then(|v| v.scene())
+                .map(|s| contact_tables(p, s))
+                .unwrap_or_default(),
             "selected_ids": selected,
             "devices": novo_py::devices_json(p),
             "wires": novo_py::wires_json(p),
@@ -505,6 +536,13 @@ impl NovoApp {
                 anchors.insert(id, json!([c.x, c.y]));
             }
         }
+        let rows = self.learn_rows_json();
+        if !rows.is_empty() {
+            dump["learn_rows"] = serde_json::Value::Array(rows);
+        }
+        if let Some(v) = self.learn_space_json() {
+            dump["learn_space"] = v;
+        }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
         }
@@ -525,4 +563,95 @@ fn short_texts_drawn(scene: &novo_canvas::Scene) -> Vec<String> {
         .into_iter()
         .map(|(t, n)| format!("text {t} x{n}"))
         .collect()
+}
+
+/// How far each contact table (a coil's or an overload relay's contact image) sits from its
+/// device, as tokens for `expect_scene`: `contacttable:-F2:gap00` (millimetres, two digits), and
+/// `contacttablesfar:0` counting the tables more than 12 mm off their device. A table that
+/// wandered to a far side of the symbol reads as belonging to another contact.
+fn contact_tables(
+    p: &novo_core::Project,
+    page_scene: &novo_canvas::model::PageScene,
+) -> Vec<String> {
+    let scene = page_scene.scene();
+    let mut out = Vec::new();
+    let mut far = 0;
+    for note in page_scene.notes().filter(|n| !n.rows.is_empty()) {
+        let Some(sym) = p.symbol(note.symbol) else {
+            continue;
+        };
+        let Some(item) = scene.get(novo_canvas::model::item_id(note.symbol)) else {
+            continue;
+        };
+        // The table's text starts at the first row's pin name.
+        let first = note.rows[0].pins.split('-').next().unwrap_or_default();
+        let Some(from) = item.labels.iter().position(|l| l.text == first) else {
+            continue;
+        };
+        let table = item.labels[from..]
+            .iter()
+            .map(|l| l.bounds())
+            .fold(novo_canvas::Aabb::EMPTY, |b, l| b.union(&l));
+        // The device: the box of its pins.
+        let pins: Vec<_> = (0..sym.pins.len())
+            .filter_map(|i| sym.pin_position(i as u16))
+            .collect();
+        if pins.is_empty() {
+            continue;
+        }
+        let (x0, x1) = pins.iter().fold((f32::MAX, f32::MIN), |(a, b), q| {
+            (a.min(q.x as f32), b.max(q.x as f32))
+        });
+        let (y0, y1) = pins.iter().fold((f32::MAX, f32::MIN), |(a, b), q| {
+            (a.min(q.y as f32), b.max(q.y as f32))
+        });
+        let dx = (x0 - table.max.x).max(table.min.x - x1).max(0.0);
+        let dy = (y0 - table.max.y).max(table.min.y - y1).max(0.0);
+        let gap = dx.hypot(dy);
+        if gap > 12.0 {
+            far += 1;
+        }
+        let tag = match &sym.role {
+            novo_core::SymbolRole::Device { device, .. } => {
+                p.device(*device).map(|d| d.tag.to_string())
+            }
+            _ => None,
+        };
+        out.push(format!("contactgap:{:02}", (gap.round() as i64).min(99)));
+        let side = if table.max.x <= x0 + 0.5 {
+            "left"
+        } else if table.min.x >= x1 - 0.5 {
+            "right"
+        } else if table.min.y >= y1 - 0.5 {
+            "below"
+        } else {
+            "above"
+        };
+        out.push(format!("contactside:{side}"));
+        out.push(format!(
+            "contacttable:{}:gap{:02}",
+            tag.unwrap_or_else(|| "?".into()),
+            (gap.round() as i64).min(99)
+        ));
+    }
+    out.push(format!("contacttablesfar:{far}"));
+    out
+}
+
+/// The middle of the left edge, in the symbol's own coordinates, of the biggest rectangle of its artwork.
+fn body_centre(app: &NovoApp, key: &str) -> Option<[f64; 2]> {
+    let library = app.canvas.schematic_ref()?.editor.catalog.library();
+    let symbol = library.get(key)?;
+    symbol
+        .graphics
+        .iter()
+        .filter_map(|g| match g {
+            novo_symbols::Graphic::Rect { at, size, .. } => Some((
+                size[0].abs() * size[1].abs(),
+                [at[0], at[1] + size[1] / 2.0],
+            )),
+            _ => None,
+        })
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, c)| c)
 }

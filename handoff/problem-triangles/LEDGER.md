@@ -4,7 +4,7 @@ Thread: "Redesign problems as warning triangles". Source state: main `4ac0057` (
 
 ## 0. What this is and how it was made
 
-Goal from Tadjiro: every problem or result that pops up becomes a yellow or red triangle at the place that causes it (door, heat, routing, wiring, schematic, everything), instead of text menus and messages all over the program.
+Goal from the owner: every problem or result that pops up becomes a yellow or red triangle at the place that causes it (door, heat, routing, wiring, schematic, everything), instead of text menus and messages all over the program.
 
 This ledger lists **every place in the code that tells the person something is wrong, doubtful or failed**, where it is shown today, a severity proposal and the object it belongs to. It was made by scanning the whole workspace (687 000 lines, 40 crates), not by sampling, with these scans:
 

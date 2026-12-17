@@ -1,0 +1,148 @@
+# ALU-311 EMC deep dive, lesson 4: a fix-it run on the first-draft EMC example. Each repair ticks on the
+# state of the findings (`emc` check), not on a click, so it survives undo. The counts the text quotes
+# (63 at the start, 61 left) are read back in claims_alu_tests.rs.
+format = 1
+id = "alu-311-fix-it"
+version = 1
+status = "ready"
+title = "Fix it: clear the shield findings of a first draft"
+title_nl = "Los het op: de schermbevindingen van een eerste opzet"
+summary = "Clear both motor cable shield findings and the one analog cable the program can repair, read what each repair brings, and know which findings are left for decisions of your own."
+summary_nl = "Los beide schermbevindingen van de motorkabels en de ene analoge kabel op die het programma kan repareren, lees wat elke reparatie erbij brengt en weet welke bevindingen voor eigen beslissingen overblijven."
+track = "cabinet"
+order = 3113
+level = "advanced"
+minutes = 10
+topics = ["emc", "fix", "shield", "preview", "record", "aluminium"]
+needs = ["alu-311-motor-cable"]
+project = "@example:emc"
+
+[[step]]
+id = "goal"
+title = "The goal"
+title_nl = "Het doel"
+text = """
+The first draft has 63 findings. You will clear the three the program can repair by itself, the shield on the two motor cables and on one analog cable, and check after each that the repair did not bring more than it cleared.
+"""
+text_nl = """
+De eerste opzet heeft 63 bevindingen. Je lost de drie op die het programma zelf kan repareren, het scherm op de twee motorkabels en op één analoge kabel, en controleert na elke reparatie dat ze niet meer toevoegde dan ze oploste.
+"""
+
+[[step]]
+id = "open-check"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = """
+The repairs are in the EMC check window, under the findings they belong to.
+"""
+text_nl = """
+De reparaties staan in het EMC-controlevenster, onder de bevindingen waar ze bij horen.
+"""
+how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}."]
+how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}."]
+point = { ui = "cmd.check.emc" }
+expect = { command = "check.emc" }
+solve = [ { command = "check.emc" } ]
+
+[[step]]
+id = "shield-one"
+title = "Shield the first motor cable"
+title_nl = "Scherm de eerste motorkabel af"
+text = """
+Preview the shield repair of the first finding of rule EMC-04, read its card, and apply it. The step is done when one EMC-04 finding is left.
+"""
+text_nl = """
+Bekijk de schermreparatie van de eerste bevinding van regel EMC-04 vooraf, lees de kaart en pas hem toe. De stap is klaar als er één EMC-04-bevinding over is.
+"""
+how = [
+  "Click {ui:emc.check.preview} to see what the repair clears.",
+  "Click {ui:emc.check.apply} on the card.",
+]
+how_nl = [
+  "Klik op {ui:emc.check.preview} om te zien wat de reparatie oplost.",
+  "Klik op {ui:emc.check.apply} op de kaart.",
+]
+hints = [
+  "The Preview button is under a finding that says the motor cable has no shield.",
+  "Apply is the button at the top of the card that opens under the finding.",
+]
+hints_nl = [
+  "De knop Preview staat onder een bevinding die zegt dat de motorkabel geen scherm heeft.",
+  "Toepassen is de knop bovenaan de kaart die onder de bevinding opent.",
+]
+point = { ui = "emc.check.preview" }
+expect = { emc = { rule = "EMC-04", at_most = 1 } }
+solve = [ { ui_click = "emc.check.preview" }, { ui_click = "emc.check.apply" } ]
+
+[[step]]
+id = "shield-two"
+title = "Shield the second motor cable"
+title_nl = "Scherm de tweede motorkabel af"
+text = """
+The same repair for the other motor cable. The step is done when no EMC-04 finding is left.
+"""
+text_nl = """
+Dezelfde reparatie voor de andere motorkabel. De stap is klaar als er geen EMC-04-bevinding meer is.
+"""
+how = [
+  "Click {ui:emc.check.preview}, then {ui:emc.check.apply} on its card.",
+]
+how_nl = [
+  "Klik op {ui:emc.check.preview} en dan op {ui:emc.check.apply} op de kaart.",
+]
+hints = ["Scroll the findings to the remaining EMC-04 and use its Preview."]
+hints_nl = ["Scroll door de bevindingen naar de overgebleven EMC-04 en gebruik zijn Preview."]
+point = { ui = "emc.check.preview" }
+expect = { emc = { rule = "EMC-04", at_most = 0 } }
+solve = [ { ui_click = "emc.check.preview" }, { ui_click = "emc.check.apply" } ]
+
+[[step]]
+id = "what-it-brought"
+title = "What the shields brought"
+title_nl = "Wat de schermen erbij brachten"
+text = """
+Look at the list: one new finding, EMC-21. A shielded cable has capacity to earth, so a drive that charges it at every edge leaks current. EMC-21 is an estimate of that charging current. A repair that clears one finding and brings another is a trade, so read the amber lines of every preview.
+"""
+text_nl = """
+Kijk naar de lijst: één nieuwe bevinding, EMC-21. Een afgeschermde kabel heeft capaciteit naar aarde, dus een aandrijving die hem bij elke flank oplaadt lekt stroom. EMC-21 is een schatting van die laadstroom. Een reparatie die één bevinding oplost en een andere toevoegt is een ruil, dus lees de oranje regels van elke preview.
+"""
+
+[[step]]
+id = "analog-cable"
+title = "Shield the analog cable that leaves the cabinet"
+title_nl = "Scherm de analoge kabel af die de kast verlaat"
+text = """
+EMC-14 says a cable carrying analog or fieldbus signals leaves the cabinet without a shield. For the analog one the program can add the shield; for the fieldbus cables it cannot. The step is done when three EMC-14 findings are left.
+"""
+text_nl = """
+EMC-14 zegt dat een kabel met analoge of veldbussignalen de kast zonder scherm verlaat. Voor de analoge kan het programma het scherm toevoegen; voor de veldbuskabels niet. De stap is klaar als er drie EMC-14-bevindingen over zijn.
+"""
+how = ["Click {ui:emc.check.preview}, then {ui:emc.check.apply} on its card."]
+how_nl = ["Klik op {ui:emc.check.preview} en dan op {ui:emc.check.apply} op de kaart."]
+hints = ["The analog cable is the one with a Preview under its EMC-14 finding; the fieldbus ones say By hand."]
+hints_nl = ["De analoge kabel is die met een Preview onder zijn EMC-14-bevinding; bij de veldbuskabels staat By hand."]
+point = { ui = "emc.check.preview" }
+expect = { emc = { rule = "EMC-14", at_most = 3 } }
+solve = [ { ui_click = "emc.check.preview" }, { ui_click = "emc.check.apply" } ]
+
+[[step]]
+id = "left-for-you"
+title = "What is left for you"
+title_nl = "Wat voor jou overblijft"
+text = """
+61 findings remain. Most are EMC-01, wires of different classes in one duct: the fixes are a different duct or a clearance, and a preview often shows that moving one wire brings new findings elsewhere. The filter, the loop and the field findings need a decision of yours.
+"""
+text_nl = """
+Er blijven 61 bevindingen over. De meeste zijn EMC-01, draden van verschillende klassen in één kanaal: de oplossingen zijn een ander kanaal of een vrije afstand, en een preview laat vaak zien dat het verleggen van één draad elders nieuwe bevindingen brengt. Het filter, de lus en de veldbevindingen vragen een beslissing van jou.
+"""
+
+[[step]]
+id = "record"
+title = "Keep the findings as a record"
+title_nl = "Bewaar de bevindingen als dossier"
+text = """
+The window can save the findings as an EMC record, a PDF or an Excel file next to the project, with what to do at the bench for each finding, the rules that ran and what is not checked. It is a design aid and never a compliance statement.
+"""
+text_nl = """
+Het venster kan de bevindingen bewaren als EMC-dossier, een PDF of Excel-bestand naast het project, met per bevinding wat er op de bank moet gebeuren, de regels die liepen en wat niet is gecontroleerd. Het is een ontwerphulp en nooit een conformiteitsverklaring.
+"""

@@ -1,0 +1,58 @@
+@title KOP-407 waive by real clicks: right-click a colour finding, type the reason, press Waive; the finding leaves the list and the report keeps the reason (1366x768)
+@area Learn
+@sizes 1366x768
+# The generated lesson walks (4470-4473) press "Do it for me" on the waive step because the walk generator cannot right-click a list row.
+# This walk does that step by real input: the same clicks the lessons ask for in kop407-justified-deviation, -compensating-measures and -record-the-rationale.
+# The row is at fixed window points in the Navigator (it keeps its width at both sizes); 137 409 is the centre of the first colour finding.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+key ctrl+k
+wait 4
+text Problems
+wait 6
+key Enter
+wait 12
+shot 01-issues-with-the-colour-findings
+check_layout
+expect "power net L1 is brown"
+click 137 409 right
+wait 8
+shot 02-row-menu
+expect "Waive with a reason"
+click_text "Waive with a reason…"
+wait 8
+shot 03-reason-form
+expect "Waive: 1 wire on power net L1 is brown"
+click_anchor issues.waive_reason
+wait 4
+text Core of a cable, colour set by the maker
+wait 6
+click_anchor issues.waive_author
+wait 4
+text AB
+wait 4
+click_anchor issues.waive_measure
+wait 4
+text Every wire carries its wire number
+wait 6
+shot 04-reason-typed
+click_text "Waive" Button
+wait 12
+shot 05-waived
+check_layout
+expect "Waived (1)"
+click_text "Waived (1)"
+wait 8
+shot 06-waived-list-with-the-reason
+check_layout
+expect "Core of a cable, colour set by the maker"
+expect "By AB"
+expect "Measure: Every wire carries its wire number"
