@@ -40,7 +40,7 @@ param = "feeders"
 min_rows = 1
 max_rows = 40
 section = "Feeders"
-help = "One row per feeder or group. Paste from a spreadsheet: name, count, kW, starter, control, cable m, heater, spare, section. A Section name gives that group its own enclosure (8 feeders at most); empty means one enclosure. Sizes: 2.2 and 4 kW direct-on-line; 2.2 and 7.5 kW drive."
+help = "One row per feeder or group. Paste from a spreadsheet: name, count, kW, starter, control, cable m, heater, spare, section. A Section name gives that group its own enclosure (8 feeders at most, a planning limit); empty means one enclosure. Sizes: 2.2 and 4 kW direct-on-line; 2.2 and 7.5 kW drive."
 columns = [
   { id = "name", label = "Name", kind = "text" },
   { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 20, default = 1 },

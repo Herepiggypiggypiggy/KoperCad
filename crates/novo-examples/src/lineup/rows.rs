@@ -193,7 +193,7 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
             let feeders: usize = mine.iter().map(|g| g.count).sum();
             if feeders > SECTION_MAX_FEEDERS {
                 return Err(LineupError(format!(
-                    "section {title} has {feeders} feeders; one enclosure takes at most {SECTION_MAX_FEEDERS}: \
+                    "section {title} has {feeders} feeders; the planning model fits at most {SECTION_MAX_FEEDERS} in one enclosure (a design limit of these lineups, not a standard value): \
 give some of its rows another section"
                 )));
             }
@@ -209,7 +209,7 @@ give some of its rows another section"
             )));
         }
         notes.push(format!(
-            "{} sections: the incoming switch is the 400 A planning size (the only one for a lineup with sections)",
+            "{} sections: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
             sections.len()
         ));
         return Ok(FromRows {

@@ -227,7 +227,11 @@ fn rows_with_section_names_make_one_enclosure_each() {
     assert_eq!(got.lineup.sections.len(), 2);
     assert_eq!(got.lineup.sections[1].location, "+CAB3");
     assert_eq!(got.lineup.incomer.rated_a, 400);
-    assert!(got.notes.iter().any(|n| n.contains("2 sections")));
+    assert!(
+        got.notes
+            .iter()
+            .any(|n| n.contains("2 sections") && n.contains("design choice"))
+    );
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
     assert_eq!(spec.cabinet.sections.len(), 2);
@@ -240,7 +244,10 @@ fn a_section_over_eight_feeders_and_star_delta_without_sections_are_refused() {
     let mut a = row("Pump", 9, 2.2, "drive");
     a.section = "Pumps".into();
     let e = lineup::lineup_from_rows(&[a], &supply()).unwrap_err().0;
-    assert!(e.contains("at most 8"), "{e}");
+    assert!(
+        e.contains("at most 8") && e.contains("not a standard value"),
+        "{e}"
+    );
     let e = lineup::lineup_from_rows(&[row("Comp", 2, 11.0, "star-delta")], &supply())
         .unwrap_err()
         .0;
