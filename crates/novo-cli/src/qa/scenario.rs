@@ -200,6 +200,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "install_addon",
     "expect",
     "expect_not",
+    "wait_text",
     "expect_one",
     "where",
     "click_pin",
