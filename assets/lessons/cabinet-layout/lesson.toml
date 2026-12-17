@@ -199,6 +199,20 @@ expect = { clicked = "cabinet.place_all" }
 solve = [ { cabinet = "place_all" } ]
 
 [[step]]
+id = "read-preview"
+title = "Read the preview"
+title_nl = "Lees het voorbeeld"
+text = """
+Look over the preview before you keep it. The transformer **T1** may land far to the right: the heat-aware rule keeps a heat source away from the devices that dislike warmth.
+If the preview is cut off at the bottom, zoom out with the mouse wheel to see the last row.
+"""
+text_nl = """
+Bekijk het voorbeeld voordat je het bewaart. De transformator **T1** kan ver rechts terechtkomen: de warmteregel houdt een warmtebron weg van componenten die tegen warmte kunnen.
+Is het voorbeeld onderaan afgesneden, zoom dan uit met het muiswiel om de laatste rij te zien.
+"""
+point = { ui = "cabinet.canvas" }
+
+[[step]]
 id = "accept"
 how = ["Press Enter, or click Accept.", "The bar shows 8 placed."]
 how_nl = ["Druk op Enter of klik op Accept.", "De balk toont 8 placed."]
@@ -217,6 +231,20 @@ Het hele plan is één stap om ongedaan te maken.
 point = { ui = "cabinet.accept" }
 expect = { signal = "cabinet_plan_accepted" }
 solve = [ { cabinet = "accept" } ]
+
+[[step]]
+id = "read-rule"
+title = "Read the rule line"
+title_nl = "Lees de regelregel"
+text = """
+Click one device and look in the inspector under **Placement** (unfold it if it is closed). The rule is written as a short code-like line, such as "K zone=middle rail=own class=signal".
+Read it as: a K device goes in the middle zone, on a rail of its own, and counts as a signal device.
+"""
+text_nl = """
+Klik één component aan en kijk in de inspector onder **Placement** (klap het open als het dicht is). De regel staat als korte codeachtige regel, zoals "K zone=middle rail=own class=signal".
+Lees het zo: een K-component komt in de middelste zone, op een eigen rail, en telt als signaalcomponent.
+"""
+point = { ui = "cabinet.canvas" }
 
 [[step]]
 id = "table"
