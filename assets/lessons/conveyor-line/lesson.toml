@@ -164,10 +164,10 @@ id = "mixer-start"
 title = "Start the mixer in star"
 title_nl = "Start de mixer in ster"
 text = """
-**Goal:** press start (**-S5**). The line contactor **-K3** and the star contactor **-K5** pull in, the delta contactor **-K4** stays out until the timer has counted.
+**Goal:** press and hold start (**-S5**). The line contactor **-K3** and the star contactor **-K5** pull in, the delta contactor **-K4** stays out until the timer has counted.
 """
 text_nl = """
-**Doel:** druk op start (**-S5**). De lijncontactor **-K3** en de stercontactor **-K5** trekken aan, de driehoekcontactor **-K4** blijft uit tot de timer geteld heeft.
+**Doel:** houd start (**-S5**) ingedrukt. De lijncontactor **-K3** en de stercontactor **-K5** trekken aan, de driehoekcontactor **-K4** blijft uit tot de timer geteld heeft.
 """
 point = { at = { device = "-S5" } }
 expect = { all = [ { coil_on = "-K3" }, { coil_on = "-K5" }, { not = { coil_on = "-K4" } } ] }
@@ -212,8 +212,8 @@ solve = [ { page = "PLC inputs" } ]
 
 [[step]]
 id = "standards"
-title = "Check the whole project"
-title_nl = "Controleer het hele project"
+title = "Run the standards check on the whole project"
+title_nl = "Draai de normencheck voor het hele project"
 text = """
 Run the standards check. It reads the whole machine, not one page. Some findings will remain (the safety relay's spare outputs, parts not chosen yet): the list tells you what to do with each, and it is a check against the rules built into the program, not a certification.
 """
@@ -247,3 +247,16 @@ how_nl = [
 ]
 expect = { command = "export.handover" }
 solve = [ { command = "export.handover" } ]
+
+[[step]]
+id = "handover-reading"
+title = "Handover done"
+title_nl = "Overdracht klaar"
+text = """
+You have started the line, read its standards and exported the handover. You can now take any line project, check its start order and hand it on with its documents.
+"""
+text_nl = """
+Je hebt de band gestart, de normen gelezen en de overdracht geëxporteerd. Je kunt nu elk bandproject nemen, de startvolgorde controleren en het met zijn documenten doorgeven.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

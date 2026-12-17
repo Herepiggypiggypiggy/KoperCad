@@ -61,10 +61,10 @@ id = "stop"
 title = "Goal: stop must stop"
 title_nl = "Doel: stop moet stoppen"
 text = """
-**Goal:** press stop (**-S1**) and the contactor **-K1** drops out and stays out. Right now the pump keeps running. Find out why and repair the drawing, then press stop.
+**Goal:** press and hold stop (**-S1**) and the contactor **-K1** drops out and stays out. Right now the pump keeps running. Find out why and repair the drawing, then press and hold stop.
 """
 text_nl = """
-**Doel:** druk op stop (**-S1**) en de contactor **-K1** valt af en blijft af. Nu blijft de pomp draaien. Zoek uit waarom, herstel de tekening en druk dan op stop.
+**Doel:** houd stop (**-S1**) ingedrukt en de contactor **-K1** valt af en blijft af. Nu blijft de pomp draaien. Zoek uit waarom, herstel de tekening en houd dan stop ingedrukt.
 """
 hints = [
   "Press stop and watch the coil -K1. If nothing changes, current must reach the coil another way. Look at the stop button and what is drawn around it.",
@@ -83,3 +83,16 @@ solve = [
   { command = "edit.delete" },
   { live_pole = { device = "-S1" } },
 ]
+
+[[step]]
+id = "fixed-reading"
+title = "Stop works"
+title_nl = "Stop werkt"
+text = """
+Stop now drops the contactor out and it stays out. You can now find a stop that does nothing by checking that its contact really breaks the coil circuit.
+"""
+text_nl = """
+Stop laat de contactor nu afvallen en hij blijft af. Je kunt nu een stop die niets doet vinden door te controleren of zijn contact het spoelcircuit echt verbreekt.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

@@ -104,11 +104,11 @@ Kruisverwijzingen, lijsten en labels volgen omdat ze naar het apparaat verwijzen
 """
 how = [
   "Open {ui:menu.Edit}, then Renumber, and choose {ui:cmd.edit.renumber}.",
-  "Read the preview, then close the window without applying it.",
+  "Close the window without applying it once you have read the preview.",
 ]
 how_nl = [
   "Open {ui:menu.Edit}, dan Renumber, en kies {ui:cmd.edit.renumber}.",
-  "Lees het voorbeeld en sluit het venster zonder het toe te passen.",
+  "Sluit het venster zonder het toe te passen zodra je het voorbeeld gelezen hebt.",
 ]
 point = { ui = "cmd.edit.renumber" }
 expect = { command = "edit.renumber" }

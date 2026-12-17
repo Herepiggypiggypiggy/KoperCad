@@ -165,10 +165,10 @@ id = "verify"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-**Goal:** start the pump once more. The contactor **-K1** must pull in.
+**Goal:** press and hold start for the pump once more. The contactor **-K1** must pull in.
 """
 text_nl = """
-**Doel:** start de pomp nog eens. De contactor **-K1** moet aantrekken.
+**Doel:** houd start voor de pomp nog eens ingedrukt. De contactor **-K1** moet aantrekken.
 """
 how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
 how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
@@ -182,10 +182,10 @@ id = "verify-stop"
 title = "Prove it stops"
 title_nl = "Bewijs dat hij stopt"
 text = """
-**Goal:** now stop the pump. The coil drops out, and this time the motor **-M1** must have no voltage on **U1**.
+**Goal:** now press and hold stop on the pump. The coil drops out, and this time the motor **-M1** must have no voltage on **U1**.
 """
 text_nl = """
-**Doel:** stop nu de pomp. De spoel valt af en nu moet de motor **-M1** geen spanning op **U1** hebben.
+**Doel:** houd nu stop van de pomp ingedrukt. De spoel valt af en nu moet de motor **-M1** geen spanning op **U1** hebben.
 """
 how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
 how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]

@@ -164,10 +164,10 @@ id = "verify"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-**Goal:** press start once more. With the phase back, all three motor terminals **U1**, **V1** and **W1** carry voltage.
+**Goal:** press and hold start once more. With the phase back, all three motor terminals **U1**, **V1** and **W1** carry voltage.
 """
 text_nl = """
-**Doel:** druk nog eens op start. Met de fase terug voeren alle drie motorklemmen **U1**, **V1** en **W1** spanning.
+**Doel:** houd start nog eens ingedrukt. Met de fase terug voeren alle drie motorklemmen **U1**, **V1** en **W1** spanning.
 """
 how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
 how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]

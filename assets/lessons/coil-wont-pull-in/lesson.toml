@@ -46,10 +46,10 @@ id = "pull-in"
 title = "Goal: start pulls the contactor in"
 title_nl = "Doel: start trekt de contactor aan"
 text = """
-**Goal:** press start (**-S2**) and the coil of **-K1** pulls in. Right now nothing happens. Find the break and repair the drawing.
+**Goal:** press and hold start (**-S2**) and the coil of **-K1** pulls in. Right now nothing happens. Find the break and repair the drawing.
 """
 text_nl = """
-**Doel:** druk op start (**-S2**) en de spoel van **-K1** trekt aan. Nu gebeurt er niets. Zoek de onderbreking en herstel de tekening.
+**Doel:** houd start (**-S2**) ingedrukt en de spoel van **-K1** trekt aan. Nu gebeurt er niets. Zoek de onderbreking en herstel de tekening.
 """
 hints = [
   "Press start and look at the wires lit by the live view. The power should flow from the control breaker, through stop and start, to the coil. Where does the lit part end?",
@@ -85,3 +85,16 @@ hints_nl = [
   "Laat start los en kijk naar de spoel. Hij blijft aan dankzij het houdcontact van -K1 (13-14), dat de spoel parallel aan start voedt.",
 ]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
+
+[[step]]
+id = "fixed-reading"
+title = "Start works"
+title_nl = "Start werkt"
+text = """
+The start button now pulls the contactor in and it stays in. You can now trace a dead start by following the lit wires to where they stop.
+"""
+text_nl = """
+De startknop trekt de contactor nu aan en hij blijft aan. Je kunt nu een dode start opsporen door de verlichte draden te volgen tot waar ze stoppen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

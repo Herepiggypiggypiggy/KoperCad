@@ -374,3 +374,16 @@ demo = [
 ]
 expect = { command = "sim.live" }
 solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "done-reading"
+title = "The starter works"
+title_nl = "De starter werkt"
+text = """
+You drew a starter, switched it on in the live view and ran it. You can now draw a start and stop circuit for a motor and test it yourself.
+"""
+text_nl = """
+Je hebt een starter getekend, aangezet in de live-weergave en laten draaien. Je kunt nu zelf een start-stopcircuit voor een motor tekenen en testen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."
