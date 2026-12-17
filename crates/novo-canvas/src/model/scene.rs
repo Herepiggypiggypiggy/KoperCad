@@ -25,6 +25,9 @@ pub struct PageScene {
     pub(super) note_slots: HashMap<SymbolId, NoteSlot>,
     /// Device tags that may move off their library place.
     pub(super) tag_slots: HashMap<SymbolId, TagSlot>,
+    /// The pin names of each symbol, in the scene's coordinates: not in the item until
+    /// [`Self::place_pin_names`] has found each a place where it touches nothing.
+    pub(super) pin_labels: HashMap<SymbolId, Vec<Label>>,
     /// What a generated page shows; see [`Self::set_sheet`].
     pub(super) sheet: Option<SheetContent>,
     /// The revision fields of the title block; see [`Self::set_revisions`].
@@ -81,6 +84,7 @@ impl PageScene {
             notes: HashMap::new(),
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
+            pin_labels: HashMap::new(),
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
@@ -136,6 +140,7 @@ impl PageScene {
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
+        self.pin_labels.clear();
         self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
@@ -158,6 +163,7 @@ impl PageScene {
         }
         self.place_tags(None);
         self.refresh_notes(None);
+        self.place_pin_names(None);
     }
 
     /// Updates the scene after an edit. Returns whether anything changed.
@@ -367,6 +373,7 @@ impl PageScene {
         let moved = self.place_tags(Some(&touched));
         touched.extend(moved);
         self.refresh_notes(Some(&touched));
+        self.place_pin_names(Some(&touched));
         self.scene.revision() != rev
     }
 
@@ -388,6 +395,7 @@ impl PageScene {
             self.remove(id.into());
             self.note_slots.remove(&id);
             self.tag_slots.remove(&id);
+            self.pin_labels.remove(&id);
             return;
         };
         let place = placement(&sym.placement);
@@ -409,11 +417,17 @@ impl PageScene {
             .iter()
             .map(|p| p.transformed(&place))
             .collect();
-        item.labels = local
+        let (pins, plain): (Vec<Label>, Vec<Label>) = local
             .labels
             .iter()
             .map(|l| l.transformed(&place).colored(style.color).inside())
-            .collect();
+            .partition(|l| l.alt.is_some());
+        item.labels = plain;
+        if pins.is_empty() {
+            self.pin_labels.remove(&id);
+        } else {
+            self.pin_labels.insert(id, pins);
+        }
         item.snap_points = (0..sym.pins.len() as u16)
             .filter_map(|i| sym.pin_position(i))
             .map(|p| SnapPoint::connection(vec(p)))

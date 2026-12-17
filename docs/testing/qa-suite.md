@@ -188,8 +188,9 @@ the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` wo
 
 ## Where evidence lives
 
-Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Run with
-`--out /mnt/project-files/qa/pr<N>-<sha8>/` and name that folder in the PR. `qa/` holds only
+Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Build the folder with
+`scripts/qa-evidence-build.sh <PR>` (the pull request's own scenarios at both sizes; no clean-main run, see
+`docs/testing/selective-gate.md`) and name that folder in the PR. `qa/` holds only
 `scenarios/`, `fixtures/`, `replay/`, `gates/` and `README.md` (`qa/.gitignore` enforces it, and the
 `QA evidence guard` workflow fails a PR created on or after 2026-12-03 that adds anything else;
 older PRs only get a warning). The 232 evidence folders that used to be committed were copied
@@ -198,8 +199,8 @@ git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or no
 
 ## The restructure QA gate (lane 7)
 
-Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head, next to
-a run on clean main (name its sha). Evidence goes to the project mount, never into `qa/`.
+Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head (label
+`restructure-gate`; the gate also runs every night on main). Evidence goes to the project mount, never into `qa/`.
 
 | Gate | Command | What it proves |
 | --- | --- | --- |

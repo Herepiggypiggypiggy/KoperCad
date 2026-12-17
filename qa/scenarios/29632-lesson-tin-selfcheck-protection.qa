@@ -1,0 +1,201 @@
+@title Lesson walk by real input: Tin self-check, protection of a motor control centre (tin-selfcheck-protection), 1366x768
+@area Learn
+@sizes 1366x768
+# Hand-written (Walk written from the generated one): the calculations gate is measured on the learner's own project, Skip never meets it.
+# The walk types the rated current of the three motor protectors, the breaking capacity and curve of the two others, and a length on the wires.
+key ctrl+k
+wait 4
+text "Tin self-check: protection of a motor control centre"
+wait 6
+key Enter
+wait_s 40
+note step 1 open the calculations
+expect "Open the calculations"
+shot 01-open-card
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+note step 2 every circuit gets its inputs
+expect "Every circuit gets its inputs"
+expect "5 need inputs"
+shot 02-calcs-window
+check_layout
+click_text "=MCC+CAB-Q1 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q1-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q1-entered
+check_layout
+click_text "=MCC+CAB-Q1 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q1-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q1-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=MCC+CAB-Q2 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q2-inspector
+click_text "" TextInput #1
+text 6
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q2-entered
+check_layout
+click_text "=MCC+CAB-Q2 ·" Button
+wait 4
+click_text "=MCC+CAB-Q3 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q3-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q3-entered
+check_layout
+click_text "=MCC+CAB-Q3 ·" Button
+wait 4
+click_text "=MCC+CAB-Q4 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q4-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q4-entered
+check_layout
+click_text "=MCC+CAB-Q4 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q4-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q4-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=MCC+CAB-Q10 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q10-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q10-entered
+check_layout
+click_text "=MCC+CAB-Q10 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q10-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q10-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+shot 21-calcs-after
+check_layout
+expect "5 circuits, 0 failing"
+note step 3 the checks gate, held with a pause
+expect "Design checks clean"
+shot 22-checks-card
+key Escape
+wait 4
+click_text "Next"
+wait 20
+note the self-check completes
+expect "Done"
+shot 23-complete
+check_layout

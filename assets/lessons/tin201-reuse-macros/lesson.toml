@@ -53,11 +53,11 @@ title_nl = "Bewaar ze als macro"
 text = "The macro keeps the symbols, the wires between them and their parts. Give it a name that says the job, such as dol-main, so you find it again."
 text_nl = "De macro bewaart de symbolen, de draden ertussen en hun onderdelen. Geef hem een naam die de taak zegt, zoals dol-main, zodat je hem terugvindt."
 how = [
-  "Open {ui:menu.Draw}, then Macros, then Save selection as macro.",
+  "Open the command field, type **macro** and pick the entry that saves the selection as a macro. Right-clicking a selected symbol offers the same.",
   "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the {ui:macro.save_confirm} button).",
 ]
 how_nl = [
-  "Open {ui:menu.Draw}, dan Macros, dan Save selection as macro.",
+  "Open het opdrachtveld, typ **macro** en kies het onderdeel dat de selectie als macro opslaat. Rechtsklikken op een geselecteerd symbool biedt hetzelfde.",
   "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
 ]
 manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"
@@ -85,14 +85,14 @@ title_nl = "Plaats de macro"
 text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy lands on the new page, and one undo step takes it all back."
 text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie komt op de nieuwe pagina en één undo-stap haalt alles terug."
 how = [
-  "Open {ui:menu.Draw}, then Macros, then Place macro.",
+  "Open the command field, type **macro** and choose {ui:cmd.macro.place}, or press the Place tool on the schematic rail.",
   "Click **dol-main** in the list and press the Place button.",
 ]
 how_nl = [
-  "Open {ui:menu.Draw}, dan Macros, dan Place macro.",
+  "Open het opdrachtveld, typ **macro** en kies {ui:cmd.macro.place}, of druk op het Place-gereedschap in de schemarail.",
   "Klik op **dol-main** in de lijst en druk op de knop Place.",
 ]
-point = { ui = "macro.place" }
+point = { ui = "cmd.macro.place" }
 manual = "the Place button of the window has no anchor a script can click, so the step cannot tick on it; the claims test places the macro by the same call and counts the devices"
 
 [[step]]

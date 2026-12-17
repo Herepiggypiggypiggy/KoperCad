@@ -24,6 +24,21 @@ impl NovoApp {
             .unwrap_or_default()
     }
 
+    /// The selection, or when it is empty the wire a click on a wire line picked: a single click
+    /// on a wire picks one run of it and selects nothing (`wires_pick_whole` is off), yet wire
+    /// commands (number wire, set cross-section, ...) must accept it as "the wire".
+    pub(in crate::app) fn selection_or_picked_wire(&self) -> Vec<AnyId> {
+        let selection = self.selection();
+        if !selection.is_empty() || self.wb.emc_sch.on {
+            return selection;
+        }
+        self.canvas
+            .schematic_ref()
+            .and_then(|view| view.picked_wire_part())
+            .map(|w| vec![AnyId::Wire(w)])
+            .unwrap_or_default()
+    }
+
     pub(in crate::app) fn selected_symbol(&self) -> Option<SymbolId> {
         match self.selection().as_slice() {
             [AnyId::Symbol(s)] => Some(*s),
@@ -49,7 +64,7 @@ impl NovoApp {
     /// What availability in the command field is decided on.
     pub(in crate::app) fn command_context(&self) -> Context {
         let doc = self.backend.document();
-        let selection = self.selection();
+        let selection = self.selection_or_picked_wire();
         let devices = doc.map_or(0, |d| {
             let project = d.project();
             let mut devices: Vec<DeviceId> = selection
