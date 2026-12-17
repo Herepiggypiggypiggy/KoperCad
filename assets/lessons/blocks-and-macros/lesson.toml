@@ -54,8 +54,8 @@ how_nl = [
   "Typ **dol-starter** in het vak **Name**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter).",
 ]
-expect = { command = "macro.save" }
-solve = [ { command = "macro.save", arg = "dol-starter" } ]
+expect = { signal = "macro_saved" }
+manual = "The step ticks when the macro is written to the library; the replay has no macro folder on the machine, so it cannot save one."
 demo = [ { type = "dol-starter" }, { key = "Enter" } ]
 
 [[step]]
@@ -125,7 +125,8 @@ how_nl = [
   "Klik op de nieuwe contactor op pagina **Motor 2**.",
   "De inspector toont de tag, **-K2**. Druk op {key:edit.undo} om de plaatsing terug te nemen als je het opnieuw wilt proberen.",
 ]
-expect = { count = { kind = "device", at_least = 6 } }
+expect = { all = [ { selected = "-K2" }, { selected_count = 1 } ] }
+solve = [ { select = "-K2" } ]
 
 [[step]]
 id = "export"

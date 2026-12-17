@@ -1056,6 +1056,7 @@
     "cabinet_removed",
     "cabinet_rotated",
     "commissioning_failed",
+    "macro_saved",
     "outline_rename_started",
     "outline_renamed",
     "problem_waived",

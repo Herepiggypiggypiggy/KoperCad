@@ -292,3 +292,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `terminals_bridged`
 - `outline_rename_started`
 - `outline_renamed`
+- `macro_saved`

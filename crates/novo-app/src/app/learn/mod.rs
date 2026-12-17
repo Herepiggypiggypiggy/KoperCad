@@ -70,6 +70,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "terminals_bridged",
     "outline_rename_started",
     "outline_renamed",
+    "macro_saved",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
