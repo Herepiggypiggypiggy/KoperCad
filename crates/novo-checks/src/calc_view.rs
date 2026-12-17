@@ -27,17 +27,16 @@ use crate::calc::curves::{Characteristic, McbCurve};
 use crate::calc::drop::{DEFAULT_LIMIT_PERCENT, Supply};
 use crate::calc::network::Network;
 use crate::calc::sccr::{self, Component, DefaultTable, Kind, Panel, SccrResult};
-use crate::calc::short_circuit::Trip;
 use crate::calc::starter::{
     Catalog, Coordination, MotorSpec, NoProposal, Proposal, Route, Scheme, SizingInput,
     size_starter,
 };
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LET_THROUGH_I2T, LOAD_CURRENT_A, TRIP_CURVE,
-    TRIP_FACTOR, VOLTAGE_DROP_PCT, device_number, device_text, installation_method_text, number,
-    protected_wires, protective_section, supply_max_ka, supply_source, supply_voltage,
-    wire_insulation, wire_length, wire_number, wire_section,
+    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LET_THROUGH_I2T, LOAD_CURRENT_A,
+    VOLTAGE_DROP_PCT, device_number, installation_method_text, number, protected_wires,
+    protective_section, supply_max_ka, supply_source, supply_voltage, wire_insulation, wire_length,
+    wire_number, wire_section,
 };
 use crate::checks::protects_against_overload;
 use crate::standards::keys;
