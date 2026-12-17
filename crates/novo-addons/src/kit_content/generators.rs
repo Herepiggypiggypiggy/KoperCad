@@ -382,6 +382,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("length_m", ColumnKind::Number),
                         ("heater", ColumnKind::Bool),
                         ("spare", ColumnKind::Bool),
+                        ("section", ColumnKind::Text),
                     ],
                     max_rows: 40,
                 },
