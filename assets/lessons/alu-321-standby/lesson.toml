@@ -3,8 +3,8 @@ format = 1
 id = "alu-321-standby"
 version = 1
 status = "early"
-title = "Power drawn while nothing runs"
-title_nl = "Vermogen terwijl er niets draait"
+title = "Idle power and what to switch off"
+title_nl = "Stilstandsvermogen en wat uit kan"
 summary = "Find where a machine at rest still turns power into heat, add up a year of it, and see where the Heat panel lists it per device."
 summary_nl = "Zoek waar een machine in rust toch vermogen in warmte omzet, tel er een jaar van op en zie waar het Heat-paneel het per apparaat toont."
 track = "outputs"
@@ -64,6 +64,62 @@ why = "60 W is 0.06 kW. Times 8 760 hours is 525.6 kWh. The figure is invented, 
 why_nl = "60 W is 0,06 kW. Maal 8 760 uur is 525,6 kWh. Het getal is verzonnen, maar de methode klopt: een watt die het hele jaar loopt is ongeveer 8,8 kWh."
 
 [[step]]
+id = "standby-u1"
+title = "Give -U1 its idle power"
+title_nl = "Geef -U1 zijn stilstandvermogen"
+text = "A device states what it draws while the machine is stopped in the Standby power row. Take 60 W for the drive, the lesson's invented figure."
+text_nl = "Een apparaat geeft op wat het opneemt terwijl de machine stilstaat in de rij Standby power. Neem 60 W voor de regelaar, het verzonnen getal van de les."
+how = [
+  "Click the drive -U1 on page 2. In the Inspector, under Calculation inputs, type 60 in the Standby power row and press Enter.",
+]
+how_nl = [
+  "Klik op de regelaar -U1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 60 in de rij Standby power en druk op Enter.",
+]
+point = { at = { device = "-U1" } }
+expect = { field = { device = "-U1", name = "standby_w", equals = "60" } }
+solve = [ { select = "-U1" }, { set_property = { device = "-U1", name = "standby_w", value = "60" } } ]
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, the standby of the devices that state one, and the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, het stilstandvermogen van de apparaten die er een opgeven en de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "read-standby"
+title = "Read the idle energy"
+title_nl = "Lees de stilstandsenergie"
+text = "In the standby part of the Energy tab, -U1 shows 60 W over the stopped hours. No motor has a profile here, so the program counts the whole year, 8 760 hours: about 526 kWh. The tab says which hours it used; give the motors a profile and the stopped hours shrink. Press Next."
+text_nl = "In het deel stilstand van het tabblad Energy toont -U1 60 W over de stilstaande uren. Geen enkele motor heeft hier een profiel, dus het programma telt het hele jaar, 8 760 uur: ongeveer 526 kWh. Het tabblad zegt welke uren het nam; geef de motoren een profiel en de stilstaande uren worden minder. Druk op Volgende."
+manual = "A looking step: the figure is read off the Energy tab"
+
+[[step]]
 id = "open-heat"
 title = "Open the Heat panel in the cabinet"
 title_nl = "Open het Heat-paneel in de kast"
@@ -112,9 +168,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can turn an idle power into kWh per year, find each device's loss in the Heat panel and decide what is worth switching off.
-The panel shows watts as heat, not hours as energy; an energy figure per page from a profile and an idle state is specified for the app lane. Next: where to put a meter to know the real numbers.
+The Heat panel shows watts as heat and the Energy tab turns a stated idle power into kWh per year over the stopped hours. Next: where to put a meter to know the real numbers.
 """
 text_nl = """
 Je kunt een stilstandvermogen omzetten in kWh per jaar, het verlies van elk apparaat in het Heat-paneel vinden en bepalen wat uitschakelen waard is.
-Het paneel toont watt als warmte, geen uren als energie; een energiegetal per pagina uit een profiel en een stilstandstoestand is gespecificeerd voor de app-lane. Hierna: waar je een meter plaatst om de echte getallen te kennen.
+Het Heat-paneel toont watt als warmte en het tabblad Energy zet een opgegeven stilstandvermogen om in kWh per jaar over de stilstaande uren. Hierna: waar je een meter plaatst om de echte getallen te kennen.
 """
