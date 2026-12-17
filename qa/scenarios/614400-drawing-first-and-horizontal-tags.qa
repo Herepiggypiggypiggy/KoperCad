@@ -6,9 +6,9 @@
 open_starter_example
 wait 20
 expect "Main circuit"
-expect "Zoom 77%"
+expect "Zoom 72%"
 expect_not "Zoom 57%"
-expect_scene "schematic view: zoom 77%"
+expect_scene "schematic view: zoom 72%"
 shot example-drawing-first
 check_blank example-drawing-first
 check_layout
