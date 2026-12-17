@@ -48,6 +48,12 @@ expect "Unlock page 1 to change it"
 shot 05-unlock-card
 key ctrl+k
 wait 4
+text "1"
+wait 6
+key Enter
+wait 10
+key ctrl+k
+wait 4
 text "Unlock page"
 wait 6
 key Enter

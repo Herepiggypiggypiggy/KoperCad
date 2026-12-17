@@ -57,6 +57,15 @@ impl Rig {
         }
     }
 
+    /// Frames until the live view holds `n` defects: a loaded machine runs the live tick late, so a
+    /// fixed frame count is not enough there (the hosted runners saw 2 where 1 was expected).
+    fn wait_for_faults(&mut self, n: usize) {
+        let start = std::time::Instant::now();
+        while self.d.app.learn_facts().fault_count != n && start.elapsed().as_secs() < 30 {
+            self.d.frame();
+        }
+    }
+
     fn symbol_of(&self, tag: &str) -> novo_core::SymbolId {
         let project = self.d.app.backend.document().unwrap().project();
         let device = project
@@ -235,9 +244,12 @@ fn each_hypothesis_of_the_test_lesson_matches_or_misses_the_report() {
 fn a_defect_that_is_the_only_one_is_counted_as_one() {
     let mut rig = Rig::new(&[]);
     rig.defect(L1_LOST);
+    rig.wait_for_faults(1);
     assert_eq!(rig.d.app.learn_facts().fault_count, 1);
     rig.repair();
+    rig.wait_for_faults(0);
     rig.defect(WIRE_3);
+    rig.wait_for_faults(1);
     assert_eq!(rig.d.app.learn_facts().fault_count, 1);
     assert!(
         rig.d

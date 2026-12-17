@@ -68,11 +68,9 @@ expect "Add it to the drawing set"
 shot 07-add-front-card
 key ctrl+k
 wait 4
-text "Add report as drawing page"
+text "add report page front"
 wait 6
 key Enter
-wait 4
-text "front"
 wait 6
 wait 12
 shot 07-add-front-after
