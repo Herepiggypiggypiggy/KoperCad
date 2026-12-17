@@ -15,9 +15,17 @@ shot 01-intro-after
 check_layout
 try click_text "Next"
 wait 12
-note step 2 open-program
+note step 2 predict-fault
+expect "Predict: the fault stays"
+shot 02-predict-fault-card
+click_text "No: the fault is still set, and the run condition needs it to be clear."
+wait 8
+wait 12
+shot 02-predict-fault-after
+check_layout
+note step 3 open-program
 expect "Open the program window"
-shot 02-open-program-card
+shot 03-open-program-card
 key ctrl+k
 wait 4
 text "Simulate PLC program"
@@ -25,24 +33,16 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 02-open-program-after
+shot 03-open-program-after
 check_layout
-note step 3 read-names
+note step 4 read-names
 expect "Layer one: the names"
-shot 03-read-names-card
+shot 04-read-names-card
 wait 12
-shot 03-read-names-after
+shot 04-read-names-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 predict-fault
-expect "Predict: the fault stays"
-shot 04-predict-fault-card
-click_text "No: the fault is still set, and the run condition needs it to be clear."
-wait 8
-wait 12
-shot 04-predict-fault-after
-check_layout
 note step 5 one-writer
 expect "One writer per output"
 shot 05-one-writer-card
