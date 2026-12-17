@@ -1,0 +1,81 @@
+@title Lesson walk by real input: Where the kWh go (tin-214-where-the-kwh-go)
+@area Learn
+@sizes 1366x768
+# Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-where-the-kwh-go`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Where the kWh go"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Power is not energy"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 type-profile
+expect "Type 4000 hours at full load"
+shot 02-type-profile-card
+note typed by real input (hand-patched walk)
+click 217 445
+wait 10
+scroll 1180 600 -400
+wait 8
+click 1180 619
+wait 4
+text 4000@100
+key Enter
+wait 12
+shot 02-type-profile-after
+check_layout
+note step 3 predict
+expect "Predict the kWh per year"
+shot 03-predict-card
+click_text "About 10 150 kWh"
+wait 8
+wait 12
+shot 03-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 open-calc
+expect "Open the Calculations window"
+shot 04-open-calc-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-open-calc-after
+check_layout
+note step 5 energy-tab
+expect "Open the Energy tab"
+shot 05-energy-tab-card
+click_anchor calc.tab.energy
+wait 10
+wait 12
+shot 05-energy-tab-after
+check_layout
+note step 6 read-result
+expect "Read the row"
+shot 06-read-result-card
+wait 12
+shot 06-read-result-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

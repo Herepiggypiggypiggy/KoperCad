@@ -986,6 +986,37 @@ fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
     assert_eq!(with_drift("x".into(), "two", &drifts), "x");
 }
 
+/// Writes `assets/lessons/<id>/finished.json` for the lessons named in `KOPERCAD_FINISHED_IDS`
+/// (comma separated): each lesson is replayed on a fresh app and the project it leaves is saved
+/// in the diffable form. Run by hand when a lesson's solve changes:
+/// `KOPERCAD_FINISHED_IDS=tin-doc-revisions cargo test -p novo-app write_finished_projects -- --ignored`.
+#[test]
+#[ignore = "writes files under assets/lessons; run by hand"]
+fn write_finished_projects() {
+    let Ok(ids) = std::env::var("KOPERCAD_FINISHED_IDS") else {
+        return;
+    };
+    for id in ids.split(',').filter(|s| !s.is_empty()) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        let outcome = d.replay_lesson(id);
+        let bad: Vec<_> = outcome
+            .iter()
+            .filter(|(_, o)| matches!(o, Outcome::Failed(_)))
+            .collect();
+        assert!(bad.is_empty(), "{id} did not replay: {bad:?}");
+        let json = d.app.backend.document().unwrap().project().to_json();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/lessons")
+            .join(id)
+            .join("finished.json");
+        std::fs::write(&path, json).unwrap();
+        eprintln!("wrote {}", path.display());
+    }
+}
+
 #[test]
 fn set_property_and_set_wire_do_what_the_inspector_and_the_wire_panel_do() {
     use novo_checks::calc::tables::TableSet;

@@ -502,7 +502,10 @@ impl NovoApp {
         let name = draft.name.trim().to_owned();
         let result = self.save_selection_as_macro(&name, draft.description.trim(), replace);
         match result {
-            Ok(path) => self.message(Level::Info, format!("Saved macro {path}")),
+            Ok(path) => {
+                self.message(Level::Info, format!("Saved macro {path}"));
+                self.learn_signal("macro_saved");
+            }
             Err((reason, exists)) => {
                 draft.error = Some(reason);
                 draft.exists = exists;

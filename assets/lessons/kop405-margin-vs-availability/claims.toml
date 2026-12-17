@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_margin_lesson_quotes_each_hotter_day"]

@@ -75,6 +75,8 @@ wait 6
 wait 12
 shot 06-open-window-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 try-times
 expect "Add up the stop time"
 shot 07-try-times-card

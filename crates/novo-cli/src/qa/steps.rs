@@ -976,8 +976,18 @@ impl Ctx<'_> {
         // `@0.8`: press at that fraction of the widget's height (a rocker stack: 0.42 is its first
         // zone, 0.81 its second), instead of its centre.
         let mut down = 0.5f64;
+        // `row=-S1`: of the matches take the one on the same row as the widget labelled `-S1` (the
+        // Live card's "Hold to press" button of that device), whatever order the card lists them in.
+        let mut row: Option<String> = None;
+        // `has=Control circuit`: only matches whose label also contains this text (`click_text
+        // "Go to page" has="Control circuit"`: the page entry of that name, whatever its number).
+        let mut has: Option<String> = None;
         for w in &words[2..] {
-            if let Some(f) = w.strip_prefix('@') {
+            if let Some(t) = w.strip_prefix("has=") {
+                has = Some(t.to_lowercase());
+            } else if let Some(t) = w.strip_prefix("row=") {
+                row = Some(t.to_lowercase());
+            } else if let Some(f) = w.strip_prefix('@') {
                 down = f.parse().map_err(|_| format!("bad height {w}"))?;
             } else if let Some(n) = w.strip_prefix('#') {
                 nth = n.parse().map_err(|_| format!("bad index {w}"))?;
@@ -1003,6 +1013,48 @@ impl Ctx<'_> {
         let mut hits: Vec<&Value> = nodes.iter().filter(|n| ok(n, true)).collect();
         if hits.is_empty() {
             hits = nodes.iter().filter(|n| ok(n, false)).collect();
+        }
+        if let Some(text) = &has {
+            hits.retain(|n| norm(n["label"].as_str().unwrap_or("")).contains(text.as_str()));
+        }
+        if let Some(tag) = &row {
+            // Icons in front of a label differ ("✕ Close", "□ Close"): take every match, near or exact.
+            hits = nodes.iter().filter(|n| ok(n, false)).collect();
+            if let Some(text) = &has {
+                hits.retain(|n| norm(n["label"].as_str().unwrap_or("")).contains(text.as_str()));
+            }
+            let mid = |n: &Value| rect(n).map(|r| (r[1] + r[3]) / 2.0);
+            let find = |exact: bool| -> Vec<f64> {
+                nodes
+                    .iter()
+                    .filter(|n| {
+                        let l = norm(n["label"].as_str().unwrap_or(""));
+                        if exact {
+                            l == *tag
+                        } else {
+                            l.contains(tag.as_str())
+                        }
+                    })
+                    .filter_map(mid)
+                    .collect()
+            };
+            let mut anchors = find(true);
+            if anchors.is_empty() {
+                anchors = find(false);
+            }
+            if anchors.is_empty() {
+                return Err(format!("no widget labelled `{tag}` to find the row of"));
+            }
+            let dist = |n: &&Value| {
+                let y = mid(n).unwrap_or(f64::MAX);
+                anchors
+                    .iter()
+                    .map(|a| (a - y).abs())
+                    .fold(f64::MAX, f64::min)
+            };
+            hits.sort_by(|a, b| dist(a).total_cmp(&dist(b)));
+            hits.truncate(1);
+            nth = 1;
         }
         let n = hits
             .get(nth - 1)
@@ -1036,6 +1088,21 @@ impl Ctx<'_> {
                 self.srv
                     .tool("mouse_down", &json!({"x": x, "y": y}))
                     .map(|_| ())
+            }
+            // `ensure_visible "Hold to press" "Live potentials"`: when no enabled widget has the first
+            // label, click the second (the header of a folded section that holds it). A walk cannot
+            // know whether the pane stack came up folded.
+            "ensure_visible" => {
+                let want = need(1, "the label that must be on screen")?.to_owned();
+                let header = need(2, "the header to click when it is not")?.to_owned();
+                let probe = vec!["click_text".to_owned(), want];
+                if self.locate_text(&probe).is_err() {
+                    let click = vec!["click_text".to_owned(), header];
+                    let (x, y) = self.locate_text(&click)?;
+                    self.srv.tool("click", &json!({"x": x, "y": y})).map(|_| ())
+                } else {
+                    Ok(())
+                }
             }
             "release" => {
                 let (x, y) = self.held_at.take().ok_or("release: nothing is held")?;

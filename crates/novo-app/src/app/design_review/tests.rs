@@ -78,7 +78,7 @@ fn the_window_opens_a_flawed_project_and_grades_findings_against_it() {
         .expect("the Design review command opens the window");
     win.pick = 0;
     d.app.open_flawed_project(&mut win);
-    assert_eq!(win.reviewing, Some("motor-starter"));
+    assert_eq!(win.reviewing.as_deref(), Some("motor-starter"));
     let project = d
         .app
         .backend

@@ -13,7 +13,7 @@ connections = [
 ]
 
 anchors = [
-  { role = "tag", at = [-6, 2], align = "right" },
+  { role = "tag", at = [6, 2], align = "left" },
 ]
 
 graphics = [

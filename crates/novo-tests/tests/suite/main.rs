@@ -13,6 +13,7 @@ mod compat_releases;
 mod connection_points_fixture;
 mod converter_input;
 mod custom_device;
+mod drawing_walk_fixes;
 mod duct_overlap;
 mod e2e_motor_starter;
 mod emc_field_fixture;

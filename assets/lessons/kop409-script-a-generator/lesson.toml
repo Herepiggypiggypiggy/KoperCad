@@ -1,0 +1,264 @@
+# KOP-409 Build your own tools, lesson 5 of 5. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): none. The spec files, the build and the check gate are program behaviour; the exact texts
+# below are built and checked by claims_kop409_tests.rs. The Python module is only mentioned, not taught (it has
+# to be built with maturin, see crates/novo-py/README.md), so no step depends on it.
+# GAP (verified 2026-12-16): everything outside the program (terminal, text editor, file dialog) is `manual`.
+format = 1
+id = "kop409-script-a-generator"
+version = 1
+status = "ready"
+title = "Generate a drawing from data and gate it"
+title_nl = "Genereer een tekening uit gegevens en poort hem"
+summary = "Write a four-file spec for a one-lamp feeder, build it with kopercad-cli, gate it with the check command and see the gate fail when a wire is missing."
+summary_nl = "Schrijf een spec van vier bestanden voor een afgang met één lamp, bouw hem met kopercad-cli, poort hem met het commando check en zie de poort falen als een draad mist."
+track = "koper"
+paths = [{ id = "kop-409", order = 50 }]
+order = 50
+level = "advanced"
+minutes = 30
+topics = ["scripting", "cli", "generator", "koper"]
+needs = ["kop409-addons"]
+next = []
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A drawing as data, a gate as an exit code"
+title_nl = "Een tekening als gegevens, een poort als exitcode"
+text = """
+When the same kind of drawing is needed again and again, write it once as data and let a command draw it. The shipped examples are built this way. A gate is a command that exits 0 when the result is clean and 1 when it is not, so a script can stop on it.
+"""
+text_nl = """
+Als steeds dezelfde soort tekening nodig is, schrijf hem dan één keer als gegevens en laat een commando hem tekenen. De meegeleverde voorbeelden zijn zo gebouwd. Een poort is een commando dat 0 teruggeeft als het resultaat schoon is en 1 als dat niet zo is, zodat een script erop kan stoppen.
+"""
+
+[[step]]
+id = "skeleton"
+title = "Start a spec"
+title_nl = "Begin een spec"
+text = """
+In a terminal, in a scratch folder, ask for the skeleton of a spec named **my-feeder**. It writes six files under examples/my-feeder and overwrites nothing.
+"""
+text_nl = """
+Vraag in een terminal, in een werkmap, om het skelet van een spec met de naam **my-feeder**. Het schrijft zes bestanden onder examples/my-feeder en overschrijft niets.
+"""
+how = [
+  "kopercad-cli example new my-feeder",
+]
+how_nl = [
+  "kopercad-cli example new my-feeder",
+]
+hints = [
+  "Run it in an empty scratch folder; it never overwrites an existing example.",
+]
+hints_nl = [
+  "Voer het uit in een lege werkmap; het overschrijft nooit een bestaand voorbeeld.",
+]
+manual = "a terminal command; the program has no terminal"
+
+[[step]]
+id = "potentials"
+title = "Name the supply lines"
+title_nl = "Noem de voedingslijnen"
+text = """
+Open example.toml. It already lists the potentials L1 and PE. Add one more block above PE for the neutral the lamp returns to.
+"""
+text_nl = """
+Open example.toml. Daarin staan al de potentialen L1 en PE. Voeg boven PE een blok toe voor de nul waar de lamp op terugkeert.
+"""
+how = [
+  "Add [[potential]] with name = \"N\" and kind = \"neutral\".",
+]
+how_nl = [
+  "Voeg [[potential]] toe met name = \"N\" en kind = \"neutral\".",
+]
+hints = [
+  "The file already has [[potential]] blocks for L1 and PE; copy their shape.",
+]
+hints_nl = [
+  "Het bestand heeft al blokken [[potential]] voor L1 en PE; kopieer hun vorm.",
+]
+manual = "editing a file in a text editor outside the program"
+
+[[step]]
+id = "devices"
+title = "Declare the parts and the devices"
+title_nl = "Declareer de onderdelen en de apparaten"
+text = """
+In devices.toml every device needs an article, or the build lists a problem. Declare two generic planning articles, then the two devices that use them.
+"""
+text_nl = """
+In devices.toml heeft elk apparaat een artikel nodig, anders meldt de bouw een probleem. Declareer twee generieke planningsartikelen en dan de twee apparaten die ze gebruiken.
+"""
+how = [
+  "Add [[article]] id = \"MCB-1P-C10\", description, size = [18.0, 90.0, 70.0], loss_w = 1.5, generic = true, reason = \"planning values only\".",
+  "Add [[article]] id = \"LAMP-GN-24V\", description, size = [22.0, 22.0, 40.0], loss_w = 0.5, generic = true, reason = \"planning values only\".",
+  "Add [[device]] tag = \"=MYF+CAB-Q1\", article = \"MCB-1P-C10\", description = \"Feeder breaker\".",
+  "Add [[device]] tag = \"=MYF+CAB-H1\", article = \"LAMP-GN-24V\", description = \"Feeder on\".",
+]
+how_nl = [
+  "Voeg [[article]] toe: id = \"MCB-1P-C10\", description, size = [18.0, 90.0, 70.0], loss_w = 1.5, generic = true, reason = \"planning values only\".",
+  "Voeg [[article]] toe: id = \"LAMP-GN-24V\", description, size = [22.0, 22.0, 40.0], loss_w = 0.5, generic = true, reason = \"planning values only\".",
+  "Voeg [[device]] toe: tag = \"=MYF+CAB-Q1\", article = \"MCB-1P-C10\", description = \"Feeder breaker\".",
+  "Voeg [[device]] toe: tag = \"=MYF+CAB-H1\", article = \"LAMP-GN-24V\", description = \"Feeder on\".",
+]
+hints = [
+  "A device without an article makes the build list a problem.",
+]
+hints_nl = [
+  "Een apparaat zonder artikel laat de bouw een probleem melden.",
+]
+manual = "editing a file in a text editor outside the program"
+
+[[step]]
+id = "drawing"
+title = "Place the symbols"
+title_nl = "Plaats de symbolen"
+text = """
+In drawing.toml every [[element]] has a kind, a page, an id and a position in millimetres. Place a feed for L1, the breaker, the lamp and a feed for N, one under the other.
+"""
+text_nl = """
+In drawing.toml heeft elk [[element]] een soort, een pagina, een id en een positie in millimeters. Plaats een voeding voor L1, de automaat, de lamp en een voeding voor N, onder elkaar.
+"""
+how = [
+  "[[element]] kind = \"feed\", page = \"1\", id = \"fl\", potential = \"L1\", at = [40.0, 24.0].",
+  "[[element]] kind = \"symbol\", page = \"1\", id = \"q1\", symbol = \"iec/protection/mcb_1p\", at = [40.0, 48.0], tag = \"=MYF+CAB-Q1\".",
+  "[[element]] kind = \"symbol\", page = \"1\", id = \"h1\", symbol = \"iec/signalling/lamp\", at = [40.0, 84.0], tag = \"=MYF+CAB-H1\".",
+  "[[element]] kind = \"feed\", page = \"1\", id = \"fn\", potential = \"N\", at = [40.0, 124.0].",
+]
+how_nl = [
+  "[[element]] kind = \"feed\", page = \"1\", id = \"fl\", potential = \"L1\", at = [40.0, 24.0].",
+  "[[element]] kind = \"symbol\", page = \"1\", id = \"q1\", symbol = \"iec/protection/mcb_1p\", at = [40.0, 48.0], tag = \"=MYF+CAB-Q1\".",
+  "[[element]] kind = \"symbol\", page = \"1\", id = \"h1\", symbol = \"iec/signalling/lamp\", at = [40.0, 84.0], tag = \"=MYF+CAB-H1\".",
+  "[[element]] kind = \"feed\", page = \"1\", id = \"fn\", potential = \"N\", at = [40.0, 124.0].",
+]
+hints = [
+  "Positions are in millimetres; each symbol sits 36 to 40 mm under the one above it.",
+]
+hints_nl = [
+  "Posities zijn in millimeters; elk symbool staat 36 tot 40 mm onder het vorige.",
+]
+manual = "editing a file in a text editor outside the program"
+
+[[step]]
+id = "wiring"
+title = "Wire them by pin name"
+title_nl = "Bedraad ze met pinnamen"
+text = """
+In wiring.toml a wire names a page, two pins as id:pin and a cross-section. The lamp's pins are X1 and X2. Three wires close the circle from L1 to N.
+"""
+text_nl = """
+In wiring.toml noemt een draad een pagina, twee pinnen als id:pin en een doorsnede. De pinnen van de lamp zijn X1 en X2. Drie draden sluiten de kring van L1 naar N.
+"""
+how = [
+  "[[wire]] page = \"1\", from = \"fl:1\", to = \"q1:1\", mm2 = 1.5.",
+  "[[wire]] page = \"1\", from = \"q1:2\", to = \"h1:X1\", mm2 = 1.5.",
+  "[[wire]] page = \"1\", from = \"h1:X2\", to = \"fn:1\", mm2 = 1.5.",
+]
+how_nl = [
+  "[[wire]] page = \"1\", from = \"fl:1\", to = \"q1:1\", mm2 = 1.5.",
+  "[[wire]] page = \"1\", from = \"q1:2\", to = \"h1:X1\", mm2 = 1.5.",
+  "[[wire]] page = \"1\", from = \"h1:X2\", to = \"fn:1\", mm2 = 1.5.",
+]
+hints = [
+  "Pin names come from the symbol: the breaker has 1 and 2, the lamp X1 and X2, a feed has 1.",
+]
+hints_nl = [
+  "Pinnamen komen van het symbool: de automaat heeft 1 en 2, de lamp X1 en X2, een voeding 1.",
+]
+manual = "editing a file in a text editor outside the program"
+
+[[step]]
+id = "build"
+title = "Build it"
+title_nl = "Bouw hem"
+text = """
+Build the spec into a project file. The command checks the spec first and lists what is wrong; when it is right it prints how many devices and wires it drew and writes the file, never over an existing one.
+"""
+text_nl = """
+Bouw de spec tot een projectbestand. Het commando controleert eerst de spec en meldt wat er niet klopt; is hij goed, dan drukt het af hoeveel apparaten en draden het tekende en schrijft het bestand, nooit over een bestaand bestand heen.
+"""
+how = [
+  "kopercad-cli example build examples/my-feeder --output my-feeder.kopercad",
+  "The line it prints ends in 2 devices, 3 wires.",
+]
+how_nl = [
+  "kopercad-cli example build examples/my-feeder --output my-feeder.kopercad",
+  "De regel die het afdrukt eindigt op 2 devices, 3 wires.",
+]
+hints = [
+  "A problem in the spec is listed and no file is written.",
+]
+hints_nl = [
+  "Een probleem in de spec wordt gemeld en er wordt geen bestand geschreven.",
+]
+manual = "a terminal command; the program has no terminal"
+
+[[step]]
+id = "gate"
+title = "Gate it with the check command"
+title_nl = "Poort hem met het commando check"
+text = """
+Run the same design checks the program runs, from the command line. Clean means it prints No issues and exits 0; a script that calls it can rely on that.
+"""
+text_nl = """
+Voer vanaf de opdrachtregel dezelfde ontwerpcontroles uit als het programma. Schoon betekent dat het No issues afdrukt en 0 teruggeeft; een script dat het aanroept kan daarop vertrouwen.
+"""
+how = [
+  "kopercad-cli check my-feeder.kopercad",
+]
+how_nl = [
+  "kopercad-cli check my-feeder.kopercad",
+]
+hints = [
+  "Exit code 0 is clean, 1 means problems were found.",
+]
+hints_nl = [
+  "Exitcode 0 is schoon, 1 betekent dat er problemen zijn gevonden.",
+]
+manual = "a terminal command; the program has no terminal"
+
+[[step]]
+id = "fail"
+title = "What does the gate say about a missing wire?"
+title_nl = "Wat zegt de poort over een ontbrekende draad?"
+text = """
+Delete the last [[wire]] block from wiring.toml, build again under another name and run the check on it. What happens?
+"""
+text_nl = """
+Verwijder het laatste blok [[wire]] uit wiring.toml, bouw opnieuw onder een andere naam en voer de check erop uit. Wat gebeurt er?
+"""
+how = [
+  "Pick the answer that fits, then try it and read why.",
+]
+how_nl = [
+  "Kies het antwoord dat past, probeer het daarna en lees waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Nothing: the build refuses and writes no file",
+  "Two warnings about unconnected points, and the check exits 1",
+  "The lamp is drawn without a wire and the check says No issues",
+]
+options_nl = [
+  "Niets: de bouw weigert en schrijft geen bestand",
+  "Twee waarschuwingen over niet aangesloten punten, en check geeft 1 terug",
+  "De lamp wordt zonder draad getekend en check zegt No issues",
+]
+answer = 1
+why = "The build still draws what the spec says. The check then finds the lamp's X2 and the neutral feed unconnected: two warnings, and the exit code 1 that stops a script."
+why_nl = "De bouw tekent nog steeds wat de spec zegt. De check vindt dan X2 van de lamp en de nulvoeding niet aangesloten: twee waarschuwingen, en de exitcode 1 die een script stopt."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Write a drawing as data: potentials, articles, devices, elements and wires; build it with one command; and gate it with an exit code a script can stop on. Open the built file in the program to look at it. The Python module does the same edits as commands, but it is built separately and is not part of this lesson.
+"""
+text_nl = """
+Schrijf een tekening als gegevens: potentialen, artikelen, apparaten, elementen en draden; bouw hem met één commando; en poort hem met een exitcode waarop een script kan stoppen. Open het gebouwde bestand in het programma om hem te bekijken. De Python-module doet dezelfde bewerkingen als commando's, maar wordt apart gebouwd en hoort niet bij deze les.
+"""

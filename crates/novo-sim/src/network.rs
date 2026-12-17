@@ -1034,7 +1034,12 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             default
         })
     };
-    let eff = get(&["efficiency"], eff_t, "efficiency");
+    // The Inspector row `efficiency_pct` (percent) is the one a person types; the older key
+    // `efficiency` (a fraction) keeps working.
+    let eff = match number(b.project, symbol, &["efficiency_pct"]) {
+        Some(p) if p > 0.0 && p <= 100.0 => p / 100.0,
+        _ => get(&["efficiency"], eff_t, "efficiency"),
+    };
     let pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
     let slip = typical_slip(kw);
     let rpm = get(&["rpm", "rated_speed_rpm"], 1500.0 * (1.0 - slip), "speed");
