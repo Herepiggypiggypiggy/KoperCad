@@ -1,7 +1,7 @@
 # Tin lessons, lane A: handoff
 
 Written: tin201-{clean-schematic,page-structure,naming-and-tags,reuse-macros,review-your-own} (path tin-201), tin213-{numbering-schemes,wire-number-locks,renumber-safely} (path tin-213). Claims tests: crates/novo-app/src/app/lesson/claims_tin201_tests.rs, claims_tin213_tests.rs. QA walks: qa/scenarios/29200-29207.
-TIN-214: nothing written. The engine has no energy figure, standby estimate, power factor display or drive-vs-bypass comparison (energy estimate lane not built).
+TIN-214: written by the energy thread (five lessons, `handoff/lessons-tin-214/`). The energy engine (`novo_checks::energy`), the Calculations > Energy tab and the Inspector rows for efficiency, power factor, load profile and standby are built.
 Open: needs = [] on TIN lessons until Lead (first-reading) lands; Place macro button has no anchor; wire numbering, terminal and tag renumber windows have no anchors or signals; no macro-saved signal.
 Traps: touch crates/novo-app/build.rs after editing lessons; use fresh --out dirs; scripts/qa.sh on Linux needs apt packages openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 xvfb.
 

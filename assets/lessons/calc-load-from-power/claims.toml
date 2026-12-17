@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_calc_tests.rs::calc_load_from_power_quotes_the_motor_current_and_the_overload_row"]

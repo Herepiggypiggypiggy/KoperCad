@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-301"
+order = 70
+title = "Machine safety II: calculation"
+title_nl = "Machineveiligheid II: berekening"
+summary = "Calculate the performance level of a stop function from part data, category, diagnostics and common cause."
+summary_nl = "Bereken het prestatieniveau van een stopfunctie uit onderdeelgegevens, categorie, diagnose en common cause."

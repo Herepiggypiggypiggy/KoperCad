@@ -1,0 +1,190 @@
+format = 1
+id = "alu301-sil-route"
+version = 1
+status = "early"
+title = "The same function by the IEC 62061 route"
+title_nl = "Dezelfde functie volgens de route van IEC 62061"
+summary = "Switch a stop function to the IEC 62061 route and follow the Sensor block to a safety integrity level: the architecture limit, the diagnostic coverage and the common-cause fraction decide it."
+summary_nl = "Zet een stopfunctie op de route van IEC 62061 en volg het blok Sensor tot een veiligheidsintegriteitsniveau: de architectuurgrens, de diagnosedekking en de common-cause-fractie beslissen."
+track = "outputs"
+paths = [{ id = "alu-301", order = 30 }]
+order = 303
+level = "advanced"
+minutes = 20
+topics = ["safety", "iec 62061", "sil", "pfh", "architecture", "common cause", "aluminium"]
+needs = ["alu301-pl-calc"]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "A second language for the same risk"
+title_nl = "Een tweede taal voor hetzelfde risico"
+text = """
+IEC 62061 measures a function in a safety integrity level, SIL 1 to 3, from the same failure rate per hour. SIL 1 is 1e-6 up to 1e-5, SIL 2 is 1e-7 up to 1e-6 and SIL 3 is 1e-8 up to 1e-7. A level reached this way also needs an architecture that allows it.
+"""
+text_nl = """
+IEC 62061 meet een functie in een veiligheidsintegriteitsniveau, SIL 1 tot 3, uit dezelfde uitvalkans per uur. SIL 1 is 1e-6 tot 1e-5, SIL 2 is 1e-7 tot 1e-6 en SIL 3 is 1e-8 tot 1e-7. Een zo bereikt niveau vraagt ook een architectuur die het toelaat.
+"""
+pause = true
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The stop function is stored in the project. Open the window that shows it."
+text_nl = "De stopfunctie staat in het project. Open het venster dat haar toont."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = ["The Check menu is under the KoperCAD button, top left."]
+hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
+
+[[step]]
+id = "risk"
+title = "Make the escape impossible"
+title_nl = "Maak ontsnappen onmogelijk"
+text = "Say that a person can hardly avoid the harm in time: choose P2 under Avoidance. The required level goes up."
+text_nl = "Zeg dat iemand het letsel nauwelijks op tijd kan vermijden: kies P2 bij Avoidance. Het vereiste niveau gaat omhoog."
+how = [
+  "Choose {ui:safety.avoidance.p2}.",
+]
+how_nl = [
+  "Kies {ui:safety.avoidance.p2}.",
+]
+point = { ui = "safety.avoidance.p2" }
+expect = { safety = { function = "Motor stop", field = "avoidance", equals = "P2" } }
+solve = [ { ui_click = "safety.avoidance.p2" } ]
+hints = ["P1 and P2 sit next to each other in the Avoidance row."]
+hints_nl = ["P1 en P2 staan naast elkaar in de rij Avoidance."]
+
+[[step]]
+id = "route"
+title = "Switch to the IEC 62061 route"
+title_nl = "Schakel over op de route van IEC 62061"
+text = "The route decides which method the window calculates. Choose IEC 62061. The required level is now a SIL, taken from the required PL: PL d relates to SIL 2."
+text_nl = "De route bepaalt welke methode het venster rekent. Kies IEC 62061. Het vereiste niveau is nu een SIL, afgeleid van het vereiste PL: PL d hoort bij SIL 2."
+how = [
+  "Choose {ui:safety.route.sil}.",
+]
+how_nl = [
+  "Kies {ui:safety.route.sil}.",
+]
+point = { ui = "safety.route.sil" }
+expect = { safety = { function = "Motor stop", field = "route", equals = "sil" } }
+solve = [ { ui_click = "safety.route.sil" } ]
+
+[[step]]
+id = "read"
+title = "Read the result"
+title_nl = "Lees het resultaat"
+text = """
+The result line now says no SIL claimed against required SIL 2. Both blocks are one channel with no diagnostics. IEC 62061 table 5 allows a single channel no SIL claim at all while its safe-failure fraction is under 60 percent.
+"""
+text_nl = """
+De resultaatregel zegt nu geen SIL geclaimd tegen vereist SIL 2. Beide blokken zijn één kanaal zonder diagnose. IEC 62061 tabel 5 laat één kanaal geen enkele SIL-claim toe zolang zijn veilige-uitvalfractie onder 60 procent ligt.
+"""
+how = [
+  "Read the result line and the header of the Sensor block.",
+]
+how_nl = [
+  "Lees de resultaatregel en de kop van het blok Sensor.",
+]
+point = { ui = "safety.achieved" }
+pause = true
+
+[[step]]
+id = "predict-limit"
+title = "Predict the limit of two channels without diagnostics"
+title_nl = "Voorspel de grens van twee kanalen zonder diagnose"
+text = """
+Give the Sensor two channels (category 3) but keep its diagnostic coverage at 0. The program then assumes a safe-failure fraction of 50 percent. With one fault tolerated, what is the highest SIL the architecture allows?
+"""
+text_nl = """
+Geef de Sensor twee kanalen (categorie 3) maar houd zijn diagnosedekking op 0. Het programma neemt dan een veilige-uitvalfractie van 50 procent aan. Met één fout toegestaan, wat is het hoogste SIL dat de architectuur toelaat?
+"""
+predict = { options = ["SIL 3", "SIL 2", "SIL 1"], options_nl = ["SIL 3", "SIL 2", "SIL 1"], answer = 2, why = "IEC 62061 table 5: with one fault tolerated and a safe-failure fraction below 60 percent the claim stops at SIL 1. Diagnostics are what lift it.", why_nl = "IEC 62061 tabel 5: met één fout toegestaan en een veilige-uitvalfractie onder 60 procent stopt de claim op SIL 1. Diagnose tilt hem omhoog." }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+
+[[step]]
+id = "category-3"
+title = "Raise the Sensor to category 3"
+title_nl = "Verhoog de Sensor naar categorie 3"
+text = "Set the Sensor category to 3 and read its header: the claim is limited to SIL 1."
+text_nl = "Zet de categorie van Sensor op 3 en lees zijn kop: de claim is beperkt tot SIL 1."
+how = [
+  "In the Sensor block, choose {ui:safety.sensor.category.3}.",
+]
+how_nl = [
+  "Kies in het blok Sensor {ui:safety.sensor.category.3}.",
+]
+point = { ui = "safety.sensor.category.3" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "3" } }
+solve = [ { ui_click = "safety.sensor.category.3" } ]
+
+[[step]]
+id = "dc"
+title = "Add diagnostics: DCavg 90"
+title_nl = "Voeg diagnose toe: DCavg 90"
+text = "Diagnostics detect dangerous failures early and lift the safe-failure fraction. Type 90 and read the Sensor header: SIL 2."
+text_nl = "Diagnose ontdekt gevaarlijke uitval vroeg en tilt de veilige-uitvalfractie op. Typ 90 en lees de kop van Sensor: SIL 2."
+how = [
+  "In the Sensor block, type 90 in {ui:safety.sensor.dc} and press Enter.",
+]
+how_nl = [
+  "Typ in het blok Sensor 90 bij {ui:safety.sensor.dc} en druk op Enter.",
+]
+point = { ui = "safety.sensor.dc" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 90 } }
+solve = [
+  { ui_click = "safety.sensor.dc" },
+  { key = "ctrl+a" },
+  { type_text = "90" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "ccf"
+title = "Lower the common-cause fraction"
+title_nl = "Verlaag de common-cause-fractie"
+text = """
+Common cause appears here as a fraction beta of the failure rate that hits both channels: 10 percent below a score of 35, 5 percent up to 65, 2 percent up to 85. Type 65 and read the Sensor header: SIL 3.
+"""
+text_nl = """
+Common cause komt hier voor als een fractie beta van de uitvalkans die beide kanalen raakt: 10 procent onder een score van 35, 5 procent tot 65, 2 procent tot 85. Typ 65 en lees de kop van Sensor: SIL 3.
+"""
+how = [
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press Enter.",
+]
+how_nl = [
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op Enter.",
+]
+point = { ui = "safety.sensor.ccf" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
+solve = [
+  { ui_click = "safety.sensor.ccf" },
+  { key = "ctrl+a" },
+  { type_text = "65" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "done"
+title = "The same blocks, a second method"
+title_nl = "Dezelfde blokken, een tweede methode"
+text = """
+The Sensor reaches SIL 3, but the function still claims none: the Actuator is one channel with no diagnostics and cannot claim a SIL. The two routes use the same data and answer in different words. The program gives an estimate, not a certificate.
+"""
+text_nl = """
+De Sensor haalt SIL 3, maar de functie claimt nog steeds geen: de Actuator is één kanaal zonder diagnose en kan geen SIL claimen. De twee routes gebruiken dezelfde gegevens en antwoorden in andere woorden. Het programma geeft een schatting, geen certificaat.
+"""
+pause = true
