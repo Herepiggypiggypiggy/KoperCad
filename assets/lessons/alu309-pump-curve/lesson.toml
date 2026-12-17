@@ -9,6 +9,7 @@ title_nl = "Een pomp vraagt minder bij lage snelheid"
 summary = "Switch the drive to a V/f squared law and see that a pump motor keeps enough torque at 20 and 30 Hz."
 summary_nl = "Zet de regelaar op een V/f-kwadraat-wet en zie dat een pompmotor bij 20 en 30 Hz genoeg koppel houdt."
 track = "machines"
+paths = [{ id = "alu-309", order = 30 }]
 order = 442
 level = "advanced"
 minutes = 9

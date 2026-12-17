@@ -9,6 +9,7 @@ title_nl = "Langzaam is moeilijker dan snel"
 summary = "See why a drive loses torque at 5 and 10 Hz and what a voltage boost buys."
 summary_nl = "Zie waarom een regelaar bij 5 en 10 Hz koppel verliest en wat een spanningsboost oplevert."
 track = "machines"
+paths = [{ id = "alu-309", order = 40 }]
 order = 443
 level = "advanced"
 minutes = 9

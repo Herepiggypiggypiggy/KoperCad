@@ -9,6 +9,7 @@ title_nl = "Hoeveel overbelasting de regelaar geeft"
 summary = "Change the current limit from 100 to 150 and 200 percent and see where the motor can hold rated torque."
 summary_nl = "Verander de stroomgrens van 100 naar 150 en 200 procent en zie waar de motor nominaal koppel kan houden."
 track = "machines"
+paths = [{ id = "alu-309", order = 50 }]
 order = 444
 level = "advanced"
 minutes = 9

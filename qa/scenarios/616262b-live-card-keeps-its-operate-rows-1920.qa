@@ -1,0 +1,24 @@
+@title Live card keeps its Reset button and operate rows beside the Controller card and a popped-out panel (1920)
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# 1920 variant of 616262 (a no-regression check: the slot is tall enough at 1920 that main passes too). Crane kit F2: with the Controller card docked and its panel popped out, the Live potentials card was squeezed to about 90 px, so Reset and the operate rows scrolled out of reach. A pane that clips (Live) keeps the height its content needs before the others share what is left.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: two cranes
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+shot 01-live-controller-popped
+expect_scene "content fits"
+expect_scene_not "content CUT"
+expect "Reset"

@@ -9,6 +9,7 @@ title_nl = "Vijf manieren om een motor te starten"
 summary = "Compare direct on line, star-delta, autotransformer, soft starter and drive for one motor, and set the method the drawing uses."
 summary_nl = "Vergelijk direct inschakelen, ster-driehoek, autotransformator, softstarter en regelaar voor één motor en stel de methode van de tekening in."
 track = "machines"
+paths = [{ id = "alu-309", order = 10 }]
 order = 440
 level = "advanced"
 minutes = 11

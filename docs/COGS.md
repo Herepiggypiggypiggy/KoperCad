@@ -61,6 +61,28 @@ time (at most 100 ms per scan).
 after a healthy scan with the start loop open; a start loop that is closed before the channels are healthy
 does not start it. Tests: `crates/novo-sim/tests/cog.rs`; real-app scenarios 24800 to 24802.
 
+## The built-in safety relay
+
+A device with the two-channel safety relay symbol (`iec/safety/relay`) that names no cog of its
+own runs a built-in model, so a drawn e-stop circuit works in the Live view without any file. The
+model is a cog itself (`crates/novo-sim/src/cog/builtin/`), so it runs in the same sandbox.
+
+- Channels S11-S12 and S21-S22 must both be closed, and the supply A1-A2 present.
+- Reset: the loop on S34 (the reset button, and the feedback contacts of the output contactors in
+  series) must close while the relay is ready and open again. It starts on the release. A loop
+  already closed at power-up, or closed while a channel was open, starts nothing, and a stop never
+  restarts by itself.
+- Discrepancy: one channel open while the other stays closed for longer than the discrepancy time
+  (parameter `discrepancy`, 0.5 s) locks the relay out, as does a short between S11 and S21. It
+  clears only when both channels are open together.
+- Contacts 13-14 and 23-24 and 41-42 follow the relay at once. Contacts 33-34 drop after the
+  parameter `stop_delay` (stop category 1, 0 s by default). Set both on the device as
+  `sim.cog.param.<name>`.
+- To use your own behaviour, name a cog on the device; to switch the model off, name any cog that
+  does not exist.
+
+A simulation aid for learning and checking a drawing, not a certified safety function.
+
 ## Untrusted input
 
 Cog files and programs are shared between people. What protects the person who opens one:

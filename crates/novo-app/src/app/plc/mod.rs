@@ -33,7 +33,8 @@ fn channel_symbol(kind: ChannelType) -> &'static str {
 
 impl NovoApp {
     /// `add card DI16 DQ8`: a PLC card with that layout, the next free `-A`
-    /// tag on the page and the next free addresses of the station.
+    /// tag on the page and the next free addresses of the station. `@RIO1` names the
+    /// station and `#2` the slot (`add card DI8 @RIO1`).
     pub(super) fn plc_add_card(&mut self, argument: Option<&str>) {
         if self.current_page.is_none() {
             return;
@@ -43,19 +44,47 @@ impl NovoApp {
             self.open_plc_card_dialog();
             return;
         }
-        let layout: CardLayout = match text.parse() {
+        // `add card DI8 @RIO1 #2`: `@name` puts the card in that station, `#n` in that slot; the
+        // rest is the layout.
+        let mut station = "";
+        let mut slot = None;
+        let mut layout_words = Vec::new();
+        for word in text.split_whitespace() {
+            if let Some(name) = word.strip_prefix('@') {
+                station = name;
+            } else if let Some(n) = word.strip_prefix('#') {
+                match n.parse::<u16>() {
+                    Ok(n) => slot = Some(n),
+                    Err(_) => {
+                        self.refuse_titled(
+                            Level::Warning,
+                            "Not a slot",
+                            format!("`{word}` is not a slot number (use #2)"),
+                        );
+                        return;
+                    }
+                }
+            } else {
+                layout_words.push(word);
+            }
+        }
+        let layout: CardLayout = match layout_words.join(" ").parse() {
             Ok(layout) => layout,
             Err(e) => {
                 self.refuse_titled(Level::Warning, "Not a card layout", e.to_string());
                 return;
             }
         };
-        self.plc_add_card_with(layout, "", None, [None, None]);
+        self.plc_add_card_with(layout, station, slot, [None, None]);
     }
 
     /// `to plc`: with a contact, sensor or coil selected, draws the next
-    /// free channel of the right type beside it and connects it.
-    pub(super) fn plc_to_plc(&mut self) {
+    /// free channel of the right type beside it and connects it. `to plc -A2`
+    /// (a card tag) or `to plc STATION` (a station name) picks the card, or the
+    /// first card of the station with a free channel of that type; without an
+    /// argument it is the first card with one.
+    pub(super) fn plc_to_plc(&mut self, argument: Option<&str>) {
+        let target = argument.map(str::trim).filter(|t| !t.is_empty());
         let Some(symbol) = self.selected_symbol() else {
             self.message(
                 Level::Info,
@@ -82,14 +111,31 @@ impl NovoApp {
             return;
         };
         let index = PlcIndex::build(project, library);
-        let Some(&card) = index.cards_with_free(kind).first() else {
-            self.message(
-                Level::Info,
-                format!(
+        let free = index.cards_with_free(kind);
+        let named = |card: &&novo_core::DeviceId| match target {
+            None => true,
+            Some(t) => {
+                let tag_matches = project
+                    .device(**card)
+                    .is_some_and(|d| d.tag.to_string().eq_ignore_ascii_case(t));
+                let station_matches = index
+                    .card(**card)
+                    .is_some_and(|c| c.station.eq_ignore_ascii_case(t));
+                tag_matches || station_matches
+            }
+        };
+        let Some(&card) = free.iter().find(named) else {
+            let text = match target {
+                Some(t) => format!(
+                    "No card or station `{t}` has a free {} channel. Add one with: add card",
+                    kind.code()
+                ),
+                None => format!(
                     "No PLC card has a free {} channel. Add one with: add card",
                     kind.code()
                 ),
-            );
+            };
+            self.message(Level::Info, text);
             return;
         };
         // The pin that nothing is wired to yet, from the far end.

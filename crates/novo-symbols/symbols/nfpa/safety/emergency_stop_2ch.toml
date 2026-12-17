@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/safety/emergency_stop_2ch"
 name = "Emergency stop, 2 break contacts"
-description = "Mushroom-head emergency stop with two latching break contacts 11-12 and 21-22 for a two-channel safety relay."
+description = "Mushroom-head emergency stop with two latching break contacts 11-12 and 21-22 for a two-channel safety relay. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "safety"
 function = "contact.nc.estop"

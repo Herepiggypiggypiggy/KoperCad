@@ -9,6 +9,7 @@ title_nl = "Wat een aandrijving met het koppel doet"
 summary = "Read the torque of the pump motor at 50, 60 and 87 Hz and see why it falls above the rated frequency."
 summary_nl = "Lees het koppel van de pompmotor bij 50, 60 en 87 Hz en zie waarom het boven de nominale frequentie daalt."
 track = "machines"
+paths = [{ id = "alu-309", order = 20 }]
 order = 441
 level = "advanced"
 minutes = 9
