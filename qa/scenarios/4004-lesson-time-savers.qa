@@ -46,7 +46,7 @@ expect "Your own keys in a text file"
 shot 04-keymap-card
 key ctrl+k
 wait 4
-text "Keyboard shortcuts"
+text "Open keymap file"
 wait 6
 key Enter
 wait 6
