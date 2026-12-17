@@ -103,13 +103,6 @@ impl Project {
                 }
                 _ => None,
             },
-            TextContent::PartNumber => match attached {
-                Some(AnyId::Symbol(s)) => self
-                    .symbol(s)?
-                    .device()
-                    .and_then(|d| self.part_number_text(d)),
-                _ => None,
-            },
             TextContent::WireNumber => match attached {
                 Some(AnyId::Wire(w)) => self.wire(w)?.number.clone(),
                 _ => None,

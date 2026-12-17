@@ -1,7 +1,7 @@
 //! Label hits, text records and the drawn text of symbols.
 
 use super::*;
-use novo_core::{DeviceId, TextPlacement};
+use novo_core::DeviceId;
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,6 +19,8 @@ pub enum LabelKind {
     Potential,
     Literal,
     Property,
+    /// The device's part number, drawn from its part (Delete hides it).
+    PartNumber,
     /// Fixed text from a symbol's artwork.
     Fixed,
     /// A cross-reference note next to a symbol (text or a contact table's
@@ -125,9 +127,13 @@ pub(super) fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
     pole_row(project, sym).is_some_and(|row| row.iter().any(|o| precedes(o, sym)))
 }
 
-/// The symbol that carries a device's part number text: its main symbol,
-/// or the first symbol when it has none; a pole that only repeats the tag of
-/// a row gives way to the pole that shows it.
+/// The device property that turns the part number on (`true`) or off
+/// (`false`) for that device; without it the Preferences default applies.
+pub const SHOW_PART_KEY: &str = "show_part";
+
+/// The symbol that carries a device's part number: its main symbol, or the
+/// first symbol when it has none; a pole that only repeats the tag of a row
+/// gives way to the pole that shows it.
 pub fn part_number_symbol(project: &Project, device: DeviceId) -> Option<SymbolId> {
     let mut shown: Vec<&SymbolInstance> = project
         .symbols_of_device(device)
@@ -141,37 +147,33 @@ pub fn part_number_symbol(project: &Project, device: DeviceId) -> Option<SymbolI
     shown.first().map(|s| s.id)
 }
 
-/// Where a new part number text sits relative to its symbol's origin: above
-/// the device tag, which sits right of the pins (the cross reference goes
-/// under the tag).
-pub fn part_number_placement(project: &Project, symbol: SymbolId) -> TextPlacement {
-    let sym = project.symbol(symbol);
-    let pins: Vec<Point> = sym
-        .map(|s| {
-            (0..s.pins.len() as u16)
-                .filter_map(|i| s.pin_position(i))
-                .collect()
-        })
-        .unwrap_or_default();
-    let origin = sym.map_or(Point::new(0.0, 0.0), |s| s.placement.origin);
-    let (x, y) = if pins.is_empty() {
-        (origin.x + 5.0, origin.y)
-    } else {
-        let max_x = pins
-            .iter()
-            .map(|p| p.x)
-            .fold(f64::MIN, f64::max)
-            .max(origin.x + 2.5);
-        let (lo, hi) = pins
-            .iter()
-            .fold((f64::MAX, f64::MIN), |(l, h), p| (l.min(p.y), h.max(p.y)));
-        (max_x + 5.0, (lo + hi) / 2.0)
-    };
-    TextPlacement {
-        offset: Point::new(x - origin.x, y - origin.y - 3.6),
-        rotation: Rotation::R0,
-        anchor: TextAnchor::MiddleLeft,
+/// Whether a device writes its part on the drawing: its own choice, else the
+/// default.
+pub fn part_number_wanted(project: &Project, device: DeviceId, default: bool) -> bool {
+    match project
+        .device(device)
+        .and_then(|d| d.properties.get(SHOW_PART_KEY))
+    {
+        Some(novo_core::Value::Bool(b)) => *b,
+        _ => default,
     }
+}
+
+/// The part number lines a symbol draws, `None` when it draws none.
+pub(super) fn part_number_lines(
+    project: &Project,
+    sym: &SymbolInstance,
+    default: bool,
+) -> Option<Vec<String>> {
+    let SymbolRole::Device { device, .. } = &sym.role else {
+        return None;
+    };
+    if !part_number_wanted(project, *device, default)
+        || part_number_symbol(project, *device) != Some(sym.id)
+    {
+        return None;
+    }
+    project.part_number_text(*device).map(|t| vec![t])
 }
 
 /// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
@@ -243,7 +245,7 @@ impl PageScene {
                     TextContent::WireNumber => LabelKind::WireNumber,
                     TextContent::Potential => LabelKind::Potential,
                     TextContent::Literal { .. } => LabelKind::Literal,
-                    TextContent::Property { .. } | TextContent::PartNumber => LabelKind::Property,
+                    TextContent::Property { .. } => LabelKind::Property,
                 };
                 Some(LabelHit {
                     owner: text.attached_to.unwrap_or(id),
@@ -276,6 +278,8 @@ impl PageScene {
                     text: None,
                     kind: if tag {
                         role_label_kind(&sym.role)
+                    } else if index == 1 && self.part_slots.contains(&s) {
+                        LabelKind::PartNumber
                     } else if self.note_slots.get(&s).is_some_and(|n| index >= n.labels) {
                         LabelKind::Note
                     } else {
@@ -312,9 +316,7 @@ impl PageScene {
         let color = match text.content {
             TextContent::DeviceTag => self.style.tag_color,
             TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
-            TextContent::Literal { .. }
-            | TextContent::Property { .. }
-            | TextContent::PartNumber => self.style.symbol.color,
+            TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
         };
         let mut item = Item::new(self.layers.texts);
         item.labels.push(

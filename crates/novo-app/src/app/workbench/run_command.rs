@@ -261,6 +261,10 @@ impl NovoApp {
                     self.show_page(to);
                 }
             }
+            "part.numbers_show" => self.set_all_part_numbers(true, false),
+            "part.numbers_hide" => self.set_all_part_numbers(false, false),
+            "part.numbers_show_page" => self.set_all_part_numbers(true, true),
+            "part.numbers_hide_page" => self.set_all_part_numbers(false, true),
             "page.new" => self.new_page(),
             "page.rename" | "page.duplicate" | "page.delete" | "page.move_up"
             | "page.move_down" => self.page_command(id),

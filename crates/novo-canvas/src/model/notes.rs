@@ -418,8 +418,9 @@ impl PageScene {
         tag: Option<&Label>,
         note: &SymbolNote,
         sym: &SymbolInstance,
+        follow_drag: bool,
     ) -> Option<NoteSlot> {
-        let offset = note_offset(sym);
+        let offset = note_offset(sym).filter(|_| follow_drag);
         let (primitives, labels) = (item.primitives.len(), item.labels.len());
         let mut slot = if note.rows.is_empty() || note.anchor != NoteAnchor::Below {
             if note.lines.is_empty() {

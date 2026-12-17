@@ -187,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    fn a_symbol_that_does_not_ask_shows_no_part_text() {
+    fn a_symbol_that_does_not_ask_shows_no_rating_text_only_the_part_number() {
         let mut doc = Document::default();
         let (page, sym, dev) = trafo(&mut doc);
         doc.transact("p", |tx| {
@@ -195,7 +195,16 @@ mod tests {
             tx.assign_part(dev, part)
         })
         .unwrap();
-        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        // The default writes the part next to the tag, never the rating.
+        let labels = &ps.scene().get(item_id(sym)).unwrap().labels;
+        assert_eq!(labels.len(), 2);
+        assert_eq!(labels[1].text, "EREA 230TC1600");
+        let off = super::ModelStyle {
+            part_numbers_default: false,
+            ..Default::default()
+        };
+        ps.set_style(off, doc.project(), &PlaceholderArt);
         assert_eq!(ps.scene().get(item_id(sym)).unwrap().labels.len(), 1);
     }
 

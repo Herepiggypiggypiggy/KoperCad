@@ -228,6 +228,22 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "part.numbers_show",
+        "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
+    ),
+    (
+        "part.numbers_hide",
+        "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
+    ),
+    (
+        "part.numbers_show_page",
+        "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
+    ),
+    (
+        "part.numbers_hide_page",
+        "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
+    ),
+    (
         "report.distribution",
         "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
     ),

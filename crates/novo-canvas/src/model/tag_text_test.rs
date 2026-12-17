@@ -242,8 +242,8 @@ fn the_single_poles_of_one_device_in_a_row_show_its_tag_once() {
 }
 
 #[test]
-fn a_part_number_text_shows_maker_and_type_and_sits_on_one_symbol() {
-    use novo_core::{AnyId, TextContent};
+fn a_part_number_follows_the_default_unless_the_device_chooses() {
+    use novo_core::Value;
     let mut doc = Document::default();
     let (device, syms) = doc
         .transact("setup", |tx| {
@@ -263,21 +263,24 @@ fn a_part_number_text_shows_maker_and_type_and_sits_on_one_symbol() {
     );
     // The second pin symbol only repeats the tag, so the first carries it.
     assert_eq!(super::part_number_symbol(p, device), Some(syms[0]));
-    let text = doc
-        .transact("text", |tx| {
-            let page = tx.project().symbol(syms[0]).unwrap().page;
-            let at = super::part_number_placement(tx.project(), syms[0]);
-            tx.add_text(
-                page,
-                TextContent::PartNumber,
-                at,
-                Some(AnyId::Symbol(syms[0])),
-            )
-        })
-        .unwrap()
-        .0;
+    let lines = |p: &novo_core::Project, default| {
+        syms.iter()
+            .map(|s| super::part_number_lines(p, p.symbol(*s).unwrap(), default))
+            .collect::<Vec<_>>()
+    };
     assert_eq!(
-        doc.project().text_string(text).as_deref(),
-        Some("Siemens 3RT2015-1BB41")
+        lines(p, true),
+        vec![Some(vec!["Siemens 3RT2015-1BB41".to_owned()]), None]
     );
+    assert_eq!(lines(p, false), vec![None, None]);
+    doc.transact("off", |tx| {
+        tx.set_property(device, super::SHOW_PART_KEY, Some(Value::Bool(false)))
+    })
+    .unwrap();
+    assert_eq!(lines(doc.project(), true), vec![None, None]);
+    doc.transact("on", |tx| {
+        tx.set_property(device, super::SHOW_PART_KEY, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    assert!(lines(doc.project(), false)[0].is_some());
 }

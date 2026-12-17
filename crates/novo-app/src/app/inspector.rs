@@ -496,7 +496,7 @@ pub(super) fn device_info(
         tag: d.tag.to_string(),
         description: d.description.clone(),
         part,
-        part_on_drawing: super::part_number::on_drawing(project, device),
+        part_on_drawing: super::part_number::on_drawing(project, device, true),
         relations,
         properties,
         part_values,
@@ -612,9 +612,14 @@ impl NovoApp {
             let art = self.wb.preview_art.as_ref().map(|a| a as &dyn SymbolArt);
             device_info(doc.project(), index, art, device)
         };
-        let Some(info) = info else {
+        let Some(mut info) = info else {
             return;
         };
+        if info.part_on_drawing.is_some() {
+            info.part_on_drawing = self.backend.document().and_then(|d| {
+                super::part_number::on_drawing(d.project(), device, self.part_numbers_default())
+            });
+        }
         let left = self.selection_under_inspector(canvas, &selection);
         self.publish_selection_rect(ctx, canvas, &selection);
         let candidates = self.inspector_candidates(device);
@@ -1031,7 +1036,6 @@ to see where it is drawn, its part and its properties.",
             Some(Ok(_)) => {
                 self.message(Level::Info, format!("Part set: {title}"));
                 self.remember_part(&[device], key);
-                self.write_new_part_numbers(&[device]);
                 self.offer_part_terminals(device);
             }
             Some(Err(e)) => self.refuse(Level::Error, format!("Could not set the part: {e}")),
