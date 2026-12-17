@@ -146,8 +146,12 @@ fn every_generator_the_program_exposes_has_a_builder() {
     for spec in novo_addons::kit_content::generators::GENERATORS {
         let (mut d, _dir) = drive_with_kit();
         let before = d.app.messages().len();
-        d.app
-            .run_generator(spec.id, &std::collections::BTreeMap::new(), "test");
+        // A generator that draws from a table of rows has nothing to draw from an empty one.
+        let mut params = std::collections::BTreeMap::new();
+        if spec.id == "generate.mcc_lineup" {
+            params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
+        }
+        d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
             .iter()
@@ -516,5 +520,109 @@ fn the_crane_safety_lesson_starts_from_the_monorail_example() {
     assert!(
         has_stop,
         "the monorail hoist (with its second main contactor K2) is open"
+    );
+}
+
+fn mcc_kit_fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/mcc-kit-0.1.0.kcaddon")
+}
+
+fn feeder(name: &str, count: u32, kw: f64, starter: &str) -> serde_json::Value {
+    json!({
+        "name": name, "count": count, "power_kw": kw, "starter": starter,
+        "control": "local", "length_m": 30.0, "heater": false, "spare": false
+    })
+}
+
+fn drive_with_mcc_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &mcc_kit_fixture(),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+#[test]
+fn a_feeder_table_draws_the_lineup_and_says_what_it_estimated() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "feeders".to_owned(),
+        json!([
+            feeder("Conveyor", 4, 2.2, "dol"),
+            feeder("Pump", 2, 2.2, "drive"),
+        ]),
+    );
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    // six feeders: contactors K11 to K16 in the one enclosure
+    for n in 11..=16 {
+        assert!(
+            tags.iter().any(|t| t.ends_with(&format!("-K{n}"))),
+            "no contactor K{n} in {tags:?}"
+        );
+    }
+    assert!(
+        tags.iter().any(|t| t.ends_with("-U15")),
+        "the pumps are on drives"
+    );
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.contains("estimate from the feeder list")),
+        "the incomer size is said to be an estimate"
+    );
+}
+
+#[test]
+fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let before = d.app.messages().len();
+    let name_before = d
+        .app
+        .backend
+        .document()
+        .map(|doc| doc.project().info().name.clone());
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "feeders".to_owned(),
+        json!([feeder("Big fan", 1, 5.5, "dol")]),
+    );
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    assert_eq!(
+        d.app
+            .backend
+            .document()
+            .map(|doc| doc.project().info().name.clone()),
+        name_before,
+        "no project was created"
+    );
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("2.2 and 4 kW")),
+        "the refusal names the sizes that exist"
     );
 }
