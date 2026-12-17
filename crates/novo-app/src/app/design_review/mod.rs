@@ -375,7 +375,8 @@ impl NovoApp {
                     }
                 }
                 Do::Grade => {
-                    if let Some(list) = win.reviewing.as_deref().and_then(|id| defects_of(self, id)) {
+                    if let Some(list) = win.reviewing.as_deref().and_then(|id| defects_of(self, id))
+                    {
                         let grade = defects::grade(&list, &win.findings());
                         if let Some(id) = &win.reviewing {
                             self.wb
