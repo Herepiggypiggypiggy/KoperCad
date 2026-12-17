@@ -19,11 +19,25 @@ fn the_five_modules_pass_every_kit_check() {
 #[test]
 fn tank_feeds_the_pump_station_directly() {
     assert_eq!(
-        link(KIT, "tank.process", "outlet", "pump-station.duplex", "suction").verdict,
+        link(
+            KIT,
+            "tank.process",
+            "outlet",
+            "pump-station.duplex",
+            "suction"
+        )
+        .verdict,
         Verdict::Direct
     );
     assert_eq!(
-        link(KIT, "tank.process", "level_lo", "pump-station.duplex", "level_lo").verdict,
+        link(
+            KIT,
+            "tank.process",
+            "level_lo",
+            "pump-station.duplex",
+            "level_lo"
+        )
+        .verdict,
         Verdict::Direct
     );
 }
@@ -31,7 +45,13 @@ fn tank_feeds_the_pump_station_directly() {
 #[test]
 fn a_tank_that_is_too_cold_for_nothing_but_too_small_a_pipe_asks_for_a_reducer() {
     // the booster takes DN 80 mains water; the pump station delivers DN 50 oil: media differ, so it is refused
-    let p = link(KIT, "pump-station.duplex", "outlet", "pump-station.booster", "inlet");
+    let p = link(
+        KIT,
+        "pump-station.duplex",
+        "outlet",
+        "pump-station.booster",
+        "inlet",
+    );
     assert_eq!(p.verdict, Verdict::Mismatch);
     assert!(p.has(Code::Medium));
 }
@@ -39,7 +59,13 @@ fn a_tank_that_is_too_cold_for_nothing_but_too_small_a_pipe_asks_for_a_reducer()
 #[test]
 fn the_treatment_skid_chains_into_the_booster_with_a_reducer() {
     // treated water DN 65 at 1.5 bar into the booster inlet DN 80 which needs 1.5 bar
-    let p = link(KIT, "water-treatment.unit", "treated_out", "pump-station.booster", "inlet");
+    let p = link(
+        KIT,
+        "water-treatment.unit",
+        "treated_out",
+        "pump-station.booster",
+        "inlet",
+    );
     assert_eq!(p.verdict, Verdict::Converter, "{p:?}");
     assert_eq!(
         p.converters,
@@ -63,7 +89,10 @@ fn the_air_handling_unit_supplies_a_room_duct() {
         s.max_temp_c = Some(40.0);
         s.temp_c = None;
     }
-    assert_eq!(connect(ahu.port("supply_air").unwrap(), &room).verdict, Verdict::Direct);
+    assert_eq!(
+        connect(ahu.port("supply_air").unwrap(), &room).verdict,
+        Verdict::Direct
+    );
 }
 
 #[test]
@@ -125,13 +154,19 @@ fn the_booster_pressure_loop_takes_a_plc_analog_output() {
     let booster = m("pump-station.booster");
     let mut plc = booster.port("pressure_sp").unwrap().clone();
     plc.direction = Direction::Out;
-    assert_eq!(connect(&plc, booster.port("pressure_sp").unwrap()).verdict, Verdict::Direct);
+    assert_eq!(
+        connect(&plc, booster.port("pressure_sp").unwrap()).verdict,
+        Verdict::Direct
+    );
     // a 0-10 V output needs an isolator
     if let PortSpec::Signal(s) = &mut plc.spec {
         s.range = Some(AnalogRange::Voltage0To10V);
     }
     let p = connect(&plc, booster.port("pressure_sp").unwrap());
-    assert!(matches!(p.converters.as_slice(), [Converter::SignalIsolator { .. }]), "{p:?}");
+    assert!(
+        matches!(p.converters.as_slice(), [Converter::SignalIsolator { .. }]),
+        "{p:?}"
+    );
 }
 
 #[test]

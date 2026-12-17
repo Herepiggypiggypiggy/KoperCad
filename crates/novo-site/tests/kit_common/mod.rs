@@ -65,10 +65,18 @@ pub fn check_kit(kit: &str, count: usize, domains: &[Domain]) {
         // file name, kit, uniqueness
         assert_eq!(name, format!("{}.module.toml", d.id()));
         assert_eq!(d.module.kit, kit, "{name}");
-        assert!(domains.contains(&d.module.domain), "{name}: {:?}", d.module.domain);
+        assert!(
+            domains.contains(&d.module.domain),
+            "{name}: {:?}",
+            d.module.domain
+        );
         assert!(ids.insert(d.id().to_string()), "duplicate id {}", d.id());
         assert!(!d.docs.tag_prefix.is_empty(), "{name}");
-        assert!(tags.insert(d.docs.tag_prefix.clone()), "tag {}", d.docs.tag_prefix);
+        assert!(
+            tags.insert(d.docs.tag_prefix.clone()),
+            "tag {}",
+            d.docs.tag_prefix
+        );
         // the capability registry of the add-on host reads the same identity
         let (id, version, hname, domain) = read_header(CapabilityKind::MachineModule, text)
             .unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -91,7 +99,10 @@ pub fn check_kit(kit: &str, count: usize, domains: &[Domain]) {
             }
         }
         // physical data
-        let ph = d.physical.as_ref().unwrap_or_else(|| panic!("{} has no physical", d.id()));
+        let ph = d
+            .physical
+            .as_ref()
+            .unwrap_or_else(|| panic!("{} has no physical", d.id()));
         assert!(ph.scene.is_some(), "{}", d.id());
         for a in &ph.attach {
             let Some(port) = &a.port else { continue };
@@ -105,7 +116,10 @@ pub fn check_kit(kit: &str, count: usize, domains: &[Domain]) {
             assert!(fits, "{}.{}: {:?} on a {kind:?} port", d.id(), a.id, a.kind);
         }
         for p in d.ports.iter().filter(|p| {
-            matches!(p.kind(), PortKind::Fluid | PortKind::Air | PortKind::Product)
+            matches!(
+                p.kind(),
+                PortKind::Fluid | PortKind::Air | PortKind::Product
+            )
         }) {
             assert!(
                 ph.attach.iter().any(|a| a.port.as_ref() == Some(&p.id)),
