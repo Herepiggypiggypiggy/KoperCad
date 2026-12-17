@@ -1,0 +1,5 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/safety/stopping/alu303_claims_tests.rs::alu303_brake_delay_quotes_the_travel_with_a_slow_brake",
+]
