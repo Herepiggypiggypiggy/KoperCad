@@ -438,6 +438,12 @@ pub struct FaultSpec {
     /// A welded make contact keeps the device's break contacts open (mirror contacts).
     #[serde(default)]
     pub mirror: bool,
+    /// For `earth_leak`: the resistance of the leak to earth, ohm.
+    #[serde(default)]
+    pub ohms: Option<u32>,
+    /// For `overload`: the current the motor draws, percent of its rated current.
+    #[serde(default)]
+    pub percent: Option<u32>,
 }
 
 /// The fault kinds a lesson can plant, with the keys each one needs.
@@ -451,6 +457,8 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("wire_broken", &["number"]),
     ("phase_lost", &["potential"]),
     ("earth_fault", &["at"]),
+    ("earth_leak", &["at", "ohms"]),
+    ("overload", &["device", "percent"]),
     ("short_to", &["at", "potential"]),
     ("safety_test", &["function", "test"]),
     ("plc_output_dead", &["at"]),
@@ -477,6 +485,18 @@ impl FaultSpec {
                 "number" => &self.number,
                 "function" => &self.function,
                 "test" => &self.test,
+                "ohms" => {
+                    if self.ohms.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
+                "percent" => {
+                    if self.percent.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
                 _ => &self.potential,
             };
             if have.as_deref().is_none_or(|v| v.trim().is_empty()) {

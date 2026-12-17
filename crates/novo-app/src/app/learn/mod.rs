@@ -105,6 +105,11 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.devices",
     "drawer.devices.tab",
     "live.card",
+    "live.protection",
+    "live.protection.speed",
+    "live.protection.reset",
+    "live.protection.test",
+    "live.protection.cool",
     "live.controller",
     "live.controller.gamepad",
     "live.pole",
@@ -1108,6 +1113,7 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
+        facts.tripped = self.wb.live.protect.bench.tripped_tags();
         facts.gates = self.learn.gates_for(project);
         if let Some(counts) = self.learn.emc_for(project) {
             facts.emc = counts;
