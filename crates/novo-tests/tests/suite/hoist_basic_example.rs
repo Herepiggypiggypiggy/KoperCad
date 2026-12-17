@@ -144,3 +144,20 @@ fn the_upper_limit_cuts_its_rail_when_the_hook_reaches_it() {
         .at(30.0, coil("=HST+CAB-K1", false));
     run(&w, p);
 }
+
+#[test]
+fn the_brake_rectifier_is_drawn_and_its_output_is_dead_at_rest() {
+    use novo_sim::walkthrough::NetIs;
+    let doc = example();
+    let p = doc.project();
+    assert!(
+        p.devices().any(|d| d.tag.to_string() == "=HST+FLD-G2"),
+        "the brake rectifier -G2 is drawn"
+    );
+    // A converter's output is live only while its input is energised: at rest the motor
+    // terminals carry nothing, so the rectifier output and the brake coil are dead.
+    let w = Walkthrough::new("rectifier-rest")
+        .at(0.5, net("=HST+FLD-G2:+", NetIs::Dead))
+        .at(0.5, coil("=HST+FLD-Y1", false));
+    run(&w, p);
+}
