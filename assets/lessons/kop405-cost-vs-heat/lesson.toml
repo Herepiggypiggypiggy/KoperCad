@@ -14,6 +14,7 @@ title_nl = "Kosten tegen warmte: kast, lucht of bron"
 summary = "Read the three ways to cool one hot cabinet, a bigger box, a fan and a part that wastes less, from the sizes, fan flow and watts the program gives, and know which numbers you must price yourself."
 summary_nl = "Lees de drie manieren om één warme kast te koelen, een grotere kast, een ventilator en een component dat minder verspilt, uit de maten, luchtstroom en watts die het programma geeft, en weet welke getallen je zelf moet prijzen."
 track = "koper"
+paths = [{ id = "kop-405", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 14

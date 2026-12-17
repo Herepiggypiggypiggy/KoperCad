@@ -14,6 +14,7 @@ title_nl = "Marge tegen beschikbaarheid: de warmste dag"
 summary = "Raise the hottest day one degree at a time and read what each degree of margin costs in box and fan, then decide the day you design for by what a stop costs."
 summary_nl = "Verhoog de warmste dag graad voor graad en lees wat elke graad marge kost aan kast en ventilator, en bepaal dan de dag waarvoor je ontwerpt naar wat een stilstand kost."
 track = "koper"
+paths = [{ id = "kop-405", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 14

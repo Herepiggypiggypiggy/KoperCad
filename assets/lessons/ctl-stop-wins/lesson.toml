@@ -1,0 +1,223 @@
+# TIN-216 Control circuit craft. Fault lesson on the motor starter (@example):
+# a holding contact welded closed, so stop only pauses the motor.
+# Norm basis (own summary, handoff/norms/iec-60204-1-2018-control-circuits.md):
+# IEC 60204-1:2018 9.2.3.3 (stop dominates start), 9.2.3.4 (reset only permits a restart), 7.5.
+format = 1
+id = "ctl-stop-wins"
+version = 1
+status = "early"
+kind = "challenge"
+
+title = "A stop that does not stay stopped"
+title_nl = "Een stop die niet gestopt blijft"
+
+explain = "The holding contact (pins **13** and **14**) of **-K1** had welded closed. A holding contact keeps the coil fed after the start button is let go; welded, it keeps feeding the coil whenever the stop button is not open. Stop opened the coil circuit and the motor dropped, but the moment the stop button was released the welded contact fed the coil again and the motor restarted without anyone pressing start. A stop must win over a start: IEC 60204-1 9.2.3.3 says stop functions dominate their start functions, and 9.2.3.4 says a reset of an emergency stop may only permit a restart, never cause one."
+explain_nl = "Het houdcontact (pennen **13** en **14**) van **-K1** was vastgelast. Een houdcontact houdt de spoel gevoed nadat de startknop is losgelaten; vastgelast voedt het de spoel steeds als de stopknop niet open is. Stop onderbrak de spoelketen en de motor viel af, maar zodra de stopknop losgelaten werd voedde het vastgelaste contact de spoel weer en startte de motor opnieuw zonder dat iemand op start drukte. Een stop moet winnen van een start: IEC 60204-1 9.2.3.3 zegt dat stopfuncties dominant zijn ten opzichte van hun startfuncties en 9.2.3.4 zegt dat het terugstellen van een noodstop alleen een herstart mag toestaan, nooit veroorzaken."
+
+summary = "The pump stops while the stop button is held and starts again when it is let go. A holding contact has welded. Find it, repair it and prove that stop wins."
+summary_nl = "De pomp stopt zolang de stopknop ingedrukt is en start weer als je loslaat. Een houdcontact is vastgelast. Zoek het, herstel het en bewijs dat stop wint."
+
+track = "fault-finding"
+paths = [{ id = "control-craft", order = 10 }]
+order = 100
+level = "advanced"
+minutes = 9
+topics = ["simulation", "live", "stop", "restart", "fault-finding"]
+needs = ["live-view"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "start"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = """
+**Goal:** first see the healthy circuit. Start the pump: the contactor **-K1** must pull in and stay in after you let go.
+"""
+text_nl = """
+**Doel:** zie eerst het gezonde schema. Start de pomp: de contactor **-K1** moet aantrekken en aan blijven nadat je loslaat.
+"""
+how = ["Open the Control circuit page.", "Press and hold the start button **-S1** on its badge, then let go."]
+how_nl = ["Open de pagina Control circuit.", "Houd de startknop **-S1** ingedrukt op zijn label en laat dan los."]
+hints = ["A push button only closes while you hold it. Hold the badge for a moment, then let go."]
+hints_nl = ["Een drukknop sluit alleen zolang je hem vasthoudt. Houd het label even vast en laat dan los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Stop the pump"
+title_nl = "Stop de pomp"
+text = """
+**Goal:** stop the pump. The coil **-K1** must drop and stay off after you let go of the stop button.
+"""
+text_nl = """
+**Doel:** stop de pomp. De spoel **-K1** moet afvallen en uit blijven nadat je de stopknop loslaat.
+"""
+how = ["Press and hold the badge of the stop button **-S0**, then let go."]
+how_nl = ["Houd het label van de stopknop **-S0** ingedrukt en laat dan los."]
+hints = ["The coil drops while you hold stop. After you let go it stays dropped."]
+hints_nl = ["De spoel valt af zolang je stop vasthoudt. Na loslaten blijft hij af."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { pole_closed = "-S0" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+Next morning the operator says: the pump started by itself, and stop only stops it while I hold the button. Nobody pressed start. There is one fault in the circuit, and you will not be told where.
+"""
+text_nl = """
+De volgende ochtend zegt de bediener: de pomp startte vanzelf en stop stopt hem alleen zolang ik de knop vasthoud. Niemand drukte op start. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_welded", device = "-K1", pin = "13" } ]
+
+[[step]]
+id = "try"
+title = "Try the stop button"
+title_nl = "Probeer de stopknop"
+text = """
+On the Control circuit page, press and hold the badge of the stop button **-S0**, and watch the coil **-K1**. Then let go and watch it again.
+"""
+text_nl = """
+Houd op de pagina Control circuit het label van de stopknop **-S0** ingedrukt en kijk naar de spoel **-K1**. Laat dan los en kijk nog eens.
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits what you saw, before you look for the device.
+"""
+text_nl = """
+Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A contact that keeps the coil fed has welded closed",
+  "The stop button does not open",
+  "The overload relay has tripped",
+  "A supply phase is gone",
+]
+options_nl = [
+  "Een contact dat de spoel gevoed houdt is vastgelast",
+  "De stopknop gaat niet open",
+  "Het overstroomrelais is uitgeschakeld",
+  "Een voedingsfase is weg",
+]
+answer = 0
+why = "The coil dropped while stop was held, so the stop button opens. The coil came back when it was let go with nobody pressing start, so another path feeds the coil: the holding contact, closed when it should be open."
+why_nl = "De spoel viel af zolang stop ingedrukt was, dus de stopknop opent wel. De spoel kwam terug bij loslaten terwijl niemand start indrukte, dus een ander pad voedt de spoel: het houdcontact, gesloten terwijl het open hoort te zijn."
+
+[[step]]
+id = "find"
+title = "Find the device with the fault"
+title_nl = "Zoek het apparaat met de fout"
+text = """
+**Goal:** select the device that holds the coil on after stop is released.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat dat de spoel aan houdt nadat stop is losgelaten.
+"""
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+hints = [
+  "Without start, only one thing can feed the coil: the contact that is wired in parallel with the start button.",
+  "That is the holding contact on the contactor -K1. Select -K1.",
+]
+hints_nl = [
+  "Zonder start kan maar een ding de spoel voeden: het contact dat parallel aan de startknop is bedraad.",
+  "Dat is het houdcontact van de contactor -K1. Selecteer -K1.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "Each row has a Repair button. There is one fault.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Elke rij heeft een knop Repair. Er is een fout.",
+]
+expect = { all = [ { live = true }, { not = { fault = "*" } } ] }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify-stop"
+title = "Prove that stop wins"
+title_nl = "Bewijs dat stop wint"
+text = """
+**Goal:** stop the pump and let go of the stop button. The coil **-K1** must stay off.
+"""
+text_nl = """
+**Doel:** stop de pomp en laat de stopknop los. De spoel **-K1** moet uit blijven.
+"""
+how = ["Press and hold the badge of **-S0**, then let go."]
+how_nl = ["Houd het label van **-S0** ingedrukt en laat dan los."]
+hints = ["The coil drops while you hold stop. After you let go it must stay dropped."]
+hints_nl = ["De spoel valt af zolang je stop vasthoudt. Na loslaten moet hij af blijven."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { pole_closed = "-S0" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report-back"
+title = "What this teaches"
+title_nl = "Wat dit leert"
+text = """
+A stop must win over its start, and letting go of a stop may only permit a start, never cause one (IEC 60204-1, 9.2.3.3 and 9.2.3.4). After every change to a start-stop circuit, press stop, let go, and check that the motor stays off.
+"""
+text_nl = """
+Een stop moet winnen van zijn start en het loslaten van een stop mag een start alleen toestaan, nooit veroorzaken (IEC 60204-1, 9.2.3.3 en 9.2.3.4). Druk na elke wijziging aan een start-stopschakeling op stop, laat los en controleer dat de motor uit blijft.
+"""

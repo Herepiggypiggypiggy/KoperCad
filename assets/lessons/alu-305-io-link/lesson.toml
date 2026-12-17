@@ -16,6 +16,7 @@ title_nl = "IO-Link: één poort voor drie sensoren"
 summary = "Count what three plain sensors cost in channels and terminals, then test the two IO-Link cable rules, the port classes, the parameter server and why safety stays off IO-Link."
 summary_nl = "Tel wat drie gewone sensoren aan kanalen en klemmen kosten en toets dan de twee IO-Link-kabelregels, de poortklassen, de parameterserver en waarom veiligheid niet via IO-Link loopt."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 60 }]
 order = 350
 level = "advanced"
 minutes = 24

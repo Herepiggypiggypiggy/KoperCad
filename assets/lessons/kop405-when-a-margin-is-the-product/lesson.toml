@@ -15,6 +15,7 @@ title_nl = "Wanneer een marge het product is"
 summary = "Tell the margins you may trade for cost from the ones you may not: see a safety level with no room to spare, watch it fail when the exposure is stated honestly, and know why putting it back is no saving."
 summary_nl = "Onderscheid de marges die je tegen kosten mag ruilen van die je niet mag: zie een veiligheidsniveau zonder ruimte over, zie het falen als de blootstelling eerlijk wordt opgegeven, en weet waarom terugzetten geen besparing is."
 track = "koper"
+paths = [{ id = "kop-405", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 14

@@ -14,6 +14,7 @@ title_nl = "Pareto met de getallen van de engine: welke oplossing valt af"
 summary = "Run the cooling what-if once, line its fixes up by effort and gain, drop the one another fix beats on both, and see that the two left are a real choice."
 summary_nl = "Laat de koel-wat-als één keer lopen, zet de oplossingen op inspanning en winst, laat de oplossing vallen die een andere op beide verslaat en zie dat de twee die overblijven een echte keuze zijn."
 track = "koper"
+paths = [{ id = "kop-405", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 15

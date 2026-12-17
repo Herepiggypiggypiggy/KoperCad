@@ -36,9 +36,9 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1190 620 -120
+click_text "Keyboard here"
 wait 10
-hold_text "Hoist Up" @0.42
+key_down up
 wait 400
 expect "running"
 shot rising
@@ -47,5 +47,5 @@ wait 100
 shot still-rising
 expect "running · 10.0 Hz"
 check_layout
-release
+key_up up
 wait 60

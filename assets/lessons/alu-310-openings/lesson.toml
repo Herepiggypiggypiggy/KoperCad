@@ -11,6 +11,7 @@ title_nl = "Roosters en ventilatoren: hoe lucht door de kast komt"
 summary = "Read the grille and fan a cabinet is cooled with, add a filter fan to the Vents and fans list, and know what the door seal and a filter mat change in the model."
 summary_nl = "Lees het rooster en de ventilator waarmee een kast gekoeld wordt, voeg een filterventilator toe aan de lijst Vents and fans en weet wat de deurafdichting en een filtermat in het model veranderen."
 track = "cabinet"
+paths = [{ id = "alu-310", order = 10 }]
 order = 3100
 level = "advanced"
 minutes = 8

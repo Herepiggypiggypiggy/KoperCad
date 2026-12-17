@@ -920,8 +920,11 @@ pub(crate) fn load_macros(
         for entry in entries {
             let key = entry.name.to_lowercase();
             if names.iter().any(|n| n.eq_ignore_ascii_case(&entry.name))
-                && let Ok(def) = lib.definition_for_project(&entry.path)
+                && let Ok(mut def) = lib.definition_for_project(&entry.path)
             {
+                // The installed copy of a shipped starter has the same typed and calculated
+                // parameters as the shipped one (power, voltage, rated current).
+                novo_workflow::parametric::enrich_starter(&mut def);
                 found.insert(key, def);
             }
         }
