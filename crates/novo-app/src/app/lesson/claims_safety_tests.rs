@@ -84,3 +84,49 @@ fn the_risk_lesson_names_the_levels_of_the_risk_graph() {
 fn project_with(_f: &SafetyFunction) -> novo_core::Project {
     novo_core::Project::new("Claims")
 }
+
+/// `safety-two-channel-estop`: the reset loop of the safety machine runs from 24 V through a normally
+/// closed feedback contact of -K2, one of -K3 and the reset button -S1 to the relay's S34, and the two
+/// channels of -S0 go to S11-S12 and S21-S22 (the wiring spec of the example).
+#[test]
+fn the_two_channel_lesson_matches_the_wiring_of_the_safety_machine() {
+    let spec = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/estop-machine/wiring.toml"),
+    )
+    .unwrap();
+    let wires: Vec<(String, String)> = spec
+        .split("[[wire]]")
+        .skip(1)
+        .filter_map(|b| {
+            let get = |k: &str| {
+                b.lines()
+                    .find_map(|l| l.strip_prefix(k).and_then(|r| r.trim().strip_prefix('=')))
+                    .map(|v| v.trim().trim_matches('"').to_owned())
+            };
+            Some((get("from")?, get("to")?))
+        })
+        .collect();
+    let has = |a: &str, b: &str| {
+        wires
+            .iter()
+            .any(|(f, t)| (f == a && t == b) || (f == b && t == a))
+    };
+    assert!(
+        has("k2f:#1", "k3f:#0"),
+        "-K2 feedback contact in series with -K3's"
+    );
+    assert!(has("k3f:#1", "s1s:#0"), "then the reset button");
+    assert!(
+        has("s1s:#1", "k1r:S34"),
+        "into the relay's monitored reset input"
+    );
+    assert!(
+        has("k1r:S11", "s0s:11") && has("s0s:12", "k1r:S12"),
+        "channel 1 of -S0"
+    );
+    assert!(
+        has("k1r:S21", "s0s:21") && has("s0s:22", "k1r:S22"),
+        "channel 2 of -S0"
+    );
+}

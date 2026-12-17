@@ -10,6 +10,12 @@ wait 40
 note step 1 why
 expect "A split creates links"
 shot 01-why-card
+key ctrl+k
+wait 4
+text "24 V control link to the feeder sections"
+wait 6
+key Enter
+wait 10
 wait 12
 shot 01-why-after
 check_layout

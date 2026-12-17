@@ -81,6 +81,10 @@ pub struct ColumnDecl {
     pub unit: String,
     pub min: Option<f64>,
     pub max: Option<f64>,
+    /// A `number` column that takes whole numbers only (a count): shown without decimals, and a
+    /// pasted fraction is refused.
+    #[serde(default)]
+    pub integer: bool,
     /// The options of a `choice` column; the first is the value of a new row.
     #[serde(default)]
     pub options: Vec<OptionDecl>,
@@ -713,6 +717,9 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
                         .ok()
                         .filter(|x: &f64| x.is_finite())
                         .ok_or_else(|| bad("not a number"))?;
+                    if c.integer && x.fract() != 0.0 {
+                        return Err(bad("a whole number"));
+                    }
                     json!(x)
                 }
                 ColumnType::Text => json!(cell),

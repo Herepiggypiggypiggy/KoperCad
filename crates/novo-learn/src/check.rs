@@ -119,6 +119,7 @@ pub enum Check {
     Field(FieldCheck),
     /// A value of the wires that end at a pin (`length`, `section`, `load`, ...).
     WireField(WireFieldCheck),
+    ProjectField(ProjectFieldCheck),
     /// A safety function stored in the project (Check > Safety functions) has this field.
     Safety(SafetyCheck),
     Cable(CableCheck),
@@ -296,6 +297,20 @@ pub struct WireFieldCheck {
     pub equals: Option<String>,
 }
 
+/// A project property (Check > Electrical inputs: `plant.earthing`, `plant.zone`, `plant.ip_min`)
+/// has this value. `is_set = false` holds while it is not stated. Compared as text without
+/// regard to case; numbers compare as numbers.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectFieldCheck {
+    /// One of [`crate::lesson::PROJECT_FIELDS`].
+    pub name: String,
+    #[serde(default)]
+    pub is_set: Option<bool>,
+    #[serde(default, deserialize_with = "scalar_text")]
+    pub equals: Option<String>,
+}
+
 /// A TOML string, integer, float or boolean, read as the text a property
 /// shows (`equals = 8` is the same as `equals = "8"`).
 fn scalar_text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
@@ -387,6 +402,7 @@ impl Check {
             Check::Count(c) => count(cx.project, c) >= c.at_least,
             Check::Field(f) => field_holds(cx.project, f),
             Check::WireField(f) => wire_field_holds(cx.project, f),
+            Check::ProjectField(f) => project_field_holds(cx.project, f),
             Check::Safety(c) => safety_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
@@ -439,6 +455,16 @@ impl Check {
             )),
             Check::Openings(r) if r.at_least.is_none() && r.at_most.is_none() => {
                 Err("an openings check needs at_least, at_most or both".to_owned())
+            }
+            Check::ProjectField(f) if !crate::lesson::PROJECT_FIELDS.contains(&f.name.as_str()) => {
+                Err(format!(
+                    "`{}` is not a project field a lesson can read; the fields are {}",
+                    f.name,
+                    crate::lesson::PROJECT_FIELDS.join(", ")
+                ))
+            }
+            Check::ProjectField(f) if f.is_set.is_none() && f.equals.is_none() => {
+                Err("a project_field check needs `equals` or `is_set`".to_owned())
             }
             Check::WireField(f) if !crate::lesson::WIRE_FIELDS.contains(&f.name.as_str()) => {
                 Err(format!(
@@ -694,6 +720,18 @@ fn same_value(have: &str, want: &str) -> bool {
         (Ok(a), Ok(b)) => (a - b).abs() < 1e-9,
         _ => have.trim().eq_ignore_ascii_case(want.trim()),
     }
+}
+
+fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
+    let have = match project.info().properties.get(&check.name) {
+        Some(novo_core::Value::Text(t)) if !t.trim().is_empty() => Some(t.clone()),
+        _ => None,
+    };
+    check.is_set.is_none_or(|want| have.is_some() == want)
+        && check
+            .equals
+            .as_ref()
+            .is_none_or(|want| have.as_deref().is_some_and(|h| same_value(h, want)))
 }
 
 fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {

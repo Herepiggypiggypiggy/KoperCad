@@ -6,9 +6,12 @@
 //! outside it is refused with the sizes that exist rather than rounded to a neighbour.
 
 use super::{
-    CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, dol_4, dol_22, drive_22, drive_75,
-    hall,
+    CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, SectionContent, SectionDef, dol_4,
+    dol_22, drive_22, drive_75, hall, star_delta_11,
 };
+
+/// Most feeders one section's enclosure takes (more overfills its duct, see the site example).
+const SECTION_MAX_FEEDERS: usize = 8;
 
 /// One row of the feeder table.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +28,9 @@ pub struct FeederRow {
     pub heater: bool,
     /// A reserved feeder place: no devices, no wires.
     pub spare: bool,
+    /// The enclosure this feeder goes in (its title). Empty everywhere: one enclosure. Any title
+    /// given: a lineup of sections, in order of first appearance, empty ones in `Main`.
+    pub section: String,
 }
 
 /// The supply side of the request.
@@ -67,8 +73,9 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
     if supply.diversity.is_nan() || supply.diversity <= 0.0 || supply.diversity > 1.0 {
         return Err(LineupError("diversity is a share between 0 and 1".into()));
     }
+    let sectioned = rows.iter().any(|r| !r.section.trim().is_empty());
     let mut notes = Vec::new();
-    let mut groups = Vec::new();
+    let mut groups: Vec<(String, FeederGroup)> = Vec::new();
     let mut kw_total = 0.0;
     let mut spares = 0;
     for (i, r) in rows.iter().enumerate() {
@@ -111,9 +118,16 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                     r.starter
                 )));
             }
+            ("star-delta", 11.0) if sectioned => star_delta_11(),
+            ("star-delta", _) if sectioned => {
+                return Err(LineupError(format!(
+                    "{at}: no planning feeder for {} kW star-delta (size: 11 kW)",
+                    r.power_kw
+                )));
+            }
             ("star-delta", _) => {
                 return Err(LineupError(format!(
-                    "{at}: star-delta feeders go in a lineup with sections, not in this one"
+                    "{at}: star-delta feeders go in a lineup with sections: give the rows a section"
                 )));
             }
             (other, _) => {
@@ -135,12 +149,20 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
             ));
         }
         kw_total += r.power_kw * r.count as f64;
-        groups.push(FeederGroup {
-            count: r.count,
-            name: r.name.clone(),
-            kind,
-            cable_length_m: r.length_m,
-        });
+        let title = if r.section.trim().is_empty() {
+            "Main".to_owned()
+        } else {
+            r.section.trim().to_owned()
+        };
+        groups.push((
+            title,
+            FeederGroup {
+                count: r.count,
+                name: r.name.clone(),
+                kind,
+                cable_length_m: r.length_m,
+            },
+        ));
     }
     if groups.is_empty() {
         return Err(LineupError(
@@ -153,6 +175,83 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
         ));
     }
     let demand = kw_total * 1.8 * supply.diversity;
+    if sectioned {
+        // Sections in order of first appearance; the incomer stays in +CAB1, each section is +CAB2 on.
+        let mut titles: Vec<String> = Vec::new();
+        for (t, _) in &groups {
+            if !titles.contains(t) {
+                titles.push(t.clone());
+            }
+        }
+        let mut sections = Vec::new();
+        for (n, title) in titles.iter().enumerate() {
+            let mine: Vec<FeederGroup> = groups
+                .iter()
+                .filter(|(t, _)| t == title)
+                .map(|(_, g)| g.clone())
+                .collect();
+            let feeders: usize = mine.iter().map(|g| g.count).sum();
+            if feeders > SECTION_MAX_FEEDERS {
+                return Err(LineupError(format!(
+                    "section {title} has {feeders} feeders; the planning model fits at most {SECTION_MAX_FEEDERS} in one enclosure (a design limit of these lineups, not a standard value): \
+give some of its rows another section"
+                )));
+            }
+            sections.push(SectionDef {
+                location: format!("+CAB{}", n + 2),
+                title: title.clone(),
+                content: SectionContent::Feeders(mine),
+            });
+        }
+        if demand > 320.0 {
+            return Err(LineupError(format!(
+                "the demand of about {demand:.0} A is above the planning 400 A incoming switch"
+            )));
+        }
+        notes.push(format!(
+            "{} sections: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
+            sections.len()
+        ));
+        return Ok(FromRows {
+            lineup: Lineup {
+                id: supply.id.clone(),
+                name: supply.name.clone(),
+                description: format!(
+                    "Motor control centre of {} enclosures: an incoming section with the 400 A main switch and the 24 V \
+supply, and {} feeder section(s) with {} motor feeders in all, each section its own enclosure (+CAB2 on), sized from its \
+parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the \
+control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values \
+only. The 400 V / {} kA supply, ratings and cable lengths are planning values to replace with your own. Illustration \
+only, not a verified design.",
+                    sections.len() + 1,
+                    sections.len(),
+                    groups.iter().map(|(_, g)| g.count).sum::<usize>(),
+                    supply.short_circuit_ka
+                ),
+                plant: supply.plant.clone(),
+                short_circuit_ka: supply.short_circuit_ka,
+                incomer: Incomer {
+                    article: "SD-3P-400A",
+                    rated_a: 400,
+                    supply_mm2: 120.0,
+                    cable: "CABLE-5G120",
+                },
+                psu: Some(("Generic", "GEN-PSU-24V20A")),
+                cabinet: CabinetIntent {
+                    duct_allowance: 0.3,
+                    front_clearance_mm: 1800.0,
+                    ..CabinetIntent::default()
+                },
+                groups: Vec::new(),
+                sections,
+                busbar_a: 250.0,
+                power_per_page: 3,
+            },
+            demand_a_estimate: demand,
+            notes,
+        });
+    }
+    let groups: Vec<FeederGroup> = groups.into_iter().map(|(_, g)| g).collect();
     let (article, rated_a, supply_mm2, cable) = if demand <= 32.0 {
         ("SD-3P-40A", 40, 10.0, "CABLE-5G10")
     } else if demand <= 50.0 {
