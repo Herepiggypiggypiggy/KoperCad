@@ -23,13 +23,48 @@ fn the_six_modules_pass_every_kit_check() {
 #[test]
 fn the_product_chain_connects_item_by_item() {
     for (a, pa, b, pb) in [
-        ("packaging.filler-oil", "bottles_out", "packaging.labeller", "bottles_in"),
-        ("packaging.labeller", "bottles_out", "packaging.case-packer", "bottles_in"),
-        ("packaging.case-packer", "cases_out", "packaging.palletiser", "cases_in"),
-        ("packaging.filler-oil", "bottles_out", "conveyor.belt", "infeed"),
-        ("conveyor.belt", "discharge", "packaging.labeller", "bottles_in"),
-        ("conveyor.zero-pressure", "discharge", "packaging.case-packer", "bottles_in"),
-        ("conveyor.zero-pressure", "discharge", "packaging.labeller", "bottles_in"),
+        (
+            "packaging.filler-oil",
+            "bottles_out",
+            "packaging.labeller",
+            "bottles_in",
+        ),
+        (
+            "packaging.labeller",
+            "bottles_out",
+            "packaging.case-packer",
+            "bottles_in",
+        ),
+        (
+            "packaging.case-packer",
+            "cases_out",
+            "packaging.palletiser",
+            "cases_in",
+        ),
+        (
+            "packaging.filler-oil",
+            "bottles_out",
+            "conveyor.belt",
+            "infeed",
+        ),
+        (
+            "conveyor.belt",
+            "discharge",
+            "packaging.labeller",
+            "bottles_in",
+        ),
+        (
+            "conveyor.zero-pressure",
+            "discharge",
+            "packaging.case-packer",
+            "bottles_in",
+        ),
+        (
+            "conveyor.zero-pressure",
+            "discharge",
+            "packaging.labeller",
+            "bottles_in",
+        ),
     ] {
         let p = l(a, pa, b, pb);
         assert_eq!(p.verdict, Verdict::Direct, "{a}.{pa} -> {b}.{pb}: {p:?}");
@@ -38,7 +73,12 @@ fn the_product_chain_connects_item_by_item() {
 
 #[test]
 fn a_belt_faster_than_the_filler_asks_for_a_buffer() {
-    let p = l("conveyor.belt", "discharge", "packaging.filler-oil", "bottles_in");
+    let p = l(
+        "conveyor.belt",
+        "discharge",
+        "packaging.filler-oil",
+        "bottles_in",
+    );
     assert_eq!(p.verdict, Verdict::Converter, "{p:?}");
     assert_eq!(
         p.converters,
@@ -52,10 +92,23 @@ fn a_belt_faster_than_the_filler_asks_for_a_buffer() {
 #[test]
 fn a_case_is_not_a_bottle() {
     // an any-item infeed takes cases; the belt is 100 mm higher than the case packer's outfeed
-    let p = l("packaging.case-packer", "cases_out", "conveyor.belt", "infeed");
+    let p = l(
+        "packaging.case-packer",
+        "cases_out",
+        "conveyor.belt",
+        "infeed",
+    );
     assert_eq!(p.verdict, Verdict::Converter, "{p:?}");
-    assert_eq!(p.converters, vec![Converter::HeightAdapter { delta_mm: 100.0 }]);
-    let p = l("packaging.case-packer", "cases_out", "packaging.labeller", "bottles_in");
+    assert_eq!(
+        p.converters,
+        vec![Converter::HeightAdapter { delta_mm: 100.0 }]
+    );
+    let p = l(
+        "packaging.case-packer",
+        "cases_out",
+        "packaging.labeller",
+        "bottles_in",
+    );
     assert_eq!(p.verdict, Verdict::Mismatch);
     assert!(p.has(Code::ItemKind));
 }
@@ -179,7 +232,10 @@ fn the_labeller_is_single_phase_and_refuses_a_three_phase_feeder() {
     let mut src = m("packaging.filler-oil").port("supply").unwrap().clone();
     src.direction = Direction::Out;
     let p = connect(&src, lab.port("supply").unwrap());
-    assert!(p.has(Code::PhaseCount) || p.verdict == Verdict::Converter, "{p:?}");
+    assert!(
+        p.has(Code::PhaseCount) || p.verdict == Verdict::Converter,
+        "{p:?}"
+    );
 }
 
 #[test]
@@ -189,7 +245,10 @@ fn the_roller_conveyor_wants_24_v_dc_and_a_mains_feeder_needs_a_supply() {
     mains.direction = Direction::Out;
     let p = connect(&mains, zp.port("supply").unwrap());
     assert_eq!(p.verdict, Verdict::Converter, "{p:?}");
-    assert!(matches!(p.converters.as_slice(), [Converter::PowerSupply { .. }]), "{p:?}");
+    assert!(
+        matches!(p.converters.as_slice(), [Converter::PowerSupply { .. }]),
+        "{p:?}"
+    );
 }
 
 #[test]
@@ -202,7 +261,11 @@ fn the_machines_hang_on_the_plc_bus_as_slaves() {
         b.update_ms = Some(8.0);
         b.max_nodes = Some(16);
     }
-    for id in ["packaging.filler-oil", "packaging.case-packer", "packaging.palletiser"] {
+    for id in [
+        "packaging.filler-oil",
+        "packaging.case-packer",
+        "packaging.palletiser",
+    ] {
         let slave = m(id).port("net").unwrap().clone();
         let g = connect_group(&[&master], &[&slave]);
         assert_eq!(g.verdict, Verdict::Direct, "{id}: {g:?}");
@@ -217,6 +280,12 @@ fn the_pull_cord_zone_belongs_to_the_line_and_the_e_stops_to_their_cells() {
     };
     assert_eq!(zone("conveyor.belt", "pull_cord"), "line");
     assert_eq!(zone("conveyor.zero-pressure", "pull_cord"), "line");
-    assert_eq!(zone("packaging.filler-oil", "estop"), zone("packaging.labeller", "estop"));
-    assert_ne!(zone("packaging.filler-oil", "estop"), zone("packaging.palletiser", "estop"));
+    assert_eq!(
+        zone("packaging.filler-oil", "estop"),
+        zone("packaging.labeller", "estop")
+    );
+    assert_ne!(
+        zone("packaging.filler-oil", "estop"),
+        zone("packaging.palletiser", "estop")
+    );
 }
