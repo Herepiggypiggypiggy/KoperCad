@@ -12,6 +12,7 @@ title_nl = "De I/O-lijst als ontwerphulp: reserves en veilige ingangen"
 summary = "Read the spare share of each card in the I/O list, judge a stop button wired as a break contact, use one spare channel and watch the share fall."
 summary_nl = "Lees het reserveaandeel van elke kaart in de I/O-lijst, beoordeel een stopknop die als verbreekcontact is aangesloten, gebruik één reservekanaal en zie het aandeel dalen."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 40 }]
 order = 330
 level = "advanced"
 minutes = 22

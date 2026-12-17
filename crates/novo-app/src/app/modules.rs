@@ -45,7 +45,7 @@ mod empty_export;
 mod enclosure_pick;
 mod eplan;
 mod error_words;
-mod example;
+pub(crate) mod example;
 mod faults;
 mod flags;
 mod handover;

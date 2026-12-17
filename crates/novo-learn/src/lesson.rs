@@ -173,8 +173,25 @@ pub struct Lesson {
     /// opens one with `show_log`; the log pane shows it as a table.
     #[serde(default, rename = "log")]
     pub logs: Vec<LogSpec>,
+    /// The learning paths this lesson is in, each with its place in that path. Membership lives
+    /// here, in the lesson's own folder, so adding a lesson never edits a shared list
+    /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
+    #[serde(default)]
+    pub paths: Vec<PathSlot>,
+    /// For a capstone or a self-check: the programme it closes (`tin`). The programme's capstone
+    /// and self-check lists are built from these, not written in a shared file.
+    #[serde(default)]
+    pub programme: Option<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
+}
+
+/// One lesson's place in one learning path: lessons of a path run in `order`, then by id.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PathSlot {
+    pub id: String,
+    pub order: i32,
 }
 
 fn default_order() -> i32 {

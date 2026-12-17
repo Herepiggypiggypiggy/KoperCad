@@ -18,6 +18,7 @@ title_nl = "Aardingsstelsels: TN, TT en IT"
 summary = "See what the three earthing systems protect people with, state the system for the pump station, and judge why an IT network with big drive filters can carry a harmful first fault."
 summary_nl = "Zie waarmee de drie aardingsstelsels mensen beschermen, geef het stelsel van het pompstation op, en beoordeel waarom een IT-net met grote aandrijffilters bij de eerste fout schadelijk kan worden."
 track = "machines"
+paths = [{ id = "power-quality", order = 30 }]
 order = 420
 level = "advanced"
 minutes = 25

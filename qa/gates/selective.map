@@ -233,6 +233,7 @@ crates/novo-app/src/app/project_rules.rs  @check
 crates/novo-app/src/app/commissioning/*   Commissioning Check
 crates/novo-app/src/app/sim/*             @sim Schematic
 crates/novo-app/src/app/live/*            @sim
+crates/novo-app/src/app/measure/*          @sim Learn
 crates/novo-app/src/app/hoist_run.rs      @sim
 crates/novo-app/src/app/drive_run.rs      @sim
 crates/novo-app/src/app/motor_freq.rs     @sim

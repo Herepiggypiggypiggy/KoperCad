@@ -11,6 +11,7 @@ title_nl = "Wat een afwijking compenseert"
 summary = "Put a measure against a deviation: the same purpose by another route, never a weaker kind of measure than the one it stands in for, and one you can check."
 summary_nl = "Zet een maatregel tegenover een afwijking: hetzelfde doel langs een andere weg, nooit een zwakkere soort maatregel dan degene die hij vervangt, en eentje die je kunt controleren."
 track = "koper"
+paths = [{ id = "kop-407", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 12

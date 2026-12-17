@@ -132,9 +132,9 @@ fn lead(ui: &mut egui::Ui, label: &str, pin: Option<&str>, red: bool) {
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
         let colour = if red {
-            egui::Color32::from_rgb(214, 48, 48)
+            novo_theme::data::PROBE_RED
         } else {
-            egui::Color32::from_rgb(40, 40, 46)
+            novo_theme::data::PROBE_BLACK
         };
         ui.painter().circle(
             rect.center(),

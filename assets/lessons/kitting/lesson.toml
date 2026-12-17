@@ -11,6 +11,7 @@ title_nl = "Kitting: wat van de plank en wat te kopen"
 summary = "Open the Kitting tab, read the pick list per build phase, the saw plan with its offcuts and the shopping list, set the stock your shop holds, and write the kitting list as a PDF."
 summary_nl = "Open het tabblad Kitting, lees de pakbon per bouwfase, het zaagplan met zijn restanten en de boodschappenlijst, stel de voorraad van je werkplaats in en schrijf de kittinglijst als PDF."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 110 }, { id = "tin-203", order = 50 }]
 order = 102
 level = "intermediate"
 minutes = 8

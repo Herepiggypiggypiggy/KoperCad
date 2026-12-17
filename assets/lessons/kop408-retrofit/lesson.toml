@@ -10,6 +10,7 @@ title_nl = "Ombouw: verander één ding en bewijs dat niets anders verschoof"
 summary = "Freeze the as-found drawing, unlock only the page you will change, change the motor, then show the change set, compare with the as-found state and issue the result."
 summary_nl = "Bevries de bestaande tekening, ontgrendel alleen de pagina die je verandert, verander de motor, toon dan de wijzigingen, vergelijk met de bestaande toestand en geef het resultaat uit."
 track = "koper"
+paths = [{ id = "kop-408", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 25

@@ -9,6 +9,7 @@ title_nl = "Voorspel de starter en kijk dan"
 summary = "Guess what the pump starter will do, then try it in the live view and see whether you were right."
 summary_nl = "Raad wat de pompstarter gaat doen, probeer het dan in de live-weergave en kijk of je gelijk had."
 track = "circuits"
+paths = [{ id = "first-hour", order = 70 }]
 order = 30
 level = "beginner"
 minutes = 6

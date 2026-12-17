@@ -312,17 +312,22 @@ impl NovoApp {
                 continue;
             };
             let (fill, label) = if i == 0 {
-                (egui::Color32::from_rgb(214, 48, 48), "A")
+                (novo_theme::data::PROBE_RED, "A")
             } else {
-                (egui::Color32::from_rgb(40, 40, 46), "B")
+                (novo_theme::data::PROBE_BLACK, "B")
             };
-            painter.circle(at, 7.0, fill, egui::Stroke::new(1.5, egui::Color32::WHITE));
+            painter.circle(
+                at,
+                7.0,
+                fill,
+                egui::Stroke::new(1.5, novo_theme::data::OVERLAY_WHITE),
+            );
             painter.text(
                 at,
                 egui::Align2::CENTER_CENTER,
                 label,
                 egui::FontId::proportional(9.0),
-                egui::Color32::WHITE,
+                novo_theme::data::OVERLAY_WHITE,
             );
         }
         if picked {

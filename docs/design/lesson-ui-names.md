@@ -7,6 +7,48 @@ A step names a button, menu or panel with `{ui:anchor.id}` (the id from
 These steps still do; the test fails when a step adds one that is not listed.
 Fix a step, then regenerate to shrink the list.
 
+- alu-315-options/add-option: `Add an option`
+- alu-315-options/add-option: `Add option`
+- alu-315-options/add-option: `Name`
+- alu-315-options/open-options: `Project options and variants`
+- alu-315-parametric-macro/open-editor: `Edit macro parameters`
+- alu-315-parametric-macro/open-editor: `Macro`
+- alu-315-parametric-macro/open-editor: `Motor starter DOL`
+- alu-315-report-designer/columns: `Choose columns`
+- alu-315-report-designer/duplicate: `Duplicate`
+- alu-315-report-designer/duplicate: `Name`
+- alu-315-report-designer/duplicate: `Parts list`
+- alu-315-report-designer/export-pdf: `Export PDF`
+- alu-315-report-designer/group-query: `Save report`
+- alu-315-report-designer/open-designer: `Report designer`
+- alu-315-report-designer/save-in-project: `Save in project`
+- alu-315-report-designer/write-query: `Name`
+- alu-315-report-designer/write-query: `Save report`
+- alu-315-spec-sheet/choose-sheet: `Choose spec sheet (.xlsx or .csv)`
+- alu-315-spec-sheet/edit-sheet: `voltage` (write {ui:live.measure.voltage})
+- alu-315-spec-sheet/generate: `Generate`
+- alu-315-spec-sheet/regenerate: `Generate`
+- alu-315-spec-sheet/regenerate: `Replace pages an earlier run made`
+- alu-315-spec-sheet/write-sheet: `All files`
+- alu-315-variants/add-option: `Add an option`
+- alu-315-variants/add-option: `Add option`
+- alu-315-variants/add-option: `Name`
+- alu-315-variants/fan-on: `Save current choice as a variant`
+- alu-315-variants/save-without: `Name of this choice`
+- alu-315-variants/save-without: `Save current choice as a variant`
+- alu-316-addons/read-layout: `Available`
+- alu-316-aml/import: `Import`
+- alu-316-ask-claude/open-window: `Ask Claude`
+- alu-316-ask-claude/read-state: `Settings`
+- alu-316-eplan/cancel: `Cancel`
+- alu-316-eplan/export: `Export`
+- alu-316-eplan/open-export: `Export EPLAN project (PXF)`
+- alu-316-parts-table/columns: `Columns`
+- alu-316-parts-table/find-parts: `Parts`
+- alu-316-parts-table/rows: `Rows`
+- alu-316-parts-table/this-file-is: `Typed by a person`
+- alu-316-step/import-model: `Done`
+- alu-316-step/import-model: `Import 3D model (STEP)...`
 - blocks-and-macros/export: `Export...`
 - blocks-and-macros/go-page: `Motor 2`
 - blocks-and-macros/import: `Import...`

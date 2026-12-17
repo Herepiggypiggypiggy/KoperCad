@@ -8,6 +8,7 @@ title_nl = "Een ontwerp reviewen dat je niet zelf tekende"
 summary = "Open a flawed motor starter, file findings with the device and its kind, and learn the order in which a reviewer looks: numbers, safety, names, layout, heat, documents."
 summary_nl = "Open een motorstarter met fouten, dien bevindingen in met het apparaat en de soort, en leer de volgorde waarin een reviewer kijkt: getallen, veiligheid, namen, indeling, warmte, documenten."
 track = "koper"
+paths = [{ id = "kop-401", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 20
