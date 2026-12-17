@@ -107,6 +107,8 @@ pub struct SafetyRatingFact {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Check {
     Command(String),
+    /// A variant of this name is saved in the project (`kc.variants`).
+    Variant(String),
     Tool(String),
     Opened(String),
     Clicked(String),
@@ -145,6 +147,8 @@ pub enum Check {
     ProjectField(ProjectFieldCheck),
     /// A safety function stored in the project (Check > Safety functions) has this field.
     Safety(SafetyCheck),
+    /// A test of a safety function has a recorded result (Check > Safety functions > Validation plan).
+    Validation(ValidationCheck),
     Cable(CableCheck),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
@@ -389,6 +393,7 @@ impl Check {
             Check::SelectedCount(n) => cx.facts.selection.len() == *n,
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
+            Check::Variant(name) => variant_saved(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
@@ -437,6 +442,7 @@ impl Check {
             Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::ProjectField(f) => project_field_holds(cx.project, f),
             Check::Safety(c) => safety_holds(cx.project, cx.facts, c),
+            Check::Validation(c) => validation_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
@@ -453,6 +459,15 @@ impl Check {
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
             Check::Not(c) => !c.eval(cx),
+        }
+    }
+
+    /// Whether the check holds because something is absent (it has a `not`).
+    pub fn has_negation(&self) -> bool {
+        match self {
+            Check::Not(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_negation),
+            _ => false,
         }
     }
 
@@ -513,6 +528,18 @@ impl Check {
                 Err("a safety check with `block` needs a `field`".to_owned())
             }
             Check::Safety(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c)
+                if c.outcome
+                    .as_deref()
+                    .is_some_and(|o| !VALIDATION_OUTCOMES.contains(&o)) =>
+            {
+                Err(format!(
+                    "`{}` is not a result; the results are {}",
+                    c.outcome.as_deref().unwrap_or_default(),
+                    VALIDATION_OUTCOMES.join(", ")
+                ))
+            }
             Check::Review(r) if r.score == 0 || r.score > 100 => {
                 Err("a review score is 1 to 100".to_owned())
             }
@@ -617,6 +644,8 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
 fn same_pin(have: &str, want: &str) -> bool {
     match (have.rsplit_once(':'), want.rsplit_once(':')) {
         (Some((ht, hp)), Some((wt, wp))) => hp == wp && tag_matches_text(ht, wt),
+        // A bare tag (`-P1`) means any pin of that device: a lamp is lit when it carries voltage.
+        (Some((ht, _)), None) => tag_matches_text(ht, want),
         _ => false,
     }
 }
@@ -758,6 +787,21 @@ fn same_value(have: &str, want: &str) -> bool {
     }
 }
 
+/// Whether the project holds a saved variant of this name (the JSON list the options module
+/// writes into the project info), ignoring case.
+fn variant_saved(project: &Project, name: &str) -> bool {
+    let Some(Value::Text(json)) = project.info().properties.get("kc.variants") else {
+        return false;
+    };
+    serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
+        all.iter().any(|v| {
+            v.get("name")
+                .and_then(|n| n.as_str())
+                .is_some_and(|n| n.trim().eq_ignore_ascii_case(name.trim()))
+        })
+    })
+}
+
 fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
     let have = match project.info().properties.get(&check.name) {
         Some(novo_core::Value::Text(t)) if !t.trim().is_empty() => Some(t.clone()),
@@ -817,6 +861,63 @@ pub struct SafetyCheck {
     pub equals: Option<String>,
     #[serde(default)]
     pub at_least: Option<usize>,
+}
+
+/// A recorded result of a safety function's validation plan. With no `outcome` any recorded result
+/// counts (the test is no longer open); `test` is the start of the test id (`trigger`, `reset`,
+/// `response`, `fault`); `at_least` is how many tests must match (default 1).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationCheck {
+    #[serde(default)]
+    pub function: Option<String>,
+    #[serde(default)]
+    pub test: Option<String>,
+    #[serde(default)]
+    pub outcome: Option<String>,
+    #[serde(default)]
+    pub at_least: Option<usize>,
+}
+
+/// The results a validation check can ask for (the stored names of `novo_checks::validation::Outcome`).
+pub const VALIDATION_OUTCOMES: [&str; 3] = ["pass", "fail", "not_applicable"];
+
+/// The key the application stores the records under (`novo_checks::validation::VALIDATION_KEY`).
+const SAFETY_VALIDATION_KEY: &str = "safety.validation";
+
+fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
+    let Some(Value::Text(text)) = project.info().properties.get(SAFETY_VALIDATION_KEY) else {
+        return false;
+    };
+    let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(text) else {
+        return false;
+    };
+    let wanted = check.function.as_ref().map(|f| f.to_lowercase());
+    let records = list
+        .iter()
+        .filter(|v| {
+            wanted.as_ref().is_none_or(|w| {
+                v.get("function")
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| n.to_lowercase().contains(w))
+            })
+        })
+        .filter_map(|v| v.get("records").and_then(|r| r.as_array()))
+        .flatten()
+        .filter(|r| {
+            let id = r.get("id").and_then(|i| i.as_str()).unwrap_or_default();
+            let outcome = r
+                .get("outcome")
+                .and_then(|o| o.as_str())
+                .unwrap_or("pending");
+            check.test.as_deref().is_none_or(|t| id.starts_with(t))
+                && match check.outcome.as_deref() {
+                    Some(want) => outcome == want,
+                    None => outcome != "pending",
+                }
+        })
+        .count();
+    records >= check.at_least.unwrap_or(1)
 }
 
 /// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).
@@ -1213,6 +1314,8 @@ mod tests {
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
+        assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");
+        assert!(!yes("{ lit = \"-K2\" }", &[]));
         assert!(!yes("{ signal = \"wheel_opened\" }", &[]));
         assert!(yes(
             "{ signal = \"wheel_opened\" }",

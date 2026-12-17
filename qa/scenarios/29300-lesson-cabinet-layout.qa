@@ -108,6 +108,8 @@ expect "The same data as a table"
 shot 13-table-card
 key ctrl+t
 wait 6
+key ctrl+t
+wait 6
 wait 12
 shot 13-table-after
 check_layout

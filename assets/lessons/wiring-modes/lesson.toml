@@ -83,7 +83,7 @@ demo = [
   { say = "The Shape chip reads Corners. If it reads Lines, press the key again.", say_nl = "De chip Shape staat op Corners. Staat hij op Lines, druk dan nog eens op de toets." },
 ]
 point = { ui = "dock.corners" }
-expect = { tool = "wire" }
+expect = { all = [ { tool = "wire" }, { wiring_mode = "corners" } ] }
 solve = [ { command = "tool.connect" } ]
 
 [[step]]
