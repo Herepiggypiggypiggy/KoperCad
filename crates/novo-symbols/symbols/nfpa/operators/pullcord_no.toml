@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/pullcord_no"
 name = "Pull cord switch, make contact"
-description = "Switch operated by pulling a cord, such as a conveyor safety rope."
+description = "Switch operated by pulling a cord, such as a conveyor safety rope. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.no.pull"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/port_ethernet_2p"
 name = "Ethernet port, 2 ports"
-description = "Two Ethernet ports P1 and P2 of one device with a built-in switch, for line topology (drives, I/O modules)."
+description = "Two Ethernet ports P1 and P2 of one device with a built-in switch, for line topology (drives, I/O modules). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.port.ethernet"

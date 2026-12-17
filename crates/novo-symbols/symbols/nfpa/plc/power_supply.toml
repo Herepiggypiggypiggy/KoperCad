@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/plc/power_supply"
 name = "PLC power supply connection"
-description = "Supply connection of a PLC or I/O card (L+ and M)."
+description = "Supply connection of a PLC or I/O card (L+ and M). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "plc"
 function = "plc.supply"

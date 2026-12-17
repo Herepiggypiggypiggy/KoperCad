@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/earth/protective_earth"
 name = "Protective earth"
-description = "Protective earth (PE) connection point."
+description = "Protective earth (PE) connection point. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "earth"
 function = "earth.pe"
