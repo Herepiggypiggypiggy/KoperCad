@@ -622,7 +622,8 @@ fn feeder_rows_with_section_names_draw_one_enclosure_each() {
         d.app
             .messages()
             .iter()
-            .any(|m| m.text.contains("Section Pumps (+CAB2): 3 feeders") && m.text.contains("(estimate)")),
+            .any(|m| m.text.contains("Section Pumps (+CAB2): 3 feeders")
+                && m.text.contains("(estimate)")),
         "each section says its estimated load"
     );
 }
