@@ -79,37 +79,45 @@ try click_text "Do it for me"
 wait 25
 shot 09-place-all-after
 check_layout
-note step 10 accept
+note step 10 read-preview
+expect "Read the preview"
+shot 10-read-preview-card
+wait 12
+shot 10-read-preview-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 accept
 expect "Keep it"
-shot 10-accept-card
+shot 11-accept-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Do it for me"
 wait 25
-shot 10-accept-after
+shot 11-accept-after
 check_layout
-note step 11 inspect
-expect "Ask a device why it sits there"
-shot 11-inspect-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Skip step"
-wait 25
-shot 11-inspect-after
+note step 12 read-rule
+expect "Read the rule line"
+shot 12-read-rule-card
+wait 12
+shot 12-read-rule-after
 check_layout
-note step 12 table
+try click_text "Next"
+wait 12
+note step 13 table
 expect "The same data as a table"
-shot 12-table-card
+shot 13-table-card
 key ctrl+t
 wait 6
 key ctrl+t
 wait 6
 wait 12
-shot 12-table-after
+shot 13-table-after
 check_layout
-note step 13 done
+note step 14 done
 expect "That is the layout"
-shot 13-done-card
+shot 14-done-card
 wait 12
-shot 13-done-after
+shot 14-done-after
 check_layout
 try click_text "Next"
 wait 12

@@ -74,7 +74,7 @@ wait 12
 shot 05-wheel-pushbutton-after
 check_layout
 note step 6 type-coil
-expect "Place the relay coil by name"
+expect "Place the coil by name"
 shot 06-type-coil-card
 key q
 wait 4

@@ -62,11 +62,11 @@ Weer ja of nee. Noem hem Cooling fan, zodat de opdrachtregel hem onder die naam 
 """
 how = [
   "Open **Add an option** in the window.",
-  "Type **Cooling fan** in the **Name** box, leave **Kind** on **Yes or no** and press **Add option**.",
+  "Click in the **Name** box. The grey word in it is only a hint (an example name), not text. Type **Cooling fan**, leave **Kind** on **Yes or no** and press **Add option**.",
 ]
 how_nl = [
   "Open **Add an option** in het venster.",
-  "Typ **Cooling fan** in het vak **Name**, laat **Kind** op **Yes or no** staan en druk op **Add option**.",
+  "Klik in het vak **Name**. Het grijze woord erin is alleen een hint (een voorbeeldnaam), geen tekst. Typ **Cooling fan**, laat **Kind** op **Yes or no** staan en druk op **Add option**.",
 ]
 manual = "The Project options window has no anchors yet (GAP: lesson anchors for the options form); a later step fails honestly when the option is missing, because the tie is refused."
 
@@ -83,12 +83,12 @@ Selecteer de motorbeveiliging **-Q2**, de contactor **-K2** en de ventilatormoto
 how = [
   "Press {key:view.fit} so the whole page is in view.",
   "Click the contactor **-K2** on page 2, between its poles.",
-  "Hold **Shift** and click the fan motor **-M2** on its circle, then **-Q2**. Click the symbol, not the wire next to it, or Shift starts a wire. Three devices are selected.",
+  "Hold **Shift** and click the fan motor **-M2** on its circle, then **-Q2**. Click the symbol, not the wire next to it, or Shift starts a wire. Three devices are selected, and the status bar says **3 selected**. If it says another number, click on empty paper to clear the selection and select the three again.",
 ]
 how_nl = [
   "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
   "Klik op de contactor **-K2** op pagina 2, tussen zijn polen.",
-  "Houd **Shift** ingedrukt en klik op de ventilatormotor **-M2** op zijn cirkel, daarna op **-Q2**. Klik op het symbool, niet op de draad ernaast, anders begint Shift een draad. Drie apparaten zijn geselecteerd.",
+  "Houd **Shift** ingedrukt en klik op de ventilatormotor **-M2** op zijn cirkel, daarna op **-Q2**. Klik op het symbool, niet op de draad ernaast, anders begint Shift een draad. Drie apparaten zijn geselecteerd en de statusbalk zegt **3 selected**. Staat er een ander getal, klik dan op leeg papier om de selectie te wissen en selecteer de drie opnieuw.",
 ]
 point = { at = { device = "-K2" } }
 expect = { selected_count = 3 }

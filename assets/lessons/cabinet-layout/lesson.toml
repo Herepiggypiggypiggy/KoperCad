@@ -37,11 +37,13 @@ text = """
 The schematic says what is connected; the Cabinet says where each device sits inside the enclosure.
 Press {key:view.cabinet}. The window changes from the schematic to the inside of **+CAB**:
 a large rectangle, the {tip:mounting-plate} of 600 x 800 mm, with a header of buttons above it.
+The schematic prints full tags such as =A1+CAB-F1; this lesson uses the short form **-F1** for the same device. If a Problems list opens beside the drawing, it is about the sample project and you can leave it.
 """
 text_nl = """
 Het schema zegt wat er verbonden is; de Cabinet-weergave zegt waar elk component in de kast zit.
 Druk op {key:view.cabinet}. Het venster verandert van schema naar de binnenkant van **+CAB**:
 een grote rechthoek, de {tip:mounting-plate} van 600 x 800 mm, met bovenaan een rij knoppen.
+Het schema drukt volledige tags af zoals =A1+CAB-F1; deze les gebruikt de korte vorm **-F1** voor hetzelfde component. Opent er naast de tekening een lijst met Problems, dan gaat die over het voorbeeldproject en kun je hem laten staan.
 """
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
@@ -123,7 +125,7 @@ Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tus
 KoperCAD laat het toe en geeft beide kaders een oranje rand en een gele waarschuwingsdriehoek met een getal. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
 """
 point = { ui = "cabinet.canvas" }
-expect = { signal = "cabinet_dropped" }
+expect = { signal = "cabinet_spacing_warned" }
 solve = [ { cabinet_place = { device = "-K1", x = 113, y = 20 } } ]
 
 [[step]]
@@ -199,6 +201,20 @@ expect = { clicked = "cabinet.place_all" }
 solve = [ { cabinet = "place_all" } ]
 
 [[step]]
+id = "read-preview"
+title = "Read the preview"
+title_nl = "Lees het voorbeeld"
+text = """
+Look over the preview before you keep it. The transformer **T1** may land far to the right: the heat-aware rule keeps a heat source away from the devices that dislike warmth.
+If the preview is cut off at the bottom, zoom out with the mouse wheel to see the last row.
+"""
+text_nl = """
+Bekijk het voorbeeld voordat je het bewaart. De transformator **T1** kan ver rechts terechtkomen: de warmteregel houdt een warmtebron weg van componenten die tegen warmte kunnen.
+Is het voorbeeld onderaan afgesneden, zoom dan uit met het muiswiel om de laatste rij te zien.
+"""
+point = { ui = "cabinet.canvas" }
+
+[[step]]
 id = "accept"
 how = ["Press Enter, or click Accept.", "The bar shows 8 placed."]
 how_nl = ["Druk op Enter of klik op Accept.", "De balk toont 8 placed."]
@@ -219,20 +235,18 @@ expect = { signal = "cabinet_plan_accepted" }
 solve = [ { cabinet = "accept" } ]
 
 [[step]]
-id = "inspect"
-how = ["Click one device on the plate.", "The inspector names the rule that put it there."]
-how_nl = ["Klik op een component op de plaat.", "De inspector noemt de regel die het daar heeft gezet."]
-title = "Ask a device why it sits there"
-title_nl = "Vraag een component waarom het daar staat"
+id = "read-rule"
+title = "Read the rule line"
+title_nl = "Lees de regelregel"
 text = """
-Click one device on the plate. The inspector says which rule put it there.
+Click one device and look in the inspector under **Placement** (unfold it if it is closed). The rule is written as a short code-like line, such as "K zone=middle rail=own class=signal".
+Read it as: a K device goes in the middle zone, on a rail of its own, and counts as a signal device.
 """
 text_nl = """
-Klik op een component op de plaat. De inspector zegt welke regel het daar heeft gezet.
+Klik één component aan en kijk in de inspector onder **Placement** (klap het open als het dicht is). De regel staat als korte codeachtige regel, zoals "K zone=middle rail=own class=signal".
+Lees het zo: een K-component komt in de middelste zone, op een eigen rail, en telt als signaalcomponent.
 """
 point = { ui = "cabinet.canvas" }
-expect = { signal = "cabinet_device_picked" }
-manual = "The replay has no solve op that picks a device on the plate; the learner clicks one."
 
 [[step]]
 id = "table"
