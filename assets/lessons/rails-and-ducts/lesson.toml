@@ -106,11 +106,11 @@ title = "How full is the plate?"
 title_nl = "Hoe vol is de plaat?"
 text = """
 Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and **Plate used** as a percentage.
-Read the percentage: in this sample project only a small part of the plate is used. Rails and ducts also take space that devices cannot use, so on a fuller plate the figure rises faster than the devices alone suggest.
+Here it is a low figure, because eight small devices take little of this plate. Rails and ducts take space too, which matters more on a crowded plate.
 """
 text_nl = """
 Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en **Plate used** als percentage.
-Lees het percentage: in dit voorbeeldproject is maar een klein deel van de plaat in gebruik. Rails en kanalen nemen ook ruimte in die componenten niet kunnen gebruiken, dus op een volle plaat stijgt het getal sneller dan de componenten alleen doen vermoeden.
+Hier is het een laag percentage, want acht kleine componenten nemen weinig van deze plaat in. Rails en kanalen nemen ook ruimte in, wat op een volle plaat meer uitmaakt.
 """
 point = { ui = "cabinet.plate" }
 expect = { clicked = "cabinet.plate" }

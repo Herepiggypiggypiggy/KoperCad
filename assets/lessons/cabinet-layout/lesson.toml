@@ -112,17 +112,17 @@ solve = [ { cabinet_rotate = "-F1" } ]
 
 [[step]]
 id = "overlap"
-how = ["Drag -K1 from the list to a spot a few millimetres beside -F1.", "Let go; both boxes turn red."]
-how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.", "Laat los; beide kaders worden rood."]
+how = ["Drag -K1 from the list to a spot a few millimetres beside -F1.", "Let go; both boxes get an orange outline and a warning count."]
+how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.", "Laat los; beide kaders krijgen een oranje rand en een waarschuwingsteller."]
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list so that its box lands a few millimetres beside **-F1**, closer than the clearance they need.
-KoperCAD lets you do it, and marks both boxes red. (A drop right on top of another device is refused with the reason, and nothing changes.)
+Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The warning shows only when the gap is below that clearance: if the boxes stay plain, drop it one grid step closer.
+KoperCAD lets you do it, and marks both boxes with an orange outline and a yellow warning triangle with a count. (A drop right on top of another device is refused with the reason, and nothing changes.)
 """
 text_nl = """
-Sleep **-K1** uit de lijst zo dat het kader een paar millimeter naast **-F1** landt, dichterbij dan de vrije ruimte die ze nodig hebben.
-KoperCAD laat het toe en kleurt beide kaders rood. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
+Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tussenruimte van maar enkele millimeters, minder dan de vrije ruimte die ze nodig hebben. De waarschuwing verschijnt alleen onder die vrije ruimte: blijven de kaders gewoon, zet het dan een rasterstap dichterbij neer.
+KoperCAD laat het toe en geeft beide kaders een oranje rand en een gele waarschuwingsdriehoek met een getal. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
 """
 point = { ui = "cabinet.canvas" }
 expect = { signal = "cabinet_dropped" }
@@ -133,27 +133,27 @@ id = "read-problem"
 title = "Read what is wrong"
 title_nl = "Lees wat er mis is"
 text = """
-Hold the pointer over a red box: the tooltip says what is wrong in words, for example "Devices too close".
-The strip under the bar now shows a problem count; click it for a list of "device: problem" rows, and click a row to select that device.
+Hold the pointer over a box with the orange outline: the tooltip says what is wrong in words, for example "Devices too close".
+The strip under the bar now shows a warning count; click it for a list of "device: problem" rows, and click a row to select that device.
 """
 text_nl = """
-Houd de aanwijzer boven een rood kader: de tooltip zegt in woorden wat er mis is, bijvoorbeeld "Devices too close".
-De kopregel eindigt nu met een aantal problemen; klik erop voor een lijst met regels "component: probleem" en klik een regel om dat component te selecteren.
+Houd de aanwijzer boven een kader met de oranje rand: de tooltip zegt in woorden wat er mis is, bijvoorbeeld "Devices too close".
+De strook onder de balk toont nu een aantal waarschuwingen; klik erop voor een lijst met regels "component: probleem" en klik een regel om dat component te selecteren.
 """
 point = { ui = "cabinet.problems" }
 
 [[step]]
 id = "undo"
-how = ["Press {key:edit.undo}.", "-K1 is back in the Unplaced list and the red is gone."]
-how_nl = ["Druk op {key:edit.undo}.", "-K1 staat weer in de lijst Unplaced en het rood is weg."]
+how = ["Press {key:edit.undo}.", "-K1 is back in the Unplaced list and the orange outline is gone."]
+how_nl = ["Druk op {key:edit.undo}.", "-K1 staat weer in de lijst Unplaced en de oranje rand is weg."]
 title = "Take it back"
 title_nl = "Maak het ongedaan"
 text = """
-Press {key:edit.undo}. The drop of **-K1** is undone: it returns to the Unplaced list and the red is gone.
+Press {key:edit.undo}. The drop of **-K1** is undone: it returns to the Unplaced list and the orange outline is gone.
 Every drop, move, turn, removal and Place all is one undo step.
 """
 text_nl = """
-Druk op {key:edit.undo}. Het neerzetten van **-K1** wordt ongedaan gemaakt: het staat weer in de lijst Unplaced en het rood is weg.
+Druk op {key:edit.undo}. Het neerzetten van **-K1** wordt ongedaan gemaakt: het staat weer in de lijst Unplaced en de oranje rand is weg.
 Elke drop, verplaatsing, draaiing, verwijdering en Place all is één stap om ongedaan te maken.
 """
 point = { ui = "cabinet.canvas" }
@@ -229,10 +229,12 @@ title_nl = "Dezelfde gegevens als tabel"
 text = """
 Press {key:view.cabinet_table} (or click **Table**). The plate becomes a table with one row per device: its size, where it sits, its rail and its problems.
 Press it again to return to the plate. A table is quicker than the drawing when you look for one device in a large panel.
+The left panel may also show an info line such as "15 wires between placed devices have no cross-section". That only says no wire size is set yet; the layout does not need it, so you can ignore it here.
 """
 text_nl = """
 Druk op {key:view.cabinet_table} (of klik op **Table**). De plaat wordt een tabel met één rij per component: afmeting, plek, rail en problemen.
 Druk nogmaals om terug te gaan naar de plaat. In een grote kast zoek je een component sneller in de tabel dan in de tekening.
+Het linkerpaneel kan ook een inforegel tonen zoals "15 wires between placed devices have no cross-section". Dat zegt alleen dat er nog geen draadmaat is ingesteld; de indeling heeft die niet nodig, dus je kunt hem hier negeren.
 """
 point = { ui = "cabinet.table" }
 expect = { command = "view.cabinet_table" }

@@ -478,6 +478,19 @@ id = "flv"
 name = "LVL"
 at = [140.0, 166.0]
 
+[[element]]
+kind = "junction"
+page = "3"
+id = "jlv"
+at = [140.0, 148.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "flv2"
+name = "LVL2"
+at = [180.0, 166.0]
+
 [[rung]]
 page = "4"
 from = "+24V"
@@ -559,7 +572,7 @@ tag = "=PMP+CAB-K2"
 
 [[rung]]
 page = "4"
-from = "LVL"
+from = "LVL2"
 from_interruption = true
 x = 265.0
 to = "0V"
