@@ -125,6 +125,9 @@ pub(super) struct CabinetState {
     pub(super) unplaced_folded: bool,
     /// The plate card of the inspector is shown with nothing selected.
     pub(super) plate_card: bool,
+    /// The plate selection of the last frame, to tell a new pick (lesson signal
+    /// `cabinet_device_picked`) from a selection that was already there.
+    pub(super) last_picked: Vec<u64>,
     /// Mounting plate parts of the user's catalog, for the plate card.
     pub(super) maker_plates: self::maker_plate::MakerPlates,
     /// The surface picked in the header (`None` is the mounting plate) and
@@ -212,6 +215,7 @@ impl CabinetState {
             table: false,
             unplaced_folded: false,
             plate_card: false,
+            last_picked: Vec::new(),
             maker_plates: Default::default(),
             surface: None,
             surface_open: false,
@@ -624,6 +628,12 @@ impl NovoApp {
         // to the current checks first.
         let _ = self.shown_problems();
         self.sync_flags();
+        // A device newly picked on the plate (not one that was already selected).
+        let picked = self.cabinet_selected();
+        if picked.iter().any(|i| !self.cabinet.last_picked.contains(i)) {
+            self.learn_signal("cabinet_device_picked");
+        }
+        self.cabinet.last_picked = picked;
         // The plate is the full working project, so the spot of equipment an
         // option leaves out stays reserved (veiled below). Heat, the part
         // that counts what is in the machine, follows the choice.

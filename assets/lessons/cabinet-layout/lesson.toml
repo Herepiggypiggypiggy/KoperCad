@@ -205,17 +205,32 @@ title = "Keep it"
 title_nl = "Bewaar het"
 text = """
 Press **Enter** or click **Accept** to keep the preview; **Esc** or **Cancel** throws it away.
-The strip under the bar now says "8 placed" and "Every device of this panel is placed", and **Place all** is greyed out. Click one device: the inspector says which rule put it there.
+The strip under the bar now says "8 placed" and "Every device of this panel is placed", and **Place all** is greyed out.
 The whole plan is one undo step.
 """
 text_nl = """
 Druk op **Enter** of klik op **Accept** om het voorbeeld te bewaren; **Esc** of **Cancel** gooit het weg.
-De strook onder de balk zegt nu "8 placed" en "Every device of this panel is placed", en **Place all** is grijs. Klik een component aan: de inspector zegt welke regel het daar heeft gezet.
+De strook onder de balk zegt nu "8 placed" en "Every device of this panel is placed", en **Place all** is grijs.
 Het hele plan is één stap om ongedaan te maken.
 """
 point = { ui = "cabinet.accept" }
 expect = { signal = "cabinet_plan_accepted" }
 solve = [ { cabinet = "accept" } ]
+
+[[step]]
+id = "inspect"
+how = ["Click one device on the plate.", "The inspector names the rule that put it there."]
+how_nl = ["Klik op een component op de plaat.", "De inspector noemt de regel die het daar heeft gezet."]
+title = "Ask a device why it sits there"
+title_nl = "Vraag een component waarom het daar staat"
+text = """
+Click one device on the plate. The inspector says which rule put it there.
+"""
+text_nl = """
+Klik op een component op de plaat. De inspector zegt welke regel het daar heeft gezet.
+"""
+expect = { signal = "cabinet_device_picked" }
+manual = "The replay has no solve op that picks a device on the plate; the learner clicks one."
 
 [[step]]
 id = "table"
@@ -232,8 +247,8 @@ Druk op {key:view.cabinet_table} (of klik op **Table**). De plaat wordt een tabe
 Druk nogmaals om terug te gaan naar de plaat. In een grote kast zoek je een component sneller in de tabel dan in de tekening.
 """
 point = { ui = "cabinet.table" }
-expect = { command = "view.cabinet_table" }
-solve = [ { command = "view.cabinet_table" } ]
+expect = { all = [ { command = "view.cabinet_table" }, { signal = "cabinet_table_closed" } ] }
+solve = [ { command = "view.cabinet_table" }, { command = "view.cabinet_table" } ]
 
 [[step]]
 id = "done"

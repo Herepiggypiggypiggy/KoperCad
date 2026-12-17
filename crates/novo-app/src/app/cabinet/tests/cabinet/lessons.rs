@@ -163,3 +163,45 @@ fn the_drawer_keys_work_in_the_cabinet_workspace() {
         Some(crate::app::workbench::Drawer::Terminals)
     );
 }
+
+#[test]
+fn picking_a_device_and_leaving_the_table_raise_their_lesson_signals() {
+    use novo_learn::Event;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "accept");
+    let seen = |d: &Drive, name: &str| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&Event::Signal(name.to_owned()))
+    };
+    assert!(
+        !seen(&d, "cabinet_device_picked"),
+        "nothing picked on entry"
+    );
+    let ctx0 = d.ctx.clone();
+    d.app.run(&ctx0, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    let id = novo_layout::model::candidates(project(&d), cab)[0].id;
+    d.app.cabinet_ask(Ask::Select(id), None, None, &[]);
+    d.frame();
+    assert!(seen(&d, "cabinet_device_picked"), "a new pick raises it");
+
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.cabinet_table", None);
+    d.frame();
+    assert!(
+        !seen(&d, "cabinet_table_closed"),
+        "opening the table is not closing it"
+    );
+    d.app.run_command(&ctx, "view.cabinet_table", None);
+    d.frame();
+    assert!(
+        seen(&d, "cabinet_table_closed"),
+        "the second press closes it"
+    );
+}

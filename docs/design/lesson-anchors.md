@@ -279,6 +279,8 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cabinet_rotated`
 - `cabinet_removed`
 - `cabinet_plan_accepted`
+- `cabinet_device_picked`
+- `cabinet_table_closed`
 - `wire_cut_exported`
 - `standards_chosen`
 - `bench_ferrules`

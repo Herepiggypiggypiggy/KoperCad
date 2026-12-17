@@ -87,6 +87,10 @@ impl NovoApp {
             "view.cabinet_table" if self.is_open() => {
                 let showing = self.workspace() == Workspace::Cabinet && self.cabinet.table;
                 self.cabinet.table = !showing;
+                if showing {
+                    // The second press: back from the table to the plate.
+                    self.learn_signal("cabinet_table_closed");
+                }
                 self.switch_workspace(Workspace::Cabinet);
             }
             "view.fit_sheet" if self.is_open() => {

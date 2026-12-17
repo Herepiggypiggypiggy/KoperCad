@@ -167,6 +167,11 @@ impl Run {
         }
     }
 
+    /// Whether this event has been raised since the open step opened.
+    pub fn has_seen(&self, event: &Event) -> bool {
+        self.events.contains(event)
+    }
+
     /// Takes back an event: the command it reported did nothing (it failed with a message), so
     /// a step that waits for it must not tick.
     pub fn retract(&mut self, event: &Event) {
