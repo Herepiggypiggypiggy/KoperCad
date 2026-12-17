@@ -37,11 +37,13 @@ text = """
 The schematic says what is connected; the Cabinet says where each device sits inside the enclosure.
 Press {key:view.cabinet}. The window changes from the schematic to the inside of **+CAB**:
 a large rectangle, the {tip:mounting-plate} of 600 x 800 mm, with a header of buttons above it.
+The schematic prints full tags such as =A1+CAB-F1; this lesson uses the short form **-F1** for the same device. If a Problems list opens beside the drawing, it is about the sample project and you can leave it.
 """
 text_nl = """
 Het schema zegt wat er verbonden is; de Cabinet-weergave zegt waar elk component in de kast zit.
 Druk op {key:view.cabinet}. Het venster verandert van schema naar de binnenkant van **+CAB**:
 een grote rechthoek, de {tip:mounting-plate} van 600 x 800 mm, met bovenaan een rij knoppen.
+Het schema drukt volledige tags af zoals =A1+CAB-F1; deze les gebruikt de korte vorm **-F1** voor hetzelfde component. Opent er naast de tekening een lijst met Problems, dan gaat die over het voorbeeldproject en kun je hem laten staan.
 """
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
