@@ -18,9 +18,13 @@ wait 12
 note step 2 navigator
 expect "Open a page of one cabinet"
 shot 02-navigator-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "Raw water pumps 1"
+wait 6
+key Enter
+wait 10
+wait 12
 shot 02-navigator-after
 check_layout
 note step 3 single-line

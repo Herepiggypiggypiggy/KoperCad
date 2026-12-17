@@ -1,0 +1,179 @@
+# TIN-207 Machine safety I, lesson: the emergency stop circuit. Base: the spec-less hoist-basic example, page 4
+# (control: up, down, emergency stop). -S0 is the emergency stop, -S1 and -S2 the up and down buttons, -K1 and
+# -K2 the contactors. Norm content (emergency stop as extra measure, category 0 or 1, manual reset that does not
+# restart, a device at every operating position, label symbol IEC 60417-5638) comes from held readings:
+# handoff/norms/iso-13850.md, iec-60204-1-2018-control-circuits.md, iso-12100-2010-reading.md. No clause number is
+# printed in the lesson. Numbers and strings quoted are checked in claims_tin207_tests.rs.
+format = 1
+id = "tin207-estop-circuit"
+version = 1
+status = "early"
+title = "The emergency stop circuit and what the drawing can prove"
+title_nl = "Het noodstopcircuit en wat de tekening kan bewijzen"
+summary = "Read how the hoist's emergency stop sits in its control circuit, predict what it does, then tick IEC 60204-1 and make the emergency stop rules pass by stating the stations and the label."
+summary_nl = "Lees hoe de noodstop van de lier in zijn stuurstroomcircuit zit, voorspel wat hij doet, vink dan IEC 60204-1 aan en laat de noodstopregels slagen door de bedieningsplaatsen en het label te noemen."
+track = "machines"
+order = 400
+level = "intermediate"
+minutes = 12
+topics = ["safety", "emergency stop", "iec 60204-1", "stop category", "reset"]
+needs = []
+next = []
+project = "@example:hoist-basic"
+page = "Control: up, down, emergency stop"
+
+[[step]]
+id = "why"
+title = "An extra measure, not the way to stop"
+title_nl = "Een extra maatregel, niet de manier om te stoppen"
+text = """
+An emergency stop is an extra protective measure. The machine has its own ordinary stop; the emergency stop is for the moment something goes wrong. It stops the movement as fast as it safely can, stays stopped until someone resets it by hand, and resetting it must not start the machine again.
+"""
+text_nl = """
+Een noodstop is een extra beveiligingsmaatregel. De machine heeft zijn eigen gewone stop; de noodstop is voor het moment dat er iets misgaat. Hij stopt de beweging zo snel als veilig kan, blijft gestopt tot iemand hem met de hand reset, en resetten mag de machine niet opnieuw starten.
+"""
+manual = "reading step: the three duties of an emergency stop; nothing to do yet"
+
+[[step]]
+id = "pick"
+title = "Pick the emergency stop"
+title_nl = "Kies de noodstop"
+text = "Page 4 holds the control circuit of the hoist. The emergency stop **-S0** is the first element of the rung that feeds the contactor coil **-K1**."
+text_nl = "Pagina 4 bevat het stuurstroomcircuit van de lier. De noodstop **-S0** is het eerste element van de regel die de contactorspoel **-K1** voedt."
+how = ["Click the emergency stop symbol -S0 in the drawing to select it. The Inspector shows its data."]
+how_nl = ["Klik op -S0 in de tekening om hem te selecteren. De Inspector toont zijn gegevens."]
+hints = ["It is the mushroom-shaped symbol at the left end of the top rung."]
+hints_nl = ["Het is het paddenstoelvormige symbool aan het linkereinde van de bovenste regel."]
+point = { at = { device = "-S0" } }
+expect = { selected = "-S0" }
+solve = [ { select = "-S0:11" } ]
+
+[[step]]
+id = "predict"
+title = "Predict: the contact opens"
+title_nl = "Voorspel: het contact opent"
+text = """
+-S0 is a normally closed contact in series with the coil -K1. The start button -S1 has a contact of -K1 in parallel with it. You press the emergency stop and then let it go again, without touching -S1. What does -K1 do?
+"""
+text_nl = """
+-S0 is een verbreekcontact in serie met de spoel -K1. De startknop -S1 heeft een contact van -K1 parallel. Je drukt de noodstop in en laat hem weer los, zonder -S1 aan te raken. Wat doet -K1?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It drops out and stays out until -S1 is pressed again", "It drops out and pulls in again when -S0 is released", "It stays in: the hold contact keeps it"]
+options_nl = ["Hij valt af en blijft af tot -S1 opnieuw wordt ingedrukt", "Hij valt af en trekt weer aan als -S0 wordt losgelaten", "Hij blijft aangetrokken: het houdcontact houdt hem vast"]
+answer = 0
+why = "Opening -S0 cuts the current, so the coil drops out and its hold contact opens with it. Releasing -S0 only closes the rung; nothing carries current until -S1 is pressed. A break contact stops by taking the energy away, so a cut wire stops the machine too."
+why_nl = "Het openen van -S0 onderbreekt de stroom, dus de spoel valt af en zijn houdcontact opent mee. Het loslaten van -S0 sluit alleen de regel; er loopt geen stroom tot -S1 wordt ingedrukt. Een verbreekcontact stopt door de energie weg te nemen, dus een gebroken draad stopt de machine ook."
+
+[[step]]
+id = "standard"
+title = "Ask what the drawing can prove"
+title_nl = "Vraag wat de tekening kan bewijzen"
+text = "The Standards check reads the drawing against IEC 60204-1. Tick the standard; the emergency stop rules are among its results."
+text_nl = "De Standards check leest de tekening tegen IEC 60204-1. Vink de norm aan; de noodstopregels staan tussen de resultaten."
+how = [
+  "Press {key:view.command_palette}, type standards check and press Enter.",
+  "Tick {ui:standards.iec60204} under **Check against**.",
+  "Close the Standards check window with its x once it is ticked. The tick stays, and the Inspector gets its room back.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ standards check en druk op Enter.",
+  "Vink {ui:standards.iec60204} aan onder **Check against**.",
+  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan en de Inspector krijgt zijn ruimte terug.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { command = "check.standards" }, { ui_click = "standards.iec60204" } ]
+
+[[step]]
+id = "read"
+title = "What passes and what is not judged"
+title_nl = "Wat slaagt en wat niet wordt beoordeeld"
+text = """
+Scroll the report, about two thirds down, to **Emergency stop device present**, **Emergency stop has a break contact** and **Emergency stop is not bypassed**: they pass, because the drawing shows them. Five more rows are not judged, because the drawing does not say: colours, category, latching, station and label. The program asks; it never guesses.
+"""
+text_nl = """
+Scrol het rapport, ongeveer twee derde omlaag, naar **Emergency stop device present**, **Emergency stop has a break contact** en **Emergency stop is not bypassed**: die slagen, want de tekening toont ze. Vijf rijen worden niet beoordeeld, omdat de tekening het niet zegt: kleuren, categorie, vergrendeling, bedieningsplaats en label. Het programma vraagt; het raadt nooit.
+"""
+manual = "reading step: the report rows are read, nothing is changed"
+
+[[step]]
+id = "station-s0"
+title = "State where -S0 sits"
+title_nl = "Geef aan waar -S0 zit"
+text = "An emergency stop is needed at every operating position. Select **-S0**, open the Operator section of the Inspector, type operator panel in the Station box and press Enter."
+text_nl = "Een noodstop is nodig op elke bedieningsplaats. Selecteer **-S0**, open de sectie Operator van de Inspector, typ operator panel in het vak Station en druk op Enter."
+how = [
+  "Make sure -S0 is selected, then scroll the Inspector to Operator.",
+  "Click the Station box, type operator panel and press Enter.",
+]
+how_nl = [
+  "Zorg dat -S0 geselecteerd is en scrol de Inspector naar Operator.",
+  "Klik op het vak Station, typ operator panel en druk op Enter.",
+]
+hints = ["Operator is a section of the Inspector with Station and Label symbol rows."]
+hints_nl = ["Operator is een sectie van de Inspector met de rijen Station en Label symbol."]
+expect = { field = { device = "-S0", name = "station", is_set = true } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "station-others"
+title = "Give -S1 and -S2 the same station"
+title_nl = "Geef -S1 en -S2 dezelfde bedieningsplaats"
+text = "The rule checks every operating device: the up and down buttons count too. Select **-S1**, then **-S2**, and give each the station operator panel. The report row moves from partly judged to passing when all three are set."
+text_nl = "De regel controleert elk bedieningsapparaat: de op- en neerknoppen tellen ook mee. Selecteer **-S1** en dan **-S2** en geef elk de bedieningsplaats operator panel. De rij in het rapport gaat van deels beoordeeld naar geslaagd zodra alle drie zijn ingesteld."
+how = [
+  "Click -S1, scroll the Inspector to Operator, type operator panel in Station and press Enter.",
+  "Do the same for -S2.",
+]
+how_nl = [
+  "Klik op -S1, scrol de Inspector naar Operator, typ operator panel in Station en druk op Enter.",
+  "Doe hetzelfde voor -S2.",
+]
+hints = ["The buttons are the two round symbols on the second and third rung."]
+hints_nl = ["De knoppen zijn de twee ronde symbolen op de tweede en derde regel."]
+expect = { all = [
+  { field = { device = "-S1", name = "station", is_set = true } },
+  { field = { device = "-S2", name = "station", is_set = true } },
+] }
+manual = "typed into Inspector boxes; no script types into a box"
+
+[[step]]
+id = "label"
+title = "State the label symbol"
+title_nl = "Geef het labelsymbool"
+text = "Select **-S0** again and type IEC 60417-5638 in the Label symbol box of Operator, then press Enter. That is the symbol an emergency stop label carries; the printed label itself is not checked."
+text_nl = "Selecteer **-S0** opnieuw en typ IEC 60417-5638 in het vak Label symbol van Operator en druk op Enter. Dat is het symbool dat een noodstoplabel draagt; het gedrukte label zelf wordt niet gecontroleerd."
+how = [
+  "Click -S0, scroll the Inspector to Operator.",
+  "Click the Label symbol box, type IEC 60417-5638 and press Enter.",
+]
+how_nl = [
+  "Klik op -S0 en scrol de Inspector naar Operator.",
+  "Klik op het vak Label symbol, typ IEC 60417-5638 en druk op Enter.",
+]
+expect = { field = { device = "-S0", name = "label_symbol", is_set = true } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "again"
+title = "Read the report again"
+title_nl = "Lees het rapport opnieuw"
+text = "Open the Standards check again and scroll to the emergency stop rows, about two thirds down. The station and label rows now pass; colours, category and latching are still not judged, because the part does not state them."
+text_nl = "Open de Standards check opnieuw en scrol naar de noodstoprijen, ongeveer twee derde omlaag. De rijen voor bedieningsplaats en label slagen nu; kleuren, categorie en vergrendeling worden nog niet beoordeeld, omdat het onderdeel ze niet noemt."
+manual = "reading step: the report is read again, nothing is changed"
+
+[[step]]
+id = "open"
+title = "What stays open, and why"
+title_nl = "Wat open blijft, en waarom"
+text = """
+Colours, stop category and latching stay unjudged: they belong to the part, and this part does not state them. Stop category 0 removes the power at once; category 1 stops under control and then removes it. Which one is right is a result of the risk assessment, not a default.
+"""
+text_nl = """
+Kleuren, stopcategorie en vergrendeling blijven onbeoordeeld: ze horen bij het onderdeel en dit onderdeel noemt ze niet. Stopcategorie 0 haalt de energie direct weg; categorie 1 stopt gecontroleerd en haalt de energie daarna weg. Welke de juiste is, volgt uit de risicobeoordeling, niet uit een standaardwaarde.
+"""
+manual = "reading step: what a part must state; the next lesson in the course covers the risk estimate"

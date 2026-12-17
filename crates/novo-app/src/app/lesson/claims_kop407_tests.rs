@@ -109,7 +109,13 @@ fn the_insulation_method_rule_stays_open_until_a_method_is_stated() {
 #[test]
 fn a_waived_finding_reaches_the_report_with_its_reason() {
     let (dir, mut d) = example_with_iec60204();
-    let reason = "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15";
+    let record = novo_checks::WaiverRecord {
+        reason: "13.2.4: core of a cable, colour set by the maker; the purpose holds".into(),
+        author: "AB".into(),
+        date: "2026-01-15".into(),
+        measure: "Every wire carries its wire number".into(),
+    };
+    let reason = record.reason.as_str();
     let problem = {
         let project = d.app.backend.document().unwrap().project();
         novo_reports::issues::all(project)
@@ -118,7 +124,7 @@ fn a_waived_finding_reaches_the_report_with_its_reason() {
             .expect("the L1 colour finding")
     };
     assert!(d.app.edit_project("Waive problem", |tx| {
-        novo_checks::waive(tx, &problem, reason).map(|_| ())
+        novo_checks::waive_with(tx, &problem, &record).map(|_| ())
     }));
     let project = d.app.backend.document().unwrap().project();
     let (open, waived) = novo_checks::split_waived(project, novo_reports::issues::all(project));
@@ -131,7 +137,9 @@ fn a_waived_finding_reaches_the_report_with_its_reason() {
     assert!(
         waived
             .iter()
-            .any(|w| w.problem.message.contains("power net L1 is brown") && w.reason == reason)
+            .any(|w| w.problem.message.contains("power net L1 is brown")
+                && w.reason == reason
+                && w.record == record)
     );
     let html = dir.path().join("Plant standards.html");
     d.app
@@ -139,7 +147,14 @@ fn a_waived_finding_reaches_the_report_with_its_reason() {
         .unwrap();
     let text = std::fs::read_to_string(&html).unwrap();
     assert!(text.contains("Waived</b>, reason: "), "no waived line");
-    assert!(text.contains("decided XX 2026-01-15"));
+    assert!(
+        text.contains("By AB, 2026-01-15"),
+        "the author and date reach the report"
+    );
+    assert!(
+        text.contains("Measure: Every wire carries its wire number"),
+        "the measure reaches the report"
+    );
     let project = d.app.backend.document().unwrap().project();
     let doc = standards::document::build(project, &standards::compliance(project));
     let colours = doc
@@ -152,7 +167,7 @@ fn a_waived_finding_reaches_the_report_with_its_reason() {
         colours
             .findings
             .iter()
-            .any(|f| f.reason.as_deref() == Some(reason))
+            .any(|f| f.reason.as_deref() == Some(record.full().as_str()))
     );
 }
 

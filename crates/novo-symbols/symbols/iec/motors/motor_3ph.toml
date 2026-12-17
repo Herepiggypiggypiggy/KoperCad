@@ -21,16 +21,15 @@ anchors = [
 ]
 
 graphics = [
-  { kind = "line", from = [0, 0], to = [0, 4] },
-  { kind = "line", from = [0, 4], to = [3.6, 10.556] },
-  { kind = "line", from = [8, 0], to = [8, 4] },
-  { kind = "line", from = [8, 4], to = [8, 9] },
-  { kind = "line", from = [16, 0], to = [16, 4] },
-  { kind = "line", from = [16, 4], to = [12.4, 10.556] },
-  { kind = "circle", center = [8, 16], r = 7 },
+  # The three leads run straight down into the circle (r 9: its sides are 8 mm from the middle
+  # lead, so the outer leads meet it at 11.877); no slanted legs.
+  { kind = "line", from = [0, 0], to = [0, 11.877] },
+  { kind = "line", from = [8, 0], to = [8, 7] },
+  { kind = "line", from = [16, 0], to = [16, 11.877] },
+  { kind = "circle", center = [8, 16], r = 9 },
   { kind = "text", at = [8, 14.5], text = "M", size = 4 },
   { kind = "text", at = [8, 19], text = "3~" },
-  { kind = "polyline", points = [[24, 0], [24, 16], [15, 16]] },
+  { kind = "polyline", points = [[24, 0], [24, 16], [17, 16]] },
 ]
 
 [behavior]

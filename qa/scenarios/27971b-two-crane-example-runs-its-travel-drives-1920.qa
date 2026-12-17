@@ -1,0 +1,47 @@
+@title At 1920: Crane kit two-crane example: the radio runs crane 1's bridge on its drive from the drawing
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The two-crane example carries the travel drive properties on its four travel motors and embeds one radio per crane: Simulate > Drive run
+# runs crane 1 backward (away from crane 2) at the slow step (the fast step runs into the end limit of the runway within 2 m). Forward stays stopped on purpose: the anti-collision unit outputs start open (zone 2).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: two cranes
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
+click_text "Start"
+wait 20
+shot drive-run-started
+click_text "Main / start" Button
+wait 20
+scroll 1750 250 -120
+wait 10
+hold_text "Hold to press"
+wait 40
+release
+wait 40
+scroll 1750 900 -300
+wait 10
+hold_text "Bridge Back" @0.42
+wait 100
+expect "10.0 Hz"
+shot crane1-back-slow
+check_layout
+release
+wait 100
