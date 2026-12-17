@@ -461,6 +461,20 @@ impl NovoApp {
             return;
         };
         let def = def.clone();
+        // The command ties what is selected. With nothing selected it used to
+        // tie the whole page (M1, SO-04); the page is tied from the options
+        // window, on purpose, not by a typed name with an empty selection.
+        let picked = self
+            .tie_targets()
+            .iter()
+            .any(|t| !matches!(t, AnyId::Page(_)));
+        if !picked {
+            self.refuse_tool(
+                Level::Warning,
+                "Nothing is selected, so nothing was tied. Select the devices or wires first, then run tie again",
+            );
+            return;
+        }
         self.tie_selection(&def, &wanted);
     }
 
