@@ -174,6 +174,10 @@ impl NovoApp {
         ui.add_space(6.0);
         let height = ui.available_height().max(200.0);
         let rows = rows(&programme.courses);
+        // Courses the layout really puts in a lane. A run with one lane only stays on the
+        // trunk (see `rows`), and its names must be written like any trunk course's: the
+        // lane flag of the course is not the place (owner: courses 2, 4 and 6 had no name).
+        let forked = forked_courses(&rows);
         let lay = layout(&rows);
         let area = ui.max_rect();
         let block_left = ui.cursor().left() + margin;
@@ -208,7 +212,7 @@ impl NovoApp {
                                 let course = &programme.courses[*i];
                                 let st = &standing.courses[*i];
                                 let dot = node_state(st, current == Some(*i));
-                                let lane = course.lane.is_some();
+                                let lane = forked.contains(i);
                                 let name = course.title(lang);
                                 let hit = if lane {
                                     egui::Rect::from_center_size(c, egui::Vec2::splat(40.0))
@@ -253,8 +257,22 @@ impl NovoApp {
                                         },
                                         area.right() - c.x - 36.0,
                                     );
-                                } else if r.hovered() || sel {
-                                    lane_tag(&painter, c, name, m, c.x < super_trunk(area));
+                                } else {
+                                    // A lane course's name is always written beside its node, on
+                                    // the outside of its lane (two lines at most); hovering or
+                                    // selecting it shows the whole name in the tag.
+                                    let left = c.x < super_trunk(area);
+                                    lane_name(
+                                        &painter,
+                                        c,
+                                        name,
+                                        m,
+                                        left,
+                                        sel || dot == Dot::Current,
+                                    );
+                                    if r.hovered() || sel {
+                                        lane_tag(&painter, c, name, m, left);
+                                    }
                                 }
                                 if r.hovered() {
                                     ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -767,16 +785,90 @@ fn super_trunk(area: egui::Rect) -> f32 {
     area.left() + super::space::TRUNK_X
 }
 
-/// The name of a lane course, in a small tag beside its node: to the left for
-/// the left lane, to the right for the right one.
+/// The courses the layout puts in a lane (the rest are on the trunk, whatever their lane flag).
+fn forked_courses(rows: &[super::space::Row]) -> std::collections::HashSet<usize> {
+    rows.iter()
+        .flat_map(|r| match r {
+            super::space::Row::Fork(l, r) => l.iter().chain(r.iter()).copied().collect(),
+            super::space::Row::Trunk(_) => Vec::new(),
+        })
+        .collect()
+}
+
+/// A lane course's name, always shown: on the outside of its lane, wrapped to two lines in the
+/// room between the node and the edge of the path area.
+fn lane_name(
+    painter: &egui::Painter,
+    c: egui::Pos2,
+    name: &str,
+    m: &Metal,
+    left: bool,
+    strong: bool,
+) {
+    let clip = painter.clip_rect();
+    let room = if left {
+        c.x - 28.0 - clip.left() - 4.0
+    } else {
+        clip.right() - c.x - 28.0 - 4.0
+    };
+    let ink = if strong { m.ink } else { m.text };
+    let mut job = egui::text::LayoutJob::single_section(
+        name.to_owned(),
+        egui::TextFormat::simple(egui::FontId::proportional(13.0), ink),
+    );
+    job.wrap = egui::text::TextWrapping {
+        max_width: room.max(40.0),
+        max_rows: 2,
+        break_anywhere: false,
+        overflow_character: Some('\u{2026}'),
+    };
+    job.halign = if left {
+        egui::Align::RIGHT
+    } else {
+        egui::Align::LEFT
+    };
+    let galley = painter.layout_job(job);
+    let (at, anchor) = if left {
+        (c - egui::vec2(28.0, 0.0), egui::Align2::RIGHT_CENTER)
+    } else {
+        (c + egui::vec2(28.0, 0.0), egui::Align2::LEFT_CENTER)
+    };
+    let rect = anchor.anchor_size(at, galley.size());
+    // A right-aligned galley already lays its rows out to the left of the point it is drawn at.
+    let pos = if left {
+        egui::pos2(at.x, rect.min.y)
+    } else {
+        rect.min
+    };
+    painter.galley(pos, galley, ink);
+}
+
+/// Where a lane course's name tag goes: to the left of the node for the left lane and to the
+/// right for the right one, flipped to the other side when it would leave `clip`, and cut
+/// narrower than its text only when neither side has room (it never leaves the view).
+fn lane_tag_rect(clip: egui::Rect, c: egui::Pos2, text_w: f32, left: bool) -> egui::Rect {
+    let w = text_w + 22.0;
+    let room_left = (c.x - 24.0 - clip.left() - 2.0).max(0.0);
+    let room_right = (clip.right() - c.x - 24.0 - 2.0).max(0.0);
+    let (to_left, w) = match (left, w <= room_left, w <= room_right) {
+        (true, true, _) | (false, _, false) if w <= room_left => (true, w),
+        (false, _, true) | (true, false, true) => (false, w),
+        _ if left => (true, w.min(room_left.max(40.0))),
+        _ => (false, w.min(room_right.max(40.0))),
+    };
+    let dx = 24.0 + w / 2.0;
+    let centre = if to_left {
+        c - egui::vec2(dx, 0.0)
+    } else {
+        c + egui::vec2(dx, 0.0)
+    };
+    egui::Rect::from_center_size(centre, egui::vec2(w, 28.0))
+}
+
+/// The name of a lane course, in a small tag beside its node (see [`lane_tag_rect`]).
 fn lane_tag(painter: &egui::Painter, c: egui::Pos2, name: &str, m: &Metal, left: bool) {
     let galley = painter.layout_no_wrap(name.to_owned(), egui::FontId::proportional(13.0), m.ink);
-    let w = galley.size().x + 22.0;
-    let rect = if left {
-        egui::Rect::from_center_size(c - egui::vec2(24.0 + w / 2.0, 0.0), egui::vec2(w, 28.0))
-    } else {
-        egui::Rect::from_center_size(c + egui::vec2(24.0 + w / 2.0, 0.0), egui::vec2(w, 28.0))
-    };
+    let rect = lane_tag_rect(painter.clip_rect(), c, galley.size().x, left);
     painter.rect_filled(rect, egui::CornerRadius::same(5), m.panel);
     painter.rect_stroke(
         rect,
@@ -784,6 +876,18 @@ fn lane_tag(painter: &egui::Painter, c: egui::Pos2, name: &str, m: &Metal, left:
         egui::Stroke::new(1.0, m.accent),
         egui::StrokeKind::Inside,
     );
+    // A tag too narrow for the whole name ends it with an ellipsis instead of leaving the view.
+    let mut job = egui::text::LayoutJob::single_section(
+        name.to_owned(),
+        egui::TextFormat::simple(egui::FontId::proportional(13.0), m.ink),
+    );
+    job.wrap = egui::text::TextWrapping {
+        max_width: (rect.width() - 22.0).max(20.0),
+        max_rows: 1,
+        break_anywhere: true,
+        overflow_character: Some('\u{2026}'),
+    };
+    let galley = painter.layout_job(job);
     painter.galley(rect.center() - galley.size() / 2.0, galley, m.ink);
 }
 
@@ -1098,5 +1202,64 @@ impl NovoApp {
                 ui.add_space(6.0);
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod lane_tag_tests {
+    use super::*;
+
+    fn area() -> egui::Rect {
+        egui::Rect::from_min_size(egui::pos2(100.0, 0.0), egui::vec2(560.0, 400.0))
+    }
+
+    /// The owner's picture: "Cabinet and panel building" on a left-lane node close to the left
+    /// edge ran off it ("abinet and panel building").
+    #[test]
+    fn a_tag_never_leaves_the_view() {
+        for node_x in [140.0, 200.0, 300.0, 400.0, 560.0, 640.0] {
+            for left in [true, false] {
+                for text_w in [60.0, 150.0, 230.0, 400.0] {
+                    let r = lane_tag_rect(area(), egui::pos2(node_x, 100.0), text_w, left);
+                    assert!(
+                        r.left() >= area().left() - 0.01 && r.right() <= area().right() + 0.01,
+                        "node {node_x} left {left} text {text_w}: {r:?} leaves {:?}",
+                        area()
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_tag_stays_on_its_own_side_when_it_fits() {
+        let c = egui::pos2(400.0, 100.0);
+        assert!(lane_tag_rect(area(), c, 100.0, true).right() < c.x);
+        assert!(lane_tag_rect(area(), c, 100.0, false).left() > c.x);
+    }
+
+    #[test]
+    fn a_tag_that_does_not_fit_on_its_side_flips() {
+        let c = egui::pos2(140.0, 100.0);
+        let r = lane_tag_rect(area(), c, 230.0, true);
+        assert!(r.left() > c.x, "{r:?}");
+    }
+
+    /// Owner: on a vertical path courses 2, 4 and 6 had no name. A run of lane courses with one
+    /// lane only stays on the trunk, so it is written like a trunk course.
+    #[test]
+    fn a_one_sided_lane_run_is_on_the_trunk_and_not_a_fork() {
+        use super::super::space::Row;
+        let rows = vec![
+            Row::Trunk(0),
+            Row::Trunk(1),
+            Row::Fork(vec![2], vec![3]),
+            Row::Trunk(4),
+        ];
+        let forked = forked_courses(&rows);
+        assert!(forked.contains(&2) && forked.contains(&3));
+        for trunk in [0, 1, 4] {
+            assert!(!forked.contains(&trunk), "course {trunk} is on the trunk");
+        }
     }
 }
