@@ -457,6 +457,11 @@ impl PageScene {
             );
             let level = self.name_levels.get(&id).copied().unwrap_or(0.0);
             let (pos, anchor) = match art.tag_anchor(sym) {
+                // A name in a tight row of terminals: above the circle, right of the wire.
+                Some(_) if level == super::notes::ABOVE => (
+                    place.affine().transform_point2(Vec2::new(1.6, 2.4)),
+                    tag_anchor_after(Anchor::CenterLeft, &place),
+                ),
                 Some((p, a)) => (
                     place.affine().transform_point2(p + Vec2::new(0.0, level)),
                     tag_anchor_after(a, &place),
