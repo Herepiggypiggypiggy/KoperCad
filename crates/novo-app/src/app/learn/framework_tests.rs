@@ -1560,7 +1560,11 @@ fn a_prediction_step_waits_for_an_answer_and_says_whether_it_was_right() {
     }
     d.app.learn_move(crate::app::learn::Move::Next);
     d.frame();
-    assert_eq!(step(&d), "see-hold", "the second answer ticks the lamp question");
+    assert_eq!(
+        step(&d),
+        "see-hold",
+        "the second answer ticks the lamp question"
+    );
     assert!(d.app.card().unwrap().predict.is_none(), "no question here");
     assert!(d.app.learn_predict(1).is_err(), "no question to answer");
 }
