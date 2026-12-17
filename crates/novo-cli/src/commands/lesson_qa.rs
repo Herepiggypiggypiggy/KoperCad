@@ -306,11 +306,11 @@ fn op_lines(
 fn op_name(op: &SolveOp) -> &'static str {
     match op {
         SolveOp::Tee(_) => "a tee onto a wire",
-        SolveOp::Page(_) => "a jump to a page",
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::LiveCoil(_) => "a click on a live badge",
+        SolveOp::Page(_) => "a jump to a page",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::TypeText(_) => "typing into the focused field",

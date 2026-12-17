@@ -1,0 +1,295 @@
+# KOP-402 lesson 1 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37).
+# The fault is planted when the "call" step opens and hidden (W10, W32): one main pole of the contactor never closes.
+# Signature in the live view (claims_kop402_tests): the coil pulls in and holds, V1 and W1 carry voltage, U1 does not,
+# -F1:2 and -K1:1 still carry the phase and -K1:2 does not.
+format = 1
+id = "kop402-symptoms-to-tree"
+version = 1
+status = "ready"
+title = "From symptoms to a fault tree"
+title_nl = "Van verschijnselen naar een foutenboom"
+summary = "Write down what you saw, strike whole branches of the circuit off with single observations, and name the device before you touch a part."
+summary_nl = "Noteer wat je zag, schrap hele takken van het schema met enkele waarnemingen en noem het apparaat voordat je een onderdeel aanraakt."
+track = "koper"
+paths = [{ id = "kop-402", order = 11 }]
+order = 10
+level = "advanced"
+minutes = 14
+topics = ["fault-finding", "forensics", "koper"]
+needs = ["live-view"]
+next = ["kop402-test-a-branch-in-sim"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Forensics starts at the plant, not at the drawing. The live view is your meter on every wire at once, so switch it on before you look for anything.
+"""
+text_nl = """
+Onderzoek begint bij de installatie, niet bij de tekening. De live-weergave is je meter op elke draad tegelijk, dus zet hem aan voordat je iets zoekt.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is also in the Simulate menu.",
+]
+hints_nl = [
+  "De live-weergave staat ook in het menu Simulate.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "call"
+title = "The call"
+title_nl = "De melding"
+text = """
+A pump starter does not run right. One fault sits in the circuit and nobody tells you where. First write down what you can see, then reason from it.
+"""
+text_nl = """
+Een pompstarter loopt niet goed. In het schema zit één fout en niemand zegt waar. Schrijf eerst op wat je kunt zien en redeneer dan vanuit dat beeld.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "1" } ]
+
+[[step]]
+id = "start"
+title = "Symptom one: start and let go"
+title_nl = "Verschijnsel één: start en laat los"
+text = """
+Press and hold start (**-S1**), then let go. Watch the contactor coil **-K1**. Does it pull in, and does it stay in?
+"""
+text_nl = """
+Houd start (**-S1**) ingedrukt en laat dan los. Kijk naar de contactorspoel **-K1**. Trekt hij aan en blijft hij aan?
+"""
+how = [
+  "Press and hold Hold to press next to -S1 on the Live card, then let go.",
+]
+how_nl = [
+  "Houd Hold to press naast -S1 op de Live-kaart ingedrukt en laat dan los.",
+]
+hints = [
+  "A start button only reacts while it is held down: a quick click does nothing.",
+  "The coil is on when the contactor shows as pulled in.",
+]
+hints_nl = [
+  "Een startknop reageert alleen zolang je hem ingedrukt houdt: een snelle klik doet niets.",
+  "De spoel is aan als de contactor aangetrokken is.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "motor"
+title = "Symptom two: the motor terminals"
+title_nl = "Verschijnsel twee: de motorklemmen"
+text = """
+The Live card already says a phase is missing. Look at the motor **-M1**: with the contactor in, which of its terminals **U1**, **V1** and **W1** carry no voltage?
+"""
+text_nl = """
+De Live-kaart zegt al dat er een fase ontbreekt. Kijk naar de motor **-M1**: welke van de klemmen **U1**, **V1** en **W1** voert geen spanning als de contactor aan is?
+"""
+how = [
+  "Open the page Main circuit.",
+  "Pick the answer that fits what the live view shows.",
+]
+how_nl = [
+  "Open de pagina Main circuit.",
+  "Kies het antwoord dat past bij wat de live-weergave toont.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "All three are dead",
+  "U1 is dead, V1 and W1 carry voltage",
+  "W1 is dead, U1 and V1 carry voltage",
+  "None is dead",
+]
+options_nl = [
+  "Alle drie zijn dood",
+  "U1 is dood, V1 en W1 voeren spanning",
+  "W1 is dood, U1 en V1 voeren spanning",
+  "Geen is dood",
+]
+answer = 1
+why = "Two terminals carry voltage and one does not. That is a symptom you can write down: contactor in, holding, one motor terminal dead."
+why_nl = "Twee klemmen voeren spanning en een niet. Dat is een verschijnsel dat je kunt opschrijven: contactor aan, houdt aan, een motorklem dood."
+
+[[step]]
+id = "branch"
+title = "Strike a branch off"
+title_nl = "Schrap een tak"
+text = """
+A fault tree splits the circuit into branches. One observation can strike a whole branch off. The coil pulled in and holds. Which branch is cleared?
+"""
+text_nl = """
+Een foutenboom verdeelt het schema in takken. Een waarneming kan een hele tak schrappen. De spoel trok aan en houdt aan. Welke tak is vrijgesproken?
+"""
+how = ["Pick the branch the coil behaviour clears."]
+how_nl = ["Kies de tak die het gedrag van de spoel vrijspreekt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The control branch: stop, start, holding contact and coil",
+  "The main branch from the supply to the motor",
+  "Both branches",
+  "Neither: a fault can hide in both",
+]
+options_nl = [
+  "De stuurtak: stop, start, houdcontact en spoel",
+  "De hoofdtak van de voeding naar de motor",
+  "Beide takken",
+  "Geen van beide: een fout kan in beide zitten",
+]
+answer = 0
+why = "The coil got its voltage, pulled in and the holding contact kept it fed. Every part of the control branch did its job. What is left is the main branch."
+why_nl = "De spoel kreeg spanning, trok aan en het houdcontact hield hem gevoed. Elk deel van de stuurtak deed zijn werk. Wat overblijft is de hoofdtak."
+
+[[step]]
+id = "leaf"
+title = "Which cause fits one dead terminal?"
+title_nl = "Welke oorzaak past bij een dode klem?"
+text = """
+Inside the main branch only one terminal is dead and two work. Which kind of cause fits that picture?
+"""
+text_nl = """
+In de hoofdtak is maar een klem dood en werken er twee. Welk soort oorzaak past bij dat beeld?
+"""
+how = ["Pick the cause that fits one dead terminal and two good ones."]
+how_nl = ["Kies de oorzaak die past bij een dode klem en twee goede."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Something in the path of one phase only",
+  "Something that every phase passes through",
+  "The control supply is gone",
+  "The motor winding is open in all three phases",
+]
+options_nl = [
+  "Iets in het pad van maar een fase",
+  "Iets waar elke fase doorheen gaat",
+  "De stuurspanning is weg",
+  "De motorwikkeling is in alle drie de fasen onderbroken",
+]
+answer = 0
+why = "Two phases arrive, so everything the three phases share works. The cause sits where only the U phase passes: a part in that one path."
+why_nl = "Twee fasen komen aan, dus alles wat de drie fasen delen werkt. De oorzaak zit waar alleen fase U langskomt: een onderdeel in dat ene pad."
+
+[[step]]
+id = "device"
+title = "Name the device"
+title_nl = "Noem het apparaat"
+text = """
+Follow the dead phase back from **U1** towards the supply, device by device. Where does the voltage stop being there? Name the device where the phase is lost.
+"""
+text_nl = """
+Volg de dode fase vanaf **U1** terug naar de voeding, apparaat voor apparaat. Waar is de spanning niet meer aanwezig? Noem het apparaat waar de fase verloren gaat.
+"""
+how = ["Pick the device at the place where the phase is lost."]
+how_nl = ["Kies het apparaat op de plek waar de fase verloren gaat."]
+hints = [
+  "The fuse block -F1 still has the phase on its lower pin, and so does the top of the contactor.",
+  "The phase is there on the top pin of the contactor and gone on its bottom pin.",
+]
+hints_nl = [
+  "Het zekeringblok -F1 heeft de fase nog op zijn onderste pen, en de bovenkant van de contactor ook.",
+  "De fase is er op de bovenste pen van de contactor en weg op zijn onderste pen.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The fuse block -F1",
+  "The contactor -K1",
+  "The overload relay -F2",
+  "The motor -M1",
+]
+options_nl = [
+  "Het zekeringblok -F1",
+  "De contactor -K1",
+  "Het overstroomrelais -F2",
+  "De motor -M1",
+]
+answer = 1
+why = "The phase is present on the top pin of the contactor and gone on the bottom pin of the same pole. The pole between them does not close, even though the coil pulled in."
+why_nl = "De fase is aanwezig op de bovenste pen van de contactor en weg op de onderste pen van dezelfde pool. De pool ertussen sluit niet, ook al trok de spoel aan."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you pick the device that holds it.
+"""
+text_nl = """
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat kiest dat hem draagt.
+"""
+how = [
+  "Press {key:view.command_palette}, type defects and press Enter.",
+  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
+  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
+]
+hints = [
+  "The card does not list the fault. Pick the device you named in the earlier step.",
+  "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
+]
+hints_nl = [
+  "De kaart toont de fout niet. Kies het apparaat dat je in de vorige stap noemde.",
+  "In een klein venster kan de knop Repair buiten beeld staan. Laat de Defects-kaart eerst zweven: druk op de zweefknop in zijn titelbalk.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** press and hold start once more. A repair is proven when the symptom is gone: the coil is in and all three motor terminals carry voltage.
+"""
+text_nl = """
+**Doel:** houd start nog eens ingedrukt. Een herstel is bewezen als het verschijnsel weg is: de spoel is aan en alle drie de motorklemmen voeren spanning.
+"""
+how = [
+  "Open the page Control circuit and press and hold Hold to press next to -S1 on the Live card.",
+]
+how_nl = [
+  "Open de pagina Control circuit en houd Hold to press naast -S1 op de Live-kaart ingedrukt.",
+]
+hints = [
+  "Look at the three motor terminals on the Main circuit page, not only at the coil.",
+  "The Live card may be folded while the Defects card is open: press its title to open it.",
+]
+hints_nl = [
+  "Kijk op de pagina Main circuit naar de drie motorklemmen, niet alleen naar de spoel.",
+  "De Live-kaart kan ingeklapt zijn zolang de Defects-kaart open is: druk op zijn titel om hem te openen.",
+]
+expect = { all = [ { coil_on = "-K1" }, { pole_closed = "-S1" }, { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the tree down"
+title_nl = "Schrijf de boom op"
+text = """
+Four lines carry a good report: the symptoms, the branches struck off and why, the device, and the proof. Here: contactor in and holding, one terminal dead; control branch cleared; contactor -K1; all terminals live after the repair.
+"""
+text_nl = """
+Vier regels dragen een goed rapport: de verschijnselen, de geschrapte takken en waarom, het apparaat en het bewijs. Hier: contactor aan en houdt aan, een klem dood; stuurtak vrijgesproken; contactor -K1; na het herstel alle klemmen onder spanning.
+"""
