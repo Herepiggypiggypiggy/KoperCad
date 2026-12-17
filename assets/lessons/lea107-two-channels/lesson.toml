@@ -154,7 +154,7 @@ text_nl = "Beide kanalen openen samen en het relais laat de contactoren meteen v
 how = ["Click one of the green circles on the emergency stop **-S1**."]
 how_nl = ["Klik op een van de groene cirkels op de noodstop **-S1**."]
 expect = { all = [ { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K2" } } ] }
-solve = [ { live_pole = { device = "-S1" } } ]
+manual = "No size-independent QA command clicks the toggle badge of an emergency stop; scenario 28273 does it by coordinates at both sizes."
 
 [[step]]
 id = "no-restart"
@@ -165,7 +165,7 @@ text_nl = "Als de noodstop weer sluit, mag de machine niet starten. De contactor
 how = ["Click the same green circle again to close the emergency stop."]
 how_nl = ["Klik nog een keer op dezelfde groene cirkel om de noodstop te sluiten."]
 expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K2" } } ] }
-solve = [ { live_pole = { device = "-S1" } } ]
+manual = "No size-independent QA command clicks the toggle badge of an emergency stop; scenario 28273 does it by coordinates at both sizes."
 
 [[step]]
 id = "never-bridge"
