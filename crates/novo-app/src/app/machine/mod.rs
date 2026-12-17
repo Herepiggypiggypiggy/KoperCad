@@ -470,7 +470,7 @@ impl NovoApp {
             .any(|t| !matches!(t, AnyId::Page(_)));
         if !picked {
             self.refuse_tool(
-                Level::Warning,
+                Level::Info,
                 "Nothing is selected, so nothing was tied. Select the devices or wires first, then run tie again",
             );
             return;
