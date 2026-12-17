@@ -1,18 +1,24 @@
-KoperCAD experimental build 2026-12-17T06:31:13Z
+KoperCAD experimental build 2026-12-17T14:10:47Z
 
 Included:
-main 70b880a5b
-#2910 733864355 Lessons: TIN-211 fault scenarios and TIN-212 documentation craft
+main c502e30f7
+#2922 b332f08a5 Lessons: ALU-301 safety calculation (five lessons, safety check and anchors)
 #2938 5e2b7c750 Live view: a click on a pole or coil badge also selects the device (AC-17)
-#2939 a1643f2ca Hoist, basic example: limit rails cut when a limit opens, brake off at rest
-#2946 c5f5a422d QA: Heat, cooling and EMC scenarios, batch 3 (docked cards)
-#2951 fcd9d17cf LEA-107: hazard intro and two-channel e-stop lessons
-#2952 6da50b964 qa: 37b run card checks picks run 3 in the list (red since full QA run 2)
-#2959 da822f238 Live view: overload relay, RCD and breaker trips in time
-#2968 a541cbd5b Add the 54 missing NFPA symbol twins (AC-27)
-#2978 65110c193 Add the factory site data model (S3)
+#2951 741e20245 LEA-107: hazard intro and two-channel e-stop lessons
+#2959 32eb6f291 Live view: overload relay, RCD and breaker trips in time
+#2968 012dac238 Add the 54 missing NFPA symbol twins (AC-27)
+#2980 2af3dfa4b Add the Factory builder module interface schema and port matcher (S1)
 #3005 218824041 CI: express lane carries its own nextest profile
-#3017 d1effa55b Lessons can state a project field (earthing drop-down in ALU-308)
+#3019 a05433e1c Lessons: ALU-318 set-zone step by project_field check
+#3021 5ccef56e4 Heat solver: stride arithmetic in the momentum cell code
+#3035 aeb0663ed kop408-retrofit: write the printed motor tag (SO-02)
+#3037 53374843f Lessons: steps tick from the real state; palette finds main contacts for 'main'
+#3040 8649e6549 Lessons: fault half-split method and the calculation path (load current, long run)
+#3041 5327329aa Drawings: wires into 0V, relay and pin names, tidy e-stop, one tag side
+#3043 bd1f2298a Safety lessons: fix the learner audit rows F26-1, F26-2, F25-1
+#3044 1c1a903b2 Rail wiring channels count in the 3D wire test
+#3045 986ce54d1 QA: nightly gate opens an issue when red; PR evidence is its own scenarios
+#3047 32c574fdd Lessons: one-command rebase for lesson PRs written before per-folder files
 
 Skipped:
 #2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
@@ -24,11 +30,11 @@ Skipped:
 #2899 Lesson ctl-stop-wins and TIN-216 Control circuit craft (merge conflict)
 #2902 Aluminium ALU-314 cost-smart design: three early lessons and the cost-lane missing list (merge conflict)
 #2903 Add ALU-303 lessons: drives and safe motion (merge conflict)
+#2910 Lessons: TIN-211 fault scenarios and TIN-212 documentation craft (merge conflict)
 #2924 Write the Tin 3D, heat and EMC lessons (TIN-204, TIN-209, TIN-210) (merge conflict)
 #2926 Aluminium courses ALU-313, ALU-319 and ALU-322 (16 lessons) (merge conflict)
 #2928 learn: Tin power and protection I lessons (TIN-208) (merge conflict)
 #2937 ALU-306: PLC safety and structure lessons (merge conflict)
-#2943 Lessons: ALU-315 variants and automation, ALU-316 interchange (merge conflict)
 #2945 Add KOP-405 lessons (optimisation and trade-offs) (merge conflict)
 #2948 Add Koper course KOP-402 Fault forensics (merge conflict)
 #2949 Lessons: KOP-403 Co-design (PLC, drive STO draft, supply, common cause) (merge conflict)
@@ -41,8 +47,11 @@ Skipped:
 #2965 Lessons can use measurements and logs; QA walks hold buttons and use the Defects card (merge conflict)
 #2966 ALU-323: fault-finding lessons, Live stop and hidden fault repair fixes (merge conflict)
 #2971 Energy efficiency I: energy engine, Energy tab and five TIN-214 lessons (merge conflict)
-#2980 Add the Factory builder module interface schema and port matcher (S1) (merge conflict)
 #2982 Add Tin PLC lessons TIN-205 and TIN-206 (merge conflict)
 #3001 Tin capstone and Koper thesis lessons with self-checks (graded, walks by real input) (merge conflict)
 #3003 Lessons batch 2: KOP-405, LEA-102, ALU-309, KOP-402, ALU-314, ALU-303 (PRs 2945, 2955, 2957, 2948, 2902, 2903) (merge conflict)
-#3007 Lessons batch 3: all READY lesson PRs (3003, 2926, 2924, 2949, 2962, 2953, 2958, 3001, 2971) (merge conflict)
+#3022 Fix lesson quality findings in lanes L1, L2, L10 and L12 (merge conflict)
+#3027 Write part numbers on the schematic (merge conflict)
+#3033 Fix the Name the choices lesson after the learner walk (ALU-315) (merge conflict)
+#3042 Lessons: live view at rest, time-savers, motor-starter explain, potentials feed (merge conflict)
+#3046 CI tiers: a pull request runs the crates it changes, heavy jobs move to nightly (merge conflict)
