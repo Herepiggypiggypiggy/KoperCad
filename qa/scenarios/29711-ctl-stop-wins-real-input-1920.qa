@@ -66,8 +66,9 @@ wait 20
 shot 08-defects-card
 click_text "choose..." #2
 wait 10
-shot 08-choose
-click 1722 761
+text "K1"
+wait 6
+key Enter
 wait 10
 shot 08-chosen
 click_text "Repair this device"
