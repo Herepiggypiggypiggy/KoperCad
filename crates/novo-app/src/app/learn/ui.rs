@@ -515,17 +515,27 @@ impl NovoApp {
             }
             if let Some(predict) = &card.predict {
                 ui.add_space(4.0);
+                let mut options_rect = egui::Rect::NOTHING;
                 for (i, option) in predict.options.iter().enumerate() {
                     let label = if predict.chosen == Some(i) {
                         format!("● {option}")
                     } else {
                         option.clone()
                     };
-                    if ui
-                        .add_enabled(predict.chosen.is_none(), egui::Button::new(label))
-                        .clicked()
-                    {
+                    let r = ui.add_enabled(predict.chosen.is_none(), egui::Button::new(label));
+                    options_rect = options_rect.union(r.rect);
+                    if r.clicked() {
                         action = Some(CardAction::Predict(i));
+                    }
+                }
+                // A squeezed card (Live beside it) used to leave the answers below its fold with
+                // no sign they were there: the first time a question shows, the card scrolls the
+                // options into view (the person can scroll back up to the text).
+                if predict.chosen.is_none() {
+                    let key = egui::Id::new(("learn_predict_seen", &card.step_title));
+                    if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
+                        ui.data_mut(|d| d.insert_temp(key, true));
+                        ui.scroll_to_rect(options_rect, Some(egui::Align::BOTTOM));
                     }
                 }
                 if let Some(chosen) = predict.chosen {
@@ -634,18 +644,26 @@ impl NovoApp {
                         }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
-                            ui.label(
-                                egui::RichText::new(format!(" {key} "))
-                                    .monospace()
-                                    .color(crate::theme::ui_palette().accent_hover)
-                                    .background_color(crate::theme::ui_palette().accent_wash),
+                            // One piece: a key never breaks across two lines (walk F9-5), and
+                            // the non-breaking spaces keep its box in front of the text.
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
+                                        .monospace()
+                                        .color(crate::theme::ui_palette().accent_hover)
+                                        .background_color(crate::theme::ui_palette().accent_wash),
+                                )
+                                .wrap_mode(egui::TextWrapMode::Extend),
                             );
                         }
                         Span::Ui(id) => {
                             let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
-                            ui.label(egui::RichText::new(name).strong());
+                            ui.add(
+                                egui::Label::new(egui::RichText::new(name).strong())
+                                    .wrap_mode(egui::TextWrapMode::Extend),
+                            );
                         }
                         Span::Tip(term) => {
                             let tip = self

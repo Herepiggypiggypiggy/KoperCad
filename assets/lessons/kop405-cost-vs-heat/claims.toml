@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_cost_lesson_quotes_the_size_panel"]

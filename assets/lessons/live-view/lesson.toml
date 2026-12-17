@@ -171,10 +171,10 @@ id = "seal-in"
 title = "Let go of start"
 title_nl = "Laat start los"
 text = """
-A real start button springs back when you let go, and so does this one: a click presses it for a moment, and holding the mouse button on **Start** in the **Operate** list of the card keeps it pressed for as long as you hold. The coil stays on because the holding contact, in parallel with the start button, now feeds it. That is the {tip:self-hold}.
+A real start button springs back when you let go, and so does this one: a click presses it for a moment, and holding the mouse button on **Hold to press** beside **-S2** on the Live card keeps it pressed for as long as you hold. The coil stays on because the holding contact, in parallel with the start button, now feeds it. That is the {tip:self-hold}.
 """
 text_nl = """
-Een echte startknop veert terug als je loslaat, en deze ook: een klik houdt hem even ingedrukt, en de muisknop ingedrukt houden op **Start** in de lijst **Operate** van de kaart houdt hem ingedrukt zolang je vasthoudt. De spoel blijft aan omdat het houdcontact, parallel aan de startknop, hem nu voedt. Dat is de {tip:self-hold}.
+Een echte startknop veert terug als je loslaat, en deze ook: een klik houdt hem even ingedrukt, en de muisknop ingedrukt houden op **Hold to press** naast **-S2** op de Live-kaart houdt hem ingedrukt zolang je vasthoudt. De spoel blijft aan omdat het houdcontact, parallel aan de startknop, hem nu voedt. Dat is de {tip:self-hold}.
 """
 how = [
   "Look at the badge on the start button **-S2**. It is empty (open) again: it sprang back.",

@@ -1,0 +1,40 @@
+@title ALU-309 pump curve: tick V/f squared and read the 30 and 20 Hz rows (1366x768, real input)
+@area Learn
+@sizes 1366x768
+# The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
+key ctrl+k
+wait 4
+text "A pump asks for less at low speed"
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 12
+key ctrl+k
+wait 4
+text "Motor at variable frequency"
+wait 6
+key Enter
+wait 20
+shot 01-window-open
+check_layout
+click_text "More than the pump needs, about half of the 23 before"
+wait 8
+click_text "Next"
+wait 12
+shot 02-square-step
+click_text "V/f squared (fan, pump)"
+wait 12
+scroll 1100 650 -500
+wait 8
+shot 03-squared-table
+check_layout
+click_text "Next"
+wait 12
+click_text "Hardly: the motor gives about what the pump asks"
+wait 8
+click_text "Next"
+wait 12
+expect "What you can say now"
+shot 04-done
+check_layout

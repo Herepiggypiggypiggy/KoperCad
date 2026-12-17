@@ -225,6 +225,12 @@ fn bodies_and_rows(project: &Project, structure: StructureId) -> (Vec<Body>, Vec
     (bodies, rows)
 }
 
+/// The DIN rails of an enclosure that carry devices, each with the extent of its row: where the
+/// wiring channels of [`network`] run (see [`RailRow::channel_lines`]).
+pub fn rail_rows(project: &Project, structure: StructureId) -> Vec<RailRow> {
+    bodies_and_rows(project, structure).1
+}
+
 /// The routing network of an enclosure: its ducts with their slots, the
 /// bodies of the devices on the plate (stubs go round them), and a wiring
 /// channel along each DIN rail that carries devices.

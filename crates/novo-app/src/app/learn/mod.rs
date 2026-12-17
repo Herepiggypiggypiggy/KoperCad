@@ -70,6 +70,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "terminals_bridged",
     "outline_rename_started",
     "outline_renamed",
+    "plc_program_run",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -78,6 +79,10 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "plc.example",
+    "plc.mixing",
+    "plc.run",
+    "plc.text",
     "macro.save_confirm",
     "menu.project",
     "palette.button",
@@ -145,6 +150,17 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
+    "safety.result.pass",
+    "safety.result.fail",
+    "safety.result.na",
+    "safety.record_by",
+    "safety.record_measured",
+    "safety.record_note",
+    "safety.test.trigger",
+    "safety.test.reset",
+    "safety.test.response",
+    "safety.test.fault",
+    "safety.test.drive",
     "safety.export_validation",
     "safety.doc_pack",
     "numbering.window",
@@ -349,6 +365,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.mechanical",
     "calc.tab.busbar_heat",
     "calc.tab.assembly_heat",
+    "calc.tab.energy",
     "autopilot.window",
     "autopilot.accept_all",
 ];
@@ -1360,6 +1377,15 @@ impl NovoApp {
             .into_iter()
             .find(|id| ids.contains(id))
         });
+        // The Safety window scrolls: a validation control the step points at comes into view.
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+                let ids = ui.ids();
+                crate::app::safety::REVEALED
+                    .into_iter()
+                    .find(|id| ids.contains(id))
+            });
+        }
         if self.learn_point_hidden() {
             return;
         }

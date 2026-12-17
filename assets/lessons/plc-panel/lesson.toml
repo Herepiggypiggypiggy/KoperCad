@@ -12,7 +12,7 @@ title_nl = "Een PLC-kast: veel onderdelen, één plaat"
 summary = "Place a PLC, its supply, a drive, relays and three terminal strips, read the rails Place all makes, find the hot drive and look at the panel in 3D."
 summary_nl = "Plaats een PLC, de voeding, een omvormer, relais en drie klemmenstroken, lees de rails die Place all maakt, vind de hete omvormer en bekijk de kast in 3D."
 track = "cabinet"
-paths = [{ id = "panel-builder", order = 260 }]
+paths = [{ id = "panel-builder", order = 260 }, { id = "tin-205", order = 10 }]
 order = 95
 level = "intermediate"
 minutes = 10

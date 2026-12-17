@@ -677,7 +677,8 @@ kind = "feed"
 page = "4"
 id = "s259"
 potential = "0V"
-at = [40.0, 176.0]
+at = [40.0, 172.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -707,7 +708,8 @@ kind = "feed"
 page = "4"
 id = "s267"
 potential = "0V"
-at = [88.0, 88.0]
+at = [88.0, 84.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -769,7 +771,8 @@ kind = "feed"
 page = "4"
 id = "s289"
 potential = "0V"
-at = [150.0, 176.0]
+at = [150.0, 172.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -799,7 +802,8 @@ kind = "feed"
 page = "4"
 id = "s297"
 potential = "0V"
-at = [198.0, 88.0]
+at = [198.0, 84.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -861,7 +865,8 @@ kind = "feed"
 page = "4"
 id = "s319"
 potential = "0V"
-at = [260.0, 176.0]
+at = [260.0, 172.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -891,7 +896,8 @@ kind = "feed"
 page = "4"
 id = "s327"
 potential = "0V"
-at = [308.0, 88.0]
+at = [308.0, 84.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -989,7 +995,8 @@ kind = "feed"
 page = "5"
 id = "s349"
 potential = "0V"
-at = [40.0, 176.0]
+at = [40.0, 172.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -1019,7 +1026,8 @@ kind = "feed"
 page = "5"
 id = "s357"
 potential = "0V"
-at = [130.0, 88.0]
+at = [130.0, 84.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -1065,7 +1073,8 @@ kind = "feed"
 page = "5"
 id = "s368"
 potential = "0V"
-at = [200.0, 136.0]
+at = [200.0, 132.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -1111,7 +1120,8 @@ kind = "feed"
 page = "5"
 id = "s379"
 potential = "0V"
-at = [270.0, 136.0]
+at = [270.0, 132.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -1141,7 +1151,8 @@ kind = "feed"
 page = "5"
 id = "s387"
 potential = "0V"
-at = [340.0, 88.0]
+at = [340.0, 84.0]
+down = true
 
 [[element]]
 kind = "junction"

@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::an_open_coil_a_loose_terminal_and_a_tripped_relay_leave_the_same_picture",
+]

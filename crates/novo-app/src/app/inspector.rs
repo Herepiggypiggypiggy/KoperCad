@@ -71,7 +71,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 42] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 46] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -87,6 +87,21 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 42] = [
     ("ac3_current_a", "AC-3 current", "A", "25"),
     ("flc_a", "Full-load current", "A", "40"),
     ("power_w", "Power", "W", "1500"),
+    // Energy (Check > Calculations > Energy reads them), near the top so they are easy to find.
+    ("efficiency_pct", "Efficiency at the plate load", "%", "91"),
+    (
+        "power_factor",
+        "Power factor at the plate load",
+        "cos",
+        "0.82",
+    ),
+    (
+        "load_profile",
+        "Load profile",
+        "hours@% per year",
+        "4000@100, 2000@60",
+    ),
+    ("standby_w", "Standby power (machine stopped)", "W", "12"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
     ("output_voltage_v", "Output voltage", "V", "24"),
@@ -166,7 +181,23 @@ const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "
 /// that holds a value is shown anyway, see [`visible_inputs`].
 pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     let contactor = letter.starts_with('K') && !protective;
+    // A signal lamp or horn (class H) breaks nothing: it has no trip curve, breaking
+    // capacity, SCCR, let-through energy or relay setting (lesson walk F9-6).
+    let signal = letter.starts_with('H') && !protective;
     match key {
+        "sccr_ka"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "let_through_i2t"
+        | "trip_curve"
+        | "breaking_capacity_ka"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+            if signal =>
+        {
+            false
+        }
         "breaking_capacity_ka"
         | "trip_curve"
         | "let_through_i2t"
@@ -199,7 +230,10 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "starts_per_hour"
         | "cyclic_duration_pct"
         | "thermal_class"
-        | "max_starts_per_hour" => letter.starts_with('M'),
+        | "max_starts_per_hour"
+        | "efficiency_pct"
+        | "power_factor"
+        | "load_profile" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -285,6 +319,19 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             "electronic" | "lsi" => Ok(Some(Value::Text("electronic".to_owned()))),
             _ => Err(format!(
                 "\"{text}\" is not a trip unit: type electronic for an electronic unit, or leave it empty"
+            )),
+        };
+    }
+    if key == "load_profile" {
+        return novo_checks::energy::parse_profile(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "efficiency_pct" || key == "power_factor" {
+        let max = if key == "power_factor" { 1.0 } else { 100.0 };
+        return match text.replace(',', ".").parse::<f64>() {
+            Ok(v) if v.is_finite() && v > 0.0 && v <= max => Ok(Some(Value::Float(v))),
+            _ => Err(format!(
+                "\"{text}\" is not a number above 0 and up to {max}"
             )),
         };
     }
@@ -2161,6 +2208,14 @@ mod tests {
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
         }
+        // A signal lamp has none of them either (F9-6), unless it is a protective device.
+        for key in protective.iter().chain(&["sccr_ka"]) {
+            assert!(!input_applies(key, "H", false), "{key} on a lamp");
+            assert!(!input_applies(key, "HL", false), "{key} on a signal lamp");
+            assert!(input_applies(key, "H", true), "{key} on a protective H");
+        }
+        assert!(input_applies("rated_current_a", "H", false));
+        assert!(input_applies("power_w", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));

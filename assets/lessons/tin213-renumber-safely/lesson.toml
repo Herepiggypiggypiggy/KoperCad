@@ -34,7 +34,6 @@ Wire numbers, device tags and terminal numbers are three separate things with th
 text_nl = """
 Draadnummers, apparaattags en klemnummers zijn drie aparte dingen met drie aparte hernummeropdrachten. Elk toont eerst een voorbeeld en is één Undo-stap.
 """
-point = { area = { page = "Control circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "open-renumber"
@@ -189,10 +188,10 @@ id = "read-terminals"
 title = "Already in order"
 title_nl = "Al in volgorde"
 text = """
-The strip already counts 1, 2, 3, so the apply button reads Renumber 0: nothing would move. A renumber you can preview costs nothing to try. Close the window.
+The terminals of the strip are named by their signal, L, L1, L2, L3, N and PE, so there is no count to put in order and the apply button reads Renumber 0: nothing would move. A renumber you can preview costs nothing to try. Close the window.
 """
 text_nl = """
-De strook telt al 1, 2, 3, dus de knop leest Renumber 0: er zou niets verschuiven. Een hernummering die je vooraf ziet kost niets om te proberen. Sluit het venster.
+De klemmen van de strook heten naar hun signaal, L, L1, L2, L3, N en PE, dus er is geen telling om te ordenen en de knop leest Renumber 0: er zou niets verschuiven. Een hernummering die je vooraf ziet kost niets om te proberen. Sluit het venster.
 """
 manual = "A reading step: the window has no anchor to tick on."
 

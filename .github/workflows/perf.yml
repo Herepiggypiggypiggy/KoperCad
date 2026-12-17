@@ -6,27 +6,10 @@ name: Performance
 # test runs mixed editing with crashes and recovery for ten minutes and checks
 # edit latency, the dirty flag and memory growth.
 #
-# Sized for the free Actions allowance: the benchmark runs on pull requests
-# that touch the engines it measures, the soak only at night and on demand.
+# Nightly on main and on demand (Actions > Performance > Run workflow, on any branch), never per pull request
+# (docs/testing/ci-tiers.md): a pull request that slows an engine shows up the next morning as an issue
+# "Nightly performance red <date>" with the pull requests merged since the last green night.
 on:
-  pull_request:
-    paths:
-      - "crates/novo-core/**"
-      - "crates/novo-storage/**"
-      - "crates/novo-canvas/**"
-      - "crates/novo-checks/**"
-      - "crates/novo-reports/**"
-      - "crates/novo-numbering/**"
-      - "crates/novo-routing/**"
-      - "crates/novo-xref/**"
-      - "crates/novo-pdf/**"
-      - "crates/novo-parts/**"
-      - "crates/novo-scene3d/**"
-      # Not the whole crate: lesson and golden test data change in most lesson PRs and cannot move the budgets.
-      - "crates/novo-tests/examples/**"
-      - "crates/novo-tests/src/**"
-      - "crates/novo-tests/Cargo.toml"
-      - ".github/workflows/perf.yml"
   schedule:
     - cron: "43 3 * * *"
   workflow_dispatch:
@@ -36,8 +19,8 @@ on:
         default: "600"
 
 concurrency:
-  group: perf-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: perf-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -48,7 +31,6 @@ env:
 jobs:
   budgets:
     name: speed budgets
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -81,7 +63,6 @@ jobs:
 
   soak:
     name: soak test
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -102,3 +83,21 @@ jobs:
         with:
           name: soak-report
           path: soak-report.md
+
+  report:
+    name: tracker row
+    needs: [budgets, soak]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/ci/nightly-issue.sh --workflow perf.yml --title "Nightly performance red" --run "${{ github.run_id }}" --head "${{ github.sha }}"

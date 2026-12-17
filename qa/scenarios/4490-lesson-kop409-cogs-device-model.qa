@@ -1,0 +1,111 @@
+@title Lesson walk by real input: Give a device its own behaviour with a cog (kop409-cogs-device-model)
+@area Learn
+# Started from the output of `kopercad-cli lesson qa kop409-cogs-device-model`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Give a device its own behaviour with a cog"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A device the program cannot imitate"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select
+expect "Select the relay that will get the behaviour"
+shot 02-select-card
+click_device -K13
+wait 6
+wait 12
+shot 02-select-after
+check_layout
+note step 3 open
+expect "Open the Cogs window"
+shot 03-open-card
+key ctrl+k
+wait 4
+text "Cogs: device behaviour"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-after
+check_layout
+note step 4 examples
+expect "Add the example cogs"
+shot 04-examples-card
+click_text "Add examples" Button
+wait 8
+expect "5 example cogs added"
+shot 04-examples-added
+wait 12
+shot 04-examples-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 read-delay
+expect "Find where the delay lives"
+shot 05-read-delay-card
+click_text "delay = 3 under [behavior.params]"
+wait 8
+wait 12
+shot 05-read-delay-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 mismatch
+expect "What must change for -K13?"
+shot 06-mismatch-card
+click_text "The contact pair it switches: 23-24 instead of 15-18"
+wait 8
+wait 12
+shot 06-mismatch-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 edit-toml
+expect "Copy the cog and edit its description"
+shot 07-edit-toml-card
+wait 12
+shot 07-edit-toml-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 edit-st
+expect "Copy and edit the program"
+shot 08-edit-st-card
+wait 12
+shot 08-edit-st-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 use
+expect "Give -K13 the new cog"
+shot 09-use-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
+shot 09-use-after
+check_layout
+note step 10 live
+expect "Run it live"
+shot 10-live-card
+key shift+l
+wait 6
+wait 12
+shot 10-live-after
+check_layout
+note step 11 done
+expect "What you can do now"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

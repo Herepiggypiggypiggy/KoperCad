@@ -156,6 +156,7 @@ fn marker_ops(marker: &PdfMarker) -> Vec<DrawOp> {
             priority: Default::default(),
             inside: false,
             fit_width: None,
+            alt: None,
         }),
     ]
 }
@@ -575,6 +576,7 @@ pub fn draw_sheets(
                         priority: Default::default(),
                         inside: false,
                         fit_width: None,
+                        alt: None,
                     })
                 })
                 .collect();
@@ -618,6 +620,7 @@ pub fn footer_labels(
         priority: Default::default(),
         inside: false,
         fit_width: None,
+        alt: None,
     };
     vec![
         label(left, x, Anchor::CenterLeft),
