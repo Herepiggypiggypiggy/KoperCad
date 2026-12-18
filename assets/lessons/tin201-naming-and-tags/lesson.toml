@@ -58,7 +58,9 @@ how_nl = [
   "Druk met **-K1** geselecteerd op {key:edit.rename} terwijl de muisaanwijzer boven de tekening staat.",
   "Druk op {key:edit.escape} om de naam te laten zoals hij was.",
 ]
-manual = "the F2 popup on the drawing sends no command or signal, so nothing can tick on it; it is a try-it step with Next"
+expect = { signal = "device_rename_started" }
+pause = true
+solve = [ { command = "edit.rename" } ]
 
 [[step]]
 id = "description"

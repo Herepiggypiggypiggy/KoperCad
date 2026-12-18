@@ -156,3 +156,63 @@ fn picking_a_report_in_the_list_ticks_its_command_step() {
         lv.ticked(step);
     }
 }
+
+/// F2 on a device ticks the rename step; without a device selected it does not (R2B68-2).
+#[test]
+fn renaming_a_device_ticks_its_step_only_with_a_device_selected() {
+    let mut lv = Lv::start("tin201-naming-and-tags");
+    skip_to(&mut lv, "rename");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "edit.rename", None);
+    lv.frames(3);
+    let nothing_selected = lv.d.app.learn.run.as_ref().unwrap().is_done("rename");
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-k1")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    lv.frames(2);
+    if nothing_selected {
+        panic!("the rename step ticked with nothing selected");
+    }
+    lv.d.app.run_command(&ctx, "edit.rename", None);
+    lv.ticked("rename");
+}
+
+/// The real F2 key opens the box on the drawing, and that ticks the rename step too.
+#[test]
+fn the_f2_key_on_the_drawing_ticks_the_rename_step() {
+    let mut lv = Lv::start("tin201-naming-and-tags");
+    skip_to(&mut lv, "select-k1");
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-k1")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    skip_to(&mut lv, "rename");
+    lv.not_yet("rename");
+    lv.key(eframe::egui::Key::F2, eframe::egui::Modifiers::NONE);
+    lv.ticked("rename");
+}

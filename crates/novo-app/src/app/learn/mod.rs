@@ -75,6 +75,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "autopilot_applied",
     "terminals_bridged",
     "outline_rename_started",
+    "device_rename_started",
     "outline_renamed",
     "macro_saved",
     "wire_number_refused",
@@ -417,6 +418,8 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
+    /// The device rename box was open last frame (the signal fires when it opens).
+    rename_open: bool,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -545,6 +548,7 @@ pub(crate) struct LearnState {
 impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
+            rename_open: false,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -1153,6 +1157,14 @@ impl NovoApp {
         if self.learn.run.is_none() {
             return;
         }
+        let Some(view) = self.canvas.schematic_ref() else {
+            return;
+        };
+        let renaming = view.renaming_device();
+        if renaming && !self.learn.rename_open {
+            self.learn_signal("device_rename_started");
+        }
+        self.learn.rename_open = renaming;
         let Some(view) = self.canvas.schematic_ref() else {
             return;
         };

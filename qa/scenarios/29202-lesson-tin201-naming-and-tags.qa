@@ -26,6 +26,8 @@ check_layout
 note step 3 rename
 expect "Rename on purpose"
 shot 03-rename-card
+key f2
+wait 6
 wait 12
 shot 03-rename-after
 check_layout
