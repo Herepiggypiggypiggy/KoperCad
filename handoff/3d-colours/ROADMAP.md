@@ -8,7 +8,7 @@ Scope (from the tester notes 3D-494, 3D-506, 3D-541):
 
 Next, in order:
 
-- PR 2: progress and Stop for the crane model reading, tested on the 81 MB Vandenberg file (kept out of the repo).
+- PR 2: progress and Stop for the crane model reading, tested on the 81 MB maker crane model (kept out of the repo).
 - Follow-ups listed in HANDOFF.md.
 
 Open questions: none that block.
